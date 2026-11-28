@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Qualia/world</title>
-<meta name="description" content="受けとり方を広げる旅の、世界の地図。浮島の上の、はじまりの森・はじまりの街・館と宿・実在の街・いつもの街を、碧が旅している。">
+<meta name="description" content="受けとり方を広げる旅の、世界の地図。海に浮かぶ島 Qualium の、はじまりの森・はじまりの街・館と宿・実在の街・いつもの街を、碧が旅している。">
 <meta name="tdm-reservation" content="1">
 <meta name="robots" content="noai, noimageai">
 <meta name="theme-color" content="#061418">
@@ -64,17 +64,25 @@ canvas{position:absolute;left:0;top:0}
 @media (max-width:767px){body.open #say{opacity:0}#card p{display:block!important;-webkit-line-clamp:unset!important;max-height:none;overflow:visible}#card{padding:10px 14px}#card h2{font-size:15px}#card .go a{min-height:44px;padding:0 10px;font-size:12px}}
 #hint{position:fixed;right:calc(env(safe-area-inset-right,0px) + 18px);top:calc(env(safe-area-inset-top,0px) + 20px);z-index:20;font-size:11px;letter-spacing:.14em;color:var(--dim);pointer-events:none}
 @media (max-width:767px){#hint{display:none}}
+.pin{gap:4px}.pin b{font-size:12.5px!important;letter-spacing:.16em;padding:4px 10px 4px 12px!important;border:1px solid rgba(232,207,150,.42)!important;border-radius:2px 8px 8px 2px!important;color:#f3ead6;transition:border-color .3s,box-shadow .3s,color .3s}
+.pin.on b,.pin.hov b{border-color:rgba(255,226,168,.9)!important;box-shadow:0 0 14px rgba(255,214,150,.35);color:#fff}
+.pin::after{width:6px;height:6px;background:#ffe2a8;box-shadow:0 0 0 3px rgba(255,214,150,.16),0 0 10px rgba(255,214,150,.6)}
+@media (max-width:767px){.pin:not(.on) b{font-size:10.5px!important;padding:2px 7px!important}}
+#isle{position:absolute;left:0;top:0;pointer-events:none;font-size:15px;letter-spacing:.62em;color:rgba(246,236,210,.78);text-shadow:0 1px 10px rgba(0,30,40,.9);white-space:nowrap;will-change:transform}
+#isle small{display:block;text-align:center;font-size:9.5px;letter-spacing:.4em;color:rgba(233,242,241,.55);margin-top:4px}
+#cHint{margin:10px 0 0!important;font-size:11.5px!important;letter-spacing:.14em;color:var(--gold)!important}
+#v.pt{cursor:pointer}
 </style>
 <style>#qgBar{position:fixed;left:20px;top:58px;z-index:20;display:flex;gap:18px;align-items:center}#qgBar .qg-u{color:#e8e4da;font:13px/1.6 'Shippori Mincho',serif;cursor:pointer;min-height:0;margin:10px 0}@media(max-width:700px){#qgBar{left:auto;right:16px;top:8px;gap:12px}}#bBag{background:none;border:0;font-size:18px}#bHome{background:none!important;border:0!important;border-bottom:1px solid currentColor!important;border-radius:0!important;padding:2px 0!important;box-shadow:none!important;letter-spacing:.08em}</style>
 </head>
 <body>
-<div id="v"><canvas id="c"></canvas><div id="pins"></div></div>
+<div id="v"><canvas id="c"></canvas><div id="pins"><div id="isle" translate="no">Qualium<small>受けとり方の島</small></div></div></div>
 <a id="tag" href="https://mitsulab.jp/" translate="no"><i>Qualia/</i>world</a>
-<p id="hint">ドラッグで回す ・ ホイールで寄る</p>
+<p id="hint">ドラッグで回す ・ 光る場所を押すと、ひらく</p>
 <div id="say" aria-live="polite"><small>碧</small><span id="sayT">この景色、ほんとうに受けとっていますか？</span></div>
-<section id="card" aria-live="polite"><button class="x" type="button" aria-label="閉じる">×</button><p class="ch" id="cCh"></p><h2 id="cH"></h2><p id="cP"></p><div class="go" id="cGo"></div></section>
+<section id="card" aria-live="polite"><button class="x" type="button" aria-label="閉じる">×</button><p class="ch" id="cCh"></p><h2 id="cH"></h2><p id="cP"></p><div class="go" id="cGo"></div><p id="cHint"></p></section>
 <aside id="bag" aria-label="持ち物"><button class="cl" type="button" aria-label="閉じる">×</button><h2>持ち物</h2><p class="lead">道具を使うたびに、同じ景色が別の景色に変わる。訪ねた場所から、灰色の霞が晴れていく。記録はこの端末の中だけ。</p><div id="bagL"></div>
-<p class="ft">地図は描き起こした模式で、実在の地形や縮尺ではない。<br>© mitsulab. All rights reserved.<br><a href="https://mitsulab.jp/">mitsulab.jp</a></p></aside>
+<p class="ft">島は描き起こした模式で、実在の地形や縮尺ではない。<br>© mitsulab. All rights reserved.<br><a href="https://mitsulab.jp/">mitsulab.jp</a></p></aside>
 <div id="qgBar"><button class="qg-u" id="bHome" type="button">はじまりの森へ <span aria-hidden="true">→</span></button><button class="qg-u qu-menu" id="bBag" type="button" aria-label="持ち物" aria-expanded="false">≡</button></div>
 <script type="importmap">{"imports":{"three":"/x/10/vendor/three/build/three.module.js","three/addons/":"/x/10/vendor/three/examples/jsm/","@pixiv/three-vrm":"/x/10/vendor/three-vrm/three-vrm.module.min.js"}}</script>
 <link rel="modulepreload" href="/x/10/vendor/three/build/three.module.js">
@@ -106,17 +114,22 @@ const vn=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);let fx=x-i,fy=y-j;fx=fx*f
 const fbm=(x,y)=>{let v=0,a=.5,f=1;for(let k=0;k<4;k++){v+=a*vn(x*f,y*f);f*=2.03;a*=.5}return v};
 const RX=58,RZ=42;
 const FLAT={forest:3.2,town:2.4,hall:4.6,real:2.2,daily:1.9};
-function H(x,z){let h=1.6+fbm(x/14+3,z/14)*3.4;
+const SEA=.7,dA=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b)),bump=(a,c,w,k)=>k*Math.exp(-(dA(a,c)**2)/w);
+function CR(a){return 1.07+.06*Math.sin(3*a+.6)+.045*Math.sin(5*a+2.1)+.03*Math.sin(11*a+.3)+(fbm(Math.cos(a)*2.4+5,Math.sin(a)*2.4+5)-.5)*.12
+ -bump(a,-2.35,.018,.24)-bump(a,2.3,.012,.2)-bump(a,.72,.006,.11)+bump(a,-1.02,.03,.12)+bump(a,-.32,.04,.1)+bump(a,3.0,.05,.06)+bump(a,1.75,.02,.05)}
+function LU(x,z){const ex=x/RX,ez=z/RZ;return Math.hypot(ex,ez)/CR(Math.atan2(ez,ex))}
+function H(x,z){let h=1.6+fbm(x/14+3,z/14)*3.4+5.5*Math.exp(-((x+21)**2+(z+21)**2)/80)+3.6*Math.exp(-((x-22)**2+(z+33)**2)/55)+2.2*Math.exp(-((x+44)**2+(z-14)**2)/40);
  for(const p of PL){if(p.far)continue;const d=Math.hypot(x-p.x,z-p.z),w=Math.max(0,Math.min(1,(p.r*1.15-d)/(p.r*.55)));h+=(FLAT[p.id]-h)*w*w*(3-2*w)}
  const sd=Math.hypot(x-38,z-7);if(sd<6)h-=(6-sd)/6*.9;   // 渋谷＝谷
+ const u=LU(x,z);if(u>.86){const k=Math.min(1,(u-.86)/.2),q=k*k*(3-2*k);h=h*(1-q)+(SEA-.5-Math.min(9,Math.max(0,u-1.0)*28))*q}
  return h}
-const S=new THREE.Scene();S.background=new THREE.Color(0x0b2329);S.fog=new THREE.Fog(0x0e2a30,150,330);
+const S=new THREE.Scene();S.background=new THREE.Color(0x2a5560);S.fog=new THREE.Fog(0x2a5560,150,330);
 const narrow=()=>innerWidth/innerHeight<.8;
 const R=new THREE.WebGLRenderer({canvas:$("c"),antialias:true,powerPreference:"high-performance"});
-R.setPixelRatio(Math.min(innerWidth<768?1.6:2,devicePixelRatio||1));R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const MOB=innerWidth<768||matchMedia("(pointer:coarse)").matches;R.setPixelRatio(Math.min(MOB?1.25:2,devicePixelRatio||1));R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 const cam=new THREE.PerspectiveCamera(30,1,1,600);
 S.add(new THREE.HemisphereLight(0xdfe9e6,0x1f3a3c,1.05));
-const sun=new THREE.DirectionalLight(0xffe7c4,2.4);sun.position.set(-60,90,50);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);Object.assign(sun.shadow.camera,{left:-80,right:80,top:70,bottom:-70,near:10,far:260});sun.shadow.bias=-.0006;sun.shadow.normalBias=.4;S.add(sun);
+const sun=new THREE.DirectionalLight(0xffe7c4,2.4);sun.position.set(-60,90,50);sun.castShadow=true;sun.shadow.mapSize.set(MOB?1024:1536,MOB?1024:1536);Object.assign(sun.shadow.camera,{left:-80,right:80,top:70,bottom:-70,near:10,far:260});sun.shadow.bias=-.0006;sun.shadow.normalBias=.4;S.add(sun);
 const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.82},o));
 const MAT={wood:M(0x5b3e2b),dark:M(0x2a2c31,{roughness:.7}),tile:M(0x3e444c,{metalness:.35,roughness:.5}),plaster:M(0xe7e0cf),stone:M(0xb8b1a1),stoneD:M(0x6d6a63),brass:M(0xb48f55,{metalness:.85,roughness:.32}),silver:M(0x8d949b,{metalness:.85,roughness:.3}),red:M(0xb3402c,{roughness:.6}),trunk:M(0x4a3626),sand:M(0xcbbd98),white:M(0xeeeeea),glow:new THREE.MeshBasicMaterial({color:0xffcf86}),cyan:new THREE.MeshBasicMaterial({color:0x9ff0f6})};
 const box=(w,h,d,m,x,y,z,ry=0,par=S)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y+h/2,z);o.rotation.y=ry;o.castShadow=o.receiveShadow=true;par.add(o);return o};
@@ -125,23 +138,62 @@ const triG=(()=>{const s=new THREE.Shape();s.moveTo(-.5,0);s.lineTo(.5,0);s.line
 const roof=(w,h,d,m,x,y,z,ry=0,par=S)=>{const o=new THREE.Mesh(triG,m);o.scale.set(w,h*2,d);o.position.set(x,y,z);o.rotation.y=ry;o.castShadow=true;par.add(o);return o};
 
 /* 島の上面 */
-{const g=new THREE.PlaneGeometry(RX*2+2,RZ*2+2,150,112);g.rotateX(-Math.PI/2);const P=g.attributes.position,C=new Float32Array(P.count*3),c=new THREE.Color();
+const SAND=new THREE.Color(0xd6c79c),BED=new THREE.Color(0x24504f);
+{const g=new THREE.PlaneGeometry(200,160,MOB?150:200,MOB?120:160);g.rotateX(-Math.PI/2);const P=g.attributes.position,C=new Float32Array(P.count*3),c=new THREE.Color();
  const ZC={forest:new THREE.Color(0x3a4a2c),town:new THREE.Color(0xa59a82),hall:new THREE.Color(0x9a9586),real:new THREE.Color(0x66767a),daily:new THREE.Color(0x7f8762)};
- for(let i=0;i<P.count;i++){let x=P.getX(i),z=P.getZ(i);const r=Math.hypot(x/RX,z/RZ);if(r>1){x/=r;z/=r}
+ for(let i=0;i<P.count;i++){let x=P.getX(i),z=P.getZ(i);
   const y=H(x,z);P.setXYZ(i,x,y,z);c.setRGB(.33,.45,.29).lerp(new THREE.Color(0x6e7d4f),fbm(x/6,z/6)*.8);
   for(const p of PL){if(p.far)continue;const d=Math.hypot(x-p.x,z-p.z);const w=Math.max(0,Math.min(1,(p.r*1.1-d)/(p.r*.5)));const zc=ZC[p.id].clone();if(p.id==="town"||p.id==="hall")zc.multiplyScalar(((Math.floor(x*.55)+Math.floor(z*.55))&1)?1.22:.8);else if(p.id==="forest")zc.lerp(new THREE.Color(0x4a3a26),fbm(x/2,z/2)*.6);else if(p.id==="real")zc.lerp(new THREE.Color(0xd8d1bf),.35+rnd(Math.floor(x*1.5),Math.floor(z*1.5))*.55);c.lerp(zc,w)}
-  if(r>.93)c.lerp(new THREE.Color(0x8f8a76),(r-.93)/.07*.7);C.set([c.r,c.g,c.b],i*3)}
- g.setAttribute("color",new THREE.BufferAttribute(C,3));g.computeVertexNormals();const o=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95}));o.receiveShadow=true;S.add(o);
- // 崖（浮島の下）
- const k=new THREE.CylinderGeometry(1,.18,1,128,10,true),Q=k.attributes.position;
- for(let i=0;i<Q.count;i++){const a=Math.atan2(Q.getZ(i),Q.getX(i)),t=.5-Q.getY(i),j=t>0?(fbm(a*3+9,t*4)-.5)*.22*t+(rnd(i,7)-.5)*.03*t:0,rf=(1-t*.8)*(1+j);const x=Math.cos(a)*RX*rf,z=Math.sin(a)*RZ*rf;
-  Q.setXYZ(i,x,t===0?H(Math.cos(a)*RX,Math.sin(a)*RZ):H(Math.cos(a)*RX,Math.sin(a)*RZ)*(1-t)-34*Math.pow(t,.85)-fbm(a*5,t*3)*4*t,z)}
- k.computeVertexNormals();const cl=new THREE.Mesh(k,new THREE.MeshStandardMaterial({color:0x5b5246,roughness:1,flatShading:true}));S.add(cl);}
-/* 雲海 */
-const sea=new THREE.Mesh(new THREE.CircleGeometry(400,64),new THREE.MeshStandardMaterial({color:0x163a40,roughness:.55,metalness:.15}));sea.rotation.x=-Math.PI/2;sea.position.y=-40;S.add(sea);
+  if(y<SEA+1.1){const k=Math.max(0,Math.min(1,(SEA+1.1-y)/1.1));c.lerp(SAND,k*k*.95)}if(y<SEA){c.copy(SAND).lerp(BED,Math.min(1,(SEA-y)/4))}C.set([c.r,c.g,c.b],i*3)}
+ g.setAttribute("color",new THREE.BufferAttribute(C,3));g.computeVertexNormals();const o=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95}));o.receiveShadow=true;S.add(o);}
+/* 海（波・光・岸の泡）と、船・鯨・魚 */
+const MASK=(()=>{const N=MOB?128:192,d=new Uint8Array(N*N*4);for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=-100+i/(N-1)*200,z=-80+j/(N-1)*160,h=H(x,z);d[(j*N+i)*4]=Math.max(0,Math.min(255,(h-SEA+6)/8*255));d[(j*N+i)*4+3]=255}const tx=new THREE.DataTexture(d,N,N);tx.magFilter=tx.minFilter=THREE.LinearFilter;tx.needsUpdate=true;return tx})();
+const WU={t:{value:0},m:{value:MASK},sd:{value:sun.position.clone().normalize()},fogNear:{value:150},fogFar:{value:330}};
+const water=new THREE.Mesh(new THREE.PlaneGeometry(1400,1400),new THREE.ShaderMaterial({uniforms:WU,transparent:true,depthWrite:false,
+ vertexShader:"varying vec3 wp;void main(){vec4 w=modelMatrix*vec4(position,1.);wp=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}",
+ fragmentShader:`uniform float t,fogNear,fogFar;uniform sampler2D m;uniform vec3 sd;varying vec3 wp;
+#define WV(dx,dy,fr,sp,am) {vec2 dd=normalize(vec2(dx,dy));float ph=dot(dd,p)*fr+t*sp;g+=dd*fr*am*cos(ph);}
+void main(){vec2 uv=vec2((wp.x+100.)/200.,(wp.z+80.)/160.);float ins=step(0.,uv.x)*step(uv.x,1.)*step(0.,uv.y)*step(uv.y,1.);
+ float hv=texture2D(m,clamp(uv,0.,1.)).r*8.-6.;float dep=mix(1.,clamp(-hv/4.,0.,1.),ins);
+ vec2 p=wp.xz,g=vec2(0.);WV(1.,.3,.31,.55,.35)WV(-.4,1.,.43,.48,.25)WV(.7,-.7,.9,.9,.08)WV(-.9,-.2,1.7,1.3,.035)WV(.2,.9,2.9,1.8,.015)
+ vec3 n=normalize(vec3(-g.x,1.,-g.y)),V=normalize(cameraPosition-wp);float fr=pow(1.-max(dot(n,V),0.),3.);
+ vec3 col=mix(vec3(.38,.68,.64),vec3(.07,.25,.31),smoothstep(0.,1.,dep));col=mix(col,vec3(.6,.76,.79),fr*.55);
+ vec3 R=reflect(-V,n);col+=vec3(1.,.93,.8)*pow(max(dot(R,sd),0.),70.)*.55;
+ float fo=ins*smoothstep(.16,.0,dep)*(.5+.5*sin(dep*60.-t*1.3+sin(p.x*.2)*2.));col=mix(col,vec3(.93,.96,.94),fo*.55);
+ float a=mix(.5,.93,smoothstep(0.,.55,dep));float fd=length(cameraPosition-wp),ff=smoothstep(fogNear,fogFar,fd);
+ col=mix(col,vec3(42.,85.,96.)/255.,ff);gl_FragColor=vec4(col,mix(a,1.,ff));}`}));
+water.rotation.x=-Math.PI/2;water.position.y=SEA;water.renderOrder=2;S.add(water);
+/* 船・鯨・魚（ゆっくり） */
+const spT=(()=>{const c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d"),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+const boats=[],whales=[],fish=[];
+{const hs=new THREE.Shape();hs.moveTo(-1.7,.15);hs.quadraticCurveTo(-1.5,-.5,0,-.55);hs.quadraticCurveTo(1.4,-.5,2,.3);hs.lineTo(-1.7,.15);
+ const hg=new THREE.ExtrudeGeometry(hs,{depth:1,bevelEnabled:true,bevelSize:.12,bevelThickness:.1,bevelSegments:2,curveSegments:8});hg.translate(0,0,-.5);
+ const sl=new THREE.Shape();sl.moveTo(0,.2);sl.lineTo(0,3.1);sl.quadraticCurveTo(1,1.6,1.5,.3);sl.lineTo(0,.2);const sg=new THREE.ShapeGeometry(sl),smat=new THREE.MeshStandardMaterial({color:0xefe8d8,roughness:.9,side:THREE.DoubleSide});
+ [[1.34,.0045,0,1],[1.5,-.0035,2.2,0],[1.26,.0055,4.3,1],[1.62,.003,5.4,0]].forEach(([rr,sp,a0,sail],i)=>{const b=new THREE.Group(),hull=new THREE.Mesh(hg,M([0x6b4a33,0x8a5a3c,0x3f4a52,0x7a6248][i],{roughness:.7}));hull.castShadow=true;b.add(hull);
+  box(2.9,.08,.8,MAT.wood,.1,.18,0,0,b);if(sail){cyl(.05,.06,3.4,MAT.wood,-.1,.2,0,6,b);const sm=new THREE.Mesh(sg,smat);sm.position.set(-.05,.1,0);sm.rotation.y=-.3;sm.castShadow=true;b.add(sm)}else{box(.9,.6,.7,MAT.plaster,-.5,.2,0,0,b);cyl(.03,.03,1.6,MAT.wood,.6,.2,0,5,b)}
+  b.scale.setScalar(1.25);S.add(b);boats.push({b,rr,sp,a:a0,i})})}
+{const bm=M(0x3a4650,{roughness:.55}),bl=M(0x8d9aa1,{roughness:.6});
+ [[1.75,.0016,1.2],[1.95,-.0012,4.0]].forEach(([rr,sp,a0],i)=>{const w=new THREE.Group(),body=new THREE.Mesh(new THREE.SphereGeometry(1,24,14),bm);body.scale.set(4.4,1.05,1.35);w.add(body);
+  const belly=new THREE.Mesh(new THREE.SphereGeometry(1,20,10),bl);belly.scale.set(3.6,.7,1.1);belly.position.set(.3,-.35,0);w.add(belly);
+  const tl=new THREE.Group();tl.position.set(-4.1,0,0);w.add(tl);const st=new THREE.Mesh(new THREE.ConeGeometry(.55,2.4,10),bm);st.rotation.z=Math.PI/2;st.position.x=-.9;tl.add(st);
+  const fl=new THREE.Shape();fl.moveTo(0,0);fl.quadraticCurveTo(-.6,1.1,-1.3,1.6);fl.quadraticCurveTo(-.9,.6,-1.5,0);fl.quadraticCurveTo(-.9,-.6,-1.3,-1.6);fl.quadraticCurveTo(-.6,-1.1,0,0);
+  const fm=new THREE.Mesh(new THREE.ShapeGeometry(fl),new THREE.MeshStandardMaterial({color:0x3a4650,roughness:.55,side:THREE.DoubleSide}));fm.rotation.x=Math.PI/2;fm.position.x=-1.9;tl.add(fm);
+  const sp2=new THREE.Sprite(new THREE.SpriteMaterial({map:spT,color:0xf2f6f6,transparent:true,opacity:0,depthWrite:false}));S.add(sp2);
+  w.scale.setScalar(1.15);S.add(w);whales.push({w,tl,sp2,rr,sp,a:a0,ph:i*3.1})})}
+{const fg=new THREE.ConeGeometry(.16,.7,5);fg.rotateZ(-Math.PI/2);const N=MOB?48:72,F=new THREE.InstancedMesh(fg,new THREE.MeshStandardMaterial({color:0xc7d3d2,roughness:.4,metalness:.4}),N);S.add(F);
+ const SC=[[-.6,1.06],[2.0,1.07],[-1.4,1.1]];for(let i=0;i<N;i++)fish.push({s:SC[i%3],o:[(rnd(i,81)-.5)*5,(rnd(i,82)-.5)*3,rnd(i,83)*6.28]});fish.F=F}
+const _m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_e=new THREE.Euler(),_v=new THREE.Vector3(),_s=new THREE.Vector3(1,1,1);
+function ring(a,rr){const c=CR(a)*rr;return[Math.cos(a)*RX*c,Math.sin(a)*RZ*c]}
+function seaLife(dt){if(RM)dt=0;
+ boats.forEach(o=>{o.a+=o.sp*dt*6;const [x,z]=ring(o.a,o.rr),[x2,z2]=ring(o.a+Math.sign(o.sp)*.01,o.rr);o.b.position.set(x,SEA+.05+Math.sin(t*1.1+o.i)*.07,z);o.b.rotation.set(Math.sin(t*.9+o.i)*.05,Math.atan2(-(z2-z),x2-x),Math.sin(t*1.3+o.i)*.04)});
+ whales.forEach(o=>{o.a+=o.sp*dt*6;o.ph+=dt*.16;const [x,z]=ring(o.a,o.rr),[x2,z2]=ring(o.a+Math.sign(o.sp)*.01,o.rr),s=Math.sin(o.ph),up=Math.max(0,s);
+  o.w.position.set(x,SEA-2.4+up*2.25,z);o.w.rotation.set(0,Math.atan2(-(z2-z),x2-x),-Math.cos(o.ph)*.12*up);o.tl.rotation.z=Math.sin(t*1.1+o.ph)*.25;
+  const sv=up>.92?(up-.92)/.08:0;o.sp2.material.opacity=sv*.55;o.sp2.position.set(x+Math.cos(o.w.rotation.y)*2.6,SEA+1.6+sv*1.6,z-Math.sin(o.w.rotation.y)*2.6);o.sp2.scale.set(1.6+sv,2.4+sv*2,1)});
+ fish.forEach((f,i)=>{const s=f.s,a=s[0]+Math.sin(t*.05+i%3)*.22+f.o[0]*.012,[x,z]=ring(a,s[1]),wig=Math.sin(t*1.6+f.o[2]);_v.set(x+f.o[0]+wig*.4,SEA-.45-Math.abs(f.o[1])*.1,z+f.o[1]+Math.cos(t*1.2+f.o[2])*.4);
+  _q.setFromEuler(_e.set(0,t*.4+f.o[2]+Math.sin(t*2+i)*.2,0));_m.compose(_v,_q,_s);fish.F.setMatrixAt(i,_m)});fish.F.instanceMatrix.needsUpdate=true}
+
 const fogTex=(()=>{const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d"),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(.5,"rgba(255,255,255,.4)");g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.fillRect(0,0,128,128);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
 const mists=[];const mist=(x,y,z,s,op,col=0xdbe8e6)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:fogTex,color:col,transparent:true,opacity:op,depthWrite:false,fog:true}));m.position.set(x,y,z);m.scale.set(s,s*.45,1);S.add(m);mists.push(m);return m};
-for(let i=0;i<22;i++){const a=i/22*6.283+rnd(i,3),rr=1.05+rnd(i,5)*.35;mist(Math.cos(a)*RX*rr,-6-rnd(i,9)*22,Math.sin(a)*RZ*rr,60+rnd(i,11)*50,.28)}
 
 /* ---- 道（場所をつなぐ） */
 const roadPts=[];
@@ -161,7 +213,7 @@ for(let i=0;i<70;i++){const a=rnd(i,21)*6.283,rr=.55+rnd(i,22)*.38,x=Math.cos(a)
 [[-38,-8,3.2],[-26,-10,2.8],[-40,5,3]].forEach(a=>trees.push(a));
 /* 氷川参道の並木（二列） */
 const sando=[];for(let i=0;i<14;i++){const t=i/13,x=20+t*9,z=-14+t*2;for(const s of [-1,1])sando.push([x+s*-.7*1.9,z+s*1.9*1.2,.75+rnd(i,s+5)*.25])}
-{const all=trees.concat(sando),cg=new THREE.IcosahedronGeometry(1,1),tg=new THREE.CylinderGeometry(.18,.3,1,6),cm=new THREE.MeshStandardMaterial({roughness:.9,flatShading:true}),
+{const all=trees.concat(sando).filter(([x,z])=>H(x,z)>SEA+.8),cg=new THREE.IcosahedronGeometry(1,1),tg=new THREE.CylinderGeometry(.18,.3,1,6),cm=new THREE.MeshStandardMaterial({roughness:.9,flatShading:true}),
  C=new THREE.InstancedMesh(cg,cm,all.length*2),Tm=new THREE.InstancedMesh(tg,MAT.trunk,all.length),m=new THREE.Matrix4(),q=new THREE.Quaternion(),col=new THREE.Color();
  all.forEach(([x,z,s],i)=>{const y=H(x,z),th=2.2*s;m.compose(new THREE.Vector3(x,y+th/2,z),q,new THREE.Vector3(s,th,s));Tm.setMatrixAt(i,m);
   for(let k=0;k<2;k++){const r=s*(1.7-k*.5);q.setFromEuler(new THREE.Euler(0,rnd(i,k+8)*3,0));m.compose(new THREE.Vector3(x+(rnd(i,k)-.5)*.6*s,y+th+r*.5+k*r*.8,z),q,new THREE.Vector3(r,r*1.05,r));C.setMatrixAt(i*2+k,m);
@@ -226,7 +278,7 @@ const net=[];{const pts=[[23,6],[27,11],[22,12],[28,4],[25,15]];const grp=new TH
 // いつもの街の記録の灯
 const recs=[];for(let i=0;i<7;i++){const a=i/7*6.283,x=12+Math.cos(a)*5,z=27+Math.sin(a)*3.5,r=new THREE.Mesh(new THREE.TorusGeometry(.55,.07,8,32),new THREE.MeshBasicMaterial({color:0xe8cf96,transparent:true}));r.rotation.x=-Math.PI/2;r.position.set(x,H(x,z)+.2,z);S.add(r);recs.push(r)}
 // まだ地図にない場所（霞の向こうの小さな浮島）
-const far=new THREE.Group();{const p=byId("next");far.position.set(p.x,8,p.z);S.add(far);const t=new THREE.Mesh(new THREE.CylinderGeometry(8,1,10,24,4),new THREE.MeshStandardMaterial({color:0x5a5248,flatShading:true,roughness:1}));t.position.y=-5;far.add(t);const top=new THREE.Mesh(new THREE.CylinderGeometry(8,8,.6,24),M(0x56684e));far.add(top);
+const far=new THREE.Group();{const p=byId("next");far.position.set(p.x,SEA+.5,p.z);S.add(far);const t=new THREE.Mesh(new THREE.CylinderGeometry(8,1,10,24,4),new THREE.MeshStandardMaterial({color:0x5a5248,flatShading:true,roughness:1}));t.position.y=-5;far.add(t);const top=new THREE.Mesh(new THREE.CylinderGeometry(8,8,.6,24),M(0x56684e));far.add(top);
  const ring=new THREE.Mesh(new THREE.TorusGeometry(2.2,.12,10,48),MAT.silver);ring.position.y=3;far.add(ring);far.userData.ring=ring;const core=new THREE.Mesh(new THREE.SphereGeometry(.5,16,12),MAT.cyan);core.position.y=3;far.add(core);
  for(let i=0;i<5;i++)mist(p.x+(rnd(i,71)-.5)*20,6+rnd(i,72)*6,p.z+(rnd(i,73)-.5)*14,30,.42);
  const lp=[new THREE.Vector3(47,H(47,-12)+18,-12)];for(let i=1;i<=24;i++){const t=i/24;lp.push(new THREE.Vector3(47+(p.x-47)*t,H(47,-12)+18-7*t+Math.sin(t*Math.PI)*8,-12+(p.z+12)*t))}
@@ -240,13 +292,31 @@ peds(["oldmap","koyomi","carve","kigo","civil","role"],-6,6,2.7,.3);
 {const y=H(-30,-1);cyl(5.6,5.9,.25,MAT.stone,-30,y-.15,-1,40);}
 
 /* ---- 場所の当たり（押すと開く）と、まだ訪ねていない場所の灰の霞 */
-const HIT=[];PL.forEach(p=>{const y=p.far?8:H(p.x,p.z);const o=new THREE.Mesh(new THREE.CylinderGeometry(p.r,p.r,14,20),new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}));o.position.set(p.x,y+5,p.z);o.userData.p=p;S.add(o);HIT.push(o);p.top=new THREE.Vector3(p.x,y+(p.far?7:p.id==="real"?24:p.id==="hall"?11:9),p.z);
- if(!p.far){p.veil=mist(p.x,y+5,p.z,p.r*2.6,.0,0x9aa0a2)}});
+const SP=[
+ {id:"forest",pl:"forest",n:"はじまりの森",u:"/x/02/",x:-33,z:-2,r:10,h:9},
+ {id:"town",pl:"town",n:"はじまりの街",u:"/x/02/?lens=oldmap",x:-6,z:6,r:7,h:6},
+ {id:"hall",pl:"hall",n:"館",u:"https://mitsulab-soil.github.io/museum/",x:-6,z:-25,r:5.5,h:9},
+ {id:"omiya",pl:"real",n:"大宮",u:"/x/09/",x:23,z:-14,r:7,h:10},
+ {id:"kawagoe",pl:"real",n:"川越",u:"/x/12/",x:47,z:-12,r:4.5,h:19},
+ {id:"shibuya",pl:"real",n:"渋谷",u:"/x/14/",x:40,z:6,r:6,h:15},
+ {id:"daily",pl:"daily",n:"いつもの街",u:"/x/39/",x:12,z:27,r:7,h:5}];
+const HIT=[],GLW=[];
+const glowTex=(()=>{const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d"),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,"rgba(255,236,196,1)");g.addColorStop(.35,"rgba(255,220,160,.45)");g.addColorStop(1,"rgba(255,220,160,0)");x.fillStyle=g;x.fillRect(0,0,128,128);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
+SP.forEach(s=>{const y=H(s.x,s.z),hh=s.h+4;const o=new THREE.Mesh(new THREE.CylinderGeometry(s.r,s.r,hh,20),new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}));o.position.set(s.x,y+hh/2-1,s.z);o.userData.s=s;S.add(o);HIT.push(o);
+ s.top=new THREE.Vector3(s.x,y+s.h+2.5,s.z);
+ const g=new THREE.Mesh(new THREE.CircleGeometry(s.r*1.25,40),new THREE.MeshBasicMaterial({map:glowTex,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,color:0xffd9a0}));g.rotation.x=-Math.PI/2;g.position.set(s.x,y+.3,s.z);S.add(g);
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,color:0xffe2b0}));sp.position.set(s.x,y+s.h*.55,s.z);sp.scale.set(s.r*1.8,s.h*1.3,1);S.add(sp);
+ s.g=g;s.sp=sp;s.gv=0;GLW.push(s)});
+PL.forEach(p=>{if(!p.far)return;const o=new THREE.Mesh(new THREE.CylinderGeometry(p.r,p.r,14,20),new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}));o.position.set(p.x,SEA+5,p.z);o.userData.p=p;S.add(o);HIT.push(o);p.top=new THREE.Vector3(p.x,SEA+7.5,p.z)});
+PL.forEach(p=>{if(!p.far){const y=H(p.x,p.z);p.veil=mist(p.x,y+5,p.z,p.r*2.6,.0,0x9aa0a2)}});
+const LB=SP.concat(PL.filter(p=>p.far));
+function glowStep(dt){const near=dist<fitDist()*.62;GLW.forEach((s,i)=>{let w=.05+Math.sin(t*.9+i*1.7)*.03;if(near&&Math.hypot(tgt.x-s.x,tgt.z-s.z)<26)w=.2;if(selS===s)w=.5;if(hov===s)w=.62;s.gv+=(w-s.gv)*Math.min(1,dt*4);s.g.material.opacity=s.gv;s.sp.material.opacity=s.gv*.55})}
 function veils(){PL.forEach(p=>{if(p.veil)p.veil.material.opacity=drawn(p)?0:.5})}veils();
+
 
 /* ---- カメラ（指で回す・寄る） */
 const C0={tx:2,tz:2,az:.12,el:.86};let tgt=new THREE.Vector3(C0.tx,2,C0.tz),az=C0.az,el=C0.el,dist=150,want=null;
-function fitDist(){const a=innerWidth/innerHeight,nar=a<.8,hw=nar?RZ+3:RX+6,f=Math.tan(THREE.MathUtils.degToRad(cam.fov/2));return Math.max(hw/(f*a),(nar?RX:RZ)*1.1/f)*(nar?.9:.92)}
+function fitDist(){const a=innerWidth/innerHeight,nar=a<.8,hw=nar?RZ+3:RX+6,f=Math.tan(THREE.MathUtils.degToRad(cam.fov/2));return Math.max(hw/(f*a),(nar?RX:RZ)*1.1/f)*(nar?1.02:.92)}
 let dMin=30,dMax=260;
 function setCam(){cam.position.set(tgt.x+dist*Math.sin(az)*Math.cos(el),tgt.y+dist*Math.sin(el),tgt.z+dist*Math.cos(az)*Math.cos(el));cam.lookAt(tgt)}
 function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);$("c").style.width=w+"px";$("c").style.height=h+"px";cam.aspect=w/h;cam.fov=narrow()?44:30;cam.updateProjectionMatrix();if(narrow()&&!sel&&!resize.done)az=C0.az-Math.PI/2;resize.done=1;dMax=fitDist()*1.25;if(!want&&!sel)dist=fitDist();}
@@ -259,23 +329,28 @@ function up(e){const wasTap=dn&&dn.mv<6&&pts.size===1;pts.delete(e.pointerId);if
 V.addEventListener("pointerup",up);V.addEventListener("pointercancel",e=>{pts.delete(e.pointerId);dn=null;pinch=null});
 V.addEventListener("wheel",e=>{e.preventDefault();dist=Math.max(dMin,Math.min(dMax,dist*Math.exp(e.deltaY*.001)));want=null},{passive:false});
 const rc=new THREE.Raycaster(),mp=new THREE.Vector2();
-function tap(e){mp.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);rc.setFromCamera(mp,cam);const h=rc.intersectObjects(HIT,false)[0];if(h)open(h.object.userData.p);else if(sel)close()}
+function hitAt(cx,cy){mp.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);rc.setFromCamera(mp,cam);return rc.intersectObjects(HIT,false)[0]}
+function go(s){got["_"+s.pl]=1;save();if(EMB)window.open(s.u,"_blank","noopener");else location.href=s.u}
+function tap(e){const h=hitAt(e.clientX,e.clientY);if(!h){if(sel)close();return}const o=h.object.userData;if(o.s){if(e.pointerType==="mouse"||selS===o.s)go(o.s);else openS(o.s)}else open(o.p)}
+let hov=null,hvT=0;V.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse"||pts.size)return;const n=performance.now();if(n-hvT<70)return;hvT=n;const h=hitAt(e.clientX,e.clientY),s=h&&h.object.userData.s||null;if(s!==hov){hov=s;LB.forEach(q=>q.el.classList.toggle("hov",q===s));V.classList.toggle("pt",!!s)}});
+V.addEventListener("pointerleave",()=>{hov=null;LB.forEach(q=>q.el.classList.remove("hov"));V.classList.remove("pt")});
 
 /* ---- 札（場所の名・アプリの名） */
 const pins=$("pins");
-PL.forEach(p=>{const b=document.createElement("button");b.type="button";b.className="pin"+(p.far?" far":"");b.innerHTML="<i>"+(p.far?"":p.ch)+"</i><b>"+p.n+"</b>";b.addEventListener("click",ev=>{ev.stopPropagation();open(p)});p.el=b;pins.appendChild(b)});
-const APPS=[["museum",-6,8,-25],["yose",3,6,-27],["lab",12,12,-23],["omiya",19,8,-15],["kawagoe",47,19,-12],["shibuya",42,17,3],["network",25,7,10],["map",12,4,27]].map(([k,x,h,z])=>{const a=document.createElement("a");a.className="bld";a.href=T[k][1];a.target="_blank";a.rel="noopener";a.translate=false;a.setAttribute("aria-label",T[k][0]+" をひらく");a.innerHTML="<span>"+k+"</span>";a.addEventListener("click",()=>{got[k]=1;save();veils()});pins.appendChild(a);return{el:a,v:new THREE.Vector3(x,H(x,z)+h,z)}});
+LB.forEach(p=>{const b=document.createElement("button");b.type="button";b.className="pin"+(p.far?" far":"");b.innerHTML="<b>"+p.n+"</b>";b.addEventListener("click",ev=>{ev.stopPropagation();p.far?open(p):openS(p)});b.addEventListener("pointerenter",()=>{hov=p.far?null:p});b.addEventListener("pointerleave",()=>{hov=null});p.el=b;pins.appendChild(b)});
+const APPS=[["yose",3,6,-27],["lab",12,12,-23],["network",25,7,10]].map(([k,x,h,z])=>{const a=document.createElement("a");a.className="bld";a.href=T[k][1];a.target="_blank";a.rel="noopener";a.translate=false;a.setAttribute("aria-label",T[k][0]+" をひらく");a.innerHTML="<span>"+k+"</span>";a.addEventListener("click",()=>{got[k]=1;save();veils()});pins.appendChild(a);return{el:a,v:new THREE.Vector3(x,H(x,z)+h,z)}});
 PEDS.forEach(d=>{const a=document.createElement("a");a.className="bld tool";a.href=T[d.k][1];a.target="_blank";a.rel="noopener";a.translate=false;a.setAttribute("aria-label",T[d.k][0]+" をひらく");a.innerHTML="<span>"+d.k+"</span>";a.addEventListener("click",()=>{got[d.k]=1;save();veils()});pins.appendChild(a);APPS.push({el:a,v:new THREE.Vector3(d.x,d.y+1.9,d.z),tool:1})});
 const pv=new THREE.Vector3();
 function place(el,v,dx){pv.copy(v).project(cam);const on=pv.z<1&&Math.abs(pv.x)<1.1&&Math.abs(pv.y)<1.1;el.style.display=on?"":"none";if(!on)return;const x=(pv.x+1)/2*innerWidth,y=(1-pv.y)/2*innerHeight;el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`;if(dx){const bw=el.offsetWidth/2;el.style.setProperty("--dx",(x-bw<16?16-(x-bw):x+bw>innerWidth-16?(innerWidth-16)-(x+bw):0)+"px")}}
-function labels(){const zoom=dist<fitDist()*.6;PL.forEach(p=>{p.el.classList.toggle("dim",!!sel&&sel!==p&&narrow());place(p.el,p.top,1)});APPS.forEach(a=>{const near=sel&&Math.hypot(a.v.x-sel.x,a.v.z-sel.z)<sel.r+4;a.el.classList.toggle("hide",sel?!near:!zoom);place(a.el,a.v,0)})}
+function labels(){const zoom=dist<fitDist()*.6;LB.forEach(p=>{p.el.classList.toggle("dim",!!sel&&(p.far?sel!==p:sel.id!==p.pl)&&narrow());place(p.el,p.top,1)});place(ISL,narrow()?ISV2:ISV,0);APPS.forEach(a=>{const near=sel&&Math.hypot(a.v.x-sel.x,a.v.z-sel.z)<sel.r+4;a.el.classList.toggle("hide",sel?!near:!zoom);place(a.el,a.v,0)})}
 
 /* ---- カードと持ち物 */
-const card=$("card"),sayT=$("sayT");let sel=null;const say=t=>{sayT.textContent=t};
-function open(p){sel=p;PL.forEach(q=>q.el.classList.toggle("on",q===p));$("cCh").textContent=p.ch;$("cH").textContent=p.n;$("cP").textContent=p.p;
+const card=$("card"),sayT=$("sayT");let sel=null,selS=null;const ISL=$("isle"),ISV=new THREE.Vector3(-6,SEA+.6,-58),ISV2=new THREE.Vector3(92,SEA+.6,4);const say=t=>{sayT.textContent=t};
+function openS(s){open(byId(s.pl));flyTo(s);selS=s;LB.forEach(q=>q.el.classList.toggle("on",q===s));$("cH").textContent=s.n;$("cHint").textContent=matchMedia("(hover:hover)").matches?"光っている所を押すと、ひらく":"光っている所を、もう一度押すと、ひらく"}
+function open(p){sel=p;selS=null;LB.forEach(q=>q.el.classList.toggle("on",q===p));$("cHint").textContent="";$("cCh").textContent=p.ch;$("cH").textContent=p.n;$("cP").textContent=p.p;
  const go=$("cGo");go.innerHTML="";p.t.forEach(k=>{const a=document.createElement("a");a.href=T[k][1];a.target="_blank";a.rel="noopener";a.translate=false;a.textContent=T[k][0];if(got[k])a.className="got";a.addEventListener("click",()=>{got[k]=1;save();a.className="got";renderBag();veils()});go.appendChild(a)});
  go.style.display=p.t.length?"":"none";card.classList.add("show");document.body.classList.add("open");say(p.q);flyTo(p);if(!p.t.length&&!p.far){got["_"+p.id]=1;save()}}
-function close(){card.classList.remove("show");document.body.classList.remove("open");sel=null;PL.forEach(q=>q.el.classList.remove("on"));flyTo(null)}
+function close(){card.classList.remove("show");document.body.classList.remove("open");sel=null;selS=null;LB.forEach(q=>q.el.classList.remove("on"));flyTo(null)}
 card.querySelector(".x").addEventListener("click",close);
 const bag=$("bag"),bB=$("bBag");
 function renderBag(){let h="<h3>受けとった記録</h3><ul>";PL.forEach(p=>{if(p.far)return;h+='<li class="'+(drawn(p)?"":"no")+'"><a href="#" data-p="'+p.id+'">'+p.n+"<span>"+(drawn(p)?"霞が晴れた":"霞の中")+"</span></a></li>"});h+="</ul>";
@@ -312,13 +387,13 @@ function aoiStep(dt){if(!AM)return;const p=AM.pos;let wx=p.x*AS,wz=p.z*AS;
 
 /* ---- まわす */
 resize();addEventListener("resize",()=>{clearTimeout(resize.t);resize.t=setTimeout(resize,100)});
-const clk=new THREE.Clock();let t=0;
-function loop(){const dt=Math.min(.05,clk.getDelta());t+=dt;
+const clk=new THREE.Clock();let t=0,acc=0;
+function loop(){requestAnimationFrame(loop);acc+=clk.getDelta();if(MOB&&acc<1/30-.003)return;const dt=Math.min(.05,acc);acc=0;t+=dt;
  if(want){const k=Math.min(1,(performance.now()-want.t0)/900),e=1-Math.pow(1-k,3);tgt.lerpVectors(want.f.t,want.t,e);dist=want.f.d+(want.d-want.f.d)*e;if(k>=1)want=null}
  else if(!dn&&!sel&&!RM)az+=dt*.012;
- setCam();S.fog.near=dist*.9;S.fog.far=dist*2.4+60;
+ setCam();S.fog.near=dist*.9;S.fog.far=dist*2.4+60;WU.fogNear.value=S.fog.near;WU.fogFar.value=S.fog.far;WU.t.value=RM?0:t;seaLife(dt);glowStep(dt);
  if(!RM){mists.forEach((m,i)=>{m.position.x+=Math.sin(t*.05+i)*.004});net.forEach((n,i)=>n.material.color.setHSL(.5,.7,.62+Math.sin(t*2+i)*.12));recs.forEach((r,i)=>{const s=1+((t*.4+i/7)%1)*.8;r.scale.set(s,s,s);r.material.opacity=1-((t*.4+i/7)%1)});far.userData.ring.rotation.x=t*.4;far.userData.ring.rotation.y=t*.25;PEDS.forEach((d,i)=>{if(d.obj){d.obj.rotation.y=t*.4+i;d.obj.position.y=d.y+.9+Math.sin(t*1.2+i)*.12}})}
- aoiStep(dt);R.render(S,cam);labels();requestAnimationFrame(loop)}
+ aoiStep(dt);R.render(S,cam);labels()}
 loop();window.__qw={S,cam,R,aoi:()=>AM&&{x:AM.pos.x*AS,z:AM.pos.z*AS},look:(x,z,d)=>{want=null;tgt.set(x,H(x,z),z);dist=d}};
 </script>
 </body>
