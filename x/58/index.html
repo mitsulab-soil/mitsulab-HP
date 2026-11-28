@@ -113,15 +113,23 @@ const rnd=(i,j)=>{const s=Math.sin(i*127.1+j*311.7)*43758.5453;return s-Math.flo
 const vn=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);let fx=x-i,fy=y-j;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);const a=rnd(i,j),b=rnd(i+1,j),c=rnd(i,j+1),d=rnd(i+1,j+1);return a+(b-a)*fx+(c-a)*fy+(a-b-c+d)*fx*fy};
 const fbm=(x,y)=>{let v=0,a=.5,f=1;for(let k=0;k<4;k++){v+=a*vn(x*f,y*f);f*=2.03;a*=.5}return v};
 const RX=58,RZ=42;
-const FLAT={forest:3.2,town:2.4,hall:4.6,real:2.2,daily:1.9};
+const FLAT={forest:3.2,town:2.4,hall:6.2,real:2.2,daily:1.9};
+const XF=[[39,-27,10,4.8],[22,-15,9,2.6],[-22,26,8,1.05]];
+const RV=[[-11,-17],[-14,-8],[-17,1],[-18,10],[-20,18],[-22,25],[-27,33],[-30,40]];
+function riverD(x,z){let b=1e9;for(let i=0;i<RV.length-1;i++){const [ax,az]=RV[i],[bx,bz]=RV[i+1],dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz)));b=Math.min(b,Math.hypot(x-ax-dx*t,z-az-dz*t))}return b}
+const RM2=(x,z)=>{const v=Math.max(0,Math.min(1,(-z-5)/13))*(1-Math.max(0,Math.min(1,(x+46)/-8)));return v*v*(3-2*v)};
+const RIDGE=(x,z)=>{const n=1-Math.abs(fbm(x/10+7,z/10+2)*2-1);return n*n*n*1.5};
 const SEA=.7,dA=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b)),bump=(a,c,w,k)=>k*Math.exp(-(dA(a,c)**2)/w);
 function CR(a){return 1.07+.1*Math.sin(3*a+.6)+.07*Math.sin(5*a+2.1)+.06*Math.sin(2*a+1.3)+.03*Math.sin(11*a+.3)+(fbm(Math.cos(a)*2.4+5,Math.sin(a)*2.4+5)-.5)*.14
  -bump(a,-2.35,.018,.26)-bump(a,2.3,.012,.22)-bump(a,.72,.006,.12)+bump(a,-1.02,.03,.12)+bump(a,-.72,.05,.32)+bump(a,3.0,.05,.12)+bump(a,1.75,.02,.05)}
 function LU(x,z){const ex=x/RX,ez=z/RZ;return Math.hypot(ex,ez)/CR(Math.atan2(ez,ex))}
 function H(x,z){let h=1.6+fbm(x/14+3,z/14)*3.4+5.5*Math.exp(-((x+21)**2+(z+21)**2)/80)+3.6*Math.exp(-((x-22)**2+(z+33)**2)/55)+2.2*Math.exp(-((x+44)**2+(z-14)**2)/40);
+ const rk=RM2(x,z);h+=rk*(2.5+RIDGE(x,z)*9+fbm(x/5,z/5)*2.5);
  for(const p of PL){if(p.far)continue;const d=Math.hypot(x-p.x,z-p.z),w=Math.max(0,Math.min(1,(p.r*1.15-d)/(p.r*.55)));h+=(FLAT[p.id]-h)*w*w*(3-2*w)}
+ for(const f of XF){const d=Math.hypot(x-f[0],z-f[1]),w=Math.max(0,Math.min(1,(f[2]*1.15-d)/(f[2]*.55)));h+=(f[3]-h)*w*w*(3-2*w)}
+ {const rv=riverD(x,z);h-=1.3*Math.exp(-rv*rv/2.5)}
  const sd=Math.hypot(x-38,z-11);if(sd<6)h-=(6-sd)/6*.9;   // 渋谷＝谷
- const u=LU(x,z);if(u>.86){const k=Math.min(1,(u-.86)/.2),q=k*k*(3-2*k);h=h*(1-q)+(SEA-.5-Math.min(9,Math.max(0,u-1.0)*28))*q}
+ const u=LU(x,z),cs=.86+rk*.06,cw=.2-rk*.13;if(u>cs){const k=Math.min(1,(u-cs)/cw),q=k*k*(3-2*k);h=h*(1-q)+(SEA-.5-Math.min(9,Math.max(0,u-1.0)*28))*q}
  return h}
 const S=new THREE.Scene();S.background=new THREE.Color(0x2a5560);S.fog=new THREE.Fog(0x2a5560,150,330);
 const narrow=()=>innerWidth/innerHeight<.8;
@@ -138,14 +146,14 @@ const triG=(()=>{const s=new THREE.Shape();s.moveTo(-.5,0);s.lineTo(.5,0);s.line
 const roof=(w,h,d,m,x,y,z,ry=0,par=S)=>{const o=new THREE.Mesh(triG,m);o.scale.set(w,h*2,d);o.position.set(x,y,z);o.rotation.y=ry;o.castShadow=true;par.add(o);return o};
 
 /* 島の上面 */
-const SAND=new THREE.Color(0xd6c79c),BED=new THREE.Color(0x24504f);
+const SAND=new THREE.Color(0xd6c79c),BED=new THREE.Color(0x24504f),WET=new THREE.Color(0x8f8263),ROCK=new THREE.Color(0x7a7266),ROCK2=new THREE.Color(0xa59e92),MUD=new THREE.Color(0x5d5a44),MARSH=new THREE.Color(0x4f6340);
 {const g=new THREE.PlaneGeometry(200,160,MOB?150:200,MOB?120:160);g.rotateX(-Math.PI/2);const P=g.attributes.position,C=new Float32Array(P.count*3),c=new THREE.Color();
  const ZC={forest:new THREE.Color(0x3a4a2c),town:new THREE.Color(0xa59a82),hall:new THREE.Color(0x9a9586),real:new THREE.Color(0x66767a),daily:new THREE.Color(0x7f8762)};
  for(let i=0;i<P.count;i++){let x=P.getX(i),z=P.getZ(i);
-  const y=H(x,z);P.setXYZ(i,x,y,z);c.setRGB(.33,.45,.29).lerp(new THREE.Color(0x6e7d4f),fbm(x/6,z/6)*.8);
+  const y=H(x,z);P.setXYZ(i,x,y,z);c.setRGB(.33,.45,.29).lerp(new THREE.Color(0x6e7d4f),fbm(x/6,z/6)*.8);{const rk=RM2(x,z)*Math.max(0,Math.min(1,(y-4)/3));if(rk>0)c.lerp(ROCK.clone().lerp(ROCK2,Math.max(0,Math.min(1,(y-9)/8))),Math.min(1,rk*1.2)*(.7+fbm(x/3,z/3)*.4));const rv=riverD(x,z);if(rv<2.6)c.lerp(MUD,.55*(1-rv/2.6));const wd=Math.hypot((x+22)/1.3,z-26);if(wd<9)c.lerp(MARSH,.7*(1-wd/9))}
   for(const p of PL){if(p.far)continue;const d=Math.hypot(x-p.x,z-p.z);const w=Math.max(0,Math.min(1,(p.r*1.1-d)/(p.r*.5)));const zc=ZC[p.id].clone();if(p.id==="town"||p.id==="hall")zc.multiplyScalar(((Math.floor(x*.55)+Math.floor(z*.55))&1)?1.22:.8);else if(p.id==="forest")zc.lerp(new THREE.Color(0x4a3a26),fbm(x/2,z/2)*.6);else if(p.id==="real")zc.lerp(new THREE.Color(0xd8d1bf),.35+rnd(Math.floor(x*1.5),Math.floor(z*1.5))*.55);c.lerp(zc,w)}
-  if(y<SEA+1.1){const k=Math.max(0,Math.min(1,(SEA+1.1-y)/1.1));c.lerp(SAND,k*k*.95)}if(y<SEA){c.copy(SAND).lerp(BED,Math.min(1,(SEA-y)/4))}C.set([c.r,c.g,c.b],i*3)}
- g.setAttribute("color",new THREE.BufferAttribute(C,3));g.computeVertexNormals();const o=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95}));o.receiveShadow=true;S.add(o);}
+  if(y>=SEA&&y<SEA+.5)c.lerp(WET,.6*(1-(y-SEA)/.5));if(y<SEA+1.1){const k=Math.max(0,Math.min(1,(SEA+1.1-y)/1.1));c.lerp(SAND,k*k*.95)}if(y<SEA){c.copy(SAND).lerp(BED,Math.min(1,(SEA-y)/4))}C.set([c.r,c.g,c.b],i*3)}
+ g.setAttribute("color",new THREE.BufferAttribute(C,3));g.computeVertexNormals();const o=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95,flatShading:true}));o.receiveShadow=true;S.add(o);}
 /* 海（波・光・岸の泡）と、船・鯨・魚 */
 const MASK=(()=>{const N=MOB?128:192,d=new Uint8Array(N*N*4);for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=-100+i/(N-1)*200,z=-80+j/(N-1)*160,h=H(x,z);d[(j*N+i)*4]=Math.max(0,Math.min(255,(h-SEA+6)/8*255));d[(j*N+i)*4+3]=255}const tx=new THREE.DataTexture(d,N,N);tx.magFilter=tx.minFilter=THREE.LinearFilter;tx.needsUpdate=true;return tx})();
 const WU={t:{value:0},m:{value:MASK},sd:{value:sun.position.clone().normalize()},fogNear:{value:150},fogFar:{value:330}};
@@ -159,7 +167,7 @@ void main(){vec2 uv=vec2((wp.x+100.)/200.,(wp.z+80.)/160.);float ins=step(0.,uv.
  vec3 n=normalize(vec3(-g.x,1.,-g.y)),V=normalize(cameraPosition-wp);float fr=pow(1.-max(dot(n,V),0.),3.);
  vec3 col=mix(vec3(.38,.68,.64),vec3(.07,.25,.31),smoothstep(0.,1.,dep));col=mix(col,vec3(.6,.76,.79),fr*.55);
  vec3 R=reflect(-V,n);col+=vec3(1.,.93,.8)*pow(max(dot(R,sd),0.),70.)*.55;
- float fo=ins*smoothstep(.16,.0,dep)*(.5+.5*sin(dep*60.-t*1.3+sin(p.x*.2)*2.));col=mix(col,vec3(.93,.96,.94),fo*.55);
+ float fo=ins*smoothstep(.16,.0,dep)*(.5+.5*sin(dep*60.-t*1.3+sin(p.x*.2)*2.));fo+=ins*smoothstep(.04,.0,dep)*(.55+.45*sin(t*.55+1.4));col=mix(col,vec3(.93,.96,.94),min(1.,fo)*.6);
  float a=mix(.5,.93,smoothstep(0.,.55,dep));float fd=length(cameraPosition-wp),ff=smoothstep(fogNear,fogFar,fd);
  col=mix(col,vec3(42.,85.,96.)/255.,ff);gl_FragColor=vec4(col,mix(a,1.,ff));}`}));
 water.rotation.x=-Math.PI/2;water.position.y=SEA;water.renderOrder=2;S.add(water);
@@ -184,7 +192,7 @@ const boats=[],whales=[],fish=[];
  const SC=[[-.6,1.06],[2.0,1.07],[-1.4,1.1]];for(let i=0;i<N;i++)fish.push({s:SC[i%3],o:[(rnd(i,81)-.5)*5,(rnd(i,82)-.5)*3,rnd(i,83)*6.28]});fish.F=F}
 const _m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_e=new THREE.Euler(),_v=new THREE.Vector3(),_s=new THREE.Vector3(1,1,1);
 function ring(a,rr){const c=CR(a)*rr;return[Math.cos(a)*RX*c,Math.sin(a)*RZ*c]}
-function seaLife(dt){if(RM)dt=0;
+function seaLife(dt){if(RM)dt=0;water.position.y=SEA+(RM?0:Math.sin(t*.55)*.11);if(LH.beam)LH.beam.rotation.y=t*.5;
  boats.forEach(o=>{o.a+=o.sp*dt*6;const [x,z]=ring(o.a,o.rr),[x2,z2]=ring(o.a+Math.sign(o.sp)*.01,o.rr);o.b.position.set(x,SEA+.05+Math.sin(t*1.1+o.i)*.07,z);o.b.rotation.set(Math.sin(t*.9+o.i)*.05,Math.atan2(-(z2-z),x2-x),Math.sin(t*1.3+o.i)*.04)});
  whales.forEach(o=>{o.a+=o.sp*dt*6;o.ph+=dt*.16;const [x,z]=ring(o.a,o.rr),[x2,z2]=ring(o.a+Math.sign(o.sp)*.01,o.rr),s=Math.sin(o.ph),up=Math.max(0,s);
   o.w.position.set(x,SEA-2.4+up*2.25,z);o.w.rotation.set(0,Math.atan2(-(z2-z),x2-x),-Math.cos(o.ph)*.12*up);o.tl.rotation.z=Math.sin(t*1.1+o.ph)*.25;
@@ -197,10 +205,10 @@ const mists=[];const mist=(x,y,z,s,op,col=0xdbe8e6)=>{const m=new THREE.Sprite(n
 
 /* ---- 道（場所をつなぐ） */
 const roadPts=[];
-function road(ids,w=1.5){const pts=ids.map(a=>typeof a==="string"?new THREE.Vector3(byId(a).x,0,byId(a).z):new THREE.Vector3(a[0],0,a[1]));const cv=new THREE.CatmullRomCurve3(pts),N=Math.ceil(cv.getLength()/1.2),sp=cv.getSpacedPoints(N),pos=[],idx=[];
+function road(ids,w=1.5,col=0xcdbf98,yo=.25){const pts=ids.map(a=>typeof a==="string"?new THREE.Vector3(byId(a).x,0,byId(a).z):new THREE.Vector3(a[0],0,a[1]));const cv=new THREE.CatmullRomCurve3(pts),N=Math.ceil(cv.getLength()/1.2),sp=cv.getSpacedPoints(N),pos=[],idx=[];
  for(let i=0;i<=N;i++){const p=sp[i],q=sp[Math.min(N,i+1)],o=sp[Math.max(0,i-1)],d=q.clone().sub(o).setY(0).normalize(),n=new THREE.Vector3(-d.z,0,d.x).multiplyScalar(w/2);
-  for(const s of [1,-1]){const x=p.x+n.x*s,z=p.z+n.z*s;pos.push(x,H(x,z)+.12,z)}if(i<N)idx.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2)}
- const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();const o=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0xcdbf98,roughness:1,polygonOffset:true,polygonOffsetFactor:-2}));o.receiveShadow=true;S.add(o);
+  for(const s of [1,-1]){const x=p.x+n.x*s,z=p.z+n.z*s;pos.push(x,H(x,z)+yo,z)}if(i<N)idx.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2)}
+ const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();const o=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:col,side:THREE.DoubleSide,roughness:col===0x5e9fa6?.3:1,polygonOffset:true,polygonOffsetFactor:-2}));o.receiveShadow=true;S.add(o);
  return sp.map(p=>p.setY(H(p.x,p.z)))}
 const R1=road(["forest",[-20,5],"town"]),R2=road(["town",[-3,-10],"hall"]),R3=road(["town",[14,3],"real"]),R4=road(["real",[24,18],"daily"]),R5=road(["daily",[0,20],"town"]);
 /* 碧の旅の道すじ（森→街→館→街→実在の街→いつもの街→街→森） */
@@ -209,11 +217,14 @@ const rev=a=>a.slice().reverse();const ROUTE=[["forest",R1],["hall",R2],["town",
 /* ---- 森（大きな木々） */
 const trees=[];
 for(let i=0;i<260;i++){const a=rnd(i,1)*6.283,d=Math.sqrt(rnd(i,2))*17,x=-34+Math.cos(a)*d*1.15,z=-2+Math.sin(a)*d;if(Math.abs(z-(-2+(x+34)*.25))<2.2&&x>-40)continue;if(Math.hypot(x+30,z+1)<8.5)continue;trees.push([x,z,1.1+rnd(i,4)*1.2+(d<8?1:0)])}
+const FOR=trees.splice(0,trees.length).filter(([x,z])=>riverD(x,z)>2.2);for(let i=0;i<(MOB?160:240);i++){const a=rnd(i,91)*6.283,d=Math.sqrt(rnd(i,92))*16,x=-34+Math.cos(a)*d*1.2,z=-2+Math.sin(a)*d;if(Math.hypot(x+30,z+1)<8.5||(Math.abs(z-(-2+(x+34)*.25))<2.2&&x>-40))continue;FOR.push([x,z,.9+rnd(i,93)*1.5])}
 for(let i=0;i<70;i++){const a=rnd(i,21)*6.283,rr=.55+rnd(i,22)*.38,x=Math.cos(a)*RX*rr,z=Math.sin(a)*RZ*rr;if(PL.some(p=>!p.far&&Math.hypot(x-p.x,z-p.z)<p.r+2))continue;trees.push([x,z,.8+rnd(i,23)*.7])}
 [[-38,-8,3.2],[-26,-10,2.8],[-40,5,3]].forEach(a=>trees.push(a));
+{const L2=FOR.filter(([x,z])=>H(x,z)>SEA+.8),C=new THREE.InstancedMesh(new THREE.ConeGeometry(1,1,7),new THREE.MeshStandardMaterial({roughness:.9,flatShading:true}),L2.length*3),Tm=new THREE.InstancedMesh(new THREE.CylinderGeometry(.14,.22,1,5),MAT.trunk,L2.length),m=new THREE.Matrix4(),q=new THREE.Quaternion(),col=new THREE.Color(),V3=(a,b,c)=>new THREE.Vector3(a,b,c);
+ L2.forEach(([x,z,s],i)=>{const y=H(x,z),th=1.1*s;m.compose(V3(x,y+th/2,z),q,V3(s*.9,th,s*.9));Tm.setMatrixAt(i,m);for(let k=0;k<3;k++){const r=s*(1.2-k*.32),hh=s*(2-k*.4);m.compose(V3(x,y+th+k*s*1+hh/2-.25,z),q,V3(r,hh,r));C.setMatrixAt(i*3+k,m);col.setHSL(.29+rnd(i,k+40)*.06,.32+rnd(i,41)*.15,.12+rnd(i,42)*.07+k*.03);C.setColorAt(i*3+k,col)}});C.castShadow=Tm.castShadow=true;C.receiveShadow=true;S.add(C,Tm)}
 /* 氷川参道の並木（二列） */
 const sando=[];for(let i=0;i<14;i++){const t=i/13,x=20+t*9,z=-14+t*2;for(const s of [-1,1])sando.push([x+s*-.7*1.9,z+s*1.9*1.2,.75+rnd(i,s+5)*.25])}
-{const all=trees.concat(sando).filter(([x,z])=>H(x,z)>SEA+.8),cg=new THREE.IcosahedronGeometry(1,1),tg=new THREE.CylinderGeometry(.18,.3,1,6),cm=new THREE.MeshStandardMaterial({roughness:.9,flatShading:true}),
+{const all=trees.concat(sando).filter(([x,z])=>H(x,z)>SEA+.8&&riverD(x,z)>2),cg=new THREE.IcosahedronGeometry(1,1),tg=new THREE.CylinderGeometry(.18,.3,1,6),cm=new THREE.MeshStandardMaterial({roughness:.9,flatShading:true}),
  C=new THREE.InstancedMesh(cg,cm,all.length*2),Tm=new THREE.InstancedMesh(tg,MAT.trunk,all.length),m=new THREE.Matrix4(),q=new THREE.Quaternion(),col=new THREE.Color();
  all.forEach(([x,z,s],i)=>{const y=H(x,z),th=2.2*s;m.compose(new THREE.Vector3(x,y+th/2,z),q,new THREE.Vector3(s,th,s));Tm.setMatrixAt(i,m);
   for(let k=0;k<2;k++){const r=s*(1.7-k*.5);q.setFromEuler(new THREE.Euler(0,rnd(i,k+8)*3,0));m.compose(new THREE.Vector3(x+(rnd(i,k)-.5)*.6*s,y+th+r*.5+k*r*.8,z),q,new THREE.Vector3(r,r*1.05,r));C.setMatrixAt(i*2+k,m);
@@ -284,6 +295,30 @@ const far=new THREE.Group();{const p=byId("next");far.position.set(p.x,SEA+.5,p.
  const lp=[new THREE.Vector3(46,H(46,-24)+18,-24)];for(let i=1;i<=24;i++){const t=i/24;lp.push(new THREE.Vector3(46+(p.x-46)*t,H(46,-24)+18-7*t+Math.sin(t*Math.PI)*8,-24+(p.z+24)*t))}
  const lg=new THREE.BufferGeometry().setFromPoints(lp),ln=new THREE.Line(lg,new THREE.LineDashedMaterial({color:0x9ff0f6,dashSize:1,gapSize:1,transparent:true,opacity:.6}));ln.computeLineDistances();S.add(ln);}
 
+/* ---- 冒険の島：岩・灯台・洞窟・湿地・花・巡る小道 */
+{const N=MOB?110:170,R0=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),new THREE.MeshStandardMaterial({color:0x8a8174,roughness:.95,flatShading:true}),N),m=new THREE.Matrix4(),q=new THREE.Quaternion(),c=new THREE.Color();let n=0;
+ for(let i=0;i<900&&n<N;i++){const x=(rnd(i,201)-.5)*120,z=(rnd(i,202)-.5)*90,y=H(x,z);if(RM2(x,z)<.35||y<SEA+.5||PL.some(p=>!p.far&&Math.hypot(x-p.x,z-p.z)<p.r+5)||XF.some(f=>Math.hypot(x-f[0],z-f[1])<f[2]+3))continue;const s=.5+rnd(i,203)*1.9;q.setFromEuler(new THREE.Euler(rnd(i,204)*3,rnd(i,205)*3,0));m.compose(new THREE.Vector3(x,y+s*.25,z),q,new THREE.Vector3(s,s*.7,s*.9));R0.setMatrixAt(n,m);R0.setColorAt(n,c.setHSL(.08,.08,.38+rnd(i,206)*.15));n++}
+ R0.count=n;R0.castShadow=R0.receiveShadow=true;S.add(R0)}
+// 灯台（北東の岬）
+const LH={};{const a=-1.02,r=CR(a)*.83,x=Math.cos(a)*RX*r,z=Math.sin(a)*RZ*r,y=H(x,z);LH.x=x;LH.z=z;cyl(1.8,2.1,.8,MAT.stoneD,x,y-.2,z,10);
+ for(let k=0;k<4;k++)cyl(.9-k*.1,1-k*.1,1.6,k%2?MAT.red:MAT.white,x,y+.6+k*1.6,z,14);cyl(.75,.75,.9,M(0xfff1c8,{emissive:0xffd890,emissiveIntensity:1.2}),x,y+7,z,12);const cp=new THREE.Mesh(new THREE.ConeGeometry(.95,.9,12),MAT.dark);cp.position.set(x,y+8.35,z);S.add(cp);
+ const bm=new THREE.Mesh(new THREE.ConeGeometry(2.4,22,16,1,true),new THREE.MeshBasicMaterial({color:0xffe6b0,transparent:true,opacity:.07,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));bm.geometry.translate(0,-11,0);bm.rotation.z=Math.PI/2;const bg=new THREE.Group();bg.position.set(x,y+7.45,z);bg.add(bm);S.add(bg);LH.beam=bg}
+// 洞窟の入口（岩の丘の南の斜面）
+{const x=-6,z=-10.5,y=H(x,z);const ar=new THREE.Mesh(new THREE.TorusGeometry(1.9,.75,6,10,Math.PI),new THREE.MeshStandardMaterial({color:0x6f675c,roughness:1,flatShading:true}));ar.position.set(x,y-.2,z);ar.rotation.y=.35;ar.castShadow=true;S.add(ar);
+ const hole=new THREE.Mesh(new THREE.CircleGeometry(1.9,16,0,Math.PI),new THREE.MeshBasicMaterial({color:0x0c0b0a}));hole.position.set(x-.12,y-.2,z-.3);hole.rotation.y=.35;S.add(hole);
+ const ln=new THREE.Mesh(new THREE.SphereGeometry(.14,8,6),MAT.glow);ln.position.set(x+2.1,y+1.2,z+.9);S.add(ln)}
+// 湿地（池と葦）
+{const W0=[-22,26];[[0,0,3.4,1],[4.6,2.2,1.6,2]].forEach(([dx,dz,r,sd])=>{const sh=new THREE.Shape();for(let k=0;k<=18;k++){const a=k/18*6.283,rr=r*(.7+.5*fbm(Math.cos(a)*1.6+sd*3,Math.sin(a)*1.6+sd));k?sh.lineTo(Math.cos(a)*rr*1.3,Math.sin(a)*rr*.8):sh.moveTo(Math.cos(a)*rr*1.3,Math.sin(a)*rr*.8)}const o=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshStandardMaterial({color:0x3f6f70,roughness:.25,metalness:.2}));o.rotation.x=-Math.PI/2;o.position.set(W0[0]+dx,H(W0[0]+dx,W0[1]+dz)+.08,W0[1]+dz);S.add(o)});
+ const N=MOB?140:220,RD=new THREE.InstancedMesh(new THREE.CylinderGeometry(.03,.05,1,4),new THREE.MeshStandardMaterial({color:0x9a9a5c,roughness:.9}),N),m=new THREE.Matrix4(),q=new THREE.Quaternion();
+ for(let i=0;i<N;i++){const a=rnd(i,301)*6.283,r=2+rnd(i,302)*6.5,x=W0[0]+Math.cos(a)*r*1.3,z=W0[1]+Math.sin(a)*r,h=.8+rnd(i,303)*1;q.setFromEuler(new THREE.Euler((rnd(i,304)-.5)*.3,0,(rnd(i,305)-.5)*.3));m.compose(new THREE.Vector3(x,H(x,z)+h/2,z),q,new THREE.Vector3(1,h,1));RD.setMatrixAt(i,m)}S.add(RD)}
+// 草原の花
+{const N=MOB?160:260,FL=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.13,0),new THREE.MeshBasicMaterial({color:0xffffff}),N),m=new THREE.Matrix4(),q=new THREE.Quaternion(),c=new THREE.Color(),cols=[0xf3e7b0,0xe9b7c4,0xc7d4f0,0xfafafa];let n=0;
+ for(let i=0;i<1200&&n<N;i++){const x=-14+rnd(i,401)*24,z=14+rnd(i,402)*16,y=H(x,z);if(y<SEA+.8||Math.hypot(x-12,z-27)<9||Math.hypot(x+6,z-6)<8)continue;m.compose(new THREE.Vector3(x,y+.12,z),q,new THREE.Vector3(1,1,1));FL.setMatrixAt(n,m);FL.setColorAt(n,c.set(cols[n%4]));n++}FL.count=n;S.add(FL)}
+// 島を巡る小道
+{const lp=[];for(let i=0;i<=36;i++){const a=i/36*6.283-2.8,r=CR(a)*(RM2(Math.cos(a)*RX,Math.sin(a)*RZ)>.4?.68:.78);lp.push([Math.cos(a)*RX*r,Math.sin(a)*RZ*r])}road(lp,1.1,0xf0e6c8,.35)}
+// 川
+road(RV,2,0x5e9fa6,.55);
+
 /* ---- 道具の台（重い 3D は遅れて読む） */
 const PEDS=[];
 function peds(ids,cx,cz,rad,a0){ids.forEach((k,i)=>{const a=a0+i/ids.length*6.283,x=cx+Math.cos(a)*rad,z=cz+Math.sin(a)*rad,y=H(x,z);cyl(.7,.85,1.1,cx<-20?MAT.trunk:MAT.stone,x,y-.1,z,16);const rg=cyl(.78,.78,.12,MAT.brass,x,y+.95,z,24);PEDS.push({k,x,y:y+1.15,z,obj:null})})}
@@ -316,7 +351,7 @@ function veils(){PL.forEach(p=>{if(p.veil)p.veil.material.opacity=drawn(p)?0:.5}
 
 /* ---- カメラ（指で回す・寄る） */
 const C0={tx:2,tz:2,az:.12,el:.86};let tgt=new THREE.Vector3(C0.tx,2,C0.tz),az=C0.az,el=C0.el,dist=150,want=null;
-function fitDist(){const a=innerWidth/innerHeight,nar=a<.8,hw=nar?RZ+3:RX+6,f=Math.tan(THREE.MathUtils.degToRad(cam.fov/2));return Math.max(hw/(f*a),(nar?RX:RZ)*1.1/f)*(nar?.9:1.04)}
+function fitDist(){const a=innerWidth/innerHeight,nar=a<.8,hw=nar?RZ+3:RX+6,f=Math.tan(THREE.MathUtils.degToRad(cam.fov/2));return Math.max(hw/(f*a),(nar?RX:RZ)*1.1/f)*(nar?.98:1.04)}
 let dMin=30,dMax=260;
 function setCam(){cam.position.set(tgt.x+dist*Math.sin(az)*Math.cos(el),tgt.y+dist*Math.sin(el),tgt.z+dist*Math.cos(az)*Math.cos(el));cam.lookAt(tgt)}
 function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);$("c").style.width=w+"px";$("c").style.height=h+"px";cam.aspect=w/h;cam.fov=narrow()?44:30;cam.updateProjectionMatrix();if(narrow()&&!sel&&!resize.done)az=C0.az-Math.PI/2;resize.done=1;dMax=fitDist()*1.25;if(!want&&!sel)dist=fitDist();}
@@ -345,7 +380,7 @@ function place(el,v,dx){pv.copy(v).project(cam);const on=pv.z<1&&Math.abs(pv.x)<
 function labels(){const zoom=dist<fitDist()*.6;LB.forEach(p=>{p.el.classList.toggle("dim",!!sel&&(p.far?sel!==p:sel.id!==p.pl)&&narrow());place(p.el,p.top,1)});place(ISL,narrow()?ISV2:ISV,0);APPS.forEach(a=>{const near=sel&&Math.hypot(a.v.x-sel.x,a.v.z-sel.z)<sel.r+4;a.el.classList.toggle("hide",sel?!near:!zoom);place(a.el,a.v,0)})}
 
 /* ---- カードと持ち物 */
-const card=$("card"),sayT=$("sayT");let sel=null,selS=null;const ISL=$("isle"),ISV=new THREE.Vector3(-6,SEA+.6,-58),ISV2=new THREE.Vector3(92,SEA+.6,4);const say=t=>{sayT.textContent=t};
+const card=$("card"),sayT=$("sayT");let sel=null,selS=null;const ISL=$("isle"),ISV=new THREE.Vector3(-6,SEA+.6,-66),ISV2=new THREE.Vector3(120,SEA+.6,2);const say=t=>{sayT.textContent=t};
 function openS(s){open(byId(s.pl));flyTo(s);selS=s;LB.forEach(q=>q.el.classList.toggle("on",q===s));$("cH").textContent=s.n;$("cHint").textContent=matchMedia("(hover:hover)").matches?"光っている所を押すと、ひらく":"光っている所を、もう一度押すと、ひらく"}
 function open(p){sel=p;selS=null;LB.forEach(q=>q.el.classList.toggle("on",q===p));$("cHint").textContent="";$("cCh").textContent=p.ch;$("cH").textContent=p.n;$("cP").textContent=p.p;
  const go=$("cGo");go.innerHTML="";p.t.forEach(k=>{const a=document.createElement("a");a.href=T[k][1];a.target="_blank";a.rel="noopener";a.translate=false;a.textContent=T[k][0];if(got[k])a.className="got";a.addEventListener("click",()=>{got[k]=1;save();a.className="got";renderBag();veils()});go.appendChild(a)});
