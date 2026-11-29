@@ -15,6 +15,7 @@
 #tool small{opacity:.7;font-size:11px;margin-right:6px}
 #tools{position:fixed;z-index:31;left:max(16px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top,0px) + 112px);display:none;grid-template-columns:1fr 1fr;gap:6px;width:min(360px,calc(100vw - 32px));padding:10px;box-sizing:border-box;border-radius:16px;background:rgba(6,20,24,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 #tools.on{display:grid}
+body.qfr-open #sub,body.qfr-open .qu-grp{opacity:0;pointer-events:none;transition:opacity .2s}
 #tools button{min-height:52px;padding:6px 10px;border:1px solid rgba(170,226,236,.3);border-radius:12px;background:transparent;color:#eef6f4;font:500 14px "Shippori Mincho","Hiragino Mincho ProN",serif;text-align:left;cursor:pointer}
 #tools button small{display:block;opacity:.65;font-size:10.5px;line-height:1.4}
 #tools button[aria-checked=true]{background:rgba(155,220,240,.2);border-color:rgba(190,236,246,.85)}
@@ -74,7 +75,7 @@
     b.onclick = function () { open(false); use(t); };
     box.appendChild(b);
   });
-  function open(o) { box.classList.toggle('on', o); btn.setAttribute('aria-expanded', String(o)); }
+  function open(o) { document.body.classList.toggle('qfr-open', o); box.classList.toggle('on', o); btn.setAttribute('aria-expanded', String(o)); }
   btn.onclick = function () { open(!box.classList.contains('on')); };
   add0.call(window, 'pointerdown', function (e) { if (box.classList.contains('on') && !box.contains(e.target) && !btn.contains(e.target)) open(false); }, true);
   add0.call(window, 'keydown', function (e) { if (e.key === 'Escape') open(false); });
