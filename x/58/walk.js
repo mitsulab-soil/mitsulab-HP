@@ -31,7 +31,7 @@ body.walk #wHud,body.walk #wExit{display:block}
 #wTags span{position:absolute;left:0;top:0;transform:translate(-50%,-100%);color:#fff6e2;font:500 12.5px "Shippori Mincho",serif;letter-spacing:.2em;text-shadow:0 1px 8px rgba(0,20,28,1);white-space:nowrap;will-change:transform}
 #wTags span small{display:block;text-align:center;font-size:9px;letter-spacing:.38em;opacity:.7;margin-top:2px;font-family:ui-sans-serif,system-ui}#wTags span.d{color:#bff4ff;font-family:ui-monospace,Menlo,monospace;letter-spacing:.12em;font-size:11.5px}
 #wVeil{position:fixed;inset:0;z-index:8;pointer-events:none;opacity:0;background:repeating-linear-gradient(0deg,rgba(150,235,255,.10) 0 1px,transparent 1px 4px);mix-blend-mode:screen;transition:opacity .6s}
-@media (max-width:767px){#wCard{bottom:calc(env(safe-area-inset-bottom,0px) + 86px)}#wHud{top:calc(env(safe-area-inset-top,0px) + 54px);max-width:calc(100vw - 32px);font-size:12.5px}}
+@media (max-width:767px){#wCard{bottom:calc(env(safe-area-inset-bottom,0px) + 86px)}#wHud{top:calc(env(safe-area-inset-top,0px) + 64px);max-width:calc(100vw - 32px);font-size:12.5px}}
 @media (prefers-reduced-motion:reduce){#wCard{transition:none}}`;
 document.head.appendChild(css);
 const hud = Object.assign(document.createElement("div"), { id: "wHud" }); hud.setAttribute("aria-live", "polite");
@@ -234,11 +234,11 @@ const ARR = ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"];
 
 /* 名前の札 */
 const TG = SP.map(s => { const e = document.createElement("span"); e.textContent = s.n; if (right(s.x, s.z)) e.className = "d"; tags.appendChild(e); return { s, e } });
-const pierTag = [pierA, pierB].map(p => { const e = document.createElement("span"); e.innerHTML = (p === pierA ? I1.n : I2.n) + "の船着場<small>" + (p === pierA ? I1.en : I2.en) + " PIER</small>"; tags.appendChild(e); return { p, e } });
+const pierTag = [pierA, pierB].map(p => { const e = document.createElement("span"); e.innerHTML = (p === pierA ? I1.n : I2.n) + "の船着場<small>" + (p === pierA ? I1.en : I2.en) + " PIER・近づくと船が出ます</small>"; tags.appendChild(e); return { p, e } });
 const pv = new THREE.Vector3();
 function tagStep() {
-  if (!tags.isConnected) return;
-  const put = (e, x, y, z, max) => { pv.set(x, y, z); const d = Math.hypot(x - W.x, z - W.z); pv.project(cam); if (pv.z > 1 || d > max || Math.abs(pv.x) > 1.1 || Math.abs(pv.y) > 1.1) { e.style.display = "none"; return } e.style.display = ""; e.style.transform = `translate(${((pv.x + 1) / 2 * innerWidth).toFixed(1)}px,${((1 - pv.y) / 2 * innerHeight).toFixed(1)}px) translate(-50%,-100%)`; e.style.opacity = Math.max(.25, 1 - d / max).toFixed(2); };
+  if (!tags.isConnected) return; const cr = card.classList.contains("on") ? card.getBoundingClientRect() : null;
+  const put = (e, x, y, z, max) => { pv.set(x, y, z); const d = Math.hypot(x - W.x, z - W.z); pv.project(cam); if (pv.z > 1 || d > max || Math.abs(pv.x) > 1.1 || Math.abs(pv.y) > 1.1) { e.style.display = "none"; return } e.style.display = ""; e.style.transform = `translate(${((pv.x + 1) / 2 * innerWidth).toFixed(1)}px,${((1 - pv.y) / 2 * innerHeight).toFixed(1)}px) translate(-50%,-100%)`; e.style.opacity = Math.max(.25, 1 - d / max).toFixed(2); if (cr) { const sy = (1 - pv.y) / 2 * innerHeight; if (sy > cr.top - 40) e.style.display = "none"; } };
   TG.forEach(({ s, e }) => { if (!tags.contains(e)) tags.appendChild(e); put(e, s.x, HN(s.x, s.z) + Math.min(s.h, 7) + 2, s.z, 70) });
   pierTag.forEach(({ p, e }) => { if (!tags.contains(e)) tags.appendChild(e); put(e, p.x, SEA + 2.6, p.z, 45) });
 }
