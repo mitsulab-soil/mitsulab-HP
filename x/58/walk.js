@@ -21,7 +21,7 @@ body.walk #pins,body.walk #isle2,body.walk #hint,body.walk #zoom,body.walk #card
 #wHud b{font-weight:500;color:#ffe2a8;margin-right:6px}#wHud i{font-style:normal;display:inline-block;margin-left:8px;color:#bfeef6;transition:transform .2s}
 body.walk #wHud,body.walk #wExit{display:block}
 #wExit{position:fixed;right:16px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:31;display:none;min-height:44px;padding:0 14px;border:0;background:none;color:#e8e4da;font:13px "Shippori Mincho",serif;text-shadow:0 1px 8px rgba(0,20,28,.95);cursor:pointer}
-#wCard{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);transform:translate(-50%,12px);z-index:32;width:min(460px,calc(100vw - 32px));box-sizing:border-box;padding:16px 18px 14px;color:#f3efe4;font:500 14px/1.75 "Shippori Mincho","Hiragino Mincho ProN",serif;text-shadow:0 1px 10px rgba(0,16,22,1),0 0 2px rgba(0,16,22,.9);opacity:0;pointer-events:none;transition:opacity .4s,transform .4s}
+#wCard{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);transform:translate(-50%,12px);z-index:32;width:min(460px,calc(100vw - 32px));box-sizing:border-box;padding:16px 18px 14px;color:#f3efe4;font:500 14px/1.75 "Shippori Mincho","Hiragino Mincho ProN",serif;text-shadow:0 1px 10px rgba(0,16,22,1),0 0 2px rgba(0,16,22,.9);opacity:0;pointer-events:none;transition:opacity .4s,transform .4s}
 #wCard.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 #wCard h3{margin:0 0 4px;font-size:17px;font-weight:500;letter-spacing:.12em}#wCard p{margin:0 0 8px}#wCard small{display:block;opacity:.75;font-size:11.5px}
 #wCard .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
@@ -31,7 +31,7 @@ body.walk #wHud,body.walk #wExit{display:block}
 #wTags span{position:absolute;left:0;top:0;transform:translate(-50%,-100%);color:#fff6e2;font:500 12.5px "Shippori Mincho",serif;letter-spacing:.2em;text-shadow:0 1px 8px rgba(0,20,28,1);white-space:nowrap;will-change:transform}
 #wTags span small{display:block;text-align:center;font-size:9px;letter-spacing:.38em;opacity:.7;margin-top:2px;font-family:ui-sans-serif,system-ui}#wTags span.d{color:#bff4ff;font-family:ui-monospace,Menlo,monospace;letter-spacing:.12em;font-size:11.5px}
 #wVeil{position:fixed;inset:0;z-index:8;pointer-events:none;opacity:0;background:repeating-linear-gradient(0deg,rgba(150,235,255,.10) 0 1px,transparent 1px 4px);mix-blend-mode:screen;transition:opacity .6s}
-@media (max-width:767px){#wCard{bottom:calc(env(safe-area-inset-bottom,0px) + 86px)}#wHud{top:calc(env(safe-area-inset-top,0px) + 76px);max-width:calc(100vw - 32px);font-size:12.5px}}
+@media (max-width:767px){#wCard{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}#wHud{top:calc(env(safe-area-inset-top,0px) + 76px);max-width:calc(100vw - 32px);font-size:12.5px}}
 @media (prefers-reduced-motion:reduce){#wCard{transition:none}}`;
 document.head.appendChild(css);
 const hud = Object.assign(document.createElement("div"), { id: "wHud" }); hud.setAttribute("aria-live", "polite");
@@ -137,6 +137,35 @@ const me = new THREE.Group();
   const head = new THREE.Mesh(new THREE.SphereGeometry(.2, 16, 12), new THREE.MeshStandardMaterial({ color: 0xf1dcc8, roughness: .7 })); head.position.y = 1.45; me.add(head);
   const hair = new THREE.Mesh(new THREE.SphereGeometry(.22, 16, 12, 0, Math.PI * 2, 0, Math.PI * .62), new THREE.MeshStandardMaterial({ color: 0x1f6f73, roughness: .6 })); hair.position.y = 1.47; hair.rotation.x = .25; me.add(hair);
   me.traverse(o => { if (o.isMesh) o.castShadow = true }); me.visible = false; S.add(me); }
+/* ---- 目の高さで歩く場所（森と町） */
+const ZONES = [{ id: "forest", x: -34, z: -2, r: 15 }, { id: "town", x: -6, z: 6, r: 11 }];
+
+/* ---- 碧はいつも隣を歩く（言葉は画面の下に小さな字幕で） */
+const aoi = me.clone(true); aoi.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); } }); aoi.scale.setScalar(.96); aoi.visible = false; S.add(aoi);
+aoi.children[3] && aoi.children[3].material.color.set(0x37b8b0);
+const sub = Object.assign(document.createElement("p"), { id: "wSub" }); sub.setAttribute("aria-live", "polite"); document.body.appendChild(sub);
+css.textContent += `#wSub{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 78px);z-index:29;margin:0;width:min(520px,calc(100vw - 32px));text-align:center;color:#f4f0e6;font:600 13px/1.6 "Shippori Mincho",serif;text-shadow:0 1px 3px #000,0 0 12px rgba(0,10,14,.95);opacity:0;transition:opacity .5s;pointer-events:none}#wSub.on{opacity:1}body.walk #wSub{display:block}`;
+let subT = 0; function aoiSay(t, ms = 6000) { sub.textContent = "碧：" + t; sub.classList.add("on"); clearTimeout(subT); subT = setTimeout(() => sub.classList.remove("on"), ms); }
+const LINES = { forest: "森に入りました。目を閉じて、鳥の声はいくつ聞こえますか。", town: "町に入りました。通りの名前は、何を覚えているでしょう。", beach: "波の音。寄せるときと返すときで、音は同じですか。" };
+let lastZone = "";
+function stepAoi(dt, t, fx, fz) {
+  aoi.visible = W.on && !W.crossing;
+  const rx = Math.cos(W.yaw), rz = -Math.sin(W.yaw), tx = W.x + rx * 1.0 + fx * 2.2, tz = W.z + rz * 1.0 + fz * 2.2;
+  aoi.position.x += (tx - aoi.position.x) * Math.min(1, dt * 3); aoi.position.z += (tz - aoi.position.z) * Math.min(1, dt * 3);
+  aoi.position.y = groundY(aoi.position.x, aoi.position.z) + (W.dest && !RM ? Math.abs(Math.sin(t * 7 + 1)) * .05 : 0); aoi.rotation.y = W.yaw;
+  const z = ZONES.find(z => Math.hypot(W.x - z.x, W.z - z.z) < z.r * .8) || (Math.hypot(W.x + 8, W.z - 35) < 8 ? { id: "beach" } : null);
+  const id = z ? z.id : ""; if (id && id !== lastZone) aoiSay(LINES[id]); lastZone = id;
+}
+
+/* ---- 道具はいつも手元に（画面の下の帯。選ぶとその場で働く。はじまりの森の道具と同じ部品を読む） */
+const TOOLS = [["none", "道具なし"], ["sight-bee", "ミツバチの目"], ["hear-bat", "コウモリの耳"], ["magnet-field", "地磁気"], ["m-frame", "切り分け直す"]];
+const strip = Object.assign(document.createElement("nav"), { id: "wTools" }); strip.setAttribute("aria-label", "道具");
+css.textContent += `#wTools{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 30px);z-index:31;display:none;gap:4px;max-width:calc(100vw - 80px);overflow-x:auto;scrollbar-width:none}#wTools::-webkit-scrollbar{display:none}body.walk #wTools{display:flex}#wTools button{flex:0 0 auto;min-height:44px;padding:0 10px;border:0;border-bottom:1px solid transparent;background:none;color:#efe9dc;font:600 13px "Shippori Mincho",serif;text-shadow:0 1px 3px #000,0 0 10px rgba(0,10,14,.95);cursor:pointer;white-space:nowrap}#wTools button[aria-pressed=true]{color:#ffe2a8;border-bottom-color:#ffe2a8}@media (max-width:767px){#wTools{bottom:calc(env(safe-area-inset-bottom,0px) + 74px);max-width:calc(100vw - 24px)}#wTools button{font-size:12px;padding:0 7px}#wSub{bottom:calc(env(safe-area-inset-bottom,0px) + 120px)}}`;
+let qlensP = null;
+function qlens() { if (qlensP) return qlensP; window.__um = { renderer: R, camera: cam, scene: S }; return qlensP = new Promise((ok, ng) => { const sc = document.createElement("script"); sc.src = "/x/02/qlens/qlens.js?v=34"; sc.onload = () => { QLens.setBase("/x/02/qlens/"); ok(); }; sc.onerror = ng; document.head.appendChild(sc); }); }
+TOOLS.forEach(([id, n]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = n; b.dataset.id = id; b.setAttribute("aria-pressed", String(id === "none")); b.onclick = () => { strip.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); qlens().then(() => QLens.use(id, { renderer: R, camera: cam, scene: S })).catch(e => console.warn("tool", id, e)); }; strip.appendChild(b); });
+document.body.appendChild(strip);
+
 /* ---- 歩く */
 const W = { on: false, x: 0, z: 0, y: 0, yaw: 0, pitch: -.05, dest: null, crossing: null, armed: true, pending: null, near: null, keys: {} };
 window.__walk = W; W.piers = [pierA, pierB];
@@ -275,9 +304,11 @@ W.step = function (dt, t) {
   }
   const moving = !!(W.dest || W.crossing), bob = moving && !RM ? Math.abs(Math.sin(t * 7)) * .06 : 0;
   me.position.set(W.x, W.y + bob, W.z); me.rotation.y = W.yaw;
-  const back = MOB ? 12.5 : 11, up = (MOB ? 18 : 15) - W.pitch * 8, fx2 = -Math.sin(W.yaw), fz2 = -Math.cos(W.yaw);
+  const zn = 1;   /* 2026-11-30 本人：歩くときはどこでも目の高さ。引いた目線は上からの地図だけ */
+  W.zn = (W.zn ?? zn) + (zn - (W.zn ?? zn)) * Math.min(1, dt * 1.6);   /* 森と町は目の高さ、広い所と移るときは少し引く */
+  const back = -.15, up = 1.55, fx2 = -Math.sin(W.yaw), fz2 = -Math.cos(W.yaw); me.visible = false;
   let cx = W.x - fx2 * back, cz = W.z - fz2 * back, cy = W.y + up; cy = Math.max(cy, (HN(cx, cz) || 0) + 1.2, SEA + 1.2);
-  cam.position.set(cx, cy, cz); cam.lookAt(W.x + fx2 * 4, W.y + .8 + W.pitch * 4, W.z + fz2 * 4);
+  cam.position.set(cx, cy, cz); cam.lookAt(W.x + fx2 * 12, W.y + 1.55 + W.pitch * 12, W.z + fz2 * 12); stepAoi(dt, t, fx2, fz2);
   if (ring.visible) { ringT += dt; ring.material.opacity = .5 + Math.sin(ringT * 4) * .3 }
   if (!RM) { scanT = (scanT + dt * .08) % 1; const r = 2 + scanT * 52; scan.scale.set(r, r, 1); scan.material.opacity = .45 * (1 - scanT); marks.forEach(m => { if (m.g.userData.spin) m.g.userData.spin.rotation.y = t * .8; m.gl.material.opacity = .55 + Math.sin(t * 2 + m.i) * .25 }) }
   veil.style.opacity = W.crossing ? veil.style.opacity : (right(W.x, W.z) ? ".12" : "0");
