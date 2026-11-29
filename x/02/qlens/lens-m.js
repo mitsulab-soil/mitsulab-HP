@@ -201,9 +201,18 @@
     'm-oldmap': { own: OLDMAP },
     'm-role': { app: 'role' }
   };
+  /* 顔を上げる問い（2026-11-29）：切り分け方を一つ試したあと、同じ枠で現実の景色を切り直してもらう */
+  var LOOK = {
+    'm-carve': '外の景色を、いま選んだ区切りで見て。同じ緑の中に、名前を分けたくなる色はいくつありますか。',
+    'm-civil': '外の道で、雨の水が流れていく向きを、溝や縁石の線から一つ読んでみて。',
+    'm-kigo': '外に出て、いまの季語に当てはまる物を一つだけ探して。見つからなければ、その代わりになる物を。',
+    'm-koyomi': '外の木や空で、この五日のあいだに変わったものはありますか。七十二候は、およそ五日ごとに名が替わります。',
+    'm-oldmap': '外で、地図にすると一本の線になる物を探して。道、川、塀、電線。',
+    'm-role': 'いま借りた立場の目で、外の木を一本見て。ふだんなら見ない所は、どこでしたか。'
+  };
   Object.keys(TOOLS).forEach(function (id) {
     QLens.define({ id: id, make: function () {
-      var T = TOOLS[id], r = null, alive = true;
+      var T = TOOLS[id], r = null, alive = true, cancel = null;
       return {
         apply: function (ctx) {
           var p = T.own ? script('m/mcam.js?v=3').then(function () { return T.own; }) : capture(T.app).then(function (c) {
@@ -212,9 +221,9 @@
             if (T.app === 'kigo') o.onTap = function (m) { document.getElementById('sub') && document.getElementById('sub').dispatchEvent(new MouseEvent('click')); };
             return o;
           });
-          p.then(function (C) { if (!alive) return; r = runner(C); r.apply(ctx); window.__qlensMId = id; }).catch(function (e) { console.warn('lens-m', id, e); });
+          p.then(function (C) { if (!alive) return; r = runner(C); r.apply(ctx); window.__qlensMId = id; if (QLens.lookAfter) cancel = QLens.lookAfter(25000, LOOK[id]); }).catch(function (e) { console.warn('lens-m', id, e); });
         },
-        dispose: function () { alive = false; if (r) r.dispose(); }
+        dispose: function () { alive = false; if (cancel) cancel(); if (r) r.dispose(); }
       };
     } });
   });

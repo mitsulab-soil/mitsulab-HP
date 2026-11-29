@@ -1,9 +1,11 @@
 /* lens-touch.js ── Qualia/touch の手ざわりのレンズ：景色に触れると、短い振動と音が返る（iPhone は音と光の輪）。作品の中で組み立てた模式。 */
 (function () {
   QLens.define({ id: 'touch-ground', make: function () {
-    var cv, ac, fn, ring;
+    var cv, ac, fn, ring, nTap = 0, kind = ['樹皮', '落ち葉', '石', '土'];
     function tap(e) {
       try { navigator.vibrate && navigator.vibrate([14, 30, 10]); } catch (x) { }
+      /* 3 回触れたら、手を画面から本物へ（2026-11-29） */
+      if (++nTap === 3 && QLens.look) setTimeout(function () { QLens.look('画面を置いて、近くの' + kind[Math.floor(Math.random() * kind.length)] + 'に指先で触れてみて。いま返ってきた手ざわりと、どこが違いますか。'); }, 700);
       if (ac) {
         var n = ac.sampleRate * .08, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
         for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);

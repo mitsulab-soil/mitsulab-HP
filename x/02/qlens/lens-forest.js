@@ -2,9 +2,27 @@
    sight そのものの切りかえ（window.__um.setLens）を呼ぶだけ。森の外の道具では何もしない。 */
 (function () {
   QLens.define({ id: 'forest-hachi', make: function () {
+    var btn, th;
     return {
-      apply: function () { var U = window.__um; if (U && U.setLens) U.setLens('hachi'); },
-      dispose: function () { var U = window.__um; if (U && U.setLens && U.lens === 'hachi') U.setLens('hito', true); }
+      apply: function () { var U = window.__um; if (U && U.setLens) U.setLens('hachi');
+        /* 残す（2026-11-29）：いまの景色をミツバチの目のまま一枚だけ手元に残し、実物の花へ目を向ける問いを置く。端末の外へは送らない */
+        btn = document.createElement('button'); btn.type = 'button'; btn.textContent = '◎ この目で残す';
+        btn.style.cssText = 'position:fixed;right:16px;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:30;min-height:44px;padding:0 16px;border:1px solid rgba(170,226,236,.5);border-radius:22px;background:rgba(6,24,28,.55);color:#eef5f2;font:500 13px "Shippori Mincho","Hiragino Mincho ProN",serif;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)';
+        btn.onclick = function () { var U = window.__um; if (!U || !U.renderer) return; var cv = U.renderer.domElement;
+          var w = 360, h = Math.round(w * cv.height / cv.width) || 240, o = document.createElement('canvas'); o.width = w; o.height = h; var x = o.getContext('2d');
+          var f = getComputedStyle(cv).filter; if (f && f !== 'none' && 'filter' in x) x.filter = f;
+          /* 次の一こまで、描いたすぐあとの画を写す（最後の描画＝画面に出る画） */
+          var R = U.renderer, r0 = R.render; R.render = function () { r0.apply(R, arguments); try { x.drawImage(cv, 0, 0, w, h); } catch (e) { } };
+          setTimeout(function () { R.render = r0; show(o); }, 120);
+        };
+        function show(o) {
+          if (th) th.remove(); th = document.createElement('img'); th.src = o.toDataURL('image/jpeg', .8); th.alt = 'ミツバチの目で残した景色';
+          th.style.cssText = 'position:fixed;right:16px;top:calc(env(safe-area-inset-top,0px) + 116px);z-index:30;width:min(30vw,160px);height:min(22vw,110px);object-fit:cover;border-radius:8px;border:1px solid rgba(214,192,155,.8);box-shadow:0 4px 18px rgba(0,0,0,.5)';
+          document.body.appendChild(th);
+          QLens.look && QLens.look('残しました。外の花を一つ見て。花びらの根もとが、先と違う色に見える所はありますか。ミツバチには、そこが紫外の的に見える花が多いとされます。');
+        }
+        document.body.appendChild(btn); },
+      dispose: function () { if (btn) btn.remove(); if (th) th.remove(); var U = window.__um; if (U && U.setLens && U.lens === 'hachi') U.setLens('hito', true); }
     };
   } });
 })();
@@ -13,7 +31,7 @@
 (function () {
   var KIND = [[/bark/, '樹皮', 1.0], [/rock/, '石', .7], [/soil/, '土', .45], [/leaf/, '葉', .3], [/hinoki|planks/, '木の板', .5], [/gravel|sand/, '砂利', .85]];
   QLens.define({ id: 'touch-forest', make: function () {
-    var THREE, ray, U, cv, panel, pc, px, lab, ac, on = true, cur = null, lastV = 0, hint, prevPick;
+    var THREE, ray, U, cv, panel, pc, px, lab, ac, on = true, cur = null, lastV = 0, hint, prevPick, asked = false;
     function kindOf(hit) {
       var m = [].concat(hit.object.material)[0] || {}, F = (window.__um && window.__um.FOREST) || {}, src = ['map', 'normalMap', 'roughnessMap', 'aoMap', 'metalnessMap'].map(function (k) { var t = m[k]; return t ? [t.name, t.image && (t.image.currentSrc || t.image.src), t.source && t.source.data && t.source.data.src, t.userData && t.userData.src].join(' ') : ''; }).join(' ');
       if (hit.object === F.ground) src += ' soil';
@@ -78,12 +96,12 @@
       apply: function (c) {
         U = window.__um; if (!U || !U.renderer) return; cv = U.renderer.domElement;
         panel = document.createElement('div'); panel.hidden = true;
-        panel.style.cssText = 'position:fixed;inset:0;z-index:23;background:#0b0f0d;touch-action:none;cursor:crosshair';
+        panel.style.cssText = 'position:fixed;inset:0;z-index:40;background:#0b0f0d;touch-action:none;cursor:crosshair';
         pc = document.createElement('canvas'); pc.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
         lab = document.createElement('p'); lab.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 92px);margin:0;padding:6px 14px;border-radius:16px;background:rgba(6,16,18,.62);color:#eef5f2;font:500 14px/1.5 "Shippori Mincho",serif;white-space:nowrap;pointer-events:none';
         var back = document.createElement('button'); back.type = 'button'; back.textContent = '森へ戻る';
         back.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 96px);min-height:44px;padding:0 20px;border:1px solid rgba(170,226,236,.5);border-radius:22px;background:rgba(6,20,22,.62);color:#e9f6f5;font:500 14px "Shippori Mincho",serif';
-        back.onclick = function (e) { e.stopPropagation(); panel.style.transform = 'scale(.08)'; panel.style.opacity = 0; setTimeout(function () { panel.hidden = true; }, 500); };
+        back.onclick = function (e) { e.stopPropagation(); if (!asked && cur && QLens.look) { asked = true; var nm = cur.k.name || '面'; setTimeout(function () { QLens.look('画面を置いて、近くの本物の' + nm + 'に指先で触れてみて。いまの振動と、どこが違いますか。冷たさ、湿り、重さ。'); }, 600); } panel.style.transform = 'scale(.08)'; panel.style.opacity = 0; setTimeout(function () { panel.hidden = true; }, 500); };
         panel.appendChild(pc); panel.appendChild(lab); panel.appendChild(back); document.body.appendChild(panel);
         function size() { var d = Math.min(devicePixelRatio || 1, 2); pc.width = Math.round(innerWidth * d); pc.height = Math.round(innerHeight * d); if (cur && !panel.hidden) paint(0, 0); }
         size(); addEventListener('resize', size); px = pc.getContext('2d', { willReadFrequently: true });

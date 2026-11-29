@@ -35,12 +35,12 @@
     if (!tool) return Promise.resolve();
     if (loading[tool]) return loading[tool];
     return loading[tool] = new Promise(function (ok, ng) {
-      var s = document.createElement('script'); s.src = base + 'lens-' + tool + '.js?v=21'; s.onload = ok; s.onerror = ng; document.head.appendChild(s);
+      var s = document.createElement('script'); s.src = base + 'lens-' + tool + '.js?v=22'; s.onload = ok; s.onerror = ng; document.head.appendChild(s);
     });
   }
   function use(id, ctx) {
     var it = LIST.filter(function (x) { return x.id === id; })[0] || LIST[0];
-    if (cur) { try { cur.dispose(); } catch (e) { } cur = null; }
+    if (cur) { try { cur.dispose(); } catch (e) { } cur = null; } unlook();
     curId = it.id;
     if (it.id === 'none') return Promise.resolve(null);
     return load(it.tool).then(function () {
@@ -75,5 +75,22 @@
     document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest(o.menu || '#q3Menu, #qgBar [data-k=menu]')) { put(); setTimeout(put, 0); setTimeout(put, 120); } }, true);
     return { box: box };
   }
-  g.QLens = { list: LIST, define: define, use: use, mountE: mountE, current: function () { return curId; }, base: function () { return base; }, setBase: function (b) { base = b; } };
+  /* 顔を上げる（2026-11-29）：画面を暗く沈め、短い問いを一つ置き、振動で知らせる。目は現実の景色へ。押すか 9 秒で戻る */
+  var lookEl = null, lookT = 0;
+  function buzz(p) { try { var ua = navigator.userActivation; if (navigator.vibrate && (!ua || ua.hasBeenActive)) navigator.vibrate(p); } catch (e) { } }
+  function look(text, o) {
+    o = o || {};
+    if (!document.getElementById('qlookCss')) { var st = document.createElement('style'); st.id = 'qlookCss'; st.textContent = '.qlook{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:0 16px;background:rgba(4,10,12,.72);opacity:0;transition:opacity .8s;cursor:pointer}.qlook.on{opacity:1}.qlook p{margin:0;max-width:30em;text-align:center;font:500 17px/1.9 "Shippori Mincho","Hiragino Mincho ProN",serif;color:#eef5f2;text-shadow:0 1px 8px #000;letter-spacing:.04em}.qlook small{display:block;margin-top:14px;font-size:11px;opacity:.6;letter-spacing:.12em}@media (max-width:767px){.qlook p{font-size:15.5px}}@media (prefers-reduced-motion:reduce){.qlook{transition:none}}'; document.head.appendChild(st); }
+    unlook();
+    lookEl = document.createElement('div'); lookEl.className = 'qlook'; lookEl.setAttribute('role', 'status');
+    lookEl.innerHTML = '<p></p>'; lookEl.firstChild.textContent = text; var sm = document.createElement('small'); sm.textContent = o.hint || '画面から顔を上げて ・ 押すと戻る'; lookEl.firstChild.appendChild(sm);
+    lookEl.addEventListener('click', unlook); document.body.appendChild(lookEl);
+    requestAnimationFrame(function () { lookEl && lookEl.classList.add('on'); });
+    buzz(o.buzz || [20, 80, 20]);
+    lookT = setTimeout(unlook, o.ms || 9000);
+  }
+  function unlook() { clearTimeout(lookT); if (lookEl) { var e = lookEl; lookEl = null; e.classList.remove('on'); setTimeout(function () { e.remove(); }, 800); } }
+  /* 一つのレンズで、ms たったら一度だけ問いを置く（レンズを替えたら取り消す） */
+  function lookAfter(ms, text, o) { var id = curId, t = setTimeout(function () { if (curId === id) look(text, o); }, ms); return function () { clearTimeout(t); }; }
+  g.QLens = { buzz: buzz, look: look, unlook: unlook, lookAfter: lookAfter, list: LIST, define: define, use: use, mountE: mountE, current: function () { return curId; }, base: function () { return base; }, setBase: function (b) { base = b; } };
 })(window);
