@@ -11,10 +11,11 @@
 <link rel="preload" href="kit/rei.webp" as="image">
 <link rel="stylesheet" href="kit/mcam.css?v=3">
 <style>
-#tool{position:fixed;z-index:30;left:max(16px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top,0px) + 62px);min-height:44px;padding:0 16px;border:1px solid rgba(170,226,236,.45);border-radius:22px;background:rgba(6,24,28,.5);color:#eef6f4;font:500 14px "Shippori Mincho","Hiragino Mincho ProN",serif;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);cursor:pointer}
+#tool{position:fixed;z-index:30;left:max(8px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top,0px) + 58px);min-height:44px;padding:0 8px;border:0;background:none;color:#fff3da;text-shadow:0 1px 8px rgba(0,16,22,.95);font:500 18px "Shippori Mincho","Hiragino Mincho ProN",serif;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);cursor:pointer}
 #tool small{opacity:.7;font-size:11px;margin-right:6px}
 #tools{position:fixed;z-index:31;left:max(16px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top,0px) + 112px);display:none;grid-template-columns:1fr 1fr;gap:6px;width:min(360px,calc(100vw - 32px));padding:10px;box-sizing:border-box;border-radius:16px;background:rgba(6,20,24,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 #tools.on{display:grid}
+#sub .nx{display:inline-flex;align-items:center;min-height:44px;padding:0 10px}
 body.qfr-open #sub,body.qfr-open .qu-grp{opacity:0;pointer-events:none;transition:opacity .2s}
 #tools button{min-height:52px;padding:6px 10px;border:1px solid rgba(170,226,236,.3);border-radius:12px;background:transparent;color:#eef6f4;font:500 14px "Shippori Mincho","Hiragino Mincho ProN",serif;text-align:left;cursor:pointer}
 #tools button small{display:block;opacity:.65;font-size:10.5px;line-height:1.4}
