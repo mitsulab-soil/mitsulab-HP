@@ -122,6 +122,7 @@ const brass = new THREE.MeshStandardMaterial({ color: 0x9a7a44, roughness: .55, 
   for (const [rx, rz] of [[0, 0], [Math.PI / 2, 0], [Math.PI / 2, .41], [0, Math.PI / 2]]) { const r = add(new THREE.Mesh(new THREE.TorusGeometry(.32, .008, 8, 64), brass), 0, 1.45, 0, arm); r.rotation.set(rx, 0, rz); }
   add(new THREE.Mesh(new THREE.SphereGeometry(.05, 16, 12), brass), 0, 1.45, 0, arm);
 }
+const FRAME_BEE = [];
 { // 壁の額：昔の観測図（その場で線を描いた図。実在の図の写しではない）
   const frameM = new THREE.MeshStandardMaterial({ color: 0x6a4f2a, roughness: .6, metalness: .5 });
   const drawings = [
@@ -129,7 +130,7 @@ const brass = new THREE.MeshStandardMaterial({ color: 0x9a7a44, roughness: .55, 
     (g, w, h) => { g.strokeStyle = "#3b2f22"; g.lineWidth = 1.5; g.beginPath(); g.arc(w / 2, h / 2, w * .4, 0, 7); g.stroke(); for (let i = 1; i < 4; i++) { g.beginPath(); g.arc(w / 2, h / 2, w * .1 * i, 0, 7); g.stroke(); } for (let i = 0; i < 12; i++) { g.beginPath(); g.moveTo(w / 2, h / 2); g.lineTo(w / 2 + Math.cos(i / 12 * 6.28) * w * .4, h / 2 + Math.sin(i / 12 * 6.28) * w * .4); g.stroke(); } g.fillStyle = "#3b2f22"; for (let i = 0; i < 80; i++) { const a = rnd() * 6.28, r = rnd() * w * .38; g.beginPath(); g.arc(w / 2 + Math.cos(a) * r, h / 2 + Math.sin(a) * r, .8 + rnd() * 2.2, 0, 7); g.fill(); } },
     (g, w, h) => { g.strokeStyle = "#3b2f22"; g.lineWidth = 2; const cx = w / 2, cy = h / 2; g.beginPath(); g.ellipse(cx, cy + 10, 14, 50, 0, 0, 7); g.stroke(); g.beginPath(); g.ellipse(cx, cy - 50, 12, 12, 0, 0, 7); g.stroke(); for (const s of [-1, 1]) { g.beginPath(); g.ellipse(cx + s * 70, cy - 20, 66, 34, s * .3, 0, 7); g.stroke(); g.beginPath(); g.ellipse(cx + s * 56, cy + 34, 46, 24, -s * .4, 0, 7); g.stroke(); for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(cx + s * 10, cy + k * 20); g.lineTo(cx + s * 40, cy + 40 + k * 22); g.stroke(); } } } ];
   [[-1.6, 3.6, 0], [1.1, 3.9, 1], [7.4, 3.6, 2], [-7.0, 3.8, 1]].forEach(([x, y, k], i) => { const t = canvasTex(256, 320, (g, w, h) => { g.fillStyle = "#cdbf9f"; g.fillRect(0, 0, w, h); for (let j = 0; j < 900; j++) { g.fillStyle = `rgba(110,80,40,${rnd() * .05})`; g.fillRect(rnd() * w, rnd() * h, 3, 3); } drawings[k](g, w, h); });
-    const z = -D + .45, fr = add(new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.3, .05), frameM), x, y, z); add(new THREE.Mesh(new THREE.PlaneGeometry(.9, 1.13), new THREE.MeshStandardMaterial({ map: t, roughness: 1 })), x, y, z + .03); });
+    const z = -D + .45, fr = add(new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.3, .05), frameM), x, y, z); const pic = add(new THREE.Mesh(new THREE.PlaneGeometry(.9, 1.13), new THREE.MeshStandardMaterial({ map: t, roughness: 1 })), x, y, z + .03); if (k === 2) { fr.userData.frameBee = pic.userData.frameBee = 1; FRAME_BEE.push(fr, pic); FRAME_BEE.pic = pic; FRAME_BEE.tex = t; } });
 }
 // いまの層：机の上に薄く光る観測の画面と、空中の細い線の図・床を這う細いケーブル（青白い光は控えめに）
 const FUT = [], _lp = new THREE.Vector3();
@@ -426,6 +427,39 @@ function closeBook() { book.classList.remove("on"); }
 $("#bkX").onclick = closeBook;
 $("#bkN").onclick = e => { const b = e.target.closest("button"); if (b) openBook(+b.dataset.i); };
 
+/* ---------- 額の蜂が抜け出す（2026-11-29 館の芯「絵の中の生き物が額から抜け出し、現実に重なる」）
+   額の線画の蜂が紙から離れ、線のまま部屋を飛んで、花の電場の机の花へ。着くと線が消え、机の模型の蜂へ受け渡す。 */
+const lineBee = (() => { const g = new THREE.Group(), m = new THREE.LineBasicMaterial({ color: 0x3b2f22, transparent: true, opacity: 1 });
+  const ell = (rx, ry, cx, cy, rot = 0) => { const pts = []; for (let i = 0; i <= 40; i++) { const a = i / 40 * Math.PI * 2, x = Math.cos(a) * rx, y = Math.sin(a) * ry; pts.push(new THREE.Vector3(cx + x * Math.cos(rot) - y * Math.sin(rot), cy + x * Math.sin(rot) + y * Math.cos(rot), 0)); } return new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), m); };
+  g.add(ell(.025, .09, 0, -.01), ell(.022, .022, 0, .1));   // 胴と頭（額の図と同じ線）
+  const wings = [-1, 1].map(sd => { const w = new THREE.Group(); w.add(ell(.12, .06, sd * .12, .035, sd * .3), ell(.085, .042, sd * .1, -.06, -sd * .4)); g.add(w); return w; });
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTex(64, 64, (x, w, h) => { const r = x.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "rgba(190,240,250,.55)"); r.addColorStop(1, "rgba(190,240,250,0)"); x.fillStyle = r; x.fillRect(0, 0, w, h); }), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 })); halo.scale.setScalar(.5); g.add(halo);
+  g.userData = { m, wings, halo }; g.visible = false; scene.add(g); return g; })();
+let beeFly = null;
+function frameBeeOut() {
+  if (beeFly) return; const ef = ST.findIndex(s => s.id === "efield"); if (ef < 0) return;
+  const p0 = FRAME_BEE.pic.getWorldPosition(new THREE.Vector3()); p0.z += .04;
+  const p3 = new THREE.Vector3(-5.4, 1.35, 3.4), p1 = p0.clone().add(new THREE.Vector3(-1.2, .6, 2.4)), p2 = new THREE.Vector3(-1, 2.6, 3.2);
+  beeFly = { t0: performance.now(), dur: RM ? 1200 : 7000, c: new THREE.CubicBezierCurve3(p0, p1, p2, p3), ef, handed: 0 };
+  // 紙から蜂の線を消す（あとで戻す）
+  const T = FRAME_BEE.tex, c = T.image, g = c.getContext("2d"); FRAME_BEE.saved = g.getImageData(0, 0, c.width, c.height);
+  g.fillStyle = "#cdbf9f"; g.fillRect(28, 40, c.width - 56, c.height - 80); g.strokeStyle = "rgba(59,47,34,.25)"; g.setLineDash([6, 8]); g.strokeRect(36, 48, c.width - 72, c.height - 96); g.setLineDash([]); T.needsUpdate = true;
+  lineBee.visible = true; lineBee.userData.m.color.set(0x3b2f22); lineBee.userData.m.opacity = 1;
+  say("額の図の蜂が、紙から離れた。線のまま、花のある机へ。", 6500);
+  if (cur < 0 || ST[cur].id !== "efield") { const a = lookAngles(view.pos, p0); fly = { t0: performance.now(), dur: RM ? 1 : 900, p0: view.pos.clone(), p1: view.pos.clone(), y0: view.yaw, y1: view.yaw + Math.atan2(Math.sin(a.yaw - view.yaw), Math.cos(a.yaw - view.yaw)), q0: view.pitch, q1: a.pitch }; }
+}
+tick.push((t, dt) => { if (!beeFly) return; const k = Math.min(1, (performance.now() - beeFly.t0) / beeFly.dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+  const p = beeFly.c.getPoint(e), q = beeFly.c.getPoint(Math.min(1, e + .01)); lineBee.position.copy(p); lineBee.position.y += RM ? 0 : Math.sin(t * 2.2) * .05;
+  lineBee.lookAt(q.x, q.y, q.z); lineBee.rotateY(Math.PI); lineBee.rotateX(-Math.PI / 2 * Math.min(1, k * 6));   // 紙の向きから、飛ぶ向きへ
+  lineBee.userData.wings.forEach((w, i) => { w.rotation.y = (i ? 1 : -1) * Math.sin(t * (RM ? 0 : 9)) * .5; });
+  // 紙の色の線から、部屋の光の線へ（紙を離れたしるし）
+  lineBee.userData.m.color.setRGB(.23 + .4 * Math.min(1, k * 3), .18 + .66 * Math.min(1, k * 3), .13 + .77 * Math.min(1, k * 3));
+  lineBee.scale.setScalar((MOBILE ? 3.2 : 2.6) * (1 - .8 * Math.max(0, (k - .6) / .4)) * Math.min(1, .38 + k * 8));   /* 額の中の大きさから、部屋を飛ぶ見える大きさへ・机では模型の蜂の大きさへ */
+  if (k > .35 && !beeFly.handed) { beeFly.handed = 1; goTo(beeFly.ef); }
+  lineBee.userData.halo.material.opacity = Math.min(1, k * 4) * (k > .85 ? Math.max(0, 1 - (k - .85) / .15) : 1) * .8;
+  if (k > .85) lineBee.userData.m.opacity = Math.max(0, 1 - (k - .85) / .15);
+  if (k >= 1) { lineBee.visible = false; const T = FRAME_BEE.tex; T.image.getContext("2d").putImageData(FRAME_BEE.saved, 0, 0); T.needsUpdate = true; beeFly = null; say("線の蜂は、机の蜂に重なった。「試す」で、花に寄る。", 7000); } });
+
 /* ---------- 字幕 ---------- */
 const sub = $("#sub"); let subT = 0;
 function say(t, ms = 6500) { if (!t) return; sub.textContent = t; sub.classList.remove("gone"); clearTimeout(subT); subT = setTimeout(() => sub.classList.add("gone"), ms); }
@@ -462,6 +496,7 @@ function pick(e) {
   const sh = ST.find(s => s.id === "shelf");
   if (cur >= 0 && ST[cur] === sh) { const h = ray.intersectObjects(sh.books)[0]; if (h) { openBook(h.object.userData.book); return; } }
   let best = -1, bd = 1e9; const hits = ray.intersectObjects(scene.children, true);
+  if (hits[0]?.object.userData.frameBee) { frameBeeOut(); return; }
   if (hits[0]) { const p = hits[0].point; ST.forEach((s, i) => { const d = Math.hypot(p.x - s.c[0], p.z - s.c[1]); if (d < 2.4 && d < bd) { bd = d; best = i; } }); }
   if (best >= 0 && best !== cur) goTo(best);
   else if (best >= 0 && best === cur) goRun();
@@ -474,7 +509,7 @@ function drawer() {
   const s = ST[cur]; const esc = t => t.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   let h = `<h3>この研究室</h3><p>知覚と環世界の研究を、机ごとに試せる研究室。体験は、論文にもとづく模式。</p>`;
   if (s) { h += `<h3>${esc(s.name)}の机</h3><p>${esc(s.note)}</p>`; if (s.src.length) h += `<h3>出典</h3>` + s.src.map(([a, b, u]) => `<p>${esc(a)}　${u ? `<a href="${u}" target="_blank" rel="noopener">${esc(b)}</a>` : esc(b)}</p>`).join(""); }
-  h += `<h3>操作</h3><p>机の名を選ぶか机を押すと、その前へ歩く。ドラッグで見回す。「試す」で動かす。</p><p><a href="../../">mitsulab のトップへ</a></p>`;
+  h += `<h3>操作</h3><p>机の名を選ぶか机を押すと、その前へ歩く。ドラッグで見回す。「試す」で動かす。奥の壁の蜂の額を押すと、絵の蜂が抜け出して机へ飛ぶ。</p><p>額の図は、この研究室のためにその場で描いた線画（実在の図の写しではない）。</p><p><a href="../../">mitsulab のトップへ</a></p>`;
   dr.innerHTML = h;
 }
 drawer();
@@ -508,9 +543,9 @@ function frame() {
   aoi?.tick(dt, camera);
   renderer.render(scene, camera);
   frames++; const now = performance.now(); if (now - fpsT > 1000) { window.__fps = Math.round(frames * 1000 / (now - fpsT)); frames = 0; fpsT = now; }
-  if (!window.__ready) { window.__ready = performance.now(); setTimeout(loadAoi, 400); say("歩いて回る研究室。机の名を選ぶと、その前へ歩く。", 6500); }
+  if (!window.__ready) { window.__ready = performance.now(); setTimeout(loadAoi, 400); say("歩いて回る研究室。机の名を選ぶと、その前へ歩く。", 6500); setTimeout(() => { if (cur < 0 && !beeFly) say("奥の壁の、蜂の額を押してみる。", 6000); }, 7500); }
   requestAnimationFrame(frame);
 }
 camera.position.copy(view.pos); camera.rotation.set(view.pitch, view.yaw, 0, "YXZ");
 requestAnimationFrame(frame);
-window.__lab = { goTo, ST, view, openBook };
+window.__lab = { goTo, ST, view, openBook, frameBeeOut, FRAME_BEE };
