@@ -407,14 +407,14 @@ V.addEventListener("pointerup",up);V.addEventListener("pointercancel",e=>{pts.de
 V.addEventListener("wheel",e=>{if(!e.ctrlKey)return;e.preventDefault();dist=Math.max(dMin,Math.min(dMax,dist*Math.exp(e.deltaY*.001)));want=null},{passive:false});
 const rc=new THREE.Raycaster(),mp=new THREE.Vector2();
 function hitAt(cx,cy){mp.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);rc.setFromCamera(mp,cam);return rc.intersectObjects(HIT,false)[0]}
-function go(s){got["_"+s.pl]=1;save();if(EMB)window.open(s.u,"_blank","noopener");else location.href=s.u}
-function tap(e){const h=hitAt(e.clientX,e.clientY);if(!h){if(sel)close();return}const o=h.object.userData;if(o.s){if(e.pointerType==="mouse"||selS===o.s)go(o.s);else openS(o.s)}else open(o.p)}
+let going=0;function go(s){if(!s.u){openS(s);return}if(going)return;going=1;got["_"+s.pl]=1;save();flyTo({x:s.x,z:s.z,r:-40});const url=new URL(s.u,location.href).href;setTimeout(()=>{try{(EMB?window.top:window).location.href=url}catch(e){location.href=url}},550);setTimeout(()=>{going=0},3000)}
+function tap(e){const h=hitAt(e.clientX,e.clientY);if(!h){if(sel)close();return}const o=h.object.userData;if(o.s)go(o.s);else open(o.p)}
 let hov=null,hvT=0;V.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse"||pts.size)return;const n=performance.now();if(n-hvT<70)return;hvT=n;const h=hitAt(e.clientX,e.clientY),s=h&&h.object.userData.s||null;if(s!==hov){hov=s;LB.forEach(q=>q.el.classList.toggle("hov",q===s));V.classList.toggle("pt",!!s)}});
 V.addEventListener("pointerleave",()=>{hov=null;LB.forEach(q=>q.el.classList.remove("hov"));V.classList.remove("pt")});
 
 /* ---- 札（場所の名・アプリの名） */
 const pins=$("pins");
-LB.forEach(p=>{const b=document.createElement("button");b.type="button";b.className="pin"+(p.far?" far":"");b.innerHTML="<b>"+p.n+"</b>";b.addEventListener("click",ev=>{ev.stopPropagation();p.far?open(p):openS(p)});b.addEventListener("pointerenter",()=>{hov=p.far?null:p});b.addEventListener("pointerleave",()=>{hov=null});p.el=b;pins.appendChild(b)});
+LB.forEach(p=>{const b=document.createElement("button");b.type="button";b.className="pin"+(p.far?" far":"");b.innerHTML="<b>"+p.n+"</b>";b.addEventListener("click",ev=>{ev.stopPropagation();p.far?open(p):p.grp?openS(p):go(p)});b.addEventListener("pointerenter",()=>{hov=p.far?null:p});b.addEventListener("pointerleave",()=>{hov=null});p.el=b;if(p.grp)b.style.pointerEvents="none";pins.appendChild(b)});
 const APPS=[["network",25,7,10]].map(([k,x,h,z])=>{const a=document.createElement("a");a.className="bld";a.href=T[k][1];a.target="_blank";a.rel="noopener";a.translate=false;a.setAttribute("aria-label",T[k][0]+" をひらく");a.innerHTML="<span>"+k+"</span>";a.addEventListener("click",()=>{got[k]=1;save();veils()});pins.appendChild(a);return{el:a,v:new THREE.Vector3(x,H(x,z)+h,z)}});
 PEDS.forEach(d=>{const a=document.createElement("a");a.className="bld tool";a.href=T[d.k][1];a.target="_blank";a.rel="noopener";a.translate=false;a.setAttribute("aria-label",T[d.k][0]+" をひらく");a.innerHTML="<span>"+d.k+"</span>";a.addEventListener("click",()=>{got[d.k]=1;save();veils()});pins.appendChild(a);APPS.push({el:a,v:new THREE.Vector3(d.x,d.y+1.9,d.z),tool:1})});
 const pv=new THREE.Vector3();
@@ -423,7 +423,7 @@ function labels(){const zoom=dist<fitDist()*.6,hz=dist<fitDist()*.72||(sel&&sel.
 
 /* ---- カードと持ち物 */
 const card=$("card"),sayT=$("sayT");let sel=null,selS=null;const ISL=$("isle"),ISV=new THREE.Vector3(-22,SEA+.6,58),ISV2=new THREE.Vector3(-64,SEA+.6,4),IR1=new THREE.Vector3(40+DX,SEA+.6,44),IR2=new THREE.Vector3(34,SEA+.6,4);const say=t=>{};
-function openS(s){open(byId(s.pl));flyTo(s);selS=s;LB.forEach(q=>q.el.classList.toggle("on",q===s));$("cH").textContent=s.n;$("cHint").textContent=matchMedia("(hover:hover)").matches?"光っている所を押すと、ひらく":"光っている所を、もう一度押すと、ひらく"}
+function openS(s){open(byId(s.pl));flyTo(s);selS=s;LB.forEach(q=>q.el.classList.toggle("on",q===s));$("cH").textContent=s.n;$("cHint").textContent=s.grp?"寄ると、寄席・博物館・研究所に分かれる":""}
 function open(p){sel=p;selS=null;LB.forEach(q=>q.el.classList.toggle("on",q===p));$("cHint").textContent="";$("cCh").textContent=p.ch;$("cH").textContent=p.n;$("cP").textContent=p.p;
  const go=$("cGo");go.innerHTML="";p.t.forEach(k=>{const a=document.createElement("a");a.href=T[k][1];a.target="_blank";a.rel="noopener";a.translate=false;a.textContent=T[k][0];if(got[k])a.className="got";a.addEventListener("click",()=>{got[k]=1;save();a.className="got";renderBag();veils()});go.appendChild(a)});
  go.style.display=p.t.length?"":"none";card.classList.add("show");document.body.classList.add("open");say(p.q);flyTo(p);if(!p.t.length&&!p.far){got["_"+p.id]=1;save()}}
@@ -439,7 +439,7 @@ bag.querySelector(".cl").addEventListener("click",()=>{bag.classList.remove("sho
 $("bHome").addEventListener("click",()=>open(byId("forest")));
 addEventListener("keydown",e=>{if(e.key==="Escape"){close();bag.classList.remove("show")}});
 const zm=k=>{want=null;dist=Math.max(dMin,Math.min(dMax,dist*k))};$("zIn").addEventListener("click",()=>zm(.8));$("zOut").addEventListener("click",()=>zm(1.25));
-if(EMB){V.style.touchAction="pan-y";$("tag").target="_top";document.documentElement.classList.add("embed")}
+if(EMB){document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[target=_blank]");if(a)a.target="_top"},true);V.style.touchAction="pan-y";$("tag").target="_top";document.documentElement.classList.add("embed")}
 
 /* ---- 碧（場所から場所へ歩いて旅をする）と道具の 3D は、最初の絵のあとで読む */
 let halo=null,AM=null,aoiG=null,AW=null;const AS=3;   // 碧はデフォルメで少し大きく（場所の中の旅人として見えるように）
