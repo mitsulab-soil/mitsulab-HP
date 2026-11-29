@@ -102,15 +102,15 @@ const $ = id => document.getElementById(id);
 /* 島の名前（2026-11-30 本人）＝夢島（はじまりの森の島）・現島（町の記録の島）。「夢現」を分けた組。ここ一か所で差し替える */
 const ISLE1={n:"夢島",r:"ゆめじま",en:"YUMEJIMA"},ISLE2={n:"現島",r:"うつつじま",en:"UTSUTSUJIMA"};window.ISLE1=ISLE1;window.ISLE2=ISLE2;
 const T={
- frame:["Qualia/frame","/x/63/"],
+ meaning:["Qualia/meaning","/x/63/"],frame:["Qualia/meaning","/x/63/"],
  sight:["Qualia/sight","/x/02/"],hear:["Qualia/hear","/x/48/"],touch:["Qualia/touch","/x/10/"],magnet:["Qualia/magnet","/x/44/"],
  museum:["Qualia/museum","https://mitsulab-soil.github.io/museum/"],yose:["Qualia/yose","https://mitsulab-soil.github.io/aoi-shizen-rakugo/"],
  omiya:["Qualia/omiya","/x/09/"],kawagoe:["Qualia/kawagoe","/x/12/"],shibuya:["Qualia/shibuya","/x/14/"],
  map:["Qualia/map","/x/39/"],lab:["Qualia/lab","/x/61/"],carve:["Qualia/carve","/x/52/"],oldmap:["Qualia/oldmap","/x/53/"],civil:["Qualia/civil","/x/54/"],kigo:["Qualia/kigo","/x/55/"],koyomi:["Qualia/koyomi","/x/56/"],role:["Qualia/role","/x/57/"],network:["Qualia/network","/x/46/"]};
-const BAG=[["感覚をひらく道具",["sight","hear","touch","magnet"]],["世界を切り分け直す道具",["frame"]]];
+const BAG=[["感覚をひらく道具",["sight","hear","touch","magnet"]],["世界を切り分け直す道具",["meaning"]]];
 const PL=[
- {id:"forest",x:-34,z:-2,r:17,ch:"感覚をひらく道具",n:"はじまりの森",p:"目を覚ます森。碧から最初のレンズを受けとる。ミツバチの目で見ると花に蜜のありかの模様が浮かび、コウモリの耳で聴くと夕暮れの空が声で満ちる（どちらも出典で確かめた範囲の模式）。",t:["sight","hear","touch","magnet","frame"],q:"同じ森を、ミツバチはどう見ている？"},
- {id:"town",x:-6,z:6,r:12,ch:"世界を切り分け直す道具",n:"はじまりの町",p:"街の人は、それぞれ別の切り分け方で世界を見ている。色の名・方位・季節・地名・仕事の目。昔の地図を重ねると、道の下に消えた川が見える。",t:["frame","sight","hear","touch","magnet"],q:"この通りを、季節の言葉で切り分けたら？"},
+ {id:"forest",x:-34,z:-2,r:17,ch:"感覚をひらく道具",n:"はじまりの森",p:"目を覚ます森。碧から最初のレンズを受けとる。ミツバチの目で見ると花に蜜のありかの模様が浮かび、コウモリの耳で聴くと夕暮れの空が声で満ちる（どちらも出典で確かめた範囲の模式）。",t:["sight","hear","touch","magnet","meaning"],q:"同じ森を、ミツバチはどう見ている？"},
+ {id:"town",x:-6,z:6,r:12,ch:"世界を切り分け直す道具",n:"はじまりの町",p:"街の人は、それぞれ別の切り分け方で世界を見ている。色の名・方位・季節・地名・仕事の目。昔の地図を重ねると、道の下に消えた川が見える。",t:["meaning","sight","hear","touch","magnet"],q:"この通りを、季節の言葉で切り分けたら？"},
  {id:"hall",x:2,z:-24,r:13,ch:"物語にふれる場所",n:"館と宿",p:"物語にふれる場所。絵の中の生き物が額から抜け出し、目の前の景色に重なる。北斎の燕が、いつもの空を横切る。寄席では景色が噺になり、200 年続く研究所では、受けとり方の記録が積み重なる。",t:["museum","yose","lab"],q:"その景色は、どんな噺になる？"},
  {id:"real",x:32,z:0,r:17,ch:"街を歩く道具",n:"実在の街",p:"手に入れた道具を連れて、本物の場所へ。氷川参道の杜、川越の蔵と時の鐘、谷の街・渋谷。スマホの AR で、目の前の参道や路地に道具が効く。場所どうしは、受けとり方の網でつながっている。",t:["omiya","kawagoe","shibuya","network"],q:"いま見ている路地は、ほかの誰にはどう見える？"},
  {id:"daily",x:12,z:27,r:11,ch:"記録の地図",n:"いつもの街",p:"家の近く、通勤の道。道具はそのまま使える。植え込みの前で、画面を閉じる。まず自分の体で受けとり、それから道具をひらく。受けとった記録が、地図に一つずつ灯る。",t:["map"],q:"画面を閉じたら、何が聞こえる？"},
@@ -393,7 +393,7 @@ peds(["oldmap","koyomi","carve","kigo","civil","role"],-6,6,2.7,.3);
 /* ---- 場所の当たり（押すと開く）と、まだ訪ねていない場所の灰の霞 */
 const SP=[
  {id:"forest",pl:"forest",n:"はじまりの森",u:"/x/02/",x:-33,z:-2,r:10,h:9},
- {id:"town",pl:"town",n:"はじまりの町",u:"/x/02/?lens=frame",x:-6,z:6,r:7,h:6},
+ {id:"town",pl:"town",n:"はじまりの町",u:"/x/02/?lens=meaning",x:-6,z:6,r:7,h:6},
  {id:"hall",pl:"hall",n:"博物館",u:"https://mitsulab-soil.github.io/museum/",x:-6,z:-25,r:5,h:9},
  {id:"yose",pl:"hall",n:"寄席",u:"https://mitsulab-soil.github.io/aoi-shizen-rakugo/",x:3,z:-29,r:4,h:1},
  {id:"lab",pl:"hall",n:"研究所",u:"/x/61/",x:10,z:-21,r:4,h:15},
@@ -452,7 +452,7 @@ function openS(s){open(byId(s.pl));flyTo(s);selS=s;LB.forEach(q=>q.el.classList.
 function open(p){sel=p;selS=null;LB.forEach(q=>q.el.classList.toggle("on",q===p));$("cHint").textContent="";$("cCh").textContent=p.ch;$("cH").textContent=p.n;$("cP").textContent=p.p;
  const go=$("cGo");go.innerHTML="";p.t.forEach(k=>{const a=document.createElement("a");a.href=T[k][1];a.target="_blank";a.rel="noopener";a.translate=false;a.textContent=T[k][0];if(got[k])a.className="got";a.addEventListener("click",()=>{got[k]=1;save();a.className="got";renderBag();veils()});go.appendChild(a)});
  go.style.display=p.t.length?"":"none";card.classList.add("show");document.body.classList.add("open");say(p.q);flyTo(p);if(!p.t.length&&!p.far){got["_"+p.id]=1;save()}}
-let info=0;const DESC={forest:["はじまりの森","目を覚ます森。ミツバチの目やコウモリの耳で、同じ森を別の受けとり方で見て、聴く。","Qualia/sight"],town:["はじまりの町","昔の地図を今の町に重ね、道の下に消えた川をたどる。季節の言葉で通りを切り分け直す。感覚の道具もここで使える。","Qualia/frame"],hall:["博物館","絵の中の生き物が額から抜け出し、目の前の景色に重なる。","Qualia/museum"],yose:["寄席","景色が噺になる。碧の語りで、身近な生き物の受けとり方を聴く。","Qualia/yose"],lab:["研究所","受けとり方の記録が積み重なる研究所。机ごとに、ちがう感じ方を確かめる。","Qualia/lab"],omiya:["大宮","氷川参道の杜を、道具を連れて歩く。目の前の参道に、見えなかった層が重なる。","Qualia/omiya"],kawagoe:["川越","蔵の町並みと時の鐘。裏路地まで歩きながら、町の記録の層にふれる。","Qualia/kawagoe"],shibuya:["渋谷","谷の街・渋谷。ビルの下を流れていた川の記憶を、歩きながらたどる。","Qualia/shibuya"],daily:["いつもの街","家の近く、通勤の道。受けとった記録を、地図に一つずつ灯す。","Qualia/map"],beach:["浜辺","旅のはじまりと終わりの浜。寄せては返す波の音を、まず自分の耳で受けとる。",""]};
+let info=0;const DESC={forest:["はじまりの森","目を覚ます森。ミツバチの目やコウモリの耳で、同じ森を別の受けとり方で見て、聴く。","Qualia/sight"],town:["はじまりの町","昔の地図を今の町に重ね、道の下に消えた川をたどる。季節の言葉で通りを切り分け直す。感覚の道具もここで使える。","Qualia/meaning"],hall:["博物館","絵の中の生き物が額から抜け出し、目の前の景色に重なる。","Qualia/museum"],yose:["寄席","景色が噺になる。碧の語りで、身近な生き物の受けとり方を聴く。","Qualia/yose"],lab:["研究所","受けとり方の記録が積み重なる研究所。机ごとに、ちがう感じ方を確かめる。","Qualia/lab"],omiya:["大宮","氷川参道の杜を、道具を連れて歩く。目の前の参道に、見えなかった層が重なる。","Qualia/omiya"],kawagoe:["川越","蔵の町並みと時の鐘。裏路地まで歩きながら、町の記録の層にふれる。","Qualia/kawagoe"],shibuya:["渋谷","谷の街・渋谷。ビルの下を流れていた川の記憶を、歩きながらたどる。","Qualia/shibuya"],daily:["いつもの街","家の近く、通勤の道。受けとった記録を、地図に一つずつ灯す。","Qualia/map"],beach:["浜辺","旅のはじまりと終わりの浜。寄せては返す波の音を、まず自分の耳で受けとる。",""]};
 function openInfo(s){const d=DESC[s.id];if(!d){openS(s);return}info=1;document.body.classList.add("info");$("cCh").textContent=d[2];$("cH").textContent=d[0];$("cP").textContent=d[1];$("cHint").textContent="";const go2=$("cGo");go2.innerHTML="";if(s.u){const a=document.createElement("a");a.href=s.u;a.textContent="開く";a.className="got";a.addEventListener("click",ev=>{ev.preventDefault();card.classList.remove("show");info=0;document.body.classList.remove("info");go(s)});go2.appendChild(a)}go2.style.display=s.u?"":"none";card.classList.add("show");LB.forEach(q=>q.el.classList.toggle("on",q===s))}
 function close(){if(info){info=0;document.body.classList.remove("info");card.classList.remove("show");LB.forEach(q=>q.el.classList.remove("on"));return}card.classList.remove("show");document.body.classList.remove("open");sel=null;selS=null;LB.forEach(q=>q.el.classList.remove("on"));flyTo(null)}
 card.querySelector(".x").addEventListener("click",close);card.querySelector(".x").setAttribute("aria-label","閉じる");

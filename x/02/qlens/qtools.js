@@ -13,7 +13,7 @@
       { id: 'touch', lens: 'touch-forest', ja: '手ざわり', d: '森の物の手ざわりを指で受けとる。樹皮・苔・石・土・葉を押すと面に寄り、なぞると振動と音が返る。根拠：森の材質の写真の凹凸（模式）。' },
       { id: 'magnet', lens: 'magnet-field', ja: '地磁気', d: '感じない地磁気を景色に重ねる。見ている向きに磁北と線が出る。体ごと向きを変えて確かめる。根拠：国土地理院の磁気図（西へ約 7.5°）。' } ] },   // museum は世界の地図（x/58）の場所へ（2026-11-27 本人）
     { title: '世界を切り分け直す', items: [
-      { id: 'frame', lens: 'm-frame', ja: '切り分け直す', d: '六つの切り分け方を一つの道具で。色と方位・地図・土木の目・季語・暦・立場の目を、左上の札で切りかえる。根拠：色名の研究・道路構造令・国立天文台の暦ほか（≡ に出典）。' },
+      { id: 'meaning', lens: 'm-frame', ja: '切り分け直す', d: '六つの切り分け方を一つの道具で。色と方位・地図・土木の目・季語・暦・立場の目を、左上の札で切りかえる。根拠：色名の研究・道路構造令・国立天文台の暦ほか（≡ に出典）。' },
       { id: 'language', lens: 'language', ja: 'ことば', d: '言語ごとの名前の切り分け方で景色を見直す。青と緑、明るい青と濃い青、蝶と蛾。札で言語を切りかえると、同じ名前の物が同じ色の輪郭でまとまる。根拠：辞書（大辞泉・Larousse）と論文（PNAS 2007）。' } ] }
   ];
   var ALL = []; GROUPS.forEach(function (G) { G.items.forEach(function (it) { ALL.push(it); }); });
@@ -185,9 +185,9 @@
     document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest(o.menu)) { put(); setTimeout(put, 0); setTimeout(put, 120); } }, true);
     /* ?lens=sight など：その道具を選んだ状態で始める */
     var q = (new URLSearchParams(location.search)).get('lens') || '';
-    var M6q = q.replace(/^m-/, ''); if (['carve','oldmap','civil','kigo','koyomi','role'].indexOf(M6q) >= 0) { g.__qframeSub = M6q; q = 'frame'; }
+    var M6q = q.replace(/^m-/, ''); if (['carve','oldmap','civil','kigo','koyomi','role'].indexOf(M6q) >= 0) { g.__qframeSub = M6q; q = 'meaning'; } if (q === 'frame' || q === 'm-frame') q = 'meaning';
     var it = ALL.filter(function (x) { return x.id === q || x.lens === q || 'm-' + x.id === q || (q === 'touch-ground' && x.id === 'touch'); })[0];
     var n = 0; (function w() { var u = g.__um; if (!u || !u.renderer || !u.camera || !g.__muBoot) { if (n++ < 400) setTimeout(w, 100); return; } if (it) pick(it); openDial(false); if (innerWidth < 768 && u.me && u.me.pitch > -.2) u.me.pitch = -.24; })();   /* スマホは目線を少し下げ、碧が帯と札の上に見えるように */   // 帯は出したまま（2026-11-28 本人）
   }
-  g.QTools = { mount: mount, groups: GROUPS, open: function () { openDial(true); }, close: function () { closeDial(); }, pick: function (id) { var M6 = ['carve','oldmap','civil','kigo','koyomi','role']; if (M6.indexOf(id) >= 0) { g.__qframeSub = id; id = 'frame'; } pick(ALL.filter(function (x) { return x.id === id; })[0] || null); }, current: function () { return cur && cur.id; } };
+  g.QTools = { mount: mount, groups: GROUPS, open: function () { openDial(true); }, close: function () { closeDial(); }, pick: function (id) { var M6 = ['carve','oldmap','civil','kigo','koyomi','role']; if (M6.indexOf(id) >= 0) { g.__qframeSub = id; id = 'meaning'; } if (id === 'frame') id = 'meaning'; pick(ALL.filter(function (x) { return x.id === id; })[0] || null); }, current: function () { return cur && cur.id; } };
 })(window);

@@ -178,7 +178,7 @@ const walkable = (x, z) => onPier(x, z) || HN(x, z) > SEA + .3;
 const groundY = (x, z) => onPier(x, z) ? Math.max(HN(x, z), SEA + .88) : HN(x, z);
 
 /* 場所に着く */
-const CH = { forest: [["感覚をひらく道具", "/x/02/"], ["切り分け直す道具", "/x/02/?lens=frame"]], town: [["切り分け直す道具", "/x/02/?lens=frame"], ["感覚をひらく道具", "/x/02/?lens=sight"]] };
+const CH = { forest: [["感覚をひらく道具", "/x/02/"], ["切り分け直す道具", "/x/02/?lens=meaning"]], town: [["切り分け直す道具", "/x/02/?lens=meaning"], ["感覚をひらく道具", "/x/02/?lens=sight"]] };
 function arrive(s) {
   if (!s.u) { say(`<h3>${s.n}</h3><p>寄せては返す波の音を、まず自分の耳で受けとる。</p><small>画面を伏せて、十秒だけ耳をすませてみて。</small>`, 8000); return; }
   const ch = CH[s.id] || [["ひらく", s.u]];
