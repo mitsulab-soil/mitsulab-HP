@@ -72,8 +72,10 @@ canvas{position:absolute;left:0;top:0}
 #isle small{display:block;text-align:center;font-size:9.5px;letter-spacing:.4em;color:rgba(233,242,241,.55);margin-top:4px}
 #cHint{margin:10px 0 0!important;font-size:11.5px!important;letter-spacing:.14em;color:var(--gold)!important}
 #v.pt{cursor:pointer}
+.pin.ov{visibility:hidden}
 #zoom{position:fixed;right:calc(env(safe-area-inset-right,0px) + 18px);bottom:calc(env(safe-area-inset-bottom,0px) + 22px);z-index:20;display:flex;flex-direction:column;gap:8px}
 #zoom button{width:40px;height:40px;border-radius:50%;border:1px solid rgba(232,207,150,.45);background:rgba(4,22,26,.55);color:#f3ead6;font:16px/1 "Shippori Mincho",serif;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+@media (max-width:767px){#zoom{flex-direction:row;right:auto;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}#zoom button{width:38px;height:38px}}
 #zoom button:hover{border-color:rgba(255,226,168,.9)}
 #isle2{position:fixed;left:0;top:0;pointer-events:none;font-size:13px;letter-spacing:.4em;color:rgba(246,236,210,.72);text-shadow:0 1px 10px rgba(0,30,40,.9);white-space:nowrap;z-index:5;will-change:transform}
 #isle2 small{display:block;text-align:center;font-size:9.5px;letter-spacing:.35em;color:rgba(233,242,241,.55);margin-top:3px}
@@ -131,7 +133,7 @@ const SEA=.7,dA=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b)),bump=(a,c,w,k)=>k
 function CR(a){return 1.07+.1*Math.sin(3*a+.6)+.07*Math.sin(5*a+2.1)+.06*Math.sin(2*a+1.3)+.03*Math.sin(11*a+.3)+(fbm(Math.cos(a)*2.4+5,Math.sin(a)*2.4+5)-.5)*.14
  -bump(a,-2.35,.018,.26)-bump(a,2.3,.012,.22)-bump(a,.72,.006,.12)+bump(a,-1.02,.03,.12)+bump(a,-.72,.05,.32)+bump(a,3.0,.05,.12)+bump(a,1.75,.02,.05)+.022*Math.sin(23*a+1.7)+.015*Math.sin(37*a+.4)+(fbm(Math.cos(a)*9+2,Math.sin(a)*9+4)-.5)*.07}
 function LU(x,z){const ex=x/RX,ez=z/RZ;return Math.hypot(ex,ez)/CR(Math.atan2(ez,ex))}
-const DX=44,ROUTE2=[];
+const DX=34,ROUTE2=[];
 const segD=(x,z,ax,az,bx,bz)=>{const dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz)));return[Math.hypot(x-ax-dx*t,z-az-dz*t),t]};
 function ridgeH(x,z){let h=0;const w=(fbm(x/6+11,z/6+3)-.5)*5;
  {const [d,t]=segD(x+w*.4,z,-34,-30,6,-37);h+=14*Math.sin(Math.PI*(.15+t*.75))*Math.exp(-d*d/(70+fbm(x/4,z/4)*60))}
@@ -384,17 +386,17 @@ SP.forEach(s=>{const y=H(s.x,s.z),hh=s.h+4;const o=new THREE.Mesh(new THREE.Cyli
  s.g=g;s.sp=sp;s.gv=0;GLW.push(s)});
 PL.forEach(p=>{if(!p.far)return;const o=new THREE.Mesh(new THREE.CylinderGeometry(p.r,p.r,14,20),new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}));o.position.set(p.x,SEA+5,p.z);o.userData.p=p;S.add(o);HIT.push(o);p.top=new THREE.Vector3(p.x,SEA+7.5,p.z)});
 PL.forEach(p=>{if(!p.far){const y=H(p.x,p.z);p.veil=mist(p.x,y+5,p.z,p.r*2.6,.0,0x9aa0a2)}});
-const HG={id:"hallG",pl:"hall",n:"館",grp:1,x:3,z:-25,r:8,top:new THREE.Vector3(3,H(3,-25)+12,-25)};const LB=SP.concat([HG],PL.filter(p=>p.far));
+const HG={id:"hallG",pl:"hall",n:"館",grp:1,x:3,z:-25,r:8,top:new THREE.Vector3(3,H(3,-25)+12,-25),gnd:new THREE.Vector3(3,H(3,-25)+2,-25)};const LB=SP.concat([HG],PL.filter(p=>p.far));
 function glowStep(dt){const near=dist<fitDist()*.62;GLW.forEach((s,i)=>{let w=.05+Math.sin(t*.9+i*1.7)*.03;if(near&&Math.hypot(tgt.x-s.x,tgt.z-s.z)<26)w=.2;if(selS===s)w=.5;if(hov===s)w=.62;s.gv+=(w-s.gv)*Math.min(1,dt*4);s.g.material.opacity=s.gv;s.sp.material.opacity=s.gv*.55})}
 function veils(){PL.forEach(p=>{if(p.veil)p.veil.material.opacity=drawn(p)?0:.5})}veils();
 
 
 /* ---- カメラ（指で回す・寄る） */
-const C0={tx:2+22,tz:2,az:.12,el:.86};let tgt=new THREE.Vector3(C0.tx,2,C0.tz),az=C0.az,el=C0.el,dist=150,want=null;
-function fitDist(){const a=innerWidth/innerHeight,nar=a<.8,hw=nar?RZ+3:RX+6+22,f=Math.tan(THREE.MathUtils.degToRad(cam.fov/2));return Math.max(hw/(f*a),(nar?RX+22:RZ)*1.1/f)*(nar?1.1:1.04)}
+const C0={tx:2+17,tz:2,az:.12,el:.86};let tgt=new THREE.Vector3(C0.tx,2,C0.tz),az=C0.az,el=C0.el,dist=150,want=null;
+function fitDist(){const a=innerWidth/innerHeight,nar=a<.8,hw=nar?48:RX+6+17,f=Math.tan(THREE.MathUtils.degToRad(cam.fov/2));return Math.max(hw/(f*a),(nar?RX+12:RZ)*1.1/f)*(nar?1:1.04)}
 let dMin=30,dMax=260;
 function setCam(){cam.position.set(tgt.x+dist*Math.sin(az)*Math.cos(el),tgt.y+dist*Math.sin(el),tgt.z+dist*Math.cos(az)*Math.cos(el));cam.lookAt(tgt)}
-function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);$("c").style.width=w+"px";$("c").style.height=h+"px";cam.aspect=w/h;cam.fov=narrow()?44:30;cam.updateProjectionMatrix();if(narrow()&&!sel&&!resize.done)az=Math.PI/2;resize.done=1;dMax=fitDist()*1.25;if(!want&&!sel)dist=fitDist();}
+function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);$("c").style.width=w+"px";$("c").style.height=h+"px";cam.aspect=w/h;cam.fov=narrow()?44:30;cam.updateProjectionMatrix();if(narrow()&&!sel&&!resize.done){az=Math.PI/2;el=1.12;tgt.x=20}resize.done=1;dMax=fitDist()*1.25;if(!want&&!sel)dist=fitDist();}
 function flyTo(p){const d=p?Math.max(dMin,(narrow()?120:92)+p.r*1.2):fitDist();const rt=new THREE.Vector3(Math.cos(az),0,-Math.sin(az)),fw=new THREE.Vector3(-Math.sin(az),0,-Math.cos(az));want={t:p?new THREE.Vector3(p.x,p.far?6:H(p.x,p.z),p.z).addScaledVector(narrow()?fw:rt,narrow()?7:9):new THREE.Vector3(C0.tx,2,C0.tz),d,t0:performance.now(),f:{t:tgt.clone(),d:dist}}}
 const V=$("v");let pts=new Map(),dn=null,pinch=null;
 V.addEventListener("pointerdown",e=>{if(e.target.closest(".pin,.bld"))return;V.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===1)dn={x:e.clientX,y:e.clientY,az,el,mv:0,t:performance.now()};else{const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),dist};dn&&(dn.mv=99)}V.classList.add("drag")});
@@ -417,10 +419,10 @@ const APPS=[["network",25,7,10]].map(([k,x,h,z])=>{const a=document.createElemen
 PEDS.forEach(d=>{const a=document.createElement("a");a.className="bld tool";a.href=T[d.k][1];a.target="_blank";a.rel="noopener";a.translate=false;a.setAttribute("aria-label",T[d.k][0]+" をひらく");a.innerHTML="<span>"+d.k+"</span>";a.addEventListener("click",()=>{got[d.k]=1;save();veils()});pins.appendChild(a);APPS.push({el:a,v:new THREE.Vector3(d.x,d.y+1.9,d.z),tool:1})});
 const pv=new THREE.Vector3();
 function place(el,v,dx){pv.copy(v).project(cam);const on=pv.z<1&&Math.abs(pv.x)<1.1&&Math.abs(pv.y)<1.1;el.style.display=on?"":"none";if(!on)return;const x=(pv.x+1)/2*innerWidth,y=(1-pv.y)/2*innerHeight;el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`;if(dx){const bw=el.offsetWidth/2;el.style.setProperty("--dx",(x-bw<16?16-(x-bw):x+bw>innerWidth-16?(innerWidth-16)-(x+bw):0)+"px")}}
-function labels(){const zoom=dist<fitDist()*.6,hz=dist<fitDist()*.72||(sel&&sel.id==="hall");LB.forEach(p=>{p.el.classList.toggle("dim",(!!sel&&(p.far?sel!==p:sel.id!==p.pl)&&narrow())||(p.pl==="hall"&&(p.grp?hz:!hz)));place(p.el,narrow()&&p.gnd?p.gnd:p.top,1)});place(ISL,narrow()?ISV2:ISV,0);place($("isle2"),narrow()?IR2:IR1,0);APPS.forEach(a=>{const near=sel&&Math.hypot(a.v.x-sel.x,a.v.z-sel.z)<sel.r+4;a.el.classList.toggle("hide",sel?!near:!zoom);place(a.el,a.v,0)})}
+function labels(){const zoom=dist<fitDist()*.6,hz=dist<fitDist()*.72||(sel&&sel.id==="hall");LB.forEach(p=>{p.el.classList.toggle("dim",(!!sel&&(p.far?sel!==p:sel.id!==p.pl)&&narrow())||(p.pl==="hall"&&(p.grp?hz:!hz)));place(p.el,narrow()&&p.gnd?p.gnd:p.top,1)});place(ISL,narrow()?ISV2:ISV,0);place($("isle2"),narrow()?IR2:IR1,0);if(narrow()){const keep=[ISL,$("isle2"),$("zoom")].map(e=>e.getBoundingClientRect());LB.forEach(p=>{const e=p.el;e.classList.remove("ov");if(e.style.display==="none"||e.classList.contains("dim"))return;const r=e.getBoundingClientRect();if(keep.some(k=>r.left<k.right+4&&r.right>k.left-4&&r.top<k.bottom+2&&r.bottom>k.top-2))e.classList.add("ov");else keep.push(r)})}else LB.forEach(p=>p.el.classList.remove("ov"));APPS.forEach(a=>{const near=sel&&Math.hypot(a.v.x-sel.x,a.v.z-sel.z)<sel.r+4;a.el.classList.toggle("hide",sel?!near:!zoom);place(a.el,a.v,0)})}
 
 /* ---- カードと持ち物 */
-const card=$("card"),sayT=$("sayT");let sel=null,selS=null;const ISL=$("isle"),ISV=new THREE.Vector3(-22,SEA+.6,58),ISV2=new THREE.Vector3(-74,SEA+.6,6),IR1=new THREE.Vector3(40+DX,SEA+.6,44),IR2=new THREE.Vector3(80+DX,SEA+.6,12);const say=t=>{};
+const card=$("card"),sayT=$("sayT");let sel=null,selS=null;const ISL=$("isle"),ISV=new THREE.Vector3(-22,SEA+.6,58),ISV2=new THREE.Vector3(-64,SEA+.6,4),IR1=new THREE.Vector3(40+DX,SEA+.6,44),IR2=new THREE.Vector3(34,SEA+.6,4);const say=t=>{};
 function openS(s){open(byId(s.pl));flyTo(s);selS=s;LB.forEach(q=>q.el.classList.toggle("on",q===s));$("cH").textContent=s.n;$("cHint").textContent=matchMedia("(hover:hover)").matches?"光っている所を押すと、ひらく":"光っている所を、もう一度押すと、ひらく"}
 function open(p){sel=p;selS=null;LB.forEach(q=>q.el.classList.toggle("on",q===p));$("cHint").textContent="";$("cCh").textContent=p.ch;$("cH").textContent=p.n;$("cP").textContent=p.p;
  const go=$("cGo");go.innerHTML="";p.t.forEach(k=>{const a=document.createElement("a");a.href=T[k][1];a.target="_blank";a.rel="noopener";a.translate=false;a.textContent=T[k][0];if(got[k])a.className="got";a.addEventListener("click",()=>{got[k]=1;save();a.className="got";renderBag();veils()});go.appendChild(a)});
