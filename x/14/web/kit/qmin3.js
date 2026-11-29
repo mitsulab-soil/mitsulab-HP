@@ -24,7 +24,7 @@
     /* 字幕と問いを景色の上でも読めるように：淡い下地・1 行 */
     /* 字幕は下の中央（主な操作の上）。どの道具の古い置き場より強く */
     'html body #caption#caption{top:auto!important;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 70px)!important;left:0!important;right:0!important;translate:none!important;transform:none!important;text-align:center!important}' +
-    'html body #caption#caption #capText#capText{background:rgba(4,10,16,.66)!important;padding:4px 12px!important;border-radius:4px!important;white-space:nowrap!important;display:inline-block!important;max-width:calc(100vw - 32px)!important;overflow:hidden!important;text-overflow:ellipsis!important}' +
+    'html body #caption#caption #capText#capText{background:none!important;text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 14px rgba(0,8,14,.9)!important;font-weight:600!important;padding:4px 12px!important;border-radius:4px!important;white-space:nowrap!important;display:inline-block!important;max-width:calc(100vw - 32px)!important;overflow:hidden!important;text-overflow:ellipsis!important}' +
     /* 次の地点への向きと距離（押せない印）は淡く小さく */
     'html body #qDir{opacity:.38!important;pointer-events:none!important;transform:scale(.8)}' +
     /* 生き物の列はいつも見える */
