@@ -287,7 +287,8 @@ const tick = [];   // 毎こま (t, dt)
   const lb = add(label("花の電場の机", "マルハナバチの毛"), 0, 1.78, 0, g);
   let phase = 0, t0 = 0, charged = 0; const home = new THREE.Vector3(.28, .34, .22), land = new THREE.Vector3(0, .215, 0);
   bee.position.copy(home);
-  ST.push({ id: "efield", ask: "花に止まる蜂を見かけたら、目に見えない電場のやりとりを思い出してみる。", name: "電場", sub: "マルハナバチ", c: [-5.4, 3.4], view: [-3.3, 3.0], look: [-5.4, 1.1, 3.4], lbl: lb,
+  const bee0 = new THREE.Vector3(); g.updateMatrixWorld(true); bee.getWorldPosition(bee0);
+  ST.push({ id: "efield", bee0, ask: "花に止まる蜂を見かけたら、目に見えない電場のやりとりを思い出してみる。", name: "電場", sub: "マルハナバチ", c: [-5.4, 3.4], view: [-3.3, 3.0], look: [-5.4, 1.1, 3.4], lbl: lb,
     go() { if (phase) return null; phase = 1; t0 = performance.now(); return "飛ぶマルハナバチの体は正に、花はふつう負に帯電している。蜂が近づくと、花のまわりの電場が変わる。蜂は体の毛と触角の動きで、電場を感じるとみられている。"; },
     off() { phase = 0; charged = 0; bee.position.copy(home); lm.color.set(0x9fe6ee); lm.opacity = .35; },
     hello: "花のまわりには、目に見えない電場がある。「試す」で、マルハナバチが花に寄って止まる。",
@@ -442,7 +443,7 @@ let beeFly = null;
 function frameBeeOut() {
   if (beeFly) return; const ef = ST.findIndex(s => s.id === "efield"); if (ef < 0) return;
   const p0 = FRAME_BEE.pic.getWorldPosition(new THREE.Vector3()); p0.z += .04;
-  const p3 = new THREE.Vector3(-5.4, 1.35, 3.4), p1 = p0.clone().add(new THREE.Vector3(-1.2, .6, 2.4)), p2 = new THREE.Vector3(-1, 2.6, 3.2);
+  const p3 = (ST[ef].bee0 || new THREE.Vector3(-5.12, 1.2, 3.62)).clone(),   /* 2026-11-30 線の蜂は、机の蜂の位置へ降りて重なる */ p1 = p0.clone().add(new THREE.Vector3(-1.2, .6, 2.4)), p2 = new THREE.Vector3(-1, 2.6, 3.2);
   beeFly = { t0: performance.now(), dur: RM ? 1200 : 10000, c: new THREE.CubicBezierCurve3(p0, p1, p2, p3), ef, handed: 0 };
   // 紙から蜂の線を消す（あとで戻す）
   const T = FRAME_BEE.tex, c = T.image, g = c.getContext("2d"); FRAME_BEE.saved = g.getImageData(0, 0, c.width, c.height);
@@ -457,12 +458,14 @@ tick.push((t, dt) => { if (!beeFly) return; const k0 = Math.min(1, (performance.
   lineBee.userData.wings.forEach((w, i) => { w.rotation.y = (i ? 1 : -1) * Math.sin(t * (RM ? 0 : 9)) * .5; });
   // 紙の色の線から、部屋の光の線へ（紙を離れたしるし）
   lineBee.userData.m.color.setRGB(.23 + .4 * Math.min(1, k * 3), .18 + .66 * Math.min(1, k * 3), .13 + .77 * Math.min(1, k * 3));
-  lineBee.scale.setScalar((MOBILE ? 3.2 : 2.6) * (1 - .8 * Math.max(0, (k - .6) / .4)) * Math.min(1, .38 + k * 8));   /* 額の中の大きさから、部屋を飛ぶ見える大きさへ・机では模型の蜂の大きさへ */
+  lineBee.scale.setScalar((MOBILE ? 3.2 : 2.6) * (1 - .9 * Math.max(0, (k - .6) / .4)) * Math.min(1, .38 + k * 8));   /* 額の中の大きさから、部屋を飛ぶ見える大きさへ・机では模型の蜂の大きさへ */
   if (k0 < .15) { lineBee.userData.halo.material.opacity = k0 / .15 * .8; }
   if (k > .35 && !beeFly.handed) { beeFly.handed = 1; goTo(beeFly.ef); }
   lineBee.userData.halo.material.opacity = Math.min(1, k * 4) * (k > .85 ? Math.max(0, 1 - (k - .85) / .15) : 1) * .8;
+  if (k > .8 && !beeFly.flash) { beeFly.flash = 1; }   /* 重なる瞬間：光の輪を大きく */
+  if (k > .8) lineBee.userData.halo.scale.setScalar(.5 + (k - .8) * 6);
   if (k > .85) lineBee.userData.m.opacity = Math.max(0, 1 - (k - .85) / .15);
-  if (k >= 1) { lineBee.visible = false; const T = FRAME_BEE.tex; T.image.getContext("2d").putImageData(FRAME_BEE.saved, 0, 0); T.needsUpdate = true; beeFly = null; say("線の蜂は、机の蜂に重なった。「試す」で、花に寄る。", 7000); } });
+  if (k >= 1) { lineBee.visible = false; lineBee.userData.halo.scale.setScalar(.5); const T = FRAME_BEE.tex; T.image.getContext("2d").putImageData(FRAME_BEE.saved, 0, 0); T.needsUpdate = true; beeFly = null; say("線の蜂は、机の蜂に重なった。「試す」で、花に寄る。", 7000); } });
 
 /* ---------- 字幕 ---------- */
 const sub = $("#sub"); let subT = 0;
