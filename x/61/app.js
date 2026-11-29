@@ -155,7 +155,7 @@ for (const [x, z] of [[-6.6, -1.2], [6.5, -1.2], [-5.4, 3.4], [5.4, 3.4]]) { add
 
 /* ---------- 札（明朝の文字を板に） ---------- */
 function label(text, sub, w = 1.3) {
-  if (innerWidth < 600) w *= .78;   /* 2026-11-27 375px の入口で手前の机の札が画の右に切れた */
+  if (innerWidth < 600) w *= .62;   /* 2026-11-27 375px の入口で手前の机の札が画の右に切れた */
   const c = document.createElement("canvas"); c.width = 640; c.height = 200; const g = c.getContext("2d");
   g.fillStyle = "rgba(14,22,24,.82)"; g.beginPath(); g.roundRect(4, 4, 632, 192, 26); g.fill(); g.strokeStyle = "rgba(170,226,236,.7)"; g.lineWidth = 3; g.stroke();
   g.fillStyle = "#eef6f4"; g.textAlign = "center"; g.font = '600 64px "Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif'; g.fillText(text, 320, 98);
@@ -437,7 +437,7 @@ const lineBee = (() => { const g = new THREE.Group(), m = new THREE.LineBasicMat
   g.userData = { m, wings, halo }; g.visible = false; scene.add(g); return g; })();
 let beeFly = null;
 { // 2026-11-30 採点「蜂の額が押せると気づきにくい」→ 額を灯りで照らし、下に札を置く
-  const P = FRAME_BEE.pic.position, sl = new THREE.SpotLight(0xffe2b8, 14, 5, .32, .5, 1.4); sl.position.set(P.x, P.y + .3, P.z + 2.4); sl.target.position.copy(P); scene.add(sl, sl.target);
+  const P = FRAME_BEE.pic.position, sl = new THREE.SpotLight(0xffe2b8, 16, 5, .32, .5, 1.4); sl.position.set(P.x, P.y + .3, P.z + 2.4); sl.target.position.copy(P); scene.add(sl, sl.target);
   const L = label("蜂の額", "押すと、絵の蜂が抜け出す", 1.1); L.position.set(P.x, P.y - .98, P.z + .06); L.userData.frameBee = 1; scene.add(L); }
 function frameBeeOut() {
   if (beeFly) return; const ef = ST.findIndex(s => s.id === "efield"); if (ef < 0) return;
@@ -449,7 +449,7 @@ function frameBeeOut() {
   g.fillStyle = "#cdbf9f"; g.fillRect(28, 40, c.width - 56, c.height - 80); g.strokeStyle = "rgba(59,47,34,.25)"; g.setLineDash([6, 8]); g.strokeRect(36, 48, c.width - 72, c.height - 96); g.setLineDash([]); T.needsUpdate = true;
   lineBee.visible = true; lineBee.userData.m.color.set(0x3b2f22); lineBee.userData.m.opacity = 1;
   say("額の図の蜂が、紙から離れた。線のまま、花のある机へ。", 6500);
-  if (cur < 0 || ST[cur].id !== "efield") { const a = lookAngles(view.pos, p0); fly = { t0: performance.now(), dur: RM ? 1 : 900, p0: view.pos.clone(), p1: view.pos.clone(), y0: view.yaw, y1: view.yaw + Math.atan2(Math.sin(a.yaw - view.yaw), Math.cos(a.yaw - view.yaw)), q0: view.pitch, q1: a.pitch }; }
+  if (cur < 0 || ST[cur].id !== "efield") { const near = new THREE.Vector3(p0.x - .6, 1.7, p0.z + 3.2), a = lookAngles(near, p0); fly = { t0: performance.now(), dur: RM ? 1 : 1300, p0: view.pos.clone(), p1: near,   /* 2026-11-30 採点「抜け出す瞬間が見えにくい」→ 額の前まで寄って見せる */ y0: view.yaw, y1: view.yaw + Math.atan2(Math.sin(a.yaw - view.yaw), Math.cos(a.yaw - view.yaw)), q0: view.pitch, q1: a.pitch }; }
 }
 tick.push((t, dt) => { if (!beeFly) return; const k0 = Math.min(1, (performance.now() - beeFly.t0) / beeFly.dur), k = Math.max(0, (k0 - .15) / .85), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
   const p = beeFly.c.getPoint(e), q = beeFly.c.getPoint(Math.min(1, e + .01)); lineBee.position.copy(p); lineBee.position.y += RM ? 0 : Math.sin(t * 2.2) * .05;
