@@ -3,7 +3,7 @@
 (function () {
   var DEC = -7.5 * Math.PI / 180, INC = 49.5 * Math.PI / 180;
   QLens.define({ id: 'magnet-field', make: function () {
-    var cvs, x, cam, raf = 0, t = 0, atN = false, told = false;
+    var cvs, x, cam, raf = 0, t = 0, atN = true, told = false, seenOff = false;
     function draw() {
       raf = requestAnimationFrame(draw);
       var W = Math.round(innerWidth * Math.min(devicePixelRatio, 2)), H = Math.round(innerHeight * Math.min(devicePixelRatio, 2)); if (cvs.width !== W) cvs.width = W; if (cvs.height !== H) cvs.height = H; var w = W, h = H;
@@ -14,7 +14,8 @@
       var vis = Math.cos(rel);                       // 磁北・磁南を向くほど線が立って見える
       /* 磁北を向いたら、軽い振動で知らせる（2026-11-29）。はじめの一度だけ、現実の北へ目を向ける問い */
       var n = Math.abs(Math.atan2(Math.sin(rel), Math.cos(rel))) < 8 * Math.PI / 180;
-      if (n && !atN) { QLens.buzz && QLens.buzz([40]); if (!told && QLens.look) { told = true; QLens.look('いま、磁石の北を向いています。地図の北は、ここから右へ約 7.5°。外に出たら、北の空にある建物や山を一つ覚えてみて。'); } }
+      if (!n) seenOff = true;
+      if (n && !atN && seenOff) { QLens.buzz && QLens.buzz([40]); if (!told && QLens.look) { told = true; QLens.look('この森の模型の中で、磁石の北を向きました。さいたま付近では、地図の北は磁石の北より右へ約 7.5°（国土地理院の磁気図）。外に出たら、方位磁針で北を見つけ、その方向にある建物や山を一つ覚えてみて。'); } }
       atN = n;
       var lean = Math.sin(rel), dip = Math.tan(INC) * .35;
       x.lineWidth = 2.2 * devicePixelRatio; 
