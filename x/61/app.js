@@ -288,7 +288,7 @@ const tick = [];   // 毎こま (t, dt)
   let phase = 0, t0 = 0, charged = 0; const home = new THREE.Vector3(.28, .34, .22), land = new THREE.Vector3(0, .215, 0);
   bee.position.copy(home);
   const bee0 = new THREE.Vector3(); g.updateMatrixWorld(true); bee.getWorldPosition(bee0);
-  ST.push({ id: "efield", bee0, ask: "花に止まる蜂を見かけたら、目に見えない電場のやりとりを思い出してみる。", name: "電場", sub: "マルハナバチ", c: [-5.4, 3.4], view: [-3.3, 3.0], look: [-5.4, 1.1, 3.4], lbl: lb,
+  ST.push({ id: "efield", bee0, beeObj: bee, ask: "花に止まる蜂を見かけたら、目に見えない電場のやりとりを思い出してみる。", name: "電場", sub: "マルハナバチ", c: [-5.4, 3.4], view: [-3.3, 3.0], look: [-5.4, 1.1, 3.4], lbl: lb,
     go() { if (phase) return null; phase = 1; t0 = performance.now(); return "飛ぶマルハナバチの体は正に、花はふつう負に帯電している。蜂が近づくと、花のまわりの電場が変わる。蜂は体の毛と触角の動きで、電場を感じるとみられている。"; },
     off() { phase = 0; charged = 0; bee.position.copy(home); lm.color.set(0x9fe6ee); lm.opacity = .35; },
     hello: "花のまわりには、目に見えない電場がある。「試す」で、マルハナバチが花に寄って止まる。",
@@ -453,6 +453,7 @@ function frameBeeOut() {
   if (cur < 0 || ST[cur].id !== "efield") { const near = new THREE.Vector3(p0.x - .6, 1.7, p0.z + 3.2), a = lookAngles(near, p0); fly = { t0: performance.now(), dur: RM ? 1 : 1300, p0: view.pos.clone(), p1: near,   /* 2026-11-30 採点「抜け出す瞬間が見えにくい」→ 額の前まで寄って見せる */ y0: view.yaw, y1: view.yaw + Math.atan2(Math.sin(a.yaw - view.yaw), Math.cos(a.yaw - view.yaw)), q0: view.pitch, q1: a.pitch }; }
 }
 tick.push((t, dt) => { if (!beeFly) return; const k0 = Math.min(1, (performance.now() - beeFly.t0) / beeFly.dur), k = Math.max(0, (k0 - .15) / .85), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+  if (ST[beeFly.ef].beeObj) ST[beeFly.ef].beeObj.getWorldPosition(beeFly.c.v3);   /* 2026-11-30 降りる先は、いま机の蜂がいる所（字幕と画を合わせる） */
   const p = beeFly.c.getPoint(e), q = beeFly.c.getPoint(Math.min(1, e + .01)); lineBee.position.copy(p); lineBee.position.y += RM ? 0 : Math.sin(t * 2.2) * .05;
   lineBee.lookAt(q.x, q.y, q.z); lineBee.rotateY(Math.PI); lineBee.rotateX(-Math.PI / 2 * Math.min(1, k * 6));   // 紙の向きから、飛ぶ向きへ
   lineBee.userData.wings.forEach((w, i) => { w.rotation.y = (i ? 1 : -1) * Math.sin(t * (RM ? 0 : 9)) * .5; });
