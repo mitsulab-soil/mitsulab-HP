@@ -466,7 +466,7 @@ tick.push((t, dt) => { if (!beeFly) return; const k0 = Math.min(1, (performance.
   if (k > .8 && !beeFly.flash) { beeFly.flash = 1; }   /* 重なる瞬間：光の輪を大きく */
   if (k > .8) lineBee.userData.halo.scale.setScalar(.5 + (k - .8) * 6);
   if (k > .85) lineBee.userData.m.opacity = Math.max(0, 1 - (k - .85) / .15);
-  if (k >= 1) { lineBee.visible = false; lineBee.userData.halo.scale.setScalar(.5); const T = FRAME_BEE.tex; T.image.getContext("2d").putImageData(FRAME_BEE.saved, 0, 0); T.needsUpdate = true; beeFly = null; say("線の蜂は、机の蜂に重なった。「試す」で、花に寄る。", 7000); } });
+  if (k >= 1) { const beeFly0 = beeFly.ef; lineBee.visible = false; lineBee.userData.halo.scale.setScalar(.5); const T = FRAME_BEE.tex; T.image.getContext("2d").putImageData(FRAME_BEE.saved, 0, 0); T.needsUpdate = true; beeFly = null; const st = ST[beeFly0], t2 = st.go?.(); say("線の蜂は、机の蜂に重なり、花へ降りていく。", 4000); if (t2) setTimeout(() => say(t2, 9000), 4200); } });   /* 2026-11-30 重なったあと、そのまま花へ降りる */
 
 /* ---------- 字幕 ---------- */
 const sub = $("#sub"); let subT = 0;
@@ -525,7 +525,7 @@ $("#menu").onclick = () => { const on = !dr.classList.contains("on"); dr.classLi
 
 /* ---------- 碧（共通の部品。部屋が出たあとに読む） ---------- */
 let aoi = null, aoiTarget = null;
-function aoiSpot(s) { const vv = MOBILE && s.mview ? s.mview : s.view, v = new THREE.Vector3(vv[0], 0, vv[1]), c = new THREE.Vector3(s.c[0], 0, s.c[1]), d = c.clone().sub(v).normalize(), side = new THREE.Vector3(-d.z, 0, d.x); return v.clone().addScaledVector(d, MOBILE ? 1.3 : 1.1).addScaledVector(side, MOBILE ? 1.45 : .95); }
+function aoiSpot(s) { const vv = MOBILE && s.mview ? s.mview : s.view, v = new THREE.Vector3(vv[0], 0, vv[1]), c = new THREE.Vector3(s.c[0], 0, s.c[1]), d = c.clone().sub(v).normalize(), side = new THREE.Vector3(-d.z, 0, d.x); return v.clone().addScaledVector(d, MOBILE ? 1.3 : 2.0).addScaledVector(side, MOBILE ? 1.45 : 1.0); }   /* 2026-11-30 PC で右端の碧が半分切れた → 内へ寄せる */
 function aoiGo(s) { aoiTarget = aoiSpot(s); if (aoi && !RM) aoi.walkTo(aoiTarget); else if (aoi) aoi.place(aoiTarget.x, aoiTarget.z, 0); }
 async function loadAoi() {
   try { const K = await import("../10/kit/aoi.js?v=20261120u"); const a = await K.loadAoi("../10/aoi.vrm", { scene, height: 1.5, wind: .12, posture: "upright", quality: MOBILE ? "mid" : "low" });
