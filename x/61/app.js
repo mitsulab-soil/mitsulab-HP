@@ -436,6 +436,9 @@ const lineBee = (() => { const g = new THREE.Group(), m = new THREE.LineBasicMat
   const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTex(64, 64, (x, w, h) => { const r = x.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "rgba(190,240,250,.55)"); r.addColorStop(1, "rgba(190,240,250,0)"); x.fillStyle = r; x.fillRect(0, 0, w, h); }), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 })); halo.scale.setScalar(.5); g.add(halo);
   g.userData = { m, wings, halo }; g.visible = false; scene.add(g); return g; })();
 let beeFly = null;
+{ // 2026-11-30 採点「蜂の額が押せると気づきにくい」→ 額を灯りで照らし、下に札を置く
+  const P = FRAME_BEE.pic.position, sl = new THREE.SpotLight(0xffe2b8, 14, 5, .32, .5, 1.4); sl.position.set(P.x, P.y + .3, P.z + 2.4); sl.target.position.copy(P); scene.add(sl, sl.target);
+  const L = label("蜂の額", "押すと、絵の蜂が抜け出す", 1.1); L.position.set(P.x, P.y - .98, P.z + .06); L.userData.frameBee = 1; scene.add(L); }
 function frameBeeOut() {
   if (beeFly) return; const ef = ST.findIndex(s => s.id === "efield"); if (ef < 0) return;
   const p0 = FRAME_BEE.pic.getWorldPosition(new THREE.Vector3()); p0.z += .04;
