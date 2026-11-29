@@ -24,7 +24,7 @@
         var A = window.AudioContext || window.webkitAudioContext; if (!A) return;
         ac = new A(); out = ac.createGain(); out.gain.value = 1; out.connect(ac.destination); ac.resume && ac.resume();
         on = true; loop();
-        c.say && c.say('コウモリの声：時間 10 倍・高さ 1/10 の模式。振動は向き（二度＝左・一度＝右）と近さ（長いほど近い）');
+        c.say && c.say('コウモリの声：時間 10 倍・高さ 1/10 の模式。振動も模式で、向き（二度＝左・一度＝右）と近さ（長いほど近い）を表す');
       },
       dispose: function () { if (cancel) cancel(); on = false; clearTimeout(tm); if (ac) { try { ac.close(); } catch (e) { } } }
     };

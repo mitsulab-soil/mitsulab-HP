@@ -35,7 +35,7 @@
     if (!tool) return Promise.resolve();
     if (loading[tool]) return loading[tool];
     return loading[tool] = new Promise(function (ok, ng) {
-      var s = document.createElement('script'); s.src = base + 'lens-' + tool + '.js?v=23'; s.onload = ok; s.onerror = ng; document.head.appendChild(s);
+      var s = document.createElement('script'); s.src = base + 'lens-' + tool + '.js?v=24'; s.onload = ok; s.onerror = ng; document.head.appendChild(s);
     });
   }
   function use(id, ctx) {
@@ -93,4 +93,68 @@
   /* 一つのレンズで、ms たったら一度だけ問いを置く（レンズを替えたら取り消す） */
   function lookAfter(ms, text, o) { var id = curId, t = setTimeout(function () { if (curId === id) look(text, o); }, ms); return function () { clearTimeout(t); }; }
   g.QLens = { buzz: buzz, look: look, unlook: unlook, lookAfter: lookAfter, list: LIST, define: define, use: use, mountE: mountE, current: function () { return curId; }, base: function () { return base; }, setBase: function (b) { base = b; } };
+})(window);
+/* 道具どうしをつなぐ・場所の一言・耳で歩く（2026-11-29 本人）
+   ・問いのあとに、碧が次の道具を一つすすめる（押すと移る）
+   ・大宮（x/09）・川越（x/12）・渋谷（x/14）では、その場所で確かめた事実の一言を添える
+   ・耳で歩く：問いを声で読み、振動のない端末（iPhone）では短い音で代わりにする。画面を見ずに使える */
+(function (g) {
+  'use strict';
+  var Q = g.QLens; if (!Q || !Q.look || Q.__plus) return; Q.__plus = true;
+  var NEXT = {
+    'forest-hachi': ['m-oldmap', 'oldmap', '昔の地図', '花の的のつぎは、地図の目で、この森の水の通り道を'],
+    'sight-bee': ['magnet-field', 'magnet', '地磁気', 'ミツバチは地磁気も感じるとされます。つぎは地磁気を'],
+    'sight-papilio': ['sight-bee', 'sight', 'ミツバチ', 'アゲハのつぎは、赤が暗く見えるミツバチの目を'],
+    'hear-bat': ['touch-forest', 'touch', '手ざわり', '耳のつぎは、指先で'],
+    'touch-forest': ['m-kigo', 'kigo', '季語', '手ざわりのつぎは、季節の名で'],
+    'touch-ground': ['hear-bat', 'hear', 'コウモリ', '指先のつぎは、聴こえない声を'],
+    'magnet-field': ['m-civil', 'civil', '土木の目', '方位のつぎは、道をつくる人の目で'],
+    'm-carve': ['language', 'language', 'ことば', '色の区切りのつぎは、ことばの区切りを'],
+    'm-oldmap': ['m-civil', 'civil', '土木の目', '地図のつぎは、水の集まる所を'],
+    'm-civil': ['magnet-field', 'magnet', '地磁気', '線と傾きのつぎは、見えない向きを'],
+    'm-kigo': ['m-koyomi', 'koyomi', '暦', '季語のつぎは、五日ごとの暦を'],
+    'm-koyomi': ['m-role', 'role', '立場の目', '暦のつぎは、ほかの人の目の向け方を'],
+    'm-role': ['forest-hachi', 'sight', '生き物の目', '人の立場のつぎは、ミツバチの目を'],
+    'language': ['m-carve', 'carve', '色と方位', 'ことばのつぎは、色の区切りを']
+  };
+  var P = location.pathname, PLACE = /\/x\/09\//.test(P) ? 'omiya' : /\/x\/12\//.test(P) ? 'kawagoe' : /\/x\/14\//.test(P) ? 'shibuya' : '';
+  /* 場所の一言：確かめた事実だけ（氷川参道は約 2 km の並木道・川越一番街の蔵造り・渋谷川の上流は暗渠） */
+  var HERE = {
+    omiya: { _: '氷川参道は、さいたま新都心の近くから氷川神社まで、約 2 km の並木道です。', 'sight-bee': '参道の並木の下の草花で、花の真ん中を探してみて。', 'touch-ground': '参道のケヤキの樹皮に、手のひらで触れてみて。', 'magnet-field': '参道は、おおよそ南北に延びています。磁石の北と見くらべて。', 'hear-bat': '夕方の参道の上の空で、細かく曲がって飛ぶ影を探して。' },
+    kawagoe: { _: '川越の一番街には、蔵造りの町家が並びます。', 'touch-ground': '蔵の厚い土の壁は、火事に備えたつくりです。触れられる所で、温度を確かめて。', 'sight-bee': '店先の鉢植えの花で、花の真ん中を探してみて。', 'hear-bat': 'アブラコウモリは、家の屋根のすき間などにもすみます。夕方の町の空を。' },
+    shibuya: { _: '渋谷川の上流は、いまは地下を流れる暗渠です。', 'touch-ground': '足もとの舗装の下を、川が流れていた道もあります。地面の傾きを足の裏で。', 'hear-bat': 'アブラコウモリは、都市の建物のすき間にもすみます。夕方のビルの間の空を。', 'magnet-field': '鉄の多い街では、方位磁針の向きが乱れることがあります。建物から離れて確かめて。' }
+  };
+  var ear = false; try { ear = localStorage.getItem('qlens-ear') === '1'; } catch (e) { }
+  var ac = null;
+  function tone(n) {
+    try { var A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = ac || new A(); ac.resume && ac.resume();
+      for (var i = 0; i < (n || 1); i++) { var t = ac.currentTime + i * .18, o = ac.createOscillator(), gn = ac.createGain(); o.frequency.value = 660; gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(.12, t + .01); gn.gain.exponentialRampToValueAtTime(.001, t + .12); o.connect(gn); gn.connect(ac.destination); o.start(t); o.stop(t + .14); } } catch (e) { }
+  }
+  function speak(s) {
+    try { var S = window.speechSynthesis; if (!S) return; S.cancel(); var u = new SpeechSynthesisUtterance(s); u.lang = 'ja-JP'; u.rate = .95; S.speak(u); } catch (e) { }
+  }
+  /* 振動：振動できない端末で「耳で歩く」のときは短い音で代わりにする */
+  var buzz0 = Q.buzz;
+  Q.buzz = function (p) { if (navigator.vibrate) return buzz0 && buzz0(p); if (ear) tone(Array.isArray(p) ? Math.ceil(p.length / 2) : 1); };
+  function go(n) {
+    Q.unlook && Q.unlook(); try { speechSynthesis.cancel(); } catch (e) { }
+    if (g.QTools && g.QTools.pick) { g.QTools.pick(n[1]); return; }
+    var b = document.querySelector('.qlens button[data-lens="' + n[0] + '"]'); if (b) b.click();
+  }
+  var look0 = Q.look;
+  Q.look = function (text, o) {
+    var id = Q.current(), here = HERE[PLACE], extra = here ? (here[id] || here._) : '', n = NEXT[id];
+    if (n && !document.querySelector('.qlens button[data-lens="' + n[0] + '"]') && !(g.QTools && g.QTools.pick)) n = null;   // その道具に無いものはすすめない
+    o = o || {}; if (!o.ms) o.ms = 15000;
+    look0(extra ? text + '\n' + extra : text, o);
+    var box = document.querySelector('.qlook'); if (!box) return;
+    var p = box.querySelector('p'); p.style.whiteSpace = 'pre-line';
+    var row = document.createElement('div'); row.style.cssText = 'position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:0 16px';
+    var bs = 'min-height:44px;padding:0 18px;border:1px solid rgba(170,226,236,.6);border-radius:22px;background:rgba(6,24,28,.6);color:#eef5f2;font:500 13px "Shippori Mincho","Hiragino Mincho ProN",serif';
+    if (n) { var nb = document.createElement('button'); nb.type = 'button'; nb.style.cssText = bs; nb.textContent = '碧：' + n[3] + ' → ' + n[2]; nb.onclick = function (e) { e.stopPropagation(); go(n); }; row.appendChild(nb); }
+    var eb = document.createElement('button'); eb.type = 'button'; eb.style.cssText = bs + ';opacity:.85'; eb.setAttribute('aria-pressed', String(ear)); eb.textContent = ear ? '耳で歩く：入' : '耳で歩く（声と音だけで）';
+    eb.onclick = function (e) { e.stopPropagation(); ear = !ear; try { localStorage.setItem('qlens-ear', ear ? '1' : '0'); } catch (x) { } eb.textContent = ear ? '耳で歩く：入' : '耳で歩く（声と音だけで）'; eb.setAttribute('aria-pressed', String(ear)); if (ear) speak(p.firstChild.textContent); else try { speechSynthesis.cancel(); } catch (x) { } };
+    row.appendChild(eb); box.appendChild(row);
+    if (ear) { speak((p.firstChild.textContent || '') + (n ? '。つぎは、' + n[2] + '。' : '')); if (!navigator.vibrate) tone(2); }
+  };
 })(window);
