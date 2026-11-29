@@ -17,7 +17,7 @@ const EYE = 1.15, SPEED = 4.2;
 const css = document.createElement("style");
 css.textContent = `
 body.walk #pins,body.walk #isle2,body.walk #hint,body.walk #zoom,body.walk #card,body.walk #bHome,body.walk #bWalk,body.walk #tag{display:none!important}
-#wHud{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 12px);z-index:30;display:none;max-width:calc(100vw - 150px);padding:8px 16px;border-radius:20px;color:#f1ede2;font:500 13px/1.5 "Shippori Mincho","Hiragino Mincho ProN",serif;text-shadow:0 1px 8px rgba(0,20,28,.95);text-align:center}
+#wHud{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 18px);z-index:30;display:none;max-width:calc(100vw - 340px);padding:8px 16px;border-radius:20px;color:#f1ede2;font:500 13px/1.5 "Shippori Mincho","Hiragino Mincho ProN",serif;text-shadow:0 1px 8px rgba(0,20,28,.95);text-align:center}
 #wHud b{font-weight:500;color:#ffe2a8;margin-right:6px}#wHud i{font-style:normal;display:inline-block;margin-left:8px;color:#bfeef6;transition:transform .2s}
 body.walk #wHud,body.walk #wExit{display:block}
 #wExit{position:fixed;right:16px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:31;display:none;min-height:44px;padding:0 14px;border:0;background:none;color:#e8e4da;font:13px "Shippori Mincho",serif;text-shadow:0 1px 8px rgba(0,20,28,.95);cursor:pointer}
@@ -31,7 +31,7 @@ body.walk #wHud,body.walk #wExit{display:block}
 #wTags span{position:absolute;left:0;top:0;transform:translate(-50%,-100%);color:#fff6e2;font:500 12.5px "Shippori Mincho",serif;letter-spacing:.2em;text-shadow:0 1px 8px rgba(0,20,28,1);white-space:nowrap;will-change:transform}
 #wTags span small{display:block;text-align:center;font-size:9px;letter-spacing:.38em;opacity:.7;margin-top:2px;font-family:ui-sans-serif,system-ui}#wTags span.d{color:#bff4ff;font-family:ui-monospace,Menlo,monospace;letter-spacing:.12em;font-size:11.5px}
 #wVeil{position:fixed;inset:0;z-index:8;pointer-events:none;opacity:0;background:repeating-linear-gradient(0deg,rgba(150,235,255,.10) 0 1px,transparent 1px 4px);mix-blend-mode:screen;transition:opacity .6s}
-@media (max-width:767px){#wCard{bottom:calc(env(safe-area-inset-bottom,0px) + 86px)}#wHud{top:calc(env(safe-area-inset-top,0px) + 64px);max-width:calc(100vw - 32px);font-size:12.5px}}
+@media (max-width:767px){#wCard{bottom:calc(env(safe-area-inset-bottom,0px) + 86px)}#wHud{top:calc(env(safe-area-inset-top,0px) + 76px);max-width:calc(100vw - 32px);font-size:12.5px}}
 @media (prefers-reduced-motion:reduce){#wCard{transition:none}}`;
 document.head.appendChild(css);
 const hud = Object.assign(document.createElement("div"), { id: "wHud" }); hud.setAttribute("aria-live", "polite");
@@ -161,7 +161,7 @@ function tapGo(cx, cy) {
   mp.set(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1); rc.setFromCamera(mp, cam);
   const h = rc.intersectObject(TERR, false)[0]; let p = h && h.point;
   if (!p) { const pl = new THREE.Plane(new THREE.Vector3(0, 1, 0), -(SEA + .8)), v = new THREE.Vector3(); if (rc.ray.intersectPlane(pl, v)) p = v; }
-  if (!p) return; const d = Math.hypot(p.x - W.x, p.z - W.z); if (d > 60) return;
+  if (!p) return; let d = Math.hypot(p.x - W.x, p.z - W.z); if (d > 60) return; if (d < 8 && d > .01) { const k = 8 / d, q = { x: W.x + (p.x - W.x) * k, z: W.z + (p.z - W.z) * k }; if (walkable(q.x, q.z)) { p.x = q.x; p.z = q.z; } }
   W.dest = { x: p.x, z: p.z }; ring.position.set(p.x, Math.max(HN(p.x, p.z), SEA + .85) + .06, p.z); ring.visible = true; ringT = 0;
 }
 const ring = new THREE.Mesh(new THREE.RingGeometry(.35, .45, 32), new THREE.MeshBasicMaterial({ color: 0xffe9bd, transparent: true, opacity: .8, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.visible = false; S.add(ring); let ringT = 0;
@@ -173,7 +173,7 @@ const CH = { forest: [["感覚をひらく道具", "/x/02/"], ["切り分け直�
 function arrive(s) {
   if (!s.u) { say(`<h3>${s.n}</h3><p>寄せては返す波の音を、まず自分の耳で受けとる。</p><small>画面を伏せて、十秒だけ耳をすませてみて。</small>`, 8000); return; }
   const ch = CH[s.id] || [["ひらく", s.u]];
-  say(`<h3>${s.n}</h3><p>着きました。道具がひらきます。</p><div class="row">${ch.map((c, i) => `<a href="${c[1]}" data-i="${i}" class="${i ? "" : "pri"}">${c[0]}</a>`).join("")}<button type="button" data-x>まだ歩く</button></div><small>${ch.length > 1 ? "この場所では、どちらの道具も使えます。" : ""}三秒で、最初の道具がひらきます。</small>`);
+  say(`<h3>${s.n}</h3><p>道具がひらきます。</p><div class="row">${ch.map((c, i) => `<a href="${c[1]}" data-i="${i}" class="${i ? "" : "pri"}">${c[0]}</a>`).join("")}<button type="button" data-x>まだ歩く</button></div><small>${ch.length > 1 ? "この場所では、どちらの道具も使えます。" : ""}</small><small>${right(s.x, s.z) ? "これは町の記録の写し。本物の町では、記録に残らない音やにおいも一つ探して。" : "道具をとじたら、まず画面から目を上げて、身のまわりで同じものを一つ探して。"}</small>`);
   card.querySelectorAll("a").forEach(a => a.addEventListener("click", ev => { ev.preventDefault(); openTool(s, a.getAttribute("href")); }));
   card.querySelector("[data-x]").onclick = () => { clearTimeout(W.pending); W.pending = null; W.armed = false; hush(); };
   clearTimeout(W.pending); W.pending = setTimeout(() => openTool(s, ch[0][1]), 3000);
@@ -228,7 +228,7 @@ function hudUpdate() {
   if (q >= 4) { hud.innerHTML = "<b>旅の記録</b>四つの冒険がそろいました"; return; }
   if (q === 3) { hud.innerHTML = '<b>冒険 4</b>実際の町で確かめる <i>・</i>'; return; }
   const n = marks.filter(x => x.q === q && qs.f[x.q + "_" + x.i]).length;
-  hud.innerHTML = `<b>冒険 ${q + 1}</b>${QS[q].title}（${n} / 3）<i id="wArr">↑</i>`;
+  hud.innerHTML = `<b>冒険 ${q + 1}</b>${innerWidth < 768 ? QS[q].n : QS[q].title} ${n} / 3<i id="wArr">↑</i>`;
 }
 const ARR = ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"];
 
@@ -238,7 +238,7 @@ const pierTag = [pierA, pierB].map(p => { const e = document.createElement("span
 const pv = new THREE.Vector3();
 function tagStep() {
   if (!tags.isConnected) return; const cr = card.classList.contains("on") ? card.getBoundingClientRect() : null;
-  const put = (e, x, y, z, max) => { pv.set(x, y, z); const d = Math.hypot(x - W.x, z - W.z); pv.project(cam); if (pv.z > 1 || d > max || Math.abs(pv.x) > 1.1 || Math.abs(pv.y) > 1.1) { e.style.display = "none"; return } e.style.display = ""; e.style.transform = `translate(${((pv.x + 1) / 2 * innerWidth).toFixed(1)}px,${((1 - pv.y) / 2 * innerHeight).toFixed(1)}px) translate(-50%,-100%)`; e.style.opacity = Math.max(.25, 1 - d / max).toFixed(2); if (cr) { const sy = (1 - pv.y) / 2 * innerHeight; if (sy > cr.top - 40) e.style.display = "none"; } };
+  const put = (e, x, y, z, max) => { pv.set(x, y, z); const d = Math.hypot(x - W.x, z - W.z); pv.project(cam); if (pv.z > 1 || d > max || Math.abs(pv.x) > 1.1 || Math.abs(pv.y) > 1.1) { e.style.display = "none"; return } e.style.display = ""; const sx0 = (pv.x + 1) / 2 * innerWidth, sy0 = (1 - pv.y) / 2 * innerHeight; if (sy0 < 110) { e.style.display = "none"; return } e.style.transform = `translate(${sx0.toFixed(1)}px,${sy0.toFixed(1)}px) translate(-50%,-100%)`; e.style.opacity = Math.max(.25, 1 - d / max).toFixed(2); if (cr) { const sy = (1 - pv.y) / 2 * innerHeight; if (sy > cr.top - 40) e.style.display = "none"; } };
   TG.forEach(({ s, e }) => { if (!tags.contains(e)) tags.appendChild(e); put(e, s.x, HN(s.x, s.z) + Math.min(s.h, 7) + 2, s.z, 70) });
   pierTag.forEach(({ p, e }) => { if (!tags.contains(e)) tags.appendChild(e); put(e, p.x, SEA + 2.6, p.z, 45) });
 }
@@ -266,7 +266,7 @@ W.step = function (dt, t) {
   }
   const moving = !!(W.dest || W.crossing), bob = moving && !RM ? Math.abs(Math.sin(t * 7)) * .06 : 0;
   me.position.set(W.x, W.y + bob, W.z); me.rotation.y = W.yaw;
-  const back = 11, up = 15 - W.pitch * 8, fx2 = -Math.sin(W.yaw), fz2 = -Math.cos(W.yaw);
+  const back = MOB ? 12.5 : 11, up = (MOB ? 18 : 15) - W.pitch * 8, fx2 = -Math.sin(W.yaw), fz2 = -Math.cos(W.yaw);
   let cx = W.x - fx2 * back, cz = W.z - fz2 * back, cy = W.y + up; cy = Math.max(cy, (HN(cx, cz) || 0) + 1.2, SEA + 1.2);
   cam.position.set(cx, cy, cz); cam.lookAt(W.x + fx2 * 4, W.y + .8 + W.pitch * 4, W.z + fz2 * 4);
   if (ring.visible) { ringT += dt; ring.material.opacity = .5 + Math.sin(ringT * 4) * .3 }
