@@ -63,7 +63,7 @@ canvas{position:absolute;left:0;top:0}
 .pin.dim{display:none!important}
 .pin b{background:rgba(4,22,26,.82)!important}
 @media (max-width:767px){body.open #say{opacity:0}#card p{display:block!important;-webkit-line-clamp:unset!important;max-height:none;overflow:visible}#card{padding:10px 14px}#card h2{font-size:15px}#card .go a{min-height:44px;padding:0 10px;font-size:12px}}
-#hint{position:fixed;right:calc(env(safe-area-inset-right,0px) + 18px);top:calc(env(safe-area-inset-top,0px) + 20px);z-index:20;font-size:12.5px;letter-spacing:.14em;color:rgba(240,234,220,.86);pointer-events:none}
+#hint{position:fixed;right:calc(env(safe-area-inset-right,0px) + 18px);top:calc(env(safe-area-inset-top,0px) + 20px);z-index:20;font-size:11px;letter-spacing:.14em;color:var(--dim);pointer-events:none}
 @media (max-width:767px){#hint{display:none}}
 .pin{gap:4px}.pin b{font-size:12.5px!important;letter-spacing:.16em;padding:4px 10px 4px 12px!important;border:1px solid rgba(232,207,150,.42)!important;border-radius:2px 8px 8px 2px!important;color:#f3ead6;transition:border-color .3s,box-shadow .3s,color .3s}
 .pin.on b,.pin.hov b{border-color:rgba(255,226,168,.9)!important;box-shadow:0 0 14px rgba(255,214,150,.35);color:#fff}
@@ -123,9 +123,7 @@ const save=()=>{try{localStorage.setItem("qw-got",JSON.stringify(got))}catch(e){
 const drawn=p=>p.t.some(k=>got[k])||!!got["_"+p.id];
 
 /* ---- 地形（描き起こした模式） */
-/* 2026-11-30 起動を軽く：同じ値をくり返し計算しないよう、格子の値を一度だけ求めて覚える（島の形は同じ） */
-const RN0=(i,j)=>{const s=Math.sin(i*127.1+j*311.7)*43758.5453;return s-Math.floor(s)},RNO=640,RNW=1280,RNT=new Float32Array(RNW*RNW).fill(-1);
-const rnd=(i,j)=>{const a=i+RNO,b=j+RNO;if(a<0||b<0||a>=RNW||b>=RNW||(i|0)!==i||(j|0)!==j)return RN0(i,j);const k=a*RNW+b;let v=RNT[k];if(v<0){v=RN0(i,j);RNT[k]=v}return v};
+const rnd=(i,j)=>{const s=Math.sin(i*127.1+j*311.7)*43758.5453;return s-Math.floor(s)};
 const vn=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);let fx=x-i,fy=y-j;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);const a=rnd(i,j),b=rnd(i+1,j),c=rnd(i,j+1),d=rnd(i+1,j+1);return a+(b-a)*fx+(c-a)*fy+(a-b-c+d)*fx*fy};
 const fbm=(x,y)=>{let v=0,a=.5,f=1;for(let k=0;k<4;k++){v+=a*vn(x*f,y*f);f*=2.03;a*=.5}return v};
 const RX=58,RZ=42;
@@ -529,6 +527,6 @@ function loop(){requestAnimationFrame(loop);acc+=clk.getDelta();if(MOB&&acc<1/30
  aoiStep(dt);R.render(S,cam);labels()}
 loop();{const e2=$("isle2");e2.innerHTML=ISLE2.n+"<small>"+ISLE2.en+"</small>"}window.__qw={S,cam,R,SP,PL,HN,sepX,DX,SEA,TERR,MOB,RM,go:s=>go(s),save,got:()=>got,setCam,labels,aoi:()=>AM&&{x:AM.pos.x*AS,z:AM.pos.z*AS},look:(x,z,d)=>{want=null;tgt.set(x,H(x,z),z);dist=d}};
 </script>
-<script type="module" src="walk.js?v=5"></script>
+<script type="module" src="walk.js?v=4"></script>
 </body>
 </html>
