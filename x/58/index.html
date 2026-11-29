@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Qualia/world</title>
-<meta name="description" content="世界の地図。胡蝶の島（はじまりの森・はじまりの町・博物館・寄席・研究所・浜辺）と、荘周の島（大宮・川越・渋谷・いつもの街）。場所を押すと、その道具がひらく。">
+<meta name="description" content="世界の地図。夢島（はじまりの森・はじまりの町・博物館・寄席・研究所・浜辺）と、現島（町の記録を写したデジタルの島：大宮・川越・渋谷・いつもの街）。島の中を歩き、フェリーで渡る。">
 <meta name="tdm-reservation" content="1">
 <meta name="robots" content="noai, noimageai">
 <meta name="theme-color" content="#061418">
@@ -85,28 +85,31 @@ canvas{position:absolute;left:0;top:0}
 <style>#qgBar{position:fixed;left:20px;top:58px;z-index:20;display:flex;gap:18px;align-items:center}#qgBar .qg-u{color:#e8e4da;font:13px/1.6 'Shippori Mincho',serif;cursor:pointer;min-height:0;margin:10px 0}@media(max-width:700px){#qgBar{left:auto;right:16px;top:8px;gap:12px}}#bBag{background:none;border:0;font-size:18px}#bHome{background:none!important;border:0!important;border-bottom:1px solid currentColor!important;border-radius:0!important;padding:2px 0!important;box-shadow:none!important;letter-spacing:.08em}</style>
 </head>
 <body>
-<div id="v"><canvas id="c"></canvas><div id="pins"><div id="isle" translate="no">胡蝶の島<small>Isle of the Butterfly Dream</small></div></div></div>
+<div id="v"><canvas id="c"></canvas><div id="pins"><div id="isle" translate="no">夢島<small>YUMEJIMA</small></div></div></div>
 <a id="tag" href="https://mitsulab.jp/" translate="no"><i>Qualia/</i>world</a>
-<p id="hint">ドラッグで回す ・ 光る場所を押すと、ひらく</p><div id="zoom"><button id="zIn" type="button" aria-label="寄る">＋</button><button id="zOut" type="button" aria-label="引く">−</button></div><div id="isle2" translate="no">荘周の島<small>Isle of Zhuang Zhou</small></div>
+<p id="hint">ドラッグで回す ・ 光る場所を押すと、ひらく</p><div id="zoom"><button id="zIn" type="button" aria-label="寄る">＋</button><button id="zOut" type="button" aria-label="引く">−</button></div><div id="isle2" translate="no"></div>
 <div id="say" hidden><span id="sayT"></span></div>
 <section id="card" aria-live="polite"><button class="x" type="button" aria-label="閉じる">×</button><p class="ch" id="cCh"></p><h2 id="cH"></h2><p id="cP"></p><div class="go" id="cGo"></div><p id="cHint"></p></section>
 <aside id="bag" aria-label="持ち物"><button class="cl" type="button" aria-label="閉じる">×</button><h2>持ち物</h2><p class="lead">道具を使うたびに、同じ景色が別の景色に変わる。訪ねた場所から、灰色の霞が晴れていく。記録はこの端末の中だけ。</p><div id="bagL"></div>
 <p class="ft">島は描き起こした模式で、実在の地形や縮尺ではない。<br>© mitsulab. All rights reserved.<br><a href="https://mitsulab.jp/">mitsulab.jp</a></p></aside>
-<div id="qgBar"><button class="qg-u" id="bHome" type="button">はじまりの森へ <span aria-hidden="true">→</span></button><button class="qg-u qu-menu" id="bBag" type="button" aria-label="持ち物" aria-expanded="false">≡</button></div>
+<div id="qgBar"><button class="qg-u" id="bWalk" type="button">歩く</button><button class="qg-u" id="bHome" type="button">はじまりの森へ <span aria-hidden="true">→</span></button><button class="qg-u qu-menu" id="bBag" type="button" aria-label="持ち物" aria-expanded="false">≡</button></div>
 <script type="importmap">{"imports":{"three":"/x/10/vendor/three/build/three.module.js","three/addons/":"/x/10/vendor/three/examples/jsm/","@pixiv/three-vrm":"/x/10/vendor/three-vrm/three-vrm.module.min.js"}}</script>
 <link rel="modulepreload" href="/x/10/vendor/three/build/three.module.js">
 <script type="module">
 import * as THREE from "three";
 const $ = id => document.getElementById(id);
+/* 島の名前（2026-11-30 本人）＝夢島（はじまりの森の島）・現島（町の記録の島）。「夢現」を分けた組。ここ一か所で差し替える */
+const ISLE1={n:"夢島",r:"ゆめじま",en:"YUMEJIMA"},ISLE2={n:"現島",r:"うつつじま",en:"UTSUTSUJIMA"};window.ISLE1=ISLE1;window.ISLE2=ISLE2;
 const T={
+ frame:["Qualia/frame","/x/63/"],
  sight:["Qualia/sight","/x/02/"],hear:["Qualia/hear","/x/48/"],touch:["Qualia/touch","/x/10/"],magnet:["Qualia/magnet","/x/44/"],
  museum:["Qualia/museum","https://mitsulab-soil.github.io/museum/"],yose:["Qualia/yose","https://mitsulab-soil.github.io/aoi-shizen-rakugo/"],
  omiya:["Qualia/omiya","/x/09/"],kawagoe:["Qualia/kawagoe","/x/12/"],shibuya:["Qualia/shibuya","/x/14/"],
  map:["Qualia/map","/x/39/"],lab:["Qualia/lab","/x/61/"],carve:["Qualia/carve","/x/52/"],oldmap:["Qualia/oldmap","/x/53/"],civil:["Qualia/civil","/x/54/"],kigo:["Qualia/kigo","/x/55/"],koyomi:["Qualia/koyomi","/x/56/"],role:["Qualia/role","/x/57/"],network:["Qualia/network","/x/46/"]};
-const BAG=[["感覚をひらく道具",["sight","hear","touch","magnet"]],["世界を切り分け直す道具",["oldmap","koyomi","carve","kigo","civil","role"]]];
+const BAG=[["感覚をひらく道具",["sight","hear","touch","magnet"]],["世界を切り分け直す道具",["frame"]]];
 const PL=[
- {id:"forest",x:-34,z:-2,r:17,ch:"感覚をひらく道具",n:"はじまりの森",p:"目を覚ます森。碧から最初のレンズを受けとる。ミツバチの目で見ると花に蜜のありかの模様が浮かび、コウモリの耳で聴くと夕暮れの空が声で満ちる（どちらも出典で確かめた範囲の模式）。",t:["sight","hear","touch","magnet"],q:"同じ森を、ミツバチはどう見ている？"},
- {id:"town",x:-6,z:6,r:12,ch:"世界を切り分け直す道具",n:"はじまりの町",p:"街の人は、それぞれ別の切り分け方で世界を見ている。色の名・方位・季節・地名・仕事の目。昔の地図を重ねると、道の下に消えた川が見える。",t:["oldmap","koyomi","carve","kigo","civil","role"],q:"この通りを、季節の言葉で切り分けたら？"},
+ {id:"forest",x:-34,z:-2,r:17,ch:"感覚をひらく道具",n:"はじまりの森",p:"目を覚ます森。碧から最初のレンズを受けとる。ミツバチの目で見ると花に蜜のありかの模様が浮かび、コウモリの耳で聴くと夕暮れの空が声で満ちる（どちらも出典で確かめた範囲の模式）。",t:["sight","hear","touch","magnet","frame"],q:"同じ森を、ミツバチはどう見ている？"},
+ {id:"town",x:-6,z:6,r:12,ch:"世界を切り分け直す道具",n:"はじまりの町",p:"街の人は、それぞれ別の切り分け方で世界を見ている。色の名・方位・季節・地名・仕事の目。昔の地図を重ねると、道の下に消えた川が見える。",t:["frame","sight","hear","touch","magnet"],q:"この通りを、季節の言葉で切り分けたら？"},
  {id:"hall",x:2,z:-24,r:13,ch:"物語にふれる場所",n:"館と宿",p:"物語にふれる場所。絵の中の生き物が額から抜け出し、目の前の景色に重なる。北斎の燕が、いつもの空を横切る。寄席では景色が噺になり、200 年続く研究所では、受けとり方の記録が積み重なる。",t:["museum","yose","lab"],q:"その景色は、どんな噺になる？"},
  {id:"real",x:32,z:0,r:17,ch:"街を歩く道具",n:"実在の街",p:"手に入れた道具を連れて、本物の場所へ。氷川参道の杜、川越の蔵と時の鐘、谷の街・渋谷。スマホの AR で、目の前の参道や路地に道具が効く。場所どうしは、受けとり方の網でつながっている。",t:["omiya","kawagoe","shibuya","network"],q:"いま見ている路地は、ほかの誰にはどう見える？"},
  {id:"daily",x:12,z:27,r:11,ch:"記録の地図",n:"いつもの街",p:"家の近く、通勤の道。道具はそのまま使える。植え込みの前で、画面を閉じる。まず自分の体で受けとり、それから道具をひらく。受けとった記録が、地図に一つずつ灯る。",t:["map"],q:"画面を閉じたら、何が聞こえる？"},
@@ -274,7 +277,7 @@ const addH=(x,z,ry,w,d,h,wc,rc,rh=.55)=>houses.push({x,z,ry,w,d,h,wc,rc,rh});
 for(let gx=-3;gx<=3;gx++)for(let gz=-2;gz<=2;gz++){if(Math.abs(gx)<=1&&Math.abs(gz)<=1)continue;if(gz===0||gx===0)continue;const i=gx*7+gz+40;if(rnd(i,30)<.15)continue;const x=-6+gx*3.6+(rnd(i,31)-.5)*.4,z=6+gz*3.4;addH(x,z,(rnd(i,36)-.5)*.3,2.6+rnd(i,33)*1,2.2+rnd(i,37)*.6,1.4+rnd(i,35)*2.2,[0xe6dfcf,0xd9cdb4,0xcfc3a8,0xb7a283][i%4],[0x5d666f,0xa45a3e,0x4c6a5a,0x2f5f7e][(i*3)%4],.4+rnd(i,38)*.25)}
 for(let gx=0;gx<=2;gx++)for(let gz=-1;gz<=1;gz++){if(gz===0)continue;const i=gx*5+gz+60;addH(12+gx*4+(gz>0?1:0)+(rnd(i,45)-.5),27+gz*3.6+(rnd(i,46)-.5)*.6,(rnd(i,47)-.5)*.4,2.4+rnd(i,48)*1.2,2.2+rnd(i,49)*.8,1.3+rnd(i,44)*1.6,[0xe3d6bb,0xd0c2a8,0xc9b79a][i%3],[0x7a5444,0x5f6a72,0x8a6b45,0x4f5d58][i%4],.4+rnd(i,50)*.3);{const tx=12+gx*4+2,tz=27+gz*5.6;const b=new THREE.Mesh(new THREE.IcosahedronGeometry(.7,1),M(0x4f7a46,{flatShading:true}));b.position.set(tx,H(tx,tz)+.9,tz);b.castShadow=true;S.add(b)}}
 for(let i=0;i<6;i++){cyl(.06,.08,3.2,MAT.wood,6+i*2.6,H(6+i*2.6,27),27,6)}
-// 荘周の島の町並み（地区のあいだの家）
+// 現島の町並み（地区のあいだの家）
 for(let i=0;i<34;i++){const x=20+rnd(i,701)*24,z=-8+rnd(i,702)*34;if(Math.hypot(x-38,z-11)<8||Math.hypot(x-25,z-10)<6||(z<-10)||Math.hypot(x-16,z-27)<6||H0(x,z)<SEA+1)continue;addH(x,z,(rnd(i,703)-.5)*.6,2+rnd(i,704)*1.2,1.8+rnd(i,705)*.8,1.2+rnd(i,706)*1.4,[0xe3d6bb,0xd0c2a8,0xc9b79a,0xb9ad98][i%4],[0x5f6a72,0x7a5444,0x4f5d58,0x6f7479][i%4],.45)}
 // 川越の蔵（黒漆喰・厚い屋根）
 for(let i=0;i<4;i++)addH(31+i*3.9,-30+i*.5,-.17,3.6,4,4,0x3a3734,0x55585c,.95);
@@ -387,7 +390,7 @@ peds(["oldmap","koyomi","carve","kigo","civil","role"],-6,6,2.7,.3);
 /* ---- 場所の当たり（押すと開く）と、まだ訪ねていない場所の灰の霞 */
 const SP=[
  {id:"forest",pl:"forest",n:"はじまりの森",u:"/x/02/",x:-33,z:-2,r:10,h:9},
- {id:"town",pl:"town",n:"はじまりの町",u:"/x/02/?lens=oldmap",x:-6,z:6,r:7,h:6},
+ {id:"town",pl:"town",n:"はじまりの町",u:"/x/02/?lens=frame",x:-6,z:6,r:7,h:6},
  {id:"hall",pl:"hall",n:"博物館",u:"https://mitsulab-soil.github.io/museum/",x:-6,z:-25,r:5,h:9},
  {id:"yose",pl:"hall",n:"寄席",u:"https://mitsulab-soil.github.io/aoi-shizen-rakugo/",x:3,z:-29,r:4,h:1},
  {id:"lab",pl:"hall",n:"研究所",u:"/x/61/",x:10,z:-21,r:4,h:15},
@@ -446,7 +449,7 @@ function openS(s){open(byId(s.pl));flyTo(s);selS=s;LB.forEach(q=>q.el.classList.
 function open(p){sel=p;selS=null;LB.forEach(q=>q.el.classList.toggle("on",q===p));$("cHint").textContent="";$("cCh").textContent=p.ch;$("cH").textContent=p.n;$("cP").textContent=p.p;
  const go=$("cGo");go.innerHTML="";p.t.forEach(k=>{const a=document.createElement("a");a.href=T[k][1];a.target="_blank";a.rel="noopener";a.translate=false;a.textContent=T[k][0];if(got[k])a.className="got";a.addEventListener("click",()=>{got[k]=1;save();a.className="got";renderBag();veils()});go.appendChild(a)});
  go.style.display=p.t.length?"":"none";card.classList.add("show");document.body.classList.add("open");say(p.q);flyTo(p);if(!p.t.length&&!p.far){got["_"+p.id]=1;save()}}
-let info=0;const DESC={forest:["はじまりの森","目を覚ます森。ミツバチの目やコウモリの耳で、同じ森を別の受けとり方で見て、聴く。","Qualia/sight"],town:["はじまりの町","昔の地図を今の町に重ね、道の下に消えた川をたどる。季節の言葉で通りを切り分け直す。","Qualia/oldmap"],hall:["博物館","絵の中の生き物が額から抜け出し、目の前の景色に重なる。","Qualia/museum"],yose:["寄席","景色が噺になる。碧の語りで、身近な生き物の受けとり方を聴く。","Qualia/yose"],lab:["研究所","受けとり方の記録が積み重なる研究所。机ごとに、ちがう感じ方を確かめる。","Qualia/lab"],omiya:["大宮","氷川参道の杜を、道具を連れて歩く。目の前の参道に、見えなかった層が重なる。","Qualia/omiya"],kawagoe:["川越","蔵の町並みと時の鐘。裏路地まで歩きながら、町の記録の層にふれる。","Qualia/kawagoe"],shibuya:["渋谷","谷の街・渋谷。ビルの下を流れていた川の記憶を、歩きながらたどる。","Qualia/shibuya"],daily:["いつもの街","家の近く、通勤の道。受けとった記録を、地図に一つずつ灯す。","Qualia/map"],beach:["浜辺","旅のはじまりと終わりの浜。寄せては返す波の音を、まず自分の耳で受けとる。",""]};
+let info=0;const DESC={forest:["はじまりの森","目を覚ます森。ミツバチの目やコウモリの耳で、同じ森を別の受けとり方で見て、聴く。","Qualia/sight"],town:["はじまりの町","昔の地図を今の町に重ね、道の下に消えた川をたどる。季節の言葉で通りを切り分け直す。感覚の道具もここで使える。","Qualia/frame"],hall:["博物館","絵の中の生き物が額から抜け出し、目の前の景色に重なる。","Qualia/museum"],yose:["寄席","景色が噺になる。碧の語りで、身近な生き物の受けとり方を聴く。","Qualia/yose"],lab:["研究所","受けとり方の記録が積み重なる研究所。机ごとに、ちがう感じ方を確かめる。","Qualia/lab"],omiya:["大宮","氷川参道の杜を、道具を連れて歩く。目の前の参道に、見えなかった層が重なる。","Qualia/omiya"],kawagoe:["川越","蔵の町並みと時の鐘。裏路地まで歩きながら、町の記録の層にふれる。","Qualia/kawagoe"],shibuya:["渋谷","谷の街・渋谷。ビルの下を流れていた川の記憶を、歩きながらたどる。","Qualia/shibuya"],daily:["いつもの街","家の近く、通勤の道。受けとった記録を、地図に一つずつ灯す。","Qualia/map"],beach:["浜辺","旅のはじまりと終わりの浜。寄せては返す波の音を、まず自分の耳で受けとる。",""]};
 function openInfo(s){const d=DESC[s.id];if(!d){openS(s);return}info=1;document.body.classList.add("info");$("cCh").textContent=d[2];$("cH").textContent=d[0];$("cP").textContent=d[1];$("cHint").textContent="";const go2=$("cGo");go2.innerHTML="";if(s.u){const a=document.createElement("a");a.href=s.u;a.textContent="開く";a.className="got";a.addEventListener("click",ev=>{ev.preventDefault();card.classList.remove("show");info=0;document.body.classList.remove("info");go(s)});go2.appendChild(a)}go2.style.display=s.u?"":"none";card.classList.add("show");LB.forEach(q=>q.el.classList.toggle("on",q===s))}
 function close(){if(info){info=0;document.body.classList.remove("info");card.classList.remove("show");LB.forEach(q=>q.el.classList.remove("on"));return}card.classList.remove("show");document.body.classList.remove("open");sel=null;selS=null;LB.forEach(q=>q.el.classList.remove("on"));flyTo(null)}
 card.querySelector(".x").addEventListener("click",close);card.querySelector(".x").setAttribute("aria-label","閉じる");
@@ -484,7 +487,7 @@ function aoiStep(dt){if(!AM)return;const p=AM.pos;let wx=p.x*AS,wz=p.z*AS;
  if(wait>0){wait-=dt;AM.walkTo(null)}else{let g=nextGoal();while(g&&Math.hypot(g.x-wx,g.z-wz)<1.6){wp++;g=nextGoal()}if(g)AM.walkTo(new THREE.Vector3(g.x/AS,0,g.z/AS));else AM.walkTo(null)}
  AM.pos.y=aoiG.position.y=H(wx,wz)/AS;halo.position.set(wx,H(wx,wz)+.15,wz);AM.lookAt(wait>0?cam.position.clone().divideScalar(AS):null);AM.update(dt,cam)}
 
-/* ---- 二つの島を広い海で隔てる（荘周の島を東へ移す） */
+/* ---- 二つの島を広い海で隔てる（現島を東へ移す） */
 {const keep=new Set([TERR,water]);const right=(x,z)=>x>sepX(z);const v=new THREE.Vector3(),q=new THREE.Quaternion(),sc=new THREE.Vector3(),m=new THREE.Matrix4();
  S.children.slice().forEach(o=>{if(keep.has(o)||o.isLight)return;
   if(o.isInstancedMesh){for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);m.decompose(v,q,sc);if(right(v.x,v.z)){v.x+=DX;m.compose(v,q,sc);o.setMatrixAt(i,m)}}o.instanceMatrix.needsUpdate=true;o.computeBoundingSphere&&o.computeBoundingSphere();return}
@@ -515,12 +518,14 @@ APPS.forEach(a=>{if(a.v.x>sepX(a.v.z)&&a.v.x<sepX(a.v.z)+DX/2)a.v.x+=DX});
 resize();addEventListener("resize",()=>{clearTimeout(resize.t);resize.t=setTimeout(resize,100)});
 const clk=new THREE.Clock();let t=0,acc=0;
 function loop(){requestAnimationFrame(loop);acc+=clk.getDelta();if(MOB&&acc<1/30-.003)return;const dt=Math.min(.05,acc);acc=0;t+=dt;
+ if(window.__walk&&window.__walk.on){window.__walk.step(dt,t);WU.fogNear.value=S.fog.near;WU.fogFar.value=S.fog.far;WU.t.value=RM?0:t;window.__FU.t.value=RM?0:t;window.__FU.cd.value=0;seaLife(dt);glowStep(dt);aoiStep(dt);R.render(S,cam);return}
  if(want){const k=Math.min(1,(performance.now()-want.t0)/(want.dur||900)),e=want.dur?k*k*(3-2*k):1-Math.pow(1-k,3);tgt.lerpVectors(want.f.t,want.t,e);dist=want.f.d+(want.d-want.f.d)*e;if(want.el1!=null)el=want.el0+(want.el1-want.el0)*e;if(k>=1)want=null}
  else if(!dn&&!sel&&!RM&&!narrow())az+=dt*.012;
  setCam();S.fog.near=dist*.9;S.fog.far=dist*2.4+60;WU.fogNear.value=S.fog.near;WU.fogFar.value=S.fog.far;WU.t.value=RM?0:t;window.__FU.t.value=RM?0:t;window.__FU.cd.value=dist;seaLife(dt);glowStep(dt);
  if(!RM){mists.forEach((m,i)=>{m.position.x+=Math.sin(t*.05+i)*.004});net.forEach((n,i)=>n.material.color.setHSL(.5,.7,.62+Math.sin(t*2+i)*.12));recs.forEach((r,i)=>{const s=1+((t*.4+i/7)%1)*.8;r.scale.set(s,s,s);r.material.opacity=1-((t*.4+i/7)%1)});far.userData.ring.rotation.x=t*.4;far.userData.ring.rotation.y=t*.25;PEDS.forEach((d,i)=>{if(d.obj){d.obj.rotation.y=t*.4+i;d.obj.position.y=d.y+.9+Math.sin(t*1.2+i)*.12}})}
  aoiStep(dt);R.render(S,cam);labels()}
-loop();window.__qw={S,cam,R,SP,HN,sepX,aoi:()=>AM&&{x:AM.pos.x*AS,z:AM.pos.z*AS},look:(x,z,d)=>{want=null;tgt.set(x,H(x,z),z);dist=d}};
+loop();{const e2=$("isle2");e2.innerHTML=ISLE2.n+"<small>"+ISLE2.en+"</small>"}window.__qw={S,cam,R,SP,PL,HN,sepX,DX,SEA,TERR,MOB,RM,go:s=>go(s),save,got:()=>got,setCam,labels,aoi:()=>AM&&{x:AM.pos.x*AS,z:AM.pos.z*AS},look:(x,z,d)=>{want=null;tgt.set(x,H(x,z),z);dist=d}};
 </script>
+<script type="module" src="walk.js?v=1"></script>
 </body>
 </html>

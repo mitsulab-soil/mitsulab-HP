@@ -210,8 +210,9 @@
     'm-oldmap': '外で、地図にすると一本の線になる物を探して。道、川、塀、電線。',
     'm-role': 'いま借りた立場の目で、外の木を一本見て。ふだんなら見ない所は、どこでしたか。'
   };
+  var MK = {};
   Object.keys(TOOLS).forEach(function (id) {
-    QLens.define({ id: id, make: function () {
+    QLens.define({ id: id, make: MK[id] = function () {
       var T = TOOLS[id], r = null, alive = true, cancel = null;
       return {
         apply: function (ctx) {
@@ -227,4 +228,28 @@
       };
     } });
   });
+  /* m-frame（2026-11-30 本人「M の 6 つの道具を一つの道具に」）：六つの切り分け方を一つの道具の中で、左上の札一つで切りかえる */
+  var FR = [['m-carve', '色と方位'], ['m-oldmap', '地図'], ['m-civil', '土木の目'], ['m-kigo', '季語'], ['m-koyomi', '暦'], ['m-role', '立場の目']];
+  QLens.define({ id: 'm-frame', make: function () {
+    var inner = null, ctx0 = null, pill = null, list = null, curF = null;
+    function css() { if (document.getElementById('qfr-css')) return; var st = document.createElement('style'); st.id = 'qfr-css';
+      st.textContent = '.qfr{position:fixed;z-index:40;left:max(16px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top,0px) + 132px);min-height:44px;padding:0 16px;border:1px solid rgba(170,226,236,.45);border-radius:22px;background:rgba(6,24,28,.5);color:#eef6f4;font:500 14px "Shippori Mincho","Hiragino Mincho ProN",serif;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}.qfr small{opacity:.7;font-size:11px;margin-right:6px}' +
+        '.qfr-l{position:fixed;z-index:41;left:max(16px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top,0px) + 182px);display:none;grid-template-columns:1fr 1fr;gap:6px;width:min(320px,calc(100vw - 32px));padding:10px;box-sizing:border-box;border-radius:16px;background:rgba(6,20,24,.74);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}.qfr-l.on{display:grid}.qfr-l button{min-height:46px;border:1px solid rgba(170,226,236,.3);border-radius:12px;background:transparent;color:#eef6f4;font:inherit;font-size:14px}.qfr-l button[aria-checked=true]{background:rgba(155,220,240,.2);border-color:rgba(190,236,246,.85)}';
+      document.head.appendChild(st); }
+    function set(f) { if (inner) { try { inner.dispose(); } catch (e) { } } curF = f; pill.innerHTML = '<small>切り分け方</small>' + f[1] + ' ▾';
+      list.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.id === f[0])); });
+      try { localStorage.setItem('qframe.t', f[0].slice(2)); } catch (e) { }
+      inner = MK[f[0]](ctx0); inner.apply(ctx0); }
+    return {
+      apply: function (ctx) { ctx0 = ctx; css();
+        pill = document.createElement('button'); pill.type = 'button'; pill.className = 'qfr'; pill.setAttribute('aria-haspopup', 'true');
+        list = document.createElement('div'); list.className = 'qfr-l'; list.setAttribute('role', 'menu');
+        FR.forEach(function (f) { var b = document.createElement('button'); b.type = 'button'; b.dataset.id = f[0]; b.setAttribute('role', 'menuitemradio'); b.textContent = f[1]; b.onclick = function () { list.classList.remove('on'); if (curF !== f) set(f); }; list.appendChild(b); });
+        pill.onclick = function () { list.classList.toggle('on'); };
+        document.body.appendChild(pill); document.body.appendChild(list);
+        var sub = window.__qframeSub, saved = null; window.__qframeSub = null; try { saved = localStorage.getItem('qframe.t'); } catch (e) { }
+        set(FR.filter(function (f) { return f[0] === 'm-' + sub; })[0] || FR.filter(function (f) { return f[0] === 'm-' + saved; })[0] || FR[0]); },
+      dispose: function () { if (inner) { try { inner.dispose(); } catch (e) { } } inner = null; if (pill) pill.remove(); if (list) list.remove(); }
+    };
+  } });
 })();

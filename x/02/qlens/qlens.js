@@ -21,6 +21,7 @@
     { id: 'magnet-field', name: '地磁気', tool: 'magnet' },
     { id: 'n-tsubame', name: '絵の燕', tool: 'n' },
     /* M＝意味づけを切り分ける（lens-m.js に 6 つ。単体版の app.js は m/ の写しを読む） */
+    { id: 'm-frame', name: '世界を切り分け直す', tool: 'm' },
     { id: 'm-carve', name: '色と方位', tool: 'm' },
     { id: 'm-kigo', name: '季語', tool: 'm' },
     { id: 'm-koyomi', name: '暦', tool: 'm' },
@@ -35,7 +36,7 @@
     if (!tool) return Promise.resolve();
     if (loading[tool]) return loading[tool];
     return loading[tool] = new Promise(function (ok, ng) {
-      var s = document.createElement('script'); s.src = base + 'lens-' + tool + '.js?v=24'; s.onload = ok; s.onerror = ng; document.head.appendChild(s);
+      var s = document.createElement('script'); s.src = base + 'lens-' + tool + '.js?v=25'; s.onload = ok; s.onerror = ng; document.head.appendChild(s);
     });
   }
   function use(id, ctx) {
@@ -109,6 +110,7 @@
     'touch-forest': ['m-kigo', 'kigo', '季語', '手ざわりのつぎは、季節の名で'],
     'touch-ground': ['hear-bat', 'hear', 'コウモリ', '指先のつぎは、聴こえない声を'],
     'magnet-field': ['m-civil', 'civil', '土木の目', '方位のつぎは、道をつくる人の目で'],
+    'm-frame': ['language', 'language', 'ことば', '切り分け方のつぎは、ことばの区切りを'],
     'm-carve': ['language', 'language', 'ことば', '色の区切りのつぎは、ことばの区切りを'],
     'm-oldmap': ['m-civil', 'civil', '土木の目', '地図のつぎは、水の集まる所を'],
     'm-civil': ['magnet-field', 'magnet', '地磁気', '線と傾きのつぎは、見えない向きを'],

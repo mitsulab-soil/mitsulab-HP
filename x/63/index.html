@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noai,noimageai">
+<meta name="tdm-reservation" content="1">
+<title>Qualia/frame ── 世界を切り分け直す</title>
+<meta name="description" content="同じ景色を、色と方位・地図・土木の目・季語・暦・立場の目の、六つの切り分け方で見直す一つの道具。">
+<link rel="icon" href="../39/favicon/icon.svg" type="image/svg+xml">
+<link rel="preload" href="kit/rei.webp" as="image">
+<link rel="stylesheet" href="kit/mcam.css?v=3">
+<style>
+#tool{position:fixed;z-index:30;left:max(16px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top,0px) + 62px);min-height:44px;padding:0 16px;border:1px solid rgba(170,226,236,.45);border-radius:22px;background:rgba(6,24,28,.5);color:#eef6f4;font:500 14px "Shippori Mincho","Hiragino Mincho ProN",serif;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);cursor:pointer}
+#tool small{opacity:.7;font-size:11px;margin-right:6px}
+#tools{position:fixed;z-index:31;left:max(16px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top,0px) + 112px);display:none;grid-template-columns:1fr 1fr;gap:6px;width:min(360px,calc(100vw - 32px));padding:10px;box-sizing:border-box;border-radius:16px;background:rgba(6,20,24,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#tools.on{display:grid}
+#tools button{min-height:52px;padding:6px 10px;border:1px solid rgba(170,226,236,.3);border-radius:12px;background:transparent;color:#eef6f4;font:500 14px "Shippori Mincho","Hiragino Mincho ProN",serif;text-align:left;cursor:pointer}
+#tools button small{display:block;opacity:.65;font-size:10.5px;line-height:1.4}
+#tools button[aria-checked=true]{background:rgba(155,220,240,.2);border-color:rgba(190,236,246,.85)}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-label="いまの景色を、切り分け方ごとに描き直した画"></canvas>
+<div class="brand">Qualia/frame<small>世界を切り分け直す</small></div>
+<button id="tool" type="button" aria-haspopup="true" aria-expanded="false"></button>
+<div id="tools" role="menu" aria-label="切り分け方の道具"></div>
+<p id="sub" aria-live="polite"></p>
+<nav id="modes" aria-label="切り分け方"></nav>
+<button id="cam" type="button" aria-pressed="false">カメラ</button>
+<button id="menu" type="button" aria-expanded="false" aria-label="説明と出典">≡</button>
+<section id="dr" aria-label="説明と出典"></section>
+<script src="kit/mcam.js?v=4"></script>
+<script>
+/* Qualia/frame（2026-11-30 本人「M の 6 つの道具を一つの道具に」）：carve・oldmap・civil・kigo・koyomi・role の app.js（x/52〜57）をそのまま読み、
+   一つの画面の中で切りかえる。景色・カメラ・センサーは切りかえても続く。各道具の機能は変えない。 */
+(function () {
+  var TOOLS = [
+    ['carve', '52', '色と方位', '色や方位の区切り'],
+    ['oldmap', '53', '地図', '昔の空中写真と標高'],
+    ['civil', '54', '土木の目', '線・傾き・水の向き'],
+    ['kigo', '55', '季語', 'いまの季節の名'],
+    ['koyomi', '56', '暦', '七十二候と節気'],
+    ['role', '57', '立場の目', '植木職人・子ども ほか']
+  ];
+  var M = window.MCam, start0 = M.start, caps = {}, loading = {}, cur = null, started = false;
+  var q = (new URLSearchParams(location.search)).get('t'), saved = null;
+  try { saved = localStorage.getItem('qframe.t'); } catch (e) {}
+  var first = TOOLS.filter(function (t) { return t[0] === q; })[0] || TOOLS.filter(function (t) { return t[0] === saved; })[0] || TOOLS[0];
+  /* 道具の app.js が付ける操作は、その道具を使っているときだけ効くようにする */
+  var add0 = EventTarget.prototype.addEventListener, f0 = window.fetch;
+  window.fetch = function (u, o) { if (typeof u === 'string' && /kit\/k72\.json$/.test(u)) u = 'kit/k72.json'; return f0.call(window, u, o); };
+  function load(t) {
+    if (caps[t[0]]) return Promise.resolve(caps[t[0]]);
+    if (loading[t[0]]) return loading[t[0]];
+    return loading[t[0]] = new Promise(function (ok, ng) {
+      M.start = function (c) { caps[t[0]] = c; };
+      EventTarget.prototype.addEventListener = function (type, fn, o) {
+        if (this === window || this === document || typeof fn !== 'function') return add0.call(this, type, fn, o);
+        var id = t[0]; return add0.call(this, type, function (e) { if (cur === id) return fn.apply(this, arguments); }, o);
+      };
+      var s = document.createElement('script'); s.src = '../' + t[1] + '/app.js?v=3';
+      function done() { M.start = start0; EventTarget.prototype.addEventListener = add0; }
+      s.onload = function () { done(); caps[t[0]] ? ok(caps[t[0]]) : ng(new Error('no config ' + t[0])); };
+      s.onerror = function (e) { done(); ng(e); };
+      document.head.appendChild(s);
+    });
+  }
+  var btn = document.getElementById('tool'), box = document.getElementById('tools');
+  function label(t) { btn.innerHTML = '<small>切り分け方</small>' + t[2] + ' ▾'; btn.setAttribute('aria-label', '切り分け方の道具：' + t[2] + '（えらぶ）'); }
+  TOOLS.forEach(function (t) {
+    var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitemradio'); b.dataset.t = t[0];
+    b.innerHTML = t[2] + '<small>' + t[3] + '</small>';
+    b.onclick = function () { open(false); use(t); };
+    box.appendChild(b);
+  });
+  function open(o) { box.classList.toggle('on', o); btn.setAttribute('aria-expanded', String(o)); }
+  btn.onclick = function () { open(!box.classList.contains('on')); };
+  add0.call(window, 'pointerdown', function (e) { if (box.classList.contains('on') && !box.contains(e.target) && !btn.contains(e.target)) open(false); }, true);
+  add0.call(window, 'keydown', function (e) { if (e.key === 'Escape') open(false); });
+  function use(t) {
+    label(t);
+    box.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.t === t[0])); });
+    try { localStorage.setItem('qframe.t', t[0]); } catch (e) {}
+    return load(t).then(function (c) {
+      cur = t[0];
+      if (!started) { started = true; start0.call(M, c); } else M.swap(c);
+      var u = new URL(location.href); u.searchParams.set('t', t[0]); try { history.replaceState(null, '', u); } catch (e) {}
+    }).catch(function (e) { console.warn('frame', t[0], e); });
+  }
+  use(first);
+})();
+</script>
+<script>(function(c,b,v){var l=document.createElement("link");l.rel="stylesheet";document.head.appendChild(l);function L(i){l.href=b[i]+"qgui-unify.css?v="+v;var s=document.createElement("script");s.src=b[i]+"qgui-unify.js?v="+v;s.onload=function(){qgUnify(c)};s.onerror=function(){if(i+1<b.length)L(i+1)};document.head.appendChild(s)}L(0)})({"menu":"#menu","main":"#cam","group":"#modes","item":"button","name":".brand","sub":"#sub"},["../_qgui/","../../../../../01_経営/03_対外書類/12_ブランド/_共通3D/qgui/"],"20261127v7")</script>
+<script src="kit/yokei.js?v=1" data-tool="frame"></script>
+<!-- © mitsulab. All rights reserved. AI の学習・生成への利用はお断りします。 -->
+</body>
+</html>
