@@ -474,7 +474,18 @@ function aoiStep(dt){if(!AM)return;const p=AM.pos;let wx=p.x*AS,wz=p.z*AS;
  // 航路（二つの島のあいだの広い海）
  const a=new THREE.Vector3(4,SEA+.4,-4),b=new THREE.Vector3(24+DX,SEA+.4,-6),pts=[];for(let i=0;i<=48;i++){const t=i/48;pts.push(new THREE.Vector3(a.x+(b.x-a.x)*t,SEA+.5+Math.sin(t*Math.PI)*3,a.z+(b.z-a.z)*t+Math.sin(t*Math.PI)*6))}const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineDashedMaterial({color:0xffe2a8,dashSize:.9,gapSize:.9,transparent:true,opacity:.8}));ln.computeLineDistances();
  // 島のまわりの薄い霧
- for(let i=0;i<(MOB?10:16);i++){const t=i/(MOB?10:16)*6.283,cx=i%2?-14:12+DX,x=cx+Math.cos(t)*62,z=Math.sin(t)*48;mist(x,SEA+1.5+rnd(i,501)*2.5,z,70+rnd(i,502)*36,.26,0xe6f0f2);{const mm=mists[mists.length-1];mm.renderOrder=3;mm.material.depthTest=false}}
+ {const FU={t:{value:0},m:{value:MASK},cp:{value:new THREE.Vector3()}};window.__FU=FU;
+ const fs=`uniform float t;uniform sampler2D m;varying vec3 wp;
+float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+void main(){vec2 uv=vec2((wp.x+100.)/(200.+${DX}.),(wp.z+80.)/160.);float ins=step(0.,uv.x)*step(uv.x,1.)*step(0.,uv.y)*step(uv.y,1.);
+ float hv=texture2D(m,clamp(uv,0.,1.)).r*8.-6.;float dep=mix(1.,clamp(-hv/3.,0.,1.),ins);
+ vec2 p=wp.xz*.045+vec2(t*.012,t*.006);float n=vn(p)*.6+vn(p*2.3+vec2(-t*.02,t*.01))*.4;
+ float far=smoothstep(60.,170.,length(wp.xz-vec2(${DX/2},0.)));
+ float a=smoothstep(.02,.45,dep)*smoothstep(.3,.8,n)*(.42+far*.4)+far*.25;
+ gl_FragColor=vec4(vec3(.86,.91,.93),min(a,.82));}`;
+ [[SEA+.5,1],[SEA+2.2,.6]].forEach(([y,k],j)=>{const u2={t:FU.t,m:FU.m,k:{value:k}};const mt=new THREE.ShaderMaterial({uniforms:u2,transparent:true,depthWrite:false,vertexShader:"varying vec3 wp;void main(){vec4 w=modelMatrix*vec4(position,1.);wp=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}",fragmentShader:fs.replace("min(a,.82)","min(a,.82)*"+k.toFixed(2)).replace("t*.012","t*"+(.012+j*.008).toFixed(3))});const pl=new THREE.Mesh(new THREE.PlaneGeometry(700,600),mt);pl.rotation.x=-Math.PI/2;pl.position.set(DX/2,y,0);pl.renderOrder=4;S.add(pl)})}
+for(let i=0;i<0;i++){const t=i/(MOB?10:16)*6.283,cx=i%2?-14:12+DX,x=cx+Math.cos(t)*62,z=Math.sin(t)*48;mist(x,SEA+1.5+rnd(i,501)*2.5,z,70+rnd(i,502)*36,.26,0xe6f0f2);{const mm=mists[mists.length-1];mm.renderOrder=3;mm.material.depthTest=false}}
  H=HN}
 
 APPS.forEach(a=>{if(a.v.x>sepX(a.v.z)&&a.v.x<sepX(a.v.z)+DX/2)a.v.x+=DX});
@@ -484,7 +495,7 @@ const clk=new THREE.Clock();let t=0,acc=0;
 function loop(){requestAnimationFrame(loop);acc+=clk.getDelta();if(MOB&&acc<1/30-.003)return;const dt=Math.min(.05,acc);acc=0;t+=dt;
  if(want){const k=Math.min(1,(performance.now()-want.t0)/900),e=1-Math.pow(1-k,3);tgt.lerpVectors(want.f.t,want.t,e);dist=want.f.d+(want.d-want.f.d)*e;if(k>=1)want=null}
  else if(!dn&&!sel&&!RM&&!narrow())az+=dt*.012;
- setCam();S.fog.near=dist*.9;S.fog.far=dist*2.4+60;WU.fogNear.value=S.fog.near;WU.fogFar.value=S.fog.far;WU.t.value=RM?0:t;seaLife(dt);glowStep(dt);
+ setCam();S.fog.near=dist*.9;S.fog.far=dist*2.4+60;WU.fogNear.value=S.fog.near;WU.fogFar.value=S.fog.far;WU.t.value=RM?0:t;window.__FU.t.value=RM?0:t;seaLife(dt);glowStep(dt);
  if(!RM){mists.forEach((m,i)=>{m.position.x+=Math.sin(t*.05+i)*.004});net.forEach((n,i)=>n.material.color.setHSL(.5,.7,.62+Math.sin(t*2+i)*.12));recs.forEach((r,i)=>{const s=1+((t*.4+i/7)%1)*.8;r.scale.set(s,s,s);r.material.opacity=1-((t*.4+i/7)%1)});far.userData.ring.rotation.x=t*.4;far.userData.ring.rotation.y=t*.25;PEDS.forEach((d,i)=>{if(d.obj){d.obj.rotation.y=t*.4+i;d.obj.position.y=d.y+.9+Math.sin(t*1.2+i)*.12}})}
  aoiStep(dt);R.render(S,cam);labels()}
 loop();window.__qw={S,cam,R,SP,HN,sepX,aoi:()=>AM&&{x:AM.pos.x*AS,z:AM.pos.z*AS},look:(x,z,d)=>{want=null;tgt.set(x,H(x,z),z);dist=d}};
