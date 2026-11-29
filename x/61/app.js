@@ -443,7 +443,7 @@ function frameBeeOut() {
   if (beeFly) return; const ef = ST.findIndex(s => s.id === "efield"); if (ef < 0) return;
   const p0 = FRAME_BEE.pic.getWorldPosition(new THREE.Vector3()); p0.z += .04;
   const p3 = new THREE.Vector3(-5.4, 1.35, 3.4), p1 = p0.clone().add(new THREE.Vector3(-1.2, .6, 2.4)), p2 = new THREE.Vector3(-1, 2.6, 3.2);
-  beeFly = { t0: performance.now(), dur: RM ? 1200 : 7000, c: new THREE.CubicBezierCurve3(p0, p1, p2, p3), ef, handed: 0 };
+  beeFly = { t0: performance.now(), dur: RM ? 1200 : 10000, c: new THREE.CubicBezierCurve3(p0, p1, p2, p3), ef, handed: 0 };
   // 紙から蜂の線を消す（あとで戻す）
   const T = FRAME_BEE.tex, c = T.image, g = c.getContext("2d"); FRAME_BEE.saved = g.getImageData(0, 0, c.width, c.height);
   g.fillStyle = "#cdbf9f"; g.fillRect(28, 40, c.width - 56, c.height - 80); g.strokeStyle = "rgba(59,47,34,.25)"; g.setLineDash([6, 8]); g.strokeRect(36, 48, c.width - 72, c.height - 96); g.setLineDash([]); T.needsUpdate = true;
@@ -451,13 +451,14 @@ function frameBeeOut() {
   say("額の図の蜂が、紙から離れた。線のまま、花のある机へ。", 6500);
   if (cur < 0 || ST[cur].id !== "efield") { const a = lookAngles(view.pos, p0); fly = { t0: performance.now(), dur: RM ? 1 : 900, p0: view.pos.clone(), p1: view.pos.clone(), y0: view.yaw, y1: view.yaw + Math.atan2(Math.sin(a.yaw - view.yaw), Math.cos(a.yaw - view.yaw)), q0: view.pitch, q1: a.pitch }; }
 }
-tick.push((t, dt) => { if (!beeFly) return; const k = Math.min(1, (performance.now() - beeFly.t0) / beeFly.dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+tick.push((t, dt) => { if (!beeFly) return; const k0 = Math.min(1, (performance.now() - beeFly.t0) / beeFly.dur), k = Math.max(0, (k0 - .15) / .85), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
   const p = beeFly.c.getPoint(e), q = beeFly.c.getPoint(Math.min(1, e + .01)); lineBee.position.copy(p); lineBee.position.y += RM ? 0 : Math.sin(t * 2.2) * .05;
   lineBee.lookAt(q.x, q.y, q.z); lineBee.rotateY(Math.PI); lineBee.rotateX(-Math.PI / 2 * Math.min(1, k * 6));   // 紙の向きから、飛ぶ向きへ
   lineBee.userData.wings.forEach((w, i) => { w.rotation.y = (i ? 1 : -1) * Math.sin(t * (RM ? 0 : 9)) * .5; });
   // 紙の色の線から、部屋の光の線へ（紙を離れたしるし）
   lineBee.userData.m.color.setRGB(.23 + .4 * Math.min(1, k * 3), .18 + .66 * Math.min(1, k * 3), .13 + .77 * Math.min(1, k * 3));
   lineBee.scale.setScalar((MOBILE ? 3.2 : 2.6) * (1 - .8 * Math.max(0, (k - .6) / .4)) * Math.min(1, .38 + k * 8));   /* 額の中の大きさから、部屋を飛ぶ見える大きさへ・机では模型の蜂の大きさへ */
+  if (k0 < .15) { lineBee.userData.halo.material.opacity = k0 / .15 * .8; }
   if (k > .35 && !beeFly.handed) { beeFly.handed = 1; goTo(beeFly.ef); }
   lineBee.userData.halo.material.opacity = Math.min(1, k * 4) * (k > .85 ? Math.max(0, 1 - (k - .85) / .15) : 1) * .8;
   if (k > .85) lineBee.userData.m.opacity = Math.max(0, 1 - (k - .85) / .15);
@@ -542,7 +543,7 @@ function frame() {
     L.parent.getWorldQuaternion(_pq); L.quaternion.copy(_pq.invert()).multiply(camera.quaternion); L.getWorldPosition(_lp); const d = _lp.distanceTo(camera.position); _lp.project(camera);
     const lim = innerWidth < 600 ? .5 : .78;   /* 2026-11-27 375px：札が端に切れるときは、画の内側へ寄せて見せる（隠さない） */
     if (innerWidth < 600 && Math.abs(_lp.x) > lim && Math.abs(_lp.x) < 1.3 && _lp.z < 1) { const w0 = L.getWorldPosition(new THREE.Vector3()); const tgt = _lp.clone(); tgt.x = Math.sign(_lp.x) * lim; tgt.unproject(camera); L.parent.worldToLocal(tgt); L.parent.worldToLocal(w0); L.position.add(tgt.sub(w0)); _lp.x = Math.sign(_lp.x) * lim; }
-    L.visible = d < (innerWidth < 600 ? 18 : 11) && Math.abs(_lp.x) <= lim + 1e-3 && Math.abs(_lp.y) < .9 && _lp.z < 1; }
+    L.visible = d < (innerWidth < 600 ? 18 : 11) && Math.abs(_lp.x) <= lim + 1e-3 && _lp.y > -.9 && _lp.y < (innerWidth < 600 ? .6 : .9) && _lp.z < 1; }   /* 2026-11-30 スマホで札が左上の名前に重なった → 上の帯には出さない */
   aoi?.tick(dt, camera);
   renderer.render(scene, camera);
   frames++; const now = performance.now(); if (now - fpsT > 1000) { window.__fps = Math.round(frames * 1000 / (now - fpsT)); frames = 0; fpsT = now; }
