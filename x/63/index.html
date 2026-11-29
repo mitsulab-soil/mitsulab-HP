@@ -12,9 +12,12 @@
 <link rel="stylesheet" href="kit/mcam.css?v=3">
 <style>
 #tool{position:fixed;z-index:30;left:max(8px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top,0px) + 58px);min-height:44px;padding:0 8px;border:0;background:none;color:#fff3da;text-shadow:0 1px 8px rgba(0,16,22,.95);font:500 18px "Shippori Mincho","Hiragino Mincho ProN",serif;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);cursor:pointer}
+#tool{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
 #tool small{opacity:.7;font-size:11px;margin-right:6px}
 #tools{position:fixed;z-index:31;left:max(16px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top,0px) + 112px);display:none;grid-template-columns:1fr 1fr;gap:6px;width:min(360px,calc(100vw - 32px));padding:10px;box-sizing:border-box;border-radius:16px;background:rgba(6,20,24,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 #tools.on{display:grid}
+#sub{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 14px rgba(0,10,14,.9)!important;font-weight:600}
+#tool .n6{display:block;font-size:10.5px;letter-spacing:.12em;opacity:.8;margin-top:2px}
 #sub .nx{display:inline-flex;align-items:center;min-height:44px;padding:0 10px}
 body.qfr-open #sub,body.qfr-open .qu-grp{opacity:0;pointer-events:none;transition:opacity .2s}
 #tools button{min-height:52px;padding:6px 10px;border:1px solid rgba(170,226,236,.3);border-radius:12px;background:transparent;color:#eef6f4;font:500 14px "Shippori Mincho","Hiragino Mincho ProN",serif;text-align:left;cursor:pointer}
@@ -32,7 +35,7 @@ body.qfr-open #sub,body.qfr-open .qu-grp{opacity:0;pointer-events:none;transitio
 <button id="cam" type="button" aria-pressed="false">カメラ</button>
 <button id="menu" type="button" aria-expanded="false" aria-label="説明と出典">≡</button>
 <section id="dr" aria-label="説明と出典"></section>
-<script src="kit/mcam.js?v=4"></script>
+<script src="kit/mcam.js?v=5"></script>
 <script>
 /* Qualia/frame（2026-11-30 本人「M の 6 つの道具を一つの道具に」）：carve・oldmap・civil・kigo・koyomi・role の app.js（x/52〜57）をそのまま読み、
    一つの画面の中で切りかえる。景色・カメラ・センサーは切りかえても続く。各道具の機能は変えない。 */
@@ -69,7 +72,7 @@ body.qfr-open #sub,body.qfr-open .qu-grp{opacity:0;pointer-events:none;transitio
     });
   }
   var btn = document.getElementById('tool'), box = document.getElementById('tools');
-  function label(t) { btn.innerHTML = '<small>切り分け方</small>' + t[2] + ' ▾'; btn.setAttribute('aria-label', '切り分け方の道具：' + t[2] + '（えらぶ）'); }
+  function label(t) { btn.innerHTML = '<small>切り分け方</small>' + t[2] + ' ▾<span class="n6">六つの道具 ' + (TOOLS.indexOf(t) + 1) + ' / 6 ・ 押して切りかえ</span>'; btn.setAttribute('aria-label', '切り分け方の道具：' + t[2] + '（えらぶ）'); }
   TOOLS.forEach(function (t) {
     var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitemradio'); b.dataset.t = t[0];
     b.innerHTML = t[2] + '<small>' + t[3] + '</small>';

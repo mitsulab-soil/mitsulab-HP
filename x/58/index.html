@@ -527,8 +527,8 @@ function loop(){requestAnimationFrame(loop);acc+=clk.getDelta();if(MOB&&acc<1/30
  setCam();S.fog.near=dist*.9;S.fog.far=dist*2.4+60;WU.fogNear.value=S.fog.near;WU.fogFar.value=S.fog.far;WU.t.value=RM?0:t;window.__FU.t.value=RM?0:t;window.__FU.cd.value=dist;seaLife(dt);glowStep(dt);
  if(!RM){mists.forEach((m,i)=>{m.position.x+=Math.sin(t*.05+i)*.004});net.forEach((n,i)=>n.material.color.setHSL(.5,.7,.62+Math.sin(t*2+i)*.12));recs.forEach((r,i)=>{const s=1+((t*.4+i/7)%1)*.8;r.scale.set(s,s,s);r.material.opacity=1-((t*.4+i/7)%1)});far.userData.ring.rotation.x=t*.4;far.userData.ring.rotation.y=t*.25;PEDS.forEach((d,i)=>{if(d.obj){d.obj.rotation.y=t*.4+i;d.obj.position.y=d.y+.9+Math.sin(t*1.2+i)*.12}})}
  aoiStep(dt);R.render(S,cam);labels()}
-loop();{const e2=$("isle2");e2.innerHTML=ISLE2.n+"<small>"+ISLE2.en+"</small>"}window.__qw={S,cam,R,SP,PL,HN,sepX,DX,SEA,TERR,MOB,RM,go:s=>go(s),save,got:()=>got,setCam,labels,aoi:()=>AM&&{x:AM.pos.x*AS,z:AM.pos.z*AS},look:(x,z,d)=>{want=null;tgt.set(x,H(x,z),z);dist=d}};
+loop();{const e2=$("isle2");e2.innerHTML=ISLE2.n+"<small>"+ISLE2.en+"</small>"}window.__qw={S,cam,R,SP,PL,HN,sepX,DX,SEA,TERR,MOB,RM,MAT,go:s=>go(s),save,got:()=>got,setCam,labels,aoi:()=>AM&&{x:AM.pos.x*AS,z:AM.pos.z*AS},look:(x,z,d)=>{want=null;tgt.set(x,H(x,z),z);dist=d}};
 </script>
-<script type="module" src="walk.js?v=6"></script>
+<script type="module" src="walk.js?v=7"></script>
 </body>
 </html>

@@ -33,7 +33,7 @@
   /* ── 森の上で枠を回す仕組み（mcam.js の frame と同じ順：縮めた画 → fx → 拡げる → over） ── */
   var CSS = '.qlm-cv{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:6;opacity:0;transition:opacity .35s}' +
     '.qlm{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 92px);z-index:24;width:min(560px,calc(100vw - 32px));box-sizing:border-box;font:500 14px/1.6 "Shippori Mincho","Hiragino Mincho ProN",serif;color:#eef5f2}' +
-    '.qlm-row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 0 8px;justify-content:center;flex-wrap:wrap}.qlm-row::-webkit-scrollbar{display:none}' +
+    '.qlm-sub{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 14px rgba(0,10,14,.9)!important;font-weight:600}.qlm-row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 0 8px;justify-content:center;flex-wrap:wrap}.qlm-row::-webkit-scrollbar{display:none}' +
     '.qlm-row button{flex:0 0 auto;min-height:44px;padding:0 14px;border:1px solid rgba(170,226,236,.4);border-radius:22px;background:rgba(6,24,28,.55);color:#e9f6f5;font:inherit;font-size:13px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}' +
     '.qlm-row button[aria-pressed=true]{background:rgba(155,220,240,.24);border-color:rgba(190,236,246,.9)}' +
     '.qlm-sub{display:block;width:100%;text-align:left;margin:0;padding:10px 14px;border:0;border-radius:10px;background:rgba(6,16,18,.62);color:inherit;font:inherit;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);cursor:pointer}' +

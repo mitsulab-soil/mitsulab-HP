@@ -97,7 +97,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (C.render) { C.render(ctx, W, H, S, mode, t); if (mode.over) { ctx.save(); mode.over(ctx, W, H, S, t); ctx.restore(); } return; }
     var s = source(); if (!s) return;
-    var sw = Math.min(360, Math.round(W * .6)), sh = Math.round(sw * H / W);
+    var sw = Math.min(W >= 1200 ? 720 : 420, Math.round(W * .6)), sh = Math.round(sw * H / W);
     if (small.width !== sw || small.height !== sh) { small.width = sw; small.height = sh; }
     var z = sizeOf(s), k = Math.max(sw / z[0], sh / z[1]), dw = z[0] * k, dh = z[1] * k;
     sx.drawImage(s, (sw - dw) / 2, (sh - dh) * (s === still ? .4 : .5), dw, dh);

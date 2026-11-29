@@ -41,6 +41,15 @@ const tags = Object.assign(document.createElement("div"), { id: "wTags" });
 const veil = Object.assign(document.createElement("div"), { id: "wVeil" });
 document.body.append(tags, veil, hud, exitB, card);
 
+/* ---- 質感（Poly Haven の CC0。512px に縮めた写し）：地面・浜・岩・樹皮を、色はそのまま、きめだけ写実に。最初の画のあとで読む */
+setTimeout(() => {
+  const L = new THREE.TextureLoader(), base = new URL("tex/", import.meta.url).href;
+  const detail = (img, k) => { const c = document.createElement("canvas"), n = 256; c.width = c.height = n; const x = c.getContext("2d"); x.drawImage(img, 0, 0, n, n); const d = x.getImageData(0, 0, n, n), a = d.data; let m = 0; for (let i = 0; i < a.length; i += 4) m += a[i] * .3 + a[i + 1] * .59 + a[i + 2] * .11; m /= a.length / 4; for (let i = 0; i < a.length; i += 4) { const l = a[i] * .3 + a[i + 1] * .59 + a[i + 2] * .11, v = Math.max(0, Math.min(255, 255 * (1 + (l / m - 1) * k) * .94)); a[i] = a[i + 1] = a[i + 2] = v; } x.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+  const use = (f, k, mats, rep) => L.load(base + f, tx => { const t = detail(tx.image, k); t.repeat.set(rep[0], rep[1]); mats.filter(Boolean).forEach(m => { m.map = t; m.needsUpdate = true; }); });
+  use("forest_ground_04.webp", .55, [TERR.material], [90, 72]);
+  if (Q.MAT) { use("bark_willow_02.webp", .7, [Q.MAT.trunk, Q.MAT.wood], [1, 2]); use("rock_face_03.webp", .6, [Q.MAT.stone, Q.MAT.stoneD], [1, 1]); }
+}, 400);
+
 /* ---- デジタルの島：点群・方眼・走査の輪（町の記録を写した島） */
 const RC = { x: 29 + DX, z: -2 };
 const dig = new THREE.Group(); S.add(dig);
