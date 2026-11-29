@@ -59,7 +59,7 @@ html body #qgBar .qg-u:disabled,html body #qgBar .qg-u[aria-disabled="true"]{opa
 @media (max-width:767px){#qgPop{max-width:none}html body #qgPop .qg-u{height:44px!important;min-height:44px!important;padding:0 14px!important}}
 body.qu-popon .qu-sub,body.qu-popon .qg-sub,body.qu-popon #capText,body.qu-popon #cap,body.qu-popon #q3Cap,body.qu-popon #say,body.qu-popon #sub,body.qu-popon #caption,body.qu-popon #capTag,body.qu-popon #q1122cap,body.qu-popon #q11cap,body.qu-popon #guide,body.qu-popon #moveNote{opacity:0!important;transition:opacity .15s}
 /* 字幕は暗い下地で 1 段（地図の縮尺などに重なっても読める） */
-html body .qu-sub{background:rgba(4,12,14,.62)!important;border-radius:10px!important;padding:6px 12px!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+html body .qu-sub{background:none!important;border-radius:0!important;padding:6px 12px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 14px rgba(0,10,14,.9)!important;font-weight:600}
 /* 候補の板は中身の幅に合わせる（右下にそろえ、左を空けない） */
 @media (max-width:767px){#qgPop{left:auto!important;width:max-content;max-width:calc(100vw - 2*var(--qg-edge,16px))!important}}
 /* 仮の札：本物が来るまで静かに待つ（押すと淡く息をする） */
