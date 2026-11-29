@@ -44,9 +44,9 @@ document.body.append(tags, veil, hud, exitB, card);
 /* ---- デジタルの島：点群・方眼・走査の輪（町の記録を写した島） */
 const RC = { x: 29 + DX, z: -2 };
 const dig = new THREE.Group(); S.add(dig);
-{
+setTimeout(() => {   /* 起動を待たせない：最初の画のあとで組む */
   const N = MOB ? 7000 : 18000, P = [], Cc = [];
-  for (let i = 0, k = 0; i < N * 6 && k < N; i++) {
+  for (let i = 0, k = 0; i < N * 3 && k < N; i++) {
     const x = RC.x - 50 + Math.random() * 100, z = RC.z - 34 + Math.random() * 64;
     if (!right(x, z)) continue; const y = HN(x, z); if (y < SEA + .25) continue;
     P.push(x, y + .12 + Math.random() * .25, z); const c = .55 + Math.random() * .45; Cc.push(.45 * c, .85 * c, 1 * c); k++;
@@ -58,7 +58,7 @@ const dig = new THREE.Group(); S.add(dig);
   for (let z = RC.z - 34; z <= RC.z + 30; z += st) for (let a = RC.x - 50; a < RC.x + 50; a += seg) { const a2 = a + seg; if (right(a, z) && right(a2, z) && HN(a, z) > SEA + .2 && HN(a2, z) > SEA + .2) L.push(a, HN(a, z) + .1, z, a2, HN(a2, z) + .1, z); }
   const lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.Float32BufferAttribute(L, 3));
   dig.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x7fdcff, transparent: true, opacity: .16, depthWrite: false, blending: THREE.AdditiveBlending })));
-}
+}, 600);
 const scan = new THREE.Mesh(new THREE.RingGeometry(.96, 1, 96), new THREE.MeshBasicMaterial({ color: 0x9feaff, transparent: true, opacity: .5, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
 scan.rotation.x = -Math.PI / 2; scan.position.set(RC.x, SEA + 3.2, RC.z); S.add(scan);
 
