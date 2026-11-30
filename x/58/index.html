@@ -355,6 +355,7 @@ const _oB=S.children.length;
 
 window.__OLDH.push(...S.children.slice(_oB));OLDM(_oB);
 /* ---- 実在の街 */
+const _oR=S.children.length;
 // 大宮＝氷川参道の鳥居と社
 {const x=26,z=-15,y=H(x,z),g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=-.6;g.scale.setScalar(1.5);S.add(g);
  cyl(.32,.38,6,MAT.red,-2.4,0,0,14,g);cyl(.32,.38,6,MAT.red,2.4,0,0,14,g);box(6.2,.4,.5,MAT.red,0,4.6,0,0,g);const k=box(7.8,.45,.75,MAT.dark,0,5.8,0,0,g);k.scale.x=1;box(7.2,.35,.6,MAT.red,0,5.45,0,0,g);box(.35,1,.35,MAT.red,0,4.9,0,0,g);
@@ -367,6 +368,7 @@ window.__OLDH.push(...S.children.slice(_oB));OLDM(_oB);
 {
  const y=H(38,11)+.06;for(let i=0;i<9;i++){for(const r of [0,1.57]){const s=new THREE.Mesh(new THREE.PlaneGeometry(.35,3.4),MAT.white);s.rotation.x=-Math.PI/2;s.rotation.z=r+.2;const o=(i-4)*.6;s.position.set(38+Math.cos(r+.2)*o,y,11-Math.sin(r+.2)*o);S.add(s)}}
 }
+window.__OLDR=S.children.slice(_oR); /* 2026-12-01 幻島の町（utsutsu.js）ができたら旧い印（鳥居・時の鐘・渋谷）は隠す＝記録館に鳥居が刺さっていた */
 // つながりの網
 const net=[];{const pts=[[23,6],[27,11],[22,12],[28,4],[25,15]];const grp=new THREE.Group();S.add(grp);const V=pts.map(([x,z],i)=>{const y=H(x,z);cyl(.07,.1,3+i%2,MAT.silver,x,y,z,6);const n=new THREE.Mesh(new THREE.SphereGeometry(.22,12,8),MAT.cyan.clone());n.position.set(x,y+3.4+i%2,z);grp.add(n);net.push(n);return n.position});
  const lp=[];V.forEach((a,i)=>V.forEach((b,j)=>{if(j>i)lp.push(a,b)}));

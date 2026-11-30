@@ -362,9 +362,9 @@ function buildHall() {
     addPts(P.slice(P0), GRAY); c.p1 = P.length / 3; LS.push(L.splice(L0));
   });
   /* 2026-12-01 ストーリー：写しは灰色ではじまり、港から荷が届くたびに一つずつ色が戻る（API.restore） */
-  const lms = LS.map(a => { const lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.Float32BufferAttribute(a, 3)); const ln = recLine(new THREE.LineSegments(lg, glow(GRAY, .55))); g.add(ln); return ln; });
+  const lms = LS.map(a => { const lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.Float32BufferAttribute(a, 3)); const ln = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: GRAY, transparent: true, opacity: .55, depthWrite: false })); g.add(ln); return ln; /* 展示なので記録の道具と関係なく常に見せる */ });
   const pg = new THREE.BufferGeometry(); pg.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); pg.setAttribute("color", new THREE.Float32BufferAttribute(C, 3));
-  pg.setAttribute("aT", new THREE.Float32BufferAttribute(new Float32Array(P.length / 3).fill(.9), 1)); g.add(recObj(new THREE.Points(pg, ptsMat(false))));
+  pg.setAttribute("aT", new THREE.Float32BufferAttribute(new Float32Array(P.length / 3).fill(.9), 1)); { const hm = ptsMat(false); hm.uniforms = { ...PU, uRec: { value: 1 } }; hm.blending = THREE.NormalBlending; g.add(new THREE.Points(pg, hm)); }
   const RC = [new THREE.Color(0x9fd89a), new THREE.Color(0xf0b878), new THREE.Color(0x9cc8ff)];
   API.restore = n => { const ca = pg.attributes.color; COP.forEach((c, i) => { const on = i < n, col = on ? RC[i] : GRAY; lms[i].material.color.copy(col); lms[i].material.opacity = on ? .9 : .55; for (let k = c.p0; k < c.p1; k++) ca.setXYZ(k, col.r, col.g, col.b); }); ca.needsUpdate = true; };
   API.restore(API._restoreN || 0);
@@ -521,6 +521,7 @@ let last = performance.now(), now = 0;
 (function loop() {
   requestAnimationFrame(loop); const t = performance.now(), dt = Math.min(.05, (t - last) / 1000); last = t; now += dt; PU.uNow.value = now;
   if (!API.ready) return;
+  if (!API._oldR && window.__OLDR) { API._oldR = 1; for (const o of window.__OLDR) o.visible = false; }
   lidarStep(dt, now);
   if (!RM) {
     if (API._plaza) API._plaza.lines.userData.base = .24 + Math.sin(now * .9) * .04;
