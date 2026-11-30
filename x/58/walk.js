@@ -707,7 +707,7 @@ W.step = function (dt, t) {
     else if (W.dest) { const dx = W.dest.x - W.x, dz = W.dest.z - W.z, d = Math.hypot(dx, dz); if (d < .25) { W.dest = null; ring.visible = false } else { mx = dx / d; mz = dz / d; W.yaw += dA(Math.atan2(-mx, -mz), W.yaw) * Math.min(1, dt * 3.5); } }
     if ((mx || mz) && W.dest) [mx, mz] = steer(W.x, W.z, mx, mz, BODY);
     if (mx || mz) { const x0 = W.x, z0 = W.z; let nx = W.x + mx * SPEED * dt, nz = W.z + mz * SPEED * dt; ({ x: nx, z: nz } = pushOut(nx, nz, BODY));
-      const ok = (x, z) => walkable(x, z) && !occupied(x, z) && Math.abs(HN(x, z) - HN(W.x, W.z)) <= Math.hypot(x - W.x, z - W.z) * 1.25 + .02;
+      const ok = (x, z) => walkable(x, z) && (onPier(x, z) || !occupied(x, z)) && Math.abs(groundY(x, z) - groundY(W.x, W.z)) <= Math.hypot(x - W.x, z - W.z) * 1.25 + .02;   /* 12-01 r28：桟橋の上は板の高さで比べる（海の底の高さで比べて x14.4 で止まっていた） */
       if (ok(nx, nz)) { W.x = nx; W.z = nz } else if (ok(nx, W.z) && !hitCol(nx, W.z, BODY)) W.x = nx; else if (ok(W.x, nz) && !hitCol(W.x, nz, BODY)) W.z = nz; else { W.dest = null; ring.visible = false }
       /* 行き先へ進めないまま時間がたったら、そこで静かに止まる（ぶるぶる震えない） */
       if (W.dest) { const gain = Math.hypot(W.dest.x - x0, W.dest.z - z0) - Math.hypot(W.dest.x - W.x, W.dest.z - W.z); W.stuck = gain < SPEED * dt * .25 ? (W.stuck || 0) + dt : Math.max(0, (W.stuck || 0) - dt); if (W.stuck > .5) { W.dest = null; ring.visible = false; W.stuck = 0; } } }
