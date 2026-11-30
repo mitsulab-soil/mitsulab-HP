@@ -44,14 +44,14 @@ export function plan(Q) {
   /* ---- 夢島 はじまりの町：東西の通り（z≈6）と南北の通り（x≈-5）にそって、間口を通りへ向けた町家 */
   const TOWN = [-6, 6];
   const SL = plan.statsL = {}, whyL = k => (SL[k] = (SL[k] || 0) + 1, false);
-  const leftOK0 = (x, z, r) => (x < sepX(z) - 3 || whyL("side")) && (HN(x, z) > SEA + 1.3 || whyL("sea")) && (riverD(x, z) > r * .6 + 1.8 || whyL("river")) && (Math.hypot(x - TOWN[0], z - TOWN[1]) < 18 || whyL("far")) && (flat(x, z, r * .7) < 1.6 || whyL("slope"));
+  const leftOK0 = (x, z, r) => (x < sepX(z) - 3 || whyL("side")) && (HN(x, z) > SEA + 1.3 || whyL("sea")) && (riverD(x, z) > r * .45 + 1.2 || whyL("river")) && (Math.hypot(x - TOWN[0], z - TOWN[1]) < 24 || whyL("far")) && (flat(x, z, r * .7) < 1.6 || whyL("slope"));
   const leftOK = (x, z, r) => leftOK0(x, z, r) && (Math.hypot(x - TOWN[0], z - TOWN[1]) > 3.2 + r * .2 || whyL("plaza")) && (!(x > -19.5 - r * .6 && x < -8.5 + r * .6 && z > 13.5 - r * .6 && z < 23 + r * .6) || whyL("paddy")) && (!hit(x, z, r) || whyL("hit"));
-  for (const side of [-1, 1]) for (const xo of [-1, 1]) for (let k = 0; k < 4; k++) {
-    const w = 5.4 + RND() * .7, d = 7 + RND() * 1.4, x = -5 + xo * (1.9 + w / 2 + k * 6.3), z = 6 + side * (2.2 + d / 2), r = Math.hypot(w, d) / 2;
+  for (const row of [0, 1]) for (const side of [-1, 1]) for (const xo of [-1, 1]) for (let k = 0; k < 4; k++) {   /* r24：通りを広げ、裏にもう一列（屋根が連なって奥へ続く） */
+    const w = 5.4 + RND() * .7, d = 7 + RND() * 1.4, x = -5 + xo * (3.6 + w / 2 + k * 6.3) + row * (RND() - .5) * 2, z = 6 + side * (3.4 + d / 2 + row * (d + 1.6)), r = Math.hypot(w, d) / 2;
     CUR = BX(0, w, d); if (leftOK(x, z, r * .8)) add({ isle: 0, kind: "machiya", x, z, ry: side < 0 ? 0 : Math.PI, w, d, st: RND() < .6 ? 2 : 1, rad: r * .8 });
   }
-  for (const side of [-1, 1]) for (const zo of [-1, 1]) for (let k = 0; k < 4; k++) {
-    const w = 5.4 + RND() * .7, d = 7 + RND() * 1.4, z = 6 + zo * (1.9 + w / 2 + k * 6.3), x = -5 + side * (2.2 + d / 2), r = Math.hypot(w, d) / 2;
+  for (const row of [0, 1]) for (const side of [-1, 1]) for (const zo of [-1, 1]) for (let k = 0; k < 4; k++) {
+    const w = 5.4 + RND() * .7, d = 7 + RND() * 1.4, z = 6 + zo * (3.6 + w / 2 + k * 6.3) + row * (RND() - .5) * 2, x = -5 + side * (3.4 + d / 2 + row * (d + 1.6)), r = Math.hypot(w, d) / 2;
     CUR = BX(Math.PI / 2, w, d); if (leftOK(x, z, r * .8)) add({ isle: 0, kind: "machiya", x, z, ry: side < 0 ? Math.PI / 2 : -Math.PI / 2, w, d, st: RND() < .5 ? 2 : 1, rad: r * .8 });
   }
   /* r22：町ごとの違い＝大宮（参道の近く）は戸建ての住宅、川越（時の鐘の近く）は蔵と町家、渋谷（谷）は 4〜6 階の集合住宅とビル */
