@@ -271,7 +271,7 @@ float vn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
     put("cedar", boxM(3.2, 1.1, .05, 1), 0x9d2b26, x, y + .3, z, R, 0, 2.05, d / 2 + .12);
     put("tile", boxM(w + .3, .12, 1.2, 2.2), 0x6f747a, x, y + .3, z, R, 0, 3.2, d / 2 + .5, .4);
     gable(x, y + 3.9, z, R, w, d, .5, .9, .6, 0x5f6266);
-    for (const s of [-1, 1]) { const g = new THREE.SphereGeometry(.32, 14, 10); g.scale(1, 1.4, 1); put("glow", g, 0xffffff, x, y + .3, z, R, s * 2.7, 2.5, d / 2 + .5); }
+    for (const s of [-1, 1]) { const g = new THREE.CylinderGeometry(.2, .2, .5, 16); put("glow", g, 0xd9c7a2, x, y + .3, z, R, s * 2.7, 2.45, d / 2 + .5); /* 12-01 提灯を細長い筒（径 40 cm・高さ 50 cm）に。大きな玉は作りものに見えた */ }
     HALLS.push([x, z, R, w + .6, d + 1]);
   }
   {   /* 研究所：石の本体・塔・銀の丸屋根・時計 */
