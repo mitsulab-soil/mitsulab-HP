@@ -210,10 +210,12 @@ function showMapAoi(on) { const m = findMapAoi(); if (m) m.forEach(o => o.visibl
 function stepAoi(dt, t, fx, fz) {
   const rx = Math.cos(W.yaw), rz = -Math.sin(W.yaw), nar = innerWidth / innerHeight < .8, sr = nar ? .45 : 1.1, sf = nar ? 4.2 : 2.8; let tx = W.x + rx * sr + fx * sf, tz = W.z + rz * sr + fz * sf;   /* スマホは画角がせまいので、少し前・内側を歩く */
   showMapAoi(false);
+  /* 2026-11-30：碧の立つ所は地面の上だけ（水面・崖を避ける）。だめなら反対の横・うしろ・自分の足もとへ */
+  if (!dry(tx, tz)) { const C = [[W.x - rx * sr + fx * sf, W.z - rz * sr + fz * sf], [W.x + rx * sr, W.z + rz * sr], [W.x - rx * sr, W.z - rz * sr], [W.x - fx * 1.2, W.z - fz * 1.2], [W.x, W.z]]; for (const [a, b] of C) if (dry(a, b)) { tx = a; tz = b; break; } }
   if (AV) {
     AVroot.visible = W.on && !W.crossing;
     const p = AV.pos; ({ x: tx, z: tz } = pushOut(tx, tz, .3)); const d = Math.hypot(tx - p.x, tz - p.z);
-    if (W.crossing || d > 9) { AVroot.position.y = groundY(tx, tz); AV.teleport(tx, tz, Math.atan2(fx, fz)); W.av = null; }
+    if (W.crossing || d > 9 || !dry(p.x, p.z)) { AVroot.position.y = groundY(tx, tz); AV.teleport(tx, tz, Math.atan2(fx, fz)); W.av = null; }
     else { /* 歩く人と同じ速さで横を歩く（自分で位置を決めて drive。遅れたら少しだけ速く、近ければゆるめる） */
       const v = W.av || (W.av = { s: 0 }), want = d < .08 ? 0 : Math.min(SPEED * 1.25, d * 3.2), mv = W.dest || W.crossing || Object.values(W.keys).some(Boolean);
       v.s += (want - v.s) * Math.min(1, dt * (mv ? 6 : 3));
@@ -492,6 +494,7 @@ function tapGo(cx, cy) {
 }
 const ring = new THREE.Mesh(new THREE.RingGeometry(.35, .45, 32), new THREE.MeshBasicMaterial({ color: 0xffe9bd, transparent: true, opacity: .8, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.visible = false; S.add(ring); let ringT = 0;
 const walkable = (x, z) => onPier(x, z) || HN(x, z) > SEA + .3;
+const dry = (x, z) => walkable(x, z) && (onPier(x, z) || !Q.riverD || x > Q.sepX(z) || Q.riverD(x, z) > 1.5); /* 碧の足もと：川の中に立たない */
 /* ---- 当たり（幹・岩・家・記録の装置）。__yume / __utsutsu の {x,z,r} を一様な格子に入れて引く */
 const CG = { cell: 4, map: new Map(), sig: "" };
 function colGrid() {
