@@ -18,7 +18,7 @@ const QM_OPT = { overWalls: true };   // 2026-10-27 夜：Qualium 共通の基�
 import { kuraMats, kuraGeos, machiGeos, bellGeos, W0, D0 } from "./kura.js?v=k9";
 import { BellSynth } from "./bell.js?v=k1";
 import { makeHereWalk } from "./herewalk.js?v=2";
-import { installNav } from "../kit/nav.js?v=n16";   // 10-29 操作の設計（3 版共通）
+import { installNav } from "../kit/nav.js?v=n13";   // 10-29 操作の設計（3 版共通）
 import { makeSoundWalk } from "./soundwalk.js?v=1";
 import { makeAmbience } from "./ambience.js?v=1";
 import { SPOTS } from "./sounds.js?v=s1";
@@ -245,7 +245,7 @@ function roadMat() {   // 道の面：Poly Haven「Asphalt 04」（CC0）の色�
   m.onBeforeCompile = sh => {
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vWxz;").replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\nvWxz=(modelMatrix*vec4(transformed,1.)).xz;");
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vWxz;\nfloat n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=fract(sin(dot(i,vec2(127.1,311.7)))*43758.5),b=fract(sin(dot(i+vec2(1,0),vec2(127.1,311.7)))*43758.5),c=fract(sin(dot(i+vec2(0,1),vec2(127.1,311.7)))*43758.5),d=fract(sin(dot(i+vec2(1,1),vec2(127.1,311.7)))*43758.5);return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}")
-      .replace("#include <map_fragment>", "#include <map_fragment>\n float big=n2(vWxz*.07)*.6+n2(vWxz*.23)*.4; float pch=smoothstep(.62,.66,n2(vWxz*.045+3.1)); diffuseColor.rgb*=mix(.86,1.1,big); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.78,pch*.8); { float ax = fract(vMapUv.x * .86); float trk = smoothstep(.12, .2, ax) * (1. - smoothstep(.3, .38, ax)) + smoothstep(.62, .7, ax) * (1. - smoothstep(.8, .88, ax)); diffuseColor.rgb *= 1. - trk * .12 * (.6 + .4 * n2(vWxz * .4)); float oil = smoothstep(.78, .82, n2(vWxz * .35 + 7.)) * (1. - trk); diffuseColor.rgb *= 1. - oil * .18; float sl = smoothstep(.7, .74, n2(vWxz * .02 + 11.)); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.12, 1.1, 1.06), sl * .6); }   /* 12-01 採点 P2「路面が単調」：轍の筋・油じみ・古い舗装の明るい区画（模式） */");
+      .replace("#include <map_fragment>", "#include <map_fragment>\n float big=n2(vWxz*.07)*.6+n2(vWxz*.23)*.4; float pch=smoothstep(.62,.66,n2(vWxz*.045+3.1)); diffuseColor.rgb*=mix(.86,1.1,big); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.78,pch*.8);");
   };
   return ASPH = m;
 }
@@ -323,22 +323,21 @@ function plateauFacadeMat() {   // 案 1（10-27）：PLATEAU の形に、CC0 �
         diffuseColor.rgb = col; isW = -unit * .5; }
       else {
         float hz = abs(Nn.x) > abs(Nn.z) ? vPw.z : vPw.x; vec2 fu = vec2(hz, vPw.y);
-        vec2 cell = floor(vPw.xz / 30.); float r = fract(sin(dot(cell, vec2(12.9898, 78.233)) + br * 917.3) * 43758.5); float r2 = fract(r * 7.31);   /* 12-01 x/14 採点 P1「同じ窓格子の箱のくり返し」：区画でなく棟ごと（br）に素材・窓割りを振る */
+        vec2 cell = floor(vPw.xz / 30.); float r = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5); float r2 = fract(r * 7.31);
         float tall = smoothstep(55., 90., vPw.y + 0.);
         float kind = r < .5 + tall * .35 ? 2. : r < .78 ? 1. : 3.;   // 2 ガラス・1 石・0 漆喰・3 金属パネル
         float r3 = fract(r * 5.17), r4 = fract(r * 3.71); float fh = (kind == 2. ? 3.9 : 3.5) * mix(.92, 1.1, r4), bw = (kind == 2. ? 1.5 : kind == 1. ? 1.2 : 3.0) * mix(.8, 1.35, r3);   // 11-05 採点 P2「窓が同じ形の繰り返し」：建物ごとに階高・窓の幅・窓の形を変える
         vec2 c = vec2(fract(fu.x / bw), fract(fu.y / fh)); float fl = floor(fu.y / fh);
-        vec3 tint = fract(r2 * 9.1) < .3 ? vec3(.78, .68, .58) : fract(r2 * 9.1) < .5 ? vec3(.9, .88, .82) : mix(vec3(.86, .84, .8), vec3(.66, .68, .7), r2);   /* タイル張りの茶・明るい吹付けを混ぜる */
+        vec3 tint = mix(vec3(.86, .84, .8), vec3(.7, .72, .74), r2);
         float bk = smoothstep(.3, .7, texture2D(tG, fu / 41. + r).r);   /* 11-10 第5周：壁の質感の同じ模様の繰り返しを崩す＝向きと大きさの違う二枚を大きなむらで混ぜ、大きな汚れを重ねる */
         vec3 plaster = mix(texture2D(tP, fu / 7.).rgb, texture2D(tP, vec2(fu.y, -fu.x) / 10.3 + r * 7.).rgb, bk) * tint * (.88 + .2 * texture2D(tP, fu / 57. + r2).r);
         vec3 stone = mix(texture2D(tG, fu / 3.).rgb, texture2D(tG, vec2(-fu.y, fu.x) / 4.7 + r2 * 5.).rgb, bk) * (.9 + .16 * texture2D(tP, fu / 47. + r).r) * mix(vec3(.85, .8, .74), vec3(.6, .6, .62), r2);
         vec3 metal = vec3(.62, .64, .66) * (.85 + .15 * texture2D(tP, fu / 2.).r) * (1. - .25 * max(step(.97, fract(fu.x / 1.5)), step(.96, fract(fu.y / 1.2))));
         vec3 glass = mix(vec3(.12, .16, .2), vec3(.5, .6, .7), smoothstep(.0, 1., c.y) * .5) * (.85 + .3 * fract(sin(dot(floor(fu / vec2(bw, fh)), vec2(12.9, 78.2))) * 43758.5));
         vec2 aw = fwidth(c) * 1.2 + 1e-4; float wx = mix(.12, .28, r3), wy0 = mix(.3, .44, r4), wy1 = mix(.8, .9, r2); float win = smoothstep(wx - aw.x, wx + aw.x, c.x) * (1. - smoothstep(1. - wx - aw.x, 1. - wx + aw.x, c.x)) * smoothstep(wy0 - aw.y, wy0 + aw.y, c.y) * (1. - smoothstep(wy1 - aw.y, wy1 + aw.y, c.y)); win *= 1. - smoothstep(.25, .6, max(aw.x, aw.y));   // 10-28：窓のふちをなめらかに（遠くの段々・ちらつきを消す。遠くでは窓の格子を薄く）
-        vec3 wall = kind == 1. ? stone : kind == 3. ? metal : plaster; { float st = texture2D(tP, vec2(fu.x / 9. + r, fu.y / 60.)).r; float drip = smoothstep(.55, .8, st) * (1. - smoothstep(0., 1., fract(fu.y / fh) )) ; wall *= 1. - .16 * smoothstep(.45, .75, texture2D(tG, vec2(fu.x / 2.3, fu.y / 30.) + r2).r) * smoothstep(.2, 1., r3 + .3); wall *= 1. - .1 * drip; }   /* 雨の垂れ・汚れを棟ごとの量で */
+        vec3 wall = kind == 1. ? stone : kind == 3. ? metal : plaster;
         float mull = max(smoothstep(.95 - aw.x, .95 + aw.x, c.x), smoothstep(.96 - aw.y, .96 + aw.y, c.y)) * (1. - smoothstep(.25, .6, max(aw.x, aw.y)));
-        float gsty = fract(sin(br * 613.7 + 1.3) * 43758.5); float spand = step(c.y, gsty < .45 ? -1. : gsty < .75 ? .1 : .22); if (gsty < .45) mull = smoothstep(.975 - aw.x, .975 + aw.x, c.x) * (1. - smoothstep(.25, .6, aw.x));   /* 12-01 x/14：カーテンウォールは棟ごとに、腰の帯なしの全面ガラス（縦の方立てだけ）・細い帯・太い帯を描き分ける */
-        vec3 col = kind == 2. ? mix(mix(glass, vec3(.32, .34, .36), mull), vec3(.2, .21, .22), spand * .85) : mix(wall, glass, win * (kind == 3. ? .8 : 1.));
+        float spand = step(c.y, .22); vec3 col = kind == 2. ? mix(mix(glass, vec3(.32, .34, .36), mull), vec3(.2, .21, .22), spand * .85) : mix(wall, glass, win * (kind == 3. ? .8 : 1.));
         isW = kind == 2. ? (1. - mull) * (1. - spand) : win;   // ガラスのビルも階ごとに腰の帯（奥行きと階のリズム）
         if (isW > .01) {   // ガラス：空と向かいの暗がりを映す。板ごとにわずかに傾き（映り込みが一枚ごとにずれる）・室内の明るさは階と区画で違う
           vec2 pid = floor(fu / vec2(bw, fh)); float pr = fract(sin(dot(pid, vec2(91.7, 13.3))) * 43758.5);
@@ -347,22 +346,10 @@ function plateauFacadeMat() {   // 案 1（10-27）：PLATEAU の形に、CC0 �
           vec3 inner = col * (.6 + .5 * step(.7, fract(pr * 5.3))) + vec3(.06, .055, .045) * step(.8, fract(pr * 3.1)); { float bl = step(.72, fract(pr * 7.7)), bh = mix(.45, .95, fract(pr * 11.3)); inner = mix(inner, vec3(.62, .61, .58) * (.85 + .15 * step(.5, fract(c.y * 24.))), bl * step(1. - bh, c.y) * .8); }   // 窓ごとに下ろしたブラインドの丈が違う
           col = mix(inner, skyR(R) * (kind == 2. ? 1. : .8), isW * fr * (kind == 2. ? 1. : .7));
           vec2 gid = vec2(floor((pid.x + floor(fract(pid.y * .37) * 7.)) / (2. + floor(fract(pid.y * .71 + br) * 4.))), pid.y); float gr = fract(sin(dot(gid, vec2(41.7, 17.3)) + br * 3.1) * 43758.5);   // 10-28：階ごと・テナントごとに横 2〜5 枚の塊でそろえる
-          col *= mix(1., .72 + .56 * fract(gr * 7.7) + .06 * fract(pr * 5.1) + .12 * sin(fl * 1.7 + br * 9.), isW * (kind == 2. ? .3 : .8));   /* 12-01 x/14：カーテンウォールは板ごとのむらを弱め、一枚の連続した映り込みに */
+          col *= mix(1., .72 + .56 * fract(gr * 7.7) + .06 * fract(pr * 5.1) + .12 * sin(fl * 1.7 + br * 9.), isW * .8);
           { float wr = fract(gr * 31.7); vec3 blind = mix(vec3(.78, .74, .66), vec3(.62, .66, .7), fract(pr * 3.3)) * (.9 + .1 * step(.5, fract(c.y * 14.)));   // ブラインドの下りた窓・暗い窓・映り込む窓を混ぜる
-            float gk = kind == 2. ? .25 : 1.; col = mix(col, blind, gk * isW * step(.62, wr) * step(wr, .86)); col = mix(col, col * .35, gk * isW * step(.86, wr)); }   // 10-28：窓ごと・階ごとの明るさのばらつき（繰り返しに見せない）
+            col = mix(col, blind, isW * step(.62, wr) * step(wr, .86)); col = mix(col, col * .35, isW * step(.86, wr)); }   // 10-28：窓ごと・階ごとの明るさのばらつき（繰り返しに見せない）
           col += vec3(.9, .78, .55) * step(.93, fract(pr * 17.3)) * .08 * isW; }
-        if (kind != 2. && hb0 > 4.4) {   /* 12-01 x/14 用途ごとの外壁（模式）：住宅＝バルコニーの手すり／雑居＝端の外階段と窓下の室外機／商業＝字のない看板の枠。窓の列を所々ふさいで格子のくり返しを崩す。店名・ロゴ・広告は描かない */
-          float use = fract(sin(br * 271.3 + 4.1) * 43758.5); float cx = floor(fu.x / bw); float ch = fract(sin(cx * 7.17 + br * 51.3) * 43758.5);
-          float blank = step(.8, ch); col = mix(col, wall * .96, blank * isW); isW *= 1. - blank;
-          if (use < .34) { float rail = step(.015, c.y) * step(c.y, .3); float bars = step(.75, fract(fu.x / .14)); vec3 rc = mix(vec3(.8, .8, .78), vec3(.34, .35, .36), step(.5, fract(br * 5.9)));
-            col = mix(col, rc * (.82 + .18 * bars), rail * .92); col = mix(col, vec3(.17, .17, .18), step(c.y, .015) + step(.3, c.y) * step(c.y, .36) * .45); isW *= 1. - rail; }
-          else if (use < .64) { float stc = step(ch, .09); float flip = step(.5, mod(fl, 2.)) * 2. - 1.; float d = abs(fract((c.x * bw * flip + c.y * fh) / 3.2) - .5);
-            vec3 sc = mix(vec3(.13, .13, .14), vec3(.52, .5, .47), max(step(.88, fract(c.y * fh / .2)) * .7, 1. - smoothstep(.0, .05, d))); col = mix(col, sc, stc); isW *= 1. - stc;
-            float ac = (1. - stc) * step(.35, ch) * step(ch, .72) * step(.1, c.x) * step(c.x, .42) * step(.03, c.y) * step(c.y, .25); vec2 af = vec2((c.x - .26) * bw, (c.y - .14) * fh);
-            col = mix(col, vec3(.78, .78, .75) * (1. - .45 * (1. - smoothstep(.13, .16, length(af - vec2(.08, 0.))))), ac); }
-          else { float sgn = step(ch, .1) * step(.08, c.x) * step(c.x, .92); float sgh = step(.82, use) * step(hb0, 18.) * step(c.y, .26) * step(.03, c.y); float fr3 = max(step(c.x, .13), step(.87, c.x));
-            vec3 pc = mix(vec3(.86, .85, .82), vec3(.3, .31, .33), step(.5, fract(cx * .37 + br))); col = mix(col, mix(pc, vec3(.22, .22, .23), fr3 * sgn), max(sgn, sgh * .85)); isW *= 1. - sgn; }
-        }
         if (hb0 < 4.4 && br > 0.) {   // 一階の店先：区画ごとにガラスの店先・シャッター・石の入口。上に字のない日よけの帯。内の明かり（店名・ロゴは描かない）
           float bay = mix(3.6, 6.2, fract(br * 5.1)); float bx = fract(hz / bay); float bi = floor(hz / bay); float rb = fract(sin(bi * 12.7 + br * 91.) * 43758.5);
           float typ = rb < .62 ? 0. : rb < .82 ? 1. : 2.;
@@ -374,7 +361,7 @@ function plateauFacadeMat() {   // 案 1（10-27）：PLATEAU の形に、CC0 �
           vec3 shut = vec3(.4, .41, .41) * (.85 + .15 * step(.5, fract(hb0 / .09)));
           vec3 entry = stone * .8 * mix(1., .25, step(.3, bx) * step(bx, .7) * step(hb0, 2.6));
           vec3 g1 = typ == 0. ? shopG : typ == 1. ? shut : entry;
-          vec3 bandc = mix(vec3(.18, .19, .2), vec3(.26, .27, .28), step(.5, fract(rb * 11.)));   /* 12-01 x/14 採点「浮いたオレンジの板」：日よけの帯の赤茶をやめ灰に */
+          vec3 bandc = mix(vec3(.18, .19, .2), mix(vec3(.45, .2, .16), vec3(.22, .3, .33), fract(rb * 3.3)), step(.5, fract(rb * 11.)));
           vec3 sh = mix(g1, vec3(.16, .16, .17), fr2); sh = mix(sh, bandc, band); sh = mix(sh, vec3(.25, .25, .24), step(hb0, .3));
           col = sh; isW = typ == 0. ? glz * (1. - fr2) * .9 : 0.; emi = typ == 0. ? lit * glz * (1. - fr2) * .5 * (1. - fz) : vec3(0.); }
         { // 10-28 写実の陰影：足もとの陰（地面との際）・窓の奥行き（上と左の影）・窓の下の雨だれ・壁の大きなむら
@@ -394,7 +381,7 @@ function plateauFacadeMat() {   // 案 1（10-27）：PLATEAU の形に、CC0 �
             vec3 cd = col * (1. + (pr2 - .5) * .1) * (.78 + .44 * fine) * (1. - joint * .5);
             col = mix(col, cd, nd); } }
         diffuseColor.rgb = col; }`).replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += emi;").replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = isW < 0. ? .55 : mix(roughnessFactor, .1, isW);"); };
-  m.customProgramCacheKey = () => "plateauCC0i"; return PFM.m = m;
+  m.customProgramCacheKey = () => "plateauCC0h"; return PFM.m = m;
 }
 function loadPlateau(PL) {   // 国土交通省 PLATEAU（東京都23区 2020・LOD2）を mitsulab が加工した建物（外壁は航空写真からの質感）。_dev/plateau/build_plateau.py
   const g0 = new THREE.Group(); g0.name = "plateau"; world.add(g0);
@@ -421,7 +408,7 @@ function loadPlateau(PL) {   // 国土交通省 PLATEAU（東京都23区 2020・
 const FAC = [];
 function buildFacades() {   // 駅前の建物：外壁＝Poly Haven「White Plaster」（CC0）の肌理に、階（3.6 m）と柱間（2.4 m）ごとの窓（暗いガラス・空の映り込み）、腰の帯、屋上の縁。店名・看板・ロゴは描かない（模式）
   if (!FAC.length) return; const P = [], U = [], N = [], I = [], RP = [], RI = []; let n = 0, rn = 0;
-  for (const { ring, y, top } of FAC) { const m = ring.length; let acc = 2.4 * Math.floor((Math.abs(Math.sin(ring[0].x * 12.9898 + ring[0].y * 78.233)) * 43758.5) % 400);   /* 12-01 採点「窓のくり返し」：建物ごとに窓の並びの始まりをずらす */
+  for (const { ring, y, top } of FAC) { const m = ring.length; let acc = 0;
     for (let k = 0; k < m; k++) { const p = ring[k], q = ring[(k + 1) % m], L = Math.hypot(q.x - p.x, q.y - p.y); if (L < .3) continue;
       let nx = q.y - p.y, nz = -(q.x - p.x); const nl = Math.hypot(nx, nz) || 1; nx /= nl; nz /= nl; if (THREE.ShapeUtils.area(ring) > 0) { nx = -nx; nz = -nz; }
       P.push(p.x, y, p.y, q.x, y, q.y, q.x, top, q.y, p.x, top, p.y); U.push(acc, 0, acc + L, 0, acc + L, top - y, acc, top - y); for (let j = 0; j < 4; j++) N.push(nx, 0, nz);
@@ -433,7 +420,7 @@ function buildFacades() {   // 駅前の建物：外壁＝Poly Haven「White Pla
   mat.onBeforeCompile = sh => { sh.uniforms.tW = { value: tex };
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform sampler2D tW;").replace("#include <map_fragment>", `#include <map_fragment>
       vec2 fu = vUv; float bid = fract(sin(floor(fu.x / 40.) * 7.13 + 3.1) * 43758.5); float bw = mix(1.8, 3.4, fract(bid * 7.31)), fh = mix(3.3, 4.2, fract(bid * 3.77)); float rib = step(.36, bid) * step(bid, .62); float fl = floor(fu.y / fh);   /* 11-10 第5周：同じ窓の格子の繰り返しを崩す＝棟ごとに柱間・階高・横長の連窓を変える（模式） */
-      vec3 tw = mix(texture2D(tW, fu / 9.).rgb, texture2D(tW, mat2(.8, -.6, .6, .8) * fu / 23.7 + bid).rgb, .5); float b2 = fract(bid * 23.17); vec3 pal = b2 < .3 ? vec3(.84, .82, .78) : b2 < .5 ? vec3(.58, .6, .62) : b2 < .65 ? vec3(.66, .58, .5) : b2 < .8 ? vec3(.74, .73, .7) : vec3(.42, .43, .45); vec3 wall = mix(tw, vec3(dot(tw, vec3(.333))), .4) * pal * mix(.92, 1.08, fract(bid * 3.3)) * 1.05;   /* 12-01 採点 P2「ビルの面がくり返しの貼り付け」：質感を二つの向きと大きさで重ね、棟ごとの外壁の色を 5 系統に（模式） */
+      vec3 tw = texture2D(tW, fu / 9.).rgb; vec3 wall = mix(tw, vec3(dot(tw, vec3(.333))), .4) * mix(mix(vec3(.82, .8, .76), vec3(.62, .64, .66), bid), vec3(.7, .62, .54), step(.8, fract(bid * 11.3)) * .8);
       vec2 c = vec2(fract(fu.x / bw), fract(fu.y / fh)); float wx = mix(.12 + .08 * fract(bid * 5.1), .02, rib); float win = step(wx, c.x) * step(c.x, 1. - wx) * step(mix(.3, .42, rib), c.y) * step(c.y, .86) * step(.5, fl);
       float band = (1. - step(.9, fu.y)) * 0. + step(fl, .5) * .0;
       vec3 glass = mix(vec3(.08, .1, .12), vec3(.42, .52, .6), smoothstep(.3, .86, c.y) * .55) * (.8 + .2 * fract(sin(dot(floor(fu / vec2(bw, fh)), vec2(12.9, 78.2))) * 43758.5));
@@ -1328,21 +1315,19 @@ function loadAoi() {
   })().catch(e => console.warn("碧の姿を読み込めませんでした：", e?.message ?? e));
 }
 function aoiSpot(out) {
-  const f = MOBILE ? 2.9 : 3.4, s = MOBILE ? .62 : .95,   /* 12-01 採点「スマホの碧が景色をふさぐ」：近さは保ち（11-23 本人）、横へ .24→.62 m ずらして通りを見せる */   /* 11-23 4 周目 本人「近く見えるように」に合わせ 2.9 m に戻す（字幕のほうを動かす） */   /* 11-23 P2「スマホで碧が左端で切れる」：横 .36→.24 */   /* 11-22 本人「PC は碧を少し遠ざけ、裾まで全身を」：PC 2.6→3.4 m */   /* 11-20 本人「碧がもっと近く見えるように」：前 3.8/3.6 m・横 .22/1.1 → 近く・少し脇 */   /* 11-18：375px で碧が左端で切れた→横のずらしを小さく */   /* 11-03 本人「碧との距離をもっと近く」：前 3.6/3.0 m・横 1.25 */   /* 10-30 パネル：375px で碧を画面の高さの 4 分の 1 ほどに（少し離す） */   /* 10-30 パネル：375px で碧が前を隠さない（横へ寄せる） */   /* 10-27 P2：375px で裾が右下のボタンに重ならない距離に 4.0→6.8 */   /* 2026-10-26 PC で碧の体が画面の下で切れない距離に 2.4→3.5 */ vy = CAM.yaw + (MOBILE ? (CAM.look || 0) : 0), fx = -Math.sin(vy), fz = -Math.cos(vy);   /* 10-28 夜 8：スマホは見ている向きの前に立つ（見回すと右端で切れていた） */
+  const f = MOBILE ? 2.9 : 3.4, s = MOBILE ? .24 : .95,   /* 11-23 4 周目 本人「近く見えるように」に合わせ 2.9 m に戻す（字幕のほうを動かす） */   /* 11-23 P2「スマホで碧が左端で切れる」：横 .36→.24 */   /* 11-22 本人「PC は碧を少し遠ざけ、裾まで全身を」：PC 2.6→3.4 m */   /* 11-20 本人「碧がもっと近く見えるように」：前 3.8/3.6 m・横 .22/1.1 → 近く・少し脇 */   /* 11-18：375px で碧が左端で切れた→横のずらしを小さく */   /* 11-03 本人「碧との距離をもっと近く」：前 3.6/3.0 m・横 1.25 */   /* 10-30 パネル：375px で碧を画面の高さの 4 分の 1 ほどに（少し離す） */   /* 10-30 パネル：375px で碧が前を隠さない（横へ寄せる） */   /* 10-27 P2：375px で裾が右下のボタンに重ならない距離に 4.0→6.8 */   /* 2026-10-26 PC で碧の体が画面の下で切れない距離に 2.4→3.5 */ vy = CAM.yaw + (MOBILE ? (CAM.look || 0) : 0), fx = -Math.sin(vy), fz = -Math.cos(vy);   /* 10-28 夜 8：スマホは見ている向きの前に立つ（見回すと右端で切れていた） */
   const n = nearestOnLine(CAM.pos.x, CAM.pos.z), a = atD(n.d), rx = -fz, rz = fx;
   const sd0 = (a.x - CAM.pos.x) * rx + (a.z - CAM.pos.z) * rz, side = !$("#panel").hidden && !MOBILE ? -1 : ((Math.abs(sd0) > .8 && !WALK.moving) || !AOI.side ? (AOI.side = sd0 >= 0 ? 1 : -1) : AOI.side)   /* 11-20：歩いているあいだは左右を入れかえない（近くで目の前を横切らない） */;   /* 10-30：左右がこまごとに入れかわらない */
   out.set(CAM.pos.x + fx * f + rx * s * side, 0, CAM.pos.z + fz * f + rz * s * side);
   if (offRoute(CAM.pos.x, CAM.pos.z)) { corridorClamp(out); if (inBld(out.x, out.z, .3)) { out.x = CAM.pos.x + fx * f; out.z = CAM.pos.z + fz * f; corridorClamp(out); } }   // 裏路地では、道の幅の中に立つ
   if (inBld(out.x, out.z, MOBILE ? .4 : .8)) { for (const [ff, ss] of [[f, -s * side], [f * .75, s * side * 1.4], [f * .75, -s * side * 1.4], [f * .6, 0], [2, s * side * 1.6], [2, -s * side * 1.6], [1, 1.3 * side], [1, -1.3 * side], [.2, 1.2 * side], [.2, -1.2 * side]]) { const x = CAM.pos.x + fx * ff + rx * ss, z = CAM.pos.z + fz * ff + rz * ss; if (!inBld(x, z, MOBILE ? .4 : .8)) { out.x = x; out.z = z; break; } } }   // 11-03 本人「碧が建物を通り抜けない」：立ち位置が建物の中なら、反対側・手前の空いた所へ（近すぎない）
   if (inBld(out.x, out.z, .4)) { let ok = false; for (const r of [1.3, .9, 2.2]) { for (const k of [0, 1, -1, 2, -2]) { if (ok) break; const a = vy + k * Math.PI / 4, x = CAM.pos.x - Math.sin(a) * r, z = CAM.pos.z - Math.cos(a) * r; if (!inBld(x, z, .4)) { out.x = x; out.z = z; ok = true; } } if (ok) break; } }   /* 11-05 採点：それでも壁の中なら、見る人のまわりの空いた所へ */
-  if (MOBILE) { const ox = out.x - CAM.pos.x, oz = out.z - CAM.pos.z, fw = ox * fx + oz * fz, lt = ox * rx + oz * rz, lim = .22 * Math.max(fw, 1.5);   /* 11-20：近くに寄せた分、端で袖が切れない幅に（前 .26） */   // 11-13 採点：375px で碧が画面の端で切れない（横のずれを画角の内へ）
+  if (MOBILE) { const ox = out.x - CAM.pos.x, oz = out.z - CAM.pos.z, fw = ox * fx + oz * fz, lt = ox * rx + oz * rz, lim = .12 * Math.max(fw, 1.5);   /* 11-20：近くに寄せた分、端で袖が切れない幅に（前 .26） */   // 11-13 採点：375px で碧が画面の端で切れない（横のずれを画角の内へ）
     if (Math.abs(lt) > lim) { const l2 = Math.sign(lt) * lim, f2 = Math.max(fw, 2.5), nx = CAM.pos.x + fx * f2 + rx * l2, nz = CAM.pos.z + fz * f2 + rz * l2; if (!inBld(nx, nz, .3)) { out.x = nx; out.z = nz; } } }
   if (Math.hypot(out.x - CAM.pos.x, out.z - CAM.pos.z) < 2.1 || inBld(out.x, out.z, .4)) { const sd = AOI.side || 1; for (const k of [.5, .75, 1, 1.25, 1.5]) for (const sg of [sd, -sd]) { const a = k * sg, ca = Math.cos(a), sa = Math.sin(a), x = CAM.pos.x + (fx * ca + rx * sa) * 2.4, z = CAM.pos.z + (fz * ca + rz * sa) * 2.4; if (!inBld(x, z, .4) && (Math.hypot(out.x - CAM.pos.x, out.z - CAM.pos.z) < 2.1 || inBld(out.x, out.z, .4))) { out.x = x; out.z = z; } } }   /* 11-21：壁に向かって止まったら、前の斜め（2.4 m）の空いた所へ（近くへ寄らない） */
   { const dd = Math.hypot(out.x - CAM.pos.x, out.z - CAM.pos.z), L = AOI.lastOk;   /* 11-21 P2「壁で止まると碧が一瞬 1.7 m まで寄ってから戻る」：近すぎる逃げ場や壁の中になったら、直前の立ち位置（見る人の前 1.6 m より先・2〜5 m・建物の外）に留まる */
     if ((dd < 2.1 || inBld(out.x, out.z, .4)) && L) { const ld = Math.hypot(L.x - CAM.pos.x, L.z - CAM.pos.z); if (ld >= 2 && ld <= 5 && (L.x - CAM.pos.x) * fx + (L.z - CAM.pos.z) * fz > 1.6 && !inBld(L.x, L.z, .4)) { out.x = L.x; out.z = L.z; } }
     else if (dd >= 2.1 && !inBld(out.x, out.z, .4)) (AOI.lastOk ??= { x: 0, z: 0 }, AOI.lastOk.x = out.x, AOI.lastOk.z = out.z); }
-  if (!MOBILE) { const ox = out.x - CAM.pos.x, oz = out.z - CAM.pos.z, fw = ox * fx + oz * fz, lt = ox * rx + oz * rz;   /* 12-01 採点「PC で歩いたあと碧が画面に入らない」：画角の内（横は前の距離の 0.45 倍まで）へ寄せる */
-    if (fw < 2 || Math.abs(lt) > .45 * fw) { const f2 = Math.max(fw, 3), l2 = Math.sign(lt || 1) * Math.min(Math.abs(lt), .45 * f2); for (const k of [1, .8, .6]) { const nx = CAM.pos.x + fx * f2 * k + rx * l2 * k, nz = CAM.pos.z + fz * f2 * k + rz * l2 * k; if (!inBld(nx, nz, .4)) { out.x = nx; out.z = nz; break; } } } }
   out.y = groundY(out.x, out.z); return out;
 }
 /* 11-22 本人「碧はあとから現れる・一瞬も透けさせない」：立ち位置の奥（見る人から遠い側）に不透明のまま置き、そこから歩いて立ち位置へ来る */
@@ -2105,7 +2090,7 @@ function frame0() {
   if (QW.mode === "walk") { stepAoi(dt); EAR.update(dt); } else if (EAR.on && QW.mode !== "descend") EAR.stop();
   if (QW.mode === "sight") stepBody(dt);
   if (SIGHT.post && QW.mode === "sight") { renderer.setRenderTarget(SIGHT.post.rt); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(SIGHT.post.ps, SIGHT.post.cam); renderBody(); }
-  else { const hA = MOBILE && AOI.root?.visible && document.querySelector("#q3Drawer.on"); if (hA) AOI.root.visible = false; renderer.render(scene, camera); if (hA) AOI.root.visible = true; }   /* 12-01 採点：スマホで ≡ を開いているあいだは碧を描かない（パネルの字と重ならない） */
+  else renderer.render(scene, camera);
   if (QW.mode === "sky" || QW.mode === "descend" || QW.mode === "walk" || QW.mode === "fly") renderer.toneMappingExposure += ((QW.mode === "sky" ? .55 : 1) - renderer.toneMappingExposure) * Math.min(1, dt * 3);   // 3D 地図は暗めに（白すぎないように）
   fpsAcc += dt; fpsN++; prT += dt;
   if (prT > 1.5) { const avg = fpsAcc / fpsN; fpsAcc = 0; fpsN = 0; prT = 0; const lim = MOBILE ? 1 / 32 : 1 / 52;

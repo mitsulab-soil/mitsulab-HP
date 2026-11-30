@@ -13,7 +13,7 @@
   var LIST = [
     { id: 'none',       name: 'そのまま', tool: '' },
     { id: 'sight-bee',  name: 'ミツバチ', tool: 'sight' },
-    { id: 'sight-papilio', name: 'ナミアゲハ', tool: 'sight' },
+    { id: 'sight-papilio', name: 'アゲハ', tool: 'sight' },
     { id: 'hear-bat',   name: 'コウモリ', tool: 'hear' },
     { id: 'touch-ground', name: '手ざわり', tool: 'touch' },
     { id: 'magnet-field', name: '地磁気', tool: 'magnet' },
@@ -94,7 +94,7 @@
   var NEXT = {
     'forest-hachi': ['m-oldmap', 'oldmap', '昔の地図', '花の的のつぎは、地図の目で、この森の水の通り道を'],
     'sight-bee': ['magnet-field', 'magnet', '地磁気', 'ミツバチは地磁気も感じるとされます。つぎは地磁気を'],
-    'sight-papilio': ['sight-bee', 'sight', 'ミツバチ', 'ナミアゲハのつぎは、赤が暗く見えるミツバチの目を'],
+    'sight-papilio': ['sight-bee', 'sight', 'ミツバチ', 'アゲハのつぎは、赤が暗く見えるミツバチの目を'],
     'hear-bat': ['touch-forest', 'touch', '手ざわり', '耳のつぎは、指先で'],
     'touch-forest': ['m-kigo', 'kigo', '季語', '手ざわりのつぎは、季節の名で'],
     'touch-ground': ['hear-bat', 'hear', 'コウモリ', '指先のつぎは、聴こえない声を'],
