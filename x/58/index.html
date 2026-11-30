@@ -132,7 +132,7 @@ const vn=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);let fx=x-i,fy=y-j;fx=fx*f
 const fbm=(x,y)=>{let v=0,a=.5,f=1;for(let k=0;k<4;k++){v+=a*vn(x*f,y*f);f*=2.03;a*=.5}return v};
 const RX=58,RZ=42;
 const FLAT={forest:3.2,town:2.4,hall:6.2,real:2.2,daily:1.9,beach:1.05};
-const XF=[[39,-27,10,4.8],[27,-15,8,2.6],[-22,26,8,1.05]];
+const XF=[[-2,-13,6,6.2],[39,-27,10,4.8],[27,-15,8,2.6],[-22,26,8,1.05]];
 const RV=[[-11,-17],[-14,-8],[-17,1],[-18,10],[-20,18],[-22,25],[-27,33],[-30,40]];
 function riverD(x,z){let b=1e9;for(let i=0;i<RV.length-1;i++){const [ax,az]=RV[i],[bx,bz]=RV[i+1],dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz)));b=Math.min(b,Math.hypot(x-ax-dx*t,z-az-dz*t))}return b}
 const CH=[[18,-60],[17,-30],[16,-10],[12,6],[4,22],[0,60]];
