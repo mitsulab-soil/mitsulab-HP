@@ -444,6 +444,7 @@ function closeBag() { const b = document.getElementById("bag"), t = document.get
 css.textContent += `body.wscan #wTags{display:none!important}
 #wTools button{font-size:15px;font-weight:700;color:#fff6e6;text-shadow:0 0 1px #000,0 0 2px #000,0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,8,12,.95),0 0 20px rgba(0,8,12,.8)}#wTools .g{font-size:13px;color:#e6fbff}
 body.walk #qlKeep,body.walk .qfr,body.walk .qfr-l,body.walk .qfr-l button,body.walk .qlm-row button,body.walk .qlm-sub{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;font-weight:700;text-shadow:0 0 1px #000,0 0 2px #000,0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,8,12,.95)!important}
+#wTools button,#wTools .g{-webkit-text-stroke:3px rgba(0,10,14,.8);paint-order:stroke fill}
 @media (max-width:767px){#wTools button{font-size:14px;padding:0 6px}#wTools .g{font-size:12px}}`;
 const fov0 = cam.fov, near0 = cam.near, fog0 = [S.fog.near, S.fog.far];
 function enter(at) {

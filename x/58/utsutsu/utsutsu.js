@@ -436,7 +436,7 @@ function buildGates() {
 const css = document.createElement("style");
 css.textContent = `#uTags{position:fixed;inset:0;pointer-events:none;z-index:6}#uTags span{position:absolute;left:0;top:0;transform:translate(-50%,-100%);display:none;color:#e9fbff;font:500 12.5px/1.5 "Shippori Mincho","Hiragino Mincho ProN",serif;letter-spacing:.14em;text-align:center;text-shadow:0 1px 8px rgba(0,16,24,1),0 0 2px rgba(0,16,24,.9);white-space:nowrap;will-change:transform}
 #uTags span small{display:block;font-size:10.5px;letter-spacing:.04em;opacity:.82;max-width:240px;white-space:normal}#uTags span.g{color:#ffe9bd}#uTags span.n{font-size:10px;letter-spacing:.1em;opacity:.7}
-body:not(.walk) #uTags{display:none}@media (max-width:767px){#uTags span{font-size:12px}#uTags span small{max-width:190px;font-size:10px}}`;
+body:not(.walk) #uTags,body.wscan #uTags{display:none}@media (max-width:767px){#uTags span{font-size:12px}#uTags span small{max-width:190px;font-size:10px}}`;
 document.head.appendChild(css);
 const tagBox = Object.assign(document.createElement("div"), { id: "uTags" }); document.body.appendChild(tagBox);
 const TAGS = [];
@@ -446,7 +446,8 @@ function tagStep() {
   const w = window.__walk; if (!w || !w.on) return; const iw = innerWidth, ih = innerHeight;
   for (const t of TAGS) {
     const d = Math.hypot(t.x - w.x, t.z - w.z); pv.set(t.x, t.y, t.z).project(cam);
-    if ((t.rec && rec < .02) || d > t.max || pv.z > 1 || Math.abs(pv.x) > 1.05 || Math.abs(pv.y) > 1.05) { if (t.v) { t.e.style.display = "none"; t.v = 0; } continue; }
+    const sy = (1 - pv.y) / 2 * ih;   /* 上の「地図にもどる」の帯と重ねない・scan の間は札を消す */
+    if (document.body.classList.contains("wscan") || sy < (iw < 768 ? 160 : 110) || (t.rec && rec < .02) || d > t.max || pv.z > 1 || Math.abs(pv.x) > 1.05 || Math.abs(pv.y) > 1.05) { if (t.v) { t.e.style.display = "none"; t.v = 0; } continue; }
     if (!t.v) { t.e.style.display = "block"; t.v = 1; }
     t.e.style.transform = `translate(${((pv.x + 1) / 2 * iw).toFixed(1)}px,${((1 - pv.y) / 2 * ih).toFixed(1)}px) translate(-50%,-100%)`; t.e.style.opacity = (Math.min(1, (t.max - d) / 6) * (t.rec ? rec : 1)).toFixed(2);
   }

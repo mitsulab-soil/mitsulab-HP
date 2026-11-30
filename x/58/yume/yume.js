@@ -105,13 +105,13 @@ export async function buildYume(Q) {
     const sp = SP[kind], det = !MOB || near(x, z), y0 = HN(x, z) - .15, base = new V3(x, y0, z), acc = { geos: [], tips: [], mids: [] };
     const tone = [rr(.86, 1.1), rr(.9, 1.08), rr(.82, 1.1)];
     const tH = rr(...sp.trunkH) * scale, r0 = rr(...sp.r) * scale * girth; CO.push({ x: +x.toFixed(2), z: +z.toFixed(2), r: +(r0 * 1.25 + .15).toFixed(2) }); const
-      lean = new V3(rr(-.1, .1), 1, rr(-.1, .1)).normalize(), top = base.clone().addScaledVector(lean, tH);
-    acc.geos.push(taperTube([base.clone().setY(y0 - .3), base.clone().lerp(top, .5).add(new V3(rr(-.08, .08), 0, rr(-.08, .08))), top], r0 * 1.22, r0 * .74, det ? 9 : 6, det ? 5 : 3));
+      lean = new V3(rr(-.19, .19), 1, rr(-.19, .19)).normalize(), top = base.clone().addScaledVector(lean, tH), bw = r0 * rr(.4, 1.4);   /* 2026-11-30 傾きと曲がりを一本ずつ変える */
+    acc.geos.push(taperTube([base.clone().setY(y0 - .3), base.clone().lerp(top, .33).add(new V3(rr(-1, 1) * bw, 0, rr(-1, 1) * bw)), base.clone().lerp(top, .68).add(new V3(rr(-1, 1) * bw, 0, rr(-1, 1) * bw)), top], r0 * rr(1.15, 1.4), r0 * rr(.62, .8), det ? 9 : 6, det ? 6 : 3));
     /* 根張り（幹の根もとから 4〜6 本、外へ下へ）・こぶ・下枝（2026-11-30 夜） */
     if (scale > .45) { const nr = det ? Math.round(rr(4, 6)) : 3, ra = R() * TAU; for (let k = 0; k < nr; k++) { const a = ra + k / nr * TAU + rr(-.3, .3), d = r0 * rr(2.2, 3.4), dx = Math.cos(a), dz = Math.sin(a);
       acc.geos.push(taperTube([new V3(x + dx * r0 * .4, y0 + r0 * rr(1.4, 2.2), z + dz * r0 * .4), new V3(x + dx * r0 * 1.2, y0 + r0 * .45, z + dz * r0 * 1.2), new V3(x + dx * d, HN(x + dx * d, z + dz * d) - .12, z + dz * d)], r0 * .42, r0 * .1, det ? 5 : 3, 2)); }
-      if (det && R() < .35) for (let k = 0, nb = R() < .4 ? 2 : 1; k < nb; k++) { const t = rr(.15, .7), a = R() * TAU, s2 = r0 * rr(.35, .6), b = new THREE.SphereGeometry(1, 7, 5); b.scale(s2, s2 * rr(1, 1.5), s2 * .8);
-        const c = base.clone().lerp(top, t), p = new V3(Math.cos(a), 0, Math.sin(a)); b.translate(c.x + p.x * r0 * .85 * (1 - t * .3), c.y, c.z + p.z * r0 * .85 * (1 - t * .3)); { const u = b.attributes.uv; for (let q = 0; q < u.count; q++) u.setXY(q, u.getX(q) * 1.5, u.getY(q) * .8); } acc.geos.push(b); }
+      if (det && R() < .35) for (let k = 0, nb = R() < .4 ? 2 : 1; k < nb; k++) { const t = rr(.15, .7), a = R() * TAU, s2 = r0 * rr(.2, .34), b = new THREE.SphereGeometry(1, 7, 5); b.scale(s2, s2 * rr(1, 1.5), s2 * .8);
+        const c = base.clone().lerp(top, t), p = new V3(Math.cos(a), 0, Math.sin(a)); b.translate(c.x + p.x * r0 * .72 * (1 - t * .3), c.y, c.z + p.z * r0 * .72 * (1 - t * .3)); { const u = b.attributes.uv; for (let q = 0; q < u.count; q++) u.setXY(q, u.getX(q) * 1.5, u.getY(q) * .8); } acc.geos.push(b); }
       if (R() < .45) { const a = R() * TAU, st = base.clone().lerp(top, rr(.45, .75)); limb(st, new V3(Math.cos(a), rr(.15, .45), Math.sin(a)).normalize(), rr(1.2, 2.2) * scale, r0 * .3, 0, sp, acc, det); } }
     const nL = Math.round(rr(...sp.limbs)), a0 = R() * TAU;
     for (let k = 0; k < nL; k++) { const a = a0 + k / nL * TAU + rr(-.3, .3); limb(top.clone().add(new V3(0, -rr(0, .4), 0)), new V3(Math.cos(a) * sp.spread, 1, Math.sin(a) * sp.spread).normalize(), rr(...sp.len) * scale, r0 * .62, 1, sp, acc, det); }

@@ -181,6 +181,8 @@ float vn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
         put("plaster", boxM(w + .1, .5, d + .1, 2.4), 0xe8e2d4, x, y + .3, z, ry, 0, H - .6, 0);
         put("cedar", boxM(1.6, 2.2, .2, 1.6), 0x3a2e26, x, y + .3, z, ry, 0, 1.1, d / 2 + .02);
       }
+      if (!kura) { put("tile", boxM(2.1, .05, .45, 1.4), 0x4f5256, x, y + .3, z, ry, w * .2, 2.4, -d / 2 - .22, -.16);   // 背の窓の霧除け
+        put("cedar", boxM(w + .1, .06, .16, 1.6), 0x3b2f26, x, y + .3, z, ry, 0, .62, d / 2 + .1); }   // 格子の下の敷居（影の線）
       if (h2) { put("tile", boxM(w + .2, .12, 1.1, 2.2), tc, x, y + .3, z, ry, 0, h1 + .15, d / 2 + .45, .38);   // 一階の庇
         put("cedar", boxM(w * .55, .7, .1, 1.2), 0x4b3b2e, x, y + .3, z, ry, 0, h1 + h2 * .5, d / 2 + .02); }     // 二階の窓（虫籠窓の板）
       gable(x, y + .3 + H, z, ry, w, d, kura ? .5 : .42, kura ? .5 : .85, .55, kura ? 0x55585c : tc);
@@ -191,6 +193,16 @@ float vn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
       for (const s of [-1, 1]) for (const fl of [1.6, 4.3]) { put("glass", boxM(.08, 1.1, 1.3, 1), 0xffffff, x, y + .3, z, ry, s * (w / 2 + .02), fl, -d * .15); put("plaster", boxM(.14, .08, 1.5, 1), 0xbab4a8, x, y + .3, z, ry, s * (w / 2 + .03), fl - .6, -d * .15); }
       for (const fl of [1.6, 4.3]) put("glass", boxM(1.6, 1.1, .08, 1), 0xffffff, x, y + .3, z, ry, 0, fl, -d / 2 - .02);
       put("plaster", boxM(w + .06, .14, d + .06, 2), 0xa8a196, x, y + .3, z, ry, 0, 2.95, 0);   // 一階と二階の境の水切り
+      /* 2026-11-30 壁の奥行き：窓の枠・窓台・霧除けの小庇・二階の雨戸の戸袋・玄関の庇 */
+      for (const zs of [1, -1]) for (const fl of [1.6, 4.3]) for (const s of zs > 0 ? [-1, 1] : [0]) {
+        const ww = zs > 0 ? 1.5 : 1.6, cx = zs > 0 ? s * w * .25 : 0, fz = zs * (d / 2 + .06);
+        for (const t of [-1, 1]) { put("metal", boxM(.06, 1.3, .1, 1), 0x6d6a64, x, y + .3, z, ry, cx + t * (ww / 2 + .02), fl, fz); put("metal", boxM(ww + .1, .06, .1, 1), 0x6d6a64, x, y + .3, z, ry, cx, fl + t * .63, fz); }
+        put("plaster", boxM(ww + .3, .07, .2, 1), 0xb0a99c, x, y + .3, z, ry, cx, fl - .7, zs * (d / 2 + .1));          // 窓台
+        put("tile", boxM(ww + .5, .05, .42, 1.4), 0x5c5f63, x, y + .3, z, ry, cx, fl + .82, zs * (d / 2 + .2), zs * .16);   // 霧除けの小庇
+        if (fl > 3 && zs > 0) put("metal", boxM(.75, 1.35, .16, 1), 0xa39d92, x, y + .3, z, ry, cx + s * (ww / 2 + .45), fl, d / 2 + .09);   // 雨戸の戸袋
+      }
+      put("tile", boxM(1.6, .08, .9, 1.4), 0x4f5256, x, y + .3, z, ry, w * .38 - .6, 2.4, d / 2 + .45, .12);   // 玄関の庇
+      for (const t of [-1, 1]) put("metal", boxM(.04, .04, .9, 1), 0x3a3a3a, x, y + .3, z, ry, w * .38 - .6 + t * .7, 2.32, d / 2 + .45);
       gable(x, y + .3 + H, z, ry, w, d, .4, .6, .45, tc);
 
       /* 2026-11-30 暮らしの細部：雨どい・竪どい・エアコンの室外機・電気のメーター（一つの塊にまとめて軽く） */
