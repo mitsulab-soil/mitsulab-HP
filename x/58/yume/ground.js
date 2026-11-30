@@ -152,6 +152,9 @@ void lay_(float L, float sc, vec2 q, float w){ if (w < .004) return; vec2 u = q 
       float pe2 = abs(fb_(q * .18 + 11.) - .62); asp *= 1. - .35 * smoothstep(.012, 0., pe2);            /* 継ぎはぎの縁のシール */
       float ck = abs(fb_(q * 1.1 + 2.) - .5); asp *= 1. - .45 * smoothstep(.018, 0., ck) * step(.45, fb_(q * .4)); /* ひび割れ */
       float jt = abs(fract(al / 12.) - .5); asp *= 1. - .25 * smoothstep(.006, 0., jt - .494) ; }
+    { float wt = smoothstep(.55, .8, fb_(q * .45 + 30.)) * (1. - smoothstep(.6, 1.4, dR)); asp *= 1. - .28 * wt;   /* 水の引いた跡（道の中ほど・暗く） */
+      float rz = smoothstep(.45, .1, abs(dR - .95)); asp *= 1. - .1 * rz * fb_(q * 3.);                                 /* 轍の凹みにたまる汚れ */
+      asp *= .85 + .3 * fb_(q * 6. + 2.); asp = mix(asp, asp * vec3(1.06, 1., .92), smoothstep(.4, .8, fb_(q * .25 + 8.))); } /* 骨材の粒の明暗・色のむら */
     float ln = smoothstep(.1, .06, abs(dR - 1.5)) * smoothstep(.25, .55, fb_(vec2(al * 2.2, dR * 9.)) + .2) * step(dR, 1.7); /* 外側線：かすれ */
     asp = mix(asp, vec3(.43, .43, .41) * (.8 + .3 * fb_(q * 6.)), ln * .85);
     vec3 cb = vec3(.3, .29, .27) * (.85 + .25 * fb_(q * 5.)); cb *= 1. - .3 * smoothstep(.3, .9, fb_(vec2(al * 3., 7.)));  /* 縁石（汚れ） */
@@ -162,7 +165,7 @@ void lay_(float L, float sc, vec2 q, float w){ if (w < .004) return; vec2 u = q 
     float onR = (1. - smoothstep(2.25, 2.35, dR)) * smoothstep(.35, .65, fade); rd = mix(mix(gA_, vec3(.16, .14, .12) * (.8 + .4 * fb_(q * 9.)), .6), rd, smoothstep(.55, .75, fade)); /* 端は砕けた舗装と砂利 */
     rd = mix(rd, pv, pz);
     gA_ = mix(gA_, rd, onR);
-    if (dR < 1.8) { rdN_ = onR * (1. - pz); rdNv_ = texture2D(tAsN, ua).xy * 2. - 1.; }
+    if (dR < 1.8) { rdN_ = onR * (1. - pz); rdNv_ = texture2D(tAsN, ua).xy * 2. - 1. + texture2D(tAsN, ua * 3.7).xy - .5; float sg = (dR - .95); rdNv_ += (dA < dB ? vec2(0., sign(q.y - 6.)) : vec2(sign(q.x + 5.), 0.)) * sg * smoothstep(.45, .1, abs(sg)) * .6; }
     gR_ = mix(gR_, dR < 1.8 ? (mh > 0. ? .75 : .9) : dR < 2.3 ? .8 : gR_, onR);
   }
   /* 2026-11-30 参道＝玉砂利（実物：丸い川砂利 1〜3 cm・淡い灰で反射率 約 .3〜.4・人の通る真ん中は粒が沈み土が見える） */
@@ -179,7 +182,7 @@ void lay_(float L, float sc, vec2 q, float w){ if (w < .004) return; vec2 u = q 
 }`)
       .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = clamp(gR_ * 1.05, .45, 1.);")
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
-{ vec2 gq_ = mix(gN_.xy, rdNv_ * .6, rdN_); vec3 nw = normalize(vGN + vec3(gq_.x, 0., -gq_.y) * .85 * gNf_); normal = normalize((viewMatrix * vec4(nw, 0.)).xyz); }`);
+{ vec2 gq_ = mix(gN_.xy, rdNv_ * 1.25, rdN_); vec3 nw = normalize(vGN + vec3(gq_.x, 0., -gq_.y) * .85 * gNf_); normal = normalize((viewMatrix * vec4(nw, 0.)).xyz); }`);
   };
   mt.needsUpdate = true; mt.userData.warmTex = [gCol, gNr, M.tx];
   const hideRing = () => { if (Q.S) Q.S.traverse(o => { if (o.name === "ringPath") o.visible = false; }); };
