@@ -24,7 +24,7 @@ API.devices = [
 
 /* 色と材質（2026-11-30 v4：すべて PBR。CC0 の質感＝Poly Haven：metal_plate_02・concrete_floor_worn_001・concrete_pavers／ambientCG：Metal009）
    PC は 1024、スマホは 512 の質感。最初の画のあとで読む（組むのが 0.9 秒後）。近くで繰り返しが見えないよう、同じ質感を別の大きさ・向きで重ねる。 */
-const CY = new THREE.Color(0x8fe8ff), CY2 = new THREE.Color(0x4fc3e8), WARM = new THREE.Color(0xffe2a8);
+const GRAY = new THREE.Color(0x8c8c88), CY = new THREE.Color(0x8fe8ff), CY2 = new THREE.Color(0x4fc3e8), WARM = new THREE.Color(0xffe2a8);
 const TXL = new THREE.TextureLoader(), TXB = new URL("../tex/", import.meta.url).href, TS = MOB ? "" : "_1k";
 const TXC = {};
 function tex(n, srgb) { const k = n + (srgb ? "#s" : ""); if (TXC[k]) return TXC[k]; const t = TXL.load(TXB + n + TS + ".webp"); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = MOB ? 2 : 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return TXC[k] = t; }
@@ -341,8 +341,9 @@ function buildHall() {
   // 写し：線（輪郭）と点（面の点群）。台の上 0.95 から
   const L = [], P = [], C = [], top = y0 + .95, rnd = Math.random;
   const addPts = (arr, c) => { for (let i = 0; i < arr.length; i += 3) C.push(c.r, c.g, c.b); };
+  const LS = [];
   COP.forEach(c => {
-    const cx = HALL.x, cz = c.z, P0 = P.length;
+    const cx = HALL.x, cz = c.z, P0 = P.length, L0 = L.length; c.p0 = P0 / 3;
     lineBox(L, cx, top, cz, 2.2, .02, 2.0);   // 台の上の方眼の縁
     for (let k = -1; k <= 1; k += .25) { L.push(cx + k * 1.1, top + .01, cz - 1, cx + k * 1.1, top + .01, cz + 1); L.push(cx - 1.1, top + .01, cz + k, cx + 1.1, top + .01, cz + k); }
     if (c.id === "omiya") {   // 鳥居と、まっすぐの並木道（参道）
@@ -358,11 +359,15 @@ function buildHall() {
       for (let k = 0; k < 6; k++) { const yy = top + .02 + k * .05; for (let i = 0; i < 24; i++) { const z0 = cz - 1 + i / 24 * 2, z1 = cz - 1 + (i + 1) / 24 * 2, w0 = .2 + k * .14 + Math.sin(z0 * 3) * .05, w1 = .2 + k * .14 + Math.sin(z1 * 3) * .05; L.push(cx - w0, yy, z0, cx - w1, yy, z1, cx + w0 * .9, yy, z0, cx + w1 * .9, yy, z1); } }
       for (let i = 0; i < 14; i++) { const x = cx + (rnd() - .5) * .7, z = cz + (rnd() - .5) * 1.6, w = .1 + rnd() * .12, h = .2 + rnd() * rnd() * .9; lineBox(L, x, top, z, w, h, w); fillBox(P, Math.round(h * 50), x, top, z, w, h, w); }
     }
-    addPts(P.slice(P0), CY);
+    addPts(P.slice(P0), GRAY); c.p1 = P.length / 3; LS.push(L.splice(L0));
   });
-  const lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.Float32BufferAttribute(L, 3)); g.add(recLine(new THREE.LineSegments(lg, glow(CY, .8))));
+  /* 2026-12-01 ストーリー：写しは灰色ではじまり、港から荷が届くたびに一つずつ色が戻る（API.restore） */
+  const lms = LS.map(a => { const lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.Float32BufferAttribute(a, 3)); const ln = recLine(new THREE.LineSegments(lg, glow(GRAY, .55))); g.add(ln); return ln; });
   const pg = new THREE.BufferGeometry(); pg.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); pg.setAttribute("color", new THREE.Float32BufferAttribute(C, 3));
   pg.setAttribute("aT", new THREE.Float32BufferAttribute(new Float32Array(P.length / 3).fill(.9), 1)); g.add(recObj(new THREE.Points(pg, ptsMat(false))));
+  const RC = [new THREE.Color(0x9fd89a), new THREE.Color(0xf0b878), new THREE.Color(0x9cc8ff)];
+  API.restore = n => { const ca = pg.attributes.color; COP.forEach((c, i) => { const on = i < n, col = on ? RC[i] : GRAY; lms[i].material.color.copy(col); lms[i].material.opacity = on ? .9 : .55; for (let k = c.p0; k < c.p1; k++) ca.setXYZ(k, col.r, col.g, col.b); }); ca.needsUpdate = true; };
+  API.restore(API._restoreN || 0);
   // 館の中の明かり（一つだけ）
   const pl2 = new THREE.PointLight(0x9feaff, 6, 12, 2); pl2.position.set(HALL.x, y0 + 3, HALL.z); g.add(pl2);
 }

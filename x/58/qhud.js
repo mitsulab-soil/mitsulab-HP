@@ -16,7 +16,7 @@ const CSS = `
 #qhud .deg{position:absolute;left:50%;top:128px;transform:translateX(-50%);font-size:10.5px}
 #qhud .pos{position:absolute;left:calc(20px + env(safe-area-inset-left));top:96px;white-space:pre}
 #qhud .rd{position:absolute;right:calc(20px + env(safe-area-inset-right));bottom:150px;text-align:right;white-space:pre}
-@media(max-width:767px){#qhud{font-size:11px}#qhud .cmp{left:auto;right:64px;width:50%;top:148px}#qhud .deg{left:auto;right:calc(64px + 25%);transform:translateX(50%);top:172px}#qhud .pos{top:auto;bottom:178px;max-width:120px}}
+@media(max-width:767px){body.wcard #qhud .pos{display:none}#qhud{font-size:11px}#qhud .cmp{left:auto;right:64px;width:50%;top:148px}#qhud .deg{left:auto;right:calc(64px + 25%);transform:translateX(50%);top:172px}#qhud .pos{top:auto;bottom:178px;max-width:120px}}
 @media(max-height:430px){#qhud .cmp{top:6px}#qhud .deg,#qhud .rd{display:none}}
 `;
 const PX = 3; /* 1° あたりの px */
