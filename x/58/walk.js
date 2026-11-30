@@ -192,7 +192,7 @@ const ASK = {
   lab: "身のまわりで、毎日少しずつ変わっているものを一つ探して。",
   beach: "耳をすませて。いちばん遠くの音は、どの方角から来ていますか。",
   pier: "足の裏に気持ちを向けて。いま立っている所は、固い？やわらかい？",
-  tower: "顔を上げて。いちばん遠くに見える物まで、何 m くらいだと思いますか。",
+  tower: "この塔は光で距離を測ります。いま、いちばん近い壁まで、何歩くらいだと思いますか。",   /* r30：壁に囲まれた所で「遠く」を聞かない */
   rec: "写真に残らないものを一つ。いまの空気は、どんなにおいですか。",
   plaza: "窓の外の建物の角を、目でゆっくりなぞってみて。"
 };
@@ -234,7 +234,7 @@ function stepAoi(dt, t, fx, fz) {
   /* 2026-11-30：碧の立つ所は地面の上だけ（水面・崖を避ける）。だめなら反対の横・うしろ・自分の足もとへ */
   if (!dry(tx, tz)) { const C = [[W.x - rx * sr + fx * sf, W.z - rz * sr + fz * sf], [W.x + rx * sr, W.z + rz * sr], [W.x - rx * sr, W.z - rz * sr], [W.x - fx * 1.2, W.z - fz * 1.2], [W.x, W.z]]; for (const [a, b] of C) if (dry(a, b)) { tx = a; tz = b; break; } }
   if (AV) {
-    AVroot.visible = W.on && !W.crossing;
+    AVroot.visible = W.on && !W.crossing && Math.hypot(AV.pos.x - cam.position.x, AV.pos.z - cam.position.z) > 1.4;   /* r30 P1：近すぎる碧（髪が画面をふさぐ）は見せない */
     const p = AV.pos; ({ x: tx, z: tz } = pushOut(tx, tz, .3)); const d = Math.hypot(tx - p.x, tz - p.z);
     if (W.crossing || d > 9 || !dry(p.x, p.z)) { AVroot.position.y = groundY(tx, tz); AV.teleport(tx, tz, Math.atan2(fx, fz)); W.av = null; }
     else { /* 歩く人と同じ速さで横を歩く（自分で位置を決めて drive。遅れたら少しだけ速く、近ければゆるめる） */
@@ -250,7 +250,7 @@ function stepAoi(dt, t, fx, fz) {
     aoi.position.y = groundY(aoi.position.x, aoi.position.z) + (W.dest && !RM ? Math.abs(Math.sin(t * 7 + 1)) * .05 : 0); aoi.rotation.y = W.yaw;
   }
   askStep();
-  { const zn = ZONES.find(z => Math.hypot(W.x - z.x, W.z - z.z) < z.r), k = zn && !right(W.x, W.z) ? zn.id : ""; if (k !== W._zone) { W._zone = k; hudUpdate(); } }
+  { const zn = ZONES.find(z => Math.hypot(W.x - z.x, W.z - z.z) < z.r), k = right(W.x, W.z) ? "R" : zn ? zn.id : ""; if (k !== W._zone) { W._zone = k; hudUpdate(); } }
 }
 
 /* ---- 道具はいつも手元に（画面の下の帯。選ぶとその場で働く。はじまりの森の道具と同じ部品を読む） */
@@ -553,6 +553,8 @@ function steer(x, z, mx, mz, rad) {
   const w = Math.min(1, (c.r + rad + .3) / Math.max(.5, Math.hypot(c.x - x, c.z - z))); let nx = mx * (1 - w) + sx * w, nz = mz * (1 - w) + sz * w; const n = Math.hypot(nx, nz); return [nx / n, nz / n];
 }
 const BODY = .32;
+const _cr = new THREE.Raycaster(), _o2 = new THREE.Vector3(), _fw = new THREE.Vector3(); let _cs = null, _cst = -1e9;
+function camSolids() { const now = performance.now(); if (_cs && now - _cst < 5000) return _cs; _cst = now; _cs = []; const R = window.__utsutsu && window.__utsutsu.root; if (R) R.traverse(o => { if (o.isMesh && !o.isSkinnedMesh && o.visible && !(o.material && o.material.transparent)) _cs.push(o); }); return _cs; }
 const floorAt = (x, z) => { let y = -1e3; for (const f of window.__floors || []) if (x > f.x0 && x < f.x1 && z > f.z0 && z < f.z1 && f.y > y) y = f.y; return y; };   /* 2026-12-01 博物館の床・石段 */
 const groundY = (x, z) => Math.max(onPier(x, z) ? Math.max(HN(x, z), SEA + .88) : HN(x, z), floorAt(x, z));
 /* ---- 夢島の建物・岩などの「中」に入らない（2026-11-30 採点 r10 の P1）。
@@ -590,7 +592,7 @@ function arrive(s) {
 }
 function gateArrive(g) {
   const nm = String(g.label || g.id || "").replace(/[<>&"]/g, "").replace(/^\s*実際の町へ[\s　─―-]*/, "");
-  say(`<h3>実際の町へ ── ${nm}</h3><p>記録の島から、本物の町へ出ます。</p><div class="row"><a href="#" class="pri" data-go>町へ</a><button type="button" data-x>まだ歩く</button></div><small>町に着いたら、まず画面から目を上げて、記録にない音やにおいを一つ探して。</small>`);
+  say(`<h3>${nm}への門</h3><p>この門をくぐると、幻島を出て、本物の${nm}の町を歩く道具（実際の町の画面）へ移ります。</p><div class="row"><a href="#" class="pri" data-go>町へ</a><button type="button" data-x>まだ歩く</button></div><small>町に着いたら、まず画面から目を上げて、記録にない音やにおいを一つ探して。</small>`);
   const go = () => { clearTimeout(W.pending); W.pending = null; try { sessionStorage.setItem("qw-walk", JSON.stringify({ x: W.x, z: W.z, yaw: W.yaw, t: Date.now() })); } catch (e) { } location.href = new URL(g.url, location.href).href; };
   card.querySelector("[data-go]").addEventListener("click", ev => { ev.preventDefault(); go(); });
   card.querySelector("[data-x]").onclick = () => { clearTimeout(W.pending); W.pending = null; W.gArm = false; hush(); };
@@ -673,6 +675,7 @@ function hudUpdate() {
   if (QS[q].id === "real") { hud.innerHTML = `<b>${CHN[q]}</b>実際の町で確かめる <i>・</i>`; return; }
   const n = marks.filter(x => x.q === q && qs.f[x.q + "_" + x.i]).length;
   /* いる場所に合わせる（r21）：冒険の場所と違う所にいるときは、いまの場所の名と、冒険の場所へ向かう印 */
+  if (W.on && right(W.x, W.z) && QS[q].id !== "mem") { hud.innerHTML = `<b>${I2.n}</b>記録館と町の門 <small>${CHN[q]}の場所は${I1.n}</small><i id="wArr">↑</i>`; return; }   /* r30 P1：幻島にいるのに夢島の章を出さない */
   const zn = W.on && !right(W.x, W.z) ? ZONES.find(z => Math.hypot(W.x - z.x, W.z - z.z) < z.r) : null, ZN = { forest: "はじまりの森", town: "はじまりの町" };
   if (zn && QS[q].at !== zn.id && ZN[QS[q].at]) { hud.innerHTML = `<b>${ZN[zn.id]}</b>${CHN[q]}の場所：${ZN[QS[q].at]}<i id="wArr">↑</i>`; return; }
   const all = marks.filter(x => x.q === q).length; hud.innerHTML = `<b>${CHN[q]}</b>${innerWidth < 768 ? QS[q].n : QS[q].title}${all > 1 ? ` ${n} / ${all}` : ""}<i id="wArr">↑</i>`;
@@ -697,7 +700,7 @@ W.step = function (dt, t) {
   if (!window.__seaL && (W._seaT = (W._seaT || 0) + dt) > .5) { window.__seaL = 1; const mz = (pierA.z + pierB.z) / 2; import("./sea_life.js?v=1").then(m => { window.__sea = m.seaLife(Q, () => { const z = mz + (Math.random() < .5 ? -1 : 1) * (25 + Math.random() * 35), x = Q.sepX(z) + (Math.random() - .5) * 8; return HN(x, z) < SEA - 6 && Math.hypot(x - W.x, z - W.z) > 45 ? { x, z } : null; }); }); }
   if (window.__sea) window.__sea.step(performance.now() / 1000, Math.min(dt, .1));
   /* 共通の HUD（gui_design.md §8）：歩いている間だけ。最初の描画のあとで読む */
-  if (W.on && !window.__qhudL) { window.__qhudL = 1; import("./qhud.js?v=3").then(m => { m.default.init(); let off = false; try { off = localStorage.getItem("qhudOff") === "1" } catch (e) {} m.default.show(!off); const bg = document.getElementById("bag"); if (bg) { const k = document.createElement("button"); k.type = "button"; k.className = "qg-u"; k.style.cssText = "display:block;margin:14px 0 0;background:none;border:0;border-bottom:1px solid currentColor;color:inherit;font:inherit;cursor:pointer"; const lb = () => k.textContent = off ? "計器を出す" : "計器を消す"; lb(); k.onclick = () => { off = !off; m.default.show(!off); lb(); try { localStorage.setItem("qhudOff", off ? "1" : "0") } catch (e) {} }; bg.appendChild(k); } }); }
+  if (W.on && !window.__qhudL) { window.__qhudL = 1; import("./qhud.js?v=3").then(m => { m.default.init(); let off = true; try { off = localStorage.getItem("qhudOn2") !== "1" } catch (e) {} /* r30：座標と方位は「計器」をオンにしたときだけ */ m.default.show(!off); const bg = document.getElementById("bag"); if (bg) { const k = document.createElement("button"); k.type = "button"; k.className = "qg-u"; k.style.cssText = "display:block;margin:14px 0 0;background:none;border:0;border-bottom:1px solid currentColor;color:inherit;font:inherit;cursor:pointer"; const lb = () => k.textContent = off ? "計器（座標・方位）：オフ" : "計器（座標・方位）：オン"; lb(); k.onclick = () => { off = !off; m.default.show(!off); lb(); try { localStorage.setItem("qhudOn2", off ? "0" : "1") } catch (e) {} }; bg.appendChild(k); } }); }
   if (window.QHUD) { window.QHUD.dim(!W.on || W.crossing || document.body.classList.contains("map")); if (W.on) { const fx = -Math.sin(W.yaw), fz = -Math.cos(W.yaw); window.QHUD.set({ heading: Math.atan2(fx, -fz) * 180 / Math.PI, x: W.x, z: W.z, eye: EYE }); } }
   { /* 2026-11-30 森の中は sight のように霞が近い（奥の木が重なって淡く消える）。森から出るとなめらかに戻る */
     const inF = Math.max(0, Math.min(1, (-12 - W.x) / 8)) * Math.max(0, Math.min(1, (26 - Math.abs(W.z + 2)) / 8)), k = Math.min(1, dt * 1.5);
@@ -744,6 +747,9 @@ W.step = function (dt, t) {
   /* 目が地形や形の中に入らない：目のまわり 0.7 m の地面より 0.6 m 上に保ち、目の所がふさがっていれば頭の真上へ寄せる */
   for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; cy = Math.max(cy, HN(cx + Math.cos(a) * .7, cz + Math.sin(a) * .7) + .6); }
   if (!W.crossing && occupied(cx, cz)) { cx = W.x; cz = W.z; }
+  /* r30 P1：目の前 1.8 m に館・塔などの形があれば、カメラを後ろへ寄せる（壁や鉄骨にめり込まない） */
+  { let want = 0; if (!W.crossing && right(W.x, W.z)) { const L = camSolids(); if (L.length) { _cr.set(_o2.set(W.x, cy, W.z), _fw.set(fx2, 0, fz2)); _cr.far = 3; const h = _cr.intersectObjects(L, false)[0]; if (h) want = 3 - h.distance; } }
+    W.cb = (W.cb || 0) + (want - (W.cb || 0)) * Math.min(1, dt * 4); if (W.cb > .02) { const bx = cx - fx2 * W.cb, bz = cz - fz2 * W.cb; if (!hitCol(bx, bz, .1)) { cx = bx; cz = bz; } } }
   /* 坂：見る高さを坂の向きへ少しだけ寄せる（目の高さを保つ。下を向きすぎて碧の頭が切れない） */
   const slope = Math.max(-.8, Math.min(.8, ((HN(W.x + fx2 * 5, W.z + fz2 * 5) || W.y) - W.y) / 5)); W.sl = (W.sl ?? slope) + (slope - (W.sl ?? slope)) * Math.min(1, dt * 1.2);
   const lookY = (W.y + 1.55 + W.pitch * 12) + W.sl * 12 * .55 + (cy - (W.y + up));
@@ -775,3 +781,5 @@ if (/[?&]walk=1/.test(location.search) && !W.on) enter();
 { const st = document.createElement("style"); const K = "-webkit-text-stroke:3.5px rgba(0,8,12,.85);paint-order:stroke fill;text-shadow:0 0 2px #000,0 1px 4px rgba(0,0,0,.95),0 0 14px rgba(0,8,12,.9)";
   st.textContent = `@media (min-width:768px){#wTools button{font-size:17px!important;${K}}#wTools .g{font-size:14.5px!important;${K}}body.walk #wSub{font-size:17px!important;font-weight:700;width:min(640px,calc(100vw - 48px));color:#fff8ea;${K}}#wHud{font-size:14.5px!important;font-weight:700;color:#fff8ea;${K}}#wTags span{font-size:15px!important;font-weight:700;${K}}#wTags span small{font-size:11px!important}#wCard{font-size:15.5px;${K}}#wExit{font-size:15px;font-weight:700;${K}}}`;
   document.head.appendChild(st); }
+/* r30 P2：スマホの道具の帯＝横スクロールで 3 つしか見えなかった。2 段に並べて全部見せる（群れの名は畳む） */
+{ const st = document.createElement("style"); st.textContent = `@media (max-width:767px){body.walk #wTools{left:6px!important;right:68px!important;flex-wrap:wrap!important;justify-content:center!important;overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important;row-gap:0;padding:0!important}#wTools .r{display:contents!important}#wTools .g{display:none!important}#wTools button{min-height:36px!important;font-size:13.5px!important;padding:0 6px!important}body.walk #wTL,body.walk #wTR{display:none!important}body.walk #wCard{bottom:calc(env(safe-area-inset-bottom,0px) + 96px)!important}body.walk .qlm{bottom:calc(env(safe-area-inset-bottom,0px) + 92px)!important}}`; document.head.appendChild(st); }

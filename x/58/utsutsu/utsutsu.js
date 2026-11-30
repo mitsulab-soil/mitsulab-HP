@@ -24,7 +24,7 @@ API.devices = [
 
 /* 色と材質（2026-11-30 v4：すべて PBR。CC0 の質感＝Poly Haven：metal_plate_02・concrete_floor_worn_001・concrete_pavers／ambientCG：Metal009）
    PC は 1024、スマホは 512 の質感。最初の画のあとで読む（組むのが 0.9 秒後）。近くで繰り返しが見えないよう、同じ質感を別の大きさ・向きで重ねる。 */
-const GRAY = new THREE.Color(0x8c8c88), CY = new THREE.Color(0x8fe8ff), CY2 = new THREE.Color(0x4fc3e8), WARM = new THREE.Color(0xffe2a8);
+const GRAY = new THREE.Color(0xb4b6b2), CY = new THREE.Color(0x8fe8ff), CY2 = new THREE.Color(0x4fc3e8), WARM = new THREE.Color(0xffe2a8);
 const TXL = new THREE.TextureLoader(), TXB = new URL("../tex/", import.meta.url).href, TS = MOB ? "" : "_1k";
 const TXC = {};
 function tex(n, srgb) { const k = n + (srgb ? "#s" : ""); if (TXC[k]) return TXC[k]; const t = TXL.load(TXB + n + TS + ".webp"); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = MOB ? 2 : 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return TXC[k] = t; }
@@ -147,7 +147,7 @@ function ptsMat(fade) {
 void main(){ vec4 mv=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*mv;
  float age=${fade ? "uNow-aT" : "0."}; vA=${fade ? "clamp(1.-age/uLife,0.,1.)*step(0.,aT)" : "aT"}; vC=color*uRec;
  gl_PointSize=clamp(uSize*.06/(-mv.z)*30.,1.,7.)*(${fade ? ".6+.4*vA" : "1."}); }`,
-    fragmentShader: `varying vec3 vC; varying float vA; void main(){ vec2 d=gl_PointCoord-.5; float r=dot(d,d); if(r>.25)discard; gl_FragColor=vec4(vC*vA*(1.-r*3.),1.); }`
+    fragmentShader: `varying vec3 vC; varying float vA; void main(){ vec2 d=gl_PointCoord-.5; float r=dot(d,d); if(r>.25)discard; gl_FragColor=vec4(vC,vA*(1.-r*3.)); }`
   });
 }
 
@@ -447,11 +447,12 @@ body:not(.walk) #uTags,body.wscan #uTags{display:none}@media (max-width:767px){#
 document.head.appendChild(css);
 const tagBox = Object.assign(document.createElement("div"), { id: "uTags" }); document.body.appendChild(tagBox);
 const TAGS = [];
-function addTag(html, x, y, z, max, cls, recOnly) { const e = document.createElement("span"); e.innerHTML = html; if (cls) e.className = cls; tagBox.appendChild(e); TAGS.push({ e, x, y, z, max, rec: recOnly }); }
+function addTag(html, x, y, z, max, cls, recOnly, inner) { const e = document.createElement("span"); e.innerHTML = html; if (cls) e.className = cls; tagBox.appendChild(e); TAGS.push({ e, x, y, z, max, rec: recOnly, inner }); }
 const pv = new THREE.Vector3();
 function tagStep() {
   const w = window.__walk; if (!w || !w.on) return; const iw = innerWidth, ih = innerHeight;
   for (const t of TAGS) {
+    if (t.inner) { const cp = cam.position, ins = Math.abs(cp.x - HALL.x) < HALL.w / 2 && Math.abs(cp.z - HALL.z) < HALL.d / 2; if (!ins) { if (t.v) { t.e.style.display = "none"; t.v = 0; } continue; } }   /* r30：館の中の札は、中から見るときだけ（壁越しに浮かせない） */
     const d = Math.hypot(t.x - w.x, t.z - w.z); pv.set(t.x, t.y, t.z).project(cam);
     const sy = (1 - pv.y) / 2 * ih;   /* 上の「地図にもどる」の帯と重ねない・scan の間は札を消す */
     if (document.body.classList.contains("wscan") || sy < (iw < 768 ? 160 : 110) || (t.rec && rec < .02) || d > t.max || pv.z > 1 || Math.abs(pv.x) > 1.05 || Math.abs(pv.y) > 1.05) { if (t.v) { t.e.style.display = "none"; t.v = 0; } continue; }
@@ -464,12 +465,11 @@ function tagStep() {
 /* ---------- 当たり（歩く側が読む円）。塔の脚・館の壁（門の側＝南はあける）・門の柱 */
 function buildColliders() {
   const C = [];
-  for (let k = 0; k < 3; k++) { const a = k * TAU / 3; C.push({ x: TOWER.x + Math.cos(a) * .9, z: TOWER.z + Math.sin(a) * .9, r: .55 }); }
-  C.push({ x: TOWER.x, z: TOWER.z, r: .9 });
-  const x0 = HALL.x - HALL.w / 2, x1 = HALL.x + HALL.w / 2, z0 = HALL.z - HALL.d / 2, z1 = HALL.z + HALL.d / 2, r = .6;
+  C.push({ x: TOWER.x, z: TOWER.z, r: 2.1 });   /* r30 P1：塔の台（半径 1.7）と鉄骨の中へ入らない */
+  const x0 = HALL.x - HALL.w / 2 - 1, x1 = HALL.x + HALL.w / 2 + 1, z0 = HALL.z - HALL.d / 2 - 1, z1 = HALL.z + HALL.d / 2 + 1, r = .8;   /* r30 P1：館の台（壁の 1 m 外）の縁で止める */
   for (let x = x0; x <= x1 + .01; x += 1) C.push({ x, z: z0, r });           // 北の壁
   for (let z = z0 + 1; z <= z1 + .01; z += 1) { C.push({ x: x0, z, r }); C.push({ x: x1, z, r }); }   // 東西の壁
-  for (let x = x0 + .6; x <= x1 - .5; x += 1) C.push({ x, z: z1, r });   // 南も閉じる（床が地面より高いので、中へは入らず外から見る）
+  for (let x = x0 + .5; x <= x1 - .4; x += 1) C.push({ x, z: z1, r });   // 南も閉じる（床が地面より高いので、中へは入らず外から見る）
   for (const G of GATES) for (const sx of [-1, 1]) C.push({ x: G.x + sx * .85, z: G.z, r: .2 });
   API.colliders = C.map(c => ({ x: +c.x.toFixed(2), z: +c.z.toFixed(2), r: c.r }));
 }
@@ -503,9 +503,9 @@ function build() {
     () => {
       addTag(`計測塔　LiDAR<small>${API.devices[0].d}</small>`, TOWER.x, gy(TOWER.x, TOWER.z) + TH + 1.3, TOWER.z, 40);
       addTag(`記録館<small>町の 3D の写し（模式）。点群・写真測量・3D 都市モデル PLATEAU の考え方で</small>`, HALL.x, HALL.y + HALL.h + .9, HALL.z, 34);
-      addTag(`大宮の写し<small>鳥居と参道の並木</small>`, HALL.x, HALL.y + 2.1, HALL.z + 3.3, 11);
-      addTag(`川越の写し<small>時の鐘と蔵の並び</small>`, HALL.x, HALL.y + 2.1, HALL.z, 11);
-      addTag(`渋谷の写し<small>谷の地形とビル</small>`, HALL.x, HALL.y + 2.1, HALL.z - 3.3, 11);
+      addTag(`大宮の写し<small>鳥居と参道の並木</small>`, HALL.x, HALL.y + 2.1, HALL.z + 3.3, 11, "", false, true);
+      addTag(`川越の写し<small>時の鐘と蔵の並び</small>`, HALL.x, HALL.y + 2.1, HALL.z, 11, "", false, true);
+      addTag(`渋谷の写し<small>谷の地形とビル</small>`, HALL.x, HALL.y + 2.1, HALL.z - 3.3, 11, "", false, true);
       addTag(`点群の広場<small>${API.devices[2].d}</small>`, PLAZA.x, gy(PLAZA.x, PLAZA.z) + 4.6, PLAZA.z, 36);
       addTag(`模式・PLATEAU にならう`, PLAZA.x + 5, gy(PLAZA.x, PLAZA.z) + .9, PLAZA.z + .45, 16, "n", true);
       GATES.forEach(G => addTag(`${G.label}<small>${G.sub}</small>`, G.x, G.y + 3.1, G.z, 18, "g"));
