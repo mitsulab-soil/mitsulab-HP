@@ -201,7 +201,7 @@ function askStep() {
   if (W.crossing) return; let id = "";
   SP.forEach(s => { if (ASK[s.id] && !right(s.x, s.z) && Math.hypot(W.x - s.x, W.z - s.z) < Math.max(4, s.r * 1.05)) id = s.id; });
   if (!id && (Math.hypot(W.x - pierA.x, W.z - pierA.z) < 4 || Math.hypot(W.x - pierB.x, W.z - pierB.z) < 4)) id = "pier";
-  const D = window.__utsutsu && window.__utsutsu.devices; if (!id && Array.isArray(D)) D.forEach(d => { if (d && isFinite(d.x) && Math.hypot(W.x - d.x, W.z - d.z) < 6) id = d.id === "hall" ? "rec" : d.id; });
+  const D = window.__utsutsu && window.__utsutsu.devices; if (!id && Array.isArray(D)) { let bd = 1e9; D.forEach(d => { if (!d || !isFinite(d.x)) return; const dd = Math.hypot(W.x - d.x, W.z - d.z); if (dd < (d.id === "hall" ? 9 : 4) && dd < bd) { bd = dd; id = d.id === "hall" ? "rec" : d.id; } }); }   /* r31：いちばん近い装置の問いだけ（館の前で塔の問いを出さない） */
   const curAt = QS[qs.s] && QS[qs.s].at; if ((id === "forest" || id === "town") && curAt && curAt !== id) return; /* 冒険の題と問いをそろえる（r19） */
   if (id && ASK[id] && !asked.has(id)) { asked.add(id); aoiSay(ASK[id], 8000); }
 }
@@ -742,7 +742,7 @@ W.step = function (dt, t) {
   const zn = 1;   /* 2026-11-30 本人：歩くときはどこでも目の高さ。引いた目線は上からの地図だけ */
   W.zn = (W.zn ?? zn) + (zn - (W.zn ?? zn)) * Math.min(1, dt * 1.6);   /* 森と町は目の高さ、広い所と移るときは少し引く */
   const back = -.15, up = 1.55, fx2 = -Math.sin(W.yaw), fz2 = -Math.cos(W.yaw); me.visible = false;
-  if (!W.crossing) { const q = pushOut(W.x, W.z, BODY); W.x = q.x; W.z = q.z; }
+  if (!W.crossing) { const q = pushOut(W.x, W.z, BODY); if (walkable(q.x, q.z)) { W.x = q.x; W.z = q.z; } else if (W._px !== undefined && walkable(W._px, W._pz)) { W.x = W._px; W.z = W._pz; W.dest = null; } }   /* r31 P1：押し出しで海へ出さない */
   let cx = W.x - fx2 * (W.crossing ? -2.9 : back), cz = W.z - fz2 * (W.crossing ? -2.9 : back), cy = W.y + up; cy = Math.max(cy, (HN(cx, cz) || 0) + 1.2, SEA + 1.2);
   /* 目が地形や形の中に入らない：目のまわり 0.7 m の地面より 0.6 m 上に保ち、目の所がふさがっていれば頭の真上へ寄せる */
   for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; cy = Math.max(cy, HN(cx + Math.cos(a) * .7, cz + Math.sin(a) * .7) + .6); }
