@@ -194,7 +194,7 @@ export async function buildYume(Q) {
       g.fillStyle = "rgba(220,225,200,.35)"; g.fillRect(0, 8, 64, 14); g.fillStyle = "#3f5520"; g.fillRect(0, 0, 64, 4); g.fillStyle = "rgba(200,215,150,.7)"; g.fillRect(0, 4, 64, 2); }
     const bt = new THREE.CanvasTexture(bc); bt.colorSpace = THREE.SRGBColorSpace; bt.wrapS = bt.wrapT = THREE.RepeatWrapping; bt.repeat.set(1, 1.6); bt.anisotropy = 4;
     const culmM = new THREE.MeshStandardMaterial({ map: bt, roughness: .38, metalness: 0 }), gs = [], list = [];
-    for (const [x, y, z, h0] of Q.bamboo.filter(([x, , z]) => !inLot(x, z, .6))) { const h = h0 * 1.8, lx = rr(-.3, .3), lz = rr(-.3, .3), top = new V3(x + lx, y + h, z + lz);
+    for (const [x, y, z, h0] of Q.bamboo.filter(([x, , z]) => !inLot(x, z, .6) && !(Math.hypot(x + 6, z - 6) < 16 && Math.min(Math.abs(z - 6), Math.abs(x + 5)) < 3))) { const h = h0 * 1.8, lx = rr(-.3, .3), lz = rr(-.3, .3), top = new V3(x + lx, y + h, z + lz);
       const tb = taperTube([new V3(x, y - .2, z), new V3(x + lx * .3, y + h * .5, z + lz * .3), top], .065, .03, 7, 4), uv = tb.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setY(k, uv.getY(k) * .98 + x * .37); gs.push(tb);
       CO.push({ x: +x.toFixed(2), z: +z.toFixed(2), r: .14 });
       const ctr = new V3(x + lx * .8, y + h * .78, z + lz * .8), tone = [rr(.95, 1.1), rr(.95, 1.08), rr(.8, .95)];
