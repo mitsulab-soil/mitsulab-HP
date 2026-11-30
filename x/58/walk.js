@@ -154,7 +154,7 @@ const me = new THREE.Group();
   const hair = new THREE.Mesh(new THREE.SphereGeometry(.22, 16, 12, 0, Math.PI * 2, 0, Math.PI * .62), new THREE.MeshStandardMaterial({ color: 0x1f6f73, roughness: .6 })); hair.position.y = 1.47; hair.rotation.x = .25; me.add(hair);
   me.traverse(o => { if (o.isMesh) o.castShadow = true }); me.visible = false; S.add(me); }
 /* ---- 目の高さで歩く場所（森と町） */
-const ZONES = [{ id: "forest", x: -34, z: -2, r: 15 }, { id: "town", x: -6, z: 6, r: 11 }];
+const ZONES = [{ id: "forest", x: -34, z: -2, r: 15 }, { id: "town", x: -6, z: 6, r: 13.5 }];
 
 /* ---- 碧はいつも隣を歩く（言葉は画面の下に小さな字幕で） */
 const aoi = me.clone(true); aoi.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); } }); aoi.scale.setScalar(.96); aoi.visible = false; S.add(aoi);
@@ -229,6 +229,7 @@ function stepAoi(dt, t, fx, fz) {
     aoi.position.y = groundY(aoi.position.x, aoi.position.z) + (W.dest && !RM ? Math.abs(Math.sin(t * 7 + 1)) * .05 : 0); aoi.rotation.y = W.yaw;
   }
   askStep();
+  { const zn = ZONES.find(z => Math.hypot(W.x - z.x, W.z - z.z) < z.r), k = zn && !right(W.x, W.z) ? zn.id : ""; if (k !== W._zone) { W._zone = k; hudUpdate(); } }
 }
 
 /* ---- 道具はいつも手元に（画面の下の帯。選ぶとその場で働く。はじまりの森の道具と同じ部品を読む） */
@@ -467,7 +468,7 @@ function enter(at) {
 }
 function leave() { if (toolNow !== "none") useTool("none"); REC.f = 0; recStep(0); W.on = false; showMapAoi(true); if (AVroot) AVroot.visible = false; aoi.visible = false; document.body.classList.remove("walk"); ["bWalk", "bHome"].forEach(i => { const e = $(i); if (e) e.style.removeProperty("display") }); me.visible = false; cam.near = near0; cam.fov = fov0; cam.updateProjectionMatrix(); S.fog.near = fog0[0]; S.fog.far = fog0[1]; card.classList.remove("on"); tags.textContent = ""; try { sessionStorage.removeItem("qw-walk") } catch (e) { } dispatchEvent(new Event("resize")); }
 exitB.onclick = leave;
-$("bWalk").addEventListener("click", () => enter());
+$("bWalk").addEventListener("click", () => { const id = window.__selSpot; if (id && window.__walkSpawn && window.__walkSpawn[id]) window.__walkEnter(id); else enter(); }); /* r21：選んでいる場所から歩きはじめる */
 /* 地図の場所から歩きはじめる所と向き（2026-11-30 r20：着いたとき、町なら家並みと通りが目に入るように） */
 window.__walkSpawn = { town: { x: -5, z: -5, yaw: 3.14 }, forest: { x: -8, z: 31, yaw: 0 } };
 window.__walkEnter = id => { const sp = window.__walkSpawn[id]; if (sp) { if (W.on) { W.x = sp.x; W.z = sp.z; W.yaw = sp.yaw; W._px = undefined; W.keepYaw = true; } else enter(Object.assign({ back: 1 }, sp)); W.armed = true; } };
@@ -619,6 +620,9 @@ function hudUpdate() {
   if (q >= 4) { hud.innerHTML = "<b>旅の記録</b>四つの冒険がそろいました"; return; }
   if (q === 3) { hud.innerHTML = '<b>冒険 4</b>実際の町で確かめる <i>・</i>'; return; }
   const n = marks.filter(x => x.q === q && qs.f[x.q + "_" + x.i]).length;
+  /* いる場所に合わせる（r21）：冒険の場所と違う所にいるときは、いまの場所の名と、冒険の場所へ向かう印 */
+  const zn = W.on && !right(W.x, W.z) ? ZONES.find(z => Math.hypot(W.x - z.x, W.z - z.z) < z.r) : null, ZN = { forest: "はじまりの森", town: "はじまりの町" };
+  if (zn && QS[q].at !== zn.id && ZN[QS[q].at]) { hud.innerHTML = `<b>${ZN[zn.id]}</b>冒険 ${q + 1} の場所：${ZN[QS[q].at]}<i id="wArr">↑</i>`; return; }
   hud.innerHTML = `<b>冒険 ${q + 1}</b>${innerWidth < 768 ? QS[q].n : QS[q].title} ${n} / 3<i id="wArr">↑</i>`;
 }
 const ARR = ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"];
