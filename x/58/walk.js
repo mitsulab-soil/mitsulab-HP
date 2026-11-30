@@ -81,27 +81,28 @@ function pier(a, b, digi) {
 pier(landA, pierA, 0); pier(landB, pierB, 1);
 const ferry = new THREE.Group();
 {
-  const hull = new THREE.Mesh(new THREE.BoxGeometry(2.4, .7, 5.2), new THREE.MeshStandardMaterial({ color: 0xe9e3d4, roughness: .55 })); hull.position.y = .25; ferry.add(hull);
-  const band = new THREE.Mesh(new THREE.BoxGeometry(2.42, .14, 5.22), new THREE.MeshStandardMaterial({ color: 0x2f5a66, roughness: .5 })); band.position.y = .05; ferry.add(band);
+  /* 船体（12-01 r26 P1）：箱をやめ、平面形（丸い艫・細る舳先）を押し出し、角を丸める。喫水の帯・防舷の黒い縁・白い舷墻 */
+  const hullShape = (w, sb) => { const h = w / 2, sh = new THREE.Shape(); sh.moveTo(-h + sb, -2.6); sh.lineTo(h - sb, -2.6); sh.quadraticCurveTo(h, -2.6, h, -2.6 + sb); sh.lineTo(h, 1.0); sh.bezierCurveTo(h, 2.6, h * .45, 3.7, 0, 4.2); sh.bezierCurveTo(-h * .45, 3.7, -h, 2.6, -h, 1.0); sh.lineTo(-h, -2.6 + sb); sh.quadraticCurveTo(-h, -2.6, -h + sb, -2.6); return sh; };
+  const xg = (w, d, bev) => { const g = new THREE.ExtrudeGeometry(hullShape(w, .5), { depth: d, bevelEnabled: bev > 0, bevelThickness: bev, bevelSize: bev, bevelSegments: 3, curveSegments: 16 }); g.rotateX(Math.PI / 2); g.translate(0, d, 0); return g; };
+  const hull = new THREE.Mesh(xg(2.3, .62, .08), new THREE.MeshStandardMaterial({ color: 0xe9e5da, roughness: .45 })); hull.position.y = -.05; ferry.add(hull);
+  const band = new THREE.Mesh(xg(2.36, .2, .05), new THREE.MeshStandardMaterial({ color: 0x23414d, roughness: .5 })); band.position.y = -.12; ferry.add(band);
+  const fend = new THREE.Mesh(xg(2.4, .06, .03), new THREE.MeshStandardMaterial({ color: 0x2a2c2d, roughness: .9 })); fend.position.y = .52; ferry.add(fend);
   /* 船室（2026-11-30）：腰壁・四隅の柱・内へ引いた窓ガラス・張り出した屋根・扉。白い箱に見えないように */
-  { const wm = new THREE.MeshStandardMaterial({ color: 0xeeeae0, roughness: .6 }), gm = new THREE.MeshStandardMaterial({ color: 0x1c2a30, roughness: .08, metalness: .5 }), fm = new THREE.MeshStandardMaterial({ color: 0x5d6466, roughness: .45, metalness: .5 }), tm = new THREE.MeshStandardMaterial({ color: 0x3e4447, roughness: .7 });
+  { const wm = new THREE.MeshStandardMaterial({ color: 0xeeeae0, roughness: .6 }), gm = new THREE.MeshStandardMaterial({ color: 0x3d5560, roughness: .12, metalness: .3 }), fm = new THREE.MeshStandardMaterial({ color: 0x5d6466, roughness: .45, metalness: .5 }), tm = new THREE.MeshStandardMaterial({ color: 0xdcd8ce, roughness: .6 });
     const add = (g, m, x, y, z) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z - 1.1); ferry.add(o); return o; };
     add(new THREE.BoxGeometry(1.8, .55, 1.8), wm, 0, .9, 0);
     add(new THREE.BoxGeometry(1.7, .5, 1.7), gm, 0, 1.42, 0);
     for (const cx of [-.87, .87]) for (const cz of [-.87, .87]) add(new THREE.BoxGeometry(.07, .52, .07), fm, cx, 1.42, cz);
     for (const cx of [-.29, .29]) { add(new THREE.BoxGeometry(.04, .5, .04), fm, cx, 1.42, .86); add(new THREE.BoxGeometry(.04, .5, .04), fm, cx, 1.42, -.86); }
     add(new THREE.BoxGeometry(1.8, .06, 1.8), fm, 0, 1.69, 0);
-    add(new THREE.BoxGeometry(2.05, .07, 2.15), tm, 0, 1.74, -.05);
-    add(new THREE.BoxGeometry(.55, .9, .03), fm, .45, 1.08, -.92); }
+    add(new THREE.BoxGeometry(2.0, .05, 2.1), tm, 0, 1.73, -.05); add(new THREE.BoxGeometry(1.82, .04, 1.82), fm, 0, 1.17, 0);
+    add(new THREE.BoxGeometry(.55, .9, .03), wm, .45, 1.08, -.92); add(new THREE.BoxGeometry(.32, .3, .035), gm, .45, 1.3, -.925); }
   /* 舳先・手すり（2026-11-30 r11：渡るあいだ、船に乗っているのが見えるように） */
   const hm = new THREE.MeshStandardMaterial({ color: 0xe9e3d4, roughness: .55 }), rm = new THREE.MeshStandardMaterial({ color: 0x8b9497, roughness: .4, metalness: .6 });
-  const bowG = new THREE.CylinderGeometry(.01, 1.2, 1.6, 3, 1); bowG.rotateX(Math.PI / 2); bowG.rotateZ(Math.PI); bowG.scale(1, .58, 1);
-  const bow = new THREE.Mesh(bowG, hm); bow.position.set(0, .25, 3.35); ferry.add(bow);
-  const deck = new THREE.Mesh(new THREE.BoxGeometry(2.2, .04, 5), new THREE.MeshStandardMaterial({ color: 0x9a8466, roughness: .8 })); deck.position.y = .61; ferry.add(deck);
-  for (const sx of [-1.12, 1.12]) { const r1 = new THREE.Mesh(new THREE.BoxGeometry(.05, .05, 5.6), rm); r1.position.set(sx, 1.05, .2); ferry.add(r1);
-    for (let k = -2.4; k <= 2.8; k += .8) { const p = new THREE.Mesh(new THREE.BoxGeometry(.04, .45, .04), rm); p.position.set(sx, .83, k); ferry.add(p); } }
-  for (const sx of [-1, 1]) { const r2 = new THREE.Mesh(new THREE.BoxGeometry(.05, .05, 1.45), rm); r2.position.set(sx * .52, 1.05, 3.55); r2.rotation.y = -sx * .66; ferry.add(r2); }
-  ferry.traverse(o => { if (o.isMesh) o.castShadow = true });
+  const deck = new THREE.Mesh(xg(2.18, .03, 0), new THREE.MeshStandardMaterial({ color: 0x8f7a5e, roughness: .85 })); deck.position.y = .6; ferry.add(deck);
+  { const pts = hullShape(2.16, .45).getSpacedPoints(60).map(v => new THREE.Vector3(v.x, 1.0, v.y)); const rail = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 160, .025, 6, true), rm); ferry.add(rail);
+    const pg = new THREE.CylinderGeometry(.018, .018, .42, 6); for (let k = 0; k < 60; k += 3) { const v = pts[k]; const p = new THREE.Mesh(pg, rm); p.position.set(v.x, .8, v.z); ferry.add(p); } }
+  ferry.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = false } });
   /* 引き波（船尾から V 字に開く泡の筋）と舳先のしぶき：面と式で描く（光の点は使わない）。渡るあいだだけ */
   const wakeU = { uT: { value: 0 }, uA: { value: 0 } };
   const wakeM = new THREE.ShaderMaterial({ uniforms: wakeU, transparent: true, depthWrite: false, side: THREE.DoubleSide,
@@ -255,7 +256,7 @@ function stepAoi(dt, t, fx, fz) {
 const TOOLS = [["a", [["none", "なし"]]], ["p", [["#", "視覚"], ["sight-bee", "ミツバチ"], ["sight-papilio", "アゲハ"], ["#", "聴覚"], ["hear-bat", "コウモリ"], ["#", "磁力覚"], ["magnet-field", "地磁気"], ["#", "時間感覚"], ["time-fly", "ハエ"], ["time-turtle", "オサガメ"]]], ["m", [["#", "意味付け"], ["m-frame", "切り分け直す"], ["#", "記録"], ["record", "scan"]]]];
 const strip = Object.assign(document.createElement("nav"), { id: "wTools" }); strip.setAttribute("aria-label", "道具");
 css.textContent += `#wTools{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 30px);z-index:31;display:none;align-items:center;gap:4px;max-width:calc(100vw - 120px);flex-wrap:nowrap}body.walk #wTools{display:flex}#wTools .r{display:flex;align-items:center;gap:4px}#wTools button{flex:0 0 auto;min-height:44px;min-width:44px;padding:0 10px;border:0;border-bottom:1px solid transparent;background:none;color:#efe9dc;font:600 15px "Shippori Mincho",serif;text-shadow:0 0 2px #000,0 0 3px #000,0 1px 4px #000,0 0 12px rgba(0,8,12,1),0 0 22px rgba(0,8,12,.85);cursor:pointer;white-space:nowrap}#wTools button[aria-pressed=true]{color:#ffe2a8;border-bottom-color:#ffe2a8}#wTools .g{flex:0 0 auto;align-self:center;margin:0 0 0 18px;padding-left:12px;border-left:1px solid rgba(191,238,246,.45);color:#bfeef6;font:500 11.5px "Shippori Mincho",serif;letter-spacing:.14em;text-shadow:0 1px 3px #000,0 0 8px rgba(0,10,14,.95);white-space:nowrap}body.walk .qlm{bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}
-@media (max-width:767px){body.walk #qlKeep{top:calc(env(safe-area-inset-top,0px) + 168px)!important}#wTools{left:4px;right:66px;transform:none;max-width:none;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);flex-wrap:wrap;gap:0 2px;justify-content:flex-start}#wTools .r{gap:0}#wTools .r.p{order:0;flex:0 0 100%;flex-wrap:wrap}#wTools .r.a{order:1}#wTools .r.m{order:2}#wTools button{font-size:12.5px;padding:0 7px}#wTools .g{margin-left:6px;margin-right:1px;font-size:10px;letter-spacing:.04em}body.walk #wCard{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}body.walk .qlm{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}}body.walk.wcard .qlm{opacity:0!important;pointer-events:none!important;transition:opacity .3s}`;
+@media (max-width:767px){body.walk #qlKeep{top:calc(env(safe-area-inset-top,0px) + 168px)!important}#wTools{left:0;right:62px;transform:none;max-width:none;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);flex-wrap:nowrap;gap:0 2px;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:0 8px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}#wTools::-webkit-scrollbar{display:none}#wTools .r{gap:0;flex-wrap:nowrap}#wTools button{font-size:12.5px;padding:0 7px}#wTools .g{margin-left:6px;margin-right:1px;font-size:10px;letter-spacing:.04em}body.walk #wCard{bottom:calc(env(safe-area-inset-bottom,0px) + 62px)}body.walk .qlm{bottom:calc(env(safe-area-inset-bottom,0px) + 58px)}}body.walk.wcard .qlm{opacity:0!important;pointer-events:none!important;transition:opacity .3s}`;
 let qlensP = null;
 function qlens() { if (qlensP) return qlensP; window.__um = { renderer: R, camera: cam, scene: S }; return qlensP = new Promise((ok, ng) => { const sc = document.createElement("script"); sc.src = "/x/02/qlens/qlens.js?v=38"; sc.onload = () => { QLens.setBase("/x/02/qlens/"); ok(); }; sc.onerror = ng; document.head.appendChild(sc); }); }
 let toolNow = "none";
