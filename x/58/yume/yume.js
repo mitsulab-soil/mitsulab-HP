@@ -10,7 +10,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { rockGeo } from "/x/02/nature.js?v=20261105s";
 import * as TOWN from "./town.js?v=5";
-import * as GROUND from "./ground.js?v=2";
+import * as GROUND from "./ground.js?v=8";
 
 const TAU = Math.PI * 2, V3 = THREE.Vector3, lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -53,7 +53,7 @@ export async function buildYume(Q) {
   const { S, HN, SEA, MOB, cam, ok, TERR } = Q;
   const forest = new THREE.Group(); forest.name = "yume"; S.add(forest);
   const t0 = performance.now(); let tS = t0;
-  const slice = async () => { if (performance.now() - tS > (MOB ? 24 : 40)) { await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); tS = performance.now(); } };
+  const slice = async () => { if (performance.now() - tS > (MOB ? 10 : 12)) { await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); tS = performance.now(); } };
   const K = MOB ? .55 : 1;
   const m4 = new THREE.Matrix4(), col = new THREE.Color(), quat = new THREE.Quaternion(), eul = new THREE.Euler();
 
@@ -201,21 +201,7 @@ export async function buildYume(Q) {
     cardsIM(list, cardGeo(.9), leafMat(spray), [.95, 1, .7], !MOB);
     await slice();
   }
-  /* ---- 草原の花（白・桃・青・黄の小さな花。茎と花を描いた板を二枚、十字に） */
-  if (Q.flowers && Q.flowers.length) { Q.flowers = Q.flowers.filter(([x, , z]) => !inLot(x, z, .3));
-    const c = document.createElement("canvas"); c.width = 64; c.height = 128; const x2 = c.getContext("2d");
-    x2.strokeStyle = "#5c8740"; x2.lineWidth = 3; x2.beginPath(); x2.moveTo(32, 128); x2.quadraticCurveTo(28, 70, 32, 26); x2.stroke();
-    x2.fillStyle = "#6f9a48"; for (const [lx, ly, a] of [[26, 96, -.7], [38, 80, .7]]) { x2.save(); x2.translate(lx, ly); x2.rotate(a); x2.beginPath(); x2.ellipse(0, 0, 4, 11, 0, 0, TAU); x2.fill(); x2.restore(); }
-    x2.fillStyle = "#fff"; for (let k = 0; k < 5; k++) { const a = k / 5 * TAU; x2.beginPath(); x2.ellipse(32 + Math.cos(a) * 8, 24 + Math.sin(a) * 8, 6.5, 4.5, a, 0, TAU); x2.fill(); }
-    x2.fillStyle = "#e8c24a"; x2.beginPath(); x2.arc(32, 24, 4, 0, TAU); x2.fill();
-    const ft = new THREE.CanvasTexture(c); ft.colorSpace = THREE.SRGBColorSpace;
-    const fg = mergeGeometries([0, Math.PI / 2].map(a => { const g = new THREE.PlaneGeometry(.17, .34); g.translate(0, .17, 0); g.rotateY(a); return g; }));
-    const fm = new THREE.MeshStandardMaterial({ map: ft, alphaTest: .5, side: THREE.DoubleSide, roughness: .7 });
-    const cols = [0xf3e7b0, 0xe9b7c4, 0xc7d4f0, 0xfafafa], per = MOB ? 4 : 7, fl = new THREE.InstancedMesh(fg, fm, Q.flowers.length * per); let k = 0;
-    for (const [x, , z] of Q.flowers) for (let j = 0; j < per; j++) { const fx = x + rr(-.7, .7), fz = z + rr(-.7, .7), s = rr(.7, 1.3);
-      eul.set(rr(-.15, .15), R() * TAU, rr(-.15, .15)); quat.setFromEuler(eul); m4.compose(new V3(fx, HN(fx, fz) - .03, fz), quat, new V3(s, s, s)); fl.setMatrixAt(k, m4); fl.setColorAt(k, col.set(cols[(k + j) % 4])); k++; }
-    fl.count = k; fl.raycast = () => {}; fl.computeBoundingSphere(); forest.add(fl);
-  }
+  /* ---- 草原の花：2026-11-30 実在しない五弁の花だったので外した。夏（7 月）の野草は ground.js の実在の種で描く */
   /* ---- 草（x/02/nature.js の makeGrass と同じ板の形）。群落にして、森の林床・林縁・草地へ */
   let grass;
   {
@@ -239,7 +225,7 @@ export async function buildYume(Q) {
   /* ---- 地面（2026-11-30 夜）：場所ごとに CC0 の写真を混ぜる（ground.js）＋草・野草・小石・落ち葉 */
   let gstat = null;
   try {
-    const GM = GROUND.makeMask(Q, placed.map(([x, z]) => [x, z, 1]).concat(TP.trees.map(([x, z]) => [x, z, .8])), TP.lots); window.__yume.gm = GM; await slice();
+    const GM = await GROUND.makeMask(Q, placed.map(([x, z]) => [x, z, 1]).concat(TP.trees.map(([x, z]) => [x, z, .8])), TP.lots); window.__yume.gm = GM; await slice();
     await GROUND.applyTerrain(Q, GM, T58); await slice();
     gstat = await GROUND.scatter(Q, GM, { group: forest, slice, T02, okL: (x, z) => x < Q.sepX(z) - 1.5 && ok(x, z, "grass") && !inLot(x, z, .3), okR: (x, z, p) => rok(x, z, p) });
   } catch (e) { console.error(e); }

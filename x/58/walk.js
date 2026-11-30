@@ -30,7 +30,7 @@ body.walk #wHud,body.walk #wExit{display:block}
 #wTags{position:fixed;inset:0;pointer-events:none;z-index:6}
 #wTags span{position:absolute;left:0;top:0;transform:translate(-50%,-100%);color:#fff6e2;font:500 12.5px "Shippori Mincho",serif;letter-spacing:.2em;text-shadow:0 1px 8px rgba(0,20,28,1);white-space:nowrap;will-change:transform}
 #wTags span small{display:block;text-align:center;font-size:9px;letter-spacing:.38em;opacity:.7;margin-top:2px;font-family:ui-sans-serif,system-ui}#wTags span.d{color:#bff4ff;font-family:ui-monospace,Menlo,monospace;letter-spacing:.12em;font-size:11.5px}
-#wVeil{position:fixed;inset:0;z-index:8;pointer-events:none;opacity:0;background:repeating-linear-gradient(0deg,rgba(150,235,255,.10) 0 1px,transparent 1px 4px);mix-blend-mode:screen;transition:opacity .6s}
+#wVeil{display:none}body.walk #say{background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 @media (max-width:767px){#wCard{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}#wHud{top:calc(env(safe-area-inset-top,0px) + 76px);max-width:calc(100vw - 32px);font-size:12.5px}}
 @media (prefers-reduced-motion:reduce){#wCard{transition:none}}`;
 document.head.appendChild(css);
@@ -62,10 +62,16 @@ const dirAB = new THREE.Vector2(RC.x - A0.x, RC.z - A0.z).normalize();
 const landA = coast(A0, RC), landB = coast(RC, A0);
 const PIER = 5.5, pierA = { x: landA.x + dirAB.x * PIER, z: landA.z + dirAB.y * PIER }, pierB = { x: landB.x - dirAB.x * PIER, z: landB.z - dirAB.y * PIER };
 const wood = new THREE.MeshStandardMaterial({ color: 0x7a5a3e, roughness: .85 }), dark = new THREE.MeshStandardMaterial({ color: 0x3d3027, roughness: .9 });
+const PL = (() => { const L = new THREE.TextureLoader(), base = new URL("tex/", import.meta.url).href, t = (f, c, r) => { const x = L.load(base + f); x.wrapS = x.wrapT = THREE.RepeatWrapping; x.repeat.set(r[0], r[1]); if (c) x.colorSpace = THREE.SRGBColorSpace; return x; };
+  return { deck: new THREE.MeshStandardMaterial({ map: t("pbr_cedar_512.webp", 1, [.25, 2.2]), normalMap: t("pbr_cedar_n_512.webp", 0, [.25, 2.2]), roughnessMap: t("pbr_cedar_r_512.webp", 0, [.25, 2.2]), color: 0xc9b08f, roughness: 1 }),
+    post: new THREE.MeshStandardMaterial({ map: t("ut_concrete_1k.webp", 1, [.3, 1]), normalMap: t("ut_concrete_n_1k.webp", 0, [.3, 1]), color: 0xd8d4cc, roughness: .95 }) }; })();
 function pier(a, b, digi) {
   const g = new THREE.Group(), len = Math.hypot(b.x - a.x, b.z - a.z) + 1.4, ang = Math.atan2(b.x - a.x, b.z - a.z);
-  const deck = new THREE.Mesh(new THREE.BoxGeometry(1.8, .16, len), digi ? new THREE.MeshStandardMaterial({ color: 0x2b3a44, roughness: .4, metalness: .5, emissive: 0x0b3440 }) : wood); deck.position.y = SEA + .8; deck.castShadow = deck.receiveShadow = true; g.add(deck);
-  for (let i = 0; i < 6; i++) for (const s of [-.8, .8]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(.09, .1, 2.2, 8), digi ? new THREE.MeshStandardMaterial({ color: 0x9fdcef, emissive: 0x2a8aa8, emissiveIntensity: .6 }) : dark); p.position.set(s, SEA - .1, -len / 2 + .4 + i * (len - .8) / 5); g.add(p); }
+  /* 2026-11-30 r12：板を並べた桟橋（Poly Haven CC0 の板の質感）。現島は打ちっぱなしの杭と梁（CC0 のコンクリート） */
+  const NP = 9, pw = 1.9 / NP;
+  for (let i = 0; i < NP; i++) { const pl = new THREE.Mesh(new THREE.BoxGeometry(pw - .025, .07, len), PL.deck); pl.position.set(-.95 + pw * (i + .5), SEA + .86 + (i % 3 - 1) * .006, 0); pl.castShadow = pl.receiveShadow = true; g.add(pl); }
+  for (const s of [-.9, .9]) { const bm = new THREE.Mesh(new THREE.BoxGeometry(.14, .2, len), digi ? PL.post : dark); bm.position.set(s, SEA + .72, 0); g.add(bm); }
+  for (let i = 0; i < 6; i++) for (const s of [-.9, .9]) { const p = new THREE.Mesh(digi ? new THREE.BoxGeometry(.22, 2.2, .22) : new THREE.CylinderGeometry(.09, .1, 2.2, 8), digi ? PL.post : dark); p.position.set(s, SEA - .2, -len / 2 + .4 + i * (len - .8) / 5); g.add(p); }
   g.position.set((a.x + b.x) / 2, 0, (a.z + b.z) / 2); g.rotation.y = ang; S.add(g); return g;
 }
 pier(landA, pierA, 0); pier(landB, pierB, 1);
@@ -149,7 +155,7 @@ const aoi = me.clone(true); aoi.traverse(o => { if (o.isMesh) { o.material = o.m
 aoi.children[3] && aoi.children[3].material.color.set(0x37b8b0);
 const sub = Object.assign(document.createElement("p"), { id: "wSub" }); sub.setAttribute("aria-live", "polite"); document.body.appendChild(sub);
 css.textContent += `#wSub{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 58px);z-index:29;margin:0;width:min(520px,calc(100vw - 32px));text-align:center;color:#f4f0e6;font:600 13px/1.6 "Shippori Mincho",serif;text-shadow:0 1px 3px #000,0 0 12px rgba(0,10,14,.95);opacity:0;transition:opacity .5s;pointer-events:none}#wSub.on{opacity:1}body.walk #wSub{display:block}@media (max-width:767px){#wSub{top:calc(env(safe-area-inset-top,0px) + 114px);font-size:12.5px}}`;
-let subT = 0; function aoiSay(t, ms = 6000) { sub.textContent = "碧：" + t; sub.classList.add("on"); clearTimeout(subT); subT = setTimeout(() => sub.classList.remove("on"), ms); }
+let subT = 0, subHold = 0; function aoiSay(t, ms = 6000, hold) { const now = performance.now(); if (!hold && now < subHold) return; if (hold) subHold = now + ms; sub.textContent = "碧：" + t; sub.classList.add("on"); clearTimeout(subT); subT = setTimeout(() => sub.classList.remove("on"), ms); }
 /* 場所ごとの問い（2026-11-30）：近づくと碧が一つだけ置く。一度の訪れで一回まで。目と耳と体を、画面の外の景色へ */
 const ASK = {
   forest: "画面から目を上げて。いちばん近い木の幹に、触れられますか。",
@@ -223,7 +229,7 @@ const strip = Object.assign(document.createElement("nav"), { id: "wTools" }); st
 css.textContent += `#wTools{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 30px);z-index:31;display:none;align-items:center;gap:4px;max-width:calc(100vw - 120px);flex-wrap:nowrap}body.walk #wTools{display:flex}#wTools .r{display:flex;align-items:center;gap:4px}#wTools button{flex:0 0 auto;min-height:44px;min-width:44px;padding:0 10px;border:0;border-bottom:1px solid transparent;background:none;color:#efe9dc;font:600 13px "Shippori Mincho",serif;text-shadow:0 1px 3px #000,0 0 10px rgba(0,10,14,.95);cursor:pointer;white-space:nowrap}#wTools button[aria-pressed=true]{color:#ffe2a8;border-bottom-color:#ffe2a8}#wTools .g{flex:0 0 auto;align-self:center;margin:0 0 0 12px;color:#bfeef6;font:500 10.5px "Shippori Mincho",serif;letter-spacing:.14em;text-shadow:0 1px 3px #000,0 0 8px rgba(0,10,14,.95);white-space:nowrap}body.walk .qlm{bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}
 @media (max-width:767px){body.walk #qlKeep{top:calc(env(safe-area-inset-top,0px) + 168px)!important}#wTools{left:4px;right:66px;transform:none;max-width:none;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);flex-wrap:wrap;gap:0 2px;justify-content:flex-start}#wTools .r{gap:0}#wTools .r.p{order:0;flex:0 0 100%}#wTools .r.a{order:1}#wTools .r.m{order:2}#wTools button{font-size:12.5px;padding:0 7px}#wTools .g{margin-left:6px;margin-right:1px;font-size:10px;letter-spacing:.04em}body.walk #wCard{bottom:calc(env(safe-area-inset-bottom,0px) + 108px)}body.walk .qlm{bottom:calc(env(safe-area-inset-bottom,0px) + 108px)}}body.walk.wcard .qlm{opacity:0!important;pointer-events:none!important;transition:opacity .3s}`;
 let qlensP = null;
-function qlens() { if (qlensP) return qlensP; window.__um = { renderer: R, camera: cam, scene: S }; return qlensP = new Promise((ok, ng) => { const sc = document.createElement("script"); sc.src = "/x/02/qlens/qlens.js?v=36"; sc.onload = () => { QLens.setBase("/x/02/qlens/"); ok(); }; sc.onerror = ng; document.head.appendChild(sc); }); }
+function qlens() { if (qlensP) return qlensP; window.__um = { renderer: R, camera: cam, scene: S }; return qlensP = new Promise((ok, ng) => { const sc = document.createElement("script"); sc.src = "/x/02/qlens/qlens.js?v=37"; sc.onload = () => { QLens.setBase("/x/02/qlens/"); ok(); }; sc.onerror = ng; document.head.appendChild(sc); }); }
 let toolNow = "none";
 function useTool(id) {
   toolNow = id; strip.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.id === id)));
@@ -243,9 +249,10 @@ TOOLS.forEach(([grp, items]) => {
 document.body.appendChild(strip);
 
 addEventListener("qlens-noflower", ev => { if (!W.on) return; const d = ev.detail || {};
-  if (d.d != null && d.d < 120 && !right(W.x, W.z) && right(d.x, d.z) === false) { const rel = dA(Math.atan2(-(d.x - W.x), -(d.z - W.z)), W.yaw), k = (Math.round(-rel / (Math.PI / 4)) % 8 + 8) % 8, dir = ["前", "右前", "右", "右うしろ", "うしろ", "左うしろ", "左", "左前"][k];
-    aoiSay(`いちばん近い花は、${dir}へ約 ${Math.max(1, Math.round(d.d))} m。花のある所で、使ってみて。`, 7000); }
-  else aoiSay("花のある所で、使ってみて。", 5000); });
+  if (d.d != null && right(W.x, W.z) && right(d.x, d.z) === false) { aoiSay(`この島の近くに花は見あたらない。花は${I1.n}の森と浜にある。フェリーで渡って、使ってみて。`, 8000, 1); return; }
+  if (d.d != null && d.d < 200 && right(d.x, d.z) === right(W.x, W.z)) { const rel = dA(Math.atan2(-(d.x - W.x), -(d.z - W.z)), W.yaw), k = (Math.round(-rel / (Math.PI / 4)) % 8 + 8) % 8, dir = ["前", "右前", "右", "右うしろ", "うしろ", "左うしろ", "左", "左前"][k];
+    aoiSay(`いちばん近い花は、${dir}へ約 ${Math.max(1, Math.round(d.d))} m。花のある所で、使ってみて。`, 8000, 1); }
+  else aoiSay("近くに花が見あたらない。花のある所で、使ってみて。", 7000, 1); });
 /* ---- Qualia/scan（点群）：選んだときだけ、まわりを測った点の集まり（LiDAR の点群の模式）で見せる。
    点は、地形（HN）と、近くの木・家・装置の実際の面から、面積に比例して拾う。色は高さ（LiDAR の表示の慣わし：低い青 → 緑 → 黄 → 高い赤）。
    PC は半径 40 m・3 万点まで、スマホは 25 m・1.2 万点まで。少しずつ組む（1 こまで数 ms まで）。現島では計測塔から、夢島では自分から走査の輪が広がる。 */
@@ -358,11 +365,11 @@ const SSP = (() => {
   const mat = new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, depthTest: true, toneMapped: false, fog: false,
     vertexShader: `attribute vec2 aUV;uniform sampler2D uD;uniform mat4 uPI,uCW;uniform float uY0,uMax,uR,uP,uS;uniform vec3 uO;varying vec3 vC;varying float vK;
 vec3 ramp(float t){t=clamp(t,0.,1.);vec3 a=vec3(.16,.28,1.),b=vec3(.1,.8,1.),c=vec3(.2,1.,.45),d=vec3(1.,.9,.15),e=vec3(1.,.28,.12);return t<.25?mix(a,b,t*4.):t<.5?mix(b,c,(t-.25)*4.):t<.75?mix(c,d,(t-.5)*4.):mix(d,e,(t-.75)*4.);}
-void main(){float d=texture2D(uD,aUV).x;vK=0.;gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;if(d>=.99999)return;
-vec4 v=uPI*vec4(aUV*2.-1.,d*2.-1.,1.);v/=v.w;float z=-v.z;if(z>uMax)return;vec3 w=(uCW*v).xyz;float r=distance(w.xz,uO.xz);if(r>uR)return;
+void main(){float d=texture2D(uD,aUV).x;vK=0.;gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;if(d>=.9999)return;
+vec4 v=uPI*vec4(aUV*2.-1.,d*2.-1.,1.);v/=v.w;float z=-v.z;if(z>uMax||z<.3)return;vec3 w=(uCW*v).xyz;if(w.y>uY0+22.)return;float r=distance(w.xz,uO.xz);if(r>uR)return;
 float q=.12+z*.009;vec3 ws=floor(w/q+.5)*q;
 float fr=smoothstep(2.2,0.,abs(r-uP));float sh=1.-smoothstep(4.,uMax,z)*.45;vC=ramp((ws.y-uY0)/15.)*sh*(.9+fr*1.2)+vec3(.5,.7,.8)*fr*.3;vK=1.-smoothstep(uMax*.75,uMax,z);
-vec4 vv=viewMatrix*vec4(ws,1.);vv.xyz-=normalize(vv.xyz)*min(.25,z*.02);gl_Position=projectionMatrix*vv;gl_PointSize=clamp(uS*7./max(.6,z),uS*.85,uS*2.);}`,
+vec4 vv=viewMatrix*vec4(ws,1.);vv.xyz-=normalize(vv.xyz)*min(.25,z*.02);gl_Position=projectionMatrix*vv;gl_PointSize=clamp(uS*6./max(.8,z),uS*.8,uS*1.6);}`,
     fragmentShader: `uniform float uA;varying vec3 vC;varying float vK;void main(){if(vK<=0.)discard;vec2 c=gl_PointCoord-.5;float r=dot(c,c);if(r>.25)discard;gl_FragColor=vec4(vC*(1.-r*1.1),uA*vK);}` });
   function build() {
     const ny = Math.max(40, Math.round(NX * innerHeight / Math.max(1, innerWidth))); if (ny === NY && pts) return; NY = ny;
@@ -392,6 +399,8 @@ function recStep(dt) {
   REC.f += ((REC.on ? 1 : 0) - REC.f) * Math.min(1, dt * (REC.on ? 2.2 : 3.5)); if (REC.f < .002) REC.f = 0;
   const vis = REC.f > 0; dim.visible = vis; dimM.uniforms.uA.value = .62 * REC.f; recMat.uniforms.uA.value = Math.min(1, REC.f * 1.15) * .95; RB.forEach(b => b.o.visible = false); SSP.U.uA.value = Math.min(1, REC.f * 1.15) * .95;
   scan.visible = vis && !RM;
+  if (REC.birds === undefined) { REC.birds = null; S.traverse(o => { if (!REC.birds && o.isMesh && o.parent === S && o.geometry.type === "BufferGeometry" && o.material.isMeshBasicMaterial && o.material.color && o.material.color.getHex() === 0xeef1ef) REC.birds = o; }); }
+  if (REC.birds) { if (vis) { if (REC.bv === undefined) REC.bv = REC.birds.visible; REC.birds.visible = false; } else if (REC.bv !== undefined) { REC.birds.visible = REC.bv; REC.bv = undefined; } }
   if (!REC.on && !REC.f) { REC.job = null; return; }
   if (REC.on) {
     /* 歩いて離れたら、うしろの箱に組み直してから入れかえる */
@@ -537,7 +546,7 @@ function crossStep(dt) {
   const x = C.a.x + (C.b.x - C.a.x) * e, z = C.a.z + (C.b.z - C.a.z) * e + Math.sin(e * Math.PI) * 7;
   ferry.position.set(x, SEA + .15 + Math.sin(C.t * 1.3) * .06, z); ferry.rotation.y = Math.atan2(C.b.x - C.a.x, C.b.z - C.a.z) + (C.from ? Math.PI : 0) * 0;
   W.x = x; W.z = z; W.y = SEA + .9; const fw = Math.atan2(C.b.x - C.a.x, C.b.z - C.a.z); W.yaw += dA(fw + Math.PI, W.yaw) * Math.min(1, dt * 1.5);
-  const dg = C.from ? 1 - e : e; veil.style.opacity = (Math.sin(e * Math.PI) * .25 + dg * .1).toFixed(2);
+  
   { const fx = ferry.userData.fx; fx.wakeU.uT.value = C.t; fx.wakeU.uA.value = Math.min(1, C.t / 1.2, (C.dur - C.t) / 1.2) * Math.min(1, .3 + Math.sin(e * Math.PI) * 1.2); fx.wake.visible = true; fx.spray.forEach(m => m.visible = true); }
   if (!C.said && k > .42) { C.said = 1; aoiSay(C.from ? `${I1.n}が近づいてきた。風のにおいは、変わりましたか。` : `${I2.n}が近づいてきた。波の音は、どこから聞こえますか。`, 5000); }
   if (k >= 1) { ferryAt = 1 - C.from; dockFerry(); ferry.userData.fx.wake.visible = false; ferry.userData.fx.spray.forEach(m => m.visible = false); const p = ferryAt ? pierB : pierA; W.x = p.x; W.z = p.z; W.crossing = null; veil.style.opacity = "0"; W.ferryArm = false; hudUpdate(); }

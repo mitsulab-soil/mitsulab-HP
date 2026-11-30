@@ -57,7 +57,7 @@
   function strip() {
     var d = document.createElement('div'), ph = innerWidth < 768;
     d.setAttribute('aria-label', 'アゲハの目：紫外から赤まで。視細胞は 6 種類（模式）');
-    d.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + ' + (ph ? 130 : 92) + 'px);z-index:30;width:min(360px,calc(100vw - 48px));pointer-events:none;color:#f4f0e6;font:700 12px/1.5 "Shippori Mincho","Hiragino Mincho ProN",serif;text-shadow:0 0 2px #000,0 1px 3px #000,0 0 10px rgba(0,8,12,.95);text-align:center';
+    d.style.cssText = 'position:fixed;' + (ph ? 'left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 240px);' : 'left:24px;top:calc(env(safe-area-inset-top,0px) + 96px);') + 'z-index:30;width:min(320px,calc(100vw - 48px));pointer-events:none;color:#f4f0e6;font:700 12px/1.5 "Shippori Mincho","Hiragino Mincho ProN",serif;text-shadow:0 0 2px #000,0 1px 3px #000,0 0 10px rgba(0,8,12,.95);text-align:center';
     var bar = 'linear-gradient(90deg,#b98cff 0%,#7a5cff 14%,#3f7bff 30%,#2fd36a 50%,#e8e24a 66%,#ff8a2a 80%,#ff3a2a 100%)', ticks = '';
     for (var i = 0; i < 6; i++) ticks += '<i style="position:absolute;top:-3px;left:' + (6 + i * 17.6).toFixed(1) + '%;width:2px;height:12px;background:#fff;box-shadow:0 0 3px #000"></i>';
     d.innerHTML = '<div>アゲハの目：視細胞は 6 種類</div><div style="position:relative;height:6px;margin:6px 0 4px;border-radius:3px;background:' + bar + ';box-shadow:0 0 0 1px rgba(0,0,0,.6)">' + ticks + '</div><div style="display:flex;justify-content:space-between;font-size:11px"><span>紫外</span><span>赤</span></div><div style="font-size:11px;font-weight:500;opacity:.9">人の目（3 種）より幅が広い。色の変化は模式</div>';
@@ -99,6 +99,6 @@
       };
     } });
   }
-  make('sight-bee', 1, 'ミツバチの色の幅を、人の目の色に置きかえた模式（赤は暗く）。花の真ん中に、蜜のありかを示す紫外の模様（蜜標）が浮かぶ');
+  make('sight-bee', .72, 'ミツバチの色の幅を、人の目の色に置きかえた模式（赤は暗く）。花の真ん中に、蜜のありかを示す紫外の模様（蜜標）が浮かぶ');
   make('sight-papilio', .6, 'アゲハの色の幅を、人の目の色に置きかえた模式');
 })();
