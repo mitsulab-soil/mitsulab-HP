@@ -114,7 +114,7 @@ void lay_(float L, float sc, vec2 q, float w){ if (w < .004) return; vec2 u = q 
   /* 道：縁は草が薄くなり（土の地がのぞく）、真ん中は踏まれた土。ところどころ砂利 */
   float trod_ = 0.; float pe = smoothstep(.08, .5, pth + (n2 - .5) * .35), pc = smoothstep(.45, .8, pth + (n1 - .5) * .3);
   lay_(2., 2.4, q, pe * .55 + pc * .5);
-  lay_(3., 1.7, q, pc * smoothstep(.55, .75, n2) * .8 * nf_ * (1. - can));
+  lay_(3., 1.7, q, pc * smoothstep(.4, .95, n2) * .55 * nf_ * (1. - can));   /* 2026-11-30 r18：砂利のかたまりが灰色の染みに見えた＝縁をなだらかに・薄く */
   /* 林の中の道＝踏まれた土に落ち葉と苔が寄る（2026-11-30 r13：明るい板に見えた） */
   lay_(1., 2.1, qr, pe * can * smoothstep(.3, .7, n1 + (n2 - .5) * .5) * .85);
   lay_(5., 2.8, q, pe * can * smoothstep(.55, .8, n2) * .6);
@@ -129,6 +129,11 @@ void lay_(float L, float sc, vec2 q, float w){ if (w < .004) return; vec2 u = q 
   /* 斜面＝崩れた土、急な所＝岩 */
   lay_(2., 2.5, qr, smoothstep(.1, .2, sl + (n1 - .5) * .1) * .8);
   lay_(7., 3., q, smoothstep(.17, .3, sl + (n2 - .5) * .08));
+  /* 2026-11-30 道の写実（実物の踏み分け道・砂利道の写真と見比べ）：細かな砂利の粒の明暗・縁の湿り・轍の筋 */
+  { float gr = fb_(q * 14.) , gr2 = fb_(q * 31. + 5.); float onP = max(pc, ub * .8) * nf_;
+    gA_ *= 1. + onP * ((gr - .5) * .35 + smoothstep(.72, .9, gr2) * .35 - smoothstep(.1, .28, gr2) * .25);
+    gA_ *= 1. - .18 * pe * (1. - pc) * smoothstep(.4, .7, n1);
+    float rut = pc * (1. - can) * smoothstep(.45, .5, abs(fract(fb_(q * .5) * 3.) - .5)) * .12 * nf_; gA_ *= 1. - rut; }
   /* 実の明るさ（線形の反射率）にそろえる：土 .15〜.25・林床 .1〜.18。明るすぎる写真の層を抑える */
   { float Lm = dot(gA_, vec3(.2126,.7152,.0722)); float cap = mix(.24, .2, can) * (1. - trod_ * .25); if (Lm > cap) gA_ *= cap / Lm; }
   vec3 vc = diffuseColor.rgb;
