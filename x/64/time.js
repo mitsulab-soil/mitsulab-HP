@@ -69,7 +69,7 @@
       if (o.draw) {                                   // 描いた景色の遅い目：1/CFF 秒ごとに描き、残像を重ねる（くっきりのまま）
         play = now;
         if (!trail || trail.width !== cv.width || trail.height !== cv.height) { trail = document.createElement('canvas'); trail.width = cv.width; trail.height = cv.height; tx = trail.getContext('2d'); heldAt = -1e9; }
-        if (now - heldAt >= 1000 / sp.cff) { var first = heldAt < -1e8; heldAt = now; tx.globalAlpha = first ? 1 : Math.min(.85, sp.cff / HUMAN * 2); tx.save(); o.draw(tx, cv.width, cv.height, (now - t0) / 1000); tx.restore(); tx.globalAlpha = 1; }
+        if (now - heldAt >= 1000 / sp.cff) { var first = heldAt < -1e8; heldAt = now; tx.globalAlpha = first ? 1 : Math.min(.85, sp.cff / HUMAN * 1.2); tx.save(); o.draw(tx, cv.width, cv.height, (now - t0) / 1000); tx.restore(); tx.globalAlpha = 1; }
         paint(trail, 1); report(now); return;
       }
       capture(now); if (!n) return;
@@ -84,7 +84,7 @@
         if (now - heldAt >= 1000 / sp.cff) {
           heldAt = now;
           if (!trail || trail.width !== cv.width || trail.height !== cv.height) { trail = document.createElement('canvas'); trail.width = cv.width; trail.height = cv.height; tx = trail.getContext('2d'); tx.drawImage(buf[head], 0, 0, cv.width, cv.height); }
-          tx.globalAlpha = Math.min(.85, sp.cff / HUMAN * 2); tx.drawImage(buf[head], 0, 0, cv.width, cv.height); tx.globalAlpha = 1;
+          tx.globalAlpha = Math.min(.85, sp.cff / HUMAN * 1.2); tx.drawImage(buf[head], 0, 0, cv.width, cv.height); tx.globalAlpha = 1;
         }
         paint(trail, 1);
       }
