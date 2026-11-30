@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="tdm-reservation" content="1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Qualia/time</title>
+<meta name="description" content="時間感覚。ハエの目では 1 秒が長く、オサガメの目では 1 秒が短い。ちらつきが連続して見え始める速さ（臨界融合頻度）をもとにした模式で、生き物ごとの時間の細かさを重ねる。">
+<style>
+:root{--ink:#eef6f4;--dim:#b9cfcc;--line:rgba(191,238,246,.55);--bg:#0c1311;--mono:ui-monospace,"SF Mono",Menlo,monospace;--mincho:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--goth:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;--sh:0 1px 3px rgba(0,0,0,.9),0 0 8px rgba(0,0,0,.6)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--goth);-webkit-text-size-adjust:100%}
+#v{position:fixed;inset:0;width:100%;height:100%;display:block}
+video{display:none}
+button{font:inherit;color:inherit;cursor:pointer;background:none}
+.hud{position:fixed;z-index:3;text-shadow:var(--sh);pointer-events:none}
+.hud>*{pointer-events:auto}
+#nm{left:max(16px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top))}
+#nm b{display:block;font:600 19px/1.2 var(--mincho);letter-spacing:.08em}
+#nm span{font-size:12px;color:var(--dim);letter-spacing:.12em}
+.br{position:fixed;width:14px;height:14px;border:0 solid var(--line);z-index:2;pointer-events:none}
+.br.a{left:8px;top:8px;border-left-width:1px;border-top-width:1px}.br.b{right:8px;top:8px;border-right-width:1px;border-top-width:1px}
+.br.c{left:8px;bottom:8px;border-left-width:1px;border-bottom-width:1px}.br.d{right:8px;bottom:8px;border-right-width:1px;border-bottom-width:1px}
+#cam{right:max(16px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));text-align:right}
+#cam button{min-height:44px;padding:0 4px;border:0;border-bottom:1px solid var(--line);font-size:14px;letter-spacing:.06em;text-shadow:var(--sh)}
+#cam small{display:block;font-size:11px;color:var(--dim);margin-top:4px}
+#say{left:16px;right:16px;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 150px);text-align:center;font:500 15px/1.6 var(--mincho);letter-spacing:.04em}
+#rd{left:0;right:0;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 76px);text-align:center;font:11.5px/1.5 var(--mono);color:#dff4f6}
+#rd i{font-style:normal;color:var(--dim)}
+#bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(10px,env(safe-area-inset-bottom)) + 66px);width:min(300px,70vw);height:1px;background:var(--line);z-index:3}
+#bar i{position:absolute;top:-4px;width:1px;height:9px;background:#e8fbff}
+#bar i.h{background:var(--dim);height:5px;top:-2px}
+#sp{position:fixed;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));z-index:3;display:flex;justify-content:center;gap:2px;padding:0 10px}
+#sp button{min-height:48px;min-width:58px;padding:0 8px;border:0;border-bottom:1px solid transparent;font:500 15px/1 var(--mincho);letter-spacing:.06em;color:var(--dim);text-shadow:var(--sh)}
+#sp button[aria-pressed=true]{color:var(--ink);border-bottom-color:#e8fbff}
+#sp button:focus-visible,#cam button:focus-visible,#q button:focus-visible{outline:2px solid #e8fbff;outline-offset:2px}
+#q{position:fixed;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(8,12,11,.72)}
+#q div{max-width:30em;text-align:center;font:500 18px/1.9 var(--mincho);letter-spacing:.05em;text-shadow:var(--sh)}
+#q button{margin-top:18px;min-height:44px;padding:0 6px;border:0;border-bottom:1px solid var(--line);font-size:14px;color:var(--dim)}
+#src{position:fixed;right:max(16px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 62px);z-index:3;font:10.5px/1.5 var(--mono);color:var(--dim);text-align:right;text-shadow:var(--sh);max-width:52vw}
+[hidden]{display:none!important}
+@media (min-width:768px){#say{font-size:17px;bottom:166px}#sp button{min-width:84px;font-size:16px}#rd{bottom:92px}#bar{bottom:82px}#sp{bottom:20px}}
+@media (max-height:430px){#say{bottom:96px}#rd{bottom:60px}#bar{bottom:54px}#src{display:none}}
+</style>
+</head>
+<body>
+<canvas id="v" aria-label="時間の見え方を重ねた景色"></canvas>
+<video id="vid" playsinline muted></video>
+<i class="br a"></i><i class="br b"></i><i class="br c"></i><i class="br d"></i>
+<div class="hud" id="nm"><b>Qualia/time</b><span>時間感覚</span></div>
+<div class="hud" id="cam"><button id="camb" type="button">カメラで見る</button><small id="camn">映像は保存も送信もしません</small></div>
+<div id="src"></div>
+<div class="hud" id="say" aria-live="polite"></div>
+<div class="hud" id="rd"></div>
+<div id="bar" aria-hidden="true"></div>
+<nav id="sp" aria-label="生き物を選ぶ"></nav>
+<div id="q" hidden><div><p id="qt"></p><button id="qb" type="button">景色へ戻る</button></div></div>
+<script src="time.js"></script>
+<script>
+(function(){
+'use strict';
+var SP=QTime.SPECIES, cv=document.getElementById('v'), vid=document.getElementById('vid');
+/* 描いた景色：夕方の参道の模式（木の幹・舞い落ちる葉・横切る鳥）。素材は使わず線と面だけ */
+function rnd(i){var x=Math.sin(i*127.1)*43758.5453;return x-Math.floor(x);}
+function scene(x,w,h,t){
+  var g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#5d7f8c');g.addColorStop(.55,'#a9a58f');g.addColorStop(.62,'#4b5743');g.addColorStop(1,'#232b22');
+  x.fillStyle=g;x.fillRect(0,0,w,h);
+  var gy=h*.6;x.fillStyle='rgba(205,190,160,.35)';x.beginPath();x.moveTo(w*.42,gy);x.lineTo(w*.58,gy);x.lineTo(w*.95,h);x.lineTo(w*.05,h);x.fill();
+  for(var i=0;i<10;i++){var side=i%2?1:-1,d=Math.floor(i/2),s=1/(1+d*.55),cx=w/2+side*(w*.12+w*.55*s),tw=w*.05*s;
+    x.fillStyle='rgb('+(40+d*12)+','+(36+d*12)+','+(30+d*10)+')';x.fillRect(cx-tw/2,gy-h*.75*s,tw,h*.75*s+h*.42*s*.6);}
+  /* 鳥：左から右へ 5 秒で横切る・羽ばたきは 1 秒 6 回 */
+  var bp=(t%5)/5,bx=-w*.1+bp*w*1.2,by=h*.22+Math.sin(t*1.3)*h*.02,fl=Math.sin(t*6*Math.PI*2),sz=Math.max(w,h)*.022;
+  x.strokeStyle='#1d2320';x.lineWidth=Math.max(1.5,sz*.18);x.lineCap='round';x.beginPath();x.moveTo(bx-sz,by-fl*sz*.8);x.lineTo(bx,by);x.lineTo(bx+sz,by-fl*sz*.8);x.stroke();
+  /* 葉：40 枚がそれぞれの速さで落ち、くるくる回る */
+  for(var j=0;j<40;j++){var sp=.07+rnd(j)*.08,ph=rnd(j+50),y=((t*sp+ph)%1)*1.15-.08,xx=rnd(j+9)+Math.sin(t*(1+rnd(j+3))+j)*.04,r=t*(2+rnd(j+7)*5)+j,L=Math.max(w,h)*(.008+rnd(j+11)*.008);
+    x.save();x.translate(xx*w,y*h);x.rotate(r);x.scale(1,Math.abs(Math.cos(r*1.7))+.15);x.fillStyle=j%3?'#b5862f':'#8f5a28';x.beginPath();x.ellipse(0,0,L,L*.45,0,0,7);x.fill();x.restore();}
+}
+var opts={canvas:cv,draw:scene,onread:read}, qt=QTime.create(opts), cur='fly';
+var nav=document.getElementById('sp'), say=document.getElementById('say'), rd=document.getElementById('rd'), src=document.getElementById('src'), bar=document.getElementById('bar');
+/* 目盛り：10〜300 Hz を対数で並べ、人 60 Hz に短い印 */
+function pos(hz){return (Math.log(hz)-Math.log(10))/(Math.log(300)-Math.log(10))*100;}
+bar.innerHTML='<i class="h" style="left:'+pos(60)+'%"></i><i id="mk"></i><b style="position:absolute;top:4px;left:'+pos(60)+'%;transform:translateX(-50%);font:10px var(--mono);color:var(--dim);text-shadow:var(--sh)">ひと</b><b style="position:absolute;top:4px;left:0;font:10px var(--mono);color:var(--dim)">10</b><b style="position:absolute;top:4px;right:0;font:10px var(--mono);color:var(--dim)">300 Hz</b>';
+var mk=document.getElementById('mk');
+SP.forEach(function(s){var b=document.createElement('button');b.type='button';b.textContent=s.name;b.dataset.id=s.id;b.onclick=function(){pick(s.id);};nav.appendChild(b);});
+var picks=0, seen={}, asked=false;
+function pick(id){cur=id;qt.set(id);var s=qt.get();
+  [].forEach.call(nav.children,function(b){b.setAttribute('aria-pressed',b.dataset.id===id);});
+  say.textContent=s.say;mk.style.left=pos(s.cff)+'%';
+  src.textContent='出典 '+s.src;
+  seen[id]=1;picks++;if(!asked&&Object.keys(seen).length>=3&&!tq)tq=setTimeout(ask,6000);}
+var tq=0;setTimeout(function(){if(!tq)tq=setTimeout(ask,1);},40000);
+function read(r){var s=r.sp,hz=s.lo?'約 '+s.lo+'〜'+s.hi+' Hz':'約 '+s.cff+' Hz',k=s.cff/60;
+  rd.innerHTML='CFF '+hz+' <i>（人 約 60）</i><br>'+(s.cff===60?'1 秒＝1 秒':s.cff>60?'1 秒に人の約 '+k.toFixed(k<2?1:0)+' 倍のこま':'1 秒に人の約 1/'+(1/k).toFixed(0)+' のこま')+' <i>・模式</i>';}
+function ask(){if(asked)return;asked=true;qt.pause(true);
+  document.getElementById('qt').textContent='画面から目を上げてみて。いま目の前で動いているもの――葉、人、車――を、ハエの目なら、どれくらい細かいコマで見ているだろう。';
+  document.getElementById('q').hidden=false;}
+document.getElementById('qb').onclick=function(){document.getElementById('q').hidden=true;qt.pause(false);};
+/* カメラ：押したときだけ。映像はこの端末の中で重ねるだけで、保存も送信もしない */
+var camb=document.getElementById('camb'),stream=null;
+camb.onclick=function(){
+  if(stream){stream.getTracks().forEach(function(t){t.stop();});stream=null;swap(null);camb.textContent='カメラで見る';return;}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){say.textContent='この端末ではカメラを使えません。描いた参道で見ています。';return;}
+  navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:960},frameRate:{ideal:30}},audio:false}).then(function(st){
+    stream=st;vid.srcObject=st;vid.play();swap(vid);camb.textContent='描いた参道に戻す';
+  }).catch(function(){say.textContent='カメラが使えないので、描いた参道で見ています。';});
+};
+function swap(v){qt.dispose();opts=v?{canvas:cv,video:v,onread:read}:{canvas:cv,draw:scene,onread:read};qt=QTime.create(opts);qt.set(cur);}
+document.addEventListener('visibilitychange',function(){qt.pause(document.hidden);});
+pick('fly');
+})();
+</script>
+</body>
+</html>
