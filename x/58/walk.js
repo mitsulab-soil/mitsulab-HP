@@ -215,7 +215,7 @@ function loadAoi() {
     V.VRMUtils.removeUnnecessaryVertices(g.scene); (V.VRMUtils.combineSkeletons ?? V.VRMUtils.removeUnnecessaryJoints)?.(g.scene); V.VRMUtils.rotateVRM0(v);
     v.scene.traverse(o => { o.frustumCulled = false; if (o.isMesh) o.castShadow = true }); v.humanoid.resetNormalizedPose(); v.update(0); v.scene.updateMatrixWorld(true);
     const bx = new THREE.Box3().setFromObject(v.scene), hh = bx.max.y - bx.min.y, sc = hh > .5 ? 1.6 / hh : 1; v.scene.scale.setScalar(sc); v.scene.position.y = -bx.min.y * sc;   /* 実寸：身の丈 約 1.6 m */
-    AVroot = new THREE.Group(); AVroot.add(v.scene); S.add(AVroot);
+    AVroot = new THREE.Group(); AVroot.add(v.scene); S.add(AVroot); W._avr = AVroot;
     AV = new AoiMotion(v, { root: AVroot, reducedMotion: RM, wind: .3, startCalm: 1, posture: "natural", uprightWeight: .25, faceLight: .5 });
     const rx = Math.cos(W.yaw), rz = -Math.sin(W.yaw); AVroot.position.y = groundY(W.x + rx, W.z + rz); AV.place(W.x + rx, W.z + rz, Math.atan2(-Math.sin(W.yaw), -Math.cos(W.yaw)));
     aoi.visible = false;
@@ -236,7 +236,8 @@ function stepAoi(dt, t, fx, fz) {
   if (AV) {
     AVroot.visible = W.on && !W.crossing && Math.hypot(AV.pos.x - cam.position.x, AV.pos.z - cam.position.z) > 1.4;   /* r30 P1：近すぎる碧（髪が画面をふさぐ）は見せない */
     const p = AV.pos; ({ x: tx, z: tz } = pushOut(tx, tz, .3)); const d = Math.hypot(tx - p.x, tz - p.z);
-    if (W.crossing || d > 9 || !dry(p.x, p.z)) { AVroot.position.y = groundY(tx, tz); AV.teleport(tx, tz, Math.atan2(fx, fz)); W.av = null; }
+    const oov = (() => { const ax = p.x - W.x, az = p.z - W.z, l = Math.hypot(ax, az) || 1; return (ax * fx + az * fz) / l < .8; })(), idle = !W.dest && !Object.values(W.keys).some(Boolean);
+    if (W.crossing || d > 9 || !dry(p.x, p.z) || (idle && d > 2.5 && oov)) {   /* r31：止まっているのに碧が画面の外で取り残されたら、見えない所で横へ戻す */ AVroot.position.y = groundY(tx, tz); AV.teleport(tx, tz, Math.atan2(fx, fz)); W.av = null; }
     else { /* 歩く人と同じ速さで横を歩く（自分で位置を決めて drive。遅れたら少しだけ速く、近ければゆるめる） */
       const v = W.av || (W.av = { s: 0 }), want = d < .08 ? 0 : Math.min(SPEED * 1.25, d * 3.2), mv = W.dest || W.crossing || Object.values(W.keys).some(Boolean);
       v.s += (want - v.s) * Math.min(1, dt * (mv ? 6 : 3));
@@ -624,6 +625,7 @@ function crossStep(dt) {
   if (k >= 1) { ferryAt = 1 - C.from; dockFerry(); ferry.userData.fx.wake.visible = false; ferry.userData.fx.spray.forEach(m => m.visible = false); const p = ferryAt ? pierB : pierA, q = ferryAt ? landB : landA; W.x = p.x + (q.x - p.x) * .55; W.z = p.z + (q.z - p.z) * .55; { const tq = ferryAt ? { x: 53, z: 13 } : q; W.yaw = Math.atan2(-(tq.x - W.x), tq.z - W.z); } W.keepYaw = true; W.crossing = null; /* 12-01：幻島では町の広場の方を向く（土手だけが写った） */ /* 着いたら島の側を向く */ veil.style.opacity = "0"; W.ferryArm = false; hudUpdate(); }
 }
 /* 着いた所・置かれた所で、いちばん遠くまで開けた向きを見る（壁や幹の目の前で始まらない）。2026-11-30 r11 */
+function landYaw(x, z) { let best = W.yaw, bs = -1; for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2, fx = -Math.sin(a), fz = -Math.cos(a); let n = 0; for (let t = 2; t <= 30; t += 2) if (HN(x + fx * t, z + fz * t) > SEA + .5) n++; if (n > bs) { bs = n; best = a; } } return best; }   /* 陸がいちばん多く見える向き */
 function bestYaw(x, z) {
   const g0 = HN(x, z), N = 32; let best = W.yaw, bs = -1; const L = [];
   for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2, fx = -Math.sin(a), fz = -Math.cos(a); let d = 0;
@@ -715,11 +717,12 @@ W.step = function (dt, t) {
     else if (W.dest) { const dx = W.dest.x - W.x, dz = W.dest.z - W.z, d = Math.hypot(dx, dz); if (d < .25) { W.dest = null; ring.visible = false } else { mx = dx / d; mz = dz / d; W.yaw += dA(Math.atan2(-mx, -mz), W.yaw) * Math.min(1, dt * 3.5); } }
     if ((mx || mz) && W.dest) [mx, mz] = steer(W.x, W.z, mx, mz, BODY);
     if (mx || mz) { const x0 = W.x, z0 = W.z; let nx = W.x + mx * SPEED * dt, nz = W.z + mz * SPEED * dt; ({ x: nx, z: nz } = pushOut(nx, nz, BODY));
-      const ok = (x, z) => walkable(x, z) && (onPier(x, z) || !occupied(x, z)) && Math.abs(groundY(x, z) - groundY(W.x, W.z)) <= Math.hypot(x - W.x, z - W.z) * 1.25 + .02;   /* 12-01 r28：桟橋の上は板の高さで比べる（海の底の高さで比べて x14.4 で止まっていた） */
-      if (ok(nx, nz)) { W.x = nx; W.z = nz } else if (ok(nx, W.z) && !hitCol(nx, W.z, BODY)) W.x = nx; else if (ok(W.x, nz) && !hitCol(W.x, nz, BODY)) W.z = nz; else { W.dest = null; ring.visible = false }
+      const ok = (x, z) => walkable(x, z) && (onPier(x, z) || HN(x, z) > SEA + .7) && (onPier(x, z) || !occupied(x, z)) && Math.abs(groundY(x, z) - groundY(W.x, W.z)) <= Math.hypot(x - W.x, z - W.z) * 1.25 + .02;   /* 12-01 r28：桟橋の上は板の高さで比べる（海の底の高さで比べて x14.4 で止まっていた） */
+      if (ok(nx, nz)) { W.x = nx; W.z = nz } else if (ok(nx, W.z) && !hitCol(nx, W.z, BODY)) W.x = nx; else if (ok(W.x, nz) && !hitCol(W.x, nz, BODY)) W.z = nz; else { if (W.dest && !onPier(nx, nz) && HN(nx, nz) <= SEA + .7) W.turnTo = landYaw(W.x, W.z); else if (W.dest && W.x > sepX(W.z)) W.turnTo = bestYaw(W.x, W.z); W.dest = null; ring.visible = false }   /* r31 P1：水ぎわで止まったら陸の方へ向き直る（海だけの画面にしない） */
       /* 行き先へ進めないまま時間がたったら、そこで静かに止まる（ぶるぶる震えない） */
-      if (W.dest) { const gain = Math.hypot(W.dest.x - x0, W.dest.z - z0) - Math.hypot(W.dest.x - W.x, W.dest.z - W.z); W.stuck = gain < SPEED * dt * .25 ? (W.stuck || 0) + dt : Math.max(0, (W.stuck || 0) - dt); if (W.stuck > .5) { W.dest = null; ring.visible = false; W.stuck = 0; } } }
+      if (W.dest) { const gain = Math.hypot(W.dest.x - x0, W.dest.z - z0) - Math.hypot(W.dest.x - W.x, W.dest.z - W.z); W.stuck = gain < SPEED * dt * .25 ? (W.stuck || 0) + dt : Math.max(0, (W.stuck || 0) - dt); if (W.stuck > .5) { if (HN(W.x + mx * 2, W.z + mz * 2) <= SEA + .7) W.turnTo = landYaw(W.x, W.z); else if (W.x > sepX(W.z)) W.turnTo = bestYaw(W.x, W.z);   /* r31：幻島の館・棚の前で止まったら、ひらけた向きへ（碧が写るように） */ W.dest = null; ring.visible = false; W.stuck = 0; } } }
     else W.stuck = 0;
+    if (W.turnTo != null) { if (W.dest || f || sd) W.turnTo = null; else { const dd = dA(W.turnTo, W.yaw); W.yaw += dd * Math.min(1, dt * 1.6); if (Math.abs(dd) < .02) W.turnTo = null; } }
     { const gy0 = groundY(W.x, W.z); W.y = Math.abs(gy0 - W.y) > 1.2 ? gy0 : W.y + (gy0 - W.y) * Math.min(1, dt * 8); }
     // フェリーに乗る
     const p = ferryAt ? pierB : pierA, dp = Math.hypot(W.x - p.x, W.z - p.z);
