@@ -39,7 +39,10 @@ function leafMat(map, tint = 0xffffff) {
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vCtr; varying vec3 vWP;")
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
 { vec3 cn_ = normalize((viewMatrix * vec4(normalize(vWP - vCtr + vec3(0.0, .25, 0.0)), 0.0)).xyz); normal = normalize(mix(normal, cn_, .72)); }`)
-      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * .12;");   /* 葉を透かす光（薄く） */
+      .replace("#include <lights_fragment_end>", `#include <lights_fragment_end>
+{ /* 葉を透かす光（逆光で葉の裏が明るむ＝透過の項） */ vec3 L_ = normalize((viewMatrix * vec4(-.55, .66, .42, 0.)).xyz); vec3 V_ = normalize(vViewPosition);
+  float bk_ = pow(clamp(dot(-V_, L_), 0., 1.), 3.) * .9 + clamp(-dot(normal, L_) * .5 + .5, 0., 1.) * .18;
+  reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(1., 1.05, .6) * bk_ * .55; }`);
   };
   return m;
 }

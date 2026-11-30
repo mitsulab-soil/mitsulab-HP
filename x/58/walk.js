@@ -127,7 +127,7 @@ QS.forEach((q, qi) => (q.pts || []).forEach((p, i) => {
   const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: flowerTex, color: q.mat, transparent: true, opacity: .8, depthWrite: false, blending: THREE.AdditiveBlending })); gl.position.y = 1; gl.scale.set(2.2, 2.2, 1); g.add(gl);
   S.add(g); marks.push({ q: qi, i, x, z, txt, g, gl });
 }));
-function refreshMarks() { marks.forEach(m => { m.g.visible = !qs.f[m.q + "_" + m.i] && m.q >= qs.s && (m.q === qs.s || m.q < 3); m.gl.visible = m.q === qs.s }); }
+function refreshMarks() { marks.forEach(m => { m.g.visible = !qs.f[m.q + "_" + m.i] && m.q >= qs.s && (m.q === qs.s || m.q < 3); m.gl.visible = false /* 光の点は外した 2026-11-30 */ }); }
 refreshMarks();
 
 /* ---- 旅人（三人称で後ろから見る） */

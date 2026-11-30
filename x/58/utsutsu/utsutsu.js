@@ -22,24 +22,73 @@ API.devices = [
   { id: "hall", x: HALL.x, z: HALL.z, n: "記録館", d: "町の 3D の写しをしまう館。点群・写真測量・3D 都市モデル（PLATEAU など）の考え方を模式にした。" },
   { id: "plaza", x: PLAZA.x, z: PLAZA.z, n: "点群の広場", d: "測った町を、点と線にして目の高さに浮かべる。" }];
 
-/* 色と材質 */
+/* 色と材質（2026-11-30 v4：すべて PBR。CC0 の質感＝Poly Haven：metal_plate_02・concrete_floor_worn_001・concrete_pavers／ambientCG：Metal009）
+   PC は 1024、スマホは 512 の質感。最初の画のあとで読む（組むのが 0.9 秒後）。近くで繰り返しが見えないよう、同じ質感を別の大きさ・向きで重ねる。 */
 const CY = new THREE.Color(0x8fe8ff), CY2 = new THREE.Color(0x4fc3e8), WARM = new THREE.Color(0xffe2a8);
-const metal = new THREE.MeshStandardMaterial({ color: 0x9aa3ab, metalness: .9, roughness: .28 });
-const metalD = new THREE.MeshStandardMaterial({ color: 0x3b4249, metalness: .8, roughness: .4 });
-const glass = new THREE.MeshStandardMaterial({ color: 0x9fd8e8, metalness: .9, roughness: .06, transparent: true, opacity: .16, depthWrite: false, side: THREE.DoubleSide });
-glass.onBeforeCompile = sh => {   // 斜めから見るほど空を映す（フレネルの近似）
-  sh.fragmentShader = sh.fragmentShader.replace("#include <dithering_fragment>", `#include <dithering_fragment>
-{ float fr=pow(1.-abs(dot(normalize(normal),normalize(vViewPosition))),3.); gl_FragColor.rgb+=vec3(.62,.78,.86)*fr*.55; gl_FragColor.a=clamp(gl_FragColor.a+fr*.42,0.,.62); }`); };
-/* 質感（CC0・Poly Haven：concrete_floor_worn_001／concrete_pavers）。UV は面の向きから実寸で張る */
-const TXL = new THREE.TextureLoader(), TXB = new URL("../tex/", import.meta.url).href;
-function tex(n, srgb) { const t = TXL.load(TXB + n + ".webp"); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; }
+const TXL = new THREE.TextureLoader(), TXB = new URL("../tex/", import.meta.url).href, TS = MOB ? "" : "_1k";
+const TXC = {};
+function tex(n, srgb) { const k = n + (srgb ? "#s" : ""); if (TXC[k]) return TXC[k]; const t = TXL.load(TXB + n + TS + ".webp"); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = MOB ? 2 : 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return TXC[k] = t; }
 function wuv(geo, s, ox = 0, oz = 0) { const p = geo.attributes.position, n = geo.attributes.normal, uv = new Float32Array(p.count * 2);
   for (let i = 0; i < p.count; i++) { const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i)), x = p.getX(i) + ox, y = p.getY(i), z = p.getZ(i) + oz;
     const u = ay >= ax && ay >= az ? [x, z] : ax >= az ? [z, y] : [x, y]; uv[i * 2] = u[0] / s; uv[i * 2 + 1] = u[1] / s; }
   geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); return geo; }
-const concrete = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .92, map: tex("ut_concrete", true), normalMap: tex("ut_concrete_n"), normalScale: new THREE.Vector2(1.1, 1.1) });
+/* 繰り返しを崩す：色と粗さを、回した 0.31 倍の大きさでもう一度読んで混ぜ、さらに 0.06 倍のむらを掛ける */
+function antiTile(m, k = .38) {
+  m.onBeforeCompile = sh => {
+    sh.fragmentShader = sh.fragmentShader
+      .replace("#include <map_fragment>", `#ifdef USE_MAP
+ vec2 uvB=mat2(.8,-.6,.6,.8)*vMapUv*.31+vec2(.37,.11); vec4 tA=texture2D(map,vMapUv), tB=texture2D(map,uvB); float mott=texture2D(map,vMapUv*.06+.5).g;
+ diffuseColor*=mix(tA,tB,${k.toFixed(2)})*vec4(vec3(.86+.28*smoothstep(.2,.8,mott)),1.);
+#endif`)
+      .replace("#include <roughnessmap_fragment>", `float roughnessFactor = roughness;
+#ifdef USE_ROUGHNESSMAP
+ float rA=texture2D(roughnessMap,vRoughnessMapUv).g, rB=texture2D(roughnessMap,mat2(.8,-.6,.6,.8)*vRoughnessMapUv*.31+vec2(.37,.11)).g; roughnessFactor*=mix(rA,rB,${k.toFixed(2)});
+#endif`);
+  };
+  m.customProgramCacheKey = () => "ut-at" + k; return m;
+}
+/* arm＝R:AO・G:粗さ・B:金属。three は aoMap=R・roughnessMap=G・metalnessMap=B を読むので一枚で足りる */
+const MYMATS = [];
+function pbr(o) {
+  const m = new THREE.MeshStandardMaterial({ color: o.color ?? 0xffffff, roughness: o.roughness ?? 1, metalness: o.metalness ?? 0, map: tex(o.map, true), normalMap: tex(o.n), normalScale: new THREE.Vector2(o.ns ?? 1, o.ns ?? 1) });
+  if (o.arm) { const a = tex(o.arm); m.aoMap = a; m.aoMapIntensity = o.ao ?? 1; m.roughnessMap = a; if (o.armMetal) m.metalnessMap = a; }
+  if (o.r) m.roughnessMap = tex(o.r);
+  if (m.metalness > .5) m.envMapIntensity = 1.5;
+  MYMATS.push(m); return antiTile(m, o.k);
+}
+// 溶融亜鉛めっきの鋼（塔の格子）：鈍い灰の金属、ところどころ白い亜鉛のむら
+const galv = pbr({ map: "ut_galv", n: "ut_galv_n", arm: "ut_galv_arm", armMetal: true, color: 0xf2f4f5, metalness: .85, roughness: 1, ns: .6 });
+// ヘアラインの金属（門・館の方立て・笠木）
+const brushed = pbr({ map: "ut_brushed", n: "ut_brushed_n", r: "ut_brushed_r", color: 0xf2f4f6, metalness: 1, roughness: .75, ns: .5, k: .2 });
+const brushedD = pbr({ map: "ut_brushed", n: "ut_brushed_n", r: "ut_brushed_r", color: 0x8c9196, metalness: 1, roughness: .9, ns: .5, k: .2 });
+const metal = brushed, metalD = brushedD;
+// コンクリート（基礎・基壇・段）
+const concrete = pbr({ map: "ut_concrete", n: "ut_concrete_n", arm: "ut_concrete_arm", color: 0xf4f2ee, roughness: 1, ns: 1.1 });
+// ガラス：環境を映す。斜めほど映り込みが強い（フレネルの近似）
+const glass = new THREE.MeshStandardMaterial({ color: 0xbcd6dc, metalness: 0, roughness: .03, transparent: true, opacity: .14, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.6 });
+glass.onBeforeCompile = sh => {
+  sh.fragmentShader = sh.fragmentShader.replace("#include <dithering_fragment>", `#include <dithering_fragment>
+{ float fr=pow(1.-abs(dot(normalize(normal),normalize(vViewPosition))),4.); gl_FragColor.a=clamp(gl_FragColor.a+fr*.5,0.,.7); }`); };
+// センサーの筐体：黒い樹脂（粗さは亜鉛めっきの arm を借りて少しむらに）と、暗い色ガラスの窓
+const sensorHead = new THREE.MeshStandardMaterial({ color: 0x15181b, metalness: 0, roughness: .45, normalMap: tex("ut_galv_n"), normalScale: new THREE.Vector2(.15, .15) });
+const sensorWin = new THREE.MeshStandardMaterial({ color: 0x0c1418, metalness: 0, roughness: .05, envMapIntensity: 1.4 });
 const glow = (c, o = .85) => new THREE.LineBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, blending: THREE.AdditiveBlending });
-const sensorHead = new THREE.MeshStandardMaterial({ color: 0x1a1f24, metalness: .6, roughness: .25, emissive: 0x0b3a48, emissiveIntensity: .6 });
+MYMATS.push(glass, sensorHead, sensorWin);
+/* 映り込み：ほかの担当が S.environment（HDRI）を置けばそれを使う。なければ、空と地面の淡い勾配から小さな環境を作って自分の材質にだけ当てる */
+let ownEnv = null;
+function envFallback() {
+  if (S.environment) { for (const m of MYMATS) if (m.envMap === ownEnv) { m.envMap = null; m.needsUpdate = true; } return; }
+  if (ownEnv || !Q.R) return;
+  try {
+    // 64×32 の正距円筒の勾配（空・地平の明るみ・地面）を PMREM にする
+    const W = 64, H = 32, d = new Float32Array(W * H * 4), sky = new THREE.Color(0xc8dbe6), hz = new THREE.Color(0xf4f0e6), gr = new THREE.Color(0x6a6656), t = new THREE.Color();
+    for (let j = 0; j < H; j++) { const y = 1 - (j + .5) / H * 2; t.copy(y > 0 ? hz.clone().lerp(sky, Math.pow(y, .5)) : hz.clone().lerp(gr, Math.min(1, -y * 3))).convertSRGBToLinear();
+      for (let i = 0; i < W; i++) { const k = (j * W + i) * 4, sunb = y > .3 ? Math.max(0, Math.cos((i / W) * TAU + 2.4)) * .25 : 0; d[k] = t.r + sunb; d[k + 1] = t.g + sunb; d[k + 2] = t.b + sunb * .8; d[k + 3] = 1; } }
+    const eq = new THREE.DataTexture(d, W, H, THREE.RGBAFormat, THREE.FloatType); eq.mapping = THREE.EquirectangularReflectionMapping; eq.flipY = false; eq.needsUpdate = true;
+    const pm = new THREE.PMREMGenerator(Q.R); ownEnv = pm.fromEquirectangular(eq).texture; pm.dispose(); eq.dispose();
+    for (const m of MYMATS) { m.envMap = ownEnv; m.needsUpdate = true; }
+  } catch (e) { ownEnv = null; }
+}
 
 /* 点の材質：生まれた時刻 aT から消えていく（LiDAR の残り点）／消えない点（写し・広場） */
 const PU = { uNow: { value: 0 }, uSize: { value: MOB ? 44 : 34 }, uLife: { value: 9 } };
@@ -78,16 +127,16 @@ function buildTower() {
   const P = (a, h) => { const r = .9 - h / TH * .55; return new THREE.Vector3(Math.cos(a) * r, h, Math.sin(a) * r); };
   const seg = (a, b) => legs.push([a, b]);
   for (let k = 0; k < 3; k++) { const a = k * TAU / 3, b = a + TAU / 3; for (let s = 0; s < 6; s++) { const h0 = .15 + s * (TH - .6) / 6, h1 = .15 + (s + 1) * (TH - .6) / 6; seg(P(a, h0), P(a, h1)); seg(P(a, h0), P(b, h1)); seg(P(a, h1), P(b, h1)); } }
-  const im = new THREE.InstancedMesh(tube, metal, legs.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
+  const im = new THREE.InstancedMesh(tube, galv, legs.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
   legs.forEach(([a, b], i) => { const d = b.clone().sub(a), L = d.length(); q.setFromUnitVectors(up, d.normalize()); m.compose(a.clone().add(b).multiplyScalar(.5), q, new THREE.Vector3(1, L, 1)); im.setMatrixAt(i, m); });
   im.castShadow = true; g.add(im);
-  const deck = new THREE.Mesh(new THREE.CylinderGeometry(.75, .75, .08, 20), metalD); deck.position.y = TH - .4; g.add(deck);
-  const rail = new THREE.Mesh(new THREE.TorusGeometry(.75, .02, 4, 32), metal); rail.rotation.x = Math.PI / 2; rail.position.y = TH - .05; g.add(rail);
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(.12, .16, .5, 12), metal); neck.position.y = TH - .1; g.add(neck);
-  // 回る頭（実物の回転式 LiDAR のような円筒。窓の帯が光る）
+  const deck = new THREE.Mesh(new THREE.CylinderGeometry(.75, .75, .08, 20), galv); deck.position.y = TH - .4; g.add(deck);
+  const rail = new THREE.Mesh(new THREE.TorusGeometry(.75, .02, 4, 32), galv); rail.rotation.x = Math.PI / 2; rail.position.y = TH - .05; g.add(rail);
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(.12, .16, .5, 12), galv); neck.position.y = TH - .1; g.add(neck);
+  // 回る頭（実物の回転式 LiDAR のような円筒。暗い色ガラスの窓の帯）
   head = new THREE.Group(); head.position.y = TH + .35; g.add(head);
   const hb = new THREE.Mesh(new THREE.CylinderGeometry(.28, .28, .42, 28), sensorHead); head.add(hb);
-  const win = new THREE.Mesh(new THREE.CylinderGeometry(.285, .285, .12, 28, 1, true, 0, 1.1), new THREE.MeshBasicMaterial({ color: CY, transparent: true, opacity: .9 })); head.add(win);
+  const win = new THREE.Mesh(new THREE.CylinderGeometry(.285, .285, .12, 28, 1, true, 0, TAU), sensorWin); head.add(win);
   const cap = new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, .05, 28), metal); cap.position.y = .23; head.add(cap);
   // レーザーの扇：16 本の細い線（縦に並んだ受光の列＝模式）
   const CH = 16, fp = [];
@@ -101,8 +150,6 @@ function buildTower() {
   const lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.BufferAttribute(lidPos, 3)); lg.setAttribute("aT", new THREE.BufferAttribute(lidT, 1)); lg.setAttribute("color", new THREE.BufferAttribute(lidCol, 3));
   lg.boundingSphere = new THREE.Sphere(new THREE.Vector3(TOWER.x, y0, TOWER.z), 60);
   lid = new THREE.Points(lg, ptsMat(true)); lid.frustumCulled = false; root.add(lid);
-  // 足元の銘板の代わりに、細い光の輪（塔の中心）
-  const ring = new THREE.Mesh(new THREE.RingGeometry(1.75, 1.8, 64), new THREE.MeshBasicMaterial({ color: CY, transparent: true, opacity: .5, side: THREE.DoubleSide, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.y = .17; g.add(ring);
 }
 /* 館の箱（レーザーが当たる） */
 function hitHall(o, d, tMax) {
@@ -158,11 +205,11 @@ function buildHall() {
   // ガラス
   const gl = new THREE.Mesh(new THREE.BoxGeometry(HALL.w, HALL.h, HALL.d), glass); gl.position.set(HALL.x, y0 + HALL.h / 2, HALL.z); gl.renderOrder = 2; g.add(gl);
   // 床（暗い石）と天井の光の帯
-  const fl = new THREE.Mesh(new THREE.BoxGeometry(HALL.w - .1, .06, HALL.d - .1), new THREE.MeshStandardMaterial({ color: 0x23292e, metalness: .5, roughness: .3 })); fl.position.set(HALL.x, y0, HALL.z); fl.receiveShadow = true; g.add(fl);
-  const lt = new THREE.Mesh(new THREE.BoxGeometry(.12, .04, HALL.d - 1), new THREE.MeshBasicMaterial({ color: 0xdff8ff })); lt.position.set(HALL.x, y0 + HALL.h - .1, HALL.z); g.add(lt);
+  const fl = new THREE.Mesh(wuv(new THREE.BoxGeometry(HALL.w - .1, .06, HALL.d - .1), 2, HALL.x, HALL.z), pbr({ map: "ut_concrete", n: "ut_concrete_n", arm: "ut_concrete_arm", color: 0xa09d98, roughness: .6, ns: .4 })); fl.position.set(HALL.x, y0, HALL.z); fl.receiveShadow = true; g.add(fl);
+  const lt = new THREE.Mesh(new THREE.BoxGeometry(.12, .04, HALL.d - 1), new THREE.MeshStandardMaterial({ color: 0x222222, emissive: 0xfff3e2, emissiveIntensity: .9 })); lt.position.set(HALL.x, y0 + HALL.h - .1, HALL.z); g.add(lt);
   // 三つの台（写しを置く）
   const COP = [{ id: "omiya", z: HALL.z + 3.3 }, { id: "kawagoe", z: HALL.z }, { id: "shibuya", z: HALL.z - 3.3 }];
-  const plinth = new THREE.InstancedMesh(new THREE.BoxGeometry(2.6, .9, 2.4), new THREE.MeshStandardMaterial({ color: 0x3a4148, metalness: .85, roughness: .38, normalMap: tex("ut_concrete_n"), normalScale: new THREE.Vector2(.25, .25) }), 3);
+  const plinth = new THREE.InstancedMesh(wuv(new THREE.BoxGeometry(2.6, .9, 2.4), 1.2), brushedD, 3);
   COP.forEach((c, i) => { m.compose(V(HALL.x, y0 + .45, c.z), q, V(1, 1, 1)); plinth.setMatrixAt(i, m); }); plinth.castShadow = true; g.add(plinth);
   // 写し：線（輪郭）と点（面の点群）。台の上 0.95 から
   const L = [], P = [], C = [], top = y0 + .95, rnd = Math.random;
@@ -189,9 +236,6 @@ function buildHall() {
   const lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.Float32BufferAttribute(L, 3)); g.add(new THREE.LineSegments(lg, glow(CY, .8)));
   const pg = new THREE.BufferGeometry(); pg.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); pg.setAttribute("color", new THREE.Float32BufferAttribute(C, 3));
   pg.setAttribute("aT", new THREE.Float32BufferAttribute(new Float32Array(P.length / 3).fill(.9), 1)); g.add(new THREE.Points(pg, ptsMat(false)));
-  // 写しの上を下から上へなでる走査の面（一つ）
-  const sweep = new THREE.Mesh(new THREE.PlaneGeometry(HALL.w - 1, HALL.d - 1), new THREE.MeshBasicMaterial({ color: CY, transparent: true, opacity: .07, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
-  sweep.rotation.x = -Math.PI / 2; sweep.position.set(HALL.x, top, HALL.z); g.add(sweep); API._sweep = sweep; API._sweepY = top;
   // 館の中の明かり（一つだけ）
   const pl2 = new THREE.PointLight(0x9feaff, 6, 12, 2); pl2.position.set(HALL.x, y0 + 3, HALL.z); g.add(pl2);
 }
@@ -203,13 +247,7 @@ function buildPlaza() {
   const dg = new THREE.CircleGeometry(R, 72, 0, TAU); dg.rotateX(-Math.PI / 2); const p = dg.attributes.position;
   for (let i = 0; i < p.count; i++) { const x = p.getX(i) + PLAZA.x, z = p.getZ(i) + PLAZA.z; p.setY(i, Math.max(gy(x, z), y0 - .4) + .07); p.setX(i, x); p.setZ(i, z); }
   dg.computeVertexNormals(); wuv(dg, 2.4);
-  const pave = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .85, map: tex("ut_pavers", true), normalMap: tex("ut_pavers_n"), normalScale: new THREE.Vector2(1.2, 1.2) });
-  pave.onBeforeCompile = sh => {   // 縁だけ細く光らせる（方眼はやめた）
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vW;").replace("#include <project_vertex>", "#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;");
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vW;")
-      .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
-{ float rr=length(vW.xz-vec2(${PLAZA.x.toFixed(1)},${PLAZA.z.toFixed(1)})); float edge=smoothstep(${(R - .25).toFixed(2)},${(R - .08).toFixed(2)},rr)*(1.-smoothstep(${(R - .06).toFixed(2)},${R.toFixed(2)},rr)); totalEmissiveRadiance+=vec3(.25,.7,.85)*edge*.5; }`);
-  };
+  const pave = pbr({ map: "ut_pavers", n: "ut_pavers_n", arm: "ut_pavers_arm", color: 0xffffff, roughness: 1, ns: 1.2, k: .3 });
   const disc = new THREE.Mesh(dg, pave); disc.receiveShadow = true; root.add(disc);
   // 浮かぶ町（測った記録の見え方）：広場の中心に置いた一台の走査器から、壁と屋根と地面に当たった点だけが残る。
   // 点は走査の行（高さ 0.14m ごと）に並び、走査器に背を向けた面と、建物の陰には残らない。色は高さ（点群の表示の慣例：青→緑→黄→赤）
@@ -255,20 +293,16 @@ function buildPlaza() {
 /* ---------- 4. 実際の町への門 */
 function buildGates() {
   const fr = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), metal, GATES.length * 3), m = new THREE.Matrix4(), q = new THREE.Quaternion(), V = (x, y, z) => new THREE.Vector3(x, y, z);
-  const L = []; let k = 0;
+  let k = 0;
   GATES.forEach(G => {
     const y0 = gy(G.x, G.z), W = 1.7, H = 2.6; G.y = y0;
     for (const sx of [-1, 1]) { const gb = gy(G.x + sx * W / 2, G.z) - .5, top = y0 + H; m.compose(V(G.x + sx * W / 2, (gb + top) / 2, G.z), q, V(.12, top - gb, .18)); fr.setMatrixAt(k++, m); }
     m.compose(V(G.x, y0 + H + .06, G.z), q, V(W + .5, .12, .22)); fr.setMatrixAt(k++, m);
-    // 内側の光の枠（線）と、くぐる面の走査線
-    const x0 = G.x - W / 2 + .1, x1 = G.x + W / 2 - .1, ya = y0 + .02, yb = y0 + H - .08;
-    L.push(x0, ya, G.z, x0, yb, G.z, x1, ya, G.z, x1, yb, G.z, x0, yb, G.z, x1, yb, G.z);
-    for (let s = 1; s < 12; s++) { const yy = ya + (yb - ya) * s / 12; L.push(x0, yy, G.z, x1, yy, G.z); }
-    // 足もとの輪（近づく範囲の目安）
-    for (let i = 0; i < 48; i++) { const a0 = i / 48 * TAU, a1 = (i + 1) / 48 * TAU, r = .9; L.push(G.x + Math.cos(a0) * r, gy(G.x + Math.cos(a0) * r, G.z + Math.sin(a0) * r) + .08, G.z + Math.sin(a0) * r, G.x + Math.cos(a1) * r, gy(G.x + Math.cos(a1) * r, G.z + Math.sin(a1) * r) + .08, G.z + Math.sin(a1) * r); }
+    // 光の枠・走査線・足もとの光の輪は飾りなので外した（2026-11-30 本人「光の点は不要です」）
   });
   fr.castShadow = true; root.add(fr);
-  const lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.Float32BufferAttribute(L, 3)); const gl = new THREE.LineSegments(lg, glow(WARM, .55)); root.add(gl); API._gateLines = gl;
+  // 門の下に、ヘアラインの金属の敷居（地面に半分埋める）
+  const sill = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), brushedD, GATES.length); GATES.forEach((G, i) => { m.compose(V(G.x, G.y - .03, G.z), q, V(1.9, .14, .34)); sill.setMatrixAt(i, m); }); sill.receiveShadow = true; root.add(sill);
 }
 
 /* ---------- 名前の札（3D から写した文字。板なし・影だけ） */
@@ -339,7 +373,7 @@ function build() {
       addTag(`点群の広場<small>${API.devices[2].d}</small>`, PLAZA.x, gy(PLAZA.x, PLAZA.z) + 4.6, PLAZA.z, 36);
       addTag(`模式・PLATEAU にならう`, PLAZA.x + 5, gy(PLAZA.x, PLAZA.z) + .9, PLAZA.z + .45, 16, "n");
       GATES.forEach(G => addTag(`${G.label}<small>${G.sub}</small>`, G.x, G.y + 3.1, G.z, 18, "g"));
-      buildColliders(); watchKeepClear();
+      buildColliders(); watchKeepClear(); envFallback(); setTimeout(envFallback, 5000);
       API.ready = true; API.buildMs = Math.round(performance.now() - t0);
     }];
   let i = 0; (function next() { const a = performance.now(); while (i < steps.length && performance.now() - a < 12) steps[i++](); if (i < steps.length) setTimeout(next, 0); })();
@@ -352,8 +386,8 @@ let last = performance.now(), now = 0;
   requestAnimationFrame(loop); const t = performance.now(), dt = Math.min(.05, (t - last) / 1000); last = t; now += dt; PU.uNow.value = now;
   if (!API.ready) return;
   lidarStep(dt, now);
-  if (!RM) { const s = API._sweep; if (s) { const k = (now * .18) % 1; s.position.y = API._sweepY + k * 1.4; s.material.opacity = .1 * (1 - k); }
+  if (!RM) {
     if (API._plaza) { API._plaza.lines.material.opacity = .24 + Math.sin(now * .9) * .04; }
-    if (API._gateLines) API._gateLines.material.opacity = .45 + Math.sin(now * 2) * .15; }
+  }
   tagStep();
 })();
