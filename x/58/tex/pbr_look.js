@@ -22,6 +22,21 @@ function avgOf(t) {
   try { const c = document.createElement("canvas"); c.width = c.height = 8; const x = c.getContext("2d"); x.drawImage(t.image, 0, 0, 8, 8); const d = x.getImageData(0, 0, 8, 8).data; let r = 0, g = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; } const n = d.length / 4 * 255, s = v => Math.pow(v / n, 2.2); return new THREE.Vector3(s(r), s(g), s(b)); } catch (e) { return new THREE.Vector3(.5, .5, .5); }
 }
 
+
+const BGK = .62;
+/* 地平の少し上（仰角 2〜8°）の平均を、three の ACESFilmic と同じ式で表示の色（sRGB）に。霧は表示の色の上で混ぜるので、この値をそのまま霧の色に入れる */
+function horizon(hdr, expo) {
+  const im = hdr.image, W = im.width, H = im.height, d = im.data, half = d instanceof Uint16Array, f = half ? THREE.DataUtils.fromHalfFloat : v => v;
+  const ch = d.length / (W * H); let r = 0, g = 0, b = 0, n = 0;
+  for (let j = Math.floor(H * .455); j < Math.floor(H * .49); j++) for (let i = 0; i < W; i += 4) { const k = (j * W + i) * ch; r += f(d[k]); g += f(d[k + 1]); b += f(d[k + 2]); n++; }
+  let c = [r / n, g / n, b / n].map(v => v * expo / .6);
+  const mul = (m, v) => [m[0] * v[0] + m[1] * v[1] + m[2] * v[2], m[3] * v[0] + m[4] * v[1] + m[5] * v[2], m[6] * v[0] + m[7] * v[1] + m[8] * v[2]];
+  c = mul([.59719, .35458, .04823, .07600, .90834, .01566, .02840, .13383, .83777], c);
+  c = c.map(v => (v * (v + .0245786) - .000090537) / (v * (.983729 * v + .4329510) + .238081));
+  c = mul([1.60475, -.53108, -.07367, -.10208, 1.10813, -.00605, -.00327, -.07276, 1.07602], c);
+  return c.map(v => { v = Math.min(1, Math.max(0, v)); return v <= .0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - .055; });
+}
+
 const GLSL = `
 uniform sampler2D tA_, tN_, tR_; uniform vec3 avg_; uniform float sc_, ns_;
 varying vec3 vTW_; varying vec3 vTN_;
@@ -79,8 +94,12 @@ export async function apply(Q) {
   const pm = new THREE.PMREMGenerator(R);
   new RGBELoader().load(base + "pbr_sky_1k.hdr", hdr => {
     hdr.mapping = THREE.EquirectangularReflectionMapping;
-    const env = pm.fromEquirectangular(hdr).texture; hdr.dispose(); pm.dispose();
+    const env = pm.fromEquirectangular(hdr).texture; pm.dispose();
     S.environment = env; if ("environmentIntensity" in S) S.environmentIntensity = .55;
+    /* 2026-11-30 r11：空を平らな色でなく HDRI のまま背景に。霞の色は地平の HDRI の色（トーンマップ後）にそろえ、両島で同じ空・同じ霞 */
+    S.background = hdr; S.backgroundIntensity = BGK; if ("backgroundRotation" in S) S.backgroundRotation.set(0, 0, 0);
+    try { const hz = horizon(hdr, R.toneMappingExposure * BGK); if (S.fog) S.fog.color.setRGB(hz[0], hz[1], hz[2], THREE.LinearSRGBColorSpace); Q.hazeSRGB = hz; } catch (e) {}
+    if (Q.WU) { Q.WU.envT.value = hdr; Q.WU.envK.value = BGK; }
     S.traverse(o => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; ms.forEach(m => { if (m.isMeshStandardMaterial && m.envMapIntensity !== undefined && !m.userData.envSet) { m.userData.envSet = 1; m.envMapIntensity = m.metalness > .5 ? 1 : .6; } }); });
     window.__pbr = Object.assign(window.__pbr || {}, { env: performance.now() - t0 });
   });

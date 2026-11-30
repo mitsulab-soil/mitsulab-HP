@@ -50,7 +50,7 @@ setTimeout(() => {
   if (Q.MAT) { use("bark_willow_02.webp", .7, [Q.MAT.trunk, Q.MAT.wood], [1, 2]); use("rock_face_03.webp", .6, [Q.MAT.stone, Q.MAT.stoneD], [1, 1]); }
 }, 400);
 
-/* ---- 現島の基準点（2026-11-30 本人「点群は道具を使って表示できる仕様にして」＝ふだんは点群・方眼・走査の輪を出さない。「記録の目」を選んだときだけ） */
+/* ---- 現島の基準点（2026-11-30 本人「点群は道具を使って表示できる仕様にして」＝ふだんは点群・方眼・走査の輪を出さない。「Qualia/scan」を選んだときだけ） */
 const RC = { x: 29 + DX, z: -2 };
 const scan = new THREE.Mesh(new THREE.RingGeometry(.96, 1, 96), new THREE.MeshBasicMaterial({ color: 0x9feaff, transparent: true, opacity: .5, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
 scan.rotation.x = -Math.PI / 2; scan.position.set(RC.x, SEA + 3.2, RC.z); scan.visible = false; S.add(scan);
@@ -75,7 +75,27 @@ const ferry = new THREE.Group();
   const band = new THREE.Mesh(new THREE.BoxGeometry(2.42, .14, 5.22), new THREE.MeshStandardMaterial({ color: 0x2f5a66, roughness: .5 })); band.position.y = .05; ferry.add(band);
   const cab = new THREE.Mesh(new THREE.BoxGeometry(1.8, .9, 1.8), new THREE.MeshStandardMaterial({ color: 0xf4f0e6, roughness: .5 })); cab.position.set(0, 1.05, -1.1); ferry.add(cab);
   const win = new THREE.Mesh(new THREE.BoxGeometry(1.82, .3, 1.82), new THREE.MeshStandardMaterial({ color: 0x24333a, roughness: .2, metalness: .4 })); win.position.set(0, 1.2, -1.1); ferry.add(win);
+  /* 舳先・手すり（2026-11-30 r11：渡るあいだ、船に乗っているのが見えるように） */
+  const hm = new THREE.MeshStandardMaterial({ color: 0xe9e3d4, roughness: .55 }), rm = new THREE.MeshStandardMaterial({ color: 0x8b9497, roughness: .4, metalness: .6 });
+  const bowG = new THREE.CylinderGeometry(.01, 1.2, 1.6, 3, 1); bowG.rotateX(Math.PI / 2); bowG.rotateZ(Math.PI); bowG.scale(1, .58, 1);
+  const bow = new THREE.Mesh(bowG, hm); bow.position.set(0, .25, 3.35); ferry.add(bow);
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(2.2, .04, 5), new THREE.MeshStandardMaterial({ color: 0x9a8466, roughness: .8 })); deck.position.y = .61; ferry.add(deck);
+  for (const sx of [-1.12, 1.12]) { const r1 = new THREE.Mesh(new THREE.BoxGeometry(.05, .05, 5.6), rm); r1.position.set(sx, 1.05, .2); ferry.add(r1);
+    for (let k = -2.4; k <= 2.8; k += .8) { const p = new THREE.Mesh(new THREE.BoxGeometry(.04, .45, .04), rm); p.position.set(sx, .83, k); ferry.add(p); } }
+  for (const sx of [-1, 1]) { const r2 = new THREE.Mesh(new THREE.BoxGeometry(.05, .05, 1.45), rm); r2.position.set(sx * .52, 1.05, 3.55); r2.rotation.y = -sx * .66; ferry.add(r2); }
   ferry.traverse(o => { if (o.isMesh) o.castShadow = true });
+  /* 引き波（船尾から V 字に開く泡の筋）と舳先のしぶき：面と式で描く（光の点は使わない）。渡るあいだだけ */
+  const wakeU = { uT: { value: 0 }, uA: { value: 0 } };
+  const wakeM = new THREE.ShaderMaterial({ uniforms: wakeU, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    vertexShader: `varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader: `varying vec2 vU;uniform float uT,uA;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+    void main(){float y=vU.y,x=abs(vU.x-.5)*2.;float edge=smoothstep(.5,.92,x)*smoothstep(1.,.9,x);float mid=smoothstep(.35,0.,x)*(1.-y)*.9;float fo=n(vec2(vU.x*18.,y*26.+uT*3.))*.6+n(vec2(vU.x*40.,y*60.+uT*5.))*.4;float a=(edge*.9+mid)*smoothstep(.45,.75,fo)*(1.-y)*uA;gl_FragColor=vec4(vec3(.94,.97,.97),a*.85);}` });
+  const wg = new THREE.BufferGeometry(); { const P = [], U = [], I = [], NY = 24; for (let j = 0; j <= NY; j++) { const t = j / NY, w = .25 + t * 8, zz = 3.6 - t * 20; for (let i = 0; i <= 1; i++) { P.push((i - .5) * 2 * w, .02, zz); U.push(i, t); } if (j) { const b = (j - 1) * 2; I.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); } } wg.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); wg.setAttribute("uv", new THREE.Float32BufferAttribute(U, 2)); wg.setIndex(I); }
+  const wake = new THREE.Mesh(wg, wakeM); wake.renderOrder = 2; ferry.add(wake);
+  const sprayM = wakeM.clone(); sprayM.uniforms = wakeU; sprayM.fragmentShader = `varying vec2 vU;uniform float uT,uA;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+    void main(){float fo=n(vec2(vU.x*14.+uT*.7,vU.y*9.-uT*6.));float a=smoothstep(.42,.8,fo)*sin(vU.y*3.1416)*smoothstep(0.,.25,vU.x)*smoothstep(1.,.6,vU.x)*uA;gl_FragColor=vec4(vec3(.96,.98,1.),min(1.,a*1.3));}`;
+  const spray = []; for (const sx of [-1, 1]) { const sg = new THREE.PlaneGeometry(2.2, .9, 1, 1); sg.translate(1.1, .45, 0); const m = new THREE.Mesh(sg, sprayM); m.position.set(sx * .3, .2, 3.5); m.rotation.y = sx > 0 ? -Math.PI / 2 + .55 : Math.PI / 2 - .55; m.rotation.z = sx * .0; ferry.add(m); spray.push(m); }
+  ferry.userData.fx = { wakeU, wake, spray }; wake.visible = false; spray.forEach(m => m.visible = false);
   S.add(ferry);
 }
 let ferryAt = 0; // 0＝夢島の船着場、1＝現島
@@ -198,7 +218,7 @@ function stepAoi(dt, t, fx, fz) {
 
 /* ---- 道具はいつも手元に（画面の下の帯。選ぶとその場で働く。はじまりの森の道具と同じ部品を読む） */
 /* 帯の並び：PC は一列（なし・感覚・意味づけ・記録）。スマホは二段（上＝感覚の四つ、下＝なし・意味づけ・記録）で、隠れた横スクロールを作らない */
-const TOOLS = [["a", [["none", "なし"]]], ["p", [["#", "感覚"], ["sight-bee", "ミツバチ"], ["sight-papilio", "アゲハ"], ["hear-bat", "コウモリ"], ["magnet-field", "地磁気"]]], ["m", [["#", "意味づけ"], ["m-frame", "切り分け直す"], ["#", "記録"], ["record", "記録の目"]]]];
+const TOOLS = [["a", [["none", "なし"]]], ["p", [["#", "感覚"], ["sight-bee", "ミツバチ"], ["sight-papilio", "アゲハ"], ["hear-bat", "コウモリ"], ["magnet-field", "地磁気"]]], ["m", [["#", "意味づけ"], ["m-frame", "切り分け直す"], ["#", "記録"], ["record", "scan"]]]];
 const strip = Object.assign(document.createElement("nav"), { id: "wTools" }); strip.setAttribute("aria-label", "道具");
 css.textContent += `#wTools{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 30px);z-index:31;display:none;align-items:center;gap:4px;max-width:calc(100vw - 120px);flex-wrap:nowrap}body.walk #wTools{display:flex}#wTools .r{display:flex;align-items:center;gap:4px}#wTools button{flex:0 0 auto;min-height:44px;min-width:44px;padding:0 10px;border:0;border-bottom:1px solid transparent;background:none;color:#efe9dc;font:600 13px "Shippori Mincho",serif;text-shadow:0 1px 3px #000,0 0 10px rgba(0,10,14,.95);cursor:pointer;white-space:nowrap}#wTools button[aria-pressed=true]{color:#ffe2a8;border-bottom-color:#ffe2a8}#wTools .g{flex:0 0 auto;align-self:center;margin:0 0 0 12px;color:#bfeef6;font:500 10.5px "Shippori Mincho",serif;letter-spacing:.14em;text-shadow:0 1px 3px #000,0 0 8px rgba(0,10,14,.95);white-space:nowrap}body.walk .qlm{bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}
 @media (max-width:767px){body.walk #qlKeep{top:calc(env(safe-area-inset-top,0px) + 168px)!important}#wTools{left:4px;right:66px;transform:none;max-width:none;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);flex-wrap:wrap;gap:0 2px;justify-content:flex-start}#wTools .r{gap:0}#wTools .r.p{order:0;flex:0 0 100%}#wTools .r.a{order:1}#wTools .r.m{order:2}#wTools button{font-size:12.5px;padding:0 7px}#wTools .g{margin-left:6px;margin-right:1px;font-size:10px;letter-spacing:.04em}body.walk #wCard{bottom:calc(env(safe-area-inset-bottom,0px) + 108px)}body.walk .qlm{bottom:calc(env(safe-area-inset-bottom,0px) + 108px)}}body.walk.wcard .qlm{opacity:0!important;pointer-events:none!important;transition:opacity .3s}`;
@@ -222,15 +242,19 @@ TOOLS.forEach(([grp, items]) => {
 });
 document.body.appendChild(strip);
 
-/* ---- 記録の目（点群）：選んだときだけ、まわりを測った点の集まり（LiDAR の点群の模式）で見せる。
+addEventListener("qlens-noflower", ev => { if (!W.on) return; const d = ev.detail || {};
+  if (d.d != null && d.d < 120 && !right(W.x, W.z) && right(d.x, d.z) === false) { const rel = dA(Math.atan2(-(d.x - W.x), -(d.z - W.z)), W.yaw), k = (Math.round(-rel / (Math.PI / 4)) % 8 + 8) % 8, dir = ["前", "右前", "右", "右うしろ", "うしろ", "左うしろ", "左", "左前"][k];
+    aoiSay(`いちばん近い花は、${dir}へ約 ${Math.max(1, Math.round(d.d))} m。花のある所で、使ってみて。`, 7000); }
+  else aoiSay("花のある所で、使ってみて。", 5000); });
+/* ---- Qualia/scan（点群）：選んだときだけ、まわりを測った点の集まり（LiDAR の点群の模式）で見せる。
    点は、地形（HN）と、近くの木・家・装置の実際の面から、面積に比例して拾う。色は高さ（LiDAR の表示の慣わし：低い青 → 緑 → 黄 → 高い赤）。
    PC は半径 40 m・3 万点まで、スマホは 25 m・1.2 万点まで。少しずつ組む（1 こまで数 ms まで）。現島では計測塔から、夢島では自分から走査の輪が広がる。 */
 const REC = { on: false, f: 0, R: MOB ? 25 : 40, MAX: MOB ? 12000 : 30000, job: null, cx: 1e9, cz: 1e9, sw: 0, pulse: 0, o: new THREE.Vector3() };
 const recMat = new THREE.ShaderMaterial({
-  uniforms: { uO: { value: REC.o }, uR: { value: 0 }, uP: { value: -10 }, uA: { value: 0 }, uS: { value: (MOB ? 2.6 : 2.6) * Math.min(2, R.getPixelRatio()) } },
-  vertexShader: `attribute vec3 aCol;varying vec3 vC;varying float vA;uniform vec3 uO;uniform float uR,uP,uS;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);mv.xyz-=normalize(mv.xyz)*.08;gl_Position=projectionMatrix*mv;float d=distance(position.xz,uO.xz);vA=step(d,uR);float fr=smoothstep(2.2,0.,abs(d-uP));vC=aCol*(.95+fr*1.3)+vec3(.55,.75,.8)*fr*.35;gl_PointSize=clamp(uS*9./max(.5,-mv.z),1.9,uS*2.4);}`,
-  fragmentShader: `varying vec3 vC;varying float vA;uniform float uA;void main(){if(vA<.5)discard;vec2 c=gl_PointCoord-.5;float r=dot(c,c);if(r>.25)discard;gl_FragColor=vec4(vC*(1.-r*1.6),uA);}`,
-  transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false });
+  uniforms: { uO: { value: REC.o }, uR: { value: 0 }, uP: { value: -10 }, uA: { value: 0 }, uS: { value: (MOB ? 3.1 : 2.7) * Math.min(2, R.getPixelRatio()) } },
+  vertexShader: `attribute vec3 aCol;varying vec3 vC;varying float vA;uniform vec3 uO;uniform float uR,uP,uS;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);mv.xyz-=normalize(mv.xyz)*.3;gl_Position=projectionMatrix*mv;float d=distance(position.xz,uO.xz);vA=step(d,uR);float fr=smoothstep(2.2,0.,abs(d-uP));vC=aCol*(.95+fr*1.3)+vec3(.55,.75,.8)*fr*.35;gl_PointSize=clamp(uS*11./max(.5,-mv.z),uS*.95,uS*3.2);}`,
+  fragmentShader: `varying vec3 vC;varying float vA;uniform float uA;void main(){if(vA<.5)discard;vec2 c=gl_PointCoord-.5;float r=dot(c,c);if(r>.25)discard;gl_FragColor=vec4(vC*(1.-r*1.2),uA);}`,
+  transparent: true, depthWrite: true, depthTest: true, blending: THREE.NormalBlending, toneMapped: false, fog: false });   /* 2026-11-30 r11：奥行きで隠れる（透けない）点にして、立体に読めるように */
 function recBuf() { const g = new THREE.BufferGeometry(), p = new THREE.BufferAttribute(new Float32Array(REC.MAX * 3), 3), c = new THREE.BufferAttribute(new Float32Array(REC.MAX * 3), 3); p.setUsage(THREE.DynamicDrawUsage); c.setUsage(THREE.DynamicDrawUsage); g.setAttribute("position", p); g.setAttribute("aCol", c); g.setDrawRange(0, 0); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6); const o = new THREE.Points(g, recMat); o.frustumCulled = false; o.visible = false; o.renderOrder = 5; o.userData.rec = 1; S.add(o); return { o, g, p, c, n: 0 }; }
 const RB = [recBuf(), recBuf()]; let rbFront = 0;
 /* 高さの色（低 → 高）：青・水色・緑・黄・赤 */
@@ -290,16 +314,25 @@ function* recJob(B, cx, cz) {
   const Rr = REC.R, MAX = REC.MAX, y0 = HN(cx, cz) - 2.5, span = 15, pp = B.p.array, cc = B.c.array; B.n = 0;
   const add = (x, y, z) => { if (B.n >= MAX) return false; const i = B.n * 3; pp[i] = x; pp[i + 1] = y; pp[i + 2] = z; hcol((y - y0) / span, _col); const j = .86 + Math.random() * .14; cc[i] = _col[0] * j; cc[i + 1] = _col[1] * j; cc[i + 2] = _col[2] * j; B.n++; return true; };
   /* 1. 地面：測る人の近くほど密に（LiDAR の点は、距離が開くほど疎になる）。海の面は返りが弱いので拾わない */
-  const tb = Math.floor(MAX * .3); let tries = 0;
-  for (let q = 0; q < tb && tries < tb * 3; tries++) { const a = Math.random() * Math.PI * 2, r = .6 + (Rr - .6) * Math.pow(Math.random(), 1.35), px = cx + Math.cos(a) * r, pz = cz + Math.sin(a) * r, y = HN(px, pz); if (y < SEA + .05) continue; add(px, y + .02, pz); q++; if ((q & 511) === 511) yield; }
+  /* 地面は方眼（地形に沿う）。近くは細かく、遠くは粗く＝LiDAR の走査線のように読める */
+  { const tb = Math.floor(MAX * .36); let q = 0; const s0 = Math.sqrt(Math.PI * Rr * Rr / tb) * .62;
+    for (let ring = 0; q < tb; ring++) { const r0 = ring * s0 * .9 + .5; if (r0 > Rr) break; const sp = s0 * (.55 + .9 * r0 / Rr), n = Math.max(6, Math.round(Math.PI * 2 * r0 / sp)), off = ring * .37;
+      for (let i = 0; i < n && q < tb; i++) { const a = (i + off) / n * Math.PI * 2, px = cx + Math.cos(a) * r0, pz = cz + Math.sin(a) * r0, y = HN(px, pz); if (y < SEA + .05) continue; add(px, y + .03, pz); q++; }
+      yield; } }
+  /* 1b. 幹：当たりの円（木の幹）ごとに、円柱の面を縦横の目で拾う（近い木から）。幹が点の柱として読めるように */
+  { const CO = [window.__yume && window.__yume.colliders, window.__utsutsu && window.__utsutsu.colliders].flatMap(a => Array.isArray(a) ? a : []).filter(c => c && c.r > .08 && c.r < 1.2 && Math.hypot(c.x - cx, c.z - cz) < Rr).sort((p, q) => Math.hypot(p.x - cx, p.z - cz) - Math.hypot(q.x - cx, q.z - cz));
+    const tb = Math.floor(MAX * .12); let q = 0;
+    for (const c of CO) { if (q >= tb) break; const g = HN(c.x, c.z), d = Math.hypot(c.x - cx, c.z - cz), nA = d < Rr * .4 ? 10 : 7, dh = d < Rr * .4 ? .22 : .34, rr = c.r * .9 + .03;
+      for (let h = .1; h < 3.6 && q < tb; h += dh) { const tw = h * 1.7; for (let i = 0; i < nA; i++) { const a = i / nA * Math.PI * 2 + tw; if (add(c.x + Math.cos(a) * rr, g + h, c.z + Math.sin(a) * rr)) q++; } }
+      if ((q & 63) < 12) yield; } }
   /* 2. 木・家・装置・桟橋・船：実際の面から拾う */
   const L0 = recTargets(cx, cz, Rr); yield;
   for (const t of L0) if (t.local) { yield* localTable(t.o, cx, cz, Rr, t); yield; }
   const L = L0.filter(t => t.T && t.T.nt && t.area > 0);
   /* 配分：形（まとまり）ごとに、半径の中の面積の 0.6 乗で分ける。面積そのままだと葉や草の面が点をほとんど取ってしまうため（幹・壁・装置にも点が残る）。1 m² あたりの上限つき。
      一つのまとまりの中では、近い物から面積に比例して拾う */
-  let ws = 0; L.forEach(t => { t.w = Math.pow(Math.max(t.area, .01), .6); ws += t.w; }); if (!ws) return;
-  const left = MAX - B.n, cap = MOB ? 14 : 20, v = new THREE.Vector3();
+  let ws = 0; L.forEach(t => { t.w = Math.pow(Math.max(t.area, .01), .6) * (t.local ? 4 : t.o.geometry.attributes.position.count <= 8 ? .6 : 1); ws += t.w; });   /* まとめた形（森の幹と枝・町の家）は重く、葉の板は軽く配る */ if (!ws) return;
+  const left = MAX - B.n, cap = MOB ? 30 : 40, v = new THREE.Vector3();
   L.sort((p, q) => q.w - p.w);
   for (const t of L) {
     const kt = Math.min(left * t.w / ws, t.area * cap), each = t.area / t.mats.length;
@@ -312,23 +345,58 @@ function* recJob(B, cx, cz) {
     }
   }
 }
-/* 暗くする：描く直前だけ、露出・背景・霧の色を落とし、描いたあとに戻す（ほかの担当の色の処理を壊さない） */
-const DARK = new THREE.Color(0x020507), _bg = new THREE.Color(), _fg = new THREE.Color(); let _ex = 1, _sv = 0;
-const pBR = S.onBeforeRender, pAR = S.onAfterRender;
-S.onBeforeRender = function () { pBR && pBR.apply(this, arguments); _sv = 0; if (REC.f < .002) return; _sv = 1; const f = REC.f; _ex = R.toneMappingExposure; R.toneMappingExposure = _ex * (1 - .93 * f); if (S.background && S.background.isColor) { _bg.copy(S.background); S.background.lerp(DARK, f); } if (S.fog) { _fg.copy(S.fog.color); S.fog.color.lerp(DARK, f); } };
-S.onAfterRender = function () { pAR && pAR.apply(this, arguments); if (!_sv) return; R.toneMappingExposure = _ex; if (S.background && S.background.isColor) S.background.copy(_bg); if (S.fog) S.fog.color.copy(_fg); _sv = 0; };
+/* 景色を沈める（2026-11-30 r11）：描いた景色の上に、灰青の薄い幕を一枚（画面いっぱいの面・奥行きは書かない）。点はそのあとに奥行きつきで描く。
+   真っ暗にはしない（景色は灰色がかって見え、点が前に出る） */
+const dimM = new THREE.ShaderMaterial({ uniforms: { uA: { value: 0 } }, vertexShader: `void main(){gl_Position=vec4(position.xy,0.,1.);}`, fragmentShader: `uniform float uA;void main(){gl_FragColor=vec4(.018,.024,.03,uA);}`, side: THREE.DoubleSide, transparent: true, depthTest: false, depthWrite: false, toneMapped: false, fog: false });
+const dim = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), dimM); dim.frustumCulled = false; dim.renderOrder = 4; dim.visible = false; dim.userData.rec = 1; S.add(dim);
+/* 測った点（2026-11-30 r11 の P1）：小さな奥行きの画（PC 208 列・スマホ 74 列の格子）を一枚描き、その格子の目ごとに、いちばん手前の面の位置へ点を置く。
+   走査線（横の列）として並ぶので、LiDAR の読み取りのように見え、幹・樹冠・家の壁・地面に必ず乗り、手前の物が奥を隠す。色は高さ（低い青 → 高い赤）。
+   点は PC 約 2.7 万・スマホ約 1.2 万。描くのは「Qualia/scan」のときだけ */
+const SSP = (() => {
+  const NX = MOB ? 74 : 208; let NY = 0, rt = null, pts = null;
+  const U = { uD: { value: null }, uPI: { value: new THREE.Matrix4() }, uCW: { value: new THREE.Matrix4() }, uY0: { value: 0 }, uMax: { value: REC.R }, uO: REC.o === undefined ? { value: new THREE.Vector3() } : { value: REC.o }, uR: { value: 0 }, uP: { value: -10 }, uA: { value: 0 }, uS: { value: (MOB ? 3.4 : 2.8) * Math.min(2, R.getPixelRatio()) } };
+  const mat = new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, depthTest: true, toneMapped: false, fog: false,
+    vertexShader: `attribute vec2 aUV;uniform sampler2D uD;uniform mat4 uPI,uCW;uniform float uY0,uMax,uR,uP,uS;uniform vec3 uO;varying vec3 vC;varying float vK;
+vec3 ramp(float t){t=clamp(t,0.,1.);vec3 a=vec3(.16,.28,1.),b=vec3(.1,.8,1.),c=vec3(.2,1.,.45),d=vec3(1.,.9,.15),e=vec3(1.,.28,.12);return t<.25?mix(a,b,t*4.):t<.5?mix(b,c,(t-.25)*4.):t<.75?mix(c,d,(t-.5)*4.):mix(d,e,(t-.75)*4.);}
+void main(){float d=texture2D(uD,aUV).x;vK=0.;gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;if(d>=.99999)return;
+vec4 v=uPI*vec4(aUV*2.-1.,d*2.-1.,1.);v/=v.w;float z=-v.z;if(z>uMax)return;vec3 w=(uCW*v).xyz;float r=distance(w.xz,uO.xz);if(r>uR)return;
+float q=.12+z*.009;vec3 ws=floor(w/q+.5)*q;
+float fr=smoothstep(2.2,0.,abs(r-uP));float sh=1.-smoothstep(4.,uMax,z)*.45;vC=ramp((ws.y-uY0)/15.)*sh*(.9+fr*1.2)+vec3(.5,.7,.8)*fr*.3;vK=1.-smoothstep(uMax*.75,uMax,z);
+vec4 vv=viewMatrix*vec4(ws,1.);vv.xyz-=normalize(vv.xyz)*min(.25,z*.02);gl_Position=projectionMatrix*vv;gl_PointSize=clamp(uS*7./max(.6,z),uS*.85,uS*2.);}`,
+    fragmentShader: `uniform float uA;varying vec3 vC;varying float vK;void main(){if(vK<=0.)discard;vec2 c=gl_PointCoord-.5;float r=dot(c,c);if(r>.25)discard;gl_FragColor=vec4(vC*(1.-r*1.1),uA*vK);}` });
+  function build() {
+    const ny = Math.max(40, Math.round(NX * innerHeight / Math.max(1, innerWidth))); if (ny === NY && pts) return; NY = ny;
+    if (rt) rt.dispose(); rt = new THREE.WebGLRenderTarget(NX, NY, { depthBuffer: true, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+    rt.depthTexture = new THREE.DepthTexture(NX, NY); rt.depthTexture.type = THREE.UnsignedIntType; rt.depthTexture.minFilter = rt.depthTexture.magFilter = THREE.NearestFilter;
+    const a = new Float32Array(NX * NY * 2); let k = 0; for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { a[k++] = (i + .5 + ((j & 1) ? .25 : -.25)) / NX; a[k++] = (j + .5) / NY; }
+    const g = new THREE.BufferGeometry(); g.setAttribute("aUV", new THREE.BufferAttribute(a, 2)); g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(NX * NY * 3), 3));
+    if (pts) { pts.geometry.dispose(); pts.geometry = g; } else { pts = new THREE.Points(g, mat); pts.frustumCulled = false; pts.renderOrder = 5; pts.userData.rec = 1; pts.visible = false; S.add(pts); }
+    U.uD.value = rt.depthTexture;
+  }
+  const hide = []; let fc = 0;
+  return {
+    U, step(vis) {
+      if (!vis) { if (pts) pts.visible = false; return; }
+      build(); if ((fc++ & 1) && pts.visible) return;   /* 奥行きの画は 1 こまおき（点は描いたときの目の位置で世界へ戻すので、ずれない） */
+      cam.updateMatrixWorld(); U.uPI.value.copy(cam.projectionMatrixInverse); U.uCW.value.copy(cam.matrixWorld);
+      hide.length = 0; S.traverse(o => { if (o.userData.rec && o.visible) { hide.push(o); o.visible = false; } }); const sv = scan.visible; scan.visible = false; const ar = aoi.visible, av = AVroot && AVroot.visible; aoi.visible = false; if (AVroot) AVroot.visible = false;
+      const prev = R.getRenderTarget(); R.setRenderTarget(rt); R.render(S, cam); R.setRenderTarget(prev);
+      hide.forEach(o => o.visible = true); scan.visible = sv; aoi.visible = ar; if (AVroot) AVroot.visible = av; pts.visible = true;
+    }, count: () => NX * NY
+  };
+})();
 function recSet(on) {
   REC.on = !!on; if (on) { REC.cx = REC.cz = 1e9; REC.sw = 0; RB.forEach(b => { b.n = 0; b.g.setDrawRange(0, 0); }); REC.job = null; }
 }
 function recStep(dt) {
   REC.f += ((REC.on ? 1 : 0) - REC.f) * Math.min(1, dt * (REC.on ? 2.2 : 3.5)); if (REC.f < .002) REC.f = 0;
-  const vis = REC.f > 0; recMat.uniforms.uA.value = Math.min(1, REC.f * 1.15) * .95; RB.forEach((b, i) => b.o.visible = vis && (i === rbFront || false));
+  const vis = REC.f > 0; dim.visible = vis; dimM.uniforms.uA.value = .62 * REC.f; recMat.uniforms.uA.value = Math.min(1, REC.f * 1.15) * .95; RB.forEach(b => b.o.visible = false); SSP.U.uA.value = Math.min(1, REC.f * 1.15) * .95;
   scan.visible = vis && !RM;
   if (!REC.on && !REC.f) { REC.job = null; return; }
   if (REC.on) {
     /* 歩いて離れたら、うしろの箱に組み直してから入れかえる */
-    if (!REC.job && Math.hypot(W.x - REC.cx, W.z - REC.cz) > REC.R * (MOB ? .3 : .25)) { const first = REC.cx > 1e8; REC.cx = W.x; REC.cz = W.z; const back = first ? rbFront : 1 - rbFront; REC.jb = back; REC.job = recJob(RB[back], W.x, W.z); if (first) { REC.sw = 0; const onB = right(W.x, W.z), tw = window.__utsutsu && window.__utsutsu.devices && window.__utsutsu.devices[0]; if (onB && tw && isFinite(tw.x)) REC.o.set(tw.x, 0, tw.z); else REC.o.set(W.x, 0, W.z); } }
-    if (REC.job) { const t0 = performance.now(), lim = MOB ? 4 : 6; let done = false; while (performance.now() - t0 < lim) { if (REC.job.next().done) { done = true; break; } }
+    if (!REC.job && REC.cx > 1e8) { const first = REC.cx > 1e8; REC.cx = W.x; REC.cz = W.z; const back = first ? rbFront : 1 - rbFront; REC.jb = back; REC.job = recJob(RB[back], W.x, W.z); if (first) { REC.sw = 0; const onB = right(W.x, W.z), tw = window.__utsutsu && window.__utsutsu.devices && window.__utsutsu.devices[0]; if (onB && tw && isFinite(tw.x)) REC.o.set(tw.x, 0, tw.z); else REC.o.set(W.x, 0, W.z); } }
+    REC.job = null; if (REC.job) { const t0 = performance.now(), lim = MOB ? 4 : 6; let done = false; while (performance.now() - t0 < lim) { if (REC.job.next().done) { done = true; break; } }
       const B = RB[REC.jb]; B.p.needsUpdate = true; B.c.needsUpdate = true;
       if (REC.jb === rbFront) B.g.setDrawRange(0, B.n);
       if (done) { REC.job = null; if (REC.jb !== rbFront) { B.g.setDrawRange(0, B.n); RB[rbFront].g.setDrawRange(0, 0); rbFront = REC.jb; } } }
@@ -338,19 +406,24 @@ function recStep(dt) {
   REC.sw = Math.min(far, REC.sw + dt * far / (RM ? .01 : 2.4)); recMat.uniforms.uR.value = REC.sw;
   REC.pulse = RM ? -10 : (REC.sw < far ? REC.sw : (REC.pulse + dt * 14) % far);
   recMat.uniforms.uP.value = REC.pulse;
+  SSP.U.uR.value = REC.sw >= far - .01 ? 1e4 : REC.sw; SSP.U.uP.value = REC.pulse; SSP.U.uO.value.copy(REC.o); SSP.U.uY0.value = HN(W.x, W.z) - 2.5; SSP.U.uMax.value = REC.R; SSP.step(vis);
   if (scan.visible) { const r = Math.max(.5, REC.pulse); scan.position.set(REC.o.x, groundY(REC.o.x, REC.o.z) + .15, REC.o.z); scan.scale.set(r, r, 1); scan.material.opacity = .55 * REC.f * (1 - Math.min(1, REC.pulse / far) * .7); }
 }
 
 /* 上の冒険の行と碧の問い：木の重なる明るい景色の上でも読めるように、板は置かず、字の縁取りと影を濃くする（2026-11-30） */
 css.textContent += `@media (max-width:767px){#wHud{font-weight:700;color:#fff8ea;text-shadow:0 0 1px #000,0 0 2px #000,0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,8,12,.95),0 0 22px rgba(0,8,12,.8)}#wHud b{font-weight:700}body.walk #wSub{font-weight:700;color:#fff8ea;text-shadow:0 0 1px #000,0 0 2px #000,0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,8,12,.95),0 0 22px rgba(0,8,12,.8)}}`;
+/* 2026-11-30 r11：上の冒険の行は小さく一番上に、碧の言葉はその下に間をあけて（重ねない）。道具の帯の組の名（感覚・意味づけ・記録）は板なしで読める大きさと明るさに */
+css.textContent += `#wHud{top:calc(env(safe-area-inset-top,0px) + 12px);padding:4px 12px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#wHud i{margin-left:6px;font-size:11px}body.walk #wSub{top:calc(env(safe-area-inset-top,0px) + 50px)}
+#wTools .g{font-size:12px;font-weight:700;color:#d8f6fb;letter-spacing:.1em;text-shadow:0 0 1px #000,0 0 2px #000,0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,8,12,.95)}
+@media (max-width:767px){#wHud{top:calc(env(safe-area-inset-top,0px) + 58px);font-size:11.5px;max-width:calc(100vw - 32px)}body.walk #wSub{top:calc(env(safe-area-inset-top,0px) + 92px)}#wTools .g{font-size:11.5px;letter-spacing:.04em;margin-left:8px}}`;
 /* ---- 歩く */
 const W = { on: false, x: 0, z: 0, y: 0, yaw: 0, pitch: -.05, dest: null, crossing: null, armed: true, pending: null, near: null, keys: {} };
-window.__walk = W; W.piers = [pierA, pierB];
+window.__walk = W; W.piers = [pierA, pierB]; W.recCount = () => SSP.count();
 const fov0 = cam.fov, near0 = cam.near, fog0 = [S.fog.near, S.fog.far];
 function enter(at) {
   W.on = true; document.body.classList.add("walk"); ["bWalk", "bHome"].forEach(i => { const e = $(i); if (e) e.style.setProperty("display", "none", "important") }); me.visible = true;
   const s = at || { x: -8, z: 31, yaw: 0 };
-  asked.clear(); W.x = s.x; W.z = s.z; W.yaw = s.yaw ?? Math.PI; W.y = HN(W.x, W.z); W.dest = null; W.armed = !at || !at.back;
+  asked.clear(); W.x = s.x; W.z = s.z; W.yaw = s.yaw ?? Math.PI; W.keepYaw = s.yaw != null && !!s.back; W.y = HN(W.x, W.z); W.dest = null; W.armed = !at || !at.back;
   cam.near = .2; cam.fov = innerWidth / innerHeight < .8 ? 62 : 50; cam.updateProjectionMatrix();
   S.fog.near = 26; S.fog.far = MOB ? 120 : 150;
   requestAnimationFrame(() => setTimeout(loadAoi, 60));
@@ -464,8 +537,19 @@ function crossStep(dt) {
   const x = C.a.x + (C.b.x - C.a.x) * e, z = C.a.z + (C.b.z - C.a.z) * e + Math.sin(e * Math.PI) * 7;
   ferry.position.set(x, SEA + .15 + Math.sin(C.t * 1.3) * .06, z); ferry.rotation.y = Math.atan2(C.b.x - C.a.x, C.b.z - C.a.z) + (C.from ? Math.PI : 0) * 0;
   W.x = x; W.z = z; W.y = SEA + .9; const fw = Math.atan2(C.b.x - C.a.x, C.b.z - C.a.z); W.yaw += dA(fw + Math.PI, W.yaw) * Math.min(1, dt * 1.5);
-  const dg = C.from ? 1 - e : e; veil.style.opacity = (Math.sin(e * Math.PI) * .9 + dg * .15).toFixed(2);
-  if (k >= 1) { ferryAt = 1 - C.from; dockFerry(); const p = ferryAt ? pierB : pierA; W.x = p.x; W.z = p.z; W.crossing = null; veil.style.opacity = "0"; W.ferryArm = false; hudUpdate(); }
+  const dg = C.from ? 1 - e : e; veil.style.opacity = (Math.sin(e * Math.PI) * .25 + dg * .1).toFixed(2);
+  { const fx = ferry.userData.fx; fx.wakeU.uT.value = C.t; fx.wakeU.uA.value = Math.min(1, C.t / 1.2, (C.dur - C.t) / 1.2) * Math.min(1, .3 + Math.sin(e * Math.PI) * 1.2); fx.wake.visible = true; fx.spray.forEach(m => m.visible = true); }
+  if (!C.said && k > .42) { C.said = 1; aoiSay(C.from ? `${I1.n}が近づいてきた。風のにおいは、変わりましたか。` : `${I2.n}が近づいてきた。波の音は、どこから聞こえますか。`, 5000); }
+  if (k >= 1) { ferryAt = 1 - C.from; dockFerry(); ferry.userData.fx.wake.visible = false; ferry.userData.fx.spray.forEach(m => m.visible = false); const p = ferryAt ? pierB : pierA; W.x = p.x; W.z = p.z; W.crossing = null; veil.style.opacity = "0"; W.ferryArm = false; hudUpdate(); }
+}
+/* 着いた所・置かれた所で、いちばん遠くまで開けた向きを見る（壁や幹の目の前で始まらない）。2026-11-30 r11 */
+function bestYaw(x, z) {
+  const g0 = HN(x, z), N = 32; let best = W.yaw, bs = -1; const L = [];
+  for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2, fx = -Math.sin(a), fz = -Math.cos(a); let d = 0;
+    for (let t = .6; t <= 30; t += .6) { const px = x + fx * t, pz = z + fz * t; if (hitCol(px, pz, .15) || occupied(px, pz) || HN(px, pz) > g0 + 1.3 + t * .12) break; d = t; }
+    L.push(d); }
+  for (let i = 0; i < N; i++) { const sc = L[i] * 2 + L[(i + 1) % N] + L[(i + N - 1) % N]; if (sc > bs) { bs = sc; best = i / N * Math.PI * 2; } }
+  return best;
 }
 const dA = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 
@@ -513,7 +597,7 @@ function tagStep() {
 W.step = function (dt, t) {
   if (W.crossing) crossStep(dt);
   else {
-    if (W._px !== W.x || W._pz !== W.z) unstick(W._px === undefined || Math.hypot(W.x - W._px, W.z - W._pz) > SPEED * dt * 2 + .05);   /* 歩く速さで届かない動き＝瞬間移動・戻り */
+    if (W._px !== W.x || W._pz !== W.z) { const jump = W._px === undefined || Math.hypot(W.x - W._px, W.z - W._pz) > SPEED * dt * 2 + .05; unstick(jump); if (jump && !W.keepYaw && Math.hypot(W.x - (W._px ?? 1e9), W.z - (W._pz ?? 1e9)) > 3) { W.yaw = bestYaw(W.x, W.z); W.pitch = -.05; } W.keepYaw = false; }   /* 歩く速さで届かない動き＝瞬間移動・戻り */
     let mx = 0, mz = 0; const k = W.keys, f = (k.w || k.arrowup ? 1 : 0) - (k.s || k.arrowdown ? 1 : 0), sd = (k.d ? 1 : 0) - (k.a ? 1 : 0);
     if (k.arrowleft) W.yaw += dt * 1.6; if (k.arrowright) W.yaw -= dt * 1.6;
     const fx = -Math.sin(W.yaw), fz = -Math.cos(W.yaw);
@@ -557,6 +641,9 @@ W.step = function (dt, t) {
   const slope = Math.max(-.8, Math.min(.8, ((HN(W.x + fx2 * 5, W.z + fz2 * 5) || W.y) - W.y) / 5)); W.sl = (W.sl ?? slope) + (slope - (W.sl ?? slope)) * Math.min(1, dt * 1.2);
   const lookY = (W.y + 1.55 + W.pitch * 12) + W.sl * 12 * .55 + (cy - (W.y + up));
   cam.position.set(cx, cy, cz); cam.lookAt(W.x + fx2 * 12, lookY + (W.fo || 0), W.z + fz2 * 12);
+  if (W.crossing) { /* 船の上：船尾寄りの右舷から、舳先と手すり越しに向こうの島を見る（少し斜め） */
+    ferry.updateMatrixWorld(); const ph = innerWidth / innerHeight < .8; pv.set(ph ? .55 : .7, 1.72, ph ? -.6 : -.3).applyMatrix4(ferry.matrixWorld); cam.position.copy(pv);
+    pv.set(-.9, .35, 16).applyMatrix4(ferry.matrixWorld); cam.lookAt(pv); }
   /* 碧が横にいるときは頭から足まで画面に入れる（頭が上に切れたら見る高さを少し上げ、余裕があれば戻す） */
   { const ap = AV ? AV.pos : aoi.position, vis = AV ? AVroot.visible : aoi.visible; let want = 0;
     if (vis && !W.crossing && Math.hypot(ap.x - W.x, ap.z - W.z) < 8) { cam.updateMatrixWorld(); pv.set(ap.x, ap.y + 1.75, ap.z).project(cam); const hy = pv.y; pv.set(ap.x, ap.y, ap.z).project(cam); const fy = pv.y;
@@ -569,7 +656,7 @@ W.step = function (dt, t) {
   recStep(dt); W._px = W.x; W._pz = W.z;
   tagStep();
 };
-/* 地図の画では点群も走査の輪も出さない（2026-11-30 本人：点群は「記録の目」を選んだときだけ） */
+/* 地図の画では点群も走査の輪も出さない（2026-11-30 本人：点群は「Qualia/scan」を選んだときだけ） */
 
 /* 道具から戻ったら、同じ所から歩き続ける */
 try { const b = JSON.parse(sessionStorage.getItem("qw-walk") || "null"); if (b && Date.now() - b.t < 3600e3) enter({ x: b.x, z: b.z, yaw: b.yaw, back: 1 }); } catch (e) { }

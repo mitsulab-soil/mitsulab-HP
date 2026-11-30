@@ -71,7 +71,7 @@
       });
       LB = LB.filter(function (l) { return now - l.t0 < 1800; });
       x2.font = '600 13px "Shippori Mincho","Hiragino Mincho ProN",serif'; x2.textAlign = 'center'; x2.shadowColor = 'rgba(0,10,14,.95)'; x2.shadowBlur = 6;
-      LB.forEach(function (l) { var q = proj(l.x, l.y, l.z); if (!q || q[1] < 150) return; x2.fillStyle = 'rgba(255,233,189,' + (1 - (now - l.t0) / 1800).toFixed(3) + ')'; x2.fillText('約 ' + Math.max(1, Math.round(l.d)) + ' m', q[0], q[1]); });
+      LB.forEach(function (l) { var q = proj(l.x, l.y, l.z); if (!q || q[1] < 150) return; x2.fillStyle = 'rgba(255,233,189,' + (1 - (now - l.t0) / 1800).toFixed(3) + ')'; var tx = '約 ' + Math.max(1, Math.round(l.d)) + ' m', hw = x2.measureText(tx).width / 2 + 10; x2.fillText(tx, Math.max(hw, Math.min(innerWidth - hw, q[0])), Math.min(innerHeight - 120, q[1])); });   /* 画面の内に収める（2026-11-30 r11） */
       x2.shadowBlur = 0;
       if (P.length || LB.length) raf = requestAnimationFrame(draw); else x2.clearRect(0, 0, innerWidth, innerHeight);
     }
