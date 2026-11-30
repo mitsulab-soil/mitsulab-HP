@@ -175,7 +175,7 @@ const me = new THREE.Group();
   const hair = new THREE.Mesh(new THREE.SphereGeometry(.22, 16, 12, 0, Math.PI * 2, 0, Math.PI * .62), new THREE.MeshStandardMaterial({ color: 0x1f6f73, roughness: .6 })); hair.position.y = 1.47; hair.rotation.x = .25; me.add(hair);
   me.traverse(o => { if (o.isMesh) o.castShadow = true }); me.visible = false; S.add(me); }
 /* ---- 目の高さで歩く場所（森と町） */
-const ZONES = [{ id: "forest", x: -34, z: -2, r: 15 }, { id: "town", x: -6, z: 6, r: 13.5 }];
+const ZONES = [{ id: "forest", x: -34, z: -2, r: 15 }, { id: "town", x: -6, z: 6, r: 13.5 }, { id: "hall", x: -3.2, z: -21, r: 7 }];
 
 /* ---- 碧はいつも隣を歩く（言葉は画面の下に小さな字幕で） */
 const aoi = me.clone(true); aoi.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); } }); aoi.scale.setScalar(.96); aoi.visible = false; S.add(aoi);
@@ -679,7 +679,7 @@ function hudUpdate() {
   const n = marks.filter(x => x.q === q && qs.f[x.q + "_" + x.i]).length;
   /* いる場所に合わせる（r21）：冒険の場所と違う所にいるときは、いまの場所の名と、冒険の場所へ向かう印 */
   if (W.on && right(W.x, W.z) && QS[q].id !== "mem") { hud.innerHTML = `<b>${I2.n}</b>記録館と町の門`; return; }   /* r30 P1：幻島にいるのに夢島の章を出さない */
-  const zn = W.on && !right(W.x, W.z) ? ZONES.find(z => Math.hypot(W.x - z.x, W.z - z.z) < z.r) : null, ZN = { forest: "はじまりの森", town: "はじまりの町" };
+  const zn = W.on && !right(W.x, W.z) ? ZONES.find(z => Math.hypot(W.x - z.x, W.z - z.z) < z.r) : null, ZN = { forest: "はじまりの森", town: "はじまりの町", beach: "浜", hall: "三つの館", port: PORT };   /* r32 P2：森・町にいるとき、別の場所の章を見出しにしない */
   if (zn && QS[q].at !== zn.id && ZN[QS[q].at]) { hud.innerHTML = `<b>${ZN[zn.id]}</b>${CHN[q]}の場所：${ZN[QS[q].at]}<i id="wArr">↑</i>`; return; }
   const all = marks.filter(x => x.q === q).length; hud.innerHTML = `<b>${CHN[q]}</b>${innerWidth < 768 ? QS[q].n : QS[q].title}${all > 1 ? ` ${n} / ${all}` : ""}<i id="wArr">↑</i>`;
 }
