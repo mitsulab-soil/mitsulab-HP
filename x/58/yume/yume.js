@@ -64,8 +64,8 @@ export async function buildYume(Q) {
   const spray = tex(T02 + "leaf_spray.webp"), spray2 = tex(T02 + "leaf_spray2.webp"), cluster = tex(T02 + "leaf_cluster.webp");
   for (const t of [spray, spray2, cluster]) t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
   const bark = {
-    keyaki: new THREE.MeshStandardMaterial({ color: 0xd8d2c8, map: tex(T02 + "bark_zelkova.webp"), normalMap: tex(T02 + "bark_zelkova_n.webp", false), normalScale: new THREE.Vector2(.8, .8), roughnessMap: tex(T02 + "bark_zelkova_orm.webp", false), roughness: 1 }),
-    konara: new THREE.MeshStandardMaterial({ color: 0xb4aea4, map: tex(T02 + "bark_camphor.webp"), normalMap: tex(T02 + "bark_camphor_n.webp", false), normalScale: new THREE.Vector2(.9, .9), roughnessMap: tex(T02 + "bark_camphor_orm.webp", false), roughness: 1 }),
+    keyaki: new THREE.MeshStandardMaterial({ color: 0xbcc0c4, map: tex(T02 + "bark_zelkova.webp"), normalMap: tex(T02 + "bark_zelkova_n.webp", false), normalScale: new THREE.Vector2(1.5, 1.5), roughnessMap: tex(T02 + "bark_zelkova_orm.webp", false), roughness: 1 }),
+    konara: new THREE.MeshStandardMaterial({ color: 0xa4a8ac, map: tex(T02 + "bark_camphor.webp"), normalMap: tex(T02 + "bark_camphor_n.webp", false), normalScale: new THREE.Vector2(1.6, 1.6), roughnessMap: tex(T02 + "bark_camphor_orm.webp", false), roughness: 1 }),
   };
   const SP = {
     konara: { bark: "konara", leaf: leafMat(spray2), card: 1.05, trunkH: [3.2, 4.6], r: [.16, .27], limbs: [3, 4], spread: .85, len: [2.6, 3.8], fork: 2, sub: .7, up: .18, decay: .62, wig: .45, cards: 230, cluster: 1.55, tint: [.82, .9, .72] },
