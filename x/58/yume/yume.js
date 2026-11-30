@@ -56,7 +56,7 @@ export async function buildYume(Q) {
   const forest = new THREE.Group(); forest.name = "yume"; S.add(forest);
   const t0 = performance.now(); let tS = t0;
   const SB = /[?&]sb=(\d+)/.exec(location.search); const BUD = SB ? +SB[1] : (MOB ? 10 : 12); let nW = 0, wT = 0; const PH = {}; let pT = performance.now(); const mk = n => { const t = performance.now(); PH[n] = Math.round(t - pT); pT = t; }; window.__ysl = () => ({ nW, wT, PH });
-  const slice = async () => { if (performance.now() - tS > BUD) { const w0 = performance.now(); nW++; await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); wT += performance.now() - w0; tS = performance.now(); } };
+  const slice = async () => { if (performance.now() - tS > (window.__yume && window.__yume.visible ? BUD : 40)) { /* 見えるまでは霞の下なので、こまを譲る回数を減らして早く組む */ const w0 = performance.now(); nW++; await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); wT += performance.now() - w0; tS = performance.now(); } };
   const K = MOB ? .55 : 1;
   const m4 = new THREE.Matrix4(), col = new THREE.Color(), quat = new THREE.Quaternion(), eul = new THREE.Euler();
 

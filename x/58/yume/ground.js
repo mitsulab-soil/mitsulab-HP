@@ -26,7 +26,7 @@ const segD = (x, z, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, t = c
 
 /* ---- 1 m 目の地図：R＝樹冠・G＝踏み跡（道の真ん中ほど 1）・B＝町の路地と砂利・A＝湿り */
 export async function makeMask(Q, trees, lots) {
-  let tq = performance.now(); const yq = async () => { if (performance.now() - tq > 8) { await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); tq = performance.now(); } };
+  let tq = performance.now(); const yq = async () => { if (performance.now() - tq > (window.__yume && window.__yume.visible ? 8 : 40)) { await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); tq = performance.now(); } };
   const { HN, SEA, sepX, DX, riverD } = Q, N = MW * MH, can = new Float32Array(N), pth = new Float32Array(N), urb = new Float32Array(N), wet = new Float32Array(N);
   for (const [x, z, s] of trees) { const r = 3.2 * (s || 1), ri = Math.ceil(r * 1.6), ci = Math.round(x - X0), cj = Math.round(z - Z0);
     for (let j = cj - ri; j <= cj + ri; j++) for (let i = ci - ri; i <= ci + ri; i++) { if (i < 0 || j < 0 || i >= MW || j >= MH) continue; const d = Math.hypot(i + X0 - x, j + Z0 - z) / r; if (d < 1.6) can[j * MW + i] += Math.exp(-d * d * 1.3) * .75; } }
