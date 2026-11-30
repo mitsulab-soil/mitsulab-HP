@@ -37,6 +37,10 @@ export async function makeMask(Q, trees, lots) {
   const sd = (Q.sando || []), sx0 = 27, sz0 = -14, sx1 = 35, sz1 = -12, sR = sx0 > sepX(sz0) ? DX : 0;
   /* 夢島をめぐる輪の道（index.html の ringP）＝踏まれた土の道として地面に描く */
   const RG = []; for (const sg of [...(window.__RING || []), ...(window.__ROADS || []).filter(r => r.length && r[0][0] < sepX(r[0][1]))]) for (let q = 0; q + 1 < sg.length; q++) RG.push(sg[q][0], sg[q][1], sg[q + 1][0], sg[q + 1][1]);
+  /* 高さと川までの距離は 2 m 目で引いて間をならす（濡れの塗り分けにだけ使う。起動を軽く 2026-12-01） */
+  const CW = (MW >> 1) + 2, CH = (MH >> 1) + 2, cY = new Float32Array(CW * CH), cRa = new Float32Array(CW * CH), cRb = new Float32Array(CW * CH);
+  for (let b = 0; b < CH; b++) { await yq(); for (let a = 0; a < CW; a++) { const x = a * 2 + X0, z = b * 2 + Z0, q = b * CW + a; cY[q] = HN(x, z); cRa[q] = riverD(x, z); cRb[q] = riverD(x - DX, z); } }
+  const cs = (A, x, z) => { const fx = (x - X0) / 2, fz = (z - Z0) / 2, a = Math.min(CW - 2, fx | 0), b = Math.min(CH - 2, fz | 0), u = fx - a, v = fz - b, q = b * CW + a; return (A[q] * (1 - u) + A[q + 1] * u) * (1 - v) + (A[q + CW] * (1 - u) + A[q + CW + 1] * u) * v; };
   for (let j = 0; j < MH; j++) { await yq(); for (let i = 0; i < MW; i++) {
     const x = i + X0, z = j + Z0, k = j * MW + i, L = x < sepX(z) + DX * .5;
     let p = 0;
@@ -46,7 +50,7 @@ export async function makeMask(Q, trees, lots) {
     } else if (sd.length) { const d = segD(x, z, sx0 + sR, sz0, sx1 + sR, sz1); if (d < 2.4) urb[k] = Math.max(urb[k], sst(1.9, .9, d)); }
     if (RG.length) { let dm = 9; for (let r = 0; r < RG.length; r += 4) { if (Math.abs(x - RG[r]) > 6 && Math.abs(x - RG[r + 2]) > 6) continue; const dd = segD(x, z, RG[r], RG[r + 1], RG[r + 2], RG[r + 3]); if (dd < dm) dm = dd; } if (dm < 2) p = Math.max(p, sst(1.15, .2, dm) * .92); }
     pth[k] = p;
-    const y = HN(x, z), rv = riverD(x - (L ? 0 : DX), z);
+    const y = cs(cY, x, z), rv = cs(L ? cRa : cRb, x, z);
     wet[k] = Math.max(sst(4.5, 1.2, rv), sst(SEA + 2.2, SEA + 1.1, y) * .6, sst(10, 4, Math.hypot((x + 22) / 1.3, z - 26)));
     can[k] = Math.min(1, can[k]);
   } }
@@ -68,9 +72,11 @@ async function arrayTex(url, layers, srgb) {
 }
 
 /* ---- 地面の材質：両島に。島の色（頂点の色）は少しだけ残し、写真の色ときめ・凹凸・粗さで描く */
+let _pT = null; /* 地面の写真は早めに読みはじめる（起動を軽く 2026-12-01） */
+export function prefetchTerr(T58) { return _pT || (_pT = Promise.all([arrayTex(T58 + "g_col.webp?v=1", 9, true), arrayTex(T58 + "g_nr.webp?v=1", 9, false)])); }
 export async function applyTerrain(Q, M, T58) {
   const { TERR, SEA, MOB, sepX, DX } = Q; if (!TERR) return;
-  const [gCol, gNr] = await Promise.all([arrayTex(T58 + "g_col.webp?v=1", 9, true), arrayTex(T58 + "g_nr.webp?v=1", 9, false)]);
+  const [gCol, gNr] = await prefetchTerr(T58);
   const P = TERR.geometry.attributes.position, uk = new Float32Array(P.count);
   for (let i = 0; i < P.count; i++) uk[i] = clamp((P.getX(i) - sepX(P.getZ(i)) - DX * .5) / 6, 0, 1);
   TERR.geometry.setAttribute("aUtsu", new THREE.BufferAttribute(uk, 1));

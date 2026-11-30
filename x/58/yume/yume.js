@@ -86,6 +86,7 @@ export async function buildYume(Q) {
   const rok = (x, z, pad) => x > Q.sepX(z) + Q.DX / 2 + 1 && HN(x, z) > SEA + 1 && !inLot(x, z, pad) && TOWN.keepD(x, z) > pad && TOWN.landD(x, z) > pad * .5 && TOWN.RR(x - Q.DX, z) < .5;
   /* ---- 町と館（夢島）・家並み（幻島）を、木より先に組む。できたらすぐ古い箱の家と館を隠す（2026-11-30 夕：箱の家が残って見えた） */
   mk('mat');
+  GROUND.prefetchTerr(T58);
   const tT = performance.now(), TB = await TOWN.build(Q, { tex, T02, T58, slice, group: forest }, TP), townMs = performance.now() - tT; mk('town');
   for (const o of window.__OLDH || []) o.visible = false;
   for (const c of TB.colliders) CO.push(c);
