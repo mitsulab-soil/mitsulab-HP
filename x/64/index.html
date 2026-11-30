@@ -40,15 +40,15 @@ button{font:inherit;color:inherit;cursor:pointer;background:none}
 #bar i{position:absolute;top:-4px;width:1px;height:9px;background:#e8fbff}
 #bar i.h{background:var(--dim);height:5px;top:-2px}
 #sp{position:fixed;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));z-index:3;display:flex;justify-content:center;gap:0;padding:0 4px}
-@media (max-width:400px){#bar .lg{display:none}#rd{font-size:11px}#sp button{font-size:14px;letter-spacing:.02em}}
+@media (max-width:400px){#bar .lg{display:none}#rd{font-size:11px;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 84px)}#bar b{font-size:9.5px!important}#bar{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 70px)}#sp button{font-size:14px;letter-spacing:.02em}}
 #sp button{min-height:48px;min-width:0;padding:0 7px;border:0;border-bottom:1px solid transparent;font:500 15px/1 var(--mincho);letter-spacing:.06em;color:var(--dim);text-shadow:var(--sh)}
 #sp button[aria-pressed=true]{color:var(--ink);border-bottom:2px solid #e8fbff;font-weight:700}
 #sp button:focus-visible,#cam button:focus-visible,#q button:focus-visible{outline:2px solid #e8fbff;outline-offset:2px}
 #q{position:fixed;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding:24px}
 body.asking #say,body.asking #rd,body.asking #bar,body.asking #src{visibility:hidden}
-#q div{max-width:30em;text-align:center;font:600 19px/1.9 var(--mincho);letter-spacing:.05em;text-shadow:0 0 2px #000,0 1px 3px #000,0 0 14px rgba(0,0,0,.95),0 0 28px rgba(0,0,0,.8)}
+#q div{max-width:30em;word-break:keep-all;overflow-wrap:anywhere;text-align:center;font:600 19px/1.9 var(--mincho);letter-spacing:.05em;text-shadow:0 0 2px #000,0 1px 3px #000,0 0 14px rgba(0,0,0,.95),0 0 28px rgba(0,0,0,.8)}
 #q button{color:var(--ink)!important;text-shadow:0 0 2px #000,0 0 10px #000}
-#q button{margin-top:18px;min-height:44px;padding:0 6px;border:0;border-bottom:1px solid var(--line);font-size:14px;color:var(--dim)}
+#q button{margin-top:18px;min-height:48px;padding:0 22px;border:1px solid var(--line)!important;border:0;border-bottom:1px solid var(--line);font-size:14px;color:var(--dim)}
 #loc{left:max(16px,env(safe-area-inset-left));top:calc(max(14px,env(safe-area-inset-top)) + 54px);font:11px/1.5 var(--goth);color:var(--dim)}#loc span{font:11.5px var(--mono)}
 body.cam #loc{display:none}
 #src{position:fixed;right:max(16px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 62px);z-index:3;font:10.5px/1.5 var(--mono);color:var(--dim);text-align:right;text-shadow:var(--sh);max-width:52vw}
@@ -80,7 +80,7 @@ var SP=QTime.SPECIES, cv=document.getElementById('v'), vid=document.getElementBy
 /* 氷川参道の欅並木を模した景色：砂利の参道・欅の樹皮・葉は Poly Haven の CC0 の質感。奥行きは目の高さ 1.6 m の透視で計算 */
 function rnd(i){var x=Math.sin(i*127.1)*43758.5453;return x-Math.floor(x);}
 var TX={},TXN=0;['bark_zelkova','path_gravel','leaf_one','leaf_cluster'].forEach(function(k){var im=new Image();im.onload=function(){TXN++;if(TXN>=4)BG={};};im.src='tex/'+k+'.webp';TX[k]=im;});
-var BG={},LT=null,DK=null;
+var BG={},LT=null,DK=null,B0=0,BRESET=false;
 function dark(){if(DK)return DK;var l=TX.leaf_cluster;if(!(l.complete&&l.naturalWidth))return null;DK=document.createElement('canvas');DK.width=256;DK.height=143;var x=DK.getContext('2d');x.drawImage(l,0,0,256,143);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(18,28,16,.55)';x.fillRect(0,0,256,143);x.globalCompositeOperation='destination-in';x.save();x.scale(1,143/256);var rg=x.createRadialGradient(128,128,40,128,128,128);rg.addColorStop(0,'rgba(0,0,0,1)');rg.addColorStop(.7,'rgba(0,0,0,.85)');rg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=rg;x.fillRect(0,0,256,256);x.restore();return DK;}
 function tints(){if(LT)return LT;var lf=TX.leaf_one;if(!(lf.complete&&lf.naturalWidth))return null;LT=['sepia(.7) saturate(1.6) hue-rotate(-15deg)','none'].map(function(fl){var c=document.createElement('canvas');c.width=64;c.height=128;var x=c.getContext('2d');x.filter=fl;x.drawImage(lf,0,0);return c;});return LT;}
 function bg(w,h){
@@ -111,26 +111,26 @@ function bg(w,h){
       x.save();x.beginPath();x.moveTo(sx-bw/2,fy+bw);x.quadraticCurveTo(sx+Math.sin(ang)*len*.4-bw*.4,fy-len*.5,ex-bw*.15,ey);x.lineTo(ex+bw*.15,ey);x.quadraticCurveTo(sx+Math.sin(ang)*len*.4+bw*.4,fy-len*.5,sx+bw/2,fy+bw);x.closePath();
       x.fillStyle=pat;x.fill();x.fillStyle='rgba(20,18,12,.35)';x.fill();x.fillStyle='rgba(222,222,210,'+Math.min(.6,z/90)+')';x.fill();x.restore();});}
     var lc=dark();if(lc){
-      for(var q=0;q<7;q++){var r1=rnd(z*13+q+(sd>0?50:0)),r2=rnd(z*7+q*3+9),cw=(5+r1*7)*f/z,cy=gy-(6+r2*9)*f/z,cx=sx-sd*(r1*4.5)*f/z;
-        x.globalAlpha=Math.max(.3,.95-z/80);x.save();x.translate(cx,cy);x.rotate((r2-.5)*.9);if(q%2)x.scale(-1,1);x.drawImage(lc,-cw/2,-cw*.28,cw,cw*.56);x.restore();}
+      for(var q=0;q<7;q++){var r1=rnd(z*13+q+(sd>0?50:0)),r2=rnd(z*7+q*3+9),cw=(5+r1*7)*f/z,cy=gy-(6+r2*9)*f/z*(h>w?1.25:1),cx=sx-sd*(r1*4.5)*f/z;
+        x.globalAlpha=Math.max(.3,.95-z/80)*(h>w?.72:1);x.save();x.translate(cx,cy);x.rotate((r2-.5)*.9);if(q%2)x.scale(-1,1);x.drawImage(lc,-cw/2,-cw*.28,cw,cw*.56);x.restore();}
       x.globalAlpha=1;}
   });}
   /* 奥の鳥居（参道の先の二の鳥居の位置の模式・朱は控えめ）と、幹から斜めに出る枝 */
   (function(){var z=38,s=f/z,cx=w/2,yb=gy+EYE*s,H=8*s,W=5*s,pw=.45*s;x.fillStyle='rgba(128,66,50,.5)';pw=.7*s;
     x.fillRect(cx-W/2-pw/2,yb-H,pw,H);x.fillRect(cx+W/2-pw/2,yb-H,pw,H);x.fillRect(cx-W*.68,yb-H-.7*s,W*1.36,.7*s);x.fillStyle='rgba(40,34,30,.45)';x.fillRect(cx-W*.72,yb-H-1*s,W*1.44,.32*s);x.fillStyle='rgba(128,66,50,.5)';x.fillRect(cx-W*.55,yb-H*.8,W*1.1,.4*s);})();
   /* 手前の欅の枝葉が頭上を覆う（画面の上の縁） */
-  var lc2=dark();if(lc2){for(var q=0;q<26;q++){var r1=rnd(q*5.3+1),r2=rnd(q*2.1+7),cw=w*(.28+r1*.25),cx2=(q/25)*w*1.1-w*.05,cy2=gy*(.02+r2*.3)*(Math.abs(cx2-w/2)/(w/2)*.9+.3);x.globalAlpha=.92;x.save();x.translate(cx2,cy2);x.rotate((r2-.5)*.8);if(q%2)x.scale(-1,1);x.drawImage(lc2,-cw/2,-cw*.28,cw,cw*.56);x.restore();}x.globalAlpha=1;}
+  var lc2=dark();if(lc2){var por=h>w;for(var q=0;q<26;q++){if(rnd(q*9.7)<(por?.5:.3))continue;x.filter=q%3?'none':'brightness(1.35)';var r1=rnd(q*5.3+1),r2=rnd(q*2.1+7),cw=w*(.28+r1*.25),cx2=(q/25)*w*1.1-w*.05,cy2=gy*(.02+r2*.3)*(Math.abs(cx2-w/2)/(w/2)*.9+.3)*(por?.55:1);x.globalAlpha=.92;x.save();x.translate(cx2,cy2);x.rotate((r2-.5)*.8);if(q%2)x.scale(-1,1);x.drawImage(lc2,-cw/2,-cw*.28,cw,cw*.56);x.restore();}x.filter='none';x.globalAlpha=1;}
   var sh=x.createLinearGradient(0,gy,0,h);sh.addColorStop(0,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(10,14,8,.35)');x.fillStyle=sh;x.fillRect(0,gy,w,h-gy);
   BG[key]=c;return c;
 }
+function fg(x,w,h,t){
+  /* 横切る鳥（模式）：2.4 秒で画面を横切り、1 秒に 4 回羽ばたく。速さの違いを読む的 */
+  if(BRESET){BRESET=false;B0=t-.75;}var tb=t-B0,bp=((tb%2.6)+2.6)%2.6/2.6,bx=-w*.08+bp*w*1.16,by=h*.37+Math.sin(bp*3)*h*.012,ph2=Math.sin(tb*4*Math.PI*2),S=Math.max(w,h)*.026;{
+    var wy=ph2*S*.9;x.fillStyle='#22221e';x.beginPath();x.moveTo(bx-S*1.6,by-wy);x.quadraticCurveTo(bx-S*.8,by-wy*.2-S*.35,bx-S*.12,by);x.lineTo(bx+S*.12,by);x.quadraticCurveTo(bx+S*.8,by-wy*.2-S*.35,bx+S*1.6,by-wy);x.quadraticCurveTo(bx+S*.8,by-wy*.2-S*.1,bx+S*.1,by+S*.22);x.lineTo(bx-S*.1,by+S*.22);x.quadraticCurveTo(bx-S*.8,by-wy*.2-S*.1,bx-S*1.6,by-wy);x.fill();
+    x.beginPath();x.ellipse(bx,by+S*.05,S*.16,S*.28,0,0,7);x.fill();}
+}
 function scene(x,w,h,t){
   x.drawImage(bg(w,h),0,0);
-  /* 横切る鳥（模式）：2.4 秒で画面を横切り、1 秒に 4 回羽ばたく。速さの違いを読む的 */
-  var bp=(t%4)/2.4;if(bp<1){var bx=-w*.08+bp*w*1.16,by=h*.3+Math.sin(bp*3)*h*.015,ph2=Math.sin(t*4*Math.PI*2),S=Math.max(w,h)*.018;
-    x.fillStyle='#1f1f1c';x.beginPath();x.ellipse(bx,by,S*.9,S*.32,0,0,7);x.fill();x.beginPath();x.arc(bx+S*.85,by-S*.12,S*.26,0,7);x.fill();
-    x.beginPath();x.moveTo(bx+S*1.05,by-S*.12);x.lineTo(bx+S*1.45,by-S*.04);x.lineTo(bx+S*1.05,by);x.fill();
-    x.beginPath();x.moveTo(bx-S*.9,by);x.lineTo(bx-S*1.5,by-S*.2);x.lineTo(bx-S*1.5,by+S*.2);x.fill();
-    [1,-1].forEach(function(o){x.beginPath();x.moveTo(bx-S*.3,by);x.quadraticCurveTo(bx+S*.1,by-ph2*S*1.4*o*.5-S*.2,bx-S*.2,by-ph2*S*1.6);x.quadraticCurveTo(bx-S*.4,by-ph2*S*.7,bx+S*.4,by);x.fill();});}
   /* 欅の葉：14 枚がそれぞれの速さで落ち、回りながら揺れる */
   var lt=tints();
   for(var j=0;j<14;j++){var sp=.06+rnd(j)*.07,ph=rnd(j+50),y=((t*sp+ph)%1)*1.15-.08,xx=rnd(j+9)+Math.sin(t*(1+rnd(j+3))+j)*.04,r=t*(1.5+rnd(j+7)*4)+j,L=Math.max(w,h)*(.008+rnd(j+11)*.006);
@@ -138,7 +138,7 @@ function scene(x,w,h,t){
     if(lt){x.drawImage(lt[0],-L*.5,-L,L,L*2);}else{x.fillStyle='#a07a35';x.fillRect(-L/3,-L,L*.6,L*2);}
     x.restore();}
 }
-var opts={canvas:cv,draw:scene,onread:read}, qt=QTime.create(opts), cur='fly';
+var opts={canvas:cv,draw:scene,fg:fg,onread:read}, qt=QTime.create(opts), cur='fly';
 var nav=document.getElementById('sp'), say=document.getElementById('say'), rd=document.getElementById('rd'), src=document.getElementById('src'), bar=document.getElementById('bar');
 /* 目盛り：10〜300 Hz を対数で並べ、人 60 Hz に短い印 */
 function pos(hz){return (Math.log(hz)-Math.log(10))/(Math.log(300)-Math.log(10))*100;}
@@ -156,7 +156,7 @@ function docmp(){cmp=true;document.body.classList.add('cmp');v2.hidden=false;doc
   say.textContent='';}
 function uncmp(){cmp=false;cb.textContent='くらべる';[].forEach.call(nav.children,function(x){if(x!==cb)x.textContent=QTime.SPECIES.filter(function(q){return q.id===x.dataset.id;})[0].name;});document.body.classList.remove('cmp');v2.hidden=true;document.getElementById('cl').hidden=document.getElementById('cr').hidden=true;if(qt2){qt2.dispose();qt2=null;}cur=cR!=='human'?cR:cL;pick(cur);if(!asked&&Object.keys(seen).length>=3&&!tq)tq=setTimeout(ask,6000);}
 var picks=0, seen={}, asked=false;
-function pick(id){if(cmp){var sp=QTime.SPECIES.filter(function(x){return x.id===id;})[0];if(sp.cff>60){cL=id;qt.set(id);}else{cR=id;qt2.set(id);}cmpLabels();return;}cur=id;qt.set(id);var s=qt.get();
+function pick(id){BRESET=true;if(cmp){var sp=QTime.SPECIES.filter(function(x){return x.id===id;})[0];if(sp.cff>60){cL=id;qt.set(id);}else{cR=id;qt2.set(id);}cmpLabels();return;}cur=id;qt.set(id);var s=qt.get();
   [].forEach.call(nav.children,function(b){b.setAttribute('aria-pressed',b.dataset.id===id);});
   say.textContent=s.say;mk.style.left=pos(s.cff)+'%';
   src.textContent='出典 '+s.src;
@@ -166,7 +166,7 @@ function read(r){var s=r.sp,hz=s.lo?'約 '+s.lo+'〜'+s.hi+' Hz':'約 '+s.cff+' 
   var tail=s.cff===60?'人の目':s.cff>60?'人の約 '+(s.lo?(s.lo/60).toFixed(1)+'〜'+(s.hi/60).toFixed(0):k.toFixed(1))+' 倍の細かさ・'+(60/s.cff).toFixed(1)+' 倍速で再生':'人の約 1/'+(1/k).toFixed(0)+'・'+(1000/s.cff).toFixed(0)+' ms ごとに更新';
   rd.innerHTML='CFF '+hz+'<i>・'+tail+'（模式）</i>';}
 function ask(){if(asked)return;if(cmp){tq=0;return;}asked=true;qt.pause(true);if(qt2)qt2.pause(true);
-  var g0=qt.get(),q0=g0.cff===60?'ハエの目なら細かく、オサガメの目なら粗く、どんなコマで見ているだろう。':g0.name+'の目なら、どれくらい'+(g0.cff<60?'粗い':'細かい')+'コマで見ているだろう。';document.getElementById('qt').textContent='画面から目を上げてみて。参道の欅から落ちる葉、歩く人、車。いま目の前で動いているものを、'+q0;
+  var g0=qt.get(),q0=g0.cff===60?'ハエとオサガメの目なら、どう見えるだろう。':g0.name+'の目なら、どんなコマで見えるだろう。';document.getElementById('qt').textContent='目を上げて。落ちる葉、歩く人。'+q0;
   document.getElementById('q').hidden=false;document.body.classList.add('asking');}
 document.getElementById('qb').onclick=function(){document.getElementById('q').hidden=true;document.body.classList.remove('asking');qt.pause(false);if(qt2)qt2.pause(false);};
 /* カメラ：押したときだけ。映像はこの端末の中で重ねるだけで、保存も送信もしない */
@@ -178,7 +178,7 @@ camb.onclick=function(){
     stream=st;vid.srcObject=st;vid.play();swap(vid);camb.textContent='描いた参道に戻す';
   }).catch(function(){say.textContent='カメラが使えないので、描いた参道で見ています。';});
 };
-function swap(v){var was=cmp;if(cmp)uncmp();document.body.classList.toggle('cam',!!v);qt.dispose();opts=v?{canvas:cv,video:v,onread:read}:{canvas:cv,draw:scene,onread:read};qt=QTime.create(opts);qt.set(cur);if(was)docmp();}
+function swap(v){var was=cmp;if(cmp)uncmp();document.body.classList.toggle('cam',!!v);qt.dispose();opts=v?{canvas:cv,video:v,onread:read}:{canvas:cv,draw:scene,fg:fg,onread:read};qt=QTime.create(opts);qt.set(cur);if(was)docmp();}
 document.addEventListener('visibilitychange',function(){qt.pause(document.hidden);});
 pick('fly');
 })();

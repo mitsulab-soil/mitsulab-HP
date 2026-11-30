@@ -64,12 +64,12 @@
       if (o.draw && sp.cff >= HUMAN) {               // 描いた景色は、ずらした時刻でそのまま描く（なめらか）
         var k = HUMAN / sp.cff; play = sp.cff === HUMAN ? now : play + dt * k;
         if (now - play > 2400) play = now;            // 遅れが 2.4 秒を超えたら今へ戻る
-        cx.save(); o.draw(cx, cv.width, cv.height, (play - t0) / 1000); cx.restore(); report(now); return;
+        cx.save(); o.draw(cx, cv.width, cv.height, (play - t0) / 1000); if (o.fg) o.fg(cx, cv.width, cv.height, (play - t0) / 1000); cx.restore(); report(now); return;
       }
       if (o.draw) {                                   // 描いた景色の遅い目：1/CFF 秒ごとに描き、残像を重ねる（くっきりのまま）
         play = now;
         if (!trail || trail.width !== cv.width || trail.height !== cv.height) { trail = document.createElement('canvas'); trail.width = cv.width; trail.height = cv.height; tx = trail.getContext('2d'); heldAt = -1e9; }
-        if (now - heldAt >= 1000 / sp.cff) { var first = heldAt < -1e8; heldAt = now; tx.globalAlpha = first ? 1 : Math.min(.85, sp.cff / HUMAN * 1.2); tx.save(); o.draw(tx, cv.width, cv.height, (now - t0) / 1000); tx.restore(); tx.globalAlpha = 1; }
+        if (now - heldAt >= 1000 / sp.cff) { var first = heldAt < -1e8; heldAt = now; tx.globalAlpha = first ? 1 : Math.min(.85, sp.cff / HUMAN * 1.2); tx.save(); o.draw(tx, cv.width, cv.height, (now - t0) / 1000); if (o.fg) { tx.globalAlpha = .9; o.fg(tx, cv.width, cv.height, (now - t0) / 1000); } tx.restore(); tx.globalAlpha = 1; }
         paint(trail, 1); report(now); return;
       }
       capture(now); if (!n) return;
