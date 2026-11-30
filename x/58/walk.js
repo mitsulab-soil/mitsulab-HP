@@ -649,6 +649,9 @@ function tagStep() {
 }
 
 W.step = function (dt, t) {
+  /* 共通の HUD（gui_design.md §8）：歩いている間だけ。最初の描画のあとで読む */
+  if (W.on && !window.__qhudL) { window.__qhudL = 1; import("./qhud.js?v=1").then(m => { m.default.init(); let off = false; try { off = localStorage.getItem("qhudOff") === "1" } catch (e) {} m.default.show(!off); const bg = document.getElementById("bag"); if (bg) { const k = document.createElement("button"); k.type = "button"; k.className = "qg-u"; k.style.cssText = "display:block;margin:14px 0 0;background:none;border:0;border-bottom:1px solid currentColor;color:inherit;font:inherit;cursor:pointer"; const lb = () => k.textContent = off ? "計器を出す" : "計器を消す"; lb(); k.onclick = () => { off = !off; m.default.show(!off); lb(); try { localStorage.setItem("qhudOff", off ? "1" : "0") } catch (e) {} }; bg.appendChild(k); } }); }
+  if (window.QHUD) { window.QHUD.dim(!W.on || W.crossing || document.body.classList.contains("map")); if (W.on) { const fx = -Math.sin(W.yaw), fz = -Math.cos(W.yaw); window.QHUD.set({ heading: Math.atan2(fx, -fz) * 180 / Math.PI, x: W.x, z: W.z, eye: EYE }); } }
   { /* 2026-11-30 森の中は sight のように霞が近い（奥の木が重なって淡く消える）。森から出るとなめらかに戻る */
     const inF = Math.max(0, Math.min(1, (-12 - W.x) / 8)) * Math.max(0, Math.min(1, (26 - Math.abs(W.z + 2)) / 8)), k = Math.min(1, dt * 1.5);
     W.fz = (W.fz || 0) + (inF - (W.fz || 0)) * k; S.fog.near = 26 - 23 * W.fz; S.fog.far = (MOB ? 120 : 150) - (MOB ? 82 : 108) * W.fz; }
