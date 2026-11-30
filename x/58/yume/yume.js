@@ -50,7 +50,9 @@ function leafMat(map, tint = 0xffffff) {
 
 window.__yume = window.__yume || { keepClear: TOWN.KEEP, colliders: [], collidersReady: false };
 export async function buildYume(Q) {
-  const { S, HN, SEA, MOB, cam, ok, TERR } = Q;
+  const { S, HN, SEA, MOB, cam, TERR } = Q;
+  /* 着く場所（森）とその後ろのカメラの所には木を立てない＝手前の幹が画面をふさがない（2026-11-30） */
+  const SPC = [[-8, 31, 3.2], [-8, 35, 3.6]], ok = (x, z, k) => Q.ok(x, z, k) && (k !== "tree" || SPC.every(([a, b, r]) => Math.hypot(x - a, z - b) > r));
   const forest = new THREE.Group(); forest.name = "yume"; S.add(forest);
   const t0 = performance.now(); let tS = t0;
   const SB = /[?&]sb=(\d+)/.exec(location.search); const BUD = SB ? +SB[1] : (MOB ? 10 : 12); let nW = 0, wT = 0; const PH = {}; let pT = performance.now(); const mk = n => { const t = performance.now(); PH[n] = Math.round(t - pT); pT = t; }; window.__ysl = () => ({ nW, wT, PH });
