@@ -263,26 +263,29 @@ float vn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   }
   {   /* 寄席：杉板の小屋・大きな切妻・のれん・提灯 */
     /* 2026-12-01 一点の高さで建てると斜面で浮いた・埋もれた＝床は敷地の四隅のいちばん高い所、石の基壇はいちばん低い所まで下ろす */
-    const x = 3, z = -27.5, w = 7, d = 6, hs = [[0, 0], [-1, -1], [1, -1], [-1, 1], [1, 1], [0, 1.25]].map(([a, b]) => HN(x + a * w / 2, z + b * d / 2)), y = Math.max(...hs) + .02, lo = Math.min(...hs) - .25; CY0 = y; CTOP = y + .3 + 3.6;
-    put("stone", boxM(w + .3, y + .3 - lo, d + .3, 2), 0x8f8a82, x, lo, z, 0, 0, (y + .3 - lo) / 2, 0);
-    put("plaster", boxM(w, 3.6, d, 2.4), 0xe2dac8, x, y + .3, z, 0, 0, 1.8, 0);
-    put("cedar", boxM(w + .06, 3.2, .12, 1.6), 0x80634f, x, y + .3, z, 0, 0, 1.6, d / 2); for (const s of [-1, 1]) put("cedar", boxM(.12, 1.1, d, 1.6), 0x7a5f4c, x, y + .3, z, 0, s * w / 2, .55, 0);
-    put("cedar", boxM(3.2, 1.1, .05, 1), 0x9d2b26, x, y + .3, z, 0, 0, 2.05, d / 2 + .12);
-    put("tile", boxM(w + .3, .12, 1.2, 2.2), 0x6f747a, x, y + .3, z, 0, 0, 3.2, d / 2 + .5, .4);
-    gable(x, y + 3.9, z, 0, w, d, .5, .9, .6, 0x5f6266);
-    for (const s of [-1, 1]) { const g = new THREE.SphereGeometry(.32, 14, 10); g.scale(1, 1.4, 1); put("glow", g, 0xffffff, x, y + .3, z, 0, s * 2.7, 2.5, d / 2 + .5); }
-    HALLS.push([x, z, 0, w + .6, d + 1]);
+    /* 12-01 水ぎわの低地 (3,-27.5) から、博物館の前の台地（高さ 6 m 前後）の東の辺へ移し、西（広場）を向ける。博物館・寄席・研究所が広場を囲む */
+    const x = 5.5, z = -15.5, R = -Math.PI / 2, w = 7, d = 6, hs = [[0, 0], [-1, -1], [1, -1], [-1, 1], [1, 1], [0, 1.25]].map(([a, b]) => HN(x + (a * w / 2) * Math.cos(R) + (b * d / 2) * Math.sin(R), z - (a * w / 2) * Math.sin(R) + (b * d / 2) * Math.cos(R))), y = Math.max(...hs) + .02, lo = Math.min(...hs) - .25; CY0 = y; CTOP = y + .3 + 3.6;
+    put("stone", boxM(w + .3, y + .3 - lo, d + .3, 2), 0x8f8a82, x, lo, z, R, 0, (y + .3 - lo) / 2, 0);
+    put("plaster", boxM(w, 3.6, d, 2.4), 0xe2dac8, x, y + .3, z, R, 0, 1.8, 0);
+    put("cedar", boxM(w + .06, 3.2, .12, 1.6), 0x80634f, x, y + .3, z, R, 0, 1.6, d / 2); for (const s of [-1, 1]) put("cedar", boxM(.12, 1.1, d, 1.6), 0x7a5f4c, x, y + .3, z, R, s * w / 2, .55, 0);
+    put("cedar", boxM(3.2, 1.1, .05, 1), 0x9d2b26, x, y + .3, z, R, 0, 2.05, d / 2 + .12);
+    put("tile", boxM(w + .3, .12, 1.2, 2.2), 0x6f747a, x, y + .3, z, R, 0, 3.2, d / 2 + .5, .4);
+    gable(x, y + 3.9, z, R, w, d, .5, .9, .6, 0x5f6266);
+    for (const s of [-1, 1]) { const g = new THREE.SphereGeometry(.32, 14, 10); g.scale(1, 1.4, 1); put("glow", g, 0xffffff, x, y + .3, z, R, s * 2.7, 2.5, d / 2 + .5); }
+    HALLS.push([x, z, R, w + .6, d + 1]);
   }
   {   /* 研究所：石の本体・塔・銀の丸屋根・時計 */
-    const x = 9, z = -23, y = HN(x, z) - .1; CY0 = y; CTOP = -1e3;
-    put("plaster", boxM(5.8, 5.4, 5.2, 2), 0x8e8d8a, x, y - 1, z, 0, 0, 2.7, 0); put("plaster", boxM(6.2, .4, 5.6, 2), 0xb0aea9, x, y + 4.4, z, 0, 0, .2, 0);
-    put("plaster", boxM(2.4, 5.6, 2.4, 2), 0x8e8d8a, x, y + 4.8, z, 0, -1.4, 2.8, -1.2);
-    put("metal", new THREE.SphereGeometry(2.1, 32, 14, 0, TAU, 0, Math.PI / 2), 0xffffff, x, y + 4.8, z, 0, 1.1, 0, .6);
-    put("metal", new THREE.CylinderGeometry(.16, .22, 2.2, 12), 0xd8b47a, x, y + 4.8, z, 0, 1.6, 1.4, .9, 0, 0);
-    put("metal", new THREE.CircleGeometry(.7, 32), 0xd8b47a, x, y + 4.8, z, 0, -1.4, 3.8, 0 + .01 - 1.2 + 1.21);
-    gable(x, y + 10.4, z, 0, 2.6, 2.6, .55, .3, .3, 0x5f6266);
-    put("cedar", boxM(1.2, 2.3, .1, 1.4), 0x3e3128, x, y + .2, z, 0, 0, 1.15, 2.62);
-    HALLS.push([x, z, 0, 6.2, 5.6]);
+    /* 12-01 広場の西の辺へ移し、東（広場）を向ける。床は敷地のいちばん高い所、基壇は低い所まで */
+    const x = -6, z = -15.5, R = Math.PI / 2, hs = [[1, -1], [1, 1], [1, 0]].map(([a, b]) => HN(x + a * 2.9, z + b * 2.6)), y = Math.max(...hs) + .02, lo = Math.min(...hs) - .25;   /* 西の斜面に切りこんで建てる：床は広場の側（東の辺）の高さ */ CY0 = y; CTOP = -1e3;
+    put("stone", boxM(6.4, y - lo + .1, 6, 2), 0x8f8a82, x, lo, z, R, 0, (y - lo + .1) / 2, 0);
+    put("plaster", boxM(5.8, 5.4, 5.2, 2), 0x8e8d8a, x, y - 1, z, R, 0, 2.7, 0); put("plaster", boxM(6.2, .4, 5.6, 2), 0xb0aea9, x, y + 4.4, z, R, 0, .2, 0);
+    put("plaster", boxM(2.4, 5.6, 2.4, 2), 0x8e8d8a, x, y + 4.8, z, R, -1.4, 2.8, -1.2);
+    put("metal", new THREE.SphereGeometry(2.1, 32, 14, 0, TAU, 0, Math.PI / 2), 0xffffff, x, y + 4.8, z, R, 1.1, 0, .6);
+    put("metal", new THREE.CylinderGeometry(.16, .22, 2.2, 12), 0xd8b47a, x, y + 4.8, z, R, 1.6, 1.4, .9, 0, 0);
+    put("metal", new THREE.CircleGeometry(.7, 32), 0xd8b47a, x, y + 4.8, z, R, -1.4, 3.8, 0 + .01 - 1.2 + 1.21);
+    gable(x, y + 10.4, z, R, 2.6, 2.6, .55, .3, .3, 0x5f6266);
+    put("cedar", boxM(1.2, 2.3, .1, 1.4), 0x3e3128, x, y + .2, z, R, 0, 1.15, 2.62);
+    HALLS.push([x, z, R, 6.4, 6]);
   }
   for (const [x, z, ry, w, d] of HALLS) footprint(x, z, ry, w, d);
   await slice();

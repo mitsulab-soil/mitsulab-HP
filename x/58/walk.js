@@ -480,7 +480,7 @@ function leave() { if (toolNow !== "none") useTool("none"); REC.f = 0; recStep(0
 exitB.onclick = leave;
 $("bWalk").addEventListener("click", () => { const id = window.__selSpot; if (id && window.__walkSpawn && window.__walkSpawn[id]) window.__walkEnter(id); else enter(); }); /* r21：選んでいる場所から歩きはじめる */
 /* 地図の場所から歩きはじめる所と向き（2026-11-30 r20：着いたとき、町なら家並みと通りが目に入るように） */
-window.__walkSpawn = { town: { x: -5, z: -5, yaw: 3.14 }, forest: { x: -8, z: 31, yaw: 0 }, hall: { x: -2, z: -12, yaw: 0 }, beach: { x: -8, z: 33, yaw: 3.14 } };
+window.__walkSpawn = { town: { x: -5, z: -5, yaw: 3.14 }, forest: { x: -8, z: 31, yaw: 0 }, hall: { x: -.5, z: -8.5, yaw: 0 }, beach: { x: -8, z: 33, yaw: 3.14 } };
 window.__walkEnter = id => { const sp = window.__walkSpawn[id]; if (sp) { if (W.on) { W.x = sp.x; W.z = sp.z; W.yaw = sp.yaw; W._px = undefined; W.keepYaw = true; } else enter(Object.assign({ back: 1 }, sp)); W.armed = true; } };
 let sayT = 0;
 function say(html, ms) { card.innerHTML = html; card.classList.add("on"); document.body.classList.add("wcard"); clearTimeout(sayT); if (ms) sayT = setTimeout(hush, ms); }
