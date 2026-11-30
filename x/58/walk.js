@@ -22,10 +22,10 @@ body.walk #pins,body.walk #isle2,body.walk #hint,body.walk #zoom,body.walk #card
 body.walk #wHud,body.walk #wExit{display:block}
 #wExit{position:fixed;right:16px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:31;display:none;min-height:44px;padding:0 14px;border:0;background:none;color:#e8e4da;font:13px "Shippori Mincho",serif;text-shadow:0 1px 8px rgba(0,20,28,.95);cursor:pointer}
 #wCard{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);transform:translate(-50%,12px);z-index:32;width:min(460px,calc(100vw - 32px));box-sizing:border-box;padding:16px 18px 14px;color:#f3efe4;font:500 14px/1.75 "Shippori Mincho","Hiragino Mincho ProN",serif;text-shadow:0 1px 10px rgba(0,16,22,1),0 0 2px rgba(0,16,22,.9);opacity:0;pointer-events:none;transition:opacity .4s,transform .4s}
-#wCard.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#wCard.on{opacity:1;transform:translate(-50%,0);pointer-events:none}#wCard.on button,#wCard.on a{pointer-events:auto}
 #wCard h3{margin:0 0 4px;font-size:17px;font-weight:500;letter-spacing:.12em}#wCard p{margin:0 0 8px}#wCard small{display:block;opacity:.75;font-size:11.5px}
 #wCard .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
-#wCard button,#wCard a{min-height:44px;padding:0 16px;border:1px solid rgba(240,228,200,.6);border-radius:22px;background:rgba(10,30,34,.35);color:#f7f1e2;font:inherit;font-size:13.5px;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
+#wCard button,#wCard a{min-height:44px;padding:0 16px;border:1px solid rgba(240,228,200,.6);border-radius:22px;background:none;text-shadow:0 1px 3px #000,0 0 10px rgba(0,10,14,.95);font-weight:600;color:#f7f1e2;font:inherit;font-size:13.5px;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
 #wCard .pri{border-color:#ffe2a8;color:#ffe9bd}
 #wTags{position:fixed;inset:0;pointer-events:none;z-index:6}
 #wTags span{position:absolute;left:0;top:0;transform:translate(-50%,-100%);color:#fff6e2;font:500 12.5px "Shippori Mincho",serif;letter-spacing:.2em;text-shadow:0 1px 8px rgba(0,20,28,1);white-space:nowrap;will-change:transform}
@@ -384,7 +384,8 @@ W.step = function (dt, t) {
   const zn = 1;   /* 2026-11-30 本人：歩くときはどこでも目の高さ。引いた目線は上からの地図だけ */
   W.zn = (W.zn ?? zn) + (zn - (W.zn ?? zn)) * Math.min(1, dt * 1.6);   /* 森と町は目の高さ、広い所と移るときは少し引く */
   const back = -.15, up = 1.55, fx2 = -Math.sin(W.yaw), fz2 = -Math.cos(W.yaw); me.visible = false;
-  let cx = W.x - fx2 * back, cz = W.z - fz2 * back, cy = W.y + up; cy = Math.max(cy, (HN(cx, cz) || 0) + 1.2, SEA + 1.2);
+  if (!W.crossing) { const q = pushOut(W.x, W.z, BODY); W.x = q.x; W.z = q.z; }
+  let cx = W.x - fx2 * (W.crossing ? -2.9 : back), cz = W.z - fz2 * (W.crossing ? -2.9 : back), cy = W.y + up; cy = Math.max(cy, (HN(cx, cz) || 0) + 1.2, SEA + 1.2);
   /* 坂：見る高さを坂の向きへ少しだけ寄せる（目の高さを保つ。下を向きすぎて碧の頭が切れない） */
   const slope = Math.max(-.8, Math.min(.8, ((HN(W.x + fx2 * 5, W.z + fz2 * 5) || W.y) - W.y) / 5)); W.sl = (W.sl ?? slope) + (slope - (W.sl ?? slope)) * Math.min(1, dt * 1.2);
   const lookY = (W.y + 1.55 + W.pitch * 12) + W.sl * 12 * .55 + (cy - (W.y + up));
