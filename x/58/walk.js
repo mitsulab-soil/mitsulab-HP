@@ -28,7 +28,7 @@ body.walk #wHud,body.walk #wExit{display:block}
 #wCard button,#wCard a{min-height:44px;padding:0 16px;border:1px solid rgba(240,228,200,.6);border-radius:22px;background:none;text-shadow:0 1px 3px #000,0 0 10px rgba(0,10,14,.95);font-weight:600;color:#f7f1e2;font:inherit;font-size:13.5px;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
 #wCard .pri{border-color:#ffe2a8;color:#ffe9bd}
 #wTags{position:fixed;inset:0;pointer-events:none;z-index:6}
-#wTags span{position:absolute;left:0;top:0;transform:translate(-50%,-100%);color:#fff6e2;font:500 12.5px "Shippori Mincho",serif;letter-spacing:.2em;text-shadow:0 1px 8px rgba(0,20,28,1);white-space:nowrap;will-change:transform}
+#wTags span{-webkit-text-stroke:3px rgba(0,8,12,.85);paint-order:stroke fill;position:absolute;left:0;top:0;transform:translate(-50%,-100%);color:#fff6e2;font:500 12.5px "Shippori Mincho",serif;letter-spacing:.2em;text-shadow:0 1px 8px rgba(0,20,28,1);white-space:nowrap;will-change:transform}
 #wTags span small{display:block;text-align:center;font-size:9px;letter-spacing:.38em;opacity:.7;margin-top:2px;font-family:ui-sans-serif,system-ui}#wTags span.d{color:#bff4ff;font-family:ui-monospace,Menlo,monospace;letter-spacing:.12em;font-size:11.5px}
 #wVeil{display:none}body.walk #say{background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 @media (max-width:767px){#wCard{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}#wHud{top:calc(env(safe-area-inset-top,0px) + 76px);max-width:calc(100vw - 32px);font-size:12.5px}}
@@ -408,7 +408,7 @@ const SSP = (() => {
   const mat = new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, depthTest: true, toneMapped: false, fog: false,
     vertexShader: `attribute vec2 aUV;attribute float aR;uniform sampler2D uD;uniform mat4 uPI,uCW;uniform float uY0,uMax,uR,uP,uS,uNear;uniform vec3 uO;varying vec3 vC;varying float vK;
 vec3 ramp(float t){t=clamp(t,0.,1.);vec3 a=vec3(.16,.28,1.),b=vec3(.1,.8,1.),c=vec3(.2,1.,.45),d=vec3(1.,.9,.15),e=vec3(1.,.28,.12);return t<.25?mix(a,b,t*4.):t<.5?mix(b,c,(t-.25)*4.):t<.75?mix(c,d,(t-.5)*4.):mix(d,e,(t-.75)*4.);}
-void main(){float d=texture2D(uD,aUV).x;vK=0.;gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;if(d>=.9999)return;
+void main(){float d=texture2D(uD,aUV).x;vK=0.;gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;if(d>=.9999)return;if(fract(sin(floor(aUV.y*720.)*12.9898)*43758.5453)>.45)return;/* 12-01 r28：列を半分に間引く */
 vec4 v=uPI*vec4(aUV*2.-1.,d*2.-1.,1.);v/=v.w;float z=-v.z;if(z>uMax||z<.3)return;vec3 w=(uCW*v).xyz;if(w.y>uY0+22.)return;float r=distance(w.xz,uO.xz);if(r>uR)return;
 float q=.12+z*.009;vec3 ws=floor(w/q+.5)*q;
 float fr=smoothstep(2.2,0.,abs(r-uP));float sh=1.-smoothstep(4.,uMax,z)*.45;vC=ramp((ws.y-uY0)/15.)*sh*(.9+fr*1.2)+vec3(.5,.7,.8)*fr*.3;vK=(1.-smoothstep(uMax*.75,uMax,z))*mix(.25,1.,smoothstep(1.,uNear,z));
@@ -678,12 +678,14 @@ const ARR = ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"];
 
 /* 名前の札 */
 const TG = SP.filter(s => s.id !== "port").map(s => { const e = document.createElement("span"); e.textContent = s.n; if (right(s.x, s.z)) e.className = "d"; tags.appendChild(e); return { s, e } });
-const pierTag = [pierA, pierB].map(p => { const e = document.createElement("span"); e.innerHTML = PORT + "（クオリアの港）<small>" + (p === pierA ? I1.n : I2.n) + "の岸・近づくと船が出ます</small>"; tags.appendChild(e); return { p, e } });
+window.__TG = TG; const pierTag = [pierA, pierB].map(p => { const e = document.createElement("span"); e.innerHTML = PORT + "（クオリアの港）<small>" + (p === pierA ? I1.n : I2.n) + "の岸・近づくと船が出ます</small>"; tags.appendChild(e); return { p, e } });
 const pv = new THREE.Vector3();
 function tagStep() {
   if (!tags.isConnected) return; const cr = card.classList.contains("on") ? card.getBoundingClientRect() : null;
-  const put = (e, x, y, z, max) => { pv.set(x, y, z); const d = Math.hypot(x - W.x, z - W.z); pv.project(cam); if (pv.z > 1 || d > max || Math.abs(pv.x) > 1.1 || Math.abs(pv.y) > 1.1) { e.style.display = "none"; return } e.style.display = ""; const sx0 = (pv.x + 1) / 2 * innerWidth, sy0 = (1 - pv.y) / 2 * innerHeight; if (sy0 < (innerWidth < 768 ? 160 : 110)) { e.style.display = "none"; return } e.style.transform = `translate(${sx0.toFixed(1)}px,${sy0.toFixed(1)}px) translate(-50%,-100%)`; e.style.opacity = Math.max(.25, 1 - d / max).toFixed(2); if (cr) { const sy = (1 - pv.y) / 2 * innerHeight; if (sy > cr.top - 40) e.style.display = "none"; } };
-  TG.forEach(({ s, e }) => { if (!tags.contains(e)) tags.appendChild(e); put(e, s.x, HN(s.x, s.z) + Math.min(s.h, 7) + 2, s.z, 70) });
+  const put = (e, x, y, z, max) => { pv.set(x, y, z); const d = Math.hypot(x - W.x, z - W.z); pv.project(cam); if (pv.z > 1 || d > max || Math.abs(pv.x) > 1.1 || Math.abs(pv.y) > 1.1) { e.style.display = "none"; return } e.style.display = ""; const sx0 = (pv.x + 1) / 2 * innerWidth, sy0 = (1 - pv.y) / 2 * innerHeight; if (sy0 < (innerWidth < 768 ? 160 : 110)) { e.style.display = "none"; return } const hw = (e.offsetWidth || 0) / 2 + 8; const sxC = Math.min(innerWidth - hw, Math.max(hw, sx0)); e.style.transform = `translate(${sxC.toFixed(1)}px,${sy0.toFixed(1)}px) translate(-50%,-100%)`; e.style.opacity = Math.max(.25, 1 - d / max).toFixed(2); if (cr) { const sy = (1 - pv.y) / 2 * innerHeight; if (sy > cr.top - 40) e.style.display = "none"; } };
+  /* 12-01 r28：遠い場所の札が手前の建物（井戸の屋根など）の上に出た＝地面と建物にさえぎられる札は出さない（0.3 秒ごとに調べる） */
+  if (performance.now() - (W._occT || 0) > 100) { W._occT = performance.now(); const ey = W.y + 1.5, L = [1]; W._occI = ((W._occI || 0) + 1) % TG.length; [TG[W._occI]].forEach(t => {   /* 1 回に札 1 枚だけ調べる（重さを抑える） */ const s = t.s, ty = HN(s.x, s.z) + Math.min(s.h, 7) + 2, dx = s.x - W.x, dz = s.z - W.z, D = Math.hypot(dx, dz); let hid = false; if (D > 6) { for (let k = 1; k < 12 && !hid; k++) { const f = k / 12; if (HN(W.x + dx * f, W.z + dz * f) > ey + (ty - ey) * f + .3) hid = true } if (!hid && L.length) { _o.set(W.x, ey, W.z); const dir = new THREE.Vector3(dx, ty - ey, dz); const len = dir.length(); dir.normalize(); _rc.set(_o, dir); _rc.camera = cam; _rc.far = len - 4; try { hid = _rc.intersectObject(S, true).some(h =>  h.distance > 2 && h.object.isMesh && !h.object.isSkinnedMesh && h.object !== TERR && wvis(h.object) && !(h.object.material && h.object.material.transparent)); } catch (er) { hid = false } _rc.far = Infinity; } } t.hid = hid; }); }
+  TG.forEach(({ s, e, hid }) => { if (!tags.contains(e)) tags.appendChild(e); if (hid) { e.style.display = "none"; return } put(e, s.x, HN(s.x, s.z) + Math.min(s.h, 7) + 2, s.z, 70) });
   pierTag.forEach(({ p, e }) => { if (!tags.contains(e)) tags.appendChild(e); put(e, p.x, SEA + 2.6, p.z, 15) });
 }
 
@@ -692,7 +694,7 @@ W.step = function (dt, t) {
   if (!window.__seaL && (W._seaT = (W._seaT || 0) + dt) > .5) { window.__seaL = 1; const mz = (pierA.z + pierB.z) / 2; import("./sea_life.js?v=1").then(m => { window.__sea = m.seaLife(Q, () => { const z = mz + (Math.random() < .5 ? -1 : 1) * (25 + Math.random() * 35), x = Q.sepX(z) + (Math.random() - .5) * 8; return HN(x, z) < SEA - 6 && Math.hypot(x - W.x, z - W.z) > 45 ? { x, z } : null; }); }); }
   if (window.__sea) window.__sea.step(performance.now() / 1000, Math.min(dt, .1));
   /* 共通の HUD（gui_design.md §8）：歩いている間だけ。最初の描画のあとで読む */
-  if (W.on && !window.__qhudL) { window.__qhudL = 1; import("./qhud.js?v=2").then(m => { m.default.init(); let off = false; try { off = localStorage.getItem("qhudOff") === "1" } catch (e) {} m.default.show(!off); const bg = document.getElementById("bag"); if (bg) { const k = document.createElement("button"); k.type = "button"; k.className = "qg-u"; k.style.cssText = "display:block;margin:14px 0 0;background:none;border:0;border-bottom:1px solid currentColor;color:inherit;font:inherit;cursor:pointer"; const lb = () => k.textContent = off ? "計器を出す" : "計器を消す"; lb(); k.onclick = () => { off = !off; m.default.show(!off); lb(); try { localStorage.setItem("qhudOff", off ? "1" : "0") } catch (e) {} }; bg.appendChild(k); } }); }
+  if (W.on && !window.__qhudL) { window.__qhudL = 1; import("./qhud.js?v=3").then(m => { m.default.init(); let off = false; try { off = localStorage.getItem("qhudOff") === "1" } catch (e) {} m.default.show(!off); const bg = document.getElementById("bag"); if (bg) { const k = document.createElement("button"); k.type = "button"; k.className = "qg-u"; k.style.cssText = "display:block;margin:14px 0 0;background:none;border:0;border-bottom:1px solid currentColor;color:inherit;font:inherit;cursor:pointer"; const lb = () => k.textContent = off ? "計器を出す" : "計器を消す"; lb(); k.onclick = () => { off = !off; m.default.show(!off); lb(); try { localStorage.setItem("qhudOff", off ? "1" : "0") } catch (e) {} }; bg.appendChild(k); } }); }
   if (window.QHUD) { window.QHUD.dim(!W.on || W.crossing || document.body.classList.contains("map")); if (W.on) { const fx = -Math.sin(W.yaw), fz = -Math.cos(W.yaw); window.QHUD.set({ heading: Math.atan2(fx, -fz) * 180 / Math.PI, x: W.x, z: W.z, eye: EYE }); } }
   { /* 2026-11-30 森の中は sight のように霞が近い（奥の木が重なって淡く消える）。森から出るとなめらかに戻る */
     const inF = Math.max(0, Math.min(1, (-12 - W.x) / 8)) * Math.max(0, Math.min(1, (26 - Math.abs(W.z + 2)) / 8)), k = Math.min(1, dt * 1.5);
@@ -766,3 +768,7 @@ W.step = function (dt, t) {
 try { const b = JSON.parse(sessionStorage.getItem("qw-walk") || "null"); if (b && Date.now() - b.t < 3600e3) enter({ x: b.x, z: b.z, yaw: b.yaw, back: 1 }); } catch (e) { }
 if (/[?&]walk=1/.test(location.search) && !W.on) enter();
 { const m = /[?&]at=(\w+)/.exec(location.search); if (m && window.__walkSpawn[m[1]]) setTimeout(() => window.__walkEnter(m[1]), 0); } /* 持ち歩く地図（back.js）から来たとき */
+/* 2026-12-01 r28 P1：PC で帯・字幕・上の行・札の字が小さく空に溶けた＝PC だけ字を大きく、濃い縁取り（板は使わない） */
+{ const st = document.createElement("style"); const K = "-webkit-text-stroke:3.5px rgba(0,8,12,.85);paint-order:stroke fill;text-shadow:0 0 2px #000,0 1px 4px rgba(0,0,0,.95),0 0 14px rgba(0,8,12,.9)";
+  st.textContent = `@media (min-width:768px){#wTools button{font-size:17px!important;${K}}#wTools .g{font-size:14.5px!important;${K}}body.walk #wSub{font-size:17px!important;font-weight:700;width:min(640px,calc(100vw - 48px));color:#fff8ea;${K}}#wHud{font-size:14.5px!important;font-weight:700;color:#fff8ea;${K}}#wTags span{font-size:15px!important;font-weight:700;${K}}#wTags span small{font-size:11px!important}#wCard{font-size:15.5px;${K}}#wExit{font-size:15px;font-weight:700;${K}}}`;
+  document.head.appendChild(st); }
