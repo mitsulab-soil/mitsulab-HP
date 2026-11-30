@@ -167,7 +167,7 @@ const recObj = o => { o.visible = false; RECO.push(o); return o; };
 API.setRecord = on => { recOn = !!on; };
 API.recordOn = () => recOn;
 addEventListener("qw-tool", e => { recOn = !!(e.detail && e.detail.id === "record"); });
-const root = new THREE.Group(); root.name = "utsutsu"; S.add(root);
+const root = new THREE.Group(); root.name = "utsutsu"; S.add(root); API.root = root;
 const gy = (x, z) => HN(x, z);
 
 /* ---------- 1. 計測塔 */
@@ -419,17 +419,18 @@ function buildPlaza() {
 
 /* ---------- 4. 実際の町への門 */
 function buildGates() {
-  const fr = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), metal, GATES.length * 3), m = new THREE.Matrix4(), q = new THREE.Quaternion(), V = (x, y, z) => new THREE.Vector3(x, y, z);
+  /* 2026-12-01 白い細い鉄骨の枠はおもちゃに見えた＝打ち放しの角柱（30 cm 角・基礎を 50 cm 埋める）と、暗い鋼の梁（H 形の見付 18 cm） */
+  const fr = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), concrete, GATES.length * 2), bm = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0x34373a, metalness: .55, roughness: .62 }), GATES.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(), V = (x, y, z) => new THREE.Vector3(x, y, z);
   let k = 0;
-  GATES.forEach(G => {
+  GATES.forEach((G, i) => {
     const y0 = gy(G.x, G.z), W = 1.7, H = 2.6; G.y = y0;
-    for (const sx of [-1, 1]) { const gb = gy(G.x + sx * W / 2, G.z) - .5, top = y0 + H; m.compose(V(G.x + sx * W / 2, (gb + top) / 2, G.z), q, V(.12, top - gb, .18)); fr.setMatrixAt(k++, m); }
-    m.compose(V(G.x, y0 + H + .06, G.z), q, V(W + .5, .12, .22)); fr.setMatrixAt(k++, m);
+    for (const sx of [-1, 1]) { const gb = Math.min(gy(G.x + sx * W / 2, G.z), y0) - .5, top = y0 + H; m.compose(V(G.x + sx * W / 2, (gb + top) / 2, G.z), q, V(.3, top - gb, .3)); fr.setMatrixAt(k++, m); }
+    m.compose(V(G.x, y0 + H + .09, G.z), q, V(W + .45, .18, .2)); bm.setMatrixAt(i, m);
     // 光の枠・走査線・足もとの光の輪は飾りなので外した（2026-11-30 本人「光の点は不要です」）
   });
-  fr.castShadow = true; root.add(fr);
-  // 門の下に、ヘアラインの金属の敷居（地面に半分埋める）
-  const sill = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), brushedD, GATES.length); GATES.forEach((G, i) => { m.compose(V(G.x, G.y - .03, G.z), q, V(1.9, .14, .34)); sill.setMatrixAt(i, m); }); sill.receiveShadow = true; root.add(sill);
+  fr.castShadow = fr.receiveShadow = bm.castShadow = true; root.add(fr, bm); API._gateM = [fr, bm];
+  // 門の下に、コンクリートの敷石（地面に半分埋める）
+  const sill = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), concrete, GATES.length); GATES.forEach((G, i) => { m.compose(V(G.x, G.y - .05, G.z), q, V(1.6, .12, .5)); sill.setMatrixAt(i, m); }); sill.receiveShadow = true; root.add(sill);
 }
 
 /* ---------- 名前の札（3D から写した文字。板なし・影だけ） */
@@ -522,5 +523,6 @@ let last = performance.now(), now = 0;
   PU.uRec.value = rec; const vis = rec > .005;
   for (const o of RECL) { o.visible = vis; o.material.opacity = o.userData.base * rec; }
   for (const o of RECO) o.visible = vis;
+  if (API._gateM) for (const o of API._gateM) if (!o.visible) { o.visible = true; API._gateHid = (API._gateHid || 0) + 1; }
   tagStep();
 })();
