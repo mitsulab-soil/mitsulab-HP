@@ -622,6 +622,9 @@ function tagStep() {
 }
 
 W.step = function (dt, t) {
+  { /* 2026-11-30 森の中は sight のように霞が近い（奥の木が重なって淡く消える）。森から出るとなめらかに戻る */
+    const inF = Math.max(0, Math.min(1, (-12 - W.x) / 8)) * Math.max(0, Math.min(1, (26 - Math.abs(W.z + 2)) / 8)), k = Math.min(1, dt * 1.5);
+    W.fz = (W.fz || 0) + (inF - (W.fz || 0)) * k; S.fog.near = 26 - 23 * W.fz; S.fog.far = (MOB ? 120 : 150) - (MOB ? 82 : 108) * W.fz; }
   if (W.crossing) crossStep(dt);
   else {
     if (W._px !== W.x || W._pz !== W.z) { const jump = W._px === undefined || Math.hypot(W.x - W._px, W.z - W._pz) > SPEED * dt * 2 + .05; unstick(jump); if (jump && !W.keepYaw && Math.hypot(W.x - (W._px ?? 1e9), W.z - (W._pz ?? 1e9)) > 3) { W.yaw = bestYaw(W.x, W.z); W.pitch = -.05; } W.keepYaw = false; }   /* 歩く速さで届かない動き＝瞬間移動・戻り */

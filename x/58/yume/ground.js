@@ -229,7 +229,8 @@ export async function scatter(Q, M, C) {
   for (let t = 0, n = 0, N = MOB ? 30000 : 44000; t < N * 10 && n < N; t++) {
     const x = rr(-62, 92), z = rr(-46, 46); if (!(ok(x, z, .2) || okT(x, z, .2)) || HN(x, z) < SEA + 1.0) continue;
     const d = (.25 + .75 * sst(.3, .7, fb(x * .09 + 21, z * .09 - 7))) * (1 - sst(.2, .7, M.path(x, z))) * (1 - sst(.15, .7, M.urb(x, z))) * (1 - .75 * sst(.4, .9, M.can(x, z)));
-    if (R() > d) continue; n++; bucket("g", x, z).push([x, HN(x, z) - .03, z, d]);
+    let ed = 0; for (const [ox, oz] of [[1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2], [.85, .85], [-.85, -.85]]) ed += (ok(x + ox, z + oz, .2) || okT(x + ox, z + oz, .2)) ? 1 : 0;   /* 縁へ向かって薄れる（帯の縁をぼかす） */
+    if (R() > d * (.15 + .85 * ed / 6)) continue; n++; bucket("g", x, z).push([x, HN(x, z) - .03, z, d]);
     if (t % 4000 === 0) await slice(); }
   /* 小石：道・路地・川辺・斜面の下に */
   for (let t = 0, n = 0, N = Math.round(5200 * K); t < N * 5 && n < N; t++) { const x = rr(-62, 92), z = rr(-46, 46); if (!ok(x, z, .2)) continue;
