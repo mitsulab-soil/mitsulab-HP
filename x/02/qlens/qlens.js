@@ -93,7 +93,7 @@
   function unlook() { clearTimeout(lookT); if (lookEl) { var e = lookEl; lookEl = null; e.classList.remove('on'); setTimeout(function () { e.remove(); }, 800); } }
   /* 一つのレンズで、ms たったら一度だけ問いを置く（レンズを替えたら取り消す） */
   function lookAfter(ms, text, o) { var id = curId, t = setTimeout(function () { if (curId === id) look(text, o); }, ms); return function () { clearTimeout(t); }; }
-  g.QLens = { buzz: buzz, look: look, unlook: unlook, lookAfter: lookAfter, list: LIST, define: define, use: use, mountE: mountE, current: function () { return curId; }, base: function () { return base; }, setBase: function (b) { base = b; } };
+  g.QLens = { buzz: buzz, look: look, unlook: unlook, lookAfter: lookAfter, list: LIST, define: define, use: use, mountE: mountE, current: function () { return curId; }, preload: function (id) { var it = LIST.filter(function (x) { return x.id === id; })[0]; return it ? load(it.tool) : Promise.resolve(); }, base: function () { return base; }, setBase: function (b) { base = b; } };
 })(window);
 /* 道具どうしをつなぐ・場所の一言・耳で歩く（2026-11-29 本人）
    ・問いのあとに、碧が次の道具を一つすすめる（押すと移る）
