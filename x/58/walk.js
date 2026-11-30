@@ -61,7 +61,7 @@ setTimeout(() => {   /* 起動を待たせない：最初の画のあとで組�
     P.push(x, y + .12 + Math.random() * .25, z); const c = .55 + Math.random() * .45; Cc.push(.45 * c, .85 * c, 1 * c); k++;
   }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(Cc, 3));
-  dig.add(new THREE.Points(g, new THREE.PointsMaterial({ size: MOB ? .2 : .14, vertexColors: true, transparent: true, opacity: .6, depthWrite: false, blending: THREE.AdditiveBlending })));
+  dig.add(new THREE.Points(g, new THREE.PointsMaterial({ size: MOB ? .07 : .055, vertexColors: true, transparent: true, opacity: .6, depthWrite: false, blending: THREE.AdditiveBlending })));
   const L = [], st = 3, seg = 1;
   for (let a = RC.x - 50; a <= RC.x + 50; a += st) for (let z = RC.z - 34; z < RC.z + 30; z += seg) { const z2 = z + seg; if (right(a, z) && right(a, z2) && HN(a, z) > SEA + .2 && HN(a, z2) > SEA + .2) L.push(a, HN(a, z) + .1, z, a, HN(a, z2) + .1, z2); }
   for (let z = RC.z - 34; z <= RC.z + 30; z += st) for (let a = RC.x - 50; a < RC.x + 50; a += seg) { const a2 = a + seg; if (right(a, z) && right(a2, z) && HN(a, z) > SEA + .2 && HN(a2, z) > SEA + .2) L.push(a, HN(a, z) + .1, z, a2, HN(a2, z) + .1, z); }
