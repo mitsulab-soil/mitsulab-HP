@@ -30,7 +30,14 @@ const glass = new THREE.MeshStandardMaterial({ color: 0x9fd8e8, metalness: .9, r
 glass.onBeforeCompile = sh => {   // 斜めから見るほど空を映す（フレネルの近似）
   sh.fragmentShader = sh.fragmentShader.replace("#include <dithering_fragment>", `#include <dithering_fragment>
 { float fr=pow(1.-abs(dot(normalize(normal),normalize(vViewPosition))),3.); gl_FragColor.rgb+=vec3(.62,.78,.86)*fr*.55; gl_FragColor.a=clamp(gl_FragColor.a+fr*.42,0.,.62); }`); };
-const concrete = new THREE.MeshStandardMaterial({ color: 0xb9b6ad, roughness: .85 });
+/* 質感（CC0・Poly Haven：concrete_floor_worn_001／concrete_pavers）。UV は面の向きから実寸で張る */
+const TXL = new THREE.TextureLoader(), TXB = new URL("../tex/", import.meta.url).href;
+function tex(n, srgb) { const t = TXL.load(TXB + n + ".webp"); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; }
+function wuv(geo, s, ox = 0, oz = 0) { const p = geo.attributes.position, n = geo.attributes.normal, uv = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i++) { const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i)), x = p.getX(i) + ox, y = p.getY(i), z = p.getZ(i) + oz;
+    const u = ay >= ax && ay >= az ? [x, z] : ax >= az ? [z, y] : [x, y]; uv[i * 2] = u[0] / s; uv[i * 2 + 1] = u[1] / s; }
+  geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); return geo; }
+const concrete = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .92, map: tex("ut_concrete", true), normalMap: tex("ut_concrete_n"), normalScale: new THREE.Vector2(1.1, 1.1) });
 const glow = (c, o = .85) => new THREE.LineBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, blending: THREE.AdditiveBlending });
 const sensorHead = new THREE.MeshStandardMaterial({ color: 0x1a1f24, metalness: .6, roughness: .25, emissive: 0x0b3a48, emissiveIntensity: .6 });
 
@@ -65,7 +72,7 @@ const TH = 9;   // 塔の高さ（模式）
 function buildTower() {
   let y0 = gy(TOWER.x, TOWER.z), ymin = y0; for (let a = 0; a < TAU; a += TAU / 12) { const h = gy(TOWER.x + Math.cos(a) * 1.7, TOWER.z + Math.sin(a) * 1.7); y0 = Math.max(y0, h); ymin = Math.min(ymin, h); } y0 += .1; TOWER.y = y0;
   const g = new THREE.Group(); g.position.set(TOWER.x, y0, TOWER.z); root.add(g);
-  const bh = y0 - ymin + .8, base = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.7, bh, 24), concrete); base.position.y = .15 - bh / 2; base.receiveShadow = base.castShadow = true; g.add(base);
+  const bh = y0 - ymin + .8, base = new THREE.Mesh(wuv(new THREE.CylinderGeometry(1.5, 1.7, bh, 24), 1.6), concrete); base.position.y = .15 - bh / 2; base.receiveShadow = base.castShadow = true; g.add(base);
   // 三本脚の格子の塔（細い管を一つのインスタンスに）
   const legs = [], tube = new THREE.CylinderGeometry(.045, .045, 1, 6);
   const P = (a, h) => { const r = .9 - h / TH * .55; return new THREE.Vector3(Math.cos(a) * r, h, Math.sin(a) * r); };
@@ -136,12 +143,12 @@ function buildHall() {
   let y0 = -1e9; for (let i = -1; i <= 1; i += .25) for (let j = -1; j <= 1; j += .25) y0 = Math.max(y0, gy(HALL.x + i * HALL.w / 2, HALL.z + j * HALL.d / 2)); y0 += .12; HALL.y = y0;
   const g = new THREE.Group(); root.add(g);
   // 基壇（地面の下まで）
-  const pl = new THREE.Mesh(new THREE.BoxGeometry(HALL.w + 2, 6, HALL.d + 2), concrete); pl.position.set(HALL.x, y0 - 3, HALL.z); pl.receiveShadow = true; g.add(pl);
+  const pl = new THREE.Mesh(wuv(new THREE.BoxGeometry(HALL.w + 2, 6, HALL.d + 2), 1.6, HALL.x, HALL.z), concrete); pl.position.set(HALL.x, y0 - 3, HALL.z); pl.receiveShadow = true; g.add(pl);
   // 屋根の板（張り出し）と床
   const rf = new THREE.Mesh(new THREE.BoxGeometry(HALL.w + 1.6, .28, HALL.d + 2), metalD); rf.position.set(HALL.x, y0 + HALL.h + .14, HALL.z + .6); rf.castShadow = true; g.add(rf);
   // 入口の段（南。地面から床へ）
   { const gz = HALL.z + HALL.d / 2 + 1, g0 = gy(HALL.x, gz + .6), rise = y0 - g0, n = Math.max(1, Math.ceil(rise / .28)), dep = 1.05 / n;
-    for (let s = 0; s < n; s++) { const top = y0 - rise * s / n, st = new THREE.Mesh(new THREE.BoxGeometry(2.6, top - g0 + .6, dep + .02), concrete); st.position.set(HALL.x, (top + g0 - .6) / 2, gz + dep * (s + .5)); st.receiveShadow = true; g.add(st); } }
+    for (let s = 0; s < n; s++) { const top = y0 - rise * s / n, st = new THREE.Mesh(wuv(new THREE.BoxGeometry(2.6, top - g0 + .6, dep + .02), 1.6, 0, s * dep), concrete); st.position.set(HALL.x, (top + g0 - .6) / 2, gz + dep * (s + .5)); st.receiveShadow = true; g.add(st); } }
   // 金属の方立て（一つのインスタンス）
   const ms = [], m = new THREE.Matrix4(), sc = new THREE.Vector3(), q = new THREE.Quaternion(), V = (x, y, z) => new THREE.Vector3(x, y, z);
   for (let x = -HALL.w / 2; x <= HALL.w / 2 + .01; x += HALL.w / 4) { ms.push([V(HALL.x + x, y0 + HALL.h / 2, HALL.z + HALL.d / 2), V(.07, HALL.h, .1)]); ms.push([V(HALL.x + x, y0 + HALL.h / 2, HALL.z - HALL.d / 2), V(.07, HALL.h, .1)]); }
@@ -155,7 +162,7 @@ function buildHall() {
   const lt = new THREE.Mesh(new THREE.BoxGeometry(.12, .04, HALL.d - 1), new THREE.MeshBasicMaterial({ color: 0xdff8ff })); lt.position.set(HALL.x, y0 + HALL.h - .1, HALL.z); g.add(lt);
   // 三つの台（写しを置く）
   const COP = [{ id: "omiya", z: HALL.z + 3.3 }, { id: "kawagoe", z: HALL.z }, { id: "shibuya", z: HALL.z - 3.3 }];
-  const plinth = new THREE.InstancedMesh(new THREE.BoxGeometry(2.6, .9, 2.4), new THREE.MeshStandardMaterial({ color: 0x2c3338, metalness: .7, roughness: .35 }), 3);
+  const plinth = new THREE.InstancedMesh(new THREE.BoxGeometry(2.6, .9, 2.4), new THREE.MeshStandardMaterial({ color: 0x3a4148, metalness: .85, roughness: .38, normalMap: tex("ut_concrete_n"), normalScale: new THREE.Vector2(.25, .25) }), 3);
   COP.forEach((c, i) => { m.compose(V(HALL.x, y0 + .45, c.z), q, V(1, 1, 1)); plinth.setMatrixAt(i, m); }); plinth.castShadow = true; g.add(plinth);
   // 写し：線（輪郭）と点（面の点群）。台の上 0.95 から
   const L = [], P = [], C = [], top = y0 + .95, rnd = Math.random;
@@ -195,33 +202,52 @@ function buildPlaza() {
   // 舗装の円盤（地面になじむよう頂点を地形にそわせる）＋方眼のシェーダ
   const dg = new THREE.CircleGeometry(R, 72, 0, TAU); dg.rotateX(-Math.PI / 2); const p = dg.attributes.position;
   for (let i = 0; i < p.count; i++) { const x = p.getX(i) + PLAZA.x, z = p.getZ(i) + PLAZA.z; p.setY(i, Math.max(gy(x, z), y0 - .4) + .07); p.setX(i, x); p.setZ(i, z); }
-  dg.computeVertexNormals();
-  const pave = new THREE.MeshStandardMaterial({ color: 0x8e9196, roughness: .7, metalness: .15 });
-  pave.onBeforeCompile = sh => {
+  dg.computeVertexNormals(); wuv(dg, 2.4);
+  const pave = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .85, map: tex("ut_pavers", true), normalMap: tex("ut_pavers_n"), normalScale: new THREE.Vector2(1.2, 1.2) });
+  pave.onBeforeCompile = sh => {   // 縁だけ細く光らせる（方眼はやめた）
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vW;").replace("#include <project_vertex>", "#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;");
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vW;")
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
-{ vec2 g=abs(fract(vW.xz-.5)-.5)/fwidth(vW.xz); float l=1.-min(min(g.x,g.y),1.); vec2 g2=abs(fract(vW.xz*.25-.5)-.5)/fwidth(vW.xz*.25); float l2=1.-min(min(g2.x,g2.y),1.);
-  float rr=length(vW.xz-vec2(${PLAZA.x.toFixed(1)},${PLAZA.z.toFixed(1)})); float edge=smoothstep(${(R - .35).toFixed(2)},${(R - .1).toFixed(2)},rr);
-  diffuseColor.rgb*=.92-l*.08; totalEmissiveRadiance+=vec3(.25,.7,.85)*(l*.10+l2*.25+edge*.6); }`);
+{ float rr=length(vW.xz-vec2(${PLAZA.x.toFixed(1)},${PLAZA.z.toFixed(1)})); float edge=smoothstep(${(R - .25).toFixed(2)},${(R - .08).toFixed(2)},rr)*(1.-smoothstep(${(R - .06).toFixed(2)},${R.toFixed(2)},rr)); totalEmissiveRadiance+=vec3(.25,.7,.85)*edge*.5; }`);
   };
   const disc = new THREE.Mesh(dg, pave); disc.receiveShadow = true; root.add(disc);
-  // 浮かぶ町（点と線）。目の高さ（1.55）の前後に屋根が来る大きさ。道の格子をあけて歩ける
-  const L = [], P = [], C = [], rnd = Math.random, base = y0 + .35, maxP = MOB ? 5000 : 11000;
+  // 浮かぶ町（測った記録の見え方）：広場の中心に置いた一台の走査器から、壁と屋根と地面に当たった点だけが残る。
+  // 点は走査の行（高さ 0.14m ごと）に並び、走査器に背を向けた面と、建物の陰には残らない。色は高さ（点群の表示の慣例：青→緑→黄→赤）
+  const L = [], P = [], C = [], rnd = Math.random, base = y0 + .35, maxP = MOB ? 9000 : 18000, SC = [PLAZA.x, base + 1.6, PLAZA.z], B = [];
   for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) {
     const bx = PLAZA.x + i * 2.1, bz = PLAZA.z + j * 2.1; if (Math.hypot(bx - PLAZA.x, bz - PLAZA.z) > R - 1.4) continue; if (i === 0 || j === 0) continue;   // 十字の道はあける
-    const w = .9 + rnd() * .5, d = .9 + rnd() * .5, h = .4 + rnd() * rnd() * 2.4 + (Math.abs(i) + Math.abs(j) < 4 ? .6 : 0);
-    lineBox(L, bx, base, bz, w, h, d); for (let f = 1; f < h / .35; f++) { const yy = base + f * .35; L.push(bx - w / 2, yy, bz + d / 2, bx + w / 2, yy, bz + d / 2); }   // 階の線（正面だけ）
-    const n = Math.min(Math.round((w * d + 2 * h * (w + d)) * 26), 260), P0 = P.length; fillBox(P, n, bx, base, bz, w, h, d);
-    for (let k = P0; k < P.length; k += 3) { const t = (P[k + 1] - base) / 3; const c = CY2.clone().lerp(WARM, t * .5); C.push(c.r, c.g, c.b); }
+    const w = .9 + rnd() * .5, d = .9 + rnd() * .5, h = .4 + rnd() * rnd() * 2.4 + (Math.abs(i) + Math.abs(j) < 4 ? .6 : 0); B.push({ bx, bz, w, d, h });
+    lineBox(L, bx, base, bz, w, h, d);
   }
-  // 地面の点（道と広場）
-  for (let i = 0; P.length / 3 < maxP && i < 6000; i++) { const a = rnd() * TAU, r = Math.sqrt(rnd()) * (R - .5), x = PLAZA.x + Math.cos(a) * r, z = PLAZA.z + Math.sin(a) * r; P.push(x, base - .25 + rnd() * .03, z); C.push(.3, .6, .75); }
-  // 外まわりの細い等高線の輪
-  for (let k = 0; k < 3; k++) { const rr = R - .6 + k * .25, yy = base - .2 + k * .4, n = 96; for (let i = 0; i < n; i++) { const a0 = i / n * TAU, a1 = (i + 1) / n * TAU; L.push(PLAZA.x + Math.cos(a0) * rr, yy, PLAZA.z + Math.sin(a0) * rr, PLAZA.x + Math.cos(a1) * rr, yy, PLAZA.z + Math.sin(a1) * rr); } }
-  const lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.Float32BufferAttribute(L, 3)); const lines = new THREE.LineSegments(lg, glow(CY, .5)); root.add(lines);
+  const HMAX = 3.6, col = new THREE.Color(), push = (x, y, z) => { const t = Math.min(1, Math.max(0, (y - base + .25) / HMAX)); col.setHSL(.66 * (1 - t), .9, .5); P.push(x, y, z); C.push(col.r * .85, col.g * .85, col.b * .85); };
+  const shadowed = (x, y, z, self) => { const dx = x - SC[0], dz = z - SC[2]; for (const o of B) { if (o === self) continue; const x0 = o.bx - o.w / 2, x1 = o.bx + o.w / 2, z0 = o.bz - o.d / 2, z1 = o.bz + o.d / 2;
+    let t0 = 0, t1 = .985; for (const [p, dd, a, b2] of [[SC[0], dx, x0, x1], [SC[2], dz, z0, z1]]) { if (Math.abs(dd) < 1e-6) { if (p < a || p > b2) { t0 = 2; break; } continue; } let ta = (a - p) / dd, tb = (b2 - p) / dd; if (ta > tb) [ta, tb] = [tb, ta]; t0 = Math.max(t0, ta); t1 = Math.min(t1, tb); }
+    if (t0 < t1) { const yy = SC[1] + (y - SC[1]) * t0; if (yy < base + o.h) return true; } } return false; };
+  const ROW = .14, STEP = .085;
+  for (const o of B) {
+    const x0 = o.bx - o.w / 2, x1 = o.bx + o.w / 2, z0 = o.bz - o.d / 2, z1 = o.bz + o.d / 2;
+    const faces = [[x0, z0, x1, z0, 0, -1], [x1, z0, x1, z1, 1, 0], [x1, z1, x0, z1, 0, 1], [x0, z1, x0, z0, -1, 0]];
+    for (const [ax, az, bx2, bz2, nx, nz] of faces) {
+      const mx = (ax + bx2) / 2, mz = (az + bz2) / 2; if ((SC[0] - mx) * nx + (SC[2] - mz) * nz <= 0) continue;   // 背を向けた面は写らない
+      const len = Math.hypot(bx2 - ax, bz2 - az), n = Math.max(2, Math.round(len / STEP));
+      for (let y = base + .03; y < base + o.h; y += ROW) for (let k = 0; k <= n; k++) { if (rnd() < .12) continue; const f = k / n, x = ax + (bx2 - ax) * f, z = az + (bz2 - az) * f; if (shadowed(x, y, z, o)) continue; push(x + nx * .01, y + (rnd() - .5) * .012, z + nz * .01); }
+    }
+    if (o.h + base < SC[1] + .2) for (let z = z0 + .05; z < z1; z += ROW) for (let x = x0 + .04; x < x1; x += STEP) { if (rnd() < .12) continue; push(x, base + o.h, z); }   // 目より低い屋根
+  }
+  // 地面：走査器を中心にした輪（外ほど間が広い＝実際の回転式の走査の跡）。建物の中と陰は抜ける
+  for (let k = 0; k < 40; k++) { const rr = .9 + k * k * .0042 + k * .1; if (rr > R - .35) break; const n = Math.round(rr * TAU / .07);
+    for (let i = 0; i < n; i++) { if (rnd() < .1) continue; const a = i / n * TAU, x = PLAZA.x + Math.cos(a) * rr, z = PLAZA.z + Math.sin(a) * rr, yy = base - .25 + (rnd() - .5) * .01;
+      if (B.some(o => Math.abs(x - o.bx) < o.w / 2 && Math.abs(z - o.bz) < o.d / 2) || shadowed(x, yy, z, null)) continue; push(x, yy, z); } }
+  // 点が多すぎるときは、行を保ったまま一様に間引く
+  if (P.length / 3 > maxP) { const keep = maxP / (P.length / 3), P2 = [], C2 = []; for (let i = 0; i < P.length; i += 3) if (rnd() < keep) { P2.push(P[i], P[i + 1], P[i + 2]); C2.push(C[i], C[i + 1], C[i + 2]); } P.length = C.length = 0; P.push(...P2.slice(0, maxP * 3)); C.push(...C2.slice(0, maxP * 3)); }
+  // 縮尺：地面に 10m の物差し（1m ごとの目盛り）。東西の道の上
+  { const yb = base - .23, z = PLAZA.z + .45, xa = PLAZA.x - 5, sb = [];
+    sb.push(xa, yb, z, xa + 10, yb, z); for (let m = 0; m <= 10; m++) { const tk = m % 5 === 0 ? .22 : .1; sb.push(xa + m, yb, z - tk, xa + m, yb, z + tk); }
+    const sg = new THREE.BufferGeometry(); sg.setAttribute("position", new THREE.Float32BufferAttribute(sb, 3)); root.add(new THREE.LineSegments(sg, new THREE.LineBasicMaterial({ color: 0xf4fbff, transparent: true, opacity: .7, depthWrite: false })));
+    API._scaleBar = { x0: xa, x1: xa + 10, z }; }
+  const lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.Float32BufferAttribute(L, 3)); const lines = new THREE.LineSegments(lg, glow(CY, .28)); root.add(lines);
   const pg = new THREE.BufferGeometry(); pg.setAttribute("position", new THREE.Float32BufferAttribute(P.slice(0, maxP * 3), 3)); pg.setAttribute("color", new THREE.Float32BufferAttribute(C.slice(0, maxP * 3), 3));
-  pg.setAttribute("aT", new THREE.Float32BufferAttribute(new Float32Array(Math.min(maxP, P.length / 3)).fill(.85), 1)); const pts = new THREE.Points(pg, ptsMat(false)); root.add(pts);
+  pg.setAttribute("aT", new THREE.Float32BufferAttribute(new Float32Array(Math.min(maxP, P.length / 3)).fill(.85), 1)); const pts = new THREE.Points(pg, ptsMat(false)); pts.frustumCulled = false; root.add(pts);
   API._plaza = { lines, pts, base };
   API._ptsCount = (API._ptsCount || 0) + pg.attributes.position.count;
 }
@@ -248,7 +274,7 @@ function buildGates() {
 /* ---------- 名前の札（3D から写した文字。板なし・影だけ） */
 const css = document.createElement("style");
 css.textContent = `#uTags{position:fixed;inset:0;pointer-events:none;z-index:6}#uTags span{position:absolute;left:0;top:0;transform:translate(-50%,-100%);display:none;color:#e9fbff;font:500 12.5px/1.5 "Shippori Mincho","Hiragino Mincho ProN",serif;letter-spacing:.14em;text-align:center;text-shadow:0 1px 8px rgba(0,16,24,1),0 0 2px rgba(0,16,24,.9);white-space:nowrap;will-change:transform}
-#uTags span small{display:block;font-size:10.5px;letter-spacing:.04em;opacity:.82;max-width:240px;white-space:normal}#uTags span.g{color:#ffe9bd}
+#uTags span small{display:block;font-size:10.5px;letter-spacing:.04em;opacity:.82;max-width:240px;white-space:normal}#uTags span.g{color:#ffe9bd}#uTags span.n{font-size:10px;letter-spacing:.1em;opacity:.7}
 body:not(.walk) #uTags{display:none}@media (max-width:767px){#uTags span{font-size:12px}#uTags span small{max-width:190px;font-size:10px}}`;
 document.head.appendChild(css);
 const tagBox = Object.assign(document.createElement("div"), { id: "uTags" }); document.body.appendChild(tagBox);
@@ -311,6 +337,7 @@ function build() {
       addTag(`川越の写し<small>時の鐘と蔵の並び</small>`, HALL.x, HALL.y + 2.1, HALL.z, 11);
       addTag(`渋谷の写し<small>谷の地形とビル</small>`, HALL.x, HALL.y + 2.1, HALL.z - 3.3, 11);
       addTag(`点群の広場<small>${API.devices[2].d}</small>`, PLAZA.x, gy(PLAZA.x, PLAZA.z) + 4.6, PLAZA.z, 36);
+      addTag(`模式・PLATEAU にならう`, PLAZA.x + 5, gy(PLAZA.x, PLAZA.z) + .9, PLAZA.z + .45, 16, "n");
       GATES.forEach(G => addTag(`${G.label}<small>${G.sub}</small>`, G.x, G.y + 3.1, G.z, 18, "g"));
       buildColliders(); watchKeepClear();
       API.ready = true; API.buildMs = Math.round(performance.now() - t0);
@@ -326,7 +353,7 @@ let last = performance.now(), now = 0;
   if (!API.ready) return;
   lidarStep(dt, now);
   if (!RM) { const s = API._sweep; if (s) { const k = (now * .18) % 1; s.position.y = API._sweepY + k * 1.4; s.material.opacity = .1 * (1 - k); }
-    if (API._plaza) { API._plaza.lines.material.opacity = .42 + Math.sin(now * .9) * .08; API._plaza.pts.position.y = Math.sin(now * .5) * .04; }
+    if (API._plaza) { API._plaza.lines.material.opacity = .24 + Math.sin(now * .9) * .04; }
     if (API._gateLines) API._gateLines.material.opacity = .45 + Math.sin(now * 2) * .15; }
   tagStep();
 })();

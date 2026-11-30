@@ -136,6 +136,7 @@ function riverD(x,z){let b=1e9;for(let i=0;i<RV.length-1;i++){const [ax,az]=RV[i
 const CH=[[18,-60],[17,-30],[16,-10],[12,6],[4,22],[0,60]];
 function chD(x,z){return 99;let b=1e9;for(let i=0;i<CH.length-1;i++){const [ax,az]=CH[i],[bx,bz]=CH[i+1],dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz)));b=Math.min(b,Math.hypot(x-ax-dx*t,z-az-dz*t))}return b+(fbm(x/3+9,z/3)-.5)*1.6+(fbm(x/9+3,z/7+1)-.5)*7}
 const RM2=(x,z)=>{let v=Math.max(0,Math.min(1,(-z-5)/13))*(1-Math.max(0,Math.min(1,(x+46)/-8)));if(x>sepX(z))v=Math.max(0,Math.min(1,(x-48)/7))*Math.max(0,Math.min(1,(-z+8)/14));return v*v*(3-2*v)};
+const RM2R=(x,z)=>{const v=Math.max(0,Math.min(1,(x-48)/7))*Math.max(0,Math.min(1,(-z+8)/14));return v*v*(3-2*v)};
 const RIDGE=(x,z)=>{const n=1-Math.abs(fbm(x/10+7,z/10+2)*2-1);return n*n*n*1.5};
 const SEA=.7,dA=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b)),bump=(a,c,w,k)=>k*Math.exp(-(dA(a,c)**2)/w);
 function CR(a){return 1.07+.1*Math.sin(3*a+.6)+.07*Math.sin(5*a+2.1)+.06*Math.sin(2*a+1.3)+.03*Math.sin(11*a+.3)+(fbm(Math.cos(a)*2.4+5,Math.sin(a)*2.4+5)-.5)*.14
@@ -156,10 +157,10 @@ function LUa(x,z){const ex=(x+21)/34,ez=(z-1)/43,a=Math.atan2(ez,ex);const cr=1+
 function LUb(x,z){const dx=x-29,dz=z+2,al=dx*.505-dz*.863,pe=dx*.863+dz*.505,ex=al/41,ez=pe/24,a=Math.atan2(ez,ex);const cr=1+.1*Math.sin(2*a+2.2)+.07*Math.sin(4*a+.7)+.04*Math.sin(11*a+1)+(fbm(Math.cos(a)*3+7,Math.sin(a)*3+5)-.5)*.24;return Math.hypot(ex,ez)/cr+0}
 const coastF=(h,u)=>{if(u<.8)return h;const k=Math.min(1,(u-.8)/.26),q=k*k*(3-2*k);return h*(1-q)+(SEA-.5-Math.min(8,Math.max(0,u-1.02)*9))*q};
 function H0(x,z){return coastF(H00(x,z),x<sepX(z)?LUa(x,z):LUb(x,z))}
-function HN(x,z){return Math.max(coastF(H00(x,z),LUa(x,z)),coastF(H00(x-DX,z),LUb(x-DX,z)))}
+function HN(x,z){return Math.max(coastF(H00(x,z),LUa(x,z)),coastF(H00(x-DX,z,1),LUb(x-DX,z)))}
 let H;
-function H00(x,z){let h=1.6+fbm(x/14+3,z/14)*3.4+ridgeH(x,z)+5.5*Math.exp(-((x+21)**2+(z+21)**2)/80)+3.6*Math.exp(-((x-22)**2+(z+33)**2)/55)+2.2*Math.exp(-((x+44)**2+(z-14)**2)/40);
- const rk=RM2(x,z);h+=rk*(1.8+RIDGE(x,z)*3.5+fbm(x/5,z/5)*2.5);
+function H00(x,z,rt){let h=1.6+fbm(x/14+3,z/14)*3.4+ridgeH(x,z)+5.5*Math.exp(-((x+21)**2+(z+21)**2)/80)+3.6*Math.exp(-((x-22)**2+(z+33)**2)/55)+2.2*Math.exp(-((x+44)**2+(z-14)**2)/40);
+ const rk=rt?RM2R(x,z):RM2(x,z);h+=rk*(1.8+RIDGE(x,z)*3.5+fbm(x/5,z/5)*2.5);
  for(const p of PL){if(p.far)continue;const d=Math.hypot(x-p.x,z-p.z),w=Math.max(0,Math.min(1,(p.r*1.15-d)/(p.r*.55)));h+=(FLAT[p.id]-h)*w*w*(3-2*w)}
  for(const f of XF){const d=Math.hypot(x-f[0],z-f[1]),w=Math.max(0,Math.min(1,(f[2]*1.15-d)/(f[2]*.55)));h+=(f[3]-h)*w*w*(3-2*w)}
  {const rv=riverD(x,z);h-=1.3*Math.exp(-rv*rv/2.5)}
@@ -192,20 +193,29 @@ let TERR=null;const SAND=new THREE.Color(0xd6c79c),BED=new THREE.Color(0x24504f)
  g.setAttribute("color",new THREE.BufferAttribute(C,3));g.computeVertexNormals();const o=TERR=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95}));o.receiveShadow=true;S.add(o);}
 /* 海（波・光・岸の泡）と、船・鯨・魚 */
 const MASK=(()=>{const N=MOB?120:160,NX=Math.round(N*(200+DX)/200),d=new Uint8Array(NX*N*4);for(let j=0;j<N;j++)for(let i=0;i<NX;i++){const x=-100+i/(NX-1)*(200+DX),z=-80+j/(N-1)*160,h=HN(x,z);d[(j*NX+i)*4]=Math.max(0,Math.min(255,(h-SEA+6)/8*255));d[(j*NX+i)*4+1]=Math.min(255,RM2(MAPX(x,z),z)*255);d[(j*NX+i)*4+3]=255}for(let pass=0;pass<2;pass++){const o=d.slice();for(let j=1;j<N-1;j++)for(let i=1;i<NX-1;i++)for(const ch of [0,1]){let a=0;for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++)a+=o[((j+v)*NX+i+u)*4+ch];d[(j*NX+i)*4+ch]=a/9}}const tx=new THREE.DataTexture(d,NX,N);tx.magFilter=tx.minFilter=THREE.LinearFilter;tx.needsUpdate=true;return tx})();
-const WU={t:{value:0},m:{value:MASK},sd:{value:sun.position.clone().normalize()},fogNear:{value:150},fogFar:{value:330}};
+const WU={t:{value:0},m:{value:MASK},sd:{value:sun.position.clone().normalize()},fogNear:{value:150},fogFar:{value:330},fogCol:{value:new THREE.Color(42/255,85/255,96/255)}};
 const water=new THREE.Mesh(new THREE.PlaneGeometry(1400,1400),new THREE.ShaderMaterial({uniforms:WU,transparent:true,depthWrite:false,
  vertexShader:"varying vec3 wp;void main(){vec4 w=modelMatrix*vec4(position,1.);wp=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}",
- fragmentShader:`uniform float t,fogNear,fogFar;uniform sampler2D m;uniform vec3 sd;varying vec3 wp;
+ fragmentShader:`uniform float t,fogNear,fogFar;uniform vec3 fogCol;uniform sampler2D m;uniform vec3 sd;varying vec3 wp;
 #define WV(dx,dy,fr,sp,am) {vec2 dd=normalize(vec2(dx,dy));float ph=dot(dd,p)*fr+t*sp;g+=dd*fr*am*cos(ph);}
 void main(){vec2 uv=vec2((wp.x+100.)/${(200+DX).toFixed(1)},(wp.z+80.)/160.);float ins=step(0.,uv.x)*step(uv.x,1.)*step(0.,uv.y)*step(uv.y,1.);
  vec4 mk=texture2D(m,clamp(uv,0.,1.));float hv=mk.r*8.-6.,rok=mk.g*ins;float dep=mix(1.,clamp(-hv/4.,0.,1.),ins);
- vec2 p=wp.xz,g=vec2(0.);WV(1.,.3,.31,.55,.35)WV(-.4,1.,.43,.48,.25)WV(.7,-.7,.9,.9,.08)${MOB?'':'WV(-.9,-.2,1.7,1.3,.035)WV(.2,.9,2.9,1.8,.015)'}
- vec3 n=normalize(vec3(-g.x,1.,-g.y)),V=normalize(cameraPosition-wp);float fr=pow(1.-max(dot(n,V),0.),3.);
- float rp=sin(p.x*3.1+t*2.2+sin(p.y*2.3))*sin(p.y*2.7-t*1.9+sin(p.x*1.7));n=normalize(n+vec3(rp*.012,0.,rp*.01));vec3 col=mix(vec3(.30,.78,.70),vec3(.10,.46,.52),smoothstep(0.,.35,dep));col=mix(col,vec3(.04,.14,.30),smoothstep(.3,1.,dep));col=mix(col,vec3(.6,.76,.79),fr*.55);
- vec3 R=reflect(-V,n);${MOB?'':'col+=vec3(1.,.93,.8)*pow(max(dot(R,sd),0.),40.)*.12;'}
- float fo=ins*smoothstep(.16,.0,dep)*(.5+.5*sin(dep*60.-t*1.3+sin(p.x*.2)*2.));float brk=smoothstep(.35,.7,sin(p.x*.9+t*.4)*.5+sin(p.y*1.1-t*.3)*.5+.5);fo+=ins*(smoothstep(.13,.03,dep)-smoothstep(.03,.0,dep)*.5)*(.6+.4*sin(t*.55+p.x*.15))*(.45+.55*brk)*1.6;col=mix(col,vec3(.93,.96,.94),min(1.,fo)*.6);
- fo+=rok*smoothstep(.35,.0,dep)*(.5+.5*sin(t*1.7+p.x*.8+p.y*.6))*smoothstep(.1,.9,sin(t*.9+p.x*.3-p.y*.2)*.5+.5)*2.4;col=mix(col,vec3(.95,.97,.96),clamp(fo,0.,1.)*.35);float a=mix(.32,.95,smoothstep(0.,.6,dep));float fd=length(cameraPosition-wp),ff=smoothstep(fogNear,fogFar,fd);
- col=mix(col,vec3(42.,85.,96.)/255.,ff);gl_FragColor=vec4(col,mix(a,1.,ff));}`}));
+ vec2 p=wp.xz,g=vec2(0.);float fd=length(cameraPosition-wp),near_=1.-smoothstep(25.,140.,fd);
+ WV(1.,.3,.31,.55,.35)WV(-.4,1.,.43,.48,.25)WV(.7,-.7,.9,.9,.08)WV(-.9,-.2,1.7,1.3,.035*near_)${MOB?'':'WV(.2,.9,2.9,1.8,.015*near_)WV(.95,.35,4.7,2.6,.008*near_)WV(-.55,.8,7.3,3.4,.004*near_)'}
+ /* 2026-11-30 夕：sight の水に近づける＝細かなさざ波・斜めでは空（霞）を映す・浅い所は底が透ける・深い所は藍 */
+ vec3 n=normalize(vec3(-g.x,1.,-g.y)),V=normalize(cameraPosition-wp);
+ float rp=sin(p.x*3.1+t*2.2+sin(p.y*2.3))*sin(p.y*2.7-t*1.9+sin(p.x*1.7)),rq=sin(p.x*5.3-t*2.9+p.y*1.9)*sin(p.y*6.1+t*2.4-p.x*.8);n=normalize(n+vec3(rp*.03+rq*.018,0.,rp*.026-rq*.02)*near_);
+ float cs=max(dot(n,V),0.),fr=.02+.98*pow(1.-cs,5.);
+ vec3 Rf=reflect(-V,n);vec3 sky=mix(fogCol*1.06,vec3(.55,.70,.80),smoothstep(.0,.45,Rf.y));
+ vec3 shal=vec3(.36,.72,.66),mid=vec3(.09,.42,.48),deep=vec3(.03,.16,.27);vec3 body=mix(shal,mid,smoothstep(0.,.35,dep));body=mix(body,deep,smoothstep(.3,1.,dep));
+ body*=.85+.3*(rp*.5+.5)*(1.-dep)*near_;
+ vec3 col=mix(body,sky,clamp(fr*1.15,0.,.92));
+ float sp=max(dot(Rf,sd),0.);col+=vec3(1.,.95,.84)*(pow(sp,${MOB?'90.':'220.'})*${MOB?'.9':'1.6'}+pow(sp,12.)*.06);
+ float fo=ins*smoothstep(.16,.0,dep)*(.5+.5*sin(dep*60.-t*1.3+sin(p.x*.2)*2.));float brk=smoothstep(.35,.7,sin(p.x*.9+t*.4)*.5+sin(p.y*1.1-t*.3)*.5+.5);fo+=ins*(smoothstep(.13,.03,dep)-smoothstep(.03,.0,dep)*.5)*(.6+.4*sin(t*.55+p.x*.15))*(.45+.55*brk)*1.6;
+ fo*=.55+.45*smoothstep(-.3,.6,rq+rp*.6);col=mix(col,vec3(.93,.96,.94),min(1.,fo)*.62);
+ fo+=rok*smoothstep(.35,.0,dep)*(.5+.5*sin(t*1.7+p.x*.8+p.y*.6))*smoothstep(.1,.9,sin(t*.9+p.x*.3-p.y*.2)*.5+.5)*2.4;col=mix(col,vec3(.95,.97,.96),clamp(fo,0.,1.)*.35);
+ float a=mix(.28,.96,smoothstep(0.,.6,dep));a=max(a,fr*.9);float ff=smoothstep(fogNear,fogFar,fd);
+ col=mix(col,fogCol,ff);gl_FragColor=vec4(col,mix(a,1.,ff));}`}));
 water.rotation.x=-Math.PI/2;water.position.y=SEA;water.renderOrder=2;S.add(water);
 /* 船・鯨・魚（ゆっくり） */
 const spT=(()=>{const c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d"),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
@@ -272,7 +282,7 @@ const sando=[];for(let i=0;i<14;i++){const t=i/13,x=27+t*8,z=-14+t*2;for(const s
   for(let k=0;k<3;k++){const r=s*(1.45-k*.28)*(.85+rnd(i,k+30)*.3);q.setFromEuler(new THREE.Euler(rnd(i,k+20),rnd(i,k+8)*3,0));m.compose(new THREE.Vector3(x+(rnd(i,k)-.5)*1.1*s,y+th+r*.35+k*r*.55,z+(rnd(i,k+12)-.5)*1.1*s),q,new THREE.Vector3(r,r*(.85+rnd(i,k+14)*.3),r));C.setMatrixAt(i*3+k,m);
    col.setHSL(.27+rnd(i,9)*.07,.32+rnd(i,10)*.15,.2+rnd(i,11)*.1+k*.04);if(SEASON&&rnd(i,77)<.3){const a=SEASON==="aki"?[[.02,.45,.34],[.06,.5,.38],[.1,.45,.4],[.0,.4,.3]][i%4]:[.95,.45,.82];col.setHSL(a[0]+rnd(i,78)*.02,a[1],a[2]+k*.03)}C.setColorAt(i*3+k,col)}});q.identity();
  C.castShadow=Tm.castShadow=true;C.receiveShadow=true;S.add(C,Tm);}
-/* ---- 家並み（瓦屋根） */
+const _oH=S.children.length;/* ---- 家並み（瓦屋根） */
 const HTX=(()=>{const mk=(f)=>{const c=document.createElement("canvas");c.width=c.height=64;f(c.getContext("2d"));const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t};
  return{w:mk(x=>{x.fillStyle="#fff";x.fillRect(0,0,64,64);for(let i=0;i<64;i+=5){x.fillStyle="rgba(60,50,40,.10)";x.fillRect(0,i,64,1)}for(let k=0;k<60;k++){x.fillStyle="rgba(70,60,50,"+(.03+Math.random()*.06)+")";x.fillRect(Math.random()*64,Math.random()*64,1+Math.random()*2,3+Math.random()*12)}x.fillStyle="rgba(40,35,30,.18)";x.fillRect(0,56,64,8)}),
  r:mk(x=>{x.fillStyle="#fff";x.fillRect(0,0,64,64);for(let j=0;j<64;j+=6){x.fillStyle="rgba(0,0,0,.22)";x.fillRect(0,j,64,1.5);for(let i=(j/6%2)*4;i<64;i+=8){x.fillStyle="rgba(0,0,0,.12)";x.fillRect(i,j,1,6)}}})}})();
@@ -298,7 +308,7 @@ for(let i=0;i<4;i++)addH(31+i*3.9,-30+i*.5,-.17,3.6,4,4,0x3a3734,0x55585c,.95);
   Dr.castShadow=Wn.castShadow=false;Rg.castShadow=true;S.add(Dr,Wn,Rg,Ba);}
  // 蔵の白い帯
  houses.filter(o=>o.wc===0x3a3734).forEach(o=>{box(o.w*1.02,.45,o.d*1.02,MAT.plaster,o.x,H(o.x,o.z)+o.h-.9,o.z,o.ry),box(o.w*1.03,1.1,o.d*1.03,MAT.plaster,o.x,H(o.x,o.z)-.2,o.z,o.ry);box(1.4,1.9,.1,MAT.brass,o.x,H(o.x,o.z),o.z+o.d/2+.06,o.ry)});}
-OLDM(_oA);
+window.__OLDH=S.children.slice(_oH);OLDM(_oA);
 /* 街の広場と井戸 */
 {const y=H(-6,6);cyl(4.2,4.4,.2,MAT.stone,-6,y-.05,6,40);cyl(1.1,1.2,.5,MAT.stoneD,-6,y,6,16);}
 
@@ -312,7 +322,7 @@ const _oB=S.children.length;
  const dm=new THREE.Mesh(new THREE.SphereGeometry(2.2,32,16,0,6.283,0,Math.PI/2),MAT.silver);dm.position.set(x+1.1,y+4.6,z+.6);dm.castShadow=true;S.add(dm);
  const tl=cyl(.16,.22,2.2,MAT.brass,x+1.4,y+6.2,z+.8,12);tl.rotation.z=-.35;const ck=new THREE.Mesh(new THREE.CircleGeometry(.75,32),MAT.brass);ck.position.set(x-1.4,y+8.6,z+.02);S.add(ck);roof(2.8,1.2,2.8,MAT.tile,x-1.4,y+10.1,z-1.2);}
 
-OLDM(_oB);
+window.__OLDH.push(...S.children.slice(_oB));OLDM(_oB);
 /* ---- 実在の街 */
 // 大宮＝氷川参道の鳥居と社
 {const x=26,z=-15,y=H(x,z),g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=-.6;g.scale.setScalar(1.5);S.add(g);
@@ -529,10 +539,10 @@ APPS.forEach(a=>{if(a.v.x>sepX(a.v.z)&&a.v.x<sepX(a.v.z)+DX/2)a.v.x+=DX});
 resize();addEventListener("resize",()=>{clearTimeout(resize.t);resize.t=setTimeout(resize,100)});
 const clk=new THREE.Clock();let t=0,acc=0;
 function loop(){requestAnimationFrame(loop);acc+=clk.getDelta();if(MOB&&acc<1/30-.003)return;const dt=Math.min(.05,acc);acc=0;t+=dt;
- if(window.__walk&&window.__walk.on){window.__walk.step(dt,t);WU.fogNear.value=S.fog.near;WU.fogFar.value=S.fog.far;WU.t.value=RM?0:t;window.__FU.t.value=RM?0:t;window.__FU.cd.value=0;seaLife(dt);glowStep(dt);aoiStep(dt);R.render(S,cam);return}
+ if(window.__walk&&window.__walk.on){window.__walk.step(dt,t);WU.fogNear.value=S.fog.near;WU.fogFar.value=S.fog.far;WU.fogCol.value.copy(S.fog.color).convertLinearToSRGB();WU.t.value=RM?0:t;window.__FU.t.value=RM?0:t;window.__FU.cd.value=0;seaLife(dt);glowStep(dt);aoiStep(dt);R.render(S,cam);return}
  if(want){const k=Math.min(1,(performance.now()-want.t0)/(want.dur||900)),e=want.dur?k*k*(3-2*k):1-Math.pow(1-k,3);tgt.lerpVectors(want.f.t,want.t,e);dist=want.f.d+(want.d-want.f.d)*e;if(want.el1!=null)el=want.el0+(want.el1-want.el0)*e;if(k>=1)want=null}
  else if(!dn&&!sel&&!RM&&!narrow())az+=dt*.012;
- setCam();S.fog.near=dist*.9;S.fog.far=dist*2.4+60;WU.fogNear.value=S.fog.near;WU.fogFar.value=S.fog.far;WU.t.value=RM?0:t;window.__FU.t.value=RM?0:t;window.__FU.cd.value=dist;seaLife(dt);glowStep(dt);
+ setCam();S.fog.near=dist*.9;S.fog.far=dist*2.4+60;WU.fogNear.value=S.fog.near;WU.fogFar.value=S.fog.far;WU.fogCol.value.copy(S.fog.color).convertLinearToSRGB();WU.t.value=RM?0:t;window.__FU.t.value=RM?0:t;window.__FU.cd.value=dist;seaLife(dt);glowStep(dt);
  if(!RM){mists.forEach((m,i)=>{m.position.x+=Math.sin(t*.05+i)*.004});net.forEach((n,i)=>n.material.color.setHSL(.5,.7,.62+Math.sin(t*2+i)*.12));recs.forEach((r,i)=>{const s=1+((t*.4+i/7)%1)*.8;r.scale.set(s,s,s);r.material.opacity=1-((t*.4+i/7)%1)});far.userData.ring.rotation.x=t*.4;far.userData.ring.rotation.y=t*.25;PEDS.forEach((d,i)=>{if(d.obj){d.obj.rotation.y=t*.4+i;d.obj.position.y=d.y+.9+Math.sin(t*1.2+i)*.12}})}
  aoiStep(dt);R.render(S,cam);labels()}
 loop();{const e2=$("isle2");e2.innerHTML=ISLE2.n+"<small>"+ISLE2.en+"</small>"}window.__qw={S,cam,R,SP,PL,HN,sepX,DX,SEA,TERR,MOB,RM,MAT,PEDS,go:s=>go(s),save,got:()=>got,setCam,labels,aoi:()=>AM&&{x:AM.pos.x*AS,z:AM.pos.z*AS},look:(x,z,d)=>{want=null;tgt.set(x,H(x,z),z);dist=d}};
@@ -541,9 +551,9 @@ loop();{const e2=$("isle2");e2.innerHTML=ISLE2.n+"<small>"+ISLE2.en+"</small>"}w
  if(riverD(x,z)<(T?2.6:B?2:1.4))return false;if(Math.hypot(x+30,z+1)<(T?8.5:B?6:2.5))return false;if(x>-40&&Math.abs(z-(-2+(x+34)*.25))<(T?2.4:B?1.8:.7))return false;
  if(PL.some(p=>!p.far&&p.id!=="forest"&&Math.hypot(x-p.x,z-p.z)<(T?p.r+2:B?p.r*.95:p.r*.7)))return false;if(T&&RM2(x,z)*y>9)return false;
  if((T||B)&&x>-19&&x<-3&&z>-13&&z<-1)return false;if(Math.hypot((x+22)/1.3,z-26)<(T?9:6))return false;if(Math.hypot(x+6,z+10.5)<4)return false;return true};
- setTimeout(()=>import("./yume/yume.js?v=2").then(m=>m.buildYume({S,HN,SEA,MOB,cam,TERR,sepX,DX,ok:yok,rocks:YR,flowers:YF,bamboo:YB,houses,sando,H0,RM2,riverD,RV,PL,chD})).catch(e=>console.error(e)),MOB?700:450)}
+ setTimeout(()=>import("./yume/yume.js?v=4").then(m=>m.buildYume({S,HN,SEA,MOB,cam,TERR,sepX,DX,ok:yok,rocks:YR,flowers:YF,bamboo:YB,houses,sando,H0,RM2,riverD,RV,PL,chD})).catch(e=>console.error(e)),MOB?700:450)}
 </script>
-<script type="module" src="walk.js?v=14"></script>
-<script type="module" src="utsutsu/utsutsu.js?v=2"></script>
+<script type="module" src="walk.js?v=15"></script>
+<script type="module" src="utsutsu/utsutsu.js?v=3"></script>
 </body>
 </html>

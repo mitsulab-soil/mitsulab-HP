@@ -9,7 +9,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { rockGeo } from "/x/02/nature.js?v=20261105s";
-import * as TOWN from "./town.js?v=1";
+import * as TOWN from "./town.js?v=3";
 
 const TAU = Math.PI * 2, V3 = THREE.Vector3, lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -75,7 +75,11 @@ export async function buildYume(Q) {
   const TP = TOWN.plan(Q), CO = [];
   const inLot = (x, z, pad) => TP.lots.some(l => Math.abs(l.x - x) < l.hx + pad && Math.abs(l.z - z) < l.hz + pad);
   /* 現島の草と低木：家・記録の装置の場所（keepClear）・目印をよけ、浜より上だけ */
-  const rok = (x, z, pad) => x > Q.sepX(z) + Q.DX / 2 + 1 && HN(x, z) > SEA + 1 && !inLot(x, z, pad) && TOWN.keepD(x, z) > pad && TOWN.landD(x, z) > pad * .5 && Q.RM2(x - Q.DX, z) < .5;
+  const rok = (x, z, pad) => x > Q.sepX(z) + Q.DX / 2 + 1 && HN(x, z) > SEA + 1 && !inLot(x, z, pad) && TOWN.keepD(x, z) > pad && TOWN.landD(x, z) > pad * .5 && TOWN.RR(x - Q.DX, z) < .5;
+  /* ---- 町と館（夢島）・家並み（現島）を、木より先に組む。できたらすぐ古い箱の家と館を隠す（2026-11-30 夕：箱の家が残って見えた） */
+  const tT = performance.now(), TB = await TOWN.build(Q, { tex, T02, T58, slice, group: forest }, TP), townMs = performance.now() - tT;
+  for (const o of window.__OLDH || []) o.visible = false;
+  for (const c of TB.colliders) CO.push(c);
   for (let i = 0; i < (MOB ? 14000 : 26000); i++) {
     const fo = R() < .75, x = fo ? -34 + rr(-25, 25) : rr(-60, 18), z = fo ? -2 + rr(-22, 22) : rr(-46, 46);
     if (!ok(x, z, "tree") || inLot(x, z, 2)) continue; const f = inForest(x, z); if (!f && R() > .35) continue;
@@ -201,7 +205,7 @@ export async function buildYume(Q) {
     gm.onBeforeCompile = sh => { sh.uniforms.uT = U.uT; sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform float uT;").replace("#include <begin_vertex>", "#include <begin_vertex>\n{ vec4 ip = instanceMatrix[3]; float w = sin(uT*1.7 + ip.x*.6 + ip.z*.4); transformed.x += w * .08 * position.y * position.y * 4.; }"); };
     grass = new THREE.InstancedMesh(bl, gm, n); let k = 0;
     for (let c = 0; c < 4000 && k < n; c++) {
-      const isl = R() < .25, x = isl ? rr(40, 88) : rr(-60, 16), z = isl ? rr(-34, 32) : rr(-46, 46); const okG = isl ? (a, b) => rok(a, b, .4) : (a, b) => ok(a, b, "grass") && !inLot(a, b, .3);
+      const isl = R() < .4, x = isl ? rr(40, 88) : rr(-60, 16), z = isl ? rr(-34, 32) : rr(-46, 46); const okG = isl ? (a, b) => rok(a, b, .4) : (a, b) => ok(a, b, "grass") && !inLot(a, b, .3);
       if (!okG(x, z)) continue; const f = !isl && inForest(x, z), per = f ? 14 : 26, sd = f ? 1.2 : 2;
       for (let j = 0; j < per && k < n; j++) { const gx = x + (R() - .5) * sd * 2, gz = z + (R() - .5) * sd * 2; if (!okG(gx, gz)) continue; const s = rr(.6, 1.35) * (f ? .8 : 1);
         eul.set((R() - .5) * .5, R() * TAU, (R() - .5) * .5); quat.setFromEuler(eul); m4.compose(new V3(gx, HN(gx, gz) - .02, gz), quat, new V3(s, s, s)); grass.setMatrixAt(k, m4);
@@ -214,16 +218,18 @@ export async function buildYume(Q) {
   /* ---- 地面：夢島だけ、世界の座標で写真のきめと凹凸を足す（色は島の色のまま） */
   if (TERR) {
     const P = TERR.geometry.attributes.position, yk = new Float32Array(P.count);
-    for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i); yk[i] = clamp((Q.sepX(z) + Q.DX * .5 - x) / 6, 0, 1); }
-    TERR.geometry.setAttribute("aYume", new THREE.BufferAttribute(yk, 1));
-    const GU = { gC: { value: tex(T58 + "forest_ground_04.webp") }, gN: { value: tex(T58 + "forest_ground_04_n.webp", false) }, sC: { value: tex(T02 + "sand_grit.webp") }, sN: { value: tex(T02 + "sand_grit_n.webp", false) }, rC: { value: tex(T02 + "rock_surface.webp") }, rN: { value: tex(T02 + "rock_surface_n.webp", false) }, uSea: { value: SEA } };
+    /* 2026-11-30 夕：現島にも同じ写真の地面を（aYume＝写真の重み・両島で 1、aUtsu＝現島の割合＝草地の写真へ切りかえ） */
+    const uk = new Float32Array(P.count);
+    for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i); yk[i] = 1; uk[i] = clamp((x - Q.sepX(z) - Q.DX * .5) / 6, 0, 1); }
+    TERR.geometry.setAttribute("aYume", new THREE.BufferAttribute(yk, 1)); TERR.geometry.setAttribute("aUtsu", new THREE.BufferAttribute(uk, 1));
+    const GU = { gC: { value: tex(T58 + "forest_ground_04.webp") }, gN: { value: tex(T58 + "forest_ground_04_n.webp", false) }, sC: { value: tex(T02 + "sand_grit.webp") }, sN: { value: tex(T02 + "sand_grit_n.webp", false) }, rC: { value: tex(T02 + "rock_surface.webp") }, rN: { value: tex(T02 + "rock_surface_n.webp", false) }, hC: { value: tex(T58 + "grass_rock.webp") }, hN: { value: tex(T58 + "grass_rock_n.webp", false) }, uSea: { value: SEA } };
     const mt = TERR.material;
     mt.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, GU);
-      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aYume; varying float vYume; varying vec3 vGW; varying vec3 vGN;")
-        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvYume = aYume; vGW = (modelMatrix * vec4(position,1.)).xyz; vGN = normalize(mat3(modelMatrix) * normal);");
+      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aYume; attribute float aUtsu; varying float vYume; varying float vUtsu; varying vec3 vGW; varying vec3 vGN;")
+        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvYume = aYume; vUtsu = aUtsu; vGW = (modelMatrix * vec4(position,1.)).xyz; vGN = normalize(mat3(modelMatrix) * normal);");
       sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
-uniform sampler2D gC, gN, sC, sN, rC, rN; uniform float uSea; varying float vYume; varying vec3 vGW; varying vec3 vGN;
+uniform sampler2D gC, gN, sC, sN, rC, rN, hC, hN; uniform float uSea; varying float vYume; varying float vUtsu; varying vec3 vGW; varying vec3 vGN;
 float lum_(vec3 c){ return dot(c, vec3(.3,.59,.11)); }`)
         .replace("#include <map_fragment>", `#ifdef USE_MAP
   vec4 sampledDiffuseColor = texture2D( map, vMapUv ); diffuseColor *= mix(sampledDiffuseColor, vec4(1.), vYume);
@@ -231,12 +237,15 @@ float lum_(vec3 c){ return dot(c, vec3(.3,.59,.11)); }`)
 float wS_ = 0., wR_ = 0.; vec3 tN_ = vec3(0.);
 if (vYume > .01) {
   vec2 q = vGW.xz;
-  vec3 g = texture2D(gC, q / 3.2).rgb * .6 + texture2D(gC, q / 11.).rgb * .4, s = texture2D(sC, q / 2.2).rgb, r = texture2D(rC, q / 3.).rgb;
+  vec3 g = texture2D(gC, q / 3.2).rgb * .6 + texture2D(gC, q / 11.).rgb * .4;
+  float wH_ = 0.;
+  if (vUtsu > .01) { vec3 h = texture2D(hC, q / 4.).rgb * .65 + texture2D(hC, q / 13.).rgb * .35; wH_ = vUtsu * smoothstep(uSea + 1.2, uSea + 2.2, vGW.y) * (1. - smoothstep(uSea + 6.5, uSea + 9.5, vGW.y) * .6); g = mix(g, h * (.32 / .36), wH_); }
+  vec3 s = texture2D(sC, q / 2.2).rgb, r = texture2D(rC, q / 3.).rgb;
   wS_ = smoothstep(uSea + 1.15, uSea + .55, vGW.y); wR_ = smoothstep(.86, .7, vGN.y) * (1. - wS_);
   vec3 t = mix(mix(g / .32, s / .55, wS_), r / .42, wR_);
   vec3 vc = diffuseColor.rgb, a = vc * clamp(lum_(t), .35, 1.8), b = t * lum_(vc);
   diffuseColor.rgb = mix(vc, mix(a, b, .45) * 1.22, vYume);
-  vec3 n1 = texture2D(gN, q / 3.2).xyz * 2. - 1., n2 = texture2D(sN, q / 2.2).xyz * 2. - 1., n3 = texture2D(rN, q / 3.).xyz * 2. - 1.;
+  vec3 n1 = mix(texture2D(gN, q / 3.2).xyz, texture2D(hN, q / 4.).xyz, wH_) * 2. - 1., n2 = texture2D(sN, q / 2.2).xyz * 2. - 1., n3 = texture2D(rN, q / 3.).xyz * 2. - 1.;
   tN_ = mix(mix(n1, n2, wS_), n3, wR_) * vYume;
 }`)
         .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
@@ -268,9 +277,6 @@ void main(){ float e = 1. - abs(vUv.x - .5) * 2.; vec2 p = vec2(vUv.x * 3., vUv.
 }` });
     river = new THREE.Mesh(g, rm); river.renderOrder = 3; river.raycast = () => {}; forest.add(river);
   }
-  /* ---- 町と館（夢島）・家並みと街路樹（現島） */
-  const TB = await TOWN.build(Q, { tex, T02, T58, slice, group: forest }, TP);
-  for (const c of TB.colliders) CO.push(c);
   /* 古い箱の家・館・右の島の円錐の木・平たい川は、新しい形ができたら隠す（地図の見え方を保つため、組み終わるまでは残す） */
   for (const o of window.__OLD || []) o.visible = false;
 
@@ -284,7 +290,7 @@ void main(){ float e = 1. - abs(vUv.x - .5) * 2.; vec2 p = vec2(vUv.x * 3., vUv.
       if (W && W.on && S.fog) { S.fog.near = lerp(26, 9, hz); S.fog.far = lerp(MOB ? 120 : 150, MOB ? 70 : 92, hz); } } })();
   const ms = performance.now() - t0;
   const prev = window.__yume || {};
-  window.__yume = Object.assign(prev, { ms, trees: placed.length, streetTrees: TP.trees.length, houses: TB.houses, cards: Object.values(cards).reduce((a, b) => a + b.length, 0), grass: grass ? grass.count : 0, group: forest,
+  window.__yume = Object.assign(prev, { ms, townMs, trees: placed.length, streetTrees: TP.trees.length, houses: TB.houses, cards: Object.values(cards).reduce((a, b) => a + b.length, 0), grass: grass ? grass.count : 0, group: forest,
     keepClear: TOWN.KEEP, colliders: CO, collidersReady: true, plan: TP, stats: [TOWN.plan.stats, TOWN.plan.statsL] });
   dispatchEvent(new CustomEvent("yume-ready", { detail: window.__yume }));
   return window.__yume;

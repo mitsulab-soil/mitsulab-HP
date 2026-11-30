@@ -31,7 +31,9 @@ function boxM(w, h, d, T) {
 }
 const tri = (w, h, T) => { const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(0, h); s.closePath(); const g = new THREE.ExtrudeGeometry(s, { depth: .12, bevelEnabled: false }); g.translate(0, 0, -.06); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / T, uv.getY(i) / T); return g; };
 
-export { keepD, landD };
+/* 現島の岩（右の島の決まり。index.html の RM2R と同じ） */
+const RR = (x, z) => { const v = Math.max(0, Math.min(1, (x - 48) / 7)) * Math.max(0, Math.min(1, (-z + 8) / 14)); return v * v * (3 - 2 * v); };
+export { keepD, landD, RR };
 export function plan(Q) {
   const { HN, SEA, sepX, DX, riverD, RM2 } = Q;
   const lots = [], trees = [];
@@ -55,7 +57,7 @@ export function plan(Q) {
   /* ---- 現島：通りで区切った街区（間口を南北の通りへ）。町家・住宅・低い集合住宅をまぜる */
   const ST = plan.stats = {};
   const why = (k) => (ST[k] = (ST[k] || 0) + 1, false);
-  const rightOK = (x, z, r) => (x > sepX(z) + DX / 2 + 2 || why("side")) && (HN(x, z) > SEA + 1.2 || why("sea")) && (keepD(x, z) > r + 1 || why("keep")) && (landD(x, z) > r * .75 || why("land")) && (RM2(x - DX, z) < .2 || why("rock")) && (flat(x, z, r * .7) < 1.9 || why("slope")) && (!hit(x, z, r) || why("hit"));
+  const rightOK = (x, z, r) => (x > sepX(z) + DX / 2 + 2 || why("side")) && (HN(x, z) > SEA + 1.2 || why("sea")) && (keepD(x, z) > r + 1 || why("keep")) && (landD(x, z) > r * .75 || why("land")) && (RR(x - DX, z) < .2 || why("rock")) && (flat(x, z, r * .7) < 1.9 || why("slope")) && (!hit(x, z, r) || why("hit"));
   for (let i = 0; i < 8; i++) for (let j = 0; j < 10; j++) {
     const x = 38 + i * 6.6 + Math.floor(i / 2) * 3.4, z = -36 + j * 7 + Math.floor(j / 2) * 3.8, face = j % 2 ? Math.PI : 0, u = RND();
     const kind = x < 62 && z > -2 ? (u < .5 ? "house" : u < .75 ? "apart" : "machiya") : (u < .45 ? "machiya" : u < .85 ? "house" : "apart");
@@ -107,6 +109,11 @@ export async function build(Q, C, P) {
     const half = d / 2 + ov, L = half / Math.cos(th), rise = (d / 2) * Math.tan(th);
     for (const s of [-1, 1]) { const g = boxM(w + og * 2, .16, L, 2.2); put("tile", g, c, x, y, z, ry, 0, rise - Math.tan(th) * (half / 2) - .02 + .0, s * half / 2, s * th, 0); }
     put("tile", boxM(w + og * 2 + .1, .26, .34, 2), ridge, x, y, z, ry, 0, rise + .1, 0);
+    put("tile", boxM(w + og * 2 + .2, .14, .5, 2), ridge, x, y, z, ry, 0, rise + .27, 0);   // 棟の冠瓦（二段）
+    for (const e of [-1, 1]) { put("tile", boxM(.34, .5, .2, 1), 0x34373a, x, y, z, ry, e * (w / 2 + og + .02), rise + .18, 0);   // 棟の端の鬼瓦（簡略）
+      for (const s of [-1, 1]) put("cedar", boxM(.1, .3, L + .05, 1.6), 0x2f2620, x, y, z, ry, e * (w / 2 + og + .03), rise - Math.tan(th) * (half / 2) - .1, s * half / 2, s * th, 0); }   // 破風板
+    for (const s of [-1, 1]) put("cedar", boxM(w + og * 2 - .1, .04, ov, 1.6), 0x221b16, x, y, z, ry, 0, -.12, s * (d / 2 + ov / 2));   // 軒裏（影）
+    put("cedar", boxM(w + .1, .22, d + .1, 1.6), 0x3b2f26, x, y, z, ry, 0, -.11, 0);   // 軒桁
     put("plaster", tri(d, rise, 2.5), 0xe4ddcc, x, y, z, ry, w / 2 - .05, 0, 0, 0, Math.PI / 2); put("plaster", tri(d, rise, 2.5), 0xe4ddcc, x, y, z, ry, -w / 2 + .05, 0, 0, 0, Math.PI / 2);
     return rise;
   };
@@ -128,6 +135,16 @@ export async function build(Q, C, P) {
         put("cedar", boxM(w * .3, 2.1, .14, 1.6), 0x4a3a2e, x, y + .3, z, ry, -w * .25, 1.05, d / 2 + .02);              // 戸口
         for (let k = 0; k < 11; k++) put("cedar", boxM(.05, 1.7, .06, 1.6), 0x5a4636, x, y + .3, z, ry, w * .02 + k * w * .043, 1.2, d / 2 + .1);   // 格子
         put("cedar", boxM(w + .04, .7, .12, 1.6), 0x7d6655, x, y + .3, z, ry, 0, .35, -d / 2); for (const s of [-1, 1]) put("cedar", boxM(.12, .7, d, 1.6), 0x7d6655, x, y + .3, z, ry, s * w / 2, .35, 0);  // 腰板
+        /* 真壁：柱と胴差・窓（妻側と背面にも） */
+        const PC = 0x4e3d30;
+        for (const s of [-1, 1]) { const n = Math.max(2, Math.round(d / 1.8)); for (let k = 0; k <= n; k++) put("cedar", boxM(.08, H, .16, 1.6), PC, x, y + .3, z, ry, s * (w / 2 + .03), H / 2, -d / 2 + k * d / n);
+          for (const hh of h2 ? [h1, H - .05] : [H - .05]) put("cedar", boxM(.07, .18, d + .1, 1.6), PC, x, y + .3, z, ry, s * (w / 2 + .03), hh, 0);
+          put("cedar", boxM(.07, 1, 1.4, 1.6), 0x3d3027, x, y + .3, z, ry, s * (w / 2 + .03), 1.7, -d * .18); for (let k = 0; k < 6; k++) put("cedar", boxM(.06, .96, .05, 1), 0x6a5444, x, y + .3, z, ry, s * (w / 2 + .07), 1.7, -d * .18 - .6 + k * .24); }
+        { const n = Math.max(2, Math.round(w / 1.8)); for (let k = 0; k <= n; k++) put("cedar", boxM(.16, H, .08, 1.6), PC, x, y + .3, z, ry, -w / 2 + k * w / n, H / 2, -d / 2 - .03);
+          for (const hh of h2 ? [h1, H - .05] : [H - .05]) put("cedar", boxM(w + .1, .18, .07, 1.6), PC, x, y + .3, z, ry, 0, hh, -d / 2 - .03);
+          put("cedar", boxM(1.6, 1, .07, 1.6), 0x3d3027, x, y + .3, z, ry, w * .2, 1.7, -d / 2 - .04); for (let k = 0; k < 7; k++) put("cedar", boxM(.05, .96, .06, 1), 0x6a5444, x, y + .3, z, ry, w * .2 - .72 + k * .24, 1.7, -d / 2 - .08);
+          if (h2) put("cedar", boxM(1.4, .6, .07, 1.2), 0x3d3027, x, y + .3, z, ry, -w * .18, h1 + h2 * .55, -d / 2 - .04); }
+        put("cedar", boxM(w + .06, .18, .1, 1.6), PC, x, y + .3, z, ry, 0, h1 - .1, d / 2 + .04);   // 表の胴差
       } else {
         put("plaster", boxM(w + .1, .5, d + .1, 2.4), 0xe8e2d4, x, y + .3, z, ry, 0, H - .6, 0);
         put("cedar", boxM(1.6, 2.2, .2, 1.6), 0x3a2e26, x, y + .3, z, ry, 0, 1.1, d / 2 + .02);
@@ -139,6 +156,9 @@ export async function build(Q, C, P) {
       const H = 5.6; put("plaster", boxM(w, H, d, 2.2), wc, x, y + .3, z, ry, 0, H / 2, 0);
       for (const fl of [1.6, 4.3]) for (const s of [-1, 1]) put("glass", boxM(1.5, 1.2, .08, 1), 0xffffff, x, y + .3, z, ry, s * w * .25, fl, d / 2 + .02);
       put("cedar", boxM(1, 2.1, .1, 1.6), 0x6b5242, x, y + .3, z, ry, w * .38 - .6, 1.05, d / 2 + .04);
+      for (const s of [-1, 1]) for (const fl of [1.6, 4.3]) { put("glass", boxM(.08, 1.1, 1.3, 1), 0xffffff, x, y + .3, z, ry, s * (w / 2 + .02), fl, -d * .15); put("plaster", boxM(.14, .08, 1.5, 1), 0xbab4a8, x, y + .3, z, ry, s * (w / 2 + .03), fl - .6, -d * .15); }
+      for (const fl of [1.6, 4.3]) put("glass", boxM(1.6, 1.1, .08, 1), 0xffffff, x, y + .3, z, ry, 0, fl, -d / 2 - .02);
+      put("plaster", boxM(w + .06, .14, d + .06, 2), 0xa8a196, x, y + .3, z, ry, 0, 2.95, 0);   // 一階と二階の境の水切り
       gable(x, y + .3 + H, z, ry, w, d, .4, .6, .45, tc);
     } else {   /* 低い集合住宅（陸屋根・各階のバルコニー） */
       const fh = 2.9, H = fh * l.st + .4; put("plaster", boxM(w, H, d, 2.4), wc, x, y + .3, z, ry, 0, H / 2, 0);

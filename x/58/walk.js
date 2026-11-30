@@ -144,10 +144,29 @@ const ZONES = [{ id: "forest", x: -34, z: -2, r: 15 }, { id: "town", x: -6, z: 6
 const aoi = me.clone(true); aoi.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); } }); aoi.scale.setScalar(.96); aoi.visible = false; S.add(aoi);
 aoi.children[3] && aoi.children[3].material.color.set(0x37b8b0);
 const sub = Object.assign(document.createElement("p"), { id: "wSub" }); sub.setAttribute("aria-live", "polite"); document.body.appendChild(sub);
-css.textContent += `#wSub{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 78px);z-index:29;margin:0;width:min(520px,calc(100vw - 32px));text-align:center;color:#f4f0e6;font:600 13px/1.6 "Shippori Mincho",serif;text-shadow:0 1px 3px #000,0 0 12px rgba(0,10,14,.95);opacity:0;transition:opacity .5s;pointer-events:none}#wSub.on{opacity:1}body.walk #wSub{display:block}`;
+css.textContent += `#wSub{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 58px);z-index:29;margin:0;width:min(520px,calc(100vw - 32px));text-align:center;color:#f4f0e6;font:600 13px/1.6 "Shippori Mincho",serif;text-shadow:0 1px 3px #000,0 0 12px rgba(0,10,14,.95);opacity:0;transition:opacity .5s;pointer-events:none}#wSub.on{opacity:1}body.walk #wSub{display:block}@media (max-width:767px){#wSub{top:calc(env(safe-area-inset-top,0px) + 114px);font-size:12.5px}}`;
 let subT = 0; function aoiSay(t, ms = 6000) { sub.textContent = "碧：" + t; sub.classList.add("on"); clearTimeout(subT); subT = setTimeout(() => sub.classList.remove("on"), ms); }
-const LINES = { forest: "森に入りました。目を閉じて、鳥の声はいくつ聞こえますか。", town: "町に入りました。通りの名前は、何を覚えているでしょう。", beach: "波の音。寄せるときと返すときで、音は同じですか。" };
-let lastZone = "";
+/* 場所ごとの問い（2026-11-30）：近づくと碧が一つだけ置く。一度の訪れで一回まで。目と耳と体を、画面の外の景色へ */
+const ASK = {
+  forest: "画面から目を上げて。いちばん近い木の幹に、触れられますか。",
+  town: "顔を上げて。いま聞こえる音のうち、人が立てている音はいくつ？",
+  hall: "あなたの部屋にある物で、百年後も残りそうなものは何ですか。",
+  yose: "目を閉じて。きのう聞いただれかの声を、一つ思い出せますか。",
+  lab: "身のまわりで、毎日少しずつ変わっているものを一つ探して。",
+  beach: "耳をすませて。いちばん遠くの音は、どの方角から来ていますか。",
+  pier: "足の裏に気持ちを向けて。いま立っている所は、固い？やわらかい？",
+  tower: "顔を上げて。いちばん遠くに見える物まで、何 m くらいだと思いますか。",
+  rec: "写真に残らないものを一つ。いまの空気は、どんなにおいですか。",
+  plaza: "窓の外の建物の角を、目でゆっくりなぞってみて。"
+};
+const asked = new Set();
+function askStep() {
+  if (W.crossing) return; let id = "";
+  SP.forEach(s => { if (ASK[s.id] && !right(s.x, s.z) && Math.hypot(W.x - s.x, W.z - s.z) < Math.max(4, s.r * 1.05)) id = s.id; });
+  if (!id && (Math.hypot(W.x - pierA.x, W.z - pierA.z) < 4 || Math.hypot(W.x - pierB.x, W.z - pierB.z) < 4)) id = "pier";
+  const D = window.__utsutsu && window.__utsutsu.devices; if (!id && Array.isArray(D)) D.forEach(d => { if (d && isFinite(d.x) && Math.hypot(W.x - d.x, W.z - d.z) < 6) id = d.id === "hall" ? "rec" : d.id; });
+  if (id && ASK[id] && !asked.has(id)) { asked.add(id); aoiSay(ASK[id], 8000); }
+}
 /* 本物の碧（x/02 と同じ VRM と動きの部品）を、歩きはじめた最初のこまのあとに読む。読めるまでは仮の姿 */
 let AV = null, AVroot = null, avP = null, mapAoi = null;
 function loadAoi() {
@@ -190,16 +209,15 @@ function stepAoi(dt, t, fx, fz) {
     ({ x: tx, z: tz } = pushOut(tx, tz, .3)); aoi.position.x += (tx - aoi.position.x) * Math.min(1, dt * 5); aoi.position.z += (tz - aoi.position.z) * Math.min(1, dt * 5);
     aoi.position.y = groundY(aoi.position.x, aoi.position.z) + (W.dest && !RM ? Math.abs(Math.sin(t * 7 + 1)) * .05 : 0); aoi.rotation.y = W.yaw;
   }
-  const z = ZONES.find(z => Math.hypot(W.x - z.x, W.z - z.z) < z.r * .8) || (Math.hypot(W.x + 8, W.z - 35) < 8 ? { id: "beach" } : null);
-  const id = z ? z.id : ""; if (id && id !== lastZone) aoiSay(LINES[id]); lastZone = id;
+  askStep();
 }
 
 /* ---- 道具はいつも手元に（画面の下の帯。選ぶとその場で働く。はじまりの森の道具と同じ部品を読む） */
 const TOOLS = [["none", "なし"], ["#", "感覚"], ["sight-bee", "ミツバチ"], ["sight-papilio", "アゲハ"], ["hear-bat", "コウモリ"], ["magnet-field", "地磁気"], ["#", "意味づけ"], ["m-frame", "切り分け直す"]];
 const strip = Object.assign(document.createElement("nav"), { id: "wTools" }); strip.setAttribute("aria-label", "道具");
-css.textContent += `#wTools{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 30px);z-index:31;display:none;gap:4px;max-width:calc(100vw - 80px);overflow-x:auto;scrollbar-width:none}#wTools::-webkit-scrollbar{display:none}body.walk #wTools{display:flex}#wTools button{flex:0 0 auto;min-height:44px;padding:0 10px;border:0;border-bottom:1px solid transparent;background:none;color:#efe9dc;font:600 13px "Shippori Mincho",serif;text-shadow:0 1px 3px #000,0 0 10px rgba(0,10,14,.95);cursor:pointer;white-space:nowrap}#wTools button[aria-pressed=true]{color:#ffe2a8;border-bottom-color:#ffe2a8}#wTools .br{display:none}#wTools .g{flex:0 0 auto;align-self:center;margin:0 0 0 12px;color:#bfeef6;font:500 10.5px "Shippori Mincho",serif;letter-spacing:.14em;text-shadow:0 1px 3px #000,0 0 8px rgba(0,10,14,.95);white-space:nowrap}body.walk .qlm{bottom:calc(env(safe-area-inset-bottom,0px) + 132px)}@media (max-width:767px){#wTools{bottom:calc(env(safe-area-inset-bottom,0px) + 74px);max-width:calc(100vw - 24px)}#wTools{flex-wrap:wrap;justify-content:center;row-gap:0;overflow:visible;left:12px;right:12px;transform:none;max-width:none!important}#wTools .br{display:block;flex:0 0 100%;height:0;order:1}#wTools [data-id=none]{order:2}#wTools .g.m,#wTools [data-id=m-frame]{order:3}body.walk #wCard{bottom:calc(env(safe-area-inset-bottom,0px) + 176px)}#wTools button{font-size:12px;padding:0 6px}#wTools .g{margin-left:6px;font-size:10px;letter-spacing:.06em}#wSub{bottom:calc(env(safe-area-inset-bottom,0px) + 164px)}body.walk .qlm{bottom:calc(env(safe-area-inset-bottom,0px) + 212px)}}`;
+css.textContent += `#wTools{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 30px);z-index:31;display:none;gap:4px;max-width:calc(100vw - 80px);overflow-x:auto;scrollbar-width:none}#wTools::-webkit-scrollbar{display:none}body.walk #wTools{display:flex}#wTools button{flex:0 0 auto;min-height:44px;padding:0 10px;border:0;border-bottom:1px solid transparent;background:none;color:#efe9dc;font:600 13px "Shippori Mincho",serif;text-shadow:0 1px 3px #000,0 0 10px rgba(0,10,14,.95);cursor:pointer;white-space:nowrap}#wTools button[aria-pressed=true]{color:#ffe2a8;border-bottom-color:#ffe2a8}#wTools .br{display:none}#wTools .g{flex:0 0 auto;align-self:center;margin:0 0 0 12px;color:#bfeef6;font:500 10.5px "Shippori Mincho",serif;letter-spacing:.14em;text-shadow:0 1px 3px #000,0 0 8px rgba(0,10,14,.95);white-space:nowrap}body.walk .qlm{bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}@media (max-width:767px){body.walk #qlKeep{top:calc(env(safe-area-inset-top,0px) + 168px)!important}#wTools{left:8px;right:72px;transform:none;max-width:none;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);justify-content:flex-start;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent);padding:0 18px 0 6px;scroll-snap-type:x proximity}#wTools button{font-size:12.5px;padding:0 9px;scroll-snap-align:start}#wTools .g{margin-left:10px;font-size:10px;letter-spacing:.08em}body.walk #wCard{bottom:calc(env(safe-area-inset-bottom,0px) + 66px)}body.walk .qlm{bottom:calc(env(safe-area-inset-bottom,0px) + 66px)}}body.walk.wcard .qlm{opacity:0!important;pointer-events:none!important;transition:opacity .3s}`;
 let qlensP = null;
-function qlens() { if (qlensP) return qlensP; window.__um = { renderer: R, camera: cam, scene: S }; return qlensP = new Promise((ok, ng) => { const sc = document.createElement("script"); sc.src = "/x/02/qlens/qlens.js?v=35"; sc.onload = () => { QLens.setBase("/x/02/qlens/"); ok(); }; sc.onerror = ng; document.head.appendChild(sc); }); }
+function qlens() { if (qlensP) return qlensP; window.__um = { renderer: R, camera: cam, scene: S }; return qlensP = new Promise((ok, ng) => { const sc = document.createElement("script"); sc.src = "/x/02/qlens/qlens.js?v=36"; sc.onload = () => { QLens.setBase("/x/02/qlens/"); ok(); }; sc.onerror = ng; document.head.appendChild(sc); }); }
 TOOLS.forEach(([id, n]) => { if (id === "#") { const m = n === "意味づけ"; if (m) strip.appendChild(Object.assign(document.createElement("i"), { className: "br" })); strip.appendChild(Object.assign(document.createElement("span"), { className: "g" + (m ? " m" : ""), textContent: n })); return; } const b = document.createElement("button"); b.type = "button"; b.textContent = n; b.dataset.id = id; b.setAttribute("aria-pressed", String(id === "none")); b.onclick = () => { strip.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); qlens().then(() => QLens.use(id, { renderer: R, camera: cam, scene: S })).catch(e => console.warn("tool", id, e)); }; strip.appendChild(b); });
 document.body.appendChild(strip);
 
@@ -210,7 +228,7 @@ const fov0 = cam.fov, near0 = cam.near, fog0 = [S.fog.near, S.fog.far];
 function enter(at) {
   W.on = true; document.body.classList.add("walk"); ["bWalk", "bHome"].forEach(i => { const e = $(i); if (e) e.style.setProperty("display", "none", "important") }); me.visible = true;
   const s = at || { x: -8, z: 31, yaw: 0 };
-  W.x = s.x; W.z = s.z; W.yaw = s.yaw ?? Math.PI; W.y = HN(W.x, W.z); W.dest = null; W.armed = !at || !at.back;
+  asked.clear(); W.x = s.x; W.z = s.z; W.yaw = s.yaw ?? Math.PI; W.y = HN(W.x, W.z); W.dest = null; W.armed = !at || !at.back;
   cam.near = .2; cam.fov = innerWidth / innerHeight < .8 ? 62 : 50; cam.updateProjectionMatrix();
   S.fog.near = 26; S.fog.far = MOB ? 120 : 150;
   requestAnimationFrame(() => setTimeout(loadAoi, 60));
@@ -220,8 +238,8 @@ function leave() { W.on = false; showMapAoi(true); if (AVroot) AVroot.visible = 
 exitB.onclick = leave;
 $("bWalk").addEventListener("click", () => enter());
 let sayT = 0;
-function say(html, ms) { card.innerHTML = html; card.classList.add("on"); clearTimeout(sayT); if (ms) sayT = setTimeout(() => card.classList.remove("on"), ms); }
-function hush() { clearTimeout(sayT); card.classList.remove("on"); }
+function say(html, ms) { card.innerHTML = html; card.classList.add("on"); document.body.classList.add("wcard"); clearTimeout(sayT); if (ms) sayT = setTimeout(hush, ms); }
+function hush() { clearTimeout(sayT); card.classList.remove("on"); document.body.classList.remove("wcard"); }
 
 /* 入力：#v に届く前に受けとる（地図の操作と混ぜない） */
 const V = $("v"); let dn = null;
@@ -343,7 +361,7 @@ const pierTag = [pierA, pierB].map(p => { const e = document.createElement("span
 const pv = new THREE.Vector3();
 function tagStep() {
   if (!tags.isConnected) return; const cr = card.classList.contains("on") ? card.getBoundingClientRect() : null;
-  const put = (e, x, y, z, max) => { pv.set(x, y, z); const d = Math.hypot(x - W.x, z - W.z); pv.project(cam); if (pv.z > 1 || d > max || Math.abs(pv.x) > 1.1 || Math.abs(pv.y) > 1.1) { e.style.display = "none"; return } e.style.display = ""; const sx0 = (pv.x + 1) / 2 * innerWidth, sy0 = (1 - pv.y) / 2 * innerHeight; if (sy0 < 110) { e.style.display = "none"; return } e.style.transform = `translate(${sx0.toFixed(1)}px,${sy0.toFixed(1)}px) translate(-50%,-100%)`; e.style.opacity = Math.max(.25, 1 - d / max).toFixed(2); if (cr) { const sy = (1 - pv.y) / 2 * innerHeight; if (sy > cr.top - 40) e.style.display = "none"; } };
+  const put = (e, x, y, z, max) => { pv.set(x, y, z); const d = Math.hypot(x - W.x, z - W.z); pv.project(cam); if (pv.z > 1 || d > max || Math.abs(pv.x) > 1.1 || Math.abs(pv.y) > 1.1) { e.style.display = "none"; return } e.style.display = ""; const sx0 = (pv.x + 1) / 2 * innerWidth, sy0 = (1 - pv.y) / 2 * innerHeight; if (sy0 < (innerWidth < 768 ? 160 : 110)) { e.style.display = "none"; return } e.style.transform = `translate(${sx0.toFixed(1)}px,${sy0.toFixed(1)}px) translate(-50%,-100%)`; e.style.opacity = Math.max(.25, 1 - d / max).toFixed(2); if (cr) { const sy = (1 - pv.y) / 2 * innerHeight; if (sy > cr.top - 40) e.style.display = "none"; } };
   TG.forEach(({ s, e }) => { if (!tags.contains(e)) tags.appendChild(e); put(e, s.x, HN(s.x, s.z) + Math.min(s.h, 7) + 2, s.z, 70) });
   pierTag.forEach(({ p, e }) => { if (!tags.contains(e)) tags.appendChild(e); put(e, p.x, SEA + 2.6, p.z, 45) });
 }

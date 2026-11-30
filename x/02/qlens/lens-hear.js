@@ -1,32 +1,99 @@
 /* lens-hear.js ── Qualia/hear のコウモリの声のレンズ（hear と同じ：時間を 10 倍にのばし、高さを 10 分の 1 にした模式）
-   アブラコウモリの声（FM の下りの呼び声）を、端末の中で合成して鳴らす。マイクは使わない。値＝qfunc/senses.json の bat（pitch_down factor 10）。 */
+   アブラコウモリの声（FM の下りの呼び声）を、端末の中で合成して鳴らす。マイクは使わない。値＝qfunc/senses.json の bat（pitch_down factor 10）。
+   2026-11-30：声が出ると、波の輪が前へ広がり、幹や建物で返ってくる（エコーロケーションの模式）。
+   返るまでの時間＝往復の距離 ÷ 音の速さ（約 343 m/s）。時間を 10 倍にのばしたので、輪も声も同じく 10 倍ゆっくり（約 34 m/s）。返った所に「約 ◯ m」。 */
 (function () {
+  var C = 343, SLOW = 10, V = C / SLOW, FAN = 0.7, MAXD = 30;
+  function obstacles() {
+    var L = [];
+    [window.__yume && window.__yume.colliders, window.__utsutsu && window.__utsutsu.colliders].forEach(function (a) { if (Array.isArray(a)) a.forEach(function (c) { if (c && isFinite(c.x) && isFinite(c.z) && c.r > 0) L.push({ x: c.x, z: c.z, r: c.r }); }); });
+    var F = window.__um && window.__um.FOREST;
+    if (!L.length && F && Array.isArray(F.trunks)) F.trunks.forEach(function (t) { if (Array.isArray(t)) L.push({ x: t[0], z: t[1], r: t[2] > 0 && t[2] < 3 ? t[2] : .35 }); else if (t && isFinite(t.x)) L.push({ x: t.x, z: t.z, r: t.r || .35 }); });
+    return L;
+  }
   QLens.define({ id: 'hear-bat', make: function () {
-    var ac, out, tm = 0, on = false, nCall = 0, cancel = null;
-    function call(t) {
+    var ac, out, tm = 0, on = false, nCall = 0, cancel = null, cam = null, cv = null, x2 = null, raf = 0, P = [], LB = [], OBS = [], obsT = 0, ph = innerWidth < 768;
+    function call(t, g) {
       var o = ac.createOscillator(), gn = ac.createGain(), pan = ac.createStereoPanner ? ac.createStereoPanner() : null;
       o.type = 'sine'; o.frequency.setValueAtTime(8000, t); o.frequency.exponentialRampToValueAtTime(4500, t + .05);
-      gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(.05, t + .006); gn.gain.exponentialRampToValueAtTime(.0005, t + .06);
+      gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(g || .05, t + .006); gn.gain.exponentialRampToValueAtTime(.0005, t + .06);
       o.connect(gn); if (pan) { pan.pan.value = Math.sin(t * .7) * .6; gn.connect(pan); pan.connect(out); } else gn.connect(out);
       o.start(t); o.stop(t + .07);
     }
+    function camState() {
+      if (!cam || !cam.matrixWorld) return null; var e = cam.matrixWorld.elements, fx = -e[8], fz = -e[10], l = Math.hypot(fx, fz) || 1;
+      return { x: e[12], y: e[13], z: e[14], fx: fx / l, fz: fz / l };
+    }
+    function groundY(x, z, cy) { var H = window.__qw && window.__qw.HN; var y = H ? H(x, z) : NaN; return isFinite(y) ? y : cy - 1.5; }
+    /* 一声：前の扇に九本の線を引き、いちばん近い幹・建物までの距離を測る */
+    function pulse(at) {
+      var s = camState(); if (!s) return;
+      if (performance.now() - obsT > 3000) { OBS = obstacles(); obsT = performance.now(); }
+      var near = OBS.filter(function (c) { return Math.hypot(c.x - s.x, c.z - s.z) < MAXD + c.r; }), hits = [];
+      for (var k = -4; k <= 4; k++) {
+        var a = k / 4 * FAN, ca = Math.cos(a), sa = Math.sin(a), dx = s.fx * ca - s.fz * sa, dz = s.fx * sa + s.fz * ca, best = null, bd = MAXD;
+        near.forEach(function (c) { var ox = s.x - c.x, oz = s.z - c.z, b = ox * dx + oz * dz, q = ox * ox + oz * oz - c.r * c.r, D = b * b - q; if (D < 0) return; var t = -b - Math.sqrt(D); if (t > .6 && t < bd) { bd = t; best = c; } });
+        if (best && !hits.some(function (h) { return h.c === best; })) hits.push({ c: best, d: bd, x: s.x + dx * bd, z: s.z + dz * bd });
+      }
+      hits.sort(function (p, q) { return p.d - q.d; }); hits = hits.slice(0, ph ? 2 : 3);
+      hits.forEach(function (h) { h.y = groundY(h.x, h.z, s.y) + 1.6; h.done = false; if (ac) call(at + 2 * h.d / C * SLOW, .05 * Math.min(1, 2.5 / h.d) * .6); });
+      P.push({ t0: performance.now(), s: s, gy: groundY(s.x, s.z, s.y) + .15, hits: hits });
+      if (!raf) raf = requestAnimationFrame(draw);
+    }
+    function proj(x, y, z) {
+      var v = cam.matrixWorldInverse.elements, p = cam.projectionMatrix.elements;
+      var X = v[0] * x + v[4] * y + v[8] * z + v[12], Y = v[1] * x + v[5] * y + v[9] * z + v[13], Z = v[2] * x + v[6] * y + v[10] * z + v[14];
+      if (Z > -.2) return null;
+      var cx = p[0] * X + p[4] * Y + p[8] * Z + p[12], cy = p[1] * X + p[5] * Y + p[9] * Z + p[13], w = p[3] * X + p[7] * Y + p[11] * Z + p[15];
+      return [(cx / w + 1) / 2 * innerWidth, (1 - cy / w) / 2 * innerHeight];
+    }
+    function arc(cx, cz, y, r, a0, a1, n) {
+      var first = true; x2.beginPath();
+      for (var i = 0; i <= n; i++) { var a = a0 + (a1 - a0) * i / n, q = proj(cx + Math.sin(a) * r, y, cz + Math.cos(a) * r); if (!q) { first = true; continue; } if (first) { x2.moveTo(q[0], q[1]); first = false; } else x2.lineTo(q[0], q[1]); }
+      x2.stroke();
+    }
+    function draw() {
+      raf = 0; if (!on || !cv) return;
+      var dpr = Math.min(devicePixelRatio || 1, ph ? 1.5 : 2), W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr);
+      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+      x2.setTransform(dpr, 0, 0, dpr, 0, 0); x2.clearRect(0, 0, innerWidth, innerHeight);
+      var now = performance.now(), n = ph ? 18 : 30;
+      P = P.filter(function (p) { return (now - p.t0) / 1000 < MAXD * 2 / V + .3; });
+      P.forEach(function (p) {
+        var t = (now - p.t0) / 1000, r = V * t, s = p.s, a0 = Math.atan2(s.fx, s.fz);
+        if (r < MAXD) { x2.lineWidth = 2; x2.strokeStyle = 'rgba(190,240,255,' + (.75 * (1 - r / MAXD)).toFixed(3) + ')'; arc(s.x, s.z, p.gy, r, a0 - FAN - .15, a0 + FAN + .15, n); }
+        p.hits.forEach(function (h) {
+          var tb = t - h.d / V; if (tb < 0) return;
+          var back = V * tb, dirB = Math.atan2(s.x - h.c.x, s.z - h.c.z);
+          if (back < h.d) { x2.lineWidth = 1.6; x2.strokeStyle = 'rgba(255,226,168,' + (.85 * (1 - back / h.d * .7)).toFixed(3) + ')'; arc(h.c.x, h.c.z, p.gy + .3, h.c.r + back, dirB - .35, dirB + .35, 10); }
+          else if (!h.done) { h.done = true; LB.push({ t0: now, x: h.c.x, y: h.y, z: h.c.z, d: h.d }); }
+        });
+      });
+      LB = LB.filter(function (l) { return now - l.t0 < 1800; });
+      x2.font = '600 13px "Shippori Mincho","Hiragino Mincho ProN",serif'; x2.textAlign = 'center'; x2.shadowColor = 'rgba(0,10,14,.95)'; x2.shadowBlur = 6;
+      LB.forEach(function (l) { var q = proj(l.x, l.y, l.z); if (!q || q[1] < 150) return; x2.fillStyle = 'rgba(255,233,189,' + (1 - (now - l.t0) / 1800).toFixed(3) + ')'; x2.fillText('約 ' + Math.max(1, Math.round(l.d)) + ' m', q[0], q[1]); });
+      x2.shadowBlur = 0;
+      if (P.length || LB.length) raf = requestAnimationFrame(draw); else x2.clearRect(0, 0, innerWidth, innerHeight);
+    }
     function loop() {
       if (!on) return; var t = ac.currentTime + .05, n = 3 + Math.floor(Math.random() * 4);
-      for (var i = 0; i < n; i++) call(t + i * (.9 + Math.random() * .3));   // 1 回が数ミリ秒・間は約 0.1 秒 → 10 倍
+      for (var i = 0; i < n; i++) (function (at) { call(at); setTimeout(function () { if (on) pulse(at); }, Math.max(0, (at - ac.currentTime) * 1000)); })(t + i * (.9 + Math.random() * .3));   // 1 回が数ミリ秒・間は約 0.1 秒 → 10 倍
       /* 向きと近さを振動で（2026-11-29）：一回の鳴き交わしの間、近いほど長く・左右で間を変える（模式） */
       var near = .3 + Math.random() * .7, side = Math.sin(t * .7) < 0 ? 'left' : 'right', on1 = Math.round(18 + near * 40);
       QLens.buzz && QLens.buzz(side === 'left' ? [on1, 60, on1] : [on1]);
-      if (++nCall === 2) cancel = QLens.lookAfter ? QLens.lookAfter(1500, '目を閉じて、耳をすまして。いまの声は、右と左のどちらから来ましたか。夏の夕方、街灯のまわりを細かく曲がって飛ぶ影は、アブラコウモリかもしれません。') : null;
+      if (++nCall === 3) cancel = QLens.lookAfter ? QLens.lookAfter(1500, '目を閉じて、耳をすまして。いまの声は、右と左のどちらから来ましたか。夏の夕方、街灯のまわりを細かく曲がって飛ぶ影は、アブラコウモリかもしれません。') : null;
       tm = setTimeout(loop, (n * 1.0 + 2 + Math.random() * 3) * 1000);
     }
     return {
       apply: function (c) {
         var A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+        cam = c.camera || (window.__um && window.__um.camera) || null;
+        if (cam) { cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:7'; document.body.appendChild(cv); x2 = cv.getContext('2d'); }
         ac = new A(); out = ac.createGain(); out.gain.value = 1; out.connect(ac.destination); ac.resume && ac.resume();
         on = true; loop();
-        c.say && c.say('コウモリの声：時間 10 倍・高さ 1/10 の模式。振動も模式で、向き（二度＝左・一度＝右）と近さ（長いほど近い）を表す');
+        c.say && c.say('コウモリの声：時間 10 倍・高さ 1/10 の模式。声が幹や壁で返るまでの時間で、距離がわかる（輪と「約 ◯ m」も模式）');
       },
-      dispose: function () { if (cancel) cancel(); on = false; clearTimeout(tm); if (ac) { try { ac.close(); } catch (e) { } } }
+      dispose: function () { if (cancel) cancel(); on = false; clearTimeout(tm); cancelAnimationFrame(raf); raf = 0; if (cv) cv.remove(); cv = null; if (ac) { try { ac.close(); } catch (e) { } } }
     };
   } });
 })();
