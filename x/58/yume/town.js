@@ -54,21 +54,25 @@ export function plan(Q) {
     const w = 5.4 + RND() * .7, d = 7 + RND() * 1.4, z = 6 + zo * (1.9 + w / 2 + k * 6.3), x = -5 + side * (2.2 + d / 2), r = Math.hypot(w, d) / 2;
     CUR = BX(Math.PI / 2, w, d); if (leftOK(x, z, r * .8)) add({ isle: 0, kind: "machiya", x, z, ry: side < 0 ? Math.PI / 2 : -Math.PI / 2, w, d, st: RND() < .5 ? 2 : 1, rad: r * .8 });
   }
+  /* r22：町ごとの違い＝大宮（参道の近く）は戸建ての住宅、川越（時の鐘の近く）は蔵と町家、渋谷（谷）は 4〜6 階の集合住宅とビル */
+  const DC = { omiya: [27 + DX, -14], kawagoe: [45 + DX, -25], shibuya: [40 + DX, 11] };
+  const DN = (x, z) => Object.entries(DC).reduce((b, [k, [a, c]]) => { const d = Math.hypot(x - a, z - c); return d < b[1] ? [k, d] : b; }, ["", 1e9])[0];
+  const DIST = (x, z, u) => { const n = DN(x, z); return n === "kawagoe" ? (u < .55 ? "kura" : "machiya") : n === "shibuya" ? (u < .75 ? "apart" : "house") : (u < .75 ? "house" : u < .9 ? "machiya" : "apart"); };
   /* ---- 現島：通りで区切った街区（間口を南北の通りへ）。町家・住宅・低い集合住宅をまぜる */
   const ST = plan.stats = {};
   const why = (k) => (ST[k] = (ST[k] || 0) + 1, false);
   const rightOK = (x, z, r) => (x > sepX(z) + DX / 2 + 2 || why("side")) && (HN(x, z) > SEA + 1.2 || why("sea")) && (keepD(x, z) > r + 1 || why("keep")) && (landD(x, z) > r * .75 || why("land")) && (RR(x - DX, z) < .2 || why("rock")) && (flat(x, z, r * .7) < 1.9 || why("slope")) && (!hit(x, z, r) || why("hit")) && (segD(x, z, 27 + DX, -14, 35 + DX, -12) > r + 2.2 || why("sando"));
   for (let i = 0; i < 8; i++) for (let j = 0; j < 10; j++) {
     const x = 38 + i * 6.6 + Math.floor(i / 2) * 3.4, z = -36 + j * 7 + Math.floor(j / 2) * 3.8, face = j % 2 ? Math.PI : 0, u = RND();
-    const kind = x < 62 && z > -2 ? (u < .5 ? "house" : u < .75 ? "apart" : "machiya") : (u < .45 ? "machiya" : u < .85 ? "house" : "apart");
+    const kind = DIST(x, z, u);
     const w = kind === "apart" ? 9.6 : kind === "house" ? 6.6 + RND() * .8 : 5.4 + RND() * .6, d = kind === "apart" ? 6.8 : kind === "house" ? 6.6 + RND() * .6 : 6.8, r = Math.hypot(w, d) / 2;
-    CUR = BX(face, w, d); if (rightOK(x, z, r * .85)) add({ isle: 1, kind, x, z, ry: face, w, d, st: kind === "apart" ? 3 + (RND() < .4 ? 1 : 0) : 2, rad: r * .85 });
+    CUR = BX(face, w, d); if (rightOK(x, z, r * .85)) add({ isle: 1, kind, x, z, ry: face, w, d, st: kind === "apart" ? (DN(x, z) === "shibuya" ? 4 + Math.floor(RND() * 3) : 3) : 2, rad: r * .85 });
   }
   /* すき間を埋める：向きを通りにそろえた家を、島の空いた所へ（街区の外の路地ぞい） */
   for (let t = 0, n = 0; t < 3200 && n < 75; t++) {
     const x = 40 + RND() * 48, z = -34 + RND() * 66, face = [0, Math.PI / 2, Math.PI, -Math.PI / 2][Math.floor(RND() * 4)], u = RND();
-    const kind = u < .45 ? "house" : u < .8 ? "machiya" : "apart", w = kind === "apart" ? 9.2 : kind === "house" ? 6.4 + RND() * .8 : 5.4 + RND() * .6, d = kind === "apart" ? 6.6 : kind === "house" ? 6.4 + RND() * .6 : 6.8, r = Math.hypot(w, d) / 2;
-    CUR = BX(face, w, d); if (rightOK(x, z, r * .85)) { add({ isle: 1, kind, x, z, ry: face, w, d, st: kind === "apart" ? 3 : 2, rad: r * .85 }); n++; }
+    const kind = DIST(x, z, u), w = kind === "apart" ? 9.2 : kind === "house" ? 6.4 + RND() * .8 : 5.4 + RND() * .6, d = kind === "apart" ? 6.6 : kind === "house" ? 6.4 + RND() * .6 : 6.8, r = Math.hypot(w, d) / 2;
+    CUR = BX(face, w, d); if (rightOK(x, z, r * .85)) { add({ isle: 1, kind, x, z, ry: face, w, d, st: kind === "apart" ? (DN(x, z) === "shibuya" ? 4 + Math.floor(RND() * 3) : 3) : 2, rad: r * .85 }); n++; }
   }
   /* 川越の蔵（黒漆喰・厚い屋根）を時の鐘の西に一列 */
   for (let k = 0; k < 4; k++) { const x = 64 + k * 6.4, z = -30.5 + k * .5; if (HN(x, z) > SEA + 1.2 && keepD(x, z) > 6 && (CUR = [2.7, 3.3], !hit(x, z, 3.5))) add({ isle: 1, kind: "kura", x, z, ry: -.17 + Math.PI, w: 5.4, d: 6.6, st: 2, rad: 3.6 }); }
