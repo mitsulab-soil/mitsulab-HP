@@ -135,6 +135,10 @@ void lay_(float L, float sc, vec2 q, float w){ if (w < .004) return; vec2 u = q 
   /* 水の近く＝泥、浜＝砂 */
   lay_(4., 2.6, q, smoothstep(.35, .8, wet + (n1 - .5) * .35) * (1. - smoothstep(uSea + 1.2, uSea + .7, vGW.y)));
   lay_(6., 2.2, q, smoothstep(uSea + 1.15, uSea + .55, vGW.y + (n2 - .5) * .25));
+  /* 12-01 r25 P2：水際が一直線に見えた＝波が寄せた跡の濡れた帯を、ゆらぐ縁で（暗く・少し艶） */
+  { float wv = (n1 - .5) * .32 + sin(vGW.x * .7 + n2 * 5.) * .07 + sin(vGW.z * 1.3 + n1 * 3.) * .05;
+    float wb = smoothstep(uSea + .55 + wv, uSea + .18 + wv, vGW.y) * (1. - smoothstep(.15, .3, sl)); gA_ *= 1. - .32 * wb;
+    float ln = smoothstep(.06, 0., abs(vGW.y - (uSea + .5 + wv))) * (1. - smoothstep(.15, .3, sl)) * smoothstep(.45, .7, n2); gA_ = mix(gA_, gA_ * .8 + .08, ln * .5); }
   /* 斜面＝崩れた土、急な所＝岩 */
   lay_(2., 2.5, qr, smoothstep(.1, .2, sl + (n1 - .5) * .1) * .8);
   lay_(7., 3., q, smoothstep(.17, .3, sl + (n2 - .5) * .08));

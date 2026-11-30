@@ -17,7 +17,7 @@ const EYE = 1.15, SPEED = 4.2;
 const css = document.createElement("style");
 css.textContent = `
 body.walk #pins,body.walk #isle2,body.walk #hint,body.walk #zoom,body.walk #card,body.walk #bHome,body.walk #bWalk,body.walk #tag{display:none!important}
-#wHud{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 18px);z-index:30;display:none;max-width:calc(100vw - 340px);padding:8px 16px;border-radius:20px;color:#f1ede2;font:500 13px/1.5 "Shippori Mincho","Hiragino Mincho ProN",serif;text-shadow:0 1px 8px rgba(0,20,28,.95);text-align:center}
+#wHud{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 18px);z-index:30;display:none;max-width:calc(100vw - 340px);padding:8px 16px;border-radius:20px;color:#f1ede2;font:500 14px/1.5 "Shippori Mincho","Hiragino Mincho ProN",serif;text-shadow:0 1px 3px rgba(0,10,14,.95),0 0 10px rgba(0,20,28,.9);-webkit-text-stroke:3px rgba(0,10,14,.78);paint-order:stroke fill;text-align:center}
 #wHud b{font-weight:500;color:#ffe2a8;margin-right:6px}#wHud i{font-style:normal;display:inline-block;margin-left:8px;color:#bfeef6;transition:transform .2s}
 body.walk #wHud,body.walk #wExit{display:block}
 #wExit{position:fixed;right:16px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:31;display:none;min-height:44px;padding:0 14px;border:0;background:none;color:#e8e4da;font:13px "Shippori Mincho",serif;text-shadow:0 1px 8px rgba(0,20,28,.95);cursor:pointer}
@@ -71,7 +71,11 @@ function pier(a, b, digi) {
   const NP = 9, pw = 1.9 / NP;
   for (let i = 0; i < NP; i++) { const pl = new THREE.Mesh(new THREE.BoxGeometry(pw - .025, .07, len), PL.deck); pl.position.set(-.95 + pw * (i + .5), SEA + .86 + (i % 3 - 1) * .006, 0); pl.castShadow = pl.receiveShadow = true; g.add(pl); }
   for (const s of [-.9, .9]) { const bm = new THREE.Mesh(new THREE.BoxGeometry(.14, .2, len), digi ? PL.post : dark); bm.position.set(s, SEA + .72, 0); g.add(bm); }
-  for (let i = 0; i < 6; i++) for (const s of [-.9, .9]) { const p = new THREE.Mesh(digi ? new THREE.BoxGeometry(.22, 2.2, .22) : new THREE.CylinderGeometry(.09, .1, 2.2, 8), digi ? PL.post : dark); p.position.set(s, SEA - .2, -len / 2 + .4 + i * (len - .8) / 5); g.add(p); }
+  /* 12-01 r25 P2：杭は径 0.26 m（木）・0.3 m 角（コンクリート）、頭は梁の下で止め、二本ずつ横の繋ぎ材と斜めの筋かいで組む */
+  for (let i = 0; i < 6; i++) { const zz = -len / 2 + .4 + i * (len - .8) / 5;
+    for (const s of [-.9, .9]) { const p = new THREE.Mesh(digi ? new THREE.BoxGeometry(.3, 2.6, .3) : new THREE.CylinderGeometry(.13, .14, 2.6, 10), digi ? PL.post : dark); p.position.set(s, SEA - .68, zz); p.castShadow = true; g.add(p); }
+    if (!digi) { const tie = new THREE.Mesh(new THREE.BoxGeometry(1.9, .14, .08), dark); tie.position.set(0, SEA + .25, zz + .15); g.add(tie);
+      const br = new THREE.Mesh(new THREE.BoxGeometry(2.05, .1, .06), dark); br.position.set(0, SEA - .05, zz - .15); br.rotation.z = (i % 2 ? 1 : -1) * .33; g.add(br); } }
   g.position.set((a.x + b.x) / 2, 0, (a.z + b.z) / 2); g.rotation.y = ang; S.add(g); return g;
 }
 pier(landA, pierA, 0); pier(landB, pierB, 1);
@@ -488,7 +492,7 @@ function leave() { if (toolNow !== "none") useTool("none"); REC.f = 0; recStep(0
 exitB.onclick = leave;
 $("bWalk").addEventListener("click", () => { const id = window.__selSpot; if (id && window.__walkSpawn && window.__walkSpawn[id]) window.__walkEnter(id); else enter(); }); /* r21：選んでいる場所から歩きはじめる */
 /* 地図の場所から歩きはじめる所と向き（2026-11-30 r20：着いたとき、町なら家並みと通りが目に入るように） */
-window.__walkSpawn = { port: { x: pierA.x - dirAB.x * 3, z: pierA.z - dirAB.y * 3, yaw: Math.atan2(-dirAB.x, -dirAB.y) }, town: { x: -5, z: -5, yaw: 3.14 }, forest: { x: -8, z: 31, yaw: 0 }, hall: { x: -.5, z: -8.5, yaw: 0 }, beach: { x: -8, z: 33, yaw: 3.14 } };
+window.__walkSpawn = { port: { x: pierA.x - dirAB.x * 3, z: pierA.z - dirAB.y * 3, yaw: Math.atan2(-dirAB.x, -dirAB.y) }, town: { x: -5, z: -5, yaw: 3.14 }, forest: { x: -8, z: 31, yaw: 0 }, hall: { x: -3.2, z: -17.5, yaw: .35 }, beach: { x: -8, z: 33, yaw: 3.14 } };
 window.__walkEnter = id => { const sp = window.__walkSpawn[id]; if (sp) { if (W.on) { W.x = sp.x; W.z = sp.z; W.yaw = sp.yaw; W._px = undefined; W.keepYaw = true; } else enter(Object.assign({ back: 1 }, sp)); W.armed = true; } };
 let sayT = 0;
 function say(html, ms) { card.innerHTML = html; card.classList.add("on"); document.body.classList.add("wcard"); clearTimeout(sayT); if (ms) sayT = setTimeout(hush, ms); }
@@ -601,7 +605,7 @@ function crossStep(dt) {
   
   { const fx = ferry.userData.fx; fx.wakeU.uT.value = C.t; fx.wakeU.uA.value = Math.min(1, C.t / 1.2, (C.dur - C.t) / 1.2) * Math.min(1, .3 + Math.sin(e * Math.PI) * 1.2); fx.wake.visible = true; fx.spray.forEach(m => m.visible = true); }
   if (!C.said && k > .42) { C.said = 1; aoiSay(C.from ? `${I1.n}が近づいてきた。風のにおいは、変わりましたか。` : `${I2.n}が近づいてきた。波の音は、どこから聞こえますか。`, 5000); }
-  if (k >= 1) { ferryAt = 1 - C.from; dockFerry(); ferry.userData.fx.wake.visible = false; ferry.userData.fx.spray.forEach(m => m.visible = false); const p = ferryAt ? pierB : pierA, q = ferryAt ? landB : landA; W.x = p.x + (q.x - p.x) * .55; W.z = p.z + (q.z - p.z) * .55; W.yaw = Math.atan2(-(q.x - p.x), q.z - p.z); W.keepYaw = true; W.crossing = null; /* 着いたら島の側を向く */ veil.style.opacity = "0"; W.ferryArm = false; hudUpdate(); }
+  if (k >= 1) { ferryAt = 1 - C.from; dockFerry(); ferry.userData.fx.wake.visible = false; ferry.userData.fx.spray.forEach(m => m.visible = false); const p = ferryAt ? pierB : pierA, q = ferryAt ? landB : landA; W.x = p.x + (q.x - p.x) * .55; W.z = p.z + (q.z - p.z) * .55; { const tq = ferryAt ? { x: 53, z: 13 } : q; W.yaw = Math.atan2(-(tq.x - W.x), tq.z - W.z); } W.keepYaw = true; W.crossing = null; /* 12-01：幻島では町の広場の方を向く（土手だけが写った） */ /* 着いたら島の側を向く */ veil.style.opacity = "0"; W.ferryArm = false; hudUpdate(); }
 }
 /* 着いた所・置かれた所で、いちばん遠くまで開けた向きを見る（壁や幹の目の前で始まらない）。2026-11-30 r11 */
 function bestYaw(x, z) {

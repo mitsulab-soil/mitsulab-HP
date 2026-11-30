@@ -341,7 +341,7 @@ for(let i=0;i<4;i++)addH(31+i*3.9,-30+i*.5,-.17,3.6,4,4,0x3a3734,0x55585c,.95);
  houses.filter(o=>o.wc===0x3a3734).forEach(o=>{box(o.w*1.02,.45,o.d*1.02,MAT.plaster,o.x,H(o.x,o.z)+o.h-.9,o.z,o.ry),box(o.w*1.03,1.1,o.d*1.03,MAT.plaster,o.x,H(o.x,o.z)-.2,o.z,o.ry);box(1.4,1.9,.1,MAT.brass,o.x,H(o.x,o.z),o.z+o.d/2+.06,o.ry)});}
 window.__OLDH=S.children.slice(_oH);OLDM(_oA);
 /* 街の広場と井戸 */
-{const y=H(-6,6);{const pz=cyl(4.2,4.4,.2,M(0xb8b1a1),-6,y-.05,6,40);if(pz)pz.name="plaza"}cyl(1.1,1.2,1.1,MAT.stoneD,-6,y-.45,6,16);}
+{const y=H(-6,6);{const pz=cyl(4.2,4.4,.2,MAT.stone,-6,y-.05,6,40);if(pz)pz.name="plaza"}cyl(1.1,1.2,1.1,MAT.stoneD,-6,y-.45,6,16);}
 
 /* ---- 館（museum・yose・lab） */
 const _oB=S.children.length;
