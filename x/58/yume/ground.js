@@ -199,7 +199,7 @@ export async function scatter(Q, M, C) {
     W[5] += c * (.6 + w * 1.6) + w * .5; W[6] += w * 2.2 * (1 - c * .5);
     let s = 0; for (const v of W) s += v; if (s < .05) return -1; let r = R() * s; for (let i = 0; i < 8; i++) { r -= W[i]; if (r <= 0) return i; } return 7; };
   /* 群れ：場所を選び、同じ種を数株〜十数株かためる。ゆらぎの低い所には置かない（まばらに） */
-  const nPatch = Math.round(2600 * K);
+  const nPatch = Math.round(1500 * K);   /* 2026-11-30 群れを減らし、地の草（下の一枚ずつの葉）を主に */
   for (let t = 0, made = 0; t < nPatch * 4 && made < nPatch; t++) {
     const x = rr(-62, 92), z = rr(-46, 46); if (!ok(x, z, .4) || HN(x, z) < SEA + 1.1) continue; if (fb(x * .11, z * .11) < .42 && M.path(x, z) < .1 && M.urb(x, z) < .1) continue;
     const sp = pick(x, z); if (sp < 0) continue; made++;
@@ -224,6 +224,13 @@ export async function scatter(Q, M, C) {
     for (let j = 0; j < nn; j++) { const a = R() * TAU, d = Math.sqrt(R()) * rad, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d; if (!okT(px, pz, .2)) continue; L.push([px, HN(px, pz) - .02, pz, sp, rr(...SPH[sp]) * (u > .3 ? .8 : 1)]); }
     if (t % 600 === 0) await slice();
   }
+  /* 地の草（2026-11-30 本人「sight の草と同じ雰囲気に」）：x/02 makeGrass と同じ作り＝一枚ずつ曲がる細い葉・根もとが濃い・色のむら・風。
+     群れでなく、なだらかな濃淡（ノイズ）で密な所と疎な所を作り、道・林の奥・路地へ向かって薄れて地面になじむ */
+  for (let t = 0, n = 0, N = MOB ? 30000 : 44000; t < N * 10 && n < N; t++) {
+    const x = rr(-62, 92), z = rr(-46, 46); if (!(ok(x, z, .2) || okT(x, z, .2)) || HN(x, z) < SEA + 1.0) continue;
+    const d = (.25 + .75 * sst(.3, .7, fb(x * .09 + 21, z * .09 - 7))) * (1 - sst(.2, .7, M.path(x, z))) * (1 - sst(.15, .7, M.urb(x, z))) * (1 - .75 * sst(.4, .9, M.can(x, z)));
+    if (R() > d) continue; n++; bucket("g", x, z).push([x, HN(x, z) - .03, z, d]);
+    if (t % 4000 === 0) await slice(); }
   /* 小石：道・路地・川辺・斜面の下に */
   for (let t = 0, n = 0, N = Math.round(5200 * K); t < N * 5 && n < N; t++) { const x = rr(-62, 92), z = rr(-46, 46); if (!ok(x, z, .2)) continue;
     const w = M.path(x, z) * .9 + M.urb(x, z) * .7 + M.wet(x, z) * .8 + .04; if (R() > w) continue; n++; bucket("p", x, z).push([x, HN(x, z), z, rr(.025, .09) * (R() < .1 ? 2 : 1)]); }
@@ -241,18 +248,28 @@ export async function scatter(Q, M, C) {
   const lGeo = new THREE.PlaneGeometry(.07, .1); lGeo.rotateX(-Math.PI / 2);
   const lM = new THREE.MeshStandardMaterial({ map: lt, alphaTest: .5, side: THREE.DoubleSide, roughness: .9 });
   const pGeo = rockGeo(9.3, 1), pM = new THREE.MeshStandardMaterial({ color: 0x9c968c, roughness: .85 });
+  const gGeo = (() => { const bl = new THREE.PlaneGeometry(.017, .3, 1, 3); bl.translate(0, .15, 0); const p = bl.attributes.position, c = [];
+    for (let i = 0; i < p.count; i++) { const t = p.getY(i) / .3; if (t > .99) p.setX(i, 0); p.setZ(i, .07 * t * t); const v = .42 + .68 * t; c.push(v, v, v); }
+    bl.setAttribute("color", new THREE.Float32BufferAttribute(c, 3)); bl.computeVertexNormals(); const g2 = bl.clone(); g2.rotateY(2.1); g2.scale(.85, .8, .85); const g3 = bl.clone(); g3.rotateY(-1.9); g3.scale(1, 1.15, 1); return mergeGeometries([bl, g2]); })();
+  const gM = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: .9 });
+  gM.onBeforeCompile = sh => { sh.uniforms.uT = { value: 0 }; gM.userData.sh = sh; sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform float uT;").replace("#include <begin_vertex>", `#include <begin_vertex>
+{ vec4 w0 = instanceMatrix * vec4(0.,0.,0.,1.); float k = position.y * position.y * 4.; transformed.x += sin(uT * 1.7 + w0.x * .6 + w0.z * .3) * .035 * k; transformed.z += sin(uT * 1.3 + w0.z * .5) * .025 * k; }`); };
+  (function wind() { requestAnimationFrame(wind); if (gM.userData.sh) gM.userData.sh.uniforms.uT.value = performance.now() / 1000; })();
   const all = [];
-  let cnt = { w: 0, p: 0, l: 0 };
+  let cnt = { w: 0, p: 0, l: 0, g: 0 };
   for (const b of chunks.values()) { const L = b.list; if (!L.length) continue; let im;
-    if (b.kind === "w") { im = new THREE.InstancedMesh(wGeo.clone(), wM, L.length); const sp = new Float32Array(L.length);
+    if (b.kind === "g") { im = new THREE.InstancedMesh(gGeo, gM, L.length);
+      L.forEach(([x, y, z, d], i) => { eul.set(rr(-.2, .2), R() * TAU, rr(-.2, .2)); quat.setFromEuler(eul); const sc = (.6 + R() * .8) * (.7 + .5 * d); m4.compose(new V3(x, y, z), quat, new V3(sc, sc * rr(.8, 1.4), sc)); im.setMatrixAt(i, m4);
+        const dry = R() < .12; dry ? col.setHSL(.13 + R() * .04, .35, .34 + R() * .1) : col.setHSL(.2 + R() * .08, .38 + R() * .16, .24 + R() * .12 + d * .04); im.setColorAt(i, col); }); }
+    else if (b.kind === "w") { im = new THREE.InstancedMesh(wGeo.clone(), wM, L.length); const sp = new Float32Array(L.length);
       L.forEach(([x, y, z, s, h], i) => { const ws = s === 4 ? h * .9 : s === 3 ? h * .55 : h * .9; eul.set(rr(-.08, .08), R() * TAU, rr(-.08, .08)); quat.setFromEuler(eul); m4.compose(new V3(x, y, z), quat, new V3(ws, h, ws)); im.setMatrixAt(i, m4); sp[i] = s; im.setColorAt(i, col.setRGB(rr(.82, 1), rr(.85, 1), rr(.8, .95))); });
       im.geometry.setAttribute("aSp", new THREE.InstancedBufferAttribute(sp, 1)); }
     else if (b.kind === "p") { im = new THREE.InstancedMesh(pGeo, pM, L.length); L.forEach(([x, y, z, s], i) => { eul.set(R() * 3, R() * 3, R() * 3); quat.setFromEuler(eul); m4.compose(new V3(x, y - s * .35, z), quat, new V3(s, s * .6, s * .85)); im.setMatrixAt(i, m4); const l = rr(.55, 1.05); im.setColorAt(i, col.setRGB(l, l * .97, l * .92)); }); }
     else { im = new THREE.InstancedMesh(lGeo, lM, L.length); L.forEach(([x, y, z], i) => { eul.set(rr(-.15, .15), R() * TAU, rr(-.15, .15)); quat.setFromEuler(eul); const s = rr(.7, 1.5); m4.compose(new V3(x, y, z), quat, new V3(s, 1, s)); im.setMatrixAt(i, m4);
       const u = R(); im.setColorAt(i, u < .12 ? col.setRGB(.55, .7, .4) : col.setRGB(rr(.62, .85), rr(.42, .55), rr(.24, .32))); }); }
-    cnt[b.kind] += L.length; im.raycast = () => {}; im.receiveShadow = b.kind !== "w"; im.computeBoundingSphere(); im.userData.c = [b.cx, b.cz]; group.add(im); all.push(im); }
+    cnt[b.kind] += L.length; im.raycast = () => {}; im.receiveShadow = b.kind !== "w"; im.computeBoundingSphere(); im.userData.c = [b.cx, b.cz]; im.userData.g = b.kind === "g"; group.add(im); all.push(im); }
   /* 近くの区画だけ描く（スマホは近く） */
   const FAR = MOB ? 34 : 48; /* 2026-11-30 PC は 62→48 m（遠くの草の点は霞で見えない） */
-  (function tick() { requestAnimationFrame(tick); const px = cam.position.x, pz = cam.position.z, hi = cam.position.y > 45; for (const im of all) im.visible = !hi && Math.hypot(im.userData.c[0] - px, im.userData.c[1] - pz) < FAR + CELL * .7; })();
+  (function tick() { requestAnimationFrame(tick); const px = cam.position.x, pz = cam.position.z, hi = cam.position.y > 45; for (const im of all) im.visible = !hi && Math.hypot(im.userData.c[0] - px, im.userData.c[1] - pz) < (im.userData.g ? (MOB ? 14 : 20) : FAR) + CELL * .7; })();
   return cnt;
 }
