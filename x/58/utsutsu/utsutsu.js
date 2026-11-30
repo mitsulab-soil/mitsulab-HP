@@ -91,13 +91,13 @@ function envFallback() {
 }
 
 /* 点の材質：生まれた時刻 aT から消えていく（LiDAR の残り点）／消えない点（写し・広場） */
-const PU = { uNow: { value: 0 }, uSize: { value: MOB ? 44 : 34 }, uLife: { value: 9 } };
+const PU = { uRec: { value: 0 }, uNow: { value: 0 }, uSize: { value: MOB ? 44 : 34 }, uLife: { value: 9 } };
 function ptsMat(fade) {
   return new THREE.ShaderMaterial({
     uniforms: PU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    vertexShader: `attribute vec3 color; attribute float aT; uniform float uNow,uSize,uLife; varying vec3 vC; varying float vA;
+    vertexShader: `attribute vec3 color; attribute float aT; uniform float uNow,uSize,uLife,uRec; varying vec3 vC; varying float vA;
 void main(){ vec4 mv=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*mv;
- float age=${fade ? "uNow-aT" : "0."}; vA=${fade ? "clamp(1.-age/uLife,0.,1.)*step(0.,aT)" : "aT"}; vC=color;
+ float age=${fade ? "uNow-aT" : "0."}; vA=${fade ? "clamp(1.-age/uLife,0.,1.)*step(0.,aT)" : "aT"}; vC=color*uRec;
  gl_PointSize=clamp(uSize*.06/(-mv.z)*30.,1.,7.)*(${fade ? ".6+.4*vA" : "1."}); }`,
     fragmentShader: `varying vec3 vC; varying float vA; void main(){ vec2 d=gl_PointCoord-.5; float r=dot(d,d); if(r>.25)discard; gl_FragColor=vec4(vC*vA*(1.-r*3.),1.); }`
   });
@@ -112,6 +112,13 @@ function gH(x, z) {
   return (GH[k] * (1 - fu) + GH[k + 1] * fu) * (1 - fv) + (GH[k + GW + 1] * (1 - fu) + GH[k + GW + 2] * fu) * fv;
 }
 
+/* 記録の見え方（点群・レーザー・写し・物差し）は「記録」の道具を使っている間だけ出す（2026-11-30 本人「点群は道具を使って表示できる仕様にして」） */
+const RECL = [], RECO = []; let recOn = false, rec = 0;
+const recLine = o => { o.userData.base = o.material.opacity; o.visible = false; RECL.push(o); return o; };
+const recObj = o => { o.visible = false; RECO.push(o); return o; };
+API.setRecord = on => { recOn = !!on; };
+API.recordOn = () => recOn;
+addEventListener("qw-tool", e => { recOn = !!(e.detail && e.detail.id === "record"); });
 const root = new THREE.Group(); root.name = "utsutsu"; S.add(root);
 const gy = (x, z) => HN(x, z);
 
@@ -144,12 +151,12 @@ function buildTower() {
   const fg = new THREE.BufferGeometry(); fg.setAttribute("position", new THREE.Float32BufferAttribute(fp, 3));
   const fc = []; for (let c = 0; c < CH; c++) fc.push(.55, .95, 1, 0, 0, 0); fg.setAttribute("color", new THREE.Float32BufferAttribute(fc, 3));
   fan = new THREE.LineSegments(fg, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: .55, depthWrite: false, blending: THREE.AdditiveBlending }));
-  head.add(fan);
+  recLine(fan); head.add(fan);
   // 残る点（輪のバッファ）
   lidN = MOB ? 3000 : 7000; lidPos = new Float32Array(lidN * 3); lidT = new Float32Array(lidN).fill(-1e4); lidCol = new Float32Array(lidN * 3);
   const lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.BufferAttribute(lidPos, 3)); lg.setAttribute("aT", new THREE.BufferAttribute(lidT, 1)); lg.setAttribute("color", new THREE.BufferAttribute(lidCol, 3));
   lg.boundingSphere = new THREE.Sphere(new THREE.Vector3(TOWER.x, y0, TOWER.z), 60);
-  lid = new THREE.Points(lg, ptsMat(true)); lid.frustumCulled = false; root.add(lid);
+  lid = recObj(new THREE.Points(lg, ptsMat(true))); lid.frustumCulled = false; root.add(lid);
 }
 /* 館の箱（レーザーが当たる） */
 function hitHall(o, d, tMax) {
@@ -160,7 +167,7 @@ const hv = new THREE.Vector3();
 let az = 0, gridReady = false;
 function lidarStep(dt, now) {
   if (!head) return; const spin = RM ? 0 : 1.6;   // 一周およそ 4 秒（模式。実物はもっと速い）
-  const prev = az; az = (az + dt * spin) % TAU; head.rotation.y = az; if (!gridReady || RM) return;
+  const prev = az; az = (az + dt * spin) % TAU; head.rotation.y = az; if (!gridReady || RM || rec < .01) return;
   head.getWorldPosition(hv); const o = [hv.x, hv.y, hv.z];
   const rays = MOB ? 3 : 6, CH = 16;
   for (let r = 0; r < rays; r++) {
@@ -233,9 +240,9 @@ function buildHall() {
     }
     addPts(P.slice(P0), CY);
   });
-  const lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.Float32BufferAttribute(L, 3)); g.add(new THREE.LineSegments(lg, glow(CY, .8)));
+  const lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.Float32BufferAttribute(L, 3)); g.add(recLine(new THREE.LineSegments(lg, glow(CY, .8))));
   const pg = new THREE.BufferGeometry(); pg.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); pg.setAttribute("color", new THREE.Float32BufferAttribute(C, 3));
-  pg.setAttribute("aT", new THREE.Float32BufferAttribute(new Float32Array(P.length / 3).fill(.9), 1)); g.add(new THREE.Points(pg, ptsMat(false)));
+  pg.setAttribute("aT", new THREE.Float32BufferAttribute(new Float32Array(P.length / 3).fill(.9), 1)); g.add(recObj(new THREE.Points(pg, ptsMat(false))));
   // 館の中の明かり（一つだけ）
   const pl2 = new THREE.PointLight(0x9feaff, 6, 12, 2); pl2.position.set(HALL.x, y0 + 3, HALL.z); g.add(pl2);
 }
@@ -281,11 +288,11 @@ function buildPlaza() {
   // 縮尺：地面に 10m の物差し（1m ごとの目盛り）。東西の道の上
   { const yb = base - .23, z = PLAZA.z + .45, xa = PLAZA.x - 5, sb = [];
     sb.push(xa, yb, z, xa + 10, yb, z); for (let m = 0; m <= 10; m++) { const tk = m % 5 === 0 ? .22 : .1; sb.push(xa + m, yb, z - tk, xa + m, yb, z + tk); }
-    const sg = new THREE.BufferGeometry(); sg.setAttribute("position", new THREE.Float32BufferAttribute(sb, 3)); root.add(new THREE.LineSegments(sg, new THREE.LineBasicMaterial({ color: 0xf4fbff, transparent: true, opacity: .7, depthWrite: false })));
+    const sg = new THREE.BufferGeometry(); sg.setAttribute("position", new THREE.Float32BufferAttribute(sb, 3)); root.add(recLine(new THREE.LineSegments(sg, new THREE.LineBasicMaterial({ color: 0xf4fbff, transparent: true, opacity: .7, depthWrite: false }))));
     API._scaleBar = { x0: xa, x1: xa + 10, z }; }
-  const lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.Float32BufferAttribute(L, 3)); const lines = new THREE.LineSegments(lg, glow(CY, .28)); root.add(lines);
+  const lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.Float32BufferAttribute(L, 3)); const lines = recLine(new THREE.LineSegments(lg, glow(CY, .28))); root.add(lines);
   const pg = new THREE.BufferGeometry(); pg.setAttribute("position", new THREE.Float32BufferAttribute(P.slice(0, maxP * 3), 3)); pg.setAttribute("color", new THREE.Float32BufferAttribute(C.slice(0, maxP * 3), 3));
-  pg.setAttribute("aT", new THREE.Float32BufferAttribute(new Float32Array(Math.min(maxP, P.length / 3)).fill(.85), 1)); const pts = new THREE.Points(pg, ptsMat(false)); pts.frustumCulled = false; root.add(pts);
+  pg.setAttribute("aT", new THREE.Float32BufferAttribute(new Float32Array(Math.min(maxP, P.length / 3)).fill(.85), 1)); const pts = recObj(new THREE.Points(pg, ptsMat(false))); pts.frustumCulled = false; root.add(pts);
   API._plaza = { lines, pts, base };
   API._ptsCount = (API._ptsCount || 0) + pg.attributes.position.count;
 }
@@ -313,15 +320,15 @@ body:not(.walk) #uTags{display:none}@media (max-width:767px){#uTags span{font-si
 document.head.appendChild(css);
 const tagBox = Object.assign(document.createElement("div"), { id: "uTags" }); document.body.appendChild(tagBox);
 const TAGS = [];
-function addTag(html, x, y, z, max, cls) { const e = document.createElement("span"); e.innerHTML = html; if (cls) e.className = cls; tagBox.appendChild(e); TAGS.push({ e, x, y, z, max }); }
+function addTag(html, x, y, z, max, cls, recOnly) { const e = document.createElement("span"); e.innerHTML = html; if (cls) e.className = cls; tagBox.appendChild(e); TAGS.push({ e, x, y, z, max, rec: recOnly }); }
 const pv = new THREE.Vector3();
 function tagStep() {
   const w = window.__walk; if (!w || !w.on) return; const iw = innerWidth, ih = innerHeight;
   for (const t of TAGS) {
     const d = Math.hypot(t.x - w.x, t.z - w.z); pv.set(t.x, t.y, t.z).project(cam);
-    if (d > t.max || pv.z > 1 || Math.abs(pv.x) > 1.05 || Math.abs(pv.y) > 1.05) { if (t.v) { t.e.style.display = "none"; t.v = 0; } continue; }
+    if ((t.rec && rec < .02) || d > t.max || pv.z > 1 || Math.abs(pv.x) > 1.05 || Math.abs(pv.y) > 1.05) { if (t.v) { t.e.style.display = "none"; t.v = 0; } continue; }
     if (!t.v) { t.e.style.display = "block"; t.v = 1; }
-    t.e.style.transform = `translate(${((pv.x + 1) / 2 * iw).toFixed(1)}px,${((1 - pv.y) / 2 * ih).toFixed(1)}px) translate(-50%,-100%)`; t.e.style.opacity = Math.min(1, (t.max - d) / 6).toFixed(2);
+    t.e.style.transform = `translate(${((pv.x + 1) / 2 * iw).toFixed(1)}px,${((1 - pv.y) / 2 * ih).toFixed(1)}px) translate(-50%,-100%)`; t.e.style.opacity = (Math.min(1, (t.max - d) / 6) * (t.rec ? rec : 1)).toFixed(2);
   }
 }
 
@@ -371,7 +378,7 @@ function build() {
       addTag(`川越の写し<small>時の鐘と蔵の並び</small>`, HALL.x, HALL.y + 2.1, HALL.z, 11);
       addTag(`渋谷の写し<small>谷の地形とビル</small>`, HALL.x, HALL.y + 2.1, HALL.z - 3.3, 11);
       addTag(`点群の広場<small>${API.devices[2].d}</small>`, PLAZA.x, gy(PLAZA.x, PLAZA.z) + 4.6, PLAZA.z, 36);
-      addTag(`模式・PLATEAU にならう`, PLAZA.x + 5, gy(PLAZA.x, PLAZA.z) + .9, PLAZA.z + .45, 16, "n");
+      addTag(`模式・PLATEAU にならう`, PLAZA.x + 5, gy(PLAZA.x, PLAZA.z) + .9, PLAZA.z + .45, 16, "n", true);
       GATES.forEach(G => addTag(`${G.label}<small>${G.sub}</small>`, G.x, G.y + 3.1, G.z, 18, "g"));
       buildColliders(); watchKeepClear(); envFallback(); setTimeout(envFallback, 5000);
       API.ready = true; API.buildMs = Math.round(performance.now() - t0);
@@ -387,7 +394,11 @@ let last = performance.now(), now = 0;
   if (!API.ready) return;
   lidarStep(dt, now);
   if (!RM) {
-    if (API._plaza) { API._plaza.lines.material.opacity = .24 + Math.sin(now * .9) * .04; }
+    if (API._plaza) API._plaza.lines.userData.base = .24 + Math.sin(now * .9) * .04;
   }
+  rec += ((recOn ? 1 : 0) - rec) * Math.min(1, dt * (RM ? 30 : 2.5)); if (Math.abs(rec - (recOn ? 1 : 0)) < .003) rec = recOn ? 1 : 0;
+  PU.uRec.value = rec; const vis = rec > .005;
+  for (const o of RECL) { o.visible = vis; o.material.opacity = o.userData.base * rec; }
+  for (const o of RECO) o.visible = vis;
   tagStep();
 })();

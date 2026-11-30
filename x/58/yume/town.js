@@ -65,7 +65,7 @@ export function plan(Q) {
     CUR = BX(face, w, d); if (rightOK(x, z, r * .85)) add({ isle: 1, kind, x, z, ry: face, w, d, st: kind === "apart" ? 3 + (RND() < .4 ? 1 : 0) : 2, rad: r * .85 });
   }
   /* すき間を埋める：向きを通りにそろえた家を、島の空いた所へ（街区の外の路地ぞい） */
-  for (let t = 0, n = 0; t < 1500 && n < 40; t++) {
+  for (let t = 0, n = 0; t < 3200 && n < 75; t++) {
     const x = 40 + RND() * 48, z = -34 + RND() * 66, face = [0, Math.PI / 2, Math.PI, -Math.PI / 2][Math.floor(RND() * 4)], u = RND();
     const kind = u < .45 ? "house" : u < .8 ? "machiya" : "apart", w = kind === "apart" ? 9.2 : kind === "house" ? 6.4 + RND() * .8 : 5.4 + RND() * .6, d = kind === "apart" ? 6.6 : kind === "house" ? 6.4 + RND() * .6 : 6.8, r = Math.hypot(w, d) / 2;
     CUR = BX(face, w, d); if (rightOK(x, z, r * .85)) { add({ isle: 1, kind, x, z, ry: face, w, d, st: kind === "apart" ? 3 : 2, rad: r * .85 }); n++; }
@@ -160,11 +160,35 @@ export async function build(Q, C, P) {
       for (const fl of [1.6, 4.3]) put("glass", boxM(1.6, 1.1, .08, 1), 0xffffff, x, y + .3, z, ry, 0, fl, -d / 2 - .02);
       put("plaster", boxM(w + .06, .14, d + .06, 2), 0xa8a196, x, y + .3, z, ry, 0, 2.95, 0);   // 一階と二階の境の水切り
       gable(x, y + .3 + H, z, ry, w, d, .4, .6, .45, tc);
+
+      /* 2026-11-30 暮らしの細部：雨どい・竪どい・エアコンの室外機・電気のメーター（一つの塊にまとめて軽く） */
+      if (l.isle) { const GH = l.kind === "apart" ? H + .2 : H - .02;
+        if (l.kind !== "apart") for (const s of [-1, 1]) put("metal", boxM(w + .9, .13, .14, 1), 0x8e9397, x, y + .3, z, ry, 0, GH, s * (d / 2 + .62));
+        for (const s of [-1, 1]) { const g = new THREE.CylinderGeometry(.05, .05, GH + .1, 8); put("metal", g, 0x8e9397, x, y + .3, z, ry, s * (w / 2 - .12), GH / 2, d / 2 + (l.kind === "apart" ? .08 : .6)); }
+        const ac = l.kind === "apart" ? l.st : 1 + (RND() < .5 ? 1 : 0);
+        for (let a = 0; a < ac; a++) { const ly = l.kind === "apart" ? a * 2.9 + .55 + .5 : .35 + a * 2.7, lz = l.kind === "apart" ? d / 2 + .5 : -d * .25 + a * 1.2, lx = l.kind === "apart" ? w * .3 : w / 2 + .22;
+          put("plaster", boxM(.78, .58, .3, 1), 0xe9e8e3, x, y + .3, z, ry, lx, ly, lz, 0, l.kind === "apart" ? 0 : Math.PI / 2);
+          put("cedar", new THREE.CircleGeometry(.2, 16), 0x26282a, x, y + .3, z, ry, lx + (l.kind === "apart" ? -.12 : .16), ly, lz + (l.kind === "apart" ? .16 : -.12), 0, l.kind === "apart" ? 0 : Math.PI / 2); }
+        put("metal", boxM(.26, .36, .12, 1), 0xb9bcbc, x, y + .3, z, ry, -w * .42, 1.5, d / 2 + .07);
+        put("glass", boxM(.16, .12, .02, 1), 0xffffff, x, y + .3, z, ry, -w * .42, 1.56, d / 2 + .14);
+      }
     } else {   /* 低い集合住宅（陸屋根・各階のバルコニー） */
       const fh = 2.9, H = fh * l.st + .4; put("plaster", boxM(w, H, d, 2.4), wc, x, y + .3, z, ry, 0, H / 2, 0);
       for (let f = 0; f < l.st; f++) { put("glass", boxM(w * .86, 1.5, .06, 1), 0xffffff, x, y + .3, z, ry, 0, f * fh + 1.5, d / 2 + .02);
         put("plaster", boxM(w * .92, 1, .9, 2), 0xd9d6cf, x, y + .3, z, ry, 0, f * fh + .5 + (f ? 0 : 9e-3), d / 2 + .45 + .02); }
       put("plaster", boxM(w + .3, .5, d + .3, 2.4), 0xbfbab0, x, y + .3, z, ry, 0, H + .1, 0);
+
+      /* 2026-11-30 暮らしの細部：雨どい・竪どい・エアコンの室外機・電気のメーター（一つの塊にまとめて軽く） */
+      if (l.isle) { const GH = l.kind === "apart" ? H + .2 : H - .02;
+        if (l.kind !== "apart") for (const s of [-1, 1]) put("metal", boxM(w + .9, .13, .14, 1), 0x8e9397, x, y + .3, z, ry, 0, GH, s * (d / 2 + .62));
+        for (const s of [-1, 1]) { const g = new THREE.CylinderGeometry(.05, .05, GH + .1, 8); put("metal", g, 0x8e9397, x, y + .3, z, ry, s * (w / 2 - .12), GH / 2, d / 2 + (l.kind === "apart" ? .08 : .6)); }
+        const ac = l.kind === "apart" ? l.st : 1 + (RND() < .5 ? 1 : 0);
+        for (let a = 0; a < ac; a++) { const ly = l.kind === "apart" ? a * 2.9 + .55 + .5 : .35 + a * 2.7, lz = l.kind === "apart" ? d / 2 + .5 : -d * .25 + a * 1.2, lx = l.kind === "apart" ? w * .3 : w / 2 + .22;
+          put("plaster", boxM(.78, .58, .3, 1), 0xe9e8e3, x, y + .3, z, ry, lx, ly, lz, 0, l.kind === "apart" ? 0 : Math.PI / 2);
+          put("cedar", new THREE.CircleGeometry(.2, 16), 0x26282a, x, y + .3, z, ry, lx + (l.kind === "apart" ? -.12 : .16), ly, lz + (l.kind === "apart" ? .16 : -.12), 0, l.kind === "apart" ? 0 : Math.PI / 2); }
+        put("metal", boxM(.26, .36, .12, 1), 0xb9bcbc, x, y + .3, z, ry, -w * .42, 1.5, d / 2 + .07);
+        put("glass", boxM(.16, .12, .02, 1), 0xffffff, x, y + .3, z, ry, -w * .42, 1.56, d / 2 + .14);
+      }
     }
     footprint(x, z, ry, w + .4, d + .4); nh++;
     if (nh % 8 === 0) await slice();

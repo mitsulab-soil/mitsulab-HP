@@ -171,10 +171,10 @@ function H00(x,z,rt){let h=1.6+fbm(x/14+3,z/14)*3.4+ridgeH(x,z)+5.5*Math.exp(-((
 H=H0;const S=new THREE.Scene();S.background=new THREE.Color(0x15303a);S.fog=new THREE.Fog(0x1c3a44,150,330);
 const narrow=()=>innerWidth/innerHeight<.8;
 const R=new THREE.WebGLRenderer({canvas:$("c"),antialias:true,powerPreference:"high-performance"});
-const MOB=innerWidth<768||matchMedia("(pointer:coarse)").matches;R.setPixelRatio(Math.min(MOB?1.25:2,devicePixelRatio||1));R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.9;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const MOB=innerWidth<768||matchMedia("(pointer:coarse)").matches;R.setPixelRatio(Math.min(MOB?1.25:2,devicePixelRatio||1));R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.9;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;
 const cam=new THREE.PerspectiveCamera(30,1,1,600);
 S.add(new THREE.HemisphereLight(0xdfe9e6,0x1f3a3c,1.05));
-const sun=new THREE.DirectionalLight(0xffe7c4,2.4);sun.position.set(-60,90,50);sun.castShadow=true;sun.shadow.mapSize.set(MOB?1024:1536,MOB?1024:1536);Object.assign(sun.shadow.camera,{left:-80,right:80,top:70,bottom:-70,near:10,far:260});sun.shadow.bias=-.0006;sun.shadow.normalBias=.4;S.add(sun);
+const sun=new THREE.DirectionalLight(0xffe7c4,2.4);sun.position.set(-60,90,50);sun.castShadow=true;sun.shadow.mapSize.set(MOB?1024:1536,MOB?1024:1536);Object.assign(sun.shadow.camera,{left:-80,right:80,top:70,bottom:-70,near:10,far:260});sun.shadow.bias=-.0006;sun.shadow.normalBias=.4;sun.shadow.radius=MOB?3:5;sun.shadow.blurSamples=MOB?8:16;S.add(sun);
 const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.82},o));
 const MAT={wood:M(0x5b3e2b),dark:M(0x2a2c31,{roughness:.7}),tile:M(0x3e444c,{metalness:.35,roughness:.5}),plaster:M(0xe7e0cf),stone:M(0xb8b1a1),stoneD:M(0x6d6a63),brass:M(0xb48f55,{metalness:.85,roughness:.32}),silver:M(0x8d949b,{metalness:.85,roughness:.3}),red:M(0xb3402c,{roughness:.6}),trunk:M(0x4a3626),sand:M(0xcbbd98),white:M(0xeeeeea),glow:new THREE.MeshBasicMaterial({color:0xffcf86}),cyan:new THREE.MeshBasicMaterial({color:0x9ff0f6})};
 const box=(w,h,d,m,x,y,z,ry=0,par=S)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y+h/2,z);o.rotation.y=ry;o.castShadow=o.receiveShadow=true;par.add(o);return o};
@@ -223,7 +223,7 @@ const boats=[],whales=[],fish=[];
 {const hs=new THREE.Shape();hs.moveTo(-1.7,.15);hs.quadraticCurveTo(-1.5,-.5,0,-.55);hs.quadraticCurveTo(1.4,-.5,2,.3);hs.lineTo(-1.7,.15);
  const hg=new THREE.ExtrudeGeometry(hs,{depth:1,bevelEnabled:true,bevelSize:.12,bevelThickness:.1,bevelSegments:2,curveSegments:8});hg.translate(0,0,-.5);
  const sl=new THREE.Shape();sl.moveTo(0,.2);sl.lineTo(0,3.1);sl.quadraticCurveTo(1,1.6,1.5,.3);sl.lineTo(0,.2);const sg=new THREE.ShapeGeometry(sl),smat=new THREE.MeshStandardMaterial({color:0xefe8d8,roughness:.9,side:THREE.DoubleSide});
- [[1.34,.0045,0,1],[1.5,-.0035,2.2,0],[1.26,.0055,4.3,1],[1.62,.003,5.4,0]].forEach(([rr,sp,a0,sail],i)=>{const b=new THREE.Group(),hull=new THREE.Mesh(hg,M([0x6b4a33,0x8a5a3c,0x3f4a52,0x7a6248][i],{roughness:.7}));hull.castShadow=true;b.add(hull);
+ [[1.34,.0045,0,1],[1.5,-.0035,2.2,0],[1.26,.0055,4.3,1],[1.62,.003,5.4,0]].forEach(([rr,sp,a0,sail],i)=>{const b=new THREE.Group(),hull=new THREE.Mesh(hg,M([0x6b4a33,0x8a5a3c,0x3f4a52,0x7a6248][i],{roughness:.7}));hull.castShadow=true;hull.name="hull";b.add(hull);
   box(2.9,.08,.8,MAT.wood,.1,.18,0,0,b);if(sail){cyl(.05,.06,3.4,MAT.wood,-.1,.2,0,6,b);const sm=new THREE.Mesh(sg,smat);sm.position.set(-.05,.1,0);sm.rotation.y=-.3;sm.castShadow=true;b.add(sm)}else{box(.9,.6,.7,MAT.plaster,-.5,.2,0,0,b);cyl(.03,.03,1.6,MAT.wood,.6,.2,0,5,b)}
   b.scale.setScalar(1.25);S.add(b);boats.push({b,rr,sp,a:a0,i})})}
 {const bm=M(0x3a4650,{roughness:.55}),bl=M(0x8d9aa1,{roughness:.6});
@@ -259,7 +259,7 @@ const roadPts=[];
 function road(ids,w=1.5,col=0xcdbf98,yo=.25){const pts=ids.map(a=>typeof a==="string"?new THREE.Vector3(byId(a).x,0,byId(a).z):new THREE.Vector3(a[0],0,a[1]));const cv=new THREE.CatmullRomCurve3(pts),N=Math.ceil(cv.getLength()/1.2),sp=cv.getSpacedPoints(N),pos=[],idx=[];
  for(let i=0;i<=N;i++){const p=sp[i],q=sp[Math.min(N,i+1)],o=sp[Math.max(0,i-1)],d=q.clone().sub(o).setY(0).normalize(),n=new THREE.Vector3(-d.z,0,d.x).multiplyScalar(w/2);
   for(const s of [1,-1]){const x=p.x+n.x*s,z=p.z+n.z*s;pos.push(x,H(x,z)+yo,z)}if(i<N)idx.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2)}
- const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();const o=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:col,side:THREE.DoubleSide,roughness:col===0x5e9fa6?.3:1,polygonOffset:true,polygonOffsetFactor:-2}));o.receiveShadow=true;S.add(o);
+ const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();const o=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:col,side:THREE.DoubleSide,roughness:col===0x5e9fa6?.3:1,polygonOffset:true,polygonOffsetFactor:-2}));o.receiveShadow=true;o.userData.road=1;S.add(o);
  return sp.map(p=>p.setY(H(p.x,p.z)))}
 const R1=road(["forest",[-20,5],"town"]),R2=road(["town",[-3,-10],"hall"]),R4=road(["real",[24,18],"daily"]);
 /* 碧の旅の道すじ（森→街→館→街→実在の街→いつもの街→街→森） */
@@ -310,7 +310,7 @@ for(let i=0;i<4;i++)addH(31+i*3.9,-30+i*.5,-.17,3.6,4,4,0x3a3734,0x55585c,.95);
  houses.filter(o=>o.wc===0x3a3734).forEach(o=>{box(o.w*1.02,.45,o.d*1.02,MAT.plaster,o.x,H(o.x,o.z)+o.h-.9,o.z,o.ry),box(o.w*1.03,1.1,o.d*1.03,MAT.plaster,o.x,H(o.x,o.z)-.2,o.z,o.ry);box(1.4,1.9,.1,MAT.brass,o.x,H(o.x,o.z),o.z+o.d/2+.06,o.ry)});}
 window.__OLDH=S.children.slice(_oH);OLDM(_oA);
 /* 街の広場と井戸 */
-{const y=H(-6,6);cyl(4.2,4.4,.2,MAT.stone,-6,y-.05,6,40);cyl(1.1,1.2,.5,MAT.stoneD,-6,y,6,16);}
+{const y=H(-6,6);{const pz=cyl(4.2,4.4,.2,M(0xb8b1a1),-6,y-.05,6,40);if(pz)pz.name="plaza"}cyl(1.1,1.2,.5,MAT.stoneD,-6,y,6,16);}
 
 /* ---- 館（museum・yose・lab） */
 const _oB=S.children.length;
@@ -349,7 +349,7 @@ const net=[];{const pts=[[23,6],[27,11],[22,12],[28,4],[25,15]];const grp=new TH
 // いつもの街の記録の灯
 const recs=[];for(let i=0;i<7;i++){const a=i/7*6.283,x=12+Math.cos(a)*5,z=27+Math.sin(a)*3.5,r=new THREE.Mesh(new THREE.TorusGeometry(.55,.07,8,32),new THREE.MeshBasicMaterial({color:0xe8cf96,transparent:true}));r.rotation.x=-Math.PI/2;r.position.set(x,H(x,z)+.2,z);S.add(r);recs.push(r)}
 // まだ地図にない場所（霞の向こうの小さな浮島）
-const far=new THREE.Group();{const p=byId("next");far.position.set(p.x,SEA+.5,p.z);S.add(far);const t=new THREE.Mesh(new THREE.CylinderGeometry(8,1,10,24,4),new THREE.MeshStandardMaterial({color:0x5a5248,flatShading:true,roughness:1}));t.position.y=-5;far.add(t);const top=new THREE.Mesh(new THREE.CylinderGeometry(8,8,.6,24),M(0x56684e));far.add(top);
+const far=new THREE.Group();{const p=byId("next");far.position.set(p.x,SEA+.5,p.z);S.add(far);const t=new THREE.Mesh(new THREE.CylinderGeometry(8,1,10,24,4),new THREE.MeshStandardMaterial({color:0x5a5248,flatShading:true,roughness:1}));t.position.y=-5;t.name="farRock";far.add(t);const top=new THREE.Mesh(new THREE.CylinderGeometry(8,8,.6,24),M(0x56684e));top.name="farTop";far.add(top);
  const ring=new THREE.Mesh(new THREE.TorusGeometry(2.2,.12,10,48),MAT.silver);ring.position.y=3;far.add(ring);far.userData.ring=ring;const core=new THREE.Mesh(new THREE.SphereGeometry(.5,16,12),MAT.cyan);core.position.y=3;far.add(core);
  for(let i=0;i<5;i++)mist(p.x+(rnd(i,71)-.5)*20,6+rnd(i,72)*6,p.z+(rnd(i,73)-.5)*14,30,.42);
  const lp=[new THREE.Vector3(46,H(46,-24)+18,-24)];for(let i=1;i<=24;i++){const t=i/24;lp.push(new THREE.Vector3(46+(p.x-46)*t,H(46,-24)+18-7*t+Math.sin(t*Math.PI)*8,-24+(p.z+24)*t))}
@@ -377,9 +377,8 @@ const LH={};{const x=47,z=-33,y=H(x,z);LH.x=x;LH.z=z;cyl(1.8,2.1,.8,MAT.stoneD,x
 // 草原の花
 {const N=MOB?160:260,FL=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.13,0),new THREE.MeshBasicMaterial({color:0xffffff}),N),m=new THREE.Matrix4(),q=new THREE.Quaternion(),c=new THREE.Color(),cols=[0xf3e7b0,0xe9b7c4,0xc7d4f0,0xfafafa];let n=0;
  for(let i=0;i<1200&&n<N;i++){const x=-14+rnd(i,401)*24,z=14+rnd(i,402)*16,y=H(x,z);if(y<SEA+.8||Math.hypot(x-12,z-27)<9||Math.hypot(x+6,z-6)<8)continue;if(x<sepX(z)){YF.push([x,y,z]);continue}m.compose(new THREE.Vector3(x,y+.12,z),q,new THREE.Vector3(1,1,1));FL.setMatrixAt(n,m);FL.setColorAt(n,c.set(cols[n%4]));n++}FL.count=n;S.add(FL)}
-// 浜辺（パラソルと桟橋）
-{const bx=-8,bz=37;[[0,0,0xc9583f],[3,1.2,0x3f6f8a],[-3.2,.8,0xe2c46a]].forEach(([dx,dz,c])=>{const x=bx+dx,z=bz+dz,y=H(x,z);cyl(.05,.05,2,MAT.white,x,y,z,5);const cn=new THREE.Mesh(new THREE.ConeGeometry(1.2,.5,8),M(c,{roughness:.8}));cn.position.set(x,y+2.1,z);cn.castShadow=true;S.add(cn)});
- for(let i=0;i<6;i++)box(1.3,.12,1,MAT.wood,bx+5+i*.0,SEA+.25,bz+2+i*1.1,0);for(let i=0;i<4;i++)cyl(.08,.08,1.4,MAT.wood,bx+5.5,SEA-1,bz+2.5+i*1.8,5)}
+// 浜辺（桟橋。パラソルは 2026-11-30 写実に見えないので外した）
+ {const bx=-8,bz=37;  for(let i=0;i<6;i++)box(1.3,.12,1,MAT.wood,bx+5+i*.0,SEA+.25,bz+2+i*1.1,0);for(let i=0;i<4;i++)cyl(.08,.08,1.4,MAT.wood,bx+5.5,SEA-1,bz+2.5+i*1.8,5)}
 // 島を巡る小道
 {const lp=[];for(let i=0;i<=36;i++){const a=i/36*6.283-2.8,r=CR(a)*(RM2(Math.cos(a)*RX,Math.sin(a)*RZ)>.4?.68:.78);lp.push([Math.cos(a)*RX*r,Math.sin(a)*RZ*r])}let seg=[];lp.forEach(p=>{if(H(p[0],p[1])>SEA+.6&&chD(p[0],p[1])>7)seg.push(p);else{if(seg.length>2)road(seg,1.1,0xf0e6c8,.35);seg=[]}});if(seg.length>2)road(seg,1.1,0xf0e6c8,.35)}
 // 川
@@ -545,15 +544,15 @@ function loop(){requestAnimationFrame(loop);acc+=clk.getDelta();if(MOB&&acc<1/30
  setCam();S.fog.near=dist*.9;S.fog.far=dist*2.4+60;WU.fogNear.value=S.fog.near;WU.fogFar.value=S.fog.far;WU.fogCol.value.copy(S.fog.color).convertLinearToSRGB();WU.t.value=RM?0:t;window.__FU.t.value=RM?0:t;window.__FU.cd.value=dist;seaLife(dt);glowStep(dt);
  if(!RM){mists.forEach((m,i)=>{m.position.x+=Math.sin(t*.05+i)*.004});net.forEach((n,i)=>n.material.color.setHSL(.5,.7,.62+Math.sin(t*2+i)*.12));recs.forEach((r,i)=>{const s=1+((t*.4+i/7)%1)*.8;r.scale.set(s,s,s);r.material.opacity=1-((t*.4+i/7)%1)});far.userData.ring.rotation.x=t*.4;far.userData.ring.rotation.y=t*.25;PEDS.forEach((d,i)=>{if(d.obj){d.obj.rotation.y=t*.4+i;d.obj.position.y=d.y+.9+Math.sin(t*1.2+i)*.12}})}
  aoiStep(dt);R.render(S,cam);labels()}
-loop();{const e2=$("isle2");e2.innerHTML=ISLE2.n+"<small>"+ISLE2.en+"</small>"}setTimeout(()=>import("./tex/pbr_look.js?v=1").then(m=>m.apply(window.__qw)).catch(e=>console.error(e)),MOB?900:500);window.__qw={S,cam,R,SP,PL,HN,sepX,DX,SEA,TERR,MOB,RM,MAT,PEDS,go:s=>go(s),save,got:()=>got,setCam,labels,aoi:()=>AM&&{x:AM.pos.x*AS,z:AM.pos.z*AS},look:(x,z,d)=>{want=null;tgt.set(x,H(x,z),z);dist=d}};
+loop();{const e2=$("isle2");e2.innerHTML=ISLE2.n+"<small>"+ISLE2.en+"</small>"}setTimeout(()=>import("./tex/pbr_look.js?v=1").then(m=>m.apply(window.__qw)).then(()=>import("./tex/pbr_real.js?v=2")).then(m=>m.apply(window.__qw,{far,boats,RM2})).catch(e=>console.error(e)),MOB?900:500);window.__qw={S,cam,R,SP,PL,HN,sepX,DX,SEA,TERR,MOB,RM,MAT,PEDS,go:s=>go(s),save,got:()=>got,setCam,labels,aoi:()=>AM&&{x:AM.pos.x*AS,z:AM.pos.z*AS},look:(x,z,d)=>{want=null;tgt.set(x,H(x,z),z);dist=d}};
 /* 夢島の森（Qualia/sight と同じ作り）：最初のこまのあとで組む */
 {const yok=(x,z,k)=>{if(x>sepX(z)-1.5)return false;const y=H0(x,z);if(y<SEA+(k==="grass"?1:1.15))return false;const T=k==="tree",B=k==="bush";
  if(riverD(x,z)<(T?2.6:B?2:1.4))return false;if(Math.hypot(x+30,z+1)<(T?8.5:B?6:2.5))return false;if(x>-40&&Math.abs(z-(-2+(x+34)*.25))<(T?2.4:B?1.8:.7))return false;
  if(PL.some(p=>!p.far&&p.id!=="forest"&&Math.hypot(x-p.x,z-p.z)<(T?p.r+2:B?p.r*.95:p.r*.7)))return false;if(T&&RM2(x,z)*y>9)return false;
  if((T||B)&&x>-19&&x<-3&&z>-13&&z<-1)return false;if(Math.hypot((x+22)/1.3,z-26)<(T?9:6))return false;if(Math.hypot(x+6,z+10.5)<4)return false;return true};
- setTimeout(()=>import("./yume/yume.js?v=5").then(m=>m.buildYume({S,HN,SEA,MOB,cam,TERR,sepX,DX,ok:yok,rocks:YR,flowers:YF,bamboo:YB,houses,sando,H0,RM2,riverD,RV,PL,chD})).catch(e=>console.error(e)),MOB?700:450)}
+ setTimeout(()=>import("./yume/yume.js?v=6").then(m=>m.buildYume({S,HN,SEA,MOB,cam,TERR,sepX,DX,ok:yok,rocks:YR,flowers:YF,bamboo:YB,houses,sando,H0,RM2,riverD,RV,PL,chD})).catch(e=>console.error(e)),MOB?700:450)}
 </script>
-<script type="module" src="walk.js?v=16"></script>
-<script type="module" src="utsutsu/utsutsu.js?v=4"></script>
+<script type="module" src="walk.js?v=17"></script>
+<script type="module" src="utsutsu/utsutsu.js?v=5"></script>
 </body>
 </html>
