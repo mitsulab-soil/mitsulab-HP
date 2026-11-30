@@ -248,7 +248,7 @@ function stepAoi(dt, t, fx, fz) {
 
 /* ---- 道具はいつも手元に（画面の下の帯。選ぶとその場で働く。はじまりの森の道具と同じ部品を読む） */
 /* 帯の並び：PC は一列（なし・感覚・意味づけ・記録）。スマホは二段（上＝感覚の四つ、下＝なし・意味づけ・記録）で、隠れた横スクロールを作らない */
-const TOOLS = [["a", [["none", "なし"]]], ["p", [["#", "視覚"], ["sight-bee", "ミツバチ"], ["sight-papilio", "アゲハ"], ["#", "聴覚"], ["hear-bat", "コウモリ"], ["#", "磁力覚"], ["magnet-field", "地磁気"]]], ["m", [["#", "意味付け"], ["m-frame", "切り分け直す"], ["#", "記録"], ["record", "scan"]]]];
+const TOOLS = [["a", [["none", "なし"]]], ["p", [["#", "視覚"], ["sight-bee", "ミツバチ"], ["sight-papilio", "アゲハ"], ["#", "聴覚"], ["hear-bat", "コウモリ"], ["#", "磁力覚"], ["magnet-field", "地磁気"], ["#", "時間感覚"], ["time-fly", "ハエ"], ["time-turtle", "オサガメ"]]], ["m", [["#", "意味付け"], ["m-frame", "切り分け直す"], ["#", "記録"], ["record", "scan"]]]];
 const strip = Object.assign(document.createElement("nav"), { id: "wTools" }); strip.setAttribute("aria-label", "道具");
 css.textContent += `#wTools{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 30px);z-index:31;display:none;align-items:center;gap:4px;max-width:calc(100vw - 120px);flex-wrap:nowrap}body.walk #wTools{display:flex}#wTools .r{display:flex;align-items:center;gap:4px}#wTools button{flex:0 0 auto;min-height:44px;min-width:44px;padding:0 10px;border:0;border-bottom:1px solid transparent;background:none;color:#efe9dc;font:600 15px "Shippori Mincho",serif;text-shadow:0 0 2px #000,0 0 3px #000,0 1px 4px #000,0 0 12px rgba(0,8,12,1),0 0 22px rgba(0,8,12,.85);cursor:pointer;white-space:nowrap}#wTools button[aria-pressed=true]{color:#ffe2a8;border-bottom-color:#ffe2a8}#wTools .g{flex:0 0 auto;align-self:center;margin:0 0 0 18px;padding-left:12px;border-left:1px solid rgba(191,238,246,.45);color:#bfeef6;font:500 11.5px "Shippori Mincho",serif;letter-spacing:.14em;text-shadow:0 1px 3px #000,0 0 8px rgba(0,10,14,.95);white-space:nowrap}body.walk .qlm{bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}
 @media (max-width:767px){body.walk #qlKeep{top:calc(env(safe-area-inset-top,0px) + 168px)!important}#wTools{left:4px;right:66px;transform:none;max-width:none;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);flex-wrap:wrap;gap:0 2px;justify-content:flex-start}#wTools .r{gap:0}#wTools .r.p{order:0;flex:0 0 100%;flex-wrap:wrap}#wTools .r.a{order:9}#wTools .r.m{order:2}#wTools button{font-size:12.5px;padding:0 7px}#wTools .g{margin-left:6px;margin-right:1px;font-size:10px;letter-spacing:.04em}body.walk #wCard{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}body.walk .qlm{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}}body.walk.wcard .qlm{opacity:0!important;pointer-events:none!important;transition:opacity .3s}`;
@@ -261,7 +261,7 @@ function useTool(id) {
   /* r22：ミツバチ・アゲハの目は霞と色の写しで暗く沈んだ＝この世界の中でだけ露出を上げる（x/02 の部品は変えない） */
   if (W._exp0 == null) W._exp0 = R.toneMappingExposure; R.toneMappingExposure = W._exp0 * (id === "sight-bee" ? 1.55 : id === "sight-papilio" ? 1.3 : 1);
   const lensId = id === "record" ? "none" : id;
-  if (lensId !== "none" || qlensP) qlens().then(() => QLens.use(lensId, { renderer: R, camera: cam, scene: S })).catch(e => console.warn("tool", id, e));
+  if (lensId !== "none" || qlensP) qlens().then(() => /^time-/.test(lensId) && !window.QTime ? new Promise(ok => { const sc = document.createElement("script"); sc.src = new URL("lens-time.js?v=1", import.meta.url).href; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); }) : 0).then(() => QLens.use(lensId, { renderer: R, camera: cam, scene: S })).catch(e => console.warn("tool", id, e));
   try { dispatchEvent(new CustomEvent("qw-tool", { detail: { id } })); } catch (e) { }
 }
 TOOLS.forEach(([grp, items]) => {
@@ -626,7 +626,7 @@ function doneCh(qi) { const q = QS[qi]; if (q.cargo && !qs.cargo.includes(q.carg
 /* 碧の一言（字幕）：次の章の行き先 */
 function nextAoi() { const q = QS[qs.s]; if (!q) return; if (q.id === "real") { realStep(); return; } say(`<p class="aoi">${q.aoi}</p>`, 6500); }
 /* 記録館に荷を届ける：一つ届くと写しの色が一つ戻る */
-function deliver() { if (qs.col >= 3) return; if (qs.cargo.length) qs.cargo.shift(); qs.col++; qsave(); cargoUI(); window.__utsutsu && (window.__utsutsu._restoreN = qs.col, window.__utsutsu.restore && window.__utsutsu.restore(qs.col)); }
+function deliver() { if (qs.col >= 3) return; if (qs.cargo.length) qs.cargo.shift(); qs.col++; qsave(); cargoUI(); const U = window.__utsutsu; if (U) { U._restoreN = qs.col - 1; U.restore && U.restore(qs.col - 1); recSet(true); W.peek = { t: RM ? 3 : 5 }; setTimeout(() => { U._restoreN = qs.col; U.restore && U.restore(qs.col); }, 1400); } }
 /* 積み荷の欄（≡ の中・この端末の中だけ） */
 function cargoUI() { const bg = document.getElementById("bag"); if (!bg) return; let el = document.getElementById("cargo"); if (!el) { el = document.createElement("div"); el.id = "cargo"; el.style.cssText = "margin:14px 0 0;font-size:13px;line-height:1.7"; bg.appendChild(el); }
   el.innerHTML = `<b>${PORT} の積み荷</b><br>${qs.cargo.length ? qs.cargo.map(c => "・" + c).join("<br>") : "まだ何も積んでいない"}<br><small>${I2.n}の記録に戻った色 ${qs.col} / 3</small>`; }
@@ -728,6 +728,8 @@ W.step = function (dt, t) {
   if (W.crossing) { /* 船の上：船尾寄りの右舷から、舳先と手すり越しに向こうの島を見る（少し斜め） */
     ferry.updateMatrixWorld(); const ph = innerWidth / innerHeight < .8; pv.set(ph ? .55 : .7, 1.72, ph ? -.6 : -.3).applyMatrix4(ferry.matrixWorld); cam.position.copy(pv);
     pv.set(-.9, .35, 16).applyMatrix4(ferry.matrixWorld); cam.lookAt(pv); }
+  /* 荷が届いた瞬間：記録館の中を数秒のぞく（写しに色が戻るのを見せる） */
+  if (W.peek) { const hv = window.__utsutsu && window.__utsutsu.hallView; if (hv) { cam.position.set(...hv.p); cam.lookAt(...hv.t); } W.peek.t -= dt; if (W.peek.t <= 0) { W.peek = null; if (toolNow !== "record") recSet(false); } }
   /* 碧が横にいるときは頭から足まで画面に入れる（頭が上に切れたら見る高さを少し上げ、余裕があれば戻す） */
   { const ap = AV ? AV.pos : aoi.position, vis = AV ? AVroot.visible : aoi.visible; let want = 0;
     if (vis && !W.crossing && Math.hypot(ap.x - W.x, ap.z - W.z) < 8) { cam.updateMatrixWorld(); pv.set(ap.x, ap.y + 1.75, ap.z).project(cam); const hy = pv.y; pv.set(ap.x, ap.y, ap.z).project(cam); const fy = pv.y;

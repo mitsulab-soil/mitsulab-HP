@@ -368,6 +368,7 @@ function buildHall() {
   const RC = [new THREE.Color(0x9fd89a), new THREE.Color(0xf0b878), new THREE.Color(0x9cc8ff)];
   API.restore = n => { const ca = pg.attributes.color; COP.forEach((c, i) => { const on = i < n, col = on ? RC[i] : GRAY; lms[i].material.color.copy(col); lms[i].material.opacity = on ? .9 : .55; for (let k = c.p0; k < c.p1; k++) ca.setXYZ(k, col.r, col.g, col.b); }); ca.needsUpdate = true; };
   API.restore(API._restoreN || 0);
+  API.hallView = { p: [HALL.x - .7, y0 + 2.6, HALL.z + HALL.d / 2 - .4], t: [HALL.x, y0 + .9, HALL.z + 1] }; /* 記録館の中をのぞく視点（入口の上から三つの台へ） */
   // 館の中の明かり（一つだけ）
   const pl2 = new THREE.PointLight(0x9feaff, 6, 12, 2); pl2.position.set(HALL.x, y0 + 3, HALL.z); g.add(pl2);
 }
