@@ -143,7 +143,7 @@ void lay_(float L, float sc, vec2 q, float w){ if (w < .004) return; vec2 u = q 
      側溝の蓋は濡れて暗い・白線は擦れて .45 ほど・マンホールの鉄蓋 約 .07）。二本の通り（z=6・x=-5）の幅 約 3.6 m */
   if (vUtsu < .5 && length(q - vec2(-6., 6.)) < 19.5) {
     float dA = abs(q.y - 6.), dB = abs(q.x + 5.), dR = min(dA, dB), al = dA < dB ? q.x : q.y; /* al＝通りにそった距離 */
-    float fade = 1. - smoothstep(17., 19.5, length(q - vec2(-6., 6.)));
+    float fade = 1. - smoothstep(14.5, 17.5, length(q - vec2(-6., 6.)) + (fb_(q * 1.7) - .5) * 2.4); /* 舗装の終わり：欠けた縁がほどけて土の道へ（r20） */
     float pz = 1. - smoothstep(4.3, 4.6, length(q - vec2(-6., 6.)));                       /* 辻の広場＝敷石 */
     vec2 ua = q / 3.2; vec3 asp = texture2D(tAs, ua).rgb; asp *= .11 / max(dot(asp, vec3(.2126,.7152,.0722)), .02);
     asp *= .9 + .22 * fb_(q * .35) - .1 * smoothstep(.6, .8, fb_(q * 1.3 + 4.));            /* 継ぎはぎ・油じみ・日に焼けたむら */
@@ -159,7 +159,7 @@ void lay_(float L, float sc, vec2 q, float w){ if (w < .004) return; vec2 u = q 
     vec3 rd = dR < 1.8 ? asp : dR < 1.95 ? cb : dR < 2.3 ? gt : gA_;
     float mh = 0.; { float m0 = mod(al + 3., 14.) - 7.; float dm = length(vec2(m0, dR)); if (dm < .32) { mh = 1.; float rgx = fract(dm * 18.); rd = vec3(.075, .07, .065) * (.8 + .4 * step(.5, rgx)) * (1. - .5 * smoothstep(.29, .32, dm)); } }
     vec3 pv = texture2D(tPv, q / 2.4).rgb; pv *= .2 / max(dot(pv, vec3(.2126,.7152,.0722)), .02);
-    float onR = (1. - smoothstep(2.25, 2.35, dR)) * fade;
+    float onR = (1. - smoothstep(2.25, 2.35, dR)) * smoothstep(.35, .65, fade); rd = mix(mix(gA_, vec3(.16, .14, .12) * (.8 + .4 * fb_(q * 9.)), .6), rd, smoothstep(.55, .75, fade)); /* 端は砕けた舗装と砂利 */
     rd = mix(rd, pv, pz);
     gA_ = mix(gA_, rd, onR);
     if (dR < 1.8) { rdN_ = onR * (1. - pz); rdNv_ = texture2D(tAsN, ua).xy * 2. - 1.; }
@@ -231,7 +231,7 @@ export async function scatter(Q, M, C) {
   const { HN, SEA, MOB, cam } = Q, { group, slice, okL, okR, T02 } = C, okT = C.okT || okR;
   const K = MOB ? .45 : 1, CELL = 24, chunks = new Map(), m4 = new THREE.Matrix4(), quat = new THREE.Quaternion(), eul = new THREE.Euler(), col = new THREE.Color();
   const bucket = (kind, x, z) => { const k = kind + ":" + Math.floor(x / CELL) + "," + Math.floor(z / CELL); let b = chunks.get(k); if (!b) chunks.set(k, b = { kind, cx: (Math.floor(x / CELL) + .5) * CELL, cz: (Math.floor(z / CELL) + .5) * CELL, list: [] }); return b.list; };
-  const pave = (x, z) => x < Q.sepX(z) && Math.hypot(x + 6, z - 6) < 19.5 && Math.min(Math.abs(z - 6), Math.abs(x + 5)) < 2.45; /* 舗装の通り（石も草も置かない） */
+  const pave = (x, z) => x < Q.sepX(z) && Math.hypot(x + 6, z - 6) < 16 && Math.min(Math.abs(z - 6), Math.abs(x + 5)) < 2.45; /* 舗装の通り（石も草も置かない） */
   const ok = (x, z, pad) => !pave(x, z) && (okL(x, z) || okR(x, z, pad));
   /* 野草：場所ごとの種の候補（重み） */
   const pick = (x, z) => { const c = M.can(x, z), p = M.path(x, z), u = M.urb(x, z), w = M.wet(x, z), n = fb(x * .15 + 40, z * .15), sl = Math.abs(HN(x + .5, z) - HN(x - .5, z)) + Math.abs(HN(x, z + .5) - HN(x, z - .5));

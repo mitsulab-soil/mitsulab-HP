@@ -138,7 +138,7 @@ QS.forEach((q, qi) => (q.pts || []).forEach((p, i) => {
   let x, z, txt; if (typeof p[0] === "string") { const s = byS(p[0]); const k = .55; x = s.x + (RC.x - s.x) * .0 + (s.x < RC.x ? 1 : -1) * s.r * k; z = s.z + s.r * k; txt = p[1]; } else { [x, z, txt] = p; }
   const y = HN(x, z), g = new THREE.Group(); g.position.set(x, y, z);
   if (q.id === "uv") { const st = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .7, 5), new THREE.MeshStandardMaterial({ color: 0x4d7a3a })); st.position.y = .35; g.add(st); const fl = new THREE.Mesh(new THREE.SphereGeometry(.2, 10, 8), new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: .7 })); fl.position.y = .75; fl.scale.y = .45; g.add(fl); }
-  else if (q.id === "story") { const ps = new THREE.Mesh(new THREE.BoxGeometry(.12, 1.1, .12), wood); ps.position.y = .55; ps.position.z = -.1; g.add(ps); const bd = new THREE.Mesh(new THREE.BoxGeometry(.9, .55, .06), storyMats()); bd.position.y = 1.1; g.add(bd); }
+  else if (q.id === "story") { const ps = new THREE.Mesh(new THREE.BoxGeometry(.12, 1.1, .12), wood); ps.position.y = .55; ps.position.z = .1; /* 札の向き：見る側＝-z の面。柱はその裏へ */ g.add(ps); const bd = new THREE.Mesh(new THREE.BoxGeometry(.9, .55, .06), storyMats()); bd.position.y = 1.1; g.add(bd); }
   else { const sh = new THREE.Mesh(new THREE.OctahedronGeometry(.45), new THREE.MeshBasicMaterial({ color: 0x9feeff, wireframe: true, transparent: true, opacity: .85 })); sh.position.y = 1.2; g.add(sh); g.userData.spin = sh; }
   const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: flowerTex, color: q.mat, transparent: true, opacity: .8, depthWrite: false, blending: THREE.AdditiveBlending })); gl.position.y = 1; gl.scale.set(2.2, 2.2, 1); g.add(gl);
   S.add(g); marks.push({ q: qi, i, x, z, txt, g, gl });
