@@ -111,7 +111,7 @@ float wn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
 wear(galv, true); wear(brushed, false); wear(brushedD, false);
 const metal = brushed, metalD = brushedD;
 // コンクリート（基礎・基壇・段）
-const concrete = weather(pbr({ map: "ut_concrete", n: "ut_concrete_n", arm: "ut_concrete_arm", color: 0xf4f2ee, roughness: 1, ns: 1.1 }));
+const concrete = weather(pbr({ map: "ut_concrete", n: "ut_concrete_n", arm: "ut_concrete_arm", color: 0xb4b0a8, roughness: 1, ns: 1.1 }));
 // ガラス：環境を映す。斜めほど映り込みが強い（フレネルの近似）
 const glass = new THREE.MeshStandardMaterial({ color: 0x9fb8bf, metalness: 0, roughness: .02, transparent: true, opacity: .12, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 2.6 });
 glass.onBeforeCompile = sh => {
@@ -374,7 +374,7 @@ function buildPlaza() {
   const dg = new THREE.CircleGeometry(R, 72, 0, TAU); dg.rotateX(-Math.PI / 2); const p = dg.attributes.position;
   for (let i = 0; i < p.count; i++) { const x = p.getX(i) + PLAZA.x, z = p.getZ(i) + PLAZA.z; p.setY(i, Math.max(gy(x, z), y0 - .4) + .07); p.setX(i, x); p.setZ(i, z); }
   dg.computeVertexNormals(); wuv(dg, 2.4);
-  const pave = pbr({ map: "ut_pavers", n: "ut_pavers_n", arm: "ut_pavers_arm", color: 0xffffff, roughness: 1, ns: 1.2, k: .3 });
+  const pave = pbr({ map: "ut_pavers", n: "ut_pavers_n", arm: "ut_pavers_arm", color: 0xbdb8b0, roughness: 1, ns: 1.2, k: .3 });
   const disc = new THREE.Mesh(dg, pave); disc.receiveShadow = true; root.add(disc);
   // 浮かぶ町（測った記録の見え方）：広場の中心に置いた一台の走査器から、壁と屋根と地面に当たった点だけが残る。
   // 点は走査の行（高さ 0.14m ごと）に並び、走査器に背を向けた面と、建物の陰には残らない。色は高さ（点群の表示の慣例：青→緑→黄→赤）

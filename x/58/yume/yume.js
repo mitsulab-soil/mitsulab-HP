@@ -10,7 +10,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { rockGeo } from "/x/02/nature.js?v=20261105s";
 import * as TOWN from "./town.js?v=5";
-import * as GROUND from "./ground.js?v=8";
+import * as GROUND from "./ground.js?v=10";
 
 const TAU = Math.PI * 2, V3 = THREE.Vector3, lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -87,7 +87,7 @@ export async function buildYume(Q) {
   for (let i = 0; i < (MOB ? 14000 : 26000); i++) {
     const fo = R() < .75, x = fo ? -34 + rr(-25, 25) : rr(-60, 18), z = fo ? -2 + rr(-22, 22) : rr(-46, 46);
     if (!ok(x, z, "tree") || inLot(x, z, 2)) continue; const f = inForest(x, z); if (!f && R() > .35) continue;
-    if (!farEnough(x, z, f ? (MOB ? 2.7 : 2.05) : 6)) continue; put(x, z);
+    if (!farEnough(x, z, f ? (MOB ? 2.35 : 1.75) : 6)) continue; put(x, z);
   }
 
   /* ---- 木を組む */
@@ -100,10 +100,10 @@ export async function buildYume(Q) {
     if (depth > 0) { acc.mids.push(p.clone()); for (let j = 0; j < sp.fork; j++) { const a = j / sp.fork * TAU + R() * 2.2; limb(pts[n - (j % 2)], new V3(d.x + Math.cos(a) * sp.sub, d.y + sp.up, d.z + Math.sin(a) * sp.sub).normalize(), len * sp.decay, r1, depth - 1, sp, acc, det); } }
     else acc.tips.push(p);
   }
-  function tree(kind, x, z, scale) {
+  function tree(kind, x, z, scale, girth = 1) {
     const sp = SP[kind], det = !MOB || near(x, z), y0 = HN(x, z) - .15, base = new V3(x, y0, z), acc = { geos: [], tips: [], mids: [] };
     const tone = [rr(.86, 1.1), rr(.9, 1.08), rr(.82, 1.1)];
-    const tH = rr(...sp.trunkH) * scale, r0 = rr(...sp.r) * scale; CO.push({ x: +x.toFixed(2), z: +z.toFixed(2), r: +(r0 * 1.25 + .15).toFixed(2) }); const
+    const tH = rr(...sp.trunkH) * scale, r0 = rr(...sp.r) * scale * girth; CO.push({ x: +x.toFixed(2), z: +z.toFixed(2), r: +(r0 * 1.25 + .15).toFixed(2) }); const
       lean = new V3(rr(-.1, .1), 1, rr(-.1, .1)).normalize(), top = base.clone().addScaledVector(lean, tH);
     acc.geos.push(taperTube([base.clone().setY(y0 - .3), base.clone().lerp(top, .5).add(new V3(rr(-.08, .08), 0, rr(-.08, .08))), top], r0 * 1.22, r0 * .74, det ? 9 : 6, det ? 5 : 3));
     /* 根張り（幹の根もとから 4〜6 本、外へ下へ）・こぶ・下枝（2026-11-30 夜） */
@@ -124,7 +124,7 @@ export async function buildYume(Q) {
   }
   let yc = 0;
   /* 若木（林のすき間・林縁に 1.5〜4 m）＝個体の大きさをばらす */
-  { const sap = []; for (let i = 0; i < (MOB ? 900 : 2400) && sap.length < (MOB ? 26 : 60); i++) { const x = -34 + rr(-24, 24), z = -2 + rr(-21, 21); if (!ok(x, z, "tree") || inLot(x, z, 2) || !farEnough(x, z, 1.6)) continue; sap.push([x, z]); }
+  { const sap = []; for (let i = 0; i < (MOB ? 900 : 2400) && sap.length < (MOB ? 40 : 95); i++) { const x = -34 + rr(-24, 24), z = -2 + rr(-21, 21); if (!ok(x, z, "tree") || inLot(x, z, 2) || !farEnough(x, z, 1.6)) continue; sap.push([x, z]); }
     for (const [x, z] of sap) { tree(R() < .6 ? "konara" : "keyaki", x, z, rr(.22, .4)); if (++yc % 8 === 0) await slice(); } }
   /* 倒木と切り株（林床に。樹皮の写真のまま、先細りの管） */
   { let nl = 0, ns = 0; for (let i = 0; i < 800 && (nl < (MOB ? 5 : 9) || ns < (MOB ? 6 : 12)); i++) { const x = -34 + rr(-21, 21), z = -2 + rr(-18, 18); if (!ok(x, z, "bush") || inLot(x, z, 1) || !farEnough(x, z, 1.6)) continue; const kind = R() < .55 ? "konara" : "keyaki";
@@ -134,7 +134,8 @@ export async function buildYume(Q) {
         for (let t = -.4; t <= .4; t += .2) CO.push({ x: +(x + dx * t * 2).toFixed(2), z: +(z + dz * t * 2).toFixed(2), r: +(r + .1).toFixed(2) }); }
       else if (ns < (MOB ? 6 : 12)) { ns++; const r = rr(.16, .32), h = rr(.25, .6), y = HN(x, z); const st = new THREE.CylinderGeometry(r * .92, r * 1.25, h + .2, 9, 1, false); st.translate(x, y + h / 2 - .1, z); const uv = st.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * r * 6.3, uv.getY(k) * h); wood[kind].push(st);
         CO.push({ x: +x.toFixed(2), z: +z.toFixed(2), r: +(r + .1).toFixed(2) }); } } }
-  for (const [x, z] of placed) { tree(R() < .58 ? "konara" : "keyaki", x, z, R() < .2 ? rr(.6, .78) : rr(.88, 1.25)); if (++yc % 6 === 0) await slice(); }
+  /* 樹齢をばらす（2026-11-30 r13）：若い木は細く低く、古い木は太く高い（胸高直径の幅を広げる） */
+  for (const [x, z] of placed) { const ag = R(); tree(R() < .58 ? "konara" : "keyaki", x, z, ag < .22 ? rr(.5, .72) : ag < .8 ? rr(.85, 1.15) : rr(1.2, 1.45), ag < .22 ? rr(.65, .85) : ag < .8 ? rr(.9, 1.1) : rr(1.35, 1.8)); if (++yc % 6 === 0) await slice(); }
   /* 現島の街路樹と大宮の参道の並木（欅）。島の外から見る木は葉の房を少なく */
   for (const [x, z, sd] of TP.trees) { tree("keyaki", x, z, sd ? rr(.95, 1.15) : rr(.72, .9)); if (++yc % 6 === 0) await slice(); }
   /* 幹：材ごとに一つの形へ */
@@ -156,7 +157,7 @@ export async function buildYume(Q) {
 
   /* ---- 低木（葉の房の小さな株）：林の縁と林床 */
   {
-    const list = [], nB = Math.round((MOB ? 150 : 260));
+    const list = [], nB = Math.round((MOB ? 230 : 420));
     for (let i = 0, b = 0; i < nB * 10 && b < nB; i++) {
       const isl = R() < .28, fo = R() < .7, x = isl ? rr(40, 88) : fo ? -34 + rr(-24, 24) : rr(-58, 16), z = isl ? rr(-34, 32) : fo ? -2 + rr(-21, 21) : rr(-44, 44);
       if (isl ? !rok(x, z, 1.2) : (!ok(x, z, "bush") || inLot(x, z, .8))) continue; b++; if (isl) CO.push({ x: +x.toFixed(2), z: +z.toFixed(2), r: .5 });

@@ -112,9 +112,13 @@ void lay_(float L, float sc, vec2 q, float w){ if (w < .004) return; vec2 u = q 
   lay_(5., 3., qr, can * smoothstep(.5, .72, n2 * .7 + wet * .45 + (n1 - .5) * .3));
   lay_(2., 2.5, q, can * smoothstep(.72, .84, n1) * .8 * nf_);
   /* 道：縁は草が薄くなり（土の地がのぞく）、真ん中は踏まれた土。ところどころ砂利 */
-  float pe = smoothstep(.08, .5, pth + (n2 - .5) * .35), pc = smoothstep(.45, .8, pth + (n1 - .5) * .3);
+  float trod_ = 0.; float pe = smoothstep(.08, .5, pth + (n2 - .5) * .35), pc = smoothstep(.45, .8, pth + (n1 - .5) * .3);
   lay_(2., 2.4, q, pe * .55 + pc * .5);
-  lay_(3., 1.7, q, pc * smoothstep(.55, .75, n2) * .8 * nf_);
+  lay_(3., 1.7, q, pc * smoothstep(.55, .75, n2) * .8 * nf_ * (1. - can));
+  /* 林の中の道＝踏まれた土に落ち葉と苔が寄る（2026-11-30 r13：明るい板に見えた） */
+  lay_(1., 2.1, qr, pe * can * smoothstep(.3, .7, n1 + (n2 - .5) * .5) * .85);
+  lay_(5., 2.8, q, pe * can * smoothstep(.55, .8, n2) * .6);
+  trod_ = pc * .45 + pe * .2;
   /* 町の路地・参道＝砂利と締まった土（現島は路地が多い） */
   float ub = smoothstep(.1, .6, urb + (n2 - .5) * .3);
   lay_(2., 2.4, qr, ub * (1. - smoothstep(.6, .9, n1)) * .9);
@@ -125,6 +129,8 @@ void lay_(float L, float sc, vec2 q, float w){ if (w < .004) return; vec2 u = q 
   /* 斜面＝崩れた土、急な所＝岩 */
   lay_(2., 2.5, qr, smoothstep(.1, .2, sl + (n1 - .5) * .1) * .8);
   lay_(7., 3., q, smoothstep(.17, .3, sl + (n2 - .5) * .08));
+  /* 実の明るさ（線形の反射率）にそろえる：土 .15〜.25・林床 .1〜.18。明るすぎる写真の層を抑える */
+  { float Lm = dot(gA_, vec3(.2126,.7152,.0722)); float cap = mix(.24, .16, can) * (1. - trod_ * .25); if (Lm > cap) gA_ *= cap / Lm; }
   vec3 vc = diffuseColor.rgb;
   diffuseColor.rgb = mix(gA_ * 1.05, gA_ * vc / max(dot(vc, vec3(.33)), .05) * .33, .18);
 }`)
@@ -201,6 +207,14 @@ export async function scatter(Q, M, C) {
     for (let j = 0; j < nn; j++) { const a = R() * TAU, d = Math.sqrt(R()) * rad, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d; if (!ok(px, pz, .3) || M.path(px, pz) > .8) continue;
       L.push([px, HN(px, pz) - .02, pz, sp, rr(...SPH[sp]) * (M.path(px, pz) > .3 ? .7 : 1)]); }
     if (t % 500 === 0) await slice();
+  }
+  /* 路地・参道・小道の縁の雑草（7 月は縁にびっしり出る：オオバコ・カタバミ・エノコログサ・シロツメクサ）（2026-11-30 r13） */
+  for (let t = 0, made = 0, NE = Math.round(1800 * K); t < NE * 8 && made < NE; t++) {
+    const x = rr(-62, 92), z = rr(-46, 46); if (!ok(x, z, .3) || HN(x, z) < SEA + 1.1) continue;
+    const p = M.path(x, z), u = M.urb(x, z), e = Math.max(sst(.08, .35, p) * (1 - sst(.55, .75, p)), sst(.1, .35, u) * (1 - sst(.55, .75, u)));
+    if (R() > e) continue; made++; const sp = [0, 0, 1, 7, 2, 1][Math.floor(R() * 6)], L = bucket("w", x, z), nn = Math.floor(rr(2, 6));
+    for (let j = 0; j < nn; j++) { const px = x + rr(-.35, .35), pz = z + rr(-.35, .35); if (!ok(px, pz, .2)) continue; L.push([px, HN(px, pz) - .02, pz, sp, rr(...SPH[sp]) * .85]); }
+    if (t % 800 === 0) await slice();
   }
   /* 小石：道・路地・川辺・斜面の下に */
   for (let t = 0, n = 0, N = Math.round(5200 * K); t < N * 5 && n < N; t++) { const x = rr(-62, 92), z = rr(-46, 46); if (!ok(x, z, .2)) continue;

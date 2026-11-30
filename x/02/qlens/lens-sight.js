@@ -37,17 +37,17 @@
         for (var i = 0; i < L.length; i++) { var p = L[i], dx = p[0] - px, dz = p[2] - pz; if (dx * dx + dz * dz > R2) continue; near++; var q = proj(p); if (q && q[0] > -40 && q[0] < innerWidth + 40 && q[1] > 120 && q[1] < innerHeight - (ph ? 96 : 110)) S.push(q); } }
       if (!S.length && t - t0 > 1500 && !told) { told = true; var nb = null, nd = 1e9; for (var k2 = 0; k2 < L.length; k2++) { var dd = Math.hypot(L[k2][0] - px, L[k2][2] - pz); if (dd < nd) { nd = dd; nb = L[k2]; } }
         try { dispatchEvent(new CustomEvent('qlens-noflower', { detail: { near: near, d: nb ? nd : null, x: nb ? nb[0] : null, z: nb ? nb[2] : null } })); } catch (er) { } }
-      S.sort(function (a, b) { return a[2] - b[2]; }); S = S.slice(0, ph ? 8 : 18);
+      S.sort(function (a, b) { return a[2] - b[2]; }); S = S.slice(0, ph ? 3 : 6);   /* r13：近い花だけ（PC 6・スマホ 3）。飾りに見えないよう小さく淡く */
       var pu = .82 + Math.sin(t / 700) * .18;
       S.forEach(function (q, k) {
-        var r = Math.max(9, Math.min(ph ? 34 : 46, 170 / q[2])), g = x.createRadialGradient(q[0], q[1], r * .3, q[0], q[1], r);
-        g.addColorStop(0, 'rgba(60,20,90,0)'); g.addColorStop(.45, 'rgba(205,180,255,' + (.18 * pu).toFixed(3) + ')'); g.addColorStop(1, 'rgba(235,220,255,' + (.5 * pu).toFixed(3) + ')');
+        var r = Math.max(6, Math.min(ph ? 16 : 20, 90 / q[2])), g = x.createRadialGradient(q[0], q[1], r * .3, q[0], q[1], r);
+        g.addColorStop(0, 'rgba(60,20,90,0)'); g.addColorStop(.45, 'rgba(205,180,255,' + (.08 * pu).toFixed(3) + ')'); g.addColorStop(1, 'rgba(235,220,255,' + (.26 * pu).toFixed(3) + ')');
         x.fillStyle = g; x.beginPath(); x.arc(q[0], q[1], r, 0, 6.2832); x.fill();          // 花びらの先：紫外を返す
-        x.fillStyle = 'rgba(46,14,72,' + (.72 * pu).toFixed(3) + ')'; x.beginPath(); x.arc(q[0], q[1], r * .34, 0, 6.2832); x.fill();   // 真ん中：紫外を吸う
-        x.strokeStyle = 'rgba(46,14,72,' + (.55 * pu).toFixed(3) + ')'; x.lineWidth = Math.max(1, r / 14); x.beginPath();
+        x.fillStyle = 'rgba(46,14,72,' + (.38 * pu).toFixed(3) + ')'; x.beginPath(); x.arc(q[0], q[1], r * .34, 0, 6.2832); x.fill();   // 真ん中：紫外を吸う
+        x.strokeStyle = 'rgba(46,14,72,' + (.3 * pu).toFixed(3) + ')'; x.lineWidth = Math.max(1, r / 14); x.beginPath();
         for (var j = 0; j < 8; j++) { var a = j / 8 * 6.2832; x.moveTo(q[0] + Math.cos(a) * r * .34, q[1] + Math.sin(a) * r * .34); x.lineTo(q[0] + Math.cos(a) * r * .82, q[1] + Math.sin(a) * r * .82); }
         x.stroke();                                                                            // 蜜へ向かう筋
-        if (!k && r > 14) { x.font = '600 12px "Shippori Mincho","Hiragino Mincho ProN",serif'; x.textAlign = 'center'; x.shadowColor = 'rgba(0,10,14,.95)'; x.shadowBlur = 6; x.fillStyle = 'rgba(240,232,255,.95)'; x.fillText('蜜標（紫外の模式）', q[0], q[1] - r - 6); x.shadowBlur = 0; }
+        if (!k) { x.font = '600 12px "Shippori Mincho","Hiragino Mincho ProN",serif'; x.textAlign = 'center'; x.shadowColor = 'rgba(0,10,14,.95)'; x.shadowBlur = 6; x.fillStyle = 'rgba(240,232,255,.95)'; x.fillText('蜜標（紫外の模式）', q[0], q[1] - r - 6); x.shadowBlur = 0; }
       });
     }
     raf = requestAnimationFrame(draw);
@@ -90,7 +90,7 @@
           /* 残す（2026-11-29）：いまの景色をこの目の色で一枚だけ手元に残し、実物の花へ目を向ける問いを置く。端末の外へは送らない */
           U = window.__um || {}; R = c.renderer || U.renderer; sc = c.scene || (U.forest && U.forest.parent); cm = c.camera || U.camera;
           btn = document.createElement('button'); btn.type = 'button'; btn.id = 'qlKeep'; btn.textContent = '◎ この目で残す';
-          btn.style.cssText = 'position:fixed;right:16px;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:30;min-height:44px;padding:0 16px;border:1px solid rgba(170,226,236,.5);border-radius:22px;background:none;color:#eef5f2;font:600 13px "Shippori Mincho","Hiragino Mincho ProN",serif;text-shadow:0 1px 3px #000,0 0 10px rgba(0,10,14,.95)';
+          btn.style.cssText = 'position:fixed;right:16px;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:30;min-height:44px;padding:0 16px;border:1px solid rgba(170,226,236,.5);border-radius:22px;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;color:#f4faf8;font:700 13px "Shippori Mincho","Hiragino Mincho ProN",serif;text-shadow:0 0 1px #000,0 0 2px #000,0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,8,12,.95)';
           btn.onclick = keep; document.body.appendChild(btn);
           if (id === 'sight-bee') stopG = guides(c);
           if (id === 'sight-papilio') stopG = strip();

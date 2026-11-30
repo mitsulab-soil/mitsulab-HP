@@ -52,7 +52,7 @@ void main(){vec2 q=wp.xz;
  float a=vn(q*1.35+sw+vec2(t*.03,0.)),b=vn(q*3.1-sw*1.7+vec2(0.,t*.05)),c=vn(q*.22+3.);
  float spot=smoothstep(.5,.72,a*.6+b*.4)*(.45+.55*smoothstep(.3,.7,c));
  float cam=length(cameraPosition.xz-q);float nf=smoothstep(60.,8.,cam);
- vec3 col=vec3(1.,.9,.66)*spot*edge*nf*${MOB ? ".4" : ".46"};
+ vec3 col=vec3(1.,.9,.66)*spot*edge*nf*${MOB ? ".13" : ".15"};
  gl_FragColor=vec4(col,1.);}`
     });
     const dm = new THREE.Mesh(gg, m); dm.renderOrder = 1; dm.raycast = () => {}; grp.add(dm);
@@ -68,10 +68,10 @@ void main(){vec2 q=wp.xz;
 void main(){float d=length(cameraPosition-wp);float k=smoothstep(9.,30.,d);
  float a=smoothstep(0.,.25,vu.x)*smoothstep(1.,.75,vu.x)*smoothstep(1.,.15,vu.y)*smoothstep(0.,.08,vu.y);
  a*=.55+.45*sin(vu.x*6.+t*.08+wp.z*.1);
- gl_FragColor=vec4(vec3(.62,.72,.70),a*k*.1);}`
+ gl_FragColor=vec4(vec3(.56,.64,.62),a*k*.24);}`
     });
     const gs = [];
-    for (let i = 0; i < (MOB ? 7 : 12); i++) {
+    for (let i = 0; i < (MOB ? 10 : 18); i++) {
       const a = rnd(i, 21) * Math.PI * 2, r = Math.sqrt(rnd(i, 22)) * .7, x = C.x + Math.cos(a) * r * RX, z = C.z + Math.sin(a) * r * RZ, w = 12 + rnd(i, 23) * 10;
       const pg = new THREE.PlaneGeometry(w, 4.5); pg.translate(0, 2.25, 0); pg.rotateY(rnd(i, 24) * Math.PI); pg.translate(x, HN(x, z) - .3, z); gs.push(pg);
     }
@@ -79,10 +79,16 @@ void main(){float d=length(cameraPosition-wp);float k=smoothstep(9.,30.,d);
   }
 
   /* 見せる／消す・動き */
-  const t0 = performance.now();
+  const t0 = performance.now(); let kF = 0, sun0, hem0, fog0, hemi = null; S.traverse(o => { if (o.isHemisphereLight && !hemi) hemi = o; });
   (function tick() {
     const W = window.__walk, on = !!(W && W.on) && inF(W.x ?? 999, W.z ?? 999) < 2.4;
     grp.visible = on; if (on && !Q.RM) U.t.value = (performance.now() - t0) / 1000;
+    /* 樹冠の下は直射を弱め、空と照り返しを足す（x/02 の森のやわらかい光）。なめらかに移る */
+    const tk = on ? Math.max(0, Math.min(1, (1.6 - inF(W.x, W.z)) / .8)) : 0; kF += (tk - kF) * .05;
+    if (sun) { sun0 ??= sun.intensity; sun.intensity = sun0 * (1 - .55 * kF); }
+    if (hemi) { hem0 ??= hemi.intensity; hemi.intensity = hem0 * (1 + .45 * kF); }
+    if (S.fog && W && W.on) { if (kF < .002 || !fog0) fog0 = [S.fog.near, S.fog.far]; else { S.fog.near = fog0[0] * (1 - .7 * kF); S.fog.far = fog0[1] * (1 - .6 * kF); } }
+    else if (fog0 && kF > .002) fog0 = null;
     requestAnimationFrame(tick);
   })();
   window.__forestLight = grp;
