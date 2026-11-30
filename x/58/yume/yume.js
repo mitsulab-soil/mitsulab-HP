@@ -77,6 +77,7 @@ export async function buildYume(Q) {
   const inForest = (x, z) => Math.hypot((x + 34) / 1.2, z + 2) < 20;
   /* 2026-11-30 夜：sight（x/02/forest.js）の森の込み具合に近づける＝森の中は約 2.6 m（スマホ 3.3 m）おき。奥は霞に消える */
   const TP = TOWN.plan(Q), CO = [];
+  window.__yume.colliders = CO; /* 2026-11-30：組みながら当たりを足す（スマホで組み上がる前に数えると 42 しかなかった） */
   const inLot = (x, z, pad) => TP.lots.some(l => Math.abs(l.x - x) < l.hx + pad && Math.abs(l.z - z) < l.hz + pad);
   /* 現島の草と低木：家・記録の装置の場所（keepClear）・目印をよけ、浜より上だけ */
   const rok = (x, z, pad) => x > Q.sepX(z) + Q.DX / 2 + 1 && HN(x, z) > SEA + 1 && !inLot(x, z, pad) && TOWN.keepD(x, z) > pad && TOWN.landD(x, z) > pad * .5 && TOWN.RR(x - Q.DX, z) < .5;

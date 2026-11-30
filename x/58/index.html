@@ -307,7 +307,7 @@ window.__OLD=[];const OLDM=a=>{for(let i=a;i<S.children.length;i++)window.__OLD.
  L2.forEach(([x,z,s],i)=>{const y=H(x,z),th=1.1*s;m.compose(V3(x,y+th/2,z),q,V3(s*.9,th,s*.9));Tm.setMatrixAt(i,m);for(let k=0;k<3;k++){const r=s*(1.2-k*.32),hh=s*(2-k*.4);m.compose(V3(x,y+th+k*s*1+hh/2-.25,z),q,V3(r,hh,r));C.setMatrixAt(i*3+k,m);col.setHSL(.29+rnd(i,k+40)*.06,.32+rnd(i,41)*.15,.12+rnd(i,42)*.07+k*.03);C.setColorAt(i*3+k,col)}});C.castShadow=Tm.castShadow=true;C.receiveShadow=true;S.add(C,Tm)}
 /* 氷川参道の並木（二列） */
 const sando=[];for(let i=0;i<14;i++){const t=i/13,x=27+t*8,z=-14+t*2;for(const s of [-1,1])sando.push([x+s*-.7*1.9,z+s*1.9*1.2,.75+rnd(i,s+5)*.25])}
-{const all=trees.concat(sando).filter(([x,z])=>H(x,z)>SEA+.8&&riverD(x,z)>2&&x>=sepX(z)),cg=new THREE.IcosahedronGeometry(1,2),tg=new THREE.CylinderGeometry(.18,.3,1,6),cm=new THREE.MeshStandardMaterial({roughness:.85}),
+{/* 2026-11-30：参道の並木は yume.js の欅（樹皮・根張りつき）だけにする＝丸い仮の木と重なっていた */const all=trees.filter(([x,z])=>H(x,z)>SEA+.8&&riverD(x,z)>2&&x>=sepX(z)),cg=new THREE.IcosahedronGeometry(1,2),tg=new THREE.CylinderGeometry(.18,.3,1,6),cm=new THREE.MeshStandardMaterial({roughness:.85}),
  C=new THREE.InstancedMesh(cg,cm,all.length*3),Tm=new THREE.InstancedMesh(tg,MAT.trunk,all.length),m=new THREE.Matrix4(),q=new THREE.Quaternion(),col=new THREE.Color();
  all.forEach(([x,z,s],i)=>{const y=H(x,z),th=2.2*s;m.compose(new THREE.Vector3(x,y+th/2,z),q,new THREE.Vector3(s,th,s));Tm.setMatrixAt(i,m);
   for(let k=0;k<3;k++){const r=s*(1.45-k*.28)*(.85+rnd(i,k+30)*.3);q.setFromEuler(new THREE.Euler(rnd(i,k+20),rnd(i,k+8)*3,0));m.compose(new THREE.Vector3(x+(rnd(i,k)-.5)*1.1*s,y+th+r*.35+k*r*.55,z+(rnd(i,k+12)-.5)*1.1*s),q,new THREE.Vector3(r,r*(.85+rnd(i,k+14)*.3),r));C.setMatrixAt(i*3+k,m);
