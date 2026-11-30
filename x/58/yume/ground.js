@@ -306,7 +306,9 @@ export async function scatter(Q, M, C) {
   (function wind() { requestAnimationFrame(wind); if (gM.userData.sh) gM.userData.sh.uniforms.uT.value = performance.now() / 1000; })();
   const all = [];
   let cnt = { w: 0, p: 0, l: 0, g: 0 };
-  for (const b of chunks.values()) { const L = b.list; if (!L.length) continue; let im;
+  /* 2026-11-30 今の視点の近くの区画から先に作って置く（歩きにすぐ入っても足もとに草がある） */
+  const cp = cam.position, order = [...chunks.values()].sort((a, b) => Math.hypot(a.cx - cp.x, a.cz - cp.z) - Math.hypot(b.cx - cp.x, b.cz - cp.z)); let nb = 0;
+  for (const b of order) { if (++nb % 6 === 0) await slice(); const L = b.list; if (!L.length) continue; let im;
     if (b.kind === "g") { im = new THREE.InstancedMesh(gGeo, gM, L.length);
       L.forEach(([x, y, z, d], i) => { eul.set(rr(-.2, .2), R() * TAU, rr(-.2, .2)); quat.setFromEuler(eul); const sc = (.6 + R() * .8) * (.7 + .5 * d); m4.compose(new V3(x, y, z), quat, new V3(sc, sc * rr(.8, 1.4), sc)); im.setMatrixAt(i, m4);
         const dry = R() < .12; dry ? col.setHSL(.13 + R() * .04, .35, .34 + R() * .1) : col.setHSL(.2 + R() * .08, .38 + R() * .16, .24 + R() * .12 + d * .04); im.setColorAt(i, col); }); }
