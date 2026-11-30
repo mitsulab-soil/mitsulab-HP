@@ -2,11 +2,11 @@
    ・地図と同じ 3D の島に降り、目の高さで歩く（押した所へ歩く／ドラッグで見回す／PC は W A S D・矢印も）。
    ・場所に着くと、その道具がひらく（はじまりの森と町では、感覚の道具 P と切り分け直す道具 M のどちらも選べる）。
    ・二つの島のあいだは、船着場のフェリーで渡る（フィジカルの島 → デジタルの島）。
-   ・冒険：森で見えない色を三つ → 町で物語を三つ → 現島で町の記憶を三つ → 実際の町で確かめる。
+   ・冒険：森で見えない色を三つ → 町で物語を三つ → 幻島で町の記憶を三つ → 実際の町で確かめる。
      進み具合はこの端末の中（localStorage）だけ。個人の情報は取らない。区切りごとに、画面から目を上げる問いを一つ置く。
    ・島は描き起こした模式。実在の地形や縮尺ではない。 */
 import * as THREE from "three";
-const Q = window.__qw, I1 = window.ISLE1 || { n: "夢島", en: "YUMEJIMA" }, I2 = window.ISLE2 || { n: "現島", en: "UTSUTSUJIMA" };
+const Q = window.__qw, I1 = window.ISLE1 || { n: "夢島", en: "YUMEJIMA" }, I2 = window.ISLE2 || { n: "幻島", en: "MABOROSHIJIMA" };
 const { S, cam, R, SP, HN, sepX, DX, SEA, TERR, MOB, RM } = Q;
 const $ = id => document.getElementById(id);
 const byS = id => SP.find(s => s.id === id);
@@ -50,7 +50,7 @@ setTimeout(() => {
   if (Q.MAT) { use("bark_willow_02.webp", .7, [Q.MAT.trunk, Q.MAT.wood], [1, 2]); use("rock_face_03.webp", .6, [Q.MAT.stone, Q.MAT.stoneD], [1, 1]); }
 }, 400);
 
-/* ---- 現島の基準点（2026-11-30 本人「点群は道具を使って表示できる仕様にして」＝ふだんは点群・方眼・走査の輪を出さない。「Qualia/scan」を選んだときだけ） */
+/* ---- 幻島の基準点（2026-11-30 本人「点群は道具を使って表示できる仕様にして」＝ふだんは点群・方眼・走査の輪を出さない。「Qualia/scan」を選んだときだけ） */
 const RC = { x: 29 + DX, z: -2 };
 const scan = new THREE.Mesh(new THREE.RingGeometry(.96, 1, 96), new THREE.MeshBasicMaterial({ color: 0x9feaff, transparent: true, opacity: .5, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
 scan.rotation.x = -Math.PI / 2; scan.position.set(RC.x, SEA + 3.2, RC.z); scan.visible = false; S.add(scan);
@@ -67,7 +67,7 @@ const PL = (() => { const L = new THREE.TextureLoader(), base = new URL("tex/", 
     post: new THREE.MeshStandardMaterial({ map: t("ut_concrete_1k.webp", 1, [.3, 1]), normalMap: t("ut_concrete_n_1k.webp", 0, [.3, 1]), color: 0xd8d4cc, roughness: .95 }) }; })();
 function pier(a, b, digi) {
   const g = new THREE.Group(), len = Math.hypot(b.x - a.x, b.z - a.z) + 1.4, ang = Math.atan2(b.x - a.x, b.z - a.z);
-  /* 2026-11-30 r12：板を並べた桟橋（Poly Haven CC0 の板の質感）。現島は打ちっぱなしの杭と梁（CC0 のコンクリート） */
+  /* 2026-11-30 r12：板を並べた桟橋（Poly Haven CC0 の板の質感）。幻島は打ちっぱなしの杭と梁（CC0 のコンクリート） */
   const NP = 9, pw = 1.9 / NP;
   for (let i = 0; i < NP; i++) { const pl = new THREE.Mesh(new THREE.BoxGeometry(pw - .025, .07, len), PL.deck); pl.position.set(-.95 + pw * (i + .5), SEA + .86 + (i % 3 - 1) * .006, 0); pl.castShadow = pl.receiveShadow = true; g.add(pl); }
   for (const s of [-.9, .9]) { const bm = new THREE.Mesh(new THREE.BoxGeometry(.14, .2, len), digi ? PL.post : dark); bm.position.set(s, SEA + .72, 0); g.add(bm); }
@@ -104,7 +104,7 @@ const ferry = new THREE.Group();
   ferry.userData.fx = { wakeU, wake, spray }; wake.visible = false; spray.forEach(m => m.visible = false);
   S.add(ferry);
 }
-let ferryAt = 0; // 0＝夢島の船着場、1＝現島
+let ferryAt = 0; // 0＝夢島の船着場、1＝幻島
 function dockFerry() { const p = ferryAt ? pierB : pierA, d = ferryAt ? -1 : 1; ferry.position.set(p.x + dirAB.x * d * 3.4, SEA + .15, p.z + dirAB.y * d * 3.4); ferry.rotation.y = Math.atan2(dirAB.x, dirAB.y); }
 dockFerry();
 function onPier(x, z) {
@@ -267,7 +267,7 @@ addEventListener("qlens-noflower", ev => { if (!W.on) return; const d = ev.detai
   else aoiSay("近くに花が見あたらない。花のある所で、使ってみて。", 7000, 1); });
 /* ---- Qualia/scan（点群）：選んだときだけ、まわりを測った点の集まり（LiDAR の点群の模式）で見せる。
    点は、地形（HN）と、近くの木・家・装置の実際の面から、面積に比例して拾う。色は高さ（LiDAR の表示の慣わし：低い青 → 緑 → 黄 → 高い赤）。
-   PC は半径 40 m・3 万点まで、スマホは 25 m・1.2 万点まで。少しずつ組む（1 こまで数 ms まで）。現島では計測塔から、夢島では自分から走査の輪が広がる。 */
+   PC は半径 40 m・3 万点まで、スマホは 25 m・1.2 万点まで。少しずつ組む（1 こまで数 ms まで）。幻島では計測塔から、夢島では自分から走査の輪が広がる。 */
 const REC = { on: false, f: 0, R: MOB ? 25 : 40, MAX: MOB ? 12000 : 30000, job: null, cx: 1e9, cz: 1e9, sw: 0, pulse: 0, o: new THREE.Vector3() };
 const recMat = new THREE.ShaderMaterial({
   uniforms: { uO: { value: REC.o }, uR: { value: 0 }, uP: { value: -10 }, uA: { value: 0 }, uS: { value: (MOB ? 3.1 : 2.7) * Math.min(2, R.getPixelRatio()) } },
@@ -440,7 +440,7 @@ css.textContent += `#wHud{top:calc(env(safe-area-inset-top,0px) + 12px);padding:
 /* ---- 歩く */
 const W = { on: false, x: 0, z: 0, y: 0, yaw: 0, pitch: -.05, dest: null, crossing: null, armed: true, pending: null, near: null, keys: {} };
 window.__walk = W; W.piers = [pierA, pierB]; W.recCount = () => SSP.count();
-/* 当たりの一覧（2026-11-30 r13）：夢島と現島の幹・岩・家・装置の円 {x,z,r} をまとめて見せる。testBlock＝いちばん近い幹へ向かって実際に歩き、止まるかを確かめる */
+/* 当たりの一覧（2026-11-30 r13）：夢島と幻島の幹・岩・家・装置の円 {x,z,r} をまとめて見せる。testBlock＝いちばん近い幹へ向かって実際に歩き、止まるかを確かめる */
 W.colliders = () => [window.__yume && window.__yume.colliders, window.__utsutsu && window.__utsutsu.colliders].flatMap(a => Array.isArray(a) ? a : []).filter(c => c && isFinite(c.x) && isFinite(c.z) && c.r > 0).map(c => ({ x: c.x, z: c.z, r: c.r }));
 W.testBlock = (ms = 2600) => new Promise(res => {
   if (!W.on) enter(); const L = W.colliders().filter(c => c.r > .08 && c.r < 1.2); if (!L.length) { res({ blocked: false, reason: "no colliders" }); return; }
@@ -667,7 +667,7 @@ W.step = function (dt, t) {
     let inS = null; SP.forEach(s => { if (Math.hypot(W.x - s.x, W.z - s.z) < Math.max(2.2, s.r * .45)) inS = s });
     if (!inS) { W.armed = true; if (W.near && !W.gate) hush(); W.near = null }
     else if (W.armed && W.near !== inS) { W.near = inS; arrive(inS) }
-    // 実際の町への門（現島の側で __utsutsu.gates が出ていれば）
+    // 実際の町への門（幻島の側で __utsutsu.gates が出ていれば）
     const GT = (window.__utsutsu && Array.isArray(window.__utsutsu.gates)) ? window.__utsutsu.gates : null;
     if (inS && W.gate) { W.gate = null; hush(); }
     if (GT && !inS) { let g = null; GT.forEach(q => { if (q && q.url && Math.hypot(W.x - q.x, W.z - q.z) < 2.5) g = q });

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Qualia/world</title>
-<meta name="description" content="世界の地図。夢島（はじまりの森・はじまりの町・博物館・寄席・研究所・浜辺）と、現島（町の記録を写したデジタルの島：大宮・川越・渋谷・いつもの街）。島の中を歩き、フェリーで渡る。">
+<meta name="description" content="世界の地図。夢島（はじまりの森・はじまりの町・博物館・寄席・研究所・浜辺）と、幻島（町の記録を写したデジタルの島：大宮・川越・渋谷・いつもの街）。島の中を歩き、フェリーで渡る。">
 <meta name="tdm-reservation" content="1">
 <meta name="robots" content="noai, noimageai">
 <meta name="theme-color" content="#061418">
@@ -101,8 +101,8 @@ canvas{position:absolute;left:0;top:0}
 <script type="module">
 import * as THREE from "three";
 const $ = id => document.getElementById(id);
-/* 島の名前（2026-11-30 本人）＝夢島（はじまりの森の島）・現島（町の記録の島）。「夢現」を分けた組。ここ一か所で差し替える */
-const ISLE1={n:"夢島",r:"ゆめじま",en:"YUMEJIMA"},ISLE2={n:"現島",r:"うつつじま",en:"UTSUTSUJIMA"};window.ISLE1=ISLE1;window.ISLE2=ISLE2;
+/* 島の名前（2026-11-30 本人）＝夢島（はじまりの森の島）・幻島（町の記録の島）。「夢現」を分けた組。ここ一か所で差し替える */
+const ISLE1={n:"夢島",r:"ゆめじま",en:"YUMEJIMA"},ISLE2={n:"幻島",r:"まぼろしじま",en:"MABOROSHIJIMA"};window.ISLE1=ISLE1;window.ISLE2=ISLE2;
 const T={
  meaning:["Qualia/meaning","/x/63/"],frame:["Qualia/meaning","/x/63/"],
  sight:["Qualia/sight","/x/02/"],hear:["Qualia/hear","/x/48/"],touch:["Qualia/touch","/x/10/"],magnet:["Qualia/magnet","/x/44/"],
@@ -322,7 +322,7 @@ const addH=(x,z,ry,w,d,h,wc,rc,rh=.55)=>houses.push({x,z,ry,w,d,h,wc,rc,rh});
 for(let gx=-3;gx<=3;gx++)for(let gz=-2;gz<=2;gz++){if(Math.abs(gx)<=1&&Math.abs(gz)<=1)continue;if(gz===0||gx===0)continue;const i=gx*7+gz+40;if(rnd(i,30)<.15)continue;const x=-6+gx*3.6+(rnd(i,31)-.5)*.4,z=6+gz*3.4;addH(x,z,(rnd(i,36)-.5)*.3,2.6+rnd(i,33)*1,2.2+rnd(i,37)*.6,1.4+rnd(i,35)*2.2,[0xe6dfcf,0xd9cdb4,0xcfc3a8,0xb7a283][i%4],[0x5d666f,0xa45a3e,0x4c6a5a,0x2f5f7e][(i*3)%4],.4+rnd(i,38)*.25)}
 for(let gx=0;gx<=2;gx++)for(let gz=-1;gz<=1;gz++){if(gz===0)continue;const i=gx*5+gz+60;addH(12+gx*4+(gz>0?1:0)+(rnd(i,45)-.5),27+gz*3.6+(rnd(i,46)-.5)*.6,(rnd(i,47)-.5)*.4,2.4+rnd(i,48)*1.2,2.2+rnd(i,49)*.8,1.3+rnd(i,44)*1.6,[0xe3d6bb,0xd0c2a8,0xc9b79a][i%3],[0x7a5444,0x5f6a72,0x8a6b45,0x4f5d58][i%4],.4+rnd(i,50)*.3);{const tx=12+gx*4+2,tz=27+gz*5.6;const b=new THREE.Mesh(new THREE.IcosahedronGeometry(.7,1),M(0x4f7a46,{flatShading:true}));b.position.set(tx,H(tx,tz)+.9,tz);b.castShadow=true;S.add(b)}}
 for(let i=0;i<6;i++){cyl(.06,.08,3.2,MAT.wood,6+i*2.6,H(6+i*2.6,27),27,6)}
-// 現島の町並み（地区のあいだの家）
+// 幻島の町並み（地区のあいだの家）
 for(let i=0;i<34;i++){const x=20+rnd(i,701)*24,z=-8+rnd(i,702)*34;if(Math.hypot(x-38,z-11)<8||Math.hypot(x-25,z-10)<6||(z<-10)||Math.hypot(x-16,z-27)<6||H0(x,z)<SEA+1)continue;addH(x,z,(rnd(i,703)-.5)*.6,2+rnd(i,704)*1.2,1.8+rnd(i,705)*.8,1.2+rnd(i,706)*1.4,[0xe3d6bb,0xd0c2a8,0xc9b79a,0xb9ad98][i%4],[0x5f6a72,0x7a5444,0x4f5d58,0x6f7479][i%4],.45)}
 // 川越の蔵（黒漆喰・厚い屋根）
 for(let i=0;i<4;i++)addH(31+i*3.9,-30+i*.5,-.17,3.6,4,4,0x3a3734,0x55585c,.95);
@@ -537,7 +537,7 @@ function aoiStep(dt0){if(!AM)return;const p=AM.pos;let wx=p.x*AS,wz=p.z*AS;aoiAc
  if(wait>0){wait-=dt;AM.walkTo(null)}else{let g=nextGoal();while(g&&Math.hypot(g.x-wx,g.z-wz)<1.6){wp++;g=nextGoal()}if(g)AM.walkTo(new THREE.Vector3(g.x/AS,0,g.z/AS));else AM.walkTo(null)}
  AM.pos.y=aoiG.position.y=H(wx,wz)/AS;halo.position.set(wx,H(wx,wz)+.15,wz);AM.lookAt(wait>0?cam.position.clone().divideScalar(AS):null);AM.update(dt,cam)}
 
-/* ---- 二つの島を広い海で隔てる（現島を東へ移す） */
+/* ---- 二つの島を広い海で隔てる（幻島を東へ移す） */
 {const keep=new Set([TERR,water]);const right=(x,z)=>x>sepX(z);const v=new THREE.Vector3(),q=new THREE.Quaternion(),sc=new THREE.Vector3(),m=new THREE.Matrix4();
  S.children.slice().forEach(o=>{if(keep.has(o)||o.isLight)return;
   if(o.isInstancedMesh){for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);m.decompose(v,q,sc);if(right(v.x,v.z)){v.x+=DX;m.compose(v,q,sc);o.setMatrixAt(i,m)}}o.instanceMatrix.needsUpdate=true;o.computeBoundingSphere&&o.computeBoundingSphere();return}

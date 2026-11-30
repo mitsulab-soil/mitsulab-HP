@@ -80,9 +80,9 @@ export async function buildYume(Q) {
   const TP = TOWN.plan(Q), CO = [];
   window.__yume.colliders = CO; /* 2026-11-30：組みながら当たりを足す（スマホで組み上がる前に数えると 42 しかなかった） */
   const inLot = (x, z, pad) => TP.lots.some(l => Math.abs(l.x - x) < l.hx + pad && Math.abs(l.z - z) < l.hz + pad);
-  /* 現島の草と低木：家・記録の装置の場所（keepClear）・目印をよけ、浜より上だけ */
+  /* 幻島の草と低木：家・記録の装置の場所（keepClear）・目印をよけ、浜より上だけ */
   const rok = (x, z, pad) => x > Q.sepX(z) + Q.DX / 2 + 1 && HN(x, z) > SEA + 1 && !inLot(x, z, pad) && TOWN.keepD(x, z) > pad && TOWN.landD(x, z) > pad * .5 && TOWN.RR(x - Q.DX, z) < .5;
-  /* ---- 町と館（夢島）・家並み（現島）を、木より先に組む。できたらすぐ古い箱の家と館を隠す（2026-11-30 夕：箱の家が残って見えた） */
+  /* ---- 町と館（夢島）・家並み（幻島）を、木より先に組む。できたらすぐ古い箱の家と館を隠す（2026-11-30 夕：箱の家が残って見えた） */
   mk('mat');
   const tT = performance.now(), TB = await TOWN.build(Q, { tex, T02, T58, slice, group: forest }, TP), townMs = performance.now() - tT; mk('town');
   for (const o of window.__OLDH || []) o.visible = false;
@@ -139,7 +139,7 @@ export async function buildYume(Q) {
         CO.push({ x: +x.toFixed(2), z: +z.toFixed(2), r: +(r + .1).toFixed(2) }); } } }
   /* 樹齢をばらす（2026-11-30 r13）：若い木は細く低く、古い木は太く高い（胸高直径の幅を広げる） */
   for (const [x, z] of placed) { const ag = R(); tree(R() < .58 ? "konara" : "keyaki", x, z, ag < .22 ? rr(.5, .72) : ag < .8 ? rr(.85, 1.15) : rr(1.2, 1.45), ag < .22 ? rr(.65, .85) : ag < .8 ? rr(.9, 1.1) : rr(1.35, 1.8)); if (++yc % 6 === 0) await slice(); }
-  /* 現島の街路樹と大宮の参道の並木（欅）。島の外から見る木は葉の房を少なく */
+  /* 幻島の街路樹と大宮の参道の並木（欅）。島の外から見る木は葉の房を少なく */
   for (const [x, z, sd] of TP.trees) { tree("keyaki", x, z, sd ? rr(.95, 1.15) : rr(.72, .9)); if (++yc % 6 === 0) await slice(); }
   /* 幹：材ごとに一つの形へ */
   mk('treegen');
@@ -270,7 +270,7 @@ void main(){ float e = 1. - abs(vUv.x - .5) * 2.; vec2 p = vec2(vUv.x * 3., vUv.
 
   /* ---- 動き：風の時間。高い所から見るとき（地図）は草を消して軽く */
   const clk = new THREE.Clock();
-  /* 夢島を歩くときは、sight の森のような明るい霞の空気に（地図と現島では元の色） */
+  /* 夢島を歩くときは、sight の森のような明るい霞の空気に（地図と幻島では元の色） */
   const bg0 = S.background && S.background.isColor ? S.background.clone() : null, fg0 = S.fog ? S.fog.color.clone() : null, HAZE = new THREE.Color(0xaec3c2); let hz = 0;
   (function tick() { requestAnimationFrame(tick); const dt = Math.min(.05, clk.getDelta()); U.uT.value += dt; if (river) river.material.uniforms.uT.value = U.uT.value; if (grass) grass.visible = cam.position.y < 45;
     const W = window.__walk, want = W && W.on && cam.position.x < Q.sepX(cam.position.z) + Q.DX * .5 ? 1 : 0; if (Math.abs(want - hz) > .001 || want) { hz += (want - hz) * Math.min(1, dt * 2.5);

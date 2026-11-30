@@ -1,8 +1,8 @@
-/* 町並みと館（2026-11-30）── 夢島のはじまりの町・館（博物館・寄席・研究所）と、現島の町の記録の家並み。
+/* 町並みと館（2026-11-30）── 夢島のはじまりの町・館（博物館・寄席・研究所）と、幻島の町の記録の家並み。
    ・家は実寸に近い町家（間口 5〜7 m・奥行 7〜9 m・一階 3 m・二階まで約 5.5 m・屋根の勾配 約 4.5 寸・軒の出 0.6〜0.9 m）。
    ・材は CC0 の写真：漆喰（x/02/tex/plaster）・杉板（x/02/tex/planks_cedar）・瓦（Poly Haven grey_roof_tiles_02 → x/58/tex/roof_tiles）・石（x/02/tex/rock_surface）。
    ・材ごとに一つの形へまとめる（家が何十軒でも、描く回数は材の数だけ）。色の違いは頂点の色で。
-   ・現島（右の島）は町の記録の島：古い町家と今の住宅・低い集合住宅の街区＋街路樹。記録の装置の場所（keepClear）はあける。
+   ・幻島（右の島）は町の記録の島：古い町家と今の住宅・低い集合住宅の街区＋街路樹。記録の装置の場所（keepClear）はあける。
    島は描き起こした模式。 */
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -18,7 +18,7 @@ export const KEEP = [
   { id: "pier", type: "circle", x: 36, z: -1, r: 6 },
 ];
 const keepD = (x, z) => Math.min(...KEEP.map(k => k.type === "circle" ? Math.hypot(x - k.x, z - k.z) - k.r : Math.hypot(Math.max(k.x0 - x, 0, x - k.x1), Math.max(k.z0 - z, 0, z - k.z1))));
-/* 現島の目印（大宮の鳥居と社・参道・川越の時の鐘・渋谷の谷・網の柱・いつもの街の灯）。ワールド座標 */
+/* 幻島の目印（大宮の鳥居と社・参道・川越の時の鐘・渋谷の谷・網の柱・いつもの街の灯）。ワールド座標 */
 const segD = (x, z, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - ax - dx * t, z - az - dz * t); };
 const landD = (x, z) => Math.min(Math.hypot(x - 60, z - 15 * -1) - 7, Math.hypot(x - 63.5, z + 13.5) - 5, segD(x, z, 59, -15, 70, -12) - 4.5, Math.hypot(x - 80, z + 24) - 5,
   Math.hypot(Math.max(63 - x, 0, x - 82), Math.max(1 - z, 0, z - 19)), ...[[56, 6], [61, 11], [56, 12], [62, 4], [59, 15]].map(([a, b]) => Math.hypot(x - a, z - b) - 2.5), Math.hypot(x - 46, z - 27) - 6.5);
@@ -31,7 +31,7 @@ function boxM(w, h, d, T) {
 }
 const tri = (w, h, T) => { const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(0, h); s.closePath(); const g = new THREE.ExtrudeGeometry(s, { depth: .12, bevelEnabled: false }); g.translate(0, 0, -.06); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / T, uv.getY(i) / T); return g; };
 
-/* 現島の岩（右の島の決まり。index.html の RM2R と同じ） */
+/* 幻島の岩（右の島の決まり。index.html の RM2R と同じ） */
 const RR = (x, z) => { const v = Math.max(0, Math.min(1, (x - 48) / 7)) * Math.max(0, Math.min(1, (-z + 8) / 14)); return v * v * (3 - 2 * v); };
 export { keepD, landD, RR };
 export function plan(Q) {
@@ -58,7 +58,7 @@ export function plan(Q) {
   const DC = { omiya: [27 + DX, -14], kawagoe: [45 + DX, -25], shibuya: [40 + DX, 11] };
   const DN = (x, z) => Object.entries(DC).reduce((b, [k, [a, c]]) => { const d = Math.hypot(x - a, z - c); return d < b[1] ? [k, d] : b; }, ["", 1e9])[0];
   const DIST = (x, z, u) => { const n = DN(x, z); return n === "kawagoe" ? (u < .55 ? "kura" : "machiya") : n === "shibuya" ? (u < .75 ? "apart" : "house") : (u < .75 ? "house" : u < .9 ? "machiya" : "apart"); };
-  /* ---- 現島：通りで区切った街区（間口を南北の通りへ）。町家・住宅・低い集合住宅をまぜる */
+  /* ---- 幻島：通りで区切った街区（間口を南北の通りへ）。町家・住宅・低い集合住宅をまぜる */
   const ST = plan.stats = {};
   const why = (k) => (ST[k] = (ST[k] || 0) + 1, false);
   const rightOK = (x, z, r) => (x > sepX(z) + DX / 2 + 2 || why("side")) && (HN(x, z) > SEA + 1.2 || why("sea")) && (keepD(x, z) > r + 1 || why("keep")) && (landD(x, z) > r * .75 || why("land")) && (RR(x - DX, z) < .2 || why("rock")) && (flat(x, z, r * .7) < 1.9 || why("slope")) && (!hit(x, z, r) || why("hit")) && (segD(x, z, 27 + DX, -14, 35 + DX, -12) > r + 2.2 || why("sando"));
@@ -76,7 +76,7 @@ export function plan(Q) {
   }
   /* 川越の蔵（黒漆喰・厚い屋根）を時の鐘の西に一列 */
   for (let k = 0; k < 4; k++) { const x = 64 + k * 6.4, z = -30.5 + k * .5; if (HN(x, z) > SEA + 1.2 && keepD(x, z) > 6 && (CUR = [2.7, 3.3], !hit(x, z, 3.5))) add({ isle: 1, kind: "kura", x, z, ry: -.17 + Math.PI, w: 5.4, d: 6.6, st: 2, rad: 3.6 }); }
-  /* 街路樹：現島の東西の通り（街区のあいだ）に 10 m ごと */
+  /* 街路樹：幻島の東西の通り（街区のあいだ）に 10 m ごと */
   for (let j = 1; j < 12; j += 2) { const z = -36 + j * 7 + Math.floor(j / 2) * 3.8 + 3.5 + 1.9; if (j >= 10) break; for (let x = 38; x < 92; x += 8) { const xx = x + RND() * 2; CUR = null; if (rightOK(xx, z, 1.8) && !lots.some(l => Math.hypot(l.x - xx, l.z - z) < l.rad + 2.5)) trees.push([xx, z]); } }
   CUR = null;
   /* 大宮の参道の並木（index.html の sando と同じ所＝ずらしのあと） */
@@ -341,7 +341,7 @@ async function details(Q, C, P, DET, cols, slice) {
     if (l.kind !== "kura" && R() < .8 * (MOB ? .7 : 1)) { const n = 1 + Math.floor(R() * 3);
       for (let k = 0; k < n; k++) { const lx = door + (k % 2 ? 1 : -1) * (.75 + Math.floor(k / 2) * .42) + (R() - .5) * .1, lz = d / 2 + .28 + R() * .1, [px, pz] = W(l, lx, lz);
         if (free(px, pz, .1, l)) pots.push([px, HN(px, pz) - .02, pz, R() * 6, .8 + R() * .5, undefined, 0, 0, [0xffffff, 0xd9c6b0, 0xc8d0c4][k % 3], .85 + R() * .2]); } }
-    /* 自転車：家の脇か表に、壁にそって停める（現島に多め） */
+    /* 自転車：家の脇か表に、壁にそって停める（幻島に多め） */
     if (l.kind !== "kura" && R() < (l.isle ? .45 : .2) * (MOB ? .6 : 1)) { const lx = l.kind === "apart" ? -w * .3 + R() * .6 : (door > 0 ? -w * .28 : w * .3), lz = d / 2 + .45, [bx, bz] = W(l, lx, lz);
       if (free(bx, bz, .5, l)) { bikes.push([bx, HN(bx, bz) - .02, bz, ry + (R() - .5) * .25, 1, undefined, 0, 0, [0xe8e6e0, 0x2c3e5a, 0x7a2a24, 0x3b3d3f, 0x6c7f63][Math.floor(R() * 5)], 1]); cols.push({ x: +bx.toFixed(2), z: +bz.toFixed(2), r: .5 }); } }
     /* 塀・生け垣：住宅の表（戸口の前はあける）と脇の返し */

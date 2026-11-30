@@ -1,5 +1,5 @@
 /* いつも手に持つ地図（2026-11-30 本人「川越・渋谷・研究所などでも、常に全体の地図を手に持っていて、どこへも移動できるように」）
-   一つの世界から入る道具のどこでも、画面の端に小さな「地図」。押すと夢島と現島の全体の地図が重なって開き、場所を押すとそこへ移る。
+   一つの世界から入る道具のどこでも、画面の端に小さな「地図」。押すと夢島と幻島の全体の地図が重なって開き、場所を押すとそこへ移る。
    開け閉めは重ねるだけなので、今の道具の状態は消えない。画は x/58 の地図を上から写したもの（tex/worldmap.webp）。 */
 (() => {
   const here = location.pathname.replace(/index\.html$/, "");
@@ -20,7 +20,7 @@
   const b = document.createElement("button"); b.id = "qwMapB"; b.type = "button"; b.setAttribute("aria-label", "全体の地図をひらく");
   b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#ffe2a8" stroke-width="1.6"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>地図';
   const ov = document.createElement("div"); ov.id = "qwMap"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "全体の地図");
-  ov.innerHTML = '<div class="m"><div class="t">夢島・現島　行きたい場所を押す</div><img alt="夢島と現島の地図" src="/x/58/tex/worldmap.webp" loading="lazy"></div><button class="x" type="button" aria-label="地図をとじる">×</button>';
+  ov.innerHTML = '<div class="m"><div class="t">夢島・幻島　行きたい場所を押す</div><img alt="夢島と幻島の地図" src="/x/58/tex/worldmap.webp" loading="lazy"></div><button class="x" type="button" aria-label="地図をとじる">×</button>';
   const m = ov.querySelector(".m");
   for (const [n, x, y, u] of P) { const a = document.createElement("a"); a.href = u; a.textContent = n; a.style.left = x * 100 + "%"; a.style.top = y * 100 + "%"; if (u.split("?")[0] === here && !u.includes("?")) a.className = "here"; m.appendChild(a); }
   const close = () => ov.classList.remove("on");
