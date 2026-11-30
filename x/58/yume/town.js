@@ -262,8 +262,9 @@ float vn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
     HALLS.push([x, z, 0, 10, 7.5]);
   }
   {   /* 寄席：杉板の小屋・大きな切妻・のれん・提灯 */
-    const x = 3, z = -27.5, y = HN(x, z) - .1, w = 7, d = 6; CY0 = y; CTOP = y + .3 + 3.6;
-    put("stone", boxM(w + .3, 1.2, d + .3, 2), 0x8f8a82, x, y - .9, z, 0, 0, .6, 0);
+    /* 2026-12-01 一点の高さで建てると斜面で浮いた・埋もれた＝床は敷地の四隅のいちばん高い所、石の基壇はいちばん低い所まで下ろす */
+    const x = 3, z = -27.5, w = 7, d = 6, hs = [[0, 0], [-1, -1], [1, -1], [-1, 1], [1, 1], [0, 1.25]].map(([a, b]) => HN(x + a * w / 2, z + b * d / 2)), y = Math.max(...hs) + .02, lo = Math.min(...hs) - .25; CY0 = y; CTOP = y + .3 + 3.6;
+    put("stone", boxM(w + .3, y + .3 - lo, d + .3, 2), 0x8f8a82, x, lo, z, 0, 0, (y + .3 - lo) / 2, 0);
     put("plaster", boxM(w, 3.6, d, 2.4), 0xe2dac8, x, y + .3, z, 0, 0, 1.8, 0);
     put("cedar", boxM(w + .06, 3.2, .12, 1.6), 0x80634f, x, y + .3, z, 0, 0, 1.6, d / 2); for (const s of [-1, 1]) put("cedar", boxM(.12, 1.1, d, 1.6), 0x7a5f4c, x, y + .3, z, 0, s * w / 2, .55, 0);
     put("cedar", boxM(3.2, 1.1, .05, 1), 0x9d2b26, x, y + .3, z, 0, 0, 2.05, d / 2 + .12);
