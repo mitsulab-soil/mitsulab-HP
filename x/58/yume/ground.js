@@ -185,7 +185,7 @@ const SPH = [[.12, .22], [.06, .12], [.1, .2], [.5, .9], [.9, 1.4], [.2, .35], [
 
 /* ---- 草・野草・小石・落ち葉を、まばらに群れで置く */
 export async function scatter(Q, M, C) {
-  const { HN, SEA, MOB, cam } = Q, { group, slice, okL, okR, T02 } = C;
+  const { HN, SEA, MOB, cam } = Q, { group, slice, okL, okR, T02 } = C, okT = C.okT || okR;
   const K = MOB ? .45 : 1, CELL = 24, chunks = new Map(), m4 = new THREE.Matrix4(), quat = new THREE.Quaternion(), eul = new THREE.Euler(), col = new THREE.Color();
   const bucket = (kind, x, z) => { const k = kind + ":" + Math.floor(x / CELL) + "," + Math.floor(z / CELL); let b = chunks.get(k); if (!b) chunks.set(k, b = { kind, cx: (Math.floor(x / CELL) + .5) * CELL, cz: (Math.floor(z / CELL) + .5) * CELL, list: [] }); return b.list; };
   const ok = (x, z, pad) => (okL(x, z) || okR(x, z, pad));
@@ -215,6 +215,14 @@ export async function scatter(Q, M, C) {
     if (R() > e) continue; made++; const sp = [0, 0, 1, 7, 2, 1][Math.floor(R() * 6)], L = bucket("w", x, z), nn = Math.floor(rr(2, 6));
     for (let j = 0; j < nn; j++) { const px = x + rr(-.35, .35), pz = z + rr(-.35, .35); if (!ok(px, pz, .2)) continue; L.push([px, HN(px, pz) - .02, pz, sp, rr(...SPH[sp]) * .85]); }
     if (t % 800 === 0) await slice();
+  }
+  /* 現の島（町）：塀ぎわ・家の裏・空き地に雑草の群れを足す（r14：町の地面が平たく、植物が少ない） */
+  for (let t = 0, made = 0, NT = Math.round(1500 * K); t < NT * 6 && made < NT; t++) {
+    const x = rr(38, 92), z = rr(-40, 40); if (!okT(x, z, .3) || HN(x, z) < SEA + 1.1) continue;
+    const u = M.urb(x, z), p = M.path(x, z); if (p > .75 || u > .8) continue; if (fb(x * .2 + 9, z * .2) < .35) continue; made++;
+    const sp = [0, 0, 1, 1, 2, 2, 7, 7, 3, 5, 6][Math.floor(R() * 11)], L = bucket("w", x, z), nn = Math.floor(rr(3, 9)), rad = sp === 2 ? .9 : .5;
+    for (let j = 0; j < nn; j++) { const a = R() * TAU, d = Math.sqrt(R()) * rad, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d; if (!okT(px, pz, .2)) continue; L.push([px, HN(px, pz) - .02, pz, sp, rr(...SPH[sp]) * (u > .3 ? .8 : 1)]); }
+    if (t % 600 === 0) await slice();
   }
   /* 小石：道・路地・川辺・斜面の下に */
   for (let t = 0, n = 0, N = Math.round(5200 * K); t < N * 5 && n < N; t++) { const x = rr(-62, 92), z = rr(-46, 46); if (!ok(x, z, .2)) continue;

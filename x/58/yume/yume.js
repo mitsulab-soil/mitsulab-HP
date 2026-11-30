@@ -10,7 +10,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { rockGeo } from "/x/02/nature.js?v=20261105s";
 import * as TOWN from "./town.js?v=5";
-import * as GROUND from "./ground.js?v=10";
+import * as GROUND from "./ground.js?v=12";
 
 const TAU = Math.PI * 2, V3 = THREE.Vector3, lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -214,7 +214,7 @@ export async function buildYume(Q) {
     gm.onBeforeCompile = sh => { sh.uniforms.uT = U.uT; sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform float uT;").replace("#include <begin_vertex>", "#include <begin_vertex>\n{ vec4 ip = instanceMatrix[3]; float w = sin(uT*1.7 + ip.x*.6 + ip.z*.4); transformed.x += w * .08 * position.y * position.y * 4.; }"); };
     grass = new THREE.InstancedMesh(bl, gm, n); let k = 0;
     for (let c = 0; c < 4000 && k < n; c++) {
-      const isl = R() < .4, x = isl ? rr(40, 88) : rr(-60, 16), z = isl ? rr(-34, 32) : rr(-46, 46); const okG = isl ? (a, b) => rok(a, b, .4) : (a, b) => ok(a, b, "grass") && !inLot(a, b, .3);
+      const isl = R() < .4, x = isl ? rr(40, 88) : rr(-60, 16), z = isl ? rr(-34, 32) : rr(-46, 46); const okG = isl ? (a, b) => a > Q.sepX(b) + Q.DX / 2 + 1 && HN(a, b) > SEA + 1 && !inLot(a, b, .4) && TOWN.keepD(a, b) > .4 && TOWN.RR(a - Q.DX, b) < .5 && (TOWN.landD(a, b) > .2 || R() < .5) : (a, b) => ok(a, b, "grass") && !inLot(a, b, .3);
       if (!okG(x, z)) continue; const f = !isl && inForest(x, z), per = f ? 14 : 26, sd = f ? 1.2 : 2;
       for (let j = 0; j < per && k < n; j++) { const gx = x + (R() - .5) * sd * 2, gz = z + (R() - .5) * sd * 2; if (!okG(gx, gz)) continue; const s = rr(.6, 1.35) * (f ? .8 : 1);
         eul.set((R() - .5) * .5, R() * TAU, (R() - .5) * .5); quat.setFromEuler(eul); m4.compose(new V3(gx, HN(gx, gz) - .02, gz), quat, new V3(s, s, s)); grass.setMatrixAt(k, m4);
@@ -229,7 +229,7 @@ export async function buildYume(Q) {
   try {
     const GM = await GROUND.makeMask(Q, placed.map(([x, z]) => [x, z, 1]).concat(TP.trees.map(([x, z]) => [x, z, .8])), TP.lots); window.__yume.gm = GM; await slice();
     await GROUND.applyTerrain(Q, GM, T58); await slice();
-    gstat = await GROUND.scatter(Q, GM, { group: forest, slice, T02, okL: (x, z) => x < Q.sepX(z) - 1.5 && ok(x, z, "grass") && !inLot(x, z, .3), okR: (x, z, p) => rok(x, z, p) });
+    gstat = await GROUND.scatter(Q, GM, { group: forest, slice, T02, okL: (x, z) => x < Q.sepX(z) - 1.5 && ok(x, z, "grass") && !inLot(x, z, .3), okR: (x, z, p) => rok(x, z, p), okT: (x, z, p) => x > Q.sepX(z) + Q.DX / 2 + 1 && HN(x, z) > SEA + 1 && !inLot(x, z, p) && TOWN.keepD(x, z) > p && TOWN.RR(x - Q.DX, z) < .5 });
   } catch (e) { console.error(e); }
 
   /* ---- 川：x/02 の川と同じ考え（流れの向きに動く細かな波・斜めから見ると空を映す・浅い所は底が透ける） */

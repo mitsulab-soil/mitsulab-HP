@@ -427,14 +427,13 @@ OLDM(_oD);
 {const pts=[];for(let i=0;i<900&&pts.length<(MOB?90:160);i++){const x=-18+rnd(i,951)*14,z=-12+rnd(i,952)*10,y=H0(x,z);if(y<SEA+1||riverD(x,z)<2||Math.hypot(x+6,z-6)<9)continue;pts.push([x,y,z,4+rnd(i,953)*3])}YB.push(...pts);pts.length=0;
  const B=new THREE.InstancedMesh(new THREE.CylinderGeometry(.07,.09,1,5),new THREE.MeshStandardMaterial({color:0x7f9a4e,roughness:.6}),pts.length),L=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),new THREE.MeshStandardMaterial({color:0x6f9a48,roughness:.9,flatShading:true}),pts.length),m=new THREE.Matrix4(),q=new THREE.Quaternion();
  pts.forEach(([x,y,z,h],i)=>{q.setFromEuler(new THREE.Euler((rnd(i,954)-.5)*.15,0,(rnd(i,955)-.5)*.15));m.compose(new THREE.Vector3(x,y+h/2,z),q,new THREE.Vector3(1,h,1));B.setMatrixAt(i,m);m.compose(new THREE.Vector3(x,y+h*.85,z),q,new THREE.Vector3(.9,.7,.9));L.setMatrixAt(i,m)});B.castShadow=L.castShadow=!MOB;S.add(B,L)}
-// 里山の田（はじまりの町の南）
-{[[-16,16],[-12,17],[-16,20],[-12,21]].forEach(([x,z],i)=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(3.4,3.4),new THREE.MeshStandardMaterial({color:[0x7f9c5a,0x8aa463,0x6f8f58,0x93a86a][i],roughness:.5,metalness:.1}));p.rotation.x=-Math.PI/2;p.position.set(x,H0(x,z)+.08,z);S.add(p);box(3.6,.15,.2,MAT.trunk,x,H0(x,z),z+1.75)})}
+// 里山の田：斜面に色の板を浮かべていたので外した（2026-11-30 r15）
 /* ---- 道具の台（重い 3D は遅れて読む） */
 const PEDS=[];
 function peds(ids,cx,cz,rad,a0){return;/* 2026-11-30 本人：道具はいつも手元にある＝場所に台は置かない */ids.forEach((k,i)=>{const a=a0+i/ids.length*6.283,x=cx+Math.cos(a)*rad,z=cz+Math.sin(a)*rad,y=H(x,z);cyl(.7,.85,1.1,cx<-20?MAT.trunk:MAT.stone,x,y-.1,z,16);const rg=cyl(.78,.78,.12,MAT.brass,x,y+.95,z,24);PEDS.push({k,x,y:y+1.15,z,obj:null})})}
 peds(["sight","hear","touch","magnet"],-30,-1,4,.4);
 peds(["oldmap","koyomi","carve","kigo","civil","role"],-6,6,2.7,.3);
-{const y=H(-30,-1);cyl(5.6,5.9,.25,MAT.stone,-30,y-.15,-1,40);}
+/* 森の中の石の円盤は外した＝白い板に見えた（r14 P1）。地面は ground.js の踏まれた土 */
 
 /* ---- 場所の当たり（押すと開く）と、まだ訪ねていない場所の灰の霞 */
 const SP=[
@@ -569,6 +568,7 @@ APPS.forEach(a=>{if(a.v.x>sepX(a.v.z)&&a.v.x<sepX(a.v.z)+DX/2)a.v.x+=DX});
 resize();addEventListener("resize",()=>{clearTimeout(resize.t);resize.t=setTimeout(resize,100)});
 const clk=new THREE.Clock();let t=0,acc=0;
 function loop(){requestAnimationFrame(loop);acc+=clk.getDelta();if(MOB&&acc<1/30-.003)return;const dt=Math.min(.05,acc);acc=0;t+=dt;
+ /* 見えない組（隠れた碧の骨など）の行列は計算しない（r15：updateMatrixWorld が重かった） */for(const o of S.children)o.matrixWorldAutoUpdate=o.visible;
  if(window.__walk&&window.__walk.on){window.__walk.step(dt,t);WU.fogNear.value=S.fog.near;WU.fogFar.value=S.fog.far;WU.fogCol.value.copy(S.fog.color);WU.t.value=RM?0:t;window.__FU.t.value=RM?0:t;window.__FU.cd.value=0;seaLife(dt);glowStep(dt);if(aoiG&&_effV(aoiG))aoiStep(dt);R.render(S,cam);return}
  if(want){const k=Math.min(1,(performance.now()-want.t0)/(want.dur||900)),e=want.dur?k*k*(3-2*k):1-Math.pow(1-k,3);tgt.lerpVectors(want.f.t,want.t,e);dist=want.f.d+(want.d-want.f.d)*e;if(want.el1!=null)el=want.el0+(want.el1-want.el0)*e;if(k>=1)want=null}
  else if(!dn&&!sel&&!RM&&!narrow())az+=dt*.012;
@@ -586,7 +586,7 @@ R.compileAsync(S,cam).catch(()=>{}).then(()=>loop());{const e2=$("isle2");e2.inn
  if((T||B)&&x>-19&&x<-3&&z>-13&&z<-1)return false;if(Math.hypot((x+22)/1.3,z-26)<(T?9:6))return false;if(Math.hypot(x+6,z+10.5)<4)return false;if((T||B)&&ringNear(x,z,T?1.7:1.1))return false;return true};
  /* 輪の道の上には木と低木を立てない（踏まれた土の道として通す） */
  function ringNear(x,z,r){for(const sg of window.__RING||[])for(let q=0;q+1<sg.length;q++){const [ax,az]=sg[q],[bx,bz]=sg[q+1];if(Math.min(ax,bx)-r>x||Math.max(ax,bx)+r<x||Math.min(az,bz)-r>z||Math.max(az,bz)+r<z)continue;if(segD(x,z,ax,az,bx,bz)[0]<r)return true}return false}
- setTimeout(()=>import("./yume/yume.js?v=10").then(m=>m.buildYume({S,HN,SEA,MOB,cam,TERR,sepX,DX,ok:yok,rocks:YR,flowers:YF,bamboo:YB,houses,sando,H0,RM2,riverD,RV,PL,chD})).catch(e=>console.error(e)),MOB?700:450);setTimeout(()=>import("./yume/forestlight.js?v=4").then(m=>m.buildForestLight(window.__qw)).catch(e=>console.error(e)),MOB?1600:1100)}
+ setTimeout(()=>import("./yume/yume.js?v=12").then(m=>m.buildYume({S,HN,SEA,MOB,cam,TERR,sepX,DX,ok:yok,rocks:YR,flowers:YF,bamboo:YB,houses,sando,H0,RM2,riverD,RV,PL,chD})).catch(e=>console.error(e)),MOB?700:450);setTimeout(()=>import("./yume/forestlight.js?v=4").then(m=>m.buildForestLight(window.__qw)).catch(e=>console.error(e)),MOB?1600:1100)}
 </script>
 <script type="module" src="walk.js?v=22"></script>
 <script type="module" src="utsutsu/utsutsu.js?v=8"></script>
