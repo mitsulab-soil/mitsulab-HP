@@ -74,7 +74,10 @@ export async function applyTerrain(Q, M, T58) {
   const P = TERR.geometry.attributes.position, uk = new Float32Array(P.count);
   for (let i = 0; i < P.count; i++) uk[i] = clamp((P.getX(i) - sepX(P.getZ(i)) - DX * .5) / 6, 0, 1);
   TERR.geometry.setAttribute("aUtsu", new THREE.BufferAttribute(uk, 1));
-  const GU = { gCol: { value: gCol }, gNr: { value: gNr }, gMask: { value: M.tx }, uSea: { value: SEA }, uM0: { value: new THREE.Vector4(X0, Z0, MW, MH) } };
+  /* 2026-11-30 町の舗装＝CC0 の写真（Poly Haven asphalt_04・concrete_pavers_02 ＝ x/02/tex。台帳 M-1015） */
+  const T02 = T58.replace(/\/x\/58\/tex\/$/, "/x/02/tex/"), LD = new THREE.TextureLoader(), lt = (u, srgb) => { const t = LD.load(T02 + u); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+  const tAs = lt("city_asphalt.webp", true), tAsN = lt("city_asphalt_n.webp"), tPv = lt("city_pavers.webp", true);
+  const GU = { tAs: { value: tAs }, tAsN: { value: tAsN }, tPv: { value: tPv }, gCol: { value: gCol }, gNr: { value: gNr }, gMask: { value: M.tx }, uSea: { value: SEA }, uM0: { value: new THREE.Vector4(X0, Z0, MW, MH) } };
   const mt = TERR.material, pre = mt.clone(); pre.onBeforeCompile = mt.onBeforeCompile; pre.customProgramCacheKey = mt.customProgramCacheKey; TERR.material = pre; /* 組み立てがすむまで前の材質で見せる */
   mt.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, GU);
@@ -82,13 +85,13 @@ export async function applyTerrain(Q, M, T58) {
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvUtsu = aUtsu; vGW = (modelMatrix * vec4(position,1.)).xyz; vGN = normalize(mat3(modelMatrix) * normal);");
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
 precision highp sampler2DArray;
-uniform sampler2DArray gCol, gNr; uniform sampler2D gMask; uniform float uSea; uniform vec4 uM0; varying float vUtsu; varying vec3 vGW; varying vec3 vGN;
+uniform sampler2DArray gCol, gNr; uniform sampler2D gMask, tAs, tAsN, tPv; float rdN_ = 0.; vec2 rdNv_ = vec2(0.); uniform float uSea; uniform vec4 uM0; varying float vUtsu; varying vec3 vGW; varying vec3 vGN;
 float h_(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vn_(vec2 p){ vec2 i = floor(p), f = fract(p), u = f*f*(3.-2.*f); return mix(mix(h_(i), h_(i+vec2(1,0)), u.x), mix(h_(i+vec2(0,1)), h_(i+vec2(1,1)), u.x), u.y); }
 float fb_(vec2 p){ return vn_(p)*.6 + vn_(p*2.1+vec2(5,3))*.3 + vn_(p*4.3+vec2(1,9))*.1; }
 vec3 gA_ = vec3(0.); vec3 gN_ = vec3(0.); float gR_ = .9; float gNf_ = 1.;
 /* 層を重ねる：写真の明るさで境目を少し噛ませる（高い所が先に出る） */
-void lay_(float L, float sc, vec2 q, float w){ if (w < .004) return; vec2 u = q / sc; vec3 c = texture(gCol, vec3(u, L)).rgb; if (L == 3.) c *= vec3(.74, .72, .66); if (L == 6.) c *= vec3(.95, .9, .8); vec3 n = gNf_ > .01 ? texture(gNr, vec3(u, L)).rgb : vec3(.5, .5, .88); /* 遠くは凹凸の読みを省く */
+void lay_(float L, float sc, vec2 q, float w){ if (w < .004) return; vec2 u = q / sc; vec3 c = texture(gCol, vec3(u, L)).rgb; if (L == 3.) c *= vec3(.66, .62, .55); if (L == 6.) c *= vec3(.95, .9, .8); vec3 n = gNf_ > .01 ? texture(gNr, vec3(u, L)).rgb : vec3(.5, .5, .88); /* 遠くは凹凸の読みを省く */
   float hh = dot(c, vec3(.3,.59,.11)); float k = clamp((w - .5) * 2.2 + .5 + (hh - .35) * .9 * (1. - abs(w*2.-1.)), 0., 1.);
   gA_ = mix(gA_, c, k); gN_ = mix(gN_, vec3(n.xy * 2. - 1., 0.), k); gR_ = mix(gR_, n.z, k); }`)
       .replace("#include <map_fragment>", `#ifdef USE_MAP
@@ -135,13 +138,35 @@ void lay_(float L, float sc, vec2 q, float w){ if (w < .004) return; vec2 u = q 
     gA_ *= 1. - .18 * pe * (1. - pc) * smoothstep(.4, .7, n1);
     float rut = pc * (1. - can) * smoothstep(.45, .5, abs(fract(fb_(q * .5) * 3.) - .5)) * .12 * nf_; gA_ *= 1. - rut; }
   /* 実の明るさ（線形の反射率）にそろえる：土 .15〜.25・林床 .1〜.18。明るすぎる写真の層を抑える */
-  { float Lm = dot(gA_, vec3(.2126,.7152,.0722)); float cap = mix(.24, .2, can) * (1. - trod_ * .25); if (Lm > cap) gA_ *= cap / Lm; }
+  { float Lm = dot(gA_, vec3(.2126,.7152,.0722)); float cap = mix(.24, .2, can) * (1. - trod_ * .25) * (1. - .3 * ub); if (Lm > cap) gA_ *= cap / Lm; }
+  /* 2026-11-30 町の通り＝舗装（実物の写真と見比べ：古いアスファルトの反射率 約 .10〜.12・縁石のコンクリート 約 .3・
+     側溝の蓋は濡れて暗い・白線は擦れて .45 ほど・マンホールの鉄蓋 約 .07）。二本の通り（z=6・x=-5）の幅 約 3.6 m */
+  if (vUtsu < .5 && length(q - vec2(-6., 6.)) < 19.5) {
+    float dA = abs(q.y - 6.), dB = abs(q.x + 5.), dR = min(dA, dB), al = dA < dB ? q.x : q.y; /* al＝通りにそった距離 */
+    float fade = 1. - smoothstep(17., 19.5, length(q - vec2(-6., 6.)));
+    float pz = 1. - smoothstep(4.3, 4.6, length(q - vec2(-6., 6.)));                       /* 辻の広場＝敷石 */
+    vec2 ua = q / 3.2; vec3 asp = texture2D(tAs, ua).rgb; asp *= .11 / max(dot(asp, vec3(.2126,.7152,.0722)), .02);
+    asp *= .9 + .22 * fb_(q * .35) - .1 * smoothstep(.6, .8, fb_(q * 1.3 + 4.));            /* 継ぎはぎ・油じみ・日に焼けたむら */
+    asp *= 1. + .12 * smoothstep(.55, .25, abs(dR - .9)) * fb_(vec2(al * .7, 3.));            /* 轍＝タイヤの通る筋が少し明るく磨かれる */
+    float ln = smoothstep(.1, .06, abs(dR - 1.5)) * smoothstep(.25, .55, fb_(vec2(al * 2.2, dR * 9.)) + .2) * step(dR, 1.7); /* 外側線：かすれ */
+    asp = mix(asp, vec3(.43, .43, .41) * (.8 + .3 * fb_(q * 6.)), ln * .85);
+    vec3 cb = vec3(.3, .29, .27) * (.85 + .25 * fb_(q * 5.)); cb *= 1. - .3 * smoothstep(.3, .9, fb_(vec2(al * 3., 7.)));  /* 縁石（汚れ） */
+    float gw = fract(al / .5); vec3 gt = vec3(.12, .118, .11) * (.85 + .2 * fb_(q * 4.)) * (1. - .45 * smoothstep(.04, 0., min(gw, 1. - gw)));  /* 側溝の蓋（50 cm ごとの継ぎ目） */
+    vec3 rd = dR < 1.8 ? asp : dR < 1.95 ? cb : dR < 2.3 ? gt : gA_;
+    float mh = 0.; { float m0 = mod(al + 3., 14.) - 7.; float dm = length(vec2(m0, dR)); if (dm < .32) { mh = 1.; float rgx = fract(dm * 18.); rd = vec3(.075, .07, .065) * (.8 + .4 * step(.5, rgx)) * (1. - .5 * smoothstep(.29, .32, dm)); } }
+    vec3 pv = texture2D(tPv, q / 2.4).rgb; pv *= .2 / max(dot(pv, vec3(.2126,.7152,.0722)), .02);
+    float onR = (1. - smoothstep(2.25, 2.35, dR)) * fade;
+    rd = mix(rd, pv, pz);
+    gA_ = mix(gA_, rd, onR);
+    if (dR < 1.8) { rdN_ = onR * (1. - pz); rdNv_ = texture2D(tAsN, ua).xy * 2. - 1.; }
+    gR_ = mix(gR_, dR < 1.8 ? (mh > 0. ? .75 : .9) : dR < 2.3 ? .8 : gR_, onR);
+  }
   vec3 vc = diffuseColor.rgb;
   diffuseColor.rgb = mix(gA_ * 1.05, gA_ * vc / max(dot(vc, vec3(.33)), .05) * .33, .18);
 }`)
       .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = clamp(gR_ * 1.05, .45, 1.);")
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
-{ vec3 nw = normalize(vGN + vec3(gN_.x, 0., -gN_.y) * .85 * gNf_); normal = normalize((viewMatrix * vec4(nw, 0.)).xyz); }`);
+{ vec2 gq_ = mix(gN_.xy, rdNv_ * .6, rdN_); vec3 nw = normalize(vGN + vec3(gq_.x, 0., -gq_.y) * .85 * gNf_); normal = normalize((viewMatrix * vec4(nw, 0.)).xyz); }`);
   };
   mt.needsUpdate = true; mt.userData.warmTex = [gCol, gNr, M.tx];
   const hideRing = () => { if (Q.S) Q.S.traverse(o => { if (o.name === "ringPath") o.visible = false; }); };
@@ -193,7 +218,8 @@ export async function scatter(Q, M, C) {
   const { HN, SEA, MOB, cam } = Q, { group, slice, okL, okR, T02 } = C, okT = C.okT || okR;
   const K = MOB ? .45 : 1, CELL = 24, chunks = new Map(), m4 = new THREE.Matrix4(), quat = new THREE.Quaternion(), eul = new THREE.Euler(), col = new THREE.Color();
   const bucket = (kind, x, z) => { const k = kind + ":" + Math.floor(x / CELL) + "," + Math.floor(z / CELL); let b = chunks.get(k); if (!b) chunks.set(k, b = { kind, cx: (Math.floor(x / CELL) + .5) * CELL, cz: (Math.floor(z / CELL) + .5) * CELL, list: [] }); return b.list; };
-  const ok = (x, z, pad) => (okL(x, z) || okR(x, z, pad));
+  const pave = (x, z) => x < Q.sepX(z) && Math.hypot(x + 6, z - 6) < 19.5 && Math.min(Math.abs(z - 6), Math.abs(x + 5)) < 2.45; /* 舗装の通り（石も草も置かない） */
+  const ok = (x, z, pad) => !pave(x, z) && (okL(x, z) || okR(x, z, pad));
   /* 野草：場所ごとの種の候補（重み） */
   const pick = (x, z) => { const c = M.can(x, z), p = M.path(x, z), u = M.urb(x, z), w = M.wet(x, z), n = fb(x * .15 + 40, z * .15), sl = Math.abs(HN(x + .5, z) - HN(x - .5, z)) + Math.abs(HN(x, z + .5) - HN(x, z - .5));
     if (p > .8 || u > .85) return -1; /* 道の真ん中・路地の真ん中は踏まれて生えない */
