@@ -114,13 +114,13 @@ export async function buildYume(Q) {
         const c = base.clone().lerp(top, t), p = new V3(Math.cos(a), 0, Math.sin(a)); b.translate(c.x + p.x * r0 * .72 * (1 - t * .3), c.y, c.z + p.z * r0 * .72 * (1 - t * .3)); { const u = b.attributes.uv; for (let q = 0; q < u.count; q++) u.setXY(q, u.getX(q) * 1.5, u.getY(q) * .8); } acc.geos.push(b); }
       if (R() < .45) { const a = R() * TAU, st = base.clone().lerp(top, rr(.45, .75)); limb(st, new V3(Math.cos(a), rr(.15, .45), Math.sin(a)).normalize(), rr(1.2, 2.2) * scale, r0 * .3, 0, sp, acc, det); } }
     const nL = Math.round(rr(...sp.limbs)), a0 = R() * TAU;
-    for (let k = 0; k < nL; k++) { const a = a0 + k / nL * TAU + rr(-.3, .3); limb(top.clone().add(new V3(0, -rr(0, .4), 0)), new V3(Math.cos(a) * sp.spread, 1, Math.sin(a) * sp.spread).normalize(), rr(...sp.len) * scale, r0 * .62, 1, sp, acc, det); }
+    for (let k = 0; k < nL; k++) { const a = a0 + k / nL * TAU + rr(-.3, .3); limb(base.clone().lerp(top, rr(.72, 1)), new V3(Math.cos(a) * sp.spread, 1, Math.sin(a) * sp.spread).normalize(), rr(...sp.len) * scale, r0 * .62, 1, sp, acc, det); }
     const ctr = acc.tips.reduce((s, t) => s.add(t), new V3()).multiplyScalar(1 / acc.tips.length); ctr.y -= .8;
-    const n = Math.round(sp.cards * K * Math.max(scale, .3) * (det ? 1 : .6) * rr(.7, 1.25)), ymin = Math.min(...acc.tips.map(t => t.y)), ymax = Math.max(...acc.tips.map(t => t.y));
+    const n = Math.round(sp.cards * K * Math.max(scale, .3) * (det ? 1 : .85) * rr(.7, 1.25)), ymin = Math.min(...acc.tips.map(t => t.y)), ymax = Math.max(...acc.tips.map(t => t.y));
     const anchors = [...acc.tips, ...acc.tips, ...acc.mids];
-    for (let i = 0; i < n; i++) { const t = anchors[i % anchors.length], rd = sp.cluster * scale * (det ? 1 : 1.25) * (.25 + Math.pow(R(), .6) * .75);
+    for (let i = 0; i < n; i++) { const t = anchors[i % anchors.length], rd = sp.cluster * scale * (det ? 1 : .9) * (.2 + Math.pow(R(), .8) * .7);
       const pos = t.clone().add(new V3(R() - .5, (R() - .5) * .9, R() - .5).normalize().multiplyScalar(rd)), o = pos.clone().sub(ctr).normalize();
-      cards[kind].push([pos, o, ctr.clone(), scale * (det ? 1 : 1.3) * (.8 + R() * .4), clamp((pos.y - ymin) / Math.max(1, ymax - ymin), 0, 1), tone]); }
+      cards[kind].push([pos, o, ctr.clone(), scale * (det ? 1 : 1.15) * (.8 + R() * .4), clamp((pos.y - ymin) / Math.max(1, ymax - ymin), 0, 1), tone]); }
     for (const g of acc.geos) wood[kind].push(g);
   }
   let yc = 0;
