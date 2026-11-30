@@ -148,6 +148,10 @@ void lay_(float L, float sc, vec2 q, float w){ if (w < .004) return; vec2 u = q 
     vec2 ua = q / 3.2; vec3 asp = texture2D(tAs, ua).rgb; asp *= .11 / max(dot(asp, vec3(.2126,.7152,.0722)), .02);
     asp *= .9 + .22 * fb_(q * .35) - .1 * smoothstep(.6, .8, fb_(q * 1.3 + 4.));            /* 継ぎはぎ・油じみ・日に焼けたむら */
     asp *= 1. + .12 * smoothstep(.55, .25, abs(dR - .9)) * fb_(vec2(al * .7, 3.));            /* 轍＝タイヤの通る筋が少し明るく磨かれる */
+    { float pt = step(.62, fb_(q * .18 + 11.)); asp *= mix(1., .72, pt);                                  /* 掘り返しの継ぎはぎ（新しい舗装は暗い） */
+      float pe2 = abs(fb_(q * .18 + 11.) - .62); asp *= 1. - .35 * smoothstep(.012, 0., pe2);            /* 継ぎはぎの縁のシール */
+      float ck = abs(fb_(q * 1.1 + 2.) - .5); asp *= 1. - .45 * smoothstep(.018, 0., ck) * step(.45, fb_(q * .4)); /* ひび割れ */
+      float jt = abs(fract(al / 12.) - .5); asp *= 1. - .25 * smoothstep(.006, 0., jt - .494) ; }
     float ln = smoothstep(.1, .06, abs(dR - 1.5)) * smoothstep(.25, .55, fb_(vec2(al * 2.2, dR * 9.)) + .2) * step(dR, 1.7); /* 外側線：かすれ */
     asp = mix(asp, vec3(.43, .43, .41) * (.8 + .3 * fb_(q * 6.)), ln * .85);
     vec3 cb = vec3(.3, .29, .27) * (.85 + .25 * fb_(q * 5.)); cb *= 1. - .3 * smoothstep(.3, .9, fb_(vec2(al * 3., 7.)));  /* 縁石（汚れ） */
