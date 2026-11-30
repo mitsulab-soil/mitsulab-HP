@@ -97,9 +97,13 @@ const W = 9, D = 6, H = 6.4, add = (m, x, y, z, parent = scene) => { m.position.
 
 /* ---------- 二百年の層と、いまの層 ---------- */
 const brass = new THREE.MeshStandardMaterial({ color: 0x9a7a44, roughness: .55, metalness: .8 });
+  /* 2026-12-01 背表紙を一色の箱から、布装の織り目・金の帯・角の擦れのある背に（くり返しの画を色で染める） */
+  var spineT = canvasTex(64, 256, (x, w, h) => { x.fillStyle = "#d8d2c8"; x.fillRect(0, 0, w, h); for (let i = 0; i < 2600; i++) { const v = 150 + rnd() * 105 | 0; x.fillStyle = `rgba(${v},${v},${v},.35)`; x.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 2, 1); }
+    const gr = x.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, "rgba(0,0,0,.45)"); gr.addColorStop(.18, "rgba(0,0,0,0)"); gr.addColorStop(.82, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(0,0,0,.5)"); x.fillStyle = gr; x.fillRect(0, 0, w, h);
+    x.fillStyle = "rgba(255,236,170,.85)"; for (const y of [18, 24, 226, 232]) x.fillRect(6, y, w - 12, 2); x.fillStyle = "rgba(255,236,170,.55)"; x.fillRect(16, 70, w - 32, 70); });
 { // 天井まで届く書架（右の壁）
   const shM = new THREE.MeshStandardMaterial({ map: walnut, color: 0x7a5a44, roughness: .85 });
-  const bookG = new THREE.BoxGeometry(1, 1, 1), N = MOBILE ? 700 : 1500, bk = new THREE.InstancedMesh(bookG, new THREE.MeshStandardMaterial({ roughness: .9 }), N); let n = 0; const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), col = new THREE.Color();
+  const bookG = new THREE.BoxGeometry(1, 1, 1), N = MOBILE ? 700 : 1500, bk = new THREE.InstancedMesh(bookG, new THREE.MeshStandardMaterial({ map: spineT, roughness: .9 }), N); let n = 0; const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), col = new THREE.Color();
   for (const [z0, z1] of [[-5.6, -4.8], [-4.2, -1.8], [-1.2, 1.2], [1.8, 4.2]]) { const zc = (z0 + z1) / 2, len = z1 - z0;
     add(new THREE.Mesh(new THREE.BoxGeometry(.5, H - .7, len), shM), W - .45, (H - .7) / 2, zc);
     for (let r = 0; r < 9; r++) { const y = .3 + r * .62; add(new THREE.Mesh(new THREE.BoxGeometry(.52, .04, len), shM), W - .7, y, zc).visible = true;
@@ -134,13 +138,13 @@ const FRAME_BEE = [];
 }
 // いまの層：机の上に薄く光る観測の画面と、空中の細い線の図・床を這う細いケーブル（青白い光は控えめに）
 const FUT = [], _lp = new THREE.Vector3();
-function screenOver(x, y, z, ry, draw) { const t = canvasTex(512, 300, (g, w, h) => { g.fillStyle = "rgba(40,90,100,.16)"; g.fillRect(4, 4, w - 8, h - 8); g.strokeStyle = "rgba(170,235,245,.85)"; g.lineWidth = 3; g.strokeRect(4, 4, w - 8, h - 8); draw(g, w, h); });
+function screenOver(x, y, z, ry, draw) { const t = canvasTex(512, 300, (g, w, h) => { draw(g, w, h);   /* 2026-12-01 画面の枠と下地を外し、線の図だけ */ });
   const m = add(new THREE.Mesh(new THREE.PlaneGeometry(.95, .56), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })), x, y, z); m.rotation.y = ry; FUT.push(m); return m; }
 const graph = (g, w, h) => { g.strokeStyle = "rgba(150,220,232,.8)"; g.lineWidth = 2; g.beginPath(); for (let i = 0; i <= 60; i++) { const xx = 20 + i / 60 * (w - 40), yy = h * .6 - Math.sin(i / 6) * 40 * Math.exp(-i / 40) - rnd() * 8; i ? g.lineTo(xx, yy) : g.moveTo(xx, yy); } g.stroke(); g.fillStyle = "rgba(150,220,232,.5)"; for (let i = 0; i < 6; i++) g.fillRect(20, 30 + i * 10, 60 + rnd() * 120, 2); };
 const rings = (g, w, h) => { g.strokeStyle = "rgba(150,220,232,.7)"; g.lineWidth = 1.5; for (let i = 1; i < 6; i++) { g.beginPath(); g.arc(w / 2, h / 2, i * 24, 0, 7); g.stroke(); } };
-screenOver(-6.0, 1.9, -1.9, Math.PI / 2, graph); screenOver(6.5, 1.9, -2.9, -Math.PI / 2, rings); screenOver(-5.0, 2.1, 4.0, Math.PI / 2, graph); screenOver(5.0, 2.25, 4.0, -Math.PI / 2, rings);
+/* 2026-12-01 宙に浮く飾りの図は外した（意味の読めない線に見えた） */
 { const lineM = new THREE.LineBasicMaterial({ color: 0x9fdce6, transparent: true, opacity: .5 });   /* 2026-11-27 未来の層が薄かった */
-  const ico = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(.55, 1)), lineM); ico.position.set(0, 4.3, .8); setTimeout(() => tick.push(t => { ico.rotation.y = t * .08; ico.rotation.x = Math.sin(t * .05) * .3; }));
+  const ico = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(.55, 1)), lineM); ico.position.set(0, 4.3, .8); ico.visible = false;   /* 2026-12-01 意味の読めない線の束に見えた */ setTimeout(() => tick.push(t => { ico.rotation.y = t * .08; ico.rotation.x = Math.sin(t * .05) * .3; }));
   const cab = new THREE.MeshStandardMaterial({ color: 0x2b2e30, roughness: .6 });
   if (false) for (const [a, b] of [[[-6.6, -1.2], [-3.5, -5.9]], [[6.5, -1.2], [3.5, -5.9]], [[-5.4, 3.4], [-8.7, 1.2]], [[5.4, 3.4], [8.4, 1.2]]]) { const c = new THREE.CatmullRomCurve3([new THREE.Vector3(a[0] + .35, .008, a[1] + .35), new THREE.Vector3(a[0] + .3, .008, a[1] + .6), new THREE.Vector3((a[0] + b[0]) / 2, .008, (a[1] + b[1]) / 2), new THREE.Vector3(b[0], .008, b[1])]); scene.add(new THREE.Mesh(new THREE.TubeGeometry(c, 60, .009, 6), cab)   /* 2026-11-27 机から床へ斜めに下りる黒い棒に見えた → 床の上だけを這わせる */); }
 }
@@ -153,12 +157,18 @@ for (const [x, z] of [[-6.6, -1.2], [6.5, -1.2], [-5.4, 3.4], [5.4, 3.4]]) { add
 { const shaft = canvasTex(64, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "rgba(255,236,200,.0)"); gr.addColorStop(.3, "rgba(255,236,200,.5)"); gr.addColorStop(1, "rgba(255,236,200,0)"); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
   for (let i = 0; i < 5; i++) { const m = add(new THREE.Mesh(new THREE.PlaneGeometry(1.5, 6), new THREE.MeshBasicMaterial({ map: shaft, transparent: true, opacity: .18, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })), -6.6, 2.4, -4.8 + i * 2.4); m.rotation.set(0, Math.PI / 2, -.95); } }
 
-/* ---------- 札（明朝の文字を板に） ---------- */
+/* 2026-12-01 床を写真の質感に（Poly Haven Dark Wooden Planks・CC0）。起動のあとに読む */
+setTimeout(() => { const L = new THREE.TextureLoader(), T = (f, srgb) => { const t = L.load("tex/" + f + ".webp?v=1201"); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(4, 4); t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+  M.floor.map = T("floor_diff", 1); M.floor.normalMap = T("floor_nor"); M.floor.normalScale.set(.8, -.8); M.floor.roughnessMap = T("floor_rough"); M.floor.color.set(0xc9b8a6); M.floor.roughness = 1; M.floor.needsUpdate = true;
+  /* レンガ（Poly Haven Red Brick 03・CC0）。壁 1 面 約 19 m を 1 枚 約 2.4 m で繰り返す */
+  const bw = (f, srgb) => { const t = T(f, srgb); t.repeat.set(8, 2.4); return t; };
+  M.wall.map = bw("brick_diff", 1); M.wall.normalMap = bw("brick_nor"); M.wall.roughnessMap = bw("brick_rough"); M.wall.color.set(0x8a7a72); M.wall.roughness = 1; M.wall.needsUpdate = true; }, 400);
+/* ---------- 札（板を置かず、影をつけた明朝の文字だけ・2026-12-01） ---------- */
 function label(text, sub, w = 1.3) {
   if (innerWidth < 600) w *= .62;   /* 2026-11-27 375px の入口で手前の机の札が画の右に切れた */
   const c = document.createElement("canvas"); c.width = 640; c.height = 200; const g = c.getContext("2d");
-  g.fillStyle = "rgba(14,22,24,.82)"; g.beginPath(); g.roundRect(4, 4, 632, 192, 26); g.fill(); g.strokeStyle = "rgba(170,226,236,.7)"; g.lineWidth = 3; g.stroke();
-  g.fillStyle = "#eef6f4"; g.textAlign = "center"; g.font = '600 64px "Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif'; g.fillText(text, 320, 98);
+  g.shadowColor = "rgba(0,0,0,.95)"; g.shadowBlur = 14; g.shadowOffsetY = 2;
+  g.fillStyle = "#f4f8f6"; g.textAlign = "center"; g.font = '600 64px "Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif'; g.fillText(text, 320, 98);
   g.fillStyle = "rgba(220,240,240,.72)"; g.font = '400 34px "Shippori Mincho","Hiragino Mincho ProN",serif'; g.fillText(sub, 320, 156);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 200 / 640), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false })); m.renderOrder = 5; return m;
@@ -196,7 +206,7 @@ const tick = [];   // 毎こま (t, dt)
   const bm = add(new THREE.Mesh(new THREE.PlaneGeometry(1.2, .26), new THREE.MeshBasicMaterial({ map: band, transparent: true })), 0, 1.62, -.25, g);
   function drawBand(mode) {
     const c = band.image, x = c.getContext("2d"), w = c.width, h = c.height, nm = v => 70 + (v - 300) / 400 * (w - 140);
-    x.clearRect(0, 0, w, h); x.fillStyle = "rgba(14,22,24,.86)"; x.beginPath(); x.roundRect(0, 0, w, h, 24); x.fill();
+    x.clearRect(0, 0, w, h); x.shadowColor = "rgba(0,0,0,.9)"; x.shadowBlur = 10;
     for (let v = 300; v <= 700; v += 2) { const hue = v < 400 ? 275 : 275 - (v - 400) / 300 * 275; x.fillStyle = v < 390 ? `rgba(120,90,170,${mode ? .9 : .25})` : `hsl(${hue},80%,52%)`; x.fillRect(nm(v), 118, nm(v + 2) - nm(v) + .5, 26); }
     x.fillStyle = "#cfe6e6"; x.font = '28px "Hiragino Mincho ProN",serif'; x.textAlign = "center";
     for (const v of [300, 400, 500, 600, 700]) x.fillText(v + "nm", nm(v), 186);
@@ -262,12 +272,20 @@ const tick = [];   // 毎こま (t, dt)
   const fl = add(new THREE.Group(), 0, .9, 0, g); fl.scale.setScalar(1.7);
   add(new THREE.Mesh(new THREE.CylinderGeometry(.005, .006, .18, 6), new THREE.MeshStandardMaterial({ color: 0x4d6b34 })), 0, .09, 0, fl);
   const head = add(new THREE.Group(), 0, .19, 0, fl);
-  const petM = new THREE.MeshStandardMaterial({ color: 0x9b6fc8, roughness: .65, side: THREE.DoubleSide }), pg = new THREE.CircleGeometry(.03, 12); pg.scale(1, 1.6, 1); pg.translate(0, .045, 0);
-  for (let i = 0; i < 5; i++) { const p = new THREE.Mesh(pg, petM); p.rotation.set(-1.25, 0, i / 5 * Math.PI * 2, "YXZ"); p.rotation.order = "YXZ"; p.rotation.y = i / 5 * Math.PI * 2; head.add(p); }
+  /* 2026-12-01 Clarke ほか 2013 の実験の花＝ペチュニア。造花の円盤の花びら → 漏斗の形（5 つの浅い裂け・のどが濃い）*/
+  { const pts = []; for (let k = 0; k <= 14; k++) { const u = k / 14; pts.push(new THREE.Vector2(.006 + .08 * Math.pow(u, 2.2), u * .07 - Math.pow(u, 6) * .018)); }   /* 花を大きく（花が主役に） */
+    const fg = new THREE.LatheGeometry(pts, 60), P = fg.attributes.position, C = new Float32Array(P.count * 3);
+    for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), r = Math.hypot(x, z), a = Math.atan2(z, x), lobe = .82 + .18 * Math.abs(Math.cos(a * 2.5)), f = r / .086;
+      P.setX(i, x * (1 - (1 - lobe) * f)); P.setZ(i, z * (1 - (1 - lobe) * f)); P.setY(i, P.getY(i) - (1 - lobe) * f * .008);
+      const vein = Math.pow(Math.abs(Math.cos(a * 10)), 30) * f * .25, d = 1 - Math.pow(1 - f, 3);
+      C[i * 3] = (.30 + .42 * d) * (1 - vein); C[i * 3 + 1] = (.10 + .16 * d) * (1 - vein); C[i * 3 + 2] = (.32 + .40 * d) * (1 - vein * .5); }
+    fg.setAttribute("color", new THREE.BufferAttribute(C, 3)); fg.computeVertexNormals();
+    const fm = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .55, sheen: .6, sheenRoughness: .5, sheenColor: new THREE.Color(0x8a5aa8), side: THREE.DoubleSide });
+    const fn = new THREE.Mesh(fg, fm); fn.position.y = -.01; head.add(fn); const fp = new THREE.PointLight(0xfff0dc, 1.6, 1.2, 1.5); fp.position.set(0, .25, .12); head.add(fp); }
   add(new THREE.Mesh(new THREE.SphereGeometry(.012, 12, 8), new THREE.MeshStandardMaterial({ color: 0xe7c34a })), 0, .005, 0, head);
   // 電場の線（花のまわりの模式）
-  const lines = []; const lm = new THREE.LineBasicMaterial({ color: 0x9fe6ee, transparent: true, opacity: .35 });
-  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, pts = []; for (let s = 0; s <= 20; s++) { const r = .02 + s * .014, y = .19 + Math.sin(s / 20 * Math.PI) * .05 + s * .004; pts.push(new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r)); } const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), lm); fl.add(l); lines.push(l); }
+  const lines = []; const lm = new THREE.LineBasicMaterial({ color: 0x9fe6ee, transparent: true, opacity: .22 });
+  for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, pts = []; for (let s = 0; s <= 20; s++) { const r = .03 + s * .005, y = .2 - Math.pow(s / 20, 1.6) * .09;   /* 2026-12-01 線が長く、蜂の毛に見えた → 花のまわりに短く */ pts.push(new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r)); } const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), lm); fl.add(l); lines.push(l); }
   // マルハナバチ（体長 約 1.5 cm の比で。ここでは見やすいよう机の上の模型として 3 倍）
   const bee = new THREE.Group(); bee.scale.setScalar(1.8); fl.add(bee);
   const fur = new THREE.MeshStandardMaterial({ color: 0x24201a, roughness: 1 }), yel = new THREE.MeshStandardMaterial({ color: 0xd9b23a, roughness: 1 });
@@ -287,6 +305,8 @@ const tick = [];   // 毎こま (t, dt)
   const lb = add(label("花の電場の机", "マルハナバチの毛"), 0, 1.78, 0, g);
   let phase = 0, t0 = 0, charged = 0; const home = new THREE.Vector3(.28, .34, .22), land = new THREE.Vector3(0, .215, 0);
   bee.position.copy(home);
+  { g.updateMatrixWorld(true); const v = head.parent.worldToLocal(new THREE.Vector3(-3.3, 1.58, 3.0)).sub(head.position).normalize(), up = new THREE.Vector3(0, 1, 0);   /* 花の口を、机の前に立つ人の側へ 35° ほど傾ける（ペチュニアは横向きに咲く） */
+    head.quaternion.setFromUnitVectors(up, up.clone().lerp(v, .45).normalize()); }
   const bee0 = new THREE.Vector3(); g.updateMatrixWorld(true); bee.getWorldPosition(bee0);
   ST.push({ id: "efield", bee0, beeObj: bee, ask: "花に止まる蜂を見かけたら、目に見えない電場のやりとりを思い出してみる。", name: "電場", sub: "マルハナバチ", c: [-5.4, 3.4], view: [-3.3, 3.0], look: [-5.4, 1.1, 3.4], lbl: lb,
     go() { if (phase) return null; phase = 1; t0 = performance.now(); return "飛ぶマルハナバチの体は正に、花はふつう負に帯電している。蜂が近づくと、花のまわりの電場が変わる。蜂は体の毛と触角の動きで、電場を感じるとみられている。"; },
@@ -398,7 +418,7 @@ let reading = null;
   add(new THREE.Mesh(new THREE.BoxGeometry(3.24, 2.26, .01), new THREE.MeshStandardMaterial({ color: 0x2a1e16, roughness: .9 })), 0, 1.2, -.165, g);
   for (let r = 0; r < 4; r++) add(new THREE.Mesh(new THREE.BoxGeometry(3.26, .03, .38), M.top), 0, .2 + r * .58, .03, g);
   const hues = [190, 30, 280, 160, 210, 120, 20, 90, 40]; const books = [];
-  for (let r = 0; r < 4; r++) { let x = -1.56; while (x < 1.5) { const w = .03 + rnd() * .04, h = .36 + rnd() * .14; const b = add(new THREE.Mesh(new THREE.BoxGeometry(w, h, .26 + rnd() * .06), new THREE.MeshStandardMaterial({ color: new THREE.Color().setHSL(rnd(), .25 + rnd() * .2, .2 + rnd() * .2), roughness: .8 })), x + w / 2, .215 + r * .58 + h / 2, .05, g); b.castShadow = true; x += w + .004; } }
+  for (let r = 0; r < 4; r++) { let x = -1.56; while (x < 1.5) { const w = .03 + rnd() * .04, h = .36 + rnd() * .14; const b = add(new THREE.Mesh(new THREE.BoxGeometry(w, h, .26 + rnd() * .06), new THREE.MeshStandardMaterial({ map: spineT, color: new THREE.Color().setHSL([.0, .03, .07, .1, .55, .3][rnd() * 6 | 0] + rnd() * .03, .18 + rnd() * .2, .16 + rnd() * .16), roughness: .85 })), x + w / 2, .215 + r * .58 + h / 2, .05, g); b.castShadow = true; x += w + .004; } }
   // 九つの分野の本（前に出した、背に名のある本）
   for (let i = 0; i < 9; i++) { const c = document.createElement("canvas"); c.width = 64; c.height = 300; const x = c.getContext("2d"); x.fillStyle = `hsl(${hues[i]},32%,30%)`; x.fillRect(0, 0, 64, 300); x.fillStyle = "#e8dfc8"; x.font = '600 30px "Hiragino Mincho ProN",serif'; x.textAlign = "center"; x.fillText(String(i + 1), 32, 44); x.fillRect(10, 60, 44, 2);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
@@ -557,3 +577,16 @@ function frame() {
 camera.position.copy(view.pos); camera.rotation.set(view.pitch, view.yaw, 0, "YXZ");
 requestAnimationFrame(frame);
 window.__lab = { goTo, ST, view, openBook, frameBeeOut, FRAME_BEE };
+
+/* 2026-12-01 共通の HUD（gui_design.md §8）。線と数字だけ・最初の描画のあとで読む。値はカメラの向きと位置（この部屋の座標）だけ */
+setTimeout(() => import("../_qgui/qhud.js?v=1201b").then(() => { const Q = window.QHUD; Q.init(); const d = new THREE.Vector3();
+  tick.push(() => { camera.getWorldDirection(d); Q.set({ heading: (Math.atan2(d.x, -d.z) * 180 / Math.PI + 360) % 360, x: camera.position.x, z: camera.position.z, eye: camera.position.y }); }); }).catch(() => { }), 1200);
+/* 「計器を消す」を ≡ の中に（gui_design §8） */
+{ let hudOn = true; const dr = document.getElementById("dr");
+  const put = () => { if (dr.querySelector(".hudOff")) return; const b = document.createElement("button"); b.type = "button"; b.className = "hudOff"; b.textContent = hudOn ? "計器を消す" : "計器を出す";
+    b.onclick = () => { hudOn = !hudOn; window.QHUD?.show(hudOn); b.textContent = hudOn ? "計器を消す" : "計器を出す"; }; dr.appendChild(b); };
+  new MutationObserver(put).observe(dr, { childList: true }); put(); }
+/* 字幕の位置と幅（qgui-unify が inline で置く値を、机の段の上へ・PC は一行に収まる幅へ） */
+{ const sb = document.getElementById("sub"); const fit = () => { const m = innerWidth < 768, b = m ? "calc(env(safe-area-inset-bottom,0px) + 126px)" : "calc(env(safe-area-inset-bottom,0px) + 78px)", w = m ? "calc(100vw - 32px)" : "min(860px, calc(100vw - 32px))";
+    if (sb.style.getPropertyValue("bottom") !== b) sb.style.setProperty("bottom", b, "important"); if (sb.style.getPropertyValue("max-width") !== w) sb.style.setProperty("max-width", w, "important"); };
+  new MutationObserver(fit).observe(sb, { attributes: true, attributeFilter: ["style"] }); addEventListener("resize", fit); fit(); }
