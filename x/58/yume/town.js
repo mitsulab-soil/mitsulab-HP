@@ -254,12 +254,31 @@ float vn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   {   /* 博物館：石の基壇・列柱・漆喰の本体・寄棟の瓦 */
     const x = -6, z = -25, y = HN(x, z) - .1; CY0 = y;
     put("plaster", boxM(10, 1, 7.5, 2), 0x9d9a94, x, y - .5, z, 0, 0, .5, 0); put("plaster", boxM(9, .4, 6.6, 2), 0xa8a59e, x, y + .5, z, 0, 0, .2, 0);
-    put("plaster", boxM(7.4, 4.2, 4.4, 2.4), 0xe9e4d8, x, y + .9, z, 0, 0, 2.1, -.6);
+    /* 2026-12-01 r25 P1：中に入れる博物館に。壁・天井は中空、床は杉の板、展示は「古今東西の生き物の見方」（museum.js） */
+    { const fy = y + .9, H = 4.1, ty = fy + H / 2, x0 = -3.6, x1 = 3.6, z0 = -3.95, z1 = .75, T = .2;
+      put("plaster", boxM(7.4, H, T, 2.4), 0xe9e4d8, x, ty, z, 0, 0, 0, z0);                       // 奥の壁
+      put("plaster", boxM(T, H, z1 - z0, 2.4), 0xe9e4d8, x, ty, z, 0, x0, 0, (z0 + z1) / 2);       // 左の壁
+      put("plaster", boxM(T, H, z1 - z0, 2.4), 0xe9e4d8, x, ty, z, 0, x1, 0, (z0 + z1) / 2);       // 右の壁
+      put("plaster", boxM(2.75, H, T, 2.4), 0xe9e4d8, x, ty, z, 0, -2.225, 0, z1);                 // 表の壁（入口の左右）
+      put("plaster", boxM(2.75, H, T, 2.4), 0xe9e4d8, x, ty, z, 0, 2.225, 0, z1);
+      put("plaster", boxM(1.7, H - 2.7, T, 2.4), 0xe9e4d8, x, ty, z, 0, 0, 1.35, z1);              // 入口の上（高さ 2.7 m）
+      put("plaster", boxM(7.4, .2, z1 - z0 + .2, 2.4), 0xdcd6c8, x, fy + H, z, 0, 0, 0, (z0 + z1) / 2);   // 天井
+      put("cedar", boxM(7.2, .06, z1 - z0, 1.1), 0x5a4636, x, fy + .03, z, 0, 0, 0, (z0 + z1) / 2);       // 床：杉の板
+      put("stone", boxM(2.6, 1.2, .5, 1.2), 0xb4b0a8, x, y - .33, z, 0, 0, 0, 4);                    // 正面の石段
+      put("stone", boxM(2.6, .2, .45, 1.2), 0xb4b0a8, x, y + .6, z, 0, 0, 0, 3.52);
+      Q.museum = { x, z, fy, y };
+      /* 歩ける床（walk.js の groundY が見る） */
+      (window.__floors = window.__floors || []).push({ x0: x - 4.9, x1: x + 4.9, z0: z - 3.6, z1: z + 3.3, y: fy }, { x0: x - 1.3, x1: x + 1.3, z0: z + 3.3, z1: z + 3.75, y: y + .7 }, { x0: x - 1.3, x1: x + 1.3, z0: z + 3.75, z1: z + 4.25, y: y + .27 });
+      /* 当たり：壁（入口 1.7 m をあける）と基壇のへり（石段の幅をあける） */
+      const ring = (ax, az, bx, bz, r, gap) => { const L = Math.hypot(bx - ax, bz - az), n = Math.ceil(L / .4); for (let i = 0; i <= n; i++) { const px = ax + (bx - ax) * i / n, pz = az + (bz - az) * i / n; if (gap && gap(px, pz)) continue; cols.push({ x: +(x + px).toFixed(2), z: +(z + pz).toFixed(2), r }); } };
+      ring(x0, z0, x1, z0, .25); ring(x0, z0, x0, z1, .25); ring(x1, z0, x1, z1, .25); ring(x0, z1, x1, z1, .25, px => Math.abs(px) < 1.1);
+      ring(-5, -3.75, 5, -3.75, .3); ring(-5, -3.75, -5, 3.75, .3); ring(5, -3.75, 5, 3.75, .3); ring(-5, 3.75, 5, 3.75, .3, px => Math.abs(px) < 1.6);
+      for (let i = 0; i < 6; i++) cols.push({ x: +(x - 3.1 + i * 1.24).toFixed(2), z: +(z + 2.3).toFixed(2), r: .2 });
+    }
     for (let i = 0; i < 6; i++) { const g = new THREE.CylinderGeometry(.26, .3, 4.2, 14); const uv = g.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * .8, uv.getY(k) * 1.6); put("plaster", g, 0xf2efe7, x, y + .9, z, 0, -3.1 + i * 1.24, 2.1, 2.3); }
     put("plaster", boxM(8.4, .6, 5.8, 2), 0xc9c6bf, x, y + 5.1, z, 0, 0, .3, 0);
     gable(x, y + 5.7, z, 0, 8, 5.4, .3, .5, .4, 0x6f747a);
-    put("cedar", boxM(1.4, 2.4, .1, 1.4), 0x4a3a2e, x, y + .9, z, 0, 0, 1.2, 1.63);
-    HALLS.push([x, z, 0, 10, 7.5]);
+
   }
   {   /* 寄席：杉板の小屋・大きな切妻・のれん・提灯 */
     /* 2026-12-01 一点の高さで建てると斜面で浮いた・埋もれた＝床は敷地の四隅のいちばん高い所、石の基壇はいちばん低い所まで下ろす */

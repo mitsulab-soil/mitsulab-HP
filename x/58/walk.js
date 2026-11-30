@@ -251,7 +251,7 @@ function stepAoi(dt, t, fx, fz) {
 const TOOLS = [["a", [["none", "なし"]]], ["p", [["#", "視覚"], ["sight-bee", "ミツバチ"], ["sight-papilio", "アゲハ"], ["#", "聴覚"], ["hear-bat", "コウモリ"], ["#", "磁力覚"], ["magnet-field", "地磁気"], ["#", "時間感覚"], ["time-fly", "ハエ"], ["time-turtle", "オサガメ"]]], ["m", [["#", "意味付け"], ["m-frame", "切り分け直す"], ["#", "記録"], ["record", "scan"]]]];
 const strip = Object.assign(document.createElement("nav"), { id: "wTools" }); strip.setAttribute("aria-label", "道具");
 css.textContent += `#wTools{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 30px);z-index:31;display:none;align-items:center;gap:4px;max-width:calc(100vw - 120px);flex-wrap:nowrap}body.walk #wTools{display:flex}#wTools .r{display:flex;align-items:center;gap:4px}#wTools button{flex:0 0 auto;min-height:44px;min-width:44px;padding:0 10px;border:0;border-bottom:1px solid transparent;background:none;color:#efe9dc;font:600 15px "Shippori Mincho",serif;text-shadow:0 0 2px #000,0 0 3px #000,0 1px 4px #000,0 0 12px rgba(0,8,12,1),0 0 22px rgba(0,8,12,.85);cursor:pointer;white-space:nowrap}#wTools button[aria-pressed=true]{color:#ffe2a8;border-bottom-color:#ffe2a8}#wTools .g{flex:0 0 auto;align-self:center;margin:0 0 0 18px;padding-left:12px;border-left:1px solid rgba(191,238,246,.45);color:#bfeef6;font:500 11.5px "Shippori Mincho",serif;letter-spacing:.14em;text-shadow:0 1px 3px #000,0 0 8px rgba(0,10,14,.95);white-space:nowrap}body.walk .qlm{bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}
-@media (max-width:767px){body.walk #qlKeep{top:calc(env(safe-area-inset-top,0px) + 168px)!important}#wTools{left:4px;right:66px;transform:none;max-width:none;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);flex-wrap:wrap;gap:0 2px;justify-content:flex-start}#wTools .r{gap:0}#wTools .r.p{order:0;flex:0 0 100%;flex-wrap:wrap}#wTools .r.a{order:9}#wTools .r.m{order:2}#wTools button{font-size:12.5px;padding:0 7px}#wTools .g{margin-left:6px;margin-right:1px;font-size:10px;letter-spacing:.04em}body.walk #wCard{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}body.walk .qlm{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}}body.walk.wcard .qlm{opacity:0!important;pointer-events:none!important;transition:opacity .3s}`;
+@media (max-width:767px){body.walk #qlKeep{top:calc(env(safe-area-inset-top,0px) + 168px)!important}#wTools{left:4px;right:66px;transform:none;max-width:none;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);flex-wrap:wrap;gap:0 2px;justify-content:flex-start}#wTools .r{gap:0}#wTools .r.p{order:0;flex:0 0 100%;flex-wrap:wrap}#wTools .r.a{order:1}#wTools .r.m{order:2}#wTools button{font-size:12.5px;padding:0 7px}#wTools .g{margin-left:6px;margin-right:1px;font-size:10px;letter-spacing:.04em}body.walk #wCard{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}body.walk .qlm{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}}body.walk.wcard .qlm{opacity:0!important;pointer-events:none!important;transition:opacity .3s}`;
 let qlensP = null;
 function qlens() { if (qlensP) return qlensP; window.__um = { renderer: R, camera: cam, scene: S }; return qlensP = new Promise((ok, ng) => { const sc = document.createElement("script"); sc.src = "/x/02/qlens/qlens.js?v=38"; sc.onload = () => { QLens.setBase("/x/02/qlens/"); ok(); }; sc.onerror = ng; document.head.appendChild(sc); }); }
 let toolNow = "none";
@@ -262,6 +262,8 @@ function useTool(id) {
   if (W._exp0 == null) W._exp0 = R.toneMappingExposure; R.toneMappingExposure = W._exp0 * (id === "sight-bee" ? 1.55 : id === "sight-papilio" ? 1.3 : 1);
   const lensId = id === "record" ? "none" : id;
   if (lensId !== "none" || qlensP) qlens().then(() => /^time-/.test(lensId) && !window.QTime ? new Promise(ok => { const sc = document.createElement("script"); sc.src = new URL("lens-time.js?v=1", import.meta.url).href; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); }) : 0).then(() => QLens.use(lensId, { renderer: R, camera: cam, scene: S })).catch(e => console.warn("tool", id, e));
+  if (id === "time-fly") aoiSay("ハエの目は、1 秒を人の約 3 倍こまかく刻む（模式）。まわりの動きが、ゆっくりに見える。歩いて、確かめて。", 7000);
+  if (id === "time-turtle") aoiSay("オサガメの目は、1 秒を人の約 4 分の 1 に粗く刻む（模式）。動きが、とびとびに見える。歩いて、確かめて。", 7000);
   try { dispatchEvent(new CustomEvent("qw-tool", { detail: { id } })); } catch (e) { }
 }
 TOOLS.forEach(([grp, items]) => {
@@ -533,7 +535,8 @@ function steer(x, z, mx, mz, rad) {
   const w = Math.min(1, (c.r + rad + .3) / Math.max(.5, Math.hypot(c.x - x, c.z - z))); let nx = mx * (1 - w) + sx * w, nz = mz * (1 - w) + sz * w; const n = Math.hypot(nx, nz); return [nx / n, nz / n];
 }
 const BODY = .32;
-const groundY = (x, z) => onPier(x, z) ? Math.max(HN(x, z), SEA + .88) : HN(x, z);
+const floorAt = (x, z) => { let y = -1e3; for (const f of window.__floors || []) if (x > f.x0 && x < f.x1 && z > f.z0 && z < f.z1 && f.y > y) y = f.y; return y; };   /* 2026-12-01 博物館の床・石段 */
+const groundY = (x, z) => Math.max(onPier(x, z) ? Math.max(HN(x, z), SEA + .88) : HN(x, z), floorAt(x, z));
 /* ---- 夢島の建物・岩などの「中」に入らない（2026-11-30 採点 r10 の P1）。
    当たりの円がない形（館・寄席・研究所の台や床、岩）を、上から下へ一本の線で調べる：体の高さ（地面 +0.25〜1.9 m）に面があれば、そこは入れない。結果は 0.5 m の升ごとに覚える */
 const SOL = { list: null, t: -1e9, cache: new Map() };
@@ -587,8 +590,8 @@ function board() {
   W.crossing = { t: 0, dur: RM ? 3 : 10, from, a: { x: a.x + dirAB.x * d * 3.4, z: a.z + dirAB.y * d * 3.4 }, b: { x: b.x - dirAB.x * d * 3.4, z: b.z - dirAB.y * d * 3.4 } };
   W.dest = null; ring.visible = false; closeBag();
   { const pi = QS.findIndex(q => q.id === "port"); if (!from && qs.s === pi) doneCh(pi); }
-  say(from ? `<h3>フェリー ── ${I2.n}から${I1.n}へ</h3><p>記録の島から、手でふれられる島へ戻る。</p><small>渡るあいだ、画面から目を上げて。いま、あなたのまわりで一番遠くに聞こえる音は何ですか。</small>`
-    : `<h3>${PORT} ── ${I1.n}から${I2.n}へ</h3><p>積み荷：${qs.cargo.length ? qs.cargo.join("・") : "なし"}</p><p>夢から現へ。手でふれられる島から、町の記録を写した島へ渡る。記録をもとに写した町。</p><small>渡るあいだ、画面から目を上げて。いま見えている物で、記録に残せないものは何ですか。</small>`, (RM ? 3 : 10) * 1000 + 2500);
+  say(from ? `<h3>フェリー ── ${I2.n}から${I1.n}へ</h3><small>目を上げて。一番遠くに聞こえる音は、何ですか。</small>`
+    : `<h3>${PORT} ── ${I1.n}から${I2.n}へ</h3><p>積み荷：${qs.cargo.length ? qs.cargo.join("・") : "なし"}</p><small>目を上げて。記録に残せないものは、何ですか。</small>`, (RM ? 3 : 10) * 1000 + 2500);
 }
 function crossStep(dt) {
   const C = W.crossing; C.t += dt; const k = Math.min(1, C.t / C.dur), e = k * k * (3 - 2 * k);
