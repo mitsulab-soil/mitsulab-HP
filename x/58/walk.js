@@ -677,7 +677,7 @@ function hudUpdate() {
   if (QS[q].id === "real") { hud.innerHTML = `<b>${CHN[q]}</b>実際の町で確かめる <i>・</i>`; return; }
   const n = marks.filter(x => x.q === q && qs.f[x.q + "_" + x.i]).length;
   /* いる場所に合わせる（r21）：冒険の場所と違う所にいるときは、いまの場所の名と、冒険の場所へ向かう印 */
-  if (W.on && right(W.x, W.z) && QS[q].id !== "mem") { hud.innerHTML = `<b>${I2.n}</b>記録館と町の門 <small>${CHN[q]}の場所は${I1.n}</small><i id="wArr">↑</i>`; return; }   /* r30 P1：幻島にいるのに夢島の章を出さない */
+  if (W.on && right(W.x, W.z) && QS[q].id !== "mem") { hud.innerHTML = `<b>${I2.n}</b>記録館と町の門`; return; }   /* r30 P1：幻島にいるのに夢島の章を出さない */
   const zn = W.on && !right(W.x, W.z) ? ZONES.find(z => Math.hypot(W.x - z.x, W.z - z.z) < z.r) : null, ZN = { forest: "はじまりの森", town: "はじまりの町" };
   if (zn && QS[q].at !== zn.id && ZN[QS[q].at]) { hud.innerHTML = `<b>${ZN[zn.id]}</b>${CHN[q]}の場所：${ZN[QS[q].at]}<i id="wArr">↑</i>`; return; }
   const all = marks.filter(x => x.q === q).length; hud.innerHTML = `<b>${CHN[q]}</b>${innerWidth < 768 ? QS[q].n : QS[q].title}${all > 1 ? ` ${n} / ${all}` : ""}<i id="wArr">↑</i>`;
@@ -716,6 +716,8 @@ W.step = function (dt, t) {
     if (f || sd) { W.dest = null; ring.visible = false; mx = fx * f + Math.cos(W.yaw) * sd; mz = fz * f - Math.sin(W.yaw) * sd; const l = Math.hypot(mx, mz); mx /= l; mz /= l; }
     else if (W.dest) { const dx = W.dest.x - W.x, dz = W.dest.z - W.z, d = Math.hypot(dx, dz); if (d < .25) { W.dest = null; ring.visible = false } else { mx = dx / d; mz = dz / d; W.yaw += dA(Math.atan2(-mx, -mz), W.yaw) * Math.min(1, dt * 3.5); } }
     if ((mx || mz) && W.dest) [mx, mz] = steer(W.x, W.z, mx, mz, BODY);
+    /* r32 P1：幻島で歩いている途中、館・棚の 4 m 手前で止まり、ひらけた向きへ（カメラが棚にめり込まない） */
+    if ((mx || mz) && W.dest && right(W.x, W.z)) { const L = camSolids(); if (L.length) { let near = 9; for (const da of [-.45, 0, .45]) { const c = Math.cos(da), sn = Math.sin(da); _cr.set(_o2.set(W.x, (W.y || 0) + 1.1, W.z), _fw.set(mx * c - mz * sn, 0, mx * sn + mz * c)); _cr.far = 4; const h = _cr.intersectObjects(L, false)[0]; if (h) near = Math.min(near, h.distance); } if (near < 4) { W.dest = null; ring.visible = false; mx = mz = 0; W.turnTo = bestYaw(W.x, W.z); } } }
     if (mx || mz) { const x0 = W.x, z0 = W.z; let nx = W.x + mx * SPEED * dt, nz = W.z + mz * SPEED * dt; ({ x: nx, z: nz } = pushOut(nx, nz, BODY));
       const ok = (x, z) => walkable(x, z) && (onPier(x, z) || HN(x, z) > SEA + .7) && (onPier(x, z) || !occupied(x, z)) && Math.abs(groundY(x, z) - groundY(W.x, W.z)) <= Math.hypot(x - W.x, z - W.z) * 1.25 + .02;   /* 12-01 r28：桟橋の上は板の高さで比べる（海の底の高さで比べて x14.4 で止まっていた） */
       if (ok(nx, nz)) { W.x = nx; W.z = nz } else if (ok(nx, W.z) && !hitCol(nx, W.z, BODY)) W.x = nx; else if (ok(W.x, nz) && !hitCol(W.x, nz, BODY)) W.z = nz; else { if (W.dest && !onPier(nx, nz) && HN(nx, nz) <= SEA + .7) W.turnTo = landYaw(W.x, W.z); else if (W.dest && W.x > sepX(W.z)) W.turnTo = bestYaw(W.x, W.z); W.dest = null; ring.visible = false }   /* r31 P1：水ぎわで止まったら陸の方へ向き直る（海だけの画面にしない） */
@@ -751,7 +753,7 @@ W.step = function (dt, t) {
   for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; cy = Math.max(cy, HN(cx + Math.cos(a) * .7, cz + Math.sin(a) * .7) + .6); }
   if (!W.crossing && occupied(cx, cz)) { cx = W.x; cz = W.z; }
   /* r30 P1：目の前 1.8 m に館・塔などの形があれば、カメラを後ろへ寄せる（壁や鉄骨にめり込まない） */
-  { let want = 0; if (!W.crossing && right(W.x, W.z)) { const L = camSolids(); if (L.length) { _cr.set(_o2.set(W.x, cy, W.z), _fw.set(fx2, 0, fz2)); _cr.far = 3; const h = _cr.intersectObjects(L, false)[0]; if (h) want = 3 - h.distance; } }
+  { let want = 0; if (!W.crossing && right(W.x, W.z)) { const L = camSolids(); if (L.length) { for (const da of [-.6, -.3, 0, .3, .6]) { const c = Math.cos(da), sn = Math.sin(da); for (const yy of [cy, cy - 1.2]) { _cr.set(_o2.set(W.x, yy, W.z), _fw.set(fx2 * c - fz2 * sn, 0, fx2 * sn + fz2 * c)); _cr.far = 3.5; const h = _cr.intersectObjects(L, false)[0]; if (h) want = Math.max(want, (3.5 - h.distance) * (da ? .8 : 1)); } } } }
     W.cb = (W.cb || 0) + (want - (W.cb || 0)) * Math.min(1, dt * 4); if (W.cb > .02) { const bx = cx - fx2 * W.cb, bz = cz - fz2 * W.cb; if (!hitCol(bx, bz, .1)) { cx = bx; cz = bz; } } }
   /* 坂：見る高さを坂の向きへ少しだけ寄せる（目の高さを保つ。下を向きすぎて碧の頭が切れない） */
   const slope = Math.max(-.8, Math.min(.8, ((HN(W.x + fx2 * 5, W.z + fz2 * 5) || W.y) - W.y) / 5)); W.sl = (W.sl ?? slope) + (slope - (W.sl ?? slope)) * Math.min(1, dt * 1.2);
