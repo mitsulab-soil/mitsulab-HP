@@ -112,6 +112,12 @@ function onPier(x, z) {
   return 0;
 }
 
+/* 物語の立て札の面（2026-11-30 r19：無地で何の札か分からなかった）＝墨の字「町の物語」と、古びた板の木目 */
+let _sm = null; function storyMats() { if (_sm) return _sm; const c = document.createElement("canvas"); c.width = 384; c.height = 234; const g = c.getContext("2d");
+  g.fillStyle = "#cdbb94"; g.fillRect(0, 0, 384, 234); for (let i = 0; i < 40; i++) { g.strokeStyle = `rgba(110,85,50,${.05 + Math.random() * .08})`; g.lineWidth = 1 + Math.random() * 2; g.beginPath(); const y = Math.random() * 234; g.moveTo(0, y); g.bezierCurveTo(120, y + 6, 260, y - 6, 384, y + 3); g.stroke(); }
+  g.fillStyle = "#2b2520"; g.font = '700 64px "Shippori Mincho", serif'; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("町の物語", 192, 100); g.font = '600 26px "Shippori Mincho", serif'; g.fillText("近づいて、読む", 192, 180);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const side = new THREE.MeshStandardMaterial({ color: 0xb9a57e, roughness: .9 }), face = new THREE.MeshStandardMaterial({ map: t, roughness: .9 });
+  return _sm = [side, side, side, side, face, face]; }
 /* ---- 冒険（端末の中だけ） */
 const QS = [
   { id: "uv", at: "forest", title: "森で、見えない色を三つ", n: "見えない色",
@@ -132,7 +138,7 @@ QS.forEach((q, qi) => (q.pts || []).forEach((p, i) => {
   let x, z, txt; if (typeof p[0] === "string") { const s = byS(p[0]); const k = .55; x = s.x + (RC.x - s.x) * .0 + (s.x < RC.x ? 1 : -1) * s.r * k; z = s.z + s.r * k; txt = p[1]; } else { [x, z, txt] = p; }
   const y = HN(x, z), g = new THREE.Group(); g.position.set(x, y, z);
   if (q.id === "uv") { const st = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .7, 5), new THREE.MeshStandardMaterial({ color: 0x4d7a3a })); st.position.y = .35; g.add(st); const fl = new THREE.Mesh(new THREE.SphereGeometry(.2, 10, 8), new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: .7 })); fl.position.y = .75; fl.scale.y = .45; g.add(fl); }
-  else if (q.id === "story") { const ps = new THREE.Mesh(new THREE.BoxGeometry(.12, 1.1, .12), wood); ps.position.y = .55; g.add(ps); const bd = new THREE.Mesh(new THREE.BoxGeometry(.9, .55, .06), new THREE.MeshStandardMaterial({ color: 0xd9c9a6, roughness: .9 })); bd.position.y = 1.1; g.add(bd); }
+  else if (q.id === "story") { const ps = new THREE.Mesh(new THREE.BoxGeometry(.12, 1.1, .12), wood); ps.position.y = .55; ps.position.z = -.1; g.add(ps); const bd = new THREE.Mesh(new THREE.BoxGeometry(.9, .55, .06), storyMats()); bd.position.y = 1.1; g.add(bd); }
   else { const sh = new THREE.Mesh(new THREE.OctahedronGeometry(.45), new THREE.MeshBasicMaterial({ color: 0x9feeff, wireframe: true, transparent: true, opacity: .85 })); sh.position.y = 1.2; g.add(sh); g.userData.spin = sh; }
   const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: flowerTex, color: q.mat, transparent: true, opacity: .8, depthWrite: false, blending: THREE.AdditiveBlending })); gl.position.y = 1; gl.scale.set(2.2, 2.2, 1); g.add(gl);
   S.add(g); marks.push({ q: qi, i, x, z, txt, g, gl });
@@ -175,6 +181,7 @@ function askStep() {
   SP.forEach(s => { if (ASK[s.id] && !right(s.x, s.z) && Math.hypot(W.x - s.x, W.z - s.z) < Math.max(4, s.r * 1.05)) id = s.id; });
   if (!id && (Math.hypot(W.x - pierA.x, W.z - pierA.z) < 4 || Math.hypot(W.x - pierB.x, W.z - pierB.z) < 4)) id = "pier";
   const D = window.__utsutsu && window.__utsutsu.devices; if (!id && Array.isArray(D)) D.forEach(d => { if (d && isFinite(d.x) && Math.hypot(W.x - d.x, W.z - d.z) < 6) id = d.id === "hall" ? "rec" : d.id; });
+  const curAt = QS[qs.s] && QS[qs.s].at; if ((id === "forest" || id === "town") && curAt && curAt !== id) return; /* 冒険の題と問いをそろえる（r19） */
   if (id && ASK[id] && !asked.has(id)) { asked.add(id); aoiSay(ASK[id], 8000); }
 }
 /* 本物の碧（x/02 と同じ VRM と動きの部品）を、歩きはじめた最初のこまのあとに読む。読めるまでは仮の姿 */
@@ -227,7 +234,7 @@ function stepAoi(dt, t, fx, fz) {
 const TOOLS = [["a", [["none", "なし"]]], ["p", [["#", "感覚"], ["sight-bee", "ミツバチ"], ["sight-papilio", "アゲハ"], ["hear-bat", "コウモリ"], ["magnet-field", "地磁気"]]], ["m", [["#", "意味づけ"], ["m-frame", "切り分け直す"], ["#", "記録"], ["record", "scan"]]]];
 const strip = Object.assign(document.createElement("nav"), { id: "wTools" }); strip.setAttribute("aria-label", "道具");
 css.textContent += `#wTools{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 30px);z-index:31;display:none;align-items:center;gap:4px;max-width:calc(100vw - 120px);flex-wrap:nowrap}body.walk #wTools{display:flex}#wTools .r{display:flex;align-items:center;gap:4px}#wTools button{flex:0 0 auto;min-height:44px;min-width:44px;padding:0 10px;border:0;border-bottom:1px solid transparent;background:none;color:#efe9dc;font:600 13px "Shippori Mincho",serif;text-shadow:0 1px 3px #000,0 0 10px rgba(0,10,14,.95);cursor:pointer;white-space:nowrap}#wTools button[aria-pressed=true]{color:#ffe2a8;border-bottom-color:#ffe2a8}#wTools .g{flex:0 0 auto;align-self:center;margin:0 0 0 12px;color:#bfeef6;font:500 10.5px "Shippori Mincho",serif;letter-spacing:.14em;text-shadow:0 1px 3px #000,0 0 8px rgba(0,10,14,.95);white-space:nowrap}body.walk .qlm{bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}
-@media (max-width:767px){body.walk #qlKeep{top:calc(env(safe-area-inset-top,0px) + 168px)!important}#wTools{left:4px;right:66px;transform:none;max-width:none;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);flex-wrap:wrap;gap:0 2px;justify-content:flex-start}#wTools .r{gap:0}#wTools .r.p{order:0;flex:0 0 100%}#wTools .r.a{order:1}#wTools .r.m{order:2}#wTools button{font-size:12.5px;padding:0 7px}#wTools .g{margin-left:6px;margin-right:1px;font-size:10px;letter-spacing:.04em}body.walk #wCard{bottom:calc(env(safe-area-inset-bottom,0px) + 108px)}body.walk .qlm{bottom:calc(env(safe-area-inset-bottom,0px) + 108px)}}body.walk.wcard .qlm{opacity:0!important;pointer-events:none!important;transition:opacity .3s}`;
+@media (max-width:767px){body.walk #qlKeep{top:calc(env(safe-area-inset-top,0px) + 168px)!important}#wTools{left:4px;right:66px;transform:none;max-width:none;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);flex-wrap:wrap;gap:0 2px;justify-content:flex-start}#wTools .r{gap:0}#wTools .r.p{order:0;flex:0 0 100%}#wTools .r.a{order:9}#wTools .r.m{order:2}#wTools button{font-size:12.5px;padding:0 7px}#wTools .g{margin-left:6px;margin-right:1px;font-size:10px;letter-spacing:.04em}body.walk #wCard{bottom:calc(env(safe-area-inset-bottom,0px) + 108px)}body.walk .qlm{bottom:calc(env(safe-area-inset-bottom,0px) + 108px)}}body.walk.wcard .qlm{opacity:0!important;pointer-events:none!important;transition:opacity .3s}`;
 let qlensP = null;
 function qlens() { if (qlensP) return qlensP; window.__um = { renderer: R, camera: cam, scene: S }; return qlensP = new Promise((ok, ng) => { const sc = document.createElement("script"); sc.src = "/x/02/qlens/qlens.js?v=38"; sc.onload = () => { QLens.setBase("/x/02/qlens/"); ok(); }; sc.onerror = ng; document.head.appendChild(sc); }); }
 let toolNow = "none";
