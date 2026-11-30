@@ -258,7 +258,7 @@ function stepAoi(dt, t, fx, fz) {
 const TOOLS = [["a", [["none", "なし"]]], ["p", [["#", "視覚"], ["sight-bee", "ミツバチ"], ["sight-papilio", "アゲハ"], ["#", "聴覚"], ["hear-bat", "コウモリ"], ["#", "磁力覚"], ["magnet-field", "地磁気"], ["#", "時間感覚"], ["time-fly", "ハエ"], ["time-turtle", "オサガメ"]]], ["m", [["#", "意味付け"], ["m-frame", "切り分け直す"], ["#", "記録"], ["record", "scan"]]]];
 const strip = Object.assign(document.createElement("nav"), { id: "wTools" }); strip.setAttribute("aria-label", "道具");
 css.textContent += `#wTools{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 30px);z-index:31;display:none;align-items:center;gap:4px;max-width:calc(100vw - 120px);flex-wrap:nowrap}body.walk #wTools{display:flex}#wTools .r{display:flex;align-items:center;gap:4px}#wTools button{flex:0 0 auto;min-height:44px;min-width:44px;padding:0 10px;border:0;border-bottom:1px solid transparent;background:none;color:#efe9dc;font:600 15px "Shippori Mincho",serif;text-shadow:0 0 2px #000,0 0 3px #000,0 1px 4px #000,0 0 12px rgba(0,8,12,1),0 0 22px rgba(0,8,12,.85);cursor:pointer;white-space:nowrap}#wTools button[aria-pressed=true]{color:#ffe2a8;border-bottom-color:#ffe2a8}#wTools .g{flex:0 0 auto;align-self:center;margin:0 0 0 18px;padding-left:12px;border-left:1px solid rgba(191,238,246,.45);color:#bfeef6;font:500 11.5px "Shippori Mincho",serif;letter-spacing:.14em;text-shadow:0 1px 3px #000,0 0 8px rgba(0,10,14,.95);white-space:nowrap}body.walk .qlm{bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}
-@media (max-width:767px){body.walk #qlKeep{top:calc(env(safe-area-inset-top,0px) + 168px)!important}#wTools{left:0;right:62px;transform:none;max-width:none;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);flex-wrap:nowrap;gap:0 2px;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:0 8px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}#wTools::-webkit-scrollbar{display:none}#wTools .r{gap:0;flex-wrap:nowrap}#wTools button{font-size:12.5px;padding:0 7px}#wTools .g{margin-left:6px;margin-right:1px;font-size:10px;letter-spacing:.04em}body.walk #wCard{bottom:calc(env(safe-area-inset-bottom,0px) + 62px)}body.walk .qlm{bottom:calc(env(safe-area-inset-bottom,0px) + 58px)}}body.walk.wcard .qlm{opacity:0!important;pointer-events:none!important;transition:opacity .3s}`;
+@media (max-width:767px){body.walk #qlKeep{top:calc(env(safe-area-inset-top,0px) + 168px)!important}#wTL,#wTR{display:none}body.walk #wTL,body.walk #wTR{display:block;position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:32;width:36px;height:44px;border:0;background:none;color:#fff6e6;font:600 26px/44px serif;text-shadow:0 0 2px #000,0 0 8px #000;cursor:pointer}#wTL{left:0}#wTR{right:62px}body.walk #wTL[data-off='1'],body.walk #wTR[data-off='1']{opacity:.18;pointer-events:none}#wTools{left:36px;right:98px;transform:none;max-width:none;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);flex-wrap:nowrap;gap:0 2px;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:0 8px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 94%,transparent)}#wTools::-webkit-scrollbar{display:none}#wTools .r{gap:0;flex-wrap:nowrap}#wTools button{font-size:12.5px;padding:0 7px}#wTools .g{margin-left:6px;margin-right:1px;font-size:10px;letter-spacing:.04em}body.walk #wCard{bottom:calc(env(safe-area-inset-bottom,0px) + 62px)}body.walk .qlm{bottom:calc(env(safe-area-inset-bottom,0px) + 58px)}}body.walk.wcard .qlm{opacity:0!important;pointer-events:none!important;transition:opacity .3s}`;
 let qlensP = null;
 function qlens() { if (qlensP) return qlensP; window.__um = { renderer: R, camera: cam, scene: S }; return qlensP = new Promise((ok, ng) => { const sc = document.createElement("script"); sc.src = "/x/02/qlens/qlens.js?v=38"; sc.onload = () => { QLens.setBase("/x/02/qlens/"); ok(); }; sc.onerror = ng; document.head.appendChild(sc); }); }
 let toolNow = "none";
@@ -266,7 +266,7 @@ function useTool(id) {
   toolNow = id; strip.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.id === id)));
   recSet(id === "record");
   /* r22：ミツバチ・アゲハの目は霞と色の写しで暗く沈んだ＝この世界の中でだけ露出を上げる（x/02 の部品は変えない） */
-  if (W._exp0 == null) W._exp0 = R.toneMappingExposure; R.toneMappingExposure = W._exp0 * (id === "sight-bee" ? 1.2 : id === "sight-papilio" ? 1.3 : 1);
+  if (W._exp0 == null) W._exp0 = R.toneMappingExposure; R.toneMappingExposure = W._exp0 * (id === "sight-bee" ? 1.0 : id === "sight-papilio" ? 1.3 : 1);
   const lensId = id === "record" ? "none" : id;
   if (lensId !== "none" || qlensP) qlens().then(() => /^time-/.test(lensId) && !window.QTime ? new Promise(ok => { const sc = document.createElement("script"); sc.src = new URL("lens-time.js?v=1", import.meta.url).href; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); }) : 0).then(() => QLens.use(lensId, { renderer: R, camera: cam, scene: S })).catch(e => console.warn("tool", id, e));
   if (id === "sight-bee") { const fl = [[-41, -9], [-26, 7], [-38, 8]].map(([x, z]) => [x, z, Math.hypot(x - W.x, z - W.z)]).sort((a, b) => a[2] - b[2])[0]; aoiSay(`ミツバチの目の色の模式。紫外・青・緑で受けとる。いちばん近い見どころの花は、約 ${Math.round(fl[2])} m 先。白い花を探して。`, 8000); }
@@ -283,6 +283,13 @@ TOOLS.forEach(([grp, items]) => {
   strip.appendChild(box);
 });
 document.body.appendChild(strip);
+/* 12-01 r27 P1：スマホで帯の端の道具が切れて見えた＝左右に ‹ › を置き、続きがある側だけ出す */
+const arrL = Object.assign(document.createElement("button"), { id: "wTL", type: "button", textContent: "‹" }), arrR = Object.assign(document.createElement("button"), { id: "wTR", type: "button", textContent: "›" });
+arrL.setAttribute("aria-label", "前の道具"); arrR.setAttribute("aria-label", "次の道具");
+arrL.onclick = () => strip.scrollBy({ left: -strip.clientWidth * .7, behavior: "smooth" }); arrR.onclick = () => strip.scrollBy({ left: strip.clientWidth * .7, behavior: "smooth" });
+const arrUp = () => { const m = strip.scrollWidth - strip.clientWidth; arrL.dataset.off = strip.scrollLeft < 4 ? "1" : ""; arrR.dataset.off = strip.scrollLeft > m - 4 ? "1" : ""; };
+strip.addEventListener("scroll", arrUp, { passive: true }); addEventListener("resize", arrUp); setTimeout(arrUp, 500);
+document.body.append(arrL, arrR);
 
 addEventListener("qlens-noflower", ev => { if (!W.on) return; const d = ev.detail || {};
   if (d.d != null && right(W.x, W.z) && right(d.x, d.z) === false) { aoiSay(`この島の近くに花は見あたらない。花は${I1.n}の森と浜にある。フェリーで渡って、使ってみて。`, 8000, 1); return; }
@@ -402,16 +409,16 @@ const SSP = (() => {
     vertexShader: `attribute vec2 aUV;attribute float aR;uniform sampler2D uD;uniform mat4 uPI,uCW;uniform float uY0,uMax,uR,uP,uS,uNear;uniform vec3 uO;varying vec3 vC;varying float vK;
 vec3 ramp(float t){t=clamp(t,0.,1.);vec3 a=vec3(.16,.28,1.),b=vec3(.1,.8,1.),c=vec3(.2,1.,.45),d=vec3(1.,.9,.15),e=vec3(1.,.28,.12);return t<.25?mix(a,b,t*4.):t<.5?mix(b,c,(t-.25)*4.):t<.75?mix(c,d,(t-.5)*4.):mix(d,e,(t-.75)*4.);}
 void main(){float d=texture2D(uD,aUV).x;vK=0.;gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;if(d>=.9999)return;
-vec4 v=uPI*vec4(aUV*2.-1.,d*2.-1.,1.);v/=v.w;float z=-v.z;if(z>uMax||z<.3)return;if(aR>z/uNear)return;vec3 w=(uCW*v).xyz;if(w.y>uY0+22.)return;float r=distance(w.xz,uO.xz);if(r>uR)return;
+vec4 v=uPI*vec4(aUV*2.-1.,d*2.-1.,1.);v/=v.w;float z=-v.z;if(z>uMax||z<.3)return;vec3 w=(uCW*v).xyz;if(w.y>uY0+22.)return;float r=distance(w.xz,uO.xz);if(r>uR)return;
 float q=.12+z*.009;vec3 ws=floor(w/q+.5)*q;
 float fr=smoothstep(2.2,0.,abs(r-uP));float sh=1.-smoothstep(4.,uMax,z)*.45;vC=ramp((ws.y-uY0)/15.)*sh*(.9+fr*1.2)+vec3(.5,.7,.8)*fr*.3;vK=(1.-smoothstep(uMax*.75,uMax,z))*mix(.25,1.,smoothstep(1.,uNear,z));
-vec4 vv=viewMatrix*vec4(ws,1.);vv.xyz-=normalize(vv.xyz)*min(.25,z*.02);gl_Position=projectionMatrix*vv;gl_PointSize=clamp(uS*6./max(.8,z),uS*.8,uS*1.6);}`,
-    fragmentShader: `uniform float uA;varying vec3 vC;varying float vK;void main(){if(vK<=0.)discard;vec2 c=gl_PointCoord-.5;float r=dot(c,c);if(r>.25)discard;gl_FragColor=vec4(vC*(1.-r*1.1),uA*vK);}` });
+vec4 vv=viewMatrix*vec4(ws,1.);vv.xyz-=normalize(vv.xyz)*min(.25,z*.02);gl_Position=projectionMatrix*vv;gl_PointSize=uS*3.2;}`,
+    fragmentShader: `uniform float uA;varying vec3 vC;varying float vK;void main(){if(vK<=0.)discard;vec2 c=gl_PointCoord-.5;if(abs(c.y)>.06)discard;gl_FragColor=vec4(vC,uA*vK*(1.-abs(c.y)*8.));}` });
   function build() {
     const ny = Math.max(40, Math.round(NX * innerHeight / Math.max(1, innerWidth))); if (ny === NY && pts) return; NY = ny;
     if (rt) rt.dispose(); rt = new THREE.WebGLRenderTarget(NX, NY, { depthBuffer: true, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
     rt.depthTexture = new THREE.DepthTexture(NX, NY); rt.depthTexture.type = THREE.UnsignedIntType; rt.depthTexture.minFilter = rt.depthTexture.magFilter = THREE.NearestFilter;
-    const a = new Float32Array(NX * NY * 2), rr = new Float32Array(NX * NY); let k = 0; for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { rr[k >> 1] = Math.random(); a[k++] = (i + .15 + Math.random() * .7) / NX; a[k++] = (j + .15 + Math.random() * .7) / NY; }   /* 格子の目の中でずらす＝横の線に並ばない（r13） */
+    const a = new Float32Array(NX * NY * 2), rr = new Float32Array(NX * NY); let k = 0; for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { rr[k >> 1] = Math.random(); a[k++] = (i + .5) / NX; a[k++] = (j + .5) / NY; }   /* 12-01 r27 P1：点の格子をやめ、横の走査線に＝列をそろえ、各点を横長の短い線分として描き、隣とつなぐ */
     const g = new THREE.BufferGeometry(); g.setAttribute("aUV", new THREE.BufferAttribute(a, 2)); g.setAttribute("aR", new THREE.BufferAttribute(rr, 1)); g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(NX * NY * 3), 3));
     if (pts) { pts.geometry.dispose(); pts.geometry = g; } else { pts = new THREE.Points(g, mat); pts.frustumCulled = false; pts.renderOrder = 5; pts.userData.rec = 1; pts.visible = false; S.add(pts); }
     U.uD.value = rt.depthTexture;
@@ -484,7 +491,7 @@ body.walk #qlKeep,body.walk .qfr,body.walk .qfr-l,body.walk .qfr-l button,body.w
 @media (max-width:767px){#wTools button{font-size:14px;padding:0 6px}#wTools .g{font-size:12px}}`;
 const fov0 = cam.fov, near0 = cam.near, fog0 = [S.fog.near, S.fog.far];
 function enter(at) {
-  closeBag(); W.on = true; document.body.classList.add("walk"); ["bWalk", "bHome"].forEach(i => { const e = $(i); if (e) e.style.setProperty("display", "none", "important") }); me.visible = true;
+  closeBag(); W.on = true; document.body.classList.add("walk"); setTimeout(arrUp, 300); ["bWalk", "bHome"].forEach(i => { const e = $(i); if (e) e.style.setProperty("display", "none", "important") }); me.visible = true;
   const s = at || { x: -8, z: 31, yaw: 0 };
   asked.clear(); W.x = s.x; W.z = s.z; W.yaw = s.yaw ?? Math.PI; W.keepYaw = s.yaw != null && !!s.back; W.y = HN(W.x, W.z); W.dest = null; W.armed = !at || !at.back;
   cam.near = .2; cam.fov = innerWidth / innerHeight < .8 ? 62 : 50; cam.updateProjectionMatrix();
