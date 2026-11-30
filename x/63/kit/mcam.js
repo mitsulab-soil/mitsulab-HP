@@ -6,7 +6,7 @@
 (function (g) {
   'use strict';
   var C, cv, ctx, dpr = Math.min(g.devicePixelRatio || 1, 2), small, sx, still = new Image(), video = null, useCam = false;
-  var mode = null, noteI = -1, from = null, fadeT = 0, last = 0, t0 = performance.now();
+  var lastKey = null, mode = null, noteI = -1, from = null, fadeT = 0, last = 0, t0 = performance.now();
   var S = { heading: null, beta: null, gamma: null, pos: null, now: new Date(), cam: false };
   function $(s) { return document.querySelector(s); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -22,7 +22,7 @@
   function hex(h) { h = h.replace('#', ''); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
   /* 色の区分けの表（32 段の立方体）を一度だけ作る。pal＝[{name, c:'#rrggbb', at:'#代表点'}] */
   function lut(pal) {
-    var P = pal.map(function (p, i) { var a = hex(p.at || p.c); return { L: lab(a[0], a[1], a[2]), rgb: hex(p.c), w: p.w || 1, g: p.g == null ? i : p.g }; });
+    var P = pal.map(function (p, i) { var a = hex(p.at || p.c); return { L: lab(a[0], a[1], a[2]), rgb: hex(p.c), hx: p.c.toLowerCase(), w: p.w || 1, g: p.g == null ? i : p.g }; });
     var T = new Uint8Array(32768);
     for (var r = 0; r < 32; r++) for (var gg = 0; gg < 32; gg++) for (var b = 0; b < 32; b++) {
       var L = lab(r * 8 + 4, gg * 8 + 4, b * 8 + 4), bi = 0, bd = 1e9;
@@ -39,24 +39,30 @@
     for (x = 0; x < w; x++) for (c = 0; c < 3; c++) { s = 0; for (y = -r; y <= r; y++) s += q[(Math.min(h - 1, Math.max(0, y)) * w + x) * 4 + c]; for (y = 0; y < h; y++) { o[(y * w + x) * 4 + c] = s / (2 * r + 1); s += q[(Math.min(h - 1, y + r + 1) * w + x) * 4 + c] - q[(Math.max(0, y - r) * w + x) * 4 + c]; } }
     return o;
   }
+  var NM = { '#1c1c1e': '黒', '#ecece6': '白', '#8a8b88': '灰', '#c0302a': '赤', '#e07a22': '橙', '#e3c62c': '黄', '#3f8a3c': '緑', '#2f56b0': '青', '#6c3a8c': '紫', '#e08aa8': '桃', '#6e4526': '茶', '#8fc8e6': '水色', '#21409a': '濃い青', '#86bde8': '明るい青', '#e8d6b4': '明るく暖かい側', '#2b3540': '暗く冷たい側' };
   function carve(px, w, h, Lt, mix) {
-    var n = w * h, id = new Uint8Array(n), i, k, bp = blur(px, w, h, 3);
+    var n = w * h, id = new Uint8Array(n), i, k, bp = blur(px, w, h, 5);
     for (i = 0, k = 0; i < n; i++, k += 4) id[i] = Lt.T[((bp[k] >> 3) << 10) | ((bp[k + 1] >> 3) << 5) | (bp[k + 2] >> 3)];
     /* 小さな島をならす（まわり 8 つの多数に合わせる） */
-    for (var pass = 0; pass < 2; pass++) { var id2 = id.slice(0);
+    for (var pass = 0; pass < 4; pass++) { var id2 = id.slice(0);
     for (var yy = 1; yy < h - 1; yy++) for (var xx = 1; xx < w - 1; xx++) { var j = yy * w + xx, cnt = {}, best = id[j], bc = 0; for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) { var v = id[j + dy * w + dx]; cnt[v] = (cnt[v] || 0) + 1; if (cnt[v] > bc) { bc = cnt[v]; best = v; } } if (bc >= 5) id2[j] = best; }
     id = id2; }
-    mix = mix == null ? .34 : mix;
+    var ng = {}; Lt.P.forEach(function (p) { ng[p.g] = 1; }); ng = Object.keys(ng).length;
+    mix = ng <= 3 ? .62 : .42;   /* 2026-12-01 c：多い区切りは淡く（まだら・誇張に見えた）、二つ三つの区切り（方位）は濃く差を見せる */
+    /* 2026-12-01 b：区切りごとの広さを数え、凡例に出す（区切りの数だけ色の札） */
+    var ar = {}, gl = [];
+    for (i = 0; i < n; i++) { var gg0 = Lt.P[id[i]].g; if (!ar[gg0]) { ar[gg0] = 0; gl.push(id[i]); } ar[gg0]++; }
+    g.__mcLeg = { t: performance.now(), all: (function () { var seen = {}, out = []; Lt.P.forEach(function (p) { if (seen[p.g]) return; seen[p.g] = 1; out.push({ hx: p.hx, nm: NM[p.hx] || p.hx, a: (ar[p.g] || 0) / n }); }); return out; })() };   /* 2026-12-01 3 回目：塗りは .5、ぼかすのは境目だけ、境目に細い線 1 本 */   /* 2026-12-01 区切りの切りかえが写真で見分けにくかった */
     /* 塗りと縁を一枚の層にして、ぼかしてから重ねる（境目をなめらかに・縁は淡く） */
     var ov = new Uint8ClampedArray(n * 4), em = new Uint8ClampedArray(n * 4);
     for (i = 0, k = 0; i < n; i++, k += 4) {
       var c = Lt.P[id[i]].rgb, x = i % w, gi = Lt.P[id[i]].g, edge = (x < w - 1 && gi !== Lt.P[id[i + 1]].g) || (i + w < n && gi !== Lt.P[id[i + w]].g);
       ov[k] = c[0]; ov[k + 1] = c[1]; ov[k + 2] = c[2]; if (edge) em[k] = 255;
     }
-    ov = blur(ov, w, h, 2); em = blur(em, w, h, 1);
+    ov = blur(ov, w, h, 2); em = blur(em, w, h, 1);   /* 2026-12-01 塗りの境目がギザギザ → 広くぼかす */
     for (i = 0, k = 0; i < n; i++, k += 4) {
-      var e = em[k] / 255 * .32;
-      for (var ch = 0; ch < 3; ch++) { var v = px[k + ch] * (1 - mix) + ov[k + ch] * mix; px[k + ch] = v * (1 - e) + 214 * e; }
+      var e = Math.min(1, em[k] / 255 * 2.2) * .5;
+      for (var ch = 0; ch < 3; ch++) { var v = px[k + ch] * (1 - mix) + ov[k + ch] * mix; px[k + ch] = v * (1 - e) + 236 * e; }
     }
     return id;
   }
@@ -96,13 +102,17 @@
     var W = innerWidth, H = innerHeight; if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (C.render) { C.render(ctx, W, H, S, mode, t); if (mode.over) { ctx.save(); mode.over(ctx, W, H, S, t); ctx.restore(); } return; }
+    if (mode && document.body.dataset.m !== mode.id) document.body.dataset.m = mode.id;
     var s = source(); if (!s) return;
-    var sw = Math.min(W >= 1200 ? 720 : 420, Math.round(W * .6)), sh = Math.round(sw * H / W);
+    var isStill = s === still && /色と方位|carve/.test(C.name || ''), sw = isStill ? Math.min(W >= 1200 ? 960 : 720, Math.round(W * (dpr > 1 ? 1 : .75))) : Math.min(W >= 1200 ? 720 : 420, Math.round(W * .6)), sh = Math.round(sw * H / W);
+    /* 2026-12-01 b：例の景色は同じ枠なら描き直さない（解像度を上げて境目のギザギザを減らすため） */
+    var key = isStill && mode.fx ? mode.id + ':' + sw + 'x' + sh + ':' + C.name : null;
     if (small.width !== sw || small.height !== sh) { small.width = sw; small.height = sh; }
-    var z = sizeOf(s), k = Math.max(sw / z[0], sh / z[1]), dw = z[0] * k, dh = z[1] * k;
-    sx.drawImage(s, (sw - dw) / 2, (sh - dh) * (s === still ? .4 : .5), dw, dh);
+    var z = sizeOf(s), k = Math.max(sw / z[0], sh / z[1]), dw = z[0] * k, dh = z[1] * k, hit = key && key === lastKey;
+    if (!hit) sx.drawImage(s, (sw - dw) / 2, (sh - dh) * (s === still ? .4 : .5), dw, dh);
     S.w = sw; S.h = sh; S.W = W; S.H = H; S.t = t;
-    if (mode.fx) { var d = sx.getImageData(0, 0, sw, sh); mode.fx(d.data, sw, sh, S); sx.putImageData(d, 0, 0); }
+    if (hit) { if (g.__mcLeg) g.__mcLeg.t = performance.now(); }
+    else if (mode.fx) { var d = sx.getImageData(0, 0, sw, sh); mode.fx(d.data, sw, sh, S); sx.putImageData(d, 0, 0); lastKey = key; } else lastKey = null;
     ctx.imageSmoothingEnabled = true; ctx.drawImage(small, 0, 0, W, H);
     var f = from ? Math.min(1, (t - fadeT) / 500) : 1;
     if (from && f < 1) { ctx.globalAlpha = 1 - f; ctx.drawImage(from, 0, 0, W, H); ctx.globalAlpha = 1; } else from = null;
