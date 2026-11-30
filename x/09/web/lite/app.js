@@ -680,9 +680,9 @@ function buildImpostors() {
 }
 function buildCrowns() {
   // 軽い樹冠（20 面体を少しつぶして、葉の量を感じる程度に）と幹
-  const cg = new THREE.IcosahedronGeometry(1, 2); const pa = cg.attributes.position;
+  const cg = new THREE.IcosahedronGeometry(1, 3); const pa = cg.attributes.position;
   for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i), n = Math.sin(x * 6.1 + y * 2.3) * Math.cos(z * 5.3 - y * 1.7) * .1 + Math.sin(x * 13.7 + z * 11.1) * .04; pa.setXYZ(i, x * (1 + n), y * (.8 + n) - (y < -.4 ? (y + .4) * .45 : 0), z * (1 + n)); }
-  cg.computeVertexNormals();
+  cg.computeVertexNormals(); { const nn = cg.attributes.normal; for (let i = 0; i < pa.count; i++) { const a = pa.getX(i), b = pa.getY(i) / .8, c = pa.getZ(i), L = Math.hypot(a, b, c) || 1; nn.setXYZ(i, a / L, b / L, c / L); } }   /* 12-01：起動直後の樹冠が角ばって見えるので、法線をなめらかに */
   const cm = new THREE.MeshStandardMaterial({ roughness: .96, metalness: 0, envMapIntensity: .35 });
   const leafU = { value: new THREE.DataTexture(new Uint8Array([200, 200, 200, 255]), 1, 1) }; leafU.value.needsUpdate = true; TREE.leafU = leafU;
   cm.onBeforeCompile = sh => {   // 葉のかたまりの濃淡（下ほど暗く、ところどころ影）。葉の絵が届いたら、その明暗を三方向から重ねる
