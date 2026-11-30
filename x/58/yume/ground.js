@@ -1,0 +1,336 @@
+/* 地面（2026-11-30 夜）── 一枚の写真で塗らず、場所ごとに混ぜる。
+   ・層＝草（Poly Haven leafy_grass・aerial_grass_rock）／落ち葉（forest_leaves_02）／土（park_dirt）／砂利（gravel_floor_02）／
+     泥（brown_mud_02）／苔まじりの林床（forest_ground_04）／砂（x/02 sand_grit）／岩（x/02 rock_surface）。すべて CC0。
+     色・法線・粗さを一枚の帯にまとめた x/58/tex/g_col.webp・g_nr.webp（法線 xy＋粗さ）を、配列のテクスチャにして混ぜる。
+   ・混ぜ方＝木の下（樹冠の影）・道の真ん中と縁・水の近く・斜面・町の路地を、1 m 目の地図（mask）に描き、ゆらぎ（noise）で境目を崩す。
+   ・その上に、草・野草・小石・落ち葉を、まばらに群れで置く。季節は x/02 の森と同じ夏のはじめ（7 月ごろ）。
+     野草は日本の身近な種だけ：オオバコ・カタバミ・シロツメクサ・ヒメジョオン・ススキ（穂はまだ出ない）・ドクダミ・ツユクサ・エノコログサ。
+     ハルジオン（花は 4〜6 月）は 7 月には咲き終わるので置かない。絵は種の形（葉のつき方・花の形と色）を描き起こしたもの。
+   ・落ち葉は前の秋の葉が林床に残ったもの（茶色）に、少し青い葉。
+   ・軽さ＝スマホは数を減らし、近くの群れだけ描く（24 m 四方の区画ごとに、遠い区画を消す）。 */
+import * as THREE from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { rockGeo } from "/x/02/nature.js?v=20261105s";
+
+const TAU = Math.PI * 2, V3 = THREE.Vector3, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), sst = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const R = rng(5150721), rr = (a, b) => a + (b - a) * R();
+/* 値のゆらぎ（JS と GLSL で同じ形） */
+const hsh = (x, z) => { const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return s - Math.floor(s); };
+const vn = (x, z) => { const i = Math.floor(x), j = Math.floor(z), f = x - i, g = z - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g);
+  return (hsh(i, j) * (1 - u) + hsh(i + 1, j) * u) * (1 - v) + (hsh(i, j + 1) * (1 - u) + hsh(i + 1, j + 1) * u) * v; };
+const fb = (x, z) => vn(x, z) * .6 + vn(x * 2.1 + 5, z * 2.1 + 3) * .3 + vn(x * 4.3 + 1, z * 4.3 + 9) * .1;
+
+const X0 = -100, Z0 = -80, MW = 236, MH = 160; /* 1 m 目 */
+const segD = (x, z, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1); return Math.hypot(x - ax - dx * t, z - az - dz * t); };
+
+/* ---- 1 m 目の地図：R＝樹冠・G＝踏み跡（道の真ん中ほど 1）・B＝町の路地と砂利・A＝湿り */
+export async function makeMask(Q, trees, lots) {
+  let tq = performance.now(); const yq = async () => { if (performance.now() - tq > (window.__yume && window.__yume.visible ? 8 : 40)) { await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); tq = performance.now(); } };
+  const { HN, SEA, sepX, DX, riverD } = Q, N = MW * MH, can = new Float32Array(N), pth = new Float32Array(N), urb = new Float32Array(N), wet = new Float32Array(N);
+  for (const [x, z, s] of trees) { const r = 3.2 * (s || 1), ri = Math.ceil(r * 1.6), ci = Math.round(x - X0), cj = Math.round(z - Z0);
+    for (let j = cj - ri; j <= cj + ri; j++) for (let i = ci - ri; i <= ci + ri; i++) { if (i < 0 || j < 0 || i >= MW || j >= MH) continue; const d = Math.hypot(i + X0 - x, j + Z0 - z) / r; if (d < 1.6) can[j * MW + i] += Math.exp(-d * d * 1.3) * .75; } }
+  for (const l of lots) { const pad = l.isle ? 4.5 : 2.2, ci = Math.round(l.x - X0), cj = Math.round(l.z - Z0), ri = Math.ceil(Math.max(l.hx, l.hz) + pad + 1);
+    for (let j = cj - ri; j <= cj + ri; j++) for (let i = ci - ri; i <= ci + ri; i++) { if (i < 0 || j < 0 || i >= MW || j >= MH) continue; const x = i + X0, z = j + Z0;
+      const d = Math.hypot(Math.max(Math.abs(x - l.x) - l.hx, 0), Math.max(Math.abs(z - l.z) - l.hz, 0)); const v = d < .3 ? .0 : sst(pad, pad * .35, d); urb[j * MW + i] = Math.max(urb[j * MW + i], v); } }
+  /* 参道（大宮）＝玉砂利。sando の並木の中心の線 */
+  const sd = (Q.sando || []), sx0 = 27, sz0 = -14, sx1 = 35, sz1 = -12, sR = sx0 > sepX(sz0) ? DX : 0;
+  /* 夢島をめぐる輪の道（index.html の ringP）＝踏まれた土の道として地面に描く */
+  const RG = []; for (const sg of [...(window.__RING || []), ...(window.__ROADS || []).filter(r => r.length && r[0][0] < sepX(r[0][1]))]) for (let q = 0; q + 1 < sg.length; q++) RG.push(sg[q][0], sg[q][1], sg[q + 1][0], sg[q + 1][1]);
+  /* 高さと川までの距離は 2 m 目で引いて間をならす（濡れの塗り分けにだけ使う。起動を軽く 2026-12-01） */
+  const CW = (MW >> 1) + 2, CH = (MH >> 1) + 2, cY = new Float32Array(CW * CH), cRa = new Float32Array(CW * CH), cRb = new Float32Array(CW * CH);
+  for (let b = 0; b < CH; b++) { await yq(); for (let a = 0; a < CW; a++) { const x = a * 2 + X0, z = b * 2 + Z0, q = b * CW + a; cY[q] = HN(x, z); cRa[q] = riverD(x, z); cRb[q] = riverD(x - DX, z); } }
+  const cs = (A, x, z) => { const fx = (x - X0) / 2, fz = (z - Z0) / 2, a = Math.min(CW - 2, fx | 0), b = Math.min(CH - 2, fz | 0), u = fx - a, v = fz - b, q = b * CW + a; return (A[q] * (1 - u) + A[q + 1] * u) * (1 - v) + (A[q + CW] * (1 - u) + A[q + CW + 1] * u) * v; };
+  for (let j = 0; j < MH; j++) { await yq(); for (let i = 0; i < MW; i++) {
+    const x = i + X0, z = j + Z0, k = j * MW + i, L = x < sepX(z) + DX * .5;
+    let p = 0;
+    if (L) { /* 森の小道（yok と同じ線）・町の二本の通りと広場 */
+      if (x > -40 && x < sepX(z) - 1) p = Math.max(p, sst(1.5, .25, Math.abs(z - (-2 + (x + 34) * .25))));
+      if (Math.hypot(x + 6, z - 6) < 19) { p = Math.max(p, sst(2.6, 1, Math.abs(z - 6)), sst(2.6, 1, Math.abs(x + 5)), sst(6.5, 4.5, Math.hypot(x + 6, z - 6))); }
+    } else if (sd.length) { const d = segD(x, z, sx0 + sR, sz0, sx1 + sR, sz1); if (d < 2.4) urb[k] = Math.max(urb[k], sst(1.9, .9, d)); }
+    if (RG.length) { let dm = 9; for (let r = 0; r < RG.length; r += 4) { if (Math.abs(x - RG[r]) > 6 && Math.abs(x - RG[r + 2]) > 6) continue; const dd = segD(x, z, RG[r], RG[r + 1], RG[r + 2], RG[r + 3]); if (dd < dm) dm = dd; } if (dm < 2) p = Math.max(p, sst(1.15, .2, dm) * .92); }
+    pth[k] = p;
+    const y = cs(cY, x, z), rv = cs(L ? cRa : cRb, x, z);
+    wet[k] = Math.max(sst(4.5, 1.2, rv), sst(SEA + 2.2, SEA + 1.1, y) * .6, sst(10, 4, Math.hypot((x + 22) / 1.3, z - 26)));
+    can[k] = Math.min(1, can[k]);
+  } }
+  const d = new Uint8Array(N * 4); for (let k = 0; k < N; k++) { d[k * 4] = can[k] * 255; d[k * 4 + 1] = pth[k] * 255; d[k * 4 + 2] = urb[k] * 255; d[k * 4 + 3] = wet[k] * 255; }
+  const tx = new THREE.DataTexture(d, MW, MH); tx.magFilter = tx.minFilter = THREE.LinearFilter; tx.needsUpdate = true;
+  const at = (A, x, z) => { const fx = clamp(x - X0, 0, MW - 1.001), fz = clamp(z - Z0, 0, MH - 1.001), i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j, k = j * MW + i;
+    return (A[k] * (1 - u) + A[k + 1] * u) * (1 - v) + (A[k + MW] * (1 - u) + A[k + MW + 1] * u) * v; };
+  return { tx, can: (x, z) => at(can, x, z), path: (x, z) => at(pth, x, z), urb: (x, z) => at(urb, x, z), wet: (x, z) => at(wet, x, z) };
+}
+
+/* ---- 配列のテクスチャ（帯の写真を層に分ける） */
+async function arrayTex(url, layers, srgb) {
+  const img = new Image(); img.src = url; await img.decode();
+  const W = img.width, H = img.height / layers, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d", { willReadFrequently: true });
+  /* 一度に読むと長く止まるので、層ごとに分けて読む */
+  const data = new Uint8Array(W * img.height * 4); for (let l = 0; l < layers; l++) { g.clearRect(0, 0, W, H); g.drawImage(img, 0, l * H, W, H, 0, 0, W, H); data.set(g.getImageData(0, 0, W, H).data, l * W * H * 4); await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); }
+  const t = new THREE.DataArrayTexture(data, W, H, layers); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4;
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t;
+}
+
+/* ---- 地面の材質：両島に。島の色（頂点の色）は少しだけ残し、写真の色ときめ・凹凸・粗さで描く */
+let _pT = null; /* 地面の写真は早めに読みはじめる（起動を軽く 2026-12-01） */
+export function prefetchTerr(T58) { return _pT || (_pT = Promise.all([arrayTex(T58 + "g_col.webp?v=1", 9, true), arrayTex(T58 + "g_nr.webp?v=1", 9, false)])); }
+export async function applyTerrain(Q, M, T58) {
+  const { TERR, SEA, MOB, sepX, DX } = Q; if (!TERR) return;
+  const [gCol, gNr] = await prefetchTerr(T58);
+  const P = TERR.geometry.attributes.position, uk = new Float32Array(P.count);
+  for (let i = 0; i < P.count; i++) uk[i] = clamp((P.getX(i) - sepX(P.getZ(i)) - DX * .5) / 6, 0, 1);
+  TERR.geometry.setAttribute("aUtsu", new THREE.BufferAttribute(uk, 1));
+  /* 2026-11-30 町の舗装＝CC0 の写真（Poly Haven asphalt_04・concrete_pavers_02 ＝ x/02/tex。台帳 M-1015） */
+  const T02 = T58.replace(/\/x\/58\/tex\/$/, "/x/02/tex/"), LD = new THREE.TextureLoader(), lt = (u, srgb) => { const t = LD.load(T02 + u); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+  const tAs = lt("city_asphalt.webp", true), tAsN = lt("city_asphalt_n.webp"), tPv = (() => { const t = LD.load(T58 + "pbr_cobble_512.webp"); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.colorSpace = THREE.SRGBColorSpace; return t; })(); /* 辻＝石畳（Poly Haven cobblestone_floor_08・CC0・台帳 M-1100） */
+  const GU = { tAs: { value: tAs }, tAsN: { value: tAsN }, tPv: { value: tPv }, gCol: { value: gCol }, gNr: { value: gNr }, gMask: { value: M.tx }, uSea: { value: SEA }, uSd: { value: new THREE.Vector4(27 + (27 > sepX(-14) ? DX : 0), -14, 35 + (27 > sepX(-14) ? DX : 0), -12) }, uM0: { value: new THREE.Vector4(X0, Z0, MW, MH) } };
+  const mt = TERR.material, pre = mt.clone(); pre.onBeforeCompile = mt.onBeforeCompile; pre.customProgramCacheKey = mt.customProgramCacheKey; TERR.material = pre; /* 組み立てがすむまで前の材質で見せる */
+  mt.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, GU);
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aUtsu; varying float vUtsu; varying vec3 vGW; varying vec3 vGN;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvUtsu = aUtsu; vGW = (modelMatrix * vec4(position,1.)).xyz; vGN = normalize(mat3(modelMatrix) * normal);");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
+precision highp sampler2DArray;
+uniform sampler2DArray gCol, gNr; uniform sampler2D gMask, tAs, tAsN, tPv; float rdN_ = 0.; vec2 rdNv_ = vec2(0.); uniform float uSea; uniform vec4 uSd; uniform vec4 uM0; varying float vUtsu; varying vec3 vGW; varying vec3 vGN;
+float h_(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vn_(vec2 p){ vec2 i = floor(p), f = fract(p), u = f*f*(3.-2.*f); return mix(mix(h_(i), h_(i+vec2(1,0)), u.x), mix(h_(i+vec2(0,1)), h_(i+vec2(1,1)), u.x), u.y); }
+float fb_(vec2 p){ return vn_(p)*.6 + vn_(p*2.1+vec2(5,3))*.3 + vn_(p*4.3+vec2(1,9))*.1; }
+vec3 gA_ = vec3(0.); vec3 gN_ = vec3(0.); float gR_ = .9; float gNf_ = 1.;
+/* 層を重ねる：写真の明るさで境目を少し噛ませる（高い所が先に出る） */
+void lay_(float L, float sc, vec2 q, float w){ if (w < .004) return; vec2 u = q / sc; vec3 c = texture(gCol, vec3(u, L)).rgb; if (L == 3.) c *= vec3(.66, .62, .55); if (L == 6.) c *= vec3(.95, .9, .8); vec3 n = gNf_ > .01 ? texture(gNr, vec3(u, L)).rgb : vec3(.5, .5, .88); /* 遠くは凹凸の読みを省く */
+  float hh = dot(c, vec3(.3,.59,.11)); float k = clamp((w - .5) * 2.2 + .5 + (hh - .35) * .9 * (1. - abs(w*2.-1.)), 0., 1.);
+  gA_ = mix(gA_, c, k); gN_ = mix(gN_, vec3(n.xy * 2. - 1., 0.), k); gR_ = mix(gR_, n.z, k); }`)
+      .replace("#include <map_fragment>", `#ifdef USE_MAP
+  vec4 sampledDiffuseColor = texture2D( map, vMapUv ); diffuseColor *= mix(sampledDiffuseColor, vec4(1.), 1.);
+#endif
+{
+  vec2 q = vGW.xz; vec4 mk = texture2D(gMask, (q - uM0.xy + .5) / uM0.zw);
+  float n1 = fb_(q * .23), n2 = fb_(q * .9 + 17.), n3 = fb_(q * .06 + 3.);
+  float can = smoothstep(.18, .62, mk.r + (n1 - .5) * .45), pth = mk.g, urb = mk.b, wet = mk.a;
+  float sl = 1. - vGN.y;
+  float dC_ = length(cameraPosition - vGW), nf_ = 1. - smoothstep(55., 105., dC_); /* 遠くは細かな層を省く（霞の中で見えない） */
+  gNf_ = 1. - smoothstep(45., 95., dC_);
+  /* 地：日なたの草（二種の草の写真を大きなゆらぎで入れかえ、回した UV で繰り返しを消す） */
+  vec2 qr = mat2(.8, -.6, .6, .8) * q;
+  lay_(0., 2.6, q, 1.); lay_(8., 4.2, qr, smoothstep(.4, .7, n3));
+  { vec3 c2 = texture(gCol, vec3(qr / 9.5, 0.)).rgb; gA_ = mix(gA_, gA_ * (c2 / max(dot(c2, vec3(.33)), .05)) * .33 * 1.2 + gA_ * .6, .35); }
+  /* 日なたの裸地のつぎ（草の切れ目） */
+  lay_(2., 2.5, qr, smoothstep(.74, .86, n2) * (1. - can) * .9 * nf_);
+  /* 木の下＝落ち葉、湿って暗い所に苔まじりの林床、ところどころ土 */
+  lay_(1., 2.3, q, can);
+  lay_(5., 3., qr, can * smoothstep(.5, .72, n2 * .7 + wet * .45 + (n1 - .5) * .3));
+  lay_(2., 2.5, q, can * smoothstep(.72, .84, n1) * .8 * nf_);
+  /* 道：縁は草が薄くなり（土の地がのぞく）、真ん中は踏まれた土。ところどころ砂利 */
+  float trod_ = 0.; float pe = smoothstep(.08, .5, pth + (n2 - .5) * .35), pc = smoothstep(.45, .8, pth + (n1 - .5) * .3);
+  lay_(2., 2.4, q, pe * .55 + pc * .5);
+  lay_(3., 1.7, q, pc * smoothstep(.4, .95, n2) * .55 * nf_ * (1. - can));   /* 2026-11-30 r18：砂利のかたまりが灰色の染みに見えた＝縁をなだらかに・薄く */
+  /* 林の中の道＝踏まれた土に落ち葉と苔が寄る（2026-11-30 r13：明るい板に見えた） */
+  lay_(1., 2.1, qr, pe * can * smoothstep(.3, .7, n1 + (n2 - .5) * .5) * .85);
+  lay_(5., 2.8, q, pe * can * smoothstep(.55, .8, n2) * .6);
+  trod_ = pc * .45 + pe * .2;
+  /* 町の路地・参道＝砂利と締まった土（幻島は路地が多い） */
+  float ub = smoothstep(.1, .6, urb + (n2 - .5) * .3);
+  lay_(2., 2.4, qr, ub * (1. - smoothstep(.6, .9, n1)) * .9);
+  lay_(3., 1.6, q, ub * smoothstep(.35, .6, urb + (n1 - .5) * .4));
+  /* 水の近く＝泥、浜＝砂 */
+  lay_(4., 2.6, q, smoothstep(.35, .8, wet + (n1 - .5) * .35) * (1. - smoothstep(uSea + 1.2, uSea + .7, vGW.y)));
+  lay_(6., 2.2, q, smoothstep(uSea + 1.15, uSea + .55, vGW.y + (n2 - .5) * .25));
+  /* 12-01 r25 P2：水際が一直線に見えた＝波が寄せた跡の濡れた帯を、ゆらぐ縁で（暗く・少し艶） */
+  { float wv = (n1 - .5) * .32 + sin(vGW.x * .7 + n2 * 5.) * .07 + sin(vGW.z * 1.3 + n1 * 3.) * .05;
+    float wb = smoothstep(uSea + .55 + wv, uSea + .18 + wv, vGW.y) * (1. - smoothstep(.15, .3, sl)); gA_ *= 1. - .32 * wb;
+    float ln = smoothstep(.06, 0., abs(vGW.y - (uSea + .5 + wv))) * (1. - smoothstep(.15, .3, sl)) * smoothstep(.45, .7, n2); gA_ = mix(gA_, gA_ * .8 + .08, ln * .5); }
+  /* 斜面＝崩れた土、急な所＝岩 */
+  lay_(2., 2.5, qr, smoothstep(.1, .2, sl + (n1 - .5) * .1) * .8);
+  lay_(7., 3., q, smoothstep(.17, .3, sl + (n2 - .5) * .08));
+  /* 2026-11-30 道の写実（実物の踏み分け道・砂利道の写真と見比べ）：細かな砂利の粒の明暗・縁の湿り・轍の筋 */
+  { float gr = fb_(q * 14.) , gr2 = fb_(q * 31. + 5.); float onP = max(pc, ub * .8) * nf_;
+    gA_ *= 1. + onP * ((gr - .5) * .35 + smoothstep(.72, .9, gr2) * .35 - smoothstep(.1, .28, gr2) * .25);
+    gA_ *= 1. - .18 * pe * (1. - pc) * smoothstep(.4, .7, n1);
+    float rut = pc * (1. - can) * smoothstep(.45, .5, abs(fract(fb_(q * .5) * 3.) - .5)) * .12 * nf_; gA_ *= 1. - rut; }
+  /* 実の明るさ（線形の反射率）にそろえる：土 .15〜.25・林床 .1〜.18。明るすぎる写真の層を抑える */
+  { float Lm = dot(gA_, vec3(.2126,.7152,.0722)); float cap = mix(.24, .2, can) * (1. - trod_ * .25) * (1. - .3 * ub); if (Lm > cap) gA_ *= cap / Lm; }
+  /* 2026-11-30 町の通り＝舗装（実物の写真と見比べ：古いアスファルトの反射率 約 .10〜.12・縁石のコンクリート 約 .3・
+     側溝の蓋は濡れて暗い・白線は擦れて .45 ほど・マンホールの鉄蓋 約 .07）。二本の通り（z=6・x=-5）の幅 約 5.4 m（r24 で広げた） */
+  if (vUtsu < .5 && length(q - vec2(-6., 6.)) < 19.5) {
+    float dA = abs(q.y - 6.), dB = abs(q.x + 5.), dR = min(dA, dB), al = dA < dB ? q.x : q.y; /* al＝通りにそった距離 */
+    float fade = 1. - smoothstep(14.5, 17.5, length(q - vec2(-6., 6.)) + (fb_(q * 1.7) - .5) * 2.4); /* 舗装の終わり：欠けた縁がほどけて土の道へ（r20） */
+    float pz = 1. - smoothstep(6.2, 6.6, length(q - vec2(-6., 6.)) + (fb_(q * 1.3) - .5) * .5);                       /* 辻の広場＝敷石 */
+    vec2 ua = q / 3.2; vec3 asp = texture2D(tAs, ua).rgb; asp *= .11 / max(dot(asp, vec3(.2126,.7152,.0722)), .02);
+    asp *= .9 + .22 * fb_(q * .35) - .1 * smoothstep(.6, .8, fb_(q * 1.3 + 4.));            /* 継ぎはぎ・油じみ・日に焼けたむら */
+    asp *= 1. + .12 * smoothstep(.55, .25, abs(dR - 1.35)) * fb_(vec2(al * .7, 3.));            /* 轍＝タイヤの通る筋が少し明るく磨かれる */
+    { float pt = step(.62, fb_(q * .18 + 11.)); asp *= mix(1., .72, pt);                                  /* 掘り返しの継ぎはぎ（新しい舗装は暗い） */
+      float pe2 = abs(fb_(q * .18 + 11.) - .62); asp *= 1. - .35 * smoothstep(.012, 0., pe2);            /* 継ぎはぎの縁のシール */
+      float ck = abs(fb_(q * 1.1 + 2.) - .5); asp *= 1. - .45 * smoothstep(.018, 0., ck) * step(.45, fb_(q * .4)); /* ひび割れ */
+      float jt = abs(fract(al / 12.) - .5); asp *= 1. - .25 * smoothstep(.006, 0., jt - .494) ; }
+    { float wt = smoothstep(.55, .8, fb_(q * .45 + 30.)) * (1. - smoothstep(1., 2.2, dR)); asp *= 1. - .28 * wt;   /* 水の引いた跡（道の中ほど・暗く） */
+      float rz = smoothstep(.45, .1, abs(dR - 1.4)); asp *= 1. - .1 * rz * fb_(q * 3.);                                 /* 轍の凹みにたまる汚れ */
+      asp *= .85 + .3 * fb_(q * 6. + 2.); asp = mix(asp, asp * vec3(1.06, 1., .92), smoothstep(.4, .8, fb_(q * .25 + 8.))); } /* 骨材の粒の明暗・色のむら */
+    float ln = smoothstep(.1, .06, abs(dR - 2.4)) * smoothstep(.25, .55, fb_(vec2(al * 2.2, dR * 9.)) + .2) * step(dR, 2.6); /* 外側線：かすれ */
+    asp = mix(asp, vec3(.43, .43, .41) * (.8 + .3 * fb_(q * 6.)), ln * .85);
+    vec3 cb = vec3(.3, .29, .27) * (.85 + .25 * fb_(q * 5.)); cb *= 1. - .3 * smoothstep(.3, .9, fb_(vec2(al * 3., 7.)));  /* 縁石（汚れ） */
+    float gw = fract(al / .5); vec3 gt = vec3(.12, .118, .11) * (.85 + .2 * fb_(q * 4.)) * (1. - .45 * smoothstep(.04, 0., min(gw, 1. - gw)));  /* 側溝の蓋（50 cm ごとの継ぎ目） */
+    vec3 rd = dR < 2.7 ? asp : dR < 2.85 ? cb : dR < 3.2 ? gt : gA_;
+    float mh = 0.; { float m0 = mod(al + 3., 14.) - 7.; float dm = length(vec2(m0, dR)); if (dm < .32) { mh = 1.; float rgx = fract(dm * 18.); rd = vec3(.075, .07, .065) * (.8 + .4 * step(.5, rgx)) * (1. - .5 * smoothstep(.29, .32, dm)); } }
+    vec3 pv = texture2D(tPv, q / 1.4).rgb; pv *= mix(1., .26 / max(dot(pv, vec3(.2126,.7152,.0722)), .02), .5) * (.9 + .2 * fb_(q * .9)); /* 辻の石畳（r24：写真のきめを残す） */
+    float onR = (1. - smoothstep(3.15, 3.25, dR)) * smoothstep(.35, .65, fade); rd = mix(mix(gA_, vec3(.16, .14, .12) * (.8 + .4 * fb_(q * 9.)), .6), rd, smoothstep(.55, .75, fade)); /* 端は砕けた舗装と砂利 */
+    rd = mix(rd, pv, pz);
+    onR = max(onR, pz);
+    gA_ = mix(gA_, rd, onR);
+    if (dR < 2.7) { rdN_ = onR * (1. - pz); rdNv_ = texture2D(tAsN, ua).xy * 2. - 1. + texture2D(tAsN, ua * 3.7).xy - .5; float sg = (dR - 1.4); rdNv_ += (dA < dB ? vec2(0., sign(q.y - 6.)) : vec2(sign(q.x + 5.), 0.)) * sg * smoothstep(.45, .1, abs(sg)) * .6; }
+    gR_ = mix(gR_, dR < 2.7 ? (mh > 0. ? .75 : .9) : dR < 3.2 ? .8 : gR_, onR);
+  }
+  /* 2026-11-30 参道＝玉砂利（実物：丸い川砂利 1〜3 cm・淡い灰で反射率 約 .3〜.4・人の通る真ん中は粒が沈み土が見える） */
+  if (vUtsu > .5) { vec2 ab = uSd.zw - uSd.xy; float t = clamp(dot(q - uSd.xy, ab) / dot(ab, ab), 0., 1.); float ds = length(q - uSd.xy - ab * t);
+    float w = (1. - smoothstep(1.7, 2.1, ds + (n2 - .5) * .3)) * nf_;
+    if (w > .01) { vec2 g = q * 22.; vec2 gi = floor(g), gf = fract(g); float md = 9., id = 0.;
+      for (int yy = -1; yy <= 1; yy++) for (int xx = -1; xx <= 1; xx++) { vec2 o = vec2(xx, yy); vec2 pp = o + vec2(h_(gi + o), h_(gi + o + 7.)) * .8 + .1; float dd = length(pp - gf); if (dd < md) { md = dd; id = h_(gi + o + 3.); } }
+      float pb = smoothstep(.66, .42, md); vec3 st = vec3(.33, .32, .3) * (.75 + .5 * id) * mix(vec3(1.), vec3(1.04, 1., .93), step(.6, id));
+      vec3 gap = vec3(.15, .13, .11); vec3 tj = mix(gap, st * (.85 + .3 * (1. - md)), pb);
+      float worn = smoothstep(.9, .2, ds) * smoothstep(.45, .75, fb_(q * .8)); tj = mix(tj, gA_ * .9, worn * .55);   /* 真ん中の踏まれた筋 */
+      gA_ = mix(gA_, tj, w); gR_ = mix(gR_, .85, w); } }
+  vec3 vc = diffuseColor.rgb;
+  diffuseColor.rgb = mix(gA_ * 1.05, gA_ * vc / max(dot(vc, vec3(.33)), .05) * .33, .18);
+}`)
+      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = clamp(gR_ * 1.05, .45, 1.);")
+      .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
+{ vec2 gq_ = mix(gN_.xy, rdNv_ * 1.25, rdN_); vec3 nw = normalize(vGN + vec3(gq_.x, 0., -gq_.y) * .85 * gNf_); normal = normalize((viewMatrix * vec4(nw, 0.)).xyz); }`);
+  };
+  mt.needsUpdate = true; mt.userData.warmTex = [gCol, gNr, M.tx];
+  const hideRing = () => { if (Q.S) Q.S.traverse(o => { if (o.name === "ringPath" || o.name === "plaza" || (o.userData.road && o.geometry && (o.geometry.computeBoundingBox(), o.geometry.boundingBox.min.x < sepX(0)))) o.visible = false; /* 夢島の道は地面の材質で描く（舗装の上に土の帯が重なった） */ }); };
+  if (window.__warm) { await window.__warm.swap([[TERR, mt]]); } else TERR.material = mt;
+  hideRing();
+}
+
+/* ---- 野草の絵（種ごと。描き起こし） */
+function weedAtlas() {
+  const CW = 128, CH = 256, c = document.createElement("canvas"); c.width = CW * 8; c.height = CH; const g = c.getContext("2d");
+  const leaf = (x, y, l, w, a, col) => { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = col; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(w, -l * .45, 0, -l); g.quadraticCurveTo(-w, -l * .45, 0, 0); g.fill(); g.strokeStyle = "rgba(220,235,190,.35)"; g.lineWidth = 1; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -l * .92); g.stroke(); g.restore(); };
+  const stem = (x0, y0, x1, y1, w, col = "#5f7f3c") => { g.strokeStyle = col; g.lineWidth = w; g.lineCap = "round"; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo((x0 + x1) / 2 + (R() - .5) * 10, (y0 + y1) / 2, x1, y1); g.stroke(); };
+  const heart = (x, y, s, a, col) => { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = col; g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(-s * 1.1, -s * .3, -s * .7, -s * 1.2, 0, -s * .8); g.bezierCurveTo(s * .7, -s * 1.2, s * 1.1, -s * .3, 0, 0); g.fill(); g.restore(); };
+  const G = ["#4f7232", "#5d8238", "#466a2c", "#6a8f40"], gc = () => G[Math.floor(R() * G.length)];
+  const B = CH; let o;
+  /* 0 オオバコ：根もとから広い葉が立ちあがり（平行な脈）、細い穂（花は目立たない淡い緑白） */
+  o = 0; for (let k = 0; k < 7; k++) leaf(o + 64 + (k - 3) * 6, B, rr(45, 70), rr(14, 20), (k - 3) * .38, gc());
+  for (let k = 0; k < 3; k++) { const x1 = o + 64 + (k - 1) * 18, y1 = B - rr(150, 200); stem(o + 64, B - 10, x1, y1, 2.2); g.fillStyle = "#c9cfa6"; for (let t = 0; t < 22; t++) { g.beginPath(); g.arc(x1 + (R() - .5) * 3, y1 + t * 3.2, 2.2, 0, TAU); g.fill(); } }
+  /* 1 カタバミ：三つのハート形の小葉（先がへこむ）と、黄色い五弁の小さな花 */
+  o = CW; for (let k = 0; k < 6; k++) { const x = o + 20 + R() * 88, y = B - rr(30, 80); stem(x, B, x, y, 1.4); for (let m = 0; m < 3; m++) heart(x, y, 11, m / 3 * TAU + .3, gc()); }
+  for (let k = 0; k < 3; k++) { const x = o + 30 + R() * 70, y = B - rr(80, 110); stem(x, B, x, y, 1.2); g.fillStyle = "#f2d230"; for (let m = 0; m < 5; m++) { const a = m / 5 * TAU; g.beginPath(); g.ellipse(x + Math.cos(a) * 5, y + Math.sin(a) * 5, 5, 3, a, 0, TAU); g.fill(); } }
+  /* 2 シロツメクサ：三つの丸い小葉（淡い V の斑）と、白い球の花（小花が集まる・下の方は茶色く垂れる） */
+  o = CW * 2; for (let k = 0; k < 7; k++) { const x = o + 14 + R() * 100, y = B - rr(25, 75); stem(x, B, x, y, 1.6); for (let m = 0; m < 3; m++) { g.save(); g.translate(x, y); g.rotate(m / 3 * TAU - .5); g.fillStyle = gc(); g.beginPath(); g.ellipse(0, -9, 8, 10, 0, 0, TAU); g.fill(); g.strokeStyle = "rgba(225,235,210,.55)"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-5, -6); g.lineTo(0, -10); g.lineTo(5, -6); g.stroke(); g.restore(); } }
+  for (let k = 0; k < 3; k++) { const x = o + 25 + R() * 78, y = B - rr(110, 150); stem(x, B, x, y, 1.8); for (let t = 0; t < 40; t++) { const a = R() * TAU, r = R() * 13; g.fillStyle = r > 9 && Math.sin(a) > .2 ? "#c8b38a" : "#f4f2ea"; g.beginPath(); g.ellipse(x + Math.cos(a) * r, y + Math.sin(a) * r, 3, 2, a, 0, TAU); g.fill(); } }
+  /* 3 ヒメジョオン：まっすぐな茎が上で枝分かれし、白い細い舌状花に黄色い中心の小さな花がたくさん */
+  o = CW * 3; stem(o + 64, B, o + 62, 60, 3); for (let k = 0; k < 6; k++) leaf(o + 64, B - 30 - k * 22, rr(24, 34), 6, (k % 2 ? 1 : -1) * rr(.6, .9), gc());
+  for (let k = 0; k < 9; k++) { const x = o + 64 + (R() - .5) * 90, y = 18 + R() * 46; stem(o + 62, 66, x, y, 1.2); g.fillStyle = "#fbfaf6"; for (let m = 0; m < 22; m++) { const a = m / 22 * TAU; g.fillRect(x + Math.cos(a) * 3, y + Math.sin(a) * 3, Math.cos(a) * 5 + .8, Math.sin(a) * 5 + .8); } g.fillStyle = "#e8c83a"; g.beginPath(); g.arc(x, y, 3.2, 0, TAU); g.fill(); }
+  /* 4 ススキ（7 月）：長く弓なりの葉（白い中すじ）の株。穂はまだない */
+  o = CW * 4; for (let k = 0; k < 16; k++) { const a = (k - 8) * .09, l = rr(170, 245), x0 = o + 64 + (k - 8) * 1.5, ex = x0 + Math.sin(a) * l * 1.1 + (a > 0 ? 18 : -18), ey = B - l * Math.cos(a);
+    g.strokeStyle = k % 3 ? "#5b7d38" : "#6f8f45"; g.lineWidth = 4; g.beginPath(); g.moveTo(x0, B); g.quadraticCurveTo(x0 + Math.sin(a) * l * .4, B - l * .85, ex, ey + 30); g.stroke();
+    g.strokeStyle = "rgba(235,240,220,.55)"; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, B); g.quadraticCurveTo(x0 + Math.sin(a) * l * .4, B - l * .85, ex, ey + 30); g.stroke(); }
+  /* 5 ドクダミ：ハート形の葉（やや赤みの縁）と、白い四枚の苞に黄色い穂（7 月のはじめで花の終わりごろ） */
+  o = CW * 5; for (let k = 0; k < 8; k++) { const x = o + 18 + R() * 92, y = B - rr(40, 120); stem(x, B, x, y, 2, "#6e5a3c"); heart(x, y + 2, 18, Math.PI + (R() - .5) * .6, k % 2 ? "#3f6a34" : "#47733a"); }
+  for (let k = 0; k < 3; k++) { const x = o + 30 + R() * 70, y = B - rr(130, 160); stem(x, B, x, y, 1.6, "#6e5a3c"); g.fillStyle = "#f6f5ee"; for (let m = 0; m < 4; m++) { const a = m / 4 * TAU + .4; g.beginPath(); g.ellipse(x + Math.cos(a) * 9, y + Math.sin(a) * 9, 9, 5.5, a, 0, TAU); g.fill(); } g.fillStyle = "#e0cf5a"; g.fillRect(x - 2, y - 12, 4, 14); }
+  /* 6 ツユクサ：這う茎に笹形の葉、青い二枚の花びら（下の白い一枚は小さい） */
+  o = CW * 6; for (let k = 0; k < 4; k++) { let x = o + 10 + R() * 30, y = B; for (let s = 0; s < 4; s++) { const nx = x + rr(14, 26), ny = y - rr(18, 34); stem(x, y, nx, ny, 2); leaf(nx, ny, rr(24, 34), 6, rr(.3, 1.1) * (s % 2 ? 1 : -1), gc()); x = nx; y = ny; }
+    g.fillStyle = "#3d63d8"; g.beginPath(); g.ellipse(x - 5, y - 6, 6, 7, -.3, 0, TAU); g.ellipse(x + 5, y - 6, 6, 7, .3, 0, TAU); g.fill(); g.fillStyle = "#e9eef8"; g.beginPath(); g.ellipse(x, y + 3, 3, 2, 0, 0, TAU); g.fill(); g.fillStyle = "#f0d040"; g.fillRect(x - 1, y - 2, 2, 3); }
+  /* 7 エノコログサ：細い葉と、先がうなだれる緑の円柱の穂（毛が立つ） */
+  o = CW * 7; for (let k = 0; k < 6; k++) leaf(o + 64 + (k - 3) * 5, B, rr(60, 100), 5, (k - 2.5) * .25, gc());
+  for (let k = 0; k < 4; k++) { const x0 = o + 50 + k * 9, x1 = x0 + (k - 1.5) * 16, y1 = B - rr(150, 210); stem(x0, B, x1, y1, 1.8); g.save(); g.translate(x1, y1); g.rotate((k - 1.5) * .5 + .4);
+    g.fillStyle = "#8aa356"; g.fillRect(-4, -2, 8, 40); g.strokeStyle = "rgba(200,215,150,.8)"; g.lineWidth = .8; for (let t = 0; t < 40; t++) { const yy = R() * 40, s = R() < .5 ? -1 : 1; g.beginPath(); g.moveTo(s * 3, yy); g.lineTo(s * 8, yy - 3); g.stroke(); } g.restore(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+/* 種ごとの高さ（m）：実物の 7 月の大きさ */
+const SPH = [[.12, .22], [.06, .12], [.1, .2], [.5, .9], [.9, 1.4], [.2, .35], [.18, .3], [.3, .55]];
+
+/* ---- 草・野草・小石・落ち葉を、まばらに群れで置く */
+export async function scatter(Q, M, C) {
+  const { HN, SEA, MOB, cam } = Q, { group, slice, okL, okR, T02 } = C, okT = C.okT || okR;
+  const K = MOB ? .45 : 1, CELL = 24, chunks = new Map(), m4 = new THREE.Matrix4(), quat = new THREE.Quaternion(), eul = new THREE.Euler(), col = new THREE.Color();
+  const bucket = (kind, x, z) => { const k = kind + ":" + Math.floor(x / CELL) + "," + Math.floor(z / CELL); let b = chunks.get(k); if (!b) chunks.set(k, b = { kind, cx: (Math.floor(x / CELL) + .5) * CELL, cz: (Math.floor(z / CELL) + .5) * CELL, list: [] }); return b.list; };
+  const pave = (x, z) => x < Q.sepX(z) && Math.hypot(x + 6, z - 6) < 16 && Math.min(Math.abs(z - 6), Math.abs(x + 5)) < 3.35; /* 舗装の通り（石も草も置かない） */
+  const ok = (x, z, pad) => !pave(x, z) && (okL(x, z) || okR(x, z, pad));
+  /* 野草：場所ごとの種の候補（重み） */
+  const pick = (x, z) => { const c = M.can(x, z), p = M.path(x, z), u = M.urb(x, z), w = M.wet(x, z), n = fb(x * .15 + 40, z * .15), sl = Math.abs(HN(x + .5, z) - HN(x - .5, z)) + Math.abs(HN(x, z + .5) - HN(x, z - .5));
+    if (p > .8 || u > .85) return -1; /* 道の真ん中・路地の真ん中は踏まれて生えない */
+    const W = [0, 0, 0, 0, 0, 0, 0, 0];
+    const edge = Math.max(sst(.1, .45, p) * (1 - sst(.6, .8, p)), sst(.15, .5, u) * (1 - sst(.7, .85, u)));
+    W[0] += edge * 3 + u * .8; W[1] += edge * 1.6 + u * 1.2; W[7] += edge * 1.6 + u * .6 * (1 - c);
+    const sun = 1 - c; W[2] += sun * (1 - w) * (n > .5 ? 2.2 : .3); W[3] += sun * .7 + u * .3; W[4] += sun * (sl > .5 ? 1.6 : .35) * (1 - u); W[7] += sun * .4;
+    W[5] += c * (.6 + w * 1.6) + w * .5; W[6] += w * 2.2 * (1 - c * .5);
+    let s = 0; for (const v of W) s += v; if (s < .05) return -1; let r = R() * s; for (let i = 0; i < 8; i++) { r -= W[i]; if (r <= 0) return i; } return 7; };
+  /* 群れ：場所を選び、同じ種を数株〜十数株かためる。ゆらぎの低い所には置かない（まばらに） */
+  const nPatch = Math.round(1500 * K);   /* 2026-11-30 群れを減らし、地の草（下の一枚ずつの葉）を主に */
+  for (let t = 0, made = 0; t < nPatch * 4 && made < nPatch; t++) {
+    const x = rr(-62, 92), z = rr(-46, 46); if (!ok(x, z, .4) || HN(x, z) < SEA + 1.1) continue; if (fb(x * .11, z * .11) < .42 && M.path(x, z) < .1 && M.urb(x, z) < .1) continue;
+    const sp = pick(x, z); if (sp < 0) continue; made++;
+    const nn = sp === 4 ? 1 : sp === 3 ? Math.floor(rr(1, 4)) : Math.floor(rr(3, sp === 2 || sp === 1 ? 12 : 7)), rad = sp === 2 ? 1.1 : sp === 4 ? 0 : .6, L = bucket("w", x, z);
+    for (let j = 0; j < nn; j++) { const a = R() * TAU, d = Math.sqrt(R()) * rad, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d; if (!ok(px, pz, .3) || M.path(px, pz) > .8) continue;
+      L.push([px, HN(px, pz) - .02, pz, sp, rr(...SPH[sp]) * (M.path(px, pz) > .3 ? .7 : 1)]); }
+    if (t % 500 === 0) await slice();
+  }
+  /* 路地・参道・小道の縁の雑草（7 月は縁にびっしり出る：オオバコ・カタバミ・エノコログサ・シロツメクサ）（2026-11-30 r13） */
+  for (let t = 0, made = 0, NE = Math.round(1800 * K); t < NE * 8 && made < NE; t++) {
+    const x = rr(-62, 92), z = rr(-46, 46); if (!ok(x, z, .3) || HN(x, z) < SEA + 1.1) continue;
+    const p = M.path(x, z), u = M.urb(x, z), e = Math.max(sst(.08, .35, p) * (1 - sst(.55, .75, p)), sst(.1, .35, u) * (1 - sst(.55, .75, u)));
+    if (R() > e) continue; made++; const sp = [0, 0, 1, 7, 2, 1][Math.floor(R() * 6)], L = bucket("w", x, z), nn = Math.floor(rr(2, 6));
+    for (let j = 0; j < nn; j++) { const px = x + rr(-.35, .35), pz = z + rr(-.35, .35); if (!ok(px, pz, .2)) continue; L.push([px, HN(px, pz) - .02, pz, sp, rr(...SPH[sp]) * .85]); }
+    if (t % 800 === 0) await slice();
+  }
+  /* 現の島（町）：塀ぎわ・家の裏・空き地に雑草の群れを足す（r14：町の地面が平たく、植物が少ない） */
+  for (let t = 0, made = 0, NT = Math.round(1500 * K); t < NT * 6 && made < NT; t++) {
+    const x = rr(38, 92), z = rr(-40, 40); if (!okT(x, z, .3) || HN(x, z) < SEA + 1.1) continue;
+    const u = M.urb(x, z), p = M.path(x, z); if (p > .75 || u > .8) continue; if (fb(x * .2 + 9, z * .2) < .35) continue; made++;
+    const sp = [0, 0, 1, 1, 2, 2, 7, 7, 3, 5, 6][Math.floor(R() * 11)], L = bucket("w", x, z), nn = Math.floor(rr(3, 9)), rad = sp === 2 ? .9 : .5;
+    for (let j = 0; j < nn; j++) { const a = R() * TAU, d = Math.sqrt(R()) * rad, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d; if (!okT(px, pz, .2)) continue; L.push([px, HN(px, pz) - .02, pz, sp, rr(...SPH[sp]) * (u > .3 ? .8 : 1)]); }
+    if (t % 600 === 0) await slice();
+  }
+  /* 地の草（2026-11-30 本人「sight の草と同じ雰囲気に」）：x/02 makeGrass と同じ作り＝一枚ずつ曲がる細い葉・根もとが濃い・色のむら・風。
+     群れでなく、なだらかな濃淡（ノイズ）で密な所と疎な所を作り、道・林の奥・路地へ向かって薄れて地面になじむ */
+  for (let t = 0, n = 0, N = MOB ? 30000 : 44000; t < N * 10 && n < N; t++) {
+    const x = rr(-62, 92), z = rr(-46, 46); if (!(ok(x, z, .2) || okT(x, z, .2)) || HN(x, z) < SEA + 1.0) continue;
+    const d = (.25 + .75 * sst(.3, .7, fb(x * .09 + 21, z * .09 - 7))) * (1 - sst(.2, .7, M.path(x, z))) * (1 - sst(.15, .7, M.urb(x, z))) * (1 - .75 * sst(.4, .9, M.can(x, z)));
+    let ed = 0; for (const [ox, oz] of [[1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2], [.85, .85], [-.85, -.85]]) ed += (ok(x + ox, z + oz, .2) || okT(x + ox, z + oz, .2)) ? 1 : 0;   /* 縁へ向かって薄れる（帯の縁をぼかす） */
+    if (R() > d * (.15 + .85 * ed / 6)) continue; n++; bucket("g", x, z).push([x, HN(x, z) - .03, z, d]);
+    if (t % 4000 === 0) await slice(); }
+  /* 小石：道・路地・川辺・斜面の下に */
+  for (let t = 0, n = 0, N = Math.round(5200 * K); t < N * 5 && n < N; t++) { const x = rr(-62, 92), z = rr(-46, 46); if (!ok(x, z, .2)) continue;
+    const w = M.path(x, z) * .9 + M.urb(x, z) * .7 + M.wet(x, z) * .8 + .04; if (R() > w) continue; n++; bucket("p", x, z).push([x, HN(x, z), z, rr(.025, .09) * (R() < .1 ? 2 : 1)]); }
+  await slice();
+  /* 落ち葉：木の下ほど多く（前の秋の茶色い葉＋少し青い葉）。道の真ん中はまばら */
+  for (let t = 0, n = 0, N = Math.round(15000 * K); t < N * 4 && n < N; t++) { const x = rr(-62, 92), z = rr(-46, 46); const c = M.can(x, z); if (R() > c * (1 - M.path(x, z) * .7) + .01 || !ok(x, z, .2)) continue; n++; bucket("l", x, z).push([x, HN(x, z) + .012, z]); }
+  await slice();
+
+  /* 材と形 */
+  const wt = weedAtlas();
+  const wGeo = (() => { const gs = []; for (const a of [0, Math.PI / 2]) { const g = new THREE.PlaneGeometry(1, 1); g.translate(0, .5, 0); g.rotateY(a); gs.push(g); } const g = mergeGeometries(gs); return g; })();
+  const wM = new THREE.MeshStandardMaterial({ map: wt, alphaTest: .45, side: THREE.DoubleSide, roughness: .85 });
+  wM.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aSp;").replace("#include <uv_vertex>", "#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv = vec2((uv.x + aSp) / 8., uv.y);\n#endif"); };
+  const lt = new THREE.TextureLoader().load(T02 + "leaf_one.webp"); lt.colorSpace = THREE.SRGBColorSpace;
+  const lGeo = new THREE.PlaneGeometry(.07, .1); lGeo.rotateX(-Math.PI / 2);
+  const lM = new THREE.MeshStandardMaterial({ map: lt, alphaTest: .5, side: THREE.DoubleSide, roughness: .9 });
+  const pGeo = rockGeo(9.3, 1), pM = new THREE.MeshStandardMaterial({ color: 0x9c968c, roughness: .85 });
+  const gGeo = (() => { const bl = new THREE.PlaneGeometry(.017, .3, 1, 3); bl.translate(0, .15, 0); const p = bl.attributes.position, c = [];
+    for (let i = 0; i < p.count; i++) { const t = p.getY(i) / .3; if (t > .99) p.setX(i, 0); p.setZ(i, .07 * t * t); const v = .42 + .68 * t; c.push(v, v, v); }
+    bl.setAttribute("color", new THREE.Float32BufferAttribute(c, 3)); bl.computeVertexNormals(); const g2 = bl.clone(); g2.rotateY(2.1); g2.scale(.85, .8, .85); const g3 = bl.clone(); g3.rotateY(-1.9); g3.scale(1, 1.15, 1); return mergeGeometries([bl, g2]); })();
+  const gM = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: .9 });
+  gM.onBeforeCompile = sh => { sh.uniforms.uT = { value: 0 }; gM.userData.sh = sh; sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform float uT;").replace("#include <begin_vertex>", `#include <begin_vertex>
+{ vec4 w0 = instanceMatrix * vec4(0.,0.,0.,1.); float k = position.y * position.y * 4.; transformed.x += sin(uT * 1.7 + w0.x * .6 + w0.z * .3) * .035 * k; transformed.z += sin(uT * 1.3 + w0.z * .5) * .025 * k; }`); };
+  (function wind() { requestAnimationFrame(wind); if (gM.userData.sh) gM.userData.sh.uniforms.uT.value = performance.now() / 1000; })();
+  const all = [];
+  let cnt = { w: 0, p: 0, l: 0, g: 0 };
+  /* 2026-11-30 今の視点の近くの区画から先に作って置く（歩きにすぐ入っても足もとに草がある） */
+  const cp = cam.position, order = [...chunks.values()].sort((a, b) => Math.hypot(a.cx - cp.x, a.cz - cp.z) - Math.hypot(b.cx - cp.x, b.cz - cp.z)); let nb = 0;
+  for (const b of order) { if (++nb % 6 === 0) await slice(); const L = b.list; if (!L.length) continue; let im;
+    if (b.kind === "g") { im = new THREE.InstancedMesh(gGeo, gM, L.length);
+      L.forEach(([x, y, z, d], i) => { eul.set(rr(-.2, .2), R() * TAU, rr(-.2, .2)); quat.setFromEuler(eul); const sc = (.6 + R() * .8) * (.7 + .5 * d); m4.compose(new V3(x, y, z), quat, new V3(sc, sc * rr(.8, 1.4), sc)); im.setMatrixAt(i, m4);
+        const dry = R() < .12; dry ? col.setHSL(.13 + R() * .04, .35, .34 + R() * .1) : col.setHSL(.2 + R() * .08, .38 + R() * .16, .24 + R() * .12 + d * .04); im.setColorAt(i, col); }); }
+    else if (b.kind === "w") { im = new THREE.InstancedMesh(wGeo.clone(), wM, L.length); const sp = new Float32Array(L.length);
+      L.forEach(([x, y, z, s, h], i) => { const ws = s === 4 ? h * .9 : s === 3 ? h * .55 : h * .9; eul.set(rr(-.08, .08), R() * TAU, rr(-.08, .08)); quat.setFromEuler(eul); m4.compose(new V3(x, y, z), quat, new V3(ws, h, ws)); im.setMatrixAt(i, m4); sp[i] = s; im.setColorAt(i, col.setRGB(rr(.82, 1), rr(.85, 1), rr(.8, .95))); });
+      im.geometry.setAttribute("aSp", new THREE.InstancedBufferAttribute(sp, 1)); }
+    else if (b.kind === "p") { im = new THREE.InstancedMesh(pGeo, pM, L.length); L.forEach(([x, y, z, s], i) => { eul.set(R() * 3, R() * 3, R() * 3); quat.setFromEuler(eul); m4.compose(new V3(x, y - s * .35, z), quat, new V3(s, s * .6, s * .85)); im.setMatrixAt(i, m4); const l = rr(.55, 1.05); im.setColorAt(i, col.setRGB(l, l * .97, l * .92)); }); }
+    else { im = new THREE.InstancedMesh(lGeo, lM, L.length); L.forEach(([x, y, z], i) => { eul.set(rr(-.15, .15), R() * TAU, rr(-.15, .15)); quat.setFromEuler(eul); const s = rr(.7, 1.5); m4.compose(new V3(x, y, z), quat, new V3(s, 1, s)); im.setMatrixAt(i, m4);
+      const u = R(); im.setColorAt(i, u < .12 ? col.setRGB(.55, .7, .4) : col.setRGB(rr(.62, .85), rr(.42, .55), rr(.24, .32))); }); }
+    cnt[b.kind] += L.length; im.raycast = () => {}; im.receiveShadow = b.kind !== "w"; im.computeBoundingSphere(); im.userData.c = [b.cx, b.cz]; im.userData.g = b.kind === "g"; group.add(im); all.push(im); }
+  /* 近くの区画だけ描く（スマホは近く） */
+  const FAR = MOB ? 34 : 48; /* 2026-11-30 PC は 62→48 m（遠くの草の点は霞で見えない） */
+  (function tick() { requestAnimationFrame(tick); const px = cam.position.x, pz = cam.position.z, hi = cam.position.y > 45; for (const im of all) im.visible = !hi && Math.hypot(im.userData.c[0] - px, im.userData.c[1] - pz) < (im.userData.g ? (MOB ? 14 : 20) : FAR) + CELL * .7; })();
+  return cnt;
+}

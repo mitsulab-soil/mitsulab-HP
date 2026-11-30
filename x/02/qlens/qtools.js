@@ -187,7 +187,10 @@
     var q = (new URLSearchParams(location.search)).get('lens') || '';
     var M6q = q.replace(/^m-/, ''); if (['carve','oldmap','civil','kigo','koyomi','role'].indexOf(M6q) >= 0) { g.__qframeSub = M6q; q = 'meaning'; } if (q === 'frame' || q === 'm-frame') q = 'meaning';
     var it = ALL.filter(function (x) { return x.id === q || x.lens === q || 'm-' + x.id === q || (q === 'touch-ground' && x.id === 'touch'); })[0];
-    var n = 0; (function w() { var u = g.__um; if (!u || !u.renderer || !u.camera || !g.__muBoot) { if (n++ < 400) setTimeout(w, 100); return; } if (it) pick(it); openDial(false); if (innerWidth < 768 && u.me && u.me.pitch > -.2) u.me.pitch = -.24; })();   /* スマホは目線を少し下げ、碧が帯と札の上に見えるように */   // 帯は出したまま（2026-11-28 本人）
+    /* 2026-11-30 起動 2 秒：?lens= の道具の部品は、森が組み上がるのを待たずに先に読みはじめる（森と並べて読む） */
+    if (it) { try { QLens.preload(it.lens).catch(function () { }); } catch (e) { }
+      if (it.lens === 'm-frame') ['m/mcam.js?v=3', 'm/' + (g.__qframeSub || 'carve') + '.js?v=4'].forEach(function (p) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = new URL(o.base + p, document.baseURI).href; document.head.appendChild(l); }); }
+    var n = 0; (function w() { var u = g.__um; if (!u || !u.renderer || !u.camera || !g.__muBoot) { if (n++ < 1300) setTimeout(w, 30); return; } if (it) pick(it); openDial(false); if (innerWidth < 768 && u.me && u.me.pitch > -.2) u.me.pitch = -.24; })();   /* スマホは目線を少し下げ、碧が帯と札の上に見えるように */   // 帯は出したまま（2026-11-28 本人）
   }
   g.QTools = { mount: mount, groups: GROUPS, open: function () { openDial(true); }, close: function () { closeDial(); }, pick: function (id) { var M6 = ['carve','oldmap','civil','kigo','koyomi','role']; if (M6.indexOf(id) >= 0) { g.__qframeSub = id; id = 'meaning'; } if (id === 'frame') id = 'meaning'; pick(ALL.filter(function (x) { return x.id === id; })[0] || null); }, current: function () { return cur && cur.id; } };
 })(window);
