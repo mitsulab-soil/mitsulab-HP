@@ -172,18 +172,22 @@ function findMapAoi() {
 }
 function showMapAoi(on) { const m = findMapAoi(); if (m) m.forEach(o => o.visible = on); }
 function stepAoi(dt, t, fx, fz) {
-  const rx = Math.cos(W.yaw), rz = -Math.sin(W.yaw), nar = innerWidth / innerHeight < .8, sr = nar ? .7 : 1.1, sf = nar ? 3.6 : 2.8, tx = W.x + rx * sr + fx * sf, tz = W.z + rz * sr + fz * sf;   /* スマホは画角がせまいので、少し前・内側を歩く */
+  const rx = Math.cos(W.yaw), rz = -Math.sin(W.yaw), nar = innerWidth / innerHeight < .8, sr = nar ? .45 : 1.1, sf = nar ? 4.2 : 2.8; let tx = W.x + rx * sr + fx * sf, tz = W.z + rz * sr + fz * sf;   /* スマホは画角がせまいので、少し前・内側を歩く */
   showMapAoi(false);
   if (AV) {
     AVroot.visible = W.on && !W.crossing;
-    const p = AV.pos, d = Math.hypot(tx - p.x, tz - p.z);
-    if (W.crossing || d > 9) { AVroot.position.y = groundY(tx, tz); AV.teleport(tx, tz, Math.atan2(fx, fz)); }
-    else if (d > .45) AV.walkTo(new THREE.Vector3(tx, 0, tz));
-    else { AV.walkTo(null); AV.faceTo(Math.atan2(fx, fz)); }
+    const p = AV.pos; ({ x: tx, z: tz } = pushOut(tx, tz, .3)); const d = Math.hypot(tx - p.x, tz - p.z);
+    if (W.crossing || d > 9) { AVroot.position.y = groundY(tx, tz); AV.teleport(tx, tz, Math.atan2(fx, fz)); W.av = null; }
+    else { /* 歩く人と同じ速さで横を歩く（自分で位置を決めて drive。遅れたら少しだけ速く、近ければゆるめる） */
+      const v = W.av || (W.av = { s: 0 }), want = d < .08 ? 0 : Math.min(SPEED * 1.25, d * 3.2), mv = W.dest || W.crossing || Object.values(W.keys).some(Boolean);
+      v.s += (want - v.s) * Math.min(1, dt * (mv ? 6 : 3));
+      if (v.s > .02 && d > .02) { const st = Math.min(d, v.s * dt); let nx = p.x + (tx - p.x) / d * st, nz = p.z + (tz - p.z) / d * st; ({ x: nx, z: nz } = pushOut(nx, nz, .3)); if (!walkable(nx, nz)) { nx = p.x; nz = p.z } AV.drive(nx, nz); }
+      else { AV.drive(p.x, p.z); AV.faceTo(Math.atan2(fx, fz)); }
+    }
     AV.pos.y = AVroot.position.y = groundY(AV.pos.x, AV.pos.z); AV.update(dt, cam);
   } else {
     aoi.visible = W.on && !W.crossing;
-    aoi.position.x += (tx - aoi.position.x) * Math.min(1, dt * 3); aoi.position.z += (tz - aoi.position.z) * Math.min(1, dt * 3);
+    ({ x: tx, z: tz } = pushOut(tx, tz, .3)); aoi.position.x += (tx - aoi.position.x) * Math.min(1, dt * 5); aoi.position.z += (tz - aoi.position.z) * Math.min(1, dt * 5);
     aoi.position.y = groundY(aoi.position.x, aoi.position.z) + (W.dest && !RM ? Math.abs(Math.sin(t * 7 + 1)) * .05 : 0); aoi.rotation.y = W.yaw;
   }
   const z = ZONES.find(z => Math.hypot(W.x - z.x, W.z - z.z) < z.r * .8) || (Math.hypot(W.x + 8, W.z - 35) < 8 ? { id: "beach" } : null);
@@ -238,6 +242,27 @@ function tapGo(cx, cy) {
 }
 const ring = new THREE.Mesh(new THREE.RingGeometry(.35, .45, 32), new THREE.MeshBasicMaterial({ color: 0xffe9bd, transparent: true, opacity: .8, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.visible = false; S.add(ring); let ringT = 0;
 const walkable = (x, z) => onPier(x, z) || HN(x, z) > SEA + .3;
+/* ---- 当たり（幹・岩・家・記録の装置）。__yume / __utsutsu の {x,z,r} を一様な格子に入れて引く */
+const CG = { cell: 4, map: new Map(), sig: "" };
+function colGrid() {
+  const A = [window.__yume && window.__yume.colliders, window.__utsutsu && window.__utsutsu.colliders].map(a => Array.isArray(a) ? a : null);
+  const sig = A.map(a => a ? a.length + ":" + (a[0] ? a[0].x : "") : "-").join("|");
+  if (sig === CG.sig) return CG; CG.sig = sig; CG.map.clear();
+  A.forEach(a => a && a.forEach(c => { if (!c || !isFinite(c.x) || !isFinite(c.z) || !(c.r > 0)) return; const r = c.r, i0 = Math.floor((c.x - r) / CG.cell), i1 = Math.floor((c.x + r) / CG.cell), j0 = Math.floor((c.z - r) / CG.cell), j1 = Math.floor((c.z + r) / CG.cell); for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const k = i * 4096 + j; let L = CG.map.get(k); if (!L) CG.map.set(k, L = []); L.push(c); } }));
+  return CG;
+}
+function nearCols(x, z, rad, out) { const g = colGrid(), i0 = Math.floor((x - rad) / g.cell), i1 = Math.floor((x + rad) / g.cell), j0 = Math.floor((z - rad) / g.cell), j1 = Math.floor((z + rad) / g.cell); out.length = 0; for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const L = g.map.get(i * 4096 + j); if (L) for (const c of L) if (!out.includes(c)) out.push(c); } return out; }
+const _nc = [];
+/* 押し出し：円の外へ出すので、ぶつかった向きには沿ってすべる */
+function pushOut(x, z, rad) { for (let it = 0; it < 3; it++) { let moved = false; for (const c of nearCols(x, z, rad + 2, _nc)) { const dx = x - c.x, dz = z - c.z, d = Math.hypot(dx, dz), m = c.r + rad; if (d < m) { const k = d > 1e-4 ? m / d : 0; if (k) { x = c.x + dx * k; z = c.z + dz * k } else x = c.x + m; moved = true; } } if (!moved) break; } return { x, z }; }
+const hitCol = (x, z, rad) => nearCols(x, z, rad + 2, _nc).some(c => Math.hypot(x - c.x, z - c.z) < c.r + rad - .01);
+/* 行き先へまっすぐ行くと当たるとき、当たる円の脇へ向きを曲げる（単純な回りこみ） */
+function steer(x, z, mx, mz, rad) {
+  let best = null, bt = 4; for (const c of nearCols(x + mx * 2, z + mz * 2, 4, _nc)) { const ox = c.x - x, oz = c.z - z, t = ox * mx + oz * mz; if (t < 0 || t > bt) continue; const px = ox - mx * t, pz = oz - mz * t, lat = Math.hypot(px, pz); if (lat < c.r + rad) { bt = t; best = { c, px, pz, lat } } }
+  if (!best) return [mx, mz]; const { c, px, pz, lat } = best; let sx = -px, sz = -pz; if (lat < 1e-3) { sx = -mz; sz = mx } const l = Math.hypot(sx, sz); sx /= l; sz /= l;
+  const w = Math.min(1, (c.r + rad + .3) / Math.max(.5, Math.hypot(c.x - x, c.z - z))); let nx = mx * (1 - w) + sx * w, nz = mz * (1 - w) + sz * w; const n = Math.hypot(nx, nz); return [nx / n, nz / n];
+}
+const BODY = .32;
 const groundY = (x, z) => onPier(x, z) ? Math.max(HN(x, z), SEA + .88) : HN(x, z);
 
 /* 場所に着く */
@@ -251,7 +276,7 @@ function arrive(s) {
   clearTimeout(W.pending); W.pending = setTimeout(() => openTool(s, ch[0][1]), 3000);
 }
 function gateArrive(g) {
-  const nm = String(g.label || g.id || "").replace(/[<>&"]/g, "");
+  const nm = String(g.label || g.id || "").replace(/[<>&"]/g, "").replace(/^\s*実際の町へ[\s　─―-]*/, "");
   say(`<h3>実際の町へ ── ${nm}</h3><p>記録の島から、本物の町へ出ます。</p><div class="row"><a href="#" class="pri" data-go>町へ</a><button type="button" data-x>まだ歩く</button></div><small>町に着いたら、まず画面から目を上げて、記録にない音やにおいを一つ探して。</small>`);
   const go = () => { clearTimeout(W.pending); W.pending = null; try { sessionStorage.setItem("qw-walk", JSON.stringify({ x: W.x, z: W.z, yaw: W.yaw, t: Date.now() })); } catch (e) { } location.href = new URL(g.url, location.href).href; };
   card.querySelector("[data-go]").addEventListener("click", ev => { ev.preventDefault(); go(); });
@@ -332,7 +357,12 @@ W.step = function (dt, t) {
     const fx = -Math.sin(W.yaw), fz = -Math.cos(W.yaw);
     if (f || sd) { W.dest = null; ring.visible = false; mx = fx * f + Math.cos(W.yaw) * sd; mz = fz * f - Math.sin(W.yaw) * sd; const l = Math.hypot(mx, mz); mx /= l; mz /= l; }
     else if (W.dest) { const dx = W.dest.x - W.x, dz = W.dest.z - W.z, d = Math.hypot(dx, dz); if (d < .25) { W.dest = null; ring.visible = false } else { mx = dx / d; mz = dz / d; W.yaw += dA(Math.atan2(-mx, -mz), W.yaw) * Math.min(1, dt * 3.5); } }
-    if (mx || mz) { const nx = W.x + mx * SPEED * dt, nz = W.z + mz * SPEED * dt; if (walkable(nx, nz)) { W.x = nx; W.z = nz } else if (walkable(nx, W.z)) W.x = nx; else if (walkable(W.x, nz)) W.z = nz; else { W.dest = null; ring.visible = false } }
+    if ((mx || mz) && W.dest) [mx, mz] = steer(W.x, W.z, mx, mz, BODY);
+    if (mx || mz) { const x0 = W.x, z0 = W.z; let nx = W.x + mx * SPEED * dt, nz = W.z + mz * SPEED * dt; ({ x: nx, z: nz } = pushOut(nx, nz, BODY));
+      if (walkable(nx, nz)) { W.x = nx; W.z = nz } else if (walkable(nx, W.z) && !hitCol(nx, W.z, BODY)) W.x = nx; else if (walkable(W.x, nz) && !hitCol(W.x, nz, BODY)) W.z = nz; else { W.dest = null; ring.visible = false }
+      /* 行き先へ進めないまま時間がたったら、そこで静かに止まる（ぶるぶる震えない） */
+      if (W.dest) { const gain = Math.hypot(W.dest.x - x0, W.dest.z - z0) - Math.hypot(W.dest.x - W.x, W.dest.z - W.z); W.stuck = gain < SPEED * dt * .25 ? (W.stuck || 0) + dt : Math.max(0, (W.stuck || 0) - dt); if (W.stuck > .5) { W.dest = null; ring.visible = false; W.stuck = 0; } } }
+    else W.stuck = 0;
     W.y += (groundY(W.x, W.z) - W.y) * Math.min(1, dt * 8);
     // フェリーに乗る
     const p = ferryAt ? pierB : pierA, dp = Math.hypot(W.x - p.x, W.z - p.z);
@@ -355,7 +385,15 @@ W.step = function (dt, t) {
   W.zn = (W.zn ?? zn) + (zn - (W.zn ?? zn)) * Math.min(1, dt * 1.6);   /* 森と町は目の高さ、広い所と移るときは少し引く */
   const back = -.15, up = 1.55, fx2 = -Math.sin(W.yaw), fz2 = -Math.cos(W.yaw); me.visible = false;
   let cx = W.x - fx2 * back, cz = W.z - fz2 * back, cy = W.y + up; cy = Math.max(cy, (HN(cx, cz) || 0) + 1.2, SEA + 1.2);
-  cam.position.set(cx, cy, cz); cam.lookAt(W.x + fx2 * 12, W.y + 1.55 + W.pitch * 12, W.z + fz2 * 12); stepAoi(dt, t, fx2, fz2);
+  /* 坂：見る高さを坂の向きへ少しだけ寄せる（目の高さを保つ。下を向きすぎて碧の頭が切れない） */
+  const slope = Math.max(-.8, Math.min(.8, ((HN(W.x + fx2 * 5, W.z + fz2 * 5) || W.y) - W.y) / 5)); W.sl = (W.sl ?? slope) + (slope - (W.sl ?? slope)) * Math.min(1, dt * 1.2);
+  const lookY = (W.y + 1.55 + W.pitch * 12) + W.sl * 12 * .55 + (cy - (W.y + up));
+  cam.position.set(cx, cy, cz); cam.lookAt(W.x + fx2 * 12, lookY + (W.fo || 0), W.z + fz2 * 12);
+  /* 碧が横にいるときは頭から足まで画面に入れる（頭が上に切れたら見る高さを少し上げ、余裕があれば戻す） */
+  { const ap = AV ? AV.pos : aoi.position, vis = AV ? AVroot.visible : aoi.visible; let want = 0;
+    if (vis && !W.crossing && Math.hypot(ap.x - W.x, ap.z - W.z) < 8) { cam.updateMatrixWorld(); pv.set(ap.x, ap.y + 1.75, ap.z).project(cam); const hy = pv.y; pv.set(ap.x, ap.y, ap.z).project(cam); const fy = pv.y;
+      if (pv.z < 1 && Math.abs(pv.x) < 1.5) { const ph = innerWidth < 768, top = ph ? .55 : .78, low = ph ? .25 : .45; if (hy > top) want = (hy - top) * 3; else if (!ph && fy < -.85) want = Math.max(-.6, (fy + .85) * 3); else if (hy < low) want = (hy - low) * 3; } }
+    W.fo = Math.max(0, Math.min(9, (W.fo || 0) + want * Math.min(1, dt * 5))); } stepAoi(dt, t, fx2, fz2);
   if (ring.visible) { ringT += dt; ring.material.opacity = .5 + Math.sin(ringT * 4) * .3 }
   if (!RM) { scanT = (scanT + dt * .08) % 1; const r = 2 + scanT * 52; scan.scale.set(r, r, 1); scan.material.opacity = .45 * (1 - scanT); marks.forEach(m => { if (m.g.userData.spin) m.g.userData.spin.rotation.y = t * .8; m.gl.material.opacity = .55 + Math.sin(t * 2 + m.i) * .25 }) }
   veil.style.opacity = W.crossing ? veil.style.opacity : (right(W.x, W.z) ? ".12" : "0");
