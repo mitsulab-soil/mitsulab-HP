@@ -399,7 +399,7 @@ function recStep(dt) {
   REC.f += ((REC.on ? 1 : 0) - REC.f) * Math.min(1, dt * (REC.on ? 2.2 : 3.5)); if (REC.f < .002) REC.f = 0;
   const vis = REC.f > 0; dim.visible = vis; dimM.uniforms.uA.value = .62 * REC.f; recMat.uniforms.uA.value = Math.min(1, REC.f * 1.15) * .95; RB.forEach(b => b.o.visible = false); SSP.U.uA.value = Math.min(1, REC.f * 1.15) * .95;
   scan.visible = vis && !RM;
-  if (REC.birds === undefined) { REC.birds = null; S.traverse(o => { if (!REC.birds && o.isMesh && o.parent === S && o.geometry.type === "BufferGeometry" && o.material.isMeshBasicMaterial && o.material.color && o.material.color.getHex() === 0xeef1ef) REC.birds = o; }); }
+  if (REC.birds === undefined) { REC.birds = null; S.traverse(o => { if (!REC.birds && o.isMesh && o.parent === S && o.geometry.type === "BufferGeometry" && o.material.isMeshBasicMaterial && o.material.color && o.material.color.getHex() === 0x3a3f44) REC.birds = o; }); }
   if (REC.birds) { if (vis) { if (REC.bv === undefined) REC.bv = REC.birds.visible; REC.birds.visible = false; } else if (REC.bv !== undefined) { REC.birds.visible = REC.bv; REC.bv = undefined; } }
   if (!REC.on && !REC.f) { REC.job = null; return; }
   if (REC.on) {

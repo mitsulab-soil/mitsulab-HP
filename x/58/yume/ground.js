@@ -130,7 +130,7 @@ void lay_(float L, float sc, vec2 q, float w){ if (w < .004) return; vec2 u = q 
   lay_(2., 2.5, qr, smoothstep(.1, .2, sl + (n1 - .5) * .1) * .8);
   lay_(7., 3., q, smoothstep(.17, .3, sl + (n2 - .5) * .08));
   /* 実の明るさ（線形の反射率）にそろえる：土 .15〜.25・林床 .1〜.18。明るすぎる写真の層を抑える */
-  { float Lm = dot(gA_, vec3(.2126,.7152,.0722)); float cap = mix(.24, .16, can) * (1. - trod_ * .25); if (Lm > cap) gA_ *= cap / Lm; }
+  { float Lm = dot(gA_, vec3(.2126,.7152,.0722)); float cap = mix(.24, .2, can) * (1. - trod_ * .25); if (Lm > cap) gA_ *= cap / Lm; }
   vec3 vc = diffuseColor.rgb;
   diffuseColor.rgb = mix(gA_ * 1.05, gA_ * vc / max(dot(vc, vec3(.33)), .05) * .33, .18);
 }`)
@@ -229,7 +229,7 @@ export async function scatter(Q, M, C) {
     const w = M.path(x, z) * .9 + M.urb(x, z) * .7 + M.wet(x, z) * .8 + .04; if (R() > w) continue; n++; bucket("p", x, z).push([x, HN(x, z), z, rr(.025, .09) * (R() < .1 ? 2 : 1)]); }
   await slice();
   /* 落ち葉：木の下ほど多く（前の秋の茶色い葉＋少し青い葉）。道の真ん中はまばら */
-  for (let t = 0, n = 0, N = Math.round(9000 * K); t < N * 4 && n < N; t++) { const x = rr(-62, 92), z = rr(-46, 46); const c = M.can(x, z); if (R() > c * (1 - M.path(x, z) * .7) + .01 || !ok(x, z, .2)) continue; n++; bucket("l", x, z).push([x, HN(x, z) + .012, z]); }
+  for (let t = 0, n = 0, N = Math.round(15000 * K); t < N * 4 && n < N; t++) { const x = rr(-62, 92), z = rr(-46, 46); const c = M.can(x, z); if (R() > c * (1 - M.path(x, z) * .7) + .01 || !ok(x, z, .2)) continue; n++; bucket("l", x, z).push([x, HN(x, z) + .012, z]); }
   await slice();
 
   /* 材と形 */
