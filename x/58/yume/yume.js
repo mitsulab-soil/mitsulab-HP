@@ -53,7 +53,8 @@ export async function buildYume(Q) {
   const { S, HN, SEA, MOB, cam, ok, TERR } = Q;
   const forest = new THREE.Group(); forest.name = "yume"; S.add(forest);
   const t0 = performance.now(); let tS = t0;
-  const slice = async () => { if (performance.now() - tS > (MOB ? 10 : 12)) { await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); tS = performance.now(); } };
+  const SB = /[?&]sb=(\d+)/.exec(location.search); const BUD = SB ? +SB[1] : (MOB ? 10 : 12); let nW = 0, wT = 0; const PH = {}; let pT = performance.now(); const mk = n => { const t = performance.now(); PH[n] = Math.round(t - pT); pT = t; }; window.__ysl = () => ({ nW, wT, PH });
+  const slice = async () => { if (performance.now() - tS > BUD) { const w0 = performance.now(); nW++; await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); wT += performance.now() - w0; tS = performance.now(); } };
   const K = MOB ? .55 : 1;
   const m4 = new THREE.Matrix4(), col = new THREE.Color(), quat = new THREE.Quaternion(), eul = new THREE.Euler();
 
@@ -82,7 +83,8 @@ export async function buildYume(Q) {
   /* 現島の草と低木：家・記録の装置の場所（keepClear）・目印をよけ、浜より上だけ */
   const rok = (x, z, pad) => x > Q.sepX(z) + Q.DX / 2 + 1 && HN(x, z) > SEA + 1 && !inLot(x, z, pad) && TOWN.keepD(x, z) > pad && TOWN.landD(x, z) > pad * .5 && TOWN.RR(x - Q.DX, z) < .5;
   /* ---- 町と館（夢島）・家並み（現島）を、木より先に組む。できたらすぐ古い箱の家と館を隠す（2026-11-30 夕：箱の家が残って見えた） */
-  const tT = performance.now(), TB = await TOWN.build(Q, { tex, T02, T58, slice, group: forest }, TP), townMs = performance.now() - tT;
+  mk('mat');
+  const tT = performance.now(), TB = await TOWN.build(Q, { tex, T02, T58, slice, group: forest }, TP), townMs = performance.now() - tT; mk('town');
   for (const o of window.__OLDH || []) o.visible = false;
   for (const c of TB.colliders) CO.push(c);
   for (let i = 0; i < (MOB ? 14000 : 26000); i++) {
@@ -140,6 +142,7 @@ export async function buildYume(Q) {
   /* 現島の街路樹と大宮の参道の並木（欅）。島の外から見る木は葉の房を少なく */
   for (const [x, z, sd] of TP.trees) { tree("keyaki", x, z, sd ? rr(.95, 1.15) : rr(.72, .9)); if (++yc % 6 === 0) await slice(); }
   /* 幹：材ごとに一つの形へ */
+  mk('treegen');
   for (const k of Object.keys(wood)) { if (!wood[k].length) continue; const mesh = new THREE.Mesh(mergeGeometries(wood[k]), bark[k]); mesh.castShadow = true; mesh.receiveShadow = true; forest.add(mesh); wood[k].length = 0; await slice(); }
   /* 葉の房 */
   const cardGeo = Ln => { const g = new THREE.PlaneGeometry(Ln, Ln); g.translate(0, Ln / 2, 0); return g; };
@@ -225,11 +228,11 @@ export async function buildYume(Q) {
   }
 
   /* ---- 地面（2026-11-30 夜）：場所ごとに CC0 の写真を混ぜる（ground.js）＋草・野草・小石・落ち葉 */
-  let gstat = null;
+  let gstat = null, GM0 = null;
   try {
+    mk('trees');
     const GM = await GROUND.makeMask(Q, placed.map(([x, z]) => [x, z, 1]).concat(TP.trees.map(([x, z]) => [x, z, .8])), TP.lots); window.__yume.gm = GM; await slice();
-    await GROUND.applyTerrain(Q, GM, T58); await slice();
-    gstat = await GROUND.scatter(Q, GM, { group: forest, slice, T02, okL: (x, z) => x < Q.sepX(z) - 1.5 && ok(x, z, "grass") && !inLot(x, z, .3), okR: (x, z, p) => rok(x, z, p), okT: (x, z, p) => x > Q.sepX(z) + Q.DX / 2 + 1 && HN(x, z) > SEA + 1 && !inLot(x, z, p) && TOWN.keepD(x, z) > p && TOWN.RR(x - Q.DX, z) < .5 });
+    mk('mask'); await GROUND.applyTerrain(Q, GM, T58); mk('terr'); GM0 = GM;
   } catch (e) { console.error(e); }
 
   /* ---- 川：x/02 の川と同じ考え（流れの向きに動く細かな波・斜めから見ると空を映す・浅い所は底が透ける） */
@@ -257,6 +260,13 @@ void main(){ float e = 1. - abs(vUv.x - .5) * 2.; vec2 p = vec2(vUv.x * 3., vUv.
   }
   /* 古い箱の家・館・右の島の円錐の木・平たい川は、新しい形ができたら隠す（地図の見え方を保つため、組み終わるまでは残す） */
   for (const o of window.__OLD || []) o.visible = false;
+  /* 2026-11-30 起動を 2 秒に：地図の高さで見える形（木・町・地面の色・川）がそろった所で仮の島を消し、知らせる。
+     足もとの草・野草・小石・落ち葉（地図の高さでは描かない）は、そのあとで組む */
+  window.__yume.visible = true; window.__yume.visMs = performance.now() - t0; dispatchEvent(new CustomEvent("yume-visible"));
+  if (GM0) try {
+    gstat = await GROUND.scatter(Q, GM0, { group: forest, slice, T02, okL: (x, z) => x < Q.sepX(z) - 1.5 && ok(x, z, "grass") && !inLot(x, z, .3), okR: (x, z, p) => rok(x, z, p), okT: (x, z, p) => x > Q.sepX(z) + Q.DX / 2 + 1 && HN(x, z) > SEA + 1 && !inLot(x, z, p) && TOWN.keepD(x, z) > p && TOWN.RR(x - Q.DX, z) < .5 });
+  } catch (e) { console.error(e); }
+  mk('scatter');
 
   /* ---- 動き：風の時間。高い所から見るとき（地図）は草を消して軽く */
   const clk = new THREE.Clock();
@@ -266,7 +276,7 @@ void main(){ float e = 1. - abs(vUv.x - .5) * 2.; vec2 p = vec2(vUv.x * 3., vUv.
     const W = window.__walk, want = W && W.on && cam.position.x < Q.sepX(cam.position.z) + Q.DX * .5 ? 1 : 0; if (Math.abs(want - hz) > .001 || want) { hz += (want - hz) * Math.min(1, dt * 2.5);
       if (bg0 && S.background && S.background.isColor) S.background.copy(bg0).lerp(HAZE, hz); if (fg0 && S.fog) S.fog.color.copy(fg0).lerp(HAZE, hz);
       if (W && W.on && S.fog) { S.fog.near = lerp(26, 9, hz); S.fog.far = lerp(MOB ? 120 : 150, MOB ? 70 : 92, hz); } } })();
-  const ms = performance.now() - t0;
+  mk('end'); const ms = performance.now() - t0;
   const prev = window.__yume || {};
   window.__yume = Object.assign(prev, { ms, townMs, trees: placed.length, streetTrees: TP.trees.length, houses: TB.houses, cards: Object.values(cards).reduce((a, b) => a + b.length, 0), grass: grass ? grass.count : 0, ground: gstat, group: forest,
     keepClear: TOWN.KEEP, colliders: CO, collidersReady: true, plan: TP, stats: [TOWN.plan.stats, TOWN.plan.statsL] });
