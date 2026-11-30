@@ -13,7 +13,7 @@ const RND = (() => { let sd = 77123; return () => { sd = sd + 0x6D2B79F5 | 0; le
 /* 記録の装置の場所（ほかの担当が置く。ここには何も置かない）。ワールド座標（DX のずらしのあと） */
 export const KEEP = [
   { id: "tower", type: "circle", x: 47, z: -6, r: 6 },
-  { id: "hall", type: "rect", x0: 44, x1: 60, z0: -27, z1: -11 },
+  { id: "hall", type: "rect", x0: 44, x1: 61, z0: -27, z1: -5 },   /* 12-01 門の前（南へ 6 m）を空ける。町家が門をふさいだ */
   { id: "plaza", type: "circle", x: 53, z: 13, r: 9 },
   { id: "pier", type: "circle", x: 36, z: -1, r: 6 },
 ];

@@ -428,7 +428,7 @@ function buildGates() {
     m.compose(V(G.x, y0 + H + .09, G.z), q, V(W + .45, .18, .2)); bm.setMatrixAt(i, m);
     // 光の枠・走査線・足もとの光の輪は飾りなので外した（2026-11-30 本人「光の点は不要です」）
   });
-  fr.castShadow = fr.receiveShadow = bm.castShadow = true; root.add(fr, bm); API._gateM = [fr, bm];
+  fr.castShadow = fr.receiveShadow = bm.castShadow = true; root.add(fr); root.add(bm);
   // 門の下に、コンクリートの敷石（地面に半分埋める）
   const sill = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), concrete, GATES.length); GATES.forEach((G, i) => { m.compose(V(G.x, G.y - .05, G.z), q, V(1.6, .12, .5)); sill.setMatrixAt(i, m); }); sill.receiveShadow = true; root.add(sill);
 }
@@ -523,6 +523,5 @@ let last = performance.now(), now = 0;
   PU.uRec.value = rec; const vis = rec > .005;
   for (const o of RECL) { o.visible = vis; o.material.opacity = o.userData.base * rec; }
   for (const o of RECO) o.visible = vis;
-  if (API._gateM) for (const o of API._gateM) if (!o.visible) { o.visible = true; API._gateHid = (API._gateHid || 0) + 1; }
   tagStep();
 })();
