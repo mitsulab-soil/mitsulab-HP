@@ -9,7 +9,8 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { rockGeo } from "/x/02/nature.js?v=20261105s";
-import * as TOWN from "./town.js?v=4";
+import * as TOWN from "./town.js?v=5";
+import * as GROUND from "./ground.js?v=2";
 
 const TAU = Math.PI * 2, V3 = THREE.Vector3, lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -105,10 +106,16 @@ export async function buildYume(Q) {
     const tH = rr(...sp.trunkH) * scale, r0 = rr(...sp.r) * scale; CO.push({ x: +x.toFixed(2), z: +z.toFixed(2), r: +(r0 * 1.25 + .15).toFixed(2) }); const
       lean = new V3(rr(-.1, .1), 1, rr(-.1, .1)).normalize(), top = base.clone().addScaledVector(lean, tH);
     acc.geos.push(taperTube([base.clone().setY(y0 - .3), base.clone().lerp(top, .5).add(new V3(rr(-.08, .08), 0, rr(-.08, .08))), top], r0 * 1.22, r0 * .74, det ? 9 : 6, det ? 5 : 3));
+    /* 根張り（幹の根もとから 4〜6 本、外へ下へ）・こぶ・下枝（2026-11-30 夜） */
+    if (scale > .45) { const nr = det ? Math.round(rr(4, 6)) : 3, ra = R() * TAU; for (let k = 0; k < nr; k++) { const a = ra + k / nr * TAU + rr(-.3, .3), d = r0 * rr(2.2, 3.4), dx = Math.cos(a), dz = Math.sin(a);
+      acc.geos.push(taperTube([new V3(x + dx * r0 * .4, y0 + r0 * rr(1.4, 2.2), z + dz * r0 * .4), new V3(x + dx * r0 * 1.2, y0 + r0 * .45, z + dz * r0 * 1.2), new V3(x + dx * d, HN(x + dx * d, z + dz * d) - .12, z + dz * d)], r0 * .42, r0 * .1, det ? 5 : 3, 2)); }
+      if (det && R() < .35) for (let k = 0, nb = R() < .4 ? 2 : 1; k < nb; k++) { const t = rr(.15, .7), a = R() * TAU, s2 = r0 * rr(.35, .6), b = new THREE.SphereGeometry(1, 7, 5); b.scale(s2, s2 * rr(1, 1.5), s2 * .8);
+        const c = base.clone().lerp(top, t), p = new V3(Math.cos(a), 0, Math.sin(a)); b.translate(c.x + p.x * r0 * .85 * (1 - t * .3), c.y, c.z + p.z * r0 * .85 * (1 - t * .3)); { const u = b.attributes.uv; for (let q = 0; q < u.count; q++) u.setXY(q, u.getX(q) * 1.5, u.getY(q) * .8); } acc.geos.push(b); }
+      if (R() < .45) { const a = R() * TAU, st = base.clone().lerp(top, rr(.45, .75)); limb(st, new V3(Math.cos(a), rr(.15, .45), Math.sin(a)).normalize(), rr(1.2, 2.2) * scale, r0 * .3, 0, sp, acc, det); } }
     const nL = Math.round(rr(...sp.limbs)), a0 = R() * TAU;
     for (let k = 0; k < nL; k++) { const a = a0 + k / nL * TAU + rr(-.3, .3); limb(top.clone().add(new V3(0, -rr(0, .4), 0)), new V3(Math.cos(a) * sp.spread, 1, Math.sin(a) * sp.spread).normalize(), rr(...sp.len) * scale, r0 * .62, 1, sp, acc, det); }
     const ctr = acc.tips.reduce((s, t) => s.add(t), new V3()).multiplyScalar(1 / acc.tips.length); ctr.y -= .8;
-    const n = Math.round(sp.cards * K * scale * (det ? 1 : .6)), ymin = Math.min(...acc.tips.map(t => t.y)), ymax = Math.max(...acc.tips.map(t => t.y));
+    const n = Math.round(sp.cards * K * Math.max(scale, .3) * (det ? 1 : .6) * rr(.7, 1.25)), ymin = Math.min(...acc.tips.map(t => t.y)), ymax = Math.max(...acc.tips.map(t => t.y));
     const anchors = [...acc.tips, ...acc.tips, ...acc.mids];
     for (let i = 0; i < n; i++) { const t = anchors[i % anchors.length], rd = sp.cluster * scale * (det ? 1 : 1.25) * (.25 + Math.pow(R(), .6) * .75);
       const pos = t.clone().add(new V3(R() - .5, (R() - .5) * .9, R() - .5).normalize().multiplyScalar(rd)), o = pos.clone().sub(ctr).normalize();
@@ -116,6 +123,17 @@ export async function buildYume(Q) {
     for (const g of acc.geos) wood[kind].push(g);
   }
   let yc = 0;
+  /* 若木（林のすき間・林縁に 1.5〜4 m）＝個体の大きさをばらす */
+  { const sap = []; for (let i = 0; i < (MOB ? 900 : 2400) && sap.length < (MOB ? 26 : 60); i++) { const x = -34 + rr(-24, 24), z = -2 + rr(-21, 21); if (!ok(x, z, "tree") || inLot(x, z, 2) || !farEnough(x, z, 1.6)) continue; sap.push([x, z]); }
+    for (const [x, z] of sap) { tree(R() < .6 ? "konara" : "keyaki", x, z, rr(.22, .4)); if (++yc % 8 === 0) await slice(); } }
+  /* 倒木と切り株（林床に。樹皮の写真のまま、先細りの管） */
+  { let nl = 0, ns = 0; for (let i = 0; i < 800 && (nl < (MOB ? 5 : 9) || ns < (MOB ? 6 : 12)); i++) { const x = -34 + rr(-21, 21), z = -2 + rr(-18, 18); if (!ok(x, z, "bush") || inLot(x, z, 1) || !farEnough(x, z, 1.6)) continue; const kind = R() < .55 ? "konara" : "keyaki";
+      if (nl < (MOB ? 5 : 9) && R() < .5) { const a = R() * TAU, Ln = rr(2.5, 5.5), r = rr(.1, .2), dx = Math.cos(a) * Ln / 2, dz = Math.sin(a) * Ln / 2, ya = HN(x - dx, z - dz), yb = HN(x + dx, z + dz);
+        if (Math.abs(ya - yb) > 1.2 || !ok(x + dx, z + dz, "bush") || !ok(x - dx, z - dz, "bush")) continue; nl++;
+        wood[kind].push(taperTube([new V3(x - dx, ya + r * .7, z - dz), new V3(x + rr(-.15, .15), HN(x, z) + r * .75, z + rr(-.15, .15)), new V3(x + dx, yb + r * .6, z + dz)], r, r * .6, 7, 4));
+        for (let t = -.4; t <= .4; t += .2) CO.push({ x: +(x + dx * t * 2).toFixed(2), z: +(z + dz * t * 2).toFixed(2), r: +(r + .1).toFixed(2) }); }
+      else if (ns < (MOB ? 6 : 12)) { ns++; const r = rr(.16, .32), h = rr(.25, .6), y = HN(x, z); const st = new THREE.CylinderGeometry(r * .92, r * 1.25, h + .2, 9, 1, false); st.translate(x, y + h / 2 - .1, z); const uv = st.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * r * 6.3, uv.getY(k) * h); wood[kind].push(st);
+        CO.push({ x: +x.toFixed(2), z: +z.toFixed(2), r: +(r + .1).toFixed(2) }); } } }
   for (const [x, z] of placed) { tree(R() < .58 ? "konara" : "keyaki", x, z, R() < .2 ? rr(.6, .78) : rr(.88, 1.25)); if (++yc % 6 === 0) await slice(); }
   /* 現島の街路樹と大宮の参道の並木（欅）。島の外から見る木は葉の房を少なく */
   for (const [x, z, sd] of TP.trees) { tree("keyaki", x, z, sd ? rr(.95, 1.15) : rr(.72, .9)); if (++yc % 6 === 0) await slice(); }
@@ -218,44 +236,13 @@ export async function buildYume(Q) {
     grass.count = k; grass.raycast = () => {}; grass.receiveShadow = true; grass.computeBoundingSphere(); forest.add(grass);
   }
 
-  /* ---- 地面：夢島だけ、世界の座標で写真のきめと凹凸を足す（色は島の色のまま） */
-  if (TERR) {
-    const P = TERR.geometry.attributes.position, yk = new Float32Array(P.count);
-    /* 2026-11-30 夕：現島にも同じ写真の地面を（aYume＝写真の重み・両島で 1、aUtsu＝現島の割合＝草地の写真へ切りかえ） */
-    const uk = new Float32Array(P.count);
-    for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i); yk[i] = 1; uk[i] = clamp((x - Q.sepX(z) - Q.DX * .5) / 6, 0, 1); }
-    TERR.geometry.setAttribute("aYume", new THREE.BufferAttribute(yk, 1)); TERR.geometry.setAttribute("aUtsu", new THREE.BufferAttribute(uk, 1));
-    const GU = { gC: { value: tex(T58 + "forest_ground_04.webp") }, gN: { value: tex(T58 + "forest_ground_04_n.webp", false) }, sC: { value: tex(T02 + "sand_grit.webp") }, sN: { value: tex(T02 + "sand_grit_n.webp", false) }, rC: { value: tex(T02 + "rock_surface.webp") }, rN: { value: tex(T02 + "rock_surface_n.webp", false) }, hC: { value: tex(T58 + "grass_rock.webp") }, hN: { value: tex(T58 + "grass_rock_n.webp", false) }, uSea: { value: SEA } };
-    const mt = TERR.material;
-    mt.onBeforeCompile = sh => {
-      Object.assign(sh.uniforms, GU);
-      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aYume; attribute float aUtsu; varying float vYume; varying float vUtsu; varying vec3 vGW; varying vec3 vGN;")
-        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvYume = aYume; vUtsu = aUtsu; vGW = (modelMatrix * vec4(position,1.)).xyz; vGN = normalize(mat3(modelMatrix) * normal);");
-      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
-uniform sampler2D gC, gN, sC, sN, rC, rN, hC, hN; uniform float uSea; varying float vYume; varying float vUtsu; varying vec3 vGW; varying vec3 vGN;
-float lum_(vec3 c){ return dot(c, vec3(.3,.59,.11)); }`)
-        .replace("#include <map_fragment>", `#ifdef USE_MAP
-  vec4 sampledDiffuseColor = texture2D( map, vMapUv ); diffuseColor *= mix(sampledDiffuseColor, vec4(1.), vYume);
-#endif
-float wS_ = 0., wR_ = 0.; vec3 tN_ = vec3(0.);
-if (vYume > .01) {
-  vec2 q = vGW.xz;
-  vec3 g = texture2D(gC, q / 3.2).rgb * .6 + texture2D(gC, q / 11.).rgb * .4;
-  float wH_ = 0.;
-  if (vUtsu > .01) { vec3 h = texture2D(hC, q / 4.).rgb * .65 + texture2D(hC, q / 13.).rgb * .35; wH_ = vUtsu * smoothstep(uSea + 1.2, uSea + 2.2, vGW.y) * (1. - smoothstep(uSea + 6.5, uSea + 9.5, vGW.y) * .6); g = mix(g, h * (.32 / .36), wH_); }
-  vec3 s = texture2D(sC, q / 2.2).rgb, r = texture2D(rC, q / 3.).rgb;
-  wS_ = smoothstep(uSea + 1.15, uSea + .55, vGW.y); wR_ = smoothstep(.86, .7, vGN.y) * (1. - wS_);
-  vec3 t = mix(mix(g / .32, s / .55, wS_), r / .42, wR_);
-  vec3 vc = diffuseColor.rgb, a = vc * clamp(lum_(t), .35, 1.8), b = t * lum_(vc);
-  diffuseColor.rgb = mix(vc, mix(a, b, .45) * 1.22, vYume);
-  vec3 n1 = mix(texture2D(gN, q / 3.2).xyz, texture2D(hN, q / 4.).xyz, wH_) * 2. - 1., n2 = texture2D(sN, q / 2.2).xyz * 2. - 1., n3 = texture2D(rN, q / 3.).xyz * 2. - 1.;
-  tN_ = mix(mix(n1, n2, wS_), n3, wR_) * vYume;
-}`)
-        .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
-if (vYume > .01) { vec3 nw = normalize(vGN + vec3(tN_.x, 0., -tN_.y) * .9); normal = normalize(mix(normal, normalize((viewMatrix * vec4(nw, 0.)).xyz), vYume)); }`);
-    };
-    mt.needsUpdate = true;
-  }
+  /* ---- 地面（2026-11-30 夜）：場所ごとに CC0 の写真を混ぜる（ground.js）＋草・野草・小石・落ち葉 */
+  let gstat = null;
+  try {
+    const GM = GROUND.makeMask(Q, placed.map(([x, z]) => [x, z, 1]).concat(TP.trees.map(([x, z]) => [x, z, .8])), TP.lots); window.__yume.gm = GM; await slice();
+    await GROUND.applyTerrain(Q, GM, T58); await slice();
+    gstat = await GROUND.scatter(Q, GM, { group: forest, slice, T02, okL: (x, z) => x < Q.sepX(z) - 1.5 && ok(x, z, "grass") && !inLot(x, z, .3), okR: (x, z, p) => rok(x, z, p) });
+  } catch (e) { console.error(e); }
 
   /* ---- 川：x/02 の川と同じ考え（流れの向きに動く細かな波・斜めから見ると空を映す・浅い所は底が透ける） */
   let river = null;
@@ -293,7 +280,7 @@ void main(){ float e = 1. - abs(vUv.x - .5) * 2.; vec2 p = vec2(vUv.x * 3., vUv.
       if (W && W.on && S.fog) { S.fog.near = lerp(26, 9, hz); S.fog.far = lerp(MOB ? 120 : 150, MOB ? 70 : 92, hz); } } })();
   const ms = performance.now() - t0;
   const prev = window.__yume || {};
-  window.__yume = Object.assign(prev, { ms, townMs, trees: placed.length, streetTrees: TP.trees.length, houses: TB.houses, cards: Object.values(cards).reduce((a, b) => a + b.length, 0), grass: grass ? grass.count : 0, group: forest,
+  window.__yume = Object.assign(prev, { ms, townMs, trees: placed.length, streetTrees: TP.trees.length, houses: TB.houses, cards: Object.values(cards).reduce((a, b) => a + b.length, 0), grass: grass ? grass.count : 0, ground: gstat, group: forest,
     keepClear: TOWN.KEEP, colliders: CO, collidersReady: true, plan: TP, stats: [TOWN.plan.stats, TOWN.plan.statsL] });
   dispatchEvent(new CustomEvent("yume-ready", { detail: window.__yume }));
   return window.__yume;

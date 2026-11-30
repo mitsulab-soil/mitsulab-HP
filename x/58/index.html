@@ -550,9 +550,9 @@ loop();{const e2=$("isle2");e2.innerHTML=ISLE2.n+"<small>"+ISLE2.en+"</small>"}s
  if(riverD(x,z)<(T?2.6:B?2:1.4))return false;if(Math.hypot(x+30,z+1)<(T?8.5:B?6:2.5))return false;if(x>-40&&Math.abs(z-(-2+(x+34)*.25))<(T?2.4:B?1.8:.7))return false;
  if(PL.some(p=>!p.far&&p.id!=="forest"&&Math.hypot(x-p.x,z-p.z)<(T?p.r+2:B?p.r*.95:p.r*.7)))return false;if(T&&RM2(x,z)*y>9)return false;
  if((T||B)&&x>-19&&x<-3&&z>-13&&z<-1)return false;if(Math.hypot((x+22)/1.3,z-26)<(T?9:6))return false;if(Math.hypot(x+6,z+10.5)<4)return false;return true};
- setTimeout(()=>import("./yume/yume.js?v=6").then(m=>m.buildYume({S,HN,SEA,MOB,cam,TERR,sepX,DX,ok:yok,rocks:YR,flowers:YF,bamboo:YB,houses,sando,H0,RM2,riverD,RV,PL,chD})).catch(e=>console.error(e)),MOB?700:450);setTimeout(()=>import("./yume/forestlight.js?v=3").then(m=>m.buildForestLight(window.__qw)).catch(e=>console.error(e)),MOB?1600:1100)}
+ setTimeout(()=>import("./yume/yume.js?v=8").then(m=>m.buildYume({S,HN,SEA,MOB,cam,TERR,sepX,DX,ok:yok,rocks:YR,flowers:YF,bamboo:YB,houses,sando,H0,RM2,riverD,RV,PL,chD})).catch(e=>console.error(e)),MOB?700:450);setTimeout(()=>import("./yume/forestlight.js?v=3").then(m=>m.buildForestLight(window.__qw)).catch(e=>console.error(e)),MOB?1600:1100)}
 </script>
 <script type="module" src="walk.js?v=19"></script>
-<script type="module" src="utsutsu/utsutsu.js?v=6"></script>
+<script type="module" src="utsutsu/utsutsu.js?v=7"></script>
 </body>
 </html>

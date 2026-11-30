@@ -78,6 +78,37 @@ const galv = pbr({ map: "ut_galv", n: "ut_galv_n", arm: "ut_galv_arm", armMetal:
 // ヘアラインの金属（門・館の方立て・笠木）
 const brushed = pbr({ map: "ut_brushed", n: "ut_brushed_n", r: "ut_brushed_r", color: 0xf2f4f6, metalness: 1, roughness: .75, ns: .5, k: .2 });
 const brushedD = pbr({ map: "ut_brushed", n: "ut_brushed_n", r: "ut_brushed_r", color: 0x8c9196, metalness: 1, roughness: .9, ns: .5, k: .2 });
+/* 2026-11-30 使い込んだ金属：角のすり減り（地の金属が明るく出る）・汚れのたまり（下向きの面と下の方）・細い引っかき傷・
+   亜鉛めっきは白い錆（白さび）と、ボルトのまわりなどにごく小さな赤さび。ステンレス・アルミ（ヘアライン）は赤さびなし、くすみだけ。世界の座標で */
+function wear(m, rust) {
+  const prev = m.onBeforeCompile;
+  m.onBeforeCompile = (sh, r) => { prev && prev(sh, r);
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vWr_;").replace("#include <project_vertex>", `#include <project_vertex>
+{ vec4 wq=vec4(transformed,1.);
+#ifdef USE_INSTANCING
+ wq=instanceMatrix*wq;
+#endif
+ vWr_=(modelMatrix*wq).xyz; }`);
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
+varying vec3 vWr_;
+float wq_(vec3 p){return fract(sin(dot(p,vec3(12.99,78.23,37.71)))*43758.55);}
+float wn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(mix(wq_(i),wq_(i+vec3(1,0,0)),f.x),mix(wq_(i+vec3(0,1,0)),wq_(i+vec3(1,1,0)),f.x),f.y),mix(mix(wq_(i+vec3(0,0,1)),wq_(i+vec3(1,0,1)),f.x),mix(wq_(i+vec3(0,1,1)),wq_(i+vec3(1,1,1)),f.x),f.y),f.z);}`)
+      .replace("#include <lights_physical_fragment>", `{ vec3 p=vWr_, wn=normalize((vec4(normal,0.)*viewMatrix).xyz);
+  float n1=wn_(p*3.1), n2=wn_(p*.55+4.), n3=wn_(p*11.);
+  float edge=clamp(length(fwidth(normal))*6.,0.,1.)*(.5+.5*n3);
+  float grime=clamp(smoothstep(.45,.85,n2)*.55+max(0.,-wn.y)*.45+smoothstep(.55,.9,n1)*.25*(1.-abs(wn.y)),0.,1.);
+  float sc=smoothstep(.985,1.,abs(sin(dot(p,vec3(31.,7.,23.))+n1*5.)))*smoothstep(.4,.7,n2)+smoothstep(.988,1.,abs(sin(dot(p,vec3(-9.,27.,17.))+n2*4.)))*.6;
+  diffuseColor.rgb*=1.-.55*grime;
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.86,.84),clamp(edge+sc*.6,0.,1.)*.55);
+  ${rust ? `float wr=smoothstep(.62,.85,n1*.6+n3*.4)*smoothstep(.35,.7,n2); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.78,.74),wr*.45);
+  float rr=smoothstep(.72,.9,n3*.55+n1*.45)*smoothstep(.55,.8,n2); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.22,.1),rr*.8); metalnessFactor*=1.-rr*.85-wr*.4; roughnessFactor=mix(roughnessFactor,1.,max(rr,wr*.6));` : `roughnessFactor=mix(roughnessFactor,.95,grime*.4);`}
+  roughnessFactor=clamp(roughnessFactor+grime*.25-(edge+sc)*.25,.05,1.); metalnessFactor*=1.-grime*.35; }
+#include <lights_physical_fragment>`);
+  };
+  const k0 = m.customProgramCacheKey(); m.customProgramCacheKey = () => k0 + "-wear" + (rust ? 1 : 0); return m;
+}
+wear(galv, true); wear(brushed, false); wear(brushedD, false);
 const metal = brushed, metalD = brushedD;
 // コンクリート（基礎・基壇・段）
 const concrete = weather(pbr({ map: "ut_concrete", n: "ut_concrete_n", arm: "ut_concrete_arm", color: 0xf4f2ee, roughness: 1, ns: 1.1 }));
@@ -251,6 +282,22 @@ function buildHall() {
   for (let z = -HALL.d / 2; z <= HALL.d / 2 + .01; z += HALL.d / 8) { ms.push([V(HALL.x - HALL.w / 2, y0 + HALL.h / 2, HALL.z + z), V(.1, HALL.h, .07)]); ms.push([V(HALL.x + HALL.w / 2, y0 + HALL.h / 2, HALL.z + z), V(.1, HALL.h, .07)]); }
   for (const yy of [.04, 1.4, HALL.h - .04]) { ms.push([V(HALL.x, y0 + yy, HALL.z + HALL.d / 2), V(HALL.w, .06, .08)]); ms.push([V(HALL.x, y0 + yy, HALL.z - HALL.d / 2), V(HALL.w, .06, .08)]); ms.push([V(HALL.x - HALL.w / 2, y0 + yy, HALL.z), V(.08, .06, HALL.d)]); ms.push([V(HALL.x + HALL.w / 2, y0 + yy, HALL.z), V(.08, .06, HALL.d)]); }
   const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), metal, ms.length); ms.forEach(([p, s], i) => { m.compose(p, q, s); im.setMatrixAt(i, m); }); im.castShadow = true; g.add(im);
+  /* 2026-11-30 継ぎ目とボルト・ケーブル：屋根の板の継ぎ目（はぜ）・方立ての足もとの留め金とボルト・笠木の継ぎ目・塔から館へ地面を這う電線の保護管 */
+  { const sm = [], bo = [], o = new THREE.Object3D(), up = new THREE.Vector3(0, 1, 0);
+    for (let x = -HALL.w / 2 - .8 + .6; x < HALL.w / 2 + .8; x += .6) sm.push([HALL.x + x, y0 + HALL.h + .3, HALL.z + .6, .03, .035, HALL.d + 2]);           // 屋根のはぜ（0.6 m ごと）
+    for (const zz of [-HALL.d / 2, HALL.d / 2]) for (let x = -HALL.w / 2; x <= HALL.w / 2 + .01; x += HALL.w / 4) { sm.push([HALL.x + x, y0 + .1, HALL.z + zz, .16, .14, .16]);   // 方立ての足の留め金
+      for (const [u, v] of [[-.05, -.05], [.05, -.05], [-.05, .05], [.05, .05]]) bo.push([HALL.x + x + u, y0 + .18, HALL.z + zz + v, up]); }
+    for (const sd of [-1, 1]) for (let z = -HALL.d / 2; z <= HALL.d / 2 + .01; z += HALL.d / 8) { sm.push([HALL.x + sd * HALL.w / 2, y0 + .1, HALL.z + z, .16, .14, .16]);
+      for (const [u, v] of [[-.05, -.05], [.05, -.05], [-.05, .05], [.05, .05]]) bo.push([HALL.x + sd * HALL.w / 2 + u, y0 + .18, HALL.z + z + v, up]); }
+    for (const zz of [-HALL.d / 2, HALL.d / 2]) for (let x = -HALL.w / 2 + 1.5; x < HALL.w / 2; x += 1.5) sm.push([HALL.x + x, y0 + 1.4, HALL.z + zz, .012, .075, .1]);   // 無目の継ぎ目
+    for (const sd of [-1, 1]) for (let z = -HALL.d / 2 + 1.25; z < HALL.d / 2; z += 1.25) sm.push([HALL.x + sd * HALL.w / 2, y0 + 1.4, HALL.z + z, .1, .075, .012]);
+    const ims = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), brushedD, sm.length); sm.forEach(([x, y, z, a, b, c], i) => { o.position.set(x, y, z); o.quaternion.identity(); o.scale.set(a, b, c); o.updateMatrix(); ims.setMatrixAt(i, o.matrix); }); ims.castShadow = !MOB; g.add(ims);
+    const ib = new THREE.InstancedMesh(new THREE.CylinderGeometry(.014, .014, .03, 6), galv, bo.length); bo.forEach(([x, y, z], i) => { o.position.set(x, y, z); o.quaternion.identity(); o.scale.set(1, 1, 1); o.updateMatrix(); ib.setMatrixAt(i, o.matrix); }); g.add(ib);
+    // 電線の保護管：塔の基礎から館の西の角へ、地面の上 3 cm を這う（門の前は通らない）。途中に留め具
+    const pts = [[TOWER.x + 1.6, TOWER.z - .6], [50.5, -8.2], [52.2, -10.6], [52.4, HALL.z + HALL.d / 2 - .4], [HALL.x - HALL.w / 2 - .1, HALL.z + HALL.d / 2 - .6]].map(([x, z]) => new THREE.Vector3(x, gy(x, z) + .035, z));
+    const cur = new THREE.CatmullRomCurve3(pts, false, "centripetal"); const sp = cur.getSpacedPoints(60); sp.forEach(v => { v.y = Math.max(v.y, gy(v.x, v.z) + .035); });
+    const cv = new THREE.CatmullRomCurve3(sp); g.add(new THREE.Mesh(new THREE.TubeGeometry(cv, 90, .028, 6), sensorHead));
+    const cl = new THREE.InstancedMesh(new THREE.BoxGeometry(.09, .05, .03), galv, 16); for (let i = 0; i < 16; i++) { const t = (i + .5) / 16, pp = cv.getPointAt(t), tg = cv.getTangentAt(t); o.position.copy(pp); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), tg); o.scale.set(1, 1, 1); o.updateMatrix(); cl.setMatrixAt(i, o.matrix); } g.add(cl); }
   // ガラス
   const gl = new THREE.Mesh(new THREE.BoxGeometry(HALL.w, HALL.h, HALL.d), glass); gl.position.set(HALL.x, y0 + HALL.h / 2, HALL.z); gl.renderOrder = 2; g.add(gl);
   // 床（暗い石）と天井の光の帯
