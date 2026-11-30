@@ -79,8 +79,16 @@ const ferry = new THREE.Group();
 {
   const hull = new THREE.Mesh(new THREE.BoxGeometry(2.4, .7, 5.2), new THREE.MeshStandardMaterial({ color: 0xe9e3d4, roughness: .55 })); hull.position.y = .25; ferry.add(hull);
   const band = new THREE.Mesh(new THREE.BoxGeometry(2.42, .14, 5.22), new THREE.MeshStandardMaterial({ color: 0x2f5a66, roughness: .5 })); band.position.y = .05; ferry.add(band);
-  const cab = new THREE.Mesh(new THREE.BoxGeometry(1.8, .9, 1.8), new THREE.MeshStandardMaterial({ color: 0xf4f0e6, roughness: .5 })); cab.position.set(0, 1.05, -1.1); ferry.add(cab);
-  const win = new THREE.Mesh(new THREE.BoxGeometry(1.82, .3, 1.82), new THREE.MeshStandardMaterial({ color: 0x24333a, roughness: .2, metalness: .4 })); win.position.set(0, 1.2, -1.1); ferry.add(win);
+  /* 船室（2026-11-30）：腰壁・四隅の柱・内へ引いた窓ガラス・張り出した屋根・扉。白い箱に見えないように */
+  { const wm = new THREE.MeshStandardMaterial({ color: 0xeeeae0, roughness: .6 }), gm = new THREE.MeshStandardMaterial({ color: 0x1c2a30, roughness: .08, metalness: .5 }), fm = new THREE.MeshStandardMaterial({ color: 0x5d6466, roughness: .45, metalness: .5 }), tm = new THREE.MeshStandardMaterial({ color: 0x3e4447, roughness: .7 });
+    const add = (g, m, x, y, z) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z - 1.1); ferry.add(o); return o; };
+    add(new THREE.BoxGeometry(1.8, .55, 1.8), wm, 0, .9, 0);
+    add(new THREE.BoxGeometry(1.7, .5, 1.7), gm, 0, 1.42, 0);
+    for (const cx of [-.87, .87]) for (const cz of [-.87, .87]) add(new THREE.BoxGeometry(.07, .52, .07), fm, cx, 1.42, cz);
+    for (const cx of [-.29, .29]) { add(new THREE.BoxGeometry(.04, .5, .04), fm, cx, 1.42, .86); add(new THREE.BoxGeometry(.04, .5, .04), fm, cx, 1.42, -.86); }
+    add(new THREE.BoxGeometry(1.8, .06, 1.8), fm, 0, 1.69, 0);
+    add(new THREE.BoxGeometry(2.05, .07, 2.15), tm, 0, 1.74, -.05);
+    add(new THREE.BoxGeometry(.55, .9, .03), fm, .45, 1.08, -.92); }
   /* 舳先・手すり（2026-11-30 r11：渡るあいだ、船に乗っているのが見えるように） */
   const hm = new THREE.MeshStandardMaterial({ color: 0xe9e3d4, roughness: .55 }), rm = new THREE.MeshStandardMaterial({ color: 0x8b9497, roughness: .4, metalness: .6 });
   const bowG = new THREE.CylinderGeometry(.01, 1.2, 1.6, 3, 1); bowG.rotateX(Math.PI / 2); bowG.rotateZ(Math.PI); bowG.scale(1, .58, 1);
