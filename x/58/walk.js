@@ -631,7 +631,8 @@ function bestYaw(x, z) {
   for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2, fx = -Math.sin(a), fz = -Math.cos(a); let d = 0;
     for (let t = .6; t <= 30; t += .6) { const px = x + fx * t, pz = z + fz * t; if (hitCol(px, pz, .15) || occupied(px, pz) || HN(px, pz) > g0 + 1.3 + t * .12) break; d = t; }
     L.push(d); }
-  for (let i = 0; i < N; i++) { const sc = L[i] * 2 + L[(i + 1) % N] + L[(i + N - 1) % N]; if (sc > bs) { bs = sc; best = i / N * Math.PI * 2; } }
+  const hv = window.__utsutsu && __utsutsu.hallView, ha = hv && x > sepX(z) && Math.hypot(hv.t[0] - x, hv.t[2] - z) < 40 ? Math.atan2(-(hv.t[0] - x), -(hv.t[2] - z)) : null;   /* r32：幻島では館が斜め（約 30°）に入る向きを選ぶ */
+  for (let i = 0; i < N; i++) { let sc = L[i] * 2 + L[(i + 1) % N] + L[(i + N - 1) % N]; if (ha !== null) { sc = L[i] < 3 ? -1 : sc * .3 + 40 - 60 * Math.abs(Math.abs(dA(i / N * Math.PI * 2, ha)) - (innerWidth < innerHeight ? .22 : .5)); } if (sc > bs) { bs = sc; best = i / N * Math.PI * 2; } }
   return best;
 }
 const dA = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
