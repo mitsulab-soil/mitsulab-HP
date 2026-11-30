@@ -57,7 +57,7 @@ export function plan(Q) {
   /* ---- 現島：通りで区切った街区（間口を南北の通りへ）。町家・住宅・低い集合住宅をまぜる */
   const ST = plan.stats = {};
   const why = (k) => (ST[k] = (ST[k] || 0) + 1, false);
-  const rightOK = (x, z, r) => (x > sepX(z) + DX / 2 + 2 || why("side")) && (HN(x, z) > SEA + 1.2 || why("sea")) && (keepD(x, z) > r + 1 || why("keep")) && (landD(x, z) > r * .75 || why("land")) && (RR(x - DX, z) < .2 || why("rock")) && (flat(x, z, r * .7) < 1.9 || why("slope")) && (!hit(x, z, r) || why("hit"));
+  const rightOK = (x, z, r) => (x > sepX(z) + DX / 2 + 2 || why("side")) && (HN(x, z) > SEA + 1.2 || why("sea")) && (keepD(x, z) > r + 1 || why("keep")) && (landD(x, z) > r * .75 || why("land")) && (RR(x - DX, z) < .2 || why("rock")) && (flat(x, z, r * .7) < 1.9 || why("slope")) && (!hit(x, z, r) || why("hit")) && (segD(x, z, 27 + DX, -14, 35 + DX, -12) > r + 2.2 || why("sando"));
   for (let i = 0; i < 8; i++) for (let j = 0; j < 10; j++) {
     const x = 38 + i * 6.6 + Math.floor(i / 2) * 3.4, z = -36 + j * 7 + Math.floor(j / 2) * 3.8, face = j % 2 ? Math.PI : 0, u = RND();
     const kind = x < 62 && z > -2 ? (u < .5 ? "house" : u < .75 ? "apart" : "machiya") : (u < .45 ? "machiya" : u < .85 ? "house" : "apart");

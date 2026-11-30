@@ -77,7 +77,7 @@ export async function applyTerrain(Q, M, T58) {
   /* 2026-11-30 町の舗装＝CC0 の写真（Poly Haven asphalt_04・concrete_pavers_02 ＝ x/02/tex。台帳 M-1015） */
   const T02 = T58.replace(/\/x\/58\/tex\/$/, "/x/02/tex/"), LD = new THREE.TextureLoader(), lt = (u, srgb) => { const t = LD.load(T02 + u); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
   const tAs = lt("city_asphalt.webp", true), tAsN = lt("city_asphalt_n.webp"), tPv = lt("city_pavers.webp", true);
-  const GU = { tAs: { value: tAs }, tAsN: { value: tAsN }, tPv: { value: tPv }, gCol: { value: gCol }, gNr: { value: gNr }, gMask: { value: M.tx }, uSea: { value: SEA }, uM0: { value: new THREE.Vector4(X0, Z0, MW, MH) } };
+  const GU = { tAs: { value: tAs }, tAsN: { value: tAsN }, tPv: { value: tPv }, gCol: { value: gCol }, gNr: { value: gNr }, gMask: { value: M.tx }, uSea: { value: SEA }, uSd: { value: new THREE.Vector4(27 + (27 > sepX(-14) ? DX : 0), -14, 35 + (27 > sepX(-14) ? DX : 0), -12) }, uM0: { value: new THREE.Vector4(X0, Z0, MW, MH) } };
   const mt = TERR.material, pre = mt.clone(); pre.onBeforeCompile = mt.onBeforeCompile; pre.customProgramCacheKey = mt.customProgramCacheKey; TERR.material = pre; /* 組み立てがすむまで前の材質で見せる */
   mt.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, GU);
@@ -85,7 +85,7 @@ export async function applyTerrain(Q, M, T58) {
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvUtsu = aUtsu; vGW = (modelMatrix * vec4(position,1.)).xyz; vGN = normalize(mat3(modelMatrix) * normal);");
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
 precision highp sampler2DArray;
-uniform sampler2DArray gCol, gNr; uniform sampler2D gMask, tAs, tAsN, tPv; float rdN_ = 0.; vec2 rdNv_ = vec2(0.); uniform float uSea; uniform vec4 uM0; varying float vUtsu; varying vec3 vGW; varying vec3 vGN;
+uniform sampler2DArray gCol, gNr; uniform sampler2D gMask, tAs, tAsN, tPv; float rdN_ = 0.; vec2 rdNv_ = vec2(0.); uniform float uSea; uniform vec4 uSd; uniform vec4 uM0; varying float vUtsu; varying vec3 vGW; varying vec3 vGN;
 float h_(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vn_(vec2 p){ vec2 i = floor(p), f = fract(p), u = f*f*(3.-2.*f); return mix(mix(h_(i), h_(i+vec2(1,0)), u.x), mix(h_(i+vec2(0,1)), h_(i+vec2(1,1)), u.x), u.y); }
 float fb_(vec2 p){ return vn_(p)*.6 + vn_(p*2.1+vec2(5,3))*.3 + vn_(p*4.3+vec2(1,9))*.1; }
@@ -161,6 +161,15 @@ void lay_(float L, float sc, vec2 q, float w){ if (w < .004) return; vec2 u = q 
     if (dR < 1.8) { rdN_ = onR * (1. - pz); rdNv_ = texture2D(tAsN, ua).xy * 2. - 1.; }
     gR_ = mix(gR_, dR < 1.8 ? (mh > 0. ? .75 : .9) : dR < 2.3 ? .8 : gR_, onR);
   }
+  /* 2026-11-30 参道＝玉砂利（実物：丸い川砂利 1〜3 cm・淡い灰で反射率 約 .3〜.4・人の通る真ん中は粒が沈み土が見える） */
+  if (vUtsu > .5) { vec2 ab = uSd.zw - uSd.xy; float t = clamp(dot(q - uSd.xy, ab) / dot(ab, ab), 0., 1.); float ds = length(q - uSd.xy - ab * t);
+    float w = (1. - smoothstep(1.7, 2.1, ds + (n2 - .5) * .3)) * nf_;
+    if (w > .01) { vec2 g = q * 22.; vec2 gi = floor(g), gf = fract(g); float md = 9., id = 0.;
+      for (int yy = -1; yy <= 1; yy++) for (int xx = -1; xx <= 1; xx++) { vec2 o = vec2(xx, yy); vec2 pp = o + vec2(h_(gi + o), h_(gi + o + 7.)) * .8 + .1; float dd = length(pp - gf); if (dd < md) { md = dd; id = h_(gi + o + 3.); } }
+      float pb = smoothstep(.66, .42, md); vec3 st = vec3(.33, .32, .3) * (.75 + .5 * id) * mix(vec3(1.), vec3(1.04, 1., .93), step(.6, id));
+      vec3 gap = vec3(.15, .13, .11); vec3 tj = mix(gap, st * (.85 + .3 * (1. - md)), pb);
+      float worn = smoothstep(.9, .2, ds) * smoothstep(.45, .75, fb_(q * .8)); tj = mix(tj, gA_ * .9, worn * .55);   /* 真ん中の踏まれた筋 */
+      gA_ = mix(gA_, tj, w); gR_ = mix(gR_, .85, w); } }
   vec3 vc = diffuseColor.rgb;
   diffuseColor.rgb = mix(gA_ * 1.05, gA_ * vc / max(dot(vc, vec3(.33)), .05) * .33, .18);
 }`)
