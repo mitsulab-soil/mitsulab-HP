@@ -583,7 +583,7 @@ function crossStep(dt) {
   
   { const fx = ferry.userData.fx; fx.wakeU.uT.value = C.t; fx.wakeU.uA.value = Math.min(1, C.t / 1.2, (C.dur - C.t) / 1.2) * Math.min(1, .3 + Math.sin(e * Math.PI) * 1.2); fx.wake.visible = true; fx.spray.forEach(m => m.visible = true); }
   if (!C.said && k > .42) { C.said = 1; aoiSay(C.from ? `${I1.n}が近づいてきた。風のにおいは、変わりましたか。` : `${I2.n}が近づいてきた。波の音は、どこから聞こえますか。`, 5000); }
-  if (k >= 1) { ferryAt = 1 - C.from; dockFerry(); ferry.userData.fx.wake.visible = false; ferry.userData.fx.spray.forEach(m => m.visible = false); const p = ferryAt ? pierB : pierA; W.x = p.x; W.z = p.z; W.crossing = null; veil.style.opacity = "0"; W.ferryArm = false; hudUpdate(); }
+  if (k >= 1) { ferryAt = 1 - C.from; dockFerry(); ferry.userData.fx.wake.visible = false; ferry.userData.fx.spray.forEach(m => m.visible = false); const p = ferryAt ? pierB : pierA, q = ferryAt ? landB : landA; W.x = p.x + (q.x - p.x) * .55; W.z = p.z + (q.z - p.z) * .55; W.yaw = Math.atan2(-(q.x - p.x), q.z - p.z); W.keepYaw = true; W.crossing = null; /* 着いたら島の側を向く */ veil.style.opacity = "0"; W.ferryArm = false; hudUpdate(); }
 }
 /* 着いた所・置かれた所で、いちばん遠くまで開けた向きを見る（壁や幹の目の前で始まらない）。2026-11-30 r11 */
 function bestYaw(x, z) {
