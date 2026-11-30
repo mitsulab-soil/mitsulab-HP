@@ -263,21 +263,23 @@ float vn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
       put("plaster", boxM(2.75, H, T, 2.4), 0xe9e4d8, x, ty, z, 0, 2.225, 0, z1);
       put("plaster", boxM(1.7, H - 2.7, T, 2.4), 0xe9e4d8, x, ty, z, 0, 0, 1.35, z1);              // 入口の上（高さ 2.7 m）
       put("plaster", boxM(7.4, .2, z1 - z0 + .2, 2.4), 0xdcd6c8, x, fy + H, z, 0, 0, 0, (z0 + z1) / 2);   // 天井
-      put("cedar", boxM(7.2, .06, z1 - z0, 1.1), 0x5a4636, x, fy + .03, z, 0, 0, 0, (z0 + z1) / 2);       // 床：杉の板
-      put("stone", boxM(2.6, 1.2, .5, 1.2), 0xb4b0a8, x, y - .33, z, 0, 0, 0, 4);                    // 正面の石段
-      put("stone", boxM(2.6, .2, .45, 1.2), 0xb4b0a8, x, y + .6, z, 0, 0, 0, 3.52);
+      put("cedar", boxM(7.2, .06, z1 - z0, 1.1), 0x9a7856, x, fy + .03, z, 0, 0, 0, (z0 + z1) / 2);       // 床：杉の板
+      /* 12-01 r26 P2：一枚の板に見えた石段を、蹴上げ 22 cm・踏面 26 cm の 4 段に（段ごとに石の色むら） */
+      [[.68, 3.42], [.46, 3.68], [.24, 3.94], [.02, 4.2]].forEach(([t, zz], k) => { const h = t + .6; put("stone", boxM(2.6, h, .27, 1.2), [0xb4b0a8, 0xaba79e, 0xb9b5ac, 0xa9a49b][k], x, y + t - h / 2, z, 0, 0, 0, zz); put("stone", boxM(2.64, .03, .02, 1), 0x8f8b84, x, y + t - .02, z, 0, 0, 0, zz + .135); });
       Q.museum = { x, z, fy, y };
       /* 歩ける床（walk.js の groundY が見る） */
-      (window.__floors = window.__floors || []).push({ x0: x - 4.9, x1: x + 4.9, z0: z - 3.6, z1: z + 3.3, y: fy }, { x0: x - 1.3, x1: x + 1.3, z0: z + 3.3, z1: z + 3.75, y: y + .7 }, { x0: x - 1.3, x1: x + 1.3, z0: z + 3.75, z1: z + 4.25, y: y + .27 });
+      (window.__floors = window.__floors || []).push({ x0: x - 4.9, x1: x + 4.9, z0: z - 3.6, z1: z + 3.3, y: fy }, { x0: x - 1.3, x1: x + 1.3, z0: z + 3.3, z1: z + 3.55, y: y + .68 }, { x0: x - 1.3, x1: x + 1.3, z0: z + 3.55, z1: z + 3.81, y: y + .46 }, { x0: x - 1.3, x1: x + 1.3, z0: z + 3.81, z1: z + 4.07, y: y + .24 }, { x0: x - 1.3, x1: x + 1.3, z0: z + 4.07, z1: z + 4.34, y: y + .02 });
       /* 当たり：壁（入口 1.7 m をあける）と基壇のへり（石段の幅をあける） */
       const ring = (ax, az, bx, bz, r, gap) => { const L = Math.hypot(bx - ax, bz - az), n = Math.ceil(L / .4); for (let i = 0; i <= n; i++) { const px = ax + (bx - ax) * i / n, pz = az + (bz - az) * i / n; if (gap && gap(px, pz)) continue; cols.push({ x: +(x + px).toFixed(2), z: +(z + pz).toFixed(2), r }); } };
       ring(x0, z0, x1, z0, .25); ring(x0, z0, x0, z1, .25); ring(x1, z0, x1, z1, .25); ring(x0, z1, x1, z1, .25, px => Math.abs(px) < 1.1);
       ring(-5, -3.75, 5, -3.75, .3); ring(-5, -3.75, -5, 3.75, .3); ring(5, -3.75, 5, 3.75, .3); ring(-5, 3.75, 5, 3.75, .3, px => Math.abs(px) < 1.6);
       for (let i = 0; i < 6; i++) cols.push({ x: +(x - 3.1 + i * 1.24).toFixed(2), z: +(z + 2.3).toFixed(2), r: .2 });
     }
-    for (let i = 0; i < 6; i++) { const g = new THREE.CylinderGeometry(.26, .3, 4.2, 14); const uv = g.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * .8, uv.getY(k) * 1.6); put("plaster", g, 0xf2efe7, x, y + .9, z, 0, -3.1 + i * 1.24, 2.1, 2.3); }
-    put("plaster", boxM(8.4, .6, 5.8, 2), 0xc9c6bf, x, y + 5.1, z, 0, 0, .3, 0);
-    gable(x, y + 5.7, z, 0, 8, 5.4, .3, .5, .4, 0x6f747a);
+    /* 12-01 r26 P2：神殿風の白い列柱をやめ、和の町に合う蔵造りの館に＝焦げ茶の角柱・杉の腰板・黒い軒・いぶし瓦 */
+    for (let i = 0; i < 6; i++) put("cedar", boxM(.24, 4.2, .24, 1.2), 0x7a5a3e, x, y + .9, z, 0, -3.1 + i * 1.24, 2.1, 2.3);
+    { const fy = y + .9; for (const sx of [-1, 1]) put("cedar", boxM(2.8, 1.4, .06, 1.1), 0x8d6c4c, x, fy + .7, z, 0, sx * 2.27, 0, .86); put("cedar", boxM(.06, 1.4, 4.8, 1.1), 0x8d6c4c, x, fy + .7, z, 0, -3.73, 0, -1.6); put("cedar", boxM(.06, 1.4, 4.8, 1.1), 0x8d6c4c, x, fy + .7, z, 0, 3.73, 0, -1.6); for (const sx of [-1, 1]) put("cedar", boxM(2.8, .12, .1, 1.1), 0x5a4330, x, fy + 1.45, z, 0, sx * 2.27, 0, .88); }
+    put("cedar", boxM(8.4, .5, 5.8, 1.2), 0x5e4632, x, y + 5.1, z, 0, 0, .3, 0);
+    gable(x, y + 5.6, z, 0, 8.6, 6.0, .3, .5, .4, 0x45494d);
 
   }
   {   /* 寄席：杉板の小屋・大きな切妻・のれん・提灯 */
@@ -308,6 +310,15 @@ float vn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   }
   for (const [x, z, ry, w, d] of HALLS) footprint(x, z, ry, w, d);
   await slice();
+  /* 12-01 r26 P2：はじまりの町の広場の真ん中の石の筒を、井戸と分かる形に＝木の柱二本・梁・滑車・釣瓶・小さな切妻の屋根・つるべ縄・木の蓋の半分 */
+  { const x = -6, z = 6, y = HN(x, z) + .65;
+    for (const s of [-1, 1]) put("cedar", boxM(.14, 2.1, .14, 1), 0x5a4532, x, y + 1.05, z, 0, s * 1.0, 0, 0);
+    put("cedar", boxM(2.3, .14, .16, 1), 0x4d3a2a, x, y + 2.05, z, 0, 0, 0, 0);
+    put("metal", new THREE.CylinderGeometry(.13, .13, .06, 16).rotateX(Math.PI / 2), 0x6b6560, x, y + 1.85, z, 0, 0, 0, 0);
+    put("cedar", new THREE.CylinderGeometry(.18, .15, .26, 12), 0x7a5c3e, x, y + .13, z, 0, .55, 0, .55);
+    put("metal", boxM(.02, 1.6, .02, 1), 0xb7a888, x, y + 1.05, z, 0, .14, 0, 0);
+    put("cedar", boxM(1.0, .06, 2.0, 1), 0x6a5038, x, y + .03, z, 0, -.5, 0, 0);
+    gable(x, y + 2.15, z, 0, 2.6, 1.4, .35, .2, .15, 0x4a4e52); }
   for (const k of Object.keys(G)) { if (!G[k].length) continue; const mesh = new THREE.Mesh(mergeGeometries(G[k]), MAT[k]); mesh.castShadow = k !== "glow"; mesh.receiveShadow = true; mesh.name = "town-" + k; group.add(mesh); G[k].length = 0; await slice(); }
   const dt = await details(Q, C, P, DET, cols, slice);
   return { colliders: cols, houses: nh, details: dt };

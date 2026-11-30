@@ -65,11 +65,13 @@ const wood = new THREE.MeshStandardMaterial({ color: 0x7a5a3e, roughness: .85 })
 const PL = (() => { const L = new THREE.TextureLoader(), base = new URL("tex/", import.meta.url).href, t = (f, c, r) => { const x = L.load(base + f); x.wrapS = x.wrapT = THREE.RepeatWrapping; x.repeat.set(r[0], r[1]); if (c) x.colorSpace = THREE.SRGBColorSpace; return x; };
   return { deck: new THREE.MeshStandardMaterial({ map: t("pbr_cedar_512.webp", 1, [.25, 2.2]), normalMap: t("pbr_cedar_n_512.webp", 0, [.25, 2.2]), roughnessMap: t("pbr_cedar_r_512.webp", 0, [.25, 2.2]), color: 0xc9b08f, roughness: 1 }),
     post: new THREE.MeshStandardMaterial({ map: t("ut_concrete_1k.webp", 1, [.3, 1]), normalMap: t("ut_concrete_n_1k.webp", 0, [.3, 1]), color: 0xd8d4cc, roughness: .95 }) }; })();
+/* 12-01 r26 P2：板の色が単調＝板ごとに日焼け・湿り・新しい板の差（色と木目の位置をずらす） */
+PL.dv = [0xc9b08f, 0xa8916f, 0xd6c3a2, 0x9c8366, 0xbfa785, 0x8f7a60].map((c, k) => { const m = PL.deck.clone(); m.color.setHex(c); m.map = PL.deck.map.clone(); m.map.offset.set(k * .37, k * .61); m.map.needsUpdate = true; return m; });
 function pier(a, b, digi) {
   const g = new THREE.Group(), len = Math.hypot(b.x - a.x, b.z - a.z) + 1.4, ang = Math.atan2(b.x - a.x, b.z - a.z);
   /* 2026-11-30 r12：板を並べた桟橋（Poly Haven CC0 の板の質感）。幻島は打ちっぱなしの杭と梁（CC0 のコンクリート） */
   const NP = 9, pw = 1.9 / NP;
-  for (let i = 0; i < NP; i++) { const pl = new THREE.Mesh(new THREE.BoxGeometry(pw - .025, .07, len), PL.deck); pl.position.set(-.95 + pw * (i + .5), SEA + .86 + (i % 3 - 1) * .006, 0); pl.castShadow = pl.receiveShadow = true; g.add(pl); }
+  for (let i = 0; i < NP; i++) { const pl = new THREE.Mesh(new THREE.BoxGeometry(pw - .025, .07, len), PL.dv[(i * 7 + (digi ? 1 : 0)) % PL.dv.length]); pl.position.set(-.95 + pw * (i + .5), SEA + .86 + (i % 3 - 1) * .006, 0); pl.castShadow = pl.receiveShadow = true; g.add(pl); }
   for (const s of [-.9, .9]) { const bm = new THREE.Mesh(new THREE.BoxGeometry(.14, .2, len), digi ? PL.post : dark); bm.position.set(s, SEA + .72, 0); g.add(bm); }
   /* 12-01 r25 P2：杭は径 0.26 m（木）・0.3 m 角（コンクリート）、頭は梁の下で止め、二本ずつ横の繋ぎ材と斜めの筋かいで組む */
   for (let i = 0; i < 6; i++) { const zz = -len / 2 + .4 + i * (len - .8) / 5;
@@ -264,9 +266,10 @@ function useTool(id) {
   toolNow = id; strip.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.id === id)));
   recSet(id === "record");
   /* r22：ミツバチ・アゲハの目は霞と色の写しで暗く沈んだ＝この世界の中でだけ露出を上げる（x/02 の部品は変えない） */
-  if (W._exp0 == null) W._exp0 = R.toneMappingExposure; R.toneMappingExposure = W._exp0 * (id === "sight-bee" ? 1.55 : id === "sight-papilio" ? 1.3 : 1);
+  if (W._exp0 == null) W._exp0 = R.toneMappingExposure; R.toneMappingExposure = W._exp0 * (id === "sight-bee" ? 1.2 : id === "sight-papilio" ? 1.3 : 1);
   const lensId = id === "record" ? "none" : id;
   if (lensId !== "none" || qlensP) qlens().then(() => /^time-/.test(lensId) && !window.QTime ? new Promise(ok => { const sc = document.createElement("script"); sc.src = new URL("lens-time.js?v=1", import.meta.url).href; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); }) : 0).then(() => QLens.use(lensId, { renderer: R, camera: cam, scene: S })).catch(e => console.warn("tool", id, e));
+  if (id === "sight-bee") { const fl = [[-41, -9], [-26, 7], [-38, 8]].map(([x, z]) => [x, z, Math.hypot(x - W.x, z - W.z)]).sort((a, b) => a[2] - b[2])[0]; aoiSay(`ミツバチの目の色の模式。紫外・青・緑で受けとる。いちばん近い見どころの花は、約 ${Math.round(fl[2])} m 先。白い花を探して。`, 8000); }
   if (id === "time-fly") aoiSay("ハエの目は、1 秒を人の約 3 倍こまかく刻む（模式）。まわりの動きが、ゆっくりに見える。歩いて、確かめて。", 7000);
   if (id === "time-turtle") aoiSay("オサガメの目は、1 秒を人の約 4 分の 1 に粗く刻む（模式）。動きが、とびとびに見える。歩いて、確かめて。", 7000);
   try { dispatchEvent(new CustomEvent("qw-tool", { detail: { id } })); } catch (e) { }
@@ -487,7 +490,7 @@ function enter(at) {
   cam.near = .2; cam.fov = innerWidth / innerHeight < .8 ? 62 : 50; cam.updateProjectionMatrix();
   S.fog.near = 26; S.fog.far = MOB ? 120 : 150;
   requestAnimationFrame(() => setTimeout(loadAoi, 60));
-  hudUpdate(); if (!at) say(`<h3>浜辺</h3><p>旅のはじまりの浜。行きたい所を押すと歩く。ドラッグで見回す。</p><small>寄せては返す波の音を、まず自分の耳で。</small>`, 6000);
+  hudUpdate(); if (!at) say(`<h3>はじまりの森</h3><p>目を覚ます森。行きたい所を押すと歩く。ドラッグで見回す。</p><small>まず、足もとの土の感じを自分の足で。</small>`, 6000);
 }
 function leave() { if (toolNow !== "none") useTool("none"); REC.f = 0; recStep(0); W.on = false; showMapAoi(true); if (AVroot) AVroot.visible = false; aoi.visible = false; document.body.classList.remove("walk"); ["bWalk", "bHome"].forEach(i => { const e = $(i); if (e) e.style.removeProperty("display") }); me.visible = false; cam.near = near0; cam.fov = fov0; cam.updateProjectionMatrix(); S.fog.near = fog0[0]; S.fog.far = fog0[1]; card.classList.remove("on"); tags.textContent = ""; try { sessionStorage.removeItem("qw-walk") } catch (e) { } dispatchEvent(new Event("resize")); }
 exitB.onclick = leave;

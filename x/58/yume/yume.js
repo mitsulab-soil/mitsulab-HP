@@ -186,7 +186,7 @@ export async function buildYume(Q) {
     for (let i = 0, c = 0; i < 1500 && c < (MOB ? 40 : 70); i++) { const x = -34 + rr(-22, 22), z = -2 + rr(-19, 19); if (!ok(x, z, "bush")) continue; c++; items.push([x, HN(x, z) - .08, z, rr(.18, .6), R() * 3, R() * 3]); }
     const per = [[], [], []]; items.forEach((it, i) => per[i % 3].push(it));
     per.forEach((L2, k) => { if (!L2.length) return; const im = new THREE.InstancedMesh(geos[k], rockM, L2.length);
-      L2.forEach(([x, y, z, s, a, b], i) => { if (s > .35 && y > SEA - .3) CO.push({ x: +x.toFixed(2), z: +z.toFixed(2), r: +(s * 1.05).toFixed(2) }); eul.set(0, a, b * .15); quat.setFromEuler(eul); m4.compose(new V3(x, y, z), quat, new V3(s * 1.1, s, s * .95)); im.setMatrixAt(i, m4); });
+      L2.forEach(([x, y, z, s, a, b], i) => { if (s > .35 && y > SEA - .3) CO.push({ x: +x.toFixed(2), z: +z.toFixed(2), r: +(s * 1.05).toFixed(2) }); eul.set(0, a, b * .15); quat.setFromEuler(eul); m4.compose(new V3(x, Math.min(y, HN(x, z)) - s * .28, z), quat, new V3(s * 1.1, s, s * .95)); im.setMatrixAt(i, m4); /* 12-01 r26 P2：浜の岩が浮いて見えた＝地面の高さに合わせ、大きさの 3 割ほど埋める */ });
       im.castShadow = im.receiveShadow = true; im.computeBoundingSphere(); forest.add(im); });
   }
   await slice();
