@@ -124,6 +124,7 @@ function bg(w,h){
   BG[key]=c;return c;
 }
 function fg(x,w,h,t){
+  if(document.body.dataset.sense&&document.body.dataset.sense!=='eye')return;
   /* 横切る鳥（模式）：2.4 秒で画面を横切り、1 秒に 4 回羽ばたく。速さの違いを読む的 */
   if(BRESET){BRESET=false;B0=t-.75;}var tb=t-B0,bp=((tb%2.6)+2.6)%2.6/2.6,bx=-w*.08+bp*w*1.16,by=h*.37+Math.sin(bp*3)*h*.012,ph2=Math.sin(tb*4*Math.PI*2),S=Math.max(w,h)*.026;{
     var wy=ph2*S*.9;x.fillStyle='#22221e';x.beginPath();x.moveTo(bx-S*1.6,by-wy);x.quadraticCurveTo(bx-S*.8,by-wy*.2-S*.35,bx-S*.12,by);x.lineTo(bx+S*.12,by);x.quadraticCurveTo(bx+S*.8,by-wy*.2-S*.35,bx+S*1.6,by-wy);x.quadraticCurveTo(bx+S*.8,by-wy*.2-S*.1,bx+S*.1,by+S*.22);x.lineTo(bx-S*.1,by+S*.22);x.quadraticCurveTo(bx-S*.8,by-wy*.2-S*.1,bx-S*1.6,by-wy);x.fill();
@@ -162,10 +163,10 @@ function pick(id){BRESET=true;if(cmp){var sp=QTime.SPECIES.filter(function(x){re
   src.textContent='出典 '+s.src;
   seen[id]=1;picks++;if(!asked&&Object.keys(seen).length>=3&&!tq)tq=setTimeout(ask,6000);}
 var tq=0;setTimeout(function(){if(!tq)tq=setTimeout(ask,1);},40000);
-function read(r){var s=r.sp,hz=s.lo?'約 '+s.lo+'〜'+s.hi+' Hz':'約 '+s.cff+' Hz',k=s.cff/60;
+function read(r){if(document.body.dataset.sense&&document.body.dataset.sense!=='eye')return;var s=r.sp,hz=s.lo?'約 '+s.lo+'〜'+s.hi+' Hz':'約 '+s.cff+' Hz',k=s.cff/60;
   var tail=s.cff===60?'人の目':s.cff>60?'人の約 '+(s.lo?(s.lo/60).toFixed(1)+'〜'+(s.hi/60).toFixed(0):k.toFixed(1))+' 倍の細かさ・'+(60/s.cff).toFixed(1)+' 倍速で再生':'人の約 1/'+(1/k).toFixed(0)+'・'+(1000/s.cff).toFixed(0)+' ms ごとに更新';
   rd.innerHTML='CFF '+hz+'<i>・'+tail+'（模式）</i>';}
-function ask(){if(asked)return;if(cmp){tq=0;return;}asked=true;qt.pause(true);if(qt2)qt2.pause(true);
+function ask(){if(asked)return;if(cmp||(document.body.dataset.sense&&document.body.dataset.sense!=='eye')){tq=0;return;}asked=true;qt.pause(true);if(qt2)qt2.pause(true);
   var g0=qt.get(),q0=g0.cff===60?'ハエとオサガメの目なら、どう見えるだろう。':g0.name+'の目なら、どんなコマで見えるだろう。';document.getElementById('qt').textContent='目を上げて。落ちる葉、歩く人。'+q0;
   document.getElementById('q').hidden=false;document.body.classList.add('asking');}
 document.getElementById('qb').onclick=function(){document.getElementById('q').hidden=true;document.body.classList.remove('asking');qt.pause(false);if(qt2)qt2.pause(false);};
@@ -180,8 +181,10 @@ camb.onclick=function(){
 };
 function swap(v){var was=cmp;if(cmp)uncmp();document.body.classList.toggle('cam',!!v);qt.dispose();opts=v?{canvas:cv,video:v,onread:read}:{canvas:cv,draw:scene,fg:fg,onread:read};qt=QTime.create(opts);qt.set(cur);if(was)docmp();}
 document.addEventListener('visibilitychange',function(){qt.pause(document.hidden);});
+window.QTApp={eye:function(){pick(cur);},leave:function(){if(cmp)uncmp();qt.set('human');src.textContent='';}};
 pick('fly');
 })();
 </script>
+<script src="sense.js"></script>
 </body>
 </html>
