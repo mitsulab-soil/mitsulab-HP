@@ -1,5 +1,5 @@
 /* lens-time.js ── はじまりの森の中の「時間感覚」（Qualia/time を道具に・2026-12-01 本人「timeを道具として、sightのような環境にしてください」）
-   森の時間（葉の揺れ・鳥や虫や蝶の動き）の進み方を、生き物ごとの時間の細かさに合わせて変える模式。碧と見る人の歩みはそのまま。
+   森の時間（葉の揺れ・鳥や虫や蝶の動き）の見え方を、生き物ごとの時間の細かさに合わせて変える模式。速い目は森をゆっくり再生、遅い目は森の速さはそのままで、こまをとびとびに描き尾を引かせる（2026-12-02）。碧と見る人の歩みはそのまま。
    値は臨界融合頻度（CFF＝ちらつきが一続きに見えはじめる速さ）。進み方＝人 60 Hz ÷ その生き物の CFF（置きかえの模式。体験そのものの再現ではない）。
      人 60 Hz／ハト 100 Hz／ドブネズミ 39 Hz／トッケイヤモリ 20 Hz（陸の生き物。2026-12-01 オサガメ〔海〕をドブネズミに替えた）
        ＝Healy K, McNally L, Ruxton GD, Cooper N, Jackson AL (2013) Animal Behaviour 86: 685–696. doi:10.1016/j.anbehav.2013.06.018（Table 1）
@@ -31,11 +31,11 @@
     var big = null, gust = 0, mine = null, winds = [], box, st, cv, cx, R0, RR, gcv, cur = 'human', ts = 1, target = 1, raf = 0, stopAsk = null, picked = 0;
     function step() { if (gust && performance.now() - gust > 2500) { gust = 0; winds.forEach(function (u) { u.uWind.value = u.__w0 * 2.4; }); } ts += (target - ts) * .08; if (Math.abs(target - ts) < .002) ts = target; window.__umTS = ts; raf = requestAnimationFrame(step); }   // 刻みを切りかえても景色は飛ばさず、なめらかに移る
     function pick(id, quiet) {
-      var s = SP.filter(function (x) { return x.id === id; })[0]; if (!s) return; cur = id; target = 60 / s.cff;
+      var s = SP.filter(function (x) { return x.id === id; })[0]; if (!s) return; cur = id; target = s.cff > 60 ? 60 / s.cff : 1;   /* 遅い目は森の時間を速めない（速く見えると誤解させない）。違いは、こまの間隔（とびとびの描き方）と尾引きだけで見せる */
       box.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.id === id ? 'true' : 'false'); });
-      box.querySelector('.qtm-hz').innerHTML = s.name + '　CFF ' + s.hz + '<span class="qtm-d">（ちらつきが一続きに見えはじめる速さ）</span><small>出典 ' + s.src + '</small>'; box.querySelector('.qtm-x').textContent = s.cff === 60 ? 'こまの細かさ 人と同じ' : 'こまの細かさ ×' + (s.cff / 60).toFixed(2).replace(/0$/, '') + '・立ち止まって見る（模式）';
+      box.querySelector('.qtm-hz').innerHTML = s.name + '　CFF ' + s.hz + '<span class="qtm-d">（ちらつきが一続きに見えはじめる速さ）</span><small>出典 ' + s.src + '</small>'; box.querySelector('.qtm-x').textContent = s.cff === 60 ? 'こまの細かさ 人と同じ' : '1 秒に見分けるこま 人の約 ' + ({ 200: '3 倍', 100: '1.7 倍', 39: '2/3', 20: '1/3' }[s.cff] || '') + '・立ち止まって見る（模式）';
       box.querySelector('.qtm-say').textContent = s.say;
-      if (cv) { cv.classList.toggle('on', s.cff !== 60); cv.style.opacity = s.cff === 60 ? '' : s.cff < 60 ? '.85' : '.35'; cx.clearRect(0, 0, cv.width, cv.height); }
+      if (cv) { cv.classList.toggle('on', s.cff !== 60); cv.style.opacity = s.cff === 60 ? '' : s.cff < 60 ? '1' : '.35'; cx.clearRect(0, 0, cv.width, cv.height); }
       /* 切りかえた直後の 2.5 秒だけ、数値より先に変化そのものを大きく一言で（模式） */
       var bg = big; bg.textContent = s.cff > 60 ? 'ゆっくり、細かく' : s.cff < 60 ? 'とびとびに、尾を引いて' : 'いつもの速さ'; bg.classList.add('on'); clearTimeout(pick.b); pick.b = setTimeout(function () { bg.classList.remove('on'); }, 2500);
       var sy = box.querySelector('.qtm-say'); sy.classList.remove('off'); clearTimeout(pick.h); if (innerWidth < 768) box.classList.remove('rest'); pick.h = setTimeout(function () { sy.classList.add('off'); box.classList.add('rest'); }, 5000);   // スマホは説明を 5 秒で消し、碧と足もとをあける
@@ -62,7 +62,9 @@
           R0 = RR.render; var n = 0;
           mine = RR.render = function (sc, ca) { R0.apply(RR, arguments); if (!cv || cur === 'human' || ca !== U.camera || RR.getRenderTarget()) return;   /* 森の本の描画だけを写す（碧の窓・小さな絵の描画は写さない） */
             var q = Math.min(1, 1440 / innerWidth) * (innerWidth < 768 ? Math.min(devicePixelRatio || 1, 1.5) : 1), w = Math.round(innerWidth * q), h = Math.round(innerHeight * q);   /* ほぼ等倍：止まっている所は今のこまと同じ画素になり、ぼやけない（尾を引くのは動いた所だけ） */ if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
-            var s = SP.filter(function (x) { return x.id === cur; })[0], keep = s.cff < 60 ? .94 - s.cff / 400 : .5;   // 残る割合（模式）
+            var s = SP.filter(function (x) { return x.id === cur; })[0], keep = s.cff < 60 ? .3 : .5, now = performance.now();   /* 遅い目：1/CFF 秒ごとにだけ新しいこまを重ね（とびとび）、前のこまを薄く残す（尾引き）。速い目：薄い短い残像 */
+            var ce = U.camera && U.camera.matrixWorld.elements, moving = false; if (ce && pick.cm) { var d0 = 0; for (var i0 = 0; i0 < 16; i0++) d0 += Math.abs(ce[i0] - pick.cm[i0]); moving = d0 > .002; }
+            if (s.cff < 60 && !moving && now - (pick.lf || 0) < 1000 / s.cff) return; pick.lf = now;
             var cm = U.camera && U.camera.matrixWorld.elements, mv = 0; if (cm) { if (pick.cm) for (var j = 0; j < 16; j++) mv += Math.abs(cm[j] - pick.cm[j]); pick.cm = cm.slice(); }
             if (mv > .002) keep = 0;   /* 見る人が歩く・向きを変える間は残像を残さない（景色ごと流れて見えないように）。立ち止まると葉と鳥だけが尾を引く */
             cx.globalAlpha = 1 - keep; try { cx.drawImage(gcv, 0, 0, w, h); } catch (e) { } cx.globalAlpha = 1;
