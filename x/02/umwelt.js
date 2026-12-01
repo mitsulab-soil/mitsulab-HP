@@ -8,7 +8,7 @@ import * as THREE from "three";
 import { bitmapTex, texPending } from "./kit/warm.js";   // 2026-11-05 夕：起動 1 秒へ。写真の質感を別の糸でほどく（はじめのこまで 10 枚ほどほどいて約 0.1 秒かかっていた）
 import { makeBody, creaturePortrait, humanPortrait, makeCreature, disposePortraitRenderer } from "./bodies.js?v=20261120r";
 import { makeRing } from "./ring.js?v=20261124d";   // 2026-11-20 回して選ぶ、生きものの 3D の並び
-import { buildForestAsync, shoreWob, riverWob, MEADOW } from "./forest.js?v=20261202a";
+import { buildForestAsync, shoreWob, riverWob, MEADOW } from "./forest.js?v=20261202b";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { buildNature, photoTex, makeTree, makeFlowers, makeGrass } from "./nature.js?v=20261105s";
 import { buildZen, YARD, ENGAWA, STONES, crownHook } from "./zen.js";

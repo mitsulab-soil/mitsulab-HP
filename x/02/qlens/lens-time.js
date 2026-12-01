@@ -32,7 +32,7 @@
     function pick(id, quiet) {
       var s = SP.filter(function (x) { return x.id === id; })[0]; if (!s) return; cur = id; target = 60 / s.cff;
       box.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.id === id ? 'true' : 'false'); });
-      box.querySelector('.qtm-hz').innerHTML = s.name + '　CFF ' + s.hz + '<span class="qtm-d">（ちらつきが一続きに見えはじめる速さ）</span><small>出典 ' + s.src + '</small>'; box.querySelector('.qtm-x').textContent = s.cff === 60 ? 'こまの細かさ 人と同じ' : 'こまの細かさ 人の ×' + (s.cff / 60).toFixed(2).replace(/0$/, '') + '（模式）・立ち止まると見えます';
+      box.querySelector('.qtm-hz').innerHTML = s.name + '　CFF ' + s.hz + '<span class="qtm-d">（ちらつきが一続きに見えはじめる速さ）</span><small>出典 ' + s.src + '</small>'; box.querySelector('.qtm-x').textContent = s.cff === 60 ? 'こまの細かさ 人と同じ' : 'こまの細かさ ×' + (s.cff / 60).toFixed(2).replace(/0$/, '') + '・立ち止まって見る（模式）';
       box.querySelector('.qtm-say').textContent = s.say;
       if (cv) { cv.classList.toggle('on', s.cff !== 60); cv.style.opacity = s.cff === 60 ? '' : s.cff < 60 ? '.85' : '.35'; cx.clearRect(0, 0, cv.width, cv.height); }
       var sy = box.querySelector('.qtm-say'); sy.classList.remove('off'); clearTimeout(pick.h); if (innerWidth < 768) box.classList.remove('rest'); pick.h = setTimeout(function () { sy.classList.add('off'); box.classList.add('rest'); }, 5000);   // スマホは説明を 5 秒で消し、碧と足もとをあける
