@@ -12,7 +12,7 @@
   var pick = {}, FX = {
     天文: function (px, w, h) { for (var y = 0; y < h; y++) { var f = Math.min(1, Math.max(0, (y / h - .3) / .35)), k = 1.12 - .5 * f * f * (3 - 2 * f); for (var x = 0; x < w; x++) { var i = (y * w + x) * 4; px[i] *= k; px[i + 1] *= k; px[i + 2] *= k; } } },
     地理: function (px, w, h) { for (var y = 0; y < h; y++) { var f = Math.min(1, Math.max(0, (y / h - .4) / .35)), k = .58 + .5 * f * f * (3 - 2 * f); for (var x = 0; x < w; x++) { var i = (y * w + x) * 4; px[i] *= k; px[i + 1] *= k; px[i + 2] *= k; } } },
-    植物: function (px) { for (var i = 0; i < px.length; i += 4) { var r = px[i], g = px[i + 1], b = px[i + 2], y = r * .3 + g * .59 + b * .11, gr = g > r * 1.02 && g > b; px[i] = gr ? r : y * .55; px[i + 1] = gr ? g * 1.08 : y * .58; px[i + 2] = gr ? b : y * .6; } },
+    植物: function (px) { for (var i = 0; i < px.length; i += 4) { var r = px[i], g = px[i + 1], b = px[i + 2], y = r * .3 + g * .59 + b * .11, k = Math.min(1, Math.max(0, (g - Math.max(r, b)) / 28)), q = .45 + .55 * k;   /* 2026-12-02 緑の度合いでなめらかに残す（白いまだらを出さない） */ px[i] = r * q + y * .5 * (1 - q); px[i + 1] = g * (q + .06 * k) + y * .52 * (1 - q); px[i + 2] = b * q + y * .54 * (1 - q); } },
     動物: function (px) { M.tone(px, [.72, .74, .76], [8, 10, 12]); },
     生活: function (px) { M.tone(px, [.86, .78, .66], [16, 10, 4]); }
   };

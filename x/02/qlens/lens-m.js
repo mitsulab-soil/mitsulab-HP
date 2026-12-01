@@ -22,7 +22,7 @@
         M.say = function () { if (window.__qlensM && window.__qlensM.say) window.__qlensM.say(); };
         window.fetch = function (u, o) { if (typeof u === 'string' && /kit\/k72\.json$/.test(u)) u = abs('m/k72.json'); return f0.call(window, u, o); };
         if (!document.getElementById('sub')) { dummy = document.createElement('div'); dummy.id = 'sub'; dummy.hidden = true; document.body.appendChild(dummy); }
-        var s = document.createElement('script'); s.src = abs('m/' + tool + '.js?v=4');
+        var s = document.createElement('script'); s.src = abs('m/' + tool + '.js?v=5');
         s.onload = function () { M.start = start0; window.fetch = f0; got ? ok(got) : ng(new Error('no config ' + tool)); };
         s.onerror = function (e) { M.start = start0; window.fetch = f0; ng(e); };
         document.head.appendChild(s);
@@ -68,7 +68,7 @@
       if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
       cx.setTransform(dpr, 0, 0, dpr, 0, 0); sense();
       if (mode.fx) {
-        var sw = Math.min(560, Math.round(W * Math.min(dpr, 2) * .5)), sh = Math.round(sw * H / W);   // 粗いブロックに見えないよう、画面の半分の細かさで描き直す
+        var sw = Math.min(960, Math.round(W * Math.min(dpr, 2) * .75)), sh = Math.round(sw * H / W);   // 粗いブロックに見えないよう、画面の半分の細かさで描き直す
         if (small.width !== sw || small.height !== sh) { small.width = sw; small.height = sh; }
         sx.drawImage(R.domElement, 0, 0, sw, sh);                             // 描いたすぐあとの森の画（同じ処理の中なので読める）
         S.w = sw; S.h = sh; S.W = W; S.H = H; S.t = t;
@@ -174,7 +174,7 @@
     var _u = 0, k = sz / 70, cxm = x0 + sz / 2, cym = y0 + sz / 2;   // 70 m 四方
     function m2s(x, z) { return [cxm + (x - p.x) * k, cym + (z - p.z) * k]; }
     c.save(); c.beginPath(); c.rect(x0, y0, sz, sz); c.clip();
-    c.fillStyle = 'rgba(14,22,20,.5)'; c.fillRect(x0, y0, sz, sz);
+    c.fillStyle = 'rgba(14,22,20,.18)'; c.fillRect(x0, y0, sz, sz);
     c.strokeStyle = 'rgba(236,246,244,.12)'; c.lineWidth = 1;
     for (var g = -60; g <= 60; g += 10) { var a = m2s(Math.round(p.x / 10) * 10 + g, 0), b = m2s(0, Math.round(p.z / 10) * 10 + g); c.beginPath(); c.moveTo(a[0], y0); c.lineTo(a[0], y0 + sz); c.moveTo(x0, b[1]); c.lineTo(x0 + sz, b[1]); c.stroke(); }
     c.strokeStyle = 'rgba(143,200,230,.9)'; c.lineWidth = 3; c.beginPath(); RIVER.forEach(function (r, i) { var s = m2s(r[0], r[1]); i ? c.lineTo(s[0], s[1]) : c.moveTo(s[0], s[1]); }); c.stroke();
@@ -183,7 +183,7 @@
     c.fillStyle = 'rgba(243,214,150,.55)'; c.strokeStyle = 'rgba(255,232,180,.95)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(cxm, cym); c.arc(cxm, cym, 14 * k, Math.atan2(fz, fx) - .55, Math.atan2(fz, fx) + .55); c.closePath(); c.fill(); c.stroke();
     c.fillStyle = '#f3d696'; c.beginPath(); c.arc(cxm, cym, 4, 0, 7); c.fill();
     c.restore(); c.strokeStyle = 'rgba(236,246,244,.45)'; c.strokeRect(x0, y0, sz, sz);
-    label(c, '北', x0 + sz - 14, y0 + 18, 13);
+    label(c, '北', x0 + sz - 14, y0 + 18, 13); font(c, 11); c.textAlign = 'left'; c.fillStyle = '#eef5f2'; c.fillText('この森の模式の地図', x0 + 4, y0 + sz + 14);
     c.strokeStyle = '#eef5f2'; c.beginPath(); c.moveTo(x0 + 12, y0 + sz - 12); c.lineTo(x0 + 12 + 10 * k, y0 + sz - 12); c.stroke(); font(c, 11); c.textAlign = 'left'; c.fillStyle = '#eef5f2'; c.fillText('10 m', x0 + 12, y0 + sz - 18);
   }
   var OLDMAP = {
