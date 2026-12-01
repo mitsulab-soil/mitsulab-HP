@@ -130,12 +130,12 @@
     /* 2026-12-02 景色の色はそのまま。ぼかした明るさの大きな段差（幹の縁・岸の縁）だけに細い線を引き、細かな粒は出さない */
     var n = w * h, Y = new Float32Array(n), Z = new Float32Array(n), B = aoiBox(w, h), i, x, y;
     for (i = 0; i < n; i++) Y[i] = px[i * 4] * .3 + px[i * 4 + 1] * .59 + px[i * 4 + 2] * .11;
-    for (y = 2; y < h - 2; y++) for (x = 2; x < w - 2; x++) { var s0 = 0; for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++) s0 += Y[(y + dy) * w + x + dx]; Z[y * w + x] = s0 / 25; }
+    for (y = 1; y < h - 1; y++) for (x = 1; x < w - 1; x++) { var s0 = 0; for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) s0 += Y[(y + dy) * w + x + dx]; Z[y * w + x] = s0 / 9; }   /* 2026-12-02 ぼかし幅を半分に（後光＝飾りの光を出さない） */
     for (y = 5; y < h - 5; y++) for (x = 5; x < w - 5; x++) {
-      var k = y * w + x, gx = Z[k + 2] - Z[k - 2], gy = Z[k + 2 * w] - Z[k - 2 * w], g = Math.sqrt(gx * gx + gy * gy), e = Math.min(1, Math.max(0, (g - 38) / 40));
+      var k = y * w + x, gx = Z[k + 1] - Z[k - 1], gy = Z[k + w] - Z[k - w], g = Math.sqrt(gx * gx + gy * gy), e = Math.min(1, Math.max(0, (g - 22) / 24));
       if (!e) continue;
       if (B) { var ex = (x - B.cx) / (B.rx * .7), ey = (y - B.cy) / (B.ry * .95), d = ex * ex + ey * ey; if (d < 1.2) e *= Math.max(0, (d - .8) / .4); }
-      var q = k * 4, a = e * .85; px[q] += (170 - px[q]) * a; px[q + 1] += (230 - px[q + 1]) * a; px[q + 2] += (245 - px[q + 2]) * a;
+      var q = k * 4, a = e * .55; px[q] += (170 - px[q]) * a; px[q + 1] += (230 - px[q + 1]) * a; px[q + 2] += (245 - px[q + 2]) * a;
     }
   }
   var CIVIL = {
