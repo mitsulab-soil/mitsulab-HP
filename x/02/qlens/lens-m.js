@@ -213,7 +213,7 @@
   };
 
   var TOOLS = {
-    'm-carve': { app: 'carve', first: 'two', drop: ['none'] },
+    'm-carve': { app: 'carve', first: 'eleven', drop: ['none'] },   /* 2026-12-02 森では十一の色の区切りから始める（塗り分けが景色ではっきり見える） */
     'm-civil': { own: CIVIL },
     'm-kigo': { app: 'kigo' },
     'm-koyomi': { app: 'koyomi', drop: ['sun'] },                 // 太陽の高さは実在の緯度と経度が要るので、森では出さない
