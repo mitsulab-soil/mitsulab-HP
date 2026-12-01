@@ -2219,7 +2219,24 @@ html body main#main #top #fs2 .tk .tk-st figure.tk-w img#tkV{height:auto!importa
 
 <!-- mitsulab -->
 <section id="top" class="tab-panel active cg-page" data-panel="top" aria-label="mitsulab">
-<section class="sd-hero" id="sdHero" aria-label="夢のような、現実へ。" data-i18n-aria="Into a dreamlike reality.">
+<style id="heroA">
+#top .sd-hero .sd-first{display:flex!important;flex-direction:column;align-items:center;justify-content:center;min-height:calc(100svh - 64px);width:100%!important;max-width:none!important;margin:0 auto!important;padding:0 16px;box-sizing:border-box;text-align:center}
+#top .sd-hero .sd-first .m2-head{max-width:none!important;margin:0 auto!important;text-align:center}
+#top .sd-hero h1.sd-dream{white-space:nowrap;font-size:clamp(28px,6.2vw,76px)!important;line-height:1.2!important;letter-spacing:.08em!important;margin:0 0 .55em!important}
+#top .sd-hero .sd-sub,#top .sd-hero .sd-mis{text-align:center;margin-left:auto!important;margin-right:auto!important}
+#top .sd-hero .sd-vis{display:none}
+.hA-go{display:flex;justify-content:center;gap:clamp(12px,3vw,40px);margin-top:clamp(28px,6vh,64px);flex-wrap:wrap}
+.hA-go a{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:9.5em;min-height:44px;padding:10px 6px 12px;border-bottom:1px solid rgba(196,226,242,.55);color:#f4f8fc;text-decoration:none;text-shadow:0 0 2px #03060f,0 0 8px #03060f;transition:border-color .3s}
+.hA-go a:hover,.hA-go a:focus-visible{border-bottom-color:#7fd4ea}
+.hA-go b{font-weight:600;font-size:var(--b1,15px);letter-spacing:.16em}
+.hA-go small{font-size:12px;letter-spacing:.12em;color:#cfdbe6}
+@media(max-width:759px){.hA-go{gap:6px;flex-wrap:nowrap}.hA-go a{min-width:0;flex:1;padding:10px 2px}.hA-go b{font-size:13px;letter-spacing:.06em}.hA-go small{font-size:11px;letter-spacing:.04em}}
+html body #top #sdHero h1#m2H{font-size:min(5.4vw,76px)!important;letter-spacing:.06em!important;padding:0!important;margin:0 auto .55em!important;line-height:1.2!important;white-space:nowrap!important}
+@media(max-width:759px){html body #top #sdHero h1#m2H{font-size:7.6vw!important;letter-spacing:.02em!important}}
+#top .sd-hero .sd-first{max-width:100vw!important;overflow:hidden}
+.hA-go small{font-size:11px!important;color:#aebccb!important;letter-spacing:.1em}
+html body #top #sdHero p.sd-sub,html body #top #sdHero p.sd-mis{display:block!important;width:auto!important;max-width:none!important;padding:0!important;text-indent:.14em!important;text-align:center!important;margin-left:auto!important;margin-right:auto!important}
+</style><section class="sd-hero" id="sdHero" aria-label="夢のような、現実へ。" data-i18n-aria="Into a dreamlike reality.">
 <div class="sd-stick"><picture><source media="(max-width:760px)" srcset="img/hero/sando_real_sp_600.webp" width="600" height="1200"><img class="sd-poster" src="img/hero/sando_real_1440.webp" srcset="img/hero/sando_real_960.webp 960w, img/hero/sando_real_1440.webp 1440w" sizes="100vw" width="1440" height="900" alt="" decoding="async"></picture><canvas class="sd-cv" aria-hidden="true"></canvas>
 <p class="sd-cap" aria-live="polite"></p>
 <button type="button" class="sd-snd" aria-pressed="false" data-i18n-en="♪ Listen">♪ 音を聴く</button>
@@ -2228,7 +2245,7 @@ html body main#main #top #fs2 .tk .tk-st figure.tk-w img#tkV{height:auto!importa
 
 
 <div class="sd-copy">
-<div class="sd-pane sd-first"><header class="m2-head"><h1 class="sd-dive sd-dream" id="m2H" data-i18n-en="Into a dreamlike reality."><span class="nw">夢のような、</span><span class="nw">現実へ。</span></h1><p class="sd-sub" data-i18n-en="Expanding how we perceive the world, and changing how we act upon it.">世界の受けとり方を広げ、<br class="sp-br">世界へのはたらきかけを変える。</p><p class="sd-mis" data-i18n-en="Building Qualium, a place where cognition and environment connect.">認知と環境をつなぐ場、<br class="sp-br">Qualium をつくる。</p><p class="sd-nv" data-i18n-en="An SF novel and walking the town, joined as one.">SF 小説と、<br class="sp-br">まちを歩く体験が、<span class="nw">ひと続きになる。</span></p><div class="sd-vis" aria-hidden="true"></div></header><span class="sd-cue" aria-hidden="true"></span></div>
+<div class="sd-pane sd-first"><header class="m2-head"><h1 class="sd-dive sd-dream" id="m2H" data-i18n-en="Into a dreamlike reality.">夢のような、現実へ。</h1><p class="sd-sub" data-i18n-en="Expanding how we perceive the world, and changing how we act upon it.">世界の受けとり方を広げ、<br class="sp-br">世界へのはたらきかけを変える。</p><p class="sd-mis" data-i18n-en="Building Qualium, a place where cognition and environment connect.">認知と環境をつなぐ場、<br class="sp-br">Qualium をつくる。</p><nav class="hA-go" aria-label="入口" data-i18n-aria="Ways in"><a href="x/02/?lens=sight" target="_blank" rel="noopener"><b data-i18n-en="Open a tool">道具をひらく</b><small data-i18n-en="Other eyes">ほかの目で</small></a><a href="x/58/" target="_blank" rel="noopener"><b data-i18n-en="Walk the island">島を歩く</b><small data-i18n-en="Yumejima">夢島</small></a><a href="files/kochoki_short.pdf" target="_blank" rel="noopener" download="胡蝶記_エッセンシャル版.pdf"><b data-i18n-en="Read the novel">小説を読む</b><small data-i18n-en="Kochoki (PDF)">『胡蝶記』</small></a></nav><div class="sd-vis" aria-hidden="true"></div></header><span class="sd-cue" aria-hidden="true"></span></div>
 
 
 
