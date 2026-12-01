@@ -120,13 +120,16 @@
   function gap() { return innerWidth >= 768 ? 124 : 112; }
   function layout() {
     var n = ALL.length, G = gap();
+    /* 2026-12-02 端の道具を選んでいても帯に空きを作らない：見せる中心（vp）を端から k 個内側に止め、選んだ印だけを動かす */
+    var kk = innerWidth >= 768 ? 2 : 1, vp = Math.max(Math.min(kk, (n - 1) / 2), Math.min(n - 1 - kk, pos));
+    var dotE = bar.querySelector('.qs-dot'); if (dotE) dotE.style.left = 'calc(50% + ' + ((pos - vp) * G) + 'px)';
     its.forEach(function (b, i) {
-      var d = i - pos, ad = Math.abs(d), op = ad < .5 ? 1 : ad < 1.5 ? .92 : ad < 2.4 && innerWidth >= 768 ? .7 : 0;   // 端で切れて見える名前は出さない
+      var d = i - vp, dv = Math.abs(d), ad = Math.abs(i - pos), op = ad < .5 ? 1 : dv < 1.5 ? .92 : dv < 2.4 && innerWidth >= 768 ? .7 : 0;   // 端で切れて見える名前は出さない
       b.style.transform = 'translateX(calc(-50% + ' + (d * G) + 'px)) scale(' + (ad < .5 ? 1 : .9) + ')'; b.style.opacity = op; b.style.pointerEvents = op ? 'auto' : 'none';
       b.style.fontWeight = ad < .5 ? 700 : 600; b.classList.toggle('cur', ad < .5);
     });
     if (arrows.l) { arrows.l.disabled = Math.round(pos) <= 0; arrows.r.disabled = Math.round(pos) >= n - 1; }
-    seps.forEach(function (m) { m.el.style.left = 'calc(50% + ' + ((m.at - pos) * G) + 'px)'; m.el.style.opacity = Math.abs(m.at - pos) < 3.5 ? 1 : 0; });
+    seps.forEach(function (m) { m.el.style.left = 'calc(50% + ' + ((m.at - vp) * G) + 'px)'; m.el.style.opacity = Math.abs(m.at - vp) < 3.5 ? 1 : 0; });
     var it = ALL[((Math.round(pos) % n) + n) % n];
     dial.classList.toggle('has', !!cur); dial.classList.toggle('rest', !!cur && cur === it); if (cur === it) requestAnimationFrame(measure);
     if (pv.dataset.id !== it.id) { pv.dataset.id = it.id; pv.querySelector('em').textContent = (it.c ? 'M ' + it.c : 'P ' + it.g) + '　·　' + it.ja + (cur === it ? '　·　使用中' : ''); pv.querySelector('b').textContent = it.id; /* 名前は道具の名前だけ（2026-11-28 本人） */ pv.querySelector('p').textContent = it.d; spinPv(it); }
