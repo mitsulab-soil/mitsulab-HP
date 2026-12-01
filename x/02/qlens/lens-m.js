@@ -180,7 +180,7 @@
     c.strokeStyle = 'rgba(143,200,230,.9)'; c.lineWidth = 3; c.beginPath(); RIVER.forEach(function (r, i) { var s = m2s(r[0], r[1]); i ? c.lineTo(s[0], s[1]) : c.moveTo(s[0], s[1]); }); c.stroke();
     c.fillStyle = 'rgba(143,200,230,.55)'; var pc = m2s(POND.x, POND.z); c.beginPath(); c.arc(pc[0], pc[1], POND.r * k, 0, 7); c.fill();
     var hd = S.heading * Math.PI / 180, fx = Math.sin(hd), fz = -Math.cos(hd);
-    c.fillStyle = 'rgba(243,214,150,.25)'; c.beginPath(); c.moveTo(cxm, cym); c.arc(cxm, cym, 14 * k, Math.atan2(fz, fx) - .55, Math.atan2(fz, fx) + .55); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(243,214,150,.55)'; c.strokeStyle = 'rgba(255,232,180,.95)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(cxm, cym); c.arc(cxm, cym, 14 * k, Math.atan2(fz, fx) - .55, Math.atan2(fz, fx) + .55); c.closePath(); c.fill(); c.stroke();
     c.fillStyle = '#f3d696'; c.beginPath(); c.arc(cxm, cym, 4, 0, 7); c.fill();
     c.restore(); c.strokeStyle = 'rgba(236,246,244,.45)'; c.strokeRect(x0, y0, sz, sz);
     label(c, '北', x0 + sz - 14, y0 + 18, 13);
