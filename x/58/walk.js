@@ -148,7 +148,7 @@ const QS = [
   { id: "eyes", at: "hall", title: "館で、生き物の目をひとつ借りる", n: "借りた目", aoi: "三つの館は、生き物の見方の入口。どれか一つ、借りてみて。", look: "目を上げて。いま一番速く動いているものは何ですか。", cargo: "借りた目" },
   { id: "port", at: "port", title: PORT + " で、積み荷の地図を見る", n: "港", aoi: "夢島港へ案内します。桟橋の先に、積み荷の地図と灯台があります。", look: "画面から目を上げて。波の音は、どこから聞こえますか。" },
   { id: "mem", at: "hall", title: "Qualium 研究所で、町の記憶を三つ", n: "町の記憶",
-    pts: [[-3.6, -14.6, "大宮の記録：氷川参道は、ケヤキを中心とした約 2 km の並木道。"], [-2.4, -18.4, "川越の記録：一番街には、蔵造りの町並みと時の鐘が残る。"], [-2.4, -11.8, "渋谷の記録：渋谷は台地にはさまれた谷。渋谷川の上流は暗渠になっている。"]],
+    pts: [[0, -17, "大宮の記録：氷川参道は、ケヤキを中心とした約 2 km の並木道。"], [2.2, -20, "川越の記録：一番街には、蔵造りの町並みと時の鐘が残る。"], [-0.6, -22.4, "渋谷の記録：渋谷は台地にはさまれた谷。渋谷川の上流は暗渠になっている。"]],
     look: "記録に残らないものを、一つ思い浮かべて。音、におい、温度。", aoi: "館の広場の西、Qualium 研究所へ。2 階が記録室、わたしが生まれた所です。床下には古い記録の箱がある。荷が届くと、記録に色が戻ります。", mat: 0x8fe8ff },
   { id: "real", title: "実際の町で、確かめる", n: "", aoi: "夢島港へ戻りましょう。港から、ほんとうの町へ出られます。同じ道具を持って。", look: "明日、いつもの道で、何を探しますか。" }];
 let qs = { s: 0, f: {}, cargo: [], col: 0 }; try { qs = Object.assign(qs, JSON.parse(localStorage.getItem("qw-quest2") || "{}")) } catch (e) { }
@@ -233,7 +233,7 @@ function findMapAoi() {
 }
 function showMapAoi(on) { const m = findMapAoi(); if (m) m.forEach(o => o.visible = on); }
 function stepAoi(dt, t, fx, fz) {
-  const rx = Math.cos(W.yaw), rz = -Math.sin(W.yaw), nar = innerWidth / innerHeight < .8, sr = nar ? .45 : 1.1, sf = nar ? 4.2 : 2.8; let tx = W.x + rx * sr + fx * sf, tz = W.z + rz * sr + fz * sf;   /* スマホは画角がせまいので、少し前・内側を歩く */
+  const rx = Math.cos(W.yaw), rz = -Math.sin(W.yaw), nar = innerWidth / innerHeight < .8, sr = nar ? .5 : 1.1, sf = nar ? 6.5 : 2.8;   /* r38：スマホは碧を少し先に＝字幕の段より上に見える */ let tx = W.x + rx * sr + fx * sf, tz = W.z + rz * sr + fz * sf;   /* スマホは画角がせまいので、少し前・内側を歩く */
   showMapAoi(false);
   /* 2026-11-30：碧の立つ所は地面の上だけ（水面・崖を避ける）。だめなら反対の横・うしろ・自分の足もとへ */
   if (!dry(tx, tz)) { const C = [[W.x - rx * sr + fx * sf, W.z - rz * sr + fz * sf], [W.x + rx * sr, W.z + rz * sr], [W.x - rx * sr, W.z - rz * sr], [W.x - fx * 1.2, W.z - fz * 1.2], [W.x, W.z]]; for (const [a, b] of C) if (dry(a, b)) { tx = a; tz = b; break; } }
@@ -276,7 +276,7 @@ function useTool(id) {
   const lensId = id === "record" ? "none" : id;
   if (lensId !== "none" || qlensP) qlens().then(() => /^time-/.test(lensId) && !window.QTime ? new Promise(ok => { const sc = document.createElement("script"); sc.src = new URL("lens-time.js?v=1", import.meta.url).href; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); }) : 0).then(() => QLens.use(lensId, { renderer: R, camera: cam, scene: S })).catch(e => console.warn("tool", id, e));
   if (id === "sight-bee") { const fl = [[-32, -5], [-30, -1], [-35.5, 2.5]].map(([x, z]) => [x, z, Math.hypot(x - W.x, z - W.z)]).sort((a, b) => a[2] - b[2])[0]; aoiSay(`ミツバチの目の色の模式。紫外・青・緑で受けとる。いちばん近い見どころの花は、約 ${Math.round(fl[2])} m 先。白い花を探して。`, 8000); }
-  if (id === "time-fly") aoiSay("ハエの目は、1 秒を人の約 3 倍こまかく刻む（模式）。まわりの動きが、ゆっくりに見える。歩いて、確かめて。", 7000);
+  if (id === "time-fly") aoiSay("ハエの目は、人よりずっとこまかく時間を刻むとされる（模式）。まわりの動きが、ゆっくりに見える。歩いて、確かめて。", 7000);
   if (id === "time-turtle") aoiSay("オサガメの目は、1 秒を人の約 4 分の 1 に粗く刻む（模式）。動きが、とびとびに見える。歩いて、確かめて。", 7000);
   try { dispatchEvent(new CustomEvent("qw-tool", { detail: { id } })); } catch (e) { }
 }
