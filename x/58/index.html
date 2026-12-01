@@ -90,7 +90,7 @@ canvas{position:absolute;left:0;top:0}
 <body>
 <div id="v"><canvas id="c"></canvas><div id="pins"><div id="isle" translate="no">夢島<small>YUMEJIMA</small></div></div></div>
 <a id="tag" href="https://mitsulab.jp/" translate="no"><i>Qualia/</i>world</a>
-<p id="hint">ドラッグで回す ・ 名前を押すと、ひらく</p><div id="zoom"><button id="zIn" type="button" aria-label="寄る">＋</button><button id="zOut" type="button" aria-label="引く">−</button></div><div id="isle2" translate="no"></div>
+<p id="lead">道具を手に島を歩き、生き物の受けとり方を借りる。</p><style>#lead{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 54px);margin:0;z-index:6;width:max-content;max-width:calc(100vw - 32px);text-align:center;color:#f4efe2;font:600 15px/1.6 "Shippori Mincho",serif;letter-spacing:.08em;text-shadow:0 0 3px #000,0 1px 6px rgba(0,0,0,.9),0 0 16px rgba(0,10,14,.8);pointer-events:none}@media (max-width:767px){#lead{font-size:13px;top:calc(env(safe-area-inset-top,0px) + 50px)}}body.walk #lead,body.info #lead{display:none}</style><p id="hint">ドラッグで回す ・ 名前を押すと、ひらく</p><div id="zoom"><button id="zIn" type="button" aria-label="寄る">＋</button><button id="zOut" type="button" aria-label="引く">−</button></div><div id="isle2" translate="no"></div>
 <div id="say" hidden><span id="sayT"></span></div>
 <section id="card" aria-live="polite"><button class="x" type="button" aria-label="閉じる">×</button><p class="ch" id="cCh"></p><h2 id="cH"></h2><p id="cP"></p><div class="go" id="cGo"></div><p id="cHint"></p></section>
 <aside id="bag" aria-label="持ち物"><button class="cl" type="button" aria-label="閉じる">×</button><h2>持ち物</h2><p class="lead">道具で、景色が変わる。<br>訪ねた所から、霞が晴れる。<br>記録はこの端末だけに。</p><div id="bagL"></div>

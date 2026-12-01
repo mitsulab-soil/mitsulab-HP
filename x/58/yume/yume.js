@@ -89,7 +89,7 @@ export async function buildYume(Q) {
   GROUND.prefetchTerr(T58);
   const tT = performance.now(), TB = await TOWN.build(Q, { tex, T02, T58, slice, group: forest }, TP), townMs = performance.now() - tT; mk('town'); try { (await import('./museum.js')).buildMuseum(Q.museum, forest, MOB); } catch (e) { console.warn('museum', e); }
   for (const o of window.__OLDH || []) o.visible = false;
-  for (const c of TB.colliders) CO.push(c);
+  for (const c of TB.colliders) CO.push(c); window.__yume.bld = TB.colliders.slice();   /* r38：建物の当たり（印を 6 m 離すのに使う） */
   /* r38 本人：立ち入れない所（道・町・施設のまわりの外）も、前の森と同じ木で森にする。歩ける所（walk.js の REACH と同じ円）は前のまま */
   const RCH = [[-34, -2, 16], [-6, 6, 17], [2, 12, 7], [-4, -19, 12], [-6, 31, 9], [9, 4, 8]], wild = (x, z) => !RCH.some(([a, b, r]) => Math.hypot(x - a, z - b) < r + 2) && (window.__ROADS || []).every(rd => rd.every(p => Math.hypot(p[0] - x, p[1] - z) > 6));
   for (let i = 0; i < (MOB ? 26000 : 50000); i++) {

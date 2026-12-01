@@ -327,6 +327,9 @@ float vn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
     put("metal", boxM(.02, 1.6, .02, 1), 0xb7a888, x, y + 1.05, z, 0, .14, 0, 0);
     put("cedar", boxM(1.0, .06, 2.0, 1), 0x6a5038, x, y + .03, z, 0, -.5, 0, 0);
     gable(x, y + 2.15, z, 0, 2.6, 1.4, .35, .2, .15, 0x4a4e52); }
+  /* r38 本人「完璧な直線を使わない」：壁・屋根・柱の頂点を、位置で決まる 1〜2.5 cm の揺らぎで動かす（同じ位置は同じだけ動くので継ぎ目は割れない） */
+  { const h = (x, y, z) => { const v = Math.sin(x * 12.9898 + y * 78.233 + z * 37.719) * 43758.5453; return v - Math.floor(v) - .5; };
+    for (const k of ["plaster", "cedar", "tile", "stone"]) for (const g of G[k] || []) { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), qx = Math.round(x * 50) / 50, qy = Math.round(y * 50) / 50, qz = Math.round(z * 50) / 50; p.setXYZ(i, x + h(qx, qy, qz) * .045, y + h(qz, qx, qy) * .025, z + h(qy, qz, qx) * .045); } p.needsUpdate = true; g.computeVertexNormals(); } }
   for (const k of Object.keys(G)) { if (!G[k].length) continue; const mesh = new THREE.Mesh(mergeGeometries(G[k]), MAT[k]); mesh.castShadow = k !== "glow"; mesh.receiveShadow = true; mesh.name = "town-" + k; group.add(mesh); G[k].length = 0; await slice(); }
   const dt = await details(Q, C, P, DET, cols, slice);
   return { colliders: cols, houses: nh, details: dt };
