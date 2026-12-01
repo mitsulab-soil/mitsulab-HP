@@ -125,7 +125,7 @@
           var v = new THREE.Vector3(), n = 0, tt = performance.now() / 1000; g.font = '600 12px "Shippori Mincho",serif'; g.textAlign = 'center';
           function ring(x, y, r, lab) { g.lineWidth = 1.6; g.strokeStyle = 'rgba(214,192,155,' + (.6 + .3 * Math.sin(tt * 2)) + ')'; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); g.lineWidth = 3; g.strokeStyle = 'rgba(0,8,12,.85)'; g.strokeText(lab, x, y - r - 6); g.fillStyle = '#f2e6cc'; g.fillText(lab, x, y - r - 6); }
           for (var k = 0; k < L.length && n < 3; k++) { v.set(L[k][1][0], 1.3, L[k][1][1]).project(cam); if (v.z > 1 || Math.abs(v.x) > .85 || v.y < -.6 || v.y > .8) continue; ring((v.x + 1) / 2 * W, (1 - v.y) / 2 * H, 12, '樹皮'); n++; }
-          ring(W * .32, H * .7, 14, '土・苔');
+          ring(W * .3, H * (W < 768 ? .58 : .66), 14, '土・苔');
         })();
         c && c.say && c.say('手ざわりは写真の凹凸からの模式。外では、同じ木の幹を指でなぞってみて。');
       },

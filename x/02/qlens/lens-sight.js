@@ -90,7 +90,7 @@
           /* 残す（2026-11-29）：いまの景色をこの目の色で一枚だけ手元に残し、実物の花へ目を向ける問いを置く。端末の外へは送らない */
           U = window.__um || {}; R = c.renderer || U.renderer; sc = c.scene || (U.forest && U.forest.parent); cm = c.camera || U.camera;
           btn = document.createElement('button'); btn.type = 'button'; btn.id = 'qlKeep'; btn.textContent = '◎ この目で残す';
-          btn.style.cssText = 'position:fixed;right:16px;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:30;min-height:44px;padding:0 16px;border:1px solid rgba(170,226,236,.5);border-radius:22px;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;color:#f4faf8;font:700 13px "Shippori Mincho","Hiragino Mincho ProN",serif;text-shadow:0 0 1px #000,0 0 2px #000,0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,8,12,.95)';
+          btn.style.cssText = 'position:fixed;right:16px;top:calc(env(safe-area-inset-top,0px) + 124px);z-index:30;min-height:44px;padding:0 16px;border:1px solid rgba(170,226,236,.5);border-radius:22px;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;color:#f4faf8;font:700 13px "Shippori Mincho","Hiragino Mincho ProN",serif;text-shadow:0 0 1px #000,0 0 2px #000,0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,8,12,.95)';
           btn.onclick = keep; document.body.appendChild(btn);
           if (id === 'sight-bee') stopG = guides(c);
           if (id === 'sight-papilio') stopG = strip();
