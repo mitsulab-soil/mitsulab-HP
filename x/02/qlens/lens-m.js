@@ -195,7 +195,7 @@
     c.strokeStyle = '#eef5f2'; c.beginPath(); c.moveTo(x0 + 12, y0 + sz - 12); c.lineTo(x0 + 12 + 10 * k, y0 + sz - 12); c.stroke(); font(c, 11); c.textAlign = 'left'; c.fillStyle = '#eef5f2'; c.fillText('10 m', x0 + 12, y0 + sz - 18);
   }
   var OLDMAP = {
-    name: 'Qualia/oldmap ── 地図で読む（はじまりの森）', more: 'この読み方',
+    name: 'Qualia/oldmap ── 昔の地図（この森では模式の地図）', more: 'この読み方',
     sources: {},
     modes: [
       { id: 'map', label: '上から見る', fx: function (px) { dim(px, .8); }, over: function (c, W, H, S) { mini(c, W, H, S); },
