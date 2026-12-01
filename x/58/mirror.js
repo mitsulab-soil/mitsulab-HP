@@ -52,11 +52,11 @@ async function fetchWx() {
 /* ---- 画面の一行（歩いているときだけ・左上） */
 const el = document.createElement("div"); el.id = "wxl";
 const st = document.createElement("style");
-st.textContent = `@media (max-width:767px){#wxl{max-width:calc(100vw - 150px)!important}}#wxl{position:fixed;left:16px;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:30;display:none;max-width:44vw;color:#efe9dc;font:500 12px/1.5 "Shippori Mincho",serif;letter-spacing:.06em;text-shadow:0 0 2px #000,0 1px 3px rgba(0,0,0,.9),0 0 10px rgba(0,8,12,.8);pointer-events:none}#wxl small{display:block;font-size:10px;opacity:.8}body.walk #wxl{display:block}@media (max-width:767px){#wxl{top:calc(env(safe-area-inset-top,0px) + 16px);font-size:11px;max-width:52vw}}`;
+st.textContent = `@media (max-width:767px){#wxl{max-width:calc(100vw - 150px)!important;font-size:11px!important;line-height:1.4!important}#wxl small{font-size:9.5px!important}body.walk #wHud{top:calc(env(safe-area-inset-top,0px) + 66px)!important}body.walk #wSub{top:calc(env(safe-area-inset-top,0px) + 92px)!important}}#wxl{position:fixed;left:16px;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:30;display:none;max-width:44vw;color:#efe9dc;font:500 12px/1.5 "Shippori Mincho",serif;letter-spacing:.06em;text-shadow:0 0 2px #000,0 1px 3px rgba(0,0,0,.9),0 0 10px rgba(0,8,12,.8);pointer-events:none}#wxl small{display:block;font-size:10px;opacity:.8}body.walk #wxl{display:block}@media (max-width:767px){#wxl{top:calc(env(safe-area-inset-top,0px) + 16px);font-size:11px;max-width:52vw}}`;
 document.head.appendChild(st); document.body.appendChild(el);
 function label() {
   const t = M.temp != null ? ` ${Math.round(M.temp)}℃` : "", hour = now().getHours(), when = M.alt < -6 ? "夜" : M.alt < 8 ? (hour < 12 ? "朝" : "夕方") : "";
-  el.innerHTML = `${M.src === "Open-Meteo" ? `島の空＝${M.place}の同じ時刻` : "島の空"} ${when ? when + "・" : ""}${NAME[M.wx] || ""}${t}<small>${M.src === "Open-Meteo" ? "気象：Open-Meteo（CC BY 4.0）" : M.src === "確かめ用" ? "確かめ用の天気" : "季節と時刻からの模式"}</small>`;
+  el.innerHTML = `${M.src === "Open-Meteo" ? `天気：${M.place}の今日（この時刻）` : "天気：季節と時刻から"} ${when ? when + "・" : ""}${NAME[M.wx] || ""}${t}<small>${M.src === "Open-Meteo" ? "気象：Open-Meteo（CC BY 4.0）" : M.src === "確かめ用" ? "確かめ用の天気" : "季節と時刻からの模式"}</small>`;
 }
 
 /* ---- 雨（線）と雪（粒）：目のまわり 28 m の箱の中だけ。光らせない */

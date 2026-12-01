@@ -370,6 +370,14 @@ window.__OLDH.push(...S.children.slice(_oB));OLDM(_oB);
  for(let i=0;i<400&&k<N;i++){const a=3.5+R(i,1)*1.9,rr=6+R(i,2)*9,x=px+Math.cos(a)*rr,z=pz+Math.sin(a)*rr,h=HN(x,z);if(h>SEA+.5||h<SEA-1.6)continue;
   o.position.set(x,SEA-.25+R(i,3)*.35,z);o.rotation.set((R(i,4)-.5)*.25,R(i,5)*6.28,(R(i,6)-.5)*.25);const w=.9+R(i,7)*1.9;o.scale.set(w,.22+R(i,8)*.3,w*(.6+R(i,9)*.6));o.updateMatrix();im.setMatrixAt(k++,o.matrix)}
  im.count=k;im.castShadow=im.receiveShadow=true;im.name="shelf";S.add(im)}
+/* r37 本人：本土（実際の町の側）へ渡る細い橋＝東の岸から沖へ。床板は一枚ずつ不ぞろい、橋脚は少し傾く、ゆるい反り */
+{const ax=84-DX,az=2,bx=118-DX,bz=-3,N=MOB?60:110,L=Math.hypot(bx-ax,bz-az),ry=Math.atan2(bx-ax,bz-az),R=(i,k)=>{const v=Math.sin(i*91.7+k*47.3)*43758.55;return v-Math.floor(v)};
+ const dk=new THREE.InstancedMesh(new THREE.BoxGeometry(1.7,.09,.42),MAT.wood,N),o=new THREE.Object3D();
+ for(let i=0;i<N;i++){const t=i/(N-1),x=ax+(bx-ax)*t,z=az+(bz-az)*t,y=SEA+1.3+Math.sin(t*Math.PI)*1.1+(R(i,1)-.5)*.03;o.position.set(x,y,z);o.rotation.set((R(i,2)-.5)*.03,ry+(R(i,3)-.5)*.05,(R(i,4)-.5)*.04);o.scale.set(1+(R(i,5)-.5)*.08,1,1);o.updateMatrix();dk.setMatrixAt(i,o.matrix)}
+ dk.castShadow=dk.receiveShadow=true;S.add(dk);
+ const NP=Math.floor(L/4),pl=new THREE.InstancedMesh(new THREE.CylinderGeometry(.13,.16,1,7),MAT.wood,NP*2);let k=0;
+ for(let i=1;i<=NP;i++){const t=i/(NP+1),x=ax+(bx-ax)*t,z=az+(bz-az)*t,y=SEA+1.3+Math.sin(t*Math.PI)*1.1;for(const sd of [-1,1]){const h=y-(SEA-2);o.position.set(x+Math.cos(ry)*.7*sd,(y+SEA-2)/2,z-Math.sin(ry)*.7*sd);o.rotation.set((R(i,sd+5)-.5)*.05,0,(R(i,sd+8)-.5)*.05);o.scale.set(1,h,1);o.updateMatrix();pl.setMatrixAt(k++,o.matrix)}}
+ pl.castShadow=true;S.add(pl)}
 /* ---- 実在の街 */
 const _oR=S.children.length;
 // 大宮＝氷川参道の鳥居と社
