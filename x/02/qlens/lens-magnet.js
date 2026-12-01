@@ -21,23 +21,23 @@
       var lean = Math.sin(rel), dip = Math.tan(INC) * .35, D = Math.min(devicePixelRatio, 2), gy = h * .64;
       for (var i = -4; i <= 4; i++) {
         if (Math.abs(i) < 2) continue;
-        var px = w / 2 + i * w / 9, ex = w / 2 + i * w / 9 * .55 + lean * w * .08 + vis * dip * w * .06, k = 1 - Math.abs(i) / 6;
+        var sl = lean * h * .35 + vis * dip * h * .25, px = w / 2 + i * w / 9 - sl / 2, ex = px + sl, k = 1 - Math.abs(i) / 6;   /* 地磁気はほぼ一様＝線はすべて平行・同じ傾き（扇にしない） */
         var gr = x.createLinearGradient(0, 0, 0, gy); gr.addColorStop(0, 'rgba(200,180,255,0)'); gr.addColorStop(.35, 'rgba(200,180,255,' + (.35 + .35 * k) + ')'); gr.addColorStop(1, 'rgba(225,210,255,' + (.6 + .3 * k) + ')');
         x.strokeStyle = gr; x.lineWidth = (1.4 + 2.4 * k) * D; x.setLineDash([12 * D, 6 * D]); x.lineDashOffset = -t;
-        x.beginPath(); x.moveTo(px - lean * h * .3, 0); x.quadraticCurveTo(px, h * .45, ex, gy); x.stroke();
+        x.beginPath(); x.moveTo(px, 0); x.lineTo(ex, gy); x.stroke();
       }
       t += .6 * D; x.setLineDash([]);
       /* 足もとの方位の印：楕円の円盤と、磁北・真北の矢 */
       var cx = w / 2, cy = h * .66, rx = Math.min(w * .3, 150 * D), ry = rx * .3;
       x.lineWidth = 1.5 * D; x.strokeStyle = 'rgba(236,246,244,.7)'; x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, 7); x.stroke();
-      function arrow(a, col, lab, dy) { var ax = cx + Math.sin(a) * rx, ay = cy - Math.cos(a) * ry; x.strokeStyle = col; x.lineWidth = 2.5 * D; x.beginPath(); x.moveTo(cx, cy); x.lineTo(ax, ay); x.stroke(); x.font = '600 ' + (12 * D) + 'px "Shippori Mincho",serif'; x.textAlign = 'center'; x.lineWidth = 3 * D; x.strokeStyle = 'rgba(6,12,18,.85)'; x.strokeText(lab, ax, ay + (dy || -6) * D); x.fillStyle = col; x.fillText(lab, ax, ay + (dy || -6) * D); }
+      function arrow(a, col, lab, dy) { var ax = cx + Math.sin(a) * rx, ay = cy - Math.cos(a) * ry; x.strokeStyle = col; x.lineWidth = 3.5 * D; x.beginPath(); x.moveTo(cx, cy); x.lineTo(ax, ay); x.stroke(); x.font = '700 ' + (14 * D) + 'px "Shippori Mincho",serif'; x.textAlign = Math.sin(a) < Math.sin(lab === '真北' ? rel : -yaw) ? 'right' : 'left'; x.lineWidth = 3 * D; x.strokeStyle = 'rgba(6,12,18,.85)'; x.strokeText(lab, ax, ay + (dy || -6) * D); x.fillStyle = col; x.fillText(lab, ax, ay + (dy || -6) * D); }
       arrow(-yaw, 'rgba(236,246,244,.9)', '真北', 18); arrow(rel, 'rgba(214,200,255,1)', '磁北', -8);
     }
     return {
       apply: function (c) {
         cam = c.camera; cvs = document.createElement('canvas'); cvs.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;';   /* r38：磁力の線は空の側だけ＝碧と字の上を横切らない */
         document.body.appendChild(cvs); x = cvs.getContext('2d'); draw();
-        c.say && c.say('さいたま付近の地磁気：北から約 7.5° 西・地面へ約 49°（線は模式）。外で、スマホの方位と方位磁針の北を比べてみて。');
+        c.say && c.say('さいたま付近：北から西へ約 7.5°・地面へ約 49°（模式）。外で方位磁針の北と比べてみて。');
       },
       dispose: function () { cancelAnimationFrame(raf); if (cvs) cvs.remove(); }
     };

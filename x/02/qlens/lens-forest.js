@@ -117,7 +117,7 @@
         hint = document.createElement('p'); hint.textContent = '樹皮・苔・石・土・葉を押すと、その面に寄ります';
         hint.style.cssText = 'position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top,0px) + 132px);z-index:22;margin:0;padding:0 16px;max-width:calc(100vw - 32px);box-sizing:border-box;text-align:center;background:none;color:#f4faf8;font:600 14px/1.6 "Shippori Mincho",serif;text-shadow:0 0 1px #000,0 0 2px #000,0 1px 3px rgba(0,0,0,.95),0 0 12px rgba(0,8,12,.95);pointer-events:none';
         document.body.appendChild(hint);
-        c && c.say && c.say('樹皮や苔を押すと、その面の手ざわりが振動と音で返る（写真の凹凸からの模式）。外では、同じ木の幹を指でなぞってみて。');
+        c && c.say && c.say('手ざわりは写真の凹凸からの模式。外では、同じ木の幹を指でなぞってみて。');
       },
       dispose: function () { on = false; if (cv) cv.removeEventListener('pointerdown', down, true); if (panel) panel.remove(); if (hint) hint.remove(); if (ac) { try { ac.close(); } catch (e) { } } }
     };
