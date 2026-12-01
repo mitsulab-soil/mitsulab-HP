@@ -370,7 +370,7 @@ const _oR=S.children.length;
 }
 window.__OLDR=S.children.slice(_oR); /* 2026-12-01 幻島の町（utsutsu.js）ができたら旧い印（鳥居・時の鐘・渋谷）は隠す＝記録館に鳥居が刺さっていた */
 // つながりの網
-const net=[];{const pts=[[23,6],[27,11],[22,12],[28,4],[25,15]];const grp=new THREE.Group();S.add(grp);const V=pts.map(([x,z],i)=>{const y=H(x,z);cyl(.07,.1,3+i%2,MAT.silver,x,y,z,6);const n=new THREE.Mesh(new THREE.SphereGeometry(.22,12,8),MAT.cyan.clone());n.position.set(x,y+3.4+i%2,z);grp.add(n);net.push(n);return n.position});
+const net=[];{const pts=[[23,6],[27,11],[22,12],[28,4],[25,15]];const grp=new THREE.Group();S.add(grp);const V=pts.map(([x,z],i)=>{const y=H(x,z);cyl(.07,.1,3+i%2,MAT.silver,x,y,z,6);const n=new THREE.Mesh(new THREE.SphereGeometry(.16,12,8),new THREE.MeshStandardMaterial({color:0x3a4146,roughness:.4,metalness:.5}));n.position.set(x,y+3.25+i%2,z);grp.add(n);net.push(n);return n.position});
  const lp=[];V.forEach((a,i)=>V.forEach((b,j)=>{if(j>i)lp.push(a,b)}));
  // 場所どうしも網でつなぐ（大宮・川越・渋谷・いつもの街）
  [[26,-15,9],[46,-24,18],[38,11,10],[12,27,4]].forEach(([x,z,h])=>lp.push(V[0],new THREE.Vector3(x,H(x,z)+h,z)));
@@ -577,7 +577,7 @@ function loop(){requestAnimationFrame(loop);acc+=clk.getDelta();if(MOB&&acc<1/30
  if(want){const k=Math.min(1,(performance.now()-want.t0)/(want.dur||900)),e=want.dur?k*k*(3-2*k):1-Math.pow(1-k,3);tgt.lerpVectors(want.f.t,want.t,e);dist=want.f.d+(want.d-want.f.d)*e;if(want.el1!=null)el=want.el0+(want.el1-want.el0)*e;if(k>=1)want=null}
  else if(!dn&&!sel&&!RM&&!narrow())az+=dt*.012;
  setCam();S.fog.near=dist*.85;S.fog.far=dist*1.65+30;veil(dt,dist);WU.fogNear.value=S.fog.near;WU.fogFar.value=S.fog.far;WU.fogCol.value.copy(S.fog.color);WU.t.value=RM?0:t;window.__FU.t.value=RM?0:t;window.__FU.cd.value=dist;seaLife(dt);glowStep(dt);
- if(!RM){mists.forEach((m,i)=>{m.position.x+=Math.sin(t*.05+i)*.004});net.forEach((n,i)=>n.material.color.setHSL(.5,.7,.62+Math.sin(t*2+i)*.12));recs.forEach((r,i)=>{const s=1+((t*.4+i/7)%1)*.8;r.scale.set(s,s,s);r.material.opacity=1-((t*.4+i/7)%1)});far.userData.ring.rotation.x=t*.4;far.userData.ring.rotation.y=t*.25;PEDS.forEach((d,i)=>{if(d.obj){d.obj.rotation.y=t*.4+i;d.obj.position.y=d.y+.9+Math.sin(t*1.2+i)*.12}})}
+ if(!RM){mists.forEach((m,i)=>{m.position.x+=Math.sin(t*.05+i)*.004});/* 12-01 周 14：網の節は光らせない（光の点に見えた） */recs.forEach((r,i)=>{const s=1+((t*.4+i/7)%1)*.8;r.scale.set(s,s,s);r.material.opacity=1-((t*.4+i/7)%1)});far.userData.ring.rotation.x=t*.4;far.userData.ring.rotation.y=t*.25;PEDS.forEach((d,i)=>{if(d.obj){d.obj.rotation.y=t*.4+i;d.obj.position.y=d.y+.9+Math.sin(t*1.2+i)*.12}})}
  aoiStep(dt);R.render(S,cam);labels()}
 /* 質感の差しかえ（pbr_look・pbr_real）を、組み立てがすむまで前の材質のまま見せる */
 /* 2026-11-30 起動 2 秒：写実の森と町（yume）がそろうまでは、仮の島を朝の霞の中に隠し、そろったら 0.9 秒で霞を晴らす */
