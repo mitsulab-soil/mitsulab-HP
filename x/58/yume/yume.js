@@ -278,7 +278,7 @@ void main(){ float e = 1. - abs(vUv.x - .5) * 2.; vec2 p = vec2(vUv.x * 3., vUv.
   (function tick() { requestAnimationFrame(tick); const dt = Math.min(.05, clk.getDelta()); U.uT.value += dt; if (river) river.material.uniforms.uT.value = U.uT.value; if (grass) grass.visible = cam.position.y < 45;
     const W = window.__walk, want = W && W.on && cam.position.x < Q.sepX(cam.position.z) + Q.DX * .5 ? 1 : 0; if (Math.abs(want - hz) > .001 || want) { hz += (want - hz) * Math.min(1, dt * 2.5);
       if (bg0 && S.background && S.background.isColor) S.background.copy(bg0).lerp(HAZE, hz); if (fg0 && S.fog) S.fog.color.copy(fg0).lerp(HAZE, hz);
-      if (W && W.on && S.fog) { S.fog.near = lerp(26, 9, hz); S.fog.far = lerp(MOB ? 120 : 150, MOB ? 70 : 92, hz); } } })();
+      if (W && W.on && S.fog) { S.fog.near = lerp(W.fogN ?? 25, 9, hz); S.fog.far = lerp(W.fogF ?? (MOB ? 92 : 110), MOB ? 70 : 92, hz); } } })();
   mk('end'); const ms = performance.now() - t0;
   const prev = window.__yume || {};
   window.__yume = Object.assign(prev, { HN: Q.HN, ms, townMs, trees: placed.length, streetTrees: TP.trees.length, houses: TB.houses, cards: Object.values(cards).reduce((a, b) => a + b.length, 0), grass: grass ? grass.count : 0, ground: gstat, group: forest,
