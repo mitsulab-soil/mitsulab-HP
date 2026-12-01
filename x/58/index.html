@@ -113,7 +113,7 @@ const BAG=[["感覚をひらく道具",["sight","hear","touch","magnet"]],["世�
 const PL=[
  {id:"forest",x:-34,z:-2,r:17,ch:"感覚をひらく道具",n:"はじまりの森",p:"目を覚ます森。碧から最初のレンズを受けとる。ミツバチの目で見ると花に蜜のありかの模様が浮かび、コウモリの耳で聴くと夕暮れの空が声で満ちる（どちらも出典で確かめた範囲の模式）。",t:["sight","hear","touch","magnet","meaning"],q:"同じ森を、ミツバチはどう見ている？"},
  {id:"town",x:-6,z:6,r:12,ch:"世界を切り分け直す道具",n:"はじまりの町",p:"街の人は、それぞれ別の切り分け方で世界を見ている。色の名・方位・季節・地名・仕事の目。昔の地図を重ねると、道の下に消えた川が見える。",t:["meaning","sight","hear","touch","magnet"],q:"この通りを、季節の言葉で切り分けたら？"},
- {id:"hall",x:2,z:-24,r:13,ch:"物語にふれる場所",n:"館と宿",p:"物語にふれる場所。絵の中の生き物が額から抜け出し、目の前の景色に重なる。北斎の燕が、いつもの空を横切る。寄席では景色が噺になり、200 年続く研究所では、受けとり方の記録が積み重なる。",t:["museum","yose","lab"],q:"その景色は、どんな噺になる？"},
+ {id:"hall",x:2,z:-24,r:13,ch:"物語にふれる場所",n:"森羅博物館・寄席 胡蝶亭・Qualium 研究所",p:"物語にふれる場所。絵の中の生き物が額から抜け出し、目の前の景色に重なる。北斎の燕が、いつもの空を横切る。寄席では景色が噺になり、200 年続く研究所では、受けとり方の記録が積み重なる。",t:["museum","yose","lab"],q:"その景色は、どんな噺になる？"},
  {id:"real",x:32,z:0,r:17,ch:"街を歩く道具",n:"実在の街",p:"手に入れた道具を連れて、本物の場所へ。氷川参道の杜、川越の蔵と時の鐘、谷の街・渋谷。スマホの AR で、目の前の参道や路地に道具が効く。場所どうしは、受けとり方の網でつながっている。",t:["omiya","kawagoe","shibuya","network"],q:"いま見ている路地は、ほかの誰にはどう見える？"},
  {id:"daily",x:12,z:27,r:11,ch:"記録の地図",n:"いつもの街",p:"家の近く、通勤の道。道具はそのまま使える。植え込みの前で、画面を閉じる。まず自分の体で受けとり、それから道具をひらく。受けとった記録が、地図に一つずつ灯る。",t:["map"],q:"画面を閉じたら、何が聞こえる？"},
  {id:"beach",x:-8,z:37,r:5,ch:"物語の浜",n:"浜辺",p:"旅のはじまりと終わりの浜。寄せては返す波の音を、まず自分の耳で受けとる。",t:[],q:""},
@@ -599,7 +599,7 @@ R.compileAsync(S,cam).catch(()=>{}).then(()=>loop());{const e2=$("isle2");e2.inn
  function ringNear(x,z,r){for(const sg of window.__RING||[])for(let q=0;q+1<sg.length;q++){const [ax,az]=sg[q],[bx,bz]=sg[q+1];if(Math.min(ax,bx)-r>x||Math.max(ax,bx)+r<x||Math.min(az,bz)-r>z||Math.max(az,bz)+r<z)continue;if(segD(x,z,ax,az,bx,bz)[0]<r)return true}return false}
  setTimeout(()=>import("./yume/yume.js?v=15").then(m=>m.buildYume({S,HN,SEA,MOB,cam,TERR,sepX,DX,ok:yok,rocks:YR,flowers:YF,bamboo:YB,houses,sando,H0,RM2,riverD,RV,PL,chD})).catch(e=>console.error(e)),60);afterVis(()=>import("./yume/forestlight.js?v=4").then(m=>m.buildForestLight(window.__qw)).catch(e=>console.error(e)),MOB?700:400)}
 </script>
-<script type="module" src="walk.js?v=43"></script>
+<script type="module" src="walk.js?v=44"></script>
 <script type="module" src="utsutsu/utsutsu.js?v=14"></script>
 <script type="module" src="mirror.js?v=4"></script>
 <script type="module" src="wobble.js?v=2"></script>

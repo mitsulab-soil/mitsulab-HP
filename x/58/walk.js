@@ -122,7 +122,7 @@ const ferry = new THREE.Group();
 }
 const ferryAt = 0;
 function dockFerry() { const p = pierA, d = 1; ferry.position.set(p.x + dirAB.x * d * 3.4, SEA + .15, p.z + dirAB.y * d * 3.4); ferry.rotation.y = Math.atan2(dirAB.x, dirAB.y); }
-dockFerry();
+dockFerry(); ferry.visible = false;   /* 12-01 出航の場面を外した＝桟橋の先で船室が画面をふさいだ（採点 P1） */
 function onPier(x, z) {
   for (const [a, b] of [[landA, pierA]]) { const dx = b.x - a.x, dz = b.z - a.z, L2 = dx * dx + dz * dz, t = ((x - a.x) * dx + (z - a.z) * dz) / L2; if (t < -.15 || t > 1.08) continue; if (Math.hypot(x - a.x - dx * t, z - a.z - dz * t) < .85) return 1; }
   return 0;
