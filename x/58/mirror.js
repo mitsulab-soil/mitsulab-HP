@@ -52,7 +52,7 @@ async function fetchWx() {
 /* ---- 画面の一行（歩いているときだけ・左上） */
 const el = document.createElement("div"); el.id = "wxl";
 const st = document.createElement("style");
-st.textContent = `@media (max-width:767px){#wxl{max-width:calc(100vw - 150px)!important;font-size:11px!important;line-height:1.4!important}#wxl small{font-size:9.5px!important}body.walk #wHud{top:calc(env(safe-area-inset-top,0px) + 66px)!important}body.walk #wSub{top:calc(env(safe-area-inset-top,0px) + 92px)!important}}#wxl{position:fixed;left:16px;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:30;display:none;max-width:44vw;color:#efe9dc;font:500 12px/1.5 "Shippori Mincho",serif;letter-spacing:.06em;text-shadow:0 0 2px #000,0 1px 3px rgba(0,0,0,.9),0 0 10px rgba(0,8,12,.8);pointer-events:none}#wxl small{display:block;font-size:10px;opacity:.8}body.walk #wxl{display:block}@media (max-width:767px){#wxl{top:calc(env(safe-area-inset-top,0px) + 16px);font-size:11px;max-width:52vw}}`;
+st.textContent = `@media (max-width:767px){#wxl{max-width:calc(100vw - 150px)!important;font-size:10.5px!important;line-height:1.35!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#wxl small{display:inline!important;font-size:9.5px!important;margin-left:.4em}body.walk #wHud{top:calc(env(safe-area-inset-top,0px) + 66px)!important}body.walk #wSub{top:calc(env(safe-area-inset-top,0px) + 92px)!important}}#wxl{position:fixed;left:16px;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:30;display:none;max-width:44vw;color:#efe9dc;font:500 12px/1.5 "Shippori Mincho",serif;letter-spacing:.06em;text-shadow:0 0 2px #000,0 1px 3px rgba(0,0,0,.9),0 0 10px rgba(0,8,12,.8);pointer-events:none}#wxl small{display:block;font-size:10px;opacity:.8}body.walk #wxl{display:block}@media (max-width:767px){#wxl{top:calc(env(safe-area-inset-top,0px) + 16px);font-size:11px;max-width:52vw}}`;
 document.head.appendChild(st); document.body.appendChild(el);
 function label() { if (M.src === "Open-Meteo" && M._note === undefined && el.offsetParent) { M._note = 1; setTimeout(() => { M._note = 0; label(); }, 12000); }   /* r37 本人：一度だけ添える */
   const t = M.temp != null ? ` ${Math.round(M.temp)}℃` : "", hour = now().getHours(), when = M.alt < -6 ? "夜" : M.alt < 8 ? (hour < 12 ? "朝" : "夕方") : "";
@@ -92,17 +92,17 @@ let last = 0, sp = sunPos(now()), lastSun = 0; M.alt = sp.alt;
 function frame(ts) {
   requestAnimationFrame(frame); const dt = Math.min(.1, (ts - last) / 1000 || 0); last = ts;
   if (ts - lastSun > 20000) { sp = sunPos(now()); lastSun = ts; M.alt = sp.alt; }
-  const a = sp.alt, day = Math.max(.58, sm(-6, 10, a)) /* r38：夜でも景色が見える明るさの下限（暗い時刻は空と霧の色で表す） */, warm = (1 - sm(4, 26, a)) * sm(-6, 2, a), wet = ({ clear: .1, cloud: .65, fog: .75, rain: .85, snow: .8 }[M.wx] ?? .3) * .75;   /* r38：雨でも見える明るさに */
+  const a = sp.alt, dayR = sm(-6, 10, a), day = Math.max(.58, dayR) /* r38：景色の明るさの下限。空は dayR で暗く保つ */, warm = (1 - sm(4, 26, a)) * sm(-6, 2, a), wet = ({ clear: .1, cloud: .65, fog: .75, rain: .85, snow: .8 }[M.wx] ?? .3) * .75;   /* r38：雨でも見える明るさに */
   if (B.bgk == null && S.background && S.background.isTexture) { B.hdr = S.background; B.bgk = S.backgroundIntensity ?? 1; B.envI = S.environmentIntensity ?? .55; B.fog.copy(S.fog.color); }
   /* くもり・雨・雪・霧の空は、晴れの空の写真でなく、一様な雲の色（霧の色と同じ）にする */
   const over = wet >= .6 && B.hdr; if (over) { if (S.background !== ovT) { S.background = ovT; ovLast = -1e9; } } else if (B.hdr && (S.background === skyC || S.background === ovT)) S.background = B.hdr;
   if (sun) { const d = Math.cos(a * Math.PI / 180); sun.position.set(Math.sin(sp.az) * d * 120, Math.max(8, Math.sin(Math.max(a, 4) * Math.PI / 180) * 120), -Math.cos(sp.az) * d * 120);
     sun.intensity = B.sunI * sm(-2, 8, a) * (1 - .7 * wet); sun.color.setRGB(1, .97 - .35 * warm, .9 - .5 * warm); if (Q.WU) Q.WU.sd.value.copy(sun.position).normalize(); }
   if (hemi) { hemi.intensity = B.hemiI * (.16 + .84 * day) * (1 - .2 * wet); hemi.color.copy(B.hemiC).lerp(tmp.setRGB(.45, .55, .8), 1 - day); }
-  if (B.bgk != null) { const k = (.05 + .95 * day) * (1 - .3 * wet); S.backgroundIntensity = B.bgk * k; if ("environmentIntensity" in S) S.environmentIntensity = B.envI * (.18 + .82 * day) * (1 - .25 * wet); if (Q.WU) Q.WU.envK.value = B.bgk * k; }
+  if (B.bgk != null) { const k = (.05 + .95 * dayR) * (1 - .3 * wet); S.backgroundIntensity = B.bgk * k; if ("environmentIntensity" in S) S.environmentIntensity = B.envI * (.18 + .82 * day) * (1 - .25 * wet); if (Q.WU) Q.WU.envK.value = B.bgk * k; }
   /* 霧の色：地平の霞 → 朝夕は橙・くもりは灰・夜は藍。幻島は淡いデジタルの霞 */
   const W = window.__walk;
-  tmp.copy(B.fog).lerp(grey, wet * .8).lerp(dusk, warm * .45 * (1 - wet))   /* 12-01：霧の朝の地平が桃色ぎみ＝湿った空ほど朝夕の色を入れない */.lerp(night, 1 - day); if (W && W.on && W.isB) tmp.lerp(pale, .35 * day);
+  tmp.copy(B.fog).lerp(grey, wet * .8).lerp(dusk, warm * .45 * (1 - wet))   /* 12-01：霧の朝の地平が桃色ぎみ＝湿った空ほど朝夕の色を入れない */.lerp(night, (1 - dayR) * .55); if (W && W.on && W.isB) tmp.lerp(pale, .35 * day);
   M.fogC = tmp.clone(); if (Q.WU && Q.WU.wet) Q.WU.wet.value += (Math.max(0, Math.min(1, (wet - .3) / .55)) - Q.WU.wet.value) * Math.min(1, dt * 2);   /* 雨・くもりの海は灰色に沈め、日の照り返しを消す */ if (over) { skyC.copy(tmp).multiplyScalar(.48); if (ts - ovLast > 2500) { drawOv(skyC); ovLast = ts; } S.backgroundIntensity = 1; } if (S.fog && !(window.__yumeHaze > .01)) S.fog.color.copy(tmp);
   /* 霧の距離の倍率：天気・湿度・朝夕 */
   const fk = { clear: 1, cloud: .9, rain: .66, snow: .6, fog: .36 }[M.wx] ?? 1; M.fogK = fk * (1.12 - .32 * Math.min(1, (M.hum || 60) / 100)) * (1 - .18 * warm);
