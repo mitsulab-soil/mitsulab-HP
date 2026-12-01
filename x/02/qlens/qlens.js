@@ -37,7 +37,7 @@
     if (!tool) return Promise.resolve();
     if (loading[tool]) return loading[tool];
     return loading[tool] = new Promise(function (ok, ng) {
-      var s = document.createElement('script'); s.src = base + 'lens-' + tool + '.js?v=55'; s.onload = ok; s.onerror = ng; document.head.appendChild(s);
+      var s = document.createElement('script'); s.src = base + 'lens-' + tool + '.js?v=56'; s.onload = ok; s.onerror = ng; document.head.appendChild(s);
     });
   }
   function use(id, ctx) {
@@ -82,16 +82,16 @@
   function buzz(p) { try { var ua = navigator.userActivation; if (navigator.vibrate && (!ua || ua.hasBeenActive)) navigator.vibrate(p); } catch (e) { } }
   function look(text, o) {
     o = o || {};
-    if (!document.getElementById('qlookCss')) { var st = document.createElement('style'); st.id = 'qlookCss'; st.textContent = '.qlook{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:0 16px;background:none;opacity:0;transition:opacity .8s;cursor:pointer}.qlook.on{opacity:1}.qlook p{margin:0;max-width:30em;text-align:center;font:500 17px/1.9 "Shippori Mincho","Hiragino Mincho ProN",serif;color:#fff;font-weight:600;text-shadow:0 0 2px #000,0 1px 4px #000,0 0 14px rgba(0,0,0,.95),0 0 36px rgba(0,0,0,.8);letter-spacing:.04em}.qlook small{display:block;margin-top:14px;font-size:11px;opacity:.6;letter-spacing:.12em}@media (max-width:767px){.qlook{align-items:flex-start;padding-top:calc(env(safe-area-inset-top,0px) + 110px)}.qlook p{font-size:15.5px}}@media (prefers-reduced-motion:reduce){.qlook{transition:none}}'; document.head.appendChild(st); }
+    if (!document.getElementById('qlookCss')) { var st = document.createElement('style'); st.id = 'qlookCss'; st.textContent = '.qlook{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:0 16px;background:none;opacity:0;transition:opacity .8s;cursor:pointer}.qlook.on{opacity:1}.qlook p{margin:0;max-width:30em;text-align:center;font:500 17px/1.9 "Shippori Mincho","Hiragino Mincho ProN",serif;color:#fff;font-weight:600;text-shadow:0 0 2px #000,0 1px 4px #000,0 0 14px rgba(0,0,0,.95),0 0 36px rgba(0,0,0,.8);letter-spacing:.04em}.qlook small{display:block;margin-top:14px;font-size:12.5px;font-weight:600;opacity:.92;letter-spacing:.1em}.qlook{pointer-events:none}.qlook p{pointer-events:auto}body.qlook-on :is(.qlm,.qfr,.qfr-l,.qtm,.qlm-cv,.qf-keep){opacity:.12!important;transition:opacity .5s}@media (max-width:767px){.qlook{align-items:flex-start;padding-top:calc(env(safe-area-inset-top,0px) + 150px)}.qlook p{font-size:15.5px}}@media (prefers-reduced-motion:reduce){.qlook{transition:none}}'; document.head.appendChild(st); }
     unlook();
     lookEl = document.createElement('div'); lookEl.className = 'qlook'; lookEl.setAttribute('role', 'status');
     lookEl.innerHTML = '<p></p>'; lookEl.firstChild.textContent = text; var sm = document.createElement('small'); sm.textContent = o.hint || '画面から顔を上げて ・ 押すと戻る'; lookEl.firstChild.appendChild(sm);
-    lookEl.addEventListener('click', unlook); document.body.appendChild(lookEl);
+    lookEl.firstChild.addEventListener('click', unlook); document.body.classList.add('qlook-on');   /* 押しを受けるのは問いの文の所だけ。まわりは下の札や帯へ通す（2026-12-02） */ document.body.appendChild(lookEl);
     requestAnimationFrame(function () { lookEl && lookEl.classList.add('on'); });
     buzz(o.buzz || [20, 80, 20]);
     lookT = setTimeout(unlook, o.ms || 9000);
   }
-  function unlook() { clearTimeout(lookT); if (lookEl) { var e = lookEl; lookEl = null; e.classList.remove('on'); setTimeout(function () { e.remove(); }, 800); } }
+  function unlook() { clearTimeout(lookT); document.body.classList.remove('qlook-on'); if (lookEl) { var e = lookEl; lookEl = null; e.classList.remove('on'); setTimeout(function () { e.remove(); }, 800); } }
   /* 一つのレンズで、ms たったら一度だけ問いを置く（レンズを替えたら取り消す） */
   function lookAfter(ms, text, o) { var id = curId, t = setTimeout(function () { if (curId === id) look(text, o); }, ms); return function () { clearTimeout(t); }; }
   g.QLens = { buzz: buzz, look: look, unlook: unlook, lookAfter: lookAfter, list: LIST, define: define, use: use, mountE: mountE, current: function () { return curId; }, preload: function (id) { var it = LIST.filter(function (x) { return x.id === id; })[0]; return it ? load(it.tool) : Promise.resolve(); }, base: function () { return base; }, setBase: function (b) { base = b; } };

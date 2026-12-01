@@ -460,8 +460,8 @@ for (const o of [...butterflies, ageha, bee]) asAmbient(o);
 //   2026-10-13：画面のまん中をふさがないよう、少し小さく・下へ。切り替えた直後の見せ場のあとは、うすく透ける
 const bodyRoot=new THREE.Group();camera.add(bodyRoot);bodyRoot.position.set(0,-.27,-.65);bodyRoot.scale.setScalar(.2);bodyRoot.rotation.y=Math.PI;
 let bodyYaw0=0,bodyRoll=0,showLens='',showT=0;
-const BODYREST = 1.6;   // 2026-11-20 2 周目：見せ場のあとの自分の体を大きく（プレイ画面で体が小さかった）
-const BODYPOS={camera:[-.33,-.8],netsu:[-.3,-.72],hachi:[-.3,-.98],chou:[-.3,-.98],tori:[-.2,-.84],inu:[-.3,-.98],hebi:[-.22,-.92],koumori:[-.19,-.84]};
+const BODYREST = 1.6; const BODYRESTL = { hachi: .95 };   // 2026-12-02 sight の PC で蜂の体が画面の下半分をふさいだ → 蜂は小さく、下へ   // 2026-11-20 2 周目：見せ場のあとの自分の体を大きく（プレイ画面で体が小さかった）
+const BODYPOS={camera:[-.33,-.8],netsu:[-.3,-.72],hachi:[-.36,-1.02],chou:[-.3,-.98],tori:[-.2,-.84],inu:[-.3,-.98],hebi:[-.22,-.92],koumori:[-.19,-.84]};
 // 切り替えた直後の「寄り」（ry＝横へ回す・rx＝手前へ傾けて背を見せる・y z＝寄せる位置・s＝大きさの倍率）
 const SHOW={camera:{ry:.9,rx:.1,y:-.2,z:-.62,s:1.25},netsu:{ry:.9,rx:.15,y:-.16,z:-.6,s:1.0},def:{ry:1.2,rx:0,y:-.13,z:-.52,s:1.35},hachi:{ry:1.35,rx:.12,y:-.1,z:-.44,s:1.9},tori:{ry:1.3,rx:.1,y:-.2,z:-.48,s:1.2},chou:{ry:1.0,rx:.35,y:-.12,z:-.5,s:1.45},inu:{ry:1.25,rx:.05,y:-.15,z:-.55,s:1.35},hebi:{ry:.55,rx:.85,y:-.12,z:-.5,s:1.8},koumori:{ry:.4,rx:.55,y:-.05,z:-.82,s:1.0}};
 // 自分の体の質感（森の生きものと共有している質感は、透かさない）
@@ -1299,7 +1299,7 @@ function frame(now=0) {
     //   画面が横に広いと体が小さく見えるので大きく。見せ場は 3.6 秒。⟲ のボタン（showAgain）でもう一度見られる
     { if (lens !== showLens) { showLens = lens; showT = t; } const u = t - showT, sv = innerWidth < 700 && lens === 'hachi' ? { ...SHOW.hachi, y:-.20, z:-.72, s:1.2 } : SHOW[lens] || SHOW.def, wide = innerWidth / innerHeight > 1.2 ? 1.3 : 1,
         k = (RM || KUR.on || lens === 'hito' || lens === 'mimizu') ? 0 :   /* くらべる旅では体の見せ場を出さない（答えの瞬間に自分の体が花をふさいだ・2026-10-14 r3） */ sstep(0, .5, u) * (1 - sstep(3.3, 4.1, u)), bp = BODYPOS[lens] || [-.27, -.65];
-      bodyRoot.rotation.set(0, Math.PI, 0, 'YXZ'); bodyRoot.position.set(0, bp[0] + (sv.y - bp[0]) * k, bp[1] + (sv.z - bp[1]) * k); bodyRoot.scale.setScalar(.2 * (BODYREST + (sv.s * wide - BODYREST) * k));
+      bodyRoot.rotation.set(0, Math.PI, 0, 'YXZ'); bodyRoot.position.set(0, bp[0] + (sv.y - bp[0]) * k, bp[1] + (sv.z - bp[1]) * k); { const br = BODYRESTL[lens] ?? BODYREST; bodyRoot.scale.setScalar(.2 * (br + (sv.s * wide - br) * k)); }
       setBodyAlpha(lens, KUR.on ? k : .72 + .28 * k); if (KUR.on && k < .01) bodyRoot.visible = false; }   // くらべる旅では、見せ場のあとは自分の体を消して、見比べる花を隠さない（2026-10-14 r2：PC の犬が中央を占めた）
     if (quake > 0) { camera.position.y += (Math.random() - .5) * .02 * quake; quake = Math.max(0, quake - dt * 2); }
   }

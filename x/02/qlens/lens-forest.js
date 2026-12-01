@@ -6,7 +6,7 @@
     return {
       apply: function (c) { var U = window.__um; if (U && U.setLens) U.setLens('hachi'); c && c.say && c.say('ミツバチの目の色の模式（紫外・青・緑の三色）。外で、黄色い花を一つ見つけてみて。');
         /* 残す（2026-11-29）：いまの景色をミツバチの目のまま一枚だけ手元に残し、実物の花へ目を向ける問いを置く。端末の外へは送らない */
-        btn = document.createElement('button'); btn.type = 'button'; btn.textContent = '◎ この目で残す';
+        btn = document.createElement('button'); btn.type = 'button'; btn.textContent = '◎ この目で残す'; btn.className = 'qf-keep';
         btn.style.cssText = 'position:fixed;right:16px;top:calc(env(safe-area-inset-top,0px) + 124px);z-index:30;min-height:44px;padding:0 16px;border:1.5px solid rgba(200,240,246,.9);border-radius:22px;background:none;color:#f4faf8;font:600 13px "Shippori Mincho","Hiragino Mincho ProN",serif;text-shadow:0 0 2px #000,0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,8,12,.9)';   /* 2026-12-02 右上の地図の印と重ならない高さ・板なし */
         btn.onclick = function () { var U = window.__um; if (!U || !U.renderer) return; var cv = U.renderer.domElement;
           var w = 360, h = Math.round(w * cv.height / cv.width) || 240, o = document.createElement('canvas'); o.width = w; o.height = h; var x = o.getContext('2d');
