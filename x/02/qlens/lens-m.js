@@ -73,7 +73,11 @@
         if (small.width !== sw || small.height !== sh) { small.width = sw; small.height = sh; }
         sx.drawImage(R.domElement, 0, 0, sw, sh);                             // 描いたすぐあとの森の画（同じ処理の中なので読める）
         S.w = sw; S.h = sh; S.W = W; S.H = H; S.t = t;
-        var d = sx.getImageData(0, 0, sw, sh); mode.fx(d.data, sw, sh, S); sx.putImageData(d, 0, 0);
+        var d = sx.getImageData(0, 0, sw, sh), o0 = d.data.slice(0); mode.fx(d.data, sw, sh, S);
+        /* 2026-12-02 碧は塗りから抜く（顔や手に色の斑を乗せない） */
+        var AB = aoiBox(sw, sh); if (AB) { var px2 = d.data, ys = Math.max(0, AB.cy - AB.ry * 1.3 | 0), ye = Math.min(sh, AB.cy + AB.ry * 1.3 | 0), xs = Math.max(0, AB.cx - AB.rx * 1.3 | 0), xe = Math.min(sw, AB.cx + AB.rx * 1.3 | 0);
+          for (var yy = ys; yy < ye; yy++) for (var xx = xs; xx < xe; xx++) { var ddx = (xx - AB.cx) / AB.rx, ddy = (yy - AB.cy) / AB.ry, dd = ddx * ddx + ddy * ddy; if (dd < 1.6) { var mm = Math.min(1, Math.max(0, (dd - 1) / .6)), kk = (yy * sw + xx) * 4; for (var ch = 0; ch < 3; ch++) px2[kk + ch] = o0[kk + ch] + (px2[kk + ch] - o0[kk + ch]) * mm; px2[kk + 3] = o0[kk + 3] * (1 - mm) * 0 + px2[kk + 3] * mm; } } }
+        sx.putImageData(d, 0, 0);
         var dt = performance.now() - tq, q0 = window.__qmQ || 1; window.__qmQ = dt > 18 ? Math.max(.4, q0 * .85) : dt < 8 ? Math.min(1, q0 * 1.05) : q0; if (dt > 25) last = t + dt * 3;   /* 重い枠は描き直しの間をあけ、景色の 3D は止めない */
         cx.clearRect(0, 0, W, H); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high'; cx.globalAlpha = .82; cx.drawImage(small, 0, 0, W, H); cx.globalAlpha = 1;   /* 下の 3D の輪郭を透かして粗く見せない */
       } else cx.clearRect(0, 0, W, H);
