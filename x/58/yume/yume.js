@@ -274,6 +274,7 @@ void main(){ float e = 1. - abs(vUv.x - .5) * 2.; vec2 p = vec2(vUv.x * 3., vUv.
   (async () => {
   { const LV = [spray, spray2, cluster], ok2 = () => LV.every(t => t && t.image && (t.image.complete === undefined || t.image.complete) && (t.image.naturalWidth || t.image.width)); const tw = performance.now(); while (!ok2() && performance.now() - tw < 8000) await new Promise(r => setTimeout(r, 60)); }
   if (window.__yumeLite) { S.remove(window.__yumeLite); window.__yumeLite = null; }
+  window.__yume.leaves = true; dispatchEvent(new CustomEvent("yume-leaves"));
   GROUND.prefetchTerr(T58);   /* r38：重い地面の写真（約 2 MB）は葉のあとで読む */
   })();
   if (GM0) try {
