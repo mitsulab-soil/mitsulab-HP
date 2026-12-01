@@ -20,6 +20,7 @@
     '.qtm-row button[aria-pressed=true]{border-color:rgba(243,214,150,.95);color:#f6dea6}' +
     '.qtm-hz{margin:0;font:600 13px/1.5 "Cormorant Garamond","Shippori Mincho",serif;letter-spacing:.04em}.qtm-hz small{font:12px "Shippori Mincho",serif;opacity:.95;color:#eef3ee;margin-left:.5em;white-space:nowrap;display:inline-block}' +
     '#ring,html body #qgBar .qg-u.qu-grp,html body #qgBar .qu-grp{display:none!important}' +   /* time の間は右下の視点の札（ひと ▾）を隠し、生き物の札と迷わせない */
+    '.qtm-big{position:fixed;left:0;right:0;top:38%;z-index:23;margin:0;text-align:center;font:700 30px/1.3 "Shippori Mincho",serif;color:#fff;letter-spacing:.2em;text-shadow:0 0 2px #000,0 1px 5px #000,0 0 18px rgba(0,8,12,.95),0 0 32px rgba(0,8,12,.7);pointer-events:none;opacity:0;transition:opacity .5s}.qtm-big.on{opacity:1}@media (max-width:767px){.qtm-big{top:calc(env(safe-area-inset-top,0px) + 118px);font-size:22px;letter-spacing:.12em}}@media (min-width:768px){.qtm.rest .qtm-say{display:none}}' +
     '.qtm-k{margin:0;font-size:11.5px;opacity:.95}.qtm-x{font-weight:700;color:#f6dea6;margin-right:.8em}.qtm-kd{white-space:nowrap}.qtm-d{display:none}' +
     /* PC は 2 行：1 行目＝生き物・CFF とその意味・出典／2 行目＝森の進みと見え方。字は太く、影を強く（板は使わない） */
     '@media (min-width:768px){.qtm{width:min(980px,calc(100vw - 32px))}.qtm-d{display:inline;font-size:12px;font-weight:600}.qtm-hz,.qtm-say,.qtm-x{font-weight:700;font-size:15px}.qtm-k{display:inline}.qtm-kd{display:none}.qtm-say{display:inline;max-width:none;white-space:nowrap}.qtm-k+.qtm-say{margin:0}.qtm-l2{margin:2px 0 0}}.qtm-say{margin:2px auto 0;max-width:30em;font-size:12.5px;line-height:1.6;opacity:.94}' +
@@ -27,7 +28,7 @@
     '.qtm-cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:0;transition:opacity .6s}.qtm-cv.on{opacity:1}' +
     '@media (max-width:767px){.qtm.rest .qtm-hz small,.qtm.rest .qtm-kd{display:none}.qtm-row{padding-bottom:4px}.qtm-row button{padding:0 9px;font-size:12.5px}.qtm-hz small{display:block;margin:0;font-size:11px}.qtm-say{font-size:12px;transition:opacity .6s,max-height .6s;max-height:4em;overflow:hidden}.qtm-say.off{opacity:0;max-height:0}}';
   QLens.define({ id: 'time-forest', make: function () {
-    var gust = 0, mine = null, winds = [], box, st, cv, cx, R0, RR, gcv, cur = 'human', ts = 1, target = 1, raf = 0, stopAsk = null, picked = 0;
+    var big = null, gust = 0, mine = null, winds = [], box, st, cv, cx, R0, RR, gcv, cur = 'human', ts = 1, target = 1, raf = 0, stopAsk = null, picked = 0;
     function step() { if (gust && performance.now() - gust > 2500) { gust = 0; winds.forEach(function (u) { u.uWind.value = u.__w0 * 2.4; }); } ts += (target - ts) * .08; if (Math.abs(target - ts) < .002) ts = target; window.__umTS = ts; raf = requestAnimationFrame(step); }   // 刻みを切りかえても景色は飛ばさず、なめらかに移る
     function pick(id, quiet) {
       var s = SP.filter(function (x) { return x.id === id; })[0]; if (!s) return; cur = id; target = 60 / s.cff;
@@ -35,6 +36,8 @@
       box.querySelector('.qtm-hz').innerHTML = s.name + '　CFF ' + s.hz + '<span class="qtm-d">（ちらつきが一続きに見えはじめる速さ）</span><small>出典 ' + s.src + '</small>'; box.querySelector('.qtm-x').textContent = s.cff === 60 ? 'こまの細かさ 人と同じ' : 'こまの細かさ ×' + (s.cff / 60).toFixed(2).replace(/0$/, '') + '・立ち止まって見る（模式）';
       box.querySelector('.qtm-say').textContent = s.say;
       if (cv) { cv.classList.toggle('on', s.cff !== 60); cv.style.opacity = s.cff === 60 ? '' : s.cff < 60 ? '.85' : '.35'; cx.clearRect(0, 0, cv.width, cv.height); }
+      /* 切りかえた直後の 2.5 秒だけ、数値より先に変化そのものを大きく一言で（模式） */
+      var bg = big; bg.textContent = s.cff > 60 ? 'ゆっくり、細かく' : s.cff < 60 ? 'とびとびに、尾を引いて' : 'いつもの速さ'; bg.classList.add('on'); clearTimeout(pick.b); pick.b = setTimeout(function () { bg.classList.remove('on'); }, 2500);
       var sy = box.querySelector('.qtm-say'); sy.classList.remove('off'); clearTimeout(pick.h); if (innerWidth < 768) box.classList.remove('rest'); pick.h = setTimeout(function () { sy.classList.add('off'); box.classList.add('rest'); }, 5000);   // スマホは説明を 5 秒で消し、碧と足もとをあける
       gust = performance.now(); winds.forEach(function (u) { u.uWind.value = u.__w0 * 5; });   /* 切りかえた直後の 2.5 秒だけ、葉と草を大きく揺らして尾引きをはっきり見せる */
       if (!quiet) { QLens.buzz && QLens.buzz([12]); picked++; }
@@ -45,6 +48,7 @@
       apply: function () {
         st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
         box = document.createElement('div'); box.className = 'qtm'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', '時間の刻み');
+        big = document.createElement('p'); big.className = 'qtm-big'; big.setAttribute('aria-live', 'polite'); document.body.appendChild(big);
         box.innerHTML = '<div class="qtm-row"></div><p class="qtm-hz"></p><p class="qtm-k"><b class="qtm-x"></b><span class="qtm-kd">CFF＝ちらつきが一続きに見えはじめる速さ</span></p><p class="qtm-say"></p>';
         var row = box.firstChild;
         SP.forEach(function (s) { var b = document.createElement('button'); b.type = 'button'; b.dataset.id = s.id; b.textContent = s.name; b.addEventListener('click', function (e) { e.stopPropagation(); pick(s.id); }); row.appendChild(b); });
@@ -74,7 +78,7 @@
         pick('human', true); step(); setTimeout(function () { if (cur === 'human' && !picked) pick('fly', true); }, 1800);   // はじめは人の速さで見せ、ハエの目へ移って違いが分かるように
         var U = window.__um; if (U && U.setLens && U.lens !== 'hito') U.setLens('hito', true);
       },
-      dispose: function () { winds.forEach(function (u) { u.uWind.value = u.__w0; delete u.__w0; }); winds = []; if (RR && R0) { if (RR.render === mine) RR.render = R0; else if (RR.render.__inner === mine) RR.render.__inner = null; } if (cv) cv.remove(); cv = null; cancelAnimationFrame(raf); window.__umTS = 1; if (stopAsk) stopAsk(); if (box) box.remove(); if (st) st.remove(); }
+      dispose: function () { if (big) big.remove(); winds.forEach(function (u) { u.uWind.value = u.__w0; delete u.__w0; }); winds = []; if (RR && R0) { if (RR.render === mine) RR.render = R0; else if (RR.render.__inner === mine) RR.render.__inner = null; } if (cv) cv.remove(); cv = null; cancelAnimationFrame(raf); window.__umTS = 1; if (stopAsk) stopAsk(); if (box) box.remove(); if (st) st.remove(); }
     };
   } });
 })();
