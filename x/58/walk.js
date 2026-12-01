@@ -668,7 +668,7 @@ function found(m) {
   const q = QS[m.q], n = marks.filter(x => x.q === m.q && qs.f[x.q + "_" + x.i]).length, all = marks.filter(x => x.q === m.q).length;
   if (q.id === "mem") deliver();
   if (n < all) { say(`<h3>${q.n} ${n} / ${all}</h3><p>${m.txt}</p>${q.id === "mem" ? `<small>荷が届き、記録の色が ${qs.col} つ戻った。</small>` : ""}`, 7000); hudUpdate(); return; }
-  doneCh(m.q);
+  doneCh(m.q); if (toolNow !== "none" && toolNow !== "record") useTool("none");   /* 12-01 周 9：章の終わりの問いは、道具を外して素の景色で（札がボタンに重ならない） */
   say(`<h3>${q.n} ${n} / ${all}</h3><p>${m.txt}</p><p>── ${q.title}、そろいました。${q.cargo ? `荷に「${q.cargo}」を積んだ。` : ""}</p><small>${q.look}</small><div class="row"><button type="button" class="pri" data-ok>目を上げた</button></div>`);
   card.querySelector("[data-ok]").onclick = () => { hush(); nextAoi(); };
 }
@@ -740,7 +740,7 @@ W.step = function (dt, t) {
     if (k.arrowleft) W.yaw += dt * 1.6; if (k.arrowright) W.yaw -= dt * 1.6;
     const fx = -Math.sin(W.yaw), fz = -Math.cos(W.yaw);
     if (f || sd) { W.dest = null; ring.visible = false; mx = fx * f + Math.cos(W.yaw) * sd; mz = fz * f - Math.sin(W.yaw) * sd; const l = Math.hypot(mx, mz); mx /= l; mz /= l; }
-    else if (W.dest) { const dx = W.dest.x - W.x, dz = W.dest.z - W.z, d = Math.hypot(dx, dz); if (d < .25) { if (W.path && W.path.length) W.dest = W.path.shift(); else { W.dest = null; ring.visible = false } } else { mx = dx / d; mz = dz / d; W.yaw += dA(Math.atan2(-mx, -mz), W.yaw) * Math.min(1, dt * 3.5); } }
+    else if (W.dest) { const dx = W.dest.x - W.x, dz = W.dest.z - W.z, d = Math.hypot(dx, dz); if (d < .25) { if (W.path && W.path.length) W.dest = W.path.shift(); else { W.dest = null; ring.visible = false; const sp = Object.values(window.__walkSpawn || {}).find(o => Math.hypot(o.x - W.x, o.z - W.z) < 3); if (sp) W.turnTo = sp.yaw; else { const fx = -Math.sin(W.yaw), fz = -Math.cos(W.yaw); for (let t = 1; t <= 3.5; t += .5) if (occupied(W.x + fx * t, W.z + fz * t) || hitCol(W.x + fx * t, W.z + fz * t, .1)) { W.turnTo = bestYaw(W.x, W.z); break; } } } }   /* 着いた所が入口（館・森・町）なら、その入口の向き。12-01 周 9：着いた所で壁の目の前を向いていたら、ひらけた向きへ */ else { mx = dx / d; mz = dz / d; W.yaw += dA(Math.atan2(-mx, -mz), W.yaw) * Math.min(1, dt * 3.5); } }
     if ((mx || mz) && W.dest) [mx, mz] = steer(W.x, W.z, mx, mz, BODY);
     /* r32 P1：幻島で歩いている途中、館・棚の 4 m 手前で止まり、ひらけた向きへ（カメラが棚にめり込まない） */
     if ((mx || mz) && W.dest && right(W.x, W.z)) { const L = camSolids(); if (L.length) { let near = 9; for (const da of [-.45, 0, .45]) { const c = Math.cos(da), sn = Math.sin(da); _cr.set(_o2.set(W.x, (W.y || 0) + 1.1, W.z), _fw.set(mx * c - mz * sn, 0, mx * sn + mz * c)); _cr.far = 4; const h = _cr.intersectObjects(L, false)[0]; if (h) near = Math.min(near, h.distance); } if (near < 4) { let alt = null; for (const da of [.7, -.7, 1.2, -1.2, 1.6, -1.6]) { const c = Math.cos(da), sn = Math.sin(da), ax = mx * c - mz * sn, az = mx * sn + mz * c; _cr.set(_o2.set(W.x, (W.y || 0) + 1.1, W.z), _fw.set(ax, 0, az)); _cr.far = 4; if (!_cr.intersectObjects(L, false)[0] && walkable(W.x + ax * 1.5, W.z + az * 1.5) && !hitCol(W.x + ax * 1.2, W.z + az * 1.2, BODY)) { alt = steer(W.x, W.z, ax, az, BODY); break; } }
