@@ -192,7 +192,7 @@
     name: 'Qualia/oldmap ── 地図で読む（はじまりの森）', more: 'この読み方',
     sources: {},
     modes: [
-      { id: 'map', label: '上から見る', fx: function (px) { dim(px, .5); }, over: function (c, W, H, S) { mini(c, W, H, S); },
+      { id: 'map', label: '上から見る', fx: function (px) { dim(px, .8); }, over: function (c, W, H, S) { mini(c, W, H, S); },
         ask: '地図の上の自分と、目の前の景色。池はどちらにありますか。',
         notes: [{ text: '地図は、景色を上から見た記号に置きかえる枠です。歩く人の目には一度に見えない、池と川のつながりが見えます。' }, { text: 'この森は、特定の場所ではない模型です。単体の道具では、いまいる所の昔の地図を重ねます。' }, { text: '画面を閉じたら、いつもの道で、地図にすると一本の線になる物を一つ探してみてください。' }] },
       { id: 'grid', label: '方眼で測る', fx: function (px) { dim(px, .7); },
