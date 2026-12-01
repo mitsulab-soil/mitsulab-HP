@@ -138,7 +138,7 @@ let _sm = null; function storyMats() { if (_sm) return _sm; const c = document.c
 /* 2026-12-01 島のストーリー（01_経営/01_経営/03_資料/島のストーリー展開_2026-12-01.md）：序→一→二→三→四→五→終。碧は一言の字幕で行き先を示し、章の終わりに目を上げる問いを一つ */
 const CHN = ["序", "一", "二", "三", "四", "五", "終"], PORT = "夢島港 Qualia Port";
 const QS = [
-  { id: "wake", at: "beach", title: "浜で目を覚ます", n: "目覚め", pts: [[-4, 27.5, "足もとの砂。波が寄せるたびに、粒が少し動く。"]], aoi: "ここは夢島。手でふれられる島です。まず、足もとの砂の音を聞いてみて。", look: "いま、あなたの足もとには何がありますか。", mat: 0xffe3b0 },
+  { id: "wake", at: "beach", title: "浜で目を覚ます", n: "目覚め", pts: [[-10, 31.5, "足もとの砂。波が寄せるたびに、粒が少し動く。"]], aoi: "ここは夢島。手でふれられる島です。まず、足もとの砂の音を聞いてみて。", look: "いま、あなたの足もとには何がありますか。", mat: 0xffe3b0 },
   { id: "uv", at: "forest", title: "森で、見えない色を三つ", n: "見えない色",
     pts: [[-32, -5, "白い花の真ん中に、ミツバチには見える模様が浮かぶ。蜜のありかを示す模様（紫外の模式）。"], [-30, -1, "ミツバチの目は、紫外・青・緑の三つの色で世界を受けとる。人の三つとは並びがずれている（模式）。"], [-35.5, 2.5, "赤い実は、ミツバチには見分けにくい。赤を受けとる受容体がないため（模式）。"]],
     look: "画面を下ろして。いちばん近い花は、何色に見えますか。", aoi: "同じ花でも、ミツバチには模様が見える。三つ、探してみましょう。", cargo: "見えない色", mat: 0xb69cff },
@@ -512,10 +512,10 @@ function leave() { if (toolNow !== "none") useTool("none"); REC.f = 0; recStep(0
 exitB.onclick = leave;
 $("bWalk").addEventListener("click", () => { const id = window.__selSpot; if (id && window.__walkSpawn && window.__walkSpawn[id]) window.__walkEnter(id); else enter(); }); /* r21：選んでいる場所から歩きはじめる */
 /* 地図の場所から歩きはじめる所と向き（2026-11-30 r20：着いたとき、町なら家並みと通りが目に入るように） */
-window.__walkSpawn = { port: { x: pierA.x - dirAB.x * 7, z: pierA.z - dirAB.y * 7, yaw: Math.atan2(-dirAB.x, -dirAB.y) + .32 }   /* r31 P2：船室が画面をふさがない */, town: { x: -5, z: -5, yaw: 3.14 }, forest: { x: -20, z: 4, yaw: innerWidth < innerHeight ? -.1 : .2 }   /* r33：森の入口（fspawn の候補のうち建物・木に埋まらない所） */, hall: { x: -3.2, z: -17.5, yaw: .35 }, beach: { x: -8, z: 33, yaw: 2.45 } };
+window.__walkSpawn = { port: { x: 17, z: -.5, yaw: 2.173 } /* r38：灯台と船着場の方を向く */   /* r31 P2：船室が画面をふさがない */, town: { x: -2, z: 8, yaw: 1.736 } /* r38：家並みと木が映る向き（画で選んだ） */, forest: { x: -30, z: 2, yaw: 2.034 } /* r38：森の木が映る所（画で選んだ） */   /* r33：森の入口（fspawn の候補のうち建物・木に埋まらない所） */, hall: { x: -3.2, z: -17.5, yaw: .35 }, beach: { x: -8, z: 33, yaw: 2.45 } };
 /* r37 P2：森と町は、出発の向きを「目の前がいちばん開けた向き」に寄せる（壁の真正面を写さない） */
 function openYaw(x, z, y0) { let best = y0, bd = -1; for (const da of [0, .25, -.25, .5, -.5, .8, -.8, 1.1, -1.1, 1.5, -1.5]) { const y = y0 + da, fx = -Math.sin(y), fz = -Math.cos(y); let d = 0; for (; d < 14; d += .5) { const px = x + fx * d, pz = z + fz * d; if (occupied(px, pz) || (typeof hitCol === "function" && hitCol(px, pz, .3))) break; } const sc = d - Math.abs(da) * 1.2; if (sc > bd) { bd = sc; best = y; } } return best; }
-window.__walkEnter = id => { let sp = window.__walkSpawn[id]; if (sp && id === "forest") { try { sp = Object.assign({}, sp, { yaw: openYaw(sp.x, sp.z, sp.yaw) }); } catch (e) { } } if (sp) { if (W.on) { W.x = sp.x; W.z = sp.z; W.yaw = sp.yaw; W._px = undefined; W.keepYaw = true; } else enter(Object.assign({ back: 1 }, sp)); W.armed = true; } };
+window.__walkEnter = id => { let sp = window.__walkSpawn[id]; if (false && sp) { try { sp = Object.assign({}, sp, { yaw: openYaw(sp.x, sp.z, sp.yaw) }); } catch (e) { } } if (sp) { if (W.on) { W.x = sp.x; W.z = sp.z; W.yaw = sp.yaw; W._px = undefined; W.keepYaw = true; } else enter(Object.assign({ back: 1 }, sp)); W.armed = true; } };
 let sayT = 0;
 function say(html, ms) { if (/<small>/.test(html) && /[？?]|か。/.test(sub.textContent)) { sub.classList.remove("on"); subHold = 0; }   /* r37：問いは一度に一つ（カードの問いが出たら碧の問いを下げる） */ card.innerHTML = html; card.classList.add("on"); document.body.classList.add("wcard"); clearTimeout(sayT); if (ms) sayT = setTimeout(hush, ms); }
 function hush() { clearTimeout(sayT); card.classList.remove("on"); document.body.classList.remove("wcard"); }

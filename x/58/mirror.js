@@ -92,7 +92,7 @@ let last = 0, sp = sunPos(now()), lastSun = 0; M.alt = sp.alt;
 function frame(ts) {
   requestAnimationFrame(frame); const dt = Math.min(.1, (ts - last) / 1000 || 0); last = ts;
   if (ts - lastSun > 20000) { sp = sunPos(now()); lastSun = ts; M.alt = sp.alt; }
-  const a = sp.alt, day = sm(-6, 10, a), warm = (1 - sm(4, 26, a)) * sm(-6, 2, a), wet = { clear: .1, cloud: .65, fog: .75, rain: .85, snow: .8 }[M.wx] ?? .3;
+  const a = sp.alt, day = Math.max(.58, sm(-6, 10, a)) /* r38：夜でも景色が見える明るさの下限（暗い時刻は空と霧の色で表す） */, warm = (1 - sm(4, 26, a)) * sm(-6, 2, a), wet = ({ clear: .1, cloud: .65, fog: .75, rain: .85, snow: .8 }[M.wx] ?? .3) * .75;   /* r38：雨でも見える明るさに */
   if (B.bgk == null && S.background && S.background.isTexture) { B.hdr = S.background; B.bgk = S.backgroundIntensity ?? 1; B.envI = S.environmentIntensity ?? .55; B.fog.copy(S.fog.color); }
   /* くもり・雨・雪・霧の空は、晴れの空の写真でなく、一様な雲の色（霧の色と同じ）にする */
   const over = wet >= .6 && B.hdr; if (over) { if (S.background !== ovT) { S.background = ovT; ovLast = -1e9; } } else if (B.hdr && (S.background === skyC || S.background === ovT)) S.background = B.hdr;

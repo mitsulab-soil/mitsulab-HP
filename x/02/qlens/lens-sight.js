@@ -41,8 +41,8 @@
       var pu = .82 + Math.sin(t / 700) * .18;
       S.forEach(function (q, k) {
         var r = Math.max(6, Math.min(ph ? 16 : 20, 90 / q[2])), g = x.createRadialGradient(q[0], q[1], r * .3, q[0], q[1], r);
-        g.addColorStop(0, 'rgba(60,20,90,0)'); g.addColorStop(.45, 'rgba(205,180,255,' + (.08 * pu).toFixed(3) + ')'); g.addColorStop(1, 'rgba(235,220,255,' + (.26 * pu).toFixed(3) + ')');
-        x.fillStyle = g; x.beginPath(); x.arc(q[0], q[1], r, 0, 6.2832); x.fill();          // 花びらの先：紫外を返す
+        g.addColorStop(0, 'rgba(150,120,200,' + (.16 * pu).toFixed(3) + ')'); g.addColorStop(.8, 'rgba(150,120,200,' + (.1 * pu).toFixed(3) + ')'); g.addColorStop(1, 'rgba(150,120,200,0)');
+        x.fillStyle = g; x.beginPath(); for (var pt = 0; pt < 5; pt++) { var pa = pt / 5 * 6.2832 + .3; x.ellipse(q[0] + Math.cos(pa) * r * .5, q[1] + Math.sin(pa) * r * .5, r * .5, r * .3, pa, 0, 6.2832); } x.fill();   /* r38：光る球に見えないよう、縁を光らせず花びらの形で淡く */          // 花びらの先：紫外を返す
         x.fillStyle = 'rgba(46,14,72,' + (.38 * pu).toFixed(3) + ')'; x.beginPath(); x.arc(q[0], q[1], r * .34, 0, 6.2832); x.fill();   // 真ん中：紫外を吸う
         x.strokeStyle = 'rgba(46,14,72,' + (.3 * pu).toFixed(3) + ')'; x.lineWidth = Math.max(1, r / 14); x.beginPath();
         for (var j = 0; j < 8; j++) { var a = j / 8 * 6.2832; x.moveTo(q[0] + Math.cos(a) * r * .34, q[1] + Math.sin(a) * r * .34); x.lineTo(q[0] + Math.cos(a) * r * .82, q[1] + Math.sin(a) * r * .82); }
