@@ -4,7 +4,7 @@
   QLens.define({ id: 'forest-hachi', make: function () {
     var btn, th;
     return {
-      apply: function () { var U = window.__um; if (U && U.setLens) U.setLens('hachi');
+      apply: function (c) { var U = window.__um; if (U && U.setLens) U.setLens('hachi'); c && c.say && c.say('ミツバチの目の色の模式（紫外・青・緑の三色）。外で、黄色い花を一つ見つけてみて。');
         /* 残す（2026-11-29）：いまの景色をミツバチの目のまま一枚だけ手元に残し、実物の花へ目を向ける問いを置く。端末の外へは送らない */
         btn = document.createElement('button'); btn.type = 'button'; btn.textContent = '◎ この目で残す';
         btn.style.cssText = 'position:fixed;right:16px;top:calc(env(safe-area-inset-top,0px) + 124px);z-index:30;min-height:44px;padding:0 16px;border:1px solid rgba(170,226,236,.5);border-radius:22px;background:none;color:#f4faf8;font:600 13px "Shippori Mincho","Hiragino Mincho ProN",serif;text-shadow:0 0 2px #000,0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,8,12,.9)';   /* 2026-12-02 右上の地図の印と重ならない高さ・板なし */
@@ -114,17 +114,18 @@
         });
         panel.addEventListener('pointerup', function () { last = null; });
         import('three').then(function (T) { THREE = T; ray = new T.Raycaster(); cv.addEventListener('pointerdown', down, true); });
-        hint = document.createElement('p'); hint.textContent = '樹皮・苔・石・土・葉を押すと、その面に寄ります';
+        hint = document.createElement('p'); hint.textContent = '輪の所を押すと、その面に寄ります';
         hint.style.cssText = 'position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top,0px) + 132px);z-index:22;margin:0;padding:0 16px;max-width:calc(100vw - 32px);box-sizing:border-box;text-align:center;background:none;color:#f4faf8;font:600 14px/1.6 "Shippori Mincho",serif;text-shadow:0 0 1px #000,0 0 2px #000,0 1px 3px rgba(0,0,0,.95),0 0 12px rgba(0,8,12,.95);pointer-events:none';
         document.body.appendChild(hint);
         /* 2026-12-02 押せる面の印：近くの幹（森の一覧を読むだけ）に小さな輪と「樹皮」、足もとに「土・苔」 */
         mk = document.createElement('canvas'); mk.setAttribute('aria-hidden', 'true'); mk.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:8'; document.body.appendChild(mk);
         (function tick() { if (!on) return; mkRaf = requestAnimationFrame(tick); var U2 = window.__um, cam = U2 && U2.camera, T = window.__forestTrunks; if (!cam || !T || !THREE || (panel && !panel.hidden && cur)) { var g0 = mk.getContext('2d'); g0.clearRect(0, 0, mk.width, mk.height); return; }
           var W = innerWidth, H = innerHeight; if (mk.width !== W) { mk.width = W; mk.height = H; } var g = mk.getContext('2d'); g.clearRect(0, 0, W, H);
-          var p = cam.position, L = []; for (var i = 0; i < T.length; i++) { var t = T[i], d = Math.hypot(t[0] - p.x, t[1] - p.z); if (d > 1.5 && d < 14) L.push([d, t]); } L.sort(function (a, b) { return a[0] - b[0]; });
+          var p = cam.position, L = []; for (var i = 0; i < T.length; i++) { var t = T[i], d = Math.hypot(t[0] - p.x, t[1] - p.z); if (d > 1.5 && d < 22) L.push([d, t]); } L.sort(function (a, b) { return a[0] - b[0]; });
           var v = new THREE.Vector3(), n = 0, tt = performance.now() / 1000; g.font = '600 12px "Shippori Mincho",serif'; g.textAlign = 'center';
-          function ring(x, y, r, lab) { g.lineWidth = 1.6; g.strokeStyle = 'rgba(214,192,155,' + (.6 + .3 * Math.sin(tt * 2)) + ')'; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); g.lineWidth = 3; g.strokeStyle = 'rgba(0,8,12,.85)'; g.strokeText(lab, x, y - r - 6); g.fillStyle = '#f2e6cc'; g.fillText(lab, x, y - r - 6); }
-          for (var k = 0; k < L.length && n < 3; k++) { v.set(L[k][1][0], 1.3, L[k][1][1]).project(cam); if (v.z > 1 || Math.abs(v.x) > .85 || v.y < -.6 || v.y > .8) continue; ring((v.x + 1) / 2 * W, (1 - v.y) / 2 * H, 12, '樹皮'); n++; }
+          function ring(x, y, r, lab) { g.lineWidth = 3; g.strokeStyle = 'rgba(232,212,170,' + (.6 + .3 * Math.sin(tt * 2)) + ')'; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); g.lineWidth = 3; g.strokeStyle = 'rgba(0,8,12,.85)'; g.strokeText(lab, x, y - r - 6); g.fillStyle = '#f2e6cc'; g.fillText(lab, x, y - r - 6); }
+          var ax = -1e9; try { var AP = U2.A && U2.A.pos; if (AP) { var V2 = AP.clone().setY(1.2).project(cam); if (V2.z < 1) ax = (V2.x + 1) / 2 * W; } } catch (e) { }
+          for (var k = 0; k < L.length && n < 3; k++) { v.set(L[k][1][0], 1.3, L[k][1][1]).project(cam); if (v.z > 1 || Math.abs(v.x) > .9 || v.y < -.6 || v.y > .85) continue; if (Math.abs((v.x + 1) / 2 * W - ax) < 60) continue;   /* 碧に重ねない */ ring((v.x + 1) / 2 * W, (1 - v.y) / 2 * H, 12, '樹皮'); n++; }
           ring(W * .3, H * (W < 768 ? .58 : .66), 14, '土・苔');
         })();
         c && c.say && c.say('手ざわりは写真の凹凸からの模式。外では、同じ木の幹を指でなぞってみて。');
