@@ -171,7 +171,7 @@
     mapBtn.style.left = (mapMin ? x0 : x0 + sz + 6) + 'px'; mapBtn.style.top = y0 + 'px';
   }
   function mini(c, W, H, S, grid) {
-    var p = me(), sz = W < 768 ? Math.min(W * .44, 172) : Math.min(H * .32, 240), x0 = W < 768 ? 16 : 24, y0 = W < 768 ? 104 : H * .14;
+    var p = me(), sz = W < 768 ? Math.min(W * .36, 140) : Math.min(H * .32, 240), x0 = W < 768 ? 16 : 24, y0 = W < 768 ? 104 : H * .14;
     mapToggle(x0, y0, sz); if (mapMin) return;
     var _u = 0, k = sz / 70, cxm = x0 + sz / 2, cym = y0 + sz / 2;   // 70 m 四方
     function m2s(x, z) { return [cxm + (x - p.x) * k, cym + (z - p.z) * k]; }
@@ -252,7 +252,9 @@
     function set(f) { if (inner) { try { inner.dispose(); } catch (e) { } } curF = f; pill.innerHTML = '<small>切り分け方</small>' + f[1] + ' ▾';
       list.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.id === f[0])); });
       try { localStorage.setItem('qframe.t', f[0].slice(2)); } catch (e) { }
-      inner = MK[f[0]](ctx0); inner.apply(ctx0); }
+      inner = MK[f[0]](ctx0); inner.apply(ctx0);
+      /* 2026-12-02 carve は空と木漏れ日が入る向きへ、目線をゆっくり上げる（森の作りは変えない） */
+      if (f[0] === 'm-carve') { var me = window.__um && window.__um.me, t0 = performance.now(), p0 = me ? me.pitch : 0; if (me) (function up(t) { var k = Math.min(1, (t - t0) / 1400); me.pitch = p0 + (.18 - p0) * k * k * (3 - 2 * k); if (k < 1 && curF === f) requestAnimationFrame(up); })(t0); } }
     return {
       apply: function (ctx) { ctx0 = ctx; css();
         pill = document.createElement('button'); pill.type = 'button'; pill.className = 'qfr'; pill.setAttribute('aria-haspopup', 'true');
