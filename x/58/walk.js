@@ -32,7 +32,8 @@ body.walk #wHud,body.walk #wExit{display:block}
 #wTags span small{display:block;text-align:center;font-size:9px;letter-spacing:.38em;opacity:.7;margin-top:2px;font-family:ui-sans-serif,system-ui}#wTags span.d{color:#bff4ff;font-family:ui-monospace,Menlo,monospace;letter-spacing:.12em;font-size:11.5px}
 #wVeil{display:none}body.walk #say{background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 @media (max-width:767px){#wCard{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}#wHud{top:calc(env(safe-area-inset-top,0px) + 76px);max-width:calc(100vw - 32px);font-size:12.5px}}
-@media (prefers-reduced-motion:reduce){#wCard{transition:none}}`;
+@media (prefers-reduced-motion:reduce){#wCard{transition:none}}
+body.wmf #wCard{bottom:calc(env(safe-area-inset-bottom,0px) + 200px)}@media (max-width:767px){body.wmf #wCard{bottom:calc(env(safe-area-inset-bottom,0px) + 250px)}}`;
 document.head.appendChild(css);
 const hud = Object.assign(document.createElement("div"), { id: "wHud" }); hud.setAttribute("aria-live", "polite");
 const exitB = Object.assign(document.createElement("button"), { id: "wExit", type: "button", textContent: "地図にもどる" });
@@ -267,7 +268,8 @@ let qlensP = null;
 function qlens() { if (qlensP) return qlensP; window.__um = { renderer: R, camera: cam, scene: S }; return qlensP = new Promise((ok, ng) => { const sc = document.createElement("script"); sc.src = "/x/02/qlens/qlens.js?v=38"; sc.onload = () => { QLens.setBase("/x/02/qlens/"); ok(); }; sc.onerror = ng; document.head.appendChild(sc); }); }
 let toolNow = "none";
 function useTool(id) {
-  toolNow = id; strip.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.id === id)));
+  toolNow = id; document.body.classList.toggle("wmf", id === "m-frame");   /* 12-01 周 12：切り分けの下の欄と字幕が重なった＝字幕を上へ */
+  strip.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.id === id)));
   recSet(id === "record");
   /* r22：ミツバチ・アゲハの目は霞と色の写しで暗く沈んだ＝この世界の中でだけ露出を上げる（x/02 の部品は変えない） */
   if (W._exp0 == null) W._exp0 = R.toneMappingExposure; R.toneMappingExposure = W._exp0 * (id === "sight-bee" ? 1.0 : id === "sight-papilio" ? 1.3 : 1);
@@ -496,17 +498,17 @@ body.walk #qlKeep,body.walk .qfr,body.walk .qfr-l,body.walk .qfr-l button,body.w
 /* r29：切り分け方の札が計器（PC は座標・スマホは方位の帯）に重なっていた＝その下へ */
 body.walk .qfr{top:calc(env(safe-area-inset-top,0px) + 168px)!important}body.walk .qfr-l{top:calc(env(safe-area-inset-top,0px) + 212px)!important}
 @media (max-width:767px){body.walk .qfr{top:calc(env(safe-area-inset-top,0px) + 190px)!important}body.walk .qfr-l{top:calc(env(safe-area-inset-top,0px) + 234px)!important}}`;
-const fov0 = cam.fov, near0 = cam.near, fog0 = [S.fog.near, S.fog.far];
+const fov0 = cam.fov, near0 = cam.near, far0 = cam.far, fog0 = [S.fog.near, S.fog.far];
 function enter(at) {
   closeBag(); W.on = true; document.body.classList.add("walk"); setTimeout(arrUp, 300); ["bWalk", "bHome"].forEach(i => { const e = $(i); if (e) e.style.setProperty("display", "none", "important") }); me.visible = true;
   const s = at || { x: -8, z: 31, yaw: 0 };
-  asked.clear(); W.x = s.x; W.z = s.z; W.yaw = s.yaw ?? Math.PI; W.keepYaw = s.yaw != null && !!s.back; W.y = HN(W.x, W.z); W.dest = null; W.armed = !at || !at.back;
+  asked.clear(); W.x = s.x; W.z = s.z; W.yaw = s.yaw ?? Math.PI; W.keepYaw = s.yaw != null && !!s.back; W.y = HN(W.x, W.z); W.dest = null; W.path = null; W.turnTo = null; W.armed = !at || !at.back;
   cam.near = .2; cam.fov = innerWidth / innerHeight < .8 ? 62 : 50; cam.updateProjectionMatrix();
-  S.fog.near = 26; S.fog.far = MOB ? 120 : 150;
+  S.fog.near = 25; S.fog.far = MOB ? 92 : 110; W.fogN = W.fogF = undefined;
   requestAnimationFrame(() => setTimeout(loadAoi, 60));
   hudUpdate(); if (!at) say(`<h3>はじまりの森</h3><p>目を覚ます森。行きたい所を押すと歩く。ドラッグで見回す。</p><small>まず、足もとの土の感じを自分の足で。</small>`, 6000);
 }
-function leave() { if (toolNow !== "none") useTool("none"); REC.f = 0; recStep(0); W.on = false; showMapAoi(true); if (AVroot) AVroot.visible = false; aoi.visible = false; document.body.classList.remove("walk"); ["bWalk", "bHome"].forEach(i => { const e = $(i); if (e) e.style.removeProperty("display") }); me.visible = false; cam.near = near0; cam.fov = fov0; cam.updateProjectionMatrix(); S.fog.near = fog0[0]; S.fog.far = fog0[1]; card.classList.remove("on"); tags.textContent = ""; try { sessionStorage.removeItem("qw-walk") } catch (e) { } dispatchEvent(new Event("resize")); }
+function leave() { if (toolNow !== "none") useTool("none"); REC.f = 0; recStep(0); W.on = false; showMapAoi(true); if (AVroot) AVroot.visible = false; aoi.visible = false; document.body.classList.remove("walk"); ["bWalk", "bHome"].forEach(i => { const e = $(i); if (e) e.style.removeProperty("display") }); me.visible = false; cam.near = near0; cam.far = far0; cam.fov = fov0; cam.updateProjectionMatrix(); S.fog.near = fog0[0]; S.fog.far = fog0[1]; card.classList.remove("on"); tags.textContent = ""; try { sessionStorage.removeItem("qw-walk") } catch (e) { } dispatchEvent(new Event("resize")); }
 exitB.onclick = leave;
 $("bWalk").addEventListener("click", () => { const id = window.__selSpot; if (id && window.__walkSpawn && window.__walkSpawn[id]) window.__walkEnter(id); else enter(); }); /* r21：選んでいる場所から歩きはじめる */
 /* 地図の場所から歩きはじめる所と向き（2026-11-30 r20：着いたとき、町なら家並みと通りが目に入るように） */
@@ -732,7 +734,12 @@ W.step = function (dt, t) {
   if (window.QHUD) { window.QHUD.dim(!W.on || W.crossing || document.body.classList.contains("map")); if (W.on) { const fx = -Math.sin(W.yaw), fz = -Math.cos(W.yaw); window.QHUD.set({ heading: Math.atan2(fx, -fz) * 180 / Math.PI, x: W.x, z: W.z, eye: EYE }); } }
   { /* 2026-11-30 森の中は sight のように霞が近い（奥の木が重なって淡く消える）。森から出るとなめらかに戻る */
     const inF = Math.max(0, Math.min(1, (-12 - W.x) / 8)) * Math.max(0, Math.min(1, (26 - Math.abs(W.z + 2)) / 8)), k = Math.min(1, dt * 1.5);
-    W.fz = (W.fz || 0) + (inF - (W.fz || 0)) * k; S.fog.near = 26 - 23 * W.fz; S.fog.far = (MOB ? 120 : 150) - (MOB ? 82 : 108) * W.fz; }
+    W.fz = (W.fz || 0) + (inF - (W.fz || 0)) * k;
+    /* 12-01 本人：近くははっきり、遠くは霧で空気の色に溶かす（足もとから約 25 m は澄ませ、その先で少しずつ霞む）。場所ごとの濃さ：船の上は海の広がりを少し遠くまで、幻島は少し近く */
+    const tn = W.crossing ? 32 : right(W.x, W.z) ? 22 : 25, tf = W.crossing ? (MOB ? 115 : 135) : right(W.x, W.z) ? (MOB ? 85 : 100) : (MOB ? 92 : 110);
+    W.fogN = (W.fogN ?? tn) + (tn - (W.fogN ?? tn)) * k; W.fogF = (W.fogF ?? tf) + (tf - (W.fogF ?? tf)) * k;
+    S.fog.near = W.fogN - (W.fogN - 3) * W.fz; S.fog.far = W.fogF - (W.fogF - (MOB ? 38 : 42)) * W.fz;
+    const cf = Math.ceil(S.fog.far + 15); if (Math.abs(cam.far - cf) > 4) { cam.far = cf; cam.updateProjectionMatrix(); } }   /* 霧の先は描かない（軽く） */
   if (W.crossing) crossStep(dt);
   else {
     if (W._px !== W.x || W._pz !== W.z) { const jump = W._px === undefined || Math.hypot(W.x - W._px, W.z - W._pz) > SPEED * dt * 2 + .05; unstick(jump); if (jump && !W.keepYaw && Math.hypot(W.x - (W._px ?? 1e9), W.z - (W._pz ?? 1e9)) > 3) { W.yaw = bestYaw(W.x, W.z); W.pitch = -.05; } W.keepYaw = false; }   /* 歩く速さで届かない動き＝瞬間移動・戻り */

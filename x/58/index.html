@@ -576,7 +576,7 @@ function loop(){requestAnimationFrame(loop);acc+=clk.getDelta();if(MOB&&acc<1/30
  if(window.__walk&&window.__walk.on){window.__walk.step(dt,t);veil(dt,4);WU.fogNear.value=S.fog.near;WU.fogFar.value=S.fog.far;WU.fogCol.value.copy(S.fog.color);WU.t.value=RM?0:t;window.__FU.t.value=RM?0:t;window.__FU.cd.value=0;seaLife(dt);glowStep(dt);if(aoiG&&_effV(aoiG))aoiStep(dt);R.render(S,cam);return}
  if(want){const k=Math.min(1,(performance.now()-want.t0)/(want.dur||900)),e=want.dur?k*k*(3-2*k):1-Math.pow(1-k,3);tgt.lerpVectors(want.f.t,want.t,e);dist=want.f.d+(want.d-want.f.d)*e;if(want.el1!=null)el=want.el0+(want.el1-want.el0)*e;if(k>=1)want=null}
  else if(!dn&&!sel&&!RM&&!narrow())az+=dt*.012;
- setCam();S.fog.near=dist*.8;S.fog.far=dist*1.85+36;veil(dt,dist);WU.fogNear.value=S.fog.near;WU.fogFar.value=S.fog.far;WU.fogCol.value.copy(S.fog.color);WU.t.value=RM?0:t;window.__FU.t.value=RM?0:t;window.__FU.cd.value=dist;seaLife(dt);glowStep(dt);
+ setCam();S.fog.near=dist*.85;S.fog.far=dist*1.65+30;veil(dt,dist);WU.fogNear.value=S.fog.near;WU.fogFar.value=S.fog.far;WU.fogCol.value.copy(S.fog.color);WU.t.value=RM?0:t;window.__FU.t.value=RM?0:t;window.__FU.cd.value=dist;seaLife(dt);glowStep(dt);
  if(!RM){mists.forEach((m,i)=>{m.position.x+=Math.sin(t*.05+i)*.004});net.forEach((n,i)=>n.material.color.setHSL(.5,.7,.62+Math.sin(t*2+i)*.12));recs.forEach((r,i)=>{const s=1+((t*.4+i/7)%1)*.8;r.scale.set(s,s,s);r.material.opacity=1-((t*.4+i/7)%1)});far.userData.ring.rotation.x=t*.4;far.userData.ring.rotation.y=t*.25;PEDS.forEach((d,i)=>{if(d.obj){d.obj.rotation.y=t*.4+i;d.obj.position.y=d.y+.9+Math.sin(t*1.2+i)*.12}})}
  aoiStep(dt);R.render(S,cam);labels()}
 /* 質感の差しかえ（pbr_look・pbr_real）を、組み立てがすむまで前の材質のまま見せる */
