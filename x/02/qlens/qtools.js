@@ -52,6 +52,7 @@
     '.qt-badge.on{opacity:1;pointer-events:auto}.qt-badge canvas{width:64px;height:64px;margin:-6px -2px -6px -4px}.qt-badge b{font:600 15px/1 "Cormorant Garamond","Shippori Mincho",serif;letter-spacing:.04em}.qt-badge small{display:block;font-size:10px;opacity:.7;margin-top:2px}' +
     '.qfr,.qfr-l{display:none!important}.qs-say{margin:0 auto 6px;padding:0 16px;max-width:600px;box-sizing:border-box;text-align:center;font:500 13px/1.5 "Shippori Mincho",serif;color:#ffe2a8;text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 12px rgba(0,10,14,.9);opacity:0;transition:opacity .15s;pointer-events:none}.qs-say.on{opacity:1}.qs.saying .qs-pv{display:none!important}.qs.has.rest .qs-pv{display:none!important}.qs-n small{opacity:.85!important;font-size:12px!important;color:#dfeeee}body.qd-on .qs.saying~* .qlm{opacity:0}.qs-dot{bottom:1px!important;width:3px;height:3px}.qs-sep.sub{background:rgba(243,214,150,.35)}.qs-sep.sub s{opacity:.75;font-size:10px}' +
     '.qs-n{font:600 15px/1.15 "Shippori Mincho",serif!important;letter-spacing:.04em!important;line-height:1.15!important;padding-top:6px!important}.qs-n small{display:block;font:italic 11px/1.2 "Cormorant Garamond",serif;opacity:.7;letter-spacing:.06em}' +
+    '@media (max-width:767px){.qt-badge canvas{width:48px;height:48px;margin:0}}' +   /* 375px で砂時計などの絵が枠線に重ならないように（2026-12-01） */
     '.qt-badge button{width:44px;height:44px;border:0;border-radius:22px;background:transparent;color:inherit;font-size:16px;cursor:pointer}';
 
   /* ── 3D の姿 ── */
