@@ -736,7 +736,9 @@ W.step = function (dt, t) {
     const inF = Math.max(0, Math.min(1, (-12 - W.x) / 8)) * Math.max(0, Math.min(1, (26 - Math.abs(W.z + 2)) / 8)), k = Math.min(1, dt * 1.5);
     W.fz = (W.fz || 0) + (inF - (W.fz || 0)) * k;
     /* 12-01 本人：近くははっきり、遠くは霧で空気の色に溶かす（足もとから約 25 m は澄ませ、その先で少しずつ霞む）。場所ごとの濃さ：船の上は海の広がりを少し遠くまで、幻島は少し近く */
-    const tn = W.crossing ? 32 : right(W.x, W.z) ? 22 : 25, tf = W.crossing ? (MOB ? 115 : 135) : right(W.x, W.z) ? (MOB ? 85 : 100) : (MOB ? 92 : 110);
+    /* 12-01 本人「霧は一様にしない」：水ぎわ・海峡は濃く低く溜まる／高台は薄く／森は木の間にうっすら（下の W.fz）／幻島は淡い霞（色は mirror.js）。天気・湿度・朝夕の倍率も mirror.js から */
+    W.isB = right(W.x, W.z); const gh = (W.crossing ? 0 : HN(W.x, W.z)) - SEA, lowW = Math.max(0, Math.min(1, (3.2 - gh) / 2.6)), hi = Math.max(0, Math.min(1, (gh - 6) / 6)), mk = window.__mirror ? window.__mirror.fogK : 1;
+    const tn = (W.crossing ? 16 : W.isB ? 22 : 25) * (1 - .45 * lowW) * (1 + .25 * hi) * Math.min(1, .4 + .6 * mk), tf = (W.crossing ? (MOB ? 82 : 96) : W.isB ? (MOB ? 85 : 100) : (MOB ? 92 : 110)) * (1 - .3 * lowW) * (1 + .25 * hi) * mk;
     W.fogN = (W.fogN ?? tn) + (tn - (W.fogN ?? tn)) * k; W.fogF = (W.fogF ?? tf) + (tf - (W.fogF ?? tf)) * k;
     S.fog.near = W.fogN - (W.fogN - 3) * W.fz; S.fog.far = W.fogF - (W.fogF - (MOB ? 38 : 42)) * W.fz;
     const cf = Math.ceil(S.fog.far + 15); if (Math.abs(cam.far - cf) > 4) { cam.far = cf; cam.updateProjectionMatrix(); } }   /* 霧の先は描かない（軽く） */
