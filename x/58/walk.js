@@ -137,7 +137,7 @@ let _sm = null; function storyMats() { if (_sm) return _sm; const c = document.c
 /* 2026-12-01 島のストーリー（01_経営/01_経営/03_資料/島のストーリー展開_2026-12-01.md）：序→一→二→三→四→五→終。碧は一言の字幕で行き先を示し、章の終わりに目を上げる問いを一つ */
 const CHN = ["序", "一", "二", "三", "四", "五", "終"], PORT = "Qualia Port";
 const QS = [
-  { id: "wake", at: "beach", title: "浜で目を覚ます", n: "目覚め", pts: [[-8, 35, "足もとの砂。波が寄せるたびに、粒が少し動く。"]], aoi: "ここは夢島。手でふれられる島です。まず、足もとの砂の音を聞いてみて。", look: "いま、あなたの足もとには何がありますか。", mat: 0xffe3b0 },
+  { id: "wake", at: "beach", title: "浜で目を覚ます", n: "目覚め", pts: [[-8, 33, "足もとの砂。波が寄せるたびに、粒が少し動く。"]], aoi: "ここは夢島。手でふれられる島です。まず、足もとの砂の音を聞いてみて。", look: "いま、あなたの足もとには何がありますか。", mat: 0xffe3b0 },
   { id: "uv", at: "forest", title: "森で、見えない色を三つ", n: "見えない色",
     pts: [[-41, -9, "白い花の真ん中に、ミツバチには見える模様が浮かぶ。蜜のありかを示す模様（紫外の模式）。"], [-26, 7, "ミツバチの目は、紫外・青・緑の三つの色で世界を受けとる。人の三つとは並びがずれている（模式）。"], [-38, 8, "赤い実は、ミツバチには見分けにくい。赤を受けとる受容体がないため（模式）。"]],
     look: "画面を下ろして。いちばん近い花は、何色に見えますか。", aoi: "同じ花でも、ミツバチには模様が見える。三つ、探してみましょう。", cargo: "見えない色", mat: 0xb69cff },
@@ -164,6 +164,9 @@ QS.forEach((q, qi) => (q.pts || []).forEach((p, i) => {
   const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: flowerTex, color: q.mat, transparent: true, opacity: .8, depthWrite: false, blending: THREE.AdditiveBlending })); gl.position.y = 1; gl.scale.set(2.2, 2.2, 1); g.add(gl);
   S.add(g); marks.push({ q: qi, i, x, z, txt, g, gl });
 }));
+/* 12-01 周 1：見どころが家・幹の当たりの中にあると、そこへ歩いて届かず章が進まない（町の 2 つが家の中だった）＝当たりの外 1 m へ出す */
+function clearMarks() { const C = W.colliders ? W.colliders() : []; if (!C.length) return false; marks.forEach(m => { for (let k = 0; k < 4; k++) C.forEach(c => { const dx = m.x - c.x, dz = m.z - c.z, d = Math.hypot(dx, dz) || .01, need = c.r + 1; if (d < need) { m.x = c.x + dx / d * need; m.z = c.z + dz / d * need; } }); m.g.position.set(m.x, HN(m.x, m.z), m.z); }); return true; }
+{ let n = 0; const iv = setInterval(() => { if ((window.__yume && window.__yume.colliders && window.__utsutsu && window.__utsutsu.colliders && clearMarks() && ++n > 6) || n > 240) clearInterval(iv); n++; }, 500); }
 function refreshMarks() { marks.forEach(m => { m.g.visible = !qs.f[m.q + "_" + m.i] && m.q >= qs.s; m.gl.visible = false /* 光の点は外した 2026-11-30 */ }); }
 refreshMarks();
 
@@ -471,7 +474,7 @@ css.textContent += `#wHud{top:calc(env(safe-area-inset-top,0px) + 12px);padding:
 @media (max-width:767px){#wHud{top:calc(env(safe-area-inset-top,0px) + 58px);font-size:11.5px;max-width:calc(100vw - 32px)}body.walk #wSub{top:calc(env(safe-area-inset-top,0px) + 92px)}#wTools .g{font-size:11.5px;letter-spacing:.04em;margin-left:8px}}`;
 /* ---- 歩く */
 const W = { on: false, x: 0, z: 0, y: 0, yaw: 0, pitch: -.05, dest: null, crossing: null, armed: true, pending: null, near: null, keys: {} };
-window.__walk = W; W.piers = [pierA, pierB]; W.recCount = () => SSP.count();
+window.__walk = W; W.piers = [pierA, pierB]; W.marks = () => marks.map(m => ({ q: m.q, i: m.i, x: m.x, z: m.z })); W.qs = () => qs; W.gates = () => (window.__utsutsu && __utsutsu.gates || []).map(g => ({ x: g.x, z: g.z, n: g.label })); W.recCount = () => SSP.count();
 /* 当たりの一覧（2026-11-30 r13）：夢島と幻島の幹・岩・家・装置の円 {x,z,r} をまとめて見せる。testBlock＝いちばん近い幹へ向かって実際に歩き、止まるかを確かめる */
 W.colliders = () => [window.__yume && window.__yume.colliders, window.__utsutsu && window.__utsutsu.colliders].flatMap(a => Array.isArray(a) ? a : []).filter(c => c && isFinite(c.x) && isFinite(c.z) && c.r > 0).map(c => ({ x: c.x, z: c.z, r: c.r }));
 W.testBlock = (ms = 2600) => new Promise(res => {
@@ -507,7 +510,7 @@ function leave() { if (toolNow !== "none") useTool("none"); REC.f = 0; recStep(0
 exitB.onclick = leave;
 $("bWalk").addEventListener("click", () => { const id = window.__selSpot; if (id && window.__walkSpawn && window.__walkSpawn[id]) window.__walkEnter(id); else enter(); }); /* r21：選んでいる場所から歩きはじめる */
 /* 地図の場所から歩きはじめる所と向き（2026-11-30 r20：着いたとき、町なら家並みと通りが目に入るように） */
-window.__walkSpawn = { port: { x: pierA.x - dirAB.x * 7, z: pierA.z - dirAB.y * 7, yaw: Math.atan2(-dirAB.x, -dirAB.y) + .32 }   /* r31 P2：船室が画面をふさがない */, town: { x: -5, z: -5, yaw: 3.14 }, forest: { x: -20, z: 4, yaw: .2 }   /* r33：森の入口（fspawn の候補のうち建物・木に埋まらない所） */, hall: { x: -3.2, z: -17.5, yaw: .35 }, beach: { x: -8, z: 33, yaw: 2.45 } };
+window.__walkSpawn = { port: { x: pierA.x - dirAB.x * 7, z: pierA.z - dirAB.y * 7, yaw: Math.atan2(-dirAB.x, -dirAB.y) + .32 }   /* r31 P2：船室が画面をふさがない */, town: { x: -5, z: -5, yaw: 3.14 }, forest: { x: -20, z: 4, yaw: innerWidth < innerHeight ? -.1 : .2 }   /* r33：森の入口（fspawn の候補のうち建物・木に埋まらない所） */, hall: { x: -3.2, z: -17.5, yaw: .35 }, beach: { x: -8, z: 33, yaw: 2.45 } };
 window.__walkEnter = id => { const sp = window.__walkSpawn[id]; if (sp) { if (W.on) { W.x = sp.x; W.z = sp.z; W.yaw = sp.yaw; W._px = undefined; W.keepYaw = true; } else enter(Object.assign({ back: 1 }, sp)); W.armed = true; } };
 let sayT = 0;
 function say(html, ms) { card.innerHTML = html; card.classList.add("on"); document.body.classList.add("wcard"); clearTimeout(sayT); if (ms) sayT = setTimeout(hush, ms); }
@@ -528,11 +531,33 @@ function tapGo(cx, cy) {
   const h = rc.intersectObject(TERR, false)[0]; let p = h && h.point;
   if (!p) { const pl = new THREE.Plane(new THREE.Vector3(0, 1, 0), -(SEA + .8)), v = new THREE.Vector3(); if (rc.ray.intersectPlane(pl, v)) p = v; }
   if (!p) return; let d = Math.hypot(p.x - W.x, p.z - W.z); if (d > 60) return; if (d < 8 && d > .01) { const k = 8 / d, q = { x: W.x + (p.x - W.x) * k, z: W.z + (p.z - W.z) * k }; if (walkable(q.x, q.z)) { p.x = q.x; p.z = q.z; } }
-  W.dest = { x: p.x, z: p.z }; ring.position.set(p.x, Math.max(HN(p.x, p.z), SEA + .85) + .06, p.z); ring.visible = true; ringT = 0;
+  W.go(p.x, p.z); ring.position.set(p.x, Math.max(HN(p.x, p.z), SEA + .85) + .06, p.z); ring.visible = true; ringT = 0;
 }
 const ring = new THREE.Mesh(new THREE.RingGeometry(.35, .45, 32), new THREE.MeshBasicMaterial({ color: 0xffe9bd, transparent: true, opacity: .8, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.visible = false; S.add(ring); let ringT = 0;
 const walkable = (x, z) => onPier(x, z) || HN(x, z) > SEA + .3;
 const dry = (x, z) => walkable(x, z) && (onPier(x, z) || !Q.riverD || x > Q.sepX(z) || Q.riverD(x, z) > 1.5); /* 碧の足もと：川の中に立たない */
+/* 12-01 周 4：押した所へ、家や写しの間を回りこんで行く（まっすぐ行けないと止まって詰まった）。0.8 m の格子で道を探し、見通せる点だけ残す */
+W.path = null; W.bad = [];
+/* 道の途中でさえぎられたら、その所を避けてもう一度探す（3 回まで） */
+function replan(bx, bz) { if (!W.goal || !W.path || W.replan >= 3) return false; W.replan++; W.bad.push({ x: bx, z: bz }); W.go(W.goal.x, W.goal.z, true); return true; }
+W.go = (gx, gz, again) => {
+  if (!again) { W.bad = []; W.replan = 0; } W.goal = { x: gx, z: gz }; W.path = null; W.dest = { x: gx, z: gz };
+  const pass = (x, z) => !W.bad.some(b => Math.hypot(b.x - x, b.z - z) < .9) && walkable(x, z) && (onPier(x, z) || (HN(x, z) > SEA + .7 && !occupied(x, z))) && !hitCol(x, z, BODY);
+  const see = (ax, az, bx, bz) => { const n = Math.ceil(Math.hypot(bx - ax, bz - az) / .4); for (let i = 1; i <= n; i++) { const x = ax + (bx - ax) * i / n, z = az + (bz - az) * i / n; if (!pass(x, z)) return false; } return true; };
+  if (see(W.x, W.z, gx, gz)) return;
+  const C = .8, x0 = Math.min(W.x, gx) - 20, z0 = Math.min(W.z, gz) - 20, nx = Math.ceil((Math.max(W.x, gx) + 20 - x0) / C), nz = Math.ceil((Math.max(W.z, gz) + 20 - z0) / C);
+  if (nx * nz > 40000) return;
+  const id = (i, j) => j * nx + i, si = Math.round((W.x - x0) / C), sj = Math.round((W.z - z0) / C), ti = Math.round((gx - x0) / C), tj = Math.round((gz - z0) / C);
+  const ok = new Int8Array(nx * nz).fill(-1), P = (i, j) => { const k = id(i, j); if (ok[k] < 0) ok[k] = pass(x0 + i * C, z0 + j * C) ? 1 : 0; return ok[k] === 1; };
+  const prev = new Int32Array(nx * nz).fill(-1), g = new Float32Array(nx * nz).fill(1e9), open = [[0, si, sj]]; g[id(si, sj)] = 0; let hit = -1, best = -1, bh = 1e9;
+  for (let it = 0; open.length && it < 30000; it++) { let bi = 0; for (let q = 1; q < open.length; q++) if (open[q][0] < open[bi][0]) bi = q; const [, i, j] = open.splice(bi, 1)[0], k = id(i, j);
+    const h = Math.hypot(ti - i, tj - j); if (h < bh) { bh = h; best = k; } if (h < 1.5) { hit = k; break; }
+    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const a = i + di, b = j + dj; if (a < 0 || b < 0 || a >= nx || b >= nz || !P(a, b)) continue; const kk = id(a, b), ng = g[k] + Math.hypot(di, dj); if (ng < g[kk]) { g[kk] = ng; prev[kk] = k; open.push([ng + Math.hypot(ti - a, tj - b), a, b]); } } }
+  let k = hit >= 0 ? hit : best; if (k < 0) return; const pts = []; while (k >= 0 && k !== id(si, sj)) { pts.unshift({ x: x0 + (k % nx) * C, z: z0 + Math.floor(k / nx) * C }); k = prev[k]; }
+  if (hit >= 0) pts.push({ x: gx, z: gz }); if (!pts.length) return;
+  const out = []; let cx = W.x, cz = W.z, i = 0; while (i < pts.length) { let j = pts.length - 1; while (j > i && !see(cx, cz, pts[j].x, pts[j].z)) j--; out.push(pts[j]); cx = pts[j].x; cz = pts[j].z; i = j + 1; }
+  W.dest = out.shift(); W.path = out;
+};
 /* ---- 当たり（幹・岩・家・記録の装置）。__yume / __utsutsu の {x,z,r} を一様な格子に入れて引く */
 const CG = { cell: 4, map: new Map(), sig: "" };
 function colGrid() {
@@ -715,15 +740,17 @@ W.step = function (dt, t) {
     if (k.arrowleft) W.yaw += dt * 1.6; if (k.arrowright) W.yaw -= dt * 1.6;
     const fx = -Math.sin(W.yaw), fz = -Math.cos(W.yaw);
     if (f || sd) { W.dest = null; ring.visible = false; mx = fx * f + Math.cos(W.yaw) * sd; mz = fz * f - Math.sin(W.yaw) * sd; const l = Math.hypot(mx, mz); mx /= l; mz /= l; }
-    else if (W.dest) { const dx = W.dest.x - W.x, dz = W.dest.z - W.z, d = Math.hypot(dx, dz); if (d < .25) { W.dest = null; ring.visible = false } else { mx = dx / d; mz = dz / d; W.yaw += dA(Math.atan2(-mx, -mz), W.yaw) * Math.min(1, dt * 3.5); } }
+    else if (W.dest) { const dx = W.dest.x - W.x, dz = W.dest.z - W.z, d = Math.hypot(dx, dz); if (d < .25) { if (W.path && W.path.length) W.dest = W.path.shift(); else { W.dest = null; ring.visible = false } } else { mx = dx / d; mz = dz / d; W.yaw += dA(Math.atan2(-mx, -mz), W.yaw) * Math.min(1, dt * 3.5); } }
     if ((mx || mz) && W.dest) [mx, mz] = steer(W.x, W.z, mx, mz, BODY);
     /* r32 P1：幻島で歩いている途中、館・棚の 4 m 手前で止まり、ひらけた向きへ（カメラが棚にめり込まない） */
-    if ((mx || mz) && W.dest && right(W.x, W.z)) { const L = camSolids(); if (L.length) { let near = 9; for (const da of [-.45, 0, .45]) { const c = Math.cos(da), sn = Math.sin(da); _cr.set(_o2.set(W.x, (W.y || 0) + 1.1, W.z), _fw.set(mx * c - mz * sn, 0, mx * sn + mz * c)); _cr.far = 4; const h = _cr.intersectObjects(L, false)[0]; if (h) near = Math.min(near, h.distance); } if (near < 4) { W.dest = null; ring.visible = false; mx = mz = 0; W.turnTo = bestYaw(W.x, W.z); } } }
+    if ((mx || mz) && W.dest && right(W.x, W.z)) { const L = camSolids(); if (L.length) { let near = 9; for (const da of [-.45, 0, .45]) { const c = Math.cos(da), sn = Math.sin(da); _cr.set(_o2.set(W.x, (W.y || 0) + 1.1, W.z), _fw.set(mx * c - mz * sn, 0, mx * sn + mz * c)); _cr.far = 4; const h = _cr.intersectObjects(L, false)[0]; if (h) near = Math.min(near, h.distance); } if (near < 4) { let alt = null; for (const da of [.7, -.7, 1.2, -1.2, 1.6, -1.6]) { const c = Math.cos(da), sn = Math.sin(da), ax = mx * c - mz * sn, az = mx * sn + mz * c; _cr.set(_o2.set(W.x, (W.y || 0) + 1.1, W.z), _fw.set(ax, 0, az)); _cr.far = 4; if (!_cr.intersectObjects(L, false)[0] && walkable(W.x + ax * 1.5, W.z + az * 1.5) && !hitCol(W.x + ax * 1.2, W.z + az * 1.2, BODY)) { alt = steer(W.x, W.z, ax, az, BODY); break; } }
+          if (alt) { [mx, mz] = alt; W.yaw += dA(Math.atan2(-mx, -mz), W.yaw) * Math.min(1, dt * 3); }   /* 12-01 周 2：館の向こうの見どころへ届かなかった＝止まらず、ひらけた向きへ回りこむ */
+          else { W.dest = null; ring.visible = false; mx = mz = 0; W.turnTo = bestYaw(W.x, W.z); } } } }
     if (mx || mz) { const x0 = W.x, z0 = W.z; let nx = W.x + mx * SPEED * dt, nz = W.z + mz * SPEED * dt; ({ x: nx, z: nz } = pushOut(nx, nz, BODY));
       const ok = (x, z) => walkable(x, z) && (onPier(x, z) || HN(x, z) > SEA + .7) && (onPier(x, z) || !occupied(x, z)) && Math.abs(groundY(x, z) - groundY(W.x, W.z)) <= Math.hypot(x - W.x, z - W.z) * 1.25 + .02;   /* 12-01 r28：桟橋の上は板の高さで比べる（海の底の高さで比べて x14.4 で止まっていた） */
-      if (ok(nx, nz)) { W.x = nx; W.z = nz } else if (ok(nx, W.z) && !hitCol(nx, W.z, BODY)) W.x = nx; else if (ok(W.x, nz) && !hitCol(W.x, nz, BODY)) W.z = nz; else { if (W.dest && !onPier(nx, nz) && HN(nx, nz) <= SEA + .7) W.turnTo = landYaw(W.x, W.z); else if (W.dest && W.x > sepX(W.z)) W.turnTo = bestYaw(W.x, W.z); W.dest = null; ring.visible = false }   /* r31 P1：水ぎわで止まったら陸の方へ向き直る（海だけの画面にしない） */
+      if (ok(nx, nz)) { W.x = nx; W.z = nz } else if (ok(nx, W.z) && !hitCol(nx, W.z, BODY)) W.x = nx; else if (ok(W.x, nz) && !hitCol(W.x, nz, BODY)) W.z = nz; else if (W.dest && replan(nx, nz)) { } else { if (W.dest && !onPier(nx, nz) && HN(nx, nz) <= SEA + .7) W.turnTo = landYaw(W.x, W.z); else if (W.dest && W.x > sepX(W.z)) W.turnTo = bestYaw(W.x, W.z); W.dest = null; ring.visible = false }   /* r31 P1：水ぎわで止まったら陸の方へ向き直る（海だけの画面にしない） */
       /* 行き先へ進めないまま時間がたったら、そこで静かに止まる（ぶるぶる震えない） */
-      if (W.dest) { const gain = Math.hypot(W.dest.x - x0, W.dest.z - z0) - Math.hypot(W.dest.x - W.x, W.dest.z - W.z); W.stuck = gain < SPEED * dt * .25 ? (W.stuck || 0) + dt : Math.max(0, (W.stuck || 0) - dt); if (W.stuck > .5) { if (HN(W.x + mx * 2, W.z + mz * 2) <= SEA + .7) W.turnTo = landYaw(W.x, W.z); else if (W.x > sepX(W.z)) W.turnTo = bestYaw(W.x, W.z);   /* r31：幻島の館・棚の前で止まったら、ひらけた向きへ（碧が写るように） */ W.dest = null; ring.visible = false; W.stuck = 0; } } }
+      if (W.dest) { const gain = Math.hypot(W.dest.x - x0, W.dest.z - z0) - Math.hypot(W.dest.x - W.x, W.dest.z - W.z); W.stuck = gain < SPEED * dt * .25 ? (W.stuck || 0) + dt : Math.max(0, (W.stuck || 0) - dt); if (W.stuck > .5 && replan(W.x + mx * .8, W.z + mz * .8)) W.stuck = 0; else if (W.stuck > .5) { if (HN(W.x + mx * 2, W.z + mz * 2) <= SEA + .7) W.turnTo = landYaw(W.x, W.z); else if (W.x > sepX(W.z)) W.turnTo = bestYaw(W.x, W.z);   /* r31：幻島の館・棚の前で止まったら、ひらけた向きへ（碧が写るように） */ W.dest = null; ring.visible = false; W.stuck = 0; } } }
     else W.stuck = 0;
     if (W.turnTo != null) { if (W.dest || f || sd) W.turnTo = null; else { const dd = dA(W.turnTo, W.yaw); W.yaw += dd * Math.min(1, dt * 1.6); if (Math.abs(dd) < .02) W.turnTo = null; } }
     { const gy0 = groundY(W.x, W.z); W.y = Math.abs(gy0 - W.y) > 1.2 ? gy0 : W.y + (gy0 - W.y) * Math.min(1, dt * 8); }
@@ -761,8 +788,8 @@ W.step = function (dt, t) {
   const lookY = (W.y + 1.55 + W.pitch * 12) + W.sl * 12 * .55 + (cy - (W.y + up));
   cam.position.set(cx, cy, cz); cam.lookAt(W.x + fx2 * 12, lookY + (W.fo || 0), W.z + fz2 * 12);
   if (W.crossing) { /* 船の上：船尾寄りの右舷から、舳先と手すり越しに向こうの島を見る（少し斜め） */
-    ferry.updateMatrixWorld(); const ph = innerWidth / innerHeight < .8; pv.set(ph ? .55 : .7, 1.72, ph ? -.6 : -.3).applyMatrix4(ferry.matrixWorld); cam.position.copy(pv);
-    pv.set(-.9, .35, 16).applyMatrix4(ferry.matrixWorld); cam.lookAt(pv); }
+    ferry.updateMatrixWorld(); const ph = innerWidth / innerHeight < .8; pv.set(ph ? .55 : .7, ph ? 2.25 : 1.72, ph ? -.6 : -.3).applyMatrix4(ferry.matrixWorld); cam.position.copy(pv);   /* 12-01 周 2：スマホは甲板と土手が下半分をふさいだ＝目を上げ、遠くを見る */
+    pv.set(-.9, ph ? 1.6 : .35, 16).applyMatrix4(ferry.matrixWorld); cam.lookAt(pv); }
   /* 荷が届いた瞬間：記録館の中を数秒のぞく（写しに色が戻るのを見せる） */
   if (W.peek) { const hv = window.__utsutsu && window.__utsutsu.hallView; if (hv) { cam.position.set(...hv.p); cam.lookAt(...hv.t); } W.peek.t -= dt; if (W.peek.t <= 0) { W.peek = null; if (toolNow !== "record") recSet(false); } }
   /* 碧が横にいるときは頭から足まで画面に入れる（頭が上に切れたら見る高さを少し上げ、余裕があれば戻す） */
