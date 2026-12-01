@@ -18,15 +18,15 @@
       if (n && !atN && seenOff) { QLens.buzz && QLens.buzz([40]); if (!told && QLens.look) { told = true; QLens.look('この森の模型の中で、磁石の北を向きました。さいたま付近では、地図の北は磁石の北より右へ約 7.5°（国土地理院の磁気図）。外に出たら、方位磁針で北を見つけ、その方向にある建物や山を一つ覚えてみて。'); } }
       atN = n;
       var lean = Math.sin(rel), dip = Math.tan(INC) * .35;
-      x.lineWidth = 2.2 * devicePixelRatio; 
+      x.lineWidth = 3.2 * devicePixelRatio; x.shadowColor = 'rgba(0,0,0,.7)'; x.shadowBlur = 4 * devicePixelRatio; 
       x.setLineDash([10 * devicePixelRatio, 7 * devicePixelRatio]);
       for (var i = -3; i <= 3; i++) {
         var px = w / 2 + i * w / 6;
-        x.strokeStyle = 'rgba(176,150,255,' + (.5 + .2 * Math.abs(lean)) + ')';
+        x.strokeStyle = 'rgba(200,180,255,' + (.78 + .2 * Math.abs(lean)) + ')';
         x.beginPath(); x.moveTo(px - lean * h * .5, -10); x.lineTo(px + lean * h * .5 + (vis * dip * h), h + 10); x.stroke();
       }
-      x.setLineDash([]); x.font = (14 * devicePixelRatio) + 'px "Shippori Mincho",serif'; x.textAlign = 'center'; x.lineWidth = 3 * devicePixelRatio; x.strokeStyle = 'rgba(6,12,18,.8)'; x.fillStyle = 'rgba(214,200,255,.95)';
-      var nx = w / 2 + Math.sin(rel) * w * .42; if (Math.cos(rel) > 0) { x.strokeText('磁北 ↑', nx, h * .14); x.fillText('磁北 ↑', nx, h * .14); }
+      x.setLineDash([]); x.shadowBlur = 0; x.font = '600 ' + (18 * devicePixelRatio) + 'px "Shippori Mincho",serif'; x.textAlign = 'center'; x.lineWidth = 3 * devicePixelRatio; x.strokeStyle = 'rgba(6,12,18,.8)'; x.fillStyle = 'rgba(214,200,255,.95)';
+      var nx = Math.max(w * .3, Math.min(w * .7, w / 2 + Math.sin(rel) * w * .42)); if (Math.cos(rel) > 0) { x.strokeText('磁北 ↑ 地面へ約 49°', nx, h * .2); x.fillText('磁北 ↑ 地面へ約 49°', nx, h * .2); }
     }
     return {
       apply: function (c) {

@@ -61,17 +61,17 @@
       P = P.filter(function (p) { return (now - p.t0) / 1000 < MAXD * 2 / V + .3; });
       P.forEach(function (p) {
         var t = (now - p.t0) / 1000, r = V * t, s = p.s, a0 = Math.atan2(s.fx, s.fz);
-        if (r < MAXD) { x2.lineWidth = 2; x2.strokeStyle = 'rgba(190,240,255,' + (.75 * (1 - r / MAXD)).toFixed(3) + ')'; arc(s.x, s.z, p.gy, r, a0 - FAN - .15, a0 + FAN + .15, n); }
+        if (r < MAXD) { x2.lineWidth = 3.5; x2.strokeStyle = 'rgba(200,244,255,' + (.95 * (1 - r / MAXD)).toFixed(3) + ')'; arc(s.x, s.z, p.gy, r, a0 - FAN - .15, a0 + FAN + .15, n); }
         p.hits.forEach(function (h) {
           var tb = t - h.d / V; if (tb < 0) return;
           var back = V * tb, dirB = Math.atan2(s.x - h.c.x, s.z - h.c.z);
-          if (back < h.d) { x2.lineWidth = 1.6; x2.strokeStyle = 'rgba(255,226,168,' + (.85 * (1 - back / h.d * .7)).toFixed(3) + ')'; arc(h.c.x, h.c.z, p.gy + .3, h.c.r + back, dirB - .35, dirB + .35, 10); }
+          if (back < h.d) { x2.lineWidth = 3; x2.strokeStyle = 'rgba(255,226,168,' + (1 * (1 - back / h.d * .7)).toFixed(3) + ')'; arc(h.c.x, h.c.z, p.gy + .3, h.c.r + back, dirB - .35, dirB + .35, 10); }
           else if (!h.done) { h.done = true; LB.push({ t0: now, x: h.c.x, y: h.y, z: h.c.z, d: h.d }); }
         });
       });
       LB = LB.filter(function (l) { return now - l.t0 < 1800; });
-      x2.font = '600 13px "Shippori Mincho","Hiragino Mincho ProN",serif'; x2.textAlign = 'center'; x2.shadowColor = 'rgba(0,10,14,.95)'; x2.shadowBlur = 6;
-      var DN = []; LB.slice().reverse().forEach(function (l) { var q = proj(l.x, l.y, l.z); if (!q || q[1] < 150) return; var qx = Math.max(60, Math.min(innerWidth - 60, q[0])), qy = Math.min(innerHeight - 120, q[1]); if (DN.some(function (p) { return Math.abs(p[0] - qx) < 120 && Math.abs(p[1] - qy) < 40; })) return; DN.push([qx, qy]);   /* r37：近い所の札は新しい一つだけ（「約4約4m」の二重） */ x2.fillStyle = 'rgba(255,233,189,' + (1 - (now - l.t0) / 1800).toFixed(3) + ')'; var tx = '約 ' + Math.max(1, Math.round(l.d)) + ' m', hw = x2.measureText(tx).width / 2 + 10; x2.fillText(tx, Math.max(hw, Math.min(innerWidth - hw, q[0])), Math.min(innerHeight - 120, q[1])); });   /* 画面の内に収める（2026-11-30 r11） */
+      x2.font = '700 15px "Shippori Mincho","Hiragino Mincho ProN",serif'; x2.textAlign = 'center'; x2.shadowColor = 'rgba(0,10,14,.95)'; x2.shadowBlur = 6;
+      var DN = []; LB.slice().reverse().forEach(function (l) { var q = proj(l.x, l.y, l.z); if (!q || q[1] < 150) return; var qx = Math.max(56, Math.min(innerWidth - 56, q[0])), qy = Math.min(innerHeight - 120, q[1]); if (DN.some(function (p) { return Math.abs(p[0] - qx) < 120 && Math.abs(p[1] - qy) < 40; })) return; DN.push([qx, qy]);   /* r37：近い所の札は新しい一つだけ（「約4約4m」の二重） */ x2.fillStyle = 'rgba(255,233,189,' + (1 - (now - l.t0) / 1800).toFixed(3) + ')'; var tx = '約 ' + Math.max(1, Math.round(l.d)) + ' m', hw = x2.measureText(tx).width / 2 + 10; x2.fillText(tx, Math.max(hw, Math.min(innerWidth - hw, q[0])), Math.min(innerHeight - 120, q[1])); });   /* 画面の内に収める（2026-11-30 r11） */
       x2.shadowBlur = 0;
       if (P.length || LB.length) raf = requestAnimationFrame(draw); else x2.clearRect(0, 0, innerWidth, innerHeight);
     }
