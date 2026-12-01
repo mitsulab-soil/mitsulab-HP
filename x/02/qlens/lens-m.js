@@ -129,7 +129,7 @@
   function lineFx(px, w, h) {
     var o = px.slice(0), B = aoiBox(w, h); MCam.edges(px, w, h, [155, 220, 240], .5);
     for (var y = 0, k = 0; y < h; y++) for (var x = 0; x < w; x++, k += 4) {
-      var m = .62; if (B) { var dx = (x - B.cx) / B.rx, dy = (y - B.cy) / B.ry, d = dx * dx + dy * dy; if (d < 1.6) m *= Math.min(1, Math.max(0, (d - 1) / .6)); }
+      var m = .42; if (B) { var dx = (x - B.cx) / (B.rx * .62), dy = (y - B.cy) / (B.ry * .92), d = dx * dx + dy * dy; if (d < 1.3) { var mm = Math.min(1, Math.max(0, (d - .7) / .6)); m *= mm * mm * (3 - 2 * mm); } }   /* 2026-12-02 線は控えめに・碧を抜く所は体に沿わせて境目を溶かす */
       px[k] = o[k] + (px[k] - o[k]) * m; px[k + 1] = o[k + 1] + (px[k + 1] - o[k + 1]) * m; px[k + 2] = o[k + 2] + (px[k + 2] - o[k + 2]) * m;
     }
   }
