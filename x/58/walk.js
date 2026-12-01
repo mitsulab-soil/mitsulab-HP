@@ -148,7 +148,7 @@ const QS = [
   { id: "eyes", at: "hall", title: "館で、生き物の目をひとつ借りる", n: "借りた目", aoi: "三つの館は、生き物の見方の入口。どれか一つ、借りてみて。", look: "目を上げて。いま一番速く動いているものは何ですか。", cargo: "借りた目" },
   { id: "port", at: "port", title: PORT + " で、積み荷の地図を見る", n: "港", aoi: "夢島港へ案内します。桟橋の先に、積み荷の地図と灯台があります。", look: "画面から目を上げて。波の音は、どこから聞こえますか。" },
   { id: "mem", at: "hall", title: "Qualium 研究所で、町の記憶を三つ", n: "町の記憶",
-    pts: [[0, -17, "大宮の記録：氷川参道は、ケヤキを中心とした約 2 km の並木道。"], [2.2, -20, "川越の記録：一番街には、蔵造りの町並みと時の鐘が残る。"], [-0.6, -22.4, "渋谷の記録：渋谷は台地にはさまれた谷。渋谷川の上流は暗渠になっている。"]],
+    pts: [[-0.6, -16.4, "大宮の記録：氷川参道は、ケヤキを中心とした約 2 km の並木道。"], [1.6, -15.2, "川越の記録：一番街には、蔵造りの町並みと時の鐘が残る。"], [1.2, -17.6, "渋谷の記録：渋谷は台地にはさまれた谷。渋谷川の上流は暗渠になっている。"]],
     look: "記録に残らないものを、一つ思い浮かべて。音、におい、温度。", aoi: "館の広場の西、Qualium 研究所へ。2 階が記録室、わたしが生まれた所です。床下には古い記録の箱がある。荷が届くと、記録に色が戻ります。", mat: 0x8fe8ff },
   { id: "real", title: "実際の町で、確かめる", n: "", aoi: "夢島港へ戻りましょう。港から、ほんとうの町へ出られます。同じ道具を持って。", look: "明日、いつもの道で、何を探しますか。" }];
 let qs = { s: 0, f: {}, cargo: [], col: 0 }; try { qs = Object.assign(qs, JSON.parse(localStorage.getItem("qw-quest2") || "{}")) } catch (e) { }
@@ -168,7 +168,7 @@ QS.forEach((q, qi) => (q.pts || []).forEach((p, i) => {
 /* 12-01 周 1：見どころが家・幹の当たりの中にあると、そこへ歩いて届かず章が進まない（町の 2 つが家の中だった）＝当たりの外 1 m へ出す */
 function clearMarks() { const C = W.colliders ? W.colliders() : []; if (!C.length) return false; const B = (window.__yume && window.__yume.bld) || [];
   /* r38：印・カードの出る所は建物から 6 m 以上離れた、歩ける広い所だけ（起動のたびに自動で確かめ、足りなければ近くの開けた所へ移す） */
-  const okAt = (x, z) => walkable(x, z) && HN(x, z) > SEA + .95 && [[2, 0], [-2, 0], [0, 2], [0, -2]].every(([a, b]) => Math.abs(HN(x + a, z + b) - HN(x, z)) < .7) && B.every(c => Math.hypot(x - c.x, z - c.z) >= (c.r || 1) + 6) && C.every(c => Math.hypot(x - c.x, z - c.z) >= c.r + 1.2);
+  const okAt = (x, z) => walkable(x, z) && HN(x, z) > SEA + .95 && [[2, 0], [-2, 0], [0, 2], [0, -2]].every(([a, b]) => Math.abs(HN(x + a, z + b) - HN(x, z)) < .7) && B.every(c => Math.hypot(x - c.x, z - c.z) >= (c.r || 1) + 3.5) && C.every(c => Math.hypot(x - c.x, z - c.z) >= c.r + 1.2);
   marks.forEach(m => { if (okAt(m.x, m.z)) return; let best = null; for (let r = 1; r <= 14 && !best; r += 1) for (let a = 0; a < 6.283 && !best; a += .4) { const x = m.x + Math.cos(a) * r, z = m.z + Math.sin(a) * r; if (okAt(x, z)) best = [x, z]; } if (best) { m.x = best[0]; m.z = best[1]; m.moved = 1; } }); marks.forEach(m => { for (let k = 0; k < 4; k++) C.forEach(c => { const dx = m.x - c.x, dz = m.z - c.z, d = Math.hypot(dx, dz) || .01, need = c.r + 1; if (d < need) { m.x = c.x + dx / d * need; m.z = c.z + dz / d * need; } }); m.g.position.set(m.x, HN(m.x, m.z), m.z); }); return true; }
 { let n = 0; const iv = setInterval(() => { if ((window.__yume && window.__yume.colliders && window.__utsutsu && window.__utsutsu.colliders && clearMarks() && ++n > 6) || n > 240) clearInterval(iv); n++; }, 500); }
 function refreshMarks() { marks.forEach(m => { m.g.visible = !qs.f[m.q + "_" + m.i] && m.q >= qs.s; m.gl.visible = false /* 光の点は外した 2026-11-30 */ }); }
@@ -278,8 +278,8 @@ function useTool(id) {
   if (W._exp0 == null) W._exp0 = R.toneMappingExposure; R.toneMappingExposure = W._exp0 * (id === "sight-bee" ? 1.0 : id === "sight-papilio" ? 1.3 : 1);
   const lensId = id === "record" ? "none" : id;
   if (lensId !== "none" || qlensP) qlens().then(() => /^time-/.test(lensId) && !window.QTime ? new Promise(ok => { const sc = document.createElement("script"); sc.src = new URL("lens-time.js?v=1", import.meta.url).href; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); }) : 0).then(() => QLens.use(lensId, { renderer: R, camera: cam, scene: S })).catch(e => console.warn("tool", id, e));
-  if (id === "sight-bee") { const fl = [[-32, -5], [-30, -1], [-35.5, 2.5]].map(([x, z]) => [x, z, Math.hypot(x - W.x, z - W.z)]).sort((a, b) => a[2] - b[2])[0]; aoiSay(`ミツバチの目の色の模式。紫外・青・緑で受けとる。いちばん近い見どころの花は、約 ${Math.round(fl[2])} m 先。白い花を探して。`, 8000); }
-  if (id === "time-fly") aoiSay("ハエの目は、人よりずっとこまかく時間を刻むとされる（模式）。まわりの動きが、ゆっくりに見える。歩いて、確かめて。", 7000);
+  if (id === "sight-bee") { const fl = [[-32, -5], [-30, -1], [-35.5, 2.5]].map(([x, z]) => [x, z, Math.hypot(x - W.x, z - W.z)]).sort((a, b) => a[2] - b[2])[0]; !card.classList.contains("on") && aoiSay(`ミツバチの目の色の模式。紫外・青・緑で受けとる。いちばん近い見どころの花は、約 ${Math.round(fl[2])} m 先。白い花を探して。`, 8000); }
+  if (id === "time-fly" && !card.classList.contains("on")) aoiSay("ハエの目は、人よりずっとこまかく時間を刻むとされる（模式）。まわりの動きが、ゆっくりに見える。歩いて、確かめて。", 7000);
   if (id === "time-turtle") aoiSay("オサガメの目は、1 秒を人の約 4 分の 1 に粗く刻む（模式）。動きが、とびとびに見える。歩いて、確かめて。", 7000);
   try { dispatchEvent(new CustomEvent("qw-tool", { detail: { id } })); } catch (e) { }
 }
