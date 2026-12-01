@@ -293,9 +293,17 @@ float vn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
     put("tile", boxM(w + .3, .12, 1.2, 2.2), 0x6f747a, x, y + .3, z, R, 0, 3.2, d / 2 + .5, .4);
     gable(x, y + 3.9, z, R, w, d, .5, .9, .6, 0x5f6266);
     for (const s of [-1, 1]) { const g = new THREE.CylinderGeometry(.2, .2, .5, 16); put("glow", g, 0xd9c7a2, x, y + .3, z, R, s * 2.7, 2.45, d / 2 + .5); /* 12-01 提灯を細長い筒（径 40 cm・高さ 50 cm）に。大きな玉は作りものに見えた */ }
+    {   /* 12-01 本人「寄席 胡蝶亭」：入口の横に、めくり（演目の札）と屋号の看板。墨の字・木の板 */
+      const tx = (t, w, h, fs, vert) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const g2 = c.getContext("2d"); g2.fillStyle = "#e9dfc6"; g2.fillRect(0, 0, w, h); g2.fillStyle = "#1f1a16"; g2.font = `700 ${fs}px "Shippori Mincho", serif`; g2.textAlign = "center"; g2.textBaseline = "middle"; if (vert) [...t].forEach((ch, i) => g2.fillText(ch, w / 2, fs * (i + .8))); else g2.fillText(t, w / 2, h / 2); const T = new THREE.CanvasTexture(c); T.colorSpace = THREE.SRGBColorSpace; return T; };
+      const side = new THREE.MeshStandardMaterial({ color: 0x6a5240, roughness: .9 });
+      const sign = new THREE.Mesh(new THREE.BoxGeometry(.06, .7, 2.6), [side, new THREE.MeshStandardMaterial({ map: tx("寄席 胡蝶亭", 520, 140, 92), roughness: .9 }), side, side, side, side]);
+      sign.position.set(x - d / 2 - .45, y + .3 + 3.45, z);   /* 入口は西（広場）向き */ group.add(sign);
+      const mk = new THREE.Mesh(new THREE.BoxGeometry(.05, 1.5, .5), [side, new THREE.MeshStandardMaterial({ map: tx("本日の演目", 120, 360, 62, 1), roughness: .9 }), side, side, side, side]);
+      mk.position.set(x - d / 2 - .5, y + .3 + .9, z + 2.1); group.add(mk);
+    }
     HALLS.push([x, z, R, w + .6, d + 1]);
   }
-  {   /* 研究所：石の本体・塔・銀の丸屋根・時計 */
+  {   /* r38 本人：研究所は夢島の館の広場の西（前の夢島の建物を活かす）：1 階 工房・2 階 記録室・屋上 観測台 */
     /* 12-01 広場の西の辺へ移し、東（広場）を向ける。床は敷地のいちばん高い所、基壇は低い所まで */
     const x = -7.5, z = -15.5, R = Math.PI / 2, hs = [[1, -1], [1, 1], [1, 0]].map(([a, b]) => HN(x + a * 2.9, z + b * 2.6)), y = Math.max(...hs) + .02, lo = Math.min(...hs) - .25;   /* 西の斜面に切りこんで建てる：床は広場の側（東の辺）の高さ */ CY0 = y; CTOP = -1e3;
     put("stone", boxM(6.4, y - lo + .1, 6, 2), 0x8f8a82, x, lo, z, R, 0, (y - lo + .1) / 2, 0);
@@ -319,6 +327,9 @@ float vn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
     put("metal", boxM(.02, 1.6, .02, 1), 0xb7a888, x, y + 1.05, z, 0, .14, 0, 0);
     put("cedar", boxM(1.0, .06, 2.0, 1), 0x6a5038, x, y + .03, z, 0, -.5, 0, 0);
     gable(x, y + 2.15, z, 0, 2.6, 1.4, .35, .2, .15, 0x4a4e52); }
+  /* r38 本人「完璧な直線を使わない」：壁・屋根・柱の頂点を、位置で決まる 1〜2.5 cm の揺らぎで動かす（同じ位置は同じだけ動くので継ぎ目は割れない） */
+  { const h = (x, y, z) => { const v = Math.sin(x * 12.9898 + y * 78.233 + z * 37.719) * 43758.5453; return v - Math.floor(v) - .5; };
+    for (const k of ["plaster", "cedar", "tile", "stone"]) for (const g of G[k] || []) { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), qx = Math.round(x * 50) / 50, qy = Math.round(y * 50) / 50, qz = Math.round(z * 50) / 50; p.setXYZ(i, x + h(qx, qy, qz) * .045, y + h(qz, qx, qy) * .025, z + h(qy, qz, qx) * .045); } p.needsUpdate = true; g.computeVertexNormals(); } }
   for (const k of Object.keys(G)) { if (!G[k].length) continue; const mesh = new THREE.Mesh(mergeGeometries(G[k]), MAT[k]); mesh.castShadow = k !== "glow"; mesh.receiveShadow = true; mesh.name = "town-" + k; group.add(mesh); G[k].length = 0; await slice(); }
   const dt = await details(Q, C, P, DET, cols, slice);
   return { colliders: cols, houses: nh, details: dt };

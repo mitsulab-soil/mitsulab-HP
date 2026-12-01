@@ -1,4 +1,4 @@
-/* utsutsu.js ── 幻島（MABOROSHIJIMA）の記録の装置（2026-11-30）
+/* utsutsu.js ── 研究所（夢島の東。2026-12-01 本人「施設は 4 つ」＝計測塔・記録館・点群の広場を一棟に：1 階 工房／2 階 記録館（床下に古い記録の箱・碧の故郷）／屋上 計測台。実際の町への門は港へ移した）（2026-11-30 起）
    町の記録を写した島に、記録をとる装置・しまう館・ひらく広場・実際の町への門を置く。すべて描き起こした模式。
    1. 計測塔（LiDAR）：回るセンサーの頭から細いレーザーの扇。当たった所（地面・館）に点が残り、ゆっくり消える。
    2. 記録館：ガラスと金属の館。棚に三つの町の小さな写し（大宮＝鳥居と並木／川越＝時の鐘と蔵／渋谷＝谷とビル）。
@@ -11,16 +11,16 @@ const TAU = Math.PI * 2;
 const API = window.__utsutsu = { ready: false, gates: [], devices: [] };
 
 /* 置き場所（DX ずらしたあとの世界の座標） */
-const TOWER = { x: 47, z: -6 }, HALL = { x: 56, z: -20, w: 6, d: 10, h: 4.2 }, PLAZA = { x: 53, z: 13, r: 7 };
+const TOWER = { x: 56, z: -20 }, HALL = { x: 56, z: -20, w: 6, d: 10, h: 4.2 }, PLAZA = { x: 53, z: 13, r: 7 };
 const GATES = [
   { id: "omiya", x: 53.5, z: -11.9, url: "/x/09/", label: "実際の町へ　大宮", sub: "氷川参道" },
   { id: "kawagoe", x: 56, z: -11.9, url: "/x/12/", label: "実際の町へ　川越", sub: "蔵の町並み・時の鐘" },
   { id: "shibuya", x: 58.5, z: -11.9, url: "/x/14/", label: "実際の町へ　渋谷", sub: "谷の街" }];
-API.gates = GATES.map(g => ({ id: g.id, x: g.x, z: g.z, url: g.url, label: g.label, r: .9 }));
+API.gates = [];   /* 12-01：実際の町への出入口は Qualia Port */
 API.devices = [
-  { id: "tower", x: TOWER.x, z: TOWER.z, n: "計測塔（LiDAR）", d: "LiDAR：レーザーの反射で距離を測り、点の集まり（点群）にする。" },
-  { id: "hall", x: HALL.x, z: HALL.z, n: "記録館", d: "町の 3D の写しをしまう館。点群・写真測量・3D 都市モデル（PLATEAU など）の考え方を模式にした。" },
-  { id: "plaza", x: PLAZA.x, z: PLAZA.z, n: "点群の広場", d: "測った町を、点と線にして目の高さに浮かべる。" }];
+  { id: "tower", x: TOWER.x, z: TOWER.z, n: "屋上の観測台（LiDAR）", d: "LiDAR：レーザーの反射で距離を測り、点の集まり（点群）にする。" },
+  { id: "hall", x: HALL.x, z: HALL.z, n: "研究所 2 階 記録室", d: "町の 3D の写しをしまう館。点群・写真測量・3D 都市モデル（PLATEAU など）の考え方を模式にした。" },
+  { id: "plaza", x: PLAZA.x, z: PLAZA.z, n: "足もとの点群", d: "測った町を、点と線にして目の高さに浮かべる。" }];
 
 /* 色と材質（2026-11-30 v4：すべて PBR。CC0 の質感＝Poly Haven：metal_plate_02・concrete_floor_worn_001・concrete_pavers／ambientCG：Metal009）
    PC は 1024、スマホは 512 の質感。最初の画のあとで読む（組むのが 0.9 秒後）。近くで繰り返しが見えないよう、同じ質感を別の大きさ・向きで重ねる。 */
@@ -172,9 +172,9 @@ const gy = (x, z) => HN(x, z);
 
 /* ---------- 1. 計測塔 */
 let head = null, fan = null, lid = null, lidN = 0, lidI = 0, lidPos, lidT, lidCol;
-const TH = 9;   // 塔の高さ（模式）
+const TH = 3.4;   // 屋上の計測台の高さ（模式）
 function buildTower() {
-  let y0 = gy(TOWER.x, TOWER.z), ymin = y0; for (let a = 0; a < TAU; a += TAU / 12) { const h = gy(TOWER.x + Math.cos(a) * 1.7, TOWER.z + Math.sin(a) * 1.7); y0 = Math.max(y0, h); ymin = Math.min(ymin, h); } y0 += .1; TOWER.y = y0;
+  let y0 = gy(TOWER.x, TOWER.z), ymin = y0; y0 = ymin = (HALL.y || y0) + HALL.h + .28 + UP + .2; TOWER.y = y0;   /* 屋上に載せる */
   const g = new THREE.Group(); g.position.set(TOWER.x, y0, TOWER.z); root.add(g);
   const bh = y0 - ymin + .8, base = new THREE.Mesh(wuv(new THREE.CylinderGeometry(1.5, 1.7, bh, 24), 1.6), concrete); base.position.y = .15 - bh / 2; base.receiveShadow = base.castShadow = true; g.add(base);
   // 三本脚の格子の塔（細い管を一つのインスタンスに）
@@ -362,9 +362,9 @@ function buildHall() {
     addPts(P.slice(P0), GRAY); c.p1 = P.length / 3; LS.push(L.splice(L0));
   });
   /* 2026-12-01 ストーリー：写しは灰色ではじまり、港から荷が届くたびに一つずつ色が戻る（API.restore） */
-  const lms = LS.map(a => { const lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.Float32BufferAttribute(a, 3)); const ln = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: GRAY, transparent: true, opacity: .55, depthWrite: false })); g.add(ln); return ln; /* 展示なので記録の道具と関係なく常に見せる */ });
+  const lms = LS.map(a => { const lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.Float32BufferAttribute(a, 3)); const ln = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: GRAY, transparent: true, opacity: .55, depthWrite: false })); g.add(recLine(ln)); return ln; /* 12-01 r37 本人の決まり：点群・光の線はふだん出さない（記録の道具のときだけ） */ });
   const pg = new THREE.BufferGeometry(); pg.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); pg.setAttribute("color", new THREE.Float32BufferAttribute(C, 3));
-  pg.setAttribute("aT", new THREE.Float32BufferAttribute(new Float32Array(P.length / 3).fill(.9), 1)); { const hm = ptsMat(false); hm.uniforms = { ...PU, uRec: { value: 1 } }; hm.blending = THREE.NormalBlending; g.add(new THREE.Points(pg, hm)); }
+  pg.setAttribute("aT", new THREE.Float32BufferAttribute(new Float32Array(P.length / 3).fill(.9), 1)); { const hm = ptsMat(false); hm.uniforms = { ...PU, uRec: { value: 1 } }; hm.blending = THREE.NormalBlending; g.add(recObj(new THREE.Points(pg, hm))); }
   const RC = [new THREE.Color(0x9fd89a), new THREE.Color(0xf0b878), new THREE.Color(0x9cc8ff)];
   API.restore = n => { const ca = pg.attributes.color; COP.forEach((c, i) => { const on = i < n, col = on ? RC[i] : GRAY; lms[i].material.color.copy(col); lms[i].material.opacity = on ? .9 : .55; for (let k = c.p0; k < c.p1; k++) ca.setXYZ(k, col.r, col.g, col.b); }); ca.needsUpdate = true; };
   API.restore(API._restoreN || 0);
@@ -373,6 +373,17 @@ function buildHall() {
   const pl2 = new THREE.PointLight(0x9feaff, 6, 12, 2); pl2.position.set(HALL.x, y0 + 3, HALL.z); g.add(pl2);
 }
 
+/* ---------- 2 階（記録館）。1 階のガラスの工房の上に、打ち放しの箱と細い横長の窓。床下（1 階の天井裏）に古い記録の箱 */
+const UP = 3.2;
+function buildUpper() {
+  const y = HALL.y + HALL.h + .28, g = new THREE.Group(); root.add(g);
+  const box = new THREE.Mesh(wuv(new THREE.BoxGeometry(HALL.w + .6, UP, HALL.d + .6, 6, 3, 8), 1.6, HALL.x, HALL.z), concrete); box.position.set(HALL.x, y + UP / 2, HALL.z); box.castShadow = box.receiveShadow = true; g.add(box);
+  const win = new THREE.MeshStandardMaterial({ color: 0x1c2328, roughness: .15, metalness: .4 });
+  for (const sz of [-1, 1]) { const w = new THREE.Mesh(new THREE.BoxGeometry(HALL.w - .6, .7, .05), win); w.position.set(HALL.x, y + UP * .55, HALL.z + sz * (HALL.d / 2 + .31)); g.add(w); }
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(HALL.w + .9, .2, HALL.d + .9, 6, 1, 8), metalD); cap.position.set(HALL.x, y + UP + .1, HALL.z); cap.castShadow = true; g.add(cap);
+  const bx = new THREE.MeshStandardMaterial({ color: 0x8a7a62, roughness: .85 });
+  for (let i = 0; i < 7; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(.5 + (i % 3) * .08, .3, .38), bx); b.position.set(HALL.x - 2 + i * .62, y + .17, HALL.z - HALL.d / 2 + 1 + (i % 2) * .5); b.rotation.y = (i % 4 - 1.5) * .06; g.add(b); }
+}
 /* ---------- 3. 点群の広場 */
 function buildPlaza() {
   const y0 = gy(PLAZA.x, PLAZA.z), R = PLAZA.r;
@@ -501,16 +512,12 @@ function build() {
   const steps = [
     () => { for (let j = 0; j <= GD; j++) for (let i = 0; i <= GW; i++) GH[j * (GW + 1) + i] = HN(GX0 + i * GS, GZ0 + j * GS); },
     () => { gridReady = true; },
-    buildHall, buildTower, buildPlaza, buildGates,
+    buildHall, buildUpper, buildTower,
     () => {
-      addTag(`計測塔　LiDAR<small>${API.devices[0].d}</small>`, TOWER.x, gy(TOWER.x, TOWER.z) + TH + 1.3, TOWER.z, 40);
-      addTag(`記録館<small>町の 3D の写し（模式）。点群・写真測量・3D 都市モデル PLATEAU の考え方で</small>`, HALL.x, HALL.y + HALL.h + .9, HALL.z, 34);
+      { const F = window.FAC || {}; addTag(`${F.lab || "研究所"}<small>1 階 ${F.f1} ／ 2 階 ${F.f2} ／ 屋上 ${F.roof}</small>`, HALL.x, TOWER.y + TH + 1.2, HALL.z, 60); }
       addTag(`大宮の写し<small>鳥居と参道の並木</small>`, HALL.x, HALL.y + 2.1, HALL.z + 3.3, 11, "", false, true);
       addTag(`川越の写し<small>時の鐘と蔵の並び</small>`, HALL.x, HALL.y + 2.1, HALL.z, 11, "", false, true);
       addTag(`渋谷の写し<small>谷の地形とビル</small>`, HALL.x, HALL.y + 2.1, HALL.z - 3.3, 11, "", false, true);
-      addTag(`点群の広場<small>${API.devices[2].d}</small>`, PLAZA.x, gy(PLAZA.x, PLAZA.z) + 4.6, PLAZA.z, 36);
-      addTag(`模式・PLATEAU にならう`, PLAZA.x + 5, gy(PLAZA.x, PLAZA.z) + .9, PLAZA.z + .45, 16, "n", true);
-      GATES.forEach(G => addTag(`${G.label}<small>${G.sub}</small>`, G.x, G.y + 3.1, G.z, 18, "g"));
       buildColliders(); watchKeepClear(); envFallback(); setTimeout(envFallback, 5000);
       API.ready = true; API.buildMs = Math.round(performance.now() - t0);
     }];

@@ -1,12 +1,12 @@
 /* walk.js ── Qualia/world の島の中を歩く（2026-11-30 本人）
    ・地図と同じ 3D の島に降り、目の高さで歩く（押した所へ歩く／ドラッグで見回す／PC は W A S D・矢印も）。
    ・場所に着くと、その道具がひらく（はじまりの森と町では、感覚の道具 P と切り分け直す道具 M のどちらも選べる）。
-   ・二つの島のあいだは、船着場のフェリーで渡る（フィジカルの島 → デジタルの島）。
-   ・冒険：森で見えない色を三つ → 町で物語を三つ → 幻島で町の記憶を三つ → 実際の町で確かめる。
+   ・島は一つ（夢島）。記録の地区（碧の故郷）へは陸続きの道を歩いて行く。Qualia Port は、ほかの環世界へ渡る入口＝船に乗ると沖へ出て、生き物の見え方に切りかわる（2026-12-01 本人）。
+   ・冒険：森で見えない色を三つ → 町で物語を三つ → 館で目を借りる → 港から出航 → 記録の地区で町の記憶を三つ → 実際の町で確かめる。
      進み具合はこの端末の中（localStorage）だけ。個人の情報は取らない。区切りごとに、画面から目を上げる問いを一つ置く。
    ・島は描き起こした模式。実在の地形や縮尺ではない。 */
 import * as THREE from "three";
-const Q = window.__qw, I1 = window.ISLE1 || { n: "夢島", en: "YUMEJIMA" }, I2 = window.ISLE2 || { n: "幻島", en: "MABOROSHIJIMA" };
+const Q = window.__qw, I1 = window.ISLE1 || { n: "夢島", en: "YUMEJIMA" }, I2 = window.ISLE2 || { n: "研究所", en: "LAB" };
 const { S, cam, R, SP, HN, sepX, DX, SEA, TERR, MOB, RM } = Q;
 const $ = id => document.getElementById(id);
 const byS = id => SP.find(s => s.id === id);
@@ -21,7 +21,7 @@ body.walk #pins,body.walk #isle2,body.walk #hint,body.walk #zoom,body.walk #card
 #wHud b{font-weight:500;color:#ffe2a8;margin-right:6px}#wHud i{font-style:normal;display:inline-block;margin-left:8px;color:#bfeef6;transition:transform .2s}
 body.walk #wHud,body.walk #wExit{display:block}
 #wExit{position:fixed;right:16px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:31;display:none;min-height:44px;padding:0 14px;border:0;background:none;color:#e8e4da;font:13px "Shippori Mincho",serif;text-shadow:0 1px 8px rgba(0,20,28,.95);cursor:pointer}
-#wCard{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);transform:translate(-50%,12px);z-index:32;width:min(460px,calc(100vw - 32px));box-sizing:border-box;padding:16px 18px 14px;color:#f3efe4;font:500 14px/1.75 "Shippori Mincho","Hiragino Mincho ProN",serif;text-shadow:0 1px 10px rgba(0,16,22,1),0 0 2px rgba(0,16,22,.9);opacity:0;pointer-events:none;transition:opacity .4s,transform .4s}
+#wCard{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);transform:translate(-50%,12px);z-index:32;width:min(460px,calc(100vw - 32px));box-sizing:border-box;padding:16px 18px 14px;color:#f3efe4;font:500 14px/1.75 "Shippori Mincho","Hiragino Mincho ProN",serif;text-shadow:0 1px 10px rgba(0,16,22,1),0 0 2px rgba(0,16,22,.9);opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
 #wCard.on{opacity:1;transform:translate(-50%,0);pointer-events:none}#wCard.on button,#wCard.on a{pointer-events:auto}
 #wCard h3{margin:0 0 4px;font-size:17px;font-weight:500;letter-spacing:.12em}#wCard p{margin:0 0 8px}#wCard small{display:block;opacity:.75;font-size:11.5px}
 #wCard .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
@@ -81,7 +81,7 @@ function pier(a, b, digi) {
       const br = new THREE.Mesh(new THREE.BoxGeometry(2.05, .1, .06), dark); br.position.set(0, SEA - .05, zz - .15); br.rotation.z = (i % 2 ? 1 : -1) * .33; g.add(br); } }
   g.position.set((a.x + b.x) / 2, 0, (a.z + b.z) / 2); g.rotation.y = ang; S.add(g); return g;
 }
-pier(landA, pierA, 0); pier(landB, pierB, 1);
+pier(landA, pierA, 0);   /* 12-01：記録の地区の側の桟橋は置かない（陸続き） */
 const ferry = new THREE.Group();
 {
   /* 船体（12-01 r26 P1）：箱をやめ、平面形（丸い艫・細る舳先）を押し出し、角を丸める。喫水の帯・防舷の黒い縁・白い舷墻 */
@@ -120,11 +120,11 @@ const ferry = new THREE.Group();
   ferry.userData.fx = { wakeU, wake, spray }; wake.visible = false; spray.forEach(m => m.visible = false);
   S.add(ferry);
 }
-let ferryAt = 0; // 0＝夢島の船着場、1＝幻島
-function dockFerry() { const p = ferryAt ? pierB : pierA, d = ferryAt ? -1 : 1; ferry.position.set(p.x + dirAB.x * d * 3.4, SEA + .15, p.z + dirAB.y * d * 3.4); ferry.rotation.y = Math.atan2(dirAB.x, dirAB.y); }
-dockFerry();
+const ferryAt = 0;
+function dockFerry() { const p = pierA, d = 1; ferry.position.set(p.x + dirAB.x * d * 3.4, SEA + .15, p.z + dirAB.y * d * 3.4); ferry.rotation.y = Math.atan2(dirAB.x, dirAB.y); }
+dockFerry(); ferry.visible = false;   /* 12-01 出航の場面を外した＝桟橋の先で船室が画面をふさいだ（採点 P1） */
 function onPier(x, z) {
-  for (const [a, b] of [[landA, pierA], [landB, pierB]]) { const dx = b.x - a.x, dz = b.z - a.z, L2 = dx * dx + dz * dz, t = ((x - a.x) * dx + (z - a.z) * dz) / L2; if (t < -.15 || t > 1.08) continue; if (Math.hypot(x - a.x - dx * t, z - a.z - dz * t) < .85) return 1; }
+  for (const [a, b] of [[landA, pierA]]) { const dx = b.x - a.x, dz = b.z - a.z, L2 = dx * dx + dz * dz, t = ((x - a.x) * dx + (z - a.z) * dz) / L2; if (t < -.15 || t > 1.08) continue; if (Math.hypot(x - a.x - dx * t, z - a.z - dz * t) < .85) return 1; }
   return 0;
 }
 
@@ -136,21 +136,21 @@ let _sm = null; function storyMats() { if (_sm) return _sm; const c = document.c
   return _sm = [side, side, side, side, face, face]; }
 /* ---- 冒険（端末の中だけ） */
 /* 2026-12-01 島のストーリー（01_経営/01_経営/03_資料/島のストーリー展開_2026-12-01.md）：序→一→二→三→四→五→終。碧は一言の字幕で行き先を示し、章の終わりに目を上げる問いを一つ */
-const CHN = ["序", "一", "二", "三", "四", "五", "終"], PORT = "Qualia Port";
+const CHN = ["序", "一", "二", "三", "四", "五", "終"], PORT = "夢島港 Qualia Port";
 const QS = [
-  { id: "wake", at: "beach", title: "浜で目を覚ます", n: "目覚め", pts: [[-6.5, 30.5, "足もとの砂。波が寄せるたびに、粒が少し動く。"]], aoi: "ここは夢島。手でふれられる島です。まず、足もとの砂の音を聞いてみて。", look: "いま、あなたの足もとには何がありますか。", mat: 0xffe3b0 },
+  { id: "wake", at: "beach", title: "浜で目を覚ます", n: "目覚め", pts: [[-10, 31.5, "足もとの砂。波が寄せるたびに、粒が少し動く。"]], aoi: "ここは夢島。手でふれられる島です。まず、足もとの砂の音を聞いてみて。", look: "いま、あなたの足もとには何がありますか。", mat: 0xffe3b0 },
   { id: "uv", at: "forest", title: "森で、見えない色を三つ", n: "見えない色",
-    pts: [[-41, -9, "白い花の真ん中に、ミツバチには見える模様が浮かぶ。蜜のありかを示す模様（紫外の模式）。"], [-26, 7, "ミツバチの目は、紫外・青・緑の三つの色で世界を受けとる。人の三つとは並びがずれている（模式）。"], [-38, 8, "赤い実は、ミツバチには見分けにくい。赤を受けとる受容体がないため（模式）。"]],
+    pts: [[-32, -5, "白い花の真ん中に、ミツバチには見える模様が浮かぶ。蜜のありかを示す模様（紫外の模式）。"], [-30, -1, "ミツバチの目は、紫外・青・緑の三つの色で世界を受けとる。人の三つとは並びがずれている（模式）。"], [-35.5, 2.5, "赤い実は、ミツバチには見分けにくい。赤を受けとる受容体がないため（模式）。"]],
     look: "画面を下ろして。いちばん近い花は、何色に見えますか。", aoi: "同じ花でも、ミツバチには模様が見える。三つ、探してみましょう。", cargo: "見えない色", mat: 0xb69cff },
   { id: "story", at: "town", title: "町で、物語を三つ", n: "物語",
-    pts: [[-13, 11, "通りや坂の名は、昔そこにあった川や地形の名を残していることがある。"], [1, 13, "季語の「小春」は、冬のはじめの暖かな日のこと。冬の言葉なのに、春の字が入る。"], [-1, -1, "七十二候は、およそ五日ごとに名が替わる。一年を七十二の景色で数える暦。"]],
+    pts: [[-13, 11, "通りや坂の名は、昔そこにあった川や地形の名を残していることがある。"], [-4.2, 12.6, "季語の「小春」は、冬のはじめの暖かな日のこと。冬の言葉なのに、春の字が入る。"], [-1, -1, "七十二候は、およそ五日ごとに名が替わる。一年を七十二の景色で数える暦。"]],
     look: "いま見えている道に、昔の名前はあると思いますか。", aoi: "名前を知ると、同じ道が違って見えます。町の人の言葉を集めて。", cargo: "町の物語", mat: 0xffd08a },
   { id: "eyes", at: "hall", title: "館で、生き物の目をひとつ借りる", n: "借りた目", aoi: "三つの館は、生き物の見方の入口。どれか一つ、借りてみて。", look: "目を上げて。いま一番速く動いているものは何ですか。", cargo: "借りた目" },
-  { id: "port", at: "port", title: PORT + " で荷を積み、海を渡る", n: "渡る", aoi: "ここはクオリアの港。集めた受けとり方を積んで、" + I2.n + "へ渡ります。", look: "渡るあいだ、画面から目を上げて。波の音は、どこから聞こえますか。" },
-  { id: "mem", at: "digital", title: I2.n + "で、町の記憶を三つ", n: "町の記憶",
-    pts: [["omiya", "大宮の記録：氷川参道は、ケヤキを中心とした約 2 km の並木道。"], ["kawagoe", "川越の記録：一番街には、蔵造りの町並みと時の鐘が残る。"], ["shibuya", "渋谷の記録：渋谷は台地にはさまれた谷。渋谷川の上流は暗渠になっている。"]],
-    look: "記録に残らないものを、一つ思い浮かべて。音、におい、温度。", aoi: "ここは町の記録の島。あなたの荷が届くと、記録に色が戻ります。", mat: 0x8fe8ff },
-  { id: "real", title: "実際の町で、確かめる", n: "", aoi: "門の先は、ほんとうの町です。同じ道具を持って、歩きにいきましょう。", look: "明日、いつもの道で、何を探しますか。" }];
+  { id: "port", at: "port", title: PORT + " で、積み荷の地図を見る", n: "港", aoi: "夢島港へ案内します。桟橋の先に、積み荷の地図と灯台があります。", look: "画面から目を上げて。波の音は、どこから聞こえますか。" },
+  { id: "mem", at: "hall", title: "Qualium 研究所で、町の記憶を三つ", n: "町の記憶",
+    pts: [[-0.6, -16.4, "大宮の記録：氷川参道は、ケヤキを中心とした約 2 km の並木道。"], [1.6, -15.2, "川越の記録：一番街には、蔵造りの町並みと時の鐘が残る。"], [1.2, -17.6, "渋谷の記録：渋谷は台地にはさまれた谷。渋谷川の上流は暗渠になっている。"]],
+    look: "記録に残らないものを、一つ思い浮かべて。音、におい、温度。", aoi: "館の広場の西、Qualium 研究所へ。2 階が記録室、わたしが生まれた所です。床下には古い記録の箱がある。荷が届くと、記録に色が戻ります。", mat: 0x8fe8ff },
+  { id: "real", title: "実際の町で、確かめる", n: "", aoi: "夢島港へ戻りましょう。港から、ほんとうの町へ出られます。同じ道具を持って。", look: "明日、いつもの道で、何を探しますか。" }];
 let qs = { s: 0, f: {}, cargo: [], col: 0 }; try { qs = Object.assign(qs, JSON.parse(localStorage.getItem("qw-quest2") || "{}")) } catch (e) { }
 const qsave = () => { try { localStorage.setItem("qw-quest2", JSON.stringify(qs)) } catch (e) { } };
 const marks = [];
@@ -166,7 +166,10 @@ QS.forEach((q, qi) => (q.pts || []).forEach((p, i) => {
   S.add(g); marks.push({ q: qi, i, x, z, txt, g, gl });
 }));
 /* 12-01 周 1：見どころが家・幹の当たりの中にあると、そこへ歩いて届かず章が進まない（町の 2 つが家の中だった）＝当たりの外 1 m へ出す */
-function clearMarks() { const C = W.colliders ? W.colliders() : []; if (!C.length) return false; marks.forEach(m => { for (let k = 0; k < 4; k++) C.forEach(c => { const dx = m.x - c.x, dz = m.z - c.z, d = Math.hypot(dx, dz) || .01, need = c.r + 1; if (d < need) { m.x = c.x + dx / d * need; m.z = c.z + dz / d * need; } }); m.g.position.set(m.x, HN(m.x, m.z), m.z); }); return true; }
+function clearMarks() { const C = W.colliders ? W.colliders() : []; if (!C.length) return false; const B = (window.__yume && window.__yume.bld) || [];
+  /* r38：印・カードの出る所は建物から 6 m 以上離れた、歩ける広い所だけ（起動のたびに自動で確かめ、足りなければ近くの開けた所へ移す） */
+  const okAt = (x, z) => walkable(x, z) && HN(x, z) > SEA + .95 && [[2, 0], [-2, 0], [0, 2], [0, -2]].every(([a, b]) => Math.abs(HN(x + a, z + b) - HN(x, z)) < .7) && B.every(c => Math.hypot(x - c.x, z - c.z) >= (c.r || 1) + 3.5) && C.every(c => Math.hypot(x - c.x, z - c.z) >= c.r + 1.2);
+  marks.forEach(m => { if (okAt(m.x, m.z)) return; let best = null; for (let r = 1; r <= 14 && !best; r += 1) for (let a = 0; a < 6.283 && !best; a += .4) { const x = m.x + Math.cos(a) * r, z = m.z + Math.sin(a) * r; if (okAt(x, z)) best = [x, z]; } if (best) { m.x = best[0]; m.z = best[1]; m.moved = 1; } }); marks.forEach(m => { for (let k = 0; k < 4; k++) C.forEach(c => { const dx = m.x - c.x, dz = m.z - c.z, d = Math.hypot(dx, dz) || .01, need = c.r + 1; if (d < need) { m.x = c.x + dx / d * need; m.z = c.z + dz / d * need; } }); m.g.position.set(m.x, HN(m.x, m.z), m.z); }); return true; }
 { let n = 0; const iv = setInterval(() => { if ((window.__yume && window.__yume.colliders && window.__utsutsu && window.__utsutsu.colliders && clearMarks() && ++n > 6) || n > 240) clearInterval(iv); n++; }, 500); }
 function refreshMarks() { marks.forEach(m => { m.g.visible = !qs.f[m.q + "_" + m.i] && m.q >= qs.s; m.gl.visible = false /* 光の点は外した 2026-11-30 */ }); }
 refreshMarks();
@@ -186,7 +189,7 @@ const aoi = me.clone(true); aoi.traverse(o => { if (o.isMesh) { o.material = o.m
 aoi.children[3] && aoi.children[3].material.color.set(0x37b8b0);
 const sub = Object.assign(document.createElement("p"), { id: "wSub" }); sub.setAttribute("aria-live", "polite"); document.body.appendChild(sub);
 css.textContent += `#wSub{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 58px);z-index:29;margin:0;width:min(520px,calc(100vw - 32px));text-align:center;color:#f4f0e6;font:600 13px/1.6 "Shippori Mincho",serif;text-shadow:0 1px 3px #000,0 0 12px rgba(0,10,14,.95);opacity:0;transition:opacity .5s;pointer-events:none}#wSub.on{opacity:1}body.walk #wSub{display:block}@media (max-width:767px){#wSub{top:calc(env(safe-area-inset-top,0px) + 114px);font-size:12.5px}}`;
-let subT = 0, subHold = 0; function aoiSay(t, ms = 6000, hold) { const now = performance.now(); if (!hold && now < subHold) return; if (hold) subHold = now + ms; sub.textContent = "碧：" + t; sub.classList.add("on"); clearTimeout(subT); subT = setTimeout(() => sub.classList.remove("on"), ms); }
+let subT = 0, subHold = 0; function aoiSay(t, ms = 6000, hold) { if (/[？?]|か。/.test(t) && card.classList.contains("on") && card.querySelector("small")) return; const now = performance.now(); if (!hold && now < subHold) return; if (hold) subHold = now + ms; sub.textContent = "碧：" + t; sub.classList.add("on"); clearTimeout(subT); subT = setTimeout(() => sub.classList.remove("on"), ms); }
 /* 場所ごとの問い（2026-11-30）：近づくと碧が一つだけ置く。一度の訪れで一回まで。目と耳と体を、画面の外の景色へ */
 const ASK = {
   forest: "画面から目を上げて。いちばん近い木の幹に、触れられますか。",
@@ -204,10 +207,10 @@ const asked = new Set();
 function askStep() {
   if (W.crossing) return; let id = "";
   SP.forEach(s => { if (ASK[s.id] && !right(s.x, s.z) && Math.hypot(W.x - s.x, W.z - s.z) < Math.max(4, s.r * 1.05)) id = s.id; });
-  if (!id && (Math.hypot(W.x - pierA.x, W.z - pierA.z) < 4 || Math.hypot(W.x - pierB.x, W.z - pierB.z) < 4)) id = "pier";
+  if (!id && (Math.hypot(W.x - pierA.x, W.z - pierA.z) < 4)) id = "pier";
   const D = window.__utsutsu && window.__utsutsu.devices; if (!id && Array.isArray(D)) { let bd = 1e9; D.forEach(d => { if (!d || !isFinite(d.x)) return; const dd = Math.hypot(W.x - d.x, W.z - d.z); if (dd < (d.id === "hall" ? 9 : 4) && dd < bd) { bd = dd; id = d.id === "hall" ? "rec" : d.id; } }); }   /* r31：いちばん近い装置の問いだけ（館の前で塔の問いを出さない） */
   const curAt = QS[qs.s] && QS[qs.s].at; if ((id === "forest" || id === "town") && curAt && curAt !== id) return; /* 冒険の題と問いをそろえる（r19） */
-  if (id && ASK[id] && !asked.has(id)) { asked.add(id); aoiSay(ASK[id], 8000); }
+  if (id && ASK[id] && !asked.has(id) && !(card.classList.contains("on") && card.querySelector("small"))) { asked.add(id); aoiSay(ASK[id], 8000); }   /* r37 P2：カードに問いがあるあいだは、碧の問いを重ねない */
 }
 /* 本物の碧（x/02 と同じ VRM と動きの部品）を、歩きはじめた最初のこまのあとに読む。読めるまでは仮の姿 */
 let AV = null, AVroot = null, avP = null, mapAoi = null;
@@ -233,7 +236,7 @@ function findMapAoi() {
 }
 function showMapAoi(on) { const m = findMapAoi(); if (m) m.forEach(o => o.visible = on); }
 function stepAoi(dt, t, fx, fz) {
-  const rx = Math.cos(W.yaw), rz = -Math.sin(W.yaw), nar = innerWidth / innerHeight < .8, sr = nar ? .45 : 1.1, sf = nar ? 4.2 : 2.8; let tx = W.x + rx * sr + fx * sf, tz = W.z + rz * sr + fz * sf;   /* スマホは画角がせまいので、少し前・内側を歩く */
+  const rx = Math.cos(W.yaw), rz = -Math.sin(W.yaw), nar = innerWidth / innerHeight < .8, sr = nar ? .5 : 1.1, sf = nar ? 6.5 : 2.8;   /* r38：スマホは碧を少し先に＝字幕の段より上に見える */ let tx = W.x + rx * sr + fx * sf, tz = W.z + rz * sr + fz * sf;   /* スマホは画角がせまいので、少し前・内側を歩く */
   showMapAoi(false);
   /* 2026-11-30：碧の立つ所は地面の上だけ（水面・崖を避ける）。だめなら反対の横・うしろ・自分の足もとへ */
   if (!dry(tx, tz)) { const C = [[W.x - rx * sr + fx * sf, W.z - rz * sr + fz * sf], [W.x + rx * sr, W.z + rz * sr], [W.x - rx * sr, W.z - rz * sr], [W.x - fx * 1.2, W.z - fz * 1.2], [W.x, W.z]]; for (const [a, b] of C) if (dry(a, b)) { tx = a; tz = b; break; } }
@@ -248,19 +251,19 @@ function stepAoi(dt, t, fx, fz) {
       if (v.s > .02 && d > .02) { const st = Math.min(d, v.s * dt); let nx = p.x + (tx - p.x) / d * st, nz = p.z + (tz - p.z) / d * st; ({ x: nx, z: nz } = pushOut(nx, nz, .3)); if (!walkable(nx, nz)) { nx = p.x; nz = p.z } AV.drive(nx, nz); }
       else { AV.drive(p.x, p.z); AV.faceTo(Math.atan2(fx, fz)); }
     }
-    AV.pos.y = AVroot.position.y = groundY(AV.pos.x, AV.pos.z); AV.update(dt, cam);
+    AV.pos.y = AVroot.position.y = Math.max(groundY(AV.pos.x, AV.pos.z), ...[[.25, 0], [-.25, 0], [0, .25], [0, -.25]].map(([a, b]) => groundY(AV.pos.x + a, AV.pos.z + b) - .04));   /* r38：斜面で足が地面にめり込まない（足もとのいちばん高い所に立つ） */ { const lp = W._avLast, jump = !lp || Math.hypot(AV.pos.x - lp.x, AV.pos.z - lp.z) > 2.5; W._avLast = { x: AV.pos.x, z: AV.pos.z }; const sbm = AV.vrm && AV.vrm.springBoneManager; if (jump && sbm && sbm.reset) { AVroot.updateMatrixWorld(true); sbm.setInitState && sbm.setInitState(); sbm.reset(); } } AV.update(Math.min(dt, 1 / 30), cam);   /* r37 P1：場所を飛んだあと・遅いこまで髪（揺れもの）が頭から浮いた＝飛んだら揺れを初めに戻し、dt を抑える */
   } else {
     aoi.visible = W.on && !W.crossing;
     ({ x: tx, z: tz } = pushOut(tx, tz, .3)); aoi.position.x += (tx - aoi.position.x) * Math.min(1, dt * 5); aoi.position.z += (tz - aoi.position.z) * Math.min(1, dt * 5);
     aoi.position.y = groundY(aoi.position.x, aoi.position.z) + (W.dest && !RM ? Math.abs(Math.sin(t * 7 + 1)) * .05 : 0); aoi.rotation.y = W.yaw;
   }
   askStep();
-  { const zn = ZONES.find(z => Math.hypot(W.x - z.x, W.z - z.z) < z.r), k = right(W.x, W.z) ? "R" : zn ? zn.id : ""; if (k !== W._zone) { W._zone = k; hudUpdate(); } }
+  { const zn = ZONES.find(z => Math.hypot(W.x - z.x, W.z - z.z) < z.r), k = right(W.x, W.z) ? "R" : zn ? zn.id : ""; if (k !== W._zone) { const was = W._zone; W._zone = k; hudUpdate(); if (was !== undefined && k) { const F = window.FAC || {}, nm = k === "R" ? F.lab : { forest: "はじまりの森", town: "はじまりの町", hall: "三つの館" }[k]; if (nm) aoiSay(`${nm}に着きました。`, 3500); } }   /* 12-01 本人：碧は水先案内＝着いたら一言迎える */ }
 }
 
 /* ---- 道具はいつも手元に（画面の下の帯。選ぶとその場で働く。はじまりの森の道具と同じ部品を読む） */
 /* 帯の並び：PC は一列（なし・感覚・意味づけ・記録）。スマホは二段（上＝感覚の四つ、下＝なし・意味づけ・記録）で、隠れた横スクロールを作らない */
-const TOOLS = [["a", [["none", "なし"]]], ["p", [["#", "視覚"], ["sight-bee", "ミツバチ"], ["sight-papilio", "アゲハ"], ["#", "聴覚"], ["hear-bat", "コウモリ"], ["#", "磁力覚"], ["magnet-field", "地磁気"], ["#", "時間感覚"], ["time-fly", "ハエ"], ["time-turtle", "オサガメ"]]], ["m", [["#", "意味付け"], ["m-frame", "切り分け直す"], ["#", "記録"], ["record", "scan"]]]];
+const TOOLS = [["a", [["none", "なし"]]], ["p", [["#", "視覚"], ["sight-bee", "ミツバチ"], ["sight-papilio", "アゲハ"], ["#", "聴覚"], ["hear-bat", "コウモリ"], ["#", "磁力覚"], ["magnet-field", "地磁気"], ["#", "時間感覚"], ["time-fly", "ハエ"], ["time-turtle", "オサガメ"]]], ["m", [["#", "意味付け"], ["m-frame", "切り分け直す"]]]];   /* 12-01 本人：Qualia/scan は非公開（帯から外す） */
 const strip = Object.assign(document.createElement("nav"), { id: "wTools" }); strip.setAttribute("aria-label", "道具");
 css.textContent += `#wTools{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 30px);z-index:31;display:none;align-items:center;gap:4px;max-width:calc(100vw - 120px);flex-wrap:nowrap}body.walk #wTools{display:flex}#wTools .r{display:flex;align-items:center;gap:4px}#wTools button{flex:0 0 auto;min-height:44px;min-width:44px;padding:0 10px;border:0;border-bottom:1px solid transparent;background:none;color:#efe9dc;font:600 15px "Shippori Mincho",serif;text-shadow:0 0 2px #000,0 0 3px #000,0 1px 4px #000,0 0 12px rgba(0,8,12,1),0 0 22px rgba(0,8,12,.85);cursor:pointer;white-space:nowrap}#wTools button[aria-pressed=true]{color:#ffe2a8;border-bottom-color:#ffe2a8}#wTools .g{flex:0 0 auto;align-self:center;margin:0 0 0 18px;padding-left:12px;border-left:1px solid rgba(191,238,246,.45);color:#bfeef6;font:500 11.5px "Shippori Mincho",serif;letter-spacing:.14em;text-shadow:0 1px 3px #000,0 0 8px rgba(0,10,14,.95);white-space:nowrap}body.walk .qlm{bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}
 @media (max-width:767px){body.walk #qlKeep{top:calc(env(safe-area-inset-top,0px) + 196px)!important}#wTL,#wTR{display:none}body.walk #wTL,body.walk #wTR{display:block;position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:32;width:36px;height:44px;border:0;background:none;color:#fff6e6;font:600 26px/44px serif;text-shadow:0 0 2px #000,0 0 8px #000;cursor:pointer}#wTL{left:0}#wTR{right:62px}body.walk #wTL[data-off='1'],body.walk #wTR[data-off='1']{opacity:.18;pointer-events:none}#wTools{left:36px;right:98px;transform:none;max-width:none;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);flex-wrap:nowrap;gap:0 2px;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:0 8px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 94%,transparent)}#wTools::-webkit-scrollbar{display:none}#wTools .r{gap:0;flex-wrap:nowrap}#wTools button{font-size:12.5px;padding:0 7px}#wTools .g{margin-left:6px;margin-right:1px;font-size:10px;letter-spacing:.04em}body.walk #wCard{bottom:calc(env(safe-area-inset-bottom,0px) + 62px)}body.walk .qlm{bottom:calc(env(safe-area-inset-bottom,0px) + 58px)}}body.walk.wcard .qlm{opacity:0!important;pointer-events:none!important;transition:opacity .3s}`;
@@ -275,8 +278,8 @@ function useTool(id) {
   if (W._exp0 == null) W._exp0 = R.toneMappingExposure; R.toneMappingExposure = W._exp0 * (id === "sight-bee" ? 1.0 : id === "sight-papilio" ? 1.3 : 1);
   const lensId = id === "record" ? "none" : id;
   if (lensId !== "none" || qlensP) qlens().then(() => /^time-/.test(lensId) && !window.QTime ? new Promise(ok => { const sc = document.createElement("script"); sc.src = new URL("lens-time.js?v=1", import.meta.url).href; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); }) : 0).then(() => QLens.use(lensId, { renderer: R, camera: cam, scene: S })).catch(e => console.warn("tool", id, e));
-  if (id === "sight-bee") { const fl = [[-41, -9], [-26, 7], [-38, 8]].map(([x, z]) => [x, z, Math.hypot(x - W.x, z - W.z)]).sort((a, b) => a[2] - b[2])[0]; aoiSay(`ミツバチの目の色の模式。紫外・青・緑で受けとる。いちばん近い見どころの花は、約 ${Math.round(fl[2])} m 先。白い花を探して。`, 8000); }
-  if (id === "time-fly") aoiSay("ハエの目は、1 秒を人の約 3 倍こまかく刻む（模式）。まわりの動きが、ゆっくりに見える。歩いて、確かめて。", 7000);
+  if (id === "sight-bee") { const fl = [[-32, -5], [-30, -1], [-35.5, 2.5]].map(([x, z]) => [x, z, Math.hypot(x - W.x, z - W.z)]).sort((a, b) => a[2] - b[2])[0]; !card.classList.contains("on") && aoiSay(`ミツバチの目の色の模式。紫外・青・緑で受けとる。いちばん近い見どころの花は、約 ${Math.round(fl[2])} m 先。白い花を探して。`, 8000); }
+  if (id === "time-fly" && !card.classList.contains("on")) aoiSay("ハエの目は、人よりずっとこまかく時間を刻むとされる（模式）。まわりの動きが、ゆっくりに見える。歩いて、確かめて。", 7000);
   if (id === "time-turtle") aoiSay("オサガメの目は、1 秒を人の約 4 分の 1 に粗く刻む（模式）。動きが、とびとびに見える。歩いて、確かめて。", 7000);
   try { dispatchEvent(new CustomEvent("qw-tool", { detail: { id } })); } catch (e) { }
 }
@@ -297,8 +300,8 @@ const arrUp = () => { const m = strip.scrollWidth - strip.clientWidth; arrL.data
 strip.addEventListener("scroll", arrUp, { passive: true }); addEventListener("resize", arrUp); setTimeout(arrUp, 500);
 document.body.append(arrL, arrR);
 
-addEventListener("qlens-noflower", ev => { if (!W.on) return; const d = ev.detail || {};
-  if (d.d != null && right(W.x, W.z) && right(d.x, d.z) === false) { aoiSay(`この島の近くに花は見あたらない。花は${I1.n}の森と浜にある。フェリーで渡って、使ってみて。`, 8000, 1); return; }
+addEventListener("qlens-noflower", ev => { if (!W.on || W.crossing) return; const d = ev.detail || {};
+  if (d.d != null && right(W.x, W.z) && right(d.x, d.z) === false) { aoiSay(`この島の近くに花は見あたらない。花は西の森と浜にある。陸の道を歩いて行って、使ってみて。`, 8000, 1); return; }
   if (d.d != null && d.d < 200 && right(d.x, d.z) === right(W.x, W.z)) { const rel = dA(Math.atan2(-(d.x - W.x), -(d.z - W.z)), W.yaw), k = (Math.round(-rel / (Math.PI / 4)) % 8 + 8) % 8, dir = ["前", "右前", "右", "右うしろ", "うしろ", "左うしろ", "左", "左前"][k];
     aoiSay(`いちばん近い花は、${dir}へ約 ${Math.max(1, Math.round(d.d))} m。花のある所で、使ってみて。`, 8000, 1); }
   else aoiSay("近くに花が見あたらない。花のある所で、使ってみて。", 7000, 1); });
@@ -476,7 +479,7 @@ css.textContent += `#wHud{top:calc(env(safe-area-inset-top,0px) + 12px);padding:
 @media (max-width:767px){#wHud{top:calc(env(safe-area-inset-top,0px) + 58px);font-size:11.5px;max-width:calc(100vw - 32px)}body.walk #wSub{top:calc(env(safe-area-inset-top,0px) + 92px)}#wTools .g{font-size:11.5px;letter-spacing:.04em;margin-left:8px}}`;
 /* ---- 歩く */
 const W = { on: false, x: 0, z: 0, y: 0, yaw: 0, pitch: -.05, dest: null, crossing: null, armed: true, pending: null, near: null, keys: {} };
-window.__walk = W; W.piers = [pierA, pierB]; W.marks = () => marks.map(m => ({ q: m.q, i: m.i, x: m.x, z: m.z })); W.qs = () => qs; W.gates = () => (window.__utsutsu && __utsutsu.gates || []).map(g => ({ x: g.x, z: g.z, n: g.label })); W.recCount = () => SSP.count();
+window.__walk = W; W.piers = [pierA]; W.occ = (x, z) => [occupied(x, z), hitCol(x, z, .3), (solids().find(e => x > e.b.min.x && x < e.b.max.x && z > e.b.min.z && z < e.b.max.z) || {}).o?.name || '']; W.marks = () => marks.map(m => ({ q: m.q, i: m.i, x: m.x, z: m.z })); W.qs = () => qs; W.gates = () => (window.__utsutsu && __utsutsu.gates || []).map(g => ({ x: g.x, z: g.z, n: g.label })); W.recCount = () => SSP.count();
 /* 当たりの一覧（2026-11-30 r13）：夢島と幻島の幹・岩・家・装置の円 {x,z,r} をまとめて見せる。testBlock＝いちばん近い幹へ向かって実際に歩き、止まるかを確かめる */
 W.colliders = () => [window.__yume && window.__yume.colliders, window.__utsutsu && window.__utsutsu.colliders].flatMap(a => Array.isArray(a) ? a : []).filter(c => c && isFinite(c.x) && isFinite(c.z) && c.r > 0).map(c => ({ x: c.x, z: c.z, r: c.r }));
 W.testBlock = (ms = 2600) => new Promise(res => {
@@ -512,10 +515,15 @@ function leave() { if (toolNow !== "none") useTool("none"); REC.f = 0; recStep(0
 exitB.onclick = leave;
 $("bWalk").addEventListener("click", () => { const id = window.__selSpot; if (id && window.__walkSpawn && window.__walkSpawn[id]) window.__walkEnter(id); else enter(); }); /* r21：選んでいる場所から歩きはじめる */
 /* 地図の場所から歩きはじめる所と向き（2026-11-30 r20：着いたとき、町なら家並みと通りが目に入るように） */
-window.__walkSpawn = { port: { x: pierA.x - dirAB.x * 7, z: pierA.z - dirAB.y * 7, yaw: Math.atan2(-dirAB.x, -dirAB.y) + .32 }   /* r31 P2：船室が画面をふさがない */, town: { x: -5, z: -5, yaw: 3.14 }, forest: { x: -20, z: 4, yaw: innerWidth < innerHeight ? -.1 : .2 }   /* r33：森の入口（fspawn の候補のうち建物・木に埋まらない所） */, hall: { x: -3.2, z: -17.5, yaw: .35 }, beach: { x: -8, z: 33, yaw: 2.45 } };
-window.__walkEnter = id => { const sp = window.__walkSpawn[id]; if (sp) { if (W.on) { W.x = sp.x; W.z = sp.z; W.yaw = sp.yaw; W._px = undefined; W.keepYaw = true; } else enter(Object.assign({ back: 1 }, sp)); W.armed = true; } };
+window.__walkSpawn = { port: { x: 17, z: -.5, yaw: 2.173 } /* r38：灯台と船着場の方を向く */   /* r31 P2：船室が画面をふさがない */, town: { x: -2, z: 8, yaw: 1.736 } /* r38：家並みと木が映る向き（画で選んだ） */, forest: { x: -30, z: 2, yaw: 2.034 } /* r38：森の木が映る所（画で選んだ） */   /* r33：森の入口（fspawn の候補のうち建物・木に埋まらない所） */, hall: { x: -3.2, z: -17.5, yaw: .35 }, beach: { x: -8, z: 33, yaw: 2.45 } };
+/* r37 P2：森と町は、出発の向きを「目の前がいちばん開けた向き」に寄せる（壁の真正面を写さない） */
+function openYaw(x, z, y0) { let best = y0, bd = -1; for (const da of [0, .25, -.25, .5, -.5, .8, -.8, 1.1, -1.1, 1.5, -1.5]) { const y = y0 + da, fx = -Math.sin(y), fz = -Math.cos(y); let d = 0; for (; d < 14; d += .5) { const px = x + fx * d, pz = z + fz * d; if (occupied(px, pz) || (typeof hitCol === "function" && hitCol(px, pz, .3))) break; } const sc = d - Math.abs(da) * 1.2; if (sc > bd) { bd = sc; best = y; } } return best; }
+window.__walkEnter = id => { if (id === "port") setTimeout(() => { W.pitch = .14; }, 50); let sp = window.__walkSpawn[id]; if (false && sp) { try { sp = Object.assign({}, sp, { yaw: openYaw(sp.x, sp.z, sp.yaw) }); } catch (e) { } } if (sp) { if (W.on) { W.x = sp.x; W.z = sp.z; W.yaw = sp.yaw; W._px = undefined; W.keepYaw = true; } else enter(Object.assign({ back: 1 }, sp)); W.armed = true; } };
 let sayT = 0;
-function say(html, ms) { card.innerHTML = html; card.classList.add("on"); document.body.classList.add("wcard"); clearTimeout(sayT); if (ms) sayT = setTimeout(hush, ms); }
+/* r38：カードが出るとき、目の前 6 m に壁・屋根があれば、いちばん開けた向きへ向き直る（光線で確かめる） */
+function faceOpen() { try { const L = camSolids(); if (!L.length) return; const free = y => { const fx = -Math.sin(y), fz = -Math.cos(y); let m = 9; for (const h of [1.0, 1.7]) { _cr.set(_o2.set(W.x, (W.y || groundY(W.x, W.z)) + h, W.z), _fw.set(fx, 0, fz)); _cr.far = 9; const hit = _cr.intersectObjects(L, false)[0]; if (hit) m = Math.min(m, hit.distance); } const ey = (W.y || groundY(W.x, W.z)) + 1.4; for (let d = .5; d < m; d += .5) if (HN(W.x + fx * d, W.z + fz * d) > ey) { m = d; break; } return m; };   /* r38：斜面・地面が目の前をふさぐ向きも避ける */
+  if (free(W.yaw) >= 6) return; let by = W.yaw, bd = -1; for (let k = 1; k <= 16; k++) { const y = W.yaw + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * .39, d = free(y); if (d > bd + .3) { bd = d; by = y; } if (d >= 9) break; } W.dest = null; W.path = []; W.turnTo = by; W.pitch = 0; } catch (e) { } }
+function say(html, ms) { if (/data-ok/.test(html)) { setTimeout(faceOpen, 0); setTimeout(() => { if (!W.dest) faceOpen(); }, 600); } if (/<small>/.test(html) && /[？?]|か。/.test(sub.textContent)) { sub.classList.remove("on"); subHold = 0; }   /* r37：問いは一度に一つ（カードの問いが出たら碧の問いを下げる） */ card.innerHTML = html; card.classList.add("on"); document.body.classList.add("wcard"); clearTimeout(sayT); if (ms) sayT = setTimeout(hush, ms); }
 function hush() { clearTimeout(sayT); card.classList.remove("on"); document.body.classList.remove("wcard"); }
 
 /* 入力：#v に届く前に受けとる（地図の操作と混ぜない） */
@@ -535,16 +543,22 @@ function tapGo(cx, cy) {
   if (!p) return; let d = Math.hypot(p.x - W.x, p.z - W.z); if (d > 60) return; if (d < 8 && d > .01) { const k = 8 / d, q = { x: W.x + (p.x - W.x) * k, z: W.z + (p.z - W.z) * k }; if (walkable(q.x, q.z)) { p.x = q.x; p.z = q.z; } }
   W.go(p.x, p.z); ring.position.set(p.x, Math.max(HN(p.x, p.z), SEA + .85) + .06, p.z); ring.visible = true; ringT = 0;
 }
-const ring = new THREE.Mesh(new THREE.RingGeometry(.35, .45, 32), new THREE.MeshBasicMaterial({ color: 0xffe9bd, transparent: true, opacity: .8, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.visible = false; S.add(ring); let ringT = 0;
-const walkable = (x, z) => onPier(x, z) || HN(x, z) > SEA + .3;
+const ring = new THREE.Mesh(new THREE.RingGeometry(.35, .45, 32), new THREE.MeshBasicMaterial({ color: 0x3c3a34, transparent: true, opacity: .55, depthWrite: false })); /* r38：行き先の輪は光らせない（地面に落ちた影の色） */ ring.rotation.x = -Math.PI / 2; ring.visible = false; S.add(ring); let ringT = 0;
+/* r38 本人：島の土地を全部は使わない＝歩けるのは道・町・施設のまわりと浜・港だけ。ほかは森・崖・岩場・湿地として遠くに見える */
+const REACH_C = [[-34, -2, 16], [-6, 6, 17], [2, 12, 7], [-4, -19, 12], [-6, 31, 9], [9, 4, 8]];
+const segDst = (x, z, a, b, c, d) => { const vx = c - a, vz = d - b, t = Math.max(0, Math.min(1, ((x - a) * vx + (z - b) * vz) / (vx * vx + vz * vz || 1))); return Math.hypot(x - a - vx * t, z - b - vz * t); };
+const REACH_S = () => { const L = [[-6, 28, -6, 14], [-1, 4, pierA.x, pierA.z], [6, 6, 9, 5], [0, -12, 9, 3], [-3, -10, -2, 0]]; (window.__ROADS || []).forEach(r => { for (let i = 0; i + 1 < r.length; i++) L.push([r[i][0], r[i][1], r[i + 1][0], r[i + 1][1]]); }); return L; };
+let _rs = null; const inReach = (x, z) => REACH_C.some(([a, b, r]) => Math.hypot(x - a, z - b) < r) || (_rs || (_rs = REACH_S())).some(l => segDst(x, z, ...l) < 3.4);
+const walkable = (x, z) => onPier(x, z) || (HN(x, z) > SEA + .3 && inReach(x, z));
 const dry = (x, z) => walkable(x, z) && (onPier(x, z) || !Q.riverD || x > Q.sepX(z) || Q.riverD(x, z) > 1.5); /* 碧の足もと：川の中に立たない */
 /* 12-01 周 4：押した所へ、家や写しの間を回りこんで行く（まっすぐ行けないと止まって詰まった）。0.8 m の格子で道を探し、見通せる点だけ残す */
 W.path = null; W.bad = [];
 /* 道の途中でさえぎられたら、その所を避けてもう一度探す（3 回まで） */
 function replan(bx, bz) { if (!W.goal || !W.path || W.replan >= 3) return false; W.replan++; W.bad.push({ x: bx, z: bz }); W.go(W.goal.x, W.goal.z, true); return true; }
 W.go = (gx, gz, again) => {
+  if (onPier(W.x, W.z) && !onPier(gx, gz)) { const L = { x: landA.x - dirAB.x * 1.5, z: landA.z - dirAB.y * 1.5 }, x0 = W.x, z0 = W.z; W.x = L.x; W.z = L.z; W.go(gx, gz, again); W.x = x0; W.z = z0; W.path = [W.dest, ...(W.path || [])].filter(Boolean); W.dest = L; return; }   /* 12-01：桟橋の先からは、まず岸へ戻ってから道をさがす */
   if (!again) { W.bad = []; W.replan = 0; } W.goal = { x: gx, z: gz }; W.path = null; W.dest = { x: gx, z: gz };
-  const pass = (x, z) => !W.bad.some(b => Math.hypot(b.x - x, b.z - z) < .9) && walkable(x, z) && (onPier(x, z) || (HN(x, z) > SEA + .7 && !occupied(x, z))) && !hitCol(x, z, BODY);
+  const pass = (x, z) => !W.bad.some(b => Math.hypot(b.x - x, b.z - z) < .9) && walkable(x, z) && (onPier(x, z) || (HN(x, z) > SEA + .95 && !occupied(x, z))) && !hitCol(x, z, BODY);   /* 12-01：道さがしは水ぎわから少し離す（岸の縁で止まった） */
   const see = (ax, az, bx, bz) => { const n = Math.ceil(Math.hypot(bx - ax, bz - az) / .4); for (let i = 1; i <= n; i++) { const x = ax + (bx - ax) * i / n, z = az + (bz - az) * i / n; if (!pass(x, z)) return false; } return true; };
   if (see(W.x, W.z, gx, gz)) return;
   const C = .8, x0 = Math.min(W.x, gx) - 20, z0 = Math.min(W.z, gz) - 20, nx = Math.ceil((Math.max(W.x, gx) + 20 - x0) / C), nz = Math.ceil((Math.max(W.z, gz) + 20 - z0) / C);
@@ -582,7 +596,7 @@ function steer(x, z, mx, mz, rad) {
 }
 const BODY = .32;
 const _cr = new THREE.Raycaster(), _o2 = new THREE.Vector3(), _fw = new THREE.Vector3(); let _cs = null, _cst = -1e9;
-function camSolids() { const now = performance.now(); if (_cs && now - _cst < 5000) return _cs; _cst = now; _cs = []; const R = window.__utsutsu && window.__utsutsu.root; if (R) R.traverse(o => { if (o.isMesh && !o.isSkinnedMesh && o.visible && !(o.material && o.material.transparent)) _cs.push(o); }); return _cs; }
+function camSolids() { const now = performance.now(); if (_cs && now - _cst < 5000) return _cs; _cst = now; _cs = []; const R = window.__utsutsu && window.__utsutsu.root; if (R) R.traverse(o => { if (o.isMesh && !o.isSkinnedMesh && o.visible && !(o.material && o.material.transparent)) _cs.push(o); }); S.traverse(o => { if (o.isMesh && /^town-(plaster|cedar|tile|stone)/.test(o.name || "")) _cs.push(o); }); return _cs; }   /* r38：夢島の家・館の壁と屋根もカメラを押し戻す */
 const floorAt = (x, z) => { let y = -1e3; for (const f of window.__floors || []) if (x > f.x0 && x < f.x1 && z > f.z0 && z < f.z1 && f.y > y) y = f.y; return y; };   /* 2026-12-01 博物館の床・石段 */
 const groundY = (x, z) => Math.max(onPier(x, z) ? Math.max(HN(x, z), SEA + .88) : HN(x, z), floorAt(x, z));
 /* ---- 夢島の建物・岩などの「中」に入らない（2026-11-30 採点 r10 の P1）。
@@ -632,24 +646,31 @@ function openTool(s, u) {
   const g = Q.got(); g["_" + s.pl] = 1; Q.save(); location.href = new URL(u, location.href).href;
 }
 
-/* フェリー */
-function board() {
-  const from = ferryAt, a = from ? pierB : pierA, b = from ? pierA : pierB, d = from ? -1 : 1;
-  W.crossing = { t: 0, dur: RM ? 3 : 10, from, a: { x: a.x + dirAB.x * d * 3.4, z: a.z + dirAB.y * d * 3.4 }, b: { x: b.x - dirAB.x * d * 3.4, z: b.z - dirAB.y * d * 3.4 } };
+/* Qualia Port の出航（2026-12-01 本人「港は、ほかの環世界へ渡る入口」）：桟橋の先で行き先（生き物の受けとり方）を選ぶ → 船が沖へ出る → 沖でその見え方に切りかわる → 港へ戻る */
+const VOY = [["sight-bee", "ミツバチの目", "紫外・青・緑で受けとる色（模式）"], ["hear-bat", "コウモリの耳", "人には高すぎる音（模式）"], ["time-fly", "ハエの時間", "1 秒をこまかく刻む（模式）"]];
+function portAsk() {   /* 12-01 本人：出航の場面は外す。港＝ほかの島と実際の町への出入口・積み荷の地図・灯台 */
+  const F = window.FAC || {}, pi = QS.findIndex(q => q.id === "port"), now = qs.s === pi;
+  say(`<h3>${PORT}</h3><p>ほかの島と、実際の町への出入口。</p><div class="row"><a href="/x/09/" class="pri">大宮へ</a><a href="/x/12/">川越へ</a><a href="/x/14/">渋谷へ</a>${now ? `<button type="button" data-ok>目を上げた</button>` : `<button type="button" data-x>まだ歩く</button>`}</div><small>積み荷の地図：${qs.cargo.length ? qs.cargo.join("・") : qs.col ? `荷は${F.lab || "研究所"}の記録室へ届けた（戻った色 ${qs.col}）` : "まだ何もない"}。${F.light || "灯台"}の光は Qualia Tide の満ち引きを映す（模式）。</small>${now ? `<small>${QS[pi].look}</small>` : ""}`);
+  const x = card.querySelector("[data-x]"); if (x) x.onclick = () => { hush(); W.ferryArm = false; };
+  const ok = card.querySelector("[data-ok]"); if (ok) ok.onclick = () => { hush(); doneCh(pi); nextAoi(); };
+}
+function board(vi) {
+  const v = VOY[vi || 0], o = { x: ferry.position.x, z: ferry.position.z }, P = [[0, 0], [5, -5], [11, -14], [10, -25], [2, -30], [-4, -22], [-3, -10], [0, 0]].map(([dx, dz], k) => new THREE.Vector3(o.x + dx + (k && k < 7 ? Math.sin(k * 2.3) * .8 : 0), 0, o.z + dz));
+  W.crossing = { t: 0, dur: RM ? 6 : 22, v, curve: new THREE.CatmullRomCurve3(P, false, "centripetal") };
   W.dest = null; ring.visible = false; closeBag();
-  { const pi = QS.findIndex(q => q.id === "port"); if (!from && qs.s === pi) doneCh(pi); }
-  say(from ? `<h3>フェリー ── ${I2.n}から${I1.n}へ</h3><small>目を上げて。一番遠くに聞こえる音は、何ですか。</small>`
-    : `<h3>${PORT} ── ${I1.n}から${I2.n}へ</h3><p>積み荷：${qs.cargo.length ? qs.cargo.join("・") : "なし"}</p><small>目を上げて。記録に残せないものは、何ですか。</small>`, (RM ? 3 : 10) * 1000 + 2500);
+  say(`<h3>${PORT} ── ${v[1]}へ</h3><p>${v[2]}</p><small>沖へ出るあいだ、目を上げて。風は、どちらから吹いていますか。</small>`, 6500);
 }
 function crossStep(dt) {
   const C = W.crossing; C.t += dt; const k = Math.min(1, C.t / C.dur), e = k * k * (3 - 2 * k);
-  const x = C.a.x + (C.b.x - C.a.x) * e, z = C.a.z + (C.b.z - C.a.z) * e + Math.sin(e * Math.PI) * 7;
-  ferry.position.set(x, SEA + .15 + Math.sin(C.t * 1.3) * .06, z); ferry.rotation.y = Math.atan2(C.b.x - C.a.x, C.b.z - C.a.z) + (C.from ? Math.PI : 0) * 0;
-  W.x = x; W.z = z; W.y = SEA + .9; const fw = Math.atan2(C.b.x - C.a.x, C.b.z - C.a.z); W.yaw += dA(fw + Math.PI, W.yaw) * Math.min(1, dt * 1.5);
-  
-  { const fx = ferry.userData.fx; fx.wakeU.uT.value = C.t; fx.wakeU.uA.value = Math.min(1, C.t / 1.2, (C.dur - C.t) / 1.2) * Math.min(1, .3 + Math.sin(e * Math.PI) * 1.2); fx.wake.visible = true; fx.spray.forEach(m => m.visible = true); }
-  if (!C.said && k > .42) { C.said = 1; aoiSay(C.from ? `${I1.n}が近づいてきた。風のにおいは、変わりましたか。` : `${I2.n}が近づいてきた。波の音は、どこから聞こえますか。`, 5000); }
-  if (k >= 1) { ferryAt = 1 - C.from; dockFerry(); ferry.userData.fx.wake.visible = false; ferry.userData.fx.spray.forEach(m => m.visible = false); const p = ferryAt ? pierB : pierA, q = ferryAt ? landB : landA; W.x = p.x + (q.x - p.x) * .55; W.z = p.z + (q.z - p.z) * .55; { const tq = ferryAt ? { x: 53, z: 13 } : q; W.yaw = Math.atan2(-(tq.x - W.x), tq.z - W.z); } W.keepYaw = true; W.crossing = null; /* 12-01：幻島では町の広場の方を向く（土手だけが写った） */ /* 着いたら島の側を向く */ veil.style.opacity = "0"; W.ferryArm = false; hudUpdate(); }
+  const p = C.curve.getPointAt(e), p2 = C.curve.getPointAt(Math.min(1, e + .01));
+  ferry.position.set(p.x, SEA + .15 + Math.sin(C.t * 1.3) * .06, p.z); ferry.rotation.y = Math.atan2(p2.x - p.x, p2.z - p.z) || ferry.rotation.y;
+  W.x = p.x; W.z = p.z; W.y = SEA + .9; const fw = ferry.rotation.y; W.yaw += dA(fw + Math.PI, W.yaw) * Math.min(1, dt * 1.5);
+  { const fx = ferry.userData.fx; fx.wakeU.uT.value = C.t; fx.wakeU.uA.value = Math.min(1, C.t / 1.2, (C.dur - C.t) / 1.2) * .9; fx.wake.visible = true; fx.spray.forEach(m => m.visible = true); }
+  if (!C.on && k > .3) { C.on = 1; useTool(C.v[0]); aoiSay(`沖に出た。いまは${C.v[1]}で見ている。同じ海が、どう変わりましたか。`, 7000, 1); }
+  if (C.on === 1 && k > .82) { C.on = 2; useTool("none"); aoiSay("港が近づいてきた。人の目に戻ります。", 4000, 1); }
+  if (k >= 1) { dockFerry(); ferry.userData.fx.wake.visible = false; ferry.userData.fx.spray.forEach(m => m.visible = false); W.x = pierA.x + (landA.x - pierA.x) * .55; W.z = pierA.z + (landA.z - pierA.z) * .55; W.yaw = Math.atan2(-(30 - W.x), -(14 - W.z)); W.keepYaw = true; W.crossing = null;   /* 戻ったら陸の道と記録の地区の方を向く */ veil.style.opacity = "0"; W.ferryArm = false;
+    const pi = QS.findIndex(q => q.id === "port"); if (qs.s === pi) { doneCh(pi); say(`<h3>${CHN[pi]}　${QS[pi].n}</h3><p>── ${C.v[1]}の海から、港へ戻った。</p><small>${QS[pi].look}</small><div class="row"><button type="button" class="pri" data-ok>目を上げた</button></div>`); card.querySelector("[data-ok]").onclick = () => { hush(); nextAoi(); }; }
+    hudUpdate(); }
 }
 /* 着いた所・置かれた所で、いちばん遠くまで開けた向きを見る（壁や幹の目の前で始まらない）。2026-11-30 r11 */
 function landYaw(x, z) { let best = W.yaw, bs = -1; for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2, fx = -Math.sin(a), fz = -Math.cos(a); let n = 0; for (let t = 2; t <= 30; t += 2) if (HN(x + fx * t, z + fz * t) > SEA + .5) n++; if (n > bs) { bs = n; best = a; } } return best; }   /* 陸がいちばん多く見える向き */
@@ -669,9 +690,9 @@ function found(m) {
   qs.f[m.q + "_" + m.i] = 1; qsave(); refreshMarks();
   const q = QS[m.q], n = marks.filter(x => x.q === m.q && qs.f[x.q + "_" + x.i]).length, all = marks.filter(x => x.q === m.q).length;
   if (q.id === "mem") deliver();
-  if (n < all) { say(`<h3>${q.n} ${n} / ${all}</h3><p>${m.txt}</p>${q.id === "mem" ? `<small>荷が届き、記録の色が ${qs.col} つ戻った。</small>` : ""}`, 7000); hudUpdate(); return; }
+  if (n < all) { say(`<h3>${CHN[m.q]}　${q.n} ${n} / ${all}</h3><p>${m.txt}</p>${q.id === "mem" ? `<small>荷が届き、記録の色が ${qs.col} つ戻った。</small>` : ""}`, 7000); hudUpdate(); return; }
   doneCh(m.q); if (toolNow !== "none" && toolNow !== "record") useTool("none");   /* 12-01 周 9：章の終わりの問いは、道具を外して素の景色で（札がボタンに重ならない） */
-  say(`<h3>${q.n} ${n} / ${all}</h3><p>${m.txt}</p><p>── ${q.title}、そろいました。${q.cargo ? `荷に「${q.cargo}」を積んだ。` : ""}</p><small>${q.look}</small><div class="row"><button type="button" class="pri" data-ok>目を上げた</button></div>`);
+  say(`<h3>${CHN[m.q]}　${q.n} ${n} / ${all}</h3><p>${m.txt}</p><p>── 「${q.title}」、ここまで。${q.cargo ? `荷に「${q.cargo}」を積んだ。` : ""}</p><small>${q.look}</small><div class="row"><button type="button" class="pri" data-ok>目を上げた</button></div>`);
   card.querySelector("[data-ok]").onclick = () => { hush(); nextAoi(); };
 }
 /* 章を閉じる：荷を積み、次の章へ */
@@ -679,22 +700,22 @@ function doneCh(qi) { const q = QS[qi]; if (q.cargo && !qs.cargo.includes(q.carg
 /* 碧の一言（字幕）：次の章の行き先 */
 function nextAoi() { const q = QS[qs.s]; if (!q) return; if (q.id === "real") { realStep(); return; } say(`<p class="aoi">${q.aoi}</p>`, 6500); }
 /* 記録館に荷を届ける：一つ届くと写しの色が一つ戻る */
-function deliver() { if (qs.col >= 3) return; if (qs.cargo.length) qs.cargo.shift(); qs.col++; qsave(); cargoUI(); const U = window.__utsutsu; if (U) { U._restoreN = qs.col - 1; U.restore && U.restore(qs.col - 1); recSet(true); W.peek = { t: RM ? 3 : 5 }; setTimeout(() => { U._restoreN = qs.col; U.restore && U.restore(qs.col); }, 1400); } }
+function deliver() { if (qs.col >= 3) return; if (qs.cargo.length) qs.cargo.shift(); qs.col++; qsave(); cargoUI(); const U = window.__utsutsu; if (U) { U._restoreN = qs.col - 1; U.restore && U.restore(qs.col - 1); W.peek = { t: RM ? 3 : 5 }; setTimeout(() => { U._restoreN = qs.col; U.restore && U.restore(qs.col); }, 1400); } }
 /* 積み荷の欄（≡ の中・この端末の中だけ） */
 function cargoUI() { const bg = document.getElementById("bag"); if (!bg) return; let el = document.getElementById("cargo"); if (!el) { el = document.createElement("div"); el.id = "cargo"; el.style.cssText = "margin:14px 0 0;font-size:13px;line-height:1.7"; bg.appendChild(el); }
-  el.innerHTML = `<b>${PORT} の積み荷</b><br>${qs.cargo.length ? qs.cargo.map(c => "・" + c).join("<br>") : "まだ何も積んでいない"}<br><small>${I2.n}の記録に戻った色 ${qs.col} / 3</small>`; }
+  el.innerHTML = `<b>集めた荷</b><br>${qs.cargo.length ? qs.cargo.map(c => "・" + c).join("<br>") : "まだ何も積んでいない"}<br><small>${I2.n}の記録に戻った色 ${qs.col} / 3</small>`; }
 setTimeout(() => { cargoUI(); window.__utsutsu && (window.__utsutsu._restoreN = qs.col, window.__utsutsu.restore && window.__utsutsu.restore(qs.col)); }, 0);
 /* 三章：館の広場で、時間感覚・聴覚・磁力覚の目を借りる */
 addEventListener("qw-tool", e => { const id = e.detail && e.detail.id || ""; const qi = QS.findIndex(q => q.id === "eyes"); if (qs.s === qi && /^(hear|magnet|time)/.test(id)) { doneCh(qi); setTimeout(() => { say(`<h3>${QS[qi].n}</h3><p>── ${QS[qi].title}、そろいました。荷に「${QS[qi].cargo}」を積んだ。</p><small>${QS[qi].look}</small><div class="row"><button type="button" class="pri" data-ok>目を上げた</button></div>`); card.querySelector("[data-ok]").onclick = () => { hush(); nextAoi(); }; }, 2500); } });
 function realStep() {
-  say(`<h3>実際の町で、確かめる</h3><p>${I2.n}で解いた記憶を、本物の場所で確かめる。参道・蔵の通り・谷の街、あるいはいつもの道で。道具は、町でもそのまま使える。</p><div class="row"><a href="/x/09/" class="pri">氷川参道へ</a><a href="/x/12/">川越へ</a><a href="/x/14/">渋谷へ</a><button type="button" data-ok>外で確かめた</button></div><small>確かめたかどうかは、あなたが決める。記録はこの端末の中だけ。</small>`);
+  say(`<h3>実際の町で、確かめる</h3><p>Qualium 研究所の記録で解いた記憶を、本物の場所で確かめる。夢島港から出られます。参道・蔵の通り・谷の街、あるいはいつもの道で。道具は、町でもそのまま使える。</p><div class="row"><a href="/x/09/" class="pri">氷川参道へ</a><a href="/x/12/">川越へ</a><a href="/x/14/">渋谷へ</a><button type="button" data-ok>外で確かめた</button></div><small>確かめたかどうかは、あなたが決める。記録はこの端末の中だけ。</small>`);
   card.querySelector("[data-ok]").onclick = () => { qs.s = QS.length; qsave(); hudUpdate(); cargoUI(); say(`<h3>旅の記録</h3><p>あなたが受けとり直した景色が、記録の色になりました。続きは、いつもの町で。</p><small>${QS[QS.length - 1].look}</small>`, 12000); };
 }
 function target() {
-  const q = qs.s, Q0 = QS[q]; if (!Q0 || Q0.id === "real") return null;
+  const q = qs.s, Q0 = QS[q]; if (!Q0) return null;
   const onB = right(W.x, W.z), sea = Q0.id === "port" || Q0.id === "mem";
-  if (sea && !onB) return { x: pierA.x, z: pierA.z, n: PORT };
-  if (!sea && onB) return { x: pierB.x, z: pierB.z, n: PORT };
+  if (Q0.id === "port") return { x: pierA.x, z: pierA.z, n: PORT };
+  if (Q0.id === "real") return { x: pierA.x, z: pierA.z, n: PORT };
   if (Q0.id === "eyes") return { x: -.5, z: -13, n: "館の広場" };
   let b = null, bd = 1e9; marks.forEach(m => { if (m.q !== q || qs.f[m.q + "_" + m.i]) return; const d = Math.hypot(m.x - W.x, m.z - W.z); if (d < bd) { bd = d; b = m } });
   return b && { x: b.x, z: b.z, n: QS[q].n };
@@ -705,7 +726,7 @@ function hudUpdate() {
   if (QS[q].id === "real") { hud.innerHTML = `<b>${CHN[q]}</b>実際の町で確かめる <i>・</i>`; return; }
   const n = marks.filter(x => x.q === q && qs.f[x.q + "_" + x.i]).length;
   /* いる場所に合わせる（r21）：冒険の場所と違う所にいるときは、いまの場所の名と、冒険の場所へ向かう印 */
-  if (W.on && right(W.x, W.z) && QS[q].id !== "mem") { hud.innerHTML = `<b>${I2.n}</b>記録館と町の門`; return; }   /* r30 P1：幻島にいるのに夢島の章を出さない */
+  if (W.on && right(W.x, W.z) && QS[q].id !== "mem") { { const F = window.FAC || {}; hud.innerHTML = `<b>${F.lab || I2.n}</b>1 階 ${F.f1}・2 階 ${F.f2}・屋上 ${F.roof}`; } return; }   /* r30 P1：幻島にいるのに夢島の章を出さない */
   const zn = W.on && !right(W.x, W.z) ? ZONES.find(z => Math.hypot(W.x - z.x, W.z - z.z) < z.r) : null, ZN = { forest: "はじまりの森", town: "はじまりの町", beach: "浜", hall: "三つの館", port: PORT };   /* r32 P2：森・町にいるとき、別の場所の章を見出しにしない */
   if (zn && QS[q].at !== zn.id && ZN[QS[q].at]) { hud.innerHTML = `<b>${ZN[zn.id]}</b>${CHN[q]}の場所：${ZN[QS[q].at]}<i id="wArr">↑</i>`; return; }
   const all = marks.filter(x => x.q === q).length; hud.innerHTML = `<b>${CHN[q]}</b>${innerWidth < 768 ? QS[q].n : QS[q].title}${all > 1 ? ` ${n} / ${all}` : ""}<i id="wArr">↑</i>`;
@@ -713,8 +734,8 @@ function hudUpdate() {
 const ARR = ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"];
 
 /* 名前の札 */
-const TG = SP.filter(s => s.id !== "port").map(s => { const e = document.createElement("span"); e.textContent = s.n; if (right(s.x, s.z)) e.className = "d"; tags.appendChild(e); return { s, e } });
-window.__TG = TG; const pierTag = [pierA, pierB].map(p => { const e = document.createElement("span"); e.innerHTML = PORT + "（クオリアの港）<small>" + (p === pierA ? I1.n : I2.n) + "の岸・近づくと船が出ます</small>"; tags.appendChild(e); return { p, e } });
+const TG = SP.filter(s => s.id !== "port" && (s.u || s.id === "beach")).map(s => { const e = document.createElement("span"); e.textContent = s.n; if (right(s.x, s.z)) e.className = "d"; tags.appendChild(e); return { s, e } });
+window.__TG = TG; const pierTag = [pierA].map(p => { const e = document.createElement("span"); e.innerHTML = PORT + "<small>桟橋の先から、ほかの環世界へ</small>"; tags.appendChild(e); return { p, e } });
 const pv = new THREE.Vector3();
 function tagStep() {
   if (!tags.isConnected) return; const cr = card.classList.contains("on") ? card.getBoundingClientRect() : null;
@@ -736,7 +757,9 @@ W.step = function (dt, t) {
     const inF = Math.max(0, Math.min(1, (-12 - W.x) / 8)) * Math.max(0, Math.min(1, (26 - Math.abs(W.z + 2)) / 8)), k = Math.min(1, dt * 1.5);
     W.fz = (W.fz || 0) + (inF - (W.fz || 0)) * k;
     /* 12-01 本人：近くははっきり、遠くは霧で空気の色に溶かす（足もとから約 25 m は澄ませ、その先で少しずつ霞む）。場所ごとの濃さ：船の上は海の広がりを少し遠くまで、幻島は少し近く */
-    const tn = W.crossing ? 32 : right(W.x, W.z) ? 22 : 25, tf = W.crossing ? (MOB ? 115 : 135) : right(W.x, W.z) ? (MOB ? 85 : 100) : (MOB ? 92 : 110);
+    /* 12-01 本人「霧は一様にしない」：水ぎわ・海峡は濃く低く溜まる／高台は薄く／森は木の間にうっすら（下の W.fz）／幻島は淡い霞（色は mirror.js）。天気・湿度・朝夕の倍率も mirror.js から */
+    W.isB = right(W.x, W.z); const gh = (W.crossing ? 0 : HN(W.x, W.z)) - SEA, lowW = Math.max(0, Math.min(1, (3.2 - gh) / 2.6)), hi = Math.max(0, Math.min(1, (gh - 6) / 6)), mk = window.__mirror ? window.__mirror.fogK : 1;
+    const tn = (W.crossing ? 16 : W.isB ? 22 : 25) * (1 - .45 * lowW) * (1 + .25 * hi) * Math.min(1, .4 + .6 * mk), tf = (W.crossing ? (MOB ? 82 : 96) : W.isB ? (MOB ? 85 : 100) : (MOB ? 92 : 110)) * (1 - .3 * lowW) * (1 + .25 * hi) * mk;
     W.fogN = (W.fogN ?? tn) + (tn - (W.fogN ?? tn)) * k; W.fogF = (W.fogF ?? tf) + (tf - (W.fogF ?? tf)) * k;
     S.fog.near = W.fogN - (W.fogN - 3) * W.fz; S.fog.far = W.fogF - (W.fogF - (MOB ? 38 : 42)) * W.fz;
     const cf = Math.ceil(S.fog.far + 15); if (Math.abs(cam.far - cf) > 4) { cam.far = cf; cam.updateProjectionMatrix(); } }   /* 霧の先は描かない（軽く） */
@@ -747,7 +770,8 @@ W.step = function (dt, t) {
     if (k.arrowleft) W.yaw += dt * 1.6; if (k.arrowright) W.yaw -= dt * 1.6;
     const fx = -Math.sin(W.yaw), fz = -Math.cos(W.yaw);
     if (f || sd) { W.dest = null; ring.visible = false; mx = fx * f + Math.cos(W.yaw) * sd; mz = fz * f - Math.sin(W.yaw) * sd; const l = Math.hypot(mx, mz); mx /= l; mz /= l; }
-    else if (W.dest) { const dx = W.dest.x - W.x, dz = W.dest.z - W.z, d = Math.hypot(dx, dz); if (d < .25) { if (W.path && W.path.length) W.dest = W.path.shift(); else { W.dest = null; ring.visible = false; const sp = Object.values(window.__walkSpawn || {}).find(o => Math.hypot(o.x - W.x, o.z - W.z) < 3); if (sp) W.turnTo = sp.yaw; else { const fx = -Math.sin(W.yaw), fz = -Math.cos(W.yaw); for (let t = 1; t <= 3.5; t += .5) if (occupied(W.x + fx * t, W.z + fz * t) || hitCol(W.x + fx * t, W.z + fz * t, .1)) { W.turnTo = bestYaw(W.x, W.z); break; } } } }   /* 着いた所が入口（館・森・町）なら、その入口の向き。12-01 周 9：着いた所で壁の目の前を向いていたら、ひらけた向きへ */ else { mx = dx / d; mz = dz / d; W.yaw += dA(Math.atan2(-mx, -mz), W.yaw) * Math.min(1, dt * 3.5); } }
+    else if (W.dest) { { const st = W._st || (W._st = { x: W.x, z: W.z, t: 0, n: 0 }); st.t += dt; if (Math.hypot(W.x - st.x, W.z - st.z) > .35) { st.x = W.x; st.z = W.z; st.t = 0; st.n = 0; } else if (st.t > 1.4) { st.t = 0; st.n++; const ox = W.dest.x, oz = W.dest.z, ang = Math.atan2(oz - W.z, ox - W.x) + (st.n % 2 ? 1.7 : -1.7) * (1 + .25 * Math.min(3, st.n)), r = 2.2 + .6 * Math.min(4, st.n); (W.path || (W.path = [])).unshift({ x: ox, z: oz }); W.dest = { x: W.x + Math.cos(ang) * r, z: W.z + Math.sin(ang) * r }; if (st.n > 6) { W.dest = null; W.path = []; st.n = 0; } } }   /* r37：壁や幹に押しつけられて止まったら、横へ一歩よけてから元の行き先へ */
+      if (W.dest) { const dx = W.dest.x - W.x, dz = W.dest.z - W.z, d = Math.hypot(dx, dz); if (d < .25) { if (W.path && W.path.length) W.dest = W.path.shift(); else { W.dest = null; ring.visible = false; const sp = Object.values(window.__walkSpawn || {}).find(o => Math.hypot(o.x - W.x, o.z - W.z) < 3); if (sp) W.turnTo = sp.yaw; else { const fx = -Math.sin(W.yaw), fz = -Math.cos(W.yaw); for (let t = 1; t <= 3.5; t += .5) if (occupied(W.x + fx * t, W.z + fz * t) || hitCol(W.x + fx * t, W.z + fz * t, .1)) { W.turnTo = bestYaw(W.x, W.z); break; } } } }   /* 着いた所が入口（館・森・町）なら、その入口の向き。12-01 周 9：着いた所で壁の目の前を向いていたら、ひらけた向きへ */ else { mx = dx / d; mz = dz / d; W.yaw += dA(Math.atan2(-mx, -mz), W.yaw) * Math.min(1, dt * 3.5); } } }
     if ((mx || mz) && W.dest) [mx, mz] = steer(W.x, W.z, mx, mz, BODY);
     /* r32 P1：幻島で歩いている途中、館・棚の 4 m 手前で止まり、ひらけた向きへ（カメラが棚にめり込まない） */
     if ((mx || mz) && W.dest && right(W.x, W.z)) { const L = camSolids(); if (L.length) { let near = 9; for (const da of [-.45, 0, .45]) { const c = Math.cos(da), sn = Math.sin(da); _cr.set(_o2.set(W.x, (W.y || 0) + 1.1, W.z), _fw.set(mx * c - mz * sn, 0, mx * sn + mz * c)); _cr.far = 4; const h = _cr.intersectObjects(L, false)[0]; if (h) near = Math.min(near, h.distance); } if (near < 4) { let alt = null; for (const da of [.7, -.7, 1.2, -1.2, 1.6, -1.6]) { const c = Math.cos(da), sn = Math.sin(da), ax = mx * c - mz * sn, az = mx * sn + mz * c; _cr.set(_o2.set(W.x, (W.y || 0) + 1.1, W.z), _fw.set(ax, 0, az)); _cr.far = 4; if (!_cr.intersectObjects(L, false)[0] && walkable(W.x + ax * 1.5, W.z + az * 1.5) && !hitCol(W.x + ax * 1.2, W.z + az * 1.2, BODY)) { alt = steer(W.x, W.z, ax, az, BODY); break; } }
@@ -762,10 +786,10 @@ W.step = function (dt, t) {
     if (W.turnTo != null) { if (W.dest || f || sd) W.turnTo = null; else { const dd = dA(W.turnTo, W.yaw); W.yaw += dd * Math.min(1, dt * 1.6); if (Math.abs(dd) < .02) W.turnTo = null; } }
     { const gy0 = groundY(W.x, W.z); W.y = Math.abs(gy0 - W.y) > 1.2 ? gy0 : W.y + (gy0 - W.y) * Math.min(1, dt * 8); }
     // フェリーに乗る
-    const p = ferryAt ? pierB : pierA, dp = Math.hypot(W.x - p.x, W.z - p.z);
-    if (dp > 3) W.ferryArm = true; if (dp < 1.4 && W.ferryArm !== false) board();
+    const p = pierA, dp = Math.hypot(W.x - p.x, W.z - p.z);
+    if (dp > 3) W.ferryArm = true; if (dp < 1.4 && W.ferryArm !== false) { W.ferryArm = false; W.dest = null; W.turnTo = Math.atan2(-(9 - W.x), -(5 - W.z)); W.pitch = .14; portAsk();   /* r38：灯台の上まで入るよう少し見上げる */   /* r37 P2：港の問いでは、灯台と桟橋の付け根（港）の方を向く */ }   /* 船室でなく沖を向いて選ぶ */
     // 場所に着く
-    let inS = null; SP.forEach(s => { if (Math.hypot(W.x - s.x, W.z - s.z) < Math.max(2.2, s.r * .45)) inS = s });
+    let inS = null; SP.forEach(s => { if (!s.u && s.id !== "beach") return; if (Math.hypot(W.x - s.x, W.z - s.z) < Math.max(2.2, s.r * .45)) inS = s });
     if (!inS) { W.armed = true; if (W.near && !W.gate) hush(); W.near = null }
     else if (W.armed && W.near !== inS) { W.near = inS; arrive(inS) }
     // 実際の町への門（幻島の側で __utsutsu.gates が出ていれば）
@@ -788,7 +812,7 @@ W.step = function (dt, t) {
   for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; cy = Math.max(cy, HN(cx + Math.cos(a) * .7, cz + Math.sin(a) * .7) + .6); }
   if (!W.crossing && occupied(cx, cz)) { cx = W.x; cz = W.z; }
   /* r30 P1：目の前 1.8 m に館・塔などの形があれば、カメラを後ろへ寄せる（壁や鉄骨にめり込まない） */
-  { let want = 0; if (!W.crossing && right(W.x, W.z)) { const L = camSolids(); if (L.length) { for (const da of [-.6, -.3, 0, .3, .6]) { const c = Math.cos(da), sn = Math.sin(da); for (const yy of [cy, cy - 1.2]) { _cr.set(_o2.set(W.x, yy, W.z), _fw.set(fx2 * c - fz2 * sn, 0, fx2 * sn + fz2 * c)); _cr.far = 3.5; const h = _cr.intersectObjects(L, false)[0]; if (h) want = Math.max(want, (3.5 - h.distance) * (da ? .8 : 1)); } } } }
+  { let want = 0; if (!W.crossing) { const L = camSolids(); if (L.length) { for (const da of [-.6, -.3, 0, .3, .6]) { const c = Math.cos(da), sn = Math.sin(da); for (const yy of [cy, cy - 1.2]) { _cr.set(_o2.set(W.x, yy, W.z), _fw.set(fx2 * c - fz2 * sn, 0, fx2 * sn + fz2 * c)); _cr.far = 3.5; const h = _cr.intersectObjects(L, false)[0]; if (h) want = Math.max(want, (3.5 - h.distance) * (da ? .8 : 1)); } } } }
     W.cb = (W.cb || 0) + (want - (W.cb || 0)) * Math.min(1, dt * 4); if (W.cb > .02) { const bx = cx - fx2 * W.cb, bz = cz - fz2 * W.cb; if (!hitCol(bx, bz, .1)) { cx = bx; cz = bz; } } }
   /* 坂：見る高さを坂の向きへ少しだけ寄せる（目の高さを保つ。下を向きすぎて碧の頭が切れない） */
   const slope = Math.max(-.8, Math.min(.8, ((HN(W.x + fx2 * 5, W.z + fz2 * 5) || W.y) - W.y) / 5)); W.sl = (W.sl ?? slope) + (slope - (W.sl ?? slope)) * Math.min(1, dt * 1.2);
@@ -822,4 +846,10 @@ if (/[?&]walk=1/.test(location.search) && !W.on) enter();
   st.textContent = `@media (min-width:768px){#wTools button{font-size:17px!important;${K}}#wTools .g{font-size:14.5px!important;${K}}body.walk #wSub{font-size:17px!important;font-weight:700;width:min(640px,calc(100vw - 48px));color:#fff8ea;${K}}#wHud{font-size:14.5px!important;font-weight:700;color:#fff8ea;${K}}#wTags span{font-size:15px!important;font-weight:700;${K}}#wTags span small{font-size:12.5px!important}#wCard{font-size:15.5px;${K}}#wExit{font-size:15px;font-weight:700;${K}}}`;
   st.textContent += `body.walk #wSub,#wCard{${K}}#wTags span small{font-size:10.5px}`;   /* r31 P2：字幕と札の小さい字 */ document.head.appendChild(st); }
 /* r30 P2：スマホの道具の帯＝横スクロールで 3 つしか見えなかった。2 段に並べて全部見せる（群れの名は畳む） */
-{ const st = document.createElement("style"); st.textContent = `@media (max-width:767px){body.walk #wTools{left:6px!important;right:68px!important;flex-wrap:wrap!important;justify-content:center!important;overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important;row-gap:0;padding:0!important}#wTools .r{display:contents!important}#wTools .g{display:none!important}#wTools button{min-height:36px!important;font-size:13.5px!important;padding:0 6px!important}body.walk #wTL,body.walk #wTR{display:none!important}body.walk #wCard{bottom:calc(env(safe-area-inset-bottom,0px) + 96px)!important}body.walk .qlm{bottom:calc(env(safe-area-inset-bottom,0px) + 92px)!important}}`; document.head.appendChild(st); }
+{ const st = document.createElement("style"); st.textContent = `@media (max-width:767px){body.walk #wTools{left:6px!important;right:68px!important;flex-wrap:nowrap!important;justify-content:flex-start!important;overflow-x:auto!important;overflow-y:hidden!important;-webkit-mask-image:none!important;mask-image:none!important;padding:0!important}body.walk #wCard p,body.walk #wCard small,body.walk #wCard h3{-webkit-text-stroke:3px rgba(0,10,14,.75);paint-order:stroke fill}/* r38：帯は端で切れて続きが見える・磁力覚の線が字に重ならないよう字に縁 */#wTools .r{display:contents!important}#wTools .g{display:none!important}#wTools button{min-height:44px!important;font-size:13.5px!important;padding:0 7px!important;white-space:nowrap}body.walk #wTL,body.walk #wTR{display:none!important}body.walk #wCard{bottom:calc(env(safe-area-inset-bottom,0px) + 70px)!important;padding-left:18px!important;padding-right:18px!important}body.walk #wCard p,body.walk #wCard small{text-align:justify;text-justify:inter-character}body.walk .qlm{bottom:calc(env(safe-area-inset-bottom,0px) + 66px)!important}/* r37 P2：帯は一段（横に送る） */}`; document.head.appendChild(st); }
+
+/* r38：スマホの道具の帯は右へ送れると分かる印（押すと送る）。帯が収まっているとき・右端まで送ったときは出さない */
+{ const b = document.createElement("button"); b.type = "button"; b.id = "wMore"; b.setAttribute("aria-label", "道具の続きを見る"); b.textContent = "›"; document.body.appendChild(b);
+  const st = document.createElement("style"); st.textContent = `#wMore{display:none}@media (max-width:767px){body.walk #wMore.on{display:flex;position:fixed;right:64px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:33;width:44px;height:44px;align-items:center;justify-content:center;border:0;background:none;color:#ffe2a8;font:700 24px/1 serif;text-shadow:0 0 3px #000,0 1px 4px #000}}`; document.head.appendChild(st);
+  const T = () => document.getElementById("wTools"); b.onclick = () => { const t = T(); if (t) t.scrollBy({ left: 140, behavior: "smooth" }); };
+  setInterval(() => { const t = T(); b.classList.toggle("on", !!t && t.offsetParent !== null && t.scrollWidth > t.clientWidth + 4 && t.scrollLeft + t.clientWidth < t.scrollWidth - 6); }, 400); }
