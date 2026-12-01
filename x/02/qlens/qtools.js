@@ -41,6 +41,7 @@
     '.qs-sep{position:absolute;top:12px;width:1px;height:22px;background:rgba(243,214,150,.7);pointer-events:none;font-style:normal}.qs-sep b,.qs-sep s{position:absolute;top:-9px;opacity:.9;font:600 11px/1 "Shippori Mincho","Cormorant Garamond",serif;color:rgba(246,222,166,1);text-shadow:0 1px 3px rgba(0,0,0,.7);text-decoration:none}.qs-sep b{right:5px;white-space:nowrap}.qs-sep s{left:5px;white-space:nowrap}' +
     '.qs-x{flex:0 0 44px;width:44px;height:44px;border:1px solid rgba(220,240,240,.25);border-radius:22px;background:rgba(8,16,18,.4);color:inherit;font-size:14px;opacity:.85;pointer-events:auto}' +
     '@media (min-width:768px){.qs{bottom:28px;right:auto;left:50%;width:640px;transform:translate(-50%,8px)}.qs.on{transform:translateX(-50%)}}' +
+    '@media (min-width:768px){.qs{left:38%;width:600px}}' +   /* 2026-12-02 PC：帯を左へ寄せ、右に立つ碧の裾と重ねない */
     '.qs:not(.has) .qs-dot{visibility:hidden}.qs .qs-x{display:none}' +   /* ✕ は左上の札の一つだけ */
     '@media (max-width:767px){.qs.has.rest .qs-pv{display:none}.qs-ar{display:block}.qs.has.rest .qs-pv canvas{width:96px;height:96px;flex-basis:96px;margin:-40px -8px -12px -10px}}' +
     'body.qd-on .qlm,body.qd-on .qll{bottom:calc(var(--qsb,92px) + var(--qsh,140px) + 8px)!important}' +

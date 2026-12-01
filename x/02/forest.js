@@ -85,7 +85,7 @@ function* buildForestGen(ctx) {
   /* 2026-11-03 起動 1 秒：遠くの幹・あとの草花・ヨシ・草と落ち葉は起動のあとに一つずつ組む（out.later）。乱数を使う順はそのまま（配置は同じ） */
   const later = [], defer = fn => later.push(() => { const g = new THREE.Group(), f0 = forest; forest = g; try { fn(); } finally { forest = f0; } return g; });
   RIVER_PTS = riverCurve.getSpacedPoints(160).map(v => [v.x, v.z]); RIVER_C = polyChunks(RIVER_PTS);
-  const out = { trunks: [], shafts: null, sunflower: null, meadow: MEADOW };
+  const out = { trunks: [], shafts: null, sunflower: null, meadow: MEADOW }; window.__forestTrunks = out.trunks;   /* 2026-12-02 touch の印が幹の位置を読む（森の形は変えない） */
   const Q = mobile ? .5 : 1;                                  // スマホは数を半分ほどに
   const quat = new THREE.Quaternion(), eul = new THREE.Euler(), m4 = new THREE.Matrix4(), col = new THREE.Color();
 

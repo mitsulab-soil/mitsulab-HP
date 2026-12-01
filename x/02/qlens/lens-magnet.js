@@ -19,9 +19,10 @@
       atN = n;
       /* 2026-12-02 線は空から足もとの地面へ斜めに刺さる向き（北を向くほど奥へ傾く＝伏角の模式）。太さと濃さに変化。碧の立つ中央はあける。足もとに方位の印 */
       var lean = Math.sin(rel), dip = Math.tan(INC) * .35, D = Math.min(devicePixelRatio, 2), gy = h * .64;
+      var ax0 = -1e9; try { var AP = window.__um && window.__um.A && window.__um.A.pos; if (AP && cam) { var V = AP.clone().setY(1.2).project(cam); if (V.z < 1) ax0 = (V.x + 1) / 2 * w; } } catch (e) { }
       for (var i = -4; i <= 4; i++) {
-        if (Math.abs(i) < 2) continue;
-        var sl = lean * h * .35 + vis * dip * h * .25, px = w / 2 + i * w / 9 - sl / 2, ex = px + sl, k = 1 - Math.abs(i) / 6;   /* 地磁気はほぼ一様＝線はすべて平行・同じ傾き（扇にしない） */
+        if (Math.abs(i) < 1) continue;
+        var sl = lean * h * .35 + vis * dip * h * .25, px = w / 2 + i * w / 9 - sl / 2, ex = px + sl, k = 1 - Math.abs(i) / 6; if (Math.abs((px + ex) / 2 - ax0) < w * .09) continue;   /* 地磁気はほぼ一様＝線はすべて平行・同じ傾き（扇にしない） */
         var gr = x.createLinearGradient(0, 0, 0, gy); gr.addColorStop(0, 'rgba(200,180,255,0)'); gr.addColorStop(.35, 'rgba(200,180,255,' + (.35 + .35 * k) + ')'); gr.addColorStop(1, 'rgba(225,210,255,' + (.6 + .3 * k) + ')');
         x.strokeStyle = gr; x.lineWidth = (1.4 + 2.4 * k) * D; x.setLineDash([12 * D, 6 * D]); x.lineDashOffset = -t;
         x.beginPath(); x.moveTo(px, 0); x.lineTo(ex, gy); x.stroke();
@@ -32,6 +33,11 @@
       x.lineWidth = 1.5 * D; x.strokeStyle = 'rgba(236,246,244,.7)'; x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, 7); x.stroke();
       function arrow(a, col, lab, dy) { var ax = cx + Math.sin(a) * rx, ay = cy - Math.cos(a) * ry; x.strokeStyle = col; x.lineWidth = 3.5 * D; x.beginPath(); x.moveTo(cx, cy); x.lineTo(ax, ay); x.stroke(); x.font = '700 ' + (14 * D) + 'px "Shippori Mincho",serif'; x.textAlign = Math.sin(a) < Math.sin(lab === '真北' ? rel : -yaw) ? 'right' : 'left'; x.lineWidth = 3 * D; x.strokeStyle = 'rgba(6,12,18,.85)'; x.strokeText(lab, ax, ay + (dy || -6) * D); x.fillStyle = col; x.fillText(lab, ax, ay + (dy || -6) * D); }
       arrow(-yaw, 'rgba(236,246,244,.9)', '真北', 18); arrow(rel, 'rgba(214,200,255,1)', '磁北', -8);
+      /* 横から見た傾きの図：地面の線と、北へ 49° 下がる線と弧 */
+      var bx = cx + rx + 34 * D, by = cy, L2 = 46 * D; x.lineWidth = 1.5 * D; x.strokeStyle = 'rgba(236,246,244,.8)'; x.beginPath(); x.moveTo(bx - 6 * D, by); x.lineTo(bx + L2 + 6 * D, by); x.stroke();
+      x.strokeStyle = 'rgba(214,200,255,1)'; x.lineWidth = 3 * D; x.beginPath(); x.moveTo(bx, by - L2 * Math.tan(INC) * .6); x.lineTo(bx + L2 * .6, by); x.stroke();
+      x.lineWidth = 1.2 * D; x.beginPath(); x.arc(bx + L2 * .6, by, 16 * D, Math.PI, Math.PI + INC); x.stroke();
+      x.font = '600 ' + (12 * D) + 'px "Shippori Mincho",serif'; x.textAlign = 'left'; x.lineWidth = 3 * D; x.strokeStyle = 'rgba(6,12,18,.85)'; x.strokeText('49°  北へ下がる', bx - 4 * D, by + 18 * D); x.fillStyle = '#efe8ff'; x.fillText('49°  北へ下がる', bx - 4 * D, by + 18 * D);
     }
     return {
       apply: function (c) {
