@@ -456,7 +456,7 @@ function tagStep() {
     if (t.inner) { const cp = cam.position, ins = Math.abs(cp.x - HALL.x) < HALL.w / 2 && Math.abs(cp.z - HALL.z) < HALL.d / 2; if (!ins) { if (t.v) { t.e.style.display = "none"; t.v = 0; } continue; } }   /* r30：館の中の札は、中から見るときだけ（壁越しに浮かせない） */
     const d = Math.hypot(t.x - w.x, t.z - w.z); pv.set(t.x, t.y, t.z).project(cam);
     const sy = (1 - pv.y) / 2 * ih;   /* 上の「地図にもどる」の帯と重ねない・scan の間は札を消す */
-    if (document.body.classList.contains("wscan") || sy < (iw < 768 ? 160 : 110) || (t.rec && rec < .02) || d > t.max || pv.z > 1 || Math.abs(pv.x) > 1.05 || Math.abs(pv.y) > 1.05) { if (t.v) { t.e.style.display = "none"; t.v = 0; } continue; }
+    if (w.crossing || document.body.classList.contains("wscan") || sy < (iw < 768 ? 160 : 110) || (t.rec && rec < .02) || d > t.max || pv.z > 1 || Math.abs(pv.x) > 1.05 || Math.abs(pv.y) > 1.05) { if (t.v) { t.e.style.display = "none"; t.v = 0; } continue; }
     if (!t.v) { t.e.style.display = "block"; t.v = 1; }
     const hw = Math.min(t.e.offsetWidth || 0, iw - 32) / 2, sx = Math.max(16 + hw, Math.min(iw - 16 - hw, (pv.x + 1) / 2 * iw)); /* 画面の端で切らない（r19） */
     let ty = sy; if (Math.abs(sx - ax) < hw + 30 && ty > ay - 8) ty = Math.max((iw < 768 ? 160 : 110) + (t.e.offsetHeight || 0), ay - 8);
