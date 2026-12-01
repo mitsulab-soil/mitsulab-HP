@@ -115,7 +115,7 @@
         panel.addEventListener('pointerup', function () { last = null; });
         import('three').then(function (T) { THREE = T; ray = new T.Raycaster(); cv.addEventListener('pointerdown', down, true); });
         hint = document.createElement('p'); hint.textContent = '樹皮・苔・石・土・葉を押すと、その面に寄ります';
-        hint.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 96px);z-index:22;margin:0;padding:6px 14px;max-width:calc(100vw - 32px);box-sizing:border-box;text-align:center;border-radius:16px;background:rgba(6,16,18,.62);color:#eef5f2;font:500 13px/1.5 "Shippori Mincho",serif;pointer-events:none';
+        hint.style.cssText = 'position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top,0px) + 132px);z-index:22;margin:0;padding:0 16px;max-width:calc(100vw - 32px);box-sizing:border-box;text-align:center;background:none;color:#f4faf8;font:600 14px/1.6 "Shippori Mincho",serif;text-shadow:0 0 1px #000,0 0 2px #000,0 1px 3px rgba(0,0,0,.95),0 0 12px rgba(0,8,12,.95);pointer-events:none';
         document.body.appendChild(hint);
       },
       dispose: function () { on = false; if (cv) cv.removeEventListener('pointerdown', down, true); if (panel) panel.remove(); if (hint) hint.remove(); if (ac) { try { ac.close(); } catch (e) { } } }
