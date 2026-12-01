@@ -42,7 +42,7 @@
     '@media (min-width:768px){.qs.has.rest .qs-pv{max-width:360px;padding:6px 12px;gap:8px}.qs.has.rest .qs-pv p,.qs.has.rest .qs-pv .qs-more,.qs.has.rest .qs-pv .qs-m{display:none!important}.qs.has.rest .qs-pv canvas{width:84px;height:84px;flex-basis:84px;margin:-26px -4px -10px -8px}}' +
     /* スマホ：はじめの説明の列を広く（3D を少し小さく） */
     '@media (max-width:767px){.qs-pv canvas{width:92px!important;height:92px!important;flex:0 0 92px!important;margin:-36px -14px -10px -14px!important}.qs .qs-pv p{font-size:12px!important;line-height:1.55!important}}' +
-    '.qt-badge{position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 30px);z-index:25;display:flex;align-items:center;gap:8px;padding:4px 6px 4px 4px;border:1px solid rgba(170,226,236,.35);border-radius:28px;background:rgba(6,20,22,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#e9f6f5;font-family:"Shippori Mincho",serif;opacity:0;transition:opacity .35s;pointer-events:none;cursor:pointer}' +
+    '.qt-badge{position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 30px);z-index:25;display:flex;align-items:center;gap:8px;padding:4px 6px 4px 4px;border:1px solid rgba(170,226,236,.35);border-radius:28px;background:none;color:#e9f6f5;text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,8,12,.8);font-family:"Shippori Mincho",serif;opacity:0;transition:opacity .35s;pointer-events:none;cursor:pointer}' +
     '.qt-badge.on{opacity:1;pointer-events:auto}.qt-badge canvas{width:64px;height:64px;margin:-6px -2px -6px -4px}.qt-badge b{font:600 15px/1 "Cormorant Garamond","Shippori Mincho",serif;letter-spacing:.04em}.qt-badge small{display:block;font-size:10px;opacity:.7;margin-top:2px}' +
     '.qt-badge button{width:44px;height:44px;border:0;border-radius:22px;background:transparent;color:inherit;font-size:16px;cursor:pointer}';
 
@@ -95,7 +95,10 @@
   }
   /* ── 使っている道具の札（左上・押すと帯がひらく） ── */
   function showBadge(it) {
-    cancelAnimationFrame(live); badge.classList.toggle('on', !!it); if (!it) return;
+    cancelAnimationFrame(live); badge.classList.toggle('on', !!it);
+    /* 左上の名前を選んだ道具に合わせる（2026-12-01：time のときは Qualia/time） */
+    var nm = 'Qualia/' + (it ? (it.id === 'meaning' ? 'meaning' : it.id) : 'sight'); document.querySelectorAll('.dream-title').forEach(function (e) { e.textContent = nm; }); document.title = nm;
+    if (!it) return;
     badge.querySelector('b').firstChild.nodeValue = it.id; badge.querySelector('small').textContent = '';
     var cv = badge.querySelector('canvas'), t0 = performance.now(), last = 0;
     model(it.id).then(function (o) {

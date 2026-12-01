@@ -7,30 +7,33 @@
    x/64（Qualia/time 単体）の time.js と同じ値・同じ出典。 */
 (function () {
   var SP = [
-    { id: 'fly', name: 'ハエ', cff: 200, hz: '約 100〜300 Hz', src: 'Ruck 1961・Supple ほか 2022', say: 'ハエの目：同じ 1 秒に、人よりずっと多くのこまを見る。葉の揺れも、虫の羽ばたきも、ゆっくり見える（模式）。' },
-    { id: 'pigeon', name: 'ハト', cff: 100, hz: '約 100 Hz', src: 'Healy ほか 2013', say: 'ハトの目：同じ 1 秒に、人より少し多くのこまを見る。森の動きが少しゆっくりに（模式）。' },
-    { id: 'human', name: 'ひと', cff: 60, hz: '約 60 Hz', src: 'Healy ほか 2013', say: 'ひとの目。いつもの速さの森。' },
-    { id: 'gecko', name: 'ヤモリ', cff: 20, hz: '約 20 Hz', src: 'Healy ほか 2013', say: 'ヤモリの目：同じ 1 秒に見るこまが、人より少ない。森の動きが速く流れる（模式）。' },
-    { id: 'turtle', name: 'オサガメ', cff: 15, hz: '約 15 Hz', src: 'Healy ほか 2013', say: 'オサガメの目：同じ 1 秒に見るこまが、もっと少ない。葉も鳥も、せわしなく流れる（模式）。' }
+    { id: 'fly', name: 'ハエ', cff: 200, hz: '約 100〜300 Hz（模式は 200）', src: 'Ruck 1961・Supple ほか 2022', say: '同じ 1 秒に、人よりずっと多くのこまを見る目。葉の揺れや鳥の動きがゆっくりに（模式）。' },
+    { id: 'pigeon', name: 'ハト', cff: 100, hz: '約 100 Hz', src: 'Healy ほか 2013', say: '同じ 1 秒に、人より少し多くのこまを見る目。森の動きが少しゆっくりに（模式）。' },
+    { id: 'human', name: '人の目', cff: 60, hz: '約 60 Hz', src: 'Healy ほか 2013', say: '人の目。いつもの速さの森。' },
+    { id: 'gecko', name: 'ヤモリ', cff: 20, hz: '約 20 Hz', src: 'Healy ほか 2013', say: '同じ 1 秒に見るこまが、人より少ない目。動きが速く、尾を引いて流れる（模式）。' },
+    { id: 'turtle', name: 'オサガメ', cff: 15, hz: '約 15 Hz', src: 'Healy ほか 2013', say: '同じ 1 秒に見るこまが、もっと少ない目。葉も鳥も、尾を引いて速く流れる（模式）。' }
   ];
   var CSS = '.qtm{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 92px);z-index:24;width:min(560px,calc(100vw - 32px));box-sizing:border-box;text-align:center;font:500 14px/1.6 "Shippori Mincho","Hiragino Mincho ProN",serif;color:#eef5f2;text-shadow:0 0 1px #000,0 1px 3px rgba(0,0,0,.95),0 0 12px rgba(0,8,12,.9);pointer-events:none}' +
     'body.qd-on .qtm{bottom:calc(var(--qsb,92px) + var(--qsh,140px) + 8px)}' +
     '.qtm-row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:0 0 6px;pointer-events:auto}' +
     '.qtm-row button{flex:0 0 auto;min-height:44px;min-width:44px;padding:0 12px;border:1px solid rgba(170,226,236,.4);border-radius:22px;background:none;color:#f2faf8;font:inherit;font-size:13px;font-weight:700;text-shadow:inherit;cursor:pointer}' +
     '.qtm-row button[aria-pressed=true]{border-color:rgba(243,214,150,.95);color:#f6dea6}' +
-    '.qtm-hz{margin:0;font:600 13px/1.5 "Cormorant Garamond","Shippori Mincho",serif;letter-spacing:.04em}.qtm-hz small{font:11px "Shippori Mincho",serif;opacity:.78;margin-left:.5em}' +
+    '.qtm-hz{margin:0;font:600 13px/1.5 "Cormorant Garamond","Shippori Mincho",serif;letter-spacing:.04em}.qtm-hz small{font:11px "Shippori Mincho",serif;opacity:.78;margin-left:.5em;white-space:nowrap;display:inline-block}' +
     '.qtm-say{margin:2px auto 0;max-width:30em;font-size:12.5px;line-height:1.6;opacity:.94}' +
+    '@media (min-width:768px){.qtm,body.qd-on .qtm{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 22px)}}' +
+    '.qtm-cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:0;transition:opacity .6s}.qtm-cv.on{opacity:1}' +
     '@media (max-width:767px){.qtm-row button{padding:0 9px;font-size:12.5px}.qtm-say{font-size:12px}}';
   QLens.define({ id: 'time-forest', make: function () {
-    var box, st, cur = 'human', ts = 1, target = 1, raf = 0, stopAsk = null, picked = 0;
+    var box, st, cv, cx, R0, RR, gcv, cur = 'human', ts = 1, target = 1, raf = 0, stopAsk = null, picked = 0;
     function step() { ts += (target - ts) * .08; if (Math.abs(target - ts) < .002) ts = target; window.__umTS = ts; raf = requestAnimationFrame(step); }   // 刻みを切りかえても景色は飛ばさず、なめらかに移る
     function pick(id, quiet) {
       var s = SP.filter(function (x) { return x.id === id; })[0]; if (!s) return; cur = id; target = 60 / s.cff;
       box.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.id === id ? 'true' : 'false'); });
       box.querySelector('.qtm-hz').innerHTML = s.name + '　CFF ' + s.hz + '<small>出典 ' + s.src + '</small>';
       box.querySelector('.qtm-say').textContent = s.say;
+      if (cv) { cv.classList.toggle('on', s.cff !== 60); cv.style.opacity = s.cff === 60 ? '' : s.cff < 60 ? '.62' : '.38'; cx.clearRect(0, 0, cv.width, cv.height); }
       if (!quiet) { QLens.buzz && QLens.buzz([12]); picked++; }
-      if (picked === 2 && !stopAsk && QLens.lookAfter) stopAsk = QLens.lookAfter(14000, '画面から顔を上げて。いま、目の前でいちばん速く動いているものは何ですか。ハエの目なら、それはどんな速さに見えるでしょう。');
+      if (picked === 1 && !stopAsk && QLens.lookAfter) stopAsk = QLens.lookAfter(9000, '画面から顔を上げて。いま、目の前でいちばん速く動いているものは何ですか。ハエの目なら、それはどんな速さに見えるでしょう。');
     }
     return {
       apply: function () {
@@ -40,10 +43,22 @@
         var row = box.firstChild;
         SP.forEach(function (s) { var b = document.createElement('button'); b.type = 'button'; b.dataset.id = s.id; b.textContent = s.name; b.addEventListener('click', function (e) { e.stopPropagation(); pick(s.id); }); row.appendChild(b); });
         document.body.appendChild(box);
+        /* 残像の模式（2026-12-01）：描いたすぐあとの画を、半分の大きさの板に重ね描きして薄く残す。
+           遅い目（ヤモリ・オサガメ）＝前のこまが長く残る（動きが尾を引く）。速い目（ハエ・ハト）＝前のこまがすぐ消え、短い軌跡だけ。光の点は足さない */
+        var U = window.__um;
+        if (U && U.renderer) {
+          RR = U.renderer; gcv = RR.domElement; cv = document.createElement('canvas'); cv.className = 'qtm-cv'; cv.setAttribute('aria-hidden', 'true');
+          (gcv.parentNode || document.body).appendChild(cv); cx = cv.getContext('2d');
+          R0 = RR.render; var n = 0;
+          RR.render = function () { R0.apply(RR, arguments); if (!cv || cur === 'human') return; if (++n % (innerWidth < 768 ? 2 : 1)) return;
+            var w = Math.round(innerWidth / 2), h = Math.round(innerHeight / 2); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+            var s = SP.filter(function (x) { return x.id === cur; })[0], keep = s.cff < 60 ? .86 - s.cff / 200 : .55;   // 残る割合（模式）
+            cx.globalAlpha = 1 - keep; try { cx.drawImage(gcv, 0, 0, w, h); } catch (e) { } cx.globalAlpha = 1; };
+        }
         pick('human', true); step(); setTimeout(function () { if (cur === 'human' && !picked) pick('fly', true); }, 1800);   // はじめは人の速さで見せ、ハエの目へ移って違いが分かるように
         var U = window.__um; if (U && U.setLens && U.lens !== 'hito') U.setLens('hito', true);
       },
-      dispose: function () { cancelAnimationFrame(raf); window.__umTS = 1; if (stopAsk) stopAsk(); if (box) box.remove(); if (st) st.remove(); }
+      dispose: function () { if (RR && R0) RR.render = R0; if (cv) cv.remove(); cv = null; cancelAnimationFrame(raf); window.__umTS = 1; if (stopAsk) stopAsk(); if (box) box.remove(); if (st) st.remove(); }
     };
   } });
 })();
