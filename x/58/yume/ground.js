@@ -312,8 +312,8 @@ export async function scatter(Q, M, C) {
     bl.setAttribute("color", new THREE.Float32BufferAttribute(c, 3)); bl.computeVertexNormals(); const g2 = bl.clone(); g2.rotateY(2.1); g2.scale(.85, .8, .85); const g3 = bl.clone(); g3.rotateY(-1.9); g3.scale(1, 1.15, 1); return mergeGeometries([bl, g2]); })();
   const gM = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: .9 });
   gM.onBeforeCompile = sh => { sh.uniforms.uT = { value: 0 }; gM.userData.sh = sh; sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform float uT;").replace("#include <begin_vertex>", `#include <begin_vertex>
-{ vec4 w0 = instanceMatrix * vec4(0.,0.,0.,1.); float k = position.y * position.y * 4.; transformed.x += sin(uT * 1.7 + w0.x * .6 + w0.z * .3) * .035 * k; transformed.z += sin(uT * 1.3 + w0.z * .5) * .025 * k; }`); };
-  (function wind() { requestAnimationFrame(wind); if (gM.userData.sh) gM.userData.sh.uniforms.uT.value = performance.now() / 1000; })();
+{ vec4 w0 = instanceMatrix * vec4(0.,0.,0.,1.); float k = position.y * position.y * 4.; transformed.x += sin(uT * 1.7 + w0.x * .6 + w0.z * .3) * .035 * k * uW; transformed.z += sin(uT * 1.3 + w0.z * .5) * .025 * k * uW; }`); sh.vertexShader = sh.vertexShader.replace("uniform float uT;", "uniform float uT, uW;"); sh.uniforms.uW = { value: 1 }; };
+  (function wind() { requestAnimationFrame(wind); if (gM.userData.sh) { const u = gM.userData.sh.uniforms, m = window.__mirror, t = performance.now() / 1000; u.uT.value = t * (m ? .8 + Math.min(6, m.wind || 2) * .1 : 1); u.uW.value = m ? Math.max(.35, Math.min(2.6, .4 + (m.wind || 2) * .32)) * (.85 + .15 * Math.sin(t * .37)) : 1; } })();   /* 12-01 ミラーワールド：いまの風の強さで草の揺れの大きさと速さを変える（突風のゆらぎを少し） */
   const all = [];
   let cnt = { w: 0, p: 0, l: 0, g: 0 };
   /* 2026-11-30 今の視点の近くの区画から先に作って置く（歩きにすぐ入っても足もとに草がある） */

@@ -1,12 +1,12 @@
 /* walk.js ── Qualia/world の島の中を歩く（2026-11-30 本人）
    ・地図と同じ 3D の島に降り、目の高さで歩く（押した所へ歩く／ドラッグで見回す／PC は W A S D・矢印も）。
    ・場所に着くと、その道具がひらく（はじまりの森と町では、感覚の道具 P と切り分け直す道具 M のどちらも選べる）。
-   ・二つの島のあいだは、船着場のフェリーで渡る（フィジカルの島 → デジタルの島）。
-   ・冒険：森で見えない色を三つ → 町で物語を三つ → 幻島で町の記憶を三つ → 実際の町で確かめる。
+   ・島は一つ（夢島）。記録の地区（碧の故郷）へは陸続きの道を歩いて行く。Qualia Port は、ほかの環世界へ渡る入口＝船に乗ると沖へ出て、生き物の見え方に切りかわる（2026-12-01 本人）。
+   ・冒険：森で見えない色を三つ → 町で物語を三つ → 館で目を借りる → 港から出航 → 記録の地区で町の記憶を三つ → 実際の町で確かめる。
      進み具合はこの端末の中（localStorage）だけ。個人の情報は取らない。区切りごとに、画面から目を上げる問いを一つ置く。
    ・島は描き起こした模式。実在の地形や縮尺ではない。 */
 import * as THREE from "three";
-const Q = window.__qw, I1 = window.ISLE1 || { n: "夢島", en: "YUMEJIMA" }, I2 = window.ISLE2 || { n: "幻島", en: "MABOROSHIJIMA" };
+const Q = window.__qw, I1 = window.ISLE1 || { n: "夢島", en: "YUMEJIMA" }, I2 = window.ISLE2 || { n: "記録の地区", en: "KIROKU" };
 const { S, cam, R, SP, HN, sepX, DX, SEA, TERR, MOB, RM } = Q;
 const $ = id => document.getElementById(id);
 const byS = id => SP.find(s => s.id === id);
@@ -81,7 +81,7 @@ function pier(a, b, digi) {
       const br = new THREE.Mesh(new THREE.BoxGeometry(2.05, .1, .06), dark); br.position.set(0, SEA - .05, zz - .15); br.rotation.z = (i % 2 ? 1 : -1) * .33; g.add(br); } }
   g.position.set((a.x + b.x) / 2, 0, (a.z + b.z) / 2); g.rotation.y = ang; S.add(g); return g;
 }
-pier(landA, pierA, 0); pier(landB, pierB, 1);
+pier(landA, pierA, 0);   /* 12-01：記録の地区の側の桟橋は置かない（陸続き） */
 const ferry = new THREE.Group();
 {
   /* 船体（12-01 r26 P1）：箱をやめ、平面形（丸い艫・細る舳先）を押し出し、角を丸める。喫水の帯・防舷の黒い縁・白い舷墻 */
@@ -120,11 +120,11 @@ const ferry = new THREE.Group();
   ferry.userData.fx = { wakeU, wake, spray }; wake.visible = false; spray.forEach(m => m.visible = false);
   S.add(ferry);
 }
-let ferryAt = 0; // 0＝夢島の船着場、1＝幻島
-function dockFerry() { const p = ferryAt ? pierB : pierA, d = ferryAt ? -1 : 1; ferry.position.set(p.x + dirAB.x * d * 3.4, SEA + .15, p.z + dirAB.y * d * 3.4); ferry.rotation.y = Math.atan2(dirAB.x, dirAB.y); }
+const ferryAt = 0;
+function dockFerry() { const p = pierA, d = 1; ferry.position.set(p.x + dirAB.x * d * 3.4, SEA + .15, p.z + dirAB.y * d * 3.4); ferry.rotation.y = Math.atan2(dirAB.x, dirAB.y); }
 dockFerry();
 function onPier(x, z) {
-  for (const [a, b] of [[landA, pierA], [landB, pierB]]) { const dx = b.x - a.x, dz = b.z - a.z, L2 = dx * dx + dz * dz, t = ((x - a.x) * dx + (z - a.z) * dz) / L2; if (t < -.15 || t > 1.08) continue; if (Math.hypot(x - a.x - dx * t, z - a.z - dz * t) < .85) return 1; }
+  for (const [a, b] of [[landA, pierA]]) { const dx = b.x - a.x, dz = b.z - a.z, L2 = dx * dx + dz * dz, t = ((x - a.x) * dx + (z - a.z) * dz) / L2; if (t < -.15 || t > 1.08) continue; if (Math.hypot(x - a.x - dx * t, z - a.z - dz * t) < .85) return 1; }
   return 0;
 }
 
@@ -146,10 +146,10 @@ const QS = [
     pts: [[-13, 11, "通りや坂の名は、昔そこにあった川や地形の名を残していることがある。"], [1, 13, "季語の「小春」は、冬のはじめの暖かな日のこと。冬の言葉なのに、春の字が入る。"], [-1, -1, "七十二候は、およそ五日ごとに名が替わる。一年を七十二の景色で数える暦。"]],
     look: "いま見えている道に、昔の名前はあると思いますか。", aoi: "名前を知ると、同じ道が違って見えます。町の人の言葉を集めて。", cargo: "町の物語", mat: 0xffd08a },
   { id: "eyes", at: "hall", title: "館で、生き物の目をひとつ借りる", n: "借りた目", aoi: "三つの館は、生き物の見方の入口。どれか一つ、借りてみて。", look: "目を上げて。いま一番速く動いているものは何ですか。", cargo: "借りた目" },
-  { id: "port", at: "port", title: PORT + " で荷を積み、海を渡る", n: "渡る", aoi: "ここはクオリアの港。集めた受けとり方を積んで、" + I2.n + "へ渡ります。", look: "渡るあいだ、画面から目を上げて。波の音は、どこから聞こえますか。" },
+  { id: "port", at: "port", title: PORT + " から、ほかの環世界へ出航する", n: "出航", aoi: "ここはクオリアの港。船に乗ると、ほかの生き物の受けとり方へ漕ぎ出せます。桟橋の先へ。", look: "港に戻ったいま、画面から目を上げて。波の音は、どこから聞こえますか。" },
   { id: "mem", at: "digital", title: I2.n + "で、町の記憶を三つ", n: "町の記憶",
     pts: [["omiya", "大宮の記録：氷川参道は、ケヤキを中心とした約 2 km の並木道。"], ["kawagoe", "川越の記録：一番街には、蔵造りの町並みと時の鐘が残る。"], ["shibuya", "渋谷の記録：渋谷は台地にはさまれた谷。渋谷川の上流は暗渠になっている。"]],
-    look: "記録に残らないものを、一つ思い浮かべて。音、におい、温度。", aoi: "ここは町の記録の島。あなたの荷が届くと、記録に色が戻ります。", mat: 0x8fe8ff },
+    look: "記録に残らないものを、一つ思い浮かべて。音、におい、温度。", aoi: "陸続きの道を東へ。その先が記録の地区、わたしが生まれた所です。あなたの荷が届くと、記録に色が戻ります。", mat: 0x8fe8ff },
   { id: "real", title: "実際の町で、確かめる", n: "", aoi: "門の先は、ほんとうの町です。同じ道具を持って、歩きにいきましょう。", look: "明日、いつもの道で、何を探しますか。" }];
 let qs = { s: 0, f: {}, cargo: [], col: 0 }; try { qs = Object.assign(qs, JSON.parse(localStorage.getItem("qw-quest2") || "{}")) } catch (e) { }
 const qsave = () => { try { localStorage.setItem("qw-quest2", JSON.stringify(qs)) } catch (e) { } };
@@ -204,7 +204,7 @@ const asked = new Set();
 function askStep() {
   if (W.crossing) return; let id = "";
   SP.forEach(s => { if (ASK[s.id] && !right(s.x, s.z) && Math.hypot(W.x - s.x, W.z - s.z) < Math.max(4, s.r * 1.05)) id = s.id; });
-  if (!id && (Math.hypot(W.x - pierA.x, W.z - pierA.z) < 4 || Math.hypot(W.x - pierB.x, W.z - pierB.z) < 4)) id = "pier";
+  if (!id && (Math.hypot(W.x - pierA.x, W.z - pierA.z) < 4)) id = "pier";
   const D = window.__utsutsu && window.__utsutsu.devices; if (!id && Array.isArray(D)) { let bd = 1e9; D.forEach(d => { if (!d || !isFinite(d.x)) return; const dd = Math.hypot(W.x - d.x, W.z - d.z); if (dd < (d.id === "hall" ? 9 : 4) && dd < bd) { bd = dd; id = d.id === "hall" ? "rec" : d.id; } }); }   /* r31：いちばん近い装置の問いだけ（館の前で塔の問いを出さない） */
   const curAt = QS[qs.s] && QS[qs.s].at; if ((id === "forest" || id === "town") && curAt && curAt !== id) return; /* 冒険の題と問いをそろえる（r19） */
   if (id && ASK[id] && !asked.has(id)) { asked.add(id); aoiSay(ASK[id], 8000); }
@@ -297,8 +297,8 @@ const arrUp = () => { const m = strip.scrollWidth - strip.clientWidth; arrL.data
 strip.addEventListener("scroll", arrUp, { passive: true }); addEventListener("resize", arrUp); setTimeout(arrUp, 500);
 document.body.append(arrL, arrR);
 
-addEventListener("qlens-noflower", ev => { if (!W.on) return; const d = ev.detail || {};
-  if (d.d != null && right(W.x, W.z) && right(d.x, d.z) === false) { aoiSay(`この島の近くに花は見あたらない。花は${I1.n}の森と浜にある。フェリーで渡って、使ってみて。`, 8000, 1); return; }
+addEventListener("qlens-noflower", ev => { if (!W.on || W.crossing) return; const d = ev.detail || {};
+  if (d.d != null && right(W.x, W.z) && right(d.x, d.z) === false) { aoiSay(`この島の近くに花は見あたらない。花は西の森と浜にある。陸の道を歩いて行って、使ってみて。`, 8000, 1); return; }
   if (d.d != null && d.d < 200 && right(d.x, d.z) === right(W.x, W.z)) { const rel = dA(Math.atan2(-(d.x - W.x), -(d.z - W.z)), W.yaw), k = (Math.round(-rel / (Math.PI / 4)) % 8 + 8) % 8, dir = ["前", "右前", "右", "右うしろ", "うしろ", "左うしろ", "左", "左前"][k];
     aoiSay(`いちばん近い花は、${dir}へ約 ${Math.max(1, Math.round(d.d))} m。花のある所で、使ってみて。`, 8000, 1); }
   else aoiSay("近くに花が見あたらない。花のある所で、使ってみて。", 7000, 1); });
@@ -476,7 +476,7 @@ css.textContent += `#wHud{top:calc(env(safe-area-inset-top,0px) + 12px);padding:
 @media (max-width:767px){#wHud{top:calc(env(safe-area-inset-top,0px) + 58px);font-size:11.5px;max-width:calc(100vw - 32px)}body.walk #wSub{top:calc(env(safe-area-inset-top,0px) + 92px)}#wTools .g{font-size:11.5px;letter-spacing:.04em;margin-left:8px}}`;
 /* ---- 歩く */
 const W = { on: false, x: 0, z: 0, y: 0, yaw: 0, pitch: -.05, dest: null, crossing: null, armed: true, pending: null, near: null, keys: {} };
-window.__walk = W; W.piers = [pierA, pierB]; W.marks = () => marks.map(m => ({ q: m.q, i: m.i, x: m.x, z: m.z })); W.qs = () => qs; W.gates = () => (window.__utsutsu && __utsutsu.gates || []).map(g => ({ x: g.x, z: g.z, n: g.label })); W.recCount = () => SSP.count();
+window.__walk = W; W.piers = [pierA]; W.occ = (x, z) => [occupied(x, z), hitCol(x, z, .3), (solids().find(e => x > e.b.min.x && x < e.b.max.x && z > e.b.min.z && z < e.b.max.z) || {}).o?.name || '']; W.marks = () => marks.map(m => ({ q: m.q, i: m.i, x: m.x, z: m.z })); W.qs = () => qs; W.gates = () => (window.__utsutsu && __utsutsu.gates || []).map(g => ({ x: g.x, z: g.z, n: g.label })); W.recCount = () => SSP.count();
 /* 当たりの一覧（2026-11-30 r13）：夢島と幻島の幹・岩・家・装置の円 {x,z,r} をまとめて見せる。testBlock＝いちばん近い幹へ向かって実際に歩き、止まるかを確かめる */
 W.colliders = () => [window.__yume && window.__yume.colliders, window.__utsutsu && window.__utsutsu.colliders].flatMap(a => Array.isArray(a) ? a : []).filter(c => c && isFinite(c.x) && isFinite(c.z) && c.r > 0).map(c => ({ x: c.x, z: c.z, r: c.r }));
 W.testBlock = (ms = 2600) => new Promise(res => {
@@ -544,7 +544,7 @@ W.path = null; W.bad = [];
 function replan(bx, bz) { if (!W.goal || !W.path || W.replan >= 3) return false; W.replan++; W.bad.push({ x: bx, z: bz }); W.go(W.goal.x, W.goal.z, true); return true; }
 W.go = (gx, gz, again) => {
   if (!again) { W.bad = []; W.replan = 0; } W.goal = { x: gx, z: gz }; W.path = null; W.dest = { x: gx, z: gz };
-  const pass = (x, z) => !W.bad.some(b => Math.hypot(b.x - x, b.z - z) < .9) && walkable(x, z) && (onPier(x, z) || (HN(x, z) > SEA + .7 && !occupied(x, z))) && !hitCol(x, z, BODY);
+  const pass = (x, z) => !W.bad.some(b => Math.hypot(b.x - x, b.z - z) < .9) && walkable(x, z) && (onPier(x, z) || (HN(x, z) > SEA + .95 && !occupied(x, z))) && !hitCol(x, z, BODY);   /* 12-01：道さがしは水ぎわから少し離す（岸の縁で止まった） */
   const see = (ax, az, bx, bz) => { const n = Math.ceil(Math.hypot(bx - ax, bz - az) / .4); for (let i = 1; i <= n; i++) { const x = ax + (bx - ax) * i / n, z = az + (bz - az) * i / n; if (!pass(x, z)) return false; } return true; };
   if (see(W.x, W.z, gx, gz)) return;
   const C = .8, x0 = Math.min(W.x, gx) - 20, z0 = Math.min(W.z, gz) - 20, nx = Math.ceil((Math.max(W.x, gx) + 20 - x0) / C), nz = Math.ceil((Math.max(W.z, gz) + 20 - z0) / C);
@@ -632,24 +632,30 @@ function openTool(s, u) {
   const g = Q.got(); g["_" + s.pl] = 1; Q.save(); location.href = new URL(u, location.href).href;
 }
 
-/* フェリー */
-function board() {
-  const from = ferryAt, a = from ? pierB : pierA, b = from ? pierA : pierB, d = from ? -1 : 1;
-  W.crossing = { t: 0, dur: RM ? 3 : 10, from, a: { x: a.x + dirAB.x * d * 3.4, z: a.z + dirAB.y * d * 3.4 }, b: { x: b.x - dirAB.x * d * 3.4, z: b.z - dirAB.y * d * 3.4 } };
+/* Qualia Port の出航（2026-12-01 本人「港は、ほかの環世界へ渡る入口」）：桟橋の先で行き先（生き物の受けとり方）を選ぶ → 船が沖へ出る → 沖でその見え方に切りかわる → 港へ戻る */
+const VOY = [["sight-bee", "ミツバチの目", "紫外・青・緑で受けとる色（模式）"], ["hear-bat", "コウモリの耳", "人には高すぎる音（模式）"], ["time-fly", "ハエの時間", "1 秒をこまかく刻む（模式）"]];
+function portAsk() {
+  say(`<h3>${PORT} ── 出航</h3><p>どの生き物の受けとり方へ漕ぎ出しますか。</p><div class="row">${VOY.map((v, i) => `<button type="button" data-v="${i}" class="${i ? "" : "pri"}">${v[1]}</button>`).join("")}<button type="button" data-x>まだ歩く</button></div><small>船は沖を一周して、この港へ戻ります。</small>`);
+  card.querySelectorAll("[data-v]").forEach(b => b.onclick = () => { hush(); board(+b.dataset.v); });
+  const x = card.querySelector("[data-x]"); if (x) x.onclick = () => { hush(); W.ferryArm = false; };
+}
+function board(vi) {
+  const v = VOY[vi || 0], o = { x: ferry.position.x, z: ferry.position.z }, P = [[0, 0], [5, -5], [11, -14], [10, -25], [2, -30], [-4, -22], [-3, -10], [0, 0]].map(([dx, dz], k) => new THREE.Vector3(o.x + dx + (k && k < 7 ? Math.sin(k * 2.3) * .8 : 0), 0, o.z + dz));
+  W.crossing = { t: 0, dur: RM ? 6 : 22, v, curve: new THREE.CatmullRomCurve3(P, false, "centripetal") };
   W.dest = null; ring.visible = false; closeBag();
-  { const pi = QS.findIndex(q => q.id === "port"); if (!from && qs.s === pi) doneCh(pi); }
-  say(from ? `<h3>フェリー ── ${I2.n}から${I1.n}へ</h3><small>目を上げて。一番遠くに聞こえる音は、何ですか。</small>`
-    : `<h3>${PORT} ── ${I1.n}から${I2.n}へ</h3><p>積み荷：${qs.cargo.length ? qs.cargo.join("・") : "なし"}</p><small>目を上げて。記録に残せないものは、何ですか。</small>`, (RM ? 3 : 10) * 1000 + 2500);
+  say(`<h3>${PORT} ── ${v[1]}へ</h3><p>${v[2]}</p><small>沖へ出るあいだ、目を上げて。風は、どちらから吹いていますか。</small>`, 6500);
 }
 function crossStep(dt) {
   const C = W.crossing; C.t += dt; const k = Math.min(1, C.t / C.dur), e = k * k * (3 - 2 * k);
-  const x = C.a.x + (C.b.x - C.a.x) * e, z = C.a.z + (C.b.z - C.a.z) * e + Math.sin(e * Math.PI) * 7;
-  ferry.position.set(x, SEA + .15 + Math.sin(C.t * 1.3) * .06, z); ferry.rotation.y = Math.atan2(C.b.x - C.a.x, C.b.z - C.a.z) + (C.from ? Math.PI : 0) * 0;
-  W.x = x; W.z = z; W.y = SEA + .9; const fw = Math.atan2(C.b.x - C.a.x, C.b.z - C.a.z); W.yaw += dA(fw + Math.PI, W.yaw) * Math.min(1, dt * 1.5);
-  
-  { const fx = ferry.userData.fx; fx.wakeU.uT.value = C.t; fx.wakeU.uA.value = Math.min(1, C.t / 1.2, (C.dur - C.t) / 1.2) * Math.min(1, .3 + Math.sin(e * Math.PI) * 1.2); fx.wake.visible = true; fx.spray.forEach(m => m.visible = true); }
-  if (!C.said && k > .42) { C.said = 1; aoiSay(C.from ? `${I1.n}が近づいてきた。風のにおいは、変わりましたか。` : `${I2.n}が近づいてきた。波の音は、どこから聞こえますか。`, 5000); }
-  if (k >= 1) { ferryAt = 1 - C.from; dockFerry(); ferry.userData.fx.wake.visible = false; ferry.userData.fx.spray.forEach(m => m.visible = false); const p = ferryAt ? pierB : pierA, q = ferryAt ? landB : landA; W.x = p.x + (q.x - p.x) * .55; W.z = p.z + (q.z - p.z) * .55; { const tq = ferryAt ? { x: 53, z: 13 } : q; W.yaw = Math.atan2(-(tq.x - W.x), tq.z - W.z); } W.keepYaw = true; W.crossing = null; /* 12-01：幻島では町の広場の方を向く（土手だけが写った） */ /* 着いたら島の側を向く */ veil.style.opacity = "0"; W.ferryArm = false; hudUpdate(); }
+  const p = C.curve.getPointAt(e), p2 = C.curve.getPointAt(Math.min(1, e + .01));
+  ferry.position.set(p.x, SEA + .15 + Math.sin(C.t * 1.3) * .06, p.z); ferry.rotation.y = Math.atan2(p2.x - p.x, p2.z - p.z) || ferry.rotation.y;
+  W.x = p.x; W.z = p.z; W.y = SEA + .9; const fw = ferry.rotation.y; W.yaw += dA(fw + Math.PI, W.yaw) * Math.min(1, dt * 1.5);
+  { const fx = ferry.userData.fx; fx.wakeU.uT.value = C.t; fx.wakeU.uA.value = Math.min(1, C.t / 1.2, (C.dur - C.t) / 1.2) * .9; fx.wake.visible = true; fx.spray.forEach(m => m.visible = true); }
+  if (!C.on && k > .3) { C.on = 1; useTool(C.v[0]); aoiSay(`沖に出た。いまは${C.v[1]}で見ている。同じ海が、どう変わりましたか。`, 7000, 1); }
+  if (C.on === 1 && k > .82) { C.on = 2; useTool("none"); aoiSay("港が近づいてきた。人の目に戻ります。", 4000, 1); }
+  if (k >= 1) { dockFerry(); ferry.userData.fx.wake.visible = false; ferry.userData.fx.spray.forEach(m => m.visible = false); W.x = pierA.x + (landA.x - pierA.x) * .55; W.z = pierA.z + (landA.z - pierA.z) * .55; W.yaw = Math.atan2(-(30 - W.x), -(14 - W.z)); W.keepYaw = true; W.crossing = null;   /* 戻ったら陸の道と記録の地区の方を向く */ veil.style.opacity = "0"; W.ferryArm = false;
+    const pi = QS.findIndex(q => q.id === "port"); if (qs.s === pi) { doneCh(pi); say(`<h3>${CHN[pi]}　${QS[pi].n}</h3><p>── ${C.v[1]}の海から、港へ戻った。</p><small>${QS[pi].look}</small><div class="row"><button type="button" class="pri" data-ok>目を上げた</button></div>`); card.querySelector("[data-ok]").onclick = () => { hush(); nextAoi(); }; }
+    hudUpdate(); }
 }
 /* 着いた所・置かれた所で、いちばん遠くまで開けた向きを見る（壁や幹の目の前で始まらない）。2026-11-30 r11 */
 function landYaw(x, z) { let best = W.yaw, bs = -1; for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2, fx = -Math.sin(a), fz = -Math.cos(a); let n = 0; for (let t = 2; t <= 30; t += 2) if (HN(x + fx * t, z + fz * t) > SEA + .5) n++; if (n > bs) { bs = n; best = a; } } return best; }   /* 陸がいちばん多く見える向き */
@@ -682,7 +688,7 @@ function nextAoi() { const q = QS[qs.s]; if (!q) return; if (q.id === "real") { 
 function deliver() { if (qs.col >= 3) return; if (qs.cargo.length) qs.cargo.shift(); qs.col++; qsave(); cargoUI(); const U = window.__utsutsu; if (U) { U._restoreN = qs.col - 1; U.restore && U.restore(qs.col - 1); recSet(true); W.peek = { t: RM ? 3 : 5 }; setTimeout(() => { U._restoreN = qs.col; U.restore && U.restore(qs.col); }, 1400); } }
 /* 積み荷の欄（≡ の中・この端末の中だけ） */
 function cargoUI() { const bg = document.getElementById("bag"); if (!bg) return; let el = document.getElementById("cargo"); if (!el) { el = document.createElement("div"); el.id = "cargo"; el.style.cssText = "margin:14px 0 0;font-size:13px;line-height:1.7"; bg.appendChild(el); }
-  el.innerHTML = `<b>${PORT} の積み荷</b><br>${qs.cargo.length ? qs.cargo.map(c => "・" + c).join("<br>") : "まだ何も積んでいない"}<br><small>${I2.n}の記録に戻った色 ${qs.col} / 3</small>`; }
+  el.innerHTML = `<b>集めた荷</b><br>${qs.cargo.length ? qs.cargo.map(c => "・" + c).join("<br>") : "まだ何も積んでいない"}<br><small>${I2.n}の記録に戻った色 ${qs.col} / 3</small>`; }
 setTimeout(() => { cargoUI(); window.__utsutsu && (window.__utsutsu._restoreN = qs.col, window.__utsutsu.restore && window.__utsutsu.restore(qs.col)); }, 0);
 /* 三章：館の広場で、時間感覚・聴覚・磁力覚の目を借りる */
 addEventListener("qw-tool", e => { const id = e.detail && e.detail.id || ""; const qi = QS.findIndex(q => q.id === "eyes"); if (qs.s === qi && /^(hear|magnet|time)/.test(id)) { doneCh(qi); setTimeout(() => { say(`<h3>${QS[qi].n}</h3><p>── ${QS[qi].title}、そろいました。荷に「${QS[qi].cargo}」を積んだ。</p><small>${QS[qi].look}</small><div class="row"><button type="button" class="pri" data-ok>目を上げた</button></div>`); card.querySelector("[data-ok]").onclick = () => { hush(); nextAoi(); }; }, 2500); } });
@@ -693,8 +699,9 @@ function realStep() {
 function target() {
   const q = qs.s, Q0 = QS[q]; if (!Q0 || Q0.id === "real") return null;
   const onB = right(W.x, W.z), sea = Q0.id === "port" || Q0.id === "mem";
-  if (sea && !onB) return { x: pierA.x, z: pierA.z, n: PORT };
-  if (!sea && onB) return { x: pierB.x, z: pierB.z, n: PORT };
+  if (Q0.id === "port") return { x: pierA.x, z: pierA.z, n: PORT };
+  if (Q0.id === "mem" && !onB) return W.x < 20 ? { x: 8, z: 14, n: "陸の道" } : { x: 42, z: 8, n: I2.n };
+  if (!sea && onB) return { x: 36, z: 9, n: "陸の道" };
   if (Q0.id === "eyes") return { x: -.5, z: -13, n: "館の広場" };
   let b = null, bd = 1e9; marks.forEach(m => { if (m.q !== q || qs.f[m.q + "_" + m.i]) return; const d = Math.hypot(m.x - W.x, m.z - W.z); if (d < bd) { bd = d; b = m } });
   return b && { x: b.x, z: b.z, n: QS[q].n };
@@ -714,7 +721,7 @@ const ARR = ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"];
 
 /* 名前の札 */
 const TG = SP.filter(s => s.id !== "port").map(s => { const e = document.createElement("span"); e.textContent = s.n; if (right(s.x, s.z)) e.className = "d"; tags.appendChild(e); return { s, e } });
-window.__TG = TG; const pierTag = [pierA, pierB].map(p => { const e = document.createElement("span"); e.innerHTML = PORT + "（クオリアの港）<small>" + (p === pierA ? I1.n : I2.n) + "の岸・近づくと船が出ます</small>"; tags.appendChild(e); return { p, e } });
+window.__TG = TG; const pierTag = [pierA].map(p => { const e = document.createElement("span"); e.innerHTML = PORT + "（クオリアの港）<small>桟橋の先から、ほかの環世界へ</small>"; tags.appendChild(e); return { p, e } });
 const pv = new THREE.Vector3();
 function tagStep() {
   if (!tags.isConnected) return; const cr = card.classList.contains("on") ? card.getBoundingClientRect() : null;
@@ -764,8 +771,8 @@ W.step = function (dt, t) {
     if (W.turnTo != null) { if (W.dest || f || sd) W.turnTo = null; else { const dd = dA(W.turnTo, W.yaw); W.yaw += dd * Math.min(1, dt * 1.6); if (Math.abs(dd) < .02) W.turnTo = null; } }
     { const gy0 = groundY(W.x, W.z); W.y = Math.abs(gy0 - W.y) > 1.2 ? gy0 : W.y + (gy0 - W.y) * Math.min(1, dt * 8); }
     // フェリーに乗る
-    const p = ferryAt ? pierB : pierA, dp = Math.hypot(W.x - p.x, W.z - p.z);
-    if (dp > 3) W.ferryArm = true; if (dp < 1.4 && W.ferryArm !== false) board();
+    const p = pierA, dp = Math.hypot(W.x - p.x, W.z - p.z);
+    if (dp > 3) W.ferryArm = true; if (dp < 1.4 && W.ferryArm !== false) { W.ferryArm = false; W.dest = null; W.turnTo = Math.atan2(-(pierA.x + 6 - W.x), -(pierA.z - 12 - W.z)); portAsk(); }   /* 船室でなく沖を向いて選ぶ */
     // 場所に着く
     let inS = null; SP.forEach(s => { if (Math.hypot(W.x - s.x, W.z - s.z) < Math.max(2.2, s.r * .45)) inS = s });
     if (!inS) { W.armed = true; if (W.near && !W.gate) hush(); W.near = null }

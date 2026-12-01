@@ -94,8 +94,8 @@ function frame(ts) {
   if (B.bgk != null) { const k = (.05 + .95 * day) * (1 - .3 * wet); S.backgroundIntensity = B.bgk * k; if ("environmentIntensity" in S) S.environmentIntensity = B.envI * (.18 + .82 * day) * (1 - .25 * wet); if (Q.WU) Q.WU.envK.value = B.bgk * k; }
   /* 霧の色：地平の霞 → 朝夕は橙・くもりは灰・夜は藍。幻島は淡いデジタルの霞 */
   const W = window.__walk;
-  tmp.copy(B.fog).lerp(grey, wet * .8).lerp(dusk, warm * .45 * (1 - wet * .7)).lerp(night, 1 - day); if (W && W.on && W.isB) tmp.lerp(pale, .35 * day);
-  M.fogC = tmp.clone(); if (over) skyC.copy(tmp).multiplyScalar(.48); if (S.fog && !(window.__yumeHaze > .01)) S.fog.color.copy(tmp);
+  tmp.copy(B.fog).lerp(grey, wet * .8).lerp(dusk, warm * .45 * (1 - wet))   /* 12-01：霧の朝の地平が桃色ぎみ＝湿った空ほど朝夕の色を入れない */.lerp(night, 1 - day); if (W && W.on && W.isB) tmp.lerp(pale, .35 * day);
+  M.fogC = tmp.clone(); if (Q.WU && Q.WU.wet) Q.WU.wet.value += (Math.max(0, Math.min(1, (wet - .3) / .55)) - Q.WU.wet.value) * Math.min(1, dt * 2);   /* 雨・くもりの海は灰色に沈め、日の照り返しを消す */ if (over) skyC.copy(tmp).multiplyScalar(.48); if (S.fog && !(window.__yumeHaze > .01)) S.fog.color.copy(tmp);
   /* 霧の距離の倍率：天気・湿度・朝夕 */
   const fk = { clear: 1, cloud: .9, rain: .66, snow: .6, fog: .36 }[M.wx] ?? 1; M.fogK = fk * (1.12 - .32 * Math.min(1, (M.hum || 60) / 100)) * (1 - .18 * warm);
   /* 降るもの */
