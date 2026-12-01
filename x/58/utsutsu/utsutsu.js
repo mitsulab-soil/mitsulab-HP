@@ -451,6 +451,7 @@ function addTag(html, x, y, z, max, cls, recOnly, inner) { const e = document.cr
 const pv = new THREE.Vector3();
 function tagStep() {
   const w = window.__walk; if (!w || !w.on) return; const iw = innerWidth, ih = innerHeight;
+  let ax = -1e4, ay = 1e4; if (w._avr) { w._avr.getWorldPosition(pv); pv.y += 1.85; pv.project(cam); if (pv.z < 1) { ax = (pv.x + 1) / 2 * iw; ay = (1 - pv.y) / 2 * ih; } }   /* r33：札を碧の頭に重ねない */
   for (const t of TAGS) {
     if (t.inner) { const cp = cam.position, ins = Math.abs(cp.x - HALL.x) < HALL.w / 2 && Math.abs(cp.z - HALL.z) < HALL.d / 2; if (!ins) { if (t.v) { t.e.style.display = "none"; t.v = 0; } continue; } }   /* r30：館の中の札は、中から見るときだけ（壁越しに浮かせない） */
     const d = Math.hypot(t.x - w.x, t.z - w.z); pv.set(t.x, t.y, t.z).project(cam);
@@ -458,7 +459,8 @@ function tagStep() {
     if (document.body.classList.contains("wscan") || sy < (iw < 768 ? 160 : 110) || (t.rec && rec < .02) || d > t.max || pv.z > 1 || Math.abs(pv.x) > 1.05 || Math.abs(pv.y) > 1.05) { if (t.v) { t.e.style.display = "none"; t.v = 0; } continue; }
     if (!t.v) { t.e.style.display = "block"; t.v = 1; }
     const hw = Math.min(t.e.offsetWidth || 0, iw - 32) / 2, sx = Math.max(16 + hw, Math.min(iw - 16 - hw, (pv.x + 1) / 2 * iw)); /* 画面の端で切らない（r19） */
-    t.e.style.transform = `translate(${sx.toFixed(1)}px,${((1 - pv.y) / 2 * ih).toFixed(1)}px) translate(-50%,-100%)`; t.e.style.opacity = (Math.min(1, (t.max - d) / 6) * (t.rec ? rec : 1)).toFixed(2);
+    let ty = sy; if (Math.abs(sx - ax) < hw + 30 && ty > ay - 8) ty = Math.max((iw < 768 ? 160 : 110) + (t.e.offsetHeight || 0), ay - 8);
+    t.e.style.transform = `translate(${sx.toFixed(1)}px,${ty.toFixed(1)}px) translate(-50%,-100%)`; t.e.style.opacity = (Math.min(1, (t.max - d) / 6) * (t.rec ? rec : 1)).toFixed(2);
   }
 }
 

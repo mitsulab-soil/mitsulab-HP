@@ -507,7 +507,7 @@ function leave() { if (toolNow !== "none") useTool("none"); REC.f = 0; recStep(0
 exitB.onclick = leave;
 $("bWalk").addEventListener("click", () => { const id = window.__selSpot; if (id && window.__walkSpawn && window.__walkSpawn[id]) window.__walkEnter(id); else enter(); }); /* r21：選んでいる場所から歩きはじめる */
 /* 地図の場所から歩きはじめる所と向き（2026-11-30 r20：着いたとき、町なら家並みと通りが目に入るように） */
-window.__walkSpawn = { port: { x: pierA.x - dirAB.x * 7, z: pierA.z - dirAB.y * 7, yaw: Math.atan2(-dirAB.x, -dirAB.y) + .32 }   /* r31 P2：船室が画面をふさがない */, town: { x: -5, z: -5, yaw: 3.14 }, forest: { x: -20, z: 4, yaw: 1.17 }   /* r33：森の入口（fspawn の候補のうち建物・木に埋まらない所） */, hall: { x: -3.2, z: -17.5, yaw: .35 }, beach: { x: -8, z: 33, yaw: 2.45 } };
+window.__walkSpawn = { port: { x: pierA.x - dirAB.x * 7, z: pierA.z - dirAB.y * 7, yaw: Math.atan2(-dirAB.x, -dirAB.y) + .32 }   /* r31 P2：船室が画面をふさがない */, town: { x: -5, z: -5, yaw: 3.14 }, forest: { x: -20, z: 4, yaw: .2 }   /* r33：森の入口（fspawn の候補のうち建物・木に埋まらない所） */, hall: { x: -3.2, z: -17.5, yaw: .35 }, beach: { x: -8, z: 33, yaw: 2.45 } };
 window.__walkEnter = id => { const sp = window.__walkSpawn[id]; if (sp) { if (W.on) { W.x = sp.x; W.z = sp.z; W.yaw = sp.yaw; W._px = undefined; W.keepYaw = true; } else enter(Object.assign({ back: 1 }, sp)); W.armed = true; } };
 let sayT = 0;
 function say(html, ms) { card.innerHTML = html; card.classList.add("on"); document.body.classList.add("wcard"); clearTimeout(sayT); if (ms) sayT = setTimeout(hush, ms); }
