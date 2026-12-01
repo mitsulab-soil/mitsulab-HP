@@ -30,7 +30,7 @@
     }
     return {
       apply: function (c) {
-        cam = c.camera; cvs = document.createElement('canvas'); cvs.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 40%,transparent 62%);mask-image:linear-gradient(to bottom,#000 0,#000 40%,transparent 62%)';   /* r38：磁力の線は空の側だけ＝碧と字の上を横切らない */
+        cam = c.camera; cvs = document.createElement('canvas'); cvs.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 30%,transparent 46%);mask-image:linear-gradient(to bottom,#000 0,#000 30%,transparent 46%)';   /* r38：磁力の線は空の側だけ＝碧と字の上を横切らない */
         document.body.appendChild(cvs); x = cvs.getContext('2d'); draw();
         c.say && c.say('地磁気：北から約 7.5° 西・地面へ約 49° の傾き（線は模式）');
       },

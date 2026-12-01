@@ -11,6 +11,7 @@
     if (!L.length && F && Array.isArray(F.trunks)) F.trunks.forEach(function (t) { if (Array.isArray(t)) L.push({ x: t[0], z: t[1], r: t[2] > 0 && t[2] < 3 ? t[2] : .35 }); else if (t && isFinite(t.x)) L.push({ x: t.x, z: t.z, r: t.r || .35 }); });
     return L;
   }
+  var tq = 0;
   QLens.define({ id: 'hear-bat', make: function () {
     var ac, out, tm = 0, on = false, nCall = 0, cancel = null, cam = null, cv = null, x2 = null, raf = 0, P = [], LB = [], OBS = [], obsT = 0, ph = innerWidth < 768;
     function call(t, g) {
@@ -71,7 +72,7 @@
       });
       LB = LB.filter(function (l) { return now - l.t0 < 1800; });
       x2.font = '700 15px "Shippori Mincho","Hiragino Mincho ProN",serif'; x2.textAlign = 'center'; x2.shadowColor = 'rgba(0,10,14,.95)'; x2.shadowBlur = 6;
-      var DN = []; LB.slice().reverse().forEach(function (l) { var q = proj(l.x, l.y, l.z); if (!q || q[1] < 150) return; var qx = Math.max(56, Math.min(innerWidth - 56, q[0])), qy = Math.min(innerHeight - 120, q[1]); if (DN.some(function (p) { return Math.abs(p[0] - qx) < 120 && Math.abs(p[1] - qy) < 40; })) return; DN.push([qx, qy]);   /* r37：近い所の札は新しい一つだけ（「約4約4m」の二重） */ x2.fillStyle = 'rgba(255,233,189,' + (1 - (now - l.t0) / 1800).toFixed(3) + ')'; var tx = '約 ' + Math.max(1, Math.round(l.d)) + ' m', hw = x2.measureText(tx).width / 2 + 10; x2.fillText(tx, Math.max(hw, Math.min(innerWidth - hw, q[0])), Math.min(innerHeight - 120, q[1])); });   /* 画面の内に収める（2026-11-30 r11） */
+      var DN = []; LB.slice().reverse().forEach(function (l) { var q = proj(l.x, l.y, l.z); if (!q || q[1] < 150) return; var qx = Math.max(72, Math.min(innerWidth - 72, q[0])), qy = Math.min(innerHeight - 120, q[1]); if (DN.some(function (p) { return Math.abs(p[0] - qx) < 120 && Math.abs(p[1] - qy) < 40; })) return; DN.push([qx, qy]);   /* r37：近い所の札は新しい一つだけ（「約4約4m」の二重） */ x2.fillStyle = 'rgba(255,233,189,' + (1 - (now - l.t0) / 1800).toFixed(3) + ')'; var tx = '約 ' + Math.max(1, Math.round(l.d)) + ' m', hw = x2.measureText(tx).width / 2 + 10; x2.fillText(tx, Math.max(hw, Math.min(innerWidth - hw, q[0])), Math.min(innerHeight - 120, q[1])); });   /* 画面の内に収める（2026-11-30 r11） */
       x2.shadowBlur = 0;
       if (P.length || LB.length) raf = requestAnimationFrame(draw); else x2.clearRect(0, 0, innerWidth, innerHeight);
     }
@@ -91,9 +92,10 @@
         if (cam) { cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:7'; document.body.appendChild(cv); x2 = cv.getContext('2d'); }
         ac = new A(); out = ac.createGain(); out.gain.value = 1; out.connect(ac.destination); ac.resume && ac.resume();
         on = true; loop();
-        c.say && c.say('コウモリの声：時間 10 倍・高さ 1/10 の模式。声が幹や壁で返るまでの時間で、距離がわかる（輪と「約 ◯ m」も模式）');
+        c.say && c.say('コウモリの声を、時間 10 倍・高さ 1/10 にした模式。返るまでの時間で距離がわかる。');
+        tq = setTimeout(function () { if (on && c.say) c.say('耳をすませて：いちばん近い幹は、どちらの向きから返ってきましたか。外では、手を叩いた音の返りで壁の近さを聴いてみて。'); }, 7500);
       },
-      dispose: function () { if (cancel) cancel(); on = false; clearTimeout(tm); cancelAnimationFrame(raf); raf = 0; if (cv) cv.remove(); cv = null; if (ac) { try { ac.close(); } catch (e) { } } }
+      dispose: function () { if (cancel) cancel(); on = false; clearTimeout(tq); clearTimeout(tm); cancelAnimationFrame(raf); raf = 0; if (cv) cv.remove(); cv = null; if (ac) { try { ac.close(); } catch (e) { } } }
     };
   } });
 })();

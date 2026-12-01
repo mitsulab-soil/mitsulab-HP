@@ -184,7 +184,7 @@
   }
   /* 2026-12-02 押したら、何が変わったかを碧が一言（帯の上の札に 3 秒） */
   var sayT = 0;
-  function aoiSay(it) { if (!dial) return; var el = dial.querySelector('.qs-say'); if (!el) { el = document.createElement('p'); el.className = 'qs-say'; el.setAttribute('aria-live', 'polite'); dial.insertBefore(el, bar); } clearTimeout(sayT); el.textContent = it ? (it.c ? it.c + '・' : '') + it.ja + ' ── ' + (it.a || 'に切りかえました。') : '元の景色に戻りました。'; el.classList.add('on'); dial.classList.add('saying'); document.body.classList.add('qsay'); sayT = setTimeout(function () { el.classList.remove('on'); dial.classList.remove('saying'); document.body.classList.remove('qsay'); }, 4500); }
+  function aoiSay(it) { if (!dial || (it && !it.a)) return;   /* P の道具は道具自身の説明の一言（ctx.say）に任せる */ var el = dial.querySelector('.qs-say'); if (!el) { el = document.createElement('p'); el.className = 'qs-say'; el.setAttribute('aria-live', 'polite'); dial.insertBefore(el, bar); } clearTimeout(sayT); el.textContent = it ? (it.c ? it.c + '・' : '') + it.ja + ' ── ' + (it.a || 'に切りかえました。') : '元の景色に戻りました。'; el.classList.add('on'); dial.classList.add('saying'); document.body.classList.add('qsay'); sayT = setTimeout(function () { el.classList.remove('on'); dial.classList.remove('saying'); document.body.classList.remove('qsay'); }, 4500); }
   function closeDrawer() { var m = document.querySelector(O.menu); if (m && m.getAttribute('aria-expanded') === 'true') m.click(); }
 
   function mount(o) {
