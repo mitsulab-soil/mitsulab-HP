@@ -51,6 +51,7 @@
     '.qt-badge{position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 30px);z-index:25;display:flex;align-items:center;gap:8px;padding:4px 6px 4px 4px;border:1px solid rgba(170,226,236,.35);border-radius:28px;background:none;color:#e9f6f5;text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,8,12,.8);font-family:"Shippori Mincho",serif;opacity:0;transition:opacity .35s;pointer-events:none;cursor:pointer}' +
     '.qt-badge.on{opacity:1;pointer-events:auto}.qt-badge canvas{width:64px;height:64px;margin:-6px -2px -6px -4px}.qt-badge b{font:600 15px/1 "Cormorant Garamond","Shippori Mincho",serif;letter-spacing:.04em}.qt-badge small{display:block;font-size:10px;opacity:.7;margin-top:2px}' +
     '.qfr,.qfr-l{display:none!important}.qs-say{margin:0 auto 6px;padding:0 16px;max-width:600px;box-sizing:border-box;text-align:center;font:500 13px/1.5 "Shippori Mincho",serif;color:#ffe2a8;text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 12px rgba(0,10,14,.9);opacity:0;transition:opacity .15s;pointer-events:none}.qs-say.on{opacity:1}.qs-sep.sub{background:rgba(243,214,150,.35)}.qs-sep.sub s{opacity:.75;font-size:10px}' +
+    '.qs-n{font:600 15px/1.15 "Shippori Mincho",serif!important;letter-spacing:.04em!important;line-height:1.15!important;padding-top:6px!important}.qs-n small{display:block;font:italic 11px/1.2 "Cormorant Garamond",serif;opacity:.7;letter-spacing:.06em}' +
     '.qt-badge button{width:44px;height:44px;border:0;border-radius:22px;background:transparent;color:inherit;font-size:16px;cursor:pointer}';
 
   /* ── 3D の姿 ── */
@@ -114,7 +115,7 @@
   }
   /* ── 帯：道具を一つずつ送る。いまの名前は白くはっきり、前後は薄く小さく ── */
   var arrows = {}, dial, bar, pv, xb, its = [], seps = [], pos = 0, target = 0, raf2 = 0, settle = 0, pvSpin = 0;
-  function gap() { return innerWidth >= 768 ? 96 : 84; }
+  function gap() { return innerWidth >= 768 ? 124 : 112; }
   function layout() {
     var n = ALL.length, G = gap();
     its.forEach(function (b, i) {
@@ -150,9 +151,9 @@
     var prevG = null;
     ALL.forEach(function (it, i) {
       var gk = it.g;
-      if (prevG && prevG !== gk) { var m = document.createElement('i'); m.className = 'qs-sep'; m.innerHTML = '<b>P 知覚</b><s>M 意味付け</s>'; bar.appendChild(m); seps.push({ el: m, at: i - .5 }); }
+      if (prevG && prevG !== gk) { var m = document.createElement('i'); m.className = 'qs-sep'; m.innerHTML = ''; bar.appendChild(m); seps.push({ el: m, at: i - .5 }); }
       prevG = gk;
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'qs-n'; b.textContent = it.id; b.setAttribute('aria-label', it.id);
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'qs-n'; b.innerHTML = it.ja + '<small>' + it.id + '</small>'; b.setAttribute('aria-label', it.ja + '（' + it.id + '）');
       b.onclick = function () { if (moved) return; if (Math.round(pos) === i) pick(cur === it ? null : it); else go(i); };   // 2026-12-02 使用中をもう一度押すと元に戻る   // 決めても帯は閉じない（2026-11-28 本人「出したままに」）
       its.push(b); bar.appendChild(b);
     });
