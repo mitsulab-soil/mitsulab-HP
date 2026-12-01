@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Qualium ── 大宮・川越・渋谷</title>
+<title>Qualiaverse ── 大宮・川越・渋谷</title>
 <meta name="robots" content="noai,noimageai">
 <meta name="tdm-reservation" content="1">
-<!-- © mitsulab. All rights reserved. 2026-11-09。Qualium＝Qualium 大宮（x/09）・川越（x/12）・渋谷（x/14）の集約：三つの町を一つの画面で行き来する。各町はそのまま公開中の版を読む。 -->
+<!-- © mitsulab. All rights reserved. 2026-11-09。Qualiaverse＝Qualiaverse 大宮（x/09）・川越（x/12）・渋谷（x/14）の集約：三つの町を一つの画面で行き来する。各町はそのまま公開中の版を読む。 -->
 <style>
 :root{--bg:#03060f;--ink:#eef5fb;--aoi:#5cc8e0}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
@@ -47,7 +47,7 @@ body.picking #bar button{display:none}
 </style>
 </head>
 <body>
-<nav id="bar"><a id="home" href="https://mitsulab.jp/" aria-label="mitsulab.jp へ戻る" title="mitsulab.jp">← mitsulab</a><b>Qualium<small id="sub"></small></b>
+<nav id="bar"><a id="home" href="https://mitsulab.jp/" aria-label="mitsulab.jp へ戻る" title="mitsulab.jp">← mitsulab</a><b>Qualiaverse<small id="sub"></small></b>
 <button data-t="omiya" title="氷川参道の杜と鳥居の道">大宮</button><button data-t="kawagoe" title="蔵の町並みと裏路地">川越</button><button data-t="shibuya" title="渋谷川の谷と坂。人の多い交差点では立ち止まって">渋谷</button></nav>
 <p id="hint">親子なら大宮・蔵の町並みなら川越・坂と谷なら渋谷</p>
 <div id="wait"><i></i><span id="wt"></span><small>人と生き物の受けとり方が、同じ町に重なる</small></div>
@@ -56,7 +56,7 @@ body.picking #bar button{display:none}
 <li><button data-p="kawagoe"><img alt="" width="640" height="360" decoding="async"><b><em class="one" aria-hidden="true">蔵</em>川越</b><span>蔵：黒漆喰の蔵と裏路地に、町の昔が重なる</span></button></li>
 <li><button data-p="shibuya"><img alt="" width="640" height="360" decoding="async"><b><em class="one" aria-hidden="true">谷</em>渋谷</b><span>谷：ビルの下に隠れた川と坂。人の多い所では立ち止まって</span></button></li>
 </ul></section>
-<iframe id="app" title="Qualium" allow="autoplay; fullscreen; xr-spatial-tracking; camera; microphone; geolocation; accelerometer; gyroscope; magnetometer"></iframe>
+<iframe id="app" title="Qualiaverse" allow="autoplay; fullscreen; xr-spatial-tracking; camera; microphone; geolocation; accelerometer; gyroscope; magnetometer"></iframe>
 <script>
 const BASE = location.hostname === 'mitsulab.jp' ? '../' : 'https://mitsulab.jp/x/';
 const T = { omiya: '09/', kawagoe: '12/', shibuya: '14/' };

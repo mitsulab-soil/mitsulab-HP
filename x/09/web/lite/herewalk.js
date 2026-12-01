@@ -22,7 +22,7 @@ export function makeHereWalk(o) {
     const [x0, z0] = o.toXZ(lat, lon), p = o.place(x0, z0);
     H.fix = { acc, t: pos.timestamp, ...p };
     if (!p.ok) {
-      if (!H.got) { o.toast(`いまの位置は、Qualium の範囲の外です（${o.name}まで ${fmtKm(p.dist)}）。${o.name}の近くで、もう一度。`); stop(); }
+      if (!H.got) { o.toast(`いまの位置は、Qualiaverse の範囲の外です（${o.name}まで ${fmtKm(p.dist)}）。${o.name}の近くで、もう一度。`); stop(); }
       return;
     }
     if (acc > 60 && !H.warnedAcc) { H.warnedAcc = true; o.toast(`位置の確かさは ±${Math.round(acc)} m です。空の見える所では、もっと確かになります。`); }

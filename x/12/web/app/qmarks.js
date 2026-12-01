@@ -1,4 +1,4 @@
-/* Qualium 共通の Qualia の目印（kit/qmarks.js・2026-10-27 夜 本人「Qualium は全ての版で同じ基準、GUI など統一して」）。
+/* Qualiaverse 共通の Qualia の目印（kit/qmarks.js・2026-10-27 夜 本人「Qualiaverse は全ての版で同じ基準、GUI など統一して」）。
    大宮・川越・渋谷はこのファイルを写して使う（場所ごとに直さない）。基準＝_共通3D/資料/Qualium_共通の基準.md
    opt：mk（球の倍率・既定 .36）・walkK・skyK・skyR・minPx（画面での最小の半径・既定 12＝直径 24px）・capK（最小に広げる上限の倍率・既定 5）・overWalls（壁の向こうの印も見せる）。 */
 /* Qualia の印（2026-10-23 夜 本人「Qualia をもっと目立つように・美しいグラフィックで・かさねっこの形に似たデザインに」）
@@ -18,7 +18,7 @@ let MK = .24;   /* 2026-10-28 午後 本人「印が大きくて目立ちすぎ�
 const KIND = { sight: 0, touch: 1, sound: 2, nature: 3, culture: 4 };
 
 function crystalGeo(THREE) {
-  // 2026-10-26 本人「Qualium は目印を球体にしてください」→ v5：滑らかな球（半径 .34・中心 0.07）
+  // 2026-10-26 本人「Qualiaverse は目印を球体にしてください」→ v5：滑らかな球（半径 .34・中心 0.07）
   const g = new THREE.SphereGeometry(.34, 40, 24); g.translate(0, .07, 0); return g;
 }
 
@@ -182,7 +182,7 @@ export function makeQMarks(THREE, parent, cap, mobile = false, opt = {}) {
       const CA = crystal.geometry.attributes, HA = halo.geometry.attributes, OA = orbit.geometry.attributes, RA = ring.geometry.attributes, BA = beam.geometry.attributes;
       let n = 0; rects.length = 0;
       const ppk = innerHeight / (2 * Math.tan((cam.fov || 50) * Math.PI / 360));
-      if (!sky) {   // 2026-10-28 Qualium 共通の基準：歩くときに見せる印は、視野の中の近い順に MAXN 個まで（印の壁にしない）
+      if (!sky) {   // 2026-10-28 Qualiaverse 共通の基準：歩くときに見せる印は、視野の中の近い順に MAXN 個まで（印の壁にしない）
         const fw = _f.set(0, 0, -1).applyQuaternion(cam.quaternion), cand = [];
         const QF = globalThis.__qsF; for (const it of items) { const L = it.L; L.qHide = false; if (!L.root.visible || !(L.show > .01)) continue; if (QF && !QF(L)) { L.qHide = true; continue; }   /* 11-03：選んだ感覚の印だけ */ L.root.getWorldPosition(_r); const dx = _r.x - cam.position.x, dz = _r.z - cam.position.z, dd = Math.hypot(dx, dz); if ((dx * fw.x + dz * fw.z) / Math.max(1e-3, dd) > .35 || dd < 12) cand.push([dd, L]); else L.qHide = true; }
         cand.sort((p, q) => p[0] - q[0]); const near5 = cand.filter(c => c[0] < 40).length, lim = near5 < 5 ? MAXN + 3 : MAXN;   // 近くの印が 5 個を下回る所では、少し先の印まで出す（視野に 5〜10 個）
@@ -282,7 +282,7 @@ export function placeLabels(THREE, cam, list, avoid = [], dt = .016, minPx = 0) 
     sp.material.opacity *= u.f; if (u.f < .02) sp.visible = false;
     if (slot >= 0 && sp.visible && u.f > .05 && e.L?.glyph) {   /* 札が画面に置けた印だけ線を引く */ e.L.glyph.getWorldPosition(a); sp.getWorldPosition(b); LP.push(a.x, a.y, a.z, b.x, b.y, b.z); const la = Math.min(1, sp.material.opacity * 1.2) * .8; if (la > .05) LA.push(la, la); else LP.length -= 6;   /* 札が見えないほど薄いときは線も出さない */ }
   }
-  // 2026-10-28 Qualium 共通：札と印を細い線で結ぶ（どの札がどの印のものかを分かるように）。札と同じく壁の向こうでは隠れる（札が壁に隠れて線だけが空に刺さって見えていた）
+  // 2026-10-28 Qualiaverse 共通：札と印を細い線で結ぶ（どの札がどの印のものかを分かるように）。札と同じく壁の向こうでは隠れる（札が壁に隠れて線だけが空に刺さって見えていた）
   if (!placeLabels._ln && list[0]) { let root = list[0].sp; while (root.parent) root = root.parent;
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(64 * 6), 3)); g.setAttribute("alpha", new THREE.BufferAttribute(new Float32Array(64 * 2), 1));
     const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: true, toneMapped: false, vertexShader: "attribute float alpha; varying float vA; void main(){ vA=alpha; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }", fragmentShader: "varying float vA; void main(){ gl_FragColor=vec4(.86,.95,1.,vA); }" });

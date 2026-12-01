@@ -153,7 +153,7 @@
   }
   function hasCand(sdp) { return /a=candidate:/.test(sdp); }
   async function accept(code) {
-    var d; try { d = await unpack(code); } catch (_) { return msg("Qualium の QR ではありません。"); }
+    var d; try { d = await unpack(code); } catch (_) { return msg("Qualiaverse の QR ではありません。"); }
     try {
       if (d.type === "offer") {
         role = "a"; var p = newPC(); await p.setRemoteDescription(d); await p.setLocalDescription(await p.createAnswer()); await gathered(p); if (!hasCand(p.localDescription.sdp)) await gathered(p);

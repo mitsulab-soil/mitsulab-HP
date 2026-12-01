@@ -1,4 +1,4 @@
-/* © mitsulab. Qualium の中で出会う作品の層（2026-11-10 本人「Qualia/literature・sound・keyaki・leaf・trace を Qualium の体験に重ねる」）。
+/* © mitsulab. Qualiaverse の中で出会う作品の層（2026-11-10 本人「Qualia/literature・sound・keyaki・leaf・trace を Qualiaverse の体験に重ねる」）。
    参道を歩く一人の目の高さで、その場所に一つずつ、作品の芯が 3D の形で浮かび上がる（札・カードは出さない。碧が短く話すだけ）。
    ・literature＝一枚の葉：受けとるものごとに別の出来事になる。
    ・sound＝言葉から組み立てた音：「木の雫の音」。触れると鳴る（最初は鳴らない）。録音ではない合成。

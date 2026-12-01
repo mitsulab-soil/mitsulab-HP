@@ -1,5 +1,5 @@
 /* mitsulab 共通 GUI（ui.css v1・2026-11-03）
-   土台＝../tokens.css（先に読む）。見た目の基準＝Qualium 大宮の GUI（.ib・.brand・字幕）。
+   土台＝../tokens.css（先に読む）。見た目の基準＝Qualiaverse 大宮の GUI（.ib・.brand・字幕）。
    クラスは .mu- だけ。読み込み画面は kit/loader_qualium.js を使う（ここでは作らない）。 */
 :root{
   --mu-ink:var(--ml-ink,#eef5fb);

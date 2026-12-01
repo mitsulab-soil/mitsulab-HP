@@ -5,28 +5,28 @@
    座標：x＝東 m・y＝標高 m・z＝南 m（原点＝時の鐘 35.92348N 139.48334E）。
    walk 氷川（web/lite/app.js）の作りを写して、川越の中身で組み直した（氷川のファイルは触っていない）。 */
 import * as THREE from "three";
-import { sightBob } from "../kit/sight_look.js?v=2";   // 11-05 本人「Qualia/sight のような風景の質感に」：sight の霞（近くから淡く）と目の揺れ。木もれ日は木の下にだけ落ちるもので、空のひらけた通りには落とさない
+import { sightBob } from "../kit/sight_look.js?v=2qv";   // 11-05 本人「Qualia/sight のような風景の質感に」：sight の霞（近くから淡く）と目の揺れ。木もれ日は木の下にだけ落ちるもので、空のひらけた通りには落とさない
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { QLAYERS, makeMarker, makeLabel, glowTex } from "./layers.js?v=k4";
-import { makeQMarks, placeLabels } from "./qmarks.js?v=k19s7";
-import { makeWorldLayers } from "./worldlayers.js?v=w16z";   // 10-28 晩：層は世界の中に（関係の線・見下ろす／見上げるでミクロ⇄マクロ）
-import { groundFarMat } from "../kit/ground_far.js?v=7";
-const QM_OPT = { overWalls: true };   // 2026-10-27 夜：Qualium 共通の基準（大宮・川越・渋谷で同じ）
+import { QLAYERS, makeMarker, makeLabel, glowTex } from "./layers.js?v=k4qv";
+import { makeQMarks, placeLabels } from "./qmarks.js?v=k19s7qv";
+import { makeWorldLayers } from "./worldlayers.js?v=w16zqv";   // 10-28 晩：層は世界の中に（関係の線・見下ろす／見上げるでミクロ⇄マクロ）
+import { groundFarMat } from "../kit/ground_far.js?v=7qv";
+const QM_OPT = { overWalls: true };   // 2026-10-27 夜：Qualiaverse 共通の基準（大宮・川越・渋谷で同じ）
 import { kuraMats, kuraGeos, machiGeos, bellGeos, W0, D0 } from "./kura.js?v=k33";
 import { BellSynth } from "./bell.js?v=k1";
-import { makeHereWalk } from "./herewalk.js?v=2";
-import { installNav } from "../kit/nav.js?v=n12";   // 10-29 操作の設計（3 版共通）
-import { makeSoundWalk } from "./soundwalk.js?v=1";
+import { makeHereWalk } from "./herewalk.js?v=2qv";
+import { installNav } from "../kit/nav.js?v=n12qv";   // 10-29 操作の設計（3 版共通）
+import { makeSoundWalk } from "./soundwalk.js?v=1qv";
 import { makeAmbience } from "./ambience.js?v=1";
 import { SPOTS } from "./sounds.js?v=4";
 import { makeEarWalk } from "./earwalk.js?v=1";
 import { makeAreas } from "./areas.js?v=5n";
-import { makeStartPins } from "../kit/startpins.js?v=sp13";
-import { makeMapVeil } from "../kit/mapveil.js?v=r3";
+import { makeStartPins } from "../kit/startpins.js?v=sp13qv";
+import { makeMapVeil } from "../kit/mapveil.js?v=r3qv";
 import { makeMapGuide, makeEyeView } from "../kit/mapguide.js?v=mg2";
-import { sunDir } from "../kit/sunpos.js?v=1";   // 11-02：太陽の位置
-import { makeFliers } from "../kit/fliers.js?v=6";   // 10-30 本人「風景に鳥や虫などをとばして」：シジュウカラ（一年じゅういる鳥・iNaturalist の研究用の質の記録あり）を数羽
+import { sunDir } from "../kit/sunpos.js?v=1qv";   // 11-02：太陽の位置
+import { makeFliers } from "../kit/fliers.js?v=6qv";   // 10-30 本人「風景に鳥や虫などをとばして」：シジュウカラ（一年じゅういる鳥・iNaturalist の研究用の質の記録あり）を数羽
 
 const $ = s => document.querySelector(s);
 const Q = new URLSearchParams(location.search);
@@ -959,7 +959,7 @@ function buildObjs() {
 /* 2026-11-04 夜 本人「情報量を格段に増やして」：content_more.json（典拠つきの地点・声なし）を起動のあとに読み、近づいた所（220 m 以内）だけ印を作る。起動と毎こまを重くしない */
 const MORE = { q: null };
 function loadMore() {
-  const go = () => fetch("web/app/content_more.json?v=" + VER + "m1").then(r => r.ok ? r.json() : null).then(M => { if (!M || !LAYER.add) return; MORE.q = M.objs.filter(o => o && o.x != null && GL[o.layer]); C.objs.push(...MORE.q);
+  const go = () => fetch("web/app/content_more.json?v=qv" + VER + "m1").then(r => r.ok ? r.json() : null).then(M => { if (!M || !LAYER.add) return; MORE.q = M.objs.filter(o => o && o.x != null && GL[o.layer]); C.objs.push(...MORE.q);
     setInterval(() => { if (!MORE.q.length) return; const cp = camera.position; let n = 0;
       for (let i = MORE.q.length - 1; i >= 0 && n < 12; i--) { const o = MORE.q[i]; if (Math.hypot(o.x - cp.x, o.z - cp.z) > 220) continue; MORE.q.splice(i, 1); n++;
         LAYER.add(o, o.layer, "rec"); const L = LAYER.objs[LAYER.objs.length - 1]; L.root.visible = false; LAYER.qm?.add(L, GL[L.layer].color, top5(L.layer)); } }, 900); }).catch(e => console.warn("more", e));
@@ -1098,7 +1098,7 @@ const YO = { y: null, busy: false };
 const YO_RE = { shizuku: /湧水|湧き水|湧き|神池|池の水|用水|清水|渋谷川|新河岸川|水が流れ|川の水/, ishi: /石畳|標石|石垣|石段|石碑|敷石|石の鳥居|道標/,
   ki: /欅|ケヤキ|巨木|大木|樹齢|神木/, tsuchi: /関東ローム|ローム層|赤土|黒土|土壌|腐葉土/, tori: /シジュウカラ|野鳥|カワセミ|メジロ|ヒヨドリ|鳥の声/, hitsuji: /芝生|広場|草地|原っぱ/,
   tanuki: /雑木林|林の中|森の中|社叢|夜行性/, suzume: /スズメ|雀|小鳥|ムクドリ/, mitsubachi: /ミツバチ|蜂|花粉|蜜|花が咲/ };   /* 11-02 本人「大宮にもミツバチいます。あとタヌキもいます。あと小鳥（すずめ）も」（本人の観察） */
-/* 11-02 本人「碧以外の依代を Qualium に自然な動作で導入してください。碧と仲良くしてください。」
+/* 11-02 本人「碧以外の依代を Qualiaverse に自然な動作で導入してください。碧と仲良くしてください。」
    置く姿＝しずく・石・木・土・鳥・羊（話の印のそば）、碧のそばにいる姿＝狐（横を歩く）・蝶（肩の高さを回る）。
    碧が近づくと依代は碧へ向いて小さく弾み、碧はそちらへ目をやる。碧が話すと近くの依代は碧へ向き、問いの一行では小さく傾く。 */
 const YO_NM = { shizuku: "しずく", ishi: "石", ki: "木", tsuchi: "土", tori: "鳥", hitsuji: "羊", kitsune: "狐", cho: "蝶", tanuki: "タヌキ", suzume: "スズメ", mitsubachi: "ミツバチ" }, YO_H = { tanuki: .4, suzume: .2, mitsubachi: .16, ki: .8, tsuchi: .42, tori: .36, hitsuji: .5, kitsune: .46, cho: .26 };
@@ -1106,7 +1106,7 @@ async function startYorishiro() {
   /* 2026-11-27 本人「omiyaなど依代は全て表示しないで」＝依代・かさねっこは読まない（碧は残す） */ return; 
   if (YO.y || YO.busy) return; YO.busy = true; QW.YO = YO;
   try {
-    const Y = await import("../kit/envAgents/yorishiro/yorishiro.js?v=y15");
+    const Y = await import("../kit/envAgents/yorishiro/yorishiro.js?v=y15qv");
     YO.y = new Y.Yorishiro({ scene: world, camera, groundAt: (x, z) => surfaceY(x, z) });
     YO.y.setCompanion({ aoi: () => AOI.m && AOI.root?.visible ? { x: AOI.m.pos.x, y: AOI.m.pos.y, z: AOI.m.pos.z, yaw: AOI.m.yaw || 0 } : null, speaking: () => !!voiceQ, viewer: () => camera.position, ground: (x, z) => aoiFootY(x, z, true),
       onGreet: it => { if (!AOI.m || AOI.focus || voiceQ || !AOI.root?.visible) return; AOI.glance = it.root.position.clone().setY(it.root.position.y + .3); AOI.gT = 1.1 + Math.random() * .4; } });   // 依代が碧へ向いて弾んだら、碧もそちらへ目をやる
@@ -1649,7 +1649,7 @@ function loadKasane() {
   /* 2026-11-27 本人「omiyaなど依代は全て表示しないで」＝依代・かさねっこは読まない（碧は残す） */ return; 
   if (KASA.p) return KASA.p;
   return KASA.p = (async () => {
-    const M = await import("../kit/envAgents/kasane.js?v=b3");
+    const M = await import("../kit/envAgents/kasane.js?v=b3qv");
     const herd = KASA.herd = new M.KasaneHerd({ scene: world, camera, groundAt: (x, z) => groundY(x, z) + .06, walkable: kasaOk, walkSurface: kasaPeek, hud: COLOR5, avoid: () => AOI.root?.visible ? AOI.root.position : null, scale: MOBILE ? 3.2 : 2.9, mobile: MOBILE, maxDist: MOBILE ? 32 : 40, max: 24,
       muted: () => !soundOn, minCamDist: MOBILE ? 2.4 : 2.6, viewTitle: a => a.data?.o?.title || a.data?.title || "", viewSafe: () => ({ left: MOBILE ? 118 : 250, top: MOBILE ? 176 : 80 }) });   // v3（2026-10-23 夜）：大きさは部品で前の 0.75 倍・鳴き声は「声と音」に従う・目の前に入りすぎない・窓は層の一覧にかけない
     const near = (x, z, Rm = 9) => { if (kasaOk(x, z)) return [x, z]; for (let r = .5; r <= Rm; r += .5) for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2 + r, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r; if (kasaOk(px, pz)) return [px, pz]; } return null; };
@@ -1696,7 +1696,7 @@ function touchKasane(a) {
 
 /* ---------- 自分の層（環世界 2.0：訪れる人が自分の意思で層を置く・端末の中だけ・手渡し）。部品＝web/kit/mylayer.js（_共通3D/kit/mylayer.js の写し） ---------- */
 const MY = QW.MY = { L: null };
-function loadMyLayer() { if (MY.L || MY.p) return MY.p; return MY.p = import("../kit/mylayer.js?v=2").then(async M => { MY.L = new M.MyLayers({ THREE, scene: world, camera, place: "kawagoe", groundAt: (x, z) => groundY(x, z), here: () => { const y = CAM.yaw + CAM.look; return { x: CAM.pos.x - Math.sin(y) * 3.4, z: CAM.pos.z - Math.cos(y) * 3.4 }; }   /* 目の前 3.4 m に置く */, colors: COLOR5, toast }); await MY.L.load(); return MY.L; }).catch(e => { console.warn("自分の層：", e?.message ?? e); MY.p = null; }); }
+function loadMyLayer() { if (MY.L || MY.p) return MY.p; return MY.p = import("../kit/mylayer.js?v=2qv").then(async M => { MY.L = new M.MyLayers({ THREE, scene: world, camera, place: "kawagoe", groundAt: (x, z) => groundY(x, z), here: () => { const y = CAM.yaw + CAM.look; return { x: CAM.pos.x - Math.sin(y) * 3.4, z: CAM.pos.z - Math.cos(y) * 3.4 }; }   /* 目の前 3.4 m に置く */, colors: COLOR5, toast }); await MY.L.load(); return MY.L; }).catch(e => { console.warn("自分の層：", e?.message ?? e); MY.p = null; }); }
 function inviteLayer(a) {   // 触れたかさねっこが「この場所に層を置く？」と誘う
   const ex = $("#pExp"); if (!ex) return; ex.hidden = false; const b = document.createElement("button"); b.className = "ml-btn"; b.textContent = "この場所に、あなたの層を置く？"; b.style.borderColor = COLOR5[top5(a.layer)] || ""; 
   b.addEventListener("click", async () => { const L = await loadMyLayer(); if (!L) return; const c = { center: v => a.center(v) }; hidePanel(); L.offer(c); }); ex.appendChild(b);
@@ -1950,7 +1950,7 @@ function unlockAudio() { if (unlocked || !C) return; unlocked = true; try { bell
 addEventListener("pointerup", () => unlockAudio(), true);
 $("#goDown").addEventListener("click", () => { unlockAudio(); descendTo(Math.max(0, START.sel)); });
 $("#skyFly").addEventListener("click", () => { unlockAudio(); startFly(); });
-/* 現在地で歩く（GPS・2026-10-24）：いまいる所から、その場の Qualium を歩く。位置はこの端末の中だけで使い、送らず、残さない */
+/* 現在地で歩く（GPS・2026-10-24）：いまいる所から、その場の Qualiaverse を歩く。位置はこの端末の中だけで使い、送らず、残さない */
 function hereMove(x, z, f, jump) {
   if (QW.mode !== "walk") return;
   WALK.auto = false; syncAutoBtn(); if (WALK.ring) WALK.ring.visible = false;
@@ -2005,7 +2005,7 @@ $("#menuX").addEventListener("click", () => { $("#menu").hidden = true; $("#menu
 /* 11-02 本人決定「鳥の声の認識を本番に入れる」：メニューの「鳥の声を聞く」を押し、端末のマイクの許可を出したあとだけ聞く（kit/birdear・音は端末の中で聞き分けて残さない） */
 let BEAR = null;
 $("#earBtn")?.addEventListener("click", async () => { const b = $("#earBtn");
-  if (!BEAR) { const { makeBirdEar } = await import("../kit/birdear/birdear.js?v=1"); BEAR = QW.BIRDEAR = makeBirdEar({ base: "web/kit/birdear/", model: "https://mitsulab-soil.github.io/aoi-walk-hikawa/web/kit/birdear/model/", busy: () => !!voiceQ,
+  if (!BEAR) { const { makeBirdEar } = await import("../kit/birdear/birdear.js?v=1qv"); BEAR = QW.BIRDEAR = makeBirdEar({ base: "web/kit/birdear/", model: "https://mitsulab-soil.github.io/aoi-walk-hikawa/web/kit/birdear/model/", busy: () => !!voiceQ,
     say: v => speakLines([{ t: v.t, tc: v.t, f: v.f, dur: v.dur, id: v.id }], null, { narr: true }),
     onState: s => { b.setAttribute("aria-pressed", String(s === "on" || s === "load")); b.textContent = s === "load" ? "鳥の声 準備中…" : s === "on" ? "鳥の声を聞いています" : s === "denied" ? "マイクが許可されていません" : s === "error" ? "鳥の声を聞けませんでした" : "鳥の声を聞く"; } }); }
   BEAR.toggle(); });

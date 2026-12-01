@@ -1,5 +1,5 @@
-/* mitsulab 共通の読み込み画面（Qualium のロゴのグラフィックだけ・2026-10-27 本人）
-   Qualium の印（左右の二枚の画像）。一色（碧）で、左右は同じ色。時間とともに色相がゆっくり移る。文字（QUALIUM・mitsulab）は出さない。
+/* mitsulab 共通の読み込み画面（Qualiaverse のロゴのグラフィックだけ・2026-10-27 本人）
+   Qualiaverse の印（左右の二枚の画像）。一色（碧）で、左右は同じ色。時間とともに色相がゆっくり移る。文字（QUALIUM・mitsulab）は出さない。
    使い方：<body> のすぐ後に <script src="loader/loader.js" data-auto="load"></script>（HP は js/loader_qualium.js）
      data-auto="load"＝ページの load で消える／"dom"＝DOMContentLoaded で消える（HP）／書かなければ MLLoader.done() を呼ぶまで。どちらも最長 5 秒（data-max は 5000 まで）で必ず消える。
      MLLoader.progress(p) は前の版と同じ名前で受ける（輪は出さないので何もしない）。data-theme="light" で明るい地。data-replace="id" はその要素を隠す。

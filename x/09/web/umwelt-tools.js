@@ -1,4 +1,4 @@
-/* © mitsulab. Qualium: simulated observer height and model-derived echoes.
+/* © mitsulab. Qualiaverse: simulated observer height and model-derived echoes.
    No sensor readings: all echoes are ray intersections with this reconstructed 3D world. */
 (() => {
   const panel=document.createElement('aside'); panel.id='umweltTools'; panel.hidden=true;

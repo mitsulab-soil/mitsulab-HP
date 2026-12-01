@@ -66,7 +66,7 @@ body.qfr-open #sub,body.qfr-open .qu-grp{opacity:0;pointer-events:none;transitio
         if (this === window || this === document || typeof fn !== 'function') return add0.call(this, type, fn, o);
         var id = t[0]; return add0.call(this, type, function (e) { if (cur === id) return fn.apply(this, arguments); }, o);
       };
-      var s = document.createElement('script'); s.src = '../' + t[1] + '/app.js?v=3';
+      var s = document.createElement('script'); s.src = '../' + t[1] + '/app.js?v=3qv';
       function done() { M.start = start0; EventTarget.prototype.addEventListener = add0; }
       s.onload = function () { done(); caps[t[0]] ? ok(caps[t[0]]) : ng(new Error('no config ' + t[0])); };
       s.onerror = function (e) { done(); ng(e); };

@@ -90,7 +90,7 @@
     return new T.LineSegments(geometry,new T.LineBasicMaterial({color,transparent:true,opacity,depthTest:true,depthWrite:false,toneMapped:false}));
   }
   function makeScene(T, scene) {
-    root = new T.Group(); root.name = 'Qualium: object-anchored symbolic layers'; root.visible = false; scene.add(root);
+    root = new T.Group(); root.name = 'Qualiaverse: object-anchored symbolic layers'; root.visible = false; scene.add(root);
     forward = new T.Vector3(); offset = new T.Vector3();
     const pointMaterial = new T.PointsMaterial({color:colors.information,size:.065,sizeAttenuation:true,transparent:true,opacity:.85,depthTest:true,depthWrite:false,toneMapped:false});
     const waveMaterial = new T.LineBasicMaterial({color:colors.senses,transparent:true,opacity:.68,depthTest:true,depthWrite:false,toneMapped:false});

@@ -1,4 +1,4 @@
-/* sight_trees.js ── Qualium の木を Qualia/sight・ひとつの木（keyaki.js）と同じ写実にそろえる共通部品（2026-11-05）
+/* sight_trees.js ── Qualiaverse の木を Qualia/sight・ひとつの木（keyaki.js）と同じ写実にそろえる共通部品（2026-11-05）
    葉：日を透かす（逆光で黄緑）・樹冠の外側は明るく内側は暗い陰。樹皮：灰褐色の色味と凹凸を強める。
    材質の shader に足すだけ（描画回数・頂点は増えない）。InstancedMesh でも普通の Mesh でも使える。
    使い方：import { sightLeaf, sightBark, setSightSun } from "../kit/sight_trees.js";

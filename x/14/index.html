@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="ja" data-theme="dark"><head><meta charset="utf-8">
-<script>/* 11-10 第5周：地図から・別の地点から始めるときの印 */if(/[?&](map|start)(=|&|$)/.test(location.search))document.documentElement.classList.add("qmap")</script><script data-embed>/* 2026-11-09：?embed=1 は集約アプリ（Qualia/yose・Qualium x/31）の中で、自分の見出しを隠す。引数なしは今までどおり */if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add("embed")</script><style>.embed .brand,.embed .mu-logo{display:none!important}</style><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/* 11-10 第5周：地図から・別の地点から始めるときの印 */if(/[?&](map|start)(=|&|$)/.test(location.search))document.documentElement.classList.add("qmap")</script><script data-embed>/* 2026-11-09：?embed=1 は集約アプリ（Qualia/yose・Qualiaverse x/31）の中で、自分の見出しを隠す。引数なしは今までどおり */if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add("embed")</script><style>.embed .brand,.embed .mu-logo{display:none!important}</style><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Qualia/shibuya</title>
-<meta name="description" content="坂道と渋谷川のまわりを碧と歩き、土地の記録・音・生き物の手がかりを重ねる。互いの受けとり方に触れ、現実の町へ問いを持ち帰るQualium。">
+<meta name="description" content="坂道と渋谷川のまわりを碧と歩き、土地の記録・音・生き物の手がかりを重ねる。互いの受けとり方に触れ、現実の町へ問いを持ち帰るQualiaverse。">
 <meta name="tdm-reservation" content="1">
-<meta property="og:title" content="Qualia/shibuya"><meta property="og:description" content="坂道と渋谷川のまわりを碧と歩き、土地の記録・音・生き物の手がかりを重ねる。互いの受けとり方に触れ、現実の町へ問いを持ち帰るQualium。"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Qualia/shibuya"><meta property="og:description" content="坂道と渋谷川のまわりを碧と歩き、土地の記録・音・生き物の手がかりを重ねる。互いの受けとり方に触れ、現実の町へ問いを持ち帰るQualiaverse。"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#03060f">
 <link rel="icon" href="favicon/favicon.ico" sizes="any"><link rel="icon" href="favicon/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="favicon/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,7 +13,7 @@
 /* 2026-11-20 起動：碧のモデル（1.5 MB）は、本体が動きはじめてから先読みする（はじめから読むと、細い回線で本体と地形の読み込みを押しのける） */
 const v = setInterval(() => { if (window.__qw) { clearInterval(v); const l = document.createElement("link"); l.rel = "preload"; l.as = "fetch"; l.crossOrigin = "anonymous"; l.href = "web/aoi.vrm"; document.head.appendChild(l); } }, 50); }</script>
 <link rel="stylesheet" href="web/app/tokens.css">
-<link rel="stylesheet" href="web/kit/ui.css?v=1">
+<link rel="stylesheet" href="web/kit/ui.css?v=1qv">
 <link rel="modulepreload" href="web/vendor/hikawa-runtime-170-355.js">
 <!-- 歩行と碧の待ちを直列にしない。モデルは既存と同じURLで一度だけ先読み。 -->
 <link rel="modulepreload" href="web/kit/aoi_motion.js?v=20261105s">
@@ -25,28 +25,28 @@ const v = setInterval(() => { if (window.__qw) { clearInterval(v); const l = doc
 {"imports": {"three": "./web/vendor/hikawa-runtime-170-355.js", "@pixiv/three-vrm": "./web/vendor/hikawa-runtime-170-355.js", "three/addons/loaders/GLTFLoader.js": "./web/vendor/hikawa-runtime-170-355.js", "three/addons/libs/meshopt_decoder.module.js": "./web/vendor/hikawa-runtime-170-355.js", "three/addons/utils/BufferGeometryUtils.js": "./web/kit/BufferGeometryUtils.js"}}
 </script>
 <!-- 2026-10-26 起動 5 秒：本体と部品・中身の表を HTML と同時に読みはじめる（回線の往復を 2 段へらす） -->
-<link rel="modulepreload" href="web/app/app.js?v=20261201f9">
+<link rel="modulepreload" href="web/app/app.js?v=20261201f9qv">
 <!-- 2026-11-05 起動 2 秒（大宮と同じ）：本体が読む部品をすべて HTML と同時に・版は本体の import とそろえる -->
-<link rel="modulepreload" href="web/app/layers.js?v=k5">
-<link rel="modulepreload" href="web/app/qmarks.js?v=k19s7">
-<link rel="modulepreload" href="web/app/worldlayers.js?v=w16z">
-<link rel="modulepreload" href="web/kit/ground_far.js?v=7">
+<link rel="modulepreload" href="web/app/layers.js?v=k5qv">
+<link rel="modulepreload" href="web/app/qmarks.js?v=k19s7qv">
+<link rel="modulepreload" href="web/app/worldlayers.js?v=w16zqv">
+<link rel="modulepreload" href="web/kit/ground_far.js?v=7qv">
 <link rel="modulepreload" href="web/app/kura.js?v=k9">
 <link rel="modulepreload" href="web/app/bell.js?v=k1">
-<link rel="modulepreload" href="web/app/herewalk.js?v=2">
-<link rel="modulepreload" href="web/kit/nav.js?v=n16">
-<link rel="modulepreload" href="web/app/soundwalk.js?v=1">
+<link rel="modulepreload" href="web/app/herewalk.js?v=2qv">
+<link rel="modulepreload" href="web/kit/nav.js?v=n16qv">
+<link rel="modulepreload" href="web/app/soundwalk.js?v=1qv">
 <link rel="modulepreload" href="web/app/ambience.js?v=1">
 <link rel="modulepreload" href="web/app/sounds.js?v=s1">
 <link rel="modulepreload" href="web/app/earwalk.js?v=1">
 <link rel="modulepreload" href="web/app/areas.js?v=2m">
-<link rel="modulepreload" href="web/kit/startpins.js?v=sp13">
-<link rel="modulepreload" href="web/kit/mapveil.js?v=r3">
-<link rel="modulepreload" href="web/kit/sight_look.js?v=2">
+<link rel="modulepreload" href="web/kit/startpins.js?v=sp13qv">
+<link rel="modulepreload" href="web/kit/mapveil.js?v=r3qv">
+<link rel="modulepreload" href="web/kit/sight_look.js?v=2qv">
 <link rel="modulepreload" href="web/kit/BufferGeometryUtils.js">
 <link rel="modulepreload" href="web/kit/mapguide.js?v=mg2">
-<link rel="modulepreload" href="web/kit/sunpos.js?v=1">
-<link rel="modulepreload" href="web/kit/fliers.js?v=6">
+<link rel="modulepreload" href="web/kit/sunpos.js?v=1qv">
+<link rel="modulepreload" href="web/kit/fliers.js?v=6qv">
 <link rel="modulepreload" href="web/kit/creatures.js">
 <!-- 2026-11-20 起動：先読みの版の印を本体（app.js の VER）とそろえる。ずれていると同じ物を二度読み、地形の読み込みが本体のあとに回る -->
 <link rel="preload" href="web/app/content.json?v=20261122p1" as="fetch" crossorigin>
@@ -546,7 +546,7 @@ body #panel{--pc:var(--lc,var(--pc0,#9bdcf0));background:none!important;box-shad
 body[data-mode="walk"] #caption::before{background:linear-gradient(0deg,rgba(3,6,15,.55),rgba(3,6,15,.25))!important;inset:-6px -8px!important}
 body[data-mode="walk"] #sndTag{top:calc(max(12px,env(safe-area-inset-top)) + 62px)!important;bottom:auto!important;left:100px!important;right:var(--g)!important}}
 </style>
-<style id="qualium-375">/* 2026-10-28 Qualium 共通の基準：375px で右下のボタンを小さく 2 列に、字幕と重ねない（風景と印を広く） */@media (max-width:640px){body[data-mode="walk"] #walkUI{display:grid;grid-template-columns:repeat(2,auto);gap:6px;align-items:end;justify-items:end;direction:rtl}body[data-mode="walk"] #walkUI .ib{direction:ltr;min-height:44px;padding:0 10px;font-size:12.5px;letter-spacing:.06em}body[data-mode="walk"] #walkUI #autoBtn{grid-row:2;grid-column:1}body[data-mode="walk"] #walkUI #hereBtn{grid-row:2;grid-column:2}body[data-mode="walk"] #walkUI #earBtn,body[data-mode="walk"] #walkUI #gyroBtn{grid-row:1;grid-column:1}body[data-mode="walk"] #walkUI #myBtn{grid-row:1;grid-column:2}body[data-mode="walk"] #walkUI .ib{min-width:96px}html body[data-mode="walk"] #caption{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 112px)!important;right:var(--g)!important}}@media (max-width:640px){#sndTag{max-width:60vw;padding:5px 8px 5px 10px;font-size:10.5px;line-height:1.45}#sndTag small{font-size:8.5px;line-height:1.4}}   /* 10-28 夜 7：375px で右上の音の説明の板を小さく（出典は残す） */
+<style id="qualium-375">/* 2026-10-28 Qualiaverse 共通の基準：375px で右下のボタンを小さく 2 列に、字幕と重ねない（風景と印を広く） */@media (max-width:640px){body[data-mode="walk"] #walkUI{display:grid;grid-template-columns:repeat(2,auto);gap:6px;align-items:end;justify-items:end;direction:rtl}body[data-mode="walk"] #walkUI .ib{direction:ltr;min-height:44px;padding:0 10px;font-size:12.5px;letter-spacing:.06em}body[data-mode="walk"] #walkUI #autoBtn{grid-row:2;grid-column:1}body[data-mode="walk"] #walkUI #hereBtn{grid-row:2;grid-column:2}body[data-mode="walk"] #walkUI #earBtn,body[data-mode="walk"] #walkUI #gyroBtn{grid-row:1;grid-column:1}body[data-mode="walk"] #walkUI #myBtn{grid-row:1;grid-column:2}body[data-mode="walk"] #walkUI .ib{min-width:96px}html body[data-mode="walk"] #caption{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 112px)!important;right:var(--g)!important}}@media (max-width:640px){#sndTag{max-width:60vw;padding:5px 8px 5px 10px;font-size:10.5px;line-height:1.45}#sndTag small{font-size:8.5px;line-height:1.4}}   /* 10-28 夜 7：375px で右上の音の説明の板を小さく（出典は残す） */
 </style>
 <style id="qualium-narr">/* 2026-10-28 午後 本人「下に小さくナレーションで文字を」：碧の語りの字幕は画面の下の中央に小さく 1〜2 行。押しても何も開かない。出典は字幕の端に小さく（大宮と同じ） */
 html body[data-mode="walk"] #caption{top:auto!important;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 58px)!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(560px,calc(100% - 32px))!important;text-align:center!important;pointer-events:none!important;cursor:default;display:flex!important;flex-direction:column-reverse;align-items:center;background:none!important;padding:0!important;border-radius:0}
@@ -602,8 +602,8 @@ html body:has(#caption:not([hidden])) #sndTag{visibility:hidden!important}
 </head>
 <body data-mode="boot" class="ml-root"><!--qgu--><style>#qgBar{position:fixed;right:24px;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);z-index:60;display:flex;gap:10px}@media(max-width:767px){#qgBar{right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);gap:8px}}#qgBar .qu-pre{min-width:48px;height:48px;padding:0 16px;border:1px solid rgba(170,226,236,.55);border-radius:999px;background:rgba(6,34,38,.38);color:#e9f6f5;font:500 13px/1 "Shippori Mincho","Hiragino Mincho ProN",serif;letter-spacing:.08em;opacity:.75}#qgBar .qu-menu{width:48px;padding:0;font-size:20px}</style><div id="qgBar" role="toolbar" aria-label="操作"><button type="button" class="qg-u qu-pre qu-grp" data-k="grp" aria-busy="true" onclick="(window.__quPend=window.__quPend||{}).grp=1;this.classList.add('qu-wait')">ひと ▾</button><button type="button" class="qg-u qu-pre qu-main" data-k="main" aria-busy="true" onclick="(window.__quPend=window.__quPend||{}).main=1;this.classList.add('qu-wait')">歩く</button><button type="button" class="qg-u qu-pre qu-menu" data-k="menu" aria-busy="true" onclick="(window.__quPend=window.__quPend||{}).menu=1;this.classList.add('qu-wait')">≡</button></div><script>(function(c,b,v){var l=document.createElement("link");l.rel="stylesheet";document.head.appendChild(l);function L(i){l.href=b[i]+"qgui-unify.css?v="+v;var s=document.createElement("script");s.src=b[i]+"qgui-unify.js?v="+v;s.onload=function(){qgUnify(c)};s.onerror=function(){if(i+1<b.length)L(i+1)};document.head.appendChild(s)}L(0)})({"menu": "#q3Menu", "main": "#q3Main", "group": "#qRing", "item": ".rg-it", "groupName": "生き物", "pre": {"menu": "≡", "main": "歩く", "grp": "ひと ▾"}, "drawerEl": "#q3Drawer"},["../_qgui/"],"20261127v7")</script><!--/qgu-->
 <script data-title="Qualia/shibuya" data-en="Qualia/shibuya" data-icon="favicon/icon.svg" data-max="500">/* 11-20 起動：読み込み画面の部品（loader/loader.js と同じ中身）をここに埋める＝解析を止める通信を一つ減らす */
-/* mitsulab 共通の読み込み画面（Qualium のロゴのグラフィックだけ・2026-10-27 本人）
-   Qualium の印（左右の二枚の画像）。一色（碧）で、左右は同じ色。時間とともに色相がゆっくり移る。文字（QUALIUM・mitsulab）は出さない。
+/* mitsulab 共通の読み込み画面（Qualiaverse のロゴのグラフィックだけ・2026-10-27 本人）
+   Qualiaverse の印（左右の二枚の画像）。一色（碧）で、左右は同じ色。時間とともに色相がゆっくり移る。文字（QUALIUM・mitsulab）は出さない。
    使い方：<body> のすぐ後に <script src="loader/loader.js" data-auto="load"><\/script>（HP は js/loader_qualium.js）
      data-auto="load"＝ページの load で消える／"dom"＝DOMContentLoaded で消える（HP）／書かなければ MLLoader.done() を呼ぶまで。どちらも最長 5 秒（data-max は 5000 まで）で必ず消える。
      MLLoader.progress(p) は前の版と同じ名前で受ける（輪は出さないので何もしない）。data-theme="light" で明るい地。data-replace="id" はその要素を隠す。
@@ -767,7 +767,7 @@ html:not(.qmap) #qEye{display:none}
 <script>if(!window.WebGLRenderingContext){document.body.insertAdjacentHTML("beforeend",'<p style="position:fixed;inset:auto 16px 40% 16px;text-align:center;line-height:1.8">この端末では 3D を表示できません。</p>');window.MLLoader&&MLLoader.done();}</script>
 <script type="module">
 const t = setInterval(() => { const q = window.__qw; if (q && q.ready) { clearInterval(t); window.MLLoader && MLLoader.done(); } }, 60);
-import("./web/app/app.js?v=20261201f9").catch(e => { console.error(e); window.MLLoader && MLLoader.done(); });
+import("./web/app/app.js?v=20261201f9qv").catch(e => { console.error(e); window.MLLoader && MLLoader.done(); });
 /* 11-04 本人：環世界に入るのはリアルな生き物だけ（変身はやめた）＝右の 4 つを押すと、その生き物の目のまま歩ける（kit/ikimono.js・大宮と同じ） */
 { const h = setInterval(() => { const q = window.__qw; if (q && q.ready && q.camera) { clearInterval(h); import("./web/kit/ikimono.js?v=20261123q").then(m => m.attachIkimono(q, { speak: l => q.speak?.(l) })).then(() => import("./web/app/senses6.js?v=16")).then(s6 => { q.S6 = s6.mountSenses(q); }).catch(e => console.warn("ikimono", e)); } }, 300); }
 </script>

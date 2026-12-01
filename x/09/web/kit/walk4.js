@@ -4,7 +4,7 @@
    ④ 足もとの土の中：立ち止まって下を向くと、足もとに根・菌糸・土の中の生き物の層が重なる。音は「聴こえる高さに移した模式」（録った音ではない）。
    軽さ：DOM の膜 1 枚・光の数を変えるだけ・土の層は一度だけ作り、見ているときだけ描く。毎こまの計算は数行。 */
 import * as THREE from "three";
-import { sunAzEl } from "./sunpos.js?v=2";
+import { sunAzEl } from "./sunpos.js?v=2qv";
 
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const Q = new URLSearchParams(location.search);

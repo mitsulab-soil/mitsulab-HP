@@ -147,9 +147,9 @@ const QS = [
     look: "いま見えている道に、昔の名前はあると思いますか。", aoi: "名前を知ると、同じ道が違って見えます。町の人の言葉を集めて。", cargo: "町の物語", mat: 0xffd08a },
   { id: "eyes", at: "hall", title: "館で、生き物の目をひとつ借りる", n: "借りた目", aoi: "三つの館は、生き物の見方の入口。どれか一つ、借りてみて。", look: "目を上げて。いま一番速く動いているものは何ですか。", cargo: "借りた目" },
   { id: "port", at: "port", title: PORT + " で、積み荷の地図を見る", n: "港", aoi: "夢島港へ案内します。桟橋の先に、積み荷の地図と灯台があります。", look: "画面から目を上げて。波の音は、どこから聞こえますか。" },
-  { id: "mem", at: "hall", title: "Qualium 研究所で、町の記憶を三つ", n: "町の記憶",
+  { id: "mem", at: "hall", title: "Qualiaverse 研究所で、町の記憶を三つ", n: "町の記憶",
     pts: [[-0.6, -16.4, "大宮の記録：氷川参道は、ケヤキを中心とした約 2 km の並木道。"], [0.6, -15.8, "川越の記録：一番街には、蔵造りの町並みと時の鐘が残る。"], [1.2, -17.6, "渋谷の記録：渋谷は台地にはさまれた谷。渋谷川の上流は暗渠になっている。"]],
-    look: "記録に残らないものを、一つ思い浮かべて。音、におい、温度。", aoi: "館の広場の西、Qualium 研究所へ。2 階が記録室、わたしが生まれた所です。床下には古い記録の箱がある。荷が届くと、記録に色が戻ります。", mat: 0x8fe8ff },
+    look: "記録に残らないものを、一つ思い浮かべて。音、におい、温度。", aoi: "館の広場の西、Qualiaverse 研究所へ。2 階が記録室、わたしが生まれた所です。床下には古い記録の箱がある。荷が届くと、記録に色が戻ります。", mat: 0x8fe8ff },
   { id: "real", title: "実際の町で、確かめる", n: "", aoi: "夢島港へ戻りましょう。港から、ほんとうの町へ出られます。同じ道具を持って。", look: "明日、いつもの道で、何を探しますか。" }];
 let qs = { s: 0, f: {}, cargo: [], col: 0 }; try { qs = Object.assign(qs, JSON.parse(localStorage.getItem("qw-quest2") || "{}")) } catch (e) { }
 const qsave = () => { try { localStorage.setItem("qw-quest2", JSON.stringify(qs)) } catch (e) { } };
@@ -716,7 +716,7 @@ setTimeout(() => { cargoUI(); window.__utsutsu && (window.__utsutsu._restoreN = 
 /* 三章：館の広場で、時間感覚・聴覚・磁力覚の目を借りる */
 addEventListener("qw-tool", e => { const id = e.detail && e.detail.id || ""; const qi = QS.findIndex(q => q.id === "eyes"); if (qs.s === qi && /^(hear|magnet|time)/.test(id)) { doneCh(qi); setTimeout(() => { say(`<h3>${QS[qi].n}</h3><p>── ${QS[qi].title}、そろいました。荷に「${QS[qi].cargo}」を積んだ。</p><small>${QS[qi].look}</small><div class="row"><button type="button" class="pri" data-ok>目を上げた</button></div>`); card.querySelector("[data-ok]").onclick = () => { hush(); nextAoi(); }; }, 2500); } });
 function realStep() {
-  say(`<h3>実際の町で、確かめる</h3><p>Qualium 研究所の記録で解いた記憶を、本物の場所で確かめる。夢島港から出られます。参道・蔵の通り・谷の街、あるいはいつもの道で。道具は、町でもそのまま使える。</p><div class="row"><a href="/x/09/" class="pri">氷川参道へ</a><a href="/x/12/">川越へ</a><a href="/x/14/">渋谷へ</a><button type="button" data-ok>外で確かめた</button></div><small>確かめたかどうかは、あなたが決める。記録はこの端末の中だけ。</small>`);
+  say(`<h3>実際の町で、確かめる</h3><p>Qualiaverse 研究所の記録で解いた記憶を、本物の場所で確かめる。夢島港から出られます。参道・蔵の通り・谷の街、あるいはいつもの道で。道具は、町でもそのまま使える。</p><div class="row"><a href="/x/09/" class="pri">氷川参道へ</a><a href="/x/12/">川越へ</a><a href="/x/14/">渋谷へ</a><button type="button" data-ok>外で確かめた</button></div><small>確かめたかどうかは、あなたが決める。記録はこの端末の中だけ。</small>`);
   card.querySelector("[data-ok]").onclick = () => { qs.s = QS.length; qsave(); hudUpdate(); cargoUI(); say(`<h3>旅の記録</h3><p>あなたが受けとり直した景色が、記録の色になりました。続きは、いつもの町で。</p><small>${QS[QS.length - 1].look}</small>`, 12000); };
 }
 function target() {

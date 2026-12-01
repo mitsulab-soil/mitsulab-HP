@@ -67,7 +67,7 @@ export function textSprite(text, { sub = "", font = '600 44px "Shippori Mincho",
   s.scale.set(height * c.width / c.height, height, 1); return s;
 }
 
-// 碧のまわりの輪（HP の Qualium の五つの段の輪と同じ形：細い円と五つの点）
+// 碧のまわりの輪（HP の Qualiaverse の五つの段の輪と同じ形：細い円と五つの点）
 export function aoiRing({ r = .9, y = .02, color = LAYER.aoi, n = 5 } = {}) {
   const g = new THREE.Group(), ring = [];
   for (let k = 0; k < 72; k++) { const a = k / 72 * Math.PI * 2, b = (k + 1) / 72 * Math.PI * 2; ring.push(Math.cos(a) * r, y, Math.sin(a) * r, Math.cos(b) * r, y, Math.sin(b) * r); }

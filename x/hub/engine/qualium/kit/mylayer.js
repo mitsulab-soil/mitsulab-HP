@@ -2,7 +2,7 @@
    2026-10-26 本人「環世界 2.0 を拡張する機能を構築してください」。設計＝01_経営/01_経営/03_資料/設計_層を置く仕組み_2026-10-26.md
    - 置けるもの：写真（canvas に描き直して EXIF〈位置・機種〉を消す・人の写らないものだけ）／30 秒の音／触れた面（写真の明るさを凹凸に）／一言（40 字）
    - 残すのは、その端末の IndexedDB の中だけ。日時は「日付＋時間帯」に丸める。外へは何も送らない。取り消しはいつでも。
-   - 手渡す：選んだ層をファイル（.json）に書き出し、相手が読みこむと、その人の Qualium にも重なる（サーバなし）。
+   - 手渡す：選んだ層をファイル（.json）に書き出し、相手が読みこむと、その人の Qualiaverse にも重なる（サーバなし）。
    - 依代（かさねっこ）から：offer(agent) で誘い、置いた層を agent の位置から運んで重ねる。姿は agent.center(v) と agent.layer だけを使う（差し替えやすく）。
    使い方：
      const M = new MyLayers({ THREE, scene: world, camera, place: "kawagoe", groundAt: (x,z)=>y, here: ()=>({x,z}), colors: {sight:"#…",…}, toast });
@@ -198,7 +198,7 @@ export class MyLayers {
     this.items = this.items.filter(r => !ids.includes(r.id)); this.rebuild(); this.close(); this.toast("層を取り消しました。この端末からも消えています。");
   }
   openList() {
-    const d = this.sheet("置いた層", this.items.length ? "選んで、ファイルにして手渡せます。受けとった人の Qualium にも重なります。" : "まだ置いた層はありません。");
+    const d = this.sheet("置いた層", this.items.length ? "選んで、ファイルにして手渡せます。受けとった人の Qualiaverse にも重なります。" : "まだ置いた層はありません。");
     if (this.items.length) d.append(el("p", "meta", "手渡すと、層の中身と一緒に、町の中のおおよその位置（5 m 単位）と日付・時間帯が相手に渡ります。")); const ul = el("ul"), cks = []; d.append(ul);
     for (const r of [...this.items].reverse()) { const li = el("li"), c = el("input"); c.type = "checkbox"; c.checked = true; c.setAttribute("aria-label", "手渡す層に入れる"); cks.push([c, r]); const s = el("span", null, `${KINDS[r.kind].g}　${r.kind === "word" ? r.text : KINDS[r.kind].n}`); li.append(c, s, el("span", "meta", `${r.day} ${r.band}`)); ul.append(li); }
     const row = el("div", "row"), sel = () => cks.filter(([c]) => c.checked).map(([, r]) => r);
@@ -211,17 +211,17 @@ export class MyLayers {
   async exportFile(list) {
     const out = { format: "qualium-layer", v: 1, place: this.place, layers: list.map(({ kind, x, z, day, band, text, data }) => ({ kind, x: Math.round(x / 5) * 5, z: Math.round(z / 5) * 5, day, band, text, data }))   /* 位置は 5 m に丸める */ };
     const name = `qualium-${this.place}-layers-${list[0].day}.json`, file = new File([JSON.stringify(out)], name, { type: "application/json" });
-    try { if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: "Qualium の層" }); return; } } catch (e) { if (e?.name === "AbortError") return; }
+    try { if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: "Qualiaverse の層" }); return; } } catch (e) { if (e?.name === "AbortError") return; }
     const a = el("a"); a.href = URL.createObjectURL(file); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
-    this.toast("層をファイルにしました。相手の Qualium の「受けとった層を読みこむ」で重なります。");
+    this.toast("層をファイルにしました。相手の Qualiaverse の「受けとった層を読みこむ」で重なります。");
   }
   importFile() {
     const inp = el("input"); inp.type = "file"; inp.accept = "application/json,.json";
     inp.addEventListener("change", async () => {
       const f = inp.files?.[0]; if (!f || f.size > 30e6) { this.toast("読めないファイルです。"); return; }
       let J; try { J = JSON.parse(await f.text()); } catch { this.toast("読めないファイルです。"); return; }
-      if (J?.format !== "qualium-layer" || !Array.isArray(J.layers)) { this.toast("Qualium の層のファイルではありません。"); return; }
-      if (J.place !== this.place) { this.toast("ほかの場所の層です。その場所の Qualium で読みこんでください。"); return; }
+      if (J?.format !== "qualium-layer" || !Array.isArray(J.layers)) { this.toast("Qualiaverse の層のファイルではありません。"); return; }
+      if (J.place !== this.place) { this.toast("ほかの場所の層です。その場所の Qualiaverse で読みこんでください。"); return; }
       let n = 0;
       for (const L of J.layers.slice(0, 50)) {
         if (!KINDS[L?.kind] || !isFinite(L.x) || !isFinite(L.z) || Math.abs(L.x) > 5000 || Math.abs(L.z) > 5000) continue;

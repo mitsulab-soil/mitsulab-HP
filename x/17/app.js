@@ -252,7 +252,7 @@ const WORLDS = {
   yori: { lines: [
     { t: "碧がしずくや石の姿になったら、何が見えるだろう？", q: 1 },
     { t: "これは、姿を変えたわたしです。" },
-    { t: "Qualium の中で、わたしは姿を変えます。" },
+    { t: "Qualiaverse の中で、わたしは姿を変えます。" },
     { t: "しずくや石の姿で、その場所の層へ案内します。" },
     { t: "触れてみてください。", q: 1 }], note: { k: "mitsulab の創作", m: "姿を変えた碧は mitsulab の創作です。" } },
 };
@@ -323,7 +323,7 @@ new Promise(r => setTimeout(r, 400)).then(() => import("./kit/aoi.js")).then(m =
   setTimeout(() => { if (!mode && sayId === 0) say([{ t: "こんばんは、碧です。光っている花に、触れてみてください。", q: 1 }]); }, 900);
 }).catch(e => { console.warn("碧を読めませんでした", e); window.MLLoader?.done?.(); say([{ t: "下の札から、ひとつ選んでみてください。" }]); });
 
-// Qualium の札：庭から遠くの町へ続く、光の粒の道
+// Qualiaverse の札：庭から遠くの町へ続く、光の粒の道
 const way = (() => { const c = new THREE.CatmullRomCurve3([[.5, 1.4], [.9, -.4], [.6, -3], [1.3, -6.5], [.7, -11], [1.6, -18]].map(([x, z]) => new THREE.Vector3(x, .05, z))); const N = 700, P = new Float32Array(N * 3); for (let i = 0; i < N; i++) { const q = c.getPoint(i / N); P.set([q.x + (Math.random() - .5) * .25, .12 + Math.random() * .25, q.z + (Math.random() - .5) * .25], i * 3); } const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(P, 3)); const m = new THREE.PointsMaterial({ color: 0xa8f2f6, size: .05, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }); const pts = new THREE.Points(g, m); pts.visible = false; scene.add(pts); return { pts, m, c }; })();
 // 世界の色（札ごと）
 const TINT = { none: [0x31483f, 0xd2e4ea, 2.3], uv: [0x0b0618, 0xc6a8f0, 1.7], bat: [0x010309, 0x6f86b0, .8], soil: [0x060504, 0xc9a77a, 1.2], road: [0x0d0904, 0xe8c48a, 1.3], yori: [0x03080e, 0xa8f2f6, 1.6] };

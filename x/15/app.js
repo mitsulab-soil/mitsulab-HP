@@ -1,4 +1,4 @@
-/* 音と触覚の Qualium　© mitsulab. All rights reserved.
+/* 音と触覚の Qualiaverse　© mitsulab. All rights reserved.
    画面を見なくても使える。音は押したときだけ鳴る。止めるはいつも一番上。 */
 (() => {
 const $ = id => document.getElementById(id);

@@ -842,7 +842,7 @@ function renderAoiWindow() {
 // 碧が立つ向き（ひとのとき）：画面の幅の割合で決める（2026-10-14：560px・320px の幅では右の端の操作ボタンの下に隠れていた）。PC は右寄り、縦長はまん中寄り
 function aoiSideAng(hf) { const asp = innerWidth / innerHeight, ndc = asp >= 1.2 ? .44 : asp >= .8 ? .36 : .3; /* 2026-10-27 PC は右の操作ボタンから少し離す */ return Math.atan(ndc * Math.tan(hf / 2)); }
 // 2026-10-25 碧の自然さ（採点「話していないあいだは棒立ち」）：黙って立っているとき、5〜9 秒に一度、近くの草や木の根もとへ目と顔を 1.5〜2.5 秒向けて、また見る人へ戻す
-//   2026-10-26 本人「Qualium 以外には、碧だけで、かさねっこは入れないでください」→ かさねっこを外し、目を向ける先は森の足もとにした
+//   2026-10-26 本人「Qualiaverse 以外には、碧だけで、かさねっこは入れないでください」→ かさねっこを外し、目を向ける先は森の足もとにした
 const GL = { t: 4, on: false, until: 0, v: new THREE.Vector3() };
 function aoiGlance(dt) {
   const quiet = !SP.playing && !SP.resolve && !me.path && !keys.size && A.sp < .15;
