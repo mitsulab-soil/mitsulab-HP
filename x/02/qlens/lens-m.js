@@ -162,10 +162,10 @@
   /* 2026-12-02 小さな地図は角の一押しでたたむ／ひらく（たたむと景色だけ） */
   var mapMin = false, mapBtn = null, mapSeen = 0;
   function mapToggle(x0, y0, sz) {
-    if (!mapBtn) { mapBtn = document.createElement('button'); mapBtn.type = 'button'; mapBtn.style.cssText = 'position:fixed;z-index:30;width:44px;height:44px;border:1px solid rgba(236,246,244,.45);border-radius:22px;background:none;color:#eef5f2;font:600 18px/1 serif;text-shadow:0 1px 3px #000;cursor:pointer';
+    if (!mapBtn) { mapBtn = document.createElement('button'); mapBtn.type = 'button'; mapBtn.style.cssText = 'position:fixed;z-index:30;min-width:44px;height:44px;padding:0 12px;border:1px solid rgba(236,246,244,.45);border-radius:22px;background:none;color:#eef5f2;font:600 13px/1 "Shippori Mincho",serif;text-shadow:0 1px 3px #000;cursor:pointer';
       mapBtn.onclick = function () { mapMin = !mapMin; }; document.body.appendChild(mapBtn);
       (function watch() { if (!mapBtn) return; if (performance.now() - mapSeen > 300) { mapBtn.remove(); mapBtn = null; return; } requestAnimationFrame(watch); })(); }
-    mapSeen = performance.now(); mapBtn.textContent = mapMin ? '▣' : '−'; mapBtn.setAttribute('aria-label', mapMin ? '地図をひらく' : '地図をたたむ');
+    mapSeen = performance.now(); mapBtn.textContent = mapMin ? '地図をひらく' : 'たたむ'; mapBtn.setAttribute('aria-label', mapMin ? '地図をひらく' : '地図をたたむ');
     mapBtn.style.left = (mapMin ? x0 : x0 + sz + 6) + 'px'; mapBtn.style.top = y0 + 'px';
   }
   function mini(c, W, H, S, grid) {
