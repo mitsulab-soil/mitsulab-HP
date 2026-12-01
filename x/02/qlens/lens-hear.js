@@ -66,7 +66,7 @@
         p.hits.forEach(function (h) {
           var tb = t - h.d / V; if (tb < 0) return;
           var back = V * tb, dirB = Math.atan2(s.x - h.c.x, s.z - h.c.z);
-          if (back < h.d) { x2.lineWidth = 3; x2.strokeStyle = 'rgba(255,226,168,' + (1 * (1 - back / h.d * .7)).toFixed(3) + ')'; arc(h.c.x, h.c.z, p.gy + .3, h.c.r + back, dirB - .35, dirB + .35, 10); }
+          if (back < h.d) { x2.lineWidth = 2; x2.strokeStyle = 'rgba(255,226,168,' + (.6 * (1 - back / h.d * .7)).toFixed(3) + ')'; arc(h.c.x, h.c.z, p.gy + .3, h.c.r + back, dirB - .35, dirB + .35, 10); }
           else if (!h.done) { h.done = true; LB.push({ t0: now, x: h.c.x, y: h.y, z: h.c.z, d: h.d }); }
         });
       });
@@ -92,8 +92,8 @@
         if (cam) { cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:7'; document.body.appendChild(cv); x2 = cv.getContext('2d'); }
         ac = new A(); out = ac.createGain(); out.gain.value = 1; out.connect(ac.destination); ac.resume && ac.resume();
         on = true; loop();
-        c.say && c.say('コウモリの声を、時間 10 倍・高さ 1/10 にした模式。返るまでの時間で距離がわかる。');
-        tq = setTimeout(function () { if (on && c.say) c.say('耳をすませて：いちばん近い幹は、どちらの向きから返ってきましたか。外では、手を叩いた音の返りで壁の近さを聴いてみて。'); }, 7500);
+        c.say && c.say('コウモリの声を時間 10 倍・高さ 1/10 にした模式。');
+        tq = setTimeout(function () { if (on && c.say) c.say('外で手を叩き、返る音で壁の近さを聴いてみて。'); }, 7500);
       },
       dispose: function () { if (cancel) cancel(); on = false; clearTimeout(tq); clearTimeout(tm); cancelAnimationFrame(raf); raf = 0; if (cv) cv.remove(); cv = null; if (ac) { try { ac.close(); } catch (e) { } } }
     };
