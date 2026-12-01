@@ -13,9 +13,15 @@
       { id: 'touch', lens: 'touch-forest', ja: '手ざわり', d: '森の物の手ざわりを指で受けとる。樹皮・苔・石・土・葉を押すと面に寄り、なぞると振動と音が返る。根拠：森の材質の写真の凹凸（模式）。' },
       { id: 'magnet', lens: 'magnet-field', ja: '地磁気', d: '感じない地磁気を景色に重ねる。見ている向きに磁北と線が出る。体ごと向きを変えて確かめる。根拠：国土地理院の磁気図（西へ約 7.5°）。' },
       { id: 'time', lens: 'time-forest', ja: '時間感覚', d: '生き物ごとの 1 秒の刻み方で森を見る。ハエの目では葉や虫の動きがゆっくりに、オサガメの目では速く流れる。根拠：ちらつきが一続きに見えはじめる速さ（CFF）の論文（模式）。' } ] },   // museum は世界の地図（x/58）の場所へ（2026-11-27 本人）
-    { title: '世界を切り分け直す', items: [
-      { id: 'meaning', lens: 'm-frame', ja: '切り分け直す', d: '六つの切り分け方を一つの道具で。色と方位・地図・土木の目・季語・暦・立場の目を、左上の札で切りかえる。根拠：色名の研究・道路構造令・国立天文台の暦ほか（≡ に出典）。' },
-      { id: 'language', lens: 'language', ja: 'ことば', d: '言語ごとの名前の切り分け方で景色を見直す。青と緑、明るい青と濃い青、蝶と蛾。札で言語を切りかえると、同じ名前の物が同じ色の輪郭でまとまる。根拠：辞書（大辞泉・Larousse）と論文（PNAS 2007）。' } ] }
+    /* 2026-12-02 本人「意味付けの道具も分類して」：M を分類ごとに一つずつ帯に並べる（押せばすぐその切り分け方に。二段の選択にしない）。物語・アートに当たる道具はまだ無いので空けておく */
+    { title: '意味付け', items: [
+      { id: 'carve', c: '言語', lens: 'm-frame', sub: 'carve', ja: '色の名', a: '色の境目が、言葉の区切り方で引き直されました。', d: '色の名の区切り方を言語ごとに切りかえる。同じ景色が、別の色の境目で塗り分けられる。根拠：色名の研究。' },
+      { id: 'language', c: '言語', lens: 'language', ja: 'ことば', a: '同じ名前で呼ぶものが、同じ色の輪郭でまとまりました。', d: '言語ごとの名前の切り分け方で景色を見直す。青と緑、蝶と蛾。同じ名前の物が同じ色の輪郭でまとまる。根拠：辞書（大辞泉・Larousse）と論文（PNAS 2007）。' },
+      { id: 'oldmap', c: '歴史', lens: 'm-frame', sub: 'oldmap', ja: '昔の地図', a: '足もとを、昔の空中写真と土地の高さで見ています。', d: 'いまの地図を、昔の空中写真と土地の高さに切りかえる。道の下に消えた川や谷の形が見えてくる。根拠：国土地理院の空中写真。' },
+      { id: 'koyomi', c: '歴史', lens: 'm-frame', sub: 'koyomi', ja: '暦', a: '今日が、二十四節気と七十二候の一日として見えています。', d: '太陽の位置から、いまの二十四節気・七十二候と太陽の高さを景色に重ねる。根拠：国立天文台の暦。' },
+      { id: 'kigo', c: '文化', lens: 'm-frame', sub: 'kigo', ja: '季語', a: '季節の言葉を枠にしました。目を向ける先が変わります。', d: '季語を枠にして景色を切りとる。いまの季節の言葉を選ぶと、何に目を向けるかが変わる。根拠：歳時記。' },
+      { id: 'civil', c: 'エンジニアリング', lens: 'm-frame', sub: 'civil', ja: 'つくる人の目', a: '線・傾き・水の流れる向きが浮かびました。', d: '道や庭をつくる人の目に切りかえる。線・傾き・水の流れる向きが浮かび、景色が「つくられたもの」として読める。根拠：道路構造令ほか。' },
+      { id: 'role', c: '視点', lens: 'm-frame', sub: 'role', ja: '見る人', a: '見る人を切りかえました。目が向く所が変わります。', d: '見る人を切りかえる。植木職人・鳥の研究者・子どもで、同じ景色の中の目が向く所が変わる。' } ] }
   ];
   var ALL = []; GROUPS.forEach(function (G) { G.items.forEach(function (it) { ALL.push(it); }); });
   var O, cur = null, box, badge, THREE = null, loader = null, models = {}, rr = null, live = null;
@@ -44,6 +50,7 @@
     '@media (max-width:767px){.qs-pv canvas{width:92px!important;height:92px!important;flex:0 0 92px!important;margin:-36px -14px -10px -14px!important}.qs .qs-pv p{font-size:12px!important;line-height:1.55!important}}' +
     '.qt-badge{position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 30px);z-index:25;display:flex;align-items:center;gap:8px;padding:4px 6px 4px 4px;border:1px solid rgba(170,226,236,.35);border-radius:28px;background:none;color:#e9f6f5;text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,8,12,.8);font-family:"Shippori Mincho",serif;opacity:0;transition:opacity .35s;pointer-events:none;cursor:pointer}' +
     '.qt-badge.on{opacity:1;pointer-events:auto}.qt-badge canvas{width:64px;height:64px;margin:-6px -2px -6px -4px}.qt-badge b{font:600 15px/1 "Cormorant Garamond","Shippori Mincho",serif;letter-spacing:.04em}.qt-badge small{display:block;font-size:10px;opacity:.7;margin-top:2px}' +
+    '.qfr,.qfr-l{display:none!important}.qs-say{margin:0 auto 6px;padding:0 16px;max-width:600px;box-sizing:border-box;text-align:center;font:500 13px/1.5 "Shippori Mincho",serif;color:#ffe2a8;text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 12px rgba(0,10,14,.9);opacity:0;transition:opacity .15s;pointer-events:none}.qs-say.on{opacity:1}.qs-sep.sub{background:rgba(243,214,150,.35)}.qs-sep.sub s{opacity:.75;font-size:10px}' +
     '.qt-badge button{width:44px;height:44px;border:0;border-radius:22px;background:transparent;color:inherit;font-size:16px;cursor:pointer}';
 
   /* ── 3D の姿 ── */
@@ -97,7 +104,7 @@
   function showBadge(it) {
     cancelAnimationFrame(live); badge.classList.toggle('on', !!it);
     /* 左上の名前を選んだ道具に合わせる（2026-12-01：time のときは Qualia/time） */
-    var nm = 'Qualia/' + (it ? (it.id === 'meaning' ? 'meaning' : it.id) : 'sight'); document.querySelectorAll('.dream-title').forEach(function (e) { e.textContent = nm; }); document.title = nm;
+    var nm = 'Qualia/' + (it ? (it.sub ? 'meaning' : it.id) : 'sight'); document.querySelectorAll('.dream-title').forEach(function (e) { e.textContent = nm; }); document.title = nm;
     if (!it) return;
     badge.querySelector('b').firstChild.nodeValue = it.id; badge.querySelector('small').textContent = '';
     var cv = badge.querySelector('canvas'), t0 = performance.now(), last = 0;
@@ -119,7 +126,7 @@
     seps.forEach(function (m) { m.el.style.left = 'calc(50% + ' + ((m.at - pos) * G) + 'px)'; m.el.style.opacity = Math.abs(m.at - pos) < 3.5 ? 1 : 0; });
     var it = ALL[((Math.round(pos) % n) + n) % n];
     dial.classList.toggle('has', !!cur); dial.classList.toggle('rest', !!cur && cur === it); if (cur === it) requestAnimationFrame(measure);
-    if (pv.dataset.id !== it.id) { pv.dataset.id = it.id; pv.querySelector('em').textContent = it.g + (cur === it ? '　·　使用中' : '　·　押して決める'); pv.querySelector('b').textContent = it.id; /* 名前は道具の名前だけ（2026-11-28 本人） */ pv.querySelector('p').textContent = it.d; spinPv(it); }
+    if (pv.dataset.id !== it.id) { pv.dataset.id = it.id; pv.querySelector('em').textContent = (it.c ? 'M ' + it.c : 'P ' + it.g) + '　·　' + it.ja + (cur === it ? '　·　使用中' : ''); pv.querySelector('b').textContent = it.id; /* 名前は道具の名前だけ（2026-11-28 本人） */ pv.querySelector('p').textContent = it.d; spinPv(it); }
   }
   function spinPv(it) {
     cancelAnimationFrame(pvSpin); var cv = pv.querySelector('canvas'), t0 = performance.now(), last = 0;
@@ -142,10 +149,11 @@
     bar = document.createElement('div'); bar.className = 'qs-bar'; bar.tabIndex = 0; bar.setAttribute('aria-label', '道具の帯：左右に送って選ぶ'); dial.appendChild(bar);
     var prevG = null;
     ALL.forEach(function (it, i) {
-      if (prevG && prevG !== it.g) { var m = document.createElement('i'); m.className = 'qs-sep'; m.innerHTML = '<b title="感覚をひらく">P 感覚</b><s title="世界を切り分け直す">M 意味</s>'; bar.appendChild(m); seps.push({ el: m, at: i - .5 }); }
-      prevG = it.g;
+      var gk = it.g;
+      if (prevG && prevG !== gk) { var m = document.createElement('i'); m.className = 'qs-sep'; m.innerHTML = '<b>P 知覚</b><s>M 意味付け</s>'; bar.appendChild(m); seps.push({ el: m, at: i - .5 }); }
+      prevG = gk;
       var b = document.createElement('button'); b.type = 'button'; b.className = 'qs-n'; b.textContent = it.id; b.setAttribute('aria-label', it.id);
-      b.onclick = function () { if (moved) return; if (Math.round(pos) === i) pick(it); else go(i); };   // 決めても帯は閉じない（2026-11-28 本人「出したままに」）
+      b.onclick = function () { if (moved) return; if (Math.round(pos) === i) pick(cur === it ? null : it); else go(i); };   // 2026-12-02 使用中をもう一度押すと元に戻る   // 決めても帯は閉じない（2026-11-28 本人「出したままに」）
       its.push(b); bar.appendChild(b);
     });
     var dot = document.createElement('i'); dot.className = 'qs-dot'; bar.appendChild(dot);
@@ -168,9 +176,13 @@
   }
   function pick(it) {
     if (pv) { pv.dataset.id = ''; if (it) { target = pos = ALL.indexOf(it); } setTimeout(function () { if (dial && !dial.hidden) { layout(); measure(); } }, 0); }
+    if (it && it.sub) g.__qframeSub = it.sub;
     cur = it; QLens.use(it ? it.lens : 'none', O.ctx()).catch(function (e) { console.warn('qtools', e); });
-    showBadge(it);
+    showBadge(it); aoiSay(it);
   }
+  /* 2026-12-02 押したら、何が変わったかを碧が一言（帯の上の札に 3 秒） */
+  var sayT = 0;
+  function aoiSay(it) { if (!dial) return; var el = dial.querySelector('.qs-say'); if (!el) { el = document.createElement('p'); el.className = 'qs-say'; el.setAttribute('aria-live', 'polite'); dial.insertBefore(el, bar); } clearTimeout(sayT); el.textContent = it ? (it.c ? it.c + '・' : '') + it.ja + ' ── ' + (it.a || 'に切りかえました。') : '元の景色に戻りました。'; el.classList.add('on'); sayT = setTimeout(function () { el.classList.remove('on'); }, 4500); }
   function closeDrawer() { var m = document.querySelector(O.menu); if (m && m.getAttribute('aria-expanded') === 'true') m.click(); }
 
   function mount(o) {
@@ -190,12 +202,12 @@
     document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest(o.menu)) { put(); setTimeout(put, 0); setTimeout(put, 120); } }, true);
     /* ?lens=sight など：その道具を選んだ状態で始める */
     var q = (new URLSearchParams(location.search)).get('lens') || '';
-    var M6q = q.replace(/^m-/, ''); if (['carve','oldmap','civil','kigo','koyomi','role'].indexOf(M6q) >= 0) { g.__qframeSub = M6q; q = 'meaning'; } if (q === 'frame' || q === 'm-frame') q = 'meaning';
-    var it = ALL.filter(function (x) { return x.id === q || x.lens === q || 'm-' + x.id === q || (q === 'touch-ground' && x.id === 'touch'); })[0];
+    q = q.replace(/^m-(carve|oldmap|civil|kigo|koyomi|role)$/, '$1'); if (q === 'frame' || q === 'm-frame' || q === 'meaning') q = 'carve';
+    var it = ALL.filter(function (x) { return x.id === q || (x.lens === q && !x.sub) || 'm-' + x.id === q || (q === 'touch-ground' && x.id === 'touch'); })[0];
     /* 2026-11-30 起動 2 秒：?lens= の道具の部品は、森が組み上がるのを待たずに先に読みはじめる（森と並べて読む） */
-    if (it) { try { QLens.preload(it.lens).catch(function () { }); } catch (e) { }
+    if (it && it.sub) g.__qframeSub = it.sub; if (it) { try { QLens.preload(it.lens).catch(function () { }); } catch (e) { }
       if (it.lens === 'm-frame') ['m/mcam.js?v=3', 'm/' + (g.__qframeSub || 'carve') + '.js?v=4'].forEach(function (p) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = new URL(o.base + p, document.baseURI).href; document.head.appendChild(l); }); }
     var n = 0; (function w() { var u = g.__um; if (!u || !u.renderer || !u.camera || !g.__muBoot) { if (n++ < 1300) setTimeout(w, 30); return; } if (it) pick(it); openDial(false); if (innerWidth < 768 && u.me && u.me.pitch > -.2) u.me.pitch = -.24; })();   /* スマホは目線を少し下げ、碧が帯と札の上に見えるように */   // 帯は出したまま（2026-11-28 本人）
   }
-  g.QTools = { mount: mount, groups: GROUPS, open: function () { openDial(true); }, close: function () { closeDial(); }, pick: function (id) { var M6 = ['carve','oldmap','civil','kigo','koyomi','role']; if (M6.indexOf(id) >= 0) { g.__qframeSub = id; id = 'meaning'; } if (id === 'frame') id = 'meaning'; pick(ALL.filter(function (x) { return x.id === id; })[0] || null); }, current: function () { return cur && cur.id; } };
+  g.QTools = { mount: mount, groups: GROUPS, open: function () { openDial(true); }, close: function () { closeDial(); }, pick: function (id) { if (id === 'frame' || id === 'meaning' || id === 'm-frame') id = 'carve'; pick(ALL.filter(function (x) { return x.id === id; })[0] || null); }, current: function () { return cur && cur.id; } };
 })(window);
