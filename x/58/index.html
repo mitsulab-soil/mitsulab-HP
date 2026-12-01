@@ -174,7 +174,7 @@ function H00(x,z,rt){let h=1.6+fbm(x/14+3,z/14)*3.4+ridgeH(x,z)+5.5*Math.exp(-((
  const u=LU(x,z),cs=.86+rk*.06,cw=.2-rk*.13;if(u>cs){const k=Math.min(1,(u-cs)/cw),q=k*k*(3-2*k);h=h*(1-q)+(SEA-.5-Math.min(9,Math.max(0,u-1.0)*28))*q}
  {const cd=chD(x,z);if(false){const k=Math.max(0,Math.min(1,(6.5-cd)/3.5)),q=k*k*(3-2*k);h=Math.min(h,h*(1-q)+(SEA-2.4)*q)}}
  return h}
-H=H0;const S=new THREE.Scene();S.background=new THREE.Color().setRGB(.62,.72,.80,THREE.LinearSRGBColorSpace);S.fog=new THREE.Fog(0x9fb3b5,150,330);/* r38：初めの霧を白にしない（真っ白な島に見えた） */S.fog.color.setRGB(.70,.76,.80,THREE.LinearSRGBColorSpace);
+H=H0;const S=new THREE.Scene();S.background=new THREE.Color(0x5d7b80).setRGB(.62,.72,.80,THREE.LinearSRGBColorSpace);S.fog=new THREE.Fog(0x9fb3b5,150,330);/* r38：初めの霧を白にしない（真っ白な島に見えた） */S.fog.color.setRGB(.70,.76,.80,THREE.LinearSRGBColorSpace);
 const narrow=()=>innerWidth/innerHeight<.8;
 const R=new THREE.WebGLRenderer({canvas:$("c"),antialias:true,powerPreference:"high-performance"});
 const MOB=innerWidth<768||matchMedia("(pointer:coarse)").matches;R.setPixelRatio(Math.min(MOB?1.25:2,devicePixelRatio||1));R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.9;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;
@@ -607,7 +607,7 @@ function loop(){requestAnimationFrame(loop);acc+=clk.getDelta();if(MOB&&acc<1/30
 /* 質感の差しかえ（pbr_look・pbr_real）を、組み立てがすむまで前の材質のまま見せる */
 /* 2026-11-30 起動 2 秒：写実の森と町（yume）がそろうまでは、仮の島を朝の霞の中に隠し、そろったら 0.9 秒で霞を晴らす */
 function afterVis(f,ms){let d=0;const go=()=>{if(d)return;d=1;setTimeout(f,ms)};if(window.__yume&&window.__yume.visible)go();else{addEventListener("yume-visible",go,{once:true});setTimeout(go,9000)}}
-let VE=1,VEgo=0;addEventListener("yume-visible",()=>{VEgo=1});setTimeout(()=>{VEgo=1},150);/* r38：白い霞は最初の 0.5 秒だけ */
+let VE=0,VEgo=1;/* r38：白い霞で島を隠さない（本人「真っ白な島」） */addEventListener("yume-visible",()=>{VEgo=1});setTimeout(()=>{VEgo=1},150);/* r38：白い霞は最初の 0.5 秒だけ */
 let VB0=null,VBO=null;function veil(dt,d){const bc=S.background&&S.background.isColor;if(bc&&S.background!==VBO){VBO=S.background;VB0=S.background.clone()}if(VEgo&&VE>0){VE=Math.max(0,VE-dt/.4);if(VE<=0&&bc)S.background.copy(VB0)}if(VE<=0)return;const k=VE*VE*(3-2*VE);S.fog.near+=(d*.3-S.fog.near)*k;S.fog.far+=(d*1.14+2-S.fog.far)*k;if(bc)S.background.copy(VB0).lerp(S.fog.color,k*.6)}
 async function pbrWarm(run){const pre=new Map();S.traverse(o=>{if(!o.material||Array.isArray(o.material))return;pre.set(o,[o.material,o.material.version])});const keep=new Map();for(const k of ['plaster','white','wood','trunk','stone','stoneD','sand','tile']){const m=MAT[k];if(m&&m.isMaterial){const c=m.clone();c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;keep.set(m,[c,m.version])}}S.traverse(o=>{if(o.isMesh&&o.userData.road&&o.material&&!keep.has(o.material)){const m=o.material,c=m.clone();c.onBeforeCompile=m.onBeforeCompile;keep.set(m,[c,m.version])}});
  await run();const pairs=[];S.traverse(o=>{const p=pre.get(o);if(!p)return;const [m0,v0]=p,m=o.material;if(m!==m0){pairs.push([o,m]);o.material=m0}else{const k=keep.get(m);if(k&&m.version!==k[1]){pairs.push([o,m]);o.material=k[0]}}});const tx=new Set();pairs.forEach(([o,m])=>{for(const k in m)if(m[k]&&m[k].isTexture)tx.add(m[k])});pairs.forEach(([o,m])=>{m.userData.warmTex=[...tx]});await warmSwap(pairs)}
