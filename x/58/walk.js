@@ -140,15 +140,15 @@ const CHN = ["序", "一", "二", "三", "四", "五", "終"], PORT = "夢島港
 const QS = [
   { id: "wake", at: "beach", title: "浜で目を覚ます", n: "目覚め", pts: [[-4, 27.5, "足もとの砂。波が寄せるたびに、粒が少し動く。"]], aoi: "ここは夢島。手でふれられる島です。まず、足もとの砂の音を聞いてみて。", look: "いま、あなたの足もとには何がありますか。", mat: 0xffe3b0 },
   { id: "uv", at: "forest", title: "森で、見えない色を三つ", n: "見えない色",
-    pts: [[-39, -6.5, "白い花の真ん中に、ミツバチには見える模様が浮かぶ。蜜のありかを示す模様（紫外の模式）。"], [-22.8, 6.6, "ミツバチの目は、紫外・青・緑の三つの色で世界を受けとる。人の三つとは並びがずれている（模式）。"], [-28.5, 4.2, "赤い実は、ミツバチには見分けにくい。赤を受けとる受容体がないため（模式）。"]],
+    pts: [[-32, -5, "白い花の真ん中に、ミツバチには見える模様が浮かぶ。蜜のありかを示す模様（紫外の模式）。"], [-30, -1, "ミツバチの目は、紫外・青・緑の三つの色で世界を受けとる。人の三つとは並びがずれている（模式）。"], [-28.5, 4.2, "赤い実は、ミツバチには見分けにくい。赤を受けとる受容体がないため（模式）。"]],
     look: "画面を下ろして。いちばん近い花は、何色に見えますか。", aoi: "同じ花でも、ミツバチには模様が見える。三つ、探してみましょう。", cargo: "見えない色", mat: 0xb69cff },
   { id: "story", at: "town", title: "町で、物語を三つ", n: "物語",
-    pts: [[-13, 11, "通りや坂の名は、昔そこにあった川や地形の名を残していることがある。"], [1, 13, "季語の「小春」は、冬のはじめの暖かな日のこと。冬の言葉なのに、春の字が入る。"], [-1, -1, "七十二候は、およそ五日ごとに名が替わる。一年を七十二の景色で数える暦。"]],
+    pts: [[-13, 11, "通りや坂の名は、昔そこにあった川や地形の名を残していることがある。"], [-4.2, 12.6, "季語の「小春」は、冬のはじめの暖かな日のこと。冬の言葉なのに、春の字が入る。"], [-1, -1, "七十二候は、およそ五日ごとに名が替わる。一年を七十二の景色で数える暦。"]],
     look: "いま見えている道に、昔の名前はあると思いますか。", aoi: "名前を知ると、同じ道が違って見えます。町の人の言葉を集めて。", cargo: "町の物語", mat: 0xffd08a },
   { id: "eyes", at: "hall", title: "館で、生き物の目をひとつ借りる", n: "借りた目", aoi: "三つの館は、生き物の見方の入口。どれか一つ、借りてみて。", look: "目を上げて。いま一番速く動いているものは何ですか。", cargo: "借りた目" },
   { id: "port", at: "port", title: PORT + " で、積み荷の地図を見る", n: "港", aoi: "夢島港へ案内します。桟橋の先に、積み荷の地図と灯台があります。", look: "画面から目を上げて。波の音は、どこから聞こえますか。" },
   { id: "mem", at: "hall", title: "Qualium 研究所で、町の記憶を三つ", n: "町の記憶",
-    pts: [[-3.6, -14.6, "大宮の記録：氷川参道は、ケヤキを中心とした約 2 km の並木道。"], [-2.4, -18.4, "川越の記録：一番街には、蔵造りの町並みと時の鐘が残る。"], [-4.4, -12.4, "渋谷の記録：渋谷は台地にはさまれた谷。渋谷川の上流は暗渠になっている。"]],
+    pts: [[-3.6, -14.6, "大宮の記録：氷川参道は、ケヤキを中心とした約 2 km の並木道。"], [-2.4, -18.4, "川越の記録：一番街には、蔵造りの町並みと時の鐘が残る。"], [-2.4, -11.8, "渋谷の記録：渋谷は台地にはさまれた谷。渋谷川の上流は暗渠になっている。"]],
     look: "記録に残らないものを、一つ思い浮かべて。音、におい、温度。", aoi: "館の広場の西、Qualium 研究所へ。2 階が記録室、わたしが生まれた所です。床下には古い記録の箱がある。荷が届くと、記録に色が戻ります。", mat: 0x8fe8ff },
   { id: "real", title: "実際の町で、確かめる", n: "", aoi: "夢島港へ戻りましょう。港から、ほんとうの町へ出られます。同じ道具を持って。", look: "明日、いつもの道で、何を探しますか。" }];
 let qs = { s: 0, f: {}, cargo: [], col: 0 }; try { qs = Object.assign(qs, JSON.parse(localStorage.getItem("qw-quest2") || "{}")) } catch (e) { }
@@ -275,7 +275,7 @@ function useTool(id) {
   if (W._exp0 == null) W._exp0 = R.toneMappingExposure; R.toneMappingExposure = W._exp0 * (id === "sight-bee" ? 1.0 : id === "sight-papilio" ? 1.3 : 1);
   const lensId = id === "record" ? "none" : id;
   if (lensId !== "none" || qlensP) qlens().then(() => /^time-/.test(lensId) && !window.QTime ? new Promise(ok => { const sc = document.createElement("script"); sc.src = new URL("lens-time.js?v=1", import.meta.url).href; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); }) : 0).then(() => QLens.use(lensId, { renderer: R, camera: cam, scene: S })).catch(e => console.warn("tool", id, e));
-  if (id === "sight-bee") { const fl = [[-39, -6.5], [-22.8, 6.6], [-28.5, 4.2]].map(([x, z]) => [x, z, Math.hypot(x - W.x, z - W.z)]).sort((a, b) => a[2] - b[2])[0]; aoiSay(`ミツバチの目の色の模式。紫外・青・緑で受けとる。いちばん近い見どころの花は、約 ${Math.round(fl[2])} m 先。白い花を探して。`, 8000); }
+  if (id === "sight-bee") { const fl = [[-32, -5], [-30, -1], [-28.5, 4.2]].map(([x, z]) => [x, z, Math.hypot(x - W.x, z - W.z)]).sort((a, b) => a[2] - b[2])[0]; aoiSay(`ミツバチの目の色の模式。紫外・青・緑で受けとる。いちばん近い見どころの花は、約 ${Math.round(fl[2])} m 先。白い花を探して。`, 8000); }
   if (id === "time-fly") aoiSay("ハエの目は、1 秒を人の約 3 倍こまかく刻む（模式）。まわりの動きが、ゆっくりに見える。歩いて、確かめて。", 7000);
   if (id === "time-turtle") aoiSay("オサガメの目は、1 秒を人の約 4 分の 1 に粗く刻む（模式）。動きが、とびとびに見える。歩いて、確かめて。", 7000);
   try { dispatchEvent(new CustomEvent("qw-tool", { detail: { id } })); } catch (e) { }
@@ -539,9 +539,9 @@ function tapGo(cx, cy) {
 }
 const ring = new THREE.Mesh(new THREE.RingGeometry(.35, .45, 32), new THREE.MeshBasicMaterial({ color: 0xffe9bd, transparent: true, opacity: .8, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.visible = false; S.add(ring); let ringT = 0;
 /* r38 本人：島の土地を全部は使わない＝歩けるのは道・町・施設のまわりと浜・港だけ。ほかは森・崖・岩場・湿地として遠くに見える */
-const REACH_C = [[-34, -2, 16], [-6, 6, 14.5], [-4, -19, 10.5], [-6, 31, 9], [9, 5, 6]];
+const REACH_C = [[-34, -2, 16], [-6, 6, 17], [2, 12, 7], [-4, -19, 12], [-6, 31, 9], [9, 4, 8]];
 const segDst = (x, z, a, b, c, d) => { const vx = c - a, vz = d - b, t = Math.max(0, Math.min(1, ((x - a) * vx + (z - b) * vz) / (vx * vx + vz * vz || 1))); return Math.hypot(x - a - vx * t, z - b - vz * t); };
-const REACH_S = () => { const L = [[-6, 28, -6, 14], [-1, 4, pierA.x, pierA.z], [6, 6, 9, 5]]; (window.__ROADS || []).forEach(r => { for (let i = 0; i + 1 < r.length; i++) L.push([r[i][0], r[i][1], r[i + 1][0], r[i + 1][1]]); }); return L; };
+const REACH_S = () => { const L = [[-6, 28, -6, 14], [-1, 4, pierA.x, pierA.z], [6, 6, 9, 5], [0, -12, 9, 3], [-3, -10, -2, 0]]; (window.__ROADS || []).forEach(r => { for (let i = 0; i + 1 < r.length; i++) L.push([r[i][0], r[i][1], r[i + 1][0], r[i + 1][1]]); }); return L; };
 let _rs = null; const inReach = (x, z) => REACH_C.some(([a, b, r]) => Math.hypot(x - a, z - b) < r) || (_rs || (_rs = REACH_S())).some(l => segDst(x, z, ...l) < 3.4);
 const walkable = (x, z) => onPier(x, z) || (HN(x, z) > SEA + .3 && inReach(x, z));
 const dry = (x, z) => walkable(x, z) && (onPier(x, z) || !Q.riverD || x > Q.sepX(z) || Q.riverD(x, z) > 1.5); /* 碧の足もと：川の中に立たない */

@@ -52,7 +52,7 @@ window.__yume = window.__yume || { keepClear: TOWN.KEEP, colliders: [], collider
 export async function buildYume(Q) {
   const { S, HN, SEA, MOB, cam, TERR } = Q;
   /* 着く場所（森）とその後ろのカメラの所には木を立てない＝手前の幹が画面をふさがない（2026-11-30） */
-  const SPC = [[-8, 31, 3.2], [-8, 35, 3.6], [-2, -13, 6], [2, -17, 4], [7, -15.5, 5.2], [-7.5, -15.5, 4.8], [-.5, -11, 5.5]], ok = (x, z, k) => Q.ok(x, z, k) && (k !== "tree" || SPC.every(([a, b, r]) => Math.hypot(x - a, z - b) > r));
+  const SPC = [[-4, 27.5, 2.5], [-32, -5, 2.5], [-30, -1, 2.5], [-28.5, 4.2, 2.5], [-13, 11, 2.5], [-4.2, 12.6, 2.5], [-1, -1, 2.5], [-3.6, -14.6, 2], [-2.4, -18.4, 2], [-2.4, -11.8, 2], [-8, 31, 3.2], [-8, 35, 3.6], [-2, -13, 6], [2, -17, 4], [7, -15.5, 5.2], [-7.5, -15.5, 4.8], [-.5, -11, 5.5]], ok = (x, z, k) => Q.ok(x, z, k) && (k !== "tree" || SPC.every(([a, b, r]) => Math.hypot(x - a, z - b) > r));
   const forest = new THREE.Group(); forest.name = "yume"; S.add(forest);
   const t0 = performance.now(); let tS = t0;
   const SB = /[?&]sb=(\d+)/.exec(location.search); const BUD = SB ? +SB[1] : (MOB ? 10 : 12); let nW = 0, wT = 0; const PH = {}; let pT = performance.now(); const mk = n => { const t = performance.now(); PH[n] = Math.round(t - pT); pT = t; }; window.__ysl = () => ({ nW, wT, PH });
@@ -79,11 +79,11 @@ export async function buildYume(Q) {
   const put = (x, z) => { placed.push([x, z]); const k = Math.floor(x / CS) + "," + Math.floor(z / CS); (cell.get(k) || cell.set(k, []).get(k)).push([x, z]); };
   const inForest = (x, z) => Math.hypot((x + 34) / 1.2, z + 2) < 20;
   /* 2026-11-30 夜：sight（x/02/forest.js）の森の込み具合に近づける＝森の中は約 2.6 m（スマホ 3.3 m）おき。奥は霞に消える */
-  const TP = TOWN.plan(Q), CO = [];
+  const TP = TOWN.plan(Q), CO = []; { const W0 = (x, z) => x < Q.sepX(z) + Q.DX / 2; TP.lots = TP.lots.filter(l => W0(l.x, l.z)); TP.trees = TP.trees.filter(([x, z]) => W0(x, z)); }   /* r38 本人：島は夢島一つ（東の家並み・街路樹は作らない） */
   window.__yume.colliders = CO; /* 2026-11-30：組みながら当たりを足す（スマホで組み上がる前に数えると 42 しかなかった） */
   const inLot = (x, z, pad) => TP.lots.some(l => Math.abs(l.x - x) < l.hx + pad && Math.abs(l.z - z) < l.hz + pad);
   /* 幻島の草と低木：家・記録の装置の場所（keepClear）・目印をよけ、浜より上だけ */
-  const rok = (x, z, pad) => x > Q.sepX(z) + Q.DX / 2 + 1 && HN(x, z) > SEA + 1 && !inLot(x, z, pad) && TOWN.keepD(x, z) > pad && TOWN.landD(x, z) > pad * .5 && TOWN.RR(x - Q.DX, z) < .5;
+  const rok = (x, z, pad) => false && x > Q.sepX(z) + Q.DX / 2 + 1 && HN(x, z) > SEA + 1 && !inLot(x, z, pad) && TOWN.keepD(x, z) > pad && TOWN.landD(x, z) > pad * .5 && TOWN.RR(x - Q.DX, z) < .5;
   /* ---- 町と館（夢島）・家並み（幻島）を、木より先に組む。できたらすぐ古い箱の家と館を隠す（2026-11-30 夕：箱の家が残って見えた） */
   mk('mat');
   GROUND.prefetchTerr(T58);
@@ -91,7 +91,7 @@ export async function buildYume(Q) {
   for (const o of window.__OLDH || []) o.visible = false;
   for (const c of TB.colliders) CO.push(c);
   /* r38 本人：立ち入れない所（道・町・施設のまわりの外）も、前の森と同じ木で森にする。歩ける所（walk.js の REACH と同じ円）は前のまま */
-  const RCH = [[-34, -2, 16], [-6, 6, 14.5], [-4, -19, 10.5], [-6, 31, 9], [9, 5, 6]], wild = (x, z) => !RCH.some(([a, b, r]) => Math.hypot(x - a, z - b) < r + 2) && (window.__ROADS || []).every(rd => rd.every(p => Math.hypot(p[0] - x, p[1] - z) > 6));
+  const RCH = [[-34, -2, 16], [-6, 6, 17], [2, 12, 7], [-4, -19, 12], [-6, 31, 9], [9, 4, 8]], wild = (x, z) => !RCH.some(([a, b, r]) => Math.hypot(x - a, z - b) < r + 2) && (window.__ROADS || []).every(rd => rd.every(p => Math.hypot(p[0] - x, p[1] - z) > 6));
   for (let i = 0; i < (MOB ? 20000 : 38000); i++) {
     const fo = R() < .6, x = fo ? -34 + rr(-25, 25) : rr(-60, 18), z = fo ? -2 + rr(-22, 22) : rr(-46, 46);
     if (!ok(x, z, "tree") || inLot(x, z, 2)) continue; const f = inForest(x, z), wd = !f && wild(x, z); if (!f && !wd && R() > .35) continue;
@@ -269,7 +269,7 @@ void main(){ float e = 1. - abs(vUv.x - .5) * 2.; vec2 p = vec2(vUv.x * 3., vUv.
      足もとの草・野草・小石・落ち葉（地図の高さでは描かない）は、そのあとで組む */
   window.__yume.visible = true; window.__yume.visMs = performance.now() - t0; dispatchEvent(new CustomEvent("yume-visible"));
   if (GM0) try {
-    gstat = await GROUND.scatter(Q, GM0, { group: forest, slice, T02, okL: (x, z) => x < Q.sepX(z) - 1.5 && ok(x, z, "grass") && !inLot(x, z, .3), okR: (x, z, p) => rok(x, z, p), okT: (x, z, p) => x > Q.sepX(z) + Q.DX / 2 + 1 && HN(x, z) > SEA + 1 && !inLot(x, z, p) && TOWN.keepD(x, z) > p && TOWN.RR(x - Q.DX, z) < .5 });
+    gstat = await GROUND.scatter(Q, GM0, { group: forest, slice, T02, okL: (x, z) => x < Q.sepX(z) - 1.5 && ok(x, z, "grass") && !inLot(x, z, .3), okR: (x, z, p) => rok(x, z, p), okT: (x, z, p) => false && x > Q.sepX(z) + Q.DX / 2 + 1 && HN(x, z) > SEA + 1 && !inLot(x, z, p) && TOWN.keepD(x, z) > p && TOWN.RR(x - Q.DX, z) < .5 });
   } catch (e) { console.error(e); }
   mk('scatter');
 

@@ -162,7 +162,7 @@ function H0_(x,z){return coastF(H00(x,z),x<sepX(z)?LUa(x,z):LUb(x,z))}
 /* 2026-12-01 本人「島を一つに」＝夢島と記録の地区を、ゆるく曲がる陸の道（砂州と草地）でつなぐ。直線にしない */
 const ISTH=(()=>{const P=[],a=[-1,9],c=[22,21],b=[44,7];for(let i=0;i<=40;i++){const t=i/40,u=1-t;P.push([u*u*a[0]+2*t*u*c[0]+t*t*b[0]+Math.sin(t*9.4)*1.1,u*u*a[1]+2*t*u*c[1]+t*t*b[1]+Math.sin(t*6.1+1)*1.3])}return P})();
 function isth(x,z){if(x<-4||x>50||z<-4||z>32)return -9;let d=1e9;for(let i=0;i<40;i++){const p=ISTH[i],q=ISTH[i+1];d=Math.min(d,segD(x,z,p[0],p[1],q[0],q[1])[0])}const w=9+(fbm(x/6+3,z/6+9)-.5)*3,/* r37 P1：陸の道を太くして一つの島に */k=Math.max(0,Math.min(1,(d-w)/4)),q=k*k*(3-2*k);return(SEA+1.25+fbm(x/3.5+1,z/3.5+4)*.7)*(1-q)+(SEA-1.2)*q}
-function HN_(x,z){return Math.max(coastF(H00(x,z),LUa(x,z)),coastF(H00(x-DX,z,1),LUb(x-DX,z)))}/* r38 本人：二つの島はつながない（a6ebb88 の形に戻す） */
+function HN_(x,z){return coastF(H00(x,z),LUa(x,z))}/* r38 本人：二つの島はつながない（a6ebb88 の形に戻す） */
 const H0=H0_,HN=HN_;
 let H;
 function H00(x,z,rt){let h=1.6+fbm(x/14+3,z/14)*3.4+ridgeH(x,z)+5.5*Math.exp(-((x+21)**2+(z+21)**2)/80)+3.6*Math.exp(-((x-22)**2+(z+33)**2)/55)+2.2*Math.exp(-((x+44)**2+(z-14)**2)/40);
@@ -511,7 +511,7 @@ V.addEventListener("pointerleave",()=>{hov=null;LB.forEach(q=>q.el.classList.rem
 
 /* ---- 札（場所の名・アプリの名） */
 const pins=$("pins");
-LB.forEach(p=>{const b=document.createElement("button");b.type="button";b.className="pin"+(p.far?" far":"");b.innerHTML="<b>"+p.n+"</b>";b.addEventListener("click",ev=>{ev.stopPropagation();/* 2026-11-30 本人：場所の名を押すと、その場所に入る */if(p.far){open(p);return}if(p.grp){openS(p);return}window.__selSpot=p.id;if(window.__walkSpawn&&window.__walkSpawn[p.id]){card.classList.remove("show");window.__walkEnter(p.id);return}if(p.u){go(p);return}openInfo(p)});b.addEventListener("pointerenter",()=>{hov=p.far?null:p});b.addEventListener("pointerleave",()=>{hov=null});p.el=b;if(p.grp)b.style.pointerEvents="none";if(["omiya","kawagoe","shibuya"].includes(p.id))b.classList.add("gone");/* r37 P1：東の古い「写し」の札は出さない（町へは夢島港から） */pins.appendChild(b)});
+LB.forEach(p=>{const b=document.createElement("button");b.type="button";b.className="pin"+(p.far?" far":"");b.innerHTML="<b>"+p.n+"</b>";b.addEventListener("click",ev=>{ev.stopPropagation();/* 2026-11-30 本人：場所の名を押すと、その場所に入る */if(p.far){open(p);return}if(p.grp){openS(p);return}window.__selSpot=p.id;if(window.__walkSpawn&&window.__walkSpawn[p.id]){card.classList.remove("show");window.__walkEnter(p.id);return}if(p.u){go(p);return}openInfo(p)});b.addEventListener("pointerenter",()=>{hov=p.far?null:p});b.addEventListener("pointerleave",()=>{hov=null});p.el=b;if(p.grp)b.style.pointerEvents="none";if(p.gone||["omiya","kawagoe","shibuya","real","daily"].includes(p.id))b.classList.add("gone");/* r37 P1：東の古い「写し」の札は出さない（町へは夢島港から） */pins.appendChild(b)});
 const APPS=[].map(([k,x,h,z])=>{const a=document.createElement("a");a.className="bld";a.href=T[k][1];a.target="_blank";a.rel="noopener";a.translate=false;a.setAttribute("aria-label",T[k][0]+" をひらく");a.innerHTML="<span>"+k+"</span>";a.addEventListener("click",()=>{got[k]=1;save();veils()});pins.appendChild(a);return{el:a,v:new THREE.Vector3(x,H(x,z)+h,z)}});
 PEDS.forEach(d=>{const a=document.createElement("a");a.className="bld tool";a.href=T[d.k][1];a.target="_blank";a.rel="noopener";a.translate=false;a.setAttribute("aria-label",T[d.k][0]+" をひらく");a.innerHTML="<span>"+d.k+"</span>";a.addEventListener("click",()=>{got[d.k]=1;save();veils()});pins.appendChild(a);APPS.push({el:a,v:new THREE.Vector3(d.x,d.y+1.9,d.z),tool:1})});
 const pv=new THREE.Vector3();
@@ -571,7 +571,7 @@ function aoiStep(dt0){if(!AM)return;const p=AM.pos;let wx=p.x*AS,wz=p.z*AS;aoiAc
   if(o.position.lengthSq()<1e-6&&o.geometry&&!o.isSprite){const P=o.geometry.attributes.position;let ch=0;for(let i=0;i<P.count;i++){const x=P.getX(i),z=P.getZ(i);if(right(x,z)){P.setX(i,x+DX);ch=1}}if(ch){P.needsUpdate=true;o.geometry.computeBoundingSphere();o.geometry.computeBoundingBox()}if(o.isLine&&o.computeLineDistances)o.computeLineDistances();return}
   if(o.isGroup&&o.position.lengthSq()<1e-6){o.children.forEach(c=>{if(c.geometry&&c.position.lengthSq()<1e-6){const P=c.geometry.attributes.position;for(let i=0;i<P.count;i++){if(right(P.getX(i),P.getZ(i)))P.setX(i,P.getX(i)+DX)}P.needsUpdate=true;c.geometry.computeBoundingSphere()}else if(right(c.position.x,c.position.z))c.position.x+=DX});return}
   if(right(o.position.x,o.position.z))o.position.x+=DX});
- SP.forEach(s=>{if(right(s.x,s.z)){s.x+=DX;s.top.x+=DX;s.gnd.x+=DX}});PL.forEach(p=>{if(right(p.x,p.z)){p.x+=DX;if(p.top)p.top.x+=DX}});
+ SP.forEach(s=>{if(right(s.x,s.z)){s.x+=DX;s.top.x+=DX;s.gnd.x+=DX;s.gone=1}});PL.forEach(p=>{if(!p.far&&right(p.x,p.z))p.gone=1});PL.forEach(p=>{if(right(p.x,p.z)){p.x+=DX;if(p.top)p.top.x+=DX}});
  // 航路（二つの島のあいだの広い海）
  const a=new THREE.Vector3(4,SEA+.4,-4),b=new THREE.Vector3(24+DX,SEA+.4,-6),pts=[];for(let i=0;i<=48;i++){const t=i/48;pts.push(new THREE.Vector3(a.x+(b.x-a.x)*t,SEA+.5+Math.sin(t*Math.PI)*3,a.z+(b.z-a.z)*t+Math.sin(t*Math.PI)*6))}const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineDashedMaterial({color:0xffe2a8,dashSize:.9,gapSize:.9,transparent:true,opacity:.8}));ln.computeLineDistances();
  // 島のまわりの薄い霧
@@ -622,6 +622,8 @@ R.compileAsync(S,cam).catch(()=>{}).then(()=>loop());{const e2=$("isle2");e2.inn
 </script>
 <script type="module" src="walk.js?v=45"></script>
 <!-- r38 本人：研究所は夢島の中（yume/town.js）。東の地区（utsutsu.js）は読まない -->
+<script type="module">/* r38 本人：島は夢島一つ。東（もとの右の島）にあった形は、海の面と地面を残して切りとる（x が 27 m より東は描かない） */
+const P=new (await import("three")).Plane(new (await import("three")).Vector3(-1,0,0),27);let n=0;const tick=()=>{const Q=window.__qw;if(!Q){setTimeout(tick,300);return}Q.R.localClippingEnabled=true;Q.S.traverse(o=>{if(!o.material||o===Q.TERR||/water|sea/i.test(o.name||""))return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.isShaderMaterial&&!m.clipping)return;if(!m.clippingPlanes){m.clippingPlanes=[P];m.needsUpdate=true}})});if(++n<40)setTimeout(tick,1500)};tick();</script>
 <script type="module" src="mirror.js?v=5"></script>
 <script type="module" src="wobble.js?v=2"></script>
 </body>
