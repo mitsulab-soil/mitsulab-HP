@@ -160,10 +160,10 @@
   };
 
   function mini(c, W, H, S, grid) {
-    var p = me(), sz = Math.min(W - 32, H * .4, 300), x0 = W < 768 ? (W - sz) / 2 : 24, y0 = H * (W < 768 ? .12 : .14), k = sz / 70, cxm = x0 + sz / 2, cym = y0 + sz / 2;   // 70 m 四方
+    var p = me(), sz = W < 768 ? Math.min(W * .44, 172) : Math.min(H * .32, 240), x0 = W < 768 ? 16 : 24, y0 = W < 768 ? 104 : H * .14, k = sz / 70, cxm = x0 + sz / 2, cym = y0 + sz / 2;   // 70 m 四方
     function m2s(x, z) { return [cxm + (x - p.x) * k, cym + (z - p.z) * k]; }
     c.save(); c.beginPath(); c.rect(x0, y0, sz, sz); c.clip();
-    c.fillStyle = 'rgba(14,22,20,.82)'; c.fillRect(x0, y0, sz, sz);
+    c.fillStyle = 'rgba(14,22,20,.5)'; c.fillRect(x0, y0, sz, sz);
     c.strokeStyle = 'rgba(236,246,244,.12)'; c.lineWidth = 1;
     for (var g = -60; g <= 60; g += 10) { var a = m2s(Math.round(p.x / 10) * 10 + g, 0), b = m2s(0, Math.round(p.z / 10) * 10 + g); c.beginPath(); c.moveTo(a[0], y0); c.lineTo(a[0], y0 + sz); c.moveTo(x0, b[1]); c.lineTo(x0 + sz, b[1]); c.stroke(); }
     c.strokeStyle = 'rgba(143,200,230,.9)'; c.lineWidth = 3; c.beginPath(); RIVER.forEach(function (r, i) { var s = m2s(r[0], r[1]); i ? c.lineTo(s[0], s[1]) : c.moveTo(s[0], s[1]); }); c.stroke();
