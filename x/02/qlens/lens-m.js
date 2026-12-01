@@ -14,7 +14,7 @@
   var caps = {};
   function capture(tool) {
     if (caps[tool]) return caps[tool];
-    return caps[tool] = script('m/mcam.js?v=3').then(function () {
+    return caps[tool] = script('m/mcam.js?v=4').then(function () {
       return new Promise(function (ok, ng) {
         var M = window.MCam, start0 = M.start, got = null, f0 = window.fetch, dummy = null;
         M.start = function (c) { got = c; };
@@ -22,7 +22,7 @@
         M.say = function () { if (window.__qlensM && window.__qlensM.say) window.__qlensM.say(); };
         window.fetch = function (u, o) { if (typeof u === 'string' && /kit\/k72\.json$/.test(u)) u = abs('m/k72.json'); return f0.call(window, u, o); };
         if (!document.getElementById('sub')) { dummy = document.createElement('div'); dummy.id = 'sub'; dummy.hidden = true; document.body.appendChild(dummy); }
-        var s = document.createElement('script'); s.src = abs('m/' + tool + '.js?v=5');
+        var s = document.createElement('script'); s.src = abs('m/' + tool + '.js?v=6');
         s.onload = function () { M.start = start0; window.fetch = f0; got ? ok(got) : ng(new Error('no config ' + tool)); };
         s.onerror = function (e) { M.start = start0; window.fetch = f0; ng(e); };
         document.head.appendChild(s);
@@ -74,7 +74,7 @@
         sx.drawImage(R.domElement, 0, 0, sw, sh);                             // 描いたすぐあとの森の画（同じ処理の中なので読める）
         S.w = sw; S.h = sh; S.W = W; S.H = H; S.t = t;
         var d = sx.getImageData(0, 0, sw, sh); mode.fx(d.data, sw, sh, S); sx.putImageData(d, 0, 0);
-        var dt = performance.now() - tq, q0 = window.__qmQ || 1; window.__qmQ = dt > 18 ? Math.max(.6, q0 * .85) : dt < 8 ? Math.min(1, q0 * 1.05) : q0;
+        var dt = performance.now() - tq, q0 = window.__qmQ || 1; window.__qmQ = dt > 18 ? Math.max(.4, q0 * .85) : dt < 8 ? Math.min(1, q0 * 1.05) : q0; if (dt > 25) last = t + dt * 3;   /* 重い枠は描き直しの間をあけ、景色の 3D は止めない */
         cx.clearRect(0, 0, W, H); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high'; cx.globalAlpha = .82; cx.drawImage(small, 0, 0, W, H); cx.globalAlpha = 1;   /* 下の 3D の輪郭を透かして粗く見せない */
       } else cx.clearRect(0, 0, W, H);
       S.W = W; S.H = H; S.t = t;
@@ -229,7 +229,7 @@
       var T = TOOLS[id], r = null, alive = true, cancel = null;
       return {
         apply: function (ctx) {
-          var p = T.own ? script('m/mcam.js?v=3').then(function () { return T.own; }) : capture(T.app).then(function (c) {
+          var p = T.own ? script('m/mcam.js?v=4').then(function () { return T.own; }) : capture(T.app).then(function (c) {
             var o = {}; for (var k in c) o[k] = c[k];
             o.modes = c.modes.filter(function (m) { return (T.drop || []).indexOf(m.id) < 0; }); o.first = T.first;
             if (T.app === 'kigo') o.onTap = function (m) { document.getElementById('sub') && document.getElementById('sub').dispatchEvent(new MouseEvent('click')); };
