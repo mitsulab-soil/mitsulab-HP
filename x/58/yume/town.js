@@ -299,7 +299,7 @@ float vn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
       const sign = new THREE.Mesh(new THREE.BoxGeometry(.06, .7, 2.6), [side, new THREE.MeshStandardMaterial({ map: tx("寄席 胡蝶亭", 520, 140, 92), roughness: .9 }), side, side, side, side]);
       sign.position.set(x - d / 2 - .45, y + .3 + 3.45, z);   /* 入口は西（広場）向き */ group.add(sign);
       const mk = new THREE.Mesh(new THREE.BoxGeometry(.05, 1.5, .5), [side, new THREE.MeshStandardMaterial({ map: tx("本日の演目", 120, 360, 62, 1), roughness: .9 }), side, side, side, side]);
-      mk.position.set(x - d / 2 - .5, y + .3 + .9, z + 2.1); group.add(mk);
+      mk.position.set(x - d / 2 - .06, y + .3 + 1.1, z + 2.1); mk.scale.setScalar(.8);   /* 12-02 P2：札は壁に掛け、通る人の視界をふさがない */ mk.name = "town-sign"; group.add(mk);
     }
     HALLS.push([x, z, R, w + .6, d + 1]);
   }
