@@ -37,7 +37,7 @@
       var L2 = 46 * D, bx = Math.max(26 * D, cx - rx - L2 - 40 * D), by = cy - ry - 26 * D; x.lineWidth = 1.5 * D; x.strokeStyle = 'rgba(236,246,244,.8)'; x.beginPath(); x.moveTo(bx - 6 * D, by); x.lineTo(bx + L2 + 6 * D, by); x.stroke();
       x.strokeStyle = 'rgba(214,200,255,1)'; x.lineWidth = 3 * D; x.beginPath(); x.moveTo(bx, by - L2 * Math.tan(INC) * .6); x.lineTo(bx + L2 * .6, by); x.stroke();
       x.lineWidth = 1.2 * D; x.beginPath(); x.arc(bx + L2 * .6, by, 16 * D, Math.PI, Math.PI + INC); x.stroke();
-      x.font = '600 ' + (12 * D) + 'px "Shippori Mincho",serif'; x.textAlign = 'left'; x.lineWidth = 3 * D; x.strokeStyle = 'rgba(6,12,18,.85)'; x.strokeText('49°  北へ下がる', bx - 4 * D, by + 18 * D); x.fillStyle = '#efe8ff'; x.fillText('49°  北へ下がる', bx - 4 * D, by + 18 * D);
+      x.font = '600 ' + (12 * D) + 'px "Shippori Mincho",serif'; x.textAlign = 'left'; x.lineWidth = 3 * D; x.strokeStyle = 'rgba(6,12,18,.85)'; x.strokeText('49°  北へ下がる', bx - 4 * D, by + 24 * D); x.fillStyle = '#efe8ff'; x.fillText('49°  北へ下がる', bx - 4 * D, by + 24 * D);
     }
     return {
       apply: function (c) {

@@ -30,9 +30,9 @@
   var CSS = '.qll-cv{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}' +
     '.qll{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 92px);z-index:24;width:min(560px,calc(100vw - 32px));box-sizing:border-box;font:500 14px/1.6 Georgia,"Shippori Mincho","Hiragino Mincho ProN",serif;color:#eef5f2}' +
     '.qll-row{display:flex;gap:8px;padding:0 0 8px;justify-content:center;flex-wrap:wrap}' +
-    '.qll-row button{flex:0 0 auto;min-height:44px;padding:0 14px;border:1px solid rgba(170,226,236,.4);border-radius:22px;background:rgba(6,24,28,.55);color:#e9f6f5;font:inherit;font-size:13px;letter-spacing:.04em;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);cursor:pointer}' +
-    '.qll-row button[aria-pressed=true]{background:rgba(155,220,240,.24);border-color:rgba(190,236,246,.9)}' +
-    '.qll-sub{display:block;width:100%;text-align:left;margin:0;padding:10px 14px;border:0;border-radius:10px;background:rgba(6,16,18,.62);color:inherit;font:inherit;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);cursor:pointer}.qll-sub small{display:block;margin-top:4px;font-size:11px;opacity:.75}' +
+    '.qll-row button{flex:0 0 auto;min-height:44px;padding:0 14px;border:1px solid rgba(170,226,236,.4);border-radius:22px;background:none;color:#f4faf8;font:inherit;font-size:13px;font-weight:700;letter-spacing:.04em;text-shadow:0 0 1px #000,0 0 2px #000,0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,8,12,.95);cursor:pointer}' +
+    '.qll-row button[aria-pressed=true]{background:none;border-color:rgba(255,226,168,.95);color:#ffe2a8}' +
+    '.qll-sub{display:block;width:100%;text-align:left;margin:0;padding:10px 14px;border:0;border-radius:0;background:none;color:#f4faf8;font:inherit;font-weight:600;text-shadow:0 0 1px #000,0 0 2px #000,0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,8,12,.95);cursor:pointer}.qll-sub small{display:block;margin-top:4px;font-size:11px;opacity:.75}' +
     '.qll-src{grid-column:1/-1;width:100%;margin:0 0 10px;padding:0 0 10px;border-bottom:1px solid rgba(170,226,236,.18);font:500 12px/1.7 "Shippori Mincho",serif;color:#e9f6f5}.qll-src b{display:block;opacity:.72;margin-bottom:4px}.qll-src a{color:inherit;display:block}' +
     '@media (max-width:767px){.qll{bottom:calc(env(safe-area-inset-bottom,0px) + 132px);font-size:13px}.qll-row{gap:6px}.qll-row button{padding:0 11px;font-size:12px}}';
 
