@@ -74,8 +74,8 @@
         sx.drawImage(R.domElement, 0, 0, sw, sh);                             // 描いたすぐあとの森の画（同じ処理の中なので読める）
         S.w = sw; S.h = sh; S.W = W; S.H = H; S.t = t;
         var d = sx.getImageData(0, 0, sw, sh); mode.fx(d.data, sw, sh, S); sx.putImageData(d, 0, 0);
-        var dt = performance.now() - tq, q0 = window.__qmQ || 1; window.__qmQ = dt > 18 ? Math.max(.3, q0 * .8) : dt < 8 ? Math.min(1, q0 * 1.05) : q0;
-        cx.imageSmoothingEnabled = true; cx.drawImage(small, 0, 0, W, H);
+        var dt = performance.now() - tq, q0 = window.__qmQ || 1; window.__qmQ = dt > 18 ? Math.max(.6, q0 * .85) : dt < 8 ? Math.min(1, q0 * 1.05) : q0;
+        cx.clearRect(0, 0, W, H); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high'; cx.globalAlpha = .82; cx.drawImage(small, 0, 0, W, H); cx.globalAlpha = 1;   /* 下の 3D の輪郭を透かして粗く見せない */
       } else cx.clearRect(0, 0, W, H);
       S.W = W; S.H = H; S.t = t;
       if (mode.over) { cx.save(); try { mode.over(cx, W, H, S, t); } catch (e) { } cx.restore(); }
