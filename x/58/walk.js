@@ -553,7 +553,7 @@ function tapGo(cx, cy) {
 }
 const ring = new THREE.Mesh(new THREE.RingGeometry(.35, .45, 32), new THREE.MeshBasicMaterial({ color: 0x3c3a34, transparent: true, opacity: .55, depthWrite: false })); /* r38：行き先の輪は光らせない（地面に落ちた影の色） */ ring.rotation.x = -Math.PI / 2; ring.visible = false; S.add(ring); let ringT = 0;
 /* r38 本人：島の土地を全部は使わない＝歩けるのは道・町・施設のまわりと浜・港だけ。ほかは森・崖・岩場・湿地として遠くに見える */
-const REACH_C = [[-34, -2, 16], [-6, 6, 17], [2, 12, 7], [-4, -19, 12], [-6, 31, 9], [9, 4, 8]];
+const REACH_C = [[-34, -2, 16], [-6, 6, 17], [2, 12, 7], [-4, -19, 12], [-6, 31, 9], [9, 4, 8], [-70, 8, 13], [-107, -3, 9], [-86, -28, 9], [-58, 50, 9], [-50, 66, 7]];   /* 12-02 広げた陸：草原・西の浜・北西の丘・南の草地・河口 */
 const segDst = (x, z, a, b, c, d) => { const vx = c - a, vz = d - b, t = Math.max(0, Math.min(1, ((x - a) * vx + (z - b) * vz) / (vx * vx + vz * vz || 1))); return Math.hypot(x - a - vx * t, z - b - vz * t); };
 const REACH_S = () => { const L = [[-6, 28, -6, 14], [-1, 4, pierA.x, pierA.z], [6, 6, 9, 5], [0, -12, 9, 3], [-3, -10, -2, 0]]; (window.__ROADS || []).forEach(r => { for (let i = 0; i + 1 < r.length; i++) L.push([r[i][0], r[i][1], r[i + 1][0], r[i + 1][1]]); }); return L; };
 let _rs = null; const inReach = (x, z) => REACH_C.some(([a, b, r]) => Math.hypot(x - a, z - b) < r) || (_rs || (_rs = REACH_S())).some(l => segDst(x, z, ...l) < 3.4);

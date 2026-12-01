@@ -21,7 +21,7 @@ const vn = (x, z) => { const i = Math.floor(x), j = Math.floor(z), f = x - i, g 
   return (hsh(i, j) * (1 - u) + hsh(i + 1, j) * u) * (1 - v) + (hsh(i, j + 1) * (1 - u) + hsh(i + 1, j + 1) * u) * v; };
 const fb = (x, z) => vn(x, z) * .6 + vn(x * 2.1 + 5, z * 2.1 + 3) * .3 + vn(x * 4.3 + 1, z * 4.3 + 9) * .1;
 
-const X0 = -100, Z0 = -80, MW = 236, MH = 160; /* 1 m 目 */
+const X0 = -150, Z0 = -122, MW = 224, MH = 244; /* 1 m 目 */
 const segD = (x, z, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1); return Math.hypot(x - ax - dx * t, z - az - dz * t); };
 
 /* ---- 1 m 目の地図：R＝樹冠・G＝踏み跡（道の真ん中ほど 1）・B＝町の路地と砂利・A＝湿り */
