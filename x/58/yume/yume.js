@@ -53,7 +53,7 @@ export async function buildYume(Q) {
   const { S, HN, SEA, MOB, cam, TERR } = Q;
   /* 着く場所（森）とその後ろのカメラの所には木を立てない＝手前の幹が画面をふさがない（2026-11-30） */
   const SPC = [[9, 4, 7], [-10, 31.5, 2.5], [-30, 2, 3], [-2, 8, 3], [17, -.5, 3], [-32, -5, 2.5], [-30, -1, 2.5], [-35.5, 2.5, 2.5], [-13, 11, 2.5], [-4.2, 12.6, 2.5], [-1, -1, 2.5], [-0.6, -16.4, 2], [1.6, -15.2, 2], [1.2, -17.6, 2], [-8, 31, 3.2], [-8, 35, 3.6], [-2, -13, 6], [2, -17, 4], [7, -15.5, 5.2], [-7.5, -15.5, 4.8], [-.5, -11, 5.5]], ok = (x, z, k) => Q.ok(x, z, k) && (k !== "tree" || SPC.every(([a, b, r]) => Math.hypot(x - a, z - b) > r));
-  const forest = new THREE.Group(); forest.name = "yume"; S.add(forest);
+  const forest = new THREE.Group(); forest.name = "yume"; forest.visible = false; S.add(forest);   /* r38：葉の写真がそろうまで森を出さない（枯れ枝に見えないように）。それまでは仮の島 */
   const t0 = performance.now(); let tS = t0;
   const SB = /[?&]sb=(\d+)/.exec(location.search); const BUD = SB ? +SB[1] : (MOB ? 10 : 12); let nW = 0, wT = 0; const PH = {}; let pT = performance.now(); const mk = n => { const t = performance.now(); PH[n] = Math.round(t - pT); pT = t; }; window.__ysl = () => ({ nW, wT, PH });
   const slice = async () => { if (performance.now() - tS > (window.__yume && window.__yume.visible ? BUD : 40)) { /* 見えるまでは霞の下なので、こまを譲る回数を減らして早く組む */ const w0 = performance.now(); nW++; await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); wT += performance.now() - w0; tS = performance.now(); } };
@@ -264,6 +264,8 @@ void main(){ float e = 1. - abs(vUv.x - .5) * 2.; vec2 p = vec2(vUv.x * 3., vUv.
     river = new THREE.Mesh(g, rm); river.renderOrder = 3; river.raycast = () => {}; forest.add(river);
   }
   /* 古い箱の家・館・右の島の円錐の木・平たい川は、新しい形ができたら隠す（地図の見え方を保つため、組み終わるまでは残す） */
+  { const LV = [spray, spray2, cluster], ok2 = () => LV.every(t => t && t.image && (t.image.complete === undefined || t.image.complete) && (t.image.naturalWidth || t.image.width)); const tw = performance.now(); while (!ok2() && performance.now() - tw < 8000) await new Promise(r => setTimeout(r, 60)); }
+  forest.visible = true;
   for (const o of window.__OLD || []) o.visible = false;
   /* 2026-11-30 起動を 2 秒に：地図の高さで見える形（木・町・地面の色・川）がそろった所で仮の島を消し、知らせる。
      足もとの草・野草・小石・落ち葉（地図の高さでは描かない）は、そのあとで組む */
