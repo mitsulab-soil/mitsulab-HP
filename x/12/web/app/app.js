@@ -13,7 +13,7 @@ import { makeQMarks, placeLabels } from "./qmarks.js?v=k19s7";
 import { makeWorldLayers } from "./worldlayers.js?v=w16z";   // 10-28 晩：層は世界の中に（関係の線・見下ろす／見上げるでミクロ⇄マクロ）
 import { groundFarMat } from "../kit/ground_far.js?v=7";
 const QM_OPT = { overWalls: true };   // 2026-10-27 夜：Qualium 共通の基準（大宮・川越・渋谷で同じ）
-import { kuraMats, kuraGeos, machiGeos, bellGeos, W0, D0 } from "./kura.js?v=k32";
+import { kuraMats, kuraGeos, machiGeos, bellGeos, W0, D0 } from "./kura.js?v=k33";
 import { BellSynth } from "./bell.js?v=k1";
 import { makeHereWalk } from "./herewalk.js?v=2";
 import { installNav } from "../kit/nav.js?v=n12";   // 10-29 操作の設計（3 版共通）
@@ -184,7 +184,7 @@ function buildFarGround() {
 
 async function buildBase() {
   status("地形を読み込んでいます");
-  const [g, c, dem] = await Promise.all([fetch("web/geo/geo.json?v=" + VER).then(r => r.json()), fetch("web/app/content.json?v=" + VER).then(r => r.json()), fetch("web/geo/demd.bin?v=" + VER).then(r => r.arrayBuffer()), loadNet()]);   // 歩ける道（30 KB）も一緒に
+  const [g, c, dem] = await Promise.all([fetch("web/geo/geo.json?v=" + VER).then(r => r.json()), fetch("web/app/content.json?v=" + VER + "p1").then(r => r.json()), fetch("web/geo/demd.bin?v=" + VER).then(r => r.arrayBuffer()), loadNet()]);   // 歩ける道（30 KB）も一緒に
   QW.tFetch = performance.now() - T0; G = g; C = c; DEM = (u => { const n = u.length >> 1, nx = g.dem.nx, o = new Int16Array(n); for (let k = 0; k < n; k++) { const v = (u[k] | (u[n + k] << 8)) << 16 >> 16; o[k] = (k % nx ? o[k - 1] : 0) + v; } return o; })(new Uint8Array(dem));   /* 11-12 地形は横の差分＋上下の桁を分けて送る（gzip で約 389→279 KB・中身は同じ） */ QW.G = G; QW.C = C;
   const d = G.dem, st = MOBILE ? 2 : 1, nx = Math.floor((d.nx - 1) / st) + 1, nz = Math.floor((d.nz - 1) / st) + 1;
   const pos = new Float32Array(nx * nz * 3), uv = new Float32Array(nx * nz * 2), idx = [];
@@ -229,7 +229,7 @@ function roadMat() {   // 道の面：Poly Haven「Asphalt 04」（CC0）の色�
   m.onBeforeCompile = sh => {
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vWxz;").replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\nvWxz=(modelMatrix*vec4(transformed,1.)).xz;");
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vWxz;\nfloat n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=fract(sin(dot(i,vec2(127.1,311.7)))*43758.5),b=fract(sin(dot(i+vec2(1,0),vec2(127.1,311.7)))*43758.5),c=fract(sin(dot(i+vec2(0,1),vec2(127.1,311.7)))*43758.5),d=fract(sin(dot(i+vec2(1,1),vec2(127.1,311.7)))*43758.5);return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}")
-      .replace("#include <map_fragment>", "#include <map_fragment>\n float big=n2(vWxz*.07)*.6+n2(vWxz*.23)*.4; float pch=smoothstep(.62,.66,n2(vWxz*.045+3.1)); diffuseColor.rgb*=mix(.76,1.18,big); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.74,pch*.85); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.14,1.05,.88),smoothstep(.42,.78,n2(vWxz*.13+7.3)));\n float trk=n2(vec2(vMapUv.x*7.,vMapUv.y*.35)); float lane=smoothstep(.55,.8,trk); diffuseColor.rgb*=1.-lane*.12; float fine=n2(vWxz*1.7)*.5+n2(vWxz*4.3)*.5; diffuseColor.rgb*=.84+fine*.3; float agg=step(.82,fract(sin(dot(floor(vWxz*22.),vec2(12.9898,78.233)))*43758.5)); diffuseColor.rgb*=1.+agg*.22-step(.9,fract(sin(dot(floor(vWxz*17.+.5),vec2(39.3,11.7)))*43758.5))*.18;   /* 11-10 第6周 採点「道が無地の灰色」：骨材の粒の明暗を足す */ float crk=1.-smoothstep(.0,.025,abs(n2(vWxz*.5+7.3)-.5)); diffuseColor.rgb*=1.-crk*.08*step(.5,n2(vWxz*.11));   /* 11-02 採点「舗装の黒い曲線」→ 補修跡はごく淡く */ diffuseColor.rgb*=vec3(1.07,1.,.86); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.12,1.,.8),smoothstep(.45,.75,n2(vWxz*.03+1.7))*.6);   /* 11-10 第7周 採点「路面の体温」：日に温められた砂色を淡く */")
+      .replace("#include <map_fragment>", "#include <map_fragment>\n float big=n2(vWxz*.07)*.6+n2(vWxz*.23)*.4; float pch=smoothstep(.62,.66,n2(vWxz*.045+3.1)); diffuseColor.rgb*=mix(.76,1.18,big); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.74,pch*.85); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.03,1.02,1.),smoothstep(.42,.78,n2(vWxz*.13+7.3)));\n float trk=n2(vec2(vMapUv.x*7.,vMapUv.y*.35)); float lane=smoothstep(.55,.8,trk); diffuseColor.rgb*=1.-lane*.12; float fine=n2(vWxz*1.7)*.5+n2(vWxz*4.3)*.5; diffuseColor.rgb*=.84+fine*.3; float agg=step(.82,fract(sin(dot(floor(vWxz*22.),vec2(12.9898,78.233)))*43758.5)); diffuseColor.rgb*=1.+agg*.22-step(.9,fract(sin(dot(floor(vWxz*17.+.5),vec2(39.3,11.7)))*43758.5))*.18;   /* 11-10 第6周 採点「道が無地の灰色」：骨材の粒の明暗を足す */ float crk=1.-smoothstep(.0,.025,abs(n2(vWxz*.5+7.3)-.5)); diffuseColor.rgb*=1.-crk*.08*step(.5,n2(vWxz*.11));   /* 11-02 採点「舗装の黒い曲線」→ 補修跡はごく淡く */ diffuseColor.rgb*=vec3(1.,1.,.985); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.03,1.02,.98),smoothstep(.45,.75,n2(vWxz*.03+1.7))*.6);   /* 11-10 第7周 採点「路面の体温」：日に温められた砂色を淡く */")
       .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n roughnessFactor = clamp(roughnessFactor - lane*.06 - pch*.04, .78, 1.);   /* 11-02 採点 P1「右手の地面が水面のよう」→ 照りを抑える */");   // 10-27 夜：踏まれた轍の筋（少し暗くつやが出る）・細かな粒のむら・細いひびと補修跡
   };
   return ASPH = m;
@@ -255,7 +255,7 @@ function buildRoads() {
   // 歩道（模式）：車の通る道の両わきに、コンクリートの舗装の帯を道の下に敷く（Poly Haven「Concrete Pavement」CC0）
   const sw = []; for (const r of G.roads) { if (r.w < 7) continue; if (!r.p.some(p => Math.hypot(p[0], p[1] - 400) < 900)) continue; sw.push(ribbon(densify(r.p, 4), r.w + 4.6, .03, 1.2)); }
   if (sw.length) { const ld = (u, srgb) => { const t = texLate(u); t.wrapS = t.wrapT = THREE.RepeatWrapping; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = MOBILE ? 4 : 8; return t; };
-    const pm = new THREE.MeshStandardMaterial({ map: ld("web/tex/pave_c.webp", true), normalMap: ld("web/tex/pave_n.webp"), color: "#8e8981", roughness: 1, polygonOffset: true, polygonOffsetFactor: -1.5, polygonOffsetUnits: -1.5 });
+    const pm = new THREE.MeshStandardMaterial({ map: ld("web/tex/pave_c.webp", true), normalMap: ld("web/tex/pave_n.webp"), color: "#b6b0a6" /* 12-01 採点「車道と歩道の差がない」：歩道を明るい石の色に */, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1.5, polygonOffsetUnits: -1.5 });
     pm.normalScale.set(1.6, 1.6); pm.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n{ vec2 tq = vMapUv * vec2(3., 6.); float tr = floor(tq.y); float tc = floor(tq.x + mod(tr, 2.) * .5); float th = fract(sin(dot(vec2(tc, tr), vec2(12.9898, 78.233))) * 43758.5); float th2 = fract(th * 17.31); diffuseColor.rgb *= .9 + th * .2; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.04, 1., .95), step(.7, th2) * .6); }"); }; pm.customProgramCacheKey = () => "walkTile";   // 2026-10-29 足もと：平板（pave_c は 1 枚に 3 列×6 段の馬目地）を一枚ずつ明るさ ±10％・わずかな黄み（3 割の板）で揺らし、法線を 1.6 倍に。近寄っても同じ板が並ぶ一枚の模様に見えないように
     const pv = new THREE.Mesh(mergeIdx(sw), pm); pv.name = "walkway"; world.add(pv); QW.pave = pv; }
 }
@@ -1354,7 +1354,7 @@ function loadAoi() {
   })().catch(e => console.warn("碧の姿を読み込めませんでした：", e?.message ?? e));
 }
 function aoiSpot(out) {
-  const f = MOBILE ? 3.0 : 3.4, s = MOBILE ? .25 : 1.4,   /* 11-22 本人「PC は碧を少し遠ざけ、裾まで全身を」：PC 2.3→3.4 m */   /* 11-20 本人「碧がもっと近く見えるように」：375 は前 4.1→3.0 m（全身が画面の高さの約 4 割・話すとき 4.5 割強。2.6 m は左の札と重なり採点で下がった） */   /* 11-10 第7周 採点「375 で碧が左下を大きく塞ぐ」：前 3.0→4.1 m */   /* 11-10 第6周 採点「375 で碧が左端で切れる」：横 .5→.2 */   /* 11-03 本人「碧との距離をもっと近く」：前 3.6/3.0 m・横 1.25 */   /* 10-30 パネル：375px で碧を真ん中から外す */   /* 2026-10-27 375px で足もとが右下のボタンに重なる→少し遠く・左寄りに */   /* 2026-10-26 PC で碧の体が画面の下で切れない距離に 2.4→3.5 */ vy = CAM.yaw + (MOBILE ? (CAM.look || 0) : 0), fx = -Math.sin(vy), fz = -Math.cos(vy);   /* 10-28 夜 8：スマホは見ている向きの前に立つ（見回すと右端で切れていた） */
+  const f = MOBILE ? 3.0 : 3.4, s = MOBILE ? .7 : 1.4,   /* 12-01 採点「スマホで碧が中央をふさぐ」：近さは保ち（11-20 本人）、横へ 0.25→0.7 m ずらして通りを見せる */   /* 11-22 本人「PC は碧を少し遠ざけ、裾まで全身を」：PC 2.3→3.4 m */   /* 11-20 本人「碧がもっと近く見えるように」：375 は前 4.1→3.0 m（全身が画面の高さの約 4 割・話すとき 4.5 割強。2.6 m は左の札と重なり採点で下がった） */   /* 11-10 第7周 採点「375 で碧が左下を大きく塞ぐ」：前 3.0→4.1 m */   /* 11-10 第6周 採点「375 で碧が左端で切れる」：横 .5→.2 */   /* 11-03 本人「碧との距離をもっと近く」：前 3.6/3.0 m・横 1.25 */   /* 10-30 パネル：375px で碧を真ん中から外す */   /* 2026-10-27 375px で足もとが右下のボタンに重なる→少し遠く・左寄りに */   /* 2026-10-26 PC で碧の体が画面の下で切れない距離に 2.4→3.5 */ vy = CAM.yaw + (MOBILE ? (CAM.look || 0) : 0), fx = -Math.sin(vy), fz = -Math.cos(vy);   /* 10-28 夜 8：スマホは見ている向きの前に立つ（見回すと右端で切れていた） */
   const n = nearestOnLine(CAM.pos.x, CAM.pos.z), a = atD(n.d), rx = -fz, rz = fx;
   const sd0 = (a.x - CAM.pos.x) * rx + (a.z - CAM.pos.z) * rz, side = MOBILE ? 1   /* 11-20：近くに立つぶん、375 は右寄りに（左は生き物の札の列・足もとの高さの札と重なる。右は写真の札だけ） */ : !$("#panel").hidden ? -1 : (Math.abs(sd0) > .8 || !AOI.side ? (AOI.side = sd0 >= 0 ? 1 : -1) : AOI.side);   /* 10-30：左右がこまごとに入れかわらない */
   out.set(CAM.pos.x + fx * f + rx * s * side, 0, CAM.pos.z + fz * f + rz * s * side);
@@ -1847,7 +1847,7 @@ function wallDist(x, z) {   // いちばん近い壁まで（1 m きざみ・7 m
   return null;
 }
 const SW = makeSoundWalk({ ctx: () => BELL?.ac || null, out: () => BELL.out, on: () => soundOn && LAYER.worn.includes("sound") && (QW.mode === "walk" || QW.mode === "sight"), duck: () => voiceQ ? .5 : 1,
-  tag: (id, label, zn) => showTag(zn ? zn.label : `③ 再現音（${label}。その場で組み立てた音）`, 4) });
+  tag: (id, label, zn) => showTag(zn ? zn.label : `再現音（${label}）`, 4) });
 QW.SW = SW; QW.surfAt = () => surfAt(CAM.pos.x, CAM.pos.z);
 const AMB = makeAmbience({ ctx: () => BELL?.ac || null, out: () => BELL.out, ver: VER, get bell() { return G?.bell; },
   on: cat => soundOn && LAYER.worn.includes("sound") && LAYER.worn.includes(cat === "nature" ? "nature" : "culture"), duck: () => voiceQ ? .35 : 1,
@@ -2219,6 +2219,6 @@ function buildDigi(geo) {
     vertexShader: `uniform float uT; uniform vec3 uCam; varying float vA; void main(){ vec3 p=position; p.xz=mod(p.xz-uCam.xz+60.,120.)-60.+uCam.xz; float ph=fract(p.y+uT*.035); p.y=uCam.y-1.6+ph*9.;
         float d=distance(p.xz,uCam.xz); vA=sin(ph*3.1416)*(1.-smoothstep(25.,58.,d))*smoothstep(3.,8.,d); vec4 mv=viewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mv; gl_PointSize=clamp(90./-mv.z,1.,3.5); }`,
     fragmentShader: `uniform float uK; varying float vA; void main(){ vec2 q=gl_PointCoord-.5; float a=1.-smoothstep(.2,.5,length(q)); gl_FragColor=vec4(vec3(.55,.92,1.)*a*vA*.55*uK,1.); }` });
-  const pts = new THREE.Points(pg, pm); pts.frustumCulled = false; pts.renderOrder = 9; world.add(pts); DIGI.pts = pts;
+  const pts = new THREE.Points(pg, pm); pts.frustumCulled = false; pts.renderOrder = 9; pts.visible = false; /* 12-01 本人の決まり：光の点は使わない */ world.add(pts); DIGI.pts = pts;
 }
-function digiTick(dt) { if (!DIGI.u) return; DIGI.u.uCam.value.copy(camera.position); const want = QW.mode === "walk" || QW.mode === "descend" ? 1 : QW.mode === "fly" ? .5 : 0; DIGI.u.uK.value += (want - DIGI.u.uK.value) * Math.min(1, dt * 2); const on = DIGI.u.uK.value > .01; DIGI.mesh.visible = DIGI.pts.visible = on; }
+function digiTick(dt) { if (!DIGI.u) return; DIGI.u.uCam.value.copy(camera.position); const want = QW.mode === "walk" || QW.mode === "descend" ? 1 : QW.mode === "fly" ? .5 : 0; DIGI.u.uK.value += (want - DIGI.u.uK.value) * Math.min(1, dt * 2); const on = DIGI.u.uK.value > .01; DIGI.mesh.visible = DIGI.pts.visible = false; }
