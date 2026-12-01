@@ -7,35 +7,35 @@
    x/64（Qualia/time 単体）の time.js と同じ値・同じ出典。 */
 (function () {
   var SP = [
-    { id: 'fly', name: 'ハエ', cff: 200, hz: '約 100〜300 Hz（模式は 200）', src: 'Ruck 1961・Supple ほか 2022', say: '人よりずっと多くのこまで見る目。葉の揺れや鳥の動きがゆっくりに（模式）。' },
-    { id: 'pigeon', name: 'ハト', cff: 100, hz: '約 100 Hz', src: 'Healy ほか 2013', say: '人より少し多くのこまで見る目。森の動きが少しゆっくりに（模式）。' },
+    { id: 'fly', name: 'ハエ', cff: 200, hz: '約 100〜300 Hz（模式は 200）', src: 'Ruck 1961・Supple ほか 2022', say: '刻みが人よりずっと細かい目。葉の揺れや鳥の動きが、ゆっくり細かく見える（模式）。' },
+    { id: 'pigeon', name: 'ハト', cff: 100, hz: '約 100 Hz', src: 'Healy ほか 2013', say: '刻みが人より少し細かい目。森の動きが少しゆっくり見える（模式）。' },
     { id: 'human', name: '人の目', cff: 60, hz: '約 60 Hz', src: 'Healy ほか 2013', say: '人の目。いつもの速さの森。' },
-    { id: 'rat', name: 'ネズミ', cff: 39, hz: '約 39 Hz', src: 'Healy ほか 2013（ドブネズミ）', say: '人より少ないこまで見る目。森の動きが速く、尾を引く（置きかえの模式）。' },
-    { id: 'gecko', name: 'ヤモリ', cff: 20, hz: '約 20 Hz', src: 'Healy ほか 2013（トッケイヤモリ）', say: 'もっと少ないこまで見る目。葉も鳥も速く、長く尾を引く（置きかえの模式）。' }
+    { id: 'rat', name: 'ネズミ', cff: 39, hz: '約 39 Hz', src: 'Healy ほか 2013（ドブネズミ）', say: '刻みが人より粗い目。動きがとびとびになり、尾を引く（模式）。' },
+    { id: 'gecko', name: 'ヤモリ', cff: 20, hz: '約 20 Hz', src: 'Healy ほか 2013（トッケイヤモリ）', say: '刻みがもっと粗い目。動きが大きくとびとびになり、長く尾を引く（模式）。' }
   ];
-  var CSS = '.qtm{position:fixed;--sh:0 0 2px #000,0 1px 4px #000,0 0 18px rgba(0,8,12,.95);left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 92px);z-index:24;width:min(560px,calc(100vw - 32px));box-sizing:border-box;text-align:center;font:500 14px/1.6 "Shippori Mincho","Hiragino Mincho ProN",serif;color:#eef5f2;text-shadow:var(--sh);pointer-events:none}' +
+  var CSS = '.qtm{position:fixed;--sh:0 0 2px #000,0 0 3px #000,0 1px 5px #000,0 0 18px rgba(0,8,12,.95),0 0 32px rgba(0,8,12,.7);left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 92px);z-index:24;width:min(560px,calc(100vw - 32px));box-sizing:border-box;text-align:center;font:500 14px/1.6 "Shippori Mincho","Hiragino Mincho ProN",serif;color:#eef5f2;text-shadow:var(--sh);pointer-events:none}' +
     'body.qd-on .qtm{bottom:calc(var(--qsb,92px) + var(--qsh,140px) + 8px)}' +
     '.qtm-row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:0 0 6px;pointer-events:auto}' +
     '.qtm-row button{flex:0 0 auto;min-height:44px;min-width:44px;padding:0 12px;border:1px solid rgba(170,226,236,.4);border-radius:22px;background:none;color:#f2faf8;font:inherit;font-size:13px;font-weight:700;text-shadow:inherit;cursor:pointer}' +
     '.qtm-row button[aria-pressed=true]{border-color:rgba(243,214,150,.95);color:#f6dea6}' +
-    '.qtm-hz{margin:0;font:600 13px/1.5 "Cormorant Garamond","Shippori Mincho",serif;letter-spacing:.04em}.qtm-hz small{font:12px "Shippori Mincho",serif;opacity:.78;margin-left:.5em;white-space:nowrap;display:inline-block}' +
+    '.qtm-hz{margin:0;font:600 13px/1.5 "Cormorant Garamond","Shippori Mincho",serif;letter-spacing:.04em}.qtm-hz small{font:12px "Shippori Mincho",serif;opacity:.95;color:#eef3ee;margin-left:.5em;white-space:nowrap;display:inline-block}' +
     '#ring,html body #qgBar .qg-u.qu-grp,html body #qgBar .qu-grp{display:none!important}' +   /* time の間は右下の視点の札（ひと ▾）を隠し、生き物の札と迷わせない */
     '.qtm-k{margin:0;font-size:11.5px;opacity:.95}.qtm-x{font-weight:700;color:#f6dea6;margin-right:.8em}.qtm-kd{white-space:nowrap}.qtm-d{display:none}' +
     /* PC は 2 行：1 行目＝生き物・CFF とその意味・出典／2 行目＝森の進みと見え方。字は太く、影を強く（板は使わない） */
-    '@media (min-width:768px){.qtm{width:min(980px,calc(100vw - 32px))}.qtm-d{display:inline;font-size:12px;font-weight:600}.qtm-hz,.qtm-say{font-weight:700;font-size:14px}.qtm-k{display:inline}.qtm-kd{display:none}.qtm-say{display:inline;max-width:none;white-space:nowrap}.qtm-k+.qtm-say{margin:0}.qtm-l2{margin:2px 0 0}}.qtm-say{margin:2px auto 0;max-width:30em;font-size:12.5px;line-height:1.6;opacity:.94}' +
+    '@media (min-width:768px){.qtm{width:min(980px,calc(100vw - 32px))}.qtm-d{display:inline;font-size:12px;font-weight:600}.qtm-hz,.qtm-say,.qtm-x{font-weight:700;font-size:15px}.qtm-k{display:inline}.qtm-kd{display:none}.qtm-say{display:inline;max-width:none;white-space:nowrap}.qtm-k+.qtm-say{margin:0}.qtm-l2{margin:2px 0 0}}.qtm-say{margin:2px auto 0;max-width:30em;font-size:12.5px;line-height:1.6;opacity:.94}' +
     '@media (min-width:768px){.qtm,body.qd-on .qtm{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 22px)}}' +
     '.qtm-cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:0;transition:opacity .6s}.qtm-cv.on{opacity:1}' +
-    '@media (max-width:767px){.qtm-row{padding-bottom:4px}.qtm-row button{padding:0 9px;font-size:12.5px}.qtm-hz small{display:block;margin:0;font-size:11px}.qtm-say{font-size:12px;transition:opacity .6s,max-height .6s;max-height:4em;overflow:hidden}.qtm-say.off{opacity:0;max-height:0}}';
+    '@media (max-width:767px){.qtm.rest .qtm-hz small,.qtm.rest .qtm-kd{display:none}.qtm-row{padding-bottom:4px}.qtm-row button{padding:0 9px;font-size:12.5px}.qtm-hz small{display:block;margin:0;font-size:11px}.qtm-say{font-size:12px;transition:opacity .6s,max-height .6s;max-height:4em;overflow:hidden}.qtm-say.off{opacity:0;max-height:0}}';
   QLens.define({ id: 'time-forest', make: function () {
     var gust = 0, mine = null, winds = [], box, st, cv, cx, R0, RR, gcv, cur = 'human', ts = 1, target = 1, raf = 0, stopAsk = null, picked = 0;
     function step() { if (gust && performance.now() - gust > 2500) { gust = 0; winds.forEach(function (u) { u.uWind.value = u.__w0 * 2.4; }); } ts += (target - ts) * .08; if (Math.abs(target - ts) < .002) ts = target; window.__umTS = ts; raf = requestAnimationFrame(step); }   // 刻みを切りかえても景色は飛ばさず、なめらかに移る
     function pick(id, quiet) {
       var s = SP.filter(function (x) { return x.id === id; })[0]; if (!s) return; cur = id; target = 60 / s.cff;
       box.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.id === id ? 'true' : 'false'); });
-      box.querySelector('.qtm-hz').innerHTML = s.name + '　CFF ' + s.hz + '<span class="qtm-d">（ちらつきが一続きに見えはじめる速さ）</span><small>出典 ' + s.src + '</small>'; box.querySelector('.qtm-x').textContent = s.cff === 60 ? 'こまの細かさ 人と同じ' : 'こまの細かさ 人の ×' + (s.cff / 60).toFixed(2).replace(/0$/, '') + '（CFF の比・森の動きはその置きかえの模式）';
+      box.querySelector('.qtm-hz').innerHTML = s.name + '　CFF ' + s.hz + '<span class="qtm-d">（ちらつきが一続きに見えはじめる速さ）</span><small>出典 ' + s.src + '</small>'; box.querySelector('.qtm-x').textContent = s.cff === 60 ? 'こまの細かさ 人と同じ' : 'こまの細かさ 人の ×' + (s.cff / 60).toFixed(2).replace(/0$/, '') + '（模式）・立ち止まると見えます';
       box.querySelector('.qtm-say').textContent = s.say;
       if (cv) { cv.classList.toggle('on', s.cff !== 60); cv.style.opacity = s.cff === 60 ? '' : s.cff < 60 ? '.85' : '.35'; cx.clearRect(0, 0, cv.width, cv.height); }
-      var sy = box.querySelector('.qtm-say'); sy.classList.remove('off'); clearTimeout(pick.h); if (innerWidth < 768) pick.h = setTimeout(function () { sy.classList.add('off'); }, 5000);   // スマホは説明を 5 秒で消し、碧と足もとをあける
+      var sy = box.querySelector('.qtm-say'); sy.classList.remove('off'); clearTimeout(pick.h); if (innerWidth < 768) box.classList.remove('rest'); pick.h = setTimeout(function () { sy.classList.add('off'); box.classList.add('rest'); }, 5000);   // スマホは説明を 5 秒で消し、碧と足もとをあける
       gust = performance.now(); winds.forEach(function (u) { u.uWind.value = u.__w0 * 5; });   /* 切りかえた直後の 2.5 秒だけ、葉と草を大きく揺らして尾引きをはっきり見せる */
       if (!quiet) { QLens.buzz && QLens.buzz([12]); picked++; }
       if (picked === 3 && QLens.lookAfter) QLens.lookAfter(9000, '顔を上げて、風に揺れる葉を一枚見つけてください。いま選んだ目なら、その揺れはどんな速さに見えるでしょう（模式）。');

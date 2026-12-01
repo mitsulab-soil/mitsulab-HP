@@ -8,7 +8,7 @@ import * as THREE from "three";
 import { bitmapTex, texPending } from "./kit/warm.js";   // 2026-11-05 夕：起動 1 秒へ。写真の質感を別の糸でほどく（はじめのこまで 10 枚ほどほどいて約 0.1 秒かかっていた）
 import { makeBody, creaturePortrait, humanPortrait, makeCreature, disposePortraitRenderer } from "./bodies.js?v=20261120r";
 import { makeRing } from "./ring.js?v=20261124d";   // 2026-11-20 回して選ぶ、生きものの 3D の並び
-import { buildForestAsync, shoreWob, riverWob, MEADOW } from "./forest.js?v=20261126b";
+import { buildForestAsync, shoreWob, riverWob, MEADOW } from "./forest.js?v=20261202a";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { buildNature, photoTex, makeTree, makeFlowers, makeGrass } from "./nature.js?v=20261105s";
 import { buildZen, YARD, ENGAWA, STONES, crownHook } from "./zen.js";
@@ -163,7 +163,7 @@ function M(hex, o = {}) {
   const SPm = { ...base, roughness: o.rough ?? .9, metalness: o.metal ?? 0, envMapIntensity: o.env ?? .7,
     normalMap: o.nmap || null, normalScale: new THREE.Vector2(o.ns ?? 1, o.ns ?? 1), roughnessMap: o.orm || null, aoMap: o.ao || null, aoMapIntensity: o.aoK ?? 1 };
   const m = o.basic ? new THREE.MeshBasicMaterial(base) : o.std && o.phys ? new THREE.MeshPhysicalMaterial({ ...SPm, ...o.phys }) : o.std ? new THREE.MeshStandardMaterial(SPm) : new THREE.MeshLambertMaterial(base);
-  if (o.fog === false) m.fog = false; if (o.noTone) m.toneMapped = false;
+  if (o.fog === false) m.fog = false; if (o.noTone) m.toneMapped = false; if (o.a2c) { m.alphaToCoverage = true; m.alphaTest = .3; }   // 2026-12-01 遠くの葉が一画素の粒に散らないように（アルファを MSAA で滑らかに）
   prep(m, o); MATS.push(m); return m;
 }
 // tex/ の写真の質感（色は sRGB、法線・粗さは線形）

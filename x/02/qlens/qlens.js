@@ -37,7 +37,7 @@
     if (!tool) return Promise.resolve();
     if (loading[tool]) return loading[tool];
     return loading[tool] = new Promise(function (ok, ng) {
-      var s = document.createElement('script'); s.src = base + 'lens-' + tool + '.js?v=47'; s.onload = ok; s.onerror = ng; document.head.appendChild(s);
+      var s = document.createElement('script'); s.src = base + 'lens-' + tool + '.js?v=48'; s.onload = ok; s.onerror = ng; document.head.appendChild(s);
     });
   }
   function use(id, ctx) {
@@ -82,7 +82,7 @@
   function buzz(p) { try { var ua = navigator.userActivation; if (navigator.vibrate && (!ua || ua.hasBeenActive)) navigator.vibrate(p); } catch (e) { } }
   function look(text, o) {
     o = o || {};
-    if (!document.getElementById('qlookCss')) { var st = document.createElement('style'); st.id = 'qlookCss'; st.textContent = '.qlook{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:0 16px;background:rgba(4,10,12,.72);opacity:0;transition:opacity .8s;cursor:pointer}.qlook.on{opacity:1}.qlook p{margin:0;max-width:30em;text-align:center;font:500 17px/1.9 "Shippori Mincho","Hiragino Mincho ProN",serif;color:#eef5f2;text-shadow:0 1px 8px #000;letter-spacing:.04em}.qlook small{display:block;margin-top:14px;font-size:11px;opacity:.6;letter-spacing:.12em}@media (max-width:767px){.qlook p{font-size:15.5px}}@media (prefers-reduced-motion:reduce){.qlook{transition:none}}'; document.head.appendChild(st); }
+    if (!document.getElementById('qlookCss')) { var st = document.createElement('style'); st.id = 'qlookCss'; st.textContent = '.qlook{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:0 16px;background:none;opacity:0;transition:opacity .8s;cursor:pointer}.qlook.on{opacity:1}.qlook p{margin:0;max-width:30em;text-align:center;font:500 17px/1.9 "Shippori Mincho","Hiragino Mincho ProN",serif;color:#fff;font-weight:600;text-shadow:0 0 2px #000,0 1px 4px #000,0 0 14px rgba(0,0,0,.95),0 0 36px rgba(0,0,0,.8);letter-spacing:.04em}.qlook small{display:block;margin-top:14px;font-size:11px;opacity:.6;letter-spacing:.12em}@media (max-width:767px){.qlook p{font-size:15.5px}}@media (prefers-reduced-motion:reduce){.qlook{transition:none}}'; document.head.appendChild(st); }
     unlook();
     lookEl = document.createElement('div'); lookEl.className = 'qlook'; lookEl.setAttribute('role', 'status');
     lookEl.innerHTML = '<p></p>'; lookEl.firstChild.textContent = text; var sm = document.createElement('small'); sm.textContent = o.hint || '画面から顔を上げて ・ 押すと戻る'; lookEl.firstChild.appendChild(sm);

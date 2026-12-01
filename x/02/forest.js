@@ -185,7 +185,7 @@ function* buildForestGen(ctx) {
   yield;
   // ---------------------------------------------------------------- 木
   const spray = tx("leaf_spray.webp", 1, 1), spray2 = tx("leaf_spray2.webp", 1, 1); for (const t of [spray, spray2]) t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
-  const leafMat = (map, o = {}) => M(0xffffff, { std: true, map, alphaTest: .45, side: THREE.DoubleSide, rough: o.rough ?? .78, env: .4, uv: o.uv ?? .04, temp: .09, wind: o.wind ?? .05, windH: o.windH ?? 9, key: "crown", hook: crownHook });
+  const leafMat = (map, o = {}) => M(0xffffff, { std: true, map, alphaTest: .45, side: THREE.DoubleSide, rough: o.rough ?? .78, env: .4, uv: o.uv ?? .04, temp: .09, wind: o.wind ?? .05, windH: o.windH ?? 9, key: "crown", hook: crownHook, a2c: true });
   const SP = {
     // コナラ：雑木林の主。幹はやや曲がりながら 5 m ほどまで枝を出さず、太い枝が斜めに分かれ、樹冠は不整形。葉は倒卵形であらい鋸歯（写真の葉）
     konara: { bark: "konara", leaf: leafMat(spray2), card: 1.05, trunkH: [4.5, 6.5], r: [.2, .34], limbs: [3, 4], spread: .85, len: [3.6, 5.2], fork: 2, sub: .7, up: .18, decay: .62, wig: .45, cards: 260, cluster: 1.7, tint: [.82, .9, .72] },
