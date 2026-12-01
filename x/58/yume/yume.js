@@ -52,7 +52,7 @@ window.__yume = window.__yume || { keepClear: TOWN.KEEP, colliders: [], collider
 export async function buildYume(Q) {
   const { S, HN, SEA, MOB, cam, TERR } = Q;
   /* 着く場所（森）とその後ろのカメラの所には木を立てない＝手前の幹が画面をふさがない（2026-11-30） */
-  const SPC = [[9, 4, 7], [-10, 31.5, 2.5], [-30, 2, 3], [-2, 8, 3], [17, -.5, 3], [-32, -5, 2.5], [-30, -1, 2.5], [-35.5, 2.5, 2.5], [-13, 11, 2.5], [-4.2, 12.6, 2.5], [-1, -1, 2.5], [-0.6, -16.4, 2], [1.6, -15.2, 2], [1.2, -17.6, 2], [-8, 31, 3.2], [-8, 35, 3.6], [-2, -13, 6], [2, -17, 4], [7, -15.5, 5.2], [-7.5, -15.5, 4.8], [-.5, -11, 5.5]], ok = (x, z, k) => Q.ok(x, z, k) && (k !== "tree" || SPC.every(([a, b, r]) => Math.hypot(x - a, z - b) > r));
+  const SPC = [[9, 4, 7], [-10, 31.5, 2.5], [-30, 2, 3], [-2, 8, 3], [17, -.5, 3], [-32, -5, 2.5], [-30, -1, 2.5], [-35.5, 2.5, 2.5], [-13, 11, 2.5], [-4.2, 12.6, 2.5], [-1, -1, 2.5], [-0.6, -16.4, 2], [0.6, -15.8, 2], [1.2, -17.6, 2], [-8, 31, 3.2], [-8, 35, 3.6], [-2, -13, 6], [2, -17, 4], [7, -15.5, 5.2], [-7.5, -15.5, 4.8], [-.5, -11, 5.5]], ok = (x, z, k) => Q.ok(x, z, k) && (k !== "tree" || SPC.every(([a, b, r]) => Math.hypot(x - a, z - b) > r));
   const forest = new THREE.Group(); forest.name = "yume"; S.add(forest);
   const t0 = performance.now(); let tS = t0;
   const SB = /[?&]sb=(\d+)/.exec(location.search); const BUD = SB ? +SB[1] : (MOB ? 10 : 12); let nW = 0, wT = 0; const PH = {}; let pT = performance.now(); const mk = n => { const t = performance.now(); PH[n] = Math.round(t - pT); pT = t; }; window.__ysl = () => ({ nW, wT, PH });
@@ -86,7 +86,6 @@ export async function buildYume(Q) {
   const rok = (x, z, pad) => false && x > Q.sepX(z) + Q.DX / 2 + 1 && HN(x, z) > SEA + 1 && !inLot(x, z, pad) && TOWN.keepD(x, z) > pad && TOWN.landD(x, z) > pad * .5 && TOWN.RR(x - Q.DX, z) < .5;
   /* ---- 町と館（夢島）・家並み（幻島）を、木より先に組む。できたらすぐ古い箱の家と館を隠す（2026-11-30 夕：箱の家が残って見えた） */
   mk('mat');
-  GROUND.prefetchTerr(T58);
   const tT = performance.now(), TB = await TOWN.build(Q, { tex, T02, T58, slice, group: forest }, TP), townMs = performance.now() - tT; mk('town'); try { (await import('./museum.js')).buildMuseum(Q.museum, forest, MOB); } catch (e) { console.warn('museum', e); }
   for (const o of window.__OLDH || []) o.visible = false;
   for (const c of TB.colliders) CO.push(c); window.__yume.bld = TB.colliders.slice();   /* r38：建物の当たり（印を 6 m 離すのに使う） */
@@ -98,6 +97,10 @@ export async function buildYume(Q) {
     if (!farEnough(x, z, f ? (MOB ? 2.35 : 1.75) : wd ? (MOB ? 3.4 : 2.4) : 6)) continue; put(x, z);
   }
 
+  /* r38：葉の写真を待つあいだは、軽い樹冠（緑の丸い形）を先に出す＝枯れ枝や空き地に見えない */
+  { const N = Math.min(placed.length, MOB ? 260 : 520), g = new THREE.IcosahedronGeometry(1, 1), m = new THREE.MeshStandardMaterial({ color: 0x5f7f4a, roughness: .95 }), im = new THREE.InstancedMesh(g, m, N), o = new THREE.Object3D();
+    for (let i = 0; i < N; i++) { const [x, z] = placed[Math.floor(i * placed.length / N)]; const sc = 2.2 + R() * 1.3; o.position.set(x, HN(x, z) + 4.5 + R(), z); o.scale.set(sc, sc * .85, sc); o.rotation.y = R() * 6.28; o.updateMatrix(); im.setMatrixAt(i, o.matrix); }
+    im.name = "yume-lite"; S.add(im); window.__yumeLite = im; }
   /* ---- 木を組む */
   const wood = { keyaki: [], konara: [] }, cards = { keyaki: [], konara: [] };
   const near = (x, z) => inForest(x, z);
@@ -268,6 +271,11 @@ void main(){ float e = 1. - abs(vUv.x - .5) * 2.; vec2 p = vec2(vUv.x * 3., vUv.
   /* 2026-11-30 起動を 2 秒に：地図の高さで見える形（木・町・地面の色・川）がそろった所で仮の島を消し、知らせる。
      足もとの草・野草・小石・落ち葉（地図の高さでは描かない）は、そのあとで組む */
   window.__yume.visible = true; window.__yume.visMs = performance.now() - t0; dispatchEvent(new CustomEvent("yume-visible"));
+  (async () => {
+  { const LV = [spray, spray2, cluster], ok2 = () => LV.every(t => t && t.image && (t.image.complete === undefined || t.image.complete) && (t.image.naturalWidth || t.image.width)); const tw = performance.now(); while (!ok2() && performance.now() - tw < 8000) await new Promise(r => setTimeout(r, 60)); }
+  if (window.__yumeLite) { S.remove(window.__yumeLite); window.__yumeLite = null; }
+  GROUND.prefetchTerr(T58);   /* r38：重い地面の写真（約 2 MB）は葉のあとで読む */
+  })();
   if (GM0) try {
     gstat = await GROUND.scatter(Q, GM0, { group: forest, slice, T02, okL: (x, z) => x < Q.sepX(z) - 1.5 && ok(x, z, "grass") && !inLot(x, z, .3), okR: (x, z, p) => rok(x, z, p), okT: (x, z, p) => false && x > Q.sepX(z) + Q.DX / 2 + 1 && HN(x, z) > SEA + 1 && !inLot(x, z, p) && TOWN.keepD(x, z) > p && TOWN.RR(x - Q.DX, z) < .5 });
   } catch (e) { console.error(e); }
