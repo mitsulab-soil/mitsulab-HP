@@ -68,11 +68,13 @@
       if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
       cx.setTransform(dpr, 0, 0, dpr, 0, 0); sense();
       if (mode.fx) {
-        var sw = Math.min(960, Math.round(W * Math.min(dpr, 2) * .75)), sh = Math.round(sw * H / W);   // 粗いブロックに見えないよう、画面の半分の細かさで描き直す
+        /* 2026-12-02 細かさは処理の重さで自動に決める（1 回 18ms を超えたら下げ、余裕があれば上げる。30fps を保つ） */
+        var sw = Math.round(Math.min(960, W * Math.min(dpr, 2) * .75) * (window.__qmQ || 1)), sh = Math.round(sw * H / W), tq = performance.now();   // 粗いブロックに見えないよう、画面の半分の細かさで描き直す
         if (small.width !== sw || small.height !== sh) { small.width = sw; small.height = sh; }
         sx.drawImage(R.domElement, 0, 0, sw, sh);                             // 描いたすぐあとの森の画（同じ処理の中なので読める）
         S.w = sw; S.h = sh; S.W = W; S.H = H; S.t = t;
         var d = sx.getImageData(0, 0, sw, sh); mode.fx(d.data, sw, sh, S); sx.putImageData(d, 0, 0);
+        var dt = performance.now() - tq, q0 = window.__qmQ || 1; window.__qmQ = dt > 18 ? Math.max(.3, q0 * .8) : dt < 8 ? Math.min(1, q0 * 1.05) : q0;
         cx.imageSmoothingEnabled = true; cx.drawImage(small, 0, 0, W, H);
       } else cx.clearRect(0, 0, W, H);
       S.W = W; S.H = H; S.t = t;
