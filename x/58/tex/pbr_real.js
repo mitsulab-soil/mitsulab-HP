@@ -63,14 +63,14 @@ export async function apply(Q, X) {
   const RM2 = X && X.RM2;
   if (RM2) {
     const geos = [rockGeo(1.3, MOB ? 3 : 4, 1), rockGeo(4.7, MOB ? 3 : 4, 1), rockGeo(8.1, MOB ? 2 : 3, 0)];
-    const per = MOB ? 34 : 60, ims = geos.map(g => new THREE.InstancedMesh(g, rockM, per)), cnt = [0, 0, 0];
+    const per = MOB ? 8 : 14, ims = geos.map(g => new THREE.InstancedMesh(g, rockM, per)), cnt = [0, 0, 0];
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); let k = 0;
     for (let i = 0; i < 4000 && k < per * 3; i++) {
       const x = -48 + h3(i, 1, 2) * 64, z = -52 + h3(i, 3, 4) * 50, y = H(x, z);
       if (x >= sepX(z) - 2 || RM2(x, z) < .5 || y < SEA + 1.2) continue;
       if (x > -13 && x < 15 && z > -33 && z < -17) continue;   // 館の敷地
       if (PL && PL.some(p => !p.far && Math.hypot(x - p.x, z - p.z) < p.r + 3)) continue;
-      const s = 1.6 + h3(i, 5, 6) * 3.4, j = k % 3; if (cnt[j] >= per) { k++; continue; }
+      const s = .9 + h3(i, 5, 6) * 1.4; { const sl = Math.abs(H(x + 1, z) - H(x - 1, z)) + Math.abs(H(x, z + 1) - H(x, z - 1)); if (sl < 1.1) continue; }, j = k % 3; if (cnt[j] >= per) { k++; continue; }
       e.set((h3(i, 7, 1) - .5) * .25, h3(i, 8, 2) * 6.28, (h3(i, 9, 3) - .5) * .25); q.setFromEuler(e);
       m4.compose(new THREE.Vector3(x, y - s * .35, z), q, new THREE.Vector3(s * (1 + h3(i, 2, 9) * .5), s * (.7 + h3(i, 4, 9) * .7), s));
       ims[j].setMatrixAt(cnt[j]++, m4); k++;
