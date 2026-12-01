@@ -45,8 +45,8 @@ export async function makeMask(Q, trees, lots) {
     const x = i + X0, z = j + Z0, k = j * MW + i, L = x < sepX(z) + DX * .5;
     let p = 0;
     if (L) { /* 森の小道（yok と同じ線）・町の二本の通りと広場 */
-      if (x > -40 && x < sepX(z) - 1) p = Math.max(p, sst(1.5, .25, Math.abs(z - (-2 + (x + 34) * .25))));
-      if (Math.hypot(x + 6, z - 6) < 19) { p = Math.max(p, sst(2.6, 1, Math.abs(z - 6)), sst(2.6, 1, Math.abs(x + 5)), sst(6.5, 4.5, Math.hypot(x + 6, z - 6))); }
+      if (x > -42 && x < sepX(z) - 1) p = Math.max(p, sst(1.5, .25, Math.abs(z - (-2 + (x + 34) * .25 + Math.sin(x * .83) * .14 + Math.sin(x * 2.3 + 1) * .05))) * sst(-42, -38.5, x));   /* 12-02 r39 本人「道路の形状がおかしい」：まっすぐの線をやめ数 cm〜十数 cm ゆらす・森の端で途切れず薄れて消える */
+      if (Math.hypot(x + 6, z - 6) < 19) { p = Math.max(p, sst(2.6, 1, Math.abs(z - 6 - Math.sin(x * 1.1) * .08 - Math.sin(x * .37) * .12)), sst(2.6, 1, Math.abs(x + 5 - Math.sin(z * 1.3) * .08 - Math.sin(z * .41) * .12)), sst(6.5, 4.5, Math.hypot(x + 6, z - 6))); }
     } else if (sd.length) { const d = segD(x, z, sx0 + sR, sz0, sx1 + sR, sz1); if (d < 2.4) urb[k] = Math.max(urb[k], sst(1.9, .9, d)); }
     if (RG.length) { let dm = 9; for (let r = 0; r < RG.length; r += 4) { if (Math.abs(x - RG[r]) > 6 && Math.abs(x - RG[r + 2]) > 6) continue; const dd = segD(x, z, RG[r], RG[r + 1], RG[r + 2], RG[r + 3]); if (dd < dm) dm = dd; } if (dm < 2) p = Math.max(p, sst(1.15, .2, dm) * .92); }
     pth[k] = p;

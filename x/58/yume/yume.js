@@ -10,7 +10,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { rockGeo } from "/x/02/nature.js?v=20261105s";
 import * as TOWN from "./town.js?v=7";
-import * as GROUND from "./ground.js?v=14";
+import * as GROUND from "./ground.js?v=15";
 
 const TAU = Math.PI * 2, V3 = THREE.Vector3, lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -274,6 +274,7 @@ void main(){ float e = 1. - abs(vUv.x - .5) * 2.; vec2 p = vec2(vUv.x * 3., vUv.
   (async () => {
   { const LV = [spray, spray2, cluster], ok2 = () => LV.every(t => t && t.image && (t.image.complete === undefined || t.image.complete) && (t.image.naturalWidth || t.image.width)); const tw = performance.now(); while (!ok2() && performance.now() - tw < 8000) await new Promise(r => setTimeout(r, 60)); }
   if (window.__yumeLite) { S.remove(window.__yumeLite); window.__yumeLite = null; }
+  window.__yume.leaves = true; dispatchEvent(new CustomEvent("yume-leaves"));
   GROUND.prefetchTerr(T58);   /* r38：重い地面の写真（約 2 MB）は葉のあとで読む */
   })();
   if (GM0) try {
