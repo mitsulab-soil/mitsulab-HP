@@ -207,7 +207,7 @@ function askStep() {
   if (!id && (Math.hypot(W.x - pierA.x, W.z - pierA.z) < 4)) id = "pier";
   const D = window.__utsutsu && window.__utsutsu.devices; if (!id && Array.isArray(D)) { let bd = 1e9; D.forEach(d => { if (!d || !isFinite(d.x)) return; const dd = Math.hypot(W.x - d.x, W.z - d.z); if (dd < (d.id === "hall" ? 9 : 4) && dd < bd) { bd = dd; id = d.id === "hall" ? "rec" : d.id; } }); }   /* r31：いちばん近い装置の問いだけ（館の前で塔の問いを出さない） */
   const curAt = QS[qs.s] && QS[qs.s].at; if ((id === "forest" || id === "town") && curAt && curAt !== id) return; /* 冒険の題と問いをそろえる（r19） */
-  if (id && ASK[id] && !asked.has(id)) { asked.add(id); aoiSay(ASK[id], 8000); }
+  if (id && ASK[id] && !asked.has(id) && !(card.classList.contains("on") && card.querySelector("small"))) { asked.add(id); aoiSay(ASK[id], 8000); }   /* r37 P2：カードに問いがあるあいだは、碧の問いを重ねない */
 }
 /* 本物の碧（x/02 と同じ VRM と動きの部品）を、歩きはじめた最初のこまのあとに読む。読めるまでは仮の姿 */
 let AV = null, AVroot = null, avP = null, mapAoi = null;
@@ -248,7 +248,7 @@ function stepAoi(dt, t, fx, fz) {
       if (v.s > .02 && d > .02) { const st = Math.min(d, v.s * dt); let nx = p.x + (tx - p.x) / d * st, nz = p.z + (tz - p.z) / d * st; ({ x: nx, z: nz } = pushOut(nx, nz, .3)); if (!walkable(nx, nz)) { nx = p.x; nz = p.z } AV.drive(nx, nz); }
       else { AV.drive(p.x, p.z); AV.faceTo(Math.atan2(fx, fz)); }
     }
-    AV.pos.y = AVroot.position.y = groundY(AV.pos.x, AV.pos.z); AV.update(dt, cam);
+    AV.pos.y = AVroot.position.y = groundY(AV.pos.x, AV.pos.z); { const lp = W._avLast, jump = !lp || Math.hypot(AV.pos.x - lp.x, AV.pos.z - lp.z) > 2.5; W._avLast = { x: AV.pos.x, z: AV.pos.z }; const sbm = AV.vrm && AV.vrm.springBoneManager; if (jump && sbm && sbm.reset) { AVroot.updateMatrixWorld(true); sbm.setInitState && sbm.setInitState(); sbm.reset(); } } AV.update(Math.min(dt, 1 / 30), cam);   /* r37 P1：場所を飛んだあと・遅いこまで髪（揺れもの）が頭から浮いた＝飛んだら揺れを初めに戻し、dt を抑える */
   } else {
     aoi.visible = W.on && !W.crossing;
     ({ x: tx, z: tz } = pushOut(tx, tz, .3)); aoi.position.x += (tx - aoi.position.x) * Math.min(1, dt * 5); aoi.position.z += (tz - aoi.position.z) * Math.min(1, dt * 5);
@@ -677,9 +677,9 @@ function found(m) {
   qs.f[m.q + "_" + m.i] = 1; qsave(); refreshMarks();
   const q = QS[m.q], n = marks.filter(x => x.q === m.q && qs.f[x.q + "_" + x.i]).length, all = marks.filter(x => x.q === m.q).length;
   if (q.id === "mem") deliver();
-  if (n < all) { say(`<h3>${q.n} ${n} / ${all}</h3><p>${m.txt}</p>${q.id === "mem" ? `<small>荷が届き、記録の色が ${qs.col} つ戻った。</small>` : ""}`, 7000); hudUpdate(); return; }
+  if (n < all) { say(`<h3>${CHN[m.q]}　${q.n} ${n} / ${all}</h3><p>${m.txt}</p>${q.id === "mem" ? `<small>荷が届き、記録の色が ${qs.col} つ戻った。</small>` : ""}`, 7000); hudUpdate(); return; }
   doneCh(m.q); if (toolNow !== "none" && toolNow !== "record") useTool("none");   /* 12-01 周 9：章の終わりの問いは、道具を外して素の景色で（札がボタンに重ならない） */
-  say(`<h3>${q.n} ${n} / ${all}</h3><p>${m.txt}</p><p>── ${q.title}、そろいました。${q.cargo ? `荷に「${q.cargo}」を積んだ。` : ""}</p><small>${q.look}</small><div class="row"><button type="button" class="pri" data-ok>目を上げた</button></div>`);
+  say(`<h3>${CHN[m.q]}　${q.n} ${n} / ${all}</h3><p>${m.txt}</p><p>── ${q.title}、そろいました。${q.cargo ? `荷に「${q.cargo}」を積んだ。` : ""}</p><small>${q.look}</small><div class="row"><button type="button" class="pri" data-ok>目を上げた</button></div>`);
   card.querySelector("[data-ok]").onclick = () => { hush(); nextAoi(); };
 }
 /* 章を閉じる：荷を積み、次の章へ */
@@ -834,4 +834,4 @@ if (/[?&]walk=1/.test(location.search) && !W.on) enter();
   st.textContent = `@media (min-width:768px){#wTools button{font-size:17px!important;${K}}#wTools .g{font-size:14.5px!important;${K}}body.walk #wSub{font-size:17px!important;font-weight:700;width:min(640px,calc(100vw - 48px));color:#fff8ea;${K}}#wHud{font-size:14.5px!important;font-weight:700;color:#fff8ea;${K}}#wTags span{font-size:15px!important;font-weight:700;${K}}#wTags span small{font-size:12.5px!important}#wCard{font-size:15.5px;${K}}#wExit{font-size:15px;font-weight:700;${K}}}`;
   st.textContent += `body.walk #wSub,#wCard{${K}}#wTags span small{font-size:10.5px}`;   /* r31 P2：字幕と札の小さい字 */ document.head.appendChild(st); }
 /* r30 P2：スマホの道具の帯＝横スクロールで 3 つしか見えなかった。2 段に並べて全部見せる（群れの名は畳む） */
-{ const st = document.createElement("style"); st.textContent = `@media (max-width:767px){body.walk #wTools{left:6px!important;right:68px!important;flex-wrap:wrap!important;justify-content:center!important;overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important;row-gap:0;padding:0!important}#wTools .r{display:contents!important}#wTools .g{display:none!important}#wTools button{min-height:36px!important;font-size:13.5px!important;padding:0 6px!important}body.walk #wTL,body.walk #wTR{display:none!important}body.walk #wCard{bottom:calc(env(safe-area-inset-bottom,0px) + 96px)!important}body.walk .qlm{bottom:calc(env(safe-area-inset-bottom,0px) + 92px)!important}}`; document.head.appendChild(st); }
+{ const st = document.createElement("style"); st.textContent = `@media (max-width:767px){body.walk #wTools{left:6px!important;right:68px!important;flex-wrap:nowrap!important;justify-content:flex-start!important;overflow-x:auto!important;overflow-y:hidden!important;-webkit-mask-image:linear-gradient(90deg,#000 86%,transparent)!important;mask-image:linear-gradient(90deg,#000 86%,transparent)!important;padding:0 18px 0 0!important}#wTools .r{display:contents!important}#wTools .g{display:none!important}#wTools button{min-height:44px!important;font-size:13.5px!important;padding:0 7px!important;white-space:nowrap}body.walk #wTL,body.walk #wTR{display:none!important}body.walk #wCard{bottom:calc(env(safe-area-inset-bottom,0px) + 70px)!important;padding-left:18px!important;padding-right:18px!important}body.walk #wCard p,body.walk #wCard small{text-align:justify;text-justify:inter-character}body.walk .qlm{bottom:calc(env(safe-area-inset-bottom,0px) + 66px)!important}/* r37 P2：帯は一段（横に送る） */}`; document.head.appendChild(st); }

@@ -81,7 +81,7 @@ canvas{position:absolute;left:0;top:0}
 #zoom button{width:40px;height:40px;border-radius:50%;border:1px solid rgba(232,207,150,.45);background:rgba(4,22,26,.55);color:#f3ead6;font:16px/1 "Shippori Mincho",serif;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 @media (max-width:767px){#zoom{flex-direction:column;right:16px;left:auto;transform:none;bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}#zoom button{width:38px;height:38px}}
 #zoom button:hover{border-color:rgba(255,226,168,.9)}
-#isle2{position:fixed;left:0;top:0;pointer-events:none;font-size:13px;letter-spacing:.4em;color:rgba(250,242,222,.92);text-shadow:0 1px 10px rgba(0,30,40,.9);white-space:nowrap;z-index:5;will-change:transform}
+.pin.gone{display:none!important}#isle2{display:none!important;position:fixed;left:0;top:0;pointer-events:none;font-size:13px;letter-spacing:.4em;color:rgba(250,242,222,.92);text-shadow:0 1px 10px rgba(0,30,40,.9);white-space:nowrap;z-index:5;will-change:transform}
 #isle2 small{display:block;text-align:center;font-size:12px;letter-spacing:.35em;color:rgba(233,242,241,.55);margin-top:3px}
 .pin.far{margin-top:-40px}
 </style>
@@ -113,7 +113,7 @@ const BAG=[["感覚をひらく道具",["sight","hear","touch","magnet"]],["世�
 const PL=[
  {id:"forest",x:-34,z:-2,r:17,ch:"感覚をひらく道具",n:"はじまりの森",p:"目を覚ます森。碧から最初のレンズを受けとる。ミツバチの目で見ると花に蜜のありかの模様が浮かび、コウモリの耳で聴くと夕暮れの空が声で満ちる（どちらも出典で確かめた範囲の模式）。",t:["sight","hear","touch","magnet","meaning"],q:"同じ森を、ミツバチはどう見ている？"},
  {id:"town",x:-6,z:6,r:12,ch:"世界を切り分け直す道具",n:"はじまりの町",p:"街の人は、それぞれ別の切り分け方で世界を見ている。色の名・方位・季節・地名・仕事の目。昔の地図を重ねると、道の下に消えた川が見える。",t:["meaning","sight","hear","touch","magnet"],q:"この通りを、季節の言葉で切り分けたら？"},
- {id:"hall",x:2,z:-24,r:13,ch:"物語にふれる場所",n:"森羅博物館・寄席 胡蝶亭・Qualium 研究所",p:"物語にふれる場所。絵の中の生き物が額から抜け出し、目の前の景色に重なる。北斎の燕が、いつもの空を横切る。寄席では景色が噺になり、200 年続く研究所では、受けとり方の記録が積み重なる。",t:["museum","yose","lab"],q:"その景色は、どんな噺になる？"},
+ {id:"hall",x:2,z:-24,r:13,ch:"物語にふれる場所",n:"森羅博物館・寄席 胡蝶亭",p:"物語にふれる場所。絵の中の生き物が額から抜け出し、目の前の景色に重なる。北斎の燕が、いつもの空を横切る。寄席では景色が噺になり、200 年続く研究所では、受けとり方の記録が積み重なる。",t:["museum","yose","lab"],q:"その景色は、どんな噺になる？"},
  {id:"real",x:32,z:0,r:17,ch:"街を歩く道具",n:"実在の街",p:"手に入れた道具を連れて、本物の場所へ。氷川参道の杜、川越の蔵と時の鐘、谷の街・渋谷。スマホの AR で、目の前の参道や路地に道具が効く。場所どうしは、受けとり方の網でつながっている。",t:["omiya","kawagoe","shibuya","network"],q:"いま見ている路地は、ほかの誰にはどう見える？"},
  {id:"daily",x:12,z:27,r:11,ch:"記録の地図",n:"いつもの街",p:"家の近く、通勤の道。道具はそのまま使える。植え込みの前で、画面を閉じる。まず自分の体で受けとり、それから道具をひらく。受けとった記録が、地図に一つずつ灯る。",t:["map"],q:"画面を閉じたら、何が聞こえる？"},
  {id:"beach",x:-8,z:37,r:5,ch:"物語の浜",n:"浜辺",p:"旅のはじまりと終わりの浜。寄せては返す波の音を、まず自分の耳で受けとる。",t:[],q:""},
@@ -161,7 +161,7 @@ const coastF=(h,u)=>{if(u<.8)return h;const k=Math.min(1,(u-.8)/.26),q=k*k*(3-2*
 function H0_(x,z){return coastF(H00(x,z),x<sepX(z)?LUa(x,z):LUb(x,z))}
 /* 2026-12-01 本人「島を一つに」＝夢島と記録の地区を、ゆるく曲がる陸の道（砂州と草地）でつなぐ。直線にしない */
 const ISTH=(()=>{const P=[],a=[-1,9],c=[22,21],b=[44,7];for(let i=0;i<=40;i++){const t=i/40,u=1-t;P.push([u*u*a[0]+2*t*u*c[0]+t*t*b[0]+Math.sin(t*9.4)*1.1,u*u*a[1]+2*t*u*c[1]+t*t*b[1]+Math.sin(t*6.1+1)*1.3])}return P})();
-function isth(x,z){if(x<-4||x>50||z<-4||z>32)return -9;let d=1e9;for(let i=0;i<40;i++){const p=ISTH[i],q=ISTH[i+1];d=Math.min(d,segD(x,z,p[0],p[1],q[0],q[1])[0])}const w=5.4+(fbm(x/6+3,z/6+9)-.5)*3,k=Math.max(0,Math.min(1,(d-w)/4)),q=k*k*(3-2*k);return(SEA+1.25+fbm(x/3.5+1,z/3.5+4)*.7)*(1-q)+(SEA-1.2)*q}
+function isth(x,z){if(x<-4||x>50||z<-4||z>32)return -9;let d=1e9;for(let i=0;i<40;i++){const p=ISTH[i],q=ISTH[i+1];d=Math.min(d,segD(x,z,p[0],p[1],q[0],q[1])[0])}const w=9+(fbm(x/6+3,z/6+9)-.5)*3,/* r37 P1：陸の道を太くして一つの島に */k=Math.max(0,Math.min(1,(d-w)/4)),q=k*k*(3-2*k);return(SEA+1.25+fbm(x/3.5+1,z/3.5+4)*.7)*(1-q)+(SEA-1.2)*q}
 function HN_(x,z){return Math.max(coastF(H00(x,z),LUa(x,z)),coastF(H00(x-DX,z,1),LUb(x-DX,z)),isth(x,z))}
 const H0=H0_,HN=HN_;
 let H;
@@ -357,6 +357,19 @@ const _oB=S.children.length;
  const tl=cyl(.16,.22,2.2,MAT.brass,x+1.4,y+6.2,z+.8,12);tl.rotation.z=-.35;const ck=new THREE.Mesh(new THREE.CircleGeometry(.75,32),MAT.brass);ck.position.set(x-1.4,y+8.6,z+.02);S.add(ck);roof(2.8,1.2,2.8,MAT.tile,x-1.4,y+10.1,z-1.2);}
 
 window.__OLDH.push(...S.children.slice(_oB));OLDM(_oB);
+/* r37 本人：江ノ島の美しさを手本に＝頂の目印（石の小祠と灯籠）と、北の崖下の海食の岩棚（平たい岩が段になって波に洗われる）。直線は使わない */
+{const px=-23,pz=-32,py=H(px,pz),R=(i,k)=>{const v=Math.sin(i*127.1+k*311.7)*43758.55;return v-Math.floor(v)};
+ const st=MAT.stone,g=new THREE.Group();g.name="summit";
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.5,.45,9),st);base.position.set(px,py+.1,pz);base.rotation.set(.03,.4,-.02);g.add(base);
+ const sh=new THREE.Mesh(new THREE.BoxGeometry(.9,1.1,.8),MAT.stoneD||st);sh.position.set(px,py+.85,pz);sh.rotation.set(.02,.35,.015);g.add(sh);
+ const rf=new THREE.Mesh(new THREE.ConeGeometry(.85,.55,4),MAT.tile||st);rf.position.set(px,py+1.68,pz);rf.rotation.set(-.02,.35+Math.PI/4,.03);g.add(rf);
+ for(const s2 of [-1,1]){const lx=px+s2*1.9,lz=pz+.6,ly=H(lx,lz);const p=new THREE.Mesh(new THREE.CylinderGeometry(.13,.17,1.1,7),st);p.position.set(lx,ly+.55,lz);p.rotation.z=s2*.025;g.add(p);const k=new THREE.Mesh(new THREE.BoxGeometry(.42,.32,.42),st);k.position.set(lx,ly+1.25,lz);k.rotation.y=.3+s2*.1;g.add(k);const c=new THREE.Mesh(new THREE.ConeGeometry(.36,.26,6),st);c.position.set(lx,ly+1.54,lz);g.add(c)}
+ g.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}});S.add(g);
+ const geo=new THREE.DodecahedronGeometry(1,1),P=geo.attributes.position;for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),n=.82+.3*Math.sin(x*3.1+z*2.3)*Math.cos(y*2.7);P.setXYZ(i,x*n,y*n,z*n)}geo.computeVertexNormals();
+ const N=MOB?26:46,im=new THREE.InstancedMesh(geo,MAT.stoneD||st,N),o=new THREE.Object3D();let k=0;
+ for(let i=0;i<400&&k<N;i++){const a=3.5+R(i,1)*1.9,rr=6+R(i,2)*9,x=px+Math.cos(a)*rr,z=pz+Math.sin(a)*rr,h=HN(x,z);if(h>SEA+.5||h<SEA-1.6)continue;
+  o.position.set(x,SEA-.25+R(i,3)*.35,z);o.rotation.set((R(i,4)-.5)*.25,R(i,5)*6.28,(R(i,6)-.5)*.25);const w=.9+R(i,7)*1.9;o.scale.set(w,.22+R(i,8)*.3,w*(.6+R(i,9)*.6));o.updateMatrix();im.setMatrixAt(k++,o.matrix)}
+ im.count=k;im.castShadow=im.receiveShadow=true;im.name="shelf";S.add(im)}
 /* ---- 実在の街 */
 const _oR=S.children.length;
 // 大宮＝氷川参道の鳥居と社
@@ -446,7 +459,7 @@ const SP=[
  {id:"town",pl:"town",n:"はじまりの町",u:"/x/02/?lens=meaning",x:-6,z:6,r:7,h:6},
  {id:"hall",pl:"hall",n:"森羅博物館",u:"https://mitsulab-soil.github.io/museum/",x:-6,z:-25,r:5,h:9},
  {id:"yose",pl:"hall",n:"寄席 胡蝶亭",u:"https://mitsulab-soil.github.io/aoi-shizen-rakugo/",x:7,z:-15.5,r:4,h:7},
- {id:"lab",pl:"hall",n:"Qualium 研究所",u:"/x/61/",x:22,z:-13.5,r:4,h:17},
+ {id:"lab",pl:"real",n:"Qualium 研究所",u:"/x/61/",x:22,z:-20,r:5,h:9},
  {id:"beach",pl:"beach",n:"浜辺",u:null,x:-8,z:37,r:5,h:4},
  {id:"port",pl:"beach",n:"夢島港 Qualia Port",u:null,x:12.5,z:-.5,r:3,h:1.2},
  {id:"omiya",pl:"real",n:"大宮の写し",u:null,x:27,z:-14,r:7,h:10},
@@ -490,12 +503,12 @@ V.addEventListener("pointerleave",()=>{hov=null;LB.forEach(q=>q.el.classList.rem
 
 /* ---- 札（場所の名・アプリの名） */
 const pins=$("pins");
-LB.forEach(p=>{const b=document.createElement("button");b.type="button";b.className="pin"+(p.far?" far":"");b.innerHTML="<b>"+p.n+"</b>";b.addEventListener("click",ev=>{ev.stopPropagation();/* 2026-11-30 本人：場所の名を押すと、その場所に入る */if(p.far){open(p);return}if(p.grp){openS(p);return}window.__selSpot=p.id;if(window.__walkSpawn&&window.__walkSpawn[p.id]){card.classList.remove("show");window.__walkEnter(p.id);return}if(p.u){go(p);return}openInfo(p)});b.addEventListener("pointerenter",()=>{hov=p.far?null:p});b.addEventListener("pointerleave",()=>{hov=null});p.el=b;if(p.grp)b.style.pointerEvents="none";pins.appendChild(b)});
+LB.forEach(p=>{const b=document.createElement("button");b.type="button";b.className="pin"+(p.far?" far":"");b.innerHTML="<b>"+p.n+"</b>";b.addEventListener("click",ev=>{ev.stopPropagation();/* 2026-11-30 本人：場所の名を押すと、その場所に入る */if(p.far){open(p);return}if(p.grp){openS(p);return}window.__selSpot=p.id;if(window.__walkSpawn&&window.__walkSpawn[p.id]){card.classList.remove("show");window.__walkEnter(p.id);return}if(p.u){go(p);return}openInfo(p)});b.addEventListener("pointerenter",()=>{hov=p.far?null:p});b.addEventListener("pointerleave",()=>{hov=null});p.el=b;if(p.grp)b.style.pointerEvents="none";if(["omiya","kawagoe","shibuya"].includes(p.id))b.classList.add("gone");/* r37 P1：東の古い「写し」の札は出さない（町へは夢島港から） */pins.appendChild(b)});
 const APPS=[].map(([k,x,h,z])=>{const a=document.createElement("a");a.className="bld";a.href=T[k][1];a.target="_blank";a.rel="noopener";a.translate=false;a.setAttribute("aria-label",T[k][0]+" をひらく");a.innerHTML="<span>"+k+"</span>";a.addEventListener("click",()=>{got[k]=1;save();veils()});pins.appendChild(a);return{el:a,v:new THREE.Vector3(x,H(x,z)+h,z)}});
 PEDS.forEach(d=>{const a=document.createElement("a");a.className="bld tool";a.href=T[d.k][1];a.target="_blank";a.rel="noopener";a.translate=false;a.setAttribute("aria-label",T[d.k][0]+" をひらく");a.innerHTML="<span>"+d.k+"</span>";a.addEventListener("click",()=>{got[d.k]=1;save();veils()});pins.appendChild(a);APPS.push({el:a,v:new THREE.Vector3(d.x,d.y+1.9,d.z),tool:1})});
 const pv=new THREE.Vector3();
 function place(el,v,dx){pv.copy(v).project(cam);const on=pv.z<1&&Math.abs(pv.x)<1.1&&Math.abs(pv.y)<1.1;el.style.display=on?"":"none";if(!on)return;const x=(pv.x+1)/2*innerWidth,y=(1-pv.y)/2*innerHeight;el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`;if(dx){const bw=el.offsetWidth/2;el.style.setProperty("--dx",(x-bw<16?16-(x-bw):x+bw>innerWidth-16?(innerWidth-16)-(x+bw):0)+"px")}}
-function labels(){const zoom=dist<fitDist()*.6,hz=dist<fitDist()*.72||(sel&&sel.id==="hall");LB.forEach(p=>{p.el.style.setProperty("--dy","0px")});LB.forEach(p=>{p.el.classList.toggle("dim",(!!sel&&(p.far?sel!==p:sel.id!==p.pl)&&narrow())||(p.pl==="hall"&&(p.grp?hz:!hz)));place(p.el,narrow()&&p.gnd?p.gnd:p.top,1)});{/* 12-01 r26 P2：札の重なりをほどく（下の札から順に、重なる札を上へずらす） */const V=LB.filter(p=>p.el.style.display!=="none").map(p=>({p,r:p.el.querySelector("b").getBoundingClientRect()})).sort((a,b)=>b.r.bottom-a.r.bottom),done=[];for(const o of V){let dy=0;for(let k=0;k<6;k++){const t=o.r.top+dy,bt=o.r.bottom+dy,hit=done.find(d=>o.r.left<d.r.right+4&&o.r.right>d.r.left-4&&t<d.bt+2&&bt>d.t-2);if(!hit)break;dy=hit.t-2-o.r.bottom}o.t=o.r.top+dy;o.bt=o.r.bottom+dy;o.p.el.style.setProperty("--dy",dy.toFixed(0)+"px");done.push({r:o.r,t:o.t,bt:o.bt})}}place(ISL,narrow()?ISV2:ISV,0);place($("isle2"),narrow()?IR2:IR1,0);{const rs=[ISL,$("isle2")].map(e=>e.getBoundingClientRect());boats.forEach(o=>{pv.copy(o.b.position).project(cam);const x=(pv.x+1)/2*innerWidth,y=(1-pv.y)/2*innerHeight;o.b.visible=!rs.some(r=>x>r.left-30&&x<r.right+30&&y>r.top-30&&y<r.bottom+30)})}if(narrow()){const keep=[ISL,$("isle2"),$("zoom")].map(e=>e.getBoundingClientRect()),PRI={forest:0,town:1,hallG:2,hall:2,omiya:3,kawagoe:4,shibuya:5,daily:6,beach:7,yose:8,lab:9},lo=!sel&&dist>fitDist()*.8;LB.slice().sort((a,b)=>(PRI[a.id]??5)-(PRI[b.id]??5)).forEach(p=>{const e=p.el;e.classList.remove("ov");if(e.style.display==="none"||e.classList.contains("dim"))return;if(lo&&(PRI[p.id]??5)>=6&&!e.classList.contains("on")){e.classList.add("ov");return}const r=e.getBoundingClientRect();if(keep.some(k=>r.left<k.right+4&&r.right>k.left-4&&r.top<k.bottom+2&&r.bottom>k.top-2))e.classList.add("ov");else keep.push(r)})}else LB.forEach(p=>p.el.classList.remove("ov"));APPS.forEach(a=>{const near=sel&&Math.hypot(a.v.x-sel.x,a.v.z-sel.z)<sel.r+4;a.el.classList.toggle("hide",sel?!near:!zoom);place(a.el,a.v,0)})}
+function labels(){const zoom=dist<fitDist()*.6,hz=dist<fitDist()*.72||(sel&&sel.id==="hall");LB.forEach(p=>{p.el.style.setProperty("--dy","0px")});LB.forEach(p=>{p.el.classList.toggle("dim",(!!sel&&(p.far?sel!==p:sel.id!==p.pl)&&narrow())||(p.pl==="hall"&&(p.grp?hz:!hz)));place(p.el,narrow()&&p.gnd?p.gnd:p.top,1)});{/* 12-01 r26 P2：札の重なりをほどく（下の札から順に、重なる札を上へずらす） */const V=LB.filter(p=>p.el.style.display!=="none").map(p=>({p,r:p.el.querySelector("b").getBoundingClientRect()})).sort((a,b)=>b.r.bottom-a.r.bottom),done=[];for(const o of V){let dy=0;for(let k=0;k<6;k++){const t=o.r.top+dy,bt=o.r.bottom+dy,hit=done.find(d=>o.r.left<d.r.right+4&&o.r.right>d.r.left-4&&t<d.bt+2&&bt>d.t-2);if(!hit)break;dy=hit.t-2-o.r.bottom}o.t=o.r.top+dy;o.bt=o.r.bottom+dy;o.p.el.style.setProperty("--dy",dy.toFixed(0)+"px");done.push({r:o.r,t:o.t,bt:o.bt})}}place(ISL,narrow()?ISV2:ISV,0);place($("isle2"),narrow()?IR2:IR1,0);{const rs=[ISL,$("isle2")].map(e=>e.getBoundingClientRect());boats.forEach(o=>{pv.copy(o.b.position).project(cam);const x=(pv.x+1)/2*innerWidth,y=(1-pv.y)/2*innerHeight;o.b.visible=!rs.some(r=>x>r.left-30&&x<r.right+30&&y>r.top-30&&y<r.bottom+30)})}if(narrow()){const keep=[ISL,$("isle2"),$("zoom")].map(e=>e.getBoundingClientRect()),PRI={forest:0,town:1,hallG:2,hall:2,omiya:3,kawagoe:4,shibuya:5,daily:6,beach:7,yose:8,lab:3},lo=!sel&&dist>fitDist()*.8;LB.slice().sort((a,b)=>(PRI[a.id]??5)-(PRI[b.id]??5)).forEach(p=>{const e=p.el;e.classList.remove("ov");if(e.style.display==="none"||e.classList.contains("dim"))return;if(lo&&(PRI[p.id]??5)>=6&&!e.classList.contains("on")){e.classList.add("ov");return}const r=e.getBoundingClientRect();if(keep.some(k=>r.left<k.right+4&&r.right>k.left-4&&r.top<k.bottom+2&&r.bottom>k.top-2))e.classList.add("ov");else keep.push(r)})}else LB.forEach(p=>p.el.classList.remove("ov"));APPS.forEach(a=>{const near=sel&&Math.hypot(a.v.x-sel.x,a.v.z-sel.z)<sel.r+4;a.el.classList.toggle("hide",sel?!near:!zoom);place(a.el,a.v,0)})}
 
 /* ---- カードと持ち物 */
 const card=$("card"),sayT=$("sayT");let sel=null,selS=null;const ISL=$("isle"),ISV=new THREE.Vector3(-20,SEA+.6,52),ISV2=new THREE.Vector3(-64,SEA+.6,4),IR1=new THREE.Vector3(30+DX,SEA+.6,-44),IR2=new THREE.Vector3(34,SEA+.6,4);const say=t=>{};

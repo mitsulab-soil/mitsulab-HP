@@ -165,11 +165,11 @@ void lay_(float L, float sc, vec2 q, float w){ if (w < .004) return; vec2 u = q 
     { float wt = smoothstep(.55, .8, fb_(q * .45 + 30.)) * (1. - smoothstep(1., 2.2, dR)); asp *= 1. - .28 * wt;   /* 水の引いた跡（道の中ほど・暗く） */
       float rz = smoothstep(.45, .1, abs(dR - 1.4)); asp *= 1. - .1 * rz * fb_(q * 3.);                                 /* 轍の凹みにたまる汚れ */
       asp *= .85 + .3 * fb_(q * 6. + 2.); asp = mix(asp, asp * vec3(1.06, 1., .92), smoothstep(.4, .8, fb_(q * .25 + 8.))); } /* 骨材の粒の明暗・色のむら */
-    float ln = smoothstep(.1, .06, abs(dR - 2.4)) * smoothstep(.25, .55, fb_(vec2(al * 2.2, dR * 9.)) + .2) * step(dR, 2.6); /* 外側線：かすれ */
+    float lw_ = (fb_(vec2(al * .28, 5.)) - .5) * .09 + (fb_(vec2(al * 1.7, 9.)) - .5) * .02; float ln = smoothstep(.1 + .02 * fb_(vec2(al * .9, 2.)), .05, abs(dR + lw_ - 2.4)) * smoothstep(.25, .55, fb_(vec2(al * 2.2, dR * 9.)) + .2) * step(dR, 2.6); /* 外側線：かすれ */
     asp = mix(asp, vec3(.43, .43, .41) * (.8 + .3 * fb_(q * 6.)), ln * .85);
-    vec3 cb = vec3(.3, .29, .27) * (.85 + .25 * fb_(q * 5.)); cb *= 1. - .3 * smoothstep(.3, .9, fb_(vec2(al * 3., 7.)));  /* 縁石（汚れ） */
+    float cbi_ = floor(al / .6), cbh_ = fract(sin(cbi_ * 12.9898) * 43758.55), cbo_ = (cbh_ - .5) * .05, cbj_ = fract(al / .6); vec3 cb = vec3(.3, .29, .27) * (.85 + .25 * fb_(q * 5.)) * (.88 + .22 * fract(cbh_ * 7.31)) * (1. - .4 * smoothstep(.03, 0., min(cbj_, 1. - cbj_)));   /* r37：縁石は 60 cm ごとに一つずつ、ずれと色むら */ cb *= 1. - .3 * smoothstep(.3, .9, fb_(vec2(al * 3., 7.)));  /* 縁石（汚れ） */
     float gw = fract(al / .5); vec3 gt = vec3(.12, .118, .11) * (.85 + .2 * fb_(q * 4.)) * (1. - .45 * smoothstep(.04, 0., min(gw, 1. - gw)));  /* 側溝の蓋（50 cm ごとの継ぎ目） */
-    vec3 rd = dR < 2.7 ? asp : dR < 2.85 ? cb : dR < 3.2 ? gt : gA_;
+    float dRc_ = dR + cbo_; vec3 rd = dRc_ < 2.7 ? asp : dRc_ < 2.85 + cbo_ * .5 ? cb : dRc_ < 3.2 ? gt : gA_;
     float mh = 0.; { float m0 = mod(al + 3., 14.) - 7.; float dm = length(vec2(m0, dR)); if (dm < .32) { mh = 1.; float rgx = fract(dm * 18.); rd = vec3(.075, .07, .065) * (.8 + .4 * step(.5, rgx)) * (1. - .5 * smoothstep(.29, .32, dm)); } }
     vec3 pv = texture2D(tPv, q / 1.4).rgb; pv *= mix(1., .26 / max(dot(pv, vec3(.2126,.7152,.0722)), .02), .5) * (.9 + .2 * fb_(q * .9)); /* 辻の石畳（r24：写真のきめを残す） */
     float onR = (1. - smoothstep(3.15, 3.25, dR)) * smoothstep(.35, .65, fade); rd = mix(mix(gA_, vec3(.16, .14, .12) * (.8 + .4 * fb_(q * 9.)), .6), rd, smoothstep(.55, .75, fade)); /* 端は砕けた舗装と砂利 */
