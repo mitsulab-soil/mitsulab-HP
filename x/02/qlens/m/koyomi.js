@@ -19,7 +19,7 @@
     F(c, 12); c.fillStyle = 'rgba(238,245,242,.8)'; c.fillText('太陽の黄経 ' + l.toFixed(1) + '°', cx, cy + 4);
   }
   function kou(c, W, H, S) {
-    var n = now(S); if (!n.ko) return; var x = W - (W < 768 ? 38 : 80), y = H * .12, fs = W < 768 ? 26 : 36, w = n.ko[1].replace(/\(.*\)/, '');
+    var n = now(S); if (!n.ko) return; var x = W - (W < 768 ? 38 : 80), y = W < 768 ? 168 : H * .12, fs = W < 768 ? 24 : 36, w = n.ko[1].replace(/\(.*\)/, '');
     F(c, fs); c.textAlign = 'center'; c.shadowColor = '#000'; c.shadowBlur = 12; c.fillStyle = '#f3ece0';
     for (var i = 0; i < w.length; i++) c.fillText(w[i], x, y + fs * 1.15 * (i + 1));
     F(c, 12); c.fillStyle = 'rgba(243,236,224,.85)'; var r = n.ko[2]; for (var j = 0; j < r.length; j++) c.fillText(r[j], x - fs * 1.1, y + 15 * (j + 1) + fs * .3); c.shadowBlur = 0;
