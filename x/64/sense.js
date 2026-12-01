@@ -57,11 +57,12 @@
     '#sk button[aria-pressed=true]{border-color:#e8fbff;font-weight:700}',
     'body:not(.s-eye) #sp,body:not(.s-eye) #bar,body:not(.s-eye) #cam,body:not(.s-eye) #loc,body:not(.s-eye) #cl,body:not(.s-eye) #cr{display:none!important}',
     'body.s-eye #ss,body.s-eye #sk,body.s-eye #lead{display:none}',
-    '#lead{left:16px;right:16px;top:calc(max(14px,env(safe-area-inset-top)) + 100px);text-align:center;font:600 17px/1.5 var(--mincho);letter-spacing:.06em}',
+    'body.asking #ov,body.asking #ss,body.asking #sk,body.asking #lead,body.asking #sn{visibility:hidden}',
+    '#lead{left:16px;right:16px;top:calc(max(14px,env(safe-area-inset-top)) + 108px);text-align:center;font:600 17px/1.5 var(--mincho);letter-spacing:.06em}',
     'body:not(.s-eye) #src{top:calc(max(14px,env(safe-area-inset-top)) + 150px)!important}',
     'body:not(.s-eye) #rd{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 112px)}',
     'body:not(.s-eye) #say{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 150px)}',
-    '@media (max-width:400px){#sn{top:calc(max(14px,env(safe-area-inset-top)) + 66px)}#loc{top:calc(max(14px,env(safe-area-inset-top)) + 118px)!important}#lead{top:calc(max(14px,env(safe-area-inset-top)) + 116px);font-size:15px}body:not(.s-eye) #src{top:calc(max(14px,env(safe-area-inset-top)) + 168px)!important}}',
+    '@media (max-width:400px){#sn{top:calc(max(14px,env(safe-area-inset-top)) + 76px)}#loc{top:calc(max(14px,env(safe-area-inset-top)) + 130px)!important}#lead{top:calc(max(14px,env(safe-area-inset-top)) + 130px);font-size:15px}body:not(.s-eye) #src{top:calc(max(14px,env(safe-area-inset-top)) + 168px)!important}}',
     '@media (max-width:400px){#sn button{min-width:46px;padding:0 6px;font-size:14px}#ss button{font-size:14px;padding:0 6px}#sk button{font-size:13px;padding:0 9px}body:not(.s-eye) #say{font-size:14px;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 186px)}body:not(.s-eye) #rd{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 116px)}}',
     '@media (min-width:768px){body:not(.s-eye) #src{font-size:13px}#ss{bottom:20px}#sk{bottom:80px}body:not(.s-eye) #rd{bottom:136px}body:not(.s-eye) #say{bottom:176px}}'
   ].join('\n'));
@@ -203,7 +204,7 @@
       for (var j2 = 0; j2 < 2; j2++) { var pts4 = []; for (var k4 = 0; k4 <= 400; k4++) { var tt = 3 * per2 * k4 / 400 + t * rate * per2; pts4.push([L + (R - L) * k4 / 400, y1 - Math.sin(2 * Math.PI * (tt - j2 * shift) / per2) * A * .7]); } line(pts4, j2 ? 1 : 1.8); }
       txt('自分の波（太）と、近くの 1 匹の波（細）', W / 2, y1 - A * 1.05);
       if (mag) {   // 虫めがね：0 を横切る所を 1 万倍ずつ二度拡大した模式
-        var por = W < H, zx = W / 2, zy = y1 + A * (por ? 1.55 : 1.9), zr = A * (por ? .6 : .9);
+        var por = W < H, zx = W / 2, zy = y1 + A * (por ? 1.4 : 1.9), zr = A * (por ? .6 : .9);
         ox.beginPath(); ox.arc(zx, zy, zr, 0, 7); ox.strokeStyle = 'rgba(8,12,10,.55)'; ox.lineWidth = 4; ox.stroke(); ox.strokeStyle = '#eef8f6'; ox.lineWidth = 1.2; ox.stroke();
         ox.save(); ox.beginPath(); ox.arc(zx, zy, zr - 2, 0, 7); ox.clip(); line([[zx - zr, zy + zr * .5], [zx + zr, zy - zr * .5]], 1.8); line([[zx - zr + zr * .5, zy + zr * .5], [zx + zr + zr * .5, zy - zr * .5]], 1); ox.restore();
         txt('ずれ 0.4 µs ＝ 1 周期の約 6,000 分の 1', W / 2, zy + zr + 18 * DPR, 'center', 11.5);
@@ -211,7 +212,7 @@
       scale(L, R, y1 + A * (mag ? .85 : 1.8), 7.5, 'ms');
     }
   }
-  function scale(L, R, y, span, u) { line([[L, y], [R, y]], 1); for (var i = 0; i <= 4; i++) { var x = L + (R - L) * i / 4; line([[x, y - 4 * DPR], [x, y + 4 * DPR]], 1); txt((span * i / 4).toFixed(span < 10 ? 1 : 0) + (i === 4 ? ' ' + u : ''), x, y + 16 * DPR, 'center', 11); } }
+  function scale(L, R, y, span, u) { line([[L, y], [R, y]], 1); for (var i = 0; i <= 4; i++) { var x = L + (R - L) * i / 4; line([[x, y - 4 * DPR], [x, y + 4 * DPR]], 1); txt((span * i / 4).toFixed(span < 10 ? 1 : 0) + (i === 4 ? ' ' + u : ''), x, y + 17 * DPR, 'center', ov.width > 900 * DPR ? 13 : 11); } }
   function bat(L, R, cy, A, t) {   // 1 ms の窓に、送った声・反響 2 つ（60 µs ずらし）。一番下は 60 µs を 1 ms 幅に拡大
     var spanUs = 1000, ph = (t % 2.4) / 2.4;
     function pulse(x0, y, a, s) { var pts = []; for (var i = 0; i <= 160; i++) { var u = i / 160 - .5; pts.push([x0 + u * s, y - Math.sin(u * 40) * Math.exp(-u * u * 40) * a]); } line(pts, 1.1); }
@@ -221,9 +222,9 @@
     scale(L, R, y2 + A * .9, 1, 'ms');
   }
   function ruler(L, R, cy, now) {
-    var lo = Math.log10(1e-7), hi = Math.log10(1), X = function (s) { return L + (R - L) * (Math.log10(s) - lo) / (hi - lo); }, y = cy + 24 * DPR;
+    var lo = Math.log10(1e-7), hi = Math.log10(1), X = function (s) { return L + (R - L) * (Math.log10(s) - lo) / (hi - lo); }, y = ov.height * (ov.width < ov.height ? .6 : .66);
     line([[L, y], [R, y]], 1);
-    for (var p = -7; p <= 0; p++) { line([[X(Math.pow(10, p)), y - 4 * DPR], [X(Math.pow(10, p)), y + 4 * DPR]], 1); var lab = ['0.1 µs', '1 µs', '10 µs', '0.1 ms', '1 ms', '10 ms', '0.1 s', '1 s'][p + 7]; if ((p + 7) % 2 === 1 || R - L > 420 * DPR) txt(lab, X(Math.pow(10, p)), y + 18 * DPR, 'center', 10.5); }
+    for (var p = -7; p <= 0; p++) { line([[X(Math.pow(10, p)), y - 4 * DPR], [X(Math.pow(10, p)), y + 4 * DPR]], 1); var lab = ['0.1 µs', '1 µs', '10 µs', '0.1 ms', '1 ms', '10 ms', '0.1 s', '1 s'][p + 7]; if ((p + 7) % 2 === 1 || R - L > 420 * DPR) txt(lab, X(Math.pow(10, p)), y + 19 * DPR, 'center', ov.width > 900 * DPR ? 13 : 10.5); }
     var rows = [EYE].concat(RULER[mode]);
     rows.forEach(function (r, i) { var yy = y - (26 + i * 34) * DPR, a = X(r[1]), b = X(r[2]); line([[a - 3 * DPR, yy], [Math.max(b, a + 8 * DPR), yy]], 4); line([[a, yy + 3 * DPR], [a, y]], .6); txt(r[0], a, yy - 8 * DPR, a > (L + R) / 2 ? 'right' : 'left', ov.width > 900 * DPR ? 14 : 12.5); });
   }
