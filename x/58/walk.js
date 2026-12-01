@@ -140,7 +140,7 @@ const CHN = ["序", "一", "二", "三", "四", "五", "終"], PORT = "夢島港
 const QS = [
   { id: "wake", at: "beach", title: "浜で目を覚ます", n: "目覚め", pts: [[-4, 27.5, "足もとの砂。波が寄せるたびに、粒が少し動く。"]], aoi: "ここは夢島。手でふれられる島です。まず、足もとの砂の音を聞いてみて。", look: "いま、あなたの足もとには何がありますか。", mat: 0xffe3b0 },
   { id: "uv", at: "forest", title: "森で、見えない色を三つ", n: "見えない色",
-    pts: [[-32, -5, "白い花の真ん中に、ミツバチには見える模様が浮かぶ。蜜のありかを示す模様（紫外の模式）。"], [-30, -1, "ミツバチの目は、紫外・青・緑の三つの色で世界を受けとる。人の三つとは並びがずれている（模式）。"], [-28.5, 4.2, "赤い実は、ミツバチには見分けにくい。赤を受けとる受容体がないため（模式）。"]],
+    pts: [[-32, -5, "白い花の真ん中に、ミツバチには見える模様が浮かぶ。蜜のありかを示す模様（紫外の模式）。"], [-30, -1, "ミツバチの目は、紫外・青・緑の三つの色で世界を受けとる。人の三つとは並びがずれている（模式）。"], [-35.5, 2.5, "赤い実は、ミツバチには見分けにくい。赤を受けとる受容体がないため（模式）。"]],
     look: "画面を下ろして。いちばん近い花は、何色に見えますか。", aoi: "同じ花でも、ミツバチには模様が見える。三つ、探してみましょう。", cargo: "見えない色", mat: 0xb69cff },
   { id: "story", at: "town", title: "町で、物語を三つ", n: "物語",
     pts: [[-13, 11, "通りや坂の名は、昔そこにあった川や地形の名を残していることがある。"], [-4.2, 12.6, "季語の「小春」は、冬のはじめの暖かな日のこと。冬の言葉なのに、春の字が入る。"], [-1, -1, "七十二候は、およそ五日ごとに名が替わる。一年を七十二の景色で数える暦。"]],
@@ -275,7 +275,7 @@ function useTool(id) {
   if (W._exp0 == null) W._exp0 = R.toneMappingExposure; R.toneMappingExposure = W._exp0 * (id === "sight-bee" ? 1.0 : id === "sight-papilio" ? 1.3 : 1);
   const lensId = id === "record" ? "none" : id;
   if (lensId !== "none" || qlensP) qlens().then(() => /^time-/.test(lensId) && !window.QTime ? new Promise(ok => { const sc = document.createElement("script"); sc.src = new URL("lens-time.js?v=1", import.meta.url).href; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); }) : 0).then(() => QLens.use(lensId, { renderer: R, camera: cam, scene: S })).catch(e => console.warn("tool", id, e));
-  if (id === "sight-bee") { const fl = [[-32, -5], [-30, -1], [-28.5, 4.2]].map(([x, z]) => [x, z, Math.hypot(x - W.x, z - W.z)]).sort((a, b) => a[2] - b[2])[0]; aoiSay(`ミツバチの目の色の模式。紫外・青・緑で受けとる。いちばん近い見どころの花は、約 ${Math.round(fl[2])} m 先。白い花を探して。`, 8000); }
+  if (id === "sight-bee") { const fl = [[-32, -5], [-30, -1], [-35.5, 2.5]].map(([x, z]) => [x, z, Math.hypot(x - W.x, z - W.z)]).sort((a, b) => a[2] - b[2])[0]; aoiSay(`ミツバチの目の色の模式。紫外・青・緑で受けとる。いちばん近い見どころの花は、約 ${Math.round(fl[2])} m 先。白い花を探して。`, 8000); }
   if (id === "time-fly") aoiSay("ハエの目は、1 秒を人の約 3 倍こまかく刻む（模式）。まわりの動きが、ゆっくりに見える。歩いて、確かめて。", 7000);
   if (id === "time-turtle") aoiSay("オサガメの目は、1 秒を人の約 4 分の 1 に粗く刻む（模式）。動きが、とびとびに見える。歩いて、確かめて。", 7000);
   try { dispatchEvent(new CustomEvent("qw-tool", { detail: { id } })); } catch (e) { }
@@ -515,7 +515,7 @@ $("bWalk").addEventListener("click", () => { const id = window.__selSpot; if (id
 window.__walkSpawn = { port: { x: pierA.x - dirAB.x * 7, z: pierA.z - dirAB.y * 7, yaw: Math.atan2(-dirAB.x, -dirAB.y) + .32 }   /* r31 P2：船室が画面をふさがない */, town: { x: -5, z: -5, yaw: 3.14 }, forest: { x: -20, z: 4, yaw: innerWidth < innerHeight ? -.1 : .2 }   /* r33：森の入口（fspawn の候補のうち建物・木に埋まらない所） */, hall: { x: -3.2, z: -17.5, yaw: .35 }, beach: { x: -8, z: 33, yaw: 2.45 } };
 /* r37 P2：森と町は、出発の向きを「目の前がいちばん開けた向き」に寄せる（壁の真正面を写さない） */
 function openYaw(x, z, y0) { let best = y0, bd = -1; for (const da of [0, .25, -.25, .5, -.5, .8, -.8, 1.1, -1.1, 1.5, -1.5]) { const y = y0 + da, fx = -Math.sin(y), fz = -Math.cos(y); let d = 0; for (; d < 14; d += .5) { const px = x + fx * d, pz = z + fz * d; if (occupied(px, pz) || (typeof hitCol === "function" && hitCol(px, pz, .3))) break; } const sc = d - Math.abs(da) * 1.2; if (sc > bd) { bd = sc; best = y; } } return best; }
-window.__walkEnter = id => { let sp = window.__walkSpawn[id]; if (sp && (id === "forest" || id === "town")) { try { sp = Object.assign({}, sp, { yaw: openYaw(sp.x, sp.z, sp.yaw) }); } catch (e) { } } if (sp) { if (W.on) { W.x = sp.x; W.z = sp.z; W.yaw = sp.yaw; W._px = undefined; W.keepYaw = true; } else enter(Object.assign({ back: 1 }, sp)); W.armed = true; } };
+window.__walkEnter = id => { let sp = window.__walkSpawn[id]; if (sp && id === "forest") { try { sp = Object.assign({}, sp, { yaw: openYaw(sp.x, sp.z, sp.yaw) }); } catch (e) { } } if (sp) { if (W.on) { W.x = sp.x; W.z = sp.z; W.yaw = sp.yaw; W._px = undefined; W.keepYaw = true; } else enter(Object.assign({ back: 1 }, sp)); W.armed = true; } };
 let sayT = 0;
 function say(html, ms) { if (/<small>/.test(html) && /[？?]|か。/.test(sub.textContent)) { sub.classList.remove("on"); subHold = 0; }   /* r37：問いは一度に一つ（カードの問いが出たら碧の問いを下げる） */ card.innerHTML = html; card.classList.add("on"); document.body.classList.add("wcard"); clearTimeout(sayT); if (ms) sayT = setTimeout(hush, ms); }
 function hush() { clearTimeout(sayT); card.classList.remove("on"); document.body.classList.remove("wcard"); }
@@ -841,3 +841,9 @@ if (/[?&]walk=1/.test(location.search) && !W.on) enter();
   st.textContent += `body.walk #wSub,#wCard{${K}}#wTags span small{font-size:10.5px}`;   /* r31 P2：字幕と札の小さい字 */ document.head.appendChild(st); }
 /* r30 P2：スマホの道具の帯＝横スクロールで 3 つしか見えなかった。2 段に並べて全部見せる（群れの名は畳む） */
 { const st = document.createElement("style"); st.textContent = `@media (max-width:767px){body.walk #wTools{left:6px!important;right:68px!important;flex-wrap:nowrap!important;justify-content:flex-start!important;overflow-x:auto!important;overflow-y:hidden!important;-webkit-mask-image:linear-gradient(90deg,#000 72%,transparent)!important;mask-image:linear-gradient(90deg,#000 72%,transparent)!important;padding:0 18px 0 0!important}#wTools .r{display:contents!important}#wTools .g{display:none!important}#wTools button{min-height:44px!important;font-size:13.5px!important;padding:0 7px!important;white-space:nowrap}body.walk #wTL,body.walk #wTR{display:none!important}body.walk #wCard{bottom:calc(env(safe-area-inset-bottom,0px) + 70px)!important;padding-left:18px!important;padding-right:18px!important}body.walk #wCard p,body.walk #wCard small{text-align:justify;text-justify:inter-character}body.walk .qlm{bottom:calc(env(safe-area-inset-bottom,0px) + 66px)!important}/* r37 P2：帯は一段（横に送る） */}`; document.head.appendChild(st); }
+
+/* r38：スマホの道具の帯は右へ送れると分かる印（押すと送る）。帯が収まっているとき・右端まで送ったときは出さない */
+{ const b = document.createElement("button"); b.type = "button"; b.id = "wMore"; b.setAttribute("aria-label", "道具の続きを見る"); b.textContent = "›"; document.body.appendChild(b);
+  const st = document.createElement("style"); st.textContent = `#wMore{display:none}@media (max-width:767px){body.walk #wMore.on{display:flex;position:fixed;right:64px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:33;width:44px;height:44px;align-items:center;justify-content:center;border:0;background:none;color:#ffe2a8;font:700 24px/1 serif;text-shadow:0 0 3px #000,0 1px 4px #000}}`; document.head.appendChild(st);
+  const T = () => document.getElementById("wTools"); b.onclick = () => { const t = T(); if (t) t.scrollBy({ left: 140, behavior: "smooth" }); };
+  setInterval(() => { const t = T(); b.classList.toggle("on", !!t && t.offsetParent !== null && t.scrollWidth > t.clientWidth + 4 && t.scrollLeft + t.clientWidth < t.scrollWidth - 6); }, 400); }

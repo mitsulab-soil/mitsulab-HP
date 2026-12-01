@@ -52,7 +52,7 @@ window.__yume = window.__yume || { keepClear: TOWN.KEEP, colliders: [], collider
 export async function buildYume(Q) {
   const { S, HN, SEA, MOB, cam, TERR } = Q;
   /* 着く場所（森）とその後ろのカメラの所には木を立てない＝手前の幹が画面をふさがない（2026-11-30） */
-  const SPC = [[-4, 27.5, 2.5], [-32, -5, 2.5], [-30, -1, 2.5], [-28.5, 4.2, 2.5], [-13, 11, 2.5], [-4.2, 12.6, 2.5], [-1, -1, 2.5], [-3.6, -14.6, 2], [-2.4, -18.4, 2], [-2.4, -11.8, 2], [-8, 31, 3.2], [-8, 35, 3.6], [-2, -13, 6], [2, -17, 4], [7, -15.5, 5.2], [-7.5, -15.5, 4.8], [-.5, -11, 5.5]], ok = (x, z, k) => Q.ok(x, z, k) && (k !== "tree" || SPC.every(([a, b, r]) => Math.hypot(x - a, z - b) > r));
+  const SPC = [[9, 4, 7], [-4, 27.5, 2.5], [-32, -5, 2.5], [-30, -1, 2.5], [-35.5, 2.5, 2.5], [-13, 11, 2.5], [-4.2, 12.6, 2.5], [-1, -1, 2.5], [-3.6, -14.6, 2], [-2.4, -18.4, 2], [-2.4, -11.8, 2], [-8, 31, 3.2], [-8, 35, 3.6], [-2, -13, 6], [2, -17, 4], [7, -15.5, 5.2], [-7.5, -15.5, 4.8], [-.5, -11, 5.5]], ok = (x, z, k) => Q.ok(x, z, k) && (k !== "tree" || SPC.every(([a, b, r]) => Math.hypot(x - a, z - b) > r));
   const forest = new THREE.Group(); forest.name = "yume"; S.add(forest);
   const t0 = performance.now(); let tS = t0;
   const SB = /[?&]sb=(\d+)/.exec(location.search); const BUD = SB ? +SB[1] : (MOB ? 10 : 12); let nW = 0, wT = 0; const PH = {}; let pT = performance.now(); const mk = n => { const t = performance.now(); PH[n] = Math.round(t - pT); pT = t; }; window.__ysl = () => ({ nW, wT, PH });
@@ -92,8 +92,8 @@ export async function buildYume(Q) {
   for (const c of TB.colliders) CO.push(c);
   /* r38 本人：立ち入れない所（道・町・施設のまわりの外）も、前の森と同じ木で森にする。歩ける所（walk.js の REACH と同じ円）は前のまま */
   const RCH = [[-34, -2, 16], [-6, 6, 17], [2, 12, 7], [-4, -19, 12], [-6, 31, 9], [9, 4, 8]], wild = (x, z) => !RCH.some(([a, b, r]) => Math.hypot(x - a, z - b) < r + 2) && (window.__ROADS || []).every(rd => rd.every(p => Math.hypot(p[0] - x, p[1] - z) > 6));
-  for (let i = 0; i < (MOB ? 20000 : 38000); i++) {
-    const fo = R() < .6, x = fo ? -34 + rr(-25, 25) : rr(-60, 18), z = fo ? -2 + rr(-22, 22) : rr(-46, 46);
+  for (let i = 0; i < (MOB ? 26000 : 50000); i++) {
+    const fo = R() < .5, x = fo ? -34 + rr(-25, 25) : rr(-74, 18), z = fo ? -2 + rr(-22, 22) : rr(-60, 60);
     if (!ok(x, z, "tree") || inLot(x, z, 2)) continue; const f = inForest(x, z), wd = !f && wild(x, z); if (!f && !wd && R() > .35) continue;
     if (!farEnough(x, z, f ? (MOB ? 2.35 : 1.75) : wd ? (MOB ? 3.4 : 2.4) : 6)) continue; put(x, z);
   }
