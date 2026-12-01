@@ -113,7 +113,7 @@ const BAG=[["感覚をひらく道具",["sight","hear","touch","magnet"]],["世�
 const PL=[
  {id:"forest",x:-34,z:-2,r:17,ch:"感覚をひらく道具",n:"はじまりの森",p:"目を覚ます森。碧から最初のレンズを受けとる。ミツバチの目で見ると花に蜜のありかの模様が浮かび、コウモリの耳で聴くと夕暮れの空が声で満ちる（どちらも出典で確かめた範囲の模式）。",t:["sight","hear","touch","magnet","meaning"],q:"同じ森を、ミツバチはどう見ている？"},
  {id:"town",x:-6,z:6,r:12,ch:"世界を切り分け直す道具",n:"はじまりの町",p:"街の人は、それぞれ別の切り分け方で世界を見ている。色の名・方位・季節・地名・仕事の目。昔の地図を重ねると、道の下に消えた川が見える。",t:["meaning","sight","hear","touch","magnet"],q:"この通りを、季節の言葉で切り分けたら？"},
- {id:"hall",x:2,z:-24,r:13,ch:"物語にふれる場所",n:"森羅博物館・寄席 胡蝶亭",p:"物語にふれる場所。絵の中の生き物が額から抜け出し、目の前の景色に重なる。北斎の燕が、いつもの空を横切る。寄席では景色が噺になり、200 年続く研究所では、受けとり方の記録が積み重なる。",t:["museum","yose","lab"],q:"その景色は、どんな噺になる？"},
+ {id:"hall",x:2,z:-24,r:13,ch:"物語にふれる場所",n:"森羅博物館・寄席 胡蝶亭・Qualium 研究所",p:"物語にふれる場所。絵の中の生き物が額から抜け出し、目の前の景色に重なる。北斎の燕が、いつもの空を横切る。寄席では景色が噺になり、200 年続く研究所では、受けとり方の記録が積み重なる。",t:["museum","yose","lab"],q:"その景色は、どんな噺になる？"},
  {id:"real",x:32,z:0,r:17,ch:"街を歩く道具",n:"実在の街",p:"手に入れた道具を連れて、本物の場所へ。氷川参道の杜、川越の蔵と時の鐘、谷の街・渋谷。スマホの AR で、目の前の参道や路地に道具が効く。場所どうしは、受けとり方の網でつながっている。",t:["omiya","kawagoe","shibuya","network"],q:"いま見ている路地は、ほかの誰にはどう見える？"},
  {id:"daily",x:12,z:27,r:11,ch:"記録の地図",n:"いつもの街",p:"家の近く、通勤の道。道具はそのまま使える。植え込みの前で、画面を閉じる。まず自分の体で受けとり、それから道具をひらく。受けとった記録が、地図に一つずつ灯る。",t:["map"],q:"画面を閉じたら、何が聞こえる？"},
  {id:"beach",x:-8,z:37,r:5,ch:"物語の浜",n:"浜辺",p:"旅のはじまりと終わりの浜。寄せては返す波の音を、まず自分の耳で受けとる。",t:[],q:""},
@@ -162,7 +162,7 @@ function H0_(x,z){return coastF(H00(x,z),x<sepX(z)?LUa(x,z):LUb(x,z))}
 /* 2026-12-01 本人「島を一つに」＝夢島と記録の地区を、ゆるく曲がる陸の道（砂州と草地）でつなぐ。直線にしない */
 const ISTH=(()=>{const P=[],a=[-1,9],c=[22,21],b=[44,7];for(let i=0;i<=40;i++){const t=i/40,u=1-t;P.push([u*u*a[0]+2*t*u*c[0]+t*t*b[0]+Math.sin(t*9.4)*1.1,u*u*a[1]+2*t*u*c[1]+t*t*b[1]+Math.sin(t*6.1+1)*1.3])}return P})();
 function isth(x,z){if(x<-4||x>50||z<-4||z>32)return -9;let d=1e9;for(let i=0;i<40;i++){const p=ISTH[i],q=ISTH[i+1];d=Math.min(d,segD(x,z,p[0],p[1],q[0],q[1])[0])}const w=9+(fbm(x/6+3,z/6+9)-.5)*3,/* r37 P1：陸の道を太くして一つの島に */k=Math.max(0,Math.min(1,(d-w)/4)),q=k*k*(3-2*k);return(SEA+1.25+fbm(x/3.5+1,z/3.5+4)*.7)*(1-q)+(SEA-1.2)*q}
-function HN_(x,z){return Math.max(coastF(H00(x,z),LUa(x,z)),coastF(H00(x-DX,z,1),LUb(x-DX,z)),isth(x,z))}
+function HN_(x,z){return Math.max(coastF(H00(x,z),LUa(x,z)),coastF(H00(x-DX,z,1),LUb(x-DX,z)))}/* r38 本人：二つの島はつながない（a6ebb88 の形に戻す） */
 const H0=H0_,HN=HN_;
 let H;
 function H00(x,z,rt){let h=1.6+fbm(x/14+3,z/14)*3.4+ridgeH(x,z)+5.5*Math.exp(-((x+21)**2+(z+21)**2)/80)+3.6*Math.exp(-((x-22)**2+(z+33)**2)/55)+2.2*Math.exp(-((x+44)**2+(z-14)**2)/40);
@@ -370,7 +370,7 @@ window.__OLDH.push(...S.children.slice(_oB));OLDM(_oB);
  for(let i=0;i<400&&k<N;i++){const a=3.5+R(i,1)*1.9,rr=6+R(i,2)*9,x=px+Math.cos(a)*rr,z=pz+Math.sin(a)*rr,h=HN(x,z);if(h>SEA+.5||h<SEA-1.6)continue;
   o.position.set(x,SEA-.25+R(i,3)*.35,z);o.rotation.set((R(i,4)-.5)*.25,R(i,5)*6.28,(R(i,6)-.5)*.25);const w=.9+R(i,7)*1.9;o.scale.set(w,.22+R(i,8)*.3,w*(.6+R(i,9)*.6));o.updateMatrix();im.setMatrixAt(k++,o.matrix)}
  im.count=k;im.castShadow=im.receiveShadow=true;im.name="shelf";S.add(im)}
-/* r37 本人：本土（実際の町の側）へ渡る細い橋＝東の岸から沖へ。床板は一枚ずつ不ぞろい、橋脚は少し傾く、ゆるい反り */
+if(0)/* r38：東の島から渡る橋は外す */ /* r37 本人：本土（実際の町の側）へ渡る細い橋＝東の岸から沖へ。床板は一枚ずつ不ぞろい、橋脚は少し傾く、ゆるい反り */
 {const ax=84-DX,az=2,bx=118-DX,bz=-3,N=MOB?60:110,L=Math.hypot(bx-ax,bz-az),ry=Math.atan2(bx-ax,bz-az),R=(i,k)=>{const v=Math.sin(i*91.7+k*47.3)*43758.55;return v-Math.floor(v)};
  const dk=new THREE.InstancedMesh(new THREE.BoxGeometry(1.7,.09,.42),MAT.wood,N),o=new THREE.Object3D();
  for(let i=0;i<N;i++){const t=i/(N-1),x=ax+(bx-ax)*t,z=az+(bz-az)*t,y=SEA+1.3+Math.sin(t*Math.PI)*1.1+(R(i,1)-.5)*.03;o.position.set(x,y,z);o.rotation.set((R(i,2)-.5)*.03,ry+(R(i,3)-.5)*.05,(R(i,4)-.5)*.04);o.scale.set(1+(R(i,5)-.5)*.08,1,1);o.updateMatrix();dk.setMatrixAt(i,o.matrix)}
@@ -392,7 +392,7 @@ const _oR=S.children.length;
 {
  const y=H(38,11)+.06;for(let i=0;i<9;i++){for(const r of [0,1.57]){const s=new THREE.Mesh(new THREE.PlaneGeometry(.35,3.4),MAT.white);s.rotation.x=-Math.PI/2;s.rotation.z=r+.2;const o=(i-4)*.6;s.position.set(38+Math.cos(r+.2)*o,y,11-Math.sin(r+.2)*o);S.add(s)}}
 }
-window.__OLDR=S.children.slice(_oR); /* 2026-12-01 幻島の町（utsutsu.js）ができたら旧い印（鳥居・時の鐘・渋谷）は隠す＝記録館に鳥居が刺さっていた */
+window.__OLDR=S.children.slice(_oR);window.__OLDR.forEach(o=>o.visible=false);/* r38：東の地区は読まないので、旧い印もはじめから隠す */ /* 2026-12-01 幻島の町（utsutsu.js）ができたら旧い印（鳥居・時の鐘・渋谷）は隠す＝記録館に鳥居が刺さっていた */
 // つながりの網
 const net=[];{const pts=[[23,6],[27,11],[22,12],[28,4],[25,15]];const grp=new THREE.Group();S.add(grp);const V=pts.map(([x,z],i)=>{const y=H(x,z);cyl(.07,.1,3+i%2,MAT.silver,x,y,z,6);const n=new THREE.Mesh(new THREE.SphereGeometry(.16,12,8),new THREE.MeshStandardMaterial({color:0x3a4146,roughness:.4,metalness:.5}));n.position.set(x,y+3.25+i%2,z);grp.add(n);net.push(n);return n.position});
  const lp=[];V.forEach((a,i)=>V.forEach((b,j)=>{if(j>i)lp.push(a,b)}));
@@ -467,7 +467,7 @@ const SP=[
  {id:"town",pl:"town",n:"はじまりの町",u:"/x/02/?lens=meaning",x:-6,z:6,r:7,h:6},
  {id:"hall",pl:"hall",n:"森羅博物館",u:"https://mitsulab-soil.github.io/museum/",x:-6,z:-25,r:5,h:9},
  {id:"yose",pl:"hall",n:"寄席 胡蝶亭",u:"https://mitsulab-soil.github.io/aoi-shizen-rakugo/",x:7,z:-15.5,r:4,h:7},
- {id:"lab",pl:"real",n:"Qualium 研究所",u:"/x/61/",x:22,z:-20,r:5,h:9},
+ {id:"lab",pl:"hall",n:"Qualium 研究所",u:"/x/61/",x:-7.5,z:-15.5,r:4,h:12},
  {id:"beach",pl:"beach",n:"浜辺",u:null,x:-8,z:37,r:5,h:4},
  {id:"port",pl:"beach",n:"夢島港 Qualia Port",u:null,x:12.5,z:-.5,r:3,h:1.2},
  {id:"omiya",pl:"real",n:"大宮の写し",u:null,x:27,z:-14,r:7,h:10},
@@ -618,11 +618,11 @@ R.compileAsync(S,cam).catch(()=>{}).then(()=>loop());{const e2=$("isle2");e2.inn
  if((T||B)&&x>-19&&x<-3&&z>-13&&z<-1)return false;if(Math.hypot((x+22)/1.3,z-26)<(T?9:6))return false;if(Math.hypot(x+6,z+10.5)<4)return false;if((T||B)&&ringNear(x,z,T?1.7:1.1))return false;return true};
  /* 輪の道の上には木と低木を立てない（踏まれた土の道として通す） */
  function ringNear(x,z,r){for(const sg of window.__RING||[])for(let q=0;q+1<sg.length;q++){const [ax,az]=sg[q],[bx,bz]=sg[q+1];if(Math.min(ax,bx)-r>x||Math.max(ax,bx)+r<x||Math.min(az,bz)-r>z||Math.max(az,bz)+r<z)continue;if(segD(x,z,ax,az,bx,bz)[0]<r)return true}return false}
- setTimeout(()=>import("./yume/yume.js?v=15").then(m=>m.buildYume({S,HN,SEA,MOB,cam,TERR,sepX,DX,ok:yok,rocks:YR,flowers:YF,bamboo:YB,houses,sando,H0,RM2,riverD,RV,PL,chD})).catch(e=>console.error(e)),60);afterVis(()=>import("./yume/forestlight.js?v=4").then(m=>m.buildForestLight(window.__qw)).catch(e=>console.error(e)),MOB?700:400)}
+ setTimeout(()=>import("./yume/yume.js?v=16").then(m=>m.buildYume({S,HN,SEA,MOB,cam,TERR,sepX,DX,ok:yok,rocks:YR,flowers:YF,bamboo:YB,houses,sando,H0,RM2,riverD,RV,PL,chD})).catch(e=>console.error(e)),60);afterVis(()=>import("./yume/forestlight.js?v=4").then(m=>m.buildForestLight(window.__qw)).catch(e=>console.error(e)),MOB?700:400)}
 </script>
-<script type="module" src="walk.js?v=44"></script>
-<script type="module" src="utsutsu/utsutsu.js?v=14"></script>
-<script type="module" src="mirror.js?v=4"></script>
+<script type="module" src="walk.js?v=45"></script>
+<!-- r38 本人：研究所は夢島の中（yume/town.js）。東の地区（utsutsu.js）は読まない -->
+<script type="module" src="mirror.js?v=5"></script>
 <script type="module" src="wobble.js?v=2"></script>
 </body>
 </html>
