@@ -77,9 +77,9 @@
       for (y = 0, p = 0; y < sh; y++) for (x = 0; x < sw; x++, p++) {
         var a = grp[p]; if (!a) continue; var q = o, j = p * 4, cc = cols[a - 1];
         var edge = (x > 0 && grp[p - 1] !== a) || (x < sw - 1 && grp[p + 1] !== a) || (y > 0 && grp[p - sw] !== a) || (y < sh - 1 && grp[p + sw] !== a);
-        q[j] = cc[0]; q[j + 1] = cc[1]; q[j + 2] = cc[2]; q[j + 3] = edge ? 170 : 16;   /* 2026-12-02 塗りは淡く、輪郭で読ませる（染みに見せない） */
+        q[j] = cc[0]; q[j + 1] = cc[1]; q[j + 2] = cc[2]; q[j + 3] = edge ? 150 : 40;
       }
-      sx.putImageData(out, 0, 0); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high'; cx.filter = 'blur(' + (W / sw * .35).toFixed(1) + 'px)'; cx.drawImage(small, 0, 0, W, H); cx.filter = 'none';
+      sx.putImageData(out, 0, 0); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high'; cx.filter = 'blur(' + (W / sw * .6).toFixed(1) + 'px)'; cx.drawImage(small, 0, 0, W, H); cx.filter = 'none';
       cx.font = (W < 768 ? 16 : 19) + 'px Georgia,"Shippori Mincho","Hiragino Mincho ProN",serif'; cx.textAlign = 'center';
       var GX = 8, GY = 8, cell = new Uint32Array((names.length + 1) * GX * GY);   /* 名前は、その色がいちばん濃く集まる升に置く */
       for (p = 0; p < sw * sh; p++) if (grp[p]) cell[grp[p] * GX * GY + Math.min(GY - 1, ((p / sw | 0) * GY / sh) | 0) * GX + Math.min(GX - 1, ((p % sw) * GX / sw) | 0)]++;

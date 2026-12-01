@@ -43,7 +43,7 @@
     modes: [
       { id: 'none', label: 'いまの区切り', ask: 'どこまでを「一つの色」と見ていますか。',
         notes: [{ text: '色の名前で景色を区切るとき、どこに境目を置くかは、文化圏によってちがいます。枠を選ぶと、景色の区切りが切りかわります。', src: 'wcs' }, { text: '画面を閉じたら、帰り道で一つ、二つの色の名のあいだにある色を探してみてください。' }] },
-      { id: 'two', label: '二つの色の区切り', fx: function (px, w, h) { M.carve(px, w, h, L('two', two), .6); },
+      { id: 'two', label: '二つの色の区切り', fx: function (px, w, h) { M.carve(px, w, h, L('two', two), .4); },
         over: function (c, W, H) { var x = 16, y = H * (W < 768 ? .4 : .3); c.font = '700 13px "Shippori Mincho",serif'; c.textAlign = 'left'; [['#e8d6b4', '明るく暖かい側（空・霧）'], ['#2b3540', '暗く冷たい側（木・草・土）']].forEach(function (r, i) { var yy = y + i * 28; c.fillStyle = r[0]; c.strokeStyle = 'rgba(236,246,244,.9)'; c.lineWidth = 1.5; c.beginPath(); c.rect(x, yy - 12, 16, 16); c.fill(); c.stroke(); c.lineWidth = 3; c.strokeStyle = 'rgba(0,8,12,.9)'; c.strokeText(r[1], x + 24, yy + 1); c.fillStyle = '#f4faf8'; c.fillText(r[1], x + 24, yy + 1); }); },   /* 2026-12-02 二つの側が景色のどこかを示す凡例 */
         ask: '目の前でいちばん赤い物は、明るく暖かい側ですか。境目はどこ？',
         notes: [

@@ -36,7 +36,7 @@
         id: s, label: s === now0 ? 'いま（' + s + '）' : s,
         fx: function (px, w, h) { FX[show(s).cat](px, w, h); },
         over: function (c, W, H) { vert(c, W, H, show(s).w); },
-        ask: function () { var p = show(s); return '「' + p.w + '」── ' + p.t + ' ' + LOOK[p.cat] + '、探してみてください。'; },
+        ask: function () { var p = show(s); return '「' + p.w + '」── ' + p.t + ' ' + LOOK[p.cat] + '、探してみてください。この森になければ、外で。'; },
         notes: function () { return [{ text: '画面を閉じたら、いつもの道で、いまの季語を一つ見つけてみてください。' }]; },
         enter: function () {}
       };

@@ -46,7 +46,7 @@
     for (var pass = 0; pass < 2; pass++) { var id2 = id.slice(0);
     for (var yy = 1; yy < h - 1; yy++) for (var xx = 1; xx < w - 1; xx++) { var j = yy * w + xx, cnt = {}, best = id[j], bc = 0; for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) { var v = id[j + dy * w + dx]; cnt[v] = (cnt[v] || 0) + 1; if (cnt[v] > bc) { bc = cnt[v]; best = v; } } if (bc >= 5) id2[j] = best; }
     id = id2; }
-    mix = mix == null ? .52 : mix;   /* 2026-12-02 色の区切りが景色ではっきり見えるように */
+    mix = mix == null ? .34 : mix;   /* 2026-12-02 色の区切りが景色ではっきり見えるように */
     /* 塗りと縁を一枚の層にして、ぼかしてから重ねる（境目をなめらかに・縁は淡く） */
     var ov = new Uint8ClampedArray(n * 4), em = new Uint8ClampedArray(n * 4);
     for (i = 0, k = 0; i < n; i++, k += 4) {
@@ -55,7 +55,7 @@
     }
     ov = blur(ov, w, h, 2); em = blur(em, w, h, 1);
     for (i = 0, k = 0; i < n; i++, k += 4) {
-      var e = em[k] / 255 * .62;
+      var e = em[k] / 255 * .32;
       for (var ch = 0; ch < 3; ch++) { var v = px[k + ch] * (1 - mix) + ov[k + ch] * mix; px[k + ch] = v * (1 - e) + 214 * e; }
     }
     return id;

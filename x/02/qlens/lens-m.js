@@ -14,7 +14,7 @@
   var caps = {};
   function capture(tool) {
     if (caps[tool]) return caps[tool];
-    return caps[tool] = script('m/mcam.js?v=4').then(function () {
+    return caps[tool] = script('m/mcam.js?v=5').then(function () {
       return new Promise(function (ok, ng) {
         var M = window.MCam, start0 = M.start, got = null, f0 = window.fetch, dummy = null;
         M.start = function (c) { got = c; };
@@ -22,7 +22,7 @@
         M.say = function () { if (window.__qlensM && window.__qlensM.say) window.__qlensM.say(); };
         window.fetch = function (u, o) { if (typeof u === 'string' && /kit\/k72\.json$/.test(u)) u = abs('m/k72.json'); return f0.call(window, u, o); };
         if (!document.getElementById('sub')) { dummy = document.createElement('div'); dummy.id = 'sub'; dummy.hidden = true; document.body.appendChild(dummy); }
-        var s = document.createElement('script'); s.src = abs('m/' + tool + '.js?v=7');
+        var s = document.createElement('script'); s.src = abs('m/' + tool + '.js?v=8');
         s.onload = function () { M.start = start0; window.fetch = f0; got ? ok(got) : ng(new Error('no config ' + tool)); };
         s.onerror = function (e) { M.start = start0; window.fetch = f0; ng(e); };
         document.head.appendChild(s);
@@ -73,10 +73,7 @@
         if (small.width !== sw || small.height !== sh) { small.width = sw; small.height = sh; }
         sx.drawImage(R.domElement, 0, 0, sw, sh);                             // 描いたすぐあとの森の画（同じ処理の中なので読める）
         S.w = sw; S.h = sh; S.W = W; S.H = H; S.t = t;
-        var d = sx.getImageData(0, 0, sw, sh), o0 = d.data.slice(0); mode.fx(d.data, sw, sh, S);
-        /* 2026-12-02 碧は塗りから抜く（顔や手に色の斑を乗せない） */
-        var AB = aoiBox(sw, sh); if (AB) { var px2 = d.data, ys = Math.max(0, AB.cy - AB.ry * 1.3 | 0), ye = Math.min(sh, AB.cy + AB.ry * 1.3 | 0), xs = Math.max(0, AB.cx - AB.rx * 1.3 | 0), xe = Math.min(sw, AB.cx + AB.rx * 1.3 | 0);
-          for (var yy = ys; yy < ye; yy++) for (var xx = xs; xx < xe; xx++) { var ddx = (xx - AB.cx) / AB.rx, ddy = (yy - AB.cy) / AB.ry, dd = ddx * ddx + ddy * ddy; if (dd < 1.6) { var mm = Math.min(1, Math.max(0, (dd - 1) / .6)), kk = (yy * sw + xx) * 4; for (var ch = 0; ch < 3; ch++) px2[kk + ch] = o0[kk + ch] + (px2[kk + ch] - o0[kk + ch]) * mm; px2[kk + 3] = o0[kk + 3] * (1 - mm) * 0 + px2[kk + 3] * mm; } } }
+        var d = sx.getImageData(0, 0, sw, sh); mode.fx(d.data, sw, sh, S);
         sx.putImageData(d, 0, 0);
         var dt = performance.now() - tq, q0 = window.__qmQ || 1; window.__qmQ = dt > 18 ? Math.max(.4, q0 * .85) : dt < 8 ? Math.min(1, q0 * 1.05) : q0; if (dt > 25) last = t + dt * 3;   /* 重い枠は描き直しの間をあけ、景色の 3D は止めない */
         cx.clearRect(0, 0, W, H); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high'; cx.globalAlpha = .82; cx.drawImage(small, 0, 0, W, H); cx.globalAlpha = 1;   /* 下の 3D の輪郭を透かして粗く見せない */
@@ -233,7 +230,7 @@
       var T = TOOLS[id], r = null, alive = true, cancel = null;
       return {
         apply: function (ctx) {
-          var p = T.own ? script('m/mcam.js?v=4').then(function () { return T.own; }) : capture(T.app).then(function (c) {
+          var p = T.own ? script('m/mcam.js?v=5').then(function () { return T.own; }) : capture(T.app).then(function (c) {
             var o = {}; for (var k in c) o[k] = c[k];
             o.modes = c.modes.filter(function (m) { return (T.drop || []).indexOf(m.id) < 0; }); o.first = T.first;
             if (T.app === 'kigo') o.onTap = function (m) { document.getElementById('sub') && document.getElementById('sub').dispatchEvent(new MouseEvent('click')); };
@@ -256,9 +253,7 @@
     function set(f) { if (inner) { try { inner.dispose(); } catch (e) { } } curF = f; pill.innerHTML = '<small>切り分け方</small>' + f[1] + ' ▾';
       list.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.id === f[0])); });
       try { localStorage.setItem('qframe.t', f[0].slice(2)); } catch (e) { }
-      inner = MK[f[0]](ctx0); inner.apply(ctx0);
-      /* 2026-12-02 carve は空と木漏れ日が入る向きへ、目線をゆっくり上げる（森の作りは変えない） */
-      if (f[0] === 'm-carve') { var me = window.__um && window.__um.me, t0 = performance.now(), p0 = me ? me.pitch : 0; if (me) (function up(t) { var k = Math.min(1, (t - t0) / 1400); me.pitch = p0 + (.18 - p0) * k * k * (3 - 2 * k); if (k < 1 && curF === f) requestAnimationFrame(up); })(t0); } }
+      inner = MK[f[0]](ctx0); inner.apply(ctx0); }
     return {
       apply: function (ctx) { ctx0 = ctx; css();
         pill = document.createElement('button'); pill.type = 'button'; pill.className = 'qfr'; pill.setAttribute('aria-haspopup', 'true');
