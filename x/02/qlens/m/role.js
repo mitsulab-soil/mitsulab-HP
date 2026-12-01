@@ -8,6 +8,7 @@
     sources: {},
     modes: [
       { id: 'ueki', label: '植木職人', fx: function (px, w, h) { band(px, w, h, 0, .62, .6); },
+        over: function (c, W, H) { /* 2026-12-02 近くの木 2 本の枝の分かれ目（高さ約 2.6 m）に印と札。森の幹の一覧を読むだけ */ var U = window.__um, cam = U && U.camera, T = window.__forestTrunks, V3 = cam && cam.position.constructor; if (!cam || !T || !V3) return; var p = cam.position, L = []; for (var i = 0; i < T.length; i++) { var d = Math.hypot(T[i][0] - p.x, T[i][1] - p.z); if (d > 2 && d < 16) L.push([d, T[i]]); } L.sort(function (a, b) { return a[0] - b[0]; }); var n = 0, put = []; c.font = '700 13px "Shippori Mincho",serif'; c.textAlign = 'center'; for (var k = 0; k < L.length && n < 2; k++) { var v = new V3(L[k][1][0], 2.6, L[k][1][1]).project(cam); if (v.z > 1 || Math.abs(v.x) > .85 || v.y < -.2 || v.y > .9) continue; var x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H; if (put.some(function (q) { return Math.abs(q - x) < 120; })) continue; put.push(x); n++; c.lineWidth = 2.5; c.strokeStyle = 'rgba(232,212,170,.95)'; c.beginPath(); c.arc(x, y, 13, 0, 7); c.stroke(); var t = n === 1 ? '枝の分かれ目' : '切り口を探す'; c.lineWidth = 3; c.strokeStyle = 'rgba(0,8,12,.9)'; c.strokeText(t, x, y - 20); c.fillStyle = '#f2e6cc'; c.fillText(t, x, y - 20); } },
         ask: '枝の切り口を、一つ探してみてください。',
         notes: [{ text: '枝の分かれ方、切った跡、幹の根もとの広がりに、目が向くかもしれません。' }, { text: '木と木の間、木と建物の間の広さにも、目が向くかもしれません。' }, { text: '画面を閉じたら、次に通る道で、別の立場の目を一つ借りて歩いてみてください。' }] },
       { id: 'tori', label: '鳥を調べる人', fx: function (px, w, h) { band(px, w, h, 0, .45, .55); },

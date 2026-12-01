@@ -22,7 +22,7 @@
         M.say = function () { if (window.__qlensM && window.__qlensM.say) window.__qlensM.say(); };
         window.fetch = function (u, o) { if (typeof u === 'string' && /kit\/k72\.json$/.test(u)) u = abs('m/k72.json'); return f0.call(window, u, o); };
         if (!document.getElementById('sub')) { dummy = document.createElement('div'); dummy.id = 'sub'; dummy.hidden = true; document.body.appendChild(dummy); }
-        var s = document.createElement('script'); s.src = abs('m/' + tool + '.js?v=8');
+        var s = document.createElement('script'); s.src = abs('m/' + tool + '.js?v=10');
         s.onload = function () { M.start = start0; window.fetch = f0; got ? ok(got) : ng(new Error('no config ' + tool)); };
         s.onerror = function (e) { M.start = start0; window.fetch = f0; ng(e); };
         document.head.appendChild(s);
