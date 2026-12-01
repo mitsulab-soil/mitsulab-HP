@@ -293,6 +293,14 @@ float vn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
     put("tile", boxM(w + .3, .12, 1.2, 2.2), 0x6f747a, x, y + .3, z, R, 0, 3.2, d / 2 + .5, .4);
     gable(x, y + 3.9, z, R, w, d, .5, .9, .6, 0x5f6266);
     for (const s of [-1, 1]) { const g = new THREE.CylinderGeometry(.2, .2, .5, 16); put("glow", g, 0xd9c7a2, x, y + .3, z, R, s * 2.7, 2.45, d / 2 + .5); /* 12-01 提灯を細長い筒（径 40 cm・高さ 50 cm）に。大きな玉は作りものに見えた */ }
+    {   /* 12-01 本人「寄席 胡蝶亭」：入口の横に、めくり（演目の札）と屋号の看板。墨の字・木の板 */
+      const tx = (t, w, h, fs, vert) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const g2 = c.getContext("2d"); g2.fillStyle = "#e9dfc6"; g2.fillRect(0, 0, w, h); g2.fillStyle = "#1f1a16"; g2.font = `700 ${fs}px "Shippori Mincho", serif`; g2.textAlign = "center"; g2.textBaseline = "middle"; if (vert) [...t].forEach((ch, i) => g2.fillText(ch, w / 2, fs * (i + .8))); else g2.fillText(t, w / 2, h / 2); const T = new THREE.CanvasTexture(c); T.colorSpace = THREE.SRGBColorSpace; return T; };
+      const side = new THREE.MeshStandardMaterial({ color: 0x6a5240, roughness: .9 });
+      const sign = new THREE.Mesh(new THREE.BoxGeometry(.06, .7, 2.6), [side, new THREE.MeshStandardMaterial({ map: tx("寄席 胡蝶亭", 520, 140, 92), roughness: .9 }), side, side, side, side]);
+      sign.position.set(x - d / 2 - .45, y + .3 + 3.45, z);   /* 入口は西（広場）向き */ group.add(sign);
+      const mk = new THREE.Mesh(new THREE.BoxGeometry(.05, 1.5, .5), [side, new THREE.MeshStandardMaterial({ map: tx("本日の演目", 120, 360, 62, 1), roughness: .9 }), side, side, side, side]);
+      mk.position.set(x - d / 2 - .5, y + .3 + .9, z + 2.1); group.add(mk);
+    }
     HALLS.push([x, z, R, w + .6, d + 1]);
   }
   {   /* 研究所：石の本体・塔・銀の丸屋根・時計 */

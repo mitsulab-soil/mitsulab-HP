@@ -18,8 +18,8 @@ const GATES = [
   { id: "shibuya", x: 58.5, z: -11.9, url: "/x/14/", label: "実際の町へ　渋谷", sub: "谷の街" }];
 API.gates = [];   /* 12-01：実際の町への出入口は Qualia Port */
 API.devices = [
-  { id: "tower", x: TOWER.x, z: TOWER.z, n: "屋上の計測台（LiDAR）", d: "LiDAR：レーザーの反射で距離を測り、点の集まり（点群）にする。" },
-  { id: "hall", x: HALL.x, z: HALL.z, n: "研究所 2 階 記録館", d: "町の 3D の写しをしまう館。点群・写真測量・3D 都市モデル（PLATEAU など）の考え方を模式にした。" },
+  { id: "tower", x: TOWER.x, z: TOWER.z, n: "屋上の観測台（LiDAR）", d: "LiDAR：レーザーの反射で距離を測り、点の集まり（点群）にする。" },
+  { id: "hall", x: HALL.x, z: HALL.z, n: "研究所 2 階 記録室", d: "町の 3D の写しをしまう館。点群・写真測量・3D 都市モデル（PLATEAU など）の考え方を模式にした。" },
   { id: "plaza", x: PLAZA.x, z: PLAZA.z, n: "足もとの点群", d: "測った町を、点と線にして目の高さに浮かべる。" }];
 
 /* 色と材質（2026-11-30 v4：すべて PBR。CC0 の質感＝Poly Haven：metal_plate_02・concrete_floor_worn_001・concrete_pavers／ambientCG：Metal009）
@@ -514,7 +514,7 @@ function build() {
     () => { gridReady = true; },
     buildHall, buildUpper, buildTower,
     () => {
-      addTag(`研究所<small>1 階 工房 ／ 2 階 記録館 ／ 屋上 計測台</small>`, HALL.x, TOWER.y + TH + 1.2, HALL.z, 60);
+      { const F = window.FAC || {}; addTag(`${F.lab || "研究所"}<small>1 階 ${F.f1} ／ 2 階 ${F.f2} ／ 屋上 ${F.roof}</small>`, HALL.x, TOWER.y + TH + 1.2, HALL.z, 60); }
       addTag(`大宮の写し<small>鳥居と参道の並木</small>`, HALL.x, HALL.y + 2.1, HALL.z + 3.3, 11, "", false, true);
       addTag(`川越の写し<small>時の鐘と蔵の並び</small>`, HALL.x, HALL.y + 2.1, HALL.z, 11, "", false, true);
       addTag(`渋谷の写し<small>谷の地形とビル</small>`, HALL.x, HALL.y + 2.1, HALL.z - 3.3, 11, "", false, true);

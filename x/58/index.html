@@ -102,7 +102,7 @@ canvas{position:absolute;left:0;top:0}
 import * as THREE from "three";
 const $ = id => document.getElementById(id);
 /* 島の名前（2026-11-30 本人）＝夢島（はじまりの森の島）・幻島（町の記録の島）。「夢現」を分けた組。ここ一か所で差し替える */
-const ISLE1={n:"夢島",r:"ゆめじま",en:"YUMEJIMA"},ISLE2={n:"研究所",r:"けんきゅうじょ",en:"LAB"};window.ISLE1=ISLE1;window.ISLE2=ISLE2;
+const ISLE1={n:"夢島",r:"ゆめじま",en:"YUMEJIMA"},ISLE2={n:"Qualium 研究所",r:"くおりうむけんきゅうじょ",en:"QUALIUM LAB"};/* 12-01 施設と階の名前（本人がこのあと決める）＝ここ一か所で差し替える */window.FAC={lab:"Qualium 研究所",museum:"森羅博物館",yose:"寄席 胡蝶亭",f1:"工房",f2:"記録室",roof:"観測台",port:"夢島港 Qualia Port",light:"灯台"};window.ISLE1=ISLE1;window.ISLE2=ISLE2;
 const T={
  meaning:["Qualia/meaning","/x/63/"],frame:["Qualia/meaning","/x/63/"],
  sight:["Qualia/sight","/x/02/"],hear:["Qualia/hear","/x/48/"],touch:["Qualia/touch","/x/10/"],magnet:["Qualia/magnet","/x/44/"],
@@ -444,11 +444,11 @@ peds(["oldmap","koyomi","carve","kigo","civil","role"],-6,6,2.7,.3);
 const SP=[
  {id:"forest",pl:"forest",n:"はじまりの森",u:"/x/02/",x:-33,z:-2,r:10,h:9},
  {id:"town",pl:"town",n:"はじまりの町",u:"/x/02/?lens=meaning",x:-6,z:6,r:7,h:6},
- {id:"hall",pl:"hall",n:"博物館",u:"https://mitsulab-soil.github.io/museum/",x:-6,z:-25,r:5,h:9},
- {id:"yose",pl:"hall",n:"寄席",u:"https://mitsulab-soil.github.io/aoi-shizen-rakugo/",x:7,z:-15.5,r:4,h:7},
- {id:"lab",pl:"hall",n:"研究所",u:"/x/61/",x:22,z:-13.5,r:4,h:17},
+ {id:"hall",pl:"hall",n:"森羅博物館",u:"https://mitsulab-soil.github.io/museum/",x:-6,z:-25,r:5,h:9},
+ {id:"yose",pl:"hall",n:"寄席 胡蝶亭",u:"https://mitsulab-soil.github.io/aoi-shizen-rakugo/",x:7,z:-15.5,r:4,h:7},
+ {id:"lab",pl:"hall",n:"Qualium 研究所",u:"/x/61/",x:22,z:-13.5,r:4,h:17},
  {id:"beach",pl:"beach",n:"浜辺",u:null,x:-8,z:37,r:5,h:4},
- {id:"port",pl:"beach",n:"Qualia Port（クオリアの港）",u:null,x:12.5,z:-.5,r:3,h:1.2},
+ {id:"port",pl:"beach",n:"夢島港 Qualia Port",u:null,x:12.5,z:-.5,r:3,h:1.2},
  {id:"omiya",pl:"real",n:"大宮の写し",u:null,x:27,z:-14,r:7,h:10},
  {id:"kawagoe",pl:"real",n:"川越の写し",u:null,x:45,z:-25,r:5,h:13},
  {id:"shibuya",pl:"real",n:"渋谷の写し",u:null,x:40,z:11,r:6,h:15},
@@ -597,11 +597,11 @@ R.compileAsync(S,cam).catch(()=>{}).then(()=>loop());{const e2=$("isle2");e2.inn
  if((T||B)&&x>-19&&x<-3&&z>-13&&z<-1)return false;if(Math.hypot((x+22)/1.3,z-26)<(T?9:6))return false;if(Math.hypot(x+6,z+10.5)<4)return false;if((T||B)&&ringNear(x,z,T?1.7:1.1))return false;return true};
  /* 輪の道の上には木と低木を立てない（踏まれた土の道として通す） */
  function ringNear(x,z,r){for(const sg of window.__RING||[])for(let q=0;q+1<sg.length;q++){const [ax,az]=sg[q],[bx,bz]=sg[q+1];if(Math.min(ax,bx)-r>x||Math.max(ax,bx)+r<x||Math.min(az,bz)-r>z||Math.max(az,bz)+r<z)continue;if(segD(x,z,ax,az,bx,bz)[0]<r)return true}return false}
- setTimeout(()=>import("./yume/yume.js?v=14").then(m=>m.buildYume({S,HN,SEA,MOB,cam,TERR,sepX,DX,ok:yok,rocks:YR,flowers:YF,bamboo:YB,houses,sando,H0,RM2,riverD,RV,PL,chD})).catch(e=>console.error(e)),60);afterVis(()=>import("./yume/forestlight.js?v=4").then(m=>m.buildForestLight(window.__qw)).catch(e=>console.error(e)),MOB?700:400)}
+ setTimeout(()=>import("./yume/yume.js?v=15").then(m=>m.buildYume({S,HN,SEA,MOB,cam,TERR,sepX,DX,ok:yok,rocks:YR,flowers:YF,bamboo:YB,houses,sando,H0,RM2,riverD,RV,PL,chD})).catch(e=>console.error(e)),60);afterVis(()=>import("./yume/forestlight.js?v=4").then(m=>m.buildForestLight(window.__qw)).catch(e=>console.error(e)),MOB?700:400)}
 </script>
-<script type="module" src="walk.js?v=39"></script>
-<script type="module" src="utsutsu/utsutsu.js?v=12"></script>
-<script type="module" src="mirror.js?v=2"></script>
+<script type="module" src="walk.js?v=43"></script>
+<script type="module" src="utsutsu/utsutsu.js?v=14"></script>
+<script type="module" src="mirror.js?v=4"></script>
 <script type="module" src="wobble.js?v=2"></script>
 </body>
 </html>

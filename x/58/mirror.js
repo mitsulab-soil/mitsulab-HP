@@ -10,7 +10,7 @@ const Q = window.__qw, { S, R, cam, MOB, RM } = Q;
 const P = new URLSearchParams(location.search);
 let sun = null, hemi = null; S.traverse(o => { if (o.isDirectionalLight && !sun) sun = o; if (o.isHemisphereLight && !hemi) hemi = o; });
 const B = { sunI: sun ? sun.intensity : 2.4, hemiI: hemi ? hemi.intensity : 1, hemiC: hemi ? hemi.color.clone() : new THREE.Color(1, 1, 1), exp: R.toneMappingExposure, bgk: null, envI: null, fog: S.fog ? S.fog.color.clone() : new THREE.Color(.7, .76, .8) };
-const M = window.__mirror = { fogK: 1, fogC: S.fog ? S.fog.color.clone() : null, alt: 45, wx: "clear", hum: 60, temp: null, wind: 2, src: "模式", place: "大宮" };
+const M = window.__mirror = { fogK: 1, fogC: S.fog ? S.fog.color.clone() : null, alt: 45, wx: "clear", hum: 60, temp: null, wind: 2, src: "模式", place: "タヒチ" };
 let lat = 35.92, lon = 139.63;
 
 /* ---- 時刻と太陽 */
@@ -37,11 +37,14 @@ function model() {   /* 届かないときの模式：季節と時刻から（�
 async function fetchWx() {
   if (P.get("wx")) { M.wx = P.get("wx"); M.hum = M.wx === "fog" ? 97 : M.wx === "rain" ? 90 : 60; M.src = "確かめ用"; label(); return; }
   try {
-    const u = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(1)}&longitude=${lon.toFixed(1)}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=auto`;
+    /* 12-01 本人：タヒチの「端末と同じ時計の時刻」の値。タヒチでその時刻がまだなら、いちばん近い過去の日の同じ時刻 */
+    const u = `https://api.open-meteo.com/v1/forecast?latitude=-17.54&longitude=-149.57&hourly=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,cloud_cover&past_days=1&forecast_days=1&timezone=Pacific%2FTahiti`;
     const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 6000);
     const r = await fetch(u, { signal: ac.signal, credentials: "omit", referrerPolicy: "no-referrer" }); clearTimeout(tm);
-    const j = await r.json(), c = j && j.current; if (!c) throw 0;
-    M.wx = fromCode(c.weather_code); M.hum = c.relative_humidity_2m; M.temp = c.temperature_2m; M.wind = c.wind_speed_10m / 3.6; M.src = "Open-Meteo";
+    const j = await r.json(), h = j && j.hourly; if (!h || !h.time) throw 0;
+    const tNow = new Date(Date.now() + (j.utc_offset_seconds || -36000) * 1000).toISOString().slice(0, 13), H = String(now().getHours()).padStart(2, "0");
+    let k = -1; h.time.forEach((t, i) => { if (t.slice(11, 13) === H && t.slice(0, 13) <= tNow && (k < 0 || t > h.time[k])) k = i; }); if (k < 0) throw 0;
+    M.wx = fromCode(h.weather_code[k]); M.hum = h.relative_humidity_2m[k]; M.temp = h.temperature_2m[k]; M.wind = h.wind_speed_10m[k] / 3.6; M.cloud = h.cloud_cover[k]; M.src = "Open-Meteo";
   } catch (e) { model(); }
   label();
 }
@@ -105,10 +108,7 @@ function frame(ts) {
 }
 requestAnimationFrame(frame);
 
-/* ---- 起動のあとで気象を読む。歩き始めたら位置を一度だけたずねる（許されたときだけ使う・保存しない） */
+/* ---- 起動のあとで気象を読む（タヒチの天気・位置は取らない） */
 setTimeout(() => { model(); label(); fetchWx(); }, 2500);
-let asked = false;
-document.addEventListener("click", e => { if (asked || !e.target.closest || !e.target.closest("#bWalk") || P.get("wx") || !navigator.geolocation) return; asked = true;
-  navigator.geolocation.getCurrentPosition(p => { lat = Math.round(p.coords.latitude * 10) / 10; lon = Math.round(p.coords.longitude * 10) / 10; M.place = "この場所"; sp = sunPos(now()); fetchWx(); }, () => { }, { timeout: 8000, maximumAge: 1800000, enableHighAccuracy: false });
-}, true);
+/* 12-01 本人：位置はたずねない。天気はタヒチ（パペーテ付近）、太陽の高さは端末の時計で */
 setInterval(() => { if (!document.hidden) fetchWx(); }, 15 * 60 * 1000);
