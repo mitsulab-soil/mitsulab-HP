@@ -47,7 +47,7 @@
         x.strokeStyle = 'rgba(46,14,72,' + (.3 * pu).toFixed(3) + ')'; x.lineWidth = Math.max(1, r / 14); x.beginPath();
         for (var j = 0; j < 8; j++) { var a = j / 8 * 6.2832; x.moveTo(q[0] + Math.cos(a) * r * .34, q[1] + Math.sin(a) * r * .34); x.lineTo(q[0] + Math.cos(a) * r * .82, q[1] + Math.sin(a) * r * .82); }
         x.stroke();                                                                            // 蜜へ向かう筋
-        if (!k) { x.font = '600 12px "Shippori Mincho","Hiragino Mincho ProN",serif'; x.textAlign = 'center'; x.shadowColor = 'rgba(0,10,14,.95)'; x.shadowBlur = 6; x.fillStyle = 'rgba(240,232,255,.95)'; x.fillText('蜜標（紫外の模式）', q[0], q[1] - r - 6); x.shadowBlur = 0; }
+        if (!k) { x.font = '600 12px "Shippori Mincho","Hiragino Mincho ProN",serif'; x.textAlign = 'center'; x.shadowColor = 'rgba(0,10,14,.95)'; x.shadowBlur = 6; x.fillStyle = 'rgba(240,232,255,.95)'; var lw = x.measureText('蜜標（紫外の模式）').width / 2 + 16, lx = Math.max(lw, Math.min(innerWidth - lw, q[0])); x.fillText('蜜標（紫外の模式）', lx, q[1] - r - 6);   /* 2026-12-02 画面の端から 16px 以上離す */ x.shadowBlur = 0; }
       });
     }
     raf = requestAnimationFrame(draw);
