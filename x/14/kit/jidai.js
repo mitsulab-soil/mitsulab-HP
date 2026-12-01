@@ -100,13 +100,13 @@
       if (Math.abs(want - capY) > 2) { capY = want; el.style.translate = capY ? "0 " + Math.round(capY) + "px" : ""; } }
     var tag = document.createElement("div"); tag.id = "qJidaiTag"; tag.setAttribute("aria-hidden", "true");   // 窓の上の端に、年代と出典をいつも
     tag.style.cssText = "position:fixed;left:0;top:0;z-index:20;pointer-events:none;white-space:nowrap;opacity:0;transition:opacity .5s;padding:3px 8px;border-radius:2px;background:rgba(6,12,18,.72);color:#eaf3f6;font:500 12px/1.5 'Shippori Mincho B1','Hiragino Mincho ProN',serif;letter-spacing:.04em";
-    tag.innerHTML = "<b style='font-weight:500;color:#9be0f0'></b><span style='margin-left:8px;font:400 10px/1.5 \"Hiragino Sans\",sans-serif;color:rgba(225,236,241,.78)'>国土地理院 空中写真を加工</span><div style='font:400 10px/1.6 \"Hiragino Sans\",sans-serif;color:rgba(225,236,241,.86)'>水と草＝明治の地図の模式・線＝川の縁・点＝現在地</div>";   // v8：模式の断りと凡例をいつも画面に
+    tag.innerHTML = "<b style='font-weight:500;color:#9be0f0'></b><span style='margin-left:8px;font:400 10px/1.5 \"Hiragino Sans\",sans-serif;color:rgba(225,236,241,.78)'>写真＝国土地理院の空中写真を加工</span><div style='font:400 10px/1.6 \"Hiragino Sans\",sans-serif;color:rgba(225,236,241,.86)'>別の資料：水と草・線＝明治期の川と低地（国土地理院「明治期の低湿地データ」）の模式・点＝現在地</div>";   // v8：模式の断りと凡例をいつも画面に
     document.body.appendChild(tag); var tagE = -1, _t = new T.Vector3();
-    function tagFit() { if (mob()) { var onM = k > .5 && q.mode === "walk"; tag.style.opacity = onM ? 1 : 0; if (!onM) return; var eM = Math.round(U.e.value); if (eM !== tagE) { tagE = eM; tag.firstChild.textContent = (ERA[eM] || ERA[0]).src; } tag.style.transform = "translate(" + BX + "px," + (BY - 43) + "px)"; return; }
+    function tagFit() { if (mob()) { var onM = k > .5 && q.mode === "walk"; tag.style.opacity = onM ? 1 : 0; if (!onM) return; var eM = Math.round(U.e.value); if (eM !== tagE) { tagE = eM; tag.firstChild.textContent = (ERA[eM] || ERA[0]).src + (eM < ERA.length - 1 ? "　→ 止まると次の時代" : ""); } tag.style.transform = "translate(" + BX + "px," + (BY - 43) + "px)"; return; }
       var e0 = U.eye.value, f = U.fw.value, hh = U.wh.value, wxv = U.wx.value;
       _t.set(e0.x + f.x * (U.wd.value + hh) - f.y * wxv, e0.y - 1.1, e0.z + f.y * (U.wd.value + hh) + f.x * wxv).project(cam);
       var on = k > .5 && _t.z < 1 && q.mode === "walk"; tag.style.opacity = on ? 1 : 0; if (!on) return;
-      var ei = Math.round(U.e.value); if (ei !== tagE) { tagE = ei; tag.firstChild.textContent = (ERA[ei] || ERA[0]).src; }
+      var ei = Math.round(U.e.value); if (ei !== tagE) { tagE = ei; tag.firstChild.textContent = (ERA[ei] || ERA[0]).src + (ei < ERA.length - 1 ? "　→ 立ち止まると次の時代" : ""); }
       var x = (_t.x + 1) / 2 * innerWidth, y = (1 - _t.y) / 2 * innerHeight, w = tag.offsetWidth;
       tag.style.transform = "translate(" + Math.round(Math.max(8, Math.min(innerWidth - w - 8, x - w / 2))) + "px," + Math.round(y - 44) + "px)"; }
     var ac = null, gn = null, au = null;
