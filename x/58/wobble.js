@@ -20,12 +20,28 @@ function skip(o) {
   for (let p = o; p; p = p.parent) if (skipNames.test(p.name || "")) return true;
   return false;
 }
+/* 12-01：角だけの箱（頂点が少ない形）は、頂点を動かしても辺がまっすぐのまま＝三角形を 0.6 m 以下まで 4 つに割ってから揺らす（館の柱・壁・瓦の箱） */
+function subdiv(o, sc) {
+  let g = o.geometry; if (g.attributes.position.count > 120 || Array.isArray(o.material) || (g.groups && g.groups.length > 1)) return g;   /* 面ごとに材質の違う形は割らない */
+  g = g.index ? g.toNonIndexed() : g.clone(); const names = Object.keys(g.attributes), A = names.map(n => g.attributes[n]);
+  let tri = []; for (let i = 0; i < g.attributes.position.count; i += 3) tri.push([i, i + 1, i + 2].map(k => A.map(a => Array.from({ length: a.itemSize }, (_, c) => a.array[k * a.itemSize + c]))));
+  const P = 0, mid = (u, v) => u.map((at, ai) => at.map((x, c) => (x + v[ai][c]) / 2)), len = (u, v) => Math.hypot((u[P][0] - v[P][0]) * sc.x, (u[P][1] - v[P][1]) * sc.y, (u[P][2] - v[P][2]) * sc.z);
+  for (let lv = 0; lv < 4; lv++) { const out = []; let any = false; for (const [a, b, c] of tri) { if (Math.max(len(a, b), len(b, c), len(c, a)) < .6 || tri.length > 6000) { out.push([a, b, c]); continue; } any = true; const ab = mid(a, b), bc = mid(b, c), ca = mid(c, a); out.push([a, ab, ca], [ab, b, bc], [ca, bc, c], [ab, bc, ca]); } tri = out; if (!any) break; }
+  const ng = new THREE.BufferGeometry(); A.forEach((a, ai) => { const arr = new Float32Array(tri.length * 3 * a.itemSize); let k = 0; for (const t of tri) for (const v of t) for (const x of v[ai]) arr[k++] = x; ng.setAttribute(names[ai], new THREE.BufferAttribute(arr, a.itemSize)); });
+  return ng;
+}
 const v = new THREE.Vector3(), sc = new THREE.Vector3();
+const SUB = new Map();
 function bend(o) {
+  if (SUB.has(o.geometry)) { o.geometry = SUB.get(o.geometry); return; }   /* 同じ形を使う物は、割って揺らした同じ形に差しかえる */
   const g = o.geometry; if (done.has(g)) return; const pa = g.attributes.position, n = pa.count; if (n > 40000) return;
   g.computeBoundingBox(); const bb = g.boundingBox; o.getWorldScale(sc); const span = Math.max((bb.max.x - bb.min.x) * sc.x, (bb.max.y - bb.min.y) * sc.y, (bb.max.z - bb.min.z) * sc.z);
   if (span < .25 || span > 60) return;   /* 小さすぎる物・地面のような大きな面は触らない */
   done.add(g);
+  if (g.attributes.position.count <= 120) { const ng = subdiv(o, sc); if (ng !== g) { o.geometry = ng; SUB.set(g, ng); done.add(ng); return bendGeo(ng, sc, bb, span); } }
+  return bendGeo(g, sc, bb, span);
+}
+function bendGeo(g, sc, bb, span) { const pa = g.attributes.position, n = pa.count; if (!g.attributes.normal) g.computeVertexNormals();
   const amp = Math.min(.025, .006 + span * .004), f = 1.3;   /* 揺らぎの幅（m）。大きい物ほど少しだけ大きく、2.5 cm まで */
   for (let i = 0; i < n; i++) {
     v.fromBufferAttribute(pa, i); const x = v.x * sc.x, y = v.y * sc.y, z = v.z * sc.z;

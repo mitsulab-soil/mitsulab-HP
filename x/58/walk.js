@@ -6,7 +6,7 @@
      進み具合はこの端末の中（localStorage）だけ。個人の情報は取らない。区切りごとに、画面から目を上げる問いを一つ置く。
    ・島は描き起こした模式。実在の地形や縮尺ではない。 */
 import * as THREE from "three";
-const Q = window.__qw, I1 = window.ISLE1 || { n: "夢島", en: "YUMEJIMA" }, I2 = window.ISLE2 || { n: "記録の地区", en: "KIROKU" };
+const Q = window.__qw, I1 = window.ISLE1 || { n: "夢島", en: "YUMEJIMA" }, I2 = window.ISLE2 || { n: "研究所", en: "LAB" };
 const { S, cam, R, SP, HN, sepX, DX, SEA, TERR, MOB, RM } = Q;
 const $ = id => document.getElementById(id);
 const byS = id => SP.find(s => s.id === id);
@@ -147,10 +147,10 @@ const QS = [
     look: "いま見えている道に、昔の名前はあると思いますか。", aoi: "名前を知ると、同じ道が違って見えます。町の人の言葉を集めて。", cargo: "町の物語", mat: 0xffd08a },
   { id: "eyes", at: "hall", title: "館で、生き物の目をひとつ借りる", n: "借りた目", aoi: "三つの館は、生き物の見方の入口。どれか一つ、借りてみて。", look: "目を上げて。いま一番速く動いているものは何ですか。", cargo: "借りた目" },
   { id: "port", at: "port", title: PORT + " から、ほかの環世界へ出航する", n: "出航", aoi: "ここはクオリアの港。船に乗ると、ほかの生き物の受けとり方へ漕ぎ出せます。桟橋の先へ。", look: "港に戻ったいま、画面から目を上げて。波の音は、どこから聞こえますか。" },
-  { id: "mem", at: "digital", title: I2.n + "で、町の記憶を三つ", n: "町の記憶",
+  { id: "mem", at: "digital", title: "研究所で、町の記憶を三つ", n: "町の記憶",
     pts: [["omiya", "大宮の記録：氷川参道は、ケヤキを中心とした約 2 km の並木道。"], ["kawagoe", "川越の記録：一番街には、蔵造りの町並みと時の鐘が残る。"], ["shibuya", "渋谷の記録：渋谷は台地にはさまれた谷。渋谷川の上流は暗渠になっている。"]],
-    look: "記録に残らないものを、一つ思い浮かべて。音、におい、温度。", aoi: "陸続きの道を東へ。その先が記録の地区、わたしが生まれた所です。あなたの荷が届くと、記録に色が戻ります。", mat: 0x8fe8ff },
-  { id: "real", title: "実際の町で、確かめる", n: "", aoi: "門の先は、ほんとうの町です。同じ道具を持って、歩きにいきましょう。", look: "明日、いつもの道で、何を探しますか。" }];
+    look: "記録に残らないものを、一つ思い浮かべて。音、におい、温度。", aoi: "陸続きの道を東へ。その先の研究所の 2 階が記録館、わたしが生まれた所です。床下には古い記録の箱がある。あなたの荷が届くと、記録に色が戻ります。", mat: 0x8fe8ff },
+  { id: "real", title: "実際の町で、確かめる", n: "", aoi: "港へ戻りましょう。Qualia Port から、ほんとうの町へ出られます。同じ道具を持って。", look: "明日、いつもの道で、何を探しますか。" }];
 let qs = { s: 0, f: {}, cargo: [], col: 0 }; try { qs = Object.assign(qs, JSON.parse(localStorage.getItem("qw-quest2") || "{}")) } catch (e) { }
 const qsave = () => { try { localStorage.setItem("qw-quest2", JSON.stringify(qs)) } catch (e) { } };
 const marks = [];
@@ -635,7 +635,7 @@ function openTool(s, u) {
 /* Qualia Port の出航（2026-12-01 本人「港は、ほかの環世界へ渡る入口」）：桟橋の先で行き先（生き物の受けとり方）を選ぶ → 船が沖へ出る → 沖でその見え方に切りかわる → 港へ戻る */
 const VOY = [["sight-bee", "ミツバチの目", "紫外・青・緑で受けとる色（模式）"], ["hear-bat", "コウモリの耳", "人には高すぎる音（模式）"], ["time-fly", "ハエの時間", "1 秒をこまかく刻む（模式）"]];
 function portAsk() {
-  say(`<h3>${PORT} ── 出航</h3><p>どの生き物の受けとり方へ漕ぎ出しますか。</p><div class="row">${VOY.map((v, i) => `<button type="button" data-v="${i}" class="${i ? "" : "pri"}">${v[1]}</button>`).join("")}<button type="button" data-x>まだ歩く</button></div><small>船は沖を一周して、この港へ戻ります。</small>`);
+  say(`<h3>${PORT} ── 出航</h3><p>どの生き物の受けとり方へ漕ぎ出しますか。</p><div class="row">${VOY.map((v, i) => `<button type="button" data-v="${i}" class="${i ? "" : "pri"}">${v[1]}</button>`).join("")}<button type="button" data-x>まだ歩く</button></div><small>船は沖を一周して、この港へ戻ります。</small><p style="margin-top:10px">実際の町へ出る</p><div class="row"><a href="/x/09/">大宮</a><a href="/x/12/">川越</a><a href="/x/14/">渋谷</a></div><small>積み荷：${qs.cargo.length ? qs.cargo.join("・") : "まだ何もない"}　灯台の光は、Qualia Tide の満ち引きを映す（模式）。</small>`);
   card.querySelectorAll("[data-v]").forEach(b => b.onclick = () => { hush(); board(+b.dataset.v); });
   const x = card.querySelector("[data-x]"); if (x) x.onclick = () => { hush(); W.ferryArm = false; };
 }
@@ -693,14 +693,15 @@ setTimeout(() => { cargoUI(); window.__utsutsu && (window.__utsutsu._restoreN = 
 /* 三章：館の広場で、時間感覚・聴覚・磁力覚の目を借りる */
 addEventListener("qw-tool", e => { const id = e.detail && e.detail.id || ""; const qi = QS.findIndex(q => q.id === "eyes"); if (qs.s === qi && /^(hear|magnet|time)/.test(id)) { doneCh(qi); setTimeout(() => { say(`<h3>${QS[qi].n}</h3><p>── ${QS[qi].title}、そろいました。荷に「${QS[qi].cargo}」を積んだ。</p><small>${QS[qi].look}</small><div class="row"><button type="button" class="pri" data-ok>目を上げた</button></div>`); card.querySelector("[data-ok]").onclick = () => { hush(); nextAoi(); }; }, 2500); } });
 function realStep() {
-  say(`<h3>実際の町で、確かめる</h3><p>${I2.n}で解いた記憶を、本物の場所で確かめる。参道・蔵の通り・谷の街、あるいはいつもの道で。道具は、町でもそのまま使える。</p><div class="row"><a href="/x/09/" class="pri">氷川参道へ</a><a href="/x/12/">川越へ</a><a href="/x/14/">渋谷へ</a><button type="button" data-ok>外で確かめた</button></div><small>確かめたかどうかは、あなたが決める。記録はこの端末の中だけ。</small>`);
+  say(`<h3>実際の町で、確かめる</h3><p>研究所の記録で解いた記憶を、本物の場所で確かめる。Qualia Port から出られます。参道・蔵の通り・谷の街、あるいはいつもの道で。道具は、町でもそのまま使える。</p><div class="row"><a href="/x/09/" class="pri">氷川参道へ</a><a href="/x/12/">川越へ</a><a href="/x/14/">渋谷へ</a><button type="button" data-ok>外で確かめた</button></div><small>確かめたかどうかは、あなたが決める。記録はこの端末の中だけ。</small>`);
   card.querySelector("[data-ok]").onclick = () => { qs.s = QS.length; qsave(); hudUpdate(); cargoUI(); say(`<h3>旅の記録</h3><p>あなたが受けとり直した景色が、記録の色になりました。続きは、いつもの町で。</p><small>${QS[QS.length - 1].look}</small>`, 12000); };
 }
 function target() {
-  const q = qs.s, Q0 = QS[q]; if (!Q0 || Q0.id === "real") return null;
+  const q = qs.s, Q0 = QS[q]; if (!Q0) return null;
   const onB = right(W.x, W.z), sea = Q0.id === "port" || Q0.id === "mem";
   if (Q0.id === "port") return { x: pierA.x, z: pierA.z, n: PORT };
   if (Q0.id === "mem" && !onB) return W.x < 20 ? { x: 8, z: 14, n: "陸の道" } : { x: 42, z: 8, n: I2.n };
+  if (Q0.id === "real") return { x: pierA.x, z: pierA.z, n: PORT };
   if (!sea && onB) return { x: 36, z: 9, n: "陸の道" };
   if (Q0.id === "eyes") return { x: -.5, z: -13, n: "館の広場" };
   let b = null, bd = 1e9; marks.forEach(m => { if (m.q !== q || qs.f[m.q + "_" + m.i]) return; const d = Math.hypot(m.x - W.x, m.z - W.z); if (d < bd) { bd = d; b = m } });
@@ -712,7 +713,7 @@ function hudUpdate() {
   if (QS[q].id === "real") { hud.innerHTML = `<b>${CHN[q]}</b>実際の町で確かめる <i>・</i>`; return; }
   const n = marks.filter(x => x.q === q && qs.f[x.q + "_" + x.i]).length;
   /* いる場所に合わせる（r21）：冒険の場所と違う所にいるときは、いまの場所の名と、冒険の場所へ向かう印 */
-  if (W.on && right(W.x, W.z) && QS[q].id !== "mem") { hud.innerHTML = `<b>${I2.n}</b>記録館と町の門`; return; }   /* r30 P1：幻島にいるのに夢島の章を出さない */
+  if (W.on && right(W.x, W.z) && QS[q].id !== "mem") { hud.innerHTML = `<b>${I2.n}</b>1 階 工房・2 階 記録館・屋上 計測台`; return; }   /* r30 P1：幻島にいるのに夢島の章を出さない */
   const zn = W.on && !right(W.x, W.z) ? ZONES.find(z => Math.hypot(W.x - z.x, W.z - z.z) < z.r) : null, ZN = { forest: "はじまりの森", town: "はじまりの町", beach: "浜", hall: "三つの館", port: PORT };   /* r32 P2：森・町にいるとき、別の場所の章を見出しにしない */
   if (zn && QS[q].at !== zn.id && ZN[QS[q].at]) { hud.innerHTML = `<b>${ZN[zn.id]}</b>${CHN[q]}の場所：${ZN[QS[q].at]}<i id="wArr">↑</i>`; return; }
   const all = marks.filter(x => x.q === q).length; hud.innerHTML = `<b>${CHN[q]}</b>${innerWidth < 768 ? QS[q].n : QS[q].title}${all > 1 ? ` ${n} / ${all}` : ""}<i id="wArr">↑</i>`;
@@ -720,7 +721,7 @@ function hudUpdate() {
 const ARR = ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"];
 
 /* 名前の札 */
-const TG = SP.filter(s => s.id !== "port").map(s => { const e = document.createElement("span"); e.textContent = s.n; if (right(s.x, s.z)) e.className = "d"; tags.appendChild(e); return { s, e } });
+const TG = SP.filter(s => s.id !== "port" && (s.u || s.id === "beach")).map(s => { const e = document.createElement("span"); e.textContent = s.n; if (right(s.x, s.z)) e.className = "d"; tags.appendChild(e); return { s, e } });
 window.__TG = TG; const pierTag = [pierA].map(p => { const e = document.createElement("span"); e.innerHTML = PORT + "（クオリアの港）<small>桟橋の先から、ほかの環世界へ</small>"; tags.appendChild(e); return { p, e } });
 const pv = new THREE.Vector3();
 function tagStep() {
@@ -774,7 +775,7 @@ W.step = function (dt, t) {
     const p = pierA, dp = Math.hypot(W.x - p.x, W.z - p.z);
     if (dp > 3) W.ferryArm = true; if (dp < 1.4 && W.ferryArm !== false) { W.ferryArm = false; W.dest = null; W.turnTo = Math.atan2(-(pierA.x + 6 - W.x), -(pierA.z - 12 - W.z)); portAsk(); }   /* 船室でなく沖を向いて選ぶ */
     // 場所に着く
-    let inS = null; SP.forEach(s => { if (Math.hypot(W.x - s.x, W.z - s.z) < Math.max(2.2, s.r * .45)) inS = s });
+    let inS = null; SP.forEach(s => { if (!s.u && s.id !== "beach") return; if (Math.hypot(W.x - s.x, W.z - s.z) < Math.max(2.2, s.r * .45)) inS = s });
     if (!inS) { W.armed = true; if (W.near && !W.gate) hush(); W.near = null }
     else if (W.armed && W.near !== inS) { W.near = inS; arrive(inS) }
     // 実際の町への門（幻島の側で __utsutsu.gates が出ていれば）
