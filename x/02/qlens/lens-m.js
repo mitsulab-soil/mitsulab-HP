@@ -159,8 +159,19 @@
     ]
   };
 
+  /* 2026-12-02 小さな地図は角の一押しでたたむ／ひらく（たたむと景色だけ） */
+  var mapMin = false, mapBtn = null, mapSeen = 0;
+  function mapToggle(x0, y0, sz) {
+    if (!mapBtn) { mapBtn = document.createElement('button'); mapBtn.type = 'button'; mapBtn.style.cssText = 'position:fixed;z-index:30;width:44px;height:44px;border:1px solid rgba(236,246,244,.45);border-radius:22px;background:none;color:#eef5f2;font:600 18px/1 serif;text-shadow:0 1px 3px #000;cursor:pointer';
+      mapBtn.onclick = function () { mapMin = !mapMin; }; document.body.appendChild(mapBtn);
+      (function watch() { if (!mapBtn) return; if (performance.now() - mapSeen > 300) { mapBtn.remove(); mapBtn = null; return; } requestAnimationFrame(watch); })(); }
+    mapSeen = performance.now(); mapBtn.textContent = mapMin ? '▣' : '−'; mapBtn.setAttribute('aria-label', mapMin ? '地図をひらく' : '地図をたたむ');
+    mapBtn.style.left = (mapMin ? x0 : x0 + sz + 6) + 'px'; mapBtn.style.top = y0 + 'px';
+  }
   function mini(c, W, H, S, grid) {
-    var p = me(), sz = W < 768 ? Math.min(W * .44, 172) : Math.min(H * .32, 240), x0 = W < 768 ? 16 : 24, y0 = W < 768 ? 104 : H * .14, k = sz / 70, cxm = x0 + sz / 2, cym = y0 + sz / 2;   // 70 m 四方
+    var p = me(), sz = W < 768 ? Math.min(W * .44, 172) : Math.min(H * .32, 240), x0 = W < 768 ? 16 : 24, y0 = W < 768 ? 104 : H * .14;
+    mapToggle(x0, y0, sz); if (mapMin) return;
+    var _u = 0, k = sz / 70, cxm = x0 + sz / 2, cym = y0 + sz / 2;   // 70 m 四方
     function m2s(x, z) { return [cxm + (x - p.x) * k, cym + (z - p.z) * k]; }
     c.save(); c.beginPath(); c.rect(x0, y0, sz, sz); c.clip();
     c.fillStyle = 'rgba(14,22,20,.5)'; c.fillRect(x0, y0, sz, sz);
