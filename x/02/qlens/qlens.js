@@ -19,6 +19,7 @@
     { id: 'hear-bat',   name: 'コウモリ', tool: 'hear' },
     { id: 'touch-ground', name: '手ざわり', tool: 'touch' },
     { id: 'magnet-field', name: '地磁気', tool: 'magnet' },
+    { id: 'time-forest', name: '時間感覚', tool: 'time' },   // 森の時間の刻みを生き物ごとに（lens-time.js・2026-12-01）
     { id: 'n-tsubame', name: '絵の燕', tool: 'n' },
     /* M＝意味づけを切り分ける（lens-m.js に 6 つ。単体版の app.js は m/ の写しを読む） */
     { id: 'm-frame', name: '世界を切り分け直す', tool: 'm' },

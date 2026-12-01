@@ -1261,7 +1261,7 @@ let lastFrame=0,simTime=0,RDT=0;const FPS={n:0};   // 描いたこまの数（�
 addEventListener("visibilitychange",()=>{keys.clear();if(document.hidden)compareView(false);clock.getDelta();});
 function frame(now=0) {
   if(document.hidden||now-lastFrame<33){requestAnimationFrame(frame);return;}lastFrame=now;FPS.n++;
-  const rawDt = clock.getDelta(), dt = Math.min(rawDt, .05); RDT = Math.min(rawDt, .4); simTime += dt; const t = simTime;   // RDT＝実の経過（碧の現れ方は、遅い端末でも秒で決める。2026-10-14）
+  const rawDt = clock.getDelta(), dt = Math.min(rawDt, .05); RDT = Math.min(rawDt, .4); simTime += dt * (window.__umTS || 1); const t = simTime;   // RDT＝実の経過（碧の現れ方は、遅い端末でも秒で決める。2026-10-14）
   G.uTime.value = RM ? 0 : t;
   if (mobile && ++shadowTick % 3 === 0) renderer.shadowMap.needsUpdate = true;   // スマホは影の地図の描き直しを 3 こまに 1 回
   moveCam(dt);

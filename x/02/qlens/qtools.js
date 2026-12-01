@@ -11,7 +11,8 @@
       { id: 'sight', lens: 'forest-hachi', ja: '生き物の目', d: '生き物の目の色の幅で森を見る。選ぶとミツバチの見え方に。歩いて花や葉の違いを探す。根拠：蜂の目は紫外・青・緑の三色型（模式）。' },
       { id: 'hear', lens: 'hear-bat', ja: '聴こえない音', d: '聴こえない音を聴こえる形にする。コウモリの声が時間 10 倍・高さ 1/10 で鳴る。耳をすませて間と向きを聴く。根拠：超音波で周りを知る。' },
       { id: 'touch', lens: 'touch-forest', ja: '手ざわり', d: '森の物の手ざわりを指で受けとる。樹皮・苔・石・土・葉を押すと面に寄り、なぞると振動と音が返る。根拠：森の材質の写真の凹凸（模式）。' },
-      { id: 'magnet', lens: 'magnet-field', ja: '地磁気', d: '感じない地磁気を景色に重ねる。見ている向きに磁北と線が出る。体ごと向きを変えて確かめる。根拠：国土地理院の磁気図（西へ約 7.5°）。' } ] },   // museum は世界の地図（x/58）の場所へ（2026-11-27 本人）
+      { id: 'magnet', lens: 'magnet-field', ja: '地磁気', d: '感じない地磁気を景色に重ねる。見ている向きに磁北と線が出る。体ごと向きを変えて確かめる。根拠：国土地理院の磁気図（西へ約 7.5°）。' },
+      { id: 'time', lens: 'time-forest', ja: '時間感覚', d: '生き物ごとの 1 秒の刻み方で森を見る。ハエの目では葉や虫の動きがゆっくりに、オサガメの目では速く流れる。根拠：ちらつきが一続きに見えはじめる速さ（CFF）の論文（模式）。' } ] },   // museum は世界の地図（x/58）の場所へ（2026-11-27 本人）
     { title: '世界を切り分け直す', items: [
       { id: 'meaning', lens: 'm-frame', ja: '切り分け直す', d: '六つの切り分け方を一つの道具で。色と方位・地図・土木の目・季語・暦・立場の目を、左上の札で切りかえる。根拠：色名の研究・道路構造令・国立天文台の暦ほか（≡ に出典）。' },
       { id: 'language', lens: 'language', ja: 'ことば', d: '言語ごとの名前の切り分け方で景色を見直す。青と緑、明るい青と濃い青、蝶と蛾。札で言語を切りかえると、同じ名前の物が同じ色の輪郭でまとまる。根拠：辞書（大辞泉・Larousse）と論文（PNAS 2007）。' } ] }
@@ -59,6 +60,7 @@
     else if (id === 'kigo') { add(new THREE.BoxGeometry(.28, 1.1, .02), M(0xe6dcc6)); add(new THREE.TorusGeometry(.04, .01, 6, 16), M(0x864e4c), 0, .5, .02); }
     else if (id === 'koyomi') { add(new THREE.TorusGeometry(.5, .05, 8, 48), M(0xd6c09b)); for (var k = 0; k < 24; k++) { var a = k / 24 * Math.PI * 2; add(new THREE.BoxGeometry(.02, .1, .02), M(0xeef5f2), Math.cos(a) * .5, Math.sin(a) * .5, 0, 0, 0, a); } add(new THREE.SphereGeometry(.07, 12, 8), M(0xf3d696, { emissive: 0x6a5020 }), .5, 0, 0); }
     else if (id === 'role') { add(new THREE.TorusGeometry(.32, .05, 8, 32), M(0x4a5a5e), -.36, 0, 0); add(new THREE.TorusGeometry(.32, .05, 8, 32), M(0x4a5a5e), .36, 0, 0); add(new THREE.CylinderGeometry(.03, .03, .2, 8), M(0x4a5a5e), 0, 0, 0, 0, 0, Math.PI / 2); }
+    else if (id === 'time') { add(new THREE.CylinderGeometry(.42, .42, .05, 32), M(0x8a6a3e, { metalness: .6, roughness: .35 }), 0, .55, 0); add(new THREE.CylinderGeometry(.42, .42, .05, 32), M(0x8a6a3e, { metalness: .6, roughness: .35 }), 0, -.55, 0); add(new THREE.ConeGeometry(.34, .5, 32, 1, true), M(0xcfe6ea, { transparent: true, opacity: .35, roughness: .1 }), 0, .27, 0, Math.PI); add(new THREE.ConeGeometry(.34, .5, 32, 1, true), M(0xcfe6ea, { transparent: true, opacity: .35, roughness: .1 }), 0, -.27, 0); add(new THREE.ConeGeometry(.24, .2, 32), M(0xd6c09b, { roughness: .9 }), 0, -.42, 0); for (var p = 0; p < 3; p++) { var q = p / 3 * Math.PI * 2; add(new THREE.CylinderGeometry(.025, .025, 1.1, 8), M(0x6e5534, { metalness: .5 }), Math.cos(q) * .38, 0, Math.sin(q) * .38); } }
     else if (id === 'language') { add(new THREE.TorusGeometry(.4, .045, 8, 40), M(0x9bdcf0), -.2, 0, 0); add(new THREE.TorusGeometry(.4, .045, 8, 40), M(0xf3d696), .2, 0, 0); }
     else { add(new THREE.IcosahedronGeometry(.5, 1), M(0x9bdcf0, { flatShading: true })); }
     return G;
