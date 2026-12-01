@@ -21,7 +21,7 @@ body.walk #pins,body.walk #isle2,body.walk #hint,body.walk #zoom,body.walk #card
 #wHud b{font-weight:500;color:#ffe2a8;margin-right:6px}#wHud i{font-style:normal;display:inline-block;margin-left:8px;color:#bfeef6;transition:transform .2s}
 body.walk #wHud,body.walk #wExit{display:block}
 #wExit{position:fixed;right:16px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:31;display:none;min-height:44px;padding:0 14px;border:0;background:none;color:#e8e4da;font:13px "Shippori Mincho",serif;text-shadow:0 1px 8px rgba(0,20,28,.95);cursor:pointer}
-#wCard{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);transform:translate(-50%,12px);z-index:32;width:min(460px,calc(100vw - 32px));box-sizing:border-box;padding:16px 18px 14px;color:#f3efe4;font:500 14px/1.75 "Shippori Mincho","Hiragino Mincho ProN",serif;text-shadow:0 1px 10px rgba(0,16,22,1),0 0 2px rgba(0,16,22,.9);opacity:0;pointer-events:none;transition:opacity .4s,transform .4s}
+#wCard{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);transform:translate(-50%,12px);z-index:32;width:min(460px,calc(100vw - 32px));box-sizing:border-box;padding:16px 18px 14px;color:#f3efe4;font:500 14px/1.75 "Shippori Mincho","Hiragino Mincho ProN",serif;text-shadow:0 1px 10px rgba(0,16,22,1),0 0 2px rgba(0,16,22,.9);opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
 #wCard.on{opacity:1;transform:translate(-50%,0);pointer-events:none}#wCard.on button,#wCard.on a{pointer-events:auto}
 #wCard h3{margin:0 0 4px;font-size:17px;font-weight:500;letter-spacing:.12em}#wCard p{margin:0 0 8px}#wCard small{display:block;opacity:.75;font-size:11.5px}
 #wCard .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
@@ -251,7 +251,7 @@ function stepAoi(dt, t, fx, fz) {
       if (v.s > .02 && d > .02) { const st = Math.min(d, v.s * dt); let nx = p.x + (tx - p.x) / d * st, nz = p.z + (tz - p.z) / d * st; ({ x: nx, z: nz } = pushOut(nx, nz, .3)); if (!walkable(nx, nz)) { nx = p.x; nz = p.z } AV.drive(nx, nz); }
       else { AV.drive(p.x, p.z); AV.faceTo(Math.atan2(fx, fz)); }
     }
-    AV.pos.y = AVroot.position.y = groundY(AV.pos.x, AV.pos.z); { const lp = W._avLast, jump = !lp || Math.hypot(AV.pos.x - lp.x, AV.pos.z - lp.z) > 2.5; W._avLast = { x: AV.pos.x, z: AV.pos.z }; const sbm = AV.vrm && AV.vrm.springBoneManager; if (jump && sbm && sbm.reset) { AVroot.updateMatrixWorld(true); sbm.setInitState && sbm.setInitState(); sbm.reset(); } } AV.update(Math.min(dt, 1 / 30), cam);   /* r37 P1：場所を飛んだあと・遅いこまで髪（揺れもの）が頭から浮いた＝飛んだら揺れを初めに戻し、dt を抑える */
+    AV.pos.y = AVroot.position.y = Math.max(groundY(AV.pos.x, AV.pos.z), ...[[.25, 0], [-.25, 0], [0, .25], [0, -.25]].map(([a, b]) => groundY(AV.pos.x + a, AV.pos.z + b) - .04));   /* r38：斜面で足が地面にめり込まない（足もとのいちばん高い所に立つ） */ { const lp = W._avLast, jump = !lp || Math.hypot(AV.pos.x - lp.x, AV.pos.z - lp.z) > 2.5; W._avLast = { x: AV.pos.x, z: AV.pos.z }; const sbm = AV.vrm && AV.vrm.springBoneManager; if (jump && sbm && sbm.reset) { AVroot.updateMatrixWorld(true); sbm.setInitState && sbm.setInitState(); sbm.reset(); } } AV.update(Math.min(dt, 1 / 30), cam);   /* r37 P1：場所を飛んだあと・遅いこまで髪（揺れもの）が頭から浮いた＝飛んだら揺れを初めに戻し、dt を抑える */
   } else {
     aoi.visible = W.on && !W.crossing;
     ({ x: tx, z: tz } = pushOut(tx, tz, .3)); aoi.position.x += (tx - aoi.position.x) * Math.min(1, dt * 5); aoi.position.z += (tz - aoi.position.z) * Math.min(1, dt * 5);
@@ -523,7 +523,7 @@ let sayT = 0;
 /* r38：カードが出るとき、目の前 6 m に壁・屋根があれば、いちばん開けた向きへ向き直る（光線で確かめる） */
 function faceOpen() { try { const L = camSolids(); if (!L.length) return; const free = y => { const fx = -Math.sin(y), fz = -Math.cos(y); let m = 9; for (const h of [1.0, 1.7]) { _cr.set(_o2.set(W.x, (W.y || groundY(W.x, W.z)) + h, W.z), _fw.set(fx, 0, fz)); _cr.far = 9; const hit = _cr.intersectObjects(L, false)[0]; if (hit) m = Math.min(m, hit.distance); } const ey = (W.y || groundY(W.x, W.z)) + 1.4; for (let d = .5; d < m; d += .5) if (HN(W.x + fx * d, W.z + fz * d) > ey) { m = d; break; } return m; };   /* r38：斜面・地面が目の前をふさぐ向きも避ける */
   if (free(W.yaw) >= 6) return; let by = W.yaw, bd = -1; for (let k = 1; k <= 16; k++) { const y = W.yaw + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * .39, d = free(y); if (d > bd + .3) { bd = d; by = y; } if (d >= 9) break; } W.dest = null; W.path = []; W.turnTo = by; W.pitch = 0; } catch (e) { } }
-function say(html, ms) { if (/data-ok/.test(html)) { setTimeout(faceOpen, 0); setTimeout(faceOpen, 600); } if (/<small>/.test(html) && /[？?]|か。/.test(sub.textContent)) { sub.classList.remove("on"); subHold = 0; }   /* r37：問いは一度に一つ（カードの問いが出たら碧の問いを下げる） */ card.innerHTML = html; card.classList.add("on"); document.body.classList.add("wcard"); clearTimeout(sayT); if (ms) sayT = setTimeout(hush, ms); }
+function say(html, ms) { if (/data-ok/.test(html)) { setTimeout(faceOpen, 0); setTimeout(() => { if (!W.dest) faceOpen(); }, 600); } if (/<small>/.test(html) && /[？?]|か。/.test(sub.textContent)) { sub.classList.remove("on"); subHold = 0; }   /* r37：問いは一度に一つ（カードの問いが出たら碧の問いを下げる） */ card.innerHTML = html; card.classList.add("on"); document.body.classList.add("wcard"); clearTimeout(sayT); if (ms) sayT = setTimeout(hush, ms); }
 function hush() { clearTimeout(sayT); card.classList.remove("on"); document.body.classList.remove("wcard"); }
 
 /* 入力：#v に届く前に受けとる（地図の操作と混ぜない） */
@@ -543,7 +543,7 @@ function tapGo(cx, cy) {
   if (!p) return; let d = Math.hypot(p.x - W.x, p.z - W.z); if (d > 60) return; if (d < 8 && d > .01) { const k = 8 / d, q = { x: W.x + (p.x - W.x) * k, z: W.z + (p.z - W.z) * k }; if (walkable(q.x, q.z)) { p.x = q.x; p.z = q.z; } }
   W.go(p.x, p.z); ring.position.set(p.x, Math.max(HN(p.x, p.z), SEA + .85) + .06, p.z); ring.visible = true; ringT = 0;
 }
-const ring = new THREE.Mesh(new THREE.RingGeometry(.35, .45, 32), new THREE.MeshBasicMaterial({ color: 0xffe9bd, transparent: true, opacity: .8, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.visible = false; S.add(ring); let ringT = 0;
+const ring = new THREE.Mesh(new THREE.RingGeometry(.35, .45, 32), new THREE.MeshBasicMaterial({ color: 0x3c3a34, transparent: true, opacity: .55, depthWrite: false })); /* r38：行き先の輪は光らせない（地面に落ちた影の色） */ ring.rotation.x = -Math.PI / 2; ring.visible = false; S.add(ring); let ringT = 0;
 /* r38 本人：島の土地を全部は使わない＝歩けるのは道・町・施設のまわりと浜・港だけ。ほかは森・崖・岩場・湿地として遠くに見える */
 const REACH_C = [[-34, -2, 16], [-6, 6, 17], [2, 12, 7], [-4, -19, 12], [-6, 31, 9], [9, 4, 8]];
 const segDst = (x, z, a, b, c, d) => { const vx = c - a, vz = d - b, t = Math.max(0, Math.min(1, ((x - a) * vx + (z - b) * vz) / (vx * vx + vz * vz || 1))); return Math.hypot(x - a - vx * t, z - b - vz * t); };
@@ -692,7 +692,7 @@ function found(m) {
   if (q.id === "mem") deliver();
   if (n < all) { say(`<h3>${CHN[m.q]}　${q.n} ${n} / ${all}</h3><p>${m.txt}</p>${q.id === "mem" ? `<small>荷が届き、記録の色が ${qs.col} つ戻った。</small>` : ""}`, 7000); hudUpdate(); return; }
   doneCh(m.q); if (toolNow !== "none" && toolNow !== "record") useTool("none");   /* 12-01 周 9：章の終わりの問いは、道具を外して素の景色で（札がボタンに重ならない） */
-  say(`<h3>${CHN[m.q]}　${q.n} ${n} / ${all}</h3><p>${m.txt}</p><p>── ${q.title}、そろいました。${q.cargo ? `荷に「${q.cargo}」を積んだ。` : ""}</p><small>${q.look}</small><div class="row"><button type="button" class="pri" data-ok>目を上げた</button></div>`);
+  say(`<h3>${CHN[m.q]}　${q.n} ${n} / ${all}</h3><p>${m.txt}</p><p>── 「${q.title}」、ここまで。${q.cargo ? `荷に「${q.cargo}」を積んだ。` : ""}</p><small>${q.look}</small><div class="row"><button type="button" class="pri" data-ok>目を上げた</button></div>`);
   card.querySelector("[data-ok]").onclick = () => { hush(); nextAoi(); };
 }
 /* 章を閉じる：荷を積み、次の章へ */

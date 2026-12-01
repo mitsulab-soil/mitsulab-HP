@@ -88,11 +88,12 @@ function drawOv(c) { const x = ovC.getContext("2d"), st = k => ovK.copy(c).multi
   for (const [px, py, rx, ry, s, a] of ovBl) for (const dx of [-512, 0, 512]) { const gg = x.createRadialGradient(px + dx, py, 0, px + dx, py, rx); gg.addColorStop(0, s > 0 ? `rgba(255,255,255,${a})` : `rgba(20,24,30,${a})`); gg.addColorStop(1, "rgba(0,0,0,0)"); x.save(); x.translate(px + dx, py); x.scale(1, ry / rx); x.translate(-(px + dx), -py); x.fillStyle = gg; x.fillRect(px + dx - rx, py - rx, rx * 2, rx * 2); x.restore(); }
   ovT.needsUpdate = true; } const night = new THREE.Color(.035, .05, .085), dusk = new THREE.Color(.86, .6, .46), grey = new THREE.Color(.24, .255, .275), pale = new THREE.Color(.84, .9, .94), tmp = new THREE.Color();
 const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-let last = 0, sp = sunPos(now()), lastSun = 0; M.alt = sp.alt;
+const noon = () => { const d = new Date(now()); d.setHours(12, 30, 0, 0); return d; };   /* r38 本人「島はいつも昼」：光は昼に固定。天気だけタヒチの同じ時刻 */
+let last = 0, sp = sunPos(noon()), lastSun = 0; M.alt = sp.alt;
 function frame(ts) {
   requestAnimationFrame(frame); const dt = Math.min(.1, (ts - last) / 1000 || 0); last = ts;
-  if (ts - lastSun > 20000) { sp = sunPos(now()); lastSun = ts; M.alt = sp.alt; }
-  const a = sp.alt, dayR = sm(-6, 10, a), day = Math.max(.58, dayR) /* r38：景色の明るさの下限。空は dayR で暗く保つ */, warm = (1 - sm(4, 26, a)) * sm(-6, 2, a), wet = ({ clear: .1, cloud: .65, fog: .75, rain: .85, snow: .8 }[M.wx] ?? .3) * .75;   /* r38：雨でも見える明るさに */
+  if (ts - lastSun > 20000) { sp = sunPos(noon()); lastSun = ts; M.alt = sp.alt; }
+  const a = sp.alt, dayR = sm(-6, 10, a), day = dayR, warm = (1 - sm(4, 26, a)) * sm(-6, 2, a), wet = ({ clear: .1, cloud: .65, fog: .75, rain: .85, snow: .8 }[M.wx] ?? .3) * .75;   /* r38：雨でも見える明るさに */
   if (B.bgk == null && S.background && S.background.isTexture) { B.hdr = S.background; B.bgk = S.backgroundIntensity ?? 1; B.envI = S.environmentIntensity ?? .55; B.fog.copy(S.fog.color); }
   /* くもり・雨・雪・霧の空は、晴れの空の写真でなく、一様な雲の色（霧の色と同じ）にする */
   const over = wet >= .6 && B.hdr; if (over) { if (S.background !== ovT) { S.background = ovT; ovLast = -1e9; } } else if (B.hdr && (S.background === skyC || S.background === ovT)) S.background = B.hdr;
