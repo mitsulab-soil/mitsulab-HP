@@ -83,7 +83,7 @@
       cx.font = (W < 768 ? 16 : 19) + 'px Georgia,"Shippori Mincho","Hiragino Mincho ProN",serif'; cx.textAlign = 'center';
       var GX = 8, GY = 8, cell = new Uint32Array((names.length + 1) * GX * GY);   /* 名前は、その色がいちばん濃く集まる升に置く */
       for (p = 0; p < sw * sh; p++) if (grp[p]) cell[grp[p] * GX * GY + Math.min(GY - 1, ((p / sw | 0) * GY / sh) | 0) * GX + Math.min(GX - 1, ((p % sw) * GX / sw) | 0)]++;
-      for (var n = 1; n <= names.length; n++) if (cnt[n] > sw * sh * .006 && !(L.water && names[n - 1] === L.water)) {   /* 「青」の二重を避ける：水の名は水面の札だけ */ var bi = 0, bv = -1; for (var ci = 0; ci < GX * GY; ci++) { var cv2 = cell[n * GX * GY + ci] * (((ci / GX | 0) < GY - 2) ? 1 : .3) * ((ci % GX === 0 || ci % GX === GX - 1) ? .5 : 1); if (cv2 > bv) { bv = cv2; bi = ci; } } if (bv > 0) tag(names[n - 1], ((bi % GX) + .5) * W / GX, Math.max(((bi / GX | 0) + .5) * H / GY, W < 768 ? 128 : 116)); }
+      for (var n = 1; n <= names.length; n++) if (cnt[n] > sw * sh * .006) { var isW = L.water && names[n - 1] === L.water;   /* 水と同じ名は、空の側に「（空）」を添えて一つだけ */ var bi = 0, bv = -1; for (var ci = 0; ci < GX * GY; ci++) { var cv2 = cell[n * GX * GY + ci] * (isW ? ((ci / GX | 0) < GY / 2 ? 1 : 0) : 1) * (((ci / GX | 0) < GY - 2) ? 1 : .3) * ((ci % GX === 0 || ci % GX === GX - 1) ? .5 : 1); if (cv2 > bv) { bv = cv2; bi = ci; } } if (bv > 0) tag(names[n - 1] + (isW ? '（空）' : ''), ((bi % GX) + .5) * W / GX, Math.max(((bi / GX | 0) + .5) * H / GY, W < 768 ? 128 : 116)); }
       /* 虫：同じ名前の虫は同じ色の輪で囲み、細い線でつなぐ */
       if (L.water) {   /* 池と川の水面にも名前を付ける（森の模型の池＝-8,-7） */
         var wc = nameColor(L.water), U2 = window.__um || {}; if (U2.forest) var done = 0; [[-8, -7], [-5, -13], [1, -15]].forEach(function (w) { if (done) return;
@@ -91,7 +91,7 @@
           tag(L.water + '（水）', (v.x + 1) / 2 * W, (1 - v.y) / 2 * H, wc); done = 1; });
       }
       if (L.bug && bugs.length) {
-        var AB = null; if (A && A.visible) { var e0 = A.getWorldPosition(new cam.position.constructor()), e1 = e0.clone().setY(e0.y + 1.8).project(cam), e2 = e0.clone().project(cam); if (e1.z < 1) AB = [(e1.x + 1) / 2 * W, (1 - e1.y) / 2 * H, Math.max(50, ((1 - e2.y) / 2 * H - (1 - e1.y) / 2 * H) * .4), (1 - e2.y) / 2 * H]; }
+        var AB = null; if (A && A.visible) { var e0 = A.getWorldPosition(new cam.position.constructor()), e1 = e0.clone().setY(e0.y + 1.8).project(cam), e2 = e0.clone().project(cam); if (e1.z < 1) AB = [(e1.x + 1) / 2 * W, (1 - e1.y) / 2 * H, Math.max(34, ((1 - e2.y) / 2 * H - (1 - e1.y) / 2 * H) * .22), (1 - e2.y) / 2 * H]; }
         var pos = {}; bugs.forEach(function (b) {
           var v = b.o.getWorldPosition(new b.o.position.constructor()).project(cam); if (v.z > 1 || v.z < -1) return;
           var X = (v.x + 1) / 2 * W, Y = (1 - v.y) / 2 * H, nm = L.bug[b.k]; if (X < -20 || X > W + 20 || Y < -20 || Y > H + 20) return; if (AB && Math.abs(X - AB[0]) < AB[2] && Y > AB[1] - 40 && Y < AB[3]) return;   /* 碧に重なる印は出さない */ (pos[nm] = pos[nm] || []).push([X, Y]);
@@ -118,7 +118,7 @@
       if (!bugs.length) return; var t = (performance.now() - t0) / 1000, e = cam.matrixWorld.elements, f = [-e[8], 0, -e[10]], l = Math.hypot(f[0], f[2]) || 1; f[0] /= l; f[2] /= l;
       var rgt = [-f[2], 0, f[0]];
       bugs.forEach(function (b) {
-        var ph = t * .35 + b.i * 1.6, side = (b.i - 1.5) * .9 + Math.sin(ph) * .4, dist = 3.2 + Math.sin(ph * .7) * .5, up = (b.k === 'mo' ? -.15 : .25) + Math.sin(ph * 1.3) * .25;
+        var ph = t * .35 + b.i * 1.6, side = (innerWidth < 768 ? [-.7, -.3, .5, .62][b.i] : (b.i - 1.5) * .9) + Math.sin(ph) * (innerWidth < 768 ? .12 : .4),   /* 2026-12-02 スマホは碧の左右に分けて、蝶も蛾も画面に入る */ dist = 3.2 + Math.sin(ph * .7) * .5, up = (b.k === 'mo' ? -.15 : .25) + Math.sin(ph * 1.3) * .25;
         b.o.position.set(cam.position.x + f[0] * dist + rgt[0] * side, cam.position.y + up, cam.position.z + f[2] * dist + rgt[2] * side);
         b.o.rotation.y = Math.atan2(rgt[0], rgt[2]) + Math.sin(ph) * .6; b.o.userData.flap && b.o.userData.flap(t + b.i);
       });
