@@ -832,6 +832,8 @@ W.step = function (dt, t) {
   me.position.set(W.x, W.y + bob, W.z); me.rotation.y = W.yaw;
   const zn = 1;   /* 2026-11-30 本人：歩くときはどこでも目の高さ。引いた目線は上からの地図だけ */
   W.zn = (W.zn ?? zn) + (zn - (W.zn ?? zn)) * Math.min(1, dt * 1.6);   /* 森と町は目の高さ、広い所と移るときは少し引く */
+  /* 12-02 P1：立ち止まって 0.7 秒たっても目の前を壁・屋根がふさいでいたら、いちばん開けた向きへ向き直る（光線で確かめる faceOpen を使う・止まるたびに一度） */
+  if (W.dest || W.crossing) W._open = 0; else if (!W._open) { W._open = 1; setTimeout(() => { if (!W.dest && W.turnTo == null && !W.crossing) faceOpen(); }, 300); }
   const back = -.15, up = 1.55, fx2 = -Math.sin(W.yaw), fz2 = -Math.cos(W.yaw); me.visible = false;
   if (!W.crossing) { const q = pushOut(W.x, W.z, BODY); if (walkable(q.x, q.z)) { W.x = q.x; W.z = q.z; } else if (W._px !== undefined && walkable(W._px, W._pz)) { W.x = W._px; W.z = W._pz; W.dest = null; } }   /* r31 P1：押し出しで海へ出さない */
   let cx = W.x - fx2 * (W.crossing ? -2.9 : back), cz = W.z - fz2 * (W.crossing ? -2.9 : back), cy = W.y + up; cy = Math.max(cy, (HN(cx, cz) || 0) + 1.2, SEA + 1.2);
@@ -840,7 +842,7 @@ W.step = function (dt, t) {
   if (!W.crossing && occupied(cx, cz)) { cx = W.x; cz = W.z; }
   /* r30 P1：目の前 1.8 m に館・塔などの形があれば、カメラを後ろへ寄せる（壁や鉄骨にめり込まない） */
   { let want = 0; if (!W.crossing) { const L = camSolids(); if (L.length) { for (const da of [-.6, -.3, 0, .3, .6]) { const c = Math.cos(da), sn = Math.sin(da); for (const yy of [cy, cy - 1.2]) { _cr.set(_o2.set(W.x, yy, W.z), _fw.set(fx2 * c - fz2 * sn, 0, fx2 * sn + fz2 * c)); _cr.far = 3.5; const h = _cr.intersectObjects(L, false)[0]; if (h) want = Math.max(want, (3.5 - h.distance) * (da ? .8 : 1)); } } } }
-    W.cb = (W.cb || 0) + (want - (W.cb || 0)) * Math.min(1, dt * 4); if (W.cb > .02) { const bx = cx - fx2 * W.cb, bz = cz - fz2 * W.cb; if (!hitCol(bx, bz, .1)) { cx = bx; cz = bz; } } }
+    W.cb = (W.cb || 0) + (want - (W.cb || 0)) * Math.min(1, dt * 4); if (W.cb > .02) { { const L = camSolids(); if (L.length) { _cr.set(_o2.set(cx, cy, cz), _fw.set(-fx2, 0, -fz2)); _cr.far = W.cb + .4; const h = _cr.intersectObjects(L, false)[0]; if (h) W.cb = Math.max(0, h.distance - .4); else { _cr.set(_o2.set(cx - fx2 * (W.cb + .4), cy, cz - fz2 * (W.cb + .4)), _fw.set(fx2, 0, fz2)); _cr.far = W.cb + .4; const h2 = _cr.intersectObjects(L, false)[0]; if (h2) W.cb = Math.max(0, W.cb + .4 - h2.distance - .4); } } }   /* 12-02 P1：後ろへ寄せるとき、後ろの壁を越えない（光線で確かめる） */ const bx = cx - fx2 * W.cb, bz = cz - fz2 * W.cb; if (!hitCol(bx, bz, .1)) { cx = bx; cz = bz; } } }
   /* 坂：見る高さを坂の向きへ少しだけ寄せる（目の高さを保つ。下を向きすぎて碧の頭が切れない） */
   const slope = Math.max(-.8, Math.min(.8, ((HN(W.x + fx2 * 5, W.z + fz2 * 5) || W.y) - W.y) / 5)); W.sl = (W.sl ?? slope) + (slope - (W.sl ?? slope)) * Math.min(1, dt * 1.2);
   const lookY = (W.y + 1.55 + W.pitch * 12) + W.sl * 12 * .55 + (cy - (W.y + up));
