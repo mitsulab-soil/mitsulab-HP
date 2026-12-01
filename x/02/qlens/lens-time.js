@@ -7,8 +7,8 @@
    x/64（Qualia/time 単体）の time.js と同じ値・同じ出典。 */
 (function () {
   var SP = [
-    { id: 'fly', name: 'ハエ', cff: 200, hz: '約 100〜300 Hz（模式は 200）', src: 'Ruck 1961・Supple ほか 2022', say: '刻みが人よりずっと細かい目。葉の揺れや鳥の動きが、ゆっくり細かく見える（模式）。' },
-    { id: 'pigeon', name: 'ハト', cff: 100, hz: '約 100 Hz', src: 'Healy ほか 2013', say: '刻みが人より少し細かい目。森の動きが少しゆっくり見える（模式）。' },
+    { id: 'fly', name: 'ハエ', cff: 200, hz: '約 100〜300 Hz（模式は 200）', src: 'Ruck 1961・Supple ほか 2022', say: '刻みが人よりずっと細かい目。こまが細かい分、動きを細かく追える（ゆっくり再生で置きかえた模式）。' },
+    { id: 'pigeon', name: 'ハト', cff: 100, hz: '約 100 Hz', src: 'Healy ほか 2013', say: '刻みが人より少し細かい目。こまが細かい分、動きを少し細かく追える（模式）。' },
     { id: 'human', name: '人の目', cff: 60, hz: '約 60 Hz', src: 'Healy ほか 2013', say: '人の目。いつもの速さの森。' },
     { id: 'rat', name: 'ネズミ', cff: 39, hz: '約 39 Hz', src: 'Healy ほか 2013（ドブネズミ）', say: '刻みが人より粗い目。動きがとびとびになり、尾を引く（模式）。' },
     { id: 'gecko', name: 'ヤモリ', cff: 20, hz: '約 20 Hz', src: 'Healy ほか 2013（トッケイヤモリ）', say: '刻みがもっと粗い目。動きが大きくとびとびになり、長く尾を引く（模式）。' }
@@ -33,11 +33,11 @@
     function pick(id, quiet) {
       var s = SP.filter(function (x) { return x.id === id; })[0]; if (!s) return; cur = id; target = s.cff > 60 ? 60 / s.cff : 1;   /* 遅い目は森の時間を速めない（速く見えると誤解させない）。違いは、こまの間隔（とびとびの描き方）と尾引きだけで見せる */
       box.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.id === id ? 'true' : 'false'); });
-      box.querySelector('.qtm-hz').innerHTML = s.name + '　CFF ' + s.hz + '<span class="qtm-d">（ちらつきが一続きに見えはじめる速さ）</span><small>出典 ' + s.src + '</small>'; box.querySelector('.qtm-x').textContent = s.cff === 60 ? 'こまの細かさ 人と同じ' : '1 秒に見分けるこま 人の約 ' + ({ 200: '3 倍', 100: '1.7 倍', 39: '2/3', 20: '1/3' }[s.cff] || '') + '・立ち止まって見る（模式）';
+      box.querySelector('.qtm-hz').innerHTML = s.name + '　CFF ' + s.hz + '<span class="qtm-d">（ちらつきが一続きに見えはじめる速さ）</span><small>出典 ' + s.src + '</small>'; box.querySelector('.qtm-x').textContent = s.cff === 60 ? 'こまの細かさ 人と同じ' : 'こまの細かさ 人の約 ' + ({ 200: '3 倍', 100: '1.7 倍', 39: '2/3', 20: '1/3' }[s.cff] || '') + (s.cff < 60 ? '・立ち止まると尾引きが見える' : '') + '（模式）';
       box.querySelector('.qtm-say').textContent = s.say;
       if (cv) { cv.classList.toggle('on', s.cff !== 60); cv.style.opacity = s.cff === 60 ? '' : s.cff < 60 ? '1' : '.35'; cx.clearRect(0, 0, cv.width, cv.height); }
       /* 切りかえた直後の 2.5 秒だけ、数値より先に変化そのものを大きく一言で（模式） */
-      var bg = big; bg.textContent = s.cff > 60 ? 'ゆっくり、細かく' : s.cff < 60 ? 'とびとびに、尾を引いて' : 'いつもの速さ'; bg.classList.add('on'); clearTimeout(pick.b); pick.b = setTimeout(function () { bg.classList.remove('on'); }, 2500);
+      var bg = big; bg.textContent = s.cff > 60 ? '細かく追える' : s.cff < 60 ? 'とびとびに、尾を引いて' : 'いつもの速さ'; bg.classList.add('on'); clearTimeout(pick.b); pick.b = setTimeout(function () { bg.classList.remove('on'); }, 2500);
       var sy = box.querySelector('.qtm-say'); sy.classList.remove('off'); clearTimeout(pick.h); if (innerWidth < 768) box.classList.remove('rest'); pick.h = setTimeout(function () { sy.classList.add('off'); box.classList.add('rest'); }, 5000);   // スマホは説明を 5 秒で消し、碧と足もとをあける
       gust = performance.now(); winds.forEach(function (u) { u.uWind.value = u.__w0 * 5; });   /* 切りかえた直後の 2.5 秒だけ、葉と草を大きく揺らして尾引きをはっきり見せる */
       if (!quiet) { QLens.buzz && QLens.buzz([12]); picked++; }
