@@ -255,7 +255,7 @@ export async function buildYume(Q) {
   if (Q.RV) {
     const cv = new THREE.CatmullRomCurve3(Q.RV.map(([x, z]) => new V3(x, 0, z))), N = Math.ceil(cv.getLength() / .8), pos = [], uvs = [], idx = [];
     for (let i = 0; i <= N; i++) { const t = i / N, p = cv.getPointAt(t), tg = cv.getTangentAt(t), nx = -tg.z, nz = tg.x, wv = 2.1 + .3 * Math.sin(t * 17);   /* r50 川を溝の底の細い線でなく、水をたたえた小川に */
-      for (const s of [-1, 1]) { const x = p.x + nx * s * wv, z = p.z + nz * s * wv; let y = Infinity; for (let k = -2; k <= 2; k++) y = Math.min(y, HN(p.x + nx * k * .7, p.z + nz * k * .7)); pos.push(x, y + .8, z); uvs.push(s * .5 + .5, t * cv.getLength()); }
+      for (const s of [-1, 1]) { const ws = wv * (1 + .22 * Math.sin(t * 53 + s * 1.7) + .12 * Math.sin(t * 131 + s * 4.1)), x = p.x + nx * s * ws, z = p.z + nz * s * ws;   /* r51 岸の線をゆらす（まっすぐな帯にしない） */ let y = Infinity; for (let k = -2; k <= 2; k++) y = Math.min(y, HN(p.x + nx * k * .7, p.z + nz * k * .7)); pos.push(x, y + .8, z); uvs.push(s * .5 + .5, t * cv.getLength()); }
       if (i < N) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2)); g.setIndex(idx); g.computeVertexNormals();
     const rm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: true, side: THREE.DoubleSide, uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uT: { value: 0 } }]),
@@ -268,7 +268,7 @@ void main(){ float e = 1. - abs(vUv.x - .5) * 2.; vec2 p = vec2(vUv.x * 3., vUv.
   vec3 deep = vec3(.16, .27, .24), shal = vec3(.42, .48, .36), sky = vec3(.74, .84, .86); vec3 c = mix(shal, deep, smoothstep(.0, .8, e)); c = mix(c, sky, clamp(fr * .9 + .08, 0., .85));
   vec3 L = normalize(vec3(-.5, .75, .4)); c += vec3(1., .96, .86) * pow(max(dot(reflect(-V, n), L), 0.), 60.) * .35;
   float foam = smoothstep(.92, 1., r2 * .5 + r3 * .5 + .2) * smoothstep(.35, .0, e) * .3; c = mix(c, vec3(.92), foam);
-  gl_FragColor = vec4(c, smoothstep(0., .22, e) * .9);
+  gl_FragColor = vec4(c, smoothstep(0., .38, e) * .9);
 #include <fog_fragment>
 }` });
     river = new THREE.Mesh(g, rm); river.renderOrder = 3; river.raycast = () => {}; forest.add(river);
