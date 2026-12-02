@@ -186,7 +186,7 @@ const me = new THREE.Group();
   const hair = new THREE.Mesh(new THREE.SphereGeometry(.22, 16, 12, 0, Math.PI * 2, 0, Math.PI * .62), new THREE.MeshStandardMaterial({ color: 0x1f6f73, roughness: .6 })); hair.position.y = 1.47; hair.rotation.x = .25; me.add(hair);
   me.traverse(o => { if (o.isMesh) o.castShadow = true }); me.visible = false; S.add(me); }
 /* ---- 目の高さで歩く場所（森と町） */
-const ZONES = [{ id: "forest", x: -48, z: -3, r: 11 }, { id: "town", x: -7, z: 6, r: 21 }, { id: "hall", x: -3.2, z: -21, r: 7 }];
+const ZONES = [{ id: "forest", x: -48, z: -3, r: 11 }, { id: "town", x: -7, z: 6, r: 21 }, { id: "hall", x: -3.2, z: -21, r: 7 }, { id: "beach", x: -9, z: 34, r: 7 }];/* 12-02 r59 浜に着いたら案内を「浜 ここで」に */
 
 /* ---- 碧はいつも隣を歩く（言葉は画面の下に小さな字幕で） */
 const aoi = me.clone(true); aoi.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); } }); aoi.scale.setScalar(.96); aoi.visible = false; S.add(aoi);
@@ -756,7 +756,7 @@ function hudUpdate() {
   if (W.on && right(W.x, W.z) && QS[q].id !== "mem") { { const F = window.FAC || {}; hud.innerHTML = `<b>${F.lab || I2.n}</b>1 階 ${F.f1}・2 階 ${F.f2}・屋上 ${F.roof}`; } return; }   /* r30 P1：幻島にいるのに夢島の章を出さない */
   const zn = W.on && !right(W.x, W.z) ? ZONES.find(z => Math.hypot(W.x - z.x, W.z - z.z) < z.r) : null, ZN = { forest: "森", town: "町", beach: "浜", hall: "三つの館", port: PORT };   /* r32 P2：森・町にいるとき、別の場所の章を見出しにしない */
   if (zn && QS[q].at !== zn.id && ZN[QS[q].at]) { hud.innerHTML = `<b>${ZN[zn.id]}</b>次：${QS[q].title}<i id="wArr">↑</i>`; return; }   /* 12-02 r39 UX：「序の場所：浜」でなく、次にすること */
-  const all = marks.filter(x => x.q === q).length; hud.innerHTML = (zn && ZN[zn.id] ? `<b>${ZN[zn.id]}</b>次：` : `<b>次</b>`) + `${QS[q].title}${all > 1 ? ` ${n} / ${all}` : ""}<i id="wArr">↑</i>`;
+  const all = marks.filter(x => x.q === q).length; hud.innerHTML = (zn && ZN[zn.id] ? (QS[q].at === zn.id ? `<b>${ZN[zn.id]}</b>ここで：` : `<b>${ZN[zn.id]}</b>次：`) : `<b>次</b>`)/* 12-02 r59 着いた場所では「ここで」 */ + `${QS[q].title}${all > 1 ? ` ${n} / ${all}` : ""}<i id="wArr">↑</i>`;
 }
 const ARR = ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"];
 
@@ -883,3 +883,6 @@ if (/[?&]walk=1/.test(location.search) && !W.on) enter();
   const st = document.createElement("style"); st.textContent = `#wMore{display:none}@media (max-width:767px){body.walk #wMore.on{display:flex;position:fixed;right:64px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:33;width:44px;height:44px;align-items:center;justify-content:center;border:0;background:none;color:#ffe2a8;font:700 24px/1 serif;text-shadow:0 0 3px #000,0 1px 4px #000}}`; document.head.appendChild(st);
   const T = () => document.getElementById("wTools"); b.onclick = () => { const t = T(); if (t) t.scrollBy({ left: 140, behavior: "smooth" }); };
   setInterval(() => { const t = T(); b.classList.toggle("on", !!t && t.offsetParent !== null && t.scrollWidth > t.clientWidth + 4 && t.scrollLeft + t.clientWidth < t.scrollWidth - 6); }, 400); }
+
+/* 12-02 r59 P1：案内の字の後ろの大きなぼかしが板に見えた＝ぼかしを小さく。道具の帯の字は葉に重なっても読めるよう縁どる */
+{ const st = document.createElement("style"); st.textContent = `body.walk #wHud{text-shadow:0 0 1px #000,0 1px 3px rgba(0,0,0,.9)!important}#wTools button.sn,#wTools button.sn small{-webkit-text-stroke:3px rgba(0,10,14,.8);paint-order:stroke fill;text-shadow:0 0 1px #000,0 1px 3px rgba(0,0,0,.95)}`; document.head.appendChild(st); }
