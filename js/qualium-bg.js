@@ -120,7 +120,7 @@ export function start(opt){
     eng(a,pr){const k=K()*a,y0=H*(sp()?0.86:0.8);
       for(let j=0;j<3;j++){const s=st(pr,j*0.6,3),P=[];for(let i=0;i<=40;i++){const x=W*i/40;P.push([x,y0+j*H*0.045+Math.sin(i*0.35+j*1.7)*H*0.008])}ln(P.slice(0,Math.max(2,Math.round(41*s))),BR,k*(1-j*0.2),1)}
       const s2=st(pr,1.2,3);for(let i=0;i<(sp()?3:6);i++){const x=W*(0.12+i*(sp()?0.3:0.15)),y=y0+H*0.02;ln([[x,y],[x+22,y+10]],CY,k*s2,1,[3,3]);ln([[x+22,y+10],[x+16,y+9]],CY,k*s2,1);ln([[x+22,y+10],[x+19,y+5]],CY,k*s2,1)}  // 水のしみ込み（模式）
-      const s3=st(pr,2,3);T().slice(0,3).forEach(t=>{const b=M(t.b);ell(b,7,7,GR,k*s3*1.2,1);ln([[b[0]-4,b[1]],[b[0]+4,b[1]]],GR,k*s3*1.2,1);ln([[b[0],b[1]-4],[b[0],b[1]+4]],GR,k*s3*1.2,1)})}                                       // 手を入れる所
+      /* 2026-12-03 本人：⊕ の印は外す */}                                       // 手を入れる所
   };
   const NAME={network:['アクターと関係','NETWORK'],layers:['情報の層','LAYERS'],object:['オブジェクト','OBJECT'],agent:['エージェント','AGENT'],relation:['関係・グラフ','RELATION'],umwelt:['環世界の広がりと重なり','UMWELT'],sensor:['センサーと AI','SENSOR'],time:['時間・歴史','TIME'],lit:['文化・文学','CULTURE'],eng:['エンジニアリング','ENGINEERING']};
   // ── どの主題か（スクロールの位置で決まる）
