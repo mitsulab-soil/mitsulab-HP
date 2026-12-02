@@ -251,11 +251,11 @@ export async function buildYume(Q) {
   } catch (e) { console.error(e); }
 
   /* ---- 川：x/02 の川と同じ考え（流れの向きに動く細かな波・斜めから見ると空を映す・浅い所は底が透ける） */
-  let river = null;
+  let river = null; const inTownW = (x, z) => 1 - Math.min(1, Math.max(0, Math.max(-22 - x, x - 12, -6 - z, z - 17) / 5));
   if (Q.RV) {
     const cv = new THREE.CatmullRomCurve3(Q.RV.map(([x, z]) => new V3(x, 0, z))), N = Math.ceil(cv.getLength() / .8), pos = [], uvs = [], idx = [];
     for (let i = 0; i <= N; i++) { const t = i / N, p = cv.getPointAt(t), tg = cv.getTangentAt(t), nx = -tg.z, nz = tg.x, wv = 2.1 + .3 * Math.sin(t * 17);   /* r50 川を溝の底の細い線でなく、水をたたえた小川に */
-      for (const s of [-1, 1]) { const ws = wv * (1 + .22 * Math.sin(t * 53 + s * 1.7) + .12 * Math.sin(t * 131 + s * 4.1)), x = p.x + nx * s * ws, z = p.z + nz * s * ws;   /* r51 岸の線をゆらす（まっすぐな帯にしない） */ let y = Infinity; for (let k = -2; k <= 2; k++) y = Math.min(y, HN(p.x + nx * k * .7, p.z + nz * k * .7)); pos.push(x, y + .8, z); uvs.push(s * .5 + .5, t * cv.getLength()); }
+      for (const s of [-1, 1]) { const ws = wv * (1 + .22 * Math.sin(t * 53 + s * 1.7) + .12 * Math.sin(t * 131 + s * 4.1)), x = p.x + nx * s * ws, z = p.z + nz * s * ws;   /* r51 岸の線をゆらす（まっすぐな帯にしない） */ let y = Infinity; for (let k = -2; k <= 2; k++) y = Math.min(y, HN(p.x + nx * k * .7, p.z + nz * k * .7)); pos.push(x, y + .8 - .4 * inTownW(p.x, p.z), z); uvs.push(s * .5 + .5, t * cv.getLength()); }
       if (i < N) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2)); g.setIndex(idx); g.computeVertexNormals();
     const rm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: true, side: THREE.DoubleSide, uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uT: { value: 0 } }]),
@@ -271,6 +271,14 @@ void main(){ float e = 1. - abs(vUv.x - .5) * 2.; vec2 p = vec2(vUv.x * 3., vUv.
   gl_FragColor = vec4(c, smoothstep(0., .38, e) * .9);
 #include <fog_fragment>
 }` });
+    { /* r56 町の中の小川は石の縁の水路に：両岸に不ぞろいな石を積み、水面を縁より下に（数 cm のゆらぎ・まっすぐな縁にしない） */
+      const sp = [], L = cv.getLength(), M = Math.ceil(L / .5);
+      for (let i = 0; i <= M; i++) { const t = i / M, p = cv.getPointAt(t); if (inTownW(p.x, p.z) < .5) continue; const tg = cv.getTangentAt(t), nx = -tg.z, nz = tg.x, wv = 2.1 + .3 * Math.sin(t * 17);
+        let y = Infinity; for (let k = -2; k <= 2; k++) y = Math.min(y, HN(p.x + nx * k * .7, p.z + nz * k * .7)); const wy = y + .8 - .4 * inTownW(p.x, p.z);
+        for (const s of [-1, 1]) { const ws = wv * (1 + .22 * Math.sin(t * 53 + s * 1.7) + .12 * Math.sin(t * 131 + s * 4.1)) + .12, x = p.x + nx * s * ws, z = p.z + nz * s * ws, top = Math.max(wy + .1, HN(x, z) + .01 + (Math.sin(i * 7.3 + s) * .025)); sp.push([x, z, top, wy - .2, Math.atan2(tg.x, tg.z) + Math.sin(i * 3.1 + s * 2) * .12, i * 2 + (s > 0)]); } }
+      if (sp.length) { const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), (() => { const ld = new THREE.TextureLoader(), tx = ld.load(T58 + "pbr_cobble_512.webp"), tn = ld.load(T58 + "pbr_rock_n_512.webp"); tx.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshStandardMaterial({ color: 0xc8c2b6, roughness: .95, map: tx, normalMap: tn, normalScale: new THREE.Vector2(.8, .8) }); })(), sp.length), m4 = new THREE.Matrix4(), qq = new THREE.Quaternion(), cc = new THREE.Color();
+        sp.forEach(([x, z, top, bot, ry, k], j) => { const h = Math.max(.2, top - bot), r = a => (Math.sin(k * 12.9898 + a * 78.233) * 43758.5453) % 1; qq.setFromEuler(new THREE.Euler(r(1) * .05, ry, r(2) * .05)); m4.compose(new V3(x, bot + h / 2, z), qq, new V3(.34 + Math.abs(r(3)) * .08, h, .5 + Math.abs(r(4)) * .16)); im.setMatrixAt(j, m4); im.setColorAt(j, cc.setHSL(.09, .06 + Math.abs(r(5)) * .05, .42 + Math.abs(r(6)) * .1)); });
+        im.castShadow = false; im.receiveShadow = true; im.raycast = () => {}; forest.add(im); } }
     river = new THREE.Mesh(g, rm); river.renderOrder = 3; river.raycast = () => {}; forest.add(river);
   }
   /* 古い箱の家・館・右の島の円錐の木・平たい川は、新しい形ができたら隠す（地図の見え方を保つため、組み終わるまでは残す） */
