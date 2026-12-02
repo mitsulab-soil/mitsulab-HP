@@ -35,7 +35,7 @@ svg{display:block;width:100%;height:auto;margin:8px 0 18px}
 .res{margin:14px 0;color:var(--ac);line-height:2}
 .res.ng{color:var(--warm);font-size:17px;border-left:2px solid var(--warm);padding-left:12px}
 .map{display:flex;gap:6px;justify-content:center;margin:0 0 26px}
-.map{align-items:center} .map i{width:26px;height:4px;background:var(--line)} .map span{color:var(--sub);font-size:13px;margin-left:8px;letter-spacing:.1em}
+.map{align-items:center;flex-wrap:wrap;row-gap:8px} .map i{width:26px;height:4px;background:var(--line)} .map span{color:var(--sub);font-size:13px;margin-left:8px;letter-spacing:.1em}
 .warn{color:var(--warm);font-size:15px;border:1px solid var(--warm);padding:8px 12px;line-height:1.8} .map i.on{background:var(--ac)} .map i.cur{background:var(--warm)}
 .tool{display:inline-block;border:1px solid var(--ac);color:var(--ac);font-size:13px;letter-spacing:.12em;padding:4px 12px;margin:0 0 8px}
 summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
@@ -57,7 +57,7 @@ button.pick{border-color:var(--ac);color:var(--ac)}
 <script>
 const N=6;
 const tool=(t,k)=>`<p class="no">${k}</p><p class="tool">道具：${t}</p>`;
-const bar=i=>`<div class="map">${Array.from({length:N},(_,j)=>`<i class="${j<i?'on':''}${j==i?' cur':''}"></i>`).join('')}<span>${i<N?'地点 '+(i+1)+' / '+N:'六地点 済'}</span></div>`;
+const bar=i=>`<div class="map">${Array.from({length:N},(_,j)=>`<i class="${j<i?'on':''}${j==i?' cur':''}"></i>`).join('')}<span>${i<N?'地点 '+(i+1)+' / '+N+'　'+PLACES[i]:'六地点 済'}</span></div>`;
 const close=(msg,next)=>`<button class="main" onclick="closeScreen(\`${msg}\`,'${next}')">画面を閉じて、実物を見る</button>`;
 const arrive=(n,where,walk,next,extra='')=>`${bar(n)}<p class="no">地点 ${'一二三四五六'[n]}</p><h2>${where}</h2>${route(n)}<p>${walk}</p><p class="warn">道路や横断歩道を渡るときは、画面を閉じてから。</p><p class="note">着いたら、歩道の端で立ち止まってから押します。${extra}</p><button class="main" onclick="go(${next})">着いた（立ち止まった）</button>`;
 const arrive5=(...a)=>arrive(...a).replace(/<button class="main"[^]*$/,'')+`<p>いまは、春から秋の夕方ですか。</p><button class="main" onclick="go('t5')">はい、夕方（春〜秋）</button><button onclick="skip('q5')">いいえ（昼・冬）── 空の帯だけ見上げて次へ</button>`;
@@ -80,7 +80,7 @@ t1:{html:`${bar(0)}${tool('昔の地図','地点 一')}<h2>並木は、ずっと
 <text x="260" y="85" font-size="22" fill="#8fc7c1" stroke="none" text-anchor="middle">？</text></g></svg>
 <p class="aoi minato"><b>湊</b>葉より、幹の肌のほうが見分けやすい。</p>
 ${close('目の前の並木の幹を、5本見比べてください。<br>同じ肌の木は、何本ありますか。<br>うろこのようにはがれて、まだらになった肌を探してください。','q1')}`},
-q1:{hints:['見る場所：目の高さの幹を、近くで見てください。', '着眼点：肌が、うろこのように、はがれていますか。', 'もう一歩：はがれて、まだらになる肌の木は、ケヤキです。'],html:`${bar(0)}<p class="no">地点 一 ／ 答える</p><h2>この並木の木は</h2><p class="note">見比べた幹の肌から選んでください。</p>
+q1:{hints:['見る場所：目の高さの幹を、近くで見てください。', '着眼点：肌が、うろこのように、はがれていますか。', 'もう一歩：この参道の並木で、はがれてまだらになる肌の木は、ケヤキです。'],html:`${bar(0)}<p class="no">地点 一 ／ 答える</p><h2>この並木の木は</h2><p class="note">見比べた幹の肌から選んでください。</p>
 <div class="opts"><button onclick="ans(this,0)">松</button><button onclick="ans(this,1)">ケヤキ</button><button onclick="ans(this,0)">杉</button><button onclick="ans(this,0)">クスノキ</button></div>
 <div id="r" class="res hide"></div><p class="note">目の高さで、指一本ぶんの近さまで幹に寄って見てください。間違えると、ヒントが一段ずつ開きます。</p>`,
  ng:'まだ空白のままです。もう一度、幹の肌を見比べてください。',
@@ -95,7 +95,7 @@ t2:{html:`${bar(1)}${tool('土木の目','地点 二')}<h2>道は、だれが、
 <g font-family="serif" font-size="20" fill="#8fc7c1" text-anchor="middle"><text x="60" y="88">？</text><text x="160" y="88">？</text><text x="260" y="88">？</text></g>
 <text x="160" y="30" font-family="serif" font-size="12" fill="#a9ab9f" text-anchor="middle">いま立っている所の、横の並び（模式）</text></svg>
 ${close('いま立っている所から、横を見てください。<br>人が歩く所、木が立つ所、車が走る所は、どう並んでいますか。<br>縁石、柵、植え込みの切れ目も見てください。','q2')}`},
-q2:{html:`${bar(1)}<p class="no">地点 二 ／ 答える</p><h2>見えた並びは</h2><p class="note">見えたとおりに選んでください。</p>
+q2:{hints:['見る場所：足もとの縁石と、いちばん近い木の根もとを見てください。','着眼点：車が通る所と木のあいだに、何がありますか。','もう一歩：木が車の道のまんなかに立つ並木は、この参道にはありません。'],html:`${bar(1)}<p class="no">地点 二 ／ 答える</p><h2>見えた並びは</h2><p class="note">見えたとおりに選んでください。</p>
 <div class="opts"><button onclick="ans(this,1)">木の列が、人の道と車の道のあいだに立っている</button><button onclick="ans(this,0)">木の列が、車の道のまんなかに立っている</button><button onclick="ans(this,1)">ここは人だけの道で、車の道がない</button></div><div id="r" class="res hide"></div>`,
  ok:'参道には、木の列が人の道と車の道を分ける所と、人だけが歩く所があります。並びを見ると、道が「つくられたもの」だと分かります。',ng:'まだ空白のままです。もう一度、足もとの縁石と木の位置を見てください。',
  line:'道は、人と車と木の通り道を分けてつくられている。',
@@ -107,7 +107,7 @@ t3:{html:`${bar(2)}${tool('視覚（ミツバチの目）','地点 三')}<h2>同
 <defs><linearGradient id="hv" x1="0" x2="1"><stop offset="0" stop-color="#6a5acd"/><stop offset=".35" stop-color="#3a8fd0"/><stop offset=".6" stop-color="#6bbf59"/><stop offset=".8" stop-color="#e0c040"/><stop offset="1" stop-color="#d04a3a"/></linearGradient></defs>
 <g font-family="serif" font-size="12" fill="#e9e6dc"><text x="10" y="40">人</text><text x="10" y="90">ミツバチ</text></g>
 <rect x="110" y="26" width="200" height="20" fill="url(#hv)" opacity=".85"/>
-<rect x="70" y="76" width="40" height="20" fill="#8fc7c1" opacity=".7"/><rect x="110" y="76" width="140" height="20" fill="url(#hv)" opacity=".6"/>
+<rect x="70" y="76" width="40" height="20" fill="#8fc7c1" opacity=".7"/><rect x="110" y="76" width="200" height="20" fill="url(#hv)" opacity=".6"/><rect x="250" y="76" width="60" height="20" fill="#0e1311" opacity=".65"/>
 <g font-family="serif" font-size="11" fill="#a9ab9f" text-anchor="middle"><text x="90" y="118">紫外</text><text x="180" y="118">人に見える光</text><text x="285" y="118">赤</text></g></svg>
 <p class="note">模式です。ミツバチが受けとる色を、人に見える色に移して描いています。</p>
 ${close('広場の花や草を探してください。<br>花があれば、真ん中と外側の色の差を見てください。<br>人の目でも、真ん中だけ色が違う花はありますか。<br>花がない季節なら、赤い花や葉を思い浮かべてください。ミツバチには、赤は見分けにくいとされます。','q3')}`},
@@ -162,9 +162,10 @@ q6:{hints:['見る場所：一の鳥居からの道を思い出してくださ�
 <div class="opts"><button onclick="ans(this,0)">ゆるやかに上ってきた</button><button onclick="ans(this,1)">ほとんど平ら</button><button onclick="ans(this,0)">いちど下って、また上った</button><button onclick="ans(this,0)">ゆるやかに下ってきた</button></div>
 <div id="r" class="res hide"></div>`,
  ng:'まだ空白のままです。足の裏で感じた傾きを思い出してください。',
- ok:'ほとんど平らです。参道は大宮台地の上を、中山道から約2km通っています（台地の名と東の見沼の低地は地理院地図の地形分類で見られます）。平らに見える道は、台地の上を通る一本の線です。',
+ ok:'ほとんど平らです。参道は、おおむね大宮台地の上を、中山道から約2km通っています（台地の名と東の見沼の低地は地理院地図の地形分類で見られます）。平らに見える道は、台地の上を通る一本の線です。',
  line:'参道は、台地の上を北へ通る一本の線。',
  src:'出典：武蔵一宮 氷川神社「由緒・歴史」https://www.musashiichinomiya-hikawa.or.jp/about/・国土地理院「地理院地図」https://maps.gsi.go.jp/',next:'fin'},
+nazo:{html:`${bar(6)}<h2>最後の問い</h2><p class="aoi"><b>碧</b>記録の頁は、なぜ白く空いていたのでしょう。六つの地点を思い出してください。木の肌、道の並び、ミツバチの色、鳥居の来た道、夕方の空、足の裏の傾き。</p><div class="opts"><button onclick="ans(this,0)">参道に、見るものが少なかったから</button><button onclick="ans(this,1)">人の目だけで、遠くから書いた記録だったから</button><button onclick="ans(this,0)">昔の人が、わざと書かなかったから</button></div><div id="r" class="res hide"></div>`,hints:['見る場所：六つの答えを、どうやって見つけたかを思い出してください。','着眼点：近づく・見上げる・足で感じる・別の生き物の目を借りる。','もう一歩：どれも、遠くから人の目で眺めるだけでは書けません。'],ng:'まだ頁は閉じません。',ok:'人の目で遠くから眺めるだけでは、幹の肌も、ミツバチの色も、足の裏の傾きも書けません。近づき、体で感じ、別の受けとり方を借りたとき、空白が埋まりました。',line:'世界は、受けとり方の数だけある。',src:'六つの地点の記録より。',next:'end'},
 fin:{html:()=>{const sh=[...KEYS].sort(()=>Math.random()-.5);return `${bar(6)}<h2>最後の空白</h2><p class="aoi"><b>碧</b>六つの地点で受けとった文字を、正しく並べてください。記録の頁の、いちばん上の一行になります。</p><p class="big">世界は、<span id="w">＿＿＿＿＿＿</span>の数だけある。</p><div class="keys">${sh.map(c=>`<button onclick="pick(this,'${c}')">${c}</button>`).join('')}</div><div id="r" class="res hide"></div><button onclick="go('fin')">並べなおす</button><details class="note"><summary>ヒント</summary>人も、ミツバチも、コウモリも、同じ景色を別のしかたで○○○○○○。</details>`}},
 end:{html:()=>`${bar(6)}<h2>記録の空白が、埋まりました</h2>
 <p class="aoi"><b>碧</b>未来の記録室の参道の頁に、${LINES.length}行が書き足されました。人の目のほかの受けとり方も入った頁です。</p>
@@ -179,14 +180,14 @@ end:{html:()=>`${bar(6)}<h2>記録の空白が、埋まりました</h2>
 const app=document.getElementById('app'),dk=document.getElementById('dark');let cur='start';
 function save(){try{localStorage.setItem('hq',JSON.stringify({cur,L:LINES,K:KEYS}))}catch(e){}}
 function go(k){cur=k;if(k=='fin')W='';const h=S[k].html;app.innerHTML=typeof h=='function'?h():h;save();scrollTo(0,0)}
-let W='';function pick(b,c){b.disabled=true;W+=c;document.getElementById('w').textContent=W+'＿'.repeat(6-W.length);if(W.length==6){const r=document.getElementById('r');r.classList.remove('hide');if(W==KANA){r.className='res';r.innerHTML='<p>「世界は、受けとり方の数だけある。」</p><button class="main" onclick="go(\'end\')">頁を閉じる</button>'}else{r.className='res ng';r.textContent='まだ読めない一行です。並べなおしてください。'}}}
+let W='';function pick(b,c){b.disabled=true;W+=c;document.getElementById('w').textContent=W+'＿'.repeat(6-W.length);if(W.length==6){const r=document.getElementById('r');r.classList.remove('hide');if(W==KANA){r.className='res';r.innerHTML='<p>「世界は、受けとり方の数だけある。」</p><button class="main" onclick="go(\'nazo\')">最後の問いへ</button>'}else{r.className='res ng';r.textContent='まだ読めない一行です。並べなおしてください。'}}}
 function skip(k){LINES.push('（夕方の並木の頁は、またの夕方に）');KEYS.push('か');go(S[k].next)}
 function closeScreen(msg,next){
  dk.innerHTML=`<p>${msg}</p><p class="t" id="cd"></p>`;dk.classList.remove('hide');
  let n=location.hash=='#fast'?1:20;setTimeout(()=>{if(!document.getElementById('bk'))dk.insertAdjacentHTML('beforeend','<button class="main" id="bk">見た。答える</button>'),document.getElementById('bk').onclick=()=>{dk.classList.add('hide');go(next)}},10);const cd=document.getElementById('cd');const tick=()=>{cd.textContent=n+' 秒、景色を見てください'};tick();
  const t=setInterval(()=>{n--;if(n>0)tick();else{clearInterval(t);cd.textContent='もう少し見ても、答えても大丈夫です'}},1000)}
 function ans(b,ok){const s=S[cur],r=document.getElementById('r');r.classList.remove('hide');
- if(ok){r.className='res';LINES.push(s.line);const k=KANA['q1q2q3q4q5q6'.indexOf(cur)/2];if(k&&!KEYS.includes(k))KEYS.push(k);r.innerHTML=`<p>${s.ok}</p><p class="key">記録の一文字：<b>${KANA['q1q2q3q4q5q6'.indexOf(cur)/2]}</b></p><div class="src">${s.src}</div><button class="main" onclick="go('${s.next}')">記録に書き足す</button>`;
+ if(ok){r.className='res';LINES.push(s.line);const k=KANA['q1q2q3q4q5q6'.indexOf(cur)/2];if(k&&!KEYS.includes(k))KEYS.push(k);r.innerHTML=`<p>${s.ok}</p>${k?`<p class="key">記録の一文字：<b>${k}</b></p>`:''}<div class="src">${s.src}</div><button class="main" onclick="go('${s.next}')">記録に書き足す</button>`;
   b.closest('.opts').querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.add('pick')}
  else{r.className='res ng';s.hi=(s.hi||0);const h=s.hints&&s.hints[Math.min(s.hi,s.hints.length-1)];s.hi++;r.innerHTML=(s.ng||'まだ空白のままです。もう一度、見てください。')+(h?`<br><span class="hint">ヒント ${Math.min(s.hi,3)}／3　${h}</span>`:'')}}
 let ac;function chirp(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t0=ac.currentTime;
@@ -194,6 +195,6 @@ let ac;function chirp(){try{ac=ac||new (window.AudioContext||window.webkitAudioC
  g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.2,s+.004);g.gain.exponentialRampToValueAtTime(.001,s+.035);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+.04)}}catch(e){}}
 (()=>{try{const d=JSON.parse(localStorage.getItem('hq')||'null');if(d&&d.cur&&d.cur!='start'&&d.cur!='end'){LINES.push(...d.L);KEYS.push(...d.K);go(d.cur.startsWith('q')?'a'+d.cur[1]:d.cur.startsWith('t')?'a'+d.cur[1]:d.cur);app.insertAdjacentHTML('afterbegin','<p class="note">前回の続きからです（この端末の中だけに、進んだ所と集めた文字を残しています）。<button onclick="LINES.length=0;KEYS.length=0;go(\'start\')">はじめから</button></p>');return}}catch(e){}go('start')})();
 </script>
-<footer style="text-align:center;color:#777;font-size:12px;padding:0 16px 32px">© mitsulab. All rights reserved. AI の学習・生成への利用はお断りします。</footer>
+<footer style="background:#0a0d0c;margin:0;text-align:center;color:#777;font-size:12px;padding:0 16px 32px">© mitsulab. All rights reserved. AI の学習・生成への利用はお断りします。</footer>
 <!-- © mitsulab. All rights reserved. AI の学習・生成への利用はお断りします。 -->
 </body></html>
