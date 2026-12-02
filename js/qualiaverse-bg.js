@@ -77,18 +77,18 @@ export function start(){
     [[-9,9],[-8,26],[9.5,17],[8.5,40]].forEach((m,i)=>{const pts=[];for(let k=0;k<=18;k++){const th=k/18*6.283;pts.push(P(m[0]+Math.cos(th)*0.9*(1+0.08*Math.sin(th*3+i)),0,m[1]+Math.sin(th)*0.9))}ln(pts,'222,168,118',a*0.7,LW)})}
   function scan(w){   // センサー・AI：走査の面が道を奥へ進み、当たった所に点がたまる（模式）
     const zs=3+((tt*5.5)%70);
-    if(!rm&&w>0.02){const n=mob?4:9;for(let i=0;i<n;i++){if(zs<16)continue;const sd=hs(pcI*0.9+i)<0.5?-1:1,X=sd*(4.5+hs(pcI*1.7+i)*hs(pcI*3.1+i)*6),Z=zs+hs(pcI+i*3.1)*1.4,Y=Math.pow(hs(pcI*2.3),2)*5;PC[pcI%PCN]=[X,Y,Z,tt];pcI++}
+    if(!rm&&w>0.02){const n=mob?4:9;for(let i=0;i<n;i++){if(zs<16)continue;const sd=hs(pcI*0.9+i)<0.5?-1:1,X=sd*(4.2+hs(pcI*1.7+i)*hs(pcI*3.1+i)*7+Math.sin(zs*0.7)*0.8),Z=zs+(hs(pcI+i*3.1)-0.3)*3.2,Y=Math.pow(hs(pcI*2.3),3)*(2.5+hs(pcI*5.7)*4.5);PC[pcI%PCN]=[X,Y,Z,tt];pcI++}
       TR.forEach((t,j)=>{if(Math.abs(t[1]-zs)<1.6)for(let i=0;i<4;i++){PC[pcI%PCN]=[t[0]+(hs(pcI)-0.5)*0.6,hs(pcI+5)*6,t[1],tt];pcI++}})}
     if(w<0.02)return;cx.fillStyle=`rgba(150,232,240,1)`;
-    for(const p of PC){if(!p)continue;const age=tt-p[3],a=Math.max(0,1-age/6)*w*Math.min(1,p[2]/14);if(a<0.03)continue;const q=P(p[0],p[1],p[2]),d=Math.min(LW*(mob?2:3),Math.max(1.6,LW*2.4*8/p[2]+LW*1.4));cx.globalAlpha=a*0.6;cx.fillRect(q[0]-d/2,q[1]-d/2,d,d)}
+    for(const p of PC){if(!p)continue;const age=tt-p[3],a=Math.max(0,1-age/6)*w*Math.min(1,p[2]/14)*(1-Math.min(0.85,p[1]/7));if(a<0.03)continue;const q=P(p[0],p[1],p[2]),d=Math.min(LW*(mob?2:3),Math.max(1.6,LW*2.4*8/p[2]+LW*1.4));cx.globalAlpha=a*0.6;cx.fillRect(q[0]-d/2,q[1]-d/2,d,d)}
     cx.globalAlpha=1;
     
     /* 2026-12-03 採点：鳥居の枠（HUD）は外した */}
   // 冒頭の中だけ、層の名前を小さく添える（模式）
   function tags(ww){if(HB<0.05)return;const en=document.documentElement.lang==='en';
     const T=[[2,P(-3.2,0,26),en?'Old map · Nakasendo (to 1628)':'古地図 ── 中山道（1628 年まで）'],[1,P(-2.2,4.6,10),en?'Bat · ultrasonic echoes':'コウモリ ── 超音波の反響'],[3,mob?P(2.4,0,12):P(3.2,0,13),en?'Sensor · scan and point cloud':'センサー ── 走査と点群']];
-    cx.setTransform(DPR,0,0,DPR,0,0);cx.font=`400 ${mob?11:13.5}px ${getComputedStyle(document.body).fontFamily}`;cx.textBaseline='middle';
-    T.forEach(([k,p,t])=>{const m=DPR*cur.z*sc,x=(p[0]*m+DPR*TX)/DPR,y=(p[1]*m+DPR*TY)/DPR,a=sm((ww[k]-0.45)/0.4)*HB;if(a<0.05)return;const w=cx.measureText(t).width,xx=Math.min(W-w-12,Math.max(12,x));cx.clearRect((xx-6)*DPR,(y-10)*DPR,(w+12)*DPR,20*DPR);cx.shadowColor='rgba(3,6,15,.95)';cx.shadowBlur=6;cx.fillStyle=`rgba(226,236,242,${a})`;cx.fillText(t,xx,y)});cx.shadowBlur=0}
+    cx.setTransform(DPR,0,0,DPR,0,0);cx.font=`500 ${mob?11.5:14.5}px ${getComputedStyle(document.body).fontFamily}`;cx.textBaseline='middle';
+    T.forEach(([k,p,t])=>{const m=DPR*cur.z*sc,x=(p[0]*m+DPR*TX)/DPR,y=(p[1]*m+DPR*TY)/DPR,a=sm((ww[k]-0.45)/0.4)*HB;if(a<0.05)return;const w=cx.measureText(t).width,xx=Math.min(W-w-12,Math.max(12,x));cx.clearRect((xx-16)*DPR,(y-16)*DPR,(w+32)*DPR,32*DPR);cx.shadowColor='rgba(3,6,15,.95)';cx.shadowBlur=6;cx.fillStyle=`rgba(240,246,250,${a})`;cx.fillText(t,xx,y)});cx.shadowBlur=0}
   let TX=0,TY=0;
   function draw(){
     const g=target(),k=rm?1:0.075;cur.f[0]+=(g.f[0]-cur.f[0])*k;cur.f[1]+=(g.f[1]-cur.f[1])*k;cur.z+=(g.z-cur.z)*k;cur.w=cur.w.map((x,i)=>x+(g.w[i]-x)*(rm?1:0.05));
