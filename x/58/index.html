@@ -182,14 +182,14 @@ const MAPX=(x,z)=>x>=sepX(z)+DX/2?x-DX:x;
 function LUa(x,z){const ex=(x+21)/(x<-21?200:34),ez=(z-1)/(z<1?168:142)/* 12-02 本人「面積を３倍くらいに」：港のある東の岸はそのまま、西・北・南へ */,/* r38 本人：島をひとまわり大きく（港のある東の岸はそのまま、西・北・南へ広げる） */a=Math.atan2(ez,ex);const cr=1+.08*Math.sin(3*a+.4)+.06*Math.sin(5*a+1.9)+.03*Math.sin(13*a)+(fbm(Math.cos(a)*3+1,Math.sin(a)*3+2)-.5)*.22;return Math.max(Math.hypot(ex,ez)/cr,COVE(x,z))}
 function LUb(x,z){const dx=x-29,dz=z+2,al=dx*.505-dz*.863,pe=dx*.863+dz*.505,ex=al/41,ez=pe/24,a=Math.atan2(ez,ex);const cr=1+.1*Math.sin(2*a+2.2)+.07*Math.sin(4*a+.7)+.04*Math.sin(11*a+1)+(fbm(Math.cos(a)*3+7,Math.sin(a)*3+5)-.5)*.24;return Math.hypot(ex,ez)/cr+0}
 const coastF=(h,u)=>{if(u<.8)return h;const k=Math.min(1,(u-.8)/.26),q=k*k*(3-2*k);return h*(1-q)+(SEA-.5-Math.min(8,Math.max(0,u-1.02)*9))*q};
-function H0_(x,z){return coastF(H00(x,z),x<sepX(z)?LUa(x,z):LUb(x,z))}
+function H0_(x,z){return x<sepX(z)?HN_(x,z):coastF(H00(x,z),LUb(x,z))}/* 12-03 同じ高さの表を使う（読み込みを速く） */
 /* 2026-12-01 本人「島を一つに」＝夢島と記録の地区を、ゆるく曲がる陸の道（砂州と草地）でつなぐ。直線にしない */
 const ISTH=(()=>{const P=[],a=[-1,9],c=[22,21],b=[44,7];for(let i=0;i<=40;i++){const t=i/40,u=1-t;P.push([u*u*a[0]+2*t*u*c[0]+t*t*b[0]+Math.sin(t*9.4)*1.1,u*u*a[1]+2*t*u*c[1]+t*t*b[1]+Math.sin(t*6.1+1)*1.3])}return P})();
 function isth(x,z){if(x<-4||x>50||z<-4||z>32)return -9;let d=1e9;for(let i=0;i<40;i++){const p=ISTH[i],q=ISTH[i+1];d=Math.min(d,segD(x,z,p[0],p[1],q[0],q[1])[0])}const w=9+(fbm(x/6+3,z/6+9)-.5)*3,/* r37 P1：陸の道を太くして一つの島に */k=Math.max(0,Math.min(1,(d-w)/4)),q=k*k*(3-2*k);return(SEA+1.25+fbm(x/3.5+1,z/3.5+4)*.7)*(1-q)+(SEA-1.2)*q}
 function HNx(x,z){return coastF(H00(x,z),LUa(x,z))}
 /* 12-02 スマホの読み込みを 2 秒へ：高さを 1 m 目の表に一度だけ求めて覚え、あとは表から読む（同じ計算を何十万回もしない） */
-let HTB=null;const HTW=Math.round(GW)+1,HTH=Math.round(GH)+1;
-function HN_(x,z){if(!HTB){HTB=new Float32Array(HTW*HTH);for(let j=0;j<HTH;j++)for(let i=0;i<HTW;i++)HTB[j*HTW+i]=HNx(GX0+i,GZ0+j)}const u=x-GX0,v=z-GZ0;if(u<0||v<0||u>=HTW-1||v>=HTH-1)return HNx(x,z);const i=Math.floor(u),j=Math.floor(v),fx=u-i,fz=v-j,k=j*HTW+i;return(HTB[k]*(1-fx)+HTB[k+1]*fx)*(1-fz)+(HTB[k+HTW]*(1-fx)+HTB[k+HTW+1]*fx)*fz}/* r38 本人：二つの島はつながない（a6ebb88 の形に戻す） */
+let HTB=null;const HTS=(/embed=1/.test(location.search)||innerWidth<768)?2:1,HTW=Math.round(GW/HTS)+1,HTH=Math.round(GH/HTS)+1;/* 12-03 スマホと HP の地図は 2 m 目（読み込みを速く） */
+function HN_(x,z){if(!HTB){HTB=new Float32Array(HTW*HTH);for(let j=0;j<HTH;j++)for(let i=0;i<HTW;i++)HTB[j*HTW+i]=HNx(GX0+i*HTS,GZ0+j*HTS)}const u=(x-GX0)/HTS,v=(z-GZ0)/HTS;if(u<0||v<0||u>=HTW-1||v>=HTH-1)return HNx(x,z);const i=Math.floor(u),j=Math.floor(v),fx=u-i,fz=v-j,k=j*HTW+i;return(HTB[k]*(1-fx)+HTB[k+1]*fx)*(1-fz)+(HTB[k+HTW]*(1-fx)+HTB[k+HTW+1]*fx)*fz}/* r38 本人：二つの島はつながない（a6ebb88 の形に戻す） */
 const H0=H0_,HN=HN_;
 let H;
 function H00(x,z,rt){const wE=Math.max(0,Math.min(1,(-40-x)/18));let h=1.6+fbm(x/14+3,z/14)*(3.4+wE*3.2)+ridgeH(x,z)+HILLS(x,z)*1.25+NWR(x,z)+(m=>m*(1+.5*(fbm(x/4.5+3,z/4.5+8)-.5)+.25*(fbm(x/1.8+7,z/1.8+1)-.5)))(MTN(x,z))+5.5*Math.exp(-((x+21)**2+(z+21)**2)/80)+3.6*Math.exp(-((x-22)**2+(z+33)**2)/55)+2.2*Math.exp(-((x+44)**2+(z-14)**2)/40);
@@ -543,8 +543,8 @@ function veils(){PL.forEach(p=>{if(p.veil)p.veil.material.opacity=0})}/* r38：�
 
 
 /* ---- カメラ（指で回す・寄る） */
-const C0={tx:-92,tz:-6,az:1.5708,el:.66};if(EMB){C0.tx=-62;C0.tz=0}/* 12-03 本人：HP の地図では町に少し寄せる */;/* 12-02 本人：初めの画角＝港・灯台・桟橋を手前に、斜め上 約 38° から島全体をまん中に（横幅の約 8 割）。ゆっくり回るのはやめた *//* r38 本人：一つの島をまん中に */let tgt=new THREE.Vector3(C0.tx,2,C0.tz),az=C0.az,el=C0.el,dist=150,want=null;
-function fitDist(){const a=innerWidth/innerHeight,nar=a<.8,hw=EMB?(nar?140:150):nar?150:160,f=Math.tan(THREE.MathUtils.degToRad(cam.fov/2));return Math.max(hw/(f*a),(nar?RZ+12:RZ-4)*(EMB?(nar?.8:.65):1.1)/f)*(nar?.92:.95)}
+const C0={tx:-92,tz:-6,az:1.5708,el:.66};if(EMB){C0.tx=-62;C0.tz=innerWidth/innerHeight<.8?-6:-15;if(innerWidth/innerHeight<.8)C0.el=.42}/* 12-03 本人：HP の地図では町に少し寄せる */;/* 12-02 本人：初めの画角＝港・灯台・桟橋を手前に、斜め上 約 38° から島全体をまん中に（横幅の約 8 割）。ゆっくり回るのはやめた *//* r38 本人：一つの島をまん中に */let tgt=new THREE.Vector3(C0.tx,2,C0.tz),az=C0.az,el=C0.el,dist=150,want=null;
+function fitDist(){const a=innerWidth/innerHeight,nar=a<.8,hw=EMB?(nar?156:150):nar?150:160,f=Math.tan(THREE.MathUtils.degToRad(cam.fov/2));return Math.max(hw/(f*a),(nar?RZ+12:RZ-4)*(EMB?(nar?.8:.72):1.1)/f)*(nar?.92:.95)}
 let dMin=30,dMax=260;
 function setCam(){cam.position.set(tgt.x+dist*Math.sin(az)*Math.cos(el),tgt.y+dist*Math.sin(el),tgt.z+dist*Math.cos(az)*Math.cos(el));cam.lookAt(tgt)}
 function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);$("c").style.width=w+"px";$("c").style.height=h+"px";cam.aspect=w/h;cam.fov=narrow()?44:30;cam.updateProjectionMatrix();if(narrow()&&!sel&&!resize.done){el=1.14;tgt.x-=4}/* r40：スマホは島を縦長のまま大きく映す */resize.done=1;dMax=fitDist()*1.25;if(!want&&!sel)dist=fitDist();}
