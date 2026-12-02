@@ -36,8 +36,7 @@
       var rest = TOP.filter(function (t) { return !got[t[0]]; }); var n = rest[Math.floor(Math.random() * rest.length)];
       m.textContent = '';
       m.appendChild(document.createTextNode('港に預けました。'));
-      if (n) { m.appendChild(document.createTextNode('「' + n[0] + '」の目が戻ってきました。'));
-        var l = document.createElement('a'); l.href = '/x/66/?go=' + encodeURIComponent(n[0]); l.textContent = n[0] + 'の目で参道へ →'; m.appendChild(document.createElement('br')); m.appendChild(l); }
+      if (n) { m.appendChild(document.createTextNode('「' + n[0] + '」の目が戻ってきました。')); }
       m.classList.add('on'); clearTimeout(tm); tm = setTimeout(function () { m.classList.remove('on'); }, 6000);
     });
   }
