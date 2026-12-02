@@ -67,7 +67,7 @@ function makeRain() {
   for (let i = 0; i < n; i++) { const x = (Math.random() - .5) * BOX, y = Math.random() * HGT, z = (Math.random() - .5) * BOX; p.set([x, y, z, x, y, z], i * 6); s[i * 2] = 0; s[i * 2 + 1] = 1; }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(p, 3)); g.setAttribute("e", new THREE.BufferAttribute(s, 1));
   const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uT: { value: 0 }, uW: { value: new THREE.Vector2(0, 0) }, uC: { value: new THREE.Vector3(0, 0, 0) } },
-    vertexShader: `attribute float e;uniform float uT;uniform vec2 uW;uniform vec3 uC;varying float vA;void main(){vec3 p=position;float y=mod(p.y-uT*9.,${HGT}.);p.y=y-e*.55;p.xz+=uW*(y-${HGT / 2}.)*.06-uW*e*.05;p.xz=mod(p.xz-uC.xz+${BOX / 2}.,${BOX}.)-${BOX / 2}.;vA=smoothstep(0.,2.,y)*smoothstep(${HGT}.,${HGT - 3}.,y);vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;vA*=smoothstep(26.,4.,-mv.z);}`,
+    vertexShader: `attribute float e;uniform float uT;uniform vec2 uW;uniform vec3 uC;varying float vA;void main(){vec3 p=position;float y=mod(p.y-uT*9.,${HGT}.);p.y=y-e*.55;p.xz+=uW*(y-${HGT / 2}.)*.06;p.xz=mod(p.xz-uC.xz+${BOX / 2}.,${BOX}.)-${BOX / 2}.-uW*e*.05;/* r54 線の両はしを同じ所で折り返す（片はしだけ折り返して画面を横切る長い直線になっていた） */vA=smoothstep(0.,2.,y)*smoothstep(${HGT}.,${HGT - 3}.,y);vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;vA*=smoothstep(26.,4.,-mv.z);}`,
     fragmentShader: `varying float vA;void main(){gl_FragColor=vec4(.78,.82,.86,.32*vA);}` });
   const o = new THREE.LineSegments(g, m); o.frustumCulled = false; o.visible = false; o.renderOrder = 5; return o;
 }

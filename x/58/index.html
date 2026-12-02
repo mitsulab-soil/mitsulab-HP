@@ -641,7 +641,7 @@ R.compileAsync(S,cam).catch(()=>{}).then(()=>loop());{const e2=$("isle2");e2.inn
 <!-- r38 本人：研究所は夢島の中（yume/town.js）。東の地区（utsutsu.js）は読まない -->
 <script type="module">/* r38 本人：島は夢島一つ。東（もとの右の島）にあった形は、海の面と地面を残して切りとる（x が 27 m より東は描かない） */
 const P=new (await import("three")).Plane(new (await import("three")).Vector3(-1,0,0),27);let n=0;const tick=()=>{const Q=window.__qw;if(!Q){setTimeout(tick,300);return}Q.R.localClippingEnabled=true;Q.S.traverse(o=>{if(!o.material||o===Q.TERR||/water|sea/i.test(o.name||""))return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.isShaderMaterial&&!m.clipping)return;if(!m.clippingPlanes){m.clippingPlanes=[P];m.needsUpdate=true}})});if(++n<40)setTimeout(tick,1500)};tick();</script>
-<script type="module" src="mirror.js?v=6"></script>
+<script type="module" src="mirror.js?v=7"></script>
 <script type="module" src="wobble.js?v=3"></script>
 </body>
 </html>
