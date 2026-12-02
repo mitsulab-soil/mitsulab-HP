@@ -34,6 +34,7 @@ button.main{border:2px solid var(--mine);color:var(--mine);font-size:16px;min-he
 #cred.on{display:block}#cred .in{width:min(720px,100%);margin:0 auto}#cred h2{font-size:19px;margin:0 0 8px}#cred h3{font-size:15px;color:var(--ac);margin:20px 0 4px}#cred ol{font-size:13px;padding-left:1.3em}#cred a{color:var(--ac)}
 #x{position:fixed;right:16px;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:21;display:none}#cred.on~#x{display:block}
 @media (max-width:767px){header h1{font-size:17px}#eq{left:max(16px,env(safe-area-inset-left));right:auto;text-align:left;top:calc(env(safe-area-inset-top,0px) + 62px);max-width:calc(100vw - 32px);font-size:12px}#eq .f{font-size:14.5px}#eq>div:not(.f){display:none}#now{top:46%}#now .ln{font-size:14px}}
+#eq>div:not(.f){display:none}
 </style>
 </head>
 <body>
@@ -53,12 +54,13 @@ button.main{border:2px solid var(--mine);color:var(--mine);font-size:16px;min-he
 var $=function(i){return document.getElementById(i)};
 /* 鳴らす声：参道（GBIF）で記録のある種を、ほかの場所で録った音（公開中の x/12 と同じ素材） */
 var B=[
- {w:'ヒヨドリ',f:'../12/web/snd/hiyodori.m4a',n:43,c:'Hypsipetes-amaurotis-2025-05-20-282617142.ogg／karliatje／Wikimedia Commons（CC BY 4.0）・静岡県伊豆市で録音'},
- {w:'キジバト',f:'../12/web/snd/kijibato.m4a',n:30,c:'Streptopelia orientalis.ogg／boppochan／Wikimedia Commons（CC BY-SA 3.0）・録音地の記載なし'},
- {w:'ハクセキレイ',f:'../12/web/snd/hakusekirei.m4a',n:35,c:'Motacilla alba - White Wagtail XC466458／Pascal Christe／Wikimedia Commons（CC BY-SA 4.0）・スイスで録音した別の亜種'},
- {w:'ハシブトガラス',f:'../12/web/snd/karasu.m4a',n:47,c:'Corvus macrorhynchos 2005-07-10.ogg／Zeimusu／Wikimedia Commons（CC BY-SA 2.5）'},
- {w:'スズメ',f:'../12/web/snd/suzume.m4a',n:25,c:'Passer montanus - Eurasian Tree Sparrow XC347807／Derek Paulo／Wikimedia Commons（CC BY-SA 4.0）・フィリピンで録音'},
- {w:'ダイサギ',f:'../12/web/snd/sagi.m4a',n:9,c:'Great Egret (Ardea alba alba) call／Stanislas Wroza／Wikimedia Commons（CC BY 4.0）・フランスで録音'}
+ {w:'ヒヨドリ',f:'https://static.inaturalist.org/sounds/1260069.m4a',n:43,c:'IMORI MIHO／iNaturalist 253690669（CC BY）・東京都文京区で録音'},
+ {w:'キジバト',f:'https://static.inaturalist.org/sounds/1278347.m4a',n:30,c:'IMORI MIHO／iNaturalist 257186985（CC BY）・東京都多摩市で録音'},
+ {w:'ハクセキレイ',f:'https://static.inaturalist.org/sounds/1768593.wav',n:35,c:'MIMI／iNaturalist 338825751（CC BY）・熊本市で録音'},
+ {w:'ハシブトガラス',f:'https://static.inaturalist.org/sounds/1459281.m4a',n:47,c:'karliatje／iNaturalist 280736285（CC BY）・東京都台東区で録音'},
+ {w:'スズメ',f:'https://static.inaturalist.org/sounds/135122.wav',n:25,c:'WATANABE Hitoshi 渡辺仁／iNaturalist 58933176（CC BY）・東京都日野市で録音'},
+ {w:'メジロ',f:'https://static.inaturalist.org/sounds/1260076.m4a',n:23,c:'IMORI MIHO／iNaturalist 253691025（CC BY）・東京都文京区で録音'},
+ {w:'ウグイス',f:'https://static.inaturalist.org/sounds/1278380.m4a',n:10,c:'IMORI MIHO／iNaturalist 257191567（CC BY）・東京都多摩市で録音'}
 ];
 var AMB='../12/web/snd/konoha.m4a';
 var K='qport.v1';function load(){try{return JSON.parse(localStorage.getItem(K)||'[]')}catch(e){return[]}}function save(a){try{localStorage.setItem(K,JSON.stringify(a))}catch(e){}}
@@ -74,7 +76,7 @@ function next(){
  setTimeout(function(){if(!on)return;
   if(tell){last=b;$('nm').textContent=b.w;$('nm').classList.add('show');
    $('ln').innerHTML='';$('ln').appendChild(document.createTextNode('顔を上げて、同じ声を。'));
-   var s=document.createElement('small');var pl=(b.c.split('・')[1]||'録音地の記載なし');s.textContent='録音地：'+pl+'（模式）';$('ln').appendChild(s);
+   var s=document.createElement('small');var pl=(b.c.split('・')[1]||'録音地の記載なし');s.textContent='録音：'+pl.replace('で録音','')+'（ここの音ではない）';$('ln').appendChild(s);
    try{navigator.vibrate&&navigator.vibrate([14,30,10])}catch(e){}
    chime();
   }else{$('nm').classList.remove('show');$('ln').textContent=''}
@@ -94,7 +96,7 @@ $('cr').onclick=function(){
  var h='<h2>仕組みと出典</h2><p>Q<sub>i</sub> = f( p<sub>i</sub>, m<sub>i</sub>, e<sub>i</sub> )。この道具は p（耳）に、ソフトウェアの「選ぶ耳」を足します。音をそのまま大きくするのではなく、鳥の声だけを選び、名前（m）にして、まだ出会っていない鳥だけを渡します。港に預けた鳥は知らせなくなるので、選び方はあなたの受けとりに合わせて変わります。</p>';
  h+='<p>鳴っている声は、どこかでだれかが録った受けとり（その人にとっての Q<sub>j</sub>）です。それがここでは、あなたの環境 e<sub>i</sub> として届きます。あなたが港に預けたものは、次にこの道具を開いたときの e<sub>i</sub> を変えます。受けとり手どうしの環世界が、記録を通して互いの環境になる、という循環です。</p>';
  h+='<h3>いまは模式です</h3><p>マイクの音から鳥を判定する部分はまだ入れていません（端末の中だけで動く商用可の認識モデルを、1 秒で起動できる重さで試している段階）。いまは、鳴らした録音の種の名前を出しています。マイクは使わず、音を録ったり送ったりしません。位置も取りません。</p>';
- h+='<h3>出典</h3><ol>'+B.map(function(b){return '<li>'+b.w+'の声：'+b.c+'。改変＝切り出し・音量。</li>'}).join('')+'<li>木の葉の音：Leaves in the wind（Gravity Sound）／Wikimedia Commons（CC BY 4.0）・録音地の記載なし。</li><li>観察の報告の回数：GBIF.org（eBird ほか、CC0／CC BY 4.0）、範囲 北緯35.905〜35.925・東経139.620〜139.640、2004〜2025年。和名は日本鳥類目録 改訂第8版（日本鳥学会）。</li><li>景色：Hikawa Jinja Ninotorii（Umako／Wikimedia Commons、CC0）。</li></ol><p>CC BY-SA の声を使っているため、この道具の音は CC BY-SA の条件で扱います。プログラムとデザインは © mitsulab。</p>';
+ h+='<h3>出典</h3><ol>'+B.map(function(b){return '<li>'+b.w+'の声：'+b.c+'。改変＝切り出し・音量。</li>'}).join('')+'<li>木の葉の音：Leaves in the wind（Gravity Sound）／Wikimedia Commons（CC BY 4.0）・録音地の記載なし。</li><li>観察の報告の回数：GBIF.org（eBird ほか、CC0／CC BY 4.0）、範囲 北緯35.905〜35.925・東経139.620〜139.640、2004〜2025年。和名は日本鳥類目録 改訂第8版（日本鳥学会）。</li><li>景色：Hikawa Jinja Ninotorii（Umako／Wikimedia Commons、CC0）。</li></ol><p>声はすべて日本で録られた iNaturalist の観察（CC BY）で、iNaturalist のサーバーから直接鳴らしています。プログラムとデザインは © mitsulab。</p>';
  h+='<h3>ほかの道具へ</h3><p><a href="../66/">Qualia/port（受けとり方の港）</a>　<a href="../02/">Qualia/sight</a>　<a href="../63/">Qualia/meaning</a></p>';
  $('credIn').innerHTML=h;$('cred').classList.add('on')};
 $('x').onclick=function(){$('cred').classList.remove('on')};
