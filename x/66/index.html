@@ -46,11 +46,11 @@ button.p{flex:0 0 auto;min-height:44px;padding:0 14px;border:1px solid rgba(246,
 button.p[aria-pressed=true]{border:2px solid var(--ac);color:#fff}
 button.p.main{border:2px solid var(--mine);color:var(--mine);margin-left:auto}
 button.p:focus-visible,.tg:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-#pick{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 234px);width:min(760px,calc(100vw - 24px));max-height:calc(100vh - 340px);overflow:auto;display:none;z-index:8;padding:8px 0 24px;flex-wrap:wrap;gap:6px;justify-content:center}
+#pick{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 234px);width:min(760px,calc(100vw - 24px));max-height:calc(100vh - 360px);overflow:auto;display:none;z-index:8;padding:8px 0 24px;flex-wrap:wrap;gap:6px;justify-content:center}
 #pick.on{display:flex}
 #pick button{min-height:44px}
 #pick button small{opacity:.7;font-size:11px;margin-left:4px;font-weight:500}
-body.picking #sub,body.picking #tags,body.picking #art,body.picking #sekki{opacity:0!important;transition:none}
+body.picking #sub,body.picking #tags,body.picking #eq,body.picking #art,body.picking #sekki{opacity:0!important;transition:none}
 #log{position:fixed;inset:0;z-index:20;display:none;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 64px) 16px 40px;background:#0d1416}
 #log.on{display:block}
 #log .in{width:min(720px,100%);margin:0 auto;line-height:1.85;font-size:15px}
@@ -131,7 +131,7 @@ function tags(){
  var list=D.birds.filter(function(b){return !S.yr||b.ys.indexOf(S.yr)>=0}).sort(function(a,b){return b.n-a.n});list=list.slice(0,sp?22:26);if(S.ret)list.sort(function(a,b){return (b.w===S.ret)-(a.w===S.ret)});
  list.forEach(function(b){
   var e=document.createElement('button');e.className='tg';e.type='button';
-  e.innerHTML='<b></b><small>'+b.n+'</small>';e.firstChild.textContent=b.w;
+  e.innerHTML='<b></b><small>'+(S.yr?'':b.n)+'</small>';e.firstChild.textContent=b.w;
   if(mine.some(function(m){return m.b===b.w}))e.classList.add('mine');
   if(b.w===S.bird)e.classList.add('cur');if(b.w===S.ret)e.classList.add('ret');
   e.setAttribute('aria-label',b.w+' 記録 '+b.n+' 件');e.onclick=function(){choose(b.w,1)};
@@ -147,7 +147,7 @@ function tags(){
    placed.push(r);e.style.fontSize=fs+'px';e.style.left=x+'px';e.style.top=y+'px';e.style.opacity=(.62+.38*depth).toFixed(2);e.style.zIndex=Math.round(depth*100);box.appendChild(e);return}});
  box.setAttribute('data-shown',placed.length);
 }
-function setYr(d){var i=YRS.indexOf(S.yr);i=S.yr?i+d:(d>0?0:YRS.length-1);S.yr=(i<0||i>=YRS.length)?0:YRS[i];$('yr').textContent=S.yr?S.yr+'年':'すべての年';$('yr').setAttribute('aria-pressed',!!S.yr);tags();eq();var n=D.birds.filter(function(b){return !S.yr||b.ys.indexOf(S.yr)>=0}).length;sub(S.yr?S.yr+'年に記録のある鳥は '+n+' 種。数は鳥の増減よりも、その年に記録した人の数で大きく変わります。環境の記録が変わると、景色に重なる受けとり方も変わる。':'2004〜2025年のすべての記録（58種）。←→で年を変えると、環境の記録 e が変わり、重なる鳥も変わります。')}
+function setYr(d){var i=YRS.indexOf(S.yr);i=S.yr?i+d:(d>0?0:YRS.length-1);S.yr=(i<0||i>=YRS.length)?0:YRS[i];$('yr').textContent=S.yr?S.yr+'年':'すべての年';$('yr').setAttribute('aria-pressed',!!S.yr);tags();eq();var n=D.birds.filter(function(b){return !S.yr||b.ys.indexOf(S.yr)>=0}).length;sub(S.yr?S.yr+'年に記録のある鳥は '+n+' 種（名前の横の数は出さない＝年ごとの回数はこのデータにない）。数は鳥の増減よりも、その年に記録した人の数で大きく変わります。環境の記録が変わると、景色に重なる受けとり方も変わる。':'2004〜2025年のすべての記録（58種）。←→で年を変えると、環境の記録 e が変わり、重なる鳥も変わります。')}
 $('yPrev').onclick=function(){setYr(-1)};$('yNext').onclick=function(){setYr(1)};$('yr').onclick=function(){if(S.yr){S.yr=0;setYr(0)}else setYr(-1)};
 var mc=document.createElement('canvas').getContext('2d');function MC(s,f){mc.font='600 '+f+'px "Hiragino Mincho ProN",serif';return mc.measureText(s).width}
 function eq(){
@@ -159,7 +159,7 @@ function eq(){
 }
 function choose(w,say){S.bird=w;if(w===S.ret)S.ret=null;$('who').textContent=w+' ▾';closePick();tags();eq();if(say)tell()}
 function tell(){
- var b=bird(),y=b.y[0]+(b.y.length>1?'〜'+b.y[b.y.length-1]:'');
+ var b=bird(),y=b.ys[0]+(b.ys.length>1?'〜'+b.ys[b.ys.length-1]:'');
  var t=S.eye==='bird'?b.w+'の目（模式）：四種の錐体で色を細かく分け、目が横にあって視野が広い（模式）。':'';
  t+='この参道のまわりで、'+b.w+'の観察の報告は'+b.n+'回（'+y+'年）。'+(mine.some(function(m){return m.b===b.w})?'あなたも港に預けました。':'画面を閉じて、声か姿を確かめてみてください。');
  sub(t)}
@@ -179,7 +179,7 @@ function deposit(){
  mine.push({b:b.w,e:S.eye,m:[S.rec?'記録':'',S.sekki&&sk?sk[0]:'',S.art?'昔の絵':''].filter(Boolean),d:today().slice(0,10)});save(mine);
  var n=next(),total=D.birds.reduce(function(s,x){return s+x.n},0),got=new Set(mine.map(function(m){return m.b})).size;
  S.ret=n?n.w:null;tags();
- sub(b.w+'の受けとり方を港に預けました（'+got+'/'+D.birds.length+'種）。'+(n?'ほかの人たちの観察の報告から、まだ出会っていない「'+n.w+'」が戻ってきました（'+n.n+'回・'+n.y[0]+'〜'+n.y[n.y.length-1]+'年）。景色の中で金色に揺れている名前です。':'記録のある 58 種をすべて預けました。'));
+ sub(b.w+'の受けとり方を港に預けました（'+got+'/'+D.birds.length+'種）。'+(n?'ほかの人たちの観察の報告から、まだ出会っていない「'+n.w+'」が戻ってきました（'+n.n+'回・'+n.ys[0]+'〜'+n.ys[n.ys.length-1]+'年）。景色の中で金色に揺れている名前です。':'記録のある 58 種をすべて預けました。'));
  if(n){var e=$('dep');e.textContent=n.w+'へ渡る';e.dataset.go=n.w}
 }
 function depBtn(){var e=$('dep');if(e.dataset.go){var w=e.dataset.go;delete e.dataset.go;e.textContent='港に預ける';setEye('bird');choose(w,1);return}deposit()}
@@ -197,7 +197,7 @@ function logView(){
  h+='<h3>あなたが預けたもの（この端末の中だけ）</h3>';
  if(mine.length){h+='<ol class="mineList">'+mine.slice().reverse().map(function(m){return '<li>'+m.d+'　'+esc(m.b)+'　'+(m.e==='bird'?'鳥の目':'人の目')+(m.m.length?'＋'+esc(m.m.join('・')):'')+'</li>'}).join('')+'</ol><p><button class="p" id="wipe">預けたものを消す</button></p>'}else h+='<p>まだありません。景色の名前を押して受けとり手を選び、「港に預ける」を押してください。</p>';
  h+='<h3>系としての仕組み</h3><p>Q<sub>i</sub> = f( p<sub>i</sub>, m<sub>i</sub>, e<sub>i</sub> )。p（だれの目で＝知覚）と m（なにで意味づけるか）を重ね、e（その人にとっての環境＝この場所と、年ごとの記録）を変える。三つとも、計算機で変えられる変数です。受けとった Q<sub>i</sub> を港に預けると、ほかの人の受けとり（記録）と並び、次に渡る目が戻ってきます。位置・名前・端末の情報は取りません。預けたものはこの端末の中だけに残ります。</p>';
- h+='<h3>出典</h3><ol><li>鳥の記録：GBIF.org の観察記録（範囲 北緯35.905〜35.925・東経139.620〜139.640、2012〜2025年）。元データ eBird（Cornell Lab of Ornithology）ほか、CC0／CC BY 4.0 の記録だけを使用。記録がある＝今いる、ではありません。景色の中の名前の位置は模式で、記録の場所ではありません。</li><li>和名：日本鳥類目録 改訂第8版（日本鳥学会）。</li><li>鳥の目：多くの鳥が紫外〜紫に感じる錐体を含む四種の錐体をもつこと（Hart, N. S. 2001, Progress in Retinal and Eye Research 20）。色の変え方は mitsulab の模式。多くの鳥は目が頭の横にあり視野が広いこと（Martin, G. R. 2007, Ibis 149 Suppl. 2）。景色を横に広く見せる変え方も模式。</li><li>節気：太陽の視黄経からの計算（Meeus の略算）。時刻は数分ずれることがあります。</li><li>昔の絵：メトロポリタン美術館 Open Access（CC0）。</li><li>昔の場面：川瀬巴水《大宮 氷川公園》1930年（版元 渡邊庄三郎）、アムステルダム国立美術館 RP-P-1994-49。説明のデータは CC0。画像は著作権があるため、ここには出さず作品ページへの案内だけにしています。江戸の名所図会（日本古典籍データセット・CC BY-SA 4.0）は、この参道の場面がまだ確かめられていないので使っていません。</li><li>景色：Hikawa Jinja Ninotorii（Umako／Wikimedia Commons、CC0）。</li></ol>';
+ h+='<h3>出典</h3><ol><li>鳥の記録：GBIF.org の観察記録（範囲 北緯35.905〜35.925・東経139.620〜139.640、2004〜2025年）。元データ eBird（Cornell Lab of Ornithology）ほか、CC0／CC BY 4.0 の記録だけを使用。記録がある＝今いる、ではありません。景色の中の名前の位置は模式で、記録の場所ではありません。</li><li>和名：日本鳥類目録 改訂第8版（日本鳥学会）。</li><li>鳥の目：多くの鳥が紫外〜紫に感じる錐体を含む四種の錐体をもつこと（Hart, N. S. 2001, Progress in Retinal and Eye Research 20）。色の変え方は mitsulab の模式。多くの鳥は目が頭の横にあり視野が広いこと（Martin, G. R. 2007, Ibis 149 Suppl. 2）。景色を横に広く見せる変え方も模式。</li><li>節気：太陽の視黄経からの計算（Meeus の略算）。時刻は数分ずれることがあります。</li><li>昔の絵：メトロポリタン美術館 Open Access（CC0）。</li><li>昔の場面：川瀬巴水《大宮 氷川公園》1930年（版元 渡邊庄三郎）、アムステルダム国立美術館 RP-P-1994-49。説明のデータは CC0。画像は著作権があるため、ここには出さず作品ページへの案内だけにしています。江戸の名所図会（日本古典籍データセット・CC BY-SA 4.0）は、この参道の場面がまだ確かめられていないので使っていません。</li><li>景色：Hikawa Jinja Ninotorii（Umako／Wikimedia Commons、CC0）。</li></ol>';
  h+='<h3>ほかの道具へ</h3><p><a href="../02/">Qualia/sight（はじまりの森）</a>　<a href="../63/">Qualia/meaning</a>　<a href="../58/">夢島</a></p>';
  $('logIn').innerHTML=h;$('log').classList.add('on');
  var wb=$('wipe');if(wb)wb.onclick=function(){mine=[];save(mine);tags();logView()};
