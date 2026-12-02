@@ -1,4 +1,4 @@
-/* lens-forest.js ── はじまりの森（sight）の中で「生き物の目」を選ぶレンズ（2026-11-27）
+/* lens-forest.js ── 森（sight）の中で「生き物の目」を選ぶレンズ（2026-11-27）
    sight そのものの切りかえ（window.__um.setLens）を呼ぶだけ。森の外の道具では何もしない。 */
 (function () {
   QLens.define({ id: 'forest-hachi', make: function () {

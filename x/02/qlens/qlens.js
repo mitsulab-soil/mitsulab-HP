@@ -13,7 +13,7 @@
   var LIST = [
     { id: 'none',       name: 'そのまま', tool: '' },
     { id: 'forest-hachi', name: '生き物の目', tool: 'forest' },
-    { id: 'touch-forest', name: 'touch', tool: 'forest' },   // はじまりの森の中だけ：森の面に寄って触れる   // はじまりの森の中だけ：sight の「ひと ▾」と同じ切りかえ
+    { id: 'touch-forest', name: 'touch', tool: 'forest' },   // 森の中だけ：森の面に寄って触れる   // 森の中だけ：sight の「ひと ▾」と同じ切りかえ
     { id: 'sight-bee',  name: 'ミツバチ', tool: 'sight' },
     { id: 'sight-papilio', name: 'アゲハ', tool: 'sight' },
     { id: 'hear-bat',   name: 'コウモリ', tool: 'hear' },

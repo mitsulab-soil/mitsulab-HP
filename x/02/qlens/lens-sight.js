@@ -2,7 +2,7 @@
    値の出どころ＝qfunc/senses.json（honeybee・papilio の transform.mode = uv）。人の目への置きかえの模式。 */
 (function () {
   /* 蜜標（2026-11-30）：ミツバチの目では、見えている花の真ん中に紫外の模様（蜜のありかを示す的）が浮かぶ模式。
-     花の場所＝はじまりの森（__um.FOREST.lists）か、島の草原の花（花の板の InstancedMesh）。端末の中だけで描く */
+     花の場所＝森（__um.FOREST.lists）か、島の草原の花（花の板の InstancedMesh）。端末の中だけで描く */
   var KINDS = ['nade', 'kikyo', 'omi', 'utsubo', 'lily', 'kanzou', 'tora', 'hotaru', 'doku', 'hange', 'iris', 'aji'];
   function flowerList(sc) {
     var L = [], F = window.__um && window.__um.FOREST;

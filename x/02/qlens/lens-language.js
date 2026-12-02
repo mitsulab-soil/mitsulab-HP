@@ -2,7 +2,7 @@
    同じ名前でまとまる物は同じ色の輪郭でまとまり、別の名前に分かれる物は分かれる。訳語の一覧は出さない。
    色（青・緑の範囲、ロシア語の明るい青・濃い青）は画の色の幅で、蝶と蛾は景色の中を飛ぶ 3D で示す。
    carve（色と方位の文化の区切り）とは別に、「名前による物のまとまり方」だけを扱う。
-   口：ctx = { renderer, camera, scene }。無ければ window.__um（はじまりの森）から取る。単体版 x/62 も同じ部品を読む。 */
+   口：ctx = { renderer, camera, scene }。無ければ window.__um（森）から取る。単体版 x/62 も同じ部品を読む。 */
 (function () {
   'use strict';
   function abs(p) { return new URL(QLens.base() + p, document.baseURI).href; }
