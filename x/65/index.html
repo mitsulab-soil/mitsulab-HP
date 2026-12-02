@@ -11,7 +11,7 @@
 --min:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif}
 *{box-sizing:border-box}
 html{background:#0a0d0c}
-html,body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#1b2420 0%,#0e1311 60%,#0a0d0c 100%) fixed;color:var(--ink);font-family:var(--min);-webkit-text-size-adjust:100%}
+html,body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#1b2420 0%,#0e1311 60%,#0a0d0c 100%);background-color:#0a0d0c;color:var(--ink);font-family:var(--min);-webkit-text-size-adjust:100%}
 main{width:min(100% - 32px,560px);margin:0 auto;padding:40px 0 72px;min-height:100vh}
 h1{font-weight:500;font-size:clamp(26px,7vw,36px);letter-spacing:.12em;margin:0 0 6px;text-align:center}
 .lead{color:var(--sub);text-align:center;font-size:14px;letter-spacing:.08em;margin:0 0 32px}
@@ -43,6 +43,8 @@ summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 button.pick{border-color:var(--ac);color:var(--ac)}
 #dark button{max-width:320px}
 .res p{margin:0 0 10px}
+.multi button.pick{background:rgba(143,199,193,.14)}.multi button::before{content:'';display:inline-block;width:16px;height:16px;border:1px solid var(--sub);margin-right:10px;flex:none}.multi button.pick::before{content:'✓';border-color:var(--ac);color:var(--ac);font-size:13px;line-height:16px;text-align:center}
+button:disabled.main{opacity:.4}
 .hint{display:block;margin-top:8px;color:var(--ink);font-size:15px}
 .key{color:var(--warm)} .key b{font-size:22px;margin-left:.3em}
 .big{font-size:20px;text-align:center;letter-spacing:.1em;line-height:2}
@@ -165,7 +167,7 @@ q6:{hints:['見る場所：一の鳥居からの道を思い出してくださ�
  ok:'ほとんど平らです。参道は、おおむね大宮台地の上を、中山道から約2km通っています（台地の名と東の見沼の低地は地理院地図の地形分類で見られます）。平らに見える道は、台地の上を通る一本の線です。',
  line:'参道は、台地の上を北へ通る一本の線。',
  src:'出典：武蔵一宮 氷川神社「由緒・歴史」https://www.musashiichinomiya-hikawa.or.jp/about/・国土地理院「地理院地図」https://maps.gsi.go.jp/',next:'fin'},
-nazo:{html:`${bar(6)}<h2>最後の問い</h2><p class="aoi"><b>碧</b>記録の頁は、なぜ白く空いていたのでしょう。六つの地点を思い出してください。木の肌、道の並び、ミツバチの色、鳥居の来た道、夕方の空、足の裏の傾き。</p><div class="opts"><button onclick="ans(this,0)">参道に、見るものが少なかったから</button><button onclick="ans(this,1)">人の目だけで、遠くから書いた記録だったから</button><button onclick="ans(this,0)">昔の人が、わざと書かなかったから</button></div><div id="r" class="res hide"></div>`,hints:['見る場所：六つの答えを、どうやって見つけたかを思い出してください。','着眼点：近づく・見上げる・足で感じる・別の生き物の目を借りる。','もう一歩：どれも、遠くから人の目で眺めるだけでは書けません。'],ng:'まだ頁は閉じません。',ok:'人の目で遠くから眺めるだけでは、幹の肌も、ミツバチの色も、足の裏の傾きも書けません。近づき、体で感じ、別の受けとり方を借りたとき、空白が埋まりました。',line:'世界は、受けとり方の数だけある。',src:'六つの地点の記録より。',next:'end'},
+nazo:{html:()=>`${bar(6)}<h2>最後の問い</h2><p class="aoi"><b>碧</b>書き足した行のうち、人の体では受けとれず、ほかの生き物の受けとり方を借りて埋めた行は、どれですか。当てはまるものを、すべて選んでください。</p><div class="opts multi">${['幹の肌で、並木の木を見分けた','人と車と木の、道の並びを見た','花の色の差を、ミツバチの見え方で見た','二の鳥居が、どこから来たかを知った',(SKIP5?'コウモリの声を、聴こえる高さに移して聴く（またの夕方に）':'コウモリの声を、聴こえる高さに移して聴いた'),'足の裏で、道の傾きを感じた'].map((t,k)=>`<button data-k="${k}" onclick="this.classList.toggle('pick');document.getElementById('dc').disabled=!document.querySelector('.multi .pick')">${t}</button>`).join('')}</div><button class="main" id="dc" disabled onclick="judge()">これで決める</button><div id="r" class="res hide"></div>`,hints:['見る場所：道具の札を思い出してください。どの地点で、生き物の名前が付いていましたか。','着眼点：人の目や体でも受けとれるものは、外します。','もう一歩：紫外の色と、高すぎる声。人の体では受けとれません。'],ng:'まだ頁は閉じません。',ok:'ミツバチの紫外と、コウモリの高い声。この二つは人の体では受けとれず、道具で受けとり方を借りて、はじめて記録に書けました。ほかの四つは、人も、近づき、見上げ、足で感じ、記録を読めば受けとれます。人の目も、使い方しだいで広がります。',line:'世界は、受けとり方の数だけある。',src:'六つの地点の記録より。',next:'end'},
 fin:{html:()=>{const sh=[...KEYS].sort(()=>Math.random()-.5);return `${bar(6)}<h2>最後の空白</h2><p class="aoi"><b>碧</b>六つの地点で受けとった文字を、正しく並べてください。記録の頁の、いちばん上の一行になります。</p><p class="big">世界は、<span id="w">＿＿＿＿＿＿</span>の数だけある。</p><div class="keys">${sh.map(c=>`<button onclick="pick(this,'${c}')">${c}</button>`).join('')}</div><div id="r" class="res hide"></div><button onclick="go('fin')">並べなおす</button><details class="note"><summary>ヒント</summary>人も、ミツバチも、コウモリも、同じ景色を別のしかたで○○○○○○。</details>`}},
 end:{html:()=>`${bar(6)}<h2>記録の空白が、埋まりました</h2>
 <p class="aoi"><b>碧</b>未来の記録室の参道の頁に、${LINES.length}行が書き足されました。人の目のほかの受けとり方も入った頁です。</p>
@@ -173,15 +175,16 @@ end:{html:()=>`${bar(6)}<h2>記録の空白が、埋まりました</h2>
 <p class="aoi minato"><b>湊</b>同じ並木なのに、来たときと違って見える。</p>
 <p class="aoi"><b>碧</b>帰り道は、画面を閉じて歩いてください。今度は、だれの目で見ますか。</p>
 <hr><p class="note">道具をひらく（mitsulab の道具）</p>
-<a class="btn" href="https://mitsulab.jp/x/02/" target="_blank" rel="noopener">森の道具</a>
+<a class="btn" href="https://mitsulab.jp/x/02/" target="_blank" rel="noopener">はじまりの森の道具</a>
 <a class="btn" href="https://mitsulab.jp/x/63/" target="_blank" rel="noopener">町で使う道具</a>
-<button onclick="LINES.length=0;KEYS.length=0;go('start')">はじめから</button>`}
+<button onclick="LINES.length=0;KEYS.length=0;SKIP5=false;go('start')">はじめから</button>`}
 };
 const app=document.getElementById('app'),dk=document.getElementById('dark');let cur='start';
-function save(){try{localStorage.setItem('hq',JSON.stringify({cur,L:LINES,K:KEYS}))}catch(e){}}
+function save(){try{localStorage.setItem('hq',JSON.stringify({cur,L:LINES,K:KEYS,S5:SKIP5}))}catch(e){}}
 function go(k){cur=k;if(k=='fin')W='';const h=S[k].html;app.innerHTML=typeof h=='function'?h():h;save();scrollTo(0,0)}
+function judge(){const sel=[...document.querySelectorAll('.multi .pick')].map(b=>+b.dataset.k).sort().join();const s=S.nazo,r=document.getElementById('r');r.classList.remove('hide');if(sel=='2,4'){r.className='res';LINES.push(s.line);r.innerHTML=`<p>${s.ok}</p><button class="main" onclick="go('end')">頁を閉じる</button>`;document.querySelectorAll('.multi button').forEach(x=>x.disabled=true)}else{const a=sel?sel.split(',').map(Number):[];const right=a.filter(x=>x==2||x==4).length,wrong=a.length-right;const h=s.hints[Math.min(s.hi||0,2)];s.hi=(s.hi||0)+1;r.className='res ng';r.innerHTML=`当たり ${right}／2　${wrong?'違う行が '+wrong+' つ混じっています':'あと '+(2-right)+' つ'}<br><span class="hint">ヒント ${Math.min(s.hi,3)}／3　${h}</span>`}}
 let W='';function pick(b,c){b.disabled=true;W+=c;document.getElementById('w').textContent=W+'＿'.repeat(6-W.length);if(W.length==6){const r=document.getElementById('r');r.classList.remove('hide');if(W==KANA){r.className='res';r.innerHTML='<p>「世界は、受けとり方の数だけある。」</p><button class="main" onclick="go(\'nazo\')">最後の問いへ</button>'}else{r.className='res ng';r.textContent='まだ読めない一行です。並べなおしてください。'}}}
-function skip(k){LINES.push('（夕方の並木の頁は、またの夕方に）');KEYS.push('か');go(S[k].next)}
+let SKIP5=false;function skip(k){SKIP5=true;LINES.push('（夕方の並木の頁は、またの夕方に）');KEYS.push('か');go(S[k].next)}
 function closeScreen(msg,next){
  dk.innerHTML=`<p>${msg}</p><p class="t" id="cd"></p>`;dk.classList.remove('hide');
  let n=location.hash=='#fast'?1:20;setTimeout(()=>{if(!document.getElementById('bk'))dk.insertAdjacentHTML('beforeend','<button class="main" id="bk">見た。答える</button>'),document.getElementById('bk').onclick=()=>{dk.classList.add('hide');go(next)}},10);const cd=document.getElementById('cd');const tick=()=>{cd.textContent=n+' 秒、景色を見てください'};tick();
@@ -193,7 +196,7 @@ function ans(b,ok){const s=S[cur],r=document.getElementById('r');r.classList.rem
 let ac;function chirp(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t0=ac.currentTime;
  for(let i=0;i<6;i++){const o=ac.createOscillator(),g=ac.createGain(),s=t0+i*0.12;o.frequency.setValueAtTime(2600,s);o.frequency.exponentialRampToValueAtTime(900,s+0.03);
  g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.2,s+.004);g.gain.exponentialRampToValueAtTime(.001,s+.035);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+.04)}}catch(e){}}
-(()=>{try{const d=JSON.parse(localStorage.getItem('hq')||'null');if(d&&d.cur&&d.cur!='start'&&d.cur!='end'){LINES.push(...d.L);KEYS.push(...d.K);go(d.cur.startsWith('q')?'a'+d.cur[1]:d.cur.startsWith('t')?'a'+d.cur[1]:d.cur);app.insertAdjacentHTML('afterbegin','<p class="note">前回の続きからです（この端末の中だけに、進んだ所と集めた文字を残しています）。<button onclick="LINES.length=0;KEYS.length=0;go(\'start\')">はじめから</button></p>');return}}catch(e){}go('start')})();
+(()=>{try{const d=JSON.parse(localStorage.getItem('hq')||'null');if(d&&d.cur&&d.cur!='start'&&d.cur!='end'){LINES.push(...d.L);KEYS.push(...d.K);SKIP5=!!d.S5;go(d.cur.startsWith('q')?'a'+d.cur[1]:d.cur.startsWith('t')?'a'+d.cur[1]:d.cur);app.insertAdjacentHTML('afterbegin','<p class="note">前回の続きからです（この端末の中だけに、進んだ所と集めた文字を残しています）。<button onclick="LINES.length=0;KEYS.length=0;go(\'start\')">はじめから</button></p>');return}}catch(e){}go('start')})();
 </script>
 <footer style="background:#0a0d0c;margin:0;text-align:center;color:#777;font-size:12px;padding:0 16px 32px">© mitsulab. All rights reserved. AI の学習・生成への利用はお断りします。</footer>
 <!-- © mitsulab. All rights reserved. AI の学習・生成への利用はお断りします。 -->
