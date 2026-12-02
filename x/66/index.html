@@ -73,11 +73,12 @@ body.picking #sub,body.picking #tags,body.picking #eq,body.picking #art,body.pic
 #eq span.t{display:none!important}
 body:has(#lays:not([hidden])) #cones,body:has(#lays:not([hidden])) #sekki,body:has(#lays:not([hidden])) #sub{display:none!important}
 #pick{bottom:calc(env(safe-area-inset-bottom,0px) + 70px)!important;max-height:30vh!important}.tg b{color:#fff!important}.tg.cur b{color:#d8f4fa!important}body.mSekki.eyeB #sekki{top:auto;bottom:40%}
+body.eyeB #sekki{display:none}#pick{flex-wrap:wrap!important;justify-content:center!important}
 </style>
 </head>
 <body class="mRec">
 <canvas id="scene" aria-label="氷川参道 二の鳥居の景色"></canvas>
-<div id="veil"></div><div id="cones" aria-hidden="true" style="position:fixed;right:max(16px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top,0px) + 120px);z-index:5;display:none;font-size:11px;line-height:1.5;text-shadow:var(--sh);text-align:right"><svg width="150" height="40" viewBox="0 0 150 40"><path d="M4 34 Q20 6 34 34" fill="none" stroke="#c8a8ff" stroke-width="2"/><path d="M30 34 Q52 4 72 34" fill="none" stroke="#8fc6ff" stroke-width="2"/><path d="M62 34 Q88 4 112 34" fill="none" stroke="#9fe0a6" stroke-width="2"/><path d="M96 34 Q122 4 146 34" fill="none" stroke="#ffa98f" stroke-width="2"/></svg><br>紫外〜赤まで 4 つの山（人は 3 つ）</div>
+<div id="veil"></div><div id="cones" aria-hidden="true" style="position:fixed;right:max(16px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top,0px) + 120px);z-index:5;display:none;font-size:11px;line-height:1.5;text-shadow:var(--sh);text-align:right"><svg width="150" height="40" viewBox="0 0 150 40"><path d="M4 34 Q20 6 34 34" fill="none" stroke="#c8a8ff" stroke-width="2"/><path d="M30 34 Q52 4 72 34" fill="none" stroke="#8fc6ff" stroke-width="2"/><path d="M62 34 Q88 4 112 34" fill="none" stroke="#9fe0a6" stroke-width="2"/><path d="M96 34 Q122 4 146 34" fill="none" stroke="#ffa98f" stroke-width="2"/></svg><br>鳥は 4 つの山・人は 3 つ（模式）</div>
 <div id="tags" aria-label="この場所で記録された鳥"></div>
 <header><h1>Qualia/port<small>受けとり方の港 ── 氷川参道</small></h1></header>
 <div id="eq" aria-live="polite"><div class="f">Q<sub>i</sub> = f( p<sub>i</sub>, m<sub>i</sub>, e<sub>i</sub> )</div><span class="t" id="eqP"></span><span class="t" id="eqM"></span><span class="t" id="eqE"></span></div>
@@ -125,9 +126,9 @@ function draw(){
  if(S.eye==='bird'){
   var id=cx.getImageData(0,0,W,H),a=id.data;
   for(var i=0;i<a.length;i+=4){var R=a[i],G=a[i+1],B=a[i+2],m=(R+G+B)/3;
-   R=m+(R-m)*1.55;G=m+(G-m)*1.62;B=m+(B-m)*1.5;
-   var sky=B>R&&B>G&&m>110?(B-Math.max(R,G))*.3:0;
-   var leaf=G>R&&G>B?(G-R)*.35:0;
+   R=m+(R-m)*1.15;G=m+(G-m)*1.2;B=m+(B-m)*1.15;
+   var sky=0; /* 紫外は色で塗らない（紫外は紫ではない）。色の差を少し強める模式と図だけ */
+   var leaf=G>R&&G>B?(G-R)*.9:0;
    a[i]=R+sky*.9-leaf*.3;a[i+1]=G+leaf*.5-sky*.2;a[i+2]=B+sky*.6+leaf*.25}
   cx.putImageData(id,0,0)}
 }
@@ -140,11 +141,11 @@ function inSeason(b){var m=new Date().getMonth()+1,n=0;[m-1,m,m+1].forEach(funct
 function pickShown(c,K){c=c.filter(function(b){return inSeason(b)||b.w===S.bird||b.w===S.ret});var key=K+'|'+S.yr+'|'+S.bird+'|'+S.ret;if(SHOWN&&SHOWN.k===key)return SHOWN.l;
  var must=c.filter(function(b){return b.w===S.bird||b.w===S.ret}),fam={},out=must.slice();must.forEach(function(b){fam[b.f]=1});
  var pool=c.filter(function(b){return must.indexOf(b)<0}).map(function(b){var r=BH[b.w]||{s:0,t:0},ig=Math.max(0,r.s-r.t*3);return{b:b,w:Math.random()*Math.pow(.5,Math.floor(ig/3))}}).sort(function(a,z){return z.w-a.w});
- for(var i=0;i<pool.length&&out.length<K;i++){var b=pool[i].b;if(fam[b.f])continue;fam[b.f]=1;out.push(b)}
+ for(var i=0;i<pool.length&&out.length<Math.max(K,must.length);i++){var b=pool[i].b;if(fam[b.f])continue;fam[b.f]=1;out.push(b)}
  out.forEach(function(b){if(must.indexOf(b)<0)bmark(b.w,'s')});SHOWN={k:key,l:out};return out}
 function tags(){
  var box=$('tags');box.textContent='';var w=innerWidth,h=innerHeight,sp=w<768,placed=[];
- var y0=h*(sp?.55:.40),y1=h*(sp?.58:.68);
+ var y0=h*(sp?.50:.40),y1=h*(sp?.58:.68);
  var list=pickShown(D.birds.filter(function(b){return !S.yr||b.ys.indexOf(S.yr)>=0}),3);
  list.forEach(function(b){
   var e=document.createElement('span');e.className='tg';
@@ -156,9 +157,10 @@ function tags(){
   for(var k=0;k<60;k++){var v=hash(b.s+'v'+k),u=hash(b.s+'u'+k),depth=v;
    var fs=(sp?10.5:11.5)+Math.min(9,Math.log(b.n+1)*2.4)*(.45+.55*depth);
    var bw=MC(b.w,fs)+MC(String(b.n),fs*.72)+14,bh=fs*1.7;
-   var y=y0+(y1-y0)*depth,spread=(sp?.42:.30)+(sp?.55:.62)*depth,x=w*(.5+(u-.5)*spread);
-   if(b.w===S.ret&&k===0){x=w/2;y=y1-bh}
-   x=Math.max(bw/2+6,Math.min(w-bw/2-(sp?58:90),x));
+   var y=y0+(y1-y0)*(/Anatidae|Rallidae|Ardeidae|Phalacrocoracidae|Podicipedidae|Scolopacidae|Alcedinidae/.test(b.f)?.85+.15*depth:depth),spread=(sp?.42:.30)+(sp?.55:.62)*depth,x=w*(.5+(u-.5)*spread);
+   if(b.w===S.ret&&k===0){x=w*(u<.5?.22:.78)}
+   if(x>w*.3&&x<w*.7)x=x<w*.5?w*.3-bw/2:w*.7+bw/2; /* 中央 40% を空ける */
+   x=Math.max(bw/2+16,Math.min(w-bw/2-(sp?58:90),x));
    var r={l:x-bw/2-4,r:x+bw/2+4,t:y-bh/2,b:y+bh/2};
    if(placed.some(function(q){return r.l<q.r&&r.r>q.l&&r.t<q.b&&r.b>q.t}))continue;
    placed.push(r);e.style.fontSize=fs+'px';e.style.left=x+'px';e.style.top=y+'px';e.style.opacity=(.62+.38*depth).toFixed(2);e.style.zIndex=Math.round(depth*100);box.appendChild(e);return}});
@@ -185,7 +187,7 @@ function sekki(){var p=sekkiNow(),c=p[0],n=p[1];if(!c)return;$('sekki').innerHTM
 function art(){var a=D.met[Math.floor(hash(S.bird)*D.met.length)];var el=$('art');el.innerHTML='';var im=new Image();im.alt='';im.loading='lazy';im.src=a.img;el.appendChild(im);var p=document.createElement('div');p.innerHTML='';var l=document.createElement('a');l.href=a.u;l.target='_blank';l.rel='noopener';l.textContent=(a.a||a.t).slice(0,18);p.appendChild(l);p.appendChild(document.createTextNode(' Met CC0'));el.appendChild(p)}
 function openPick(){var p=$('pick');if(p.classList.contains('on'))return closePick();p.textContent='';
  var rest=D.birds.filter(function(b){return !mine.some(function(m){return m.b===b.w})});
- var lim=p.dataset.all?99:3;var srt=D.birds.filter(function(b){return !S.yr||b.ys.indexOf(S.yr)>=0}).sort(function(a,b){var ra=BH[a.w]||{s:0,t:0},rb=BH[b.w]||{s:0,t:0};return ((b.w===S.ret)-(a.w===S.ret))||(rb.t-ra.t)||(Math.random()-.5)});srt.slice(0,lim).forEach(function(b){var e=document.createElement('button');e.className='p';e.type='button';e.setAttribute('aria-pressed',b.w===S.bird);e.textContent=b.w;var s=document.createElement('small');s.textContent=(mine.some(function(m){return m.b===b.w})?' ✓':'');e.appendChild(s);e.onclick=function(){bmark(b.w,'t');choose(b.w,1)};p.appendChild(e)});
+ var lim=p.dataset.all?99:2;var srt=D.birds.filter(function(b){return !S.yr||b.ys.indexOf(S.yr)>=0}).sort(function(a,b){var ra=BH[a.w]||{s:0,t:0},rb=BH[b.w]||{s:0,t:0};return ((b.w===S.ret)-(a.w===S.ret))||(rb.t-ra.t)||(Math.random()-.5)});srt.slice(0,lim).forEach(function(b){var e=document.createElement('button');e.className='p';e.type='button';e.setAttribute('aria-pressed',b.w===S.bird);e.textContent=b.w;var s=document.createElement('small');s.textContent=(mine.some(function(m){return m.b===b.w})?' ✓':'');e.appendChild(s);e.onclick=function(){bmark(b.w,'t');choose(b.w,1)};p.appendChild(e)});
  if(!p.dataset.all&&srt.length>lim){var mo=document.createElement('button');mo.className='p';mo.textContent='ほかの鳥 ▾';mo.onclick=function(ev){ev.stopPropagation();p.dataset.all=1;p.classList.remove('on');openPick()};p.appendChild(mo)}delete p.dataset.all;p.classList.add('on');document.body.classList.add('picking');$('lay').hidden=true;$('dep').hidden=true;$('who').setAttribute('aria-expanded','true')}
 function closePick(){$('lay').hidden=!$('lays').hidden;$('dep').hidden=!$('lays').hidden;$('pick').classList.remove('on');document.body.classList.remove('picking');$('who').setAttribute('aria-expanded','false')}
 function next(){ /* 中心を置かない戻し方：まだ出会っていない科を先に、どの鳥も同じ確からしさで */
