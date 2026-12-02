@@ -92,7 +92,7 @@ export async function buildYume(Q) {
   for (const c of TB.colliders) CO.push(c); window.__yume.bld = TB.colliders.slice();   /* r38：建物の当たり（印を 6 m 離すのに使う） */
   /* r38 本人：立ち入れない所（道・町・施設のまわりの外）も、前の森と同じ木で森にする。歩ける所（walk.js の REACH と同じ円）は前のまま */
   const RCH = [[-48, -3, 13], [-9, 6, 25], [2, 12, 7], [-4, -19, 12], [-6, 31, 9], [9, 4, 8], [-75, 14, 11], [-62, -2, 2.6], [-107, -3, 9], [-86, -28, 9], [-58, 50, 9], [-50, 66, 7], [-64, 35, 7], [-55, 57, 8]], OPEN = window.__OPEN || [], open_ = (x, z) => OPEN.some(([a, b, r]) => Math.hypot(x - a, z - b) < r), wild = (x, z) => !RCH.some(([a, b, r]) => Math.hypot(x - a, z - b) < r + 2) && (window.__ROADS || []).every(rd => rd.every(p => Math.hypot(p[0] - x, p[1] - z) > 6));
-  for (let i = 0; i < (MOB ? 56000 : 120000); i++) {
+  for (let i = 0; i < (MOB ? 12000 : 120000); i++) {
     const fo = R() < .4, f2 = !fo && R() < .35, x = fo ? -48 + rr(-17, 17) : f2 ? -150 + rr(-45, 45) : rr(-225, 18), z = fo ? -3 + rr(-14, 14) : f2 ? 50 + rr(-60, 60) : rr(-175, 150);
     if (!ok(x, z, "tree") || inLot(x, z, 2) || open_(x, z) || (window.__CRAG && window.__CRAG(x, z) > 2.2) || (Q.LK && (Q.LK(x, z) < 2.1 || Q.LK(x, z, [-71, 3, 3.8, 2.7, .9]) < 1.8))) continue;   /* 湖と池の岸は開けて見通す */ const f = inForest(x, z), wd = !f && wild(x, z); { const sl = x < -60 && z < 10 && HN(x, z) > 6.5; if (!f && (cop(x, z) < (sl ? .05 : .55) || HN(x, z) > 19 || (HN(x, z) > 14 && R() < .55))) continue; }   /* 12-02 山すそと中腹は木の帯、頂は岩肌 */ if (!f && !wd && R() > .35) continue; if (!f && (x < -46 || Math.abs(z) > 48) && R() < .62) continue;   /* 12-02 r47 広げた陸は木立を間引き、丘・草地・岩場の地面を上から見せる */
     if (!farEnough(x, z, f ? (MOB ? 2.35 : 1.75) : wd ? (MOB ? 3.4 : 2.4) : 6)) continue; put(x, z);
@@ -193,7 +193,17 @@ export async function buildYume(Q) {
   /* ---- 石（x/02 の rockGeo の形＋岩の写真）。古い角ばった石の場所（Q.rocks）にも置き直す */
   {
     const rockM = new THREE.MeshStandardMaterial({ color: 0xb9b8b2, vertexColors: true, map: tex(T02 + "rock_surface.webp", true, 1), normalMap: tex(T02 + "rock_surface_n.webp", false, 1), roughnessMap: tex(T02 + "rock_surface_orm.webp", false, 1), roughness: 1 });
-    const geos = [rockGeo(1.3, 2), rockGeo(4.1, 2), rockGeo(7.7, 2)];
+    const rockG = sd => { /* 12-02 岩を作り直す：多面体の角を消し、大きなうねり・節理の割れ目・小さな凹凸を重ねる（なめらかな法線） */
+      const g = new THREE.IcosahedronGeometry(1, MOB ? 3 : 4), P = g.attributes.position, h = (a, b, c) => { const v = Math.sin(a * 12.9898 + b * 78.233 + c * 37.719 + sd * 4.1) * 43758.5; return v - Math.floor(v); };
+      const n3 = (x, y, z) => { const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), u = x - i, v = y - j, w = z - k, s3 = t => t * t * (3 - 2 * t), a = s3(u), b = s3(v), c = s3(w); let r = 0; for (let dx = 0; dx < 2; dx++) for (let dy = 0; dy < 2; dy++) for (let dz = 0; dz < 2; dz++) r += h(i + dx, j + dy, k + dz) * (dx ? a : 1 - a) * (dy ? b : 1 - b) * (dz ? c : 1 - c); return r; };
+      const ax = new THREE.Vector3(Math.sin(sd), .35, Math.cos(sd * 1.7)).normalize();
+      for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); let k = 1 + (n3(x * 1.3 + sd, y * 1.3, z * 1.3) - .5) * .55 + (n3(x * 3.1, y * 3.1 + sd, z * 3.1) - .5) * .2 + (n3(x * 7, y * 7, z * 7 + sd) - .5) * .06;
+        const pl = x * ax.x + y * ax.y + z * ax.z, cr = Math.abs(Math.sin(pl * 4.2 + sd)); k -= .07 * Math.max(0, .18 - cr) / .18;   /* 節理の割れ目 */
+        let yy = y * k * (.62 + .1 * Math.sin(sd)); if (yy < -.25) yy = -.25 + (yy + .25) * .3;   /* 底は地面になじむよう平たく */
+        P.setXYZ(i, x * k * (1 + .15 * Math.cos(sd)), yy, z * k); }
+      { const C = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) { const y = P.getY(i), v = .82 + .18 * n3(P.getX(i) * 2, y * 2, P.getZ(i) * 2) - (y < -.15 ? .12 : 0); C[i * 3] = v; C[i * 3 + 1] = v * .98; C[i * 3 + 2] = v * .94; } g.setAttribute("color", new THREE.BufferAttribute(C, 3)); }   /* 色のむら・根元は湿って暗く */
+      g.computeVertexNormals(); return g; };
+    const geos = [rockG(1.3), rockG(4.1), rockG(7.7)];
     for (const g of geos) { const p = g.attributes.position, uv = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { uv[i * 2] = (p.getX(i) + p.getZ(i) * .6) * .7; uv[i * 2 + 1] = p.getY(i) * .9 + p.getZ(i) * .4; } g.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); }
     const items = (Q.rocks || []).filter(([x, , z]) => !inLot(x, z, .5));
     for (let i = 0, c = 0; i < 1500 && c < (MOB ? 40 : 70); i++) { const x = -48 + rr(-22, 22), z = -3 + rr(-19, 19); if (!ok(x, z, "bush")) continue; c++; items.push([x, HN(x, z) - .08, z, rr(.18, .6), R() * 3, R() * 3]); }

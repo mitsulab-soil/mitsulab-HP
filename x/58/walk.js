@@ -526,7 +526,8 @@ $("bWalk").addEventListener("click", () => { const id = window.__selSpot; if (id
 window.__walkSpawn = { port: { x: 17, z: -.5, yaw: 2.173 } /* r38：灯台と船着場の方を向く */   /* r31 P2：船室が画面をふさがない */, town: { x: -2, z: 8, yaw: 1.736 } /* r38：家並みと木が映る向き（画で選んだ） */, forest: { x: -39, z: .25, yaw: 1.33 } /* 12-02 r39 UX：森の小道の上（z = -2 + (x+34)/4）に降り、道の先の花の方を向く */ /* r38：森の木が映る所（画で選んだ） */   /* r33：森の入口（fspawn の候補のうち建物・木に埋まらない所） */, hall: { x: -3.2, z: -17.5, yaw: .7 }, beach: { x: -8, z: 33, yaw: 2.45 } };
 /* r37 P2：森と町は、出発の向きを「目の前がいちばん開けた向き」に寄せる（壁の真正面を写さない） */
 function openYaw(x, z, y0) { let best = y0, bd = -1; for (const da of [0, .25, -.25, .5, -.5, .8, -.8, 1.1, -1.1, 1.5, -1.5]) { const y = y0 + da, fx = -Math.sin(y), fz = -Math.cos(y); let d = 0; for (; d < 14; d += .5) { const px = x + fx * d, pz = z + fz * d; if (occupied(px, pz) || (typeof hitCol === "function" && hitCol(px, pz, .3))) break; } const sc = d - Math.abs(da) * 1.2; if (sc > bd) { bd = sc; best = y; } } return best; }
-window.__walkEnter = id => { if (id === "port") setTimeout(() => { W.pitch = .14; }, 50); let sp = window.__walkSpawn[id]; if (false && sp) { try { sp = Object.assign({}, sp, { yaw: openYaw(sp.x, sp.z, sp.yaw) }); } catch (e) { } } if (sp) { if (W.on) { W.x = sp.x; W.z = sp.z; W.yaw = sp.yaw; W._px = undefined; W.keepYaw = true; } else enter(Object.assign({ back: 1 }, sp)); W.armed = true; } };
+window.__walkEnter = id => { if (id === "port") setTimeout(() => { W.pitch = .14; }, 50); let sp = window.__walkSpawn[id]; if (false && sp) { try { sp = Object.assign({}, sp, { yaw: openYaw(sp.x, sp.z, sp.yaw) }); } catch (e) { } } if (sp) { if (W.on) { W.x = sp.x; W.z = sp.z; W.yaw = sp.yaw; W._px = undefined; W.keepYaw = true; } else enter(Object.assign({ back: 1 }, sp)); W.armed = true; setTimeout(hudUpdate, 60); } };
+setInterval(() => { if (W.on) hudUpdate(); }, 2000);   /* 12-02 歩いて景色が変わったら、案内の問いもその場所に合わせる */
 let sayT = 0;
 /* r38：カードが出るとき、目の前 6 m に壁・屋根があれば、いちばん開けた向きへ向き直る（光線で確かめる） */
 function faceOpen() { try { const L = camSolids(); if (!L.length) return; const free = y => { const fx = -Math.sin(y), fz = -Math.cos(y); let m = 9; for (const h of [1.0, 1.7]) { _cr.set(_o2.set(W.x, (W.y || groundY(W.x, W.z)) + h, W.z), _fw.set(fx, 0, fz)); _cr.far = 9; const hit = _cr.intersectObjects(L, false)[0]; if (hit) m = Math.min(m, hit.distance); } const ey = (W.y || groundY(W.x, W.z)) + 1.4; for (let d = .5; d < m; d += .5) if (HN(W.x + fx * d, W.z + fz * d) > ey) { m = d; break; } return m; };   /* r38：斜面・地面が目の前をふさぐ向きも避ける */
@@ -755,8 +756,14 @@ function hudUpdate() {
   /* いる場所に合わせる（r21）：冒険の場所と違う所にいるときは、いまの場所の名と、冒険の場所へ向かう印 */
   if (W.on && right(W.x, W.z) && QS[q].id !== "mem") { { const F = window.FAC || {}; hud.innerHTML = `<b>${F.lab || I2.n}</b>1 階 ${F.f1}・2 階 ${F.f2}・屋上 ${F.roof}`; } return; }   /* r30 P1：幻島にいるのに夢島の章を出さない */
   const zn = W.on && !right(W.x, W.z) ? ZONES.find(z => Math.hypot(W.x - z.x, W.z - z.z) < z.r) : null, ZN = { forest: "森", town: "町", beach: "浜", hall: "三つの館", port: PORT };   /* r32 P2：森・町にいるとき、別の場所の章を見出しにしない */
-  if (zn && QS[q].at !== zn.id && ZN[QS[q].at]) { hud.innerHTML = `<b>${ZN[zn.id]}</b>次：${QS[q].title}<i id="wArr">↑</i>`; return; }   /* 12-02 r39 UX：「序の場所：浜」でなく、次にすること */
-  const all = marks.filter(x => x.q === q).length; hud.innerHTML = (zn && ZN[zn.id] ? (QS[q].at === zn.id ? `<b>${ZN[zn.id]}</b>ここで：` : `<b>${ZN[zn.id]}</b>次：`) : `<b>次</b>`)/* 12-02 r59 着いた場所では「ここで」 */ + `${QS[q].title}${all > 1 ? ` ${n} / ${all}` : ""}<i id="wArr">↑</i>`;
+  if (false && zn && QS[q].at !== zn.id && ZN[QS[q].at]) { hud.innerHTML = `<b>${ZN[zn.id]}</b>次：${QS[q].title}<i id="wArr">↑</i>`; return; }   /* 12-02 r39 UX：「序の場所：浜」でなく、次にすること */
+  const all = marks.filter(x => x.q === q).length; { /* 12-02 案内を場所ごとの問いに：いる場所の景色へ目を向ける一行を先に、次の行き先は小さく */
+    const LK0 = window.__LKC || [-64, -26], dL = Math.hypot(W.x - LK0[0], W.z - LK0[1]), hN = HN(W.x, W.z),
+      zq = zn && { forest: "葉のすき間の光は、どこに落ちている？", town: "水路の音は、どちらから聞こえる？", beach: "波は、何秒ごとに寄せてくる？", hall: "館の壁の向こうに、何の気配がある？", port: "潮のにおいは、風上と風下でちがう？" }[zn.id],
+      dP = Math.hypot(W.x - 12.5, W.z + .5), dC = Math.hypot(W.x + 62, W.z + 2), dV = (W.x < -85 && W.z > -20 && W.z < 10),
+      [pn, pq] = zq ? [ZN[zn.id], zq] : dP < 14 ? ["港", "潮のにおいは、風上と風下でちがう？"] : dC < 22 ? ["岩山", "岩肌の割れ目は、どの向きに走っている？"] : dL < 30 ? ["湖", "水面の揺れは、風の向きを映している？"] : dV ? ["谷", "谷川の音は、上流と下流でちがう？"] : hN > 10 ? ["山", "尾根の向こうの空は、どんな色？"] : ["野", "足もとの草は、どちらへなびいている？"], tq = pq;
+    if (QS[q].at !== (zn && zn.id)) { hud.innerHTML = `<b>${pn}</b>${tq}<br><small style="opacity:.8">次：${QS[q].title}</small><i id="wArr">↑</i>`; return; } }
+  hud.innerHTML = (zn && ZN[zn.id] ? (QS[q].at === zn.id ? `<b>${ZN[zn.id]}</b>ここで：` : `<b>${ZN[zn.id]}</b>次：`) : `<b>次</b>`)/* 12-02 r59 着いた場所では「ここで」 */ + `${QS[q].title}${all > 1 ? ` ${n} / ${all}` : ""}<i id="wArr">↑</i>`;
 }
 const ARR = ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"];
 

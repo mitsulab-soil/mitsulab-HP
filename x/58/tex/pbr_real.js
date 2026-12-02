@@ -6,6 +6,7 @@
    ・霞（空気遠近）を少し青みの明るい色へ、画面の色を写真らしい落ち着きに。
    ・スマホは 512px。 */
 import * as THREE from "three";
+import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 
 const base = new URL("./", import.meta.url).href;
 const L = new THREE.TextureLoader();
@@ -25,7 +26,7 @@ const fbm = (x, y, z) => { let a = 0, f = 1, s = .5; for (let i = 0; i < 5; i++)
 
 /* 箱の向きで貼る UV（法線の大きい軸で投影）。非インデックスの面ごと */
 function boxUV(g, k) {
-  g = g.index ? g.toNonIndexed() : g; g.computeVertexNormals();
+  /* 12-02 岩の面が角ばって見えた＝頂点をまとめてなめらかな法線を求めてから面に分ける */ { const gp = new THREE.BufferGeometry(); gp.setAttribute("position", g.attributes.position.clone()); const mg = mergeVertices(gp, 1e-4); mg.computeVertexNormals(); g = mg.toNonIndexed(); }
   const p = g.attributes.position, n = g.attributes.normal, uv = new Float32Array(p.count * 2);
   for (let i = 0; i < p.count; i += 3) {
     let nx = 0, ny = 0, nz = 0; for (let j = 0; j < 3; j++) { nx += Math.abs(n.getX(i + j)); ny += Math.abs(n.getY(i + j)); nz += Math.abs(n.getZ(i + j)); }
@@ -121,7 +122,7 @@ export async function apply(Q, X) {
     if (o.isMesh && o.userData.road && gA) { const p = o.geometry.attributes.position, uv = new Float32Array(p.count * 2);
       for (let i = 0; i < p.count; i++) { uv[i * 2] = p.getX(i) * .25; uv[i * 2 + 1] = p.getZ(i) * .25; }
       o.geometry.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
-      const m = o.material; m.map = gA; m.color.lerp(new THREE.Color(0xffffff), .55); m.normalMap = rN; m.normalScale = new THREE.Vector2(.5, .5); m.needsUpdate = true; roads++; }
+      const m = o.material; m.map = gA; m.color.setRGB(1.45, 1.38, 1.26);   /* 12-02 林床の小道が黒くつぶれた＝土と落ち葉の色が読める明るさに */ m.normalMap = rN; m.normalScale = new THREE.Vector2(.5, .5); m.needsUpdate = true; roads++; }
     if (o.isMesh && o.name === "plaza" && kA) { const p = o.geometry.attributes.position, uv = o.geometry.attributes.uv;
       for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) * .32, p.getZ(i) * .32); uv.needsUpdate = true;
       o.material = new THREE.MeshStandardMaterial({ color: 0xd8d2c6, map: kA, normalMap: kN, roughnessMap: kR, roughness: 1 }); o.receiveShadow = true; }
