@@ -227,7 +227,7 @@ function loadAoi() {
     v.scene.traverse(o => { o.frustumCulled = false; if (o.isMesh) o.castShadow = true }); v.humanoid.resetNormalizedPose(); v.update(0); v.scene.updateMatrixWorld(true);
     const bx = new THREE.Box3().setFromObject(v.scene), hh = bx.max.y - bx.min.y, sc = hh > .5 ? 1.6 / hh : 1; v.scene.scale.setScalar(sc); v.scene.position.y = -bx.min.y * sc;   /* 実寸：身の丈 約 1.6 m */
     AVroot = new THREE.Group(); AVroot.add(v.scene); S.add(AVroot); W._avr = AVroot;
-    AV = new AoiMotion(v, { root: AVroot, reducedMotion: RM, wind: .3, startCalm: 1, posture: "natural", uprightWeight: .25, faceLight: .5, groundAt: (x, z) => groundY(x, z) });   /* 12-02 r39 本人「足が変な風に伸びる」：sight と同じく足ごとに地面の高さで踏み、腰は低いほうの足に合わせる */
+    window.__aoiReady = 1; AV = new AoiMotion(v, { root: AVroot, reducedMotion: RM, wind: .3, startCalm: 1, posture: "natural", uprightWeight: .25, faceLight: .5, groundAt: (x, z) => groundY(x, z) });   /* 12-02 r39 本人「足が変な風に伸びる」：sight と同じく足ごとに地面の高さで踏み、腰は低いほうの足に合わせる */
     const rx = Math.cos(W.yaw), rz = -Math.sin(W.yaw); AVroot.position.y = groundY(W.x + rx, W.z + rz); AV.place(W.x + rx, W.z + rz, Math.atan2(-Math.sin(W.yaw), -Math.cos(W.yaw)));
     aoi.visible = false;
   })().catch(e => { console.warn("碧の姿を読み込めませんでした", e?.message ?? e); });
@@ -515,7 +515,7 @@ function enter(at) {
   const s = at || { x: -8, z: 31, yaw: 0 };
   asked.clear(); W.x = s.x; W.z = s.z; W.yaw = s.yaw ?? Math.PI; W.keepYaw = s.yaw != null && !!s.back; W.y = HN(W.x, W.z); W.dest = null; W.path = null; W.turnTo = null; W.armed = !at || !at.back;
   cam.near = .2; cam.fov = innerWidth / innerHeight < .8 ? 62 : 50; cam.updateProjectionMatrix();
-  S.fog.near = 25; S.fog.far = MOB ? 92 : 110; W.fogN = W.fogF = undefined;
+  S.fog.near = 60; S.fog.far = MOB ? 260 : 320;/* 12-02 島を広げたので、遠くの山が霧で白い板に見えないよう霧を遠くへ */ W.fogN = W.fogF = undefined;
   requestAnimationFrame(() => setTimeout(loadAoi, 60));
   hudUpdate(); if (at && at.x === window.__walkSpawn.forest.x && at.z === window.__walkSpawn.forest.z) setTimeout(() => aoiSay("森です。道の先の白い花を、ミツバチの目で見てみましょう。下の「視覚」を押すと借りられます。", 7000), 900); if (!at) say(`<h3>森</h3><p>目を覚ます森。行きたい所を押すと歩く。ドラッグで見回す。</p><small>まず、足もとの土の感じを自分の足で。</small>`, 6000);
 }
@@ -786,9 +786,9 @@ W.step = function (dt, t) {
     /* 12-01 本人：近くははっきり、遠くは霧で空気の色に溶かす（足もとから約 25 m は澄ませ、その先で少しずつ霞む）。場所ごとの濃さ：船の上は海の広がりを少し遠くまで、幻島は少し近く */
     /* 12-01 本人「霧は一様にしない」：水ぎわ・海峡は濃く低く溜まる／高台は薄く／森は木の間にうっすら（下の W.fz）／幻島は淡い霞（色は mirror.js）。天気・湿度・朝夕の倍率も mirror.js から */
     W.isB = right(W.x, W.z); const gh = (W.crossing ? 0 : HN(W.x, W.z)) - SEA, lowW = Math.max(0, Math.min(1, (3.2 - gh) / 2.6)), hi = Math.max(0, Math.min(1, (gh - 6) / 6)), mk = window.__mirror ? window.__mirror.fogK : 1;
-    const tn = (W.crossing ? 16 : W.isB ? 22 : 25) * (1 + 1.2 * wOp) * (1 - .45 * lowW) * (1 + .25 * hi) * Math.min(1, .4 + .6 * mk), tf = (W.crossing ? (MOB ? 82 : 96) : W.isB ? (MOB ? 85 : 100) : (MOB ? 92 : 110)) * (1 - .3 * lowW) * (1 + .25 * hi) * mk * (1 + 1.1 * wOp);
+    const tn = (W.crossing ? 16 : W.isB ? 22 : 25) * (1 + 1.2 * wOp) * (1 - .45 * lowW) * (1 + .25 * hi) * Math.min(1, .4 + .6 * mk), tf = (W.crossing ? (MOB ? 82 : 96) : W.isB ? (MOB ? 85 : 100) : (MOB ? 180 : 220)) * (1 - .3 * lowW) * (1 + .25 * hi) * mk * (1 + 1.1 * wOp);
     W.fogN = (W.fogN ?? tn) + (tn - (W.fogN ?? tn)) * k; W.fogF = (W.fogF ?? tf) + (tf - (W.fogF ?? tf)) * k;
-    S.fog.near = W.fogN - (W.fogN - 3) * W.fz; S.fog.far = W.fogF - (W.fogF - (MOB ? 38 : 42)) * W.fz;
+    S.fog.near = W.fogN - (W.fogN - 3) * W.fz; S.fog.far = W.fogF - (W.fogF - (MOB ? 110 : 130)) * W.fz;/* 12-02 島を広げた：森の中でも遠くの山が霧の白い影にならない距離まで */
     const cf = Math.ceil(S.fog.far + 15); if (Math.abs(cam.far - cf) > 4) { cam.far = cf; cam.updateProjectionMatrix(); } }   /* 霧の先は描かない（軽く） */
   if (W.crossing) crossStep(dt);
   else {

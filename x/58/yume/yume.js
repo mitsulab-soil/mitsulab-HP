@@ -77,7 +77,7 @@ export async function buildYume(Q) {
   const placed = [], cell = new Map(), CS = 4;
   const farEnough = (x, z, d) => { for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) for (const p of cell.get((Math.floor(x / CS) + i) + "," + (Math.floor(z / CS) + j)) || []) if (Math.hypot(p[0] - x, p[1] - z) < d) return false; return true; };
   const put = (x, z) => { placed.push([x, z]); const k = Math.floor(x / CS) + "," + Math.floor(z / CS); (cell.get(k) || cell.set(k, []).get(k)).push([x, z]); };
-  const inForest = (x, z) => Math.hypot((x + 48) / 1.2, z + 3) < 13;   /* 12-02 本人「森が大きすぎ」：森を小さく */
+  const inForest = (x, z) => Math.hypot((x + 48) / 1.2, z + 3) < 13 || Math.hypot((x + 150) / 1.3, (z - 50) / 1.6) < 34 + (Math.sin(x * .11) + Math.sin(z * .13)) * 2.5;/* 12-02 本人：森のゾーン（南西の広げた陸にまとまった樹林） */   /* 12-02 本人「森が大きすぎ」：森を小さく */
   const cop = (x, z) => Math.sin(x * .093 + Math.sin(z * .061) * 2.1) + Math.sin(z * .081 + Math.cos(x * .057) * 1.7) * .9 + Math.sin((x + z) * .17) * .35;   /* 森の外は木立をまばらに（草地・丘・山肌を見せる） */
   /* 2026-11-30 夜：sight（x/02/forest.js）の森の込み具合に近づける＝森の中は約 2.6 m（スマホ 3.3 m）おき。奥は霞に消える */
   const TP = TOWN.plan(Q), CO = []; { const W0 = (x, z) => x < Q.sepX(z) + Q.DX / 2; TP.lots = TP.lots.filter(l => W0(l.x, l.z)); TP.trees = TP.trees.filter(([x, z]) => W0(x, z)); }   /* r38 本人：島は夢島一つ（東の家並み・街路樹は作らない） */
@@ -92,8 +92,8 @@ export async function buildYume(Q) {
   for (const c of TB.colliders) CO.push(c); window.__yume.bld = TB.colliders.slice();   /* r38：建物の当たり（印を 6 m 離すのに使う） */
   /* r38 本人：立ち入れない所（道・町・施設のまわりの外）も、前の森と同じ木で森にする。歩ける所（walk.js の REACH と同じ円）は前のまま */
   const RCH = [[-48, -3, 13], [-9, 6, 25], [2, 12, 7], [-4, -19, 12], [-6, 31, 9], [9, 4, 8], [-75, 14, 11], [-62, -2, 2.6], [-107, -3, 9], [-86, -28, 9], [-58, 50, 9], [-50, 66, 7], [-64, 35, 7], [-55, 57, 8]], OPEN = window.__OPEN || [], open_ = (x, z) => OPEN.some(([a, b, r]) => Math.hypot(x - a, z - b) < r), wild = (x, z) => !RCH.some(([a, b, r]) => Math.hypot(x - a, z - b) < r + 2) && (window.__ROADS || []).every(rd => rd.every(p => Math.hypot(p[0] - x, p[1] - z) > 6));
-  for (let i = 0; i < (MOB ? 52000 : 110000); i++) {
-    const fo = R() < .5, x = fo ? -48 + rr(-17, 17) : rr(-126, 18), z = fo ? -3 + rr(-14, 14) : rr(-100, 100);
+  for (let i = 0; i < (MOB ? 56000 : 120000); i++) {
+    const fo = R() < .4, f2 = !fo && R() < .35, x = fo ? -48 + rr(-17, 17) : f2 ? -150 + rr(-45, 45) : rr(-225, 18), z = fo ? -3 + rr(-14, 14) : f2 ? 50 + rr(-60, 60) : rr(-175, 150);
     if (!ok(x, z, "tree") || inLot(x, z, 2) || open_(x, z) || (window.__CRAG && window.__CRAG(x, z) > 2.2) || (Q.LK && (Q.LK(x, z) < 2.1 || Q.LK(x, z, [-71, 3, 3.8, 2.7, .9]) < 1.8))) continue;   /* 湖と池の岸は開けて見通す */ const f = inForest(x, z), wd = !f && wild(x, z); { const sl = x < -60 && z < 10 && HN(x, z) > 6.5; if (!f && (cop(x, z) < (sl ? .05 : .55) || HN(x, z) > 19 || (HN(x, z) > 14 && R() < .55))) continue; }   /* 12-02 山すそと中腹は木の帯、頂は岩肌 */ if (!f && !wd && R() > .35) continue; if (!f && (x < -46 || Math.abs(z) > 48) && R() < .62) continue;   /* 12-02 r47 広げた陸は木立を間引き、丘・草地・岩場の地面を上から見せる */
     if (!farEnough(x, z, f ? (MOB ? 2.35 : 1.75) : wd ? (MOB ? 3.4 : 2.4) : 6)) continue; put(x, z);
   }
