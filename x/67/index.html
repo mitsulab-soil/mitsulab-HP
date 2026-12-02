@@ -74,7 +74,7 @@ function next(){
  setTimeout(function(){if(!on)return;
   if(tell){last=b;$('nm').textContent=b.w;$('nm').classList.add('show');
    $('ln').innerHTML='';$('ln').appendChild(document.createTextNode('いまの声は'+b.w+'。参道のまわりで '+b.n+' 回、観察の報告があります。顔を上げて、同じ声を探してみてください。'));
-   var s=document.createElement('small');s.textContent='（鳴らしたのは、ほかの場所で録った同じ種の声。名前は鳴らした録音の種です＝認識の模式）';$('ln').appendChild(s);
+   var s=document.createElement('small');var pl=(b.c.split('・')[1]||'録音地の記載なし');s.textContent='（鳴らしたのは参道の録音ではなく、ほかの場所で録った同じ種の声＝'+pl+'。名前は鳴らした録音の種です＝認識の模式）';$('ln').appendChild(s);
    try{navigator.vibrate&&navigator.vibrate([30,60,30])}catch(e){}
    chime();
   }else{$('nm').classList.remove('show');$('ln').textContent='（'+b.w+'の声。もう港に預けた鳥なので、知らせずに流しました）'}

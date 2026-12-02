@@ -119,7 +119,7 @@ function draw(){
  if(S.eye==='bird'){
   var id=cx.getImageData(0,0,W,H),a=id.data;
   for(var i=0;i<a.length;i+=4){var R=a[i],G=a[i+1],B=a[i+2],m=(R+G+B)/3;
-   R=m+(R-m)*1.75;G=m+(G-m)*1.85;B=m+(B-m)*1.7;
+   R=m+(R-m)*1.55;G=m+(G-m)*1.62;B=m+(B-m)*1.5;
    var sky=B>R&&B>G&&m>110?(B-Math.max(R,G))*.3:0;
    var leaf=G>R&&G>B?(G-R)*.35:0;
    a[i]=R+sky*.9-leaf*.3;a[i+1]=G+leaf*.5-sky*.2;a[i+2]=B+sky*.6+leaf*.25}
@@ -152,7 +152,7 @@ $('yPrev').onclick=function(){setYr(-1)};$('yNext').onclick=function(){setYr(1)}
 var mc=document.createElement('canvas').getContext('2d');function MC(s,f){mc.font='600 '+f+'px "Hiragino Mincho ProN",serif';return mc.measureText(s).width}
 function eq(){
  var b=bird(),sk=sekkiNow()[0],M=[];
- if(S.rec)M.push('観察の報告 '+b.n+' 回');if(S.sekki&&sk)M.push(sk[0]);if(S.art)M.push('昔の絵');if(S.old)M.push('1930年の氷川公園');
+ if(S.rec)M.push(b.w+'の観察 '+b.n+' 回');if(S.sekki&&sk)M.push(sk[0]);if(S.art)M.push('昔の絵');if(S.old)M.push('1930年の氷川公園');
  $('eqP').innerHTML='p<sub>i</sub>＝<i></i>';$('eqP').querySelector('i').textContent=S.eye==='bird'?b.w+'の目（模式）':'人の目';
  $('eqM').innerHTML='m<sub>i</sub>＝<i></i>';$('eqM').querySelector('i').textContent=M.join('・')||'なし';
  $('eqE').innerHTML='e<sub>i</sub>＝<i></i>';$('eqE').querySelector('i').textContent='氷川参道のまわり・'+(S.yr?S.yr+'年の記録':'2004〜2025年の記録');
