@@ -543,11 +543,11 @@ function veils(){PL.forEach(p=>{if(p.veil)p.veil.material.opacity=0})}/* r38：�
 
 
 /* ---- カメラ（指で回す・寄る） */
-const C0={tx:-92,tz:-6,az:1.5708,el:.66};if(EMB){C0.tx=-62;C0.tz=innerWidth/innerHeight<.8?-6:-15;if(innerWidth/innerHeight<.8)C0.el=.42}/* 12-03 本人：HP の地図では町に少し寄せる */;/* 12-02 本人：初めの画角＝港・灯台・桟橋を手前に、斜め上 約 38° から島全体をまん中に（横幅の約 8 割）。ゆっくり回るのはやめた *//* r38 本人：一つの島をまん中に */let tgt=new THREE.Vector3(C0.tx,2,C0.tz),az=C0.az,el=C0.el,dist=150,want=null;
-function fitDist(){const a=innerWidth/innerHeight,nar=a<.8,hw=EMB?(nar?156:150):nar?150:160,f=Math.tan(THREE.MathUtils.degToRad(cam.fov/2));return Math.max(hw/(f*a),(nar?RZ+12:RZ-4)*(EMB?(nar?.8:.72):1.1)/f)*(nar?.92:.95)}
+const C0={tx:-92,tz:-6,az:1.5708,el:.66};if(EMB){C0.tx=-62;C0.tz=innerWidth/innerHeight<.8?-22:-21;if(innerWidth/innerHeight<.8)C0.el=.42}/* 12-03 本人：HP の地図では町に少し寄せる */;/* 12-02 本人：初めの画角＝港・灯台・桟橋を手前に、斜め上 約 38° から島全体をまん中に（横幅の約 8 割）。ゆっくり回るのはやめた *//* r38 本人：一つの島をまん中に */let tgt=new THREE.Vector3(C0.tx,2,C0.tz),az=C0.az,el=C0.el,dist=150,want=null;
+function fitDist(){const a=innerWidth/innerHeight,nar=a<.8,hw=EMB?(nar?156:150):nar?150:160,f=Math.tan(THREE.MathUtils.degToRad(cam.fov/2));return Math.max(hw/(f*a),(nar?RZ+12:RZ-4)*(EMB?(nar?.8:.7):1.1)/f)*(nar?.92:.95)}
 let dMin=30,dMax=260;
 function setCam(){cam.position.set(tgt.x+dist*Math.sin(az)*Math.cos(el),tgt.y+dist*Math.sin(el),tgt.z+dist*Math.cos(az)*Math.cos(el));cam.lookAt(tgt)}
-function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);$("c").style.width=w+"px";$("c").style.height=h+"px";cam.aspect=w/h;cam.fov=narrow()?44:30;cam.updateProjectionMatrix();if(narrow()&&!sel&&!resize.done){el=1.14;tgt.x-=4}/* r40：スマホは島を縦長のまま大きく映す */resize.done=1;dMax=fitDist()*1.25;if(!want&&!sel)dist=fitDist();}
+function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);$("c").style.width=w+"px";$("c").style.height=h+"px";cam.aspect=w/h;cam.fov=narrow()?44:30;cam.updateProjectionMatrix();if(narrow()&&!sel&&!resize.done){el=EMB?.62:1.14;tgt.x-=4}/* 12-03 HP の地図はスマホも南から斜めに *//* r40：スマホは島を縦長のまま大きく映す */resize.done=1;dMax=fitDist()*1.25;if(!want&&!sel)dist=fitDist();}
 function flyTo(p){const d=p?Math.max(dMin,(narrow()?120:92)+p.r*1.2):fitDist();const rt=new THREE.Vector3(Math.cos(az),0,-Math.sin(az)),fw=new THREE.Vector3(-Math.sin(az),0,-Math.cos(az));want={t:p?new THREE.Vector3(p.x,p.far?6:H(p.x,p.z),p.z).addScaledVector(narrow()?fw:rt,narrow()?7:9):new THREE.Vector3(C0.tx,2,C0.tz),d,t0:performance.now(),f:{t:tgt.clone(),d:dist}}}
 const V=$("v");let pts=new Map(),dn=null,pinch=null;
 V.addEventListener("pointerdown",e=>{if(e.target.closest(".pin,.bld")||window.__pon)return;V.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===1)dn={x:e.clientX,y:e.clientY,az,el,mv:0,t:performance.now()};else{const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),dist};dn&&(dn.mv=99)}V.classList.add("drag")});
