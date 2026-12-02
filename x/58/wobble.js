@@ -42,7 +42,7 @@ function bend(o) {
   return bendGeo(g, sc, bb, span);
 }
 function bendGeo(g, sc, bb, span) { const pa = g.attributes.position, n = pa.count; if (!g.attributes.normal) g.computeVertexNormals();
-  const amp = Math.min(.025, .006 + span * .004), f = 1.3;   /* 揺らぎの幅（m）。大きい物ほど少しだけ大きく、2.5 cm まで */
+  const amp = Math.min(.05, .008 + span * .006), f = .9;   /* r52 建物の角が直線に見えたので 5 cm まで（古い木造の柱・軒のたわみ程度） */   /* 揺らぎの幅（m）。大きい物ほど少しだけ大きく、2.5 cm まで */
   for (let i = 0; i < n; i++) {
     v.fromBufferAttribute(pa, i); const x = v.x * sc.x, y = v.y * sc.y, z = v.z * sc.z;
     const dx = noise(x * f, y * f + 3.1, z * f) * amp, dy = noise(x * f + 7.7, y * f, z * f) * amp * .5, dz = noise(x * f, y * f + 11.3, z * f + 5.2) * amp;
