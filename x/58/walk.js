@@ -1,6 +1,6 @@
 /* walk.js ── Qualia/world の島の中を歩く（2026-11-30 本人）
    ・地図と同じ 3D の島に降り、目の高さで歩く（押した所へ歩く／ドラッグで見回す／PC は W A S D・矢印も）。
-   ・場所に着くと、その道具がひらく（はじまりの森と町では、感覚の道具 P と切り分け直す道具 M のどちらも選べる）。
+   ・場所に着くと、その道具がひらく（森と町では、感覚の道具 P と切り分け直す道具 M のどちらも選べる）。
    ・島は一つ（夢島）。記録の地区（碧の故郷）へは陸続きの道を歩いて行く。Qualia Port は、ほかの環世界へ渡る入口＝船に乗ると沖へ出て、生き物の見え方に切りかわる（2026-12-01 本人）。
    ・冒険：森で見えない色を三つ → 町で物語を三つ → 館で目を借りる → 港から出航 → 記録の地区で町の記憶を三つ → 実際の町で確かめる。
      進み具合はこの端末の中（localStorage）だけ。個人の情報は取らない。区切りごとに、画面から目を上げる問いを一つ置く。
@@ -47,7 +47,7 @@ setTimeout(() => {
   const L = new THREE.TextureLoader(), base = new URL("tex/", import.meta.url).href;
   const detail = (img, k) => { const c = document.createElement("canvas"), n = 256; c.width = c.height = n; const x = c.getContext("2d"); x.drawImage(img, 0, 0, n, n); const d = x.getImageData(0, 0, n, n), a = d.data; let m = 0; for (let i = 0; i < a.length; i += 4) m += a[i] * .3 + a[i + 1] * .59 + a[i + 2] * .11; m /= a.length / 4; for (let i = 0; i < a.length; i += 4) { const l = a[i] * .3 + a[i + 1] * .59 + a[i + 2] * .11, v = Math.max(0, Math.min(255, 255 * (1 + (l / m - 1) * k) * .94)); a[i] = a[i + 1] = a[i + 2] = v; } x.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
   const use = (f, k, mats, rep) => L.load(base + f, tx => { const t = detail(tx.image, k); t.repeat.set(rep[0], rep[1]); mats.filter(Boolean).forEach(m => { m.map = t; m.needsUpdate = true; }); });
-  use("forest_ground_04.webp", .55, [TERR.material], [90, 72]);
+  L.load(base + "forest_ground_04.webp", tx => { const t = detail(tx.image, .55); t.repeat.set(90, 72); TERR.userData.dm = t; TERR.material.map = t; TERR.material.needsUpdate = true; });   /* 12-02 地面のきめは、地面の材質が入れかわっても必ず付ける（順番しだいで付かず、白っぽく見えることがあった） */
   if (Q.MAT) { use("bark_willow_02.webp", .7, [Q.MAT.trunk, Q.MAT.wood], [1, 2]); use("rock_face_03.webp", .6, [Q.MAT.stone, Q.MAT.stoneD], [1, 1]); }
 }, 400);
 
@@ -186,7 +186,7 @@ const me = new THREE.Group();
   const hair = new THREE.Mesh(new THREE.SphereGeometry(.22, 16, 12, 0, Math.PI * 2, 0, Math.PI * .62), new THREE.MeshStandardMaterial({ color: 0x1f6f73, roughness: .6 })); hair.position.y = 1.47; hair.rotation.x = .25; me.add(hair);
   me.traverse(o => { if (o.isMesh) o.castShadow = true }); me.visible = false; S.add(me); }
 /* ---- 目の高さで歩く場所（森と町） */
-const ZONES = [{ id: "forest", x: -34, z: -2, r: 15 }, { id: "town", x: -6, z: 6, r: 13.5 }, { id: "hall", x: -3.2, z: -21, r: 7 }];
+const ZONES = [{ id: "forest", x: -48, z: -3, r: 11 }, { id: "town", x: -7, z: 6, r: 21 }, { id: "hall", x: -3.2, z: -21, r: 7 }];
 
 /* ---- 碧はいつも隣を歩く（言葉は画面の下に小さな字幕で） */
 const aoi = me.clone(true); aoi.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); } }); aoi.scale.setScalar(.96); aoi.visible = false; S.add(aoi);
@@ -262,10 +262,10 @@ function stepAoi(dt, t, fx, fz) {
     aoi.position.y = groundY(aoi.position.x, aoi.position.z) + (W.dest && !RM ? Math.abs(Math.sin(t * 7 + 1)) * .05 : 0); aoi.rotation.y = W.yaw;
   }
   askStep();
-  { const zn = ZONES.find(z => Math.hypot(W.x - z.x, W.z - z.z) < z.r), k = right(W.x, W.z) ? "R" : zn ? zn.id : ""; if (k !== W._zone) { const was = W._zone; W._zone = k; hudUpdate(); if (was !== undefined && k) { const F = window.FAC || {}, nm = k === "R" ? F.lab : { forest: "はじまりの森", town: "はじまりの町", hall: "三つの館" }[k]; if (nm) aoiSay(`${nm}に着きました。`, 3500); } }   /* 12-01 本人：碧は水先案内＝着いたら一言迎える */ }
+  { const zn = ZONES.find(z => Math.hypot(W.x - z.x, W.z - z.z) < z.r), k = right(W.x, W.z) ? "R" : zn ? zn.id : ""; if (k !== W._zone) { const was = W._zone; W._zone = k; hudUpdate(); if (was !== undefined && k) { const F = window.FAC || {}, nm = k === "R" ? F.lab : { forest: "森", town: "町", hall: "三つの館" }[k]; if (nm) aoiSay(`${nm}に着きました。`, 3500); } }   /* 12-01 本人：碧は水先案内＝着いたら一言迎える */ }
 }
 
-/* ---- 道具はいつも手元に（画面の下の帯。選ぶとその場で働く。はじまりの森の道具と同じ部品を読む） */
+/* ---- 道具はいつも手元に（画面の下の帯。選ぶとその場で働く。森の道具と同じ部品を読む） */
 /* 帯の並び：PC は一列（なし・感覚・意味づけ・記録）。スマホは二段（上＝感覚の四つ、下＝なし・意味づけ・記録）で、隠れた横スクロールを作らない */
 const TOOLS = [["a", [["none", "なし"]]], ["p", [["#", "視覚"], ["sight-bee", "ミツバチ"], ["sight-papilio", "アゲハ"], ["#", "聴覚"], ["hear-bat", "コウモリ"], ["#", "磁力覚"], ["magnet-field", "地磁気"], ["#", "時間感覚"], ["time-fly", "ハエ"], ["time-turtle", "オサガメ"]]], ["m", [["#", "意味付け"], ["m-frame", "切り分け直す"]]]];   /* 12-01 本人：Qualia/scan は非公開（帯から外す） */
 const strip = Object.assign(document.createElement("nav"), { id: "wTools" }); strip.setAttribute("aria-label", "道具");
@@ -517,13 +517,13 @@ function enter(at) {
   cam.near = .2; cam.fov = innerWidth / innerHeight < .8 ? 62 : 50; cam.updateProjectionMatrix();
   S.fog.near = 25; S.fog.far = MOB ? 92 : 110; W.fogN = W.fogF = undefined;
   requestAnimationFrame(() => setTimeout(loadAoi, 60));
-  hudUpdate(); if (at && at.x === window.__walkSpawn.forest.x && at.z === window.__walkSpawn.forest.z) setTimeout(() => aoiSay("はじまりの森です。道の先の白い花を、ミツバチの目で見てみましょう。下の「視覚」を押すと借りられます。", 7000), 900); if (!at) say(`<h3>はじまりの森</h3><p>目を覚ます森。行きたい所を押すと歩く。ドラッグで見回す。</p><small>まず、足もとの土の感じを自分の足で。</small>`, 6000);
+  hudUpdate(); if (at && at.x === window.__walkSpawn.forest.x && at.z === window.__walkSpawn.forest.z) setTimeout(() => aoiSay("森です。道の先の白い花を、ミツバチの目で見てみましょう。下の「視覚」を押すと借りられます。", 7000), 900); if (!at) say(`<h3>森</h3><p>目を覚ます森。行きたい所を押すと歩く。ドラッグで見回す。</p><small>まず、足もとの土の感じを自分の足で。</small>`, 6000);
 }
 function leave() { if (toolNow !== "none") useTool("none"); REC.f = 0; recStep(0); W.on = false; showMapAoi(true); if (AVroot) AVroot.visible = false; aoi.visible = false; document.body.classList.remove("walk"); ["bWalk", "bHome"].forEach(i => { const e = $(i); if (e) e.style.removeProperty("display") }); me.visible = false; cam.near = near0; cam.far = far0; cam.fov = fov0; cam.updateProjectionMatrix(); S.fog.near = fog0[0]; S.fog.far = fog0[1]; card.classList.remove("on"); tags.textContent = ""; try { sessionStorage.removeItem("qw-walk") } catch (e) { } dispatchEvent(new Event("resize")); }
 exitB.onclick = leave;
 $("bWalk").addEventListener("click", () => { const id = window.__selSpot; if (id && window.__walkSpawn && window.__walkSpawn[id]) window.__walkEnter(id); else enter(); }); /* r21：選んでいる場所から歩きはじめる */
 /* 地図の場所から歩きはじめる所と向き（2026-11-30 r20：着いたとき、町なら家並みと通りが目に入るように） */
-window.__walkSpawn = { port: { x: 17, z: -.5, yaw: 2.173 } /* r38：灯台と船着場の方を向く */   /* r31 P2：船室が画面をふさがない */, town: { x: -2, z: 8, yaw: 1.736 } /* r38：家並みと木が映る向き（画で選んだ） */, forest: { x: -25, z: .25, yaw: 1.33 } /* 12-02 r39 UX：森の小道の上（z = -2 + (x+34)/4）に降り、道の先の花の方を向く */ /* r38：森の木が映る所（画で選んだ） */   /* r33：森の入口（fspawn の候補のうち建物・木に埋まらない所） */, hall: { x: -3.2, z: -17.5, yaw: .7 }, beach: { x: -8, z: 33, yaw: 2.45 } };
+window.__walkSpawn = { port: { x: 17, z: -.5, yaw: 2.173 } /* r38：灯台と船着場の方を向く */   /* r31 P2：船室が画面をふさがない */, town: { x: -2, z: 8, yaw: 1.736 } /* r38：家並みと木が映る向き（画で選んだ） */, forest: { x: -39, z: .25, yaw: 1.33 } /* 12-02 r39 UX：森の小道の上（z = -2 + (x+34)/4）に降り、道の先の花の方を向く */ /* r38：森の木が映る所（画で選んだ） */   /* r33：森の入口（fspawn の候補のうち建物・木に埋まらない所） */, hall: { x: -3.2, z: -17.5, yaw: .7 }, beach: { x: -8, z: 33, yaw: 2.45 } };
 /* r37 P2：森と町は、出発の向きを「目の前がいちばん開けた向き」に寄せる（壁の真正面を写さない） */
 function openYaw(x, z, y0) { let best = y0, bd = -1; for (const da of [0, .25, -.25, .5, -.5, .8, -.8, 1.1, -1.1, 1.5, -1.5]) { const y = y0 + da, fx = -Math.sin(y), fz = -Math.cos(y); let d = 0; for (; d < 14; d += .5) { const px = x + fx * d, pz = z + fz * d; if (occupied(px, pz) || (typeof hitCol === "function" && hitCol(px, pz, .3))) break; } const sc = d - Math.abs(da) * 1.2; if (sc > bd) { bd = sc; best = y; } } return best; }
 window.__walkEnter = id => { if (id === "port") setTimeout(() => { W.pitch = .14; }, 50); let sp = window.__walkSpawn[id]; if (false && sp) { try { sp = Object.assign({}, sp, { yaw: openYaw(sp.x, sp.z, sp.yaw) }); } catch (e) { } } if (sp) { if (W.on) { W.x = sp.x; W.z = sp.z; W.yaw = sp.yaw; W._px = undefined; W.keepYaw = true; } else enter(Object.assign({ back: 1 }, sp)); W.armed = true; } };
@@ -553,7 +553,7 @@ function tapGo(cx, cy) {
 }
 const ring = new THREE.Mesh(new THREE.RingGeometry(.35, .45, 32), new THREE.MeshBasicMaterial({ color: 0x3c3a34, transparent: true, opacity: .55, depthWrite: false })); /* r38：行き先の輪は光らせない（地面に落ちた影の色） */ ring.rotation.x = -Math.PI / 2; ring.visible = false; S.add(ring); let ringT = 0;
 /* r38 本人：島の土地を全部は使わない＝歩けるのは道・町・施設のまわりと浜・港だけ。ほかは森・崖・岩場・湿地として遠くに見える */
-const REACH_C = [[-34, -2, 16], [-6, 6, 17], [2, 12, 7], [-4, -19, 12], [-6, 31, 9], [9, 4, 8], [-70, 8, 13], [-107, -3, 9], [-86, -28, 9], [-58, 50, 9], [-50, 66, 7], [-64, 35, 7], [-55, 57, 8]];   /* 12-02 広げた陸：草原・西の浜・北西の丘・南の草地・河口 */
+const REACH_C = [[-48, -3, 13], [-9, 6, 25], [2, 12, 7], [-4, -19, 12], [-6, 31, 9], [9, 4, 8], [-75, 14, 11], [-62, -2, 2.6], [-107, -3, 9], [-86, -28, 9], [-58, 50, 9], [-50, 66, 7], [-64, 35, 7], [-55, 57, 8]];   /* 12-02 広げた陸：草原・西の浜・北西の丘・南の草地・河口 */
 const segDst = (x, z, a, b, c, d) => { const vx = c - a, vz = d - b, t = Math.max(0, Math.min(1, ((x - a) * vx + (z - b) * vz) / (vx * vx + vz * vz || 1))); return Math.hypot(x - a - vx * t, z - b - vz * t); };
 const REACH_S = () => { const L = [[-6, 28, -6, 14], [-1, 4, pierA.x, pierA.z], [6, 6, 9, 5], [0, -12, 9, 3], [-3, -10, -2, 0]]; (window.__ROADS || []).forEach(r => { for (let i = 0; i + 1 < r.length; i++) L.push([r[i][0], r[i][1], r[i + 1][0], r[i + 1][1]]); }); return L; };
 let _rs = null; const inReach = (x, z) => REACH_C.some(([a, b, r]) => Math.hypot(x - a, z - b) < r) || (_rs || (_rs = REACH_S())).some(l => segDst(x, z, ...l) < 3.4);
@@ -754,7 +754,7 @@ function hudUpdate() {
   const n = marks.filter(x => x.q === q && qs.f[x.q + "_" + x.i]).length;
   /* いる場所に合わせる（r21）：冒険の場所と違う所にいるときは、いまの場所の名と、冒険の場所へ向かう印 */
   if (W.on && right(W.x, W.z) && QS[q].id !== "mem") { { const F = window.FAC || {}; hud.innerHTML = `<b>${F.lab || I2.n}</b>1 階 ${F.f1}・2 階 ${F.f2}・屋上 ${F.roof}`; } return; }   /* r30 P1：幻島にいるのに夢島の章を出さない */
-  const zn = W.on && !right(W.x, W.z) ? ZONES.find(z => Math.hypot(W.x - z.x, W.z - z.z) < z.r) : null, ZN = { forest: "はじまりの森", town: "はじまりの町", beach: "浜", hall: "三つの館", port: PORT };   /* r32 P2：森・町にいるとき、別の場所の章を見出しにしない */
+  const zn = W.on && !right(W.x, W.z) ? ZONES.find(z => Math.hypot(W.x - z.x, W.z - z.z) < z.r) : null, ZN = { forest: "森", town: "町", beach: "浜", hall: "三つの館", port: PORT };   /* r32 P2：森・町にいるとき、別の場所の章を見出しにしない */
   if (zn && QS[q].at !== zn.id && ZN[QS[q].at]) { hud.innerHTML = `<b>${ZN[zn.id]}</b>次：${QS[q].title}<i id="wArr">↑</i>`; return; }   /* 12-02 r39 UX：「序の場所：浜」でなく、次にすること */
   const all = marks.filter(x => x.q === q).length; hud.innerHTML = (zn && ZN[zn.id] ? `<b>${ZN[zn.id]}</b>次：` : `<b>次</b>`) + `${QS[q].title}${all > 1 ? ` ${n} / ${all}` : ""}<i id="wArr">↑</i>`;
 }
@@ -781,12 +781,12 @@ W.step = function (dt, t) {
   if (W.on && !window.__qhudL) { window.__qhudL = 1; import("./qhud.js?v=3").then(m => { m.default.init(); let off = true; try { off = localStorage.getItem("qhudOn2") !== "1" } catch (e) {} /* r30：座標と方位は「計器」をオンにしたときだけ */ m.default.show(!off); const bg = document.getElementById("bag"); if (bg) { const k = document.createElement("button"); k.type = "button"; k.className = "qg-u"; k.style.cssText = "display:block;margin:14px 0 0;background:none;border:0;border-bottom:1px solid currentColor;color:inherit;font:inherit;cursor:pointer"; const lb = () => k.textContent = off ? "計器（座標・方位）：オフ" : "計器（座標・方位）：オン"; lb(); k.onclick = () => { off = !off; m.default.show(!off); lb(); try { localStorage.setItem("qhudOn2", off ? "0" : "1") } catch (e) {} }; bg.appendChild(k); } }); }
   if (window.QHUD) { window.QHUD.dim(!W.on || W.crossing || document.body.classList.contains("map")); if (W.on) { const fx = -Math.sin(W.yaw), fz = -Math.cos(W.yaw); window.QHUD.set({ heading: Math.atan2(fx, -fz) * 180 / Math.PI, x: W.x, z: W.z, eye: EYE }); } }
   { /* 2026-11-30 森の中は sight のように霞が近い（奥の木が重なって淡く消える）。森から出るとなめらかに戻る */
-    const inF = Math.max(0, Math.min(1, (-12 - W.x) / 8)) * Math.max(0, Math.min(1, (26 - Math.abs(W.z + 2)) / 8)), k = Math.min(1, dt * 1.5);
+    const inF = Math.max(0, Math.min(1, (16 - Math.hypot((W.x + 48) / 1.2, W.z + 3)) / 7)), k = Math.min(1, dt * 1.5), wOp = Math.max(0, Math.min(1, (-36 - W.x) / 14)) * (1 - inF);   /* 12-02 森を小さくした：森の霞は森の中だけ。西の山・湖・谷は遠くまで見通す */
     W.fz = (W.fz || 0) + (inF - (W.fz || 0)) * k;
     /* 12-01 本人：近くははっきり、遠くは霧で空気の色に溶かす（足もとから約 25 m は澄ませ、その先で少しずつ霞む）。場所ごとの濃さ：船の上は海の広がりを少し遠くまで、幻島は少し近く */
     /* 12-01 本人「霧は一様にしない」：水ぎわ・海峡は濃く低く溜まる／高台は薄く／森は木の間にうっすら（下の W.fz）／幻島は淡い霞（色は mirror.js）。天気・湿度・朝夕の倍率も mirror.js から */
     W.isB = right(W.x, W.z); const gh = (W.crossing ? 0 : HN(W.x, W.z)) - SEA, lowW = Math.max(0, Math.min(1, (3.2 - gh) / 2.6)), hi = Math.max(0, Math.min(1, (gh - 6) / 6)), mk = window.__mirror ? window.__mirror.fogK : 1;
-    const tn = (W.crossing ? 16 : W.isB ? 22 : 25) * (1 - .45 * lowW) * (1 + .25 * hi) * Math.min(1, .4 + .6 * mk), tf = (W.crossing ? (MOB ? 82 : 96) : W.isB ? (MOB ? 85 : 100) : (MOB ? 92 : 110)) * (1 - .3 * lowW) * (1 + .25 * hi) * mk;
+    const tn = (W.crossing ? 16 : W.isB ? 22 : 25) * (1 + 1.2 * wOp) * (1 - .45 * lowW) * (1 + .25 * hi) * Math.min(1, .4 + .6 * mk), tf = (W.crossing ? (MOB ? 82 : 96) : W.isB ? (MOB ? 85 : 100) : (MOB ? 92 : 110)) * (1 - .3 * lowW) * (1 + .25 * hi) * mk * (1 + 1.1 * wOp);
     W.fogN = (W.fogN ?? tn) + (tn - (W.fogN ?? tn)) * k; W.fogF = (W.fogF ?? tf) + (tf - (W.fogF ?? tf)) * k;
     S.fog.near = W.fogN - (W.fogN - 3) * W.fz; S.fog.far = W.fogF - (W.fogF - (MOB ? 38 : 42)) * W.fz;
     const cf = Math.ceil(S.fog.far + 15); if (Math.abs(cam.far - cf) > 4) { cam.far = cf; cam.updateProjectionMatrix(); } }   /* 霧の先は描かない（軽く） */

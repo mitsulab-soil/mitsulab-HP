@@ -1,6 +1,6 @@
 /* mirror.js ── いまの時刻と空を島に映す（2026-12-01 本人「ミラーワールド」）
    ・時刻：端末の現地時刻。太陽の高さと向きは、緯度と経度から計算する（近似式）。空の明るさ・光の色・夜を変える。
-   ・気象：Open-Meteo（無料・鍵なし・CC BY 4.0）の「いま」の値。届かなければ、季節と時刻からの模式（「模式」と示す）。
+   ・気象：気象庁の府県予報（兵庫県・淡路島の南部）。出典：気象庁ホームページ。届かなければ、季節と時刻からの模式（「模式」と出す）
    ・場所：端末が位置を許したときだけ使う。保存も送信もしない。気象の問い合わせは小数第 1 位（約 10 km）に丸めた座標だけ。
      許しがなければ大宮（氷川参道のあたり）。画面には「いまの○○の空」とだけ出す。
    ・雨は細い線、雪は小さな粒（光らせない）。歩いているときだけ、目のまわりに少しだけ降らせる。
@@ -10,7 +10,7 @@ const Q = window.__qw, { S, R, cam, MOB, RM } = Q;
 const P = new URLSearchParams(location.search);
 let sun = null, hemi = null; S.traverse(o => { if (o.isDirectionalLight && !sun) sun = o; if (o.isHemisphereLight && !hemi) hemi = o; });
 const B = { sunI: sun ? sun.intensity : 2.4, hemiI: hemi ? hemi.intensity : 1, hemiC: hemi ? hemi.color.clone() : new THREE.Color(1, 1, 1), exp: R.toneMappingExposure, bgk: null, envI: null, fog: S.fog ? S.fog.color.clone() : new THREE.Color(.7, .76, .8) };
-const M = window.__mirror = { fogK: 1, fogC: S.fog ? S.fog.color.clone() : null, alt: 45, wx: "clear", hum: 60, temp: null, wind: 2, src: "模式", place: "タヒチ" };
+const M = window.__mirror = { fogK: 1, fogC: S.fog ? S.fog.color.clone() : null, alt: 45, wx: "clear", hum: 60, temp: null, wind: 2, src: "模式", place: "淡路島" };
 let lat = 35.92, lon = 139.63;
 
 /* ---- 時刻と太陽 */
@@ -37,14 +37,16 @@ function model() {   /* 届かないときの模式：季節と時刻から（�
 async function fetchWx() {
   if (P.get("wx")) { M.wx = P.get("wx"); M.hum = M.wx === "fog" ? 97 : M.wx === "rain" ? 90 : 60; M.src = "確かめ用"; label(); return; }
   try {
-    /* 12-01 本人：タヒチの「端末と同じ時計の時刻」の値。タヒチでその時刻がまだなら、いちばん近い過去の日の同じ時刻 */
-    const u = `https://api.open-meteo.com/v1/forecast?latitude=-17.54&longitude=-149.57&hourly=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,cloud_cover&past_days=1&forecast_days=1&timezone=Pacific%2FTahiti`;
+    /* 12-02 本人：天気は淡路島（国生みの島）。気象庁の府県予報（兵庫県・南部＝洲本ほか）の「今日」を写す。位置は取らない。出典：気象庁ホームページ */
+    const u = "https://www.jma.go.jp/bosai/forecast/data/forecast/280000.json";
     const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 6000);
     const r = await fetch(u, { signal: ac.signal, credentials: "omit", referrerPolicy: "no-referrer" }); clearTimeout(tm);
-    const j = await r.json(), h = j && j.hourly; if (!h || !h.time) throw 0;
-    const tNow = new Date(Date.now() + (j.utc_offset_seconds || -36000) * 1000).toISOString().slice(0, 13), H = String(now().getHours()).padStart(2, "0");
-    let k = -1; h.time.forEach((t, i) => { if (t.slice(11, 13) === H && t.slice(0, 13) <= tNow && (k < 0 || t > h.time[k])) k = i; }); if (k < 0) throw 0;
-    M.wx = fromCode(h.weather_code[k]); M.hum = h.relative_humidity_2m[k]; M.temp = h.temperature_2m[k]; M.wind = h.wind_speed_10m[k] / 3.6; M.cloud = h.cloud_cover[k]; M.src = "Open-Meteo";
+    const j = await r.json(), ts = j && j[0] && j[0].timeSeries; if (!ts) throw 0;
+    const ar = ts[0].areas.find(a => a.area && a.area.code === "280010") || ts[0].areas[0], c = +String(ar.weatherCodes[0])[0], wd = String((ar.winds || [""])[0]);
+    M.wx = c === 1 ? "clear" : c === 2 ? "cloud" : c === 3 ? "rain" : c === 4 ? "snow" : "clear";
+    M.hum = M.wx === "rain" ? 88 : M.wx === "snow" ? 85 : M.wx === "cloud" ? 70 : 58; M.wind = /強く/.test(wd) ? (/やや/.test(wd) ? 6 : 9) : 3; M.cloud = M.wx === "clear" ? 15 : 75;
+    let t = null; for (const s2 of ts) for (const a of s2.areas || []) if (a.area && a.area.code === "63571" && a.temps) for (const v of a.temps) if (t == null && v !== "") t = +v; M.temp = Number.isFinite(t) ? t : null;
+    M.src = "気象庁";
   } catch (e) { model(); }
   label();
 }
@@ -54,10 +56,10 @@ const el = document.createElement("div"); el.id = "wxl";
 const st = document.createElement("style");
 st.textContent = `@media (max-width:767px){#wxl{max-width:calc(100vw - 150px)!important;font-size:10.5px!important;line-height:1.35!important}#wxl small{display:none!important}#wxl{white-space:nowrap}body.walk #wHud{top:calc(env(safe-area-inset-top,0px) + 66px)!important}body.walk #wSub{top:calc(env(safe-area-inset-top,0px) + 92px)!important}}#wxl{position:fixed;left:16px;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:30;display:none;max-width:44vw;color:#efe9dc;font:500 12px/1.5 "Shippori Mincho",serif;letter-spacing:.06em;text-shadow:0 0 2px #000,0 1px 3px rgba(0,0,0,.9),0 0 10px rgba(0,8,12,.8);pointer-events:none}#wxl small{display:block;font-size:10px;opacity:.8}body.walk #wxl{display:block}@media (max-width:767px){#wxl{top:calc(env(safe-area-inset-top,0px) + 16px);font-size:11px;max-width:52vw}}`;
 document.head.appendChild(st); document.body.appendChild(el);
-function label() { if (M.src === "Open-Meteo" && M._note === undefined && el.offsetParent) { M._note = 1; setTimeout(() => { M._note = 0; label(); }, 12000); }   /* r37 本人：一度だけ添える */
+function label() { if (M.src === "気象庁" && M._note === undefined && el.offsetParent) { M._note = 1; setTimeout(() => { M._note = 0; label(); }, 12000); }   /* r37 本人：一度だけ添える */
   const t = M.temp != null ? ` ${Math.round(M.temp)}℃` : "", hour = now().getHours(), when = M.alt < -6 ? "夜" : M.alt < 8 ? (hour < 12 ? "朝" : "夕方") : "";
-  if (innerWidth < 768) { el.textContent = `${M.src === "Open-Meteo" ? M.place : "島"} ${when ? when + "・" : ""}${NAME[M.wx] || ""}${t}`; return; }   /* 12-02 r39 UX：スマホは 1 行。出典は ≡ の中 */
-  el.innerHTML = `${M.src === "Open-Meteo" ? `天気：${M.place}の今日（この時刻）` : "天気：季節と時刻から"} ${when ? when + "・" : ""}${NAME[M.wx] || ""}${t}<small>${M.src === "Open-Meteo" && M._note ? "島の天気はタヒチの空を写しています・" : ""}${M.src === "Open-Meteo" ? "気象：Open-Meteo（CC BY 4.0）" : M.src === "確かめ用" ? "確かめ用の天気" : "季節と時刻からの模式"}</small>`;
+  if (innerWidth < 768) { el.textContent = `${M.src === "気象庁" ? M.place : "島"} ${when ? when + "・" : ""}${NAME[M.wx] || ""}${t}`; return; }   /* 12-02 r39 UX：スマホは 1 行。出典は ≡ の中 */
+  el.innerHTML = `${M.src === "気象庁" ? `天気：${M.place}の今日` : "天気：季節と時刻から"} ${when ? when + "・" : ""}${NAME[M.wx] || ""}${t}<small>${M.src === "気象庁" && M._note ? "島の天気は淡路島（国生みの島）の空を写しています・" : ""}${M.src === "気象庁" ? "出典：気象庁ホームページ" : M.src === "確かめ用" ? "確かめ用の天気" : "季節と時刻からの模式"}</small>`;
 }
 
 /* ---- 雨（線）と雪（粒）：目のまわり 28 m の箱の中だけ。光らせない */
@@ -89,7 +91,7 @@ function drawOv(c) { const x = ovC.getContext("2d"), st = k => ovK.copy(c).multi
   for (const [px, py, rx, ry, s, a] of ovBl) for (const dx of [-512, 0, 512]) { const gg = x.createRadialGradient(px + dx, py, 0, px + dx, py, rx); gg.addColorStop(0, s > 0 ? `rgba(255,255,255,${a})` : `rgba(20,24,30,${a})`); gg.addColorStop(1, "rgba(0,0,0,0)"); x.save(); x.translate(px + dx, py); x.scale(1, ry / rx); x.translate(-(px + dx), -py); x.fillStyle = gg; x.fillRect(px + dx - rx, py - rx, rx * 2, rx * 2); x.restore(); }
   ovT.needsUpdate = true; } const night = new THREE.Color(.035, .05, .085), dusk = new THREE.Color(.86, .6, .46), grey = new THREE.Color(.24, .255, .275), pale = new THREE.Color(.84, .9, .94), tmp = new THREE.Color();
 const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-const noon = () => { const d = new Date(now()); d.setHours(12, 30, 0, 0); return d; };   /* r38 本人「島はいつも昼」：光は昼に固定。天気だけタヒチの同じ時刻 */
+const noon = () => { const d = new Date(now()); d.setHours(12, 30, 0, 0); return d; };   /* r38 本人「島はいつも昼」：光は昼に固定。天気だけ淡路島の今日 */
 let last = 0, sp = sunPos(noon()), lastSun = 0; M.alt = sp.alt;
 function frame(ts) {
   requestAnimationFrame(frame); const dt = Math.min(.1, (ts - last) / 1000 || 0); last = ts;
@@ -115,8 +117,8 @@ function frame(ts) {
 }
 requestAnimationFrame(frame);
 
-/* ---- 起動のあとで気象を読む（タヒチの天気・位置は取らない） */
+/* ---- 起動のあとで気象を読む（淡路島の天気・位置は取らない） */
 setTimeout(() => { model(); label(); fetchWx(); }, 2500);
-/* 12-01 本人：位置はたずねない。天気はタヒチ（パペーテ付近）、太陽の高さは端末の時計で */
+/* 12-01 本人：位置はたずねない。天気は淡路島（気象庁の予報）、太陽の高さは端末の時計で */
 setInterval(() => { if (!document.hidden) fetchWx(); }, 15 * 60 * 1000);
 setInterval(() => { if (M._note === undefined) label(); }, 1500);   /* 歩きはじめに一度だけ添えるため */

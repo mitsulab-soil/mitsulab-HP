@@ -9,8 +9,8 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { rockGeo } from "/x/02/nature.js?v=20261105s";
-import * as TOWN from "./town.js?v=9";
-import * as GROUND from "./ground.js?v=17";
+import * as TOWN from "./town.js?v=11";
+import * as GROUND from "./ground.js?v=19";
 
 const TAU = Math.PI * 2, V3 = THREE.Vector3, lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -77,7 +77,8 @@ export async function buildYume(Q) {
   const placed = [], cell = new Map(), CS = 4;
   const farEnough = (x, z, d) => { for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) for (const p of cell.get((Math.floor(x / CS) + i) + "," + (Math.floor(z / CS) + j)) || []) if (Math.hypot(p[0] - x, p[1] - z) < d) return false; return true; };
   const put = (x, z) => { placed.push([x, z]); const k = Math.floor(x / CS) + "," + Math.floor(z / CS); (cell.get(k) || cell.set(k, []).get(k)).push([x, z]); };
-  const inForest = (x, z) => Math.hypot((x + 34) / 1.2, z + 2) < 20;
+  const inForest = (x, z) => Math.hypot((x + 48) / 1.2, z + 3) < 13;   /* 12-02 本人「森が大きすぎ」：森を小さく */
+  const cop = (x, z) => Math.sin(x * .093 + Math.sin(z * .061) * 2.1) + Math.sin(z * .081 + Math.cos(x * .057) * 1.7) * .9 + Math.sin((x + z) * .17) * .35;   /* 森の外は木立をまばらに（草地・丘・山肌を見せる） */
   /* 2026-11-30 夜：sight（x/02/forest.js）の森の込み具合に近づける＝森の中は約 2.6 m（スマホ 3.3 m）おき。奥は霞に消える */
   const TP = TOWN.plan(Q), CO = []; { const W0 = (x, z) => x < Q.sepX(z) + Q.DX / 2; TP.lots = TP.lots.filter(l => W0(l.x, l.z)); TP.trees = TP.trees.filter(([x, z]) => W0(x, z)); }   /* r38 本人：島は夢島一つ（東の家並み・街路樹は作らない） */
   window.__yume.colliders = CO; /* 2026-11-30：組みながら当たりを足す（スマホで組み上がる前に数えると 42 しかなかった） */
@@ -90,10 +91,10 @@ export async function buildYume(Q) {
   for (const o of window.__OLDH || []) o.visible = false;
   for (const c of TB.colliders) CO.push(c); window.__yume.bld = TB.colliders.slice();   /* r38：建物の当たり（印を 6 m 離すのに使う） */
   /* r38 本人：立ち入れない所（道・町・施設のまわりの外）も、前の森と同じ木で森にする。歩ける所（walk.js の REACH と同じ円）は前のまま */
-  const RCH = [[-34, -2, 16], [-6, 6, 17], [2, 12, 7], [-4, -19, 12], [-6, 31, 9], [9, 4, 8], [-70, 8, 13], [-107, -3, 9], [-86, -28, 9], [-58, 50, 9], [-50, 66, 7], [-64, 35, 7], [-55, 57, 8]], OPEN = window.__OPEN || [], open_ = (x, z) => OPEN.some(([a, b, r]) => Math.hypot(x - a, z - b) < r), wild = (x, z) => !RCH.some(([a, b, r]) => Math.hypot(x - a, z - b) < r + 2) && (window.__ROADS || []).every(rd => rd.every(p => Math.hypot(p[0] - x, p[1] - z) > 6));
+  const RCH = [[-48, -3, 13], [-9, 6, 25], [2, 12, 7], [-4, -19, 12], [-6, 31, 9], [9, 4, 8], [-75, 14, 11], [-62, -2, 2.6], [-107, -3, 9], [-86, -28, 9], [-58, 50, 9], [-50, 66, 7], [-64, 35, 7], [-55, 57, 8]], OPEN = window.__OPEN || [], open_ = (x, z) => OPEN.some(([a, b, r]) => Math.hypot(x - a, z - b) < r), wild = (x, z) => !RCH.some(([a, b, r]) => Math.hypot(x - a, z - b) < r + 2) && (window.__ROADS || []).every(rd => rd.every(p => Math.hypot(p[0] - x, p[1] - z) > 6));
   for (let i = 0; i < (MOB ? 52000 : 110000); i++) {
-    const fo = R() < .5, x = fo ? -34 + rr(-25, 25) : rr(-126, 18), z = fo ? -2 + rr(-22, 22) : rr(-100, 100);
-    if (!ok(x, z, "tree") || inLot(x, z, 2) || open_(x, z)) continue; const f = inForest(x, z), wd = !f && wild(x, z); if (!f && !wd && R() > .35) continue; if (!f && (x < -46 || Math.abs(z) > 48) && R() < .62) continue;   /* 12-02 r47 広げた陸は木立を間引き、丘・草地・岩場の地面を上から見せる */
+    const fo = R() < .5, x = fo ? -48 + rr(-17, 17) : rr(-126, 18), z = fo ? -3 + rr(-14, 14) : rr(-100, 100);
+    if (!ok(x, z, "tree") || inLot(x, z, 2) || open_(x, z) || (window.__CRAG && window.__CRAG(x, z) > 2.2) || (Q.LK && (Q.LK(x, z) < 2.1 || Q.LK(x, z, [-71, 3, 3.8, 2.7, .9]) < 1.8))) continue;   /* 湖と池の岸は開けて見通す */ const f = inForest(x, z), wd = !f && wild(x, z); { const sl = x < -60 && z < 10 && HN(x, z) > 6.5; if (!f && (cop(x, z) < (sl ? .05 : .55) || HN(x, z) > 19 || (HN(x, z) > 14 && R() < .55))) continue; }   /* 12-02 山すそと中腹は木の帯、頂は岩肌 */ if (!f && !wd && R() > .35) continue; if (!f && (x < -46 || Math.abs(z) > 48) && R() < .62) continue;   /* 12-02 r47 広げた陸は木立を間引き、丘・草地・岩場の地面を上から見せる */
     if (!farEnough(x, z, f ? (MOB ? 2.35 : 1.75) : wd ? (MOB ? 3.4 : 2.4) : 6)) continue; put(x, z);
   }
 
@@ -135,10 +136,10 @@ export async function buildYume(Q) {
   }
   let yc = 0;
   /* 若木（林のすき間・林縁に 1.5〜4 m）＝個体の大きさをばらす */
-  { const sap = []; for (let i = 0; i < (MOB ? 900 : 2400) && sap.length < (MOB ? 40 : 95); i++) { const x = -34 + rr(-24, 24), z = -2 + rr(-21, 21); if (!ok(x, z, "tree") || inLot(x, z, 2) || !farEnough(x, z, 1.6)) continue; sap.push([x, z]); }
+  { const sap = []; for (let i = 0; i < (MOB ? 900 : 2400) && sap.length < (MOB ? 40 : 95); i++) { const x = -48 + rr(-16, 16), z = -3 + rr(-13, 13); if (!ok(x, z, "tree") || inLot(x, z, 2) || !farEnough(x, z, 1.6)) continue; sap.push([x, z]); }
     for (const [x, z] of sap) { tree(R() < .6 ? "konara" : "keyaki", x, z, rr(.22, .4)); if (++yc % 8 === 0) await slice(); } }
   /* 倒木と切り株（林床に。樹皮の写真のまま、先細りの管） */
-  { let nl = 0, ns = 0; for (let i = 0; i < 800 && (nl < (MOB ? 5 : 9) || ns < (MOB ? 6 : 12)); i++) { const x = -34 + rr(-21, 21), z = -2 + rr(-18, 18); if (!ok(x, z, "bush") || inLot(x, z, 1) || !farEnough(x, z, 1.6)) continue; const kind = R() < .55 ? "konara" : "keyaki";
+  { let nl = 0, ns = 0; for (let i = 0; i < 800 && (nl < (MOB ? 5 : 9) || ns < (MOB ? 6 : 12)); i++) { const x = -48 + rr(-21, 21), z = -3 + rr(-18, 18); if (!ok(x, z, "bush") || inLot(x, z, 1) || !farEnough(x, z, 1.6)) continue; const kind = R() < .55 ? "konara" : "keyaki";
       if (nl < (MOB ? 5 : 9) && R() < .5) { const a = R() * TAU, Ln = rr(2.5, 5.5), r = rr(.1, .2), dx = Math.cos(a) * Ln / 2, dz = Math.sin(a) * Ln / 2, ya = HN(x - dx, z - dz), yb = HN(x + dx, z + dz);
         if (Math.abs(ya - yb) > 1.2 || !ok(x + dx, z + dz, "bush") || !ok(x - dx, z - dz, "bush")) continue; nl++;
         wood[kind].push(taperTube([new V3(x - dx, ya + r * .7, z - dz), new V3(x + rr(-.15, .15), HN(x, z) + r * .75, z + rr(-.15, .15)), new V3(x + dx, yb + r * .6, z + dz)], r, r * .6, 7, 4));
@@ -178,7 +179,7 @@ export async function buildYume(Q) {
   {
     const list = [], nB = Math.round((MOB ? 320 : 600));
     for (let i = 0, b = 0; i < nB * 10 && b < nB; i++) {
-      const isl = R() < .28, fo = R() < .7, x = isl ? rr(-124, -40) : fo ? -34 + rr(-24, 24) : rr(-58, 16), z = isl ? rr(-96, 92) : fo ? -2 + rr(-21, 21) : rr(-44, 44);
+      const isl = R() < .28, fo = R() < .7, x = isl ? rr(-124, -40) : fo ? -48 + rr(-24, 24) : rr(-58, 16), z = isl ? rr(-96, 92) : fo ? -3 + rr(-14, 14) : rr(-44, 44);
       if (isl ? (!ok(x, z, "bush") || open_(x, z)) : (!ok(x, z, "bush") || inLot(x, z, .8))) continue; b++; if (false) CO.push({ x: +x.toFixed(2), z: +z.toFixed(2), r: .5 });
       const y = HN(x, z), hh = rr(.5, 1.3), ctr = new V3(x, y + hh * .45, z), tone = [rr(.9, 1.05), rr(.92, 1.06), rr(.85, 1.05)], nC = MOB ? 9 : 14;
       for (let k = 0; k < nC; k++) { const a = R() * TAU, rd = rr(.15, .55) * hh, pos = new V3(x + Math.cos(a) * rd, y + rr(.05, hh * .8), z + Math.sin(a) * rd), o = pos.clone().sub(ctr).normalize();
@@ -195,7 +196,7 @@ export async function buildYume(Q) {
     const geos = [rockGeo(1.3, 2), rockGeo(4.1, 2), rockGeo(7.7, 2)];
     for (const g of geos) { const p = g.attributes.position, uv = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { uv[i * 2] = (p.getX(i) + p.getZ(i) * .6) * .7; uv[i * 2 + 1] = p.getY(i) * .9 + p.getZ(i) * .4; } g.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); }
     const items = (Q.rocks || []).filter(([x, , z]) => !inLot(x, z, .5));
-    for (let i = 0, c = 0; i < 1500 && c < (MOB ? 40 : 70); i++) { const x = -34 + rr(-22, 22), z = -2 + rr(-19, 19); if (!ok(x, z, "bush")) continue; c++; items.push([x, HN(x, z) - .08, z, rr(.18, .6), R() * 3, R() * 3]); }
+    for (let i = 0, c = 0; i < 1500 && c < (MOB ? 40 : 70); i++) { const x = -48 + rr(-22, 22), z = -3 + rr(-19, 19); if (!ok(x, z, "bush")) continue; c++; items.push([x, HN(x, z) - .08, z, rr(.18, .6), R() * 3, R() * 3]); }
     const per = [[], [], []]; items.forEach((it, i) => per[i % 3].push(it));
     per.forEach((L2, k) => { if (!L2.length) return; const im = new THREE.InstancedMesh(geos[k], rockM, L2.length);
       L2.forEach(([x, y, z, s, a, b], i) => { if (s > .35 && y > SEA - .3) CO.push({ x: +x.toFixed(2), z: +z.toFixed(2), r: +(s * 1.05).toFixed(2) }); eul.set(0, a, b * .15); quat.setFromEuler(eul); m4.compose(new V3(x, Math.min(y, HN(x, z)) - s * .28, z), quat, new V3(s * 1.1, s, s * .95)); im.setMatrixAt(i, m4); /* 12-01 r26 P2：浜の岩が浮いて見えた＝地面の高さに合わせ、大きさの 3 割ほど埋める */ });
@@ -203,7 +204,7 @@ export async function buildYume(Q) {
   }
   await slice();
 
-  /* ---- 竹（はじまりの町の北）：稈は細い管、葉は葉の写真の房を枝先に */
+  /* ---- 竹（町の北）：稈は細い管、葉は葉の写真の房を枝先に */
   if (Q.bamboo && Q.bamboo.length) {
     /* 稈：緑の稈に節（約 30 cm おきの輪・節の下の白い粉）。描いた模様（写真ではない） */
     const bc = document.createElement("canvas"); bc.width = 64; bc.height = 256; { const g = bc.getContext("2d"), gr = g.createLinearGradient(0, 0, 64, 0);
@@ -253,11 +254,6 @@ export async function buildYume(Q) {
   /* ---- 川：x/02 の川と同じ考え（流れの向きに動く細かな波・斜めから見ると空を映す・浅い所は底が透ける） */
   let river = null; const inTownW = (x, z) => 1 - Math.min(1, Math.max(0, Math.max(-22 - x, x - 12, -6 - z, z - 17) / 5));
   if (Q.RV) {
-    const cv = new THREE.CatmullRomCurve3(Q.RV.map(([x, z]) => new V3(x, 0, z))), N = Math.ceil(cv.getLength() / .8), pos = [], uvs = [], idx = [];
-    for (let i = 0; i <= N; i++) { const t = i / N, p = cv.getPointAt(t), tg = cv.getTangentAt(t), nx = -tg.z, nz = tg.x, wv = 2.1 + .3 * Math.sin(t * 17);   /* r50 川を溝の底の細い線でなく、水をたたえた小川に */
-      for (const s of [-1, 1]) { const ws = wv * (1 + .22 * Math.sin(t * 53 + s * 1.7) + .12 * Math.sin(t * 131 + s * 4.1)), x = p.x + nx * s * ws, z = p.z + nz * s * ws;   /* r51 岸の線をゆらす（まっすぐな帯にしない） */ let y = Infinity; for (let k = -2; k <= 2; k++) y = Math.min(y, HN(p.x + nx * k * .7, p.z + nz * k * .7)); pos.push(x, y + .8 - .4 * inTownW(p.x, p.z), z); uvs.push(s * .5 + .5, t * cv.getLength()); }
-      if (i < N) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } }
-    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2)); g.setIndex(idx); g.computeVertexNormals();
     const rm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: true, side: THREE.DoubleSide, uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uT: { value: 0 } }]),
       vertexShader: "#include <fog_pars_vertex>\nvarying vec2 vUv; varying vec3 vW; void main(){ vUv=uv; vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; vec4 mvPosition=viewMatrix*w; gl_Position=projectionMatrix*mvPosition;\n#include <fog_vertex>\n}",
       fragmentShader: `#include <fog_pars_fragment>
@@ -271,15 +267,29 @@ void main(){ float e = 1. - abs(vUv.x - .5) * 2.; vec2 p = vec2(vUv.x * 3., vUv.
   gl_FragColor = vec4(c, smoothstep(0., .38, e) * .9);
 #include <fog_fragment>
 }` });
+    for (const [RVc, W0] of (Q.RVS || [[Q.RV, 2.1]])) {
+    const cv = new THREE.CatmullRomCurve3(RVc.map(([x, z]) => new V3(x, 0, z))), N = Math.ceil(cv.getLength() / .8), pos = [], uvs = [], idx = [];
+    for (let i = 0; i <= N; i++) { const t = i / N, p = cv.getPointAt(t), tg = cv.getTangentAt(t), nx = -tg.z, nz = tg.x, wv = W0 + .3 * Math.sin(t * 17);   /* r50 川を溝の底の細い線でなく、水をたたえた小川に */
+      for (const s of [-1, 1]) { const ws = wv * (1 + .22 * Math.sin(t * 53 + s * 1.7) + .12 * Math.sin(t * 131 + s * 4.1)), x = p.x + nx * s * ws, z = p.z + nz * s * ws;   /* r51 岸の線をゆらす（まっすぐな帯にしない） */ let y = Infinity; for (let k = -2; k <= 2; k++) y = Math.min(y, HN(p.x + nx * k * .7, p.z + nz * k * .7)); pos.push(x, y + .8 - .4 * inTownW(p.x, p.z), z); uvs.push(s * .5 + .5, t * cv.getLength()); }
+      if (i < N) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2)); g.setIndex(idx); g.computeVertexNormals();
     { /* r56 町の中の小川は石の縁の水路に：両岸に不ぞろいな石を積み、水面を縁より下に（数 cm のゆらぎ・まっすぐな縁にしない） */
       const sp = [], L = cv.getLength(), M = Math.ceil(L / .5);
-      for (let i = 0; i <= M; i++) { const t = i / M, p = cv.getPointAt(t); if (inTownW(p.x, p.z) < .5) continue; const tg = cv.getTangentAt(t), nx = -tg.z, nz = tg.x, wv = 2.1 + .3 * Math.sin(t * 17);
+      for (let i = 0; i <= M; i++) { const t = i / M, p = cv.getPointAt(t); if (inTownW(p.x, p.z) < .5) continue; const tg = cv.getTangentAt(t), nx = -tg.z, nz = tg.x, wv = W0 + .3 * Math.sin(t * 17);
         let y = Infinity; for (let k = -2; k <= 2; k++) y = Math.min(y, HN(p.x + nx * k * .7, p.z + nz * k * .7)); const wy = y + .8 - .4 * inTownW(p.x, p.z);
         for (const s of [-1, 1]) { const ws = wv * (1 + .22 * Math.sin(t * 53 + s * 1.7) + .12 * Math.sin(t * 131 + s * 4.1)) + .12, x = p.x + nx * s * ws, z = p.z + nz * s * ws, top = Math.max(wy + .1, HN(x, z) + .01 + (Math.sin(i * 7.3 + s) * .025)); sp.push([x, z, top, wy - .2, Math.atan2(tg.x, tg.z) + Math.sin(i * 3.1 + s * 2) * .12, i * 2 + (s > 0)]); } }
       if (sp.length) { const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), (() => { const ld = new THREE.TextureLoader(), tx = ld.load(T58 + "pbr_cobble_512.webp"), tn = ld.load(T58 + "pbr_rock_n_512.webp"); tx.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshStandardMaterial({ color: 0xc8c2b6, roughness: .95, map: tx, normalMap: tn, normalScale: new THREE.Vector2(.8, .8) }); })(), sp.length), m4 = new THREE.Matrix4(), qq = new THREE.Quaternion(), cc = new THREE.Color();
         sp.forEach(([x, z, top, bot, ry, k], j) => { const h = Math.max(.2, top - bot), r = a => (Math.sin(k * 12.9898 + a * 78.233) * 43758.5453) % 1; qq.setFromEuler(new THREE.Euler(r(1) * .05, ry, r(2) * .05)); m4.compose(new V3(x, bot + h / 2, z), qq, new V3(.34 + Math.abs(r(3)) * .08, h, .5 + Math.abs(r(4)) * .16)); im.setMatrixAt(j, m4); im.setColorAt(j, cc.setHSL(.09, .06 + Math.abs(r(5)) * .05, .42 + Math.abs(r(6)) * .1)); });
         im.castShadow = false; im.receiveShadow = true; im.raycast = () => {}; forest.add(im); } }
-    river = new THREE.Mesh(g, rm); river.renderOrder = 3; river.raycast = () => {}; forest.add(river);
+    const rv_ = new THREE.Mesh(g, rm); rv_.renderOrder = 3; rv_.raycast = () => {}; forest.add(rv_); if (!river) river = rv_;
+    }
+    /* 12-02 湖：岸の形は index.html の LK と同じ（直線にしない）。水面は川と同じ材で、岸へ向けて浅く透ける */
+    if (Q.LK) for (const [LC, LWv] of (Q.LKS || [[Q.LKC, Q.LW]])) { const [cx, cz, A, B, ro] = LC, c = Math.cos(ro), sn = Math.sin(ro), NA = 72, NR = 7, pos = [], uvs = [], idx = [];
+      const rho = a => { let lo = .2, hi = 2; for (let k = 0; k < 22; k++) { const m = (lo + hi) / 2, ex = Math.cos(a) * m, ez = Math.sin(a) * m; (Q.LK(cx + (ex * A) * c - (ez * B) * sn, cz + (ex * A) * sn + (ez * B) * c, LC) < 1.04 ? lo = m : hi = m); } return lo; };
+      for (let j = 0; j < NA; j++) { const a = j / NA * TAU, r1 = rho(a); for (let i = 0; i <= NR; i++) { const f = i / NR, m = r1 * f, ex = Math.cos(a) * m * A, ez = Math.sin(a) * m * B; pos.push(cx + ex * c - ez * sn, LWv, cz + ex * sn + ez * c); uvs.push(.5 + .5 * f, (Math.sin(a) * m * B) * .6 + 40); } }
+      for (let j = 0; j < NA; j++) { const j2 = (j + 1) % NA; for (let i = 0; i < NR; i++) { const a = j * (NR + 1) + i, b = j2 * (NR + 1) + i; idx.push(a, b, a + 1, a + 1, b, b + 1); } }
+      const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2)); g.setIndex(idx); g.computeVertexNormals();
+      const lk = new THREE.Mesh(g, rm); lk.renderOrder = 3; lk.raycast = () => {}; forest.add(lk); }
   }
   /* 古い箱の家・館・右の島の円錐の木・平たい川は、新しい形ができたら隠す（地図の見え方を保つため、組み終わるまでは残す） */
   for (const o of window.__OLD || []) o.visible = false;
@@ -302,7 +312,7 @@ void main(){ float e = 1. - abs(vUv.x - .5) * 2.; vec2 p = vec2(vUv.x * 3., vUv.
   /* 夢島を歩くときは、sight の森のような明るい霞の空気に（地図と幻島では元の色） */
   const bg0 = S.background && S.background.isColor ? S.background.clone() : null, fg0 = S.fog ? S.fog.color.clone() : null, HAZE = new THREE.Color(0xaec3c2); let hz = 0;
   (function tick() { requestAnimationFrame(tick); const dt = Math.min(.05, clk.getDelta()); U.uT.value += dt; if (river) river.material.uniforms.uT.value = U.uT.value; if (grass) grass.visible = cam.position.y < 45;
-    const W = window.__walk, want = W && W.on && cam.position.x < Q.sepX(cam.position.z) + Q.DX * .5 ? 1 : 0; if (Math.abs(want - hz) > .001 || want) { hz += (want - hz) * Math.min(1, dt * 2.5);
+    const W = window.__walk, want = W && W.on && cam.position.x < Q.sepX(cam.position.z) + Q.DX * .5 && Math.hypot((cam.position.x + 48) / 1.2, cam.position.z + 3) < 24 ? 1 : 0;   /* 12-02 霞は森の中だけ（山・湖・谷は遠くまで見通す） */ if (Math.abs(want - hz) > .001 || want) { hz += (want - hz) * Math.min(1, dt * 2.5);
       if (bg0 && S.background && S.background.isColor && !(window.__mirror && S.background === window.__mirror.sky)) S.background.copy(bg0).lerp(HAZE, hz); window.__yumeHaze = hz; if (fg0 && S.fog) S.fog.color.copy((window.__mirror && window.__mirror.fogC) || fg0).lerp(HAZE, hz);
       if (W && W.on && S.fog) { S.fog.near = lerp(W.fogN ?? 25, 9, hz); S.fog.far = lerp(W.fogF ?? (MOB ? 92 : 110), MOB ? 70 : 92, hz); } } })();
   mk('end'); const ms = performance.now() - t0;

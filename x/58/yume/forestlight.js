@@ -1,4 +1,4 @@
-/* はじまりの森の光（2026-11-30 r11）── x/02 の森にならい、樹冠のすき間から落ちる光を「形」で出す（光の点は使わない）。
+/* 森の光（2026-11-30 r11）── x/02 の森にならい、樹冠のすき間から落ちる光を「形」で出す（光の点は使わない）。
    1. 光の筋：日の向きに傾けた十字の板（横はぼかし、根元と先は消える）。一つの形にまとめて 1 回で描く。
    2. 木もれ日：森の地面にそわせた薄い膜に、ゆっくり動く斑の明るみを足す（樹冠の葉のすき間の模式）。
    3. 森の奥行き：森の中だけ、低い所に青みの霞の板を数枚重ね、奥ほど霞む。
@@ -7,7 +7,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 export function buildForestLight(Q) {
-  const { S, HN, MOB } = Q, C = { x: -34, z: -2 }, RX = 25, RZ = 21;
+  const { S, HN, MOB } = Q, C = { x: -48, z: -3 }, RX = 14, RZ = 12;   /* 12-02 森を小さくした分、光の筋も森の中だけ */
   let sun = null; S.traverse(o => { if (o.isDirectionalLight && !sun) sun = o; });
   const dir = (sun ? sun.position.clone() : new THREE.Vector3(-60, 90, 50)).normalize();
   const rnd = (i, k) => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -22,7 +22,7 @@ export function buildForestLight(Q) {
     const gy = g.createLinearGradient(0, 0, 0, 128); gy.addColorStop(0, "rgba(0,0,0,0)"); gy.addColorStop(.3, "rgba(0,0,0,1)"); gy.addColorStop(.88, "rgba(0,0,0,.75)"); gy.addColorStop(1, "rgba(0,0,0,0)");
     g.fillStyle = gy; g.fillRect(0, 0, 32, 128);
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
-    const m = new THREE.MeshBasicMaterial({ map: t, color: 0xfff0cc, transparent: true, opacity: MOB ? .12 : .15, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: true });
+    const m = new THREE.MeshBasicMaterial({ map: t, color: 0xfff0cc, transparent: true, opacity: MOB ? .06 : .07, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: true });
     const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir), gs = [];
     let n = 0;
     for (let i = 0; i < 200 && n < (MOB ? 10 : 16); i++) {
@@ -47,7 +47,7 @@ export function buildForestLight(Q) {
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 void main(){vec2 q=wp.xz;
- float e=((q.x+34.)/25.)*((q.x+34.)/25.)+((q.y+2.)/21.)*((q.y+2.)/21.);float edge=smoothstep(1.,.55,e);
+ float e=((q.x+48.)/17.)*((q.x+48.)/17.)+((q.y+3.)/15.)*((q.y+3.)/15.);float edge=smoothstep(1.,.55,e);
  vec2 sw=vec2(sin(t*.23),cos(t*.19))*.18;
  float a=vn(q*1.35+sw+vec2(t*.03,0.)),b=vn(q*3.1-sw*1.7+vec2(0.,t*.05)),c=vn(q*.22+3.);
  float spot=smoothstep(.5,.72,a*.6+b*.4)*(.45+.55*smoothstep(.3,.7,c));

@@ -78,6 +78,21 @@ export async function apply(Q, X) {
     ims.forEach((im, j) => { im.count = cnt[j]; im.castShadow = im.receiveShadow = true; im.name = "rock-massif"; S.add(im); });
     st.massif = cnt.reduce((a, b) => a + b, 0);
   }
+  /* 12-02 本人「中央に岩山」：岩山の斜面に層理のある岩塊を埋めて、岩肌の崖と岩棚にする（地面に半分以上埋める＝浮かせない・石段の踏み跡はあける） */
+  if (window.__CRAG) {
+    const CG = window.__CRAG, geos = [rockGeo(2.2, MOB ? 3 : 4, 1), rockGeo(6.4, MOB ? 3 : 4, 1)], per = MOB ? 14 : 26, ims = geos.map(g => new THREE.InstancedMesh(g, rockM, per)), cnt = [0, 0];
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), STP = window.__STP || [];
+    const near = (x, z) => STP.some(p => Math.hypot(p[0] - x, p[1] - z) < 2.4);
+    for (let i = 0, k = 0; i < 3000 && k < per * 2; i++) {
+      const a = h3(i, 11, 3) * 6.283, r = 1.5 + h3(i, 12, 4) * 9.5, x = -62 + Math.cos(a) * r, z = -2 + Math.sin(a) * r, cg = CG(x, z);
+      if (cg < 2 || near(x, z) || Math.hypot(x + 62, z + 2) < 2.6) continue;
+      const j = k % 2; if (cnt[j] >= per) { k++; continue; } const s = 1.6 + h3(i, 13, 5) * 2.2, y = H(x, z);
+      e.set((h3(i, 14, 1) - .5) * .3, h3(i, 15, 2) * 6.28, (h3(i, 16, 3) - .5) * .3); q.setFromEuler(e);
+      const sy = s * (.8 + h3(i, 18, 9) * .5), mc = Math.min(H(x + s * .8, z + s * .8), H(x - s * .8, z + s * .8), H(x + s * .8, z - s * .8), H(x - s * .8, z - s * .8), y); if (y - mc > s * 1.3) continue;   /* 崖が急すぎる所には置かない */
+      m4.compose(new THREE.Vector3(x, mc - .35 + .2 * sy, z), q, new THREE.Vector3(s * (1 + h3(i, 17, 9) * .4), sy, s));   /* いちばん低い角に底を合わせる＝浮かない */ ims[j].setMatrixAt(cnt[j]++, m4); k++;
+    }
+    ims.forEach(im => { im.count = cnt[geos.length > 1 ? ims.indexOf(im) : 0]; im.castShadow = im.receiveShadow = true; im.name = "rock-crag"; S.add(im); }); st.crag = cnt[0] + cnt[1];
+  }
   /* 2) 遠くの小島：岩の小島＋草の肌。光る芯と輪は外す */
   const far = X && X.far;
   if (far) {

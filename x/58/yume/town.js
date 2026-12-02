@@ -1,4 +1,4 @@
-/* 町並みと館（2026-11-30）── 夢島のはじまりの町・館（博物館・寄席・研究所）と、幻島の町の記録の家並み。
+/* 町並みと館（2026-11-30）── 夢島の町・館（博物館・寄席・研究所）と、幻島の町の記録の家並み。
    ・家は実寸に近い町家（間口 5〜7 m・奥行 7〜9 m・一階 3 m・二階まで約 5.5 m・屋根の勾配 約 4.5 寸・軒の出 0.6〜0.9 m）。
    ・材は CC0 の写真：漆喰（x/02/tex/plaster）・杉板（x/02/tex/planks_cedar）・瓦（Poly Haven grey_roof_tiles_02 → x/58/tex/roof_tiles）・石（x/02/tex/rock_surface）。
    ・材ごとに一つの形へまとめる（家が何十軒でも、描く回数は材の数だけ）。色の違いは頂点の色で。
@@ -41,19 +41,36 @@ export function plan(Q) {
   const BX = (ry, w, d) => Math.abs(Math.sin(ry)) > .7 ? [d / 2, w / 2] : [w / 2, d / 2]; let CUR = null;
   const hit = (x, z, r) => lots.some(l => { const a = CUR || [r, r]; return Math.abs(l.x - x) < l.hx + a[0] + .6 && Math.abs(l.z - z) < l.hz + a[1] + .6; });
   const add = o => { [o.hx, o.hz] = BX(o.ry, o.w, o.d); lots.push(o); };
-  /* ---- 夢島 はじまりの町：東西の通り（z≈6）と南北の通り（x≈-5）にそって、間口を通りへ向けた町家 */
+  /* ---- 夢島 町：東西の通り（z≈6）と南北の通り（x≈-5）にそって、間口を通りへ向けた町家 */
   const TOWN = [-6, 6];
-  const SL = plan.statsL = {}, whyL = k => (SL[k] = (SL[k] || 0) + 1, false);
-  const leftOK0 = (x, z, r) => (x < sepX(z) - 3 || whyL("side")) && (HN(x, z) > SEA + 1.3 || whyL("sea")) && (riverD(x, z) > r * .45 + 1.2 || whyL("river")) && (Math.hypot(x - TOWN[0], z - TOWN[1]) < 24 || whyL("far")) && (flat(x, z, r * .7) < 1.6 || whyL("slope"));
+  const LK0 = (x, z) => !Q.LK || (Q.LK(x, z) > 1.3 && Q.LK(x, z, [-71, 3, 3.8, 2.7, .9]) > 1.5), SL = plan.statsL = {}, whyL = k => (SL[k] = (SL[k] || 0) + 1, (window.__tw && window.__tw.push(k)), false);
+  const leftOK0 = (x, z, r) => (x < sepX(z) - 3 || whyL("side")) && (HN(x, z) > SEA + 1.3 || whyL("sea")) && (riverD(x, z) > r * .45 + 1.2 || whyL("river")) && (Math.hypot(x + 14, z - 6) < 34 || whyL("far")) && (Math.hypot(x + 44, z + 1) > 9 || whyL("forest")) && (z < 19 || x > -2 || whyL("beach")) && (Math.hypot(x + 30, z - 6) > 5.5 || whyL("plaza2")) && (Math.hypot(x + 2, z - 8) > 8 && Math.hypot(x + 10, z - 4) > 6.5 || whyL("view")) && (LK0(x, z) || whyL("pond")) && (x > -38 || Math.abs(z - (-2 + (x + 48) * .2)) > 3.2 || whyL("path")) && (flat(x, z, r * .7) < 1.6 || whyL("slope"));
   const leftOK = (x, z, r) => leftOK0(x, z, r) && (Math.hypot(x - TOWN[0], z - TOWN[1]) > 3.2 + r * .2 || whyL("plaza")) && (!(x > -19.5 - r * .6 && x < -8.5 + r * .6 && z > 13.5 - r * .6 && z < 23 + r * .6) || whyL("paddy")) && (!hit(x, z, r) || whyL("hit"));
-  for (const row of [0, 1]) for (const side of [-1, 1]) for (const xo of [-1, 1]) for (let k = 0; k < 4; k++) {   /* r24：通りを広げ、裏にもう一列（屋根が連なって奥へ続く） */
+  for (const row of [0, 1, 2]) for (const side of [-1, 1]) for (const xo of [-1, 1]) for (let k = 0; k < 6; k++) {   /* 12-02 本人「まちをもう少し大きく」：通りを延ばし、裏にもう一列 */   /* r24：通りを広げ、裏にもう一列（屋根が連なって奥へ続く） */
     const w = 5.4 + RND() * .7, d = 7 + RND() * 1.4, x = -5 + xo * (3.6 + w / 2 + k * 6.3) + row * (RND() - .5) * 2, z = 6 + side * (3.4 + d / 2 + row * (d + 1.6)), r = Math.hypot(w, d) / 2;
     CUR = BX(0, w, d); if (leftOK(x, z, r * .8)) add({ isle: 0, kind: "machiya", x, z, ry: side < 0 ? 0 : Math.PI, w, d, st: RND() < .6 ? 2 : 1, rad: r * .8 });
   }
-  for (const row of [0, 1]) for (const side of [-1, 1]) for (const zo of [-1, 1]) for (let k = 0; k < 4; k++) {
+  for (const row of [0, 1, 2]) for (const side of [-1, 1]) for (const zo of [-1, 1]) for (let k = 0; k < 6; k++) {
     const w = 5.4 + RND() * .7, d = 7 + RND() * 1.4, z = 6 + zo * (3.6 + w / 2 + k * 6.3) + row * (RND() - .5) * 2, x = -5 + side * (3.4 + d / 2 + row * (d + 1.6)), r = Math.hypot(w, d) / 2;
     CUR = BX(Math.PI / 2, w, d); if (leftOK(x, z, r * .8)) add({ isle: 0, kind: "machiya", x, z, ry: side < 0 ? Math.PI / 2 : -Math.PI / 2, w, d, st: RND() < .5 ? 2 : 1, rad: r * .8 });
   }
+  window.__tw = [];
+  /* 12-02 本人「まちをもう少し大きく」：西の新しい町並み＝東西の通り（z≈6 の延長）と、南北の通り（x≈-28）。間口を通りへ向け、裏にもう一列 */
+  for (let i = 0; i < 5; i++) for (const side of [-1, 1]) for (const row of [0, 1]) {
+    const w = 5.3 + RND() * .8, d = 6.8 + RND() * 1.4, x = -13 - i * 7.3 + (RND() - .5) * .5, z = 6 + side * (3.4 + d / 2 + row * (d + 1.4)) + (RND() - .5) * .4, r = Math.hypot(w, d) / 2;
+    window.__tw && window.__tw.push([x|0,z|0]); CUR = BX(0, w, d); if (leftOK(x, z, r * .8)) add({ isle: 0, kind: RND() < .25 ? "house" : "machiya", x, z, ry: (side < 0 ? 0 : Math.PI) + (RND() - .5) * .03, w, d, st: RND() < .55 ? 2 : 1, rad: r * .8 });
+  }
+  for (let i = 0; i < 7; i++) for (const side of [-1, 1]) {
+    const w = 5.3 + RND() * .8, d = 6.8 + RND() * 1.4, z = -14 + i * 7.3 + (RND() - .5) * .5, x = -28 + side * (3.2 + d / 2) + (RND() - .5) * .4, r = Math.hypot(w, d) / 2;
+    if (Math.abs(z - 6) < 6) continue;
+    CUR = BX(Math.PI / 2, w, d); if (leftOK(x, z, r * .8)) add({ isle: 0, kind: RND() < .3 ? "house" : "machiya", x, z, ry: (side < 0 ? Math.PI / 2 : -Math.PI / 2) + (RND() - .5) * .03, w, d, st: RND() < .5 ? 2 : 1, rad: r * .8 });
+  }
+  /* 町の裏の家並み：通りから一本入った所にも家を（向きは通りへ、少しずつ不ぞろい） */
+  for (const [gx, gz] of [...Array(5 * 6)].map((_, i) => [-44 + (i % 5) * 7.4, -18 + Math.floor(i / 5) * 8.6])) {   /* 12-02 本人「町をもっと広く」：西の裏町と、東の通りの先にも */
+    const w = 5.2 + RND() * .9, d = 6.6 + RND() * 1.3, x = gx + (RND() - .5) * 1.6, z = gz + (RND() - .5) * 1.4, r = Math.hypot(w, d) / 2, face = z < 6 ? 0 : Math.PI;
+    CUR = BX(face, w, d); if (leftOK(x, z, r * .8)) add({ isle: 0, kind: RND() < .35 ? "house" : "machiya", x, z, ry: face + (RND() - .5) * .06, w, d, st: RND() < .5 ? 2 : 1, rad: r * .8 });
+  }
+  window.__tw2 = window.__tw; window.__tw = null;
   /* r22：町ごとの違い＝大宮（参道の近く）は戸建ての住宅、川越（時の鐘の近く）は蔵と町家、渋谷（谷）は 4〜6 階の集合住宅とビル */
   const DC = { omiya: [27 + DX, -14], kawagoe: [45 + DX, -25], shibuya: [40 + DX, 11] };
   const DN = (x, z) => Object.entries(DC).reduce((b, [k, [a, c]]) => { const d = Math.hypot(x - a, z - c); return d < b[1] ? [k, d] : b; }, ["", 1e9])[0];
@@ -318,7 +335,7 @@ float vn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   }
   for (const [x, z, ry, w, d] of HALLS) footprint(x, z, ry, w, d);
   await slice();
-  /* 12-01 r26 P2：はじまりの町の広場の真ん中の石の筒を、井戸と分かる形に＝木の柱二本・梁・滑車・釣瓶・小さな切妻の屋根・つるべ縄・木の蓋の半分 */
+  /* 12-01 r26 P2：町の広場の真ん中の石の筒を、井戸と分かる形に＝木の柱二本・梁・滑車・釣瓶・小さな切妻の屋根・つるべ縄・木の蓋の半分 */
   { const x = -6, z = 6, y = HN(x, z) + .65;
     for (const s of [-1, 1]) put("cedar", boxM(.14, 2.1, .14, 1), 0x5a4532, x, y + 1.05, z, 0, s * 1.0, 0, 0);
     put("cedar", boxM(2.3, .14, .16, 1), 0x4d3a2a, x, y + 2.05, z, 0, 0, 0, 0);
