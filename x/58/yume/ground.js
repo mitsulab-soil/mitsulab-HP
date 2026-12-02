@@ -36,7 +36,8 @@ export async function makeMask(Q, trees, lots) {
   /* 参道（大宮）＝玉砂利。sando の並木の中心の線 */
   const sd = (Q.sando || []), sx0 = 27, sz0 = -14, sx1 = 35, sz1 = -12, sR = sx0 > sepX(sz0) ? DX : 0;
   /* 夢島をめぐる輪の道（index.html の ringP）＝踏まれた土の道として地面に描く */
-  const RG = []; for (const sg of [...(window.__RING || []), ...(window.__ROADS || []).filter(r => r.length && r[0][0] < sepX(r[0][1]))]) for (let q = 0; q + 1 < sg.length; q++) RG.push(sg[q][0], sg[q][1], sg[q + 1][0], sg[q + 1][1]);
+  const RG = []; for (const sg of [...(window.__RING || []), ...(window.__ROADS || []).slice(0, 2).filter(r => r.length && r[0][0] < sepX(r[0][1]))]) for (let q = 0; q + 1 < sg.length; q++) RG.push(sg[q][0], sg[q][1], sg[q + 1][0], sg[q + 1][1]);
+  const RN = []; for (const sg of (window.__ROADS || []).slice(2)) for (let q = 0; q + 1 < sg.length; q++) RN.push(sg[q][0], sg[q][1], sg[q + 1][0], sg[q + 1][1]);
   /* 高さと川までの距離は 2 m 目で引いて間をならす（濡れの塗り分けにだけ使う。起動を軽く 2026-12-01） */
   const CW = (MW >> 1) + 2, CH = (MH >> 1) + 2, cY = new Float32Array(CW * CH), cRa = new Float32Array(CW * CH), cRb = new Float32Array(CW * CH);
   for (let b = 0; b < CH; b++) { await yq(); for (let a = 0; a < CW; a++) { const x = a * 2 + X0, z = b * 2 + Z0, q = b * CW + a; cY[q] = HN(x, z); cRa[q] = riverD(x, z); cRb[q] = riverD(x - DX, z); } }
@@ -49,6 +50,7 @@ export async function makeMask(Q, trees, lots) {
       if (Math.hypot(x + 6, z - 6) < 19) { p = Math.max(p, sst(2.6, 1, Math.abs(z - 6 - Math.sin(x * 1.1) * .08 - Math.sin(x * .37) * .12)), sst(2.6, 1, Math.abs(x + 5 - Math.sin(z * 1.3) * .08 - Math.sin(z * .41) * .12)), sst(6.5, 4.5, Math.hypot(x + 6, z - 6))); }
     } else if (sd.length) { const d = segD(x, z, sx0 + sR, sz0, sx1 + sR, sz1); if (d < 2.4) urb[k] = Math.max(urb[k], sst(1.9, .9, d)); }
     if (RG.length) { let dm = 9; for (let r = 0; r < RG.length; r += 4) { if (Math.abs(x - RG[r]) > 6 && Math.abs(x - RG[r + 2]) > 6) continue; const dd = segD(x, z, RG[r], RG[r + 1], RG[r + 2], RG[r + 3]); if (dd < dm) dm = dd; } if (dm < 2) p = Math.max(p, sst(1.15, .2, dm) * .92); }
+    if (RN.length) { let dm = 9; for (let r = 0; r < RN.length; r += 4) { if (Math.abs(x - RN[r]) > 6 && Math.abs(x - RN[r + 2]) > 6) continue; const dd = segD(x, z, RN[r], RN[r + 1], RN[r + 2], RN[r + 3]); if (dd < dm) dm = dd; } if (dm < 1.6) p = Math.max(p, sst(.9, .15, dm) * .38); }   /* 12-02 r47 広げた陸の道は薄い踏み跡（黒い筋に見えた） */
     pth[k] = p;
     const y = cs(cY, x, z), rv = cs(L ? cRa : cRb, x, z);
     wet[k] = Math.max(sst(4.5, 1.2, rv), sst(SEA + 2.2, SEA + 1.1, y) * .6, sst(10, 4, Math.hypot((x + 22) / 1.3, z - 26)));
