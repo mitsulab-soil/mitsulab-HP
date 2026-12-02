@@ -265,7 +265,7 @@ uniform float uT; varying vec2 vUv; varying vec3 vW;
 void main(){ float e = 1. - abs(vUv.x - .5) * 2.; vec2 p = vec2(vUv.x * 3., vUv.y);
   float r1 = sin(p.y * 2.3 - uT * 2.6 + sin(p.x * 4. + p.y * .7) * 1.2), r2 = sin(p.y * 5.1 - uT * 3.7 + p.x * 2.3 + sin(p.y * 1.3)), r3 = sin(p.y * 11. - uT * 5. - p.x * 6.);
   vec3 n = normalize(vec3((r1 * .5 + r2 * .3 + r3 * .12) * .16, 1., (r2 * .4 - r1 * .2) * .12)); vec3 V = normalize(cameraPosition - vW); float fr = pow(1. - max(dot(n, V), 0.), 4.);
-  vec3 deep = vec3(.16, .27, .24), shal = vec3(.42, .48, .36), sky = vec3(.74, .84, .86); vec3 c = mix(shal, deep, smoothstep(.0, .8, e)); c = mix(c, sky, clamp(fr * .9 + .08, 0., .85));
+  vec3 deep = vec3(.16, .27, .24), shal = vec3(.42, .48, .36), sky = vec3(.74, .84, .86); float nz = sin(vW.x * .7 + sin(vW.z * .5) * 1.3) * .5 + sin(vW.z * 1.3 - vW.x * .4) * .5; vec3 c = mix(shal, deep, smoothstep(.0, .8, e) * (.75 + .25 * nz));   /* r53 水の色に濃淡 */ c = mix(c, sky, clamp(fr * .7 + .04, 0., .6));   /* r53 白く光る一様な帯を抑える */
   vec3 L = normalize(vec3(-.5, .75, .4)); c += vec3(1., .96, .86) * pow(max(dot(reflect(-V, n), L), 0.), 60.) * .35;
   float foam = smoothstep(.92, 1., r2 * .5 + r3 * .5 + .2) * smoothstep(.35, .0, e) * .3; c = mix(c, vec3(.92), foam);
   gl_FragColor = vec4(c, smoothstep(0., .38, e) * .9);
