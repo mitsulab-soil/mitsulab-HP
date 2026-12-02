@@ -22,17 +22,18 @@ header h1{margin:0;font-size:20px;font-weight:600}header h1 small{display:block;
 #eq{position:fixed;right:max(16px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top,0px) + 14px);text-align:right;text-shadow:var(--sh);font-size:13px;line-height:1.8;z-index:5;max-width:min(52vw,440px)}
 #eq .f{font-size:17px;font-family:"Times New Roman",serif}#eq i{font-style:normal;color:var(--ac)}
 #yr{position:fixed;left:max(18px,env(safe-area-inset-left));top:34%;font-size:clamp(40px,9vw,88px);font-weight:600;letter-spacing:.06em;text-shadow:var(--sh);z-index:4;pointer-events:none;line-height:1}
-#yr small{display:block;font-size:14px;letter-spacing:.1em;margin-top:10px;font-weight:600;opacity:.9}
+body:has(#qpMsg.on) #yr,body:has(#qpMsg.on) #sub{opacity:0}
+#yr{transition:opacity .3s}#yr small{display:block;font-size:14px;letter-spacing:.1em;margin-top:10px;font-weight:600;opacity:.9}
 #sub{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 78px);width:min(680px,calc(100vw - 32px));text-align:center;text-shadow:var(--sh);font-size:15px;line-height:1.75;font-weight:600;z-index:6;text-wrap:balance}
-#bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;gap:6px;z-index:7;max-width:calc(100vw - 16px);overflow-x:auto;scrollbar-width:none}
+#bar{position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;gap:6px;z-index:7;max-width:calc(100vw - 16px);overflow-x:auto;scrollbar-width:none}
 #bar::-webkit-scrollbar{display:none}
 button.p{flex:0 0 auto;min-height:48px;padding:0 15px;border:1px solid rgba(246,241,228,.66);border-radius:24px;background:transparent;color:var(--ink);font:600 14px/1.1 inherit;font-family:inherit;text-shadow:var(--sh);cursor:pointer}
-button.p[aria-pressed=true]{border:2px solid var(--ac);color:#fff}
+button.p:disabled{opacity:.35}button.p[aria-pressed=true]{border:2px solid var(--ac);color:#fff}
 #info{position:fixed;left:max(16px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top,0px) + 62px);z-index:5;min-height:44px;border:0;background:none;color:var(--ac);font:600 13px inherit;font-family:inherit;text-shadow:var(--sh);cursor:pointer;padding:0}
-#cred{position:fixed;inset:0;z-index:20;display:none;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 64px) 16px 40px;background:#0d1416;font-size:14px;line-height:1.85}
+#cred{position:fixed;inset:0;z-index:2147483002;display:none;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 64px) 16px 40px;background:#0d1416;font-size:14px;line-height:1.85}
 #cred.on{display:block}#cred .in{width:min(720px,100%);margin:0 auto}#cred h2{font-size:19px;margin:0 0 8px}#cred h3{font-size:15px;color:var(--ac);margin:20px 0 4px}#cred ol{font-size:13px;padding-left:1.3em}#cred a{color:var(--ac)}
-#x{position:fixed;right:16px;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:21;display:none}#cred.on~#x{display:block}
-@media (max-width:767px){header h1{font-size:17px}#eq{left:max(16px,env(safe-area-inset-left));right:auto;text-align:left;top:calc(env(safe-area-inset-top,0px) + 100px);font-size:12px;max-width:calc(100vw - 32px)}#eq .f{font-size:14.5px}#yr{top:40%}#sub{font-size:14px}button.p{padding:0 12px;font-size:13.5px}}
+#x{position:fixed;right:16px;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:2147483003;display:none}#cred.on~#x{display:block}
+@media (max-width:767px){header h1{font-size:17px}#eq{left:max(16px,env(safe-area-inset-left));right:auto;text-align:left;top:calc(env(safe-area-inset-top,0px) + 100px);font-size:12px;max-width:calc(100vw - 96px)}#eq .f{font-size:14.5px}#yr{top:40%}#sub{font-size:14px}button.p{padding:0 10px;font-size:13.5px}#bar{gap:4px}}
 </style>
 </head>
 <body>
@@ -40,7 +41,7 @@ button.p[aria-pressed=true]{border:2px solid var(--ac);color:#fff}
 <div id="pin" style="position:fixed;z-index:3;transform:translate(-50%,-100%);color:#f6f1e4;font-size:13px;font-weight:600;text-shadow:0 1px 3px #000,0 0 10px #000;pointer-events:none;text-align:center;line-height:1.3">氷川神社<br>↓</div><div id="veil"></div>
 <header><h1>Qualia/strata<small>環境の時間の層 ── 氷川参道を上から</small></h1></header>
 <button id="info" type="button">仕組みと出典</button>
-<div id="eq" aria-live="polite"><div class="f">Q<sub>i</sub> = f( p<sub>i</sub>, m<sub>i</sub>, e<sub>i</sub> )</div><div>e<sub>i</sub>＝<i id="eE"></i></div></div>
+<div id="eq" aria-live="polite"><div class="f">Q<sub>i</sub> = f( p<sub>i</sub>, m<sub>i</sub>, e<sub>i</sub> )</div><div>e<sub>i</sub>＝<i id="eE"></i></div><div id="clim" style="font-size:12px;opacity:.92"></div></div>
 <div id="yr" aria-live="polite"></div>
 <div id="sub" aria-live="polite"></div>
 <nav id="bar" aria-label="年代"></nav>
@@ -52,10 +53,10 @@ var $=function(i){return document.getElementById(i)};
 var G='https://cyberjapandata.gsi.go.jp/xyz/';
 /* 国土地理院の空中写真（年代別）。年は地理院タイル一覧の撮影期間 */
 var L=[
- {id:'ort_USA10',ext:'png',y:'1945〜50',nm:'戦後すぐ',t:'参道は、氷川神社から南へ約2km続く並木。米軍が撮った空中写真で、並木と境内の森の形を、いまと見くらべてみてください。'},
- {id:'ort_old10',ext:'png',y:'1961〜69',nm:'高度成長のころ',t:'参道の両側に家が増えていくころ。並木の帯は、ここでも途切れていますか。'},
- {id:'gazo1',ext:'jpg',y:'1974〜78',nm:'カラーの空中写真',t:'はじめて色の付いた空中写真。木の緑と屋根の色が分かれて見えます。'},
- {id:'seamlessphoto',ext:'jpg',y:'いま',nm:'最新の写真',t:'いまの写真。この上を歩くとき、足もとには前の層が重なっています。'}
+ {id:'ort_USA10',ext:'png',y:'1945〜50',nm:'戦後すぐ',t:'主に米軍が撮った写真。並木の帯を探そう。'},
+ {id:'ort_old10',ext:'png',y:'1961〜69',nm:'高度成長のころ',t:'家が増えていくころ。並木は続いている？'},
+ {id:'gazo1',ext:'jpg',y:'1974〜78',nm:'カラーの空中写真',t:'初めてのカラー。帯ごとに撮影年がちがう。'},
+ {id:'seamlessphoto',ext:'jpg',y:'いま',nm:'最新の写真',t:'いまの写真。足もとに前の層が重なる。'}
 ];
 var Z=16,C={lat:35.9105,lon:139.6283},cur=3,lays=[],off={x:0,y:0},base={x:0,y:0};
 function wx(lon,z){return (lon+180)/360*Math.pow(2,z)*256}
@@ -67,23 +68,24 @@ function fill(i){
  base={x:W/2-cx,y:H/2-cy};
  for(var x=x0;x<=x1;x++)for(var y=y0;y<=y1;y++){var k=x+'_'+y;if(l.done[k])continue;l.done[k]=1;var im=new Image();im.alt='';im.decoding='async';im.style.left=(x*256)+'px';im.style.top=(y*256)+'px';im.onerror=function(){this.remove()};im.src=G+L[i].id+'/'+Z+'/'+x+'/'+y+'.'+L[i].ext;l.el.appendChild(im)}
  lays.forEach(function(q){if(q)q.el.style.transform='translate('+base.x+'px,'+base.y+'px)'});
- var pin=$('pin');pin.style.left=(base.x+wx(139.6297,Z))+'px';pin.style.top=(base.y+wy(35.9161,Z))+'px';
+ var pin=$('pin'),py=base.y+wy(35.9161,Z);pin.style.left=(base.x+wx(139.6297,Z))+'px';pin.style.top=py+'px';pin.style.opacity=py<150?0:1;
 }
 function show(i){cur=i;fill(i);lays.forEach(function(q,j){if(q){q.el.style.opacity=j===i?1:0;q.el.style.zIndex=j===i?2:1}});
  var v=L[i];$('yr').innerHTML='';$('yr').appendChild(document.createTextNode(v.y));var s=document.createElement('small');s.textContent=v.nm;$('yr').appendChild(s);
  $('eE').textContent='氷川参道を上から・'+v.y+(v.y==='いま'?'':'年');
- $('sub').textContent=v.t+(i<3?' 鳥の観察の記録（GBIF）はこの参道では2004年から。この層の鳥の受けとり方は、まだだれも残していません。':' この層には、鳥の観察の報告 703 回が重なっています（Qualia/port）。');
- Array.prototype.forEach.call($('bar').children,function(b,j){b.setAttribute('aria-pressed',String(j===i))});
+ $('sub').textContent=v.t;
+ var K={'1974〜78':'観測が始まった直後の1978〜87年','いま':'2016〜25年'}[v.y],KV={'1974〜78':'14.2','いま':'16.2'}[v.y];$('clim').textContent=K?'さいたま（アメダス）'+K+'の平均気温 '+KV+'℃':'この年代のさいたまの観測はありません（1976年から）';
+ var bb=$('bar').children;bb[0].disabled=i===0;bb[1].disabled=i===3;
  if(i>0)fill(i-1);if(i<3)fill(i+1); /* となりの層を先に読む */
 }
-L.forEach(function(v,i){var b=document.createElement('button');b.className='p';b.type='button';b.textContent=innerWidth<768?(v.y==='いま'?'いま':v.y.slice(0,4)):v.y;b.onclick=function(){show(i)};$('bar').appendChild(b)});
+(function(){var bp=document.createElement('button');bp.className='p';bp.type='button';bp.textContent='← 前の年代';bp.onclick=function(){if(cur>0)show(cur-1)};var bn=document.createElement('button');bn.className='p';bn.type='button';bn.textContent='次の年代 →';bn.onclick=function(){if(cur<3)show(cur+1)};$('bar').appendChild(bp);$('bar').appendChild(bn)})();
 /* 指でずらす */
 var dn=null;$('map').addEventListener('pointerdown',function(e){dn={x:e.clientX,y:e.clientY,ox:off.x,oy:off.y};this.setPointerCapture(e.pointerId)});
 $('map').addEventListener('pointermove',function(e){if(!dn)return;off.x=dn.ox+(e.clientX-dn.x);off.y=dn.oy+(e.clientY-dn.y);fill(cur);if(cur>0)fill(cur-1);if(cur<3)fill(cur+1)});
 addEventListener('pointerup',function(){dn=null});
 var rt;addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){fill(cur)},120)});
 $('info').onclick=function(){
- $('credIn').innerHTML='<h2>仕組みと出典</h2><p>Q<sub>i</sub> = f( p<sub>i</sub>, m<sub>i</sub>, e<sub>i</sub> )。この道具は e（受けとり手にとっての環境）の側の道具です。同じ場所でも、年代の層を変えると、そこに立つ人が受けとれる並木・森・町の形が変わります。いまの環境の上に、前の層が重なっていることを確かめます。</p><p>空中写真も、だれかがその時代に空から受けとった記録（Q<sub>j</sub>）です。それがいま、あなたの環境 e<sub>i</sub> の層として届きます。「港」のボタンで預けると、ほかの道具の受けとりと一つにたまります。</p><h3>出典</h3><ol><li>空中写真：国土地理院「地理院タイル」（空中写真 1945〜1950年／1961〜1969年／1974〜1978年／全国最新写真〔シームレス〕）。出典：国土地理院。撮影期間は地理院タイル一覧の記載。</li><li>鳥の観察の記録：GBIF.org（eBird ほか、CC0／CC BY 4.0）、2004〜2025年。</li></ol><p>位置は取りません。写真は国土地理院のサーバーから直接表示しています。プログラムとデザインは © mitsulab。</p><h3>ほかの道具へ</h3><p><a href="../66/">Qualia/port</a>　<a href="../67/">Qualia/ear</a>　<a href="../63/">Qualia/meaning</a>　<a href="../02/">Qualia/sight</a></p>';
+ $('credIn').innerHTML='<h2>仕組みと出典</h2><p>Q<sub>i</sub> = f( p<sub>i</sub>, m<sub>i</sub>, e<sub>i</sub> )。この道具は e（受けとり手にとっての環境）の側の道具です。同じ場所でも、年代の層を変えると、そこに立つ人が受けとれる並木・森・町の形が変わります。いまの環境の上に、前の層が重なっていることを確かめます。</p><p>空中写真も、だれかがその時代に空から受けとった記録（Q<sub>j</sub>）です。それがいま、あなたの環境 e<sub>i</sub> の層として届きます。「港」のボタンで預けると、ほかの道具の受けとりと一つにたまります。</p><h3>出典</h3><ol><li>空中写真：国土地理院「地理院タイル」（空中写真 1945〜1950年／1961〜1969年／1974〜1978年／全国最新写真〔シームレス〕）。出典：国土地理院。撮影期間は地理院タイル一覧の記載。</li><li>気温：気象庁ホームページ「過去の気象データ検索」さいたま（アメダス）年の値から、1978〜1987年と2016〜2025年の年平均気温の10年平均（mitsulab が計算）。</li><li>鳥の観察の記録：GBIF.org occurrence search（2026年12月取得、eBird ほか、CC0／CC BY 4.0）、2004〜2025年。</li></ol><p>位置は取りません。写真は国土地理院のサーバーから直接表示しています。プログラムとデザインは © mitsulab。</p><h3>ほかの道具へ</h3><p><a href="../66/">Qualia/port</a>　<a href="../67/">Qualia/ear</a>　<a href="../63/">Qualia/meaning</a>　<a href="../02/">Qualia/sight</a></p>';
  $('cred').classList.add('on')};
 $('x').onclick=function(){$('cred').classList.remove('on')};
 window.qPortCfg={src:'strata',who:function(){return '参道の空（'+L[cur].y+'）'}};
