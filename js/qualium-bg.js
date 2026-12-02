@@ -45,7 +45,7 @@ export function start(opt){
     const C=[[x0,p[1]],[p[0]-20-w,p[1]],[x0,p[1]-h-6],[x0,p[1]+h+6],[p[0]-w/2,p[1]-h*2],[p[0]-w/2,p[1]+h*2]];
     for(const c of C){const x=Math.min(W-m-w,Math.max(m,c[0])),y=c[1];if(y-h/2<m||y+h/2>yMax)continue;if(!hitKO(x,y-h/2,x+w,y+h/2))return[x,y]}return null}
   const LS={};let lblBusy=false;
-  function tx(t,p,col,al,o){if(al<=0.004||!t||opt.nolabel)return;o=o||{};if(!o.fixed){const q=spot(t,p,o),k=t+'|'+(o.s||12);let z=LS[k];
+  function tx(t,p,col,al,o){if(window.__qvNoLbl)return;al*=0.7;if(al<=0.004||!t||opt.nolabel)return;o=o||{};if(!o.fixed){const q=spot(t,p,o),k=t+'|'+(o.s||12);let z=LS[k];
       if(!z){if(!q)return;z=LS[k]={x:q[0],y:q[1],a:0}}
       if(q){z.x+=(q[0]-z.x)*0.18;z.y+=(q[1]-z.y)*0.18}z.a+=((q?1:0)-z.a)*0.09;
       if(Math.abs((q?1:0)-z.a)>0.01||(q&&Math.hypot(q[0]-z.x,q[1]-z.y)>0.5))lblBusy=true;
