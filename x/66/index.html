@@ -138,7 +138,8 @@ function bsave(){try{localStorage.setItem(BK,JSON.stringify(BH))}catch(e){}}
 function bmark(w,k){var r=BH[w]||(BH[w]={s:0,t:0});r[k]++;bsave()}
 var SHOWN=null;
 function inSeason(b){var m=new Date().getMonth()+1,n=0;[m-1,m,m+1].forEach(function(x){n+=(b.mc||{})[(x+11)%12+1]||0});return n>=3} /* 前後 1 か月に 3 回以上の記録がある鳥だけ */
-function pickShown(c,K){c=c.filter(function(b){return inSeason(b)||b.w===S.bird||b.w===S.ret});var key=K+'|'+S.yr+'|'+S.bird+'|'+S.ret;if(SHOWN&&SHOWN.k===key)return SHOWN.l;
+var WATER=/Anatidae|Rallidae|Ardeidae|Phalacrocoracidae|Podicipedidae|Scolopacidae|Alcedinidae|Laridae/;
+function pickShown(c,K){c=c.filter(function(b){return (inSeason(b)&&!WATER.test(b.f))||b.w===S.bird}); /* 参道の景色には水辺の鳥を出さない（池は大宮公園） */var key=K+'|'+S.yr+'|'+S.bird+'|'+S.ret;if(SHOWN&&SHOWN.k===key)return SHOWN.l;
  var must=c.filter(function(b){return b.w===S.bird||b.w===S.ret}),fam={},out=must.slice();must.forEach(function(b){fam[b.f]=1});
  var pool=c.filter(function(b){return must.indexOf(b)<0}).map(function(b){var r=BH[b.w]||{s:0,t:0},ig=Math.max(0,r.s-r.t*3);return{b:b,w:Math.random()*Math.pow(.5,Math.floor(ig/3))}}).sort(function(a,z){return z.w-a.w});
  for(var i=0;i<pool.length&&out.length<Math.max(K,must.length);i++){var b=pool[i].b;if(fam[b.f])continue;fam[b.f]=1;out.push(b)}
@@ -191,7 +192,7 @@ function openPick(){var p=$('pick');if(p.classList.contains('on'))return closePi
  if(!p.dataset.all&&srt.length>lim){var mo=document.createElement('button');mo.className='p';mo.textContent='ほかの鳥 ▾';mo.onclick=function(ev){ev.stopPropagation();p.dataset.all=1;p.classList.remove('on');openPick()};p.appendChild(mo)}delete p.dataset.all;p.classList.add('on');document.body.classList.add('picking');$('lay').hidden=true;$('dep').hidden=true;$('who').setAttribute('aria-expanded','true')}
 function closePick(){$('lay').hidden=!$('lays').hidden;$('dep').hidden=!$('lays').hidden;$('pick').classList.remove('on');document.body.classList.remove('picking');$('who').setAttribute('aria-expanded','false')}
 function next(){ /* 中心を置かない戻し方：まだ出会っていない科を先に、どの鳥も同じ確からしさで */
- var r=D.birds.filter(function(b){return inSeason(b)&&!mine.some(function(m){return m.b===b.w})});if(!r.length)return null;var fm={};mine.forEach(function(m){D.birds.forEach(function(b){if(b.w===m.b)fm[b.f]=1})});var nf=r.filter(function(b){return !fm[b.f]});var pool=nf.length?nf:r;return pool[Math.floor(Math.random()*pool.length)]}
+ var r=D.birds.filter(function(b){return inSeason(b)&&!WATER.test(b.f)&&!mine.some(function(m){return m.b===b.w})});if(!r.length)return null;var fm={};mine.forEach(function(m){D.birds.forEach(function(b){if(b.w===m.b)fm[b.f]=1})});var nf=r.filter(function(b){return !fm[b.f]});var pool=nf.length?nf:r;return pool[Math.floor(Math.random()*pool.length)]}
 function deposit(){
  var b=bird(),sk=sekkiNow()[0];
  mine.push({b:b.w,e:S.eye,m:[S.rec?'記録':'',S.sekki&&sk?sk[0]:'',S.art?'昔の絵':''].filter(Boolean),d:today().slice(0,10)});save(mine);
