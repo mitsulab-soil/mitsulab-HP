@@ -75,7 +75,7 @@ body.picking #sub,body.picking #tags,body.picking #eq,body.picking #art,body.pic
 </head>
 <body class="mRec">
 <canvas id="scene" aria-label="氷川参道 二の鳥居の景色"></canvas>
-<div id="veil"></div>
+<div id="veil"></div><div id="cones" aria-hidden="true" style="position:fixed;right:max(16px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top,0px) + 120px);z-index:5;display:none;font-size:11px;line-height:1.5;text-shadow:var(--sh);text-align:right"><svg width="150" height="40" viewBox="0 0 150 40"><path d="M4 34 Q20 6 34 34" fill="none" stroke="#c8a8ff" stroke-width="2"/><path d="M30 34 Q52 4 72 34" fill="none" stroke="#8fc6ff" stroke-width="2"/><path d="M62 34 Q88 4 112 34" fill="none" stroke="#9fe0a6" stroke-width="2"/><path d="M96 34 Q122 4 146 34" fill="none" stroke="#ffa98f" stroke-width="2"/></svg><br>紫外〜赤まで 4 つの山（人は 3 つ）</div>
 <div id="tags" aria-label="この場所で記録された鳥"></div>
 <header><h1>Qualia/port<small>受けとり方の港 ── 氷川参道</small></h1></header>
 <div id="eq" aria-live="polite"><div class="f">Q<sub>i</sub> = f( p<sub>i</sub>, m<sub>i</sub>, e<sub>i</sub> )</div><span class="t" id="eqP"></span><span class="t" id="eqM"></span><span class="t" id="eqE"></span></div>
@@ -175,9 +175,9 @@ function eq(){
 function choose(w,say){S.bird=w;if(w===S.ret)S.ret=null;$('who').textContent=w+' ▾';closePick();tags();eq();if(say)tell()}
 function tell(){
  var b=bird();
- var t=S.eye==='bird'?b.w+'の目（模式）':b.w+'を探してみよう';
+ var t=S.eye==='bird'?'鳥は色を4種の細胞で見る（模式）':b.w+'を探してみよう';
  sub(t)}
-function setEye(e){S.eye=e;$('pHuman').setAttribute('aria-pressed',e==='human');$('pBird').setAttribute('aria-pressed',e==='bird');draw();eq();tell()}
+function setEye(e){S.eye=e;var c=document.getElementById('cones');if(c)c.style.display=e==='bird'?'block':'none';$('pHuman').setAttribute('aria-pressed',e==='human');$('pBird').setAttribute('aria-pressed',e==='bird');draw();eq();tell()}
 function tog(k,id,cls){S[k]=S[k]?0:1;$(id).setAttribute('aria-pressed',!!S[k]);document.body.classList.toggle(cls,!!S[k]);if(k==='rec')document.body.classList.toggle('noRec',!S.rec);eq()}
 function sekki(){var p=sekkiNow(),c=p[0],n=p[1];if(!c)return;$('sekki').innerHTML='';var t=document.createTextNode(c[0]);$('sekki').appendChild(t);var s=document.createElement('small');s.textContent=md(c[1])+(n?'〜'+md(n[1])+' '+n[0]+'まで':'');$('sekki').appendChild(s)}
 function art(){var a=D.met[Math.floor(hash(S.bird)*D.met.length)];var el=$('art');el.innerHTML='';var im=new Image();im.alt='';im.loading='lazy';im.src=a.img;el.appendChild(im);var p=document.createElement('div');p.innerHTML='';var l=document.createElement('a');l.href=a.u;l.target='_blank';l.rel='noopener';l.textContent=(a.a||a.t).slice(0,18);p.appendChild(l);p.appendChild(document.createTextNode(' Met CC0'));el.appendChild(p)}
