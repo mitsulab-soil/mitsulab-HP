@@ -65,7 +65,7 @@ body.picking #sub,body.picking #tags,body.picking #eq,body.picking #art,body.pic
 @media (max-width:767px){
  header h1{font-size:17px}
  #eq{font-size:12px;max-width:calc(100vw - 32px);left:max(16px,env(safe-area-inset-left));right:auto;text-align:left;top:calc(env(safe-area-inset-top,0px) + 100px)}#eq .f,#eq span.t{display:inline;margin-right:8px}#eq span.t{display:block}#eq .f{font-size:14.5px}#eq span.t{font-size:11px}
- #sekki{font-size:30px;top:30%}
+ #sekki{font-size:18px;top:22%;letter-spacing:.1em}#sekki small{display:none}#eq span.t{display:none!important}
  #sub{font-size:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 158px)}
  #art{top:calc(env(safe-area-inset-top,0px) + 232px);width:30vw;font-size:11.5px}
  button.p{padding:0 11px;font-size:13.5px}
@@ -168,12 +168,12 @@ function eq(){
  if(S.rec)M.push(b.w+'の観察 '+b.n+' 回');if(S.sekki&&sk)M.push(sk[0]);if(S.art)M.push('昔の絵');if(S.old)M.push('1930年の氷川公園');
  $('eqP').innerHTML='p<sub>i</sub>＝<i></i>';$('eqP').querySelector('i').textContent=S.eye==='bird'?b.w+'の目（模式）':'人の目';
  $('eqM').innerHTML='m<sub>i</sub>＝<i></i>';$('eqM').querySelector('i').textContent=M.join('・')||'なし';
- $('eqE').innerHTML='e<sub>i</sub>＝<i></i>';$('eqE').querySelector('i').textContent='氷川参道のまわり・'+(S.yr?S.yr+'年の記録':'2004〜2025年の記録');
+ $('eqE').innerHTML='e<sub>i</sub>＝<i></i>';$('eqE').querySelector('i').textContent='氷川参道のまわり・'+(S.yr?S.yr+'年の記録':'2004〜25年・季節を問わない記録');
 }
 function choose(w,say){S.bird=w;if(w===S.ret)S.ret=null;$('who').textContent=w+' ▾';closePick();tags();eq();if(say)tell()}
 function tell(){
  var b=bird();
- var t=(S.eye==='bird'?b.w+'の目（模式）。':'')+b.w+'を探してみよう。';
+ var t=S.eye==='bird'?b.w+'の目（模式）':b.w+'を探してみよう';
  sub(t)}
 function setEye(e){S.eye=e;$('pHuman').setAttribute('aria-pressed',e==='human');$('pBird').setAttribute('aria-pressed',e==='bird');draw();eq();tell()}
 function tog(k,id,cls){S[k]=S[k]?0:1;$(id).setAttribute('aria-pressed',!!S[k]);document.body.classList.toggle(cls,!!S[k]);if(k==='rec')document.body.classList.toggle('noRec',!S.rec);eq()}
@@ -181,9 +181,9 @@ function sekki(){var p=sekkiNow(),c=p[0],n=p[1];if(!c)return;$('sekki').innerHTM
 function art(){var a=D.met[Math.floor(hash(S.bird)*D.met.length)];var el=$('art');el.innerHTML='';var im=new Image();im.alt='';im.loading='lazy';im.src=a.img;el.appendChild(im);var p=document.createElement('div');p.innerHTML='';var l=document.createElement('a');l.href=a.u;l.target='_blank';l.rel='noopener';l.textContent=(a.a||a.t).slice(0,18);p.appendChild(l);p.appendChild(document.createTextNode(' Met CC0'));el.appendChild(p)}
 function openPick(){var p=$('pick');if(p.classList.contains('on'))return closePick();p.textContent='';
  var rest=D.birds.filter(function(b){return !mine.some(function(m){return m.b===b.w})});
- var lim=p.dataset.all?99:4;var srt=D.birds.filter(function(b){return !S.yr||b.ys.indexOf(S.yr)>=0}).sort(function(a,b){var ra=BH[a.w]||{s:0,t:0},rb=BH[b.w]||{s:0,t:0};return (rb.t-ra.t)||(Math.random()-.5)});srt.slice(0,lim).forEach(function(b){var e=document.createElement('button');e.className='p';e.type='button';e.setAttribute('aria-pressed',b.w===S.bird);e.textContent=b.w;var s=document.createElement('small');s.textContent=(mine.some(function(m){return m.b===b.w})?' ✓':'');e.appendChild(s);e.onclick=function(){bmark(b.w,'t');choose(b.w,1)};p.appendChild(e)});
- if(!p.dataset.all&&srt.length>lim){var mo=document.createElement('button');mo.className='p';mo.textContent='ほかの鳥 ▾';mo.onclick=function(ev){ev.stopPropagation();p.dataset.all=1;p.classList.remove('on');openPick()};p.appendChild(mo)}delete p.dataset.all;p.classList.add('on');document.body.classList.add('picking');$('who').setAttribute('aria-expanded','true')}
-function closePick(){$('pick').classList.remove('on');document.body.classList.remove('picking');$('who').setAttribute('aria-expanded','false')}
+ var lim=p.dataset.all?99:3;var srt=D.birds.filter(function(b){return !S.yr||b.ys.indexOf(S.yr)>=0}).sort(function(a,b){var ra=BH[a.w]||{s:0,t:0},rb=BH[b.w]||{s:0,t:0};return ((b.w===S.ret)-(a.w===S.ret))||(rb.t-ra.t)||(Math.random()-.5)});srt.slice(0,lim).forEach(function(b){var e=document.createElement('button');e.className='p';e.type='button';e.setAttribute('aria-pressed',b.w===S.bird);e.textContent=b.w;var s=document.createElement('small');s.textContent=(mine.some(function(m){return m.b===b.w})?' ✓':'');e.appendChild(s);e.onclick=function(){bmark(b.w,'t');choose(b.w,1)};p.appendChild(e)});
+ if(!p.dataset.all&&srt.length>lim){var mo=document.createElement('button');mo.className='p';mo.textContent='ほかの鳥 ▾';mo.onclick=function(ev){ev.stopPropagation();p.dataset.all=1;p.classList.remove('on');openPick()};p.appendChild(mo)}delete p.dataset.all;p.classList.add('on');document.body.classList.add('picking');$('lay').hidden=true;$('dep').hidden=true;$('who').setAttribute('aria-expanded','true')}
+function closePick(){$('lay').hidden=!$('lays').hidden;$('dep').hidden=!$('lays').hidden;$('pick').classList.remove('on');document.body.classList.remove('picking');$('who').setAttribute('aria-expanded','false')}
 function next(){ /* 中心を置かない戻し方：まだ出会っていない科を先に、どの鳥も同じ確からしさで */
  var r=D.birds.filter(function(b){return !mine.some(function(m){return m.b===b.w})});if(!r.length)return null;var fm={};mine.forEach(function(m){D.birds.forEach(function(b){if(b.w===m.b)fm[b.f]=1})});var nf=r.filter(function(b){return !fm[b.f]});var pool=nf.length?nf:r;return pool[Math.floor(Math.random()*pool.length)]}
 function deposit(){
@@ -192,9 +192,9 @@ function deposit(){
  var n=next(),total=D.birds.reduce(function(s,x){return s+x.n},0),got=new Set(mine.map(function(m){return m.b})).size;
  S.ret=n?n.w:null;tags();
  sub(n?'「'+n.w+'」が戻った':'すべて預けた');
- if(n){var e=$('dep');e.textContent='その目へ渡る';e.dataset.go=n.w}
+ 
 }
-function depBtn(){var e=$('dep');if(e.dataset.go){var w=e.dataset.go;delete e.dataset.go;e.textContent='港に預ける';setEye('bird');choose(w,1);return}deposit()}
+function depBtn(){deposit()}
 function wob(cx0,cy0,r,i,n,j){var a=i/n*Math.PI*2-Math.PI/2,rr=r*(1+(hash('w'+i+j)-.5)*.025);return[cx0+Math.cos(a)*rr,cy0+Math.sin(a)*rr]}
 function logView(){
  var got=new Set(mine.map(function(m){return m.b})),total=D.birds.reduce(function(s,x){return s+x.n},0);
@@ -205,7 +205,7 @@ function logView(){
   svg+='<path d="M'+p[0].toFixed(1)+' '+p[1].toFixed(1)+' Q'+((p[0]+q[0])/2+hash(b.s)*2-1).toFixed(1)+' '+((p[1]+q[1])/2).toFixed(1)+' '+q[0].toFixed(1)+' '+q[1].toFixed(1)+'" stroke="'+(me?'#f2c879':'#bfe6ee')+'" stroke-opacity="'+(me?1:.55)+'" stroke-width="'+(me?2.4:1.2)+'" stroke-linecap="round" fill="none"/>'});
  svg+='<text x="170" y="164" text-anchor="middle" fill="#f6f1e4" font-size="30" font-family="serif"></text><text x="170" y="190" text-anchor="middle" fill="#f6f1e4" font-size="12" font-family="serif" opacity=".8">金の線＝あなたが受けとった鳥</text></svg>';
  var h='<h2>港の記録</h2><p>青い線は、この参道のまわりでほかの人が受けとった記録（長いほど件数が多い）。金の線は、あなたが港に預けた受けとり方。預けるほど、まだ出会っていない鳥が減っていきます。</p><p>戻す鳥は記録の多さで選びません。まだ出会っていない科を先に、どの鳥も同じ確からしさで選びます。景色の名前は一度に 3 つまで、押さずに流した鳥は控えめに、同じ科が続かないように選びます。押したこと・流したことは、この端末の中だけに残ります。</p>'+svg;
- h+='<p>この港には、歩いた人たちの観察の記録（多くは eBird）が届いています。</p>';
+ h+='<p>この港には、歩いた人たちの観察の記録（多くは eBird）が届いています。記録は季節を問わず数えています（いまの季節にいない鳥も出ます）。</p>';
  h+='<h3>あなたが預けたもの（この端末の中だけ）</h3>';
  if(mine.length){h+='<ol class="mineList">'+mine.slice().reverse().map(function(m){return '<li>'+m.d+'　'+esc(m.b)+'　'+(m.e==='bird'?'鳥の目':'人の目')+(m.m.length?'＋'+esc(m.m.join('・')):'')+'</li>'}).join('')+'</ol><p><button class="p" id="wipe">預けたものを消す</button></p>'}else h+='<p>まだありません。景色の名前を押して受けとり手を選び、「港に預ける」を押してください。</p>';
  h+='<h3>系としての仕組み</h3><p>Q<sub>i</sub> = f( p<sub>i</sub>, m<sub>i</sub>, e<sub>i</sub> )。p（だれの目で＝知覚）と m（なにで意味づけるか）を重ね、e（その人にとっての環境＝この場所と、年ごとの記録）を変える。三つとも、計算機で変えられる変数です。受けとった Q<sub>i</sub> を港に預けると、ほかの人の受けとり（記録）と並び、次に渡る目が戻ってきます。位置・名前・端末の情報は取りません。預けたものはこの端末の中だけに残ります。</p>';
@@ -222,7 +222,7 @@ addEventListener('keydown',function(e){if(e.key==='Escape'){$('log').classList.r
 var rt;addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){draw();if(D)tags()},120)});
 IMG.onload=draw;IMG.src='../63/kit/rei.webp?v=1201';
 (function(d){D=d;try{var g=new URLSearchParams(location.search).get('go');if(g&&D.birds.some(function(b){return b.w===g})){S.bird=g;S.eye='bird';$('pHuman').setAttribute('aria-pressed','false');$('pBird').setAttribute('aria-pressed','true');draw()}}catch(e){}choose(S.bird);sekki();
- sub('▾で鳥を選ぶと、その鳥の目へ。')})(JSON.parse(document.getElementById('dat').textContent));
+ sub('鳥を選ぶと、その目に')})(JSON.parse(document.getElementById('dat').textContent));
 })();
 </script>
 </body>
