@@ -206,7 +206,7 @@ $('dep').onclick=depBtn;$('logBtn').onclick=logView;$('close').onclick=function(
 addEventListener('keydown',function(e){if(e.key==='Escape'){$('log').classList.remove('on');closePick()}});
 var rt;addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){draw();if(D)tags()},120)});
 IMG.onload=draw;IMG.src='../63/kit/rei.webp?v=1201';
-(function(d){D=d;choose(S.bird);sekki();
+(function(d){D=d;try{var g=new URLSearchParams(location.search).get('go');if(g&&D.birds.some(function(b){return b.w===g})){S.bird=g;S.eye='bird';$('pHuman').setAttribute('aria-pressed','false');$('pBird').setAttribute('aria-pressed','true');draw()}}catch(e){}choose(S.bird);sekki();
  sub('名前は、この参道のまわりで観察された鳥。数字は、歩いた人たちの観察の報告の数。名前を押すと、その鳥の受けとり方へ。')})(JSON.parse(document.getElementById('dat').textContent));
 })();
 </script>
