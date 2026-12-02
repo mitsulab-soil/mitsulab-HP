@@ -30,7 +30,7 @@ export function buildForestLight(Q) {
       const w = .9 + rnd(i, 5) * 1.8, L = 24; n++;
       for (const ry of [0, Math.PI / 3, Math.PI * 2 / 3]) { const pg = new THREE.PlaneGeometry(w, L); pg.translate(0, L / 2, 0); pg.rotateY(ry + rnd(i, 6)); pg.applyQuaternion(q); pg.translate(x, HN(x, z) - .2, z); gs.push(pg); }
     }
-    const sh = new THREE.Mesh(mergeGeometries(gs), m); sh.renderOrder = 3; sh.raycast = () => {}; sh.frustumCulled = false; grp.add(sh);
+    const sh = new THREE.Mesh(mergeGeometries(gs), m); sh.userData.op = m.opacity; grp.userData.sh = sh; sh.renderOrder = 3; sh.raycast = () => {}; sh.frustumCulled = false; grp.add(sh);
   }
 
   /* 2. 木もれ日：地面にそわせた膜 */
@@ -82,7 +82,7 @@ void main(){float d=length(cameraPosition-wp);float k=smoothstep(9.,30.,d);
   const t0 = performance.now(); let kF = 0, sun0, hem0, fog0, hemi = null; S.traverse(o => { if (o.isHemisphereLight && !hemi) hemi = o; });
   (function tick() {
     const W = window.__walk, on = !!(W && W.on) && inF(W.x ?? 999, W.z ?? 999) < 2.4;
-    grp.visible = on; if (on && !Q.RM) U.t.value = (performance.now() - t0) / 1000;
+    grp.visible = on; { const sh = grp.userData.sh, wet = (Q.WU && Q.WU.wet && Q.WU.wet.value) || 0; if (sh) { sh.material.opacity = sh.userData.op * .6 * Math.max(0, 1 - wet * 1.6); sh.visible = sh.material.opacity > .004; } }   /* 12-02 r49 光の筋は弱め、雨・くもりでは消す（雨の日に強い筋が直線に見えた） */ if (on && !Q.RM) U.t.value = (performance.now() - t0) / 1000;
     /* 樹冠の下は直射を弱め、空と照り返しを足す（x/02 の森のやわらかい光）。なめらかに移る */
     const tk = on ? Math.max(0, Math.min(1, (1.6 - inF(W.x, W.z)) / .8)) : 0; kF += (tk - kF) * .05;
     if (sun) { sun0 ??= sun.intensity; sun.intensity = sun0 * (1 - .55 * kF); }
