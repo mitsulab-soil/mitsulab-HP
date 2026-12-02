@@ -43,6 +43,7 @@ summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 button.pick{border-color:var(--ac);color:var(--ac)}
 #dark button{max-width:320px}
 .res p{margin:0 0 10px}
+.hint{display:block;margin-top:8px;color:var(--ink);font-size:15px}
 .key{color:var(--warm)} .key b{font-size:22px;margin-left:.3em}
 .big{font-size:20px;text-align:center;letter-spacing:.1em;line-height:2}
 .keys{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.keys button{width:52px;font-size:22px;letter-spacing:0}
@@ -79,9 +80,9 @@ t1:{html:`${bar(0)}${tool('昔の地図','地点 一')}<h2>並木は、ずっと
 <text x="260" y="85" font-size="22" fill="#8fc7c1" stroke="none" text-anchor="middle">？</text></g></svg>
 <p class="aoi minato"><b>湊</b>葉より、幹の肌のほうが見分けやすい。</p>
 ${close('目の前の並木の幹を、5本見比べてください。<br>同じ肌の木は、何本ありますか。<br>うろこのようにはがれて、まだらになった肌を探してください。','q1')}`},
-q1:{html:`${bar(0)}<p class="no">地点 一 ／ 答える</p><h2>この並木の木は</h2><p class="note">見比べた幹の肌から選んでください。</p>
+q1:{hints:['見る場所：目の高さの幹を、近くで見てください。', '着眼点：肌が、うろこのように、はがれていますか。', 'もう一歩：はがれて、まだらになる肌の木は、ケヤキです。'],html:`${bar(0)}<p class="no">地点 一 ／ 答える</p><h2>この並木の木は</h2><p class="note">見比べた幹の肌から選んでください。</p>
 <div class="opts"><button onclick="ans(this,0)">松</button><button onclick="ans(this,1)">ケヤキ</button><button onclick="ans(this,0)">杉</button><button onclick="ans(this,0)">クスノキ</button></div>
-<div id="r" class="res hide"></div><details class="note"><summary>ヒント</summary>幹を、目の高さで、指一本ぶんの近さまで寄って見てください。肌の模様が一本ずつ違って見えるはずです。</details>`,
+<div id="r" class="res hide"></div><p class="note">目の高さで、指一本ぶんの近さまで幹に寄って見てください。間違えると、ヒントが一段ずつ開きます。</p>`,
  ng:'まだ空白のままです。もう一度、幹の肌を見比べてください。',
  ok:'ケヤキです。古くなると樹皮がうろこ状にはがれ、まだらの肌になります。神社は、約2kmの参道の両側に「美しいケヤキ並木」が並ぶと伝えています。',
  line:'並木の木は、幹の肌で見分けられる。',
@@ -124,8 +125,8 @@ t4:{html:`${bar(3)}${tool('暦','地点 四')}<h2>この鳥居は、いつ、ど
 <g font-family="serif" font-size="12" fill="#e9e6dc" text-anchor="middle"><text x="50" y="90">明治</text><text x="120" y="90">大正</text><text x="200" y="90">昭和</text><text x="275" y="90">平成・令和</text></g>
 <circle cx="230" cy="60" r="5" fill="#8fc7c1"/><text x="230" y="40" font-family="serif" font-size="12" fill="#8fc7c1" text-anchor="middle">昭和51年　？から</text></svg>
 ${close('鳥居を見上げてください。<br>石か、金属か、木か。<br>柱の太さ、木の肌、色を見てください。<br>大きな木の鳥居は、どこにありそうですか。','q4')}`},
-q4:{html:`${bar(3)}<p class="no">地点 四 ／ 答える</p><h2>柱は、何でできていたか</h2>
-<div class="opts"><button onclick="ans(this,0)">石</button><button onclick="ans(this,1)">木</button><button onclick="ans(this,0)">平成に、石で新しく作られた</button></div>
+q4:{hints:['見る場所：柱の根もとと、上の横木を見てください。', '着眼点：ひびや木目は見えますか。', 'もう一歩：木目とひびがあれば、木です。'],html:`${bar(3)}<p class="no">地点 四 ／ 答える</p><h2>柱は、何でできていたか</h2>
+<div class="opts"><button onclick="ans(this,0)">石</button><button onclick="ans(this,1)">木</button><button onclick="ans(this,0)">金属（銅や鉄）</button><button onclick="ans(this,0)">平成に、石で新しく作られた</button></div>
 <div id="r" class="res hide"></div>`,
  ng:'まだ空白のままです。材と、暦の帯の印を見なおしてください。',
  ok:'そう、木です。二の鳥居は、昭和51年（1976年）に明治神宮から移された木の鳥居で、大正9年に建てられ、台湾の阿里山の檜でできていると、氷川神社が伝えています。目の前の物にも、別の場所の時間が重なっています。',
@@ -157,7 +158,7 @@ t6:{html:`${bar(5)}${tool('昔の地図（地形）','地点 六')}<h2>参道は
 <g font-family="serif" font-size="12" text-anchor="middle"><text x="110" y="50" fill="#8fc7c1">参道　？</text><text x="280" y="92" fill="#a9ab9f">見沼の低地</text><text x="110" y="100" fill="#a9ab9f">？</text></g>
 <g stroke="#d7b98a"><line x1="40" y1="20" x2="40" y2="40"/><path d="M35 26 L40 18 L45 26" fill="none"/></g><text x="52" y="30" font-family="serif" font-size="11" fill="#d7b98a">北（模式）</text></svg>
 ${close('画面を閉じて、来た道をふり返ってください。<br>一の鳥居から、ここまで、上り坂や下り坂はありましたか。<br>足の裏で、道の傾きを感じてください。','q6')}`},
-q6:{html:`${bar(5)}<p class="no">地点 六 ／ 答える</p><h2>一の鳥居からここまで、道の傾きは</h2>
+q6:{hints:['見る場所：一の鳥居からの道を思い出してください。', '着眼点：坂で息が上がったり、足が前へ出たりしましたか。', 'もう一歩：多くの人は、ほとんど傾きを感じません。'],html:`${bar(5)}<p class="no">地点 六 ／ 答える</p><h2>一の鳥居からここまで、道の傾きは</h2>
 <div class="opts"><button onclick="ans(this,0)">ゆるやかに上ってきた</button><button onclick="ans(this,1)">ほとんど平ら</button><button onclick="ans(this,0)">いちど下って、また上った</button><button onclick="ans(this,0)">ゆるやかに下ってきた</button></div>
 <div id="r" class="res hide"></div>`,
  ng:'まだ空白のままです。足の裏で感じた傾きを思い出してください。',
@@ -187,7 +188,7 @@ function closeScreen(msg,next){
 function ans(b,ok){const s=S[cur],r=document.getElementById('r');r.classList.remove('hide');
  if(ok){r.className='res';LINES.push(s.line);const k=KANA['q1q2q3q4q5q6'.indexOf(cur)/2];if(k&&!KEYS.includes(k))KEYS.push(k);r.innerHTML=`<p>${s.ok}</p><p class="key">記録の一文字：<b>${KANA['q1q2q3q4q5q6'.indexOf(cur)/2]}</b></p><div class="src">${s.src}</div><button class="main" onclick="go('${s.next}')">記録に書き足す</button>`;
   b.closest('.opts').querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.add('pick')}
- else{r.className='res ng';r.textContent=s.ng||'まだ空白のままです。もう一度、見てください。'}}
+ else{r.className='res ng';s.hi=(s.hi||0);const h=s.hints&&s.hints[Math.min(s.hi,s.hints.length-1)];s.hi++;r.innerHTML=(s.ng||'まだ空白のままです。もう一度、見てください。')+(h?`<br><span class="hint">ヒント ${Math.min(s.hi,3)}／3　${h}</span>`:'')}}
 let ac;function chirp(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t0=ac.currentTime;
  for(let i=0;i<6;i++){const o=ac.createOscillator(),g=ac.createGain(),s=t0+i*0.12;o.frequency.setValueAtTime(2600,s);o.frequency.exponentialRampToValueAtTime(900,s+0.03);
  g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.2,s+.004);g.gain.exponentialRampToValueAtTime(.001,s+.035);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+.04)}}catch(e){}}
