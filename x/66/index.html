@@ -37,7 +37,7 @@ body.mSekki #sekki{opacity:1}
 #art img{width:100%;display:block;border:1px solid rgba(246,241,228,.55);margin-bottom:6px}
 body.mArt #art{opacity:1;pointer-events:auto}
 #art a{color:var(--ink)}
-#sub{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 200px);width:min(680px,calc(100vw - 32px));text-align:center;text-shadow:var(--sh);font-size:15px;line-height:1.7;font-weight:600;z-index:6;min-height:3.4em;text-wrap:balance}
+#sub{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 150px);width:min(680px,calc(100vw - 32px));text-align:center;text-shadow:var(--sh);font-size:15px;line-height:1.7;font-weight:600;z-index:6;min-height:3.4em;text-wrap:balance}
 #bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);width:min(760px,calc(100vw - 24px));z-index:7;display:grid;gap:6px}
 .row{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 .row::-webkit-scrollbar{display:none}
@@ -46,7 +46,7 @@ button.p{flex:0 0 auto;min-height:44px;padding:0 14px;border:1px solid rgba(246,
 button.p[aria-pressed=true]{border:2px solid var(--ac);color:#fff}
 button.p.main{border:2px solid var(--mine);color:var(--mine);margin-left:auto}
 button.p:focus-visible,.tg:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-#pick{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 234px);width:min(760px,calc(100vw - 24px));max-height:calc(100vh - 360px);overflow:auto;display:none;z-index:8;padding:8px 0 24px;flex-wrap:wrap;gap:6px;justify-content:center}
+#pick{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 184px);width:min(760px,calc(100vw - 24px));max-height:calc(100vh - 360px);overflow:auto;display:none;z-index:8;padding:8px 0 24px;flex-wrap:wrap;gap:6px;justify-content:center}
 #pick.on{display:flex}
 #pick button{min-height:44px}
 #pick button small{opacity:.7;font-size:11px;margin-left:4px;font-weight:500}
@@ -64,10 +64,10 @@ body.picking #sub,body.picking #tags,body.picking #eq,body.picking #art,body.pic
 .mineList{font-size:13.5px}
 @media (max-width:767px){
  header h1{font-size:17px}
- #eq{font-size:12px;max-width:calc(100vw - 32px);left:max(16px,env(safe-area-inset-left));right:auto;text-align:left;top:calc(env(safe-area-inset-top,0px) + 62px)}#eq .f,#eq span.t{display:inline;margin-right:8px}#eq span.t{display:block}#eq .f{font-size:14.5px}#eq span.t{font-size:11px}
+ #eq{font-size:12px;max-width:calc(100vw - 32px);left:max(16px,env(safe-area-inset-left));right:auto;text-align:left;top:calc(env(safe-area-inset-top,0px) + 100px)}#eq .f,#eq span.t{display:inline;margin-right:8px}#eq span.t{display:block}#eq .f{font-size:14.5px}#eq span.t{font-size:11px}
  #sekki{font-size:30px;top:30%}
- #sub{font-size:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 208px)}
- #art{top:calc(env(safe-area-inset-top,0px) + 168px);width:30vw;font-size:11.5px}
+ #sub{font-size:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 158px)}
+ #art{top:calc(env(safe-area-inset-top,0px) + 206px);width:30vw;font-size:11.5px}
  button.p{padding:0 11px;font-size:13.5px}
 }
 </style>
@@ -76,7 +76,7 @@ body.picking #sub,body.picking #tags,body.picking #eq,body.picking #art,body.pic
 <canvas id="scene" aria-label="氷川参道 二の鳥居の景色"></canvas>
 <div id="veil"></div>
 <div id="tags" aria-label="この場所で記録された鳥"></div>
-<header><h1>Qualia/port<small>受けとり方の港 ── 氷川参道</small></h1></header>
+<header><h1>Qualia/port<small>受けとり方の港 ── 氷川参道</small></h1><button id="logBtn" type="button" style="min-height:44px;border:0;background:none;color:var(--ac);font:600 13px inherit;font-family:inherit;text-shadow:var(--sh);cursor:pointer;padding:0">港の記録 →</button></header>
 <div id="eq" aria-live="polite"><div class="f">Q<sub>i</sub> = f( p<sub>i</sub>, m<sub>i</sub>, e<sub>i</sub> )</div><span class="t" id="eqP"></span><span class="t" id="eqM"></span><span class="t" id="eqE"></span></div>
 <div id="sekki"></div>
 <div id="art"></div>
@@ -85,8 +85,7 @@ body.picking #sub,body.picking #tags,body.picking #eq,body.picking #art,body.pic
 <nav id="bar" aria-label="操作">
  <div class="row"><span class="k">p</span><button class="p" id="pHuman" aria-pressed="true">人の目</button><button class="p" id="pBird" aria-pressed="false">鳥の目</button><button class="p" id="who" aria-haspopup="true">ヒヨドリ ▾</button></div>
  <div class="row"><span class="k">m</span><button class="p" id="mRec" aria-pressed="true">記録</button><button class="p" id="mSekki" aria-pressed="false">節気</button><button class="p" id="mArt" aria-pressed="false">昔の絵</button><button class="p" id="mOld" aria-pressed="false">昔の場面</button></div>
- <div class="row"><span class="k">e</span><button class="p" id="yPrev" aria-label="前の年">←</button><button class="p" id="yr" aria-pressed="false">すべての年</button><button class="p" id="yNext" aria-label="次の年">→</button></div>
- <div class="row"><span class="k">Q</span><button class="p" id="logBtn">港の記録</button><button class="p main" id="dep">港に預ける</button></div>
+ <div class="row"><span class="k">e</span><button class="p" id="yPrev" aria-label="前の年">←</button><button class="p" id="yr" aria-pressed="false">すべての年</button><button class="p" id="yNext" aria-label="次の年">→</button><button class="p main" id="dep">港に預ける</button></div>
 </nav>
 <section id="log" aria-label="港の記録"><div class="in" id="logIn"></div></section>
 <button class="p" id="close">閉じる</button>
@@ -112,9 +111,9 @@ function draw(){
  if(Math.max(W,H)>1800){var k=1800/Math.max(W,H);W=Math.round(W*k);H=Math.round(H*k)}
  cv.width=W;cv.height=H;if(!IMG.naturalWidth)return;
  var iw=IMG.naturalWidth,ih=IMG.naturalHeight,s=Math.max(W/iw,H/ih);
- if(S.eye==='bird')s=Math.max(H*.62/ih,Math.min(s,W/iw*1.0)); /* 鳥の目：横に広い視野（模式） */
+ if(S.eye==='bird'&&W>H)s=Math.max(H*.62/ih,Math.min(s,W/iw*1.0)); /* 鳥の目：横に広い視野（模式） */
  var dw=iw*s,dh=ih*s;cx.fillStyle='#0d1416';cx.fillRect(0,0,W,H);
- if(S.eye==='bird'){cx.save();cx.filter='blur(14px) brightness(.8)';var bs=Math.max(W/iw,H/ih)*1.15;cx.drawImage(IMG,(W-iw*bs)/2,(H-ih*bs)/2,iw*bs,ih*bs);cx.restore()}
+ if(S.eye==='bird'&&W>H){cx.save();cx.filter='blur(14px) brightness(.8)';var bs=Math.max(W/iw,H/ih)*1.15;cx.drawImage(IMG,(W-iw*bs)/2,(H-ih*bs)/2,iw*bs,ih*bs);cx.restore()}
  cx.drawImage(IMG,(W-dw)/2,(H-dh)*.55,dw,dh);
  if(S.eye==='bird'){
   var id=cx.getImageData(0,0,W,H),a=id.data;
@@ -127,7 +126,7 @@ function draw(){
 }
 function tags(){
  var box=$('tags');box.textContent='';var w=innerWidth,h=innerHeight,sp=w<768,placed=[];
- var y0=h*(sp?.44:.40),y1=h*(sp?.58:.68);
+ var y0=h*(sp?.55:.40),y1=h*(sp?.58:.68);
  var list=D.birds.filter(function(b){return !S.yr||b.ys.indexOf(S.yr)>=0}).sort(function(a,b){return b.n-a.n});list=list.slice(0,sp?22:26);if(S.ret)list.sort(function(a,b){return (b.w===S.ret)-(a.w===S.ret)});
  list.forEach(function(b){
   var e=document.createElement('button');e.className='tg';e.type='button';
@@ -166,7 +165,7 @@ function tell(){
 function setEye(e){S.eye=e;$('pHuman').setAttribute('aria-pressed',e==='human');$('pBird').setAttribute('aria-pressed',e==='bird');draw();eq();tell()}
 function tog(k,id,cls){S[k]=S[k]?0:1;$(id).setAttribute('aria-pressed',!!S[k]);document.body.classList.toggle(cls,!!S[k]);if(k==='rec')document.body.classList.toggle('noRec',!S.rec);eq()}
 function sekki(){var p=sekkiNow(),c=p[0],n=p[1];if(!c)return;$('sekki').innerHTML='';var t=document.createTextNode(c[0]);$('sekki').appendChild(t);var s=document.createElement('small');s.textContent=md(c[1])+(n?'〜'+md(n[1])+' '+n[0]+'まで':'');$('sekki').appendChild(s)}
-function art(){var a=D.met[Math.floor(hash(S.bird)*D.met.length)];var el=$('art');el.innerHTML='';var im=new Image();im.alt='';im.loading='lazy';im.src=a.img;el.appendChild(im);var p=document.createElement('div');p.innerHTML='昔の人が描いた鳥（種は特定しない）<br>';var l=document.createElement('a');l.href=a.u;l.target='_blank';l.rel='noopener';l.textContent=a.t+(a.a?'／'+a.a:'')+(a.d?'・'+a.d:'');p.appendChild(l);p.appendChild(document.createTextNode('　メトロポリタン美術館 CC0'));el.appendChild(p)}
+function art(){var a=D.met[Math.floor(hash(S.bird)*D.met.length)];var el=$('art');el.innerHTML='';var im=new Image();im.alt='';im.loading='lazy';im.src=a.img;el.appendChild(im);var p=document.createElement('div');p.innerHTML='昔の人が描いた鳥（選んだ鳥とは別。種は特定しない）<br>';var l=document.createElement('a');l.href=a.u;l.target='_blank';l.rel='noopener';l.textContent=a.t+(a.a?'／'+a.a:'')+(a.d?'・'+a.d:'');p.appendChild(l);p.appendChild(document.createTextNode('　メトロポリタン美術館 CC0'));el.appendChild(p)}
 function openPick(){var p=$('pick');if(p.classList.contains('on'))return closePick();p.textContent='';
  var rest=D.birds.filter(function(b){return !mine.some(function(m){return m.b===b.w})});
  D.birds.forEach(function(b){var e=document.createElement('button');e.className='p';e.type='button';e.setAttribute('aria-pressed',b.w===S.bird);e.textContent=b.w;var s=document.createElement('small');s.textContent=b.n+(mine.some(function(m){return m.b===b.w})?' ✓':'');e.appendChild(s);e.onclick=function(){choose(b.w,1)};p.appendChild(e)});
@@ -180,7 +179,7 @@ function deposit(){
  var n=next(),total=D.birds.reduce(function(s,x){return s+x.n},0),got=new Set(mine.map(function(m){return m.b})).size;
  S.ret=n?n.w:null;tags();
  sub(b.w+'の受けとり方を港に預けました（'+got+'/'+D.birds.length+'種）。'+(n?'ほかの人たちの観察の報告から、まだ出会っていない「'+n.w+'」が戻ってきました（'+n.n+'回・'+n.ys[0]+'〜'+n.ys[n.ys.length-1]+'年）。景色の中で金色に揺れている名前です。':'記録のある 58 種をすべて預けました。'));
- if(n){var e=$('dep');e.textContent=n.w+'へ渡る';e.dataset.go=n.w}
+ if(n){var e=$('dep');e.textContent='その目へ渡る';e.dataset.go=n.w}
 }
 function depBtn(){var e=$('dep');if(e.dataset.go){var w=e.dataset.go;delete e.dataset.go;e.textContent='港に預ける';setEye('bird');choose(w,1);return}deposit()}
 function wob(cx0,cy0,r,i,n,j){var a=i/n*Math.PI*2-Math.PI/2,rr=r*(1+(hash('w'+i+j)-.5)*.025);return[cx0+Math.cos(a)*rr,cy0+Math.sin(a)*rr]}

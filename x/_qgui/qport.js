@@ -22,6 +22,7 @@
     var m = document.createElement('div'); m.id = 'qpMsg'; m.setAttribute('aria-live', 'polite');
     document.body.appendChild(b); document.body.appendChild(m);
     var tm;
+    document.addEventListener('click', function (e) { if (!m.contains(e.target) && !b.contains(e.target)) m.classList.remove('on'); }, true);
     b.addEventListener('click', function () {
       var who = '', how = '';
       try { who = (c.who && c.who()) || ''; how = (c.how && c.how()) || ''; } catch (e) {}
