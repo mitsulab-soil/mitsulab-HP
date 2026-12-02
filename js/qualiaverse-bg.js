@@ -80,7 +80,7 @@ export function start(){
     if(!rm&&w>0.02){const n=mob?4:9;for(let i=0;i<n;i++){if(zs<16)continue;const sd=hs(pcI*0.9+i)<0.5?-1:1,X=sd*(4.2+hs(pcI*1.7+i)*hs(pcI*3.1+i)*7+Math.sin(zs*0.7)*0.8),Z=zs+(hs(pcI+i*3.1)-0.3)*3.2,Y=Math.pow(hs(pcI*2.3),3)*(2.5+hs(pcI*5.7)*4.5);PC[pcI%PCN]=[X,Y,Z,tt];pcI++}
       TR.forEach((t,j)=>{if(Math.abs(t[1]-zs)<1.6)for(let i=0;i<4;i++){PC[pcI%PCN]=[t[0]+(hs(pcI)-0.5)*0.6,hs(pcI+5)*6,t[1],tt];pcI++}})}
     if(w<0.02)return;cx.fillStyle=`rgba(150,232,240,1)`;
-    for(const p of PC){if(!p)continue;const age=tt-p[3],a=Math.max(0,1-age/6)*w*Math.min(1,p[2]/14)*(1-Math.min(0.85,p[1]/7));if(a<0.03)continue;const q=P(p[0],p[1],p[2]),d=Math.min(LW*(mob?2:3),Math.max(1.6,LW*2.4*8/p[2]+LW*1.4));cx.globalAlpha=a*0.6;cx.fillRect(q[0]-d/2,q[1]-d/2,d,d)}
+    for(const p of PC){if(!p)continue;const age=tt-p[3],a=Math.max(0,1-age/6)*w*Math.min(1,p[2]/14)*(1-Math.min(0.85,p[1]/7));if(a<0.03)continue;const q=P(p[0],p[1],p[2]),d=Math.min(LW*(mob?2:3),Math.max(1.6,LW*2.4*8/p[2]+LW*1.4));const v=hs(p[0]*13.1+p[2]*7.7),dd=d*(0.55+0.8*v);cx.globalAlpha=a*(0.35+0.45*hs(p[1]*9.3+p[2]));cx.fillRect(q[0]-dd/2,q[1]-dd/2,dd,dd*(0.8+0.4*hs(v*5)))}   /* 点の大きさと明るさを不ぞろいに */
     cx.globalAlpha=1;
     
     /* 2026-12-03 採点：鳥居の枠（HUD）は外した */}
