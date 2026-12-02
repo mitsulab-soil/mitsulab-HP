@@ -77,7 +77,7 @@ export async function buildYume(Q) {
   const placed = [], cell = new Map(), CS = 4;
   const farEnough = (x, z, d) => { for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) for (const p of cell.get((Math.floor(x / CS) + i) + "," + (Math.floor(z / CS) + j)) || []) if (Math.hypot(p[0] - x, p[1] - z) < d) return false; return true; };
   const put = (x, z) => { placed.push([x, z]); const k = Math.floor(x / CS) + "," + Math.floor(z / CS); (cell.get(k) || cell.set(k, []).get(k)).push([x, z]); };
-  const inForest = (x, z) => Math.hypot((x + 48) / 1.2, z + 3) < 13 || Math.hypot((x + 150) / 1.3, (z - 50) / 1.6) < 34 + (Math.sin(x * .11) + Math.sin(z * .13)) * 2.5;/* 12-02 本人：森のゾーン（南西の広げた陸にまとまった樹林） */   /* 12-02 本人「森が大きすぎ」：森を小さく */
+  const inForest = (x, z) => Math.hypot((x + 48) / 1.2, z + 3) < 13 || Math.hypot((x + 150) / 1.3, (z - 50) / 1.6) < 26 + (Math.sin(x * .11) + Math.sin(z * .13)) * 4 + Math.sin(x * .37 + z * .29) * 3 + ((Math.sin(x * 12.99 + z * 78.23) * 43758.5) % 1 + 1) % 1 * 12;/* 12-02 本人：森のゾーン（南西の広げた陸にまとまった樹林） */   /* 12-02 本人「森が大きすぎ」：森を小さく */
   const cop = (x, z) => Math.sin(x * .093 + Math.sin(z * .061) * 2.1) + Math.sin(z * .081 + Math.cos(x * .057) * 1.7) * .9 + Math.sin((x + z) * .17) * .35;   /* 森の外は木立をまばらに（草地・丘・山肌を見せる） */
   /* 2026-11-30 夜：sight（x/02/forest.js）の森の込み具合に近づける＝森の中は約 2.6 m（スマホ 3.3 m）おき。奥は霞に消える */
   const TP = TOWN.plan(Q), CO = []; { const W0 = (x, z) => x < Q.sepX(z) + Q.DX / 2; TP.lots = TP.lots.filter(l => W0(l.x, l.z)); TP.trees = TP.trees.filter(([x, z]) => W0(x, z)); }   /* r38 本人：島は夢島一つ（東の家並み・街路樹は作らない） */
