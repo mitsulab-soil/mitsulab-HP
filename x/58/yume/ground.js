@@ -191,7 +191,7 @@ void lay_(float L, float sc, vec2 q, float w){ if (w < .004) return; vec2 u = q 
       float worn = smoothstep(.9, .2, ds) * smoothstep(.45, .75, fb_(q * .8)); tj = mix(tj, gA_ * .9, worn * .55);   /* 真ん中の踏まれた筋 */
       gA_ = mix(gA_, tj, w); gR_ = mix(gR_, .85, w); } }
   vec3 vc = diffuseColor.rgb;
-  diffuseColor.rgb = mix(gA_ * 1.05, gA_ * vc / max(dot(vc, vec3(.33)), .05) * .33, .18);
+  diffuseColor.rgb = mix(gA_ * 1.05, gA_ * vc / max(dot(vc, vec3(.33)), .05) * .33, .18) * (1. + .4 * can + .9 * smoothstep(17., 9., length(vGW.xz - vec2(-48., -3.))));   /* 12-02 森の地面が黒くつぶれた＝樹冠の下の林床を明るく（落ち葉の色が読める） */
 }`)
       .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = clamp(gR_ * 1.05, .45, 1.);")
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>

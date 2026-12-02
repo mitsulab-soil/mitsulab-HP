@@ -514,7 +514,7 @@ function enter(at) {
   closeBag(); W.on = true; document.body.classList.add("walk"); setTimeout(arrUp, 300); ["bWalk", "bHome"].forEach(i => { const e = $(i); if (e) e.style.setProperty("display", "none", "important") }); me.visible = true;
   const s = at || { x: -8, z: 31, yaw: 0 };
   asked.clear(); W.x = s.x; W.z = s.z; W.yaw = s.yaw ?? Math.PI; W.keepYaw = s.yaw != null && !!s.back; W.y = HN(W.x, W.z); W.dest = null; W.path = null; W.turnTo = null; W.armed = !at || !at.back;
-  cam.near = .2; cam.fov = innerWidth / innerHeight < .8 ? 62 : 50; cam.updateProjectionMatrix();
+  cam.near = .65; cam.fov = innerWidth / innerHeight < .8 ? 62 : 50; cam.updateProjectionMatrix();
   S.fog.near = 60; S.fog.far = MOB ? 260 : 320;/* 12-02 島を広げたので、遠くの山が霧で白い板に見えないよう霧を遠くへ */ W.fogN = W.fogF = undefined;
   requestAnimationFrame(() => setTimeout(loadAoi, 60));
   hudUpdate(); if (at && at.x === window.__walkSpawn.forest.x && at.z === window.__walkSpawn.forest.z) setTimeout(() => aoiSay("森です。道の先の白い花を、ミツバチの目で見てみましょう。下の「視覚」を押すと借りられます。", 7000), 900); if (!at) say(`<h3>森</h3><p>目を覚ます森。行きたい所を押すと歩く。ドラッグで見回す。</p><small>まず、足もとの土の感じを自分の足で。</small>`, 6000);
