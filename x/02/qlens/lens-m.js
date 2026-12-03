@@ -139,12 +139,12 @@
     }
   }
   var CIVIL = {
-    name: 'Qualia/civil ── 土木の目（森）', more: 'この読み方',
+    name: 'Qualia/civil ── 工学の目（森）', more: 'この読み方',
     sources: { kozo: { title: '道路構造令 第24条（横断勾配）e-Gov 法令検索', url: 'https://laws.e-gov.go.jp/law/345CO0000000320' } },
     modes: [
       { id: 'line', label: '線で読む', fx: lineFx,
         ask: '幹の線、岸の線、踏み跡の縁。線は、どちらへ続いていますか。',
-        notes: [{ text: '土木の目は、まず線を読みます。森の中でも、岸の線と踏み跡の縁が、水と人の通り道を分けています。' }, { text: '画面を閉じたら、いつもの道で、縁石や溝の線を一本たどってみてください。' }] },
+        notes: [{ text: '工学の目は、まず線を読みます。森の中でも、岸の線と踏み跡の縁が、水と人の通り道を分けています。' }, { text: '画面を閉じたら、いつもの道で、縁石や溝の線を一本たどってみてください。' }] },
       { id: 'level', label: '水平をはかる', fx: function (px) { MCam.tone(px, [.5, .55, .6], [6, 10, 14]); },
         over: function (c, W, H, S) {
           var e = S.cam3.matrixWorld.elements, f = [-e[8], -e[9], -e[10]], p = me(), hz = proj(c, W, H, p.x + f[0] * 30, p.y, p.z + f[2] * 30);
@@ -248,7 +248,7 @@
     } });
   });
   /* m-frame（2026-11-30 本人「M の 6 つの道具を一つの道具に」）：六つの切り分け方を一つの道具の中で、左上の札一つで切りかえる */
-  var FR = [['m-carve', '色と方位'], ['m-oldmap', '地図'], ['m-civil', '土木の目'], ['m-kigo', '季語'], ['m-koyomi', '暦'], ['m-role', '立場の目']];
+  var FR = [['m-carve', '色と方位'], ['m-oldmap', '地図'], ['m-civil', '工学の目'], ['m-kigo', '季語'], ['m-koyomi', '暦'], ['m-role', '立場の目']];
   QLens.define({ id: 'm-frame', make: function () {
     var inner = null, ctx0 = null, pill = null, list = null, curF = null;
     function css() { if (document.getElementById('qfr-css')) return; var st = document.createElement('style'); st.id = 'qfr-css';
