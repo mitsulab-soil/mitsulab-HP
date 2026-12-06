@@ -18,8 +18,9 @@
   };
   function vert(c, W, H, word, read) {
     var x = W - (W < 768 ? 40 : 80), y = H * .14, fs = W < 768 ? 30 : 40;
-    c.font = fs + 'px ' + getComputedStyle(document.body).fontFamily; c.textAlign = 'center'; c.shadowColor = '#000'; c.shadowBlur = 12; c.fillStyle = '#f3ece0';
-    for (var i = 0; i < word.length; i++) c.fillText(word[i], x, y + fs * 1.15 * (i + 1));
+    c.font = '700 ' + fs + 'px ' + getComputedStyle(document.body).fontFamily; c.textAlign = 'center'; c.shadowColor = 'rgba(0,0,0,.95)'; c.fillStyle = '#fbf6ec';   /* 12-07 未明 採点「縦書きの季語が細い」→ 太く・影を二重に */
+    c.lineJoin = 'round'; c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = Math.max(2, fs * .07);
+    for (var i = 0; i < word.length; i++) { var yy = y + fs * 1.15 * (i + 1); c.shadowBlur = 14; c.strokeText(word[i], x, yy); c.fillText(word[i], x, yy); c.shadowBlur = 3; c.fillText(word[i], x, yy); }
     c.strokeStyle = 'rgba(243,236,224,.45)'; c.lineWidth = 1; c.shadowBlur = 0; c.beginPath(); c.moveTo(x - fs * .9, y); c.lineTo(x - fs * .9, y + fs * 1.15 * (word.length + .6)); c.stroke();
   }
   var cats = ['天文', '地理', '植物', '動物', '生活'], LOOK = { 天文: '空を見上げて', 地理: '足もとや水辺に', 植物: '木や草に', 動物: '声や影に', 生活: '人のしぐさに' };
