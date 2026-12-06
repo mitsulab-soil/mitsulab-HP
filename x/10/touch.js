@@ -361,7 +361,9 @@ export function start(canvas, ui) {
     const s = it.aim.clone().addScaledVector(h, 1.1); s.x = Math.max(3.95, Math.min(7.6, s.x)); s.y = 1.55; return s; };
   const faceTo = P => { yaw = Math.atan2(-(P.x - base.x), -(P.z - base.z)); pitch = Math.max(-.6, Math.min(.2, Math.atan2(P.y - 1.55, Math.hypot(P.x - base.x, P.z - base.z)) * .6)); };
   function buildTown() {
-    const thing = id => THINGS.find(t => t.id === id), gY = (x, z) => { const h = new THREE.Raycaster(new THREE.Vector3(x, 3, z), new THREE.Vector3(0, -1, 0)).intersectObjects(city.children, true).find(o => !o.object.userData.thing); return h ? h.point.y : 0; };
+    const thing = id => THINGS.find(t => t.id === id), gY = (x, z) => gY1(x, z);   /* 12-07 未明 地面の高さは真下にある物だけに当てる（全体に当てると 45 回で約 0.9 秒止まった・結果は同じと確かめた） */
+    const GND = []; city.updateMatrixWorld(true); { const bb = new THREE.Box3(); city.traverse(o => { if (o.isMesh && !o.userData.thing) { bb.setFromObject(o); if (bb.min.y < 3.05) GND.push([o, bb.clone()]); } }); }
+    const gY1 = (x, z) => { const P = new THREE.Vector3(x, 0, z), L = GND.filter(([o, b]) => b.min.x <= x && b.max.x >= x && b.min.z <= z && b.max.z >= z).map(([o]) => o); const h = new THREE.Raycaster(new THREE.Vector3(x, 3, z), new THREE.Vector3(0, -1, 0)).intersectObjects(L, false).find(o => !o.object.userData.thing); return h ? h.point.y : 0; };
     const up = (P, k = .9) => new THREE.Vector3(0, 1, 0).addScaledVector(toward(P, SP.city.eye), k);
     const disc = (id, x, z, rad, rep) => { const g = new THREE.CircleGeometry(rad, 48); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, mat(thing(id), rep, rep, { wrap: THREE.RepeatWrapping, transparent: true, alphaMap: edge, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
       const y = gY(x, z) + .012, P = new THREE.Vector3(x, y, z); m.position.copy(P); m.userData.rep = [rep, rep]; m.renderOrder = 2; add(id, m, P, up(P), cityMine); return m; };
@@ -385,7 +387,9 @@ export function start(canvas, ui) {
       for (const [w, h, dy, dz] of [[.05, 2.2, 0, -.97], [.05, 2.2, 0, .97], [.05, .05, 1.07, 0], [.08, .08, -1.07, 0]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(.06, dy ? .06 : h, dy ? 1.98 : w), fr); b.position.set(x + .01, y0 + 1.25 + dy, z + dz); cityMine.add(b); }
       townBox.push([8.2, 8.6, z - 1, z + 1]); const P = new THREE.Vector3(x - .002, y0 + 1.15, z - .2); add("glass", m, P, new THREE.Vector3(-1, 0, 0), cityMine); m.castShadow = false;
       // 映りこみ：ガラスの前から通りを一度だけ写した小さな環境（向かいのビルと空がうっすら映る。毎こまは写さない）
-      requestAnimationFrame(() => { try { const rt = new THREE.WebGLCubeRenderTarget(mobile ? 64 : 128), cc = new THREE.CubeCamera(.3, 80, rt); cc.position.set(x - .6, y0 + 1.4, z); const v0 = m.visible; m.visible = false; city.visible = true; S.add(cc); cc.update(R, S); S.remove(cc); city.visible = place === "city"; m.visible = v0;
+      afterCity.push(async () => { try { const rt = new THREE.WebGLCubeRenderTarget(mobile ? 64 : 128), cc = new THREE.CubeCamera(.3, 80, rt); cc.position.set(x - .6, y0 + 1.4, z); const v0 = m.visible; m.visible = false; city.visible = true;
+        if (R.compileAsync) { const rt0 = R.getRenderTarget(); R.setRenderTarget(rt); const pr = R.compileAsync(city, cc.children[0], S).catch(() => { }); R.setRenderTarget(rt0); city.visible = false; m.visible = v0; await pr; m.visible = false; city.visible = true; }   /* 写す用の材質（色の空間が画面と違う）も先に組む */
+        S.add(cc); cc.update(R, S); S.remove(cc); city.visible = place === "city"; m.visible = v0;
         m.material.envMap = rt.texture; m.material.envMapIntensity = 1.1; m.material.color.set(0x55666c); m.material.needsUpdate = true; glassEnv = rt.texture; const g = nearM.get("glass"); if (g) { g.envMap = glassEnv; g.needsUpdate = true; } } catch (e) { } }); }
     // 木の手すり（入口の段の脇。木は rough_wood・実寸 50 cm の写真を長さの向きに）
     { const x = 8.12, z0 = .7, z1 = -1.5, L = z0 - z1, zc = (z0 + z1) / 2, y0 = gY(x, zc), m = new THREE.Mesh(new THREE.BoxGeometry(.07, .055, L, 1, 1, 8), big("rail", L / .5, .14, { rough: .8 }));
@@ -410,7 +414,7 @@ export function start(canvas, ui) {
     clutter(true); nearMesh.visible = false; layer.visible = false; cur = null; cam.near = .02; cam.updateProjectionMatrix(); base.copy(st); faceTo(it.aim); walkQ();
     mode = "going"; ui.mode?.("going", it.th); glide(st, qWalk.clone(), Math.max(.8, Math.min(2.6, dist / 2.2)), () => approach(id)); }
   // 都市は、森が出て落ち着いたら（指が止まっているあいだに）前もって組んでおく＝切りかえを待たせない（2026-11-26）
-  function prepCity() { cityP = cityP || import("./kit/city.js?v=20261123p").then(({ buildCity }) => { CITY = buildCity({ M, tx, canvasTex, group: city, pick: [], sonic: [], mobile }); city.traverse(o => { if (o.isMesh) o.receiveShadow = true; });
+  const afterCity = []; let cityRush = false; function prepCity() { cityP = cityP || import("./kit/city.js?v=20261123p").then(({ buildCity }) => { CITY = buildCity({ M, tx, canvasTex, group: city, pick: [], sonic: [], mobile }); city.traverse(o => { if (o.isMesh) o.receiveShadow = true; });
         SP.city = { eye: new THREE.Vector3(7.25, 1.55, 9.2), yaw: .05, pitch: -.22 };
         const waitRope = () => new Promise(ok => { const k = () => CITY.rope || city.getObjectByName("落とし物の結び目") ? ok(CITY.rope || city.getObjectByName("落とし物の結び目")) : setTimeout(k, 50); k(); });
         return waitRope().then(rope => { rope.updateMatrixWorld(true); rope.userData.rep = [1.5, 1.5]; rope.material = ropeMat(); const b = new THREE.Box3().setFromObject(rope), c = b.getCenter(new THREE.Vector3());
@@ -423,10 +427,13 @@ export function start(canvas, ui) {
             const pa = g.attributes.position; for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i), a = Math.atan2(z, x), k = 1 + .05 * Math.sin(a * 5 + y * .7) + (y < .4 ? (.4 - y) * .4 : 0); pa.setXYZ(i, x * k, y, z * k); } g.computeVertexNormals();
             const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xd8d2c8, map: photoTex("bark_zelkova.webp", 1.5, 4), normalMap: tx("bark_zelkova_n.webp", 1.5, 4, false), roughnessMap: tx("bark_zelkova_orm.webp", 1.5, 4, false), roughness: 1, envMapIntensity: .35 })); m.position.set(tX, 0, tz); m.userData.rep = [1.5, 4];
             const tE = toward(new THREE.Vector3(tX, 0, tz), SP.city.eye); add("street", m, new THREE.Vector3(tX, 1.25, tz).addScaledVector(tE, r0 * 1.02), tE.clone(), cityMine); }
-          buildTown(); city.visible = true; const q = R.compileAsync ? R.compileAsync(city, cam, S).catch(() => { }) : null; city.visible = false; return q; }); }); return cityP; }
+          buildTown(); const br = () => new Promise(ok => requestAnimationFrame(() => setTimeout(ok, 0)));   /* 12-07 未明 都市の絵をこまの合間に一枚ずつ送り、切りかえで止まらないように */
+          return (async () => { const texs = new Set(); city.traverse(o => { if (o.isMesh) [].concat(o.material).forEach(m => { for (const k of ["map", "normalMap", "roughnessMap", "aoMap", "alphaMap", "displacementMap", "emissiveMap"]) if (m[k]) texs.add(m[k]); }); });
+            for (const t of texs) { if (!cityRush) await br(); R.initTexture?.(t); }
+            city.visible = true; try { if (R.compileAsync) await R.compileAsync(city, cam, S); } catch { } city.visible = false; (async () => { await br(); await br(); for (const f of afterCity.splice(0)) { await f(); await br(); } })(); })(); });   /* 映りこみは材質を組み終えてから写す（先に写すと全部の材質をその場で組み、約 1 秒止まった） */ }); return cityP; }
   // ---- 場所の切りかえ（森／浜／都市）。都市（kit/city.js）は切りかえたときに組む
   async function setPlace(p) { if (p === place && mode === "walk") return; await built;
-    if (p === "city" && !CITY) { await prepCity(); }
+    if (p === "city") { cityRush = true; await prepCity(); }
     if (mode !== "walk") { clutter(true); nearMesh.visible = false; cur = null; aoiLook = null; cam.near = .02; cam.updateProjectionMatrix(); }
     place = p; forest.visible = p !== "city"; city.visible = p === "city";
     const sp = SP[p]; yaw = sp.yaw; pitch = sp.pitch; base.copy(sp.eye); cam.position.copy(sp.eye); walkQ(); cam.quaternion.copy(qWalk); mode = "walk"; tw = null;
@@ -458,6 +465,7 @@ export function start(canvas, ui) {
       const w = RM ? .55 : .5 + .5 * Math.sin(t * .85 - i * 1.9), k = glowK * (.04 + .16 * w * w); m.emissive.setRGB(k, k * .93, k * .8); }
     R.render(S, cam); });
   /* 12-07 深夜 採点「起動から 4〜5 秒で約 1 秒の止まりが 2 回」＝裏で都市を組む重さだった → 裏では組まず、場所の札に指が近づいたとき（hover・押し始め・focus）に組み始める */
+  setTimeout(() => { const go = () => prepCity().catch(() => { }); (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 3000 }) : go()); }, 7000);   /* 12-07 未明 都市を前もって組む（切りかえを 1 秒以内に） */
   { const nav = document.getElementById("place"); if (nav) { const go = () => { prepCity().catch(() => { }); }; for (const ev of ["pointerenter", "pointerdown", "focusin", "touchstart"]) nav.addEventListener(ev, go, { once: true, passive: true }); } }
   window.__touch = { T, cam, approach: goTo, layer, LU, leave, setPlace, get mode() { return mode; }, vibe, model, snd };
   return {
