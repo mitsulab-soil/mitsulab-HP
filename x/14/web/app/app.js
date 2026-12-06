@@ -334,7 +334,10 @@ function plateauFacadeMat() {   // 案 1（10-27）：PLATEAU の形に、CC0 �
         vec3 stone = mix(texture2D(tG, fu / 3.).rgb, texture2D(tG, vec2(-fu.y, fu.x) / 4.7 + r2 * 5.).rgb, bk) * (.9 + .16 * texture2D(tP, fu / 47. + r).r) * mix(vec3(.85, .8, .74), vec3(.6, .6, .62), r2);
         vec3 metal = vec3(.62, .64, .66) * (.85 + .15 * texture2D(tP, fu / 2.).r) * (1. - .25 * max(step(.97, fract(fu.x / 1.5)), step(.96, fract(fu.y / 1.2))));
         vec3 glass = mix(vec3(.12, .16, .2), vec3(.5, .6, .7), smoothstep(.0, 1., c.y) * .5) * (.85 + .3 * fract(sin(dot(floor(fu / vec2(bw, fh)), vec2(12.9, 78.2))) * 43758.5));
-        vec2 aw = fwidth(c) * 1.2 + 1e-4; float wx = mix(.12, .28, r3), wy0 = mix(.3, .44, r4), wy1 = mix(.8, .9, r2); float win = smoothstep(wx - aw.x, wx + aw.x, c.x) * (1. - smoothstep(1. - wx - aw.x, 1. - wx + aw.x, c.x)) * smoothstep(wy0 - aw.y, wy0 + aw.y, c.y) * (1. - smoothstep(wy1 - aw.y, wy1 + aw.y, c.y)); win *= 1. - smoothstep(.25, .6, max(aw.x, aw.y));   // 10-28：窓のふちをなめらかに（遠くの段々・ちらつきを消す。遠くでは窓の格子を薄く）
+        vec2 aw = fwidth(c) * 1.2 + 1e-4; float wx = mix(.12, .28, r3), wy0 = mix(.3, .44, r4), wy1 = mix(.8, .9, r2); float win = smoothstep(wx - aw.x, wx + aw.x, c.x) * (1. - smoothstep(1. - wx - aw.x, 1. - wx + aw.x, c.x)) * smoothstep(wy0 - aw.y, wy0 + aw.y, c.y) * (1. - smoothstep(wy1 - aw.y, wy1 + aw.y, c.y)); win *= 1. - smoothstep(.25, .6, max(aw.x, aw.y));
+        { vec2 wid = floor(fu / vec2(bw, fh)); float kc = 3. + floor(r3 * 4.), kf = 5. + floor(r4 * 5.); float pillar = step(kc - .5, mod(wid.x + floor(r * 9.), kc)) * step(.35, r2), mech = step(kf - .5, mod(wid.y + floor(r2 * 7.), kf)) * step(.3, r);   /* 12-07 夜 採点「窓が同じ模様の繰り返し」：棟ごとに数列おきの柱・数階おきの設備階（ガラリ）で格子のリズムを崩す（模式） */
+          win *= 1. - pillar; win = mix(win, .55 * step(.5, fract(c.y * 9.)) * step(.08, c.x) * step(c.x, .92) * step(.2, c.y) * step(c.y, .9), mech * (1. - pillar));
+          float hw = fract(sin(dot(wid, vec2(19.1, 47.3)) + br * 5.7) * 43758.5); win *= 1. - step(.94, hw) * (1. - mech); }   // 10-28：窓のふちをなめらかに（遠くの段々・ちらつきを消す。遠くでは窓の格子を薄く）
         vec3 wall = kind == 1. ? stone : kind == 3. ? metal : plaster; { float st = texture2D(tP, vec2(fu.x / 9. + r, fu.y / 60.)).r; float drip = smoothstep(.55, .8, st) * (1. - smoothstep(0., 1., fract(fu.y / fh) )) ; wall *= 1. - .16 * smoothstep(.45, .75, texture2D(tG, vec2(fu.x / 2.3, fu.y / 30.) + r2).r) * smoothstep(.2, 1., r3 + .3); wall *= 1. - .1 * drip; }   /* 雨の垂れ・汚れを棟ごとの量で */
         float mull = max(smoothstep(.95 - aw.x, .95 + aw.x, c.x), smoothstep(.96 - aw.y, .96 + aw.y, c.y)) * (1. - smoothstep(.25, .6, max(aw.x, aw.y)));
         float gsty = fract(sin(br * 613.7 + 1.3) * 43758.5); float spand = step(c.y, gsty < .45 ? -1. : gsty < .75 ? .1 : .22); if (gsty < .45) mull = max(smoothstep(.975 - aw.x, .975 + aw.x, c.x), .65 * smoothstep(.988 - aw.y, .988 + aw.y, c.y)) * (1. - smoothstep(.25, .6, max(aw.x, aw.y)));   /* 12-07：全面ガラスにも階ごとの細い横の継ぎ目（面の奥行き） */   /* 12-01 x/14：カーテンウォールは棟ごとに、腰の帯なしの全面ガラス（縦の方立てだけ）・細い帯・太い帯を描き分ける */
@@ -418,8 +421,12 @@ function loadPlateau(PL) {   // 国土交通省 PLATEAU（東京都23区 2020・
           float win = step(.32, fy) * step(fy, .88) * step(.1, fx) * step(fx, .9); float lu = dot(diffuseColor.rgb, vec3(.333));
           vec2 cid = floor(vec2(hz / 2.4, vPw.y / 3.6)); float rw = fract(sin(dot(cid, vec2(12.9898, 78.233))) * 43758.5), rf = fract(sin(cid.y * 7.31 + floor(hz / 19.) * 3.7) * 4375.85);   /* 11-23 7 周目 P2「壁の模様の繰り返しが目立つ」：窓ごと・階ごとにガラスの暗さ・ブラインド・明かりを振る */
           vec3 gl = mix(vec3(.10, .13, .16), vec3(.2, .23, .26), rw) + lu * .3; gl = mix(gl, vec3(.62, .6, .55) * (.8 + .3 * lu), step(.74, rw) * step(rw, .9)); diffuseColor.rgb *= .9 + .2 * rf;
-          diffuseColor.rgb = mix(diffuseColor.rgb, mix(diffuseColor.rgb, gl, .38), win); }`); };
-      mat.customProgramCacheKey = () => "plateauWall2"; }
+          diffuseColor.rgb = mix(diffuseColor.rgb, mix(diffuseColor.rgb, gl, .38), win);
+          { float q = fract(rw * 17.3 + rf * 3.1), wb = step(.06, fx) * step(fx, .94) * step(.28, fy) * step(fy, .9);   /* 12-07 夜 採点「窓が同じ模様の繰り返し」：写真の窓の上に、窓ごとの下りたブラインド・暗い部屋・明かりを重ね、帯ごとの明るさも振る（模式） */
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.8, .78, .72) * (.9 + .1 * step(.5, fract(fy * 18.))), wb * step(.55, q) * step(q, .8) * step(mix(.85, .4, fract(q * 9.1)), fy));
+            diffuseColor.rgb *= 1. - wb * step(.88, q) * .5; diffuseColor.rgb += wb * step(q, .05) * vec3(.16, .13, .08);
+            diffuseColor.rgb *= .86 + .28 * fract(sin(floor(hz / 7.2) * 3.7 + floor(vPw.y / 10.8) * 1.3) * 43758.5); } }`); };
+      mat.customProgramCacheKey = () => "plateauWall3"; }
     const m = new THREE.Mesh(geo, mat); m.name = "plateau_" + gr.k; g0.add(m); landSweep();
     setTimeout(() => plOccAdd(P, I, PL.r), 0);   /* 11-05 採点 P1「ハチ公前で建物の中へ入る」：PLATEAU の屋根の形から足もとの格子を作り、歩いて入らない */
   }).catch(e => console.warn("plateau", e?.message ?? e));
@@ -446,7 +453,14 @@ function buildFacades() {   // 駅前の建物：外壁＝Poly Haven「White Pla
       vec3 glass = mix(vec3(.08, .1, .12), vec3(.42, .52, .6), smoothstep(.3, .86, c.y) * .55) * (.8 + .2 * fract(sin(dot(floor(fu / vec2(bw, fh)), vec2(12.9, 78.2))) * 43758.5));
       vec3 shop = vec3(.16, .17, .17) + vec3(.5, .46, .38) * step(.25, c.y) * step(c.y, .85) * step(.1, c.x) * step(c.x, .9) * .45;
       float curtain = step(.62, bid); float mull = max(step(.94, c.x), step(.95, c.y)); vec3 cw = mix(glass * 1.1, vec3(.3, .32, .33), mull);
-      diffuseColor.rgb = fl < .5 ? shop : mix(mix(wall, glass, win), cw, curtain); float isWin = fl < .5 ? .6 : max(win, curtain * (1. - mull));   // 柱間ごとの窓のビルと、ガラスのカーテンウォールのビル
+      diffuseColor.rgb = fl < .5 ? shop : mix(mix(wall, glass, win), cw, curtain); float isWin = fl < .5 ? .6 : max(win, curtain * (1. - mull));
+      { vec2 cid = floor(fu / vec2(bw, fh)); float q = fract(sin(dot(cid, vec2(27.3, 61.7)) + bid * 11.) * 43758.5), q2 = fract(q * 7.7), wm = win * (1. - curtain) * step(.5, fl);   /* 12-07 夜 採点「窓が同じ模様の繰り返し」：窓ごとにブラインドの下り具合・カーテン・室内の明かり・暗い部屋を変える（模式） */
+        vec3 bc = mix(vec3(.8, .77, .7), vec3(.66, .7, .74), fract(q * 3.1)) * (.92 + .08 * step(.5, fract(c.y * 16.)));
+        diffuseColor.rgb = mix(diffuseColor.rgb, bc, wm * step(.4, q) * step(mix(.86, .36, q2), c.y));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.55, .48, .42) * (.85 + .15 * sin(c.x * 40.)), wm * step(.2, q) * step(q, .32) * step(abs(c.x - .5), .12 + .2 * q2));
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * .45, wm * step(.9, q));
+        diffuseColor.rgb += wm * step(q, .07) * vec3(.22, .18, .11); }
+      // 柱間ごとの窓のビルと、ガラスのカーテンウォールのビル
       { vec3 Nw = inverseTransformDirection(normalize(vNormal), viewMatrix); float sunF = dot(Nw, normalize(vec3(.55, 0., .35)));   // 11-10 第4周：のっぺりした箱に見せない＝面ごとの日向と陰・足もとの陰・窓の奥行き・床の帯・柱型・雨だれ・壁のむら・ガラスの映り込み
         float ao = mix(.5, 1., smoothstep(0., 4., fu.y)); float rec = win * (1. - curtain) * (smoothstep(.74, .86, c.y) * .5 + (1. - smoothstep(.12, .2, c.x)) * .3);
         float slab = (1. - curtain) * (1. - smoothstep(0., .06, c.y)) * step(.5, fl) * .32; float pil = (1. - curtain) * step(.5, fl) * step(.93, fract(fu.x / 7.2)) * .2;
