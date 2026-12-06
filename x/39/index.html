@@ -115,7 +115,7 @@ html.seen .hd p{display:none}.hd a{display:inline-flex;align-items:center;min-he
 </header>
 <div class="senses" id="senses" aria-label="感覚で絞りこむ"></div>
 <div id="hint" hidden aria-hidden="true"><i></i><i></i></div>
-<div class="aim" aria-hidden="true"><span></span></div>
+<div class="aim" aria-hidden="true"><span></span><i class="here">ここ</i></div>
 <form class="sheet" id="sheet" aria-label="感じたことを置く" autocomplete="off">
   <p class="sk">いま、ここで感じること</p>
   <div class="row" id="pSense" role="radiogroup" aria-label="置く感覚"></div>
@@ -138,7 +138,7 @@ html.seen .hd p{display:none}.hd a{display:inline-flex;align-items:center;min-he
 
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="trace.js"></script>
-<script src="seeds.js?v=20261127b"></script>
+<script src="seeds.js?v=20261206a"></script>
 <script>
 (function(){
 'use strict';
@@ -249,9 +249,9 @@ function mark(p,seed){
   m.on('click',function(){
     var o=p._o||p;if(TR)TR.put(cid(o.la,o.lo),.25,{la:o.la,lo:o.lo,k:o.s});drawTrace();
     var h='<p class="pk" style="--c:'+s.c+'">'+shape(p.s,s.c,5)+' '+s.n+(seed?'':' ・ '+LV[p.lv-1])+'</p>';
-    if(seed){h+='<p class="pt">'+esc(p.t)+'</p><p class="pm">出典：<a href="'+p.u+'" target="_blank" rel="noopener">'+esc(p.src)+'</a><br>印の位置：'+esc(p.mu||'市町村')+'の中心（国土数値情報「行政区域」から計算）</p>'+'<p class="pq"><span style="display:block;font-size:10px;letter-spacing:.2em;color:var(--ml-ink-3);margin-bottom:2px">外で確かめる</span>'+ASK[p.s]+'</p>'+app(p.s)}
+    if(seed){h+='<p class="pt">'+esc(p.t)+'</p><p class="pm">出典：<a href="'+p.u+'" target="_blank" rel="noopener">'+esc(p.src)+'</a><br>印の位置：'+(p.mu.charAt(0)==='@'?esc(p.mu.slice(1)):esc(p.mu||'市町村')+'の中心（国土数値情報「行政区域」から計算）')+'</p>'+'<p class="pq"><span style="display:block;font-size:10px;letter-spacing:.2em;color:var(--ml-ink-3);margin-bottom:2px">外で確かめる</span>'+ASK[p.s]+'</p>'+app(p.s)}
     else{h+=(p.ph?'<img class="pimg" alt="置いた写真" data-ph="'+p.id+'">':'')+(p.t?'<p class="pt">'+esc(p.t)+'</p>':'')+'<p class="pm">'+esc(p.when)+' ・ この端末の印</p>'+trLine(o.la,o.lo)+'<button class="del" data-del="'+p.id+'">この印を消す</button>'+app(p.s)}
-    var pop=L.popup({maxWidth:270,autoPanPadding:[16,120]}).setLatLng([p.la,p.lo]).setContent(h).openOn(map);
+    var pop=L.popup({maxWidth:innerWidth<768?Math.min(320,innerWidth-48):270,autoPanPadding:innerWidth<768?[16,96]:[16,120],offset:[0,-10]}).setLatLng([p.la,p.lo]).setContent(h).openOn(map);
     var el=pop.getElement();
     var im=el&&el.querySelector('[data-ph]');
     if(im)phGet(p.id).then(function(b){if(b){var u=URL.createObjectURL(b);im.src=u}else im.remove()});
@@ -424,6 +424,13 @@ html body .leaflet-layer.photo{filter:brightness(.9) saturate(.95)!important}
 body.dimmap .leaflet-tile-pane{filter:brightness(.78) saturate(.9)!important}
 #sheet:not(:has(#pSense [aria-checked="true"])) :is(#pLevel,.txt,.thumb,.note){display:none!important}
 html body .sheet .note{font-size:11.5px;line-height:1.5;opacity:.8;margin-top:6px}
+
+/* 12-06：写真の上でも読めるよう、字にだけ濃い影（板は置かない）。置く画面の照準に「ここ」 */
+html body .leaflet-popup-content,html body #sheet,html body #sheet button,html body #sheet .sk,html body .hd p{text-shadow:0 0 2px #000,0 1px 4px #000,0 0 14px rgba(0,8,10,.9),0 0 26px rgba(0,8,10,.7)!important}
+html body #sheet .row button{border-color:rgba(246,241,228,.78)!important;font-weight:600!important}
+html body button:disabled{border-style:dashed!important}
+.aim i.here{position:absolute;left:44px;top:9px;font-style:normal;font:600 12px/20px "Shippori Mincho",serif;color:#f6f1e4;text-shadow:0 0 2px #000,0 1px 4px #000;white-space:nowrap}
+@media(max-width:767px){html body .hd{max-width:calc(100% - 92px)}}html body .hd p{word-break:auto-phrase}
 </style>
 <script src="/x/58/back.js" defer></script>
 </body>
