@@ -71,7 +71,8 @@
     if (scene) scene.style.filter = busy ? '' : still > .01 ? 'saturate(' + (1 + still * .28).toFixed(3) + ') contrast(' + (1 + still * .1).toFixed(3) + ')' : '';
     var idle = now - lastIn;
     var open = document.body.matches('.qfr-open,.qu-popon,.qu-menuon,.qg-open') || !!document.querySelector('#dr.on,#menu.on,#why.on,#q3Drawer.on,#qgDrawer.on,.qg-drawer.on,details.fold[open]');
-    if (idle > 6000 && !open) { quiet(true); hold(); }
+    /* 初めて開いたときは題と最初の字幕を読めるよう 12 秒は引かない。一覧や説明を開いたままなら 15 秒待ってから引く */
+    if (now - t0 > 12000 && (idle > 6000 && !open || idle > 15000)) { quiet(true); hold(); }
     if (q && !asked && now - t0 > 40000 && idle > 12000) {
       asked = true; aoi.textContent = q; aoi.classList.add('on');
       setTimeout(function () { aoi.classList.remove('on'); }, 9000);

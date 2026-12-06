@@ -25,7 +25,7 @@ const v = setInterval(() => { if (window.__qw) { clearInterval(v); const l = doc
 {"imports": {"three": "./web/vendor/hikawa-runtime-170-355.js", "@pixiv/three-vrm": "./web/vendor/hikawa-runtime-170-355.js", "three/addons/loaders/GLTFLoader.js": "./web/vendor/hikawa-runtime-170-355.js", "three/addons/libs/meshopt_decoder.module.js": "./web/vendor/hikawa-runtime-170-355.js", "three/addons/utils/BufferGeometryUtils.js": "./web/kit/BufferGeometryUtils.js"}}
 </script>
 <!-- 2026-10-26 起動 5 秒：本体と部品・中身の表を HTML と同時に読みはじめる（回線の往復を 2 段へらす） -->
-<link rel="modulepreload" href="web/app/app.js?v=20261207sz5">
+<link rel="modulepreload" href="web/app/app.js?v=20261207sz6">
 <!-- 2026-11-05 起動 2 秒（大宮と同じ）：本体が読む部品をすべて HTML と同時に・版は本体の import とそろえる -->
 <link rel="modulepreload" href="web/app/layers.js?v=k5qv">
 <link rel="modulepreload" href="web/app/qmarks.js?v=k19s7qv">
@@ -767,7 +767,7 @@ html:not(.qmap) #qEye{display:none}
 <script>if(!window.WebGLRenderingContext){document.body.insertAdjacentHTML("beforeend",'<p style="position:fixed;inset:auto 16px 40% 16px;text-align:center;line-height:1.8">この端末では 3D を表示できません。</p>');window.MLLoader&&MLLoader.done();}</script>
 <script type="module">
 const t = setInterval(() => { const q = window.__qw; if (q && q.ready) { clearInterval(t); window.MLLoader && MLLoader.done(); } }, 60);
-import("./web/app/app.js?v=20261207sz5").catch(e => { console.error(e); window.MLLoader && MLLoader.done(); });
+import("./web/app/app.js?v=20261207sz6").catch(e => { console.error(e); window.MLLoader && MLLoader.done(); });
 /* 11-04 本人：環世界に入るのはリアルな生き物だけ（変身はやめた）＝右の 4 つを押すと、その生き物の目のまま歩ける（kit/ikimono.js・大宮と同じ） */
 { const h = setInterval(() => { const q = window.__qw; if (q && q.ready && q.camera) { clearInterval(h); import("./web/kit/ikimono.js?v=20261123q").then(m => m.attachIkimono(q, { speak: l => q.speak?.(l) })).then(() => import("./web/app/senses6.js?v=16")).then(s6 => { q.S6 = s6.mountSenses(q); }).catch(e => console.warn("ikimono", e)); } }, 300); }
 </script>
@@ -831,5 +831,5 @@ html body #qJidaiTag{white-space:normal!important;max-width:calc(100vw - 32px)!i
 <script id="fix14-1201k-js">/* 2026-12-01 k：「ひと」と ≡ は、あとから開いた方だけを残す（前の h-js がもう片方を閉じたとき、開いた方まで閉じることがある→開き直す） */
 var __k14=0;document.addEventListener("click",function(e){if(__k14)return;var t=e.target.closest&&e.target.closest("#qgBar .qu-grp,#qgBar .qu-menu");if(!t)return;var g=t.classList.contains("qu-grp");var b=document.body;var was=g?b.classList.contains("qu-popon"):(b.classList.contains("qu-menuon")||!!document.querySelector("#q3Drawer.on"));if(was)return;setTimeout(function(){var mo=b.classList.contains("qu-menuon")||!!document.querySelector("#q3Drawer.on"),po=b.classList.contains("qu-popon");__k14=1;if(g){if(mo)document.querySelector("#qgBar .qu-menu").click();if(!b.classList.contains("qu-popon"))t.click()}else{if(po)document.querySelector("#qgBar .qu-grp").click();if(!(b.classList.contains("qu-menuon")||document.querySelector("#q3Drawer.on")))t.click()}__k14=0},80)});
 (function(){var hid=0;function f(){var d=document.getElementById("q3Drawer");if(!d)return;if(d.style.getPropertyValue("border")!=="0px")d.style.setProperty("border","0","important");var po=document.body.classList.contains("qu-popon");if(po&&!hid){d.dataset.k14=d.style.getPropertyValue("visibility");d.style.setProperty("opacity","0","important");d.style.setProperty("pointer-events","none","important");d.querySelectorAll("*").forEach(function(c){c.style.setProperty("pointer-events","none","important")});hid=1}else if(!po&&hid){d.style.removeProperty("opacity");d.style.removeProperty("pointer-events");d.querySelectorAll("*").forEach(function(c){c.style.removeProperty("pointer-events")});hid=0}}setInterval(f,150);new MutationObserver(f).observe(document.body,{attributes:true,attributeFilter:["class"]})})();</script>
-<script src="../02/kit/sizen.js?v=4" data-scene="#szNone" data-chrome="#caption,#qJidaiTag,#sndTag,#qHere,#hud,#qMini" data-dim="#qgBar" data-q="画面を下ろして、足もとの道が上りか下りか、体で確かめてください。"></script>
+<script src="../02/kit/sizen.js?v=5" data-scene="#szNone" data-chrome="#caption,#qJidaiTag,#sndTag,#qHere,#hud,#qMini" data-dim="#qgBar" data-q="画面を下ろして、足もとの道が上りか下りか、体で確かめてください。"></script>
 </body></html>
