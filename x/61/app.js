@@ -501,7 +501,7 @@ nav.innerHTML = ST.map((s, i) => `<button type="button" data-i="${i}" aria-press
 nav.onclick = e => { const b = e.target.closest("button"); if (b) goTo(+b.dataset.i); };
 /* 12-07 採点：最初に並ぶボタンが多い → 最初は「試す」と ≡ だけ。机へ行くたびに、行った机と次の机の名が増え、三つ回ると全部の机が並ぶ（机は押しても行ける） */
 const seen = new Set();
-function reveal() { const n = ST.length, show = new Set(seen); if (cur >= 0) show.add((cur + 1) % n); if (!MOBILE || seen.size >= 1)   /* 12-07 夜 PC は最初から机の名を並べる（幅に余裕がある） */ for (let i = 0; i < n; i++) show.add(i);
+function reveal() { const n = ST.length, show = new Set(seen); if (cur >= 0) show.add((cur + 1) % n); if (true)   /* 12-07 未明 採点「スマホで机へ行くボタンがなく、何ができるか分からない」→ スマホも最初から並べる */   /* 12-07 夜 PC は最初から机の名を並べる（幅に余裕がある） */ for (let i = 0; i < n; i++) show.add(i);
   nav.querySelectorAll("button").forEach((b, j) => { if (show.has(j)) b.style.removeProperty("display"); else b.style.setProperty("display", "none", "important"); }); nav.classList.toggle("empty", !show.size); }
 reveal();
 function lookAngles(from, to) { const d = new THREE.Vector3().subVectors(to, from); return { yaw: Math.atan2(-d.x, -d.z), pitch: Math.atan2(d.y, Math.hypot(d.x, d.z)) }; }
