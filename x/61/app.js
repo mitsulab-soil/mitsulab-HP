@@ -165,7 +165,7 @@ setTimeout(() => { const L = new THREE.TextureLoader(), T = (f, srgb) => { const
   M.wall.map = bw("brick_diff", 1); M.wall.normalMap = bw("brick_nor"); M.wall.roughnessMap = bw("brick_rough"); M.wall.color.set(0xa8978a); M.wall.roughness = 1; M.wall.needsUpdate = true; }, 400);
 /* ---------- 札（板を置かず、影をつけた明朝の文字だけ・2026-12-01） ---------- */
 function label(text, sub, w = 1.3) {
-  if (innerWidth < 600) w *= .74;   /* 12-07 採点「札の小さい字が読めない」 */   /* 2026-11-27 375px の入口で手前の机の札が画の右に切れた */
+  if (innerWidth < 600) w *= .74; else w *= 1.25;   /* 12-07 未明 採点「PC で遠くの机の札が読めない」 */   /* 12-07 採点「札の小さい字が読めない」 */   /* 2026-11-27 375px の入口で手前の机の札が画の右に切れた */
   const c = document.createElement("canvas"); c.width = 640; c.height = 200; const g = c.getContext("2d");
   g.shadowColor = "rgba(0,0,0,.95)"; g.shadowBlur = 14; g.shadowOffsetY = 2;
   g.fillStyle = "#f4f8f6"; g.textAlign = "center"; g.font = '600 70px "Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif'; g.fillText(text, 320, 96);
