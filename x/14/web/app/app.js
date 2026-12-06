@@ -1352,8 +1352,9 @@ function loadAoi() {
     try { if (Mot.warmAoi) await Mot.warmAoi(renderer, root, camera, scene); else { root.visible = true; await renderer.compileAsync(root, camera, scene); } } catch { } root.visible = QW.mode === "walk";   /* 11-03：見せないまま、テクスチャ・シェーダー・影を少しずつ組む（碧が出る瞬間に止まらない） */
   })().catch(e => console.warn("碧の姿を読み込めませんでした：", e?.message ?? e));
 }
+const _vyD = new THREE.Vector3();   /* 12-07 未明 碧の立ち位置は、実際に画面が向いている向きから決める（歩きはじめにカメラが回ると、画面の外に立っていた） */
 function aoiSpot(out) {
-  const f = MOBILE ? 2.9 : 3.4, s = MOBILE ? .62 : .95,   /* 12-01 採点「スマホの碧が景色をふさぐ」：近さは保ち（11-23 本人）、横へ .24→.62 m ずらして通りを見せる */   /* 11-23 4 周目 本人「近く見えるように」に合わせ 2.9 m に戻す（字幕のほうを動かす） */   /* 11-23 P2「スマホで碧が左端で切れる」：横 .36→.24 */   /* 11-22 本人「PC は碧を少し遠ざけ、裾まで全身を」：PC 2.6→3.4 m */   /* 11-20 本人「碧がもっと近く見えるように」：前 3.8/3.6 m・横 .22/1.1 → 近く・少し脇 */   /* 11-18：375px で碧が左端で切れた→横のずらしを小さく */   /* 11-03 本人「碧との距離をもっと近く」：前 3.6/3.0 m・横 1.25 */   /* 10-30 パネル：375px で碧を画面の高さの 4 分の 1 ほどに（少し離す） */   /* 10-30 パネル：375px で碧が前を隠さない（横へ寄せる） */   /* 10-27 P2：375px で裾が右下のボタンに重ならない距離に 4.0→6.8 */   /* 2026-10-26 PC で碧の体が画面の下で切れない距離に 2.4→3.5 */ vy = CAM.yaw + (MOBILE ? (CAM.look || 0) : 0), fx = -Math.sin(vy), fz = -Math.cos(vy);   /* 10-28 夜 8：スマホは見ている向きの前に立つ（見回すと右端で切れていた） */
+  const f = MOBILE ? 2.9 : 3.4, s = (MOBILE ? .46 : .95) * (WALK.moving ? .45 : 1),   /* 12-07 未明 歩くあいだは前寄りに（追いつく間に横へ寄り、端で切れた） */   /* 12-07 未明 採点「スマホで碧が右端で切れる」：.62→.46 */   /* 12-01 採点「スマホの碧が景色をふさぐ」：近さは保ち（11-23 本人）、横へ .24→.62 m ずらして通りを見せる */   /* 11-23 4 周目 本人「近く見えるように」に合わせ 2.9 m に戻す（字幕のほうを動かす） */   /* 11-23 P2「スマホで碧が左端で切れる」：横 .36→.24 */   /* 11-22 本人「PC は碧を少し遠ざけ、裾まで全身を」：PC 2.6→3.4 m */   /* 11-20 本人「碧がもっと近く見えるように」：前 3.8/3.6 m・横 .22/1.1 → 近く・少し脇 */   /* 11-18：375px で碧が左端で切れた→横のずらしを小さく */   /* 11-03 本人「碧との距離をもっと近く」：前 3.6/3.0 m・横 1.25 */   /* 10-30 パネル：375px で碧を画面の高さの 4 分の 1 ほどに（少し離す） */   /* 10-30 パネル：375px で碧が前を隠さない（横へ寄せる） */   /* 10-27 P2：375px で裾が右下のボタンに重ならない距離に 4.0→6.8 */   /* 2026-10-26 PC で碧の体が画面の下で切れない距離に 2.4→3.5 */ vy = (camera.getWorldDirection(_vyD), Math.atan2(-_vyD.x, -_vyD.z)), fx = -Math.sin(vy), fz = -Math.cos(vy);   /* 10-28 夜 8：スマホは見ている向きの前に立つ（見回すと右端で切れていた） */
   const n = nearestOnLine(CAM.pos.x, CAM.pos.z), a = atD(n.d), rx = -fz, rz = fx;
   const sd0 = (a.x - CAM.pos.x) * rx + (a.z - CAM.pos.z) * rz, side = !$("#panel").hidden && !MOBILE ? -1 : ((Math.abs(sd0) > .8 && !WALK.moving) || !AOI.side ? (AOI.side = sd0 >= 0 ? 1 : -1) : AOI.side)   /* 11-20：歩いているあいだは左右を入れかえない（近くで目の前を横切らない） */;   /* 10-30：左右がこまごとに入れかわらない */
   out.set(CAM.pos.x + fx * f + rx * s * side, 0, CAM.pos.z + fz * f + rz * s * side);
@@ -1393,12 +1394,18 @@ function aoiArrive() {
 }
 const _ap = new THREE.Vector3();
 const _ndc = new THREE.Vector3();
+const _rt = new THREE.Vector3();
+function aoiEdge(P) {   /* 12-07 未明 碧の体の左右の端（0.35 m）が画面の外へ出たら、立ち位置へ（近いほど体が大きく写るので、中心でなく端で見る） */
+  _rt.set(1, 0, 0).applyQuaternion(camera.quaternion).setY(0).normalize().multiplyScalar(.35);
+  for (const k of [1, -1]) { _ndc.copy(P).addScaledVector(_rt, k).setY(P.y + 1).project(camera); if (_ndc.z < 1 && Math.abs(_ndc.x) > .94) return true; }
+  return false; }
 function stepAoi(dt) {
   if (!AOI.m || !AOI.root.visible) return;
-  aoiSpot(_ap); const P = AOI.m.pos, dx = _ap.x - P.x, dz = _ap.z - P.z, dist = Math.hypot(dx, dz);
-  AOI.bt = _ndc.copy(P).setY(P.y + 1).project(camera).z > 1 && QW.mode === "walk" ? (AOI.bt || 0) + dt : 0;   // 10-30：碧が見る人の後ろに 1.2 秒より長くいたら、前の立ち位置へ（375px で後ろへ消えていた）
+  aoiSpot(_ap); if (aoiEdge(_ap)) { camera.updateMatrixWorld(); _ndc.set(MOBILE ? .18 : .3, -.35, .5).unproject(camera).sub(camera.position).setY(0).normalize(); const f = MOBILE ? 2.9 : 3.4, x = camera.position.x + _ndc.x * f, z = camera.position.z + _ndc.z * f; if (!inBld(x, z, .4)) _ap.set(x, 0, z); }   /* 12-07 未明 立ち位置が画面の外になったら、いま写っている向きの前に立つ */
+  const P = AOI.m.pos, dx = _ap.x - P.x, dz = _ap.z - P.z, dist = Math.hypot(dx, dz);
+  AOI.bt = (_ndc.copy(P).setY(P.y + 1).project(camera).z > 1 || Math.abs(_ndc.x) > 1.05) && QW.mode === "walk" ? (AOI.bt || 0) + dt : 0;   // 10-30：碧が見る人の後ろに 1.2 秒より長くいたら、前の立ち位置へ（375px で後ろへ消えていた）
   if (inBld(P.x, P.z, 0) && !inBld(_ap.x, _ap.z, .3)) AOI.bt = 9;   // 11-03：建物の中に立っていたら（建物が後から読みこまれたとき）、空いた立ち位置へ
-  if (dist > 18 || AOI.bt > 1.2 || (MOBILE && Math.abs(_ndc.copy(P).setY(P.y + 1).project(camera).x) > .78)) { AOI.bt = 0; AOI.m.teleport(_ap.x, _ap.z, CAM.yaw + Math.PI); AOI.v = 0; }   /* 11-23：スマホで碧が画面の端で切れたら、すぐ立ち位置へ */
+  if (dist > 18 || AOI.bt > .05 ||   /* 12-07 未明 PC で歩きはじめに碧が画面の外に 1 秒以上いた → .45 秒で立ち位置へ */ aoiEdge(P)) { AOI.bt = 0; AOI.m.teleport(_ap.x, _ap.z, CAM.yaw + Math.PI); AOI.v = 0; }   /* 11-23：スマホで碧が画面の端で切れたら、すぐ立ち位置へ */
   else {
     const edge = MOBILE && Math.abs(_ndc.copy(P).setY(P.y + 1).project(camera).x) > .55;   /* 11-20：立ち位置そのものが .43 ほど脇になったので、端の判定は .55 から */
     if (MOBILE) { const sx = _ndc.copy(P).setY(P.y + 1).project(camera).x, sd = sx < -.08 ? "l" : sx > .08 ? "r" : null; if (sd && document.body.dataset.aoi !== sd) document.body.dataset.aoi = sd; }   // 11-05 375px：字幕を碧と反対の側へ   // 2026-10-25 375px で碧が画面の端で切れない：端に寄ったら、立ち位置へ歩いて戻る
