@@ -25,6 +25,11 @@ body.qfr-open #sub,body.qfr-open .qu-grp{opacity:0;pointer-events:none;transitio
 #tools button small{display:block;opacity:.65;font-size:10.5px;line-height:1.4}
 #tools button[aria-checked=true]{background:transparent;border-width:2px;border-color:rgba(190,236,246,.85)}
 </style>
+<style id="sub1207n">/* 12-07 夜 採点：字幕が語の途中で折れる → 文節で折る／添え（次の季語 ›）が小さく薄い → 大きく濃く */
+html body #sub,html body .qu-sub{word-break:auto-phrase;text-wrap:pretty;line-break:strict}
+html body #sub small.nx{font-size:13px!important;opacity:.92!important;font-weight:600;white-space:nowrap;display:inline-block;margin-left:.4em;color:#bfe9ee}
+@media(max-width:767px){html body #sub small.nx{font-size:12.5px!important}}
+</style>
 </head>
 <body>
 <div id="scrT" aria-hidden="true"></div><div id="scrB" aria-hidden="true"></div>
