@@ -309,7 +309,7 @@ function plateauFacadeMat() {   // 案 1（10-27）：PLATEAU の形に、CC0 �
   const m = new THREE.MeshStandardMaterial({ color: "#cfcfca", roughness: .9, metalness: 0, side: THREE.DoubleSide });   /* 11-23 7 周目 P2「地平の白い線が騒がしい」：標示の白を少し落とす */
   const SKYU = PFM.sky = { value: QW.skyBg || null };   // 10-27 P2：ガラスに空を映す（空の写真〔web/tex/sky.webp〕を反射の向きで引く）
   m.onBeforeCompile = sh => { sh.uniforms.tP = { value: tP }; sh.uniforms.tG = { value: tG }; sh.uniforms.tSky = SKYU;
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec2 hb; varying vec2 vHb; varying vec3 vPw; varying vec3 vNw;").replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\nvHb = hb; vPw = (modelMatrix * vec4(transformed, 1.)).xyz; vNw = normalize(mat3(modelMatrix) * objectNormal);");
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec2 hb; varying vec2 vHb; varying vec3 vPw; varying vec3 vNw;").replace("#include <beginnormal_vertex>", "#include <beginnormal_vertex>\nif (abs(objectNormal.y) < .6) objectNormal = normalize(vec3(objectNormal.x, 0., objectNormal.z));   /* 12-07 採点「ビルの面が平板・モザイク」：PLATEAU の壁は細かな三角の面ごとにわずかに傾き、光がモザイクに割れる → 壁の向きだけを残す */")).replace("#include <begin_vertex>", "#include <begin_vertex>\n{ float wv = 1. - abs(objectNormal.y); transformed += objectNormal * wv * (.022 * sin(position.y * .29 + position.x * .17 + position.z * .11) + .012 * sin(position.x * .93 - position.z * .71 + position.y * .05)); }   /* 12-07 採点「ビルの面が平板」：壁を数 cm だけゆらす（定規で引いた面にしない） */").replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\nvHb = hb; vPw = (modelMatrix * vec4(transformed, 1.)).xyz; vNw = normalize(mat3(modelMatrix) * objectNormal);");
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform sampler2D tP, tG, tSky; varying vec2 vHb; varying vec3 vPw; varying vec3 vNw; float isW = 0.; vec3 emi = vec3(0.);\nvec3 skyR(vec3 R) { vec2 q = vec2(atan(R.z, R.x) / 6.2832 + .5, asin(clamp(R.y, -1., 1.)) / 3.1416 + .5); vec3 c = texture2D(tSky, q).rgb; return R.y < 0. ? mix(c, vec3(.05, .055, .06), smoothstep(0., -.25, R.y)) : c; }").replace("#include <map_fragment>", `#include <map_fragment>
       vec3 Nn = normalize(vNw); float hb0 = vHb.x, br = vHb.y;
       if (abs(Nn.y) > .6) {   // 屋上：防水の面（灰・緑灰・砂利）・1 m の継ぎ目・設備の台と影・雨の染み
@@ -337,12 +337,14 @@ function plateauFacadeMat() {   // 案 1（10-27）：PLATEAU の形に、CC0 �
         vec2 aw = fwidth(c) * 1.2 + 1e-4; float wx = mix(.12, .28, r3), wy0 = mix(.3, .44, r4), wy1 = mix(.8, .9, r2); float win = smoothstep(wx - aw.x, wx + aw.x, c.x) * (1. - smoothstep(1. - wx - aw.x, 1. - wx + aw.x, c.x)) * smoothstep(wy0 - aw.y, wy0 + aw.y, c.y) * (1. - smoothstep(wy1 - aw.y, wy1 + aw.y, c.y)); win *= 1. - smoothstep(.25, .6, max(aw.x, aw.y));   // 10-28：窓のふちをなめらかに（遠くの段々・ちらつきを消す。遠くでは窓の格子を薄く）
         vec3 wall = kind == 1. ? stone : kind == 3. ? metal : plaster; { float st = texture2D(tP, vec2(fu.x / 9. + r, fu.y / 60.)).r; float drip = smoothstep(.55, .8, st) * (1. - smoothstep(0., 1., fract(fu.y / fh) )) ; wall *= 1. - .16 * smoothstep(.45, .75, texture2D(tG, vec2(fu.x / 2.3, fu.y / 30.) + r2).r) * smoothstep(.2, 1., r3 + .3); wall *= 1. - .1 * drip; }   /* 雨の垂れ・汚れを棟ごとの量で */
         float mull = max(smoothstep(.95 - aw.x, .95 + aw.x, c.x), smoothstep(.96 - aw.y, .96 + aw.y, c.y)) * (1. - smoothstep(.25, .6, max(aw.x, aw.y)));
-        float gsty = fract(sin(br * 613.7 + 1.3) * 43758.5); float spand = step(c.y, gsty < .45 ? -1. : gsty < .75 ? .1 : .22); if (gsty < .45) mull = smoothstep(.975 - aw.x, .975 + aw.x, c.x) * (1. - smoothstep(.25, .6, aw.x));   /* 12-01 x/14：カーテンウォールは棟ごとに、腰の帯なしの全面ガラス（縦の方立てだけ）・細い帯・太い帯を描き分ける */
+        float gsty = fract(sin(br * 613.7 + 1.3) * 43758.5); float spand = step(c.y, gsty < .45 ? -1. : gsty < .75 ? .1 : .22); if (gsty < .45) mull = max(smoothstep(.975 - aw.x, .975 + aw.x, c.x), .65 * smoothstep(.988 - aw.y, .988 + aw.y, c.y)) * (1. - smoothstep(.25, .6, max(aw.x, aw.y)));   /* 12-07：全面ガラスにも階ごとの細い横の継ぎ目（面の奥行き） */   /* 12-01 x/14：カーテンウォールは棟ごとに、腰の帯なしの全面ガラス（縦の方立てだけ）・細い帯・太い帯を描き分ける */
         vec3 col = kind == 2. ? mix(mix(glass, vec3(.32, .34, .36), mull), vec3(.2, .21, .22), spand * .85) : mix(wall, glass, win * (kind == 3. ? .8 : 1.));
         isW = kind == 2. ? (1. - mull) * (1. - spand) : win;   // ガラスのビルも階ごとに腰の帯（奥行きと階のリズム）
         if (isW > .01) {   // ガラス：空と向かいの暗がりを映す。板ごとにわずかに傾き（映り込みが一枚ごとにずれる）・室内の明るさは階と区画で違う
           vec2 pid = floor(fu / vec2(bw, fh)); float pr = fract(sin(dot(pid, vec2(91.7, 13.3))) * 43758.5);
-          vec3 Np = normalize(Nn + vec3(0., (pr - .5) * .05, 0.) + (abs(Nn.x) > abs(Nn.z) ? vec3(0., 0., 1.) : vec3(1., 0., 0.)) * (fract(pr * 13.1) - .5) * .06);
+          float jit = kind == 2. ? .25 : 1.;   /* 12-07：カーテンウォールは板ごとの傾きのばらつきを小さく（空がモザイクに割れない）、代わりに板の中のたわみで継ぎ目を見せる */
+          vec3 Np = normalize(Nn + vec3(0., (pr - .5) * .05 * jit, 0.) + (abs(Nn.x) > abs(Nn.z) ? vec3(0., 0., 1.) : vec3(1., 0., 0.)) * (fract(pr * 13.1) - .5) * .06 * jit);
+          { vec3 Tg = abs(Nn.x) > abs(Nn.z) ? vec3(0., 0., 1.) : vec3(1., 0., 0.); vec2 pc = c - .5; Np = normalize(Np + Tg * pc.x * .16 * (.5 + pr) + vec3(0., 1., 0.) * pc.y * .1 * (.5 + fract(pr * 7.3))); }   /* 12-07：ガラスの板は一枚ごとにわずかにたわむ（映り込みが板の中でゆがみ、継ぎ目で途切れる） */
           vec3 V = normalize(vPw - cameraPosition); vec3 R = reflect(V, Np); float fr = .35 + .6 * pow(1. - abs(dot(V, Np)), 3.);
           vec3 inner = col * (.6 + .5 * step(.7, fract(pr * 5.3))) + vec3(.06, .055, .045) * step(.8, fract(pr * 3.1)); { float bl = step(.72, fract(pr * 7.7)), bh = mix(.45, .95, fract(pr * 11.3)); inner = mix(inner, vec3(.62, .61, .58) * (.85 + .15 * step(.5, fract(c.y * 24.))), bl * step(1. - bh, c.y) * .8); }   // 窓ごとに下ろしたブラインドの丈が違う
           col = mix(inner, skyR(R) * (kind == 2. ? 1. : .8), isW * fr * (kind == 2. ? 1. : .7));
@@ -350,7 +352,10 @@ function plateauFacadeMat() {   // 案 1（10-27）：PLATEAU の形に、CC0 �
           col *= mix(1., .72 + .56 * fract(gr * 7.7) + .06 * fract(pr * 5.1) + .12 * sin(fl * 1.7 + br * 9.), isW * (kind == 2. ? .3 : .8));   /* 12-01 x/14：カーテンウォールは板ごとのむらを弱め、一枚の連続した映り込みに */
           { float wr = fract(gr * 31.7); vec3 blind = mix(vec3(.78, .74, .66), vec3(.62, .66, .7), fract(pr * 3.3)) * (.9 + .1 * step(.5, fract(c.y * 14.)));   // ブラインドの下りた窓・暗い窓・映り込む窓を混ぜる
             float gk = kind == 2. ? .25 : 1.; col = mix(col, blind, gk * isW * step(.62, wr) * step(wr, .86)); col = mix(col, col * .35, gk * isW * step(.86, wr)); }   // 10-28：窓ごと・階ごとの明るさのばらつき（繰り返しに見せない）
-          col += vec3(.9, .78, .55) * step(.93, fract(pr * 17.3)) * .08 * isW; }
+          col += vec3(.9, .78, .55) * step(.93, fract(pr * 17.3)) * .08 * isW;
+          if (kind == 2.) col *= mix(vec3(1.), mix(vec3(.93, .99, 1.03), vec3(1.03, 1., .95), fract(br * 13.7)), .8) * (.95 + .1 * fract(pr * 29.1));   /* 12-07：棟ごとのガラスの色味（青み・緑み・銀）と、板ごとの膜のむら */ }
+        if (kind == 3.) { vec2 mp = floor(fu / vec2(1.5, 1.2)); float mr = fract(sin(dot(mp, vec2(17.1, 73.7)) + br * 5.) * 43758.5); vec3 Vm = normalize(vPw - cameraPosition); vec3 Nm = normalize(Nn + vec3(0., (mr - .5) * .1, 0.));
+          col = mix(col * (.9 + .2 * mr), skyR(reflect(Vm, Nm)) * .62, (1. - clamp(isW, 0., 1.)) * (.12 + .25 * pow(1. - abs(dot(Vm, Nm)), 2.))); }   /* 12-07：金属パネルは板ごとに少し傾いて空を鈍く映す（同じ灰の面にしない） */
         if (kind != 2. && hb0 > 4.4) {   /* 12-01 x/14 用途ごとの外壁（模式）：住宅＝バルコニーの手すり／雑居＝端の外階段と窓下の室外機／商業＝字のない看板の枠。窓の列を所々ふさいで格子のくり返しを崩す。店名・ロゴ・広告は描かない */
           float use = fract(sin(br * 271.3 + 4.1) * 43758.5); float cx = floor(fu.x / bw); float ch = fract(sin(cx * 7.17 + br * 51.3) * 43758.5);
           float blank = step(.8, ch); col = mix(col, wall * .96, blank * isW); isW *= 1. - blank;
@@ -384,7 +389,9 @@ function plateauFacadeMat() {   // 案 1（10-27）：PLATEAU の形に、CC0 �
           float streak = (kind == 2. ? .35 : 1.) * step(.7, sx) * (1. - isW) * smoothstep(.38, 0., c.y) * .22;
           float big = texture2D(tP, vPw.xz / 40. + vPw.y / 55.).r;
           float sunF = dot(Nn, normalize(vec3(.55, 0., .35)));   // 日の当たる面と陰の面の差（面ごとの明るさの違いで、箱に見せない）
-          col *= ao * (1. - rec) * (1. - streak) * (.88 + .24 * big) * mix(.66, 1.14, smoothstep(-.6, .7, sunF)); float dd = length(vPw - cameraPosition); col = mix(col, vec3(.62, .68, .76), smoothstep(90., 520., dd) * .42);   // 遠いほど青く薄く（大気の遠近）
+          col *= ao * (1. - rec) * (1. - streak) * (.88 + .24 * big) * mix(.66, 1.14, smoothstep(-.6, .7, sunF));
+          { vec3 Vw = normalize(vPw - cameraPosition); float fw = pow(1. - abs(dot(Vw, Nn)), 4.); col *= mix(.8, 1.06, smoothstep(0., 45., hb0));   /* 12-07 採点「ビルの面が平板」：谷底の通りに近い階ほど空が狭く暗い・見込みが浅い面ほど空をうっすら映す（石や塗りの面も、見る角度で表情が変わる） */
+            col = mix(col, skyR(reflect(Vw, Nn)) * .75, (1. - clamp(isW, 0., 1.)) * fw * (kind == 3. ? .35 : .18)); } float dd = length(vPw - cameraPosition); col = mix(col, vec3(.62, .68, .76), smoothstep(90., 520., dd) * .42);   // 遠いほど青く薄く（大気の遠近）
           /* 11-12 採点「近くの壁が単色の板」：近寄ったときだけ、外装の目地（石とパネル 1.2×.6 m・漆喰は 2.4 m ごとの伸縮目地）・細かな肌理・板ごとの色の差を足す（ガラスには足さない・遠くでは消える） */
           float nd = (1. - smoothstep(14., 48., dd)) * (1. - clamp(isW, 0., 1.)); if (nd > .01) {
             vec2 js = kind == 0. ? vec2(2.4, 3.6) : vec2(1.2, .6); vec2 jf = fract(fu / js); vec2 jw = fwidth(fu / js) * 1.5 + .004;
@@ -394,7 +401,7 @@ function plateauFacadeMat() {   // 案 1（10-27）：PLATEAU の形に、CC0 �
             vec3 cd = col * (1. + (pr2 - .5) * .1) * (.78 + .44 * fine) * (1. - joint * .5);
             col = mix(col, cd, nd); } }
         diffuseColor.rgb = col; }`).replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += emi;").replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = isW < 0. ? .55 : mix(roughnessFactor, .1, isW);"); };
-  m.customProgramCacheKey = () => "plateauCC0i"; return PFM.m = m;
+  m.customProgramCacheKey = () => "plateauCC0j"; return PFM.m = m;
 }
 function loadPlateau(PL) {   // 国土交通省 PLATEAU（東京都23区 2020・LOD2）を mitsulab が加工した建物（外壁は航空写真からの質感）。_dev/plateau/build_plateau.py
   const g0 = new THREE.Group(); g0.name = "plateau"; world.add(g0);
@@ -446,8 +453,12 @@ function buildFacades() {   // 駅前の建物：外壁＝Poly Haven「White Pla
         float sx = fract(sin(floor(fu.x * 1.9) * 12.9 + bid * 7.1) * 43758.5); float streak = step(.72, sx) * (1. - isWin) * (1. - smoothstep(0., .3, c.y)) * .18;
         float big = texture2D(tW, fu / 37.).r; float fr = pow(1. - abs(dot(normalize(vViewPosition), normalize(vNormal))), 3.);
         diffuseColor.rgb *= ao * (1. - rec) * (1. - slab) * (1. - pil) * (1. - streak) * (.86 + .28 * big) * mix(.62, 1.15, smoothstep(-.6, .7, sunF));
-        diffuseColor.rgb += isWin * fr * vec3(.25, .3, .36) * .6; }`).replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, .12, isWin);"); };
-  mat.defines = { USE_UV: "" }; mat.customProgramCacheKey = () => "facade5";
+        diffuseColor.rgb += isWin * fr * vec3(.25, .3, .36) * .6;
+        { vec2 pc = c - .5; float pr = fract(sin(dot(floor(fu / vec2(bw, fh)), vec2(91.7, 13.3)) + bid * 3.) * 43758.5);   /* 12-07 採点「ビルの面が平板」：ガラスの板は一枚ごとにたわみ、映る空の明るさが板の中で上から下へ移る。階ごとの細い横の継ぎ目 */
+          float bow = pc.y * (.7 + .6 * pr) + pc.x * (pr - .5) * .8; diffuseColor.rgb += isWin * bow * .11 * vec3(.82, .9, 1.) * (.5 + fr);
+          diffuseColor.rgb *= 1. - curtain * step(.5, fl) * (1. - smoothstep(.0, .025, c.y)) * .4; } }`).replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, .12, isWin);");
+    sh.vertexShader = sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n{ float wv = 1. - abs(objectNormal.y); transformed += objectNormal * wv * (.022 * sin(position.y * .29 + position.x * .17 + position.z * .11) + .012 * sin(position.x * .93 - position.z * .71 + position.y * .05)); }"); };   /* 12-07：壁を数 cm だけゆらす */
+  mat.defines = { USE_UV: "" }; mat.customProgramCacheKey = () => "facade6";
   const mesh = new THREE.Mesh(geo, mat); mesh.name = "facade"; world.add(mesh);
   const rg = new THREE.BufferGeometry(); rg.setAttribute("position", new THREE.Float32BufferAttribute(RP, 3)); rg.setIndex(RI); rg.computeVertexNormals();
   const roof = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ color: "#6f706e", roughness: .95, side: THREE.DoubleSide })); roof.name = "roof"; world.add(roof);

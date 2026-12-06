@@ -498,6 +498,11 @@ let fly = null, cur = -1;
 const nav = $("#st");
 nav.innerHTML = ST.map((s, i) => `<button type="button" data-i="${i}" aria-pressed="false">${s.name}</button>`).join("");
 nav.onclick = e => { const b = e.target.closest("button"); if (b) goTo(+b.dataset.i); };
+/* 12-07 採点：最初に並ぶボタンが多い → 最初は「試す」と ≡ だけ。机へ行くたびに、行った机と次の机の名が増え、三つ回ると全部の机が並ぶ（机は押しても行ける） */
+const seen = new Set();
+function reveal() { const n = ST.length, show = new Set(seen); if (cur >= 0) show.add((cur + 1) % n); if (seen.size >= 3) for (let i = 0; i < n; i++) show.add(i);
+  nav.querySelectorAll("button").forEach((b, j) => { if (show.has(j)) b.style.removeProperty("display"); else b.style.setProperty("display", "none", "important"); }); nav.classList.toggle("empty", !show.size); }
+reveal();
 function lookAngles(from, to) { const d = new THREE.Vector3().subVectors(to, from); return { yaw: Math.atan2(-d.x, -d.z), pitch: Math.atan2(d.y, Math.hypot(d.x, d.z)) }; }
 function goTo(i) {
   if (i === cur && !fly) { return; }
@@ -507,7 +512,7 @@ function goTo(i) {
   if (MOBILE && !s.mview) { to.lerp(new THREE.Vector3(look.x, to.y, look.z), -.18); }
   const a = lookAngles(to, look); let dy = a.yaw - view.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
   fly = { t0: performance.now(), dur: RM ? 1 : Math.min(2600, 900 + view.pos.distanceTo(to) * 260), p0: view.pos.clone(), p1: to, y0: view.yaw, y1: view.yaw + dy, q0: view.pitch, q1: a.pitch };
-  say(s.hello, 7000); drawer(); aoiGo(s);
+  say(s.hello, 7000); drawer(); aoiGo(s); seen.add(i); reveal();
 }
 let askT = 0; function goRun() { const s = ST[cur], t = s.go(); if (t) say(t, 9000); clearTimeout(askT); if (s.ask) askT = setTimeout(() => { if (ST[cur] === s) say(s.ask, 8000); }, 9500); }
 $("#go").onclick = () => { if (cur < 0) { goTo(0); return; } goRun(); aoi?.motion.express?.("curious", .5, 2); };
@@ -556,14 +561,15 @@ async function loadAoi() {
 /* ---------- 描く ---------- */
 function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.fov = innerWidth < innerHeight ? 66 : 52; camera.updateProjectionMatrix(); }
 addEventListener("resize", resize); resize();
-const _pq = new THREE.Quaternion(); const clock = new THREE.Clock(); let frames = 0, fpsT = performance.now(); window.__fps = 0;
+let labA = 1; const _pq = new THREE.Quaternion(); const clock = new THREE.Clock(); let frames = 0, fpsT = performance.now(); window.__fps = 0;
 const ease = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
 function frame() {
   const dt = Math.min(.05, clock.getDelta()), t = clock.elapsedTime;
   if (fly) { const k = Math.min(1, (performance.now() - fly.t0) / fly.dur), e = ease(k); view.pos.lerpVectors(fly.p0, fly.p1, e); if (!RM) view.pos.y += Math.sin(e * Math.PI * Math.max(1, Math.round(fly.dur / 520))) * .012; view.yaw = fly.y0 + (fly.y1 - fly.y0) * e; view.pitch = fly.q0 + (fly.q1 - fly.q0) * e; if (k >= 1) fly = null; }
   camera.position.copy(view.pos); camera.rotation.set(view.pitch, view.yaw, 0, "YXZ");
   for (const f of tick) f(t, dt);
-  for (const s of ST) { const L = s.lbl; if (!L.userData.base) L.userData.base = L.position.clone(); L.position.copy(L.userData.base);
+  { const qq = window.qSizen?.quiet ? 0 : 1; labA += (qq - labA) * Math.min(1, dt * (qq ? 6 : 1.2)); }   /* 12-07：触れずにいると、机の名の札も景色から引く（触れればすぐ戻る） */
+  for (const s of ST) { const L = s.lbl; L.material.opacity = labA; if (!L.userData.base) L.userData.base = L.position.clone(); L.position.copy(L.userData.base);
     L.parent.getWorldQuaternion(_pq); L.quaternion.copy(_pq.invert()).multiply(camera.quaternion); L.getWorldPosition(_lp); const d = _lp.distanceTo(camera.position); _lp.project(camera);
     const lim = innerWidth < 600 ? .5 : .78;   /* 2026-11-27 375px：札が端に切れるときは、画の内側へ寄せて見せる（隠さない） */
     if (innerWidth < 600 && Math.abs(_lp.x) > lim && Math.abs(_lp.x) < 1.3 && _lp.z < 1) { const w0 = L.getWorldPosition(new THREE.Vector3()); const tgt = _lp.clone(); tgt.x = Math.sign(_lp.x) * lim; tgt.unproject(camera); L.parent.worldToLocal(tgt); L.parent.worldToLocal(w0); L.position.add(tgt.sub(w0)); _lp.x = Math.sign(_lp.x) * lim; }
@@ -571,7 +577,7 @@ function frame() {
   aoi?.tick(dt, camera);
   renderer.render(scene, camera);
   frames++; const now = performance.now(); if (now - fpsT > 1000) { window.__fps = Math.round(frames * 1000 / (now - fpsT)); frames = 0; fpsT = now; }
-  if (!window.__ready) { window.__ready = performance.now(); setTimeout(loadAoi, 400); say("歩いて回る研究室。机の名を選ぶと、その前へ歩く。", 6500); setTimeout(() => { if (cur < 0 && !beeFly) say("奥の壁の、蜂の額を押してみる。", 6000); }, 7500); }
+  if (!window.__ready) { window.__ready = performance.now(); setTimeout(loadAoi, 400); say("歩いて回る研究室。机を押すと、その前へ歩く。", 6500); setTimeout(() => { if (cur < 0 && !beeFly) say("奥の壁の、蜂の額を押してみる。", 6000); }, 7500); }
   requestAnimationFrame(frame);
 }
 camera.position.copy(view.pos); camera.rotation.set(view.pitch, view.yaw, 0, "YXZ");

@@ -153,9 +153,9 @@ export function start(canvas) {
     const host = p === "city" ? city : forest; for (const B of bats) host.add(B.b); if (aoi) { host.add(aoi); standAoi(); }
     sun.target.position.set(eye.x + 2, 0, eye.z - 8); sun.position.copy(sun.target.position).add(new THREE.Vector3(-36, 14, -16));
   }
-  // 音の輪（いま拾っている高い音の強さに応じて、目の前に広がる）
+  // 音の輪（コウモリの居る所から広がる。拾っている高い音が強いほど濃い）
   const ringM = new THREE.MeshBasicMaterial({ color: "#cfe9f0", transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, fog: false });
-  const rings = []; for (let i = 0; i < 6; i++) { const r = new THREE.Mesh(new THREE.RingGeometry(.985, 1, 72), ringM.clone()); S.add(r); rings.push({ r, t: i / 6 }); }
+  const rings = []; for (let i = 0; i < 6; i++) { const r = new THREE.Mesh(new THREE.RingGeometry(.93, 1, 72), ringM.clone()); S.add(r); rings.push({ r, t: i / 6 }); }
   const fwd = new THREE.Vector3();
   function size() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w / h < .8 ? 70 : 58; cam.updateProjectionMatrix(); }
   addEventListener("resize", size); size();
@@ -166,7 +166,8 @@ export function start(canvas) {
     const L0 = place === "city" && CITY ? (CITY.lamps[0] || [2.2, 7.8, 12]) : null, cx = L0 ? L0[0] + .4 : 41.5, cz = L0 ? L0[2] - 5 : -2, hy = L0 ? 3.4 : 1.2;   // 森では、森のはしと浜の上（夕方のコウモリは林縁や水辺で虫を捕る）   // 都市では街灯のまわり（アブラコウモリは街灯に集まる虫を捕る）
     for (const B of bats) { const a = B.ph + t * B.sp; B.b.position.set(cx + Math.cos(a) * B.r, B.h + hy + Math.sin(a * 2.3) * .6, cz + Math.sin(a) * B.r * .8); B.b.rotation.y = -a + Math.PI; B.inner.userData.animate?.(t, true); }
     cam.getWorldDirection(fwd);
-    for (const Rg of rings) { Rg.t = (Rg.t + dt * .35) % 1; const s = .15 + Rg.t * 3.2; Rg.r.scale.setScalar(s); Rg.r.position.copy(cam.position).addScaledVector(fwd, 3.2); Rg.r.quaternion.copy(cam.quaternion); Rg.r.material.opacity = (1 - Rg.t) * Math.min(1, level * 3 + call) * .5; }
+    /* 12-07 音の来る方：輪は目の前でなく、声を出しているコウモリのいる所から広がる（聴こえない声も、いつも淡く。高い音を拾うと濃く）。見回すと、音の来る方が風景の中に見える */
+    rings.forEach((Rg, i) => { const B = bats[i % bats.length]; Rg.t = (Rg.t + dt * (RM ? 0 : .42)) % 1; const s = .25 + Rg.t * 3.6; Rg.r.scale.setScalar(s); if (B) Rg.r.position.copy(B.b.position); else Rg.r.position.copy(cam.position).addScaledVector(fwd, 3.2); Rg.r.quaternion.copy(cam.quaternion); Rg.r.material.opacity = (1 - Rg.t) * (1 - Rg.t) * (.2 + .6 * Math.min(1, level * 3 + call)); });
     call = Math.max(0, call - dt * .8);
     if (AM) { AM.eyesClosed = 0; AM.faceTo(null); AM.lookAt(level > .05 || call > .2 ? new THREE.Vector3(cx, 3.2 + hy, cz) : null); AM.update(dt, cam); }   // 高い音が来ると、碧も空のコウモリの方へ目を向ける
     if (place === "city" && CITY) CITY.update(t, dt); if (place === "forest" && SHORE) SHORE.update(t, dt, cam.position);

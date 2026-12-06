@@ -422,7 +422,7 @@ export function start(canvas, ui) {
     ui.mode?.("walk", null); }
   function size() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w / h < .8 ? 70 : 58; cam.updateProjectionMatrix(); }
   addEventListener("resize", size); size();
-  let last = performance.now(), lastUI = 0;
+  let last = performance.now(), lastUI = 0, glowK = 0;
   R.setAnimationLoop(() => { const now = performance.now(), dtMs = Math.min(50, now - last), dt = dtMs / 1000; last = now; const t = now / 1000; U.uTime.value = t;
     if (fadeT0) { const k = Math.min(1, (now - fadeT0) / 2400), e = 1 - Math.pow(1 - k, 3); S.fog.density = Math.exp(Math.log(.6) + (Math.log(FOG_D) - Math.log(.6)) * e); if (k >= 1) fadeT0 = 0; }
     if (tw) { tw.t += dt / tw.dur; const k = Math.min(1, tw.t), s = k * k * (3 - 2 * k); cam.position.lerpVectors(tw.p0, tw.p1, s); cam.quaternion.slerpQuaternions(tw.q0, tw.q1, s); if (k >= 1) { const d = tw.done; tw = null; d && d(); } }
@@ -437,6 +437,11 @@ export function start(canvas, ui) {
     fill.position.copy(cam.position); fill.intensity += ((mode === "near" ? .012 : 0) - fill.intensity) * Math.min(1, dt * 4);
     if (place === "city" && CITY) CITY.update(t, dt); if (place !== "city" && SHORE) SHORE.update(t, dt, cam.position);
     if (AM) { AM.faceTo(null); AM.lookAt(aoiLook || (mode === "walk" ? cam.position : null)); AM.update(dt, cam); }   // 歩いているあいだは、ときどき見る人の方へ目を向ける（AoiMotion がまばたき・重心の移しを足す）
+    /* 12-07 なぞれる所：歩いているあいだ、触れられる物の面を、やわらかな光がゆっくり順に撫でる（字幕を読まなくても、景色の中で「ここに触れられる」と分かる。近づくと消える） */
+    glowK += ((mode === "walk" ? 1 : 0) - glowK) * Math.min(1, dt * 2);
+    for (let i = 0; i < items.length; i++) { const o = items[i], m = o.material; if (!m || Array.isArray(m) || !m.emissive) continue;
+      if (!m.userData.glow) { m.userData.glow = 1; if (m.map && !m.emissiveMap) { m.emissiveMap = m.map; m.needsUpdate = true; } }
+      const w = RM ? .55 : .5 + .5 * Math.sin(t * .85 - i * 1.9), k = glowK * (.04 + .16 * w * w); m.emissive.setRGB(k, k * .93, k * .8); }
     R.render(S, cam); });
   { const idle = window.requestIdleCallback || (f => setTimeout(f, 200)); setTimeout(() => idle(() => { if (mode === "walk" && !down) prepCity().catch(() => { }); }, { timeout: 2000 }), mobile ? 3500 : 2500); }
   window.__touch = { T, cam, approach: goTo, layer, LU, leave, setPlace, get mode() { return mode; }, vibe, model, snd };

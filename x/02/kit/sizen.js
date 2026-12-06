@@ -1,5 +1,6 @@
 /* sizen.js — 道具を意識させない（2026-12-06 本人）
-   <script src="kit/sizen.js" data-scene="#scene" data-chrome=".brand,#tool .n6" data-q="問い"></script>
+   <script src="kit/sizen.js" data-scene="#scene" data-chrome=".brand,#tool .n6" data-dim="#qgBar" data-q="問い"></script>
+   data-chrome＝引いて消すもの／data-dim＝操作に要るので薄く残すもの。引いた・戻ったは window の szquiet（detail＝true/false）で道具に知らせる
    1 触れずにいると札が引いて景色だけになる（触れればすぐ戻る）
    2 立ち止まると効果がゆっくり濃くなり、動くと薄く戻る（端末の揺れ・指の動きで判断。記録しない）
    3 スマホの向きで、向いた側がわずかに明るくなる（向きの知らせが来る端末だけ。許可は求めない）
@@ -10,11 +11,13 @@
   var scene = document.querySelector(d.scene || 'canvas');
   var chrome = d.chrome || '';
   var q = d.q || '';
+  var dim = d.dim || '';   /* 触れずにいるとき、操作に要るもの（道具の帯・≡）は消さずに薄くする */
   var P = (new URLSearchParams(location.search)).get('place') || '';
-  window.qSizen = { place: P };
+  window.qSizen = { place: P, quiet: false };
   var st = document.createElement('style');
   st.textContent = (chrome ? chrome.split(',').map(function (s) { return 'body.sz-q ' + s; }).join(',') + '{opacity:0!important;transition:opacity 1.6s!important}' +
     chrome + '{transition:opacity .25s}' : '') +
+    (dim ? dim.split(',').map(function (s) { return 'body.sz-q ' + s; }).join(',') + '{opacity:.32!important;transition:opacity 1.6s!important}' : '') +
     '#szTilt{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity 1.2s}' +
     '#szAoi{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);transform:translateX(-50%);z-index:40;width:min(640px,calc(100vw - 48px));text-align:center;margin:0;color:#f4f1e6;font:600 16px/1.8 "Shippori Mincho","Hiragino Mincho ProN",serif;text-shadow:0 0 3px #000,0 0 10px #000,0 1px 14px rgba(0,0,0,.95);opacity:0;transition:opacity 1.4s;pointer-events:none;text-wrap:balance}' +
     '#szAoi.on{opacity:1}@media(min-width:1024px){#szAoi{font-size:19px}}' +
@@ -24,7 +27,27 @@
   var aoi = document.createElement('p'); aoi.id = 'szAoi'; aoi.setAttribute('aria-live', 'polite'); document.body.appendChild(aoi);
 
   var t0 = performance.now(), lastIn = t0, still = 0, moving = 0, asked = false;
-  function wake() { lastIn = performance.now(); moving = 1; document.body.classList.remove('sz-q'); }
+  /* 引いているあいだは、字幕を出し直す仕組みや強い指定があっても戻らないよう、要素に直接 0 を置く（触れたら元の値に戻す） */
+  var held = [];
+  function hold() {
+    if (!chrome) return;
+    var els; try { els = document.querySelectorAll(chrome); } catch (e) { return; }
+    for (var i = 0; i < els.length; i++) {
+      var e = els[i], cs = e.style, v = cs.getPropertyValue('opacity'), pr = cs.getPropertyPriority('opacity');
+      if (e.__sz && v === '0' && pr === 'important') continue;
+      if (!e.__sz) { held.push(e); }
+      e.__sz = { v: v, p: pr };   /* 道具の側が値を変えていたら、その新しい値を戻す先にする */
+      cs.setProperty('transition', 'opacity 1.6s', 'important'); cs.setProperty('opacity', '0', 'important');
+    }
+  }
+  function release() {
+    for (var i = 0; i < held.length; i++) { var e = held[i], o = e.__sz; e.__sz = null; if (!o) continue;
+      e.style.removeProperty('transition'); if (o.v) e.style.setProperty('opacity', o.v, o.p); else e.style.removeProperty('opacity'); }
+    held = [];
+  }
+  function quiet(on) { if (window.qSizen.quiet === on) return; window.qSizen.quiet = on; document.body.classList.toggle('sz-q', on); if (!on) release();
+    try { dispatchEvent(new CustomEvent('szquiet', { detail: on })); } catch (e) { } }
+  function wake() { lastIn = performance.now(); moving = 1; quiet(false); }
   ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (e) { addEventListener(e, wake, { passive: true }); });
   addEventListener('devicemotion', function (e) {
     var a = e.acceleration; if (!a || a.x == null) return;
@@ -47,7 +70,8 @@
     var busy = document.body.matches('.qfr-open,.qu-popon,.qg-open,[data-t=oldmap]') || !!document.querySelector('#dr.on,#menu.on,#why.on');
     if (scene) scene.style.filter = busy ? '' : still > .01 ? 'saturate(' + (1 + still * .28).toFixed(3) + ') contrast(' + (1 + still * .1).toFixed(3) + ')' : '';
     var idle = now - lastIn;
-    if (idle > 6000) document.body.classList.add('sz-q');
+    var open = document.body.matches('.qfr-open,.qu-popon,.qu-menuon,.qg-open') || !!document.querySelector('#dr.on,#menu.on,#why.on,#q3Drawer.on,#qgDrawer.on,.qg-drawer.on,details.fold[open]');
+    if (idle > 6000 && !open) { quiet(true); hold(); }
     if (q && !asked && now - t0 > 40000 && idle > 12000) {
       asked = true; aoi.textContent = q; aoi.classList.add('on');
       setTimeout(function () { aoi.classList.remove('on'); }, 9000);
