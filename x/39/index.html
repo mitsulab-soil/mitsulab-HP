@@ -433,5 +433,16 @@ html body button:disabled{border-style:dashed!important}
 @media(max-width:767px){html body .hd{max-width:calc(100% - 92px)}}html body .hd p{word-break:auto-phrase}
 </style>
 <script src="/x/58/back.js" defer></script>
+<style id="m39-1206">/* 2026-12-06 全国の縮尺では地名を沈めて札と重ならないように／押した印に輪／日本全体へ戻る */
+body:not(.m39in) .leaflet-tile-pane .pale{opacity:.5}
+.grp b{text-shadow:0 0 3px #000,0 0 8px #000,0 0 14px #000}
+html body:not(.m39in) #bJapan{display:none!important}@media(max-width:767px){html body.pop #bJapan{display:none!important}}
+@media(max-width:767px){html body #bJapan{position:fixed!important;right:16px!important;top:calc(env(safe-area-inset-top,0px) + 132px)!important;left:auto!important;bottom:auto!important;min-height:44px!important;padding:0 14px!important;z-index:1200!important;background:transparent!important;text-shadow:0 0 3px #000,0 1px 8px #000!important}}
+</style>
+<script>(function(){var map=window.QMAP;if(!map)return;var ring=null,z0=map.getZoom();function zc(){document.body.classList.toggle('m39in',map.getZoom()>z0+.6)}map.on('zoomend',zc);zc();
+map.on('popupopen',function(e){if(ring)map.removeLayer(ring);ring=L.circleMarker(e.popup.getLatLng(),{radius:16,color:'#fff',weight:2,opacity:.95,fill:false,interactive:false}).addTo(map)});
+map.on('popupclose',function(){if(ring){map.removeLayer(ring);ring=null}});
+var h=document.getElementById('bHere');if(h){var b=document.createElement('button');b.type='button';b.id='bJapan';b.className=h.className;b.textContent='日本全体';if(innerWidth<768)document.body.appendChild(b);else h.parentNode.insertBefore(b,h);
+b.onclick=function(){map.closePopup();map.flyToBounds(innerWidth<768?[[24.2,123.7],[45.5,145.8]]:[[26.0,127.5],[45.6,146.2]],{paddingTopLeft:innerWidth<768?[28,130]:[20,100],paddingBottomRight:innerWidth<768?[28,150]:[20,100],duration:.8})}}})();</script>
 </body>
 </html>
