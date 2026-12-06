@@ -117,11 +117,11 @@ void lay_(float L, float sc, vec2 q, float w){ if (w < .004) return; vec2 u = q 
   lay_(0., 2.6, q, 1.); lay_(8., 4.2, qr, smoothstep(.4, .7, n3));
   { vec3 c2 = texture(gCol, vec3(qr / 9.5, 0.)).rgb; gA_ = mix(gA_, gA_ * (c2 / max(dot(c2, vec3(.33)), .05)) * .33 * 1.2 + gA_ * .6, .35); }
   /* 日なたの裸地のつぎ（草の切れ目） */
-  lay_(2., 2.5, qr, smoothstep(.74, .86, n2) * (1. - can) * .9 * nf_);
+  lay_(2., 2.5, qr, smoothstep(.82, .92, n2) * (1. - can) * .45 * nf_);   /* 12-06 本人：裸地を減らす */
   /* 木の下＝落ち葉、湿って暗い所に苔まじりの林床、ところどころ土 */
   lay_(1., 2.3, q, can);
   lay_(5., 3., qr, can * smoothstep(.5, .72, n2 * .7 + wet * .45 + (n1 - .5) * .3));
-  lay_(2., 2.5, q, can * smoothstep(.72, .84, n1) * .8 * nf_);
+  lay_(2., 2.5, q, can * smoothstep(.78, .9, n1) * .4 * nf_);
   /* 道：縁は草が薄くなり（土の地がのぞく）、真ん中は踏まれた土。ところどころ砂利 */
   float trod_ = 0.; float pe = smoothstep(.08, .5, pth + (n2 - .5) * .35), pc = smoothstep(.45, .8, pth + (n1 - .5) * .3);
   lay_(2., 2.4, q, pe * .55 + pc * .5);
@@ -132,7 +132,7 @@ void lay_(float L, float sc, vec2 q, float w){ if (w < .004) return; vec2 u = q 
   trod_ = pc * .45 + pe * .2;
   /* 町の路地・参道＝砂利と締まった土（幻島は路地が多い） */
   float ub = smoothstep(.1, .6, urb + (n2 - .5) * .3);
-  lay_(2., 2.4, qr, ub * (1. - smoothstep(.6, .9, n1)) * .9);
+  lay_(2., 2.4, qr, ub * (1. - smoothstep(.6, .9, n1)) * .45);
   lay_(3., 1.6, q, ub * smoothstep(.35, .6, urb + (n1 - .5) * .4));
   /* 水の近く＝泥、浜＝砂 */
   lay_(4., 2.6, q, smoothstep(.35, .8, wet + (n1 - .5) * .35) * (1. - smoothstep(uSea + 1.2, uSea + .7, vGW.y)));
@@ -142,7 +142,7 @@ void lay_(float L, float sc, vec2 q, float w){ if (w < .004) return; vec2 u = q 
     float wb = smoothstep(uSea + .55 + wv, uSea + .18 + wv, vGW.y) * (1. - smoothstep(.15, .3, sl)); gA_ *= 1. - .32 * wb;
     float ln = smoothstep(.06, 0., abs(vGW.y - (uSea + .5 + wv))) * (1. - smoothstep(.15, .3, sl)) * smoothstep(.45, .7, n2); gA_ = mix(gA_, gA_ * .8 + .08, ln * .5); }
   /* 斜面＝崩れた土、急な所＝岩 */
-  lay_(2., 2.5, qr, smoothstep(.1, .2, sl + (n1 - .5) * .1) * .8);
+  lay_(2., 2.5, qr, smoothstep(.2, .32, sl + (n1 - .5) * .1) * .5);
   lay_(7., 3., q, smoothstep(.17, .3, sl + (n2 - .5) * .08));
   /* 2026-11-30 道の写実（実物の踏み分け道・砂利道の写真と見比べ）：細かな砂利の粒の明暗・縁の湿り・轍の筋 */
   { float gr = fb_(q * 14.) , gr2 = fb_(q * 31. + 5.); float onP = max(pc, ub * .8) * nf_;

@@ -96,20 +96,20 @@ let last = 0, sp = sunPos(noon()), lastSun = 0; M.alt = sp.alt;
 function frame(ts) {
   requestAnimationFrame(frame); const dt = Math.min(.1, (ts - last) / 1000 || 0); last = ts;
   if (ts - lastSun > 20000) { sp = sunPos(noon()); lastSun = ts; M.alt = sp.alt; }
-  const a = sp.alt, dayR = sm(-6, 10, a), day = dayR, warm = (1 - sm(4, 26, a)) * sm(-6, 2, a), wet = ({ clear: .1, cloud: .65, fog: .75, rain: .85, snow: .8 }[M.wx] ?? .3) * .75;   /* r38：雨でも見える明るさに */
+  const a = sp.alt, dayR = sm(-6, 10, a), day = dayR, warm = (1 - sm(4, 26, a)) * sm(-6, 2, a), wet = ({ clear: .1, cloud: .65, fog: .75, rain: .85, snow: .8 }[M.wx] ?? .3) * .42;   /* 12-06 本人：雨でも昼の明るさと色を保つ */   /* r38：雨でも見える明るさに */
   if (B.bgk == null && S.background && S.background.isTexture) { B.hdr = S.background; B.bgk = S.backgroundIntensity ?? 1; B.envI = S.environmentIntensity ?? .55; B.fog.copy(S.fog.color); }
   /* くもり・雨・雪・霧の空は、晴れの空の写真でなく、一様な雲の色（霧の色と同じ）にする */
-  const over = wet >= .6 && B.hdr; if (over) { if (S.background !== ovT) { S.background = ovT; ovLast = -1e9; } } else if (B.hdr && (S.background === skyC || S.background === ovT)) S.background = B.hdr;
+  const over = (M.wx === "rain" || M.wx === "snow" || M.wx === "fog" || wet >= .6) && B.hdr;   /* 12-06 雨は明るい曇り空に */ if (over) { if (S.background !== ovT) { S.background = ovT; ovLast = -1e9; } } else if (B.hdr && (S.background === skyC || S.background === ovT)) S.background = B.hdr;
   if (sun) { const d = Math.cos(a * Math.PI / 180); sun.position.set(Math.sin(sp.az) * d * 120, Math.max(8, Math.sin(Math.max(a, 4) * Math.PI / 180) * 120), -Math.cos(sp.az) * d * 120);
-    sun.intensity = B.sunI * sm(-2, 8, a) * (1 - .7 * wet); sun.color.setRGB(1, .97 - .35 * warm, .9 - .5 * warm); if (Q.WU) Q.WU.sd.value.copy(sun.position).normalize(); }
+    sun.intensity = B.sunI * sm(-2, 8, a) * (1 - .45 * wet); sun.color.setRGB(1, .97 - .35 * warm, .9 - .5 * warm); if (Q.WU) Q.WU.sd.value.copy(sun.position).normalize(); }
   if (hemi) { hemi.intensity = B.hemiI * (.16 + .84 * day) * (1 - .2 * wet); hemi.color.copy(B.hemiC).lerp(tmp.setRGB(.45, .55, .8), 1 - day); }
   if (B.bgk != null) { const k = (.05 + .95 * dayR) * (1 - .3 * wet); S.backgroundIntensity = B.bgk * k; if ("environmentIntensity" in S) S.environmentIntensity = B.envI * (.18 + .82 * day) * (1 - .25 * wet); if (Q.WU) Q.WU.envK.value = B.bgk * k; }
   /* 霧の色：地平の霞 → 朝夕は橙・くもりは灰・夜は藍。幻島は淡いデジタルの霞 */
   const W = window.__walk;
-  tmp.copy(B.fog).lerp(grey, wet * .8).lerp(dusk, warm * .45 * (1 - wet))   /* 12-01：霧の朝の地平が桃色ぎみ＝湿った空ほど朝夕の色を入れない */.lerp(night, (1 - dayR) * .55); if (W && W.on && W.isB) tmp.lerp(pale, .35 * day);
-  M.fogC = tmp.clone(); if (Q.WU && Q.WU.wet) Q.WU.wet.value += (Math.max(0, Math.min(1, (wet - .3) / .55)) - Q.WU.wet.value) * Math.min(1, dt * 2);   /* 雨・くもりの海は灰色に沈め、日の照り返しを消す */ if (over) { skyC.copy(tmp).multiplyScalar(.48); if (ts - ovLast > 2500) { drawOv(skyC); ovLast = ts; } S.backgroundIntensity = 1; } if (S.fog && !(window.__yumeHaze > .01)) S.fog.color.copy(tmp);
+  tmp.copy(B.fog).lerp(grey, wet * .45).lerp(dusk, warm * .45 * (1 - wet))   /* 12-01：霧の朝の地平が桃色ぎみ＝湿った空ほど朝夕の色を入れない */.lerp(night, (1 - dayR) * .55); if (W && W.on && W.isB) tmp.lerp(pale, .35 * day);
+  M.fogC = tmp.clone(); if (Q.WU && Q.WU.wet) Q.WU.wet.value += (Math.max(0, Math.min(1, (wet - .3) / .55)) - Q.WU.wet.value) * Math.min(1, dt * 2);   /* 雨・くもりの海は灰色に沈め、日の照り返しを消す */ if (over) { skyC.copy(tmp).lerp(pale, .35).multiplyScalar(.92); if (ts - ovLast > 2500) { drawOv(skyC); ovLast = ts; } S.backgroundIntensity = 1; } if (S.fog && !(window.__yumeHaze > .01)) S.fog.color.copy(tmp);
   /* 霧の距離の倍率：天気・湿度・朝夕 */
-  const fk = { clear: 1, cloud: .9, rain: .66, snow: .6, fog: .36 }[M.wx] ?? 1; M.fogK = fk * (1.12 - .32 * Math.min(1, (M.hum || 60) / 100)) * (1 - .18 * warm);
+  const fk = { clear: 1, cloud: .9, rain: .86, snow: .8, fog: .36 }[M.wx] ?? 1; M.fogK = fk * (1.12 - .32 * Math.min(1, (M.hum || 60) / 100)) * (1 - .18 * warm);
   /* 降るもの */
   const on = !!(W && W.on) && !RM, wv = new THREE.Vector2(Math.cos(.8), Math.sin(.8)).multiplyScalar(Math.min(8, M.wind || 1));
   rain.visible = on && M.wx === "rain"; snow.visible = on && M.wx === "snow";

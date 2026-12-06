@@ -64,16 +64,16 @@ export async function apply(Q, X) {
   const RM2 = X && X.RM2;
   if (RM2) {
     const geos = [rockGeo(1.3, MOB ? 3 : 4, 1), rockGeo(4.7, MOB ? 3 : 4, 1), rockGeo(8.1, MOB ? 2 : 3, 0)];
-    const per = MOB ? 8 : 14, ims = geos.map(g => new THREE.InstancedMesh(g, rockM, per)), cnt = [0, 0, 0];
+    const per = MOB ? 3 : 5, ims = geos.map(g => new THREE.InstancedMesh(g, rockM, per)), cnt = [0, 0, 0];
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); let k = 0;
     for (let i = 0; i < 4000 && k < per * 3; i++) {
       const x = -48 + h3(i, 1, 2) * 64, z = -52 + h3(i, 3, 4) * 50, y = H(x, z);
       if (x >= sepX(z) - 2 || RM2(x, z) < .5 || y < SEA + 1.2) continue;
       if (x > -13 && x < 15 && z > -33 && z < -17) continue;   // 館の敷地
       if (PL && PL.some(p => !p.far && Math.hypot(x - p.x, z - p.z) < p.r + 3)) continue;
-      const s = .9 + h3(i, 5, 6) * 1.4; { const sl = Math.abs(H(x + 1, z) - H(x - 1, z)) + Math.abs(H(x, z + 1) - H(x, z - 1)); if (sl < 1.1) continue; } const j = k % 3; if (cnt[j] >= per) { k++; continue; }
+      const s = .9 + h3(i, 5, 6) * 1.4; { const sl = Math.abs(H(x + 1, z) - H(x - 1, z)) + Math.abs(H(x, z + 1) - H(x, z - 1)); if (sl < 1.9) continue; } const j = k % 3; if (cnt[j] >= per) { k++; continue; }
       e.set((h3(i, 7, 1) - .5) * .25, h3(i, 8, 2) * 6.28, (h3(i, 9, 3) - .5) * .25); q.setFromEuler(e);
-      m4.compose(new THREE.Vector3(x, y - s * .35, z), q, new THREE.Vector3(s * (1 + h3(i, 2, 9) * .5), s * (.7 + h3(i, 4, 9) * .7), s));
+      m4.compose(new THREE.Vector3(x, y - s * .55, z), q, new THREE.Vector3(s * (1 + h3(i, 2, 9) * .5), s * (.7 + h3(i, 4, 9) * .7), s));
       ims[j].setMatrixAt(cnt[j]++, m4); k++;
     }
     ims.forEach((im, j) => { im.count = cnt[j]; im.castShadow = im.receiveShadow = true; im.name = "rock-massif"; S.add(im); });
@@ -81,7 +81,7 @@ export async function apply(Q, X) {
   }
   /* 12-02 本人「中央に岩山」：岩山の斜面に層理のある岩塊を埋めて、岩肌の崖と岩棚にする（地面に半分以上埋める＝浮かせない・石段の踏み跡はあける） */
   if (window.__CRAG) {
-    const CG = window.__CRAG, geos = [rockGeo(2.2, MOB ? 3 : 4, 1), rockGeo(6.4, MOB ? 3 : 4, 1)], per = MOB ? 14 : 26, ims = geos.map(g => new THREE.InstancedMesh(g, rockM, per)), cnt = [0, 0];
+    const CG = window.__CRAG, geos = [rockGeo(2.2, MOB ? 3 : 4, 1), rockGeo(6.4, MOB ? 3 : 4, 1)], per = MOB ? 6 : 10, ims = geos.map(g => new THREE.InstancedMesh(g, rockM, per)), cnt = [0, 0];
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), STP = window.__STP || [];
     const near = (x, z) => STP.some(p => Math.hypot(p[0] - x, p[1] - z) < 2.4);
     for (let i = 0, k = 0; i < 3000 && k < per * 2; i++) {

@@ -4,8 +4,8 @@
 (() => {
   const here = location.pathname.replace(/index\.html$/, "");
   const P = [
-    ["森", .186, .305, "/x/58/?at=forest"], ["町", .34, .43, "/x/58/?at=town"], ["館", .436, .212, "/x/58/?at=hall"], ["浜辺", .279, .706, "/x/58/?at=beach"],
-    ["大宮", .779, .344, "/x/09/"], ["川越", .902, .25, "/x/12/"], ["渋谷", .854, .529, "/x/14/"], ["いつもの街", .696, .695, "/x/39/"], ["研究所", .47, .27, "/x/61/"],
+    ["森", .466, .5, "/x/58/?at=forest"], ["町", .41, .74, "/x/58/?at=town"], ["館", .53, .9, "/x/58/?at=hall"], ["浜辺", .27, .8, "/x/58/?at=beach"], ["研究所", .62, .79, "/x/61/"],
+    ["大宮", .87, .5, "/x/09/"], ["川越", .9, .3, "/x/12/"], ["渋谷", .89, .7, "/x/14/"], ["いつもの街", .82, .9, "/x/39/"],
   ];
   const st = document.createElement("style");
   st.textContent = `#qwMapB{position:fixed;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:2147483000;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,226,168,.8);background:none;color:#ffe2a8;font:600 12px/1 "Shippori Mincho",serif;text-shadow:0 0 3px #000,0 1px 4px #000;cursor:pointer;padding:0}
@@ -20,7 +20,7 @@
   const b = document.createElement("button"); b.id = "qwMapB"; b.type = "button"; b.setAttribute("aria-label", "全体の地図をひらく");
   b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#ffe2a8" stroke-width="1.6"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>地図';
   const ov = document.createElement("div"); ov.id = "qwMap"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "全体の地図");
-  ov.innerHTML = '<div class="m"><div class="t">夢島・幻島　行きたい場所を押す</div><img alt="夢島と幻島の地図" src="/x/58/tex/worldmap.webp" loading="lazy"></div><button class="x" type="button" aria-label="地図をとじる">×</button>';
+  ov.innerHTML = '<div class="m"><div class="t">夢島　行きたい場所を押す（右下の町へは港から渡る）</div><img alt="夢島の地図" src="/x/58/tex/worldmap.webp?v=3" loading="lazy"></div><button class="x" type="button" aria-label="地図をとじる">×</button>';
   const m = ov.querySelector(".m");
   for (const [n, x, y, u] of P) { const a = document.createElement("a"); a.href = u; a.textContent = n; a.style.left = x * 100 + "%"; a.style.top = y * 100 + "%"; if (u.split("?")[0] === here && !u.includes("?")) a.className = "here"; m.appendChild(a); }
   const close = () => ov.classList.remove("on");

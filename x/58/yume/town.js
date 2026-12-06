@@ -40,11 +40,17 @@ export function plan(Q) {
   const flat = (x, z, r) => { const ys = [HN(x - r, z - r), HN(x + r, z - r), HN(x - r, z + r), HN(x + r, z + r), HN(x, z)]; return Math.max(...ys) - Math.min(...ys); };
   const BX = (ry, w, d) => Math.abs(Math.sin(ry)) > .7 ? [d / 2, w / 2] : [w / 2, d / 2]; let CUR = null;
   const hit = (x, z, r) => lots.some(l => { const a = CUR || [r, r]; return Math.abs(l.x - x) < l.hx + a[0] + .6 && Math.abs(l.z - z) < l.hz + a[1] + .6; });
-  const add = o => { [o.hx, o.hz] = BX(o.ry, o.w, o.d); lots.push(o); };
+  /* 12-06 本人：向きはそろえず、歴史的な集落のように地形に沿って（斜面では谷側・平地では南を基調に、ばらつき）。種類も古民家の変化（茅葺き・板壁・土壁） */
+  const add = o => { if (o.isle === 0 && o.kind !== "apart") {
+      const gx = HN(o.x + 2, o.z) - HN(o.x - 2, o.z), gz = HN(o.x, o.z + 2) - HN(o.x, o.z - 2), sl = Math.hypot(gx, gz), down = Math.atan2(-gx, -gz), u = RND();
+      const base = sl > .35 ? down : u < .45 ? Math.PI / 2 : o.ry;   /* 南（+x）か、通りへ向く */
+      o.ry = base + (RND() - .5) * .6; const k = RND(); o.kind = k < .28 ? "kaya" : k < .5 ? "itakabe" : k < .62 ? "tsuchi" : o.kind;
+      const r = Math.max(o.w, o.d) / 2 + .2; o.hx = o.hz = r; lots.push(o); return; }
+    [o.hx, o.hz] = BX(o.ry, o.w, o.d); lots.push(o); };
   /* ---- 夢島 町：東西の通り（z≈6）と南北の通り（x≈-5）にそって、間口を通りへ向けた町家 */
   const TOWN = [-6, 6];
   const LK0 = (x, z) => !Q.LK || (Q.LK(x, z) > 1.3 && Q.LK(x, z, [-71, 3, 3.8, 2.7, .9]) > 1.5), SL = plan.statsL = {}, whyL = k => (SL[k] = (SL[k] || 0) + 1, (window.__tw && window.__tw.push(k)), false);
-  const leftOK0 = (x, z, r) => (x < sepX(z) - 3 || whyL("side")) && (HN(x, z) > SEA + 1.3 || whyL("sea")) && (riverD(x, z) > r * .45 + 1.2 || whyL("river")) && (Math.hypot(x + 14, z - 6) < 34 || whyL("far")) && (Math.hypot(x + 44, z + 1) > 9 || whyL("forest")) && (z < 19 || x > -2 || whyL("beach")) && (Math.hypot(x + 30, z - 6) > 5.5 || whyL("plaza2")) && (Math.hypot(x + 2, z - 8) > 8 && Math.hypot(x + 10, z - 4) > 6.5 || whyL("view")) && (LK0(x, z) || whyL("pond")) && (x > -38 || Math.abs(z - (-2 + (x + 48) * .2)) > 3.2 || whyL("path")) && (flat(x, z, r * .7) < 1.6 || whyL("slope"));
+  const leftOK0 = (x, z, r) => (x < sepX(z) - 3 || whyL("side")) && (HN(x, z) > SEA + 1.3 || whyL("sea")) && (riverD(x, z) > r * .45 + 1.2 || whyL("river")) && (Math.hypot(x + 20, z - 14) < 56 || whyL("far")) && (Math.hypot(x - 2, z + 24) > 16 || whyL("hall")) && (Math.hypot(x + 44, z + 1) > 9 || whyL("forest")) && (Math.hypot(x + 8, z - 37) > 10 || whyL("beach")) && (Math.hypot(x + 30, z - 6) > 5.5 || whyL("plaza2")) && (Math.hypot(x + 2, z - 8) > 8 && Math.hypot(x + 10, z - 4) > 6.5 || whyL("view")) && (LK0(x, z) || whyL("pond")) && (x > -38 || Math.abs(z - (-2 + (x + 48) * .2)) > 3.2 || whyL("path")) && (flat(x, z, r * .7) < 1.6 || whyL("slope"));
   const leftOK = (x, z, r) => leftOK0(x, z, r) && (Math.hypot(x - TOWN[0], z - TOWN[1]) > 3.2 + r * .2 || whyL("plaza")) && (!(x > -19.5 - r * .6 && x < -8.5 + r * .6 && z > 13.5 - r * .6 && z < 23 + r * .6) || whyL("paddy")) && (!hit(x, z, r) || whyL("hit"));
   for (const row of [0, 1, 2]) for (const side of [-1, 1]) for (const xo of [-1, 1]) for (let k = 0; k < 6; k++) {   /* 12-02 本人「まちをもう少し大きく」：通りを延ばし、裏にもう一列 */   /* r24：通りを広げ、裏にもう一列（屋根が連なって奥へ続く） */
     const w = 5.4 + RND() * .7, d = 7 + RND() * 1.4, x = -5 + xo * (3.6 + w / 2 + k * 6.3) + row * (RND() - .5) * 2, z = 6 + side * (3.4 + d / 2 + row * (d + 1.6)), r = Math.hypot(w, d) / 2;
@@ -69,6 +75,11 @@ export function plan(Q) {
   for (const [gx, gz] of [...Array(5 * 6)].map((_, i) => [-44 + (i % 5) * 7.4, -18 + Math.floor(i / 5) * 8.6])) {   /* 12-02 本人「町をもっと広く」：西の裏町と、東の通りの先にも */
     const w = 5.2 + RND() * .9, d = 6.6 + RND() * 1.3, x = gx + (RND() - .5) * 1.6, z = gz + (RND() - .5) * 1.4, r = Math.hypot(w, d) / 2, face = z < 6 ? 0 : Math.PI;
     CUR = BX(face, w, d); if (leftOK(x, z, r * .8)) add({ isle: 0, kind: RND() < .35 ? "house" : "machiya", x, z, ry: face + (RND() - .5) * .06, w, d, st: RND() < .5 ? 2 : 1, rad: r * .8 });
+  }
+  /* 12-06 本人「町を広く」：通りの格子（14 m ごと）に沿って街区を足す。間口は通りへ、少しずつ不ぞろいに */
+  for (let gx = -66; gx <= 10; gx += 6.8) for (let gz = -18; gz <= 58; gz += 24) for (const [oz, f] of [[-7, 0], [7, Math.PI]]) for (const ox of [0]) {
+    const w = 5.0 + RND() * 1.8, d = 6.2 + RND() * 1.8, x = gx + ox + (RND() - .5) * .8, z = gz + oz + (RND() - .5) * .8, r = Math.hypot(w, d) / 2;
+    CUR = BX(f, w, d); if (leftOK(x, z, r * .8)) add({ isle: 0, kind: RND() < .35 ? "house" : "machiya", x, z, ry: f + (RND() - .5) * .05, w, d, st: RND() < .5 ? 2 : 1, rad: r * .8 });
   }
   window.__tw2 = window.__tw; window.__tw = null;
   /* r22：町ごとの違い＝大宮（参道の近く）は戸建ての住宅、川越（時の鐘の近く）は蔵と町家、渋谷（谷）は 4〜6 階の集合住宅とビル */
@@ -144,8 +155,9 @@ float vn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   const G = { plaster: [], cedar: [], tile: [], stone: [], glass: [], metal: [], glow: [] };
   const col = new THREE.Color(), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
   /* 一つの部品を置く：g（ローカル）を家の向き・位置へ、頂点に色 */
+  let HLX = 0, HLZ = 0;   /* 12-06 本人：家ごとに数 cm のゆらぎ（部材の傾き） */
   const put = (k, g, c, x, y, z, ry, lx = 0, ly = 0, lz = 0, rx = 0, rly = 0) => {
-    g = g.index ? g.toNonIndexed() : g; e.set(rx, rly, 0); q.setFromEuler(e); m4.compose(new V3(lx, ly, lz), q, new V3(1, 1, 1)); g.applyMatrix4(m4);
+    g = g.index ? g.toNonIndexed() : g; e.set(rx + HLX, rly, HLZ); q.setFromEuler(e); m4.compose(new V3(lx, ly, lz), q, new V3(1, 1, 1)); g.applyMatrix4(m4);
     e.set(0, ry, 0); q.setFromEuler(e); m4.compose(new V3(x, y, z), q, new V3(1, 1, 1)); g.applyMatrix4(m4);
     col.set(c); const gn = GAIN[k]; if (gn) { col.r *= gn[0]; col.g *= gn[1]; col.b *= gn[2]; } const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([col.r, col.g, col.b], i * 3); g.setAttribute("color", new THREE.BufferAttribute(a, 3));
     { const p = g.attributes.position, w = new Float32Array(n * 2); for (let i = 0; i < n; i++) { const yy = p.getY(i); w[i * 2] = yy - CY0; w[i * 2 + 1] = CTOP - yy; } g.setAttribute("wx", new THREE.BufferAttribute(w, 2)); }
@@ -175,14 +187,26 @@ float vn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   const footprint = (x, z, ry, w, d) => { const long = Math.max(w, d), short = Math.min(w, d), r = short / 2 + .15, n = Math.max(1, Math.ceil(long / short)), ax = w >= d ? [Math.cos(ry), -Math.sin(ry)] : [Math.sin(ry), Math.cos(ry)];
     for (let i = 0; i < n; i++) { const t = n === 1 ? 0 : (i / (n - 1) - .5) * (long - short); cols.push({ x: +(x + ax[0] * t).toFixed(2), z: +(z + ax[1] * t).toFixed(2), r: +r.toFixed(2) }); } };
   const WALL = { machiya: [0xe8e1d0, 0xded4bf, 0xd8ccb3, 0xe9e4d8], house: [0xeeece6, 0xd9d4ca, 0xc9c2b4, 0xe2d6c0, 0xb9b3a8], apart: [0xe7e4dc, 0xd2d0ca, 0xcfc6b6] };
-  const TILE = [0x8c9096, 0x6f747a, 0x9a9590, 0x5f6266];
+  const TILE = [0x8c9096, 0x6f747a, 0x9a9590, 0x5f6266, 0x7a6252, 0x58524c, 0x8a7a68];
   let nh = 0; const DET = [];
   for (const l of P.lots) {
-    const { x, z, ry, w, d } = l, y = ground(l); CY0 = y; CTOP = -1e3; const wc = (WALL[l.kind] || WALL.machiya)[Math.floor(RND() * 5) % (WALL[l.kind] || WALL.machiya).length], tc = TILE[Math.floor(RND() * 4)];
+    const { x, z, ry, w, d } = l, y = ground(l); CY0 = y; CTOP = -1e3; const wc = (WALL[l.kind] || WALL.machiya)[Math.floor(RND() * 5) % (WALL[l.kind] || WALL.machiya).length], tc = TILE[Math.floor(RND() * TILE.length)], PV = (RND() - .5) * .14, HV = (RND() - .5) * .8; HLX = (RND() - .5) * .008; HLZ = (RND() - .5) * .008;
     put("stone", boxM(w + .2, 1.3, d + .2, 2), 0x9c978e, x, y - 1, z, ry, 0, .65 - .0, 0);   // 基礎（地面の下まで）
-    if (l.kind === "machiya" || l.kind === "kura") {
-      const kura = l.kind === "kura", h1 = kura ? 3.4 : 3, h2 = l.st === 2 ? (kura ? 2.6 : 2.3) : 0, H = h1 + h2, wcol = kura ? 0x2e2b29 : wc; CTOP = y + .3 + H;
-      put("plaster", boxM(w, H, d, 2.4), wcol, x, y + .3, z, ry, 0, H / 2, 0);
+    if (l.kind === "kaya") {   /* 12-06 本人「古民家のように」：茅葺きの寄棟・土壁・平屋（色と傷みに差） */
+      const H = 2.7 + RND() * .3, wall = [0xb59c78, 0xa98f6c, 0xc2ab88][Math.floor(RND() * 3)]; CTOP = y + .3 + H + 3.6;
+      put("plaster", boxM(w, H, d, 2.4), wall, x, y + .3, z, ry, 0, H / 2, 0);
+      put("cedar", boxM(w + .04, .9, d + .04, 1.6), 0x5e4a38, x, y + .3, z, ry, 0, .45, 0);   // 腰板
+      put("cedar", boxM(w * .3, 2, .12, 1.6), 0x3b2e24, x, y + .3, z, ry, -w * .2, 1, d / 2 + .02);   // 戸口
+      for (const s2 of [-1, 1]) put("cedar", boxM(.14, H, .14, 1.6), 0x4a3a2c, x, y + .3, z, ry, s2 * w / 2, H / 2, d / 2 + .03);
+      const rise = 2.6 + RND() * .7, thc = [0xc2a46a, 0xb39660, 0xcbb07a, 0xa88d5c][Math.floor(RND() * 4)];   /* 明るい藁色（古いものほど灰がかる） */
+      const g = new THREE.ConeGeometry(Math.SQRT1_2, 1, 4, 1); g.rotateY(Math.PI / 4); g.scale(w + 1.9, rise, d + 1.9); g.translate(0, rise / 2, 0);
+      { const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) + (RND() - .5) * .08); }   // 茅のたわみ
+      put("plaster", g, thc, x, y + .3 + H - .35, z, ry, 0, 0, 0);
+      put("cedar", boxM(w * .45, .45, .9, 1.6), 0x4f4436, x, y + .3 + H - .35, z, ry, 0, rise - .05, 0);   // 棟（押さえ）
+      put("plaster", boxM(w + 1.95, .62, d + 1.95, 1.2), 0x8e7548, x, y + .3 + H - .62, z, ry, 0, 0, 0);   // 軒の茅の厚み（切り口は暗い藁色）
+    } else if (l.kind === "machiya" || l.kind === "kura" || l.kind === "itakabe" || l.kind === "tsuchi") {
+      const kura = l.kind === "kura", h1 = kura ? 3.4 : 3, h2 = l.st === 2 ? (kura ? 2.6 : 2.3) : 0, H = h1 + h2, wcol = kura ? 0x2e2b29 : l.kind === "itakabe" ? [0x5a4636, 0x6a5240, 0x4e3e30][Math.floor(RND() * 3)] : l.kind === "tsuchi" ? [0xb59c78, 0xa88e6a][Math.floor(RND() * 2)] : wc; CTOP = y + .3 + H;
+      put(l.kind === "itakabe" ? "cedar" : "plaster", boxM(w, H, d, l.kind === "itakabe" ? 1.6 : 2.4), wcol, x, y + .3, z, ry, 0, H / 2, 0);
       if (!kura) {
         put("cedar", boxM(w + .04, h1 - .2, .1, 1.6), 0x8a7060, x, y + .3, z, ry, 0, (h1 - .2) / 2, d / 2);            // 一階の表は杉板
         put("cedar", boxM(w * .3, 2.1, .14, 1.6), 0x4a3a2e, x, y + .3, z, ry, -w * .25, 1.05, d / 2 + .02);              // 戸口
@@ -206,9 +230,9 @@ float vn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
         put("cedar", boxM(w + .1, .06, .16, 1.6), 0x3b2f26, x, y + .3, z, ry, 0, .62, d / 2 + .1); }   // 格子の下の敷居（影の線）
       if (h2) { put("tile", boxM(w + .2, .12, 1.1, 2.2), tc, x, y + .3, z, ry, 0, h1 + .15, d / 2 + .45, .38);   // 一階の庇
         put("cedar", boxM(w * .55, .7, .1, 1.2), 0x4b3b2e, x, y + .3, z, ry, 0, h1 + h2 * .5, d / 2 + .02); }     // 二階の窓（虫籠窓の板）
-      gable(x, y + .3 + H, z, ry, w, d, kura ? .5 : .42, kura ? .5 : .85, .55, kura ? 0x55585c : tc);
+      gable(x, y + .3 + H, z, ry, w, d, (kura ? .5 : .42) + PV, (kura ? .5 : .85) + PV, .55, kura ? 0x55585c : tc);
     } else if (l.kind === "house") {
-      const H = 5.6; CTOP = y + .3 + H; put("plaster", boxM(w, H, d, 2.2), wc, x, y + .3, z, ry, 0, H / 2, 0);
+      const H = 5.6 + HV; CTOP = y + .3 + H; put("plaster", boxM(w, H, d, 2.2), wc, x, y + .3, z, ry, 0, H / 2, 0);
       for (const fl of [1.6, 4.3]) for (const s of [-1, 1]) put("glass", boxM(1.5, 1.2, .08, 1), 0xffffff, x, y + .3, z, ry, s * w * .25, fl, d / 2 + .02);
       put("cedar", boxM(1, 2.1, .1, 1.6), 0x6b5242, x, y + .3, z, ry, w * .38 - .6, 1.05, d / 2 + .04);
       for (const s of [-1, 1]) for (const fl of [1.6, 4.3]) { put("glass", boxM(.08, 1.1, 1.3, 1), 0xffffff, x, y + .3, z, ry, s * (w / 2 + .02), fl, -d * .15); put("plaster", boxM(.14, .08, 1.5, 1), 0xbab4a8, x, y + .3, z, ry, s * (w / 2 + .03), fl - .6, -d * .15); }
@@ -224,7 +248,7 @@ float vn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
       }
       put("tile", boxM(1.6, .08, .9, 1.4), 0x4f5256, x, y + .3, z, ry, w * .38 - .6, 2.4, d / 2 + .45, .12);   // 玄関の庇
       for (const t of [-1, 1]) put("metal", boxM(.04, .04, .9, 1), 0x3a3a3a, x, y + .3, z, ry, w * .38 - .6 + t * .7, 2.32, d / 2 + .45);
-      gable(x, y + .3 + H, z, ry, w, d, .4, .6, .45, tc);
+      gable(x, y + .3 + H, z, ry, w, d, .4 + PV, .6, .45, tc);
 
       /* 2026-11-30 暮らしの細部：雨どい・竪どい・エアコンの室外機・電気のメーター（一つの塊にまとめて軽く） */
       if (l.isle) { const GH = l.kind === "apart" ? H + .2 : H - .02;
@@ -256,7 +280,7 @@ float vn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
       }
     }
     /* 縁側（平屋の町家の裏の庭側）：杉の床・束・沓石 */
-    if (l.kind === "machiya" && l.st === 1 && RND() < .8) { const ew = w * .72, ed = .82;
+    if ((l.kind === "machiya" || l.kind === "itakabe" || l.kind === "tsuchi") && l.st === 1 && RND() < .8) { const ew = w * .72, ed = .82;
       put("cedar", boxM(ew, .07, ed, 1.6), 0x7c6450, x, y + .3, z, ry, 0, .42, -d / 2 - ed / 2);
       put("cedar", boxM(ew, .12, .1, 1.6), 0x4e3d30, x, y + .3, z, ry, 0, .32, -d / 2 - ed + .05);
       for (let k = 0; k < 4; k++) { const lx = -ew / 2 + .1 + k * (ew - .2) / 3; put("cedar", boxM(.1, .5, .1, 1), 0x4e3d30, x, y + .3, z, ry, lx, .1, -d / 2 - ed + .08); put("stone", boxM(.22, .16, .22, 1), 0x8f8a82, x, y + .3, z, ry, lx, -.18, -d / 2 - ed + .08); }
@@ -427,7 +451,7 @@ async function details(Q, C, P, DET, cols, slice) {
   const sag = (a, b, s) => { const n = 10; for (let k = 0; k < n; k++) { const f0 = k / n, f1 = (k + 1) / n, y = f => a[1] + (b[1] - a[1]) * f - s * 4 * f * (1 - f); WL.push(a[0] + (b[0] - a[0]) * f0, y(f0), a[2] + (b[2] - a[2]) * f0, a[0] + (b[0] - a[0]) * f1, y(f1), a[2] + (b[2] - a[2]) * f1); } };
   const armP = (p, h, u) => { const c = Math.cos(p[3]), s = Math.sin(p[3]); return [p[0] + u * c, p[1] + h, p[2] - u * s]; };
   const done = new Set();
-  poles.forEach((p, i) => { const nb = poles.map((q, j) => [Math.hypot(q[0] - p[0], q[2] - p[2]), j]).filter(([dd, j]) => j !== i && dd < 42).sort((a, b) => a[0] - b[0]).slice(0, 2);
+  poles.forEach((p, i) => { const nb = poles.map((q, j) => [Math.hypot(q[0] - p[0], q[2] - p[2]), j]).filter(([dd, j]) => j !== i && dd < 34 && !lots.some(l => l !== p[10] && l !== poles[j][10] && segD(l.x, l.z, p[0], p[2], poles[j][0], poles[j][2]) < Math.max(l.hx, l.hz) + .5)).sort((a, b) => a[0] - b[0]).slice(0, 2);
     for (const [dd, j] of nb) { const key = Math.min(i, j) + "-" + Math.max(i, j); if (done.has(key)) continue; done.add(key); const q = poles[j];
       for (const u of [-.65, 0, .65]) sag(armP(p, 9.71, u), armP(q, 9.71, u), .25 + dd * .012); sag(armP(p, 9.0, -.5), armP(q, 9.0, -.5), .3 + dd * .012); }
     const l = p[10]; if (l) { const [hx, hz] = W(l, 0, l.d / 2), hy = HN(l.x, l.z) + (l.kind === "machiya" ? 3.4 : 5); sag(armP(p, 9.0, .5), [hx, hy, hz], .2); }
