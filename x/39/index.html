@@ -232,7 +232,7 @@ function group(m){
   var ks=[];m.forEach(function(a){if(ks.indexOf(a[0].s)<0)ks.push(a[0].s)});var dots=ks.slice(0,5).map(function(k){return shape(k,SM[k].c,2.7,.85)}).join('');
   var ic=L.divIcon({className:'grp',html:'<span>'+dots+'</span><b>'+m.length+'</b>',iconSize:[50,50]});
   L.marker([la,lo],{icon:ic,keyboard:true,title:m.length+' 件の印。押すと寄ります'}).addTo(layer).on('click',function(){toast(m.length+' 件の印に寄ります。一つずつの印を押すと、中身と出典が開きます');
-    var b=L.latLngBounds(m.map(function(a){return[a[0].la,a[0].lo]}));if(b.getNorthEast().distanceTo(b.getSouthWest())<300)map.setView(b.getCenter(),Math.max(15,map.getZoom()+2));else map.fitBounds(b.pad(.3),{maxZoom:11,paddingTopLeft:[20,120],paddingBottomRight:[20,innerWidth<768?150:100]})});
+    var b=L.latLngBounds(m.map(function(a){return[a[0].la,a[0].lo]}));if(b.getNorthEast().distanceTo(b.getSouthWest())<300)map.setView(b.getCenter(),Math.max(15,map.getZoom()+2));else{var TL=[28,130],BR=[28,innerWidth<768?160:110],zb=map.getBoundsZoom(b,false,L.point(TL[0]+BR[0],TL[1]+BR[1]));if(m.length<=24&&zb>=8)map.fitBounds(b,{maxZoom:11,paddingTopLeft:TL,paddingBottomRight:BR});else map.fitBounds(b.pad(.3),{maxZoom:11,paddingTopLeft:[20,120],paddingBottomRight:[20,innerWidth<768?150:100]})}});
 }
 /* ほぼ同じ場所の印（寄っても重なるもの）は、輪にして少し散らす */
 function tight(m){var b=L.latLngBounds(m.map(function(a){return[a[0].la,a[0].lo]}));return map.getZoom()>=13&&b.getNorthEast().distanceTo(b.getSouthWest())<300}
