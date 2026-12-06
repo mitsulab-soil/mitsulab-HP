@@ -158,7 +158,7 @@ export function start(canvas, ui) {
         cs.push(v + lich * .35 - mo * .25, v + lich * .33 - mo * .05, v + lich * .28 - mo * .32); }
       g.setAttribute("color", new THREE.Float32BufferAttribute(cs, 3)); g.computeVertexNormals(); }
     g.computeBoundingBox(); const P = at(2.9, 1.5); const rep = [30, 15];
-    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xc8d8f0, vertexColors: true, map: photoTex("rock_surface.webp", 8, 4), normalMap: tx("rock_surface_n.webp", 8, 4, false), normalScale: new THREE.Vector2(2.2, 2.2), roughness: .95, envMapIntensity: .3 })); m.position.set(P.x, -.17, P.z);   /* 12-07 深夜 採点「石が模型っぽい」→ 割れ目を足し、土に深く沈める */ m.rotation.y = .7; m.userData.rep = rep;
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: new THREE.Color(1.12, 1.24, 1.42), vertexColors: true, map: photoTex("rock_surface.webp", 8, 4), normalMap: tx("rock_surface_n.webp", 8, 4, false), normalScale: new THREE.Vector2(1.6, 1.6), roughness: .9, envMapIntensity: .75 })   /* 12-07 未明 採点「石が黒くのっぺり」→ 地の色を明るく・空の映りを足す */); m.position.set(P.x, -.17, P.z);   /* 12-07 深夜 採点「石が模型っぽい」→ 割れ目を足し、土に深く沈める */ m.rotation.y = .7; m.userData.rep = rep;
     m.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(m), toE = eye.clone().setY(0).sub(P).normalize();
     add("stone", m, new THREE.Vector3(P.x, b.max.y * .82, P.z).addScaledVector(toE, .3), toE.clone().multiplyScalar(.6).add(new THREE.Vector3(0, .8, 0))); }
   // 苔むした倒木（まん中の奥）
