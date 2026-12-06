@@ -4,7 +4,7 @@
    触れた手ごたえ：haptics.js（振動の刻み・触れた音〈Freesound の CC0〉・STL）をそのまま使う。値はすべて模式。 */
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { buildForestAsync, SPAWN, MEADOW } from "./forest.js?v=20261126b";
+import { buildForestAsync, SPAWN, MEADOW } from "./forest.js?v=20261207n";
 import { photoTex } from "./nature.js?v=20261105s";
 import { bitmapTex } from "./kit/warm.js";
 import { TouchModel, Vibe, Sonic, SIZE_MM, FORCE_MAX, buildSTL } from "./haptics.js?v=20261105f";
@@ -39,7 +39,7 @@ function canvasTex(w, h, draw, srgb = true) {
 export const THINGS = [
   { id: "bark", name: "樹皮", tex: "bark", snd: "bark", p: { hard: .78, rough: .8, depth: 3.5, fric: .7, spring: .15, warm: .65 },
     s: "かたく乾いて、指の腹にひっかかる。", cue: "ケヤキの古い幹は、うろこのように薄くはがれる。かたく、乾いて、指の腹にひっかかる。" },
-  { id: "stone", name: "石", tex: "stone", snd: "stone", p: { hard: .98, rough: .5, depth: 2.5, fric: .5, spring: .02, warm: .12 },
+  { id: "stone", name: "石", tex: "stone", snd: "stone", tint: [.82, .95, 1.22],   /* 12-07 夜 採点「石が土に見える」→ 灰に寄せる */ p: { hard: .98, rough: .5, depth: 2.5, fric: .5, spring: .02, warm: .12 },
     s: "押しても沈まず、ひんやりする。", cue: "かたく、押しても沈まない。木より熱を伝えやすいので、同じ気温でもひんやり感じる。" },
   { id: "moss", name: "苔", tex: "moss", snd: "moss", p: { hard: .25, rough: .35, depth: 1.6, fric: .5, spring: .55, warm: .6 , wet: 0.6 },
     s: "押すと沈み、ゆっくり戻る。", cue: "倒れた木をおおう苔。押すと沈み、ゆっくり戻る。水をふくむと、しっとり重くなる。" },
@@ -151,15 +151,24 @@ export function start(canvas, ui) {
     g.computeVertexNormals(); const rep = [2, 12]; const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xd8d2c8, map: photoTex("bark_zelkova.webp", 4, 24), normalMap: tx("bark_zelkova_n.webp", 4, 24, false), roughnessMap: tx("bark_zelkova_orm.webp", 4, 24, false), roughness: 1, envMapIntensity: .35 })); m.position.copy(P); m.userData.rep = rep;
     const toE = eye.clone().setY(0).sub(P).normalize(); add("bark", m, P.clone().addScaledVector(toE, r0 * 1.02).setY(1.25), toE.clone()); }
   // 石（右手前、草地へ向かう縁）
-  { const g = baseGeometry("stone"); g.scale(1.5, 1.5, 1.5); g.computeBoundingBox(); const P = at(2.9, 1.5); const rep = [30, 15];
-    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xe2ddd2, map: photoTex("rock_surface.webp", 8, 4), normalMap: tx("rock_surface_n.webp", 8, 4, false), normalScale: new THREE.Vector2(1.6, 1.6), roughness: .93, envMapIntensity: .35 })); m.position.set(P.x, -.06, P.z); m.rotation.y = .7; m.userData.rep = rep;
+  { const g = baseGeometry("stone"); g.scale(1.5, 1.5, 1.5);
+    /* 12-07 夜 採点「手前の石が近くで単調」→ 面をゆがめ（角の張り・へこみ）、色をまだらに（灰の地・明るい地衣・上の面に薄い苔） */
+    { const pa = g.attributes.position, cs = []; for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i), n1 = Math.sin(x * 4.1 + z * 2.3) * Math.sin(y * 3.7 - x * 1.9), n2 = Math.sin(x * 11.3 - y * 7.1 + z * 9.7), k = 1 + .13 * n1 + .04 * n2 + .09 * Math.max(0, Math.sin(x * 2.2 - z * 3.1)) - .08 * Math.max(0, Math.sin(x * 5.1 + z * 4.4) - .6) * 3;
+        pa.setXYZ(i, x * k, y * (1 + .05 * n1), z * k); const lich = Math.max(0, Math.sin(x * 6.7 + 1.1) * Math.sin(z * 5.9 - .4) - .35) * 1.4, top = Math.max(0, y) / .5, mo = Math.min(1, top * .9) * Math.max(0, .5 + .5 * Math.sin(x * 3.3 - z * 4.7)), v = .78 + .16 * n1 + .08 * n2;
+        cs.push(v + lich * .35 - mo * .25, v + lich * .33 - mo * .05, v + lich * .28 - mo * .32); }
+      g.setAttribute("color", new THREE.Float32BufferAttribute(cs, 3)); g.computeVertexNormals(); }
+    g.computeBoundingBox(); const P = at(2.9, 1.5); const rep = [30, 15];
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xc8d8f0, vertexColors: true, map: photoTex("rock_surface.webp", 8, 4), normalMap: tx("rock_surface_n.webp", 8, 4, false), normalScale: new THREE.Vector2(1.6, 1.6), roughness: .93, envMapIntensity: .35 })); m.position.set(P.x, -.06, P.z); m.rotation.y = .7; m.userData.rep = rep;
     m.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(m), toE = eye.clone().setY(0).sub(P).normalize();
     add("stone", m, new THREE.Vector3(P.x, b.max.y * .82, P.z).addScaledVector(toE, .3), toE.clone().multiplyScalar(.6).add(new THREE.Vector3(0, .8, 0))); }
   // 苔むした倒木（まん中の奥）
   { const L = 2.6, r = .24, g = new THREE.CylinderGeometry(r * .85, r, L, mobile ? 40 : 64, mobile ? 30 : 48, false); g.rotateZ(Math.PI / 2);
-    const pa = g.attributes.position; for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i); const k = 1 + .06 * Math.sin(x * 3.1 + Math.atan2(z, y) * 3) + (y > 0 ? .05 : 0); pa.setXYZ(i, x, y * k, z * k); }
+    const pa = g.attributes.position; for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i); const k = 1 + .06 * Math.sin(x * 3.1 + Math.atan2(z, y) * 3) + (y > 0 ? .05 : 0); pa.setXYZ(i, x, y * k + .09 * (1 - (2 * x / L) ** 2) - .05, z * k + .07 * Math.sin(x * 1.7)); }   /* 12-07 夜 倒木をたわませ・ゆがませる */
+    /* 12-07 夜 採点「緑の板に見える」→ 苔は上の面にまだらに・下と切り口は樹皮の茶 */
+    { const cs = []; for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i), up = (y / Math.hypot(y, z) + 1) / 2, patch = .5 + .5 * Math.sin(x * 4.3 + z * 9) * Math.sin(x * 2.1 - 1.3), m = Math.min(1, Math.max(0, (up - .45) * 2.6) * (.55 + .6 * patch)), end = Math.abs(x) > L / 2 - .02 ? 1 : 0, mm = m * (1 - end);
+        cs.push(.62 + .38 * mm, .46 + .54 * mm, .34 + .66 * mm); } g.setAttribute("color", new THREE.Float32BufferAttribute(cs, 3)); }
     g.computeVertexNormals(); const rep = [Math.round(2 * Math.PI * r / .3), Math.round(L / .3)]; const P = at(4.6, .1);
-    const m = new THREE.Mesh(g, mat(THINGS[2], rep[0], rep[1])); m.position.set(P.x, r * .82, P.z); m.rotation.y = yaw + .35; m.userData.rep = rep;
+    const m = new THREE.Mesh(g, mat(THINGS[2], rep[0], rep[1], { vertexColors: true })); m.position.set(P.x, r * .82, P.z); m.rotation.y = yaw + .35; m.userData.rep = rep;
     add("moss", m, new THREE.Vector3(P.x, r * 1.75, P.z), new THREE.Vector3(0, 1, 0).addScaledVector(eye.clone().setY(0).sub(P).normalize(), .7)); }
   // 土と落ち葉（足もとの円い所。縁は地面へなじませる）
   const patch = (id, f, r, rad) => { const P = at(f, r), rep = [Math.round(rad * 4) + .5, Math.round(rad * 4) + .5]   /* まん中（寄る所）に模様の継ぎ目が来ないよう半端に */, g = new THREE.CircleGeometry(rad, 64); g.rotateX(-Math.PI / 2);

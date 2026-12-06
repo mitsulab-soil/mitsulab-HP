@@ -297,11 +297,11 @@ function* buildForestGen(ctx) {
   // ---------------------------------------------------------------- 倒木と石（苔は上を向いた面に）
   {
     const logG = [], logM = M(0xffffff, { std: true, map: photoTex("bark_camphor.webp", 1, 1), vc: true, rough: 1, env: .25, uv: .05, temp: .12 });
-    const mossy = (g, k = .35) => { const n = g.attributes.normal, c = []; for (let i = 0; i < n.count; i++) { const m = sstep(k, .85, n.getY(i)); c.push(lerp(1, .55, m), lerp(1, .82, m), lerp(1, .4, m)); } g.setAttribute("color", new THREE.Float32BufferAttribute(c, 3)); return g; };
+    const mossy = (g, k = .6) => { const n = g.attributes.normal, P = g.attributes.position, c = []; for (let i = 0; i < n.count; i++) { const patch = .25 + .75 * sstep(-.2, .5, Math.sin(P.getX(i) * 5.3) * Math.sin(P.getZ(i) * 4.1 + 1.7)), m = sstep(k, .95, n.getY(i)) * patch;   /* 12-07 夜 採点「草（苔の倒木）が板に見える」→ 苔をまだらに・樹皮を見せる */ c.push(lerp(1, .55, m), lerp(1, .82, m), lerp(1, .4, m)); } g.setAttribute("color", new THREE.Float32BufferAttribute(c, 3)); return g; };
     let nLog = 0;
     for (let i = 0; i < 400 && nLog < 7; i++) { const x = rr(-24, 26), z = rr(-22, 24); if (lightAt(x, z) > .3 || dPath(x, z) < 2 || !free(x, z, 1.5)) continue; const a = R() * Math.PI, L = rr(3, 5.5), r = rr(.14, .26);
       const pA = new V3(x - Math.cos(a) * L / 2, r * .8, z - Math.sin(a) * L / 2), pB = new V3(x + Math.cos(a) * L / 2, r * .7, z + Math.sin(a) * L / 2);
-      const g = strip(taperTube([pA, pA.clone().lerp(pB, .5).add(new V3(0, .03, 0)), pB], r, r * .7, 9, 8)); logG.push(mossy(g)); addTrunk([x, z, .01]); nLog++;
+      const g = strip(taperTube([pA, pA.clone().lerp(pB, .35).add(new V3(Math.sin(a) * .07, .04, -Math.cos(a) * .07)), pA.clone().lerp(pB, .7).add(new V3(-Math.sin(a) * .05, .02, Math.cos(a) * .05)), pB], r, r * .7, 14, 12)); logG.push(mossy(g)); addTrunk([x, z, .01]); nLog++;
       out.logs = (out.logs || []).concat([[pA, pB, r]]); }
     if (logG.length) { const lm = new THREE.Mesh(mergeGeometries(logG), logM); lm.castShadow = true; forest.add(lm); }
     const stoneM = M(0xe2ddd2, { std: true, vc: true, map: photoTex("rock_surface.webp", 1.6, 1.6), nmap: tx("rock_surface_n.webp", 1.6, 1.6, false), ns: 2.2, rough: .93, env: .35, uv: .1, temp: .3 }), rocks = [];   // 2026-11-20 2 周目：石の面に細かな凹凸（法線の絵）・面を細かくなめらかに・苔はまだらに（前は暗い泥のかたまりに見えた）
