@@ -36,12 +36,12 @@
     '.qs .qs-pv p.qs-m[hidden],.qs-more[hidden]{display:none}.qs .qs-pv p.qs-m{display:block;-webkit-line-clamp:unset;margin:4px 0 0;font-size:12.5px;line-height:1.7;opacity:.92;max-height:min(34vh,220px);overflow-y:auto}' +
     '.qs-bar{position:relative;height:46px;margin:0 auto;max-width:640px;pointer-events:auto;touch-action:pan-y;cursor:grab;background:none;text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 12px rgba(0,10,14,.85);border-top:1px solid rgba(220,240,240,.14);border-bottom:1px solid rgba(220,240,240,.14);-webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);overflow:hidden}' +
     '.qs-bar:focus{outline:none}.qs-n{position:absolute;left:50%;top:0;height:46px;min-height:46px;line-height:46px;border:0;padding:0 10px;background:none;color:inherit;font:500 17px "Cormorant Garamond","Helvetica Neue",sans-serif;letter-spacing:.08em;text-shadow:0 1px 4px rgba(0,0,0,.75);white-space:nowrap;transform-origin:50% 50%;cursor:pointer}' +
-    '.qs-n:not(.cur){pointer-events:none!important;opacity:.42!important}.qs-n.cur{min-height:48px!important}.qs-ar{display:none!important;position:absolute;bottom:0;width:44px;height:46px;border:0;background:none;color:#eef5f2;font:300 22px/46px serif;opacity:.8;pointer-events:auto;z-index:2}.qs-ar.l{left:0}.qs-ar.r{right:0}.qs-ar[disabled]{opacity:.15}' +
+    '.qs-n:not(.cur){opacity:.42!important}.qs-n:not(.cur):hover{opacity:.8!important}.qs-n.cur{min-height:48px!important}.qs-ar{display:none!important;position:absolute;bottom:0;width:44px;height:46px;border:0;background:none;color:#eef5f2;font:300 22px/46px serif;opacity:.8;pointer-events:auto;z-index:2}.qs-ar.l{left:0}.qs-ar.r{right:0}.qs-ar[disabled]{opacity:.15}' +
     '.qs-dot{position:absolute;left:50%;bottom:6px;width:4px;height:4px;margin-left:-2px;border-radius:2px;background:#eef5f2;pointer-events:none}' +
     '.qs-sep{position:absolute;top:12px;width:1px;height:22px;background:rgba(243,214,150,.7);pointer-events:none;font-style:normal}.qs-sep b,.qs-sep s{position:absolute;top:-9px;opacity:.9;font:600 11px/1 "Shippori Mincho","Cormorant Garamond",serif;color:rgba(246,222,166,1);text-shadow:0 1px 3px rgba(0,0,0,.7);text-decoration:none}.qs-sep b{right:5px;white-space:nowrap}.qs-sep s{left:5px;white-space:nowrap}' +
     '.qs-x{flex:0 0 44px;width:44px;height:44px;border:1px solid rgba(220,240,240,.25);border-radius:22px;background:rgba(8,16,18,.4);color:inherit;font-size:14px;opacity:.85;pointer-events:auto}' +
     '@media (min-width:768px){.qs{bottom:28px;right:auto;left:50%;width:640px;transform:translate(-50%,8px)}.qs.on{transform:translateX(-50%)}}' +
-    '@media (min-width:768px){.qs{left:38%;width:600px}}' +   /* 2026-12-02 PC：帯を左へ寄せ、右に立つ碧の裾と重ねない */
+    '@media (min-width:768px){.qs{left:38%;width:600px}}@media (min-width:1100px){html body .qs .qs-pv{position:relative;left:-150px;max-width:470px}}' +   /* 12-07 夜 PC 1440 で道具の説明が碧の体に重なった → さらに左へ・幅を絞る */   /* 2026-12-02 PC：帯を左へ寄せ、右に立つ碧の裾と重ねない */
     '.qs:not(.has) .qs-dot{visibility:hidden}.qs .qs-x{display:none}' +   /* ✕ は左上の札の一つだけ */
     '@media (max-width:767px){.qs.has.rest .qs-pv{display:none}.qs-ar{display:block}.qs.has.rest .qs-pv canvas{width:96px;height:96px;flex-basis:96px;margin:-40px -8px -12px -10px}}' +
     'body.qd-on .qlm,body.qd-on .qll{bottom:calc(var(--qsb,92px) + var(--qsh,140px) + 8px)!important}' +
@@ -160,7 +160,7 @@
       if (prevG && prevG !== gk) { var m = document.createElement('i'); m.className = 'qs-sep'; m.innerHTML = ''; bar.appendChild(m); seps.push({ el: m, at: i - .5 }); }
       prevG = gk;
       var b = document.createElement('button'); b.type = 'button'; b.className = 'qs-n'; b.innerHTML = it.ja + '<small>' + it.id + '</small>'; b.setAttribute('aria-label', it.ja + '（' + it.id + '）');
-      b.onclick = function () { if (moved) return; if (Math.round(pos) === i) pick(cur === it ? null : it); else go(i); };   // 2026-12-02 使用中をもう一度押すと元に戻る   // 決めても帯は閉じない（2026-11-28 本人「出したままに」）
+      b.onclick = function () { if (moved) return; if (Math.round(pos) === i) pick(cur === it ? null : it); else { go(i); pick(it); } };   /* 12-07 夜 採点「押しても切りかわらない」→ 一度押せば寄せて選ぶ */   // 2026-12-02 使用中をもう一度押すと元に戻る   // 決めても帯は閉じない（2026-11-28 本人「出したままに」）
       its.push(b); bar.appendChild(b);
     });
     var dot = document.createElement('i'); dot.className = 'qs-dot'; bar.appendChild(dot);

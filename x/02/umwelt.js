@@ -401,7 +401,7 @@ const riverCurve=new THREE.CatmullRomCurve3([[-8,-7],[-5,-13],[1,-15],[9,-12],[1
    組み上がるまでの FOREST は、空の控え（幹なし・草地の位置だけ）。森を使う所は控えのまま動き、組み上がったら本物に替わる */
 let FOREST={trunks:[],meadow:MEADOW,blocked:()=>false,whiteFlower:{pos:new THREE.Vector3(MEADOW.x,.6,MEADOW.z)},lists:{},later:[],shafts:null,stub:true};
 
-const FOG_FOREST=mobile?.03:.026;scene.fog.density=.6;   // 木々の奥が、かすみに溶ける（はじめは濃い霞から晴れていく）
+const FOG_FOREST=mobile?.026:.021;   /* 12-07 夜 採点「霞が白く写実が弱い」→ 少し薄く */scene.fog.density=.6;   // 木々の奥が、かすみに溶ける（はじめは濃い霞から晴れていく）
 const forestReady=(async()=>{const nf1=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
   while(!STARTUP.firstFrameAt)await nf1(); const tw=performance.now(); while(document.querySelector('.mlq:not(.out)')&&performance.now()-tw<700)await nf1(); await nf1();   // 幕が上がって（操作できるようになって）から組む
   STARTUP.forestBuildStartedAt = performance.now();
@@ -501,7 +501,7 @@ function initLegacyGarden() {
   STARTUP.legacyGardenBuilt = true; renderer.shadowMap.needsUpdate = true;
 }
 async function setHabitat(place){if(place==='city'&&!CITY){document.querySelectorAll('[data-habitat]').forEach(b=>b.setAttribute('aria-busy',String(b.dataset.habitat==='city')));try{await initCity();}catch(e){console.warn(e);return;}finally{document.querySelectorAll('[data-habitat]').forEach(b=>b.removeAttribute('aria-busy'));}}
-  window.__echoList=null;if(place==='garden')initLegacyGarden();habitat=place;me.path=null;scene.fog.density=place==='city'?(mobile?.014:.011):(mobile?.03:.026);me.pos.set(place==='city'?CITY.SPAWN.x:0,LENS[lens].eye||1.5,place==='forest'?4:place==='city'?CITY.SPAWN.z:11.2);me.yaw=0;if(LENS[lens].under&&place==='city')gardenSave.pos.copy(me.pos);me.pitch=-.05;applyLens(lens);document.querySelectorAll('[data-habitat]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.habitat===place)));setWhere();}
+  window.__echoList=null;if(place==='garden')initLegacyGarden();habitat=place;me.path=null;scene.fog.density=place==='city'?(mobile?.014:.011):(mobile?.026:.021);me.pos.set(place==='city'?CITY.SPAWN.x:0,LENS[lens].eye||1.5,place==='forest'?4:place==='city'?CITY.SPAWN.z:11.2);me.yaw=0;if(LENS[lens].under&&place==='city')gardenSave.pos.copy(me.pos);me.pitch=-.05;applyLens(lens);document.querySelectorAll('[data-habitat]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.habitat===place)));setWhere();}
 const LENS_IDS = S.lens.map(l => l.id);
 let lens = "hito", chapter = "umwelt", lensRequest = "hito", lensToken = 0;
 // 見え方だけを切りかえる（色の写し方・ぼかし・夜）。「人の目とくらべる」を押しているあいだは、ひとの見え方を一時的に重ねる（2026-10-13）
