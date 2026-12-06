@@ -2,6 +2,7 @@
    形は mitsulab がこの場でつくる（外の素材は使わない＝権利の心配なし）。大きさは実寸の目安：1 単位＝10 cm。
    触覚の面（写真から作った凹凸の地図）を形の UV に沿って並べ、凹凸の分だけ法線の向きに押し出す。触れ心地の計算は面と同じ地図を引く。 */
 import * as THREE from "three";
+import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 
 const rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 // なめらかな雑音（形のゆらぎ。同じ種なら同じ形）
@@ -126,8 +127,11 @@ export function baseGeometry(id) {
   let g;
   if (id === "stone") {
     g = new THREE.SphereGeometry(.36, 160, 96); g.rotateZ(Math.PI / 2); const n = noise3(11), p = g.attributes.position, v = new THREE.Vector3();
-    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const k = 1 + n(v.x * 2, v.y * 2, v.z * 2) * .16; v.multiplyScalar(k); v.y *= .62; v.x *= 1.18; p.setXYZ(i, v.x, v.y, v.z); }
-    g.translate(0, .23, 0);
+    const uv = g.attributes.uv;   /* 2026-12-07 球の UV は横の二か所で模様が一点に絞られた → 真上から測った方位と角度で貼り直す（絞れる一点は、土に埋まる真下だけ） */
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const d = v.clone().normalize(), th = Math.acos(Math.max(-1, Math.min(1, d.y))), h = Math.hypot(d.x, d.z) || 1;
+      uv.setXY(i, d.x / h * th / (2 * Math.PI) + .5, d.z / h * th / Math.PI + .5);
+      const k = 1 + n(v.x * 2, v.y * 2, v.z * 2) * .16; v.multiplyScalar(k); v.y *= .62; v.x *= 1.18; p.setXYZ(i, v.x, v.y, v.z); }
+    g.translate(0, .23, 0); g.deleteAttribute("normal"); g = mergeVertices(g, 1e-5);   /* 継ぎ目の重なる頂点を一つに（あとで法線を作り直しても割れない） */
   } else if (id === "branch") {
     const r = rng(5), pts = []; for (let i = 0; i <= 6; i++) pts.push(new THREE.Vector3(-.5 + i / 6, .12 + Math.sin(i * 1.3) * .05 + r() * .03, Math.sin(i * .9) * .12));
     g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 320, .075, 48, false);
@@ -145,7 +149,7 @@ export function baseGeometry(id) {
     for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const a = Math.atan2(v.z, v.x); v.y *= .45; v.x *= 1 + .04 * Math.sin(a * 22); v.z *= (.9 + .04 * Math.sin(a * 22)) * (v.z > 0 ? 1 : .82); p.setXYZ(i, v.x, v.y, v.z); }
     g.translate(0, .02, 0);
   }
-  g.computeVertexNormals(); g.userData.base = g.attributes.position.array.slice(); g.userData.n0 = g.attributes.normal.array.slice();
+  g.computeVertexNormals(); smoothWeld(g); g.userData.base = g.attributes.position.array.slice(); g.userData.n0 = g.attributes.normal.array.slice();
   return g;
 }
 

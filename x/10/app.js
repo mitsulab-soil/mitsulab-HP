@@ -6,7 +6,7 @@ import { T, setLang, lang } from "./i18n.js?v=20261122b";
 import { TouchModel, Vibe, Sonic, SIZE_MM, FORCE_MAX, buildLayer, buildSTL } from "./haptics.js?v=20261105f";
 import { SOUNDS } from "./sounds.js?v=20261021";
 import { estimateFromFile, N as EN } from "./estimate.js";
-import { OBJECTS, loadGeometry, applyRelief, geometrySTL } from "./objects.js?v=20261121r";
+import { OBJECTS, loadGeometry, applyRelief, geometrySTL } from "./objects.js?v=20261207a";
 import { buildSightSpace, SKY, SUN } from "./kit/sightspace.js?v=20261120a";   // 2026-11-20 本人「sight と同じ空間で」
 
 // 形の札の絵（細い線の輪郭）

@@ -500,7 +500,7 @@ nav.innerHTML = ST.map((s, i) => `<button type="button" data-i="${i}" aria-press
 nav.onclick = e => { const b = e.target.closest("button"); if (b) goTo(+b.dataset.i); };
 /* 12-07 採点：最初に並ぶボタンが多い → 最初は「試す」と ≡ だけ。机へ行くたびに、行った机と次の机の名が増え、三つ回ると全部の机が並ぶ（机は押しても行ける） */
 const seen = new Set();
-function reveal() { const n = ST.length, show = new Set(seen); if (cur >= 0) show.add((cur + 1) % n); if (seen.size >= 3) for (let i = 0; i < n; i++) show.add(i);
+function reveal() { const n = ST.length, show = new Set(seen); if (cur >= 0) show.add((cur + 1) % n); if (seen.size >= (MOBILE ? 1 : 3)) for (let i = 0; i < n; i++) show.add(i);
   nav.querySelectorAll("button").forEach((b, j) => { if (show.has(j)) b.style.removeProperty("display"); else b.style.setProperty("display", "none", "important"); }); nav.classList.toggle("empty", !show.size); }
 reveal();
 function lookAngles(from, to) { const d = new THREE.Vector3().subVectors(to, from); return { yaw: Math.atan2(-d.x, -d.z), pitch: Math.atan2(d.y, Math.hypot(d.x, d.z)) }; }
@@ -514,7 +514,7 @@ function goTo(i) {
   fly = { t0: performance.now(), dur: RM ? 1 : Math.min(2600, 900 + view.pos.distanceTo(to) * 260), p0: view.pos.clone(), p1: to, y0: view.yaw, y1: view.yaw + dy, q0: view.pitch, q1: a.pitch };
   say(s.hello, 7000); drawer(); aoiGo(s); seen.add(i); reveal();
 }
-let askT = 0; function goRun() { const s = ST[cur], t = s.go(); if (t) say(t, 9000); clearTimeout(askT); if (s.ask) askT = setTimeout(() => { if (ST[cur] === s) say(s.ask, 8000); }, 9500); }
+let askT = 0; function goRun() { if (cur >= 0) { seen.add(cur); reveal(); } const s = ST[cur], t = s.go(); if (t) say(t, 9000); clearTimeout(askT); if (s.ask) askT = setTimeout(() => { if (ST[cur] === s) say(s.ask, 8000); }, 9500); }
 $("#go").onclick = () => { if (cur < 0) { goTo(0); return; } goRun(); aoi?.motion.express?.("curious", .5, 2); };
 
 /* ---------- 見回す（ドラッグ）・机や本を押す ---------- */
@@ -522,7 +522,7 @@ const ray = new THREE.Raycaster(), pt = new THREE.Vector2(); let drag = null;
 canvas.addEventListener("pointerdown", e => { drag = { x: e.clientX, y: e.clientY, yaw: view.yaw, pitch: view.pitch, moved: 0 }; canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener("pointermove", e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.moved = Math.max(drag.moved, Math.abs(dx) + Math.abs(dy)); if (drag.moved < 6) return; fly = null;
   view.yaw = drag.yaw + dx * .0045; view.pitch = Math.max(-.7, Math.min(.5, drag.pitch + dy * .0035)); });
-canvas.addEventListener("pointerup", e => { const d = drag; drag = null; if (!d || d.moved > 6) return; pick(e); });
+canvas.addEventListener("pointerup", e => { const d = drag; drag = null; if (!d || d.moved > (e.pointerType === "touch" ? 14 : 6)) return; pick(e); });
 const hitRoots = () => ST.map((s, i) => [s, i]);
 function pick(e) {
   pt.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(pt, camera);

@@ -10,7 +10,8 @@
   var me = document.currentScript, d = me.dataset;
   var scene = document.querySelector(d.scene || 'canvas');
   var chrome = d.chrome || '';
-  var q = d.q || '';
+  /* PC（指でなくマウスで触る端末）では「画面を下ろして」が合わない → data-q-pc があればそちらを出す */
+  var q = (d.qPc && window.matchMedia && matchMedia('(pointer:fine)').matches ? d.qPc : d.q) || '';
   var dim = d.dim || '';   /* 触れずにいるとき、操作に要るもの（道具の帯・≡）は消さずに薄くする */
   var P = (new URLSearchParams(location.search)).get('place') || '';
   window.qSizen = { place: P, quiet: false };

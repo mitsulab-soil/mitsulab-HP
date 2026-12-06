@@ -9,7 +9,7 @@ import { photoTex } from "./nature.js?v=20261105s";
 import { bitmapTex } from "./kit/warm.js";
 import { TouchModel, Vibe, Sonic, SIZE_MM, FORCE_MAX, buildSTL } from "./haptics.js?v=20261105f";
 import { SOUNDS } from "./sounds.js?v=20261021";
-import { loadGeometry, OBJECTS, baseGeometry } from "./objects.js?v=20261121r";
+import { loadGeometry, OBJECTS, baseGeometry } from "./objects.js?v=20261207a";
 // 海辺と都市は、Qualia/sight・hear と同じ共通の部品の写し（mitsulab-HP 516ca17 の x/48/kit）。新しい版が出たら kit/shore.js・kit/city.js（と kit/touch_objects.js・tex）を差し替えるだけで入る
 import { buildShore, clearForest, shoreX } from "./kit/shore.js?v=20261124d";
 
