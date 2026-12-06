@@ -44,7 +44,7 @@ button.p:disabled{opacity:.35}button.p[aria-pressed=true]{border:2px solid var(-
 <div id="pin" style="position:fixed;z-index:3;transform:translate(-50%,-100%);color:#f6f1e4;font-size:13px;font-weight:600;text-shadow:0 1px 3px #000,0 0 10px #000;pointer-events:none;text-align:center;line-height:1.3">氷川神社<br>↓</div><div id="pin2" aria-hidden="true">参道の並木 →</div><div id="veil"></div>
 <header><h1>Qualia/strata<small>環境の時間の層 ── 氷川参道を上から</small></h1></header>
 <button id="info" type="button">仕組みと出典</button>
-<div id="eq" aria-live="polite"><div class="f">Q<sub>i</sub> = f( p<sub>i</sub>, m<sub>i</sub>, e<sub>i</sub> )</div><div>e<sub>i</sub>＝<i id="eE"></i></div><div id="clim" style="font-size:12px;opacity:.92"></div></div>
+<div id="eq" aria-live="polite"><div class="f">Q<sub>i</sub> = f( p<sub>i</sub>, m<sub>i</sub>, e<sub>i</sub> )</div><div>e<sub>i</sub>＝<i id="eE"></i></div><div id="clim" style="font-size:12px;opacity:.92;white-space:nowrap"></div></div>
 <div id="yr" aria-live="polite"></div>
 <div id="sub" aria-live="polite"></div>
 <nav id="scale" aria-label="年代の目盛り"></nav><nav id="bar" aria-label="年代"></nav><div id="wipe" role="slider" aria-label="見くらべの境目" tabindex="0"><b>↔</b></div><div id="wl"></div><div id="wr"></div>
@@ -77,7 +77,7 @@ function show(i){cur=i;fill(i);lays.forEach(function(q,j){if(q){q.el.style.opaci
  var v=L[i];$('yr').innerHTML='';$('yr').appendChild(document.createTextNode(v.y));var s=document.createElement('small');s.textContent=v.nm;$('yr').appendChild(s);
  $('eE').textContent='氷川参道を上から・'+v.y+(v.y==='いま'?'':'年');
  $('sub').textContent=v.t;
- var K={'1974〜78':'観測が始まった直後の1978〜87年','いま':'2016〜25年'}[v.y],KV={'1974〜78':'14.2','いま':'16.2'}[v.y];$('clim').textContent=K?'さいたま（アメダス）'+K+'の平均気温 '+KV+'℃':'この年代のさいたまの観測はありません（1976年から）';
+ var K={'1974〜78':'観測が始まった直後の1978〜87年','いま':'2016〜25年'}[v.y],KV={'1974〜78':'14.2','いま':'16.2'}[v.y];var SM=matchMedia('(max-width:767px)').matches,KS={'1974〜78':'1978〜87年','いま':'2016〜25年'}[v.y];$('clim').textContent=SM?(K?'平均気温 '+KV+'℃（さいたま '+KS+'）':'この年代の気温の観測なし'):(K?'さいたま（アメダス）'+K+'の平均気温 '+KV+'℃':'この年代のさいたまの観測はありません（1976年から）');   /* 12-07 スマホで左上が 4 行に重なった → 一行に */
  [].forEach.call($('scale').children,function(b,j){b.setAttribute('aria-current',j===i)});var bb=$('bar').children;bb[0].disabled=i===0;bb[bb.length-1].disabled=i===3;
  if(i>0)fill(i-1);if(i<3)fill(i+1); /* となりの層を先に読む */
 }
