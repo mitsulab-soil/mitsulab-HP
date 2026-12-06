@@ -83,9 +83,9 @@ export async function buildYume(Q) {
   const TP = TOWN.plan(Q), CO = []; { const W0 = (x, z) => x < Q.sepX(z) + Q.DX / 2; TP.lots = TP.lots.filter(l => W0(l.x, l.z)); TP.trees = TP.trees.filter(([x, z]) => W0(x, z)); }   /* r38 本人：島は夢島一つ（東の家並み・街路樹は作らない） */
   window.__yume.colliders = CO; /* 2026-11-30：組みながら当たりを足す（スマホで組み上がる前に数えると 42 しかなかった） */
   const inLot = (x, z, pad) => TP.lots.some(l => Math.abs(l.x - x) < l.hx + pad && Math.abs(l.z - z) < l.hz + pad);
-  /* 幻島の草と低木：家・記録の装置の場所（keepClear）・目印をよけ、浜より上だけ */
+  /* 記録の地区の草と低木：家・記録の装置の場所（keepClear）・目印をよけ、浜より上だけ */
   const rok = (x, z, pad) => false && x > Q.sepX(z) + Q.DX / 2 + 1 && HN(x, z) > SEA + 1 && !inLot(x, z, pad) && TOWN.keepD(x, z) > pad && TOWN.landD(x, z) > pad * .5 && TOWN.RR(x - Q.DX, z) < .5;
-  /* ---- 町と館（夢島）・家並み（幻島）を、木より先に組む。できたらすぐ古い箱の家と館を隠す（2026-11-30 夕：箱の家が残って見えた） */
+  /* ---- 町と館（夢島）・家並み（記録の地区）を、木より先に組む。できたらすぐ古い箱の家と館を隠す（2026-11-30 夕：箱の家が残って見えた） */
   mk('mat');
   const tT = performance.now(), TB = await TOWN.build(Q, { tex, T02, T58, slice, group: forest }, TP), townMs = performance.now() - tT; mk('town'); try { (await import('./museum.js')).buildMuseum(Q.museum, forest, MOB); } catch (e) { console.warn('museum', e); }
   for (const o of window.__OLDH || []) o.visible = false;
@@ -155,7 +155,7 @@ export async function buildYume(Q) {
     for (let i = 0; i < n; i++) { const d = new V3(R() - .5, (R() - .35) * .8, R() - .5).normalize(), pos = ctr.clone().addScaledVector(d, rr(.9, 2.2) * scale);
       cards[kind].push([pos, d, ctr.clone(), scale * rr(1.7, 2.4), clamp((pos.y - ctr.y + 2 * scale) / (4 * scale), 0, 1), tone]); } }
   for (const [x, z] of placed) { if (farT(x, z)) { const ag = R(); lite(R() < .58 ? "konara" : "keyaki", x, z, ag < .25 ? rr(.6, .8) : ag < .8 ? rr(.85, 1.15) : rr(1.2, 1.5)); continue; } const ag = R(); tree(R() < .58 ? "konara" : "keyaki", x, z, ag < .22 ? rr(.5, .72) : ag < .8 ? rr(.85, 1.15) : rr(1.2, 1.45), ag < .22 ? rr(.65, .85) : ag < .8 ? rr(.9, 1.1) : rr(1.35, 1.8)); if (++yc % 6 === 0) await slice(); }
-  /* 幻島の街路樹と大宮の参道の並木（欅）。島の外から見る木は葉の房を少なく */
+  /* 記録の地区の街路樹と大宮の参道の並木（欅）。島の外から見る木は葉の房を少なく */
   for (const [x, z, sd] of TP.trees) { tree("keyaki", x, z, sd ? rr(.95, 1.15) : rr(.72, .9)); if (++yc % 6 === 0) await slice(); }
   /* 幹：材ごとに一つの形へ */
   mk('treegen');
@@ -319,7 +319,7 @@ void main(){ float e = 1. - abs(vUv.x - .5) * 2.; vec2 p = vec2(vUv.x * 3., vUv.
 
   /* ---- 動き：風の時間。高い所から見るとき（地図）は草を消して軽く */
   const clk = new THREE.Clock();
-  /* 夢島を歩くときは、sight の森のような明るい霞の空気に（地図と幻島では元の色） */
+  /* 夢島を歩くときは、sight の森のような明るい霞の空気に（地図と記録の地区では元の色） */
   const bg0 = S.background && S.background.isColor ? S.background.clone() : null, fg0 = S.fog ? S.fog.color.clone() : null, HAZE = new THREE.Color(0xaec3c2); let hz = 0;
   (function tick() { requestAnimationFrame(tick); const dt = Math.min(.05, clk.getDelta()); U.uT.value += dt; if (river) river.material.uniforms.uT.value = U.uT.value; if (grass) grass.visible = cam.position.y < 45;
     const W = window.__walk, want = W && W.on && cam.position.x < Q.sepX(cam.position.z) + Q.DX * .5 && Math.hypot((cam.position.x + 48) / 1.2, cam.position.z + 3) < 24 ? 1 : 0;   /* 12-02 霞は森の中だけ（山・湖・谷は遠くまで見通す） */ if (Math.abs(want - hz) > .001 || want) { hz += (want - hz) * Math.min(1, dt * 2.5);

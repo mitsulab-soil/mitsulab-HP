@@ -130,7 +130,7 @@ void lay_(float L, float sc, vec2 q, float w){ if (w < .004) return; vec2 u = q 
   lay_(1., 2.1, qr, pe * can * smoothstep(.3, .7, n1 + (n2 - .5) * .5) * .85);
   lay_(5., 2.8, q, pe * can * smoothstep(.55, .8, n2) * .6);
   trod_ = pc * .45 + pe * .2;
-  /* 町の路地・参道＝砂利と締まった土（幻島は路地が多い） */
+  /* 町の路地・参道＝砂利と締まった土（記録の地区は路地が多い） */
   float ub = smoothstep(.1, .6, urb + (n2 - .5) * .3);
   lay_(2., 2.4, qr, ub * (1. - smoothstep(.6, .9, n1)) * .45);
   lay_(3., 1.6, q, ub * smoothstep(.35, .6, urb + (n1 - .5) * .4));

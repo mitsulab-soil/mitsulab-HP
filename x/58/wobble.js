@@ -67,5 +67,5 @@ function run() {
   S.traverse(o => { if (!o.isMesh || skip(o)) return; if (o.isInstancedMesh) { scatter(o); ni++; } else { bend(o); nb++; } });
   window.__wobble = { meshes: nb, instanced: ni };
 }
-/* 質感の差しかえ（pbr）と幻島の町ができたあとに一度、遅れて足された物のためにもう一度 */
+/* 質感の差しかえ（pbr）と記録の地区の町ができたあとに一度、遅れて足された物のためにもう一度 */
 setTimeout(run, 3500); setTimeout(run, 9000);

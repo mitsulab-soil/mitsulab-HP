@@ -104,7 +104,7 @@ function frame(ts) {
     sun.intensity = B.sunI * sm(-2, 8, a) * (1 - .45 * wet); sun.color.setRGB(1, .97 - .35 * warm, .9 - .5 * warm); if (Q.WU) Q.WU.sd.value.copy(sun.position).normalize(); }
   if (hemi) { hemi.intensity = B.hemiI * (.16 + .84 * day) * (1 - .2 * wet); hemi.color.copy(B.hemiC).lerp(tmp.setRGB(.45, .55, .8), 1 - day); }
   if (B.bgk != null) { const k = (.05 + .95 * dayR) * (1 - .3 * wet); S.backgroundIntensity = B.bgk * k; if ("environmentIntensity" in S) S.environmentIntensity = B.envI * (.18 + .82 * day) * (1 - .25 * wet); if (Q.WU) Q.WU.envK.value = B.bgk * k; }
-  /* 霧の色：地平の霞 → 朝夕は橙・くもりは灰・夜は藍。幻島は淡いデジタルの霞 */
+  /* 霧の色：地平の霞 → 朝夕は橙・くもりは灰・夜は藍。記録の地区は淡いデジタルの霞 */
   const W = window.__walk;
   tmp.copy(B.fog).lerp(grey, wet * .45).lerp(dusk, warm * .45 * (1 - wet))   /* 12-01：霧の朝の地平が桃色ぎみ＝湿った空ほど朝夕の色を入れない */.lerp(night, (1 - dayR) * .55); if (W && W.on && W.isB) tmp.lerp(pale, .35 * day);
   M.fogC = tmp.clone(); if (Q.WU && Q.WU.wet) Q.WU.wet.value += (Math.max(0, Math.min(1, (wet - .3) / .55)) - Q.WU.wet.value) * Math.min(1, dt * 2);   /* 雨・くもりの海は灰色に沈め、日の照り返しを消す */ if (over) { skyC.copy(tmp).lerp(pale, .35).multiplyScalar(.92); if (ts - ovLast > 2500) { drawOv(skyC); ovLast = ts; } S.backgroundIntensity = 1; } if (S.fog && !(window.__yumeHaze > .01)) S.fog.color.copy(tmp);
