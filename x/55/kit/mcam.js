@@ -173,7 +173,7 @@
       c.modes.forEach(function (m, i) { var b = document.createElement('button'); b.type = 'button'; b.dataset.id = m.id; b.textContent = m.label; b.setAttribute('aria-pressed', String(i === 0)); b.onclick = function () { setMode(m.id); }; nav.appendChild(b); });
       mode = c.modes[0]; mode.enter && mode.enter(S);
       if (c.main) { $('#cam').textContent = c.main.label; $('#cam').onclick = function () { sensors(); c.main.go(S); }; } else $('#cam').onclick = camera;
-      $('#sub').addEventListener('click', function (e) { if (e.target.closest('a')) return; var L = notes(); if (!L.length) return; noteI = noteI + 1 >= L.length ? -1 : noteI + 1; say(); });
+      $('#sub').addEventListener('click', function (e) { if (e.target.closest('a')) return; if (C.tapHint) return; var L = notes(); if (!L.length) return; noteI = noteI + 1 >= L.length ? -1 : noteI + 1; say(); });
       $('#menu').addEventListener('click', function () { var o = !$('#dr').classList.contains('on'); $('#dr').classList.toggle('on', o); this.setAttribute('aria-expanded', String(o)); });
       say(); drawer();
       var go = function () { requestAnimationFrame(frame); g.__ready = Math.round(performance.now() - t0); };

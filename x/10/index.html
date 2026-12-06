@@ -10,7 +10,7 @@
 <link rel="icon" href="favicon/icon.svg" type="image/svg+xml">
 <script>if (/[?&](ws|plate)=/.test(location.search)) location.replace("studio.html" + location.search);</script>
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/","@pixiv/three-vrm":"./vendor/three-vrm/three-vrm.module.min.js"}}</script>
-<link rel="modulepreload" href="vendor/three/build/three.module.js"><link rel="modulepreload" href="touch.js?v=t11"><link rel="modulepreload" href="forest.js?v=20261207n"><link rel="modulepreload" href="nature.js?v=20261105s"><link rel="modulepreload" href="creatures.js?v=20261120r"><link rel="modulepreload" href="zen.js"><link rel="modulepreload" href="kit/warm.js"><link rel="modulepreload" href="haptics.js?v=20261105f"><link rel="modulepreload" href="sounds.js?v=20261021"><link rel="modulepreload" href="objects.js?v=20261207a"><link rel="modulepreload" href="kit/shore.js?v=20261124d"><link rel="modulepreload" href="kit/surface.js?v=1"><link rel="modulepreload" href="vendor/three/examples/jsm/utils/BufferGeometryUtils.js">
+<link rel="modulepreload" href="vendor/three/build/three.module.js"><link rel="modulepreload" href="touch.js?v=t14"><link rel="modulepreload" href="forest.js?v=20261207n"><link rel="modulepreload" href="nature.js?v=20261105s"><link rel="modulepreload" href="creatures.js?v=20261120r"><link rel="modulepreload" href="zen.js"><link rel="modulepreload" href="kit/warm.js"><link rel="modulepreload" href="haptics.js?v=20261105f"><link rel="modulepreload" href="sounds.js?v=20261021"><link rel="modulepreload" href="objects.js?v=20261207a"><link rel="modulepreload" href="kit/shore.js?v=20261124d"><link rel="modulepreload" href="kit/surface.js?v=1"><link rel="modulepreload" href="vendor/three/examples/jsm/utils/BufferGeometryUtils.js">
 <link rel="stylesheet" href="kit/qui.css?v=1">
 <style>
 .pick{position:fixed;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom));display:flex;gap:6px;justify-content:center;padding:0 16px;flex-wrap:nowrap}
@@ -57,6 +57,7 @@ body.near .mosiki{opacity:.8}
 body.nocap .cap,body.nocap .mosiki,body.nocap .feel{display:none!important}
 @media(max-width:700px){#place{top:auto!important;left:12px!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;flex-direction:row}#place button+button{border-top:1px solid rgba(195,204,224,.22)!important;border-left:0!important}}
 </style>
+<style id="pc1207t">/* 12-07 深夜 採点「PC の字が小さい」 */@media(min-width:1024px){html body #cap{font-size:20px!important}html body .top{font-size:18px!important}html body .top small{font-size:14.5px!important;opacity:.95!important}html body #place button,html body .qu-fit{font-size:15px!important}html body #bName{font-size:17px!important}html body #feel{font-size:14.5px!important}html body #bCap,html body .tm-back{font-size:14.5px!important}}</style>
 </head>
 <body><!--qgu--><script>(function(c,b,v){var l=document.createElement("link");l.rel="stylesheet";document.head.appendChild(l);function L(i){l.href=b[i]+"qgui-unify.css?v="+v;var s=document.createElement("script");s.src=b[i]+"qgui-unify.js?v="+v;s.onload=function(){qgUnify(c)};s.onerror=function(){if(i+1<b.length)L(i+1)};document.head.appendChild(s)}L(0)})({"menu": "text:≡", "fit": ["#place button", ".top .back"], "main": "#bGo", "group": ".step", "item": "#bName", "labelFrom": "#bName", "cycle": "#bNext", "drawerEl": "details.fold .in", "foldText": ".in > p:not(:first-of-type)", "lift": [".bar"], "skin": [".bar button:not(.qg-u)"], "groupName": "触れる面"},["../_qgui/"],"20261127v7")</script><!--/qgu-->
 <canvas id="c" aria-label="森（Qualia/sight と同じ森）の3Dの風景。手前にケヤキの幹・石・苔むした倒木・土・落ち葉・杭に結んだ麻縄があり、近づいて指でなぞれます。"></canvas>
@@ -93,7 +94,7 @@ $('bStl').onclick = () => { const r = V && V.stl(); if (!r) return; const d = ne
   a.href = u; a.download = `qualia-touch_${r.id}_${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}.stl`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 4000);
   cap.textContent = 'この表面の 10 cm 四方の凹凸を、STL で保存した（この端末の中だけ）。'; };
 $('bGo').onclick = () => { $('away').classList.add('on'); navigator.vibrate && navigator.vibrate([12, 80, 12]); }; $('bBack').onclick = () => $('away').classList.remove('on');
-import('./touch.js?v=t11').then(m => { THINGS = m.THINGS; V = m.start($('c'), ui); window.__touchApp = V;
+import('./touch.js?v=t14').then(m => { THINGS = m.THINGS; V = m.start($('c'), ui); window.__touchApp = V;
   const AWAY = { forest: '画面を閉じて、近くの木の幹に、手のひらを当ててみてください。<br>それから、石にも。<br>どちらが、ひんやりしますか。', shore: '海や川の近くに行ったら、乾いた砂と、濡れた砂を、指で押してみてください。<br>どちらが、指を押し返しますか。', city: '画面を閉じて、歩道の敷石と、植えこみの土を、手のひらで比べてみてください。<br>日の当たる所と、影の所では、どう違いますか。' };
   const CAP = { forest: '森と浜のものに、近づいて指でなぞる。', shore: '海辺のものに、近づいて触れる。', city: '歩道を歩きながら、まちの面に触れる。' };
   const pick = p => { list = THINGS.filter(t => p === 'city' ? t.place === 'city' : t.place !== 'city'); idx = 0; setName(list[0]); cap.textContent = CAP[p]; walkCap = CAP[p]; $('away').querySelector('p').innerHTML = AWAY[p]; };

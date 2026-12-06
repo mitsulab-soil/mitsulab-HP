@@ -168,8 +168,8 @@ function label(text, sub, w = 1.3) {
   if (innerWidth < 600) w *= .74;   /* 12-07 採点「札の小さい字が読めない」 */   /* 2026-11-27 375px の入口で手前の机の札が画の右に切れた */
   const c = document.createElement("canvas"); c.width = 640; c.height = 200; const g = c.getContext("2d");
   g.shadowColor = "rgba(0,0,0,.95)"; g.shadowBlur = 14; g.shadowOffsetY = 2;
-  g.fillStyle = "#f4f8f6"; g.textAlign = "center"; g.font = '600 64px "Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif'; g.fillText(text, 320, 98);
-  g.fillStyle = "rgba(220,240,240,.72)"; g.font = '400 34px "Shippori Mincho","Hiragino Mincho ProN",serif'; g.fillText(sub, 320, 156);
+  g.fillStyle = "#f4f8f6"; g.textAlign = "center"; g.font = '600 70px "Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif'; g.fillText(text, 320, 96);
+  g.fillStyle = "rgba(232,246,244,.94)"; g.font = '600 44px "Shippori Mincho","Hiragino Mincho ProN",serif'; g.fillText(sub, 320, 162, 620);   /* 12-07 深夜 採点「札の小さい字」→ 大きく明るく */
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 200 / 640), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false })); m.renderOrder = 5; return m;
 }
@@ -250,7 +250,7 @@ const tick = [];   // 毎こま (t, dt)
   const lb = add(label("反響の机", "コウモリの耳"), 0, 1.78, 0, g); lb.rotation.y = 0;
   const DIST = [.5, 1, 2, 4], C = 343, SLOW = 200; let k = -1, run = null, tgtZ = 1.1; const tMat = target.material;
   let actx = null; const click = (when, gain) => { try { actx ??= new AudioContext(); const t0 = actx.currentTime + when, b = actx.createBuffer(1, 600, actx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.sin(i / actx.sampleRate * 2 * Math.PI * 3200) * Math.exp(-i / 90); const s = actx.createBufferSource(), v = actx.createGain(); v.gain.value = gain; s.buffer = b; s.connect(v).connect(actx.destination); s.start(t0); } catch { } };
-  ST.push({ id: "bat", ask: "広い部屋や橋の下で、一度手をたたいてみる。返ってくる音までの間に、距離が隠れている。", name: "反響", sub: "コウモリの耳", c: [6.5, -1.2], view: [4.0, .9],   /* 12-07 夜 引きすぎ → 近く */ mview: [5.4, 2.9], look: [6.5, .95, -1.2], lbl: lb,
+  ST.push({ id: "bat", ask: "広い部屋や橋の下で、一度手をたたいてみる。返ってくる音までの間に、距離が隠れている。", name: "反響", sub: "コウモリの耳", c: [6.5, -1.2], view: [4.0, .9],   /* 12-07 夜 引きすぎ → 近く */ mview: [7.2, 3.6], look: [6.5, .95, -1.2], lbl: lb,
     go() { k = (k + 1) % DIST.length; const d = DIST[k]; tgtZ = 2.1 - d;   /* 12-07 夜 板は滑って動く */ const ms = 2 * d / C * 1000; run = { t0: performance.now(), d, dur: ms * SLOW / 1000 };
       click(0, .5); click(ms * SLOW / 1000, .25);
       return `板まで ${d} m。鳴いてから跳ね返りが戻るまで ${ms.toFixed(1)} ミリ秒（2 × ${d} m ÷ 343 m/s）。ここでは 200 倍ゆっくり見せている。`; },

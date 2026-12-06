@@ -43,6 +43,7 @@ header small,#info{font-weight:600}@media(min-width:768px){header small{font-siz
 #eq{opacity:0;transition:opacity .8s}body.used #eq{opacity:1}
 button.p:disabled{visibility:hidden}
 </style>
+<style id="rd1207d">/* 12-07 深夜 採点「明るい写真の上の小さい字」→ 大きく・影を濃く（板は敷かない） */#pin,#pin2{font-size:15px!important;text-shadow:0 0 2px #000,0 0 4px #000,0 1px 3px #000,0 0 14px rgba(0,0,0,.95)!important}#clim,#sub,#yr small,#eE{text-shadow:0 0 2px #000,0 0 5px #000,0 1px 3px #000,0 0 16px rgba(0,0,0,.9)!important}#clim{font-size:13px!important;opacity:1!important}#scale button{font-size:15px!important}#yr small{font-size:15px!important}@media(min-width:1024px){h1 small,.brand small,header small{font-size:14px!important;opacity:.95!important}#info{font-size:15px!important}#scale button{font-size:16px!important}#yr small{font-size:17px!important}#clim{font-size:15px!important}#pin,#pin2{font-size:16px!important}}</style>
 </head>
 <body>
 <div id="map" aria-label="氷川参道のまわりの空中写真（上が北）"></div>
@@ -76,13 +77,13 @@ function fill(i){
  base={x:W/2-cx,y:H/2-cy};
  for(var x=x0;x<=x1;x++)for(var y=y0;y<=y1;y++){var k=x+'_'+y;if(l.done[k])continue;l.done[k]=1;var im=new Image();im.alt='';im.decoding='async';im.style.left=(x*256)+'px';im.style.top=(y*256)+'px';im.onerror=function(){this.remove()};im.src=G+L[i].id+'/'+Z+'/'+x+'/'+y+'.'+L[i].ext;l.el.appendChild(im)}
  lays.forEach(function(q){if(q)q.el.style.transform='translate('+base.x+'px,'+base.y+'px)'});
- var pin=$('pin'),py=base.y+wy(35.9161,Z);pin.style.left=(base.x+wx(139.6297,Z))+'px';pin.style.top=py+'px';pin.style.opacity=py<150?0:1;var p2=$('pin2'),qy=base.y+wy(35.9105,Z),qx=base.x+wx(139.6309,Z);p2.style.left=qx+'px';p2.style.top=qy+'px';p2.style.opacity=(qy<150||qy>innerHeight-170||qx<130)?0:1;
+ var pin=$('pin'),py=base.y+wy(35.9161,Z);pin.style.left=(base.x+wx(139.6297,Z))+'px';pin.style.top=py+'px';pin.style.opacity=py<150?0:1;var p2=$('pin2'),qy=base.y+wy(35.9105,Z),qx=base.x+wx(139.6309,Z);p2.style.left=qx+'px';p2.style.top=qy+'px';p2.style.opacity=(cur!==3||qy<150||qy>innerHeight-170||qx<130)?0:1;   /* 12-07 深夜 古い空中写真は年代ごとに位置がずれる → 並木の札は、いまの写真の上だけに */
 }
 var shown0=0;function show(i){if(shown0++)document.body.classList.add('used');cur=i;fill(i);lays.forEach(function(q,j){if(q){q.el.style.opacity=j===i?1:0;q.el.style.zIndex=j===i?2:1}});
  var v=L[i];$('yr').innerHTML='';$('yr').appendChild(document.createTextNode(v.y));var s=document.createElement('small');s.textContent=v.nm;$('yr').appendChild(s);
  $('eE').textContent='氷川参道を上から・'+v.y+(v.y==='いま'?'':'年');
  $('sub').textContent=v.t;
- var K={'1974〜78':'観測が始まった直後の1978〜87年','いま':'2016〜25年'}[v.y],KV={'1974〜78':'14.2','いま':'16.2'}[v.y];var SM=matchMedia('(max-width:767px)').matches,KS={'1974〜78':'1978〜87年','いま':'2016〜25年'}[v.y];$('clim').textContent=SM?(K?'平均気温 '+KV+'℃（さいたま '+KS+'）':'この年代の気温の観測なし'):(K?'さいたま（アメダス）'+K+'の平均気温 '+KV+'℃':'この年代のさいたまの観測はありません（1976年から）');   /* 12-07 スマホで左上が 4 行に重なった → 一行に */
+ var K={'1974〜78':'観測が始まった直後の1978〜87年','いま':'2016〜25年'}[v.y],KV={'1974〜78':'14.2','いま':'16.2'}[v.y];var SM=matchMedia('(max-width:767px)').matches,KS={'1974〜78':'1978〜87年','いま':'2016〜25年'}[v.y];$('clim').textContent=K?'平均気温 '+KV+'℃（さいたま '+KS+'）':'平均気温 ─（さいたまの観測は1976年から）';   /* 12-07 深夜 採点「気温の書き方の不ぞろい」→ PC とスマホで同じ一つの形に */   /* 12-07 スマホで左上が 4 行に重なった → 一行に */
  [].forEach.call($('scale').children,function(b,j){b.setAttribute('aria-current',j===i)});var bb=$('bar').children;bb[0].disabled=i===0;bb[bb.length-1].disabled=i===3;
  if(i>0)fill(i-1);if(i<3)fill(i+1); /* となりの層を先に読む */
 }

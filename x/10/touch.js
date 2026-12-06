@@ -153,22 +153,22 @@ export function start(canvas, ui) {
   // 石（右手前、草地へ向かう縁）
   { const g = baseGeometry("stone"); g.scale(1.5, 1.5, 1.5);
     /* 12-07 夜 採点「手前の石が近くで単調」→ 面をゆがめ（角の張り・へこみ）、色をまだらに（灰の地・明るい地衣・上の面に薄い苔） */
-    { const pa = g.attributes.position, cs = []; for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i), n1 = Math.sin(x * 4.1 + z * 2.3) * Math.sin(y * 3.7 - x * 1.9), n2 = Math.sin(x * 11.3 - y * 7.1 + z * 9.7), k = 1 + .13 * n1 + .04 * n2 + .09 * Math.max(0, Math.sin(x * 2.2 - z * 3.1)) - .08 * Math.max(0, Math.sin(x * 5.1 + z * 4.4) - .6) * 3;
+    { const pa = g.attributes.position, cs = []; for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i), n1 = Math.sin(x * 4.1 + z * 2.3) * Math.sin(y * 3.7 - x * 1.9), n2 = Math.sin(x * 11.3 - y * 7.1 + z * 9.7), k = 1 + .17 * n1 + .06 * n2 + .12 * Math.max(0, Math.sin(x * 2.2 - z * 3.1)) - .1 * Math.max(0, Math.sin(x * 3.6 - z * 1.3 + y * 2.4) - .4) * 2 - .08 * Math.max(0, Math.sin(x * 5.1 + z * 4.4) - .6) * 3;
         pa.setXYZ(i, x * k, y * (1 + .05 * n1), z * k); const lich = Math.max(0, Math.sin(x * 6.7 + 1.1) * Math.sin(z * 5.9 - .4) - .35) * 1.4, top = Math.max(0, y) / .5, mo = Math.min(1, top * .9) * Math.max(0, .5 + .5 * Math.sin(x * 3.3 - z * 4.7)), v = .78 + .16 * n1 + .08 * n2;
         cs.push(v + lich * .35 - mo * .25, v + lich * .33 - mo * .05, v + lich * .28 - mo * .32); }
       g.setAttribute("color", new THREE.Float32BufferAttribute(cs, 3)); g.computeVertexNormals(); }
     g.computeBoundingBox(); const P = at(2.9, 1.5); const rep = [30, 15];
-    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xc8d8f0, vertexColors: true, map: photoTex("rock_surface.webp", 8, 4), normalMap: tx("rock_surface_n.webp", 8, 4, false), normalScale: new THREE.Vector2(1.6, 1.6), roughness: .93, envMapIntensity: .35 })); m.position.set(P.x, -.06, P.z); m.rotation.y = .7; m.userData.rep = rep;
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xc8d8f0, vertexColors: true, map: photoTex("rock_surface.webp", 8, 4), normalMap: tx("rock_surface_n.webp", 8, 4, false), normalScale: new THREE.Vector2(2.2, 2.2), roughness: .95, envMapIntensity: .3 })); m.position.set(P.x, -.17, P.z);   /* 12-07 深夜 採点「石が模型っぽい」→ 割れ目を足し、土に深く沈める */ m.rotation.y = .7; m.userData.rep = rep;
     m.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(m), toE = eye.clone().setY(0).sub(P).normalize();
     add("stone", m, new THREE.Vector3(P.x, b.max.y * .82, P.z).addScaledVector(toE, .3), toE.clone().multiplyScalar(.6).add(new THREE.Vector3(0, .8, 0))); }
   // 苔むした倒木（まん中の奥）
   { const L = 2.6, r = .24, g = new THREE.CylinderGeometry(r * .85, r, L, mobile ? 40 : 64, mobile ? 30 : 48, false); g.rotateZ(Math.PI / 2);
     const pa = g.attributes.position; for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i); const k = 1 + .06 * Math.sin(x * 3.1 + Math.atan2(z, y) * 3) + (y > 0 ? .05 : 0); pa.setXYZ(i, x, y * k + .09 * (1 - (2 * x / L) ** 2) - .05, z * k + .07 * Math.sin(x * 1.7)); }   /* 12-07 夜 倒木をたわませ・ゆがませる */
     /* 12-07 夜 採点「緑の板に見える」→ 苔は上の面にまだらに・下と切り口は樹皮の茶 */
-    { const cs = []; for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i), up = (y / Math.hypot(y, z) + 1) / 2, patch = .5 + .5 * Math.sin(x * 4.3 + z * 9) * Math.sin(x * 2.1 - 1.3), m = Math.min(1, Math.max(0, (up - .45) * 2.6) * (.55 + .6 * patch)), end = Math.abs(x) > L / 2 - .02 ? 1 : 0, mm = m * (1 - end);
+    { const cs = []; for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i), up = (y / Math.hypot(y, z) + 1) / 2, patch = .5 + .5 * Math.sin(x * 4.3 + z * 9) * Math.sin(x * 2.1 - 1.3), m = Math.min(1, Math.max(0, (up - .58) * 2.4) * Math.max(0, .1 + .9 * patch + .25 * Math.sin(x * 13.7 + z * 21))), end = Math.abs(x) > L / 2 - .02 ? 1 : 0, mm = m * (1 - end);
         cs.push(.62 + .38 * mm, .46 + .54 * mm, .34 + .66 * mm); } g.setAttribute("color", new THREE.Float32BufferAttribute(cs, 3)); }
     g.computeVertexNormals(); const rep = [Math.round(2 * Math.PI * r / .3), Math.round(L / .3)]; const P = at(4.6, .1);
-    const m = new THREE.Mesh(g, mat(THINGS[2], rep[0], rep[1], { vertexColors: true })); m.position.set(P.x, r * .82, P.z); m.rotation.y = yaw + .35; m.userData.rep = rep;
+    const m = new THREE.Mesh(g, mat(THINGS[2], rep[0], rep[1], { vertexColors: true })); m.position.set(P.x, r * .66, P.z); m.rotation.y = yaw + .35; m.userData.rep = rep;
     add("moss", m, new THREE.Vector3(P.x, r * 1.75, P.z), new THREE.Vector3(0, 1, 0).addScaledVector(eye.clone().setY(0).sub(P).normalize(), .7)); }
   // 土と落ち葉（足もとの円い所。縁は地面へなじませる）
   const patch = (id, f, r, rad) => { const P = at(f, r), rep = [Math.round(rad * 4) + .5, Math.round(rad * 4) + .5]   /* まん中（寄る所）に模様の継ぎ目が来ないよう半端に */, g = new THREE.CircleGeometry(rad, 64); g.rotateX(-Math.PI / 2);
@@ -269,7 +269,7 @@ export function start(canvas, ui) {
         m *= .7 + uWet * 1.6 * pow(.5 + .5 * sin(uT * 1.7 + hs(id) * 40.), 6.);
         float tr = texture2D(trace, vUv).r, edge = 1. - smoothstep(.3, .5, length(vUv - .5));
         vec3 col = mix(vec3(.56, .86, .96), vec3(1., .75, .46), uWarm);
-        gl_FragColor = vec4(col + tr * .45, clamp(uA * edge * (line * .42 + m * .4 + tr * .8), 0., 1.));
+        gl_FragColor = vec4(col + tr * .45, clamp(uA * edge * (line * .2 + m * .32 + tr * .8), 0., 1.));
       }` }));
   layer.visible = false; layer.renderOrder = 11; S.add(layer); const LH = new Map(); let layTo = null;
   function showLayer(th) { const t = th.h || th.tex, tj = th.id === "tenji"; if (tj) LU.uUv.value.set(2, 3, 0, 0); else LU.uUv.value.set(1, 1, 0, 0); if (!t || (th.direct && !tj)) { layer.visible = false; return; } if (!LH.has(t)) LH.set(t, tx(`${t}_h.webp`, 1, 1, false)); LU.hMap.value = LH.get(t);
@@ -326,20 +326,25 @@ export function start(canvas, ui) {
   setTimeout(async () => { try { await built;
     const [buf, { GLTFLoader }, { MeshoptDecoder }, V, { AoiMotion }] = await Promise.all([AOI_BUF(), import("three/addons/loaders/GLTFLoader.js"), import("three/addons/libs/meshopt_decoder.module.js"), import("@pixiv/three-vrm"), import("./kit/aoi_motion.js")]);
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder); loader.register(p => new V.VRMLoaderPlugin(p));
-    const g = await loader.parseAsync(buf, ""), v = g.userData.vrm;
+    const breathe = () => new Promise(ok => requestAnimationFrame(() => setTimeout(ok, 0)));   /* 12-07 深夜 碧を組む重い処理を、こまの合間に分けて行う（止まりを短く） */
+    const g = await loader.parseAsync(buf, ""), v = g.userData.vrm; await breathe();
     V.VRMUtils.removeUnnecessaryVertices(g.scene); (V.VRMUtils.combineSkeletons ?? V.VRMUtils.removeUnnecessaryJoints)?.(g.scene); V.VRMUtils.rotateVRM0(v);
     v.scene.traverse(o => { o.frustumCulled = false; if (o.isMesh) o.castShadow = true; });
     aoi = new THREE.Group(); aoi.add(v.scene);
+    await breathe();
     v.humanoid.resetNormalizedPose(); v.update(0); v.scene.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(v.scene), h = box.max.y - box.min.y, sc = h > .5 ? AOI_H / h : 1; v.scene.scale.setScalar(sc); v.scene.position.y = -box.min.y * sc;
     aoi.traverse(o => { if (o.isMesh) { o.material = [].concat(o.material).map(m => { const n = new THREE.MeshStandardMaterial({ map: m.map || null, color: m.color?.clone() || new THREE.Color(0xffffff), side: m.side, transparent: m.transparent, alphaTest: m.alphaTest || 0, roughness: .85 }); n.name = m.name;
       if (/SKIN/i.test(m.name)) { n.emissiveMap = m.map; n.emissive = new THREE.Color(.22, .18, .17); n.roughness = .7; } else if (/EYE|FACE/i.test(m.name)) { n.emissiveMap = m.map; n.emissive = new THREE.Color(.4, .4, .4); } else if (/HAIR/i.test(m.name)) n.roughness = .62; return n; }); if (o.material.length === 1) o.material = o.material[0]; } });
+    await breathe();
     // 立つ所：石のさらに右、草地の縁（スマホは画面のまん中寄り・字幕にかからない奥）
     const nar = innerWidth / innerHeight < .8, P = at(nar ? 6.2 : 4.4, nar ? .9 : 2.6);
     aoi.position.copy(P);
     AM = new AoiMotion(v, { root: aoi, reducedMotion: RM, wind: .3, startCalm: 2.2, posture: "natural", uprightWeight: .25, faceLight: .6 });
     AM.place(P.x, P.z, Math.atan2(eye.x - P.x, eye.z - P.z));
+    { const texs = new Set(); aoi.traverse(o => { if (o.isMesh) [].concat(o.material).forEach(m => { for (const k of ["map", "emissiveMap", "normalMap"]) if (m[k]) texs.add(m[k]); }); }); for (const t of texs) { R.initTexture?.(t); await breathe(); } }   /* 12-07 深夜 絵の読み込みも一枚ずつ先に */
     try { await R.compileAsync(aoi, cam, S); } catch { }
+    await breathe();
     (place === "city" ? city : forest).add(aoi); standAoi(); window.__aoi = { v, aoi, AM }; window.__touchAoiAt = performance.now();
   } catch (e) { console.warn("碧の姿を読み込めませんでした", e?.message ?? e); } }, 0);
 
@@ -452,7 +457,8 @@ export function start(canvas, ui) {
       if (!m.userData.glow) { m.userData.glow = 1; if (m.map && !m.emissiveMap) { m.emissiveMap = m.map; m.needsUpdate = true; } }
       const w = RM ? .55 : .5 + .5 * Math.sin(t * .85 - i * 1.9), k = glowK * (.04 + .16 * w * w); m.emissive.setRGB(k, k * .93, k * .8); }
     R.render(S, cam); });
-  { const idle = window.requestIdleCallback || (f => setTimeout(f, 200)); setTimeout(() => idle(() => { if (mode === "walk" && !down) prepCity().catch(() => { }); }, { timeout: 2000 }), mobile ? 3500 : 2500); }
+  /* 12-07 深夜 採点「起動から 4〜5 秒で約 1 秒の止まりが 2 回」＝裏で都市を組む重さだった → 裏では組まず、場所の札に指が近づいたとき（hover・押し始め・focus）に組み始める */
+  { const nav = document.getElementById("place"); if (nav) { const go = () => { prepCity().catch(() => { }); }; for (const ev of ["pointerenter", "pointerdown", "focusin", "touchstart"]) nav.addEventListener(ev, go, { once: true, passive: true }); } }
   window.__touch = { T, cam, approach: goTo, layer, LU, leave, setPlace, get mode() { return mode; }, vibe, model, snd };
   return {
     R, S, cam, approach: goTo, leave, setPlace, get place() { return place; }, things: () => Object.keys(T),

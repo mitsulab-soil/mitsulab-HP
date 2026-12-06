@@ -333,7 +333,7 @@ function plateauFacadeMat() {   // 案 1（10-27）：PLATEAU の形に、CC0 �
         vec3 plaster = mix(texture2D(tP, fu / 7.).rgb, texture2D(tP, vec2(fu.y, -fu.x) / 10.3 + r * 7.).rgb, bk) * tint * (.88 + .2 * texture2D(tP, fu / 57. + r2).r);
         vec3 stone = mix(texture2D(tG, fu / 3.).rgb, texture2D(tG, vec2(-fu.y, fu.x) / 4.7 + r2 * 5.).rgb, bk) * (.9 + .16 * texture2D(tP, fu / 47. + r).r) * mix(vec3(.85, .8, .74), vec3(.6, .6, .62), r2);
         vec3 metal = vec3(.62, .64, .66) * (.85 + .15 * texture2D(tP, fu / 2.).r) * (1. - .25 * max(step(.97, fract(fu.x / 1.5)), step(.96, fract(fu.y / 1.2))));
-        vec3 glass = mix(vec3(.12, .16, .2), vec3(.5, .6, .7), smoothstep(.0, 1., c.y) * .5) * (.85 + .3 * fract(sin(dot(floor(fu / vec2(bw, fh)), vec2(12.9, 78.2))) * 43758.5));
+        vec3 glass = mix(vec3(.12, .16, .2), vec3(.5, .6, .7), smoothstep(.0, 1., c.y) * .5) * (.95 + .08 * fract(sin(dot(floor(fu / vec2(bw, fh)), vec2(12.9, 78.2))) * 43758.5));
         vec2 aw = fwidth(c) * 1.2 + 1e-4; float wx = mix(.12, .28, r3), wy0 = mix(.3, .44, r4), wy1 = mix(.8, .9, r2); float win = smoothstep(wx - aw.x, wx + aw.x, c.x) * (1. - smoothstep(1. - wx - aw.x, 1. - wx + aw.x, c.x)) * smoothstep(wy0 - aw.y, wy0 + aw.y, c.y) * (1. - smoothstep(wy1 - aw.y, wy1 + aw.y, c.y)); win *= 1. - smoothstep(.25, .6, max(aw.x, aw.y));
         { vec2 wid = floor(fu / vec2(bw, fh)); float kc = 3. + floor(r3 * 4.), kf = 5. + floor(r4 * 5.); float pillar = step(kc - .5, mod(wid.x + floor(r * 9.), kc)) * step(.35, r2), mech = step(kf - .5, mod(wid.y + floor(r2 * 7.), kf)) * step(.3, r);   /* 12-07 夜 採点「窓が同じ模様の繰り返し」：棟ごとに数列おきの柱・数階おきの設備階（ガラリ）で格子のリズムを崩す（模式） */
           win *= 1. - pillar; win = mix(win, .55 * step(.5, fract(c.y * 9.)) * step(.08, c.x) * step(c.x, .92) * step(.2, c.y) * step(c.y, .9), mech * (1. - pillar));
@@ -450,7 +450,7 @@ function buildFacades() {   // 駅前の建物：外壁＝Poly Haven「White Pla
       vec3 tw = mix(texture2D(tW, fu / 9.).rgb, texture2D(tW, mat2(.8, -.6, .6, .8) * fu / 23.7 + bid).rgb, .5); float b2 = fract(bid * 23.17); vec3 pal = b2 < .3 ? vec3(.84, .82, .78) : b2 < .5 ? vec3(.58, .6, .62) : b2 < .65 ? vec3(.66, .58, .5) : b2 < .8 ? vec3(.74, .73, .7) : vec3(.42, .43, .45); vec3 wall = mix(tw, vec3(dot(tw, vec3(.333))), .4) * pal * mix(.92, 1.08, fract(bid * 3.3)) * 1.05;   /* 12-01 採点 P2「ビルの面がくり返しの貼り付け」：質感を二つの向きと大きさで重ね、棟ごとの外壁の色を 5 系統に（模式） */
       vec2 c = vec2(fract(fu.x / bw), fract(fu.y / fh)); float wx = mix(.12 + .08 * fract(bid * 5.1), .02, rib); float win = step(wx, c.x) * step(c.x, 1. - wx) * step(mix(.3, .42, rib), c.y) * step(c.y, .86) * step(.5, fl);
       float band = (1. - step(.9, fu.y)) * 0. + step(fl, .5) * .0;
-      vec3 glass = mix(vec3(.08, .1, .12), vec3(.42, .52, .6), smoothstep(.3, .86, c.y) * .55) * (.8 + .2 * fract(sin(dot(floor(fu / vec2(bw, fh)), vec2(12.9, 78.2))) * 43758.5));
+      vec3 glass = mix(vec3(.08, .1, .12), vec3(.42, .52, .6), smoothstep(.3, .86, c.y) * .55) * (.94 + .07 * fract(sin(dot(floor(fu / vec2(bw, fh)), vec2(12.9, 78.2))) * 43758.5));
       vec3 shop = vec3(.16, .17, .17) + vec3(.5, .46, .38) * step(.25, c.y) * step(c.y, .85) * step(.1, c.x) * step(c.x, .9) * .45;
       float curtain = step(.62, bid); float mull = max(step(.94, c.x), step(.95, c.y)); vec3 cw = mix(glass * 1.1, vec3(.3, .32, .33), mull);
       diffuseColor.rgb = fl < .5 ? shop : mix(mix(wall, glass, win), cw, curtain); float isWin = fl < .5 ? .6 : max(win, curtain * (1. - mull));
@@ -2092,7 +2092,7 @@ function meijiTalk() {   /* 11-12：昔の川が浮かんだとき、字幕で�
     const watch = () => { if (fin) return; if (voiceQ === me) { k0 = me.i; setTimeout(watch, 500); return; } L.splice(0, k0 + (k0 < L.length ? 0 : 0)); SR.splice(0, k0); if (L.length) setTimeout(go, 1500); }; setTimeout(watch, 500); }; go(); }   /* 割りこまれたら、残りの行をあとで続ける */
 function frame0() {
   const dt = Math.min(.05, clock.getDelta());
-  QW.meiji?.update(dt); if (QW.meiji) RIVU.bk.value = QW.meiji.mesh.material.uniforms.bk.value;
+  QW.nigiwai?.update(dt, QW.mode !== "sky");  QW.meiji?.update(dt); if (QW.meiji) RIVU.bk.value = QW.meiji.mesh.material.uniforms.bk.value;
   if (QW.bldLines) QW.bldLines.visible = QW.mode !== "walk";   // 11-02 採点 P1：歩くときは建物の輪郭の線（地面を横切る細い線に見える）を出さない
   if ((QW.mode === "descend" || QW.mode === "walk") && !QW._pre) { QW._pre = 1; setTimeout(preShaders, 300); }   // 降りる動きのあいだに組む（歩きだしてからは組まない）   // 11-02：歩きはじめに影絵を前もって組み立てる（歩く途中の 100〜300 ms の 1 コマをなくす）
   if (QW.ready) (QW.fliers ||= makeFliers(world, camera, { mobile: MOBILE, groundY, onTouch: touchBird, natural: true })).update(dt, QW.mode === "walk");   // 11-03：鳥は操作できるようになってから
@@ -2154,6 +2154,7 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) { ren
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
     document.body.classList.add("ready"); QW.ready = true; QW.tReady = performance.now() - T0; window.MLLoader?.done();   /* 11-05 起動：読み込み画面は ready のその場で閉じる（index.html の 60 ms ごとの見回りを待つと、あとの組み立てに先を越されて 1 秒あまり遅れていた） */ setTimeout(() => import("../kit/startbirds.js?v=3").then(m => m.startBirds({ THREE, scene, camera, renderer })).catch(() => { }), 500);   // 2026-11-03 起動の鳥（sight と同じ考え方）
     setTimeout(() => QW.late?.(), 30);
+    setTimeout(() => import("./nigiwai.js?v=1").then(m => { QW.nigiwai = m.buildNigiwai({ world, camera, groundAt: QW.groundAt, inBld, mobile: MOBILE }); }).catch(e => console.warn("nigiwai", e)), 3200);   /* 12-07 深夜 駅前を歩く人（CC0） */
     setTimeout(() => import("./meiji.js?v=9").then(m => { QW.meiji = m.buildMeiji(THREE, { terrain: QW.terrain, world, camera, mode: () => QW.mode, mobile: MOBILE, onFirst: meijiTalk, aoi: () => AOI.root }); }).catch(e => console.warn("meiji", e)), 2200);   /* 11-12 渋谷川の昔の姿（明治の地図の川と低い湿った土地）を足もとに重ねる */
     (async () => { await new Promise(r => setTimeout(r, 60)); for (const L of STAGE) { try { await renderer.compileAsync(L[0][0], camera, scene); } catch { } for (const [c, m] of L) c.layers.mask = m; await new Promise(r => requestAnimationFrame(r)); } QW.tm.staged = performance.now() - T0; })();
     setTimeout(() => { buildBuildings().catch(e => console.warn("bld", e)); buildKura(); }, 60);   // エリアの輪郭（zones.json・1 KB）は buildBuildings の中で一緒に読む
