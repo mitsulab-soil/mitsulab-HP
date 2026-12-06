@@ -37,6 +37,11 @@ button.p:disabled{opacity:.35}button.p[aria-pressed=true]{border:2px solid var(-
 #cred.on{display:block}#cred .in{width:min(720px,100%);margin:0 auto}#cred h2{font-size:19px;margin:0 0 8px}#cred h3{font-size:15px;color:var(--ac);margin:20px 0 4px}#cred ol{font-size:13px;padding-left:1.3em}#cred a{color:var(--ac)}
 #x{position:fixed;right:16px;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:2147483003;display:none}#cred.on~#x{display:block}
 @media (max-width:767px){header h1{font-size:17px}#eq{left:max(16px,env(safe-area-inset-left));right:auto;text-align:left;top:calc(env(safe-area-inset-top,0px) + 100px);font-size:12px;max-width:calc(100vw - 96px)}#eq .f{font-size:14.5px}#yr{top:40%}#sub{font-size:14px}button.p{padding:0 10px;font-size:13.5px}#bar{gap:4px}}
+/* 12-07 夜 採点：左上の字が写真に直接のって読みにくい（箱は使わず影を濃く）・式が最初に目に入る（年代を動かしてから出す）・押せない「次の年代」は消す */
+header h1,header small,#info,#eq,#yr,#yr+*,#sub{text-shadow:0 0 2px #000,0 1px 3px #000,0 0 8px rgba(0,0,0,.95),0 0 22px rgba(0,0,0,.85)!important}
+header small,#info{font-weight:600}@media(min-width:768px){header small{font-size:14px}#info{font-size:14px}}
+#eq{opacity:0;transition:opacity .8s}body.used #eq{opacity:1}
+button.p:disabled{visibility:hidden}
 </style>
 </head>
 <body>
@@ -73,7 +78,7 @@ function fill(i){
  lays.forEach(function(q){if(q)q.el.style.transform='translate('+base.x+'px,'+base.y+'px)'});
  var pin=$('pin'),py=base.y+wy(35.9161,Z);pin.style.left=(base.x+wx(139.6297,Z))+'px';pin.style.top=py+'px';pin.style.opacity=py<150?0:1;var p2=$('pin2'),qy=base.y+wy(35.9105,Z),qx=base.x+wx(139.6309,Z);p2.style.left=qx+'px';p2.style.top=qy+'px';p2.style.opacity=(qy<150||qy>innerHeight-170||qx<130)?0:1;
 }
-function show(i){cur=i;fill(i);lays.forEach(function(q,j){if(q){q.el.style.opacity=j===i?1:0;q.el.style.zIndex=j===i?2:1}});
+var shown0=0;function show(i){if(shown0++)document.body.classList.add('used');cur=i;fill(i);lays.forEach(function(q,j){if(q){q.el.style.opacity=j===i?1:0;q.el.style.zIndex=j===i?2:1}});
  var v=L[i];$('yr').innerHTML='';$('yr').appendChild(document.createTextNode(v.y));var s=document.createElement('small');s.textContent=v.nm;$('yr').appendChild(s);
  $('eE').textContent='氷川参道を上から・'+v.y+(v.y==='いま'?'':'年');
  $('sub').textContent=v.t;
