@@ -51,7 +51,7 @@ const M = {
   const room = new THREE.Mesh(new THREE.BoxGeometry(20, 8, 20), new THREE.MeshBasicMaterial({ color: 0x3a3936, side: THREE.BackSide })); es.add(room);
   for (const [x, y, z, sx, sy, sz, c] of [[0, 3.9, 0, 10, .1, 2, 0xffffff], [-9.8, 2, 0, .1, 3, 8, 0xdfe9f2], [0, -3.9, 0, 18, .1, 18, 0x6b4f3a]]) { const m = new THREE.Mesh(bx, new THREE.MeshBasicMaterial({ color: c })); m.position.set(x, y, z); m.scale.set(sx, sy, sz); es.add(m); }
   scene.environment = pm.fromScene(es, .04).texture; scene.environmentIntensity = .55; pm.dispose(); }
-scene.add(new THREE.HemisphereLight(0xd8dde2, 0x3a2a20, .3)); scene.environmentIntensity = .3;
+scene.add(new THREE.HemisphereLight(0xd8dde2, 0x3a2a20, .55)); scene.environmentIntensity = .45;   /* 12-07 夜 採点「奥が暗い」 */
 const sun = new THREE.DirectionalLight(0xffe6c4, 2.6); sun.position.set(-12, 8, 3); renderer.toneMappingExposure = 1;   /* 12-07 採点「部屋が暗い」 */ sun.target.position.set(0, 0, 0);
 sun.castShadow = !MOBILE; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 8, bottom: -8, near: 1, far: 30 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03;
 scene.add(sun, sun.target);
@@ -162,7 +162,7 @@ setTimeout(() => { const L = new THREE.TextureLoader(), T = (f, srgb) => { const
   M.floor.map = T("floor_diff", 1); M.floor.normalMap = T("floor_nor"); M.floor.normalScale.set(.8, -.8); M.floor.roughnessMap = T("floor_rough"); M.floor.color.set(0xc9b8a6); M.floor.roughness = 1; M.floor.needsUpdate = true;
   /* レンガ（Poly Haven Red Brick 03・CC0）。壁 1 面 約 19 m を 1 枚 約 2.4 m で繰り返す */
   const bw = (f, srgb) => { const t = T(f, srgb); t.repeat.set(8, 2.4); return t; };
-  M.wall.map = bw("brick_diff", 1); M.wall.normalMap = bw("brick_nor"); M.wall.roughnessMap = bw("brick_rough"); M.wall.color.set(0x8a7a72); M.wall.roughness = 1; M.wall.needsUpdate = true; }, 400);
+  M.wall.map = bw("brick_diff", 1); M.wall.normalMap = bw("brick_nor"); M.wall.roughnessMap = bw("brick_rough"); M.wall.color.set(0xa8978a); M.wall.roughness = 1; M.wall.needsUpdate = true; }, 400);
 /* ---------- 札（板を置かず、影をつけた明朝の文字だけ・2026-12-01） ---------- */
 function label(text, sub, w = 1.3) {
   if (innerWidth < 600) w *= .74;   /* 12-07 採点「札の小さい字が読めない」 */   /* 2026-11-27 375px の入口で手前の机の札が画の右に切れた */
@@ -245,13 +245,13 @@ const tick = [];   // 毎こま (t, dt)
   for (let m = 0; m <= 4; m++) { const k = add(new THREE.Mesh(new THREE.BoxGeometry(.5, .002, .01), new THREE.MeshBasicMaterial({ color: 0xeee6d2 })), 0, .905, 2.1 - m, g); k.rotation.y = 0; const n = label(m + " m", "", .32); n.position.set(.36, .92, 2.1 - m); n.rotation.x = -Math.PI / 2; n.rotation.z = Math.PI / 2; g.add(n); }
   const ringMat = new THREE.MeshBasicMaterial({ color: 0x9fe6ee, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false });
   const echoMat = ringMat.clone(); echoMat.color.set(0xffd9a0);
-  const ring = add(new THREE.Mesh(new THREE.RingGeometry(.96, 1, 48, 1, -.7, 1.4), ringMat), 0, .98, 2.1, g); ring.rotation.x = -Math.PI / 2; ring.rotation.z = -Math.PI / 2;
-  const echo = add(new THREE.Mesh(new THREE.RingGeometry(.96, 1, 48, 1, -.7, 1.4), echoMat), 0, .98, 0, g); echo.rotation.x = -Math.PI / 2; echo.rotation.z = Math.PI / 2;
+  const ring = add(new THREE.Mesh(new THREE.RingGeometry(.86, 1, 48, 1, -.7, 1.4), ringMat), 0, .98, 2.1, g); ring.rotation.x = -Math.PI / 2; ring.rotation.z = -Math.PI / 2;
+  const echo = add(new THREE.Mesh(new THREE.RingGeometry(.86, 1, 48, 1, -.7, 1.4), echoMat), 0, .98, 0, g); echo.rotation.x = -Math.PI / 2; echo.rotation.z = Math.PI / 2;
   const lb = add(label("反響の机", "コウモリの耳"), 0, 1.78, 0, g); lb.rotation.y = 0;
-  const DIST = [.5, 1, 2, 4], C = 343, SLOW = 200; let k = -1, run = null;
+  const DIST = [.5, 1, 2, 4], C = 343, SLOW = 200; let k = -1, run = null, tgtZ = 1.1; const tMat = target.material;
   let actx = null; const click = (when, gain) => { try { actx ??= new AudioContext(); const t0 = actx.currentTime + when, b = actx.createBuffer(1, 600, actx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.sin(i / actx.sampleRate * 2 * Math.PI * 3200) * Math.exp(-i / 90); const s = actx.createBufferSource(), v = actx.createGain(); v.gain.value = gain; s.buffer = b; s.connect(v).connect(actx.destination); s.start(t0); } catch { } };
-  ST.push({ id: "bat", ask: "広い部屋や橋の下で、一度手をたたいてみる。返ってくる音までの間に、距離が隠れている。", name: "反響", sub: "コウモリの耳", c: [6.5, -1.2], view: [2.4, .9], mview: [5.4, 2.9], look: [6.5, .95, -1.2], lbl: lb,
-    go() { k = (k + 1) % DIST.length; const d = DIST[k]; target.position.z = 2.1 - d; const ms = 2 * d / C * 1000; run = { t0: performance.now(), d, dur: ms * SLOW / 1000 };
+  ST.push({ id: "bat", ask: "広い部屋や橋の下で、一度手をたたいてみる。返ってくる音までの間に、距離が隠れている。", name: "反響", sub: "コウモリの耳", c: [6.5, -1.2], view: [4.0, .9],   /* 12-07 夜 引きすぎ → 近く */ mview: [5.4, 2.9], look: [6.5, .95, -1.2], lbl: lb,
+    go() { k = (k + 1) % DIST.length; const d = DIST[k]; tgtZ = 2.1 - d;   /* 12-07 夜 板は滑って動く */ const ms = 2 * d / C * 1000; run = { t0: performance.now(), d, dur: ms * SLOW / 1000 };
       click(0, .5); click(ms * SLOW / 1000, .25);
       return `板まで ${d} m。鳴いてから跳ね返りが戻るまで ${ms.toFixed(1)} ミリ秒（2 × ${d} m ÷ 343 m/s）。ここでは 200 倍ゆっくり見せている。`; },
     off() { run = null; ringMat.opacity = echoMat.opacity = 0; },
@@ -259,10 +259,11 @@ const tick = [];   // 毎こま (t, dt)
     src: [["Griffin & Galambos 1941", "The sensory basis of obstacle avoidance by flying bats. J. Exp. Zool. 86:481–506", "https://doi.org/10.1002/jez.1400860310"],
       ["Griffin 1958", "Listening in the Dark. Yale University Press（反響定位の総説）", ""]],
     note: "実際のコウモリの声は人に聴こえない高さ（超音波）で、高さは種で大きく違う。ここで鳴る音は、聴こえる高さに移し、時間を 200 倍に延ばした模式。音速は 20℃ の空気で約 343 m/s。" });
+  tick.push((t, dt) => { target.position.z += (tgtZ - target.position.z) * Math.min(1, dt * 5); }, () => { tMat.emissive?.set(0xffc070); tMat.emissiveIntensity = Math.max(0, (tMat.emissiveIntensity || 0) - .03); });
   tick.push(() => { if (!run) return; const u = (performance.now() - run.t0) / 1000 / run.dur; if (u > 1.15) { ringMat.opacity = echoMat.opacity = 0; run = null; return; }
     const half = Math.min(1, u * 2), back = Math.max(0, u * 2 - 1);
     ring.scale.setScalar(.02 + half * run.d); ringMat.opacity = u < .5 ? .9 * (1 - half * .6) : 0;
-    echo.position.z = 2.1 - run.d; echo.scale.setScalar(.02 + Math.min(1, back) * run.d); echoMat.opacity = u >= .5 && u <= 1 ? .85 * (1 - back * .5) : 0; });
+    echo.position.z = 2.1 - run.d; echo.scale.setScalar(.02 + Math.min(1, back) * run.d); echoMat.opacity = u >= .5 && u <= 1 ? .85 * (1 - back * .5) : 0; if (u >= .5 && !run.hit) { run.hit = 1; tMat.emissiveIntensity = .9; } });   /* 12-07 夜 跳ね返る瞬間に板が光る */
 }
 
 // 3. 花の電場の机：マルハナバチは花の電場のちがいを見分け、学ぶ（Clarke ほか 2013）
@@ -493,14 +494,14 @@ const sub = $("#sub"); let subT = 0;
 function say(t, ms = 6500) { if (!t) return; sub.textContent = t; sub.classList.remove("gone"); clearTimeout(subT); subT = setTimeout(() => sub.classList.add("gone"), ms); }
 
 /* ---------- 歩く（机を選ぶと、その前へ） ---------- */
-const view = { pos: new THREE.Vector3(8.1, 3.3, 5.5), yaw: 0, pitch: 0 }; { const p0 = MOBILE ? new THREE.Vector3(8.2, 3.4, 5.6) : view.pos, aim = MOBILE ? new THREE.Vector3(-.9, 0, 1.4) : new THREE.Vector3(-1.2, .7, -2.6); view.pos.copy(p0); const d = aim.clone().sub(p0); view.yaw = Math.atan2(-d.x, -d.z); view.pitch = Math.atan2(d.y, Math.hypot(d.x, d.z)); }
+const view = { pos: new THREE.Vector3(8.1, 3.3, 5.5), yaw: 0, pitch: 0 }; { const p0 = MOBILE ? new THREE.Vector3(8.2, 3.4, 5.6) : view.pos, aim = MOBILE ? new THREE.Vector3(-.9, 0, 1.4) : new THREE.Vector3(-2.6, 1.7, -2.6);   /* 12-07 夜 字幕が手前の皿に重なった → 視線を少し上げる */ view.pos.copy(p0); const d = aim.clone().sub(p0); view.yaw = Math.atan2(-d.x, -d.z); view.pitch = Math.atan2(d.y, Math.hypot(d.x, d.z)); }
 let fly = null, cur = -1;
 const nav = $("#st");
 nav.innerHTML = ST.map((s, i) => `<button type="button" data-i="${i}" aria-pressed="false">${s.name}</button>`).join("");
 nav.onclick = e => { const b = e.target.closest("button"); if (b) goTo(+b.dataset.i); };
 /* 12-07 採点：最初に並ぶボタンが多い → 最初は「試す」と ≡ だけ。机へ行くたびに、行った机と次の机の名が増え、三つ回ると全部の机が並ぶ（机は押しても行ける） */
 const seen = new Set();
-function reveal() { const n = ST.length, show = new Set(seen); if (cur >= 0) show.add((cur + 1) % n); if (seen.size >= (MOBILE ? 1 : 3)) for (let i = 0; i < n; i++) show.add(i);
+function reveal() { const n = ST.length, show = new Set(seen); if (cur >= 0) show.add((cur + 1) % n); if (!MOBILE || seen.size >= 1)   /* 12-07 夜 PC は最初から机の名を並べる（幅に余裕がある） */ for (let i = 0; i < n; i++) show.add(i);
   nav.querySelectorAll("button").forEach((b, j) => { if (show.has(j)) b.style.removeProperty("display"); else b.style.setProperty("display", "none", "important"); }); nav.classList.toggle("empty", !show.size); }
 reveal();
 function lookAngles(from, to) { const d = new THREE.Vector3().subVectors(to, from); return { yaw: Math.atan2(-d.x, -d.z), pitch: Math.atan2(d.y, Math.hypot(d.x, d.z)) }; }
@@ -550,7 +551,7 @@ $("#menu").onclick = () => { const on = !dr.classList.contains("on"); dr.classLi
 
 /* ---------- 碧（共通の部品。部屋が出たあとに読む） ---------- */
 let aoi = null, aoiTarget = null;
-function aoiSpot(s) { const vv = MOBILE && s.mview ? s.mview : s.view, v = new THREE.Vector3(vv[0], 0, vv[1]), c = new THREE.Vector3(s.c[0], 0, s.c[1]), d = c.clone().sub(v).normalize(), side = new THREE.Vector3(-d.z, 0, d.x); return v.clone().addScaledVector(d, MOBILE ? 1.3 : 2.0).addScaledVector(side, MOBILE ? 1.45 : 1.0); }   /* 2026-11-30 PC で右端の碧が半分切れた → 内へ寄せる */
+function aoiSpot(s) { const vv = MOBILE && s.mview ? s.mview : s.view, v = new THREE.Vector3(vv[0], 0, vv[1]), c = new THREE.Vector3(s.c[0], 0, s.c[1]), d = c.clone().sub(v).normalize(), side = new THREE.Vector3(-d.z, 0, d.x); return v.clone().addScaledVector(d, MOBILE ? 1.3 : 2.8).addScaledVector(side, MOBILE ? 1.45 : -1.25);   /* 12-07 夜 PC で碧が右下のボタンに重なった → 左奥へ */ }   /* 2026-11-30 PC で右端の碧が半分切れた → 内へ寄せる */
 function aoiGo(s) { aoiTarget = aoiSpot(s); if (aoi && !RM) aoi.walkTo(aoiTarget); else if (aoi) aoi.place(aoiTarget.x, aoiTarget.z, 0); }
 async function loadAoi() {
   try { const K = await import("../10/kit/aoi.js?v=20261120u"); const a = await K.loadAoi("../10/aoi.vrm", { scene, height: 1.5, wind: .12, posture: "upright", quality: MOBILE ? "mid" : "low" });
@@ -573,7 +574,7 @@ function frame() {
     L.parent.getWorldQuaternion(_pq); L.quaternion.copy(_pq.invert()).multiply(camera.quaternion); L.getWorldPosition(_lp); const d = _lp.distanceTo(camera.position); _lp.project(camera);
     const lim = innerWidth < 600 ? .5 : .78;   /* 2026-11-27 375px：札が端に切れるときは、画の内側へ寄せて見せる（隠さない） */
     if (innerWidth < 600 && Math.abs(_lp.x) > lim && Math.abs(_lp.x) < 1.3 && _lp.z < 1) { const w0 = L.getWorldPosition(new THREE.Vector3()); const tgt = _lp.clone(); tgt.x = Math.sign(_lp.x) * lim; tgt.unproject(camera); L.parent.worldToLocal(tgt); L.parent.worldToLocal(w0); L.position.add(tgt.sub(w0)); _lp.x = Math.sign(_lp.x) * lim; }
-    L.visible = d < (innerWidth < 600 ? 18 : 11) && Math.abs(_lp.x) <= lim + 1e-3 && _lp.y > -.9 && _lp.y < (innerWidth < 600 ? .6 : .9) && _lp.z < 1; }   /* 2026-11-30 スマホで札が左上の名前に重なった → 上の帯には出さない */
+    L.visible = d < (innerWidth < 600 ? 18 : 17) && Math.abs(_lp.x) <= lim + 1e-3 && _lp.y > -.9 && _lp.y < (innerWidth < 600 ? .6 : .9) && _lp.z < 1; }   /* 2026-11-30 スマホで札が左上の名前に重なった → 上の帯には出さない */
   aoi?.tick(dt, camera);
   renderer.render(scene, camera);
   frames++; const now = performance.now(); if (now - fpsT > 1000) { window.__fps = Math.round(frames * 1000 / (now - fpsT)); frames = 0; fpsT = now; }
