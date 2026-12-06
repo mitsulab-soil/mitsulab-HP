@@ -401,7 +401,7 @@ const tick = [];   // 毎こま (t, dt)
     L.forEach((t, i) => x.fillText(t, w / 2, 512 + i * 50, w - 80));
     tex.needsUpdate = true; }
   draw(-1);
-  const lb = add(label("色の名の黒板", "言葉の切り分け", 1.7), 0, 2.8, .05, g);
+  const lb = add(label("色の名の黒板", "言葉の切り分け", 1.7), 0, 2.98, .05, g);
   ST.push({ id: "color", ask: "空の青と海の青。自分なら、どこで名を分けるだろう。", name: "色の名", sub: "言葉と色", c: [4.4, -5.95], view: [4.4, -2.6], mview: [4.4, .6], look: [4.4, 1.75, -5.95], lbl: lb,
     go() { mi = (mi + 1) % 2; draw(mi); return mi ? "ロシア語は、明るい青と濃い青を別の名で呼ぶ。名の境目をまたぐ二色を、話し手は速く見分けた。声に出さずに数字を覚える課題を同時にすると、この差は消えた。" : "英語は、この並びをひとつの名（blue）で呼ぶ。"; },
     off() { mi = -1; draw(-1); },
@@ -460,7 +460,7 @@ const lineBee = (() => { const g = new THREE.Group(), m = new THREE.LineBasicMat
 let beeFly = null;
 { // 2026-11-30 採点「蜂の額が押せると気づきにくい」→ 額を灯りで照らし、下に札を置く
   const P = FRAME_BEE.pic.position, sl = new THREE.SpotLight(0xffe2b8, 16, 5, .32, .5, 1.4); sl.position.set(P.x, P.y + .3, P.z + 2.4); sl.target.position.copy(P); scene.add(sl, sl.target);
-  const L = label("蜂の額", "押すと、絵の蜂が抜け出す", 1.1); L.position.set(P.x, P.y - .98, P.z + .06); L.userData.frameBee = 1; scene.add(L); }
+  const L = label("蜂の額", "押すと、絵の蜂が抜け出す", 1.55); L.position.set(P.x, P.y - 1.06, P.z + .06); L.userData.frameBee = 1; scene.add(L); }
 function frameBeeOut() {
   if (beeFly) return; const ef = ST.findIndex(s => s.id === "efield"); if (ef < 0) return;
   const p0 = FRAME_BEE.pic.getWorldPosition(new THREE.Vector3()); p0.z += .04;
