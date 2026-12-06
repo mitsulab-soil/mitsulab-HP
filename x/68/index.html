@@ -27,6 +27,7 @@ body:has(#qpMsg.on) #yr,body:has(#qpMsg.on) #sub{opacity:0}
 #sub{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 78px);width:min(680px,calc(100vw - 32px));text-align:center;text-shadow:var(--sh);font-size:15px;line-height:1.75;font-weight:600;z-index:6;text-wrap:balance}
 #bar{position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;gap:6px;z-index:7;max-width:calc(100vw - 16px);overflow-x:auto;scrollbar-width:none}
 #bar::-webkit-scrollbar{display:none}
+#wipe{position:fixed;top:0;bottom:0;width:44px;margin-left:-22px;z-index:5;cursor:ew-resize;touch-action:none;display:none}#wipe::before{content:"";position:absolute;left:21px;top:0;bottom:0;width:2px;background:rgba(246,241,228,.85);box-shadow:0 0 8px #000}#wipe b{position:absolute;top:50%;left:2px;width:40px;height:40px;margin-top:-20px;border:1px solid rgba(246,241,228,.85);border-radius:50%;background:rgba(10,16,18,.35);color:var(--ink);font:600 15px/38px inherit;text-align:center}#wl,#wr{position:fixed;top:calc(50% + 30px);z-index:5;font-size:13px;font-weight:600;text-shadow:var(--sh);display:none;pointer-events:none}body.cmp #wipe,body.cmp #wl,body.cmp #wr{display:block}body.cmp #yr{opacity:0}
 button.p{flex:0 0 auto;min-height:48px;padding:0 15px;border:1px solid rgba(246,241,228,.66);border-radius:24px;background:transparent;color:var(--ink);font:600 14px/1.1 inherit;font-family:inherit;text-shadow:var(--sh);cursor:pointer}
 button.p:disabled{opacity:.35}button.p[aria-pressed=true]{border:2px solid var(--ac);color:#fff}
 #info{position:fixed;left:max(16px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top,0px) + 62px);z-index:5;min-height:44px;border:0;background:none;color:var(--ac);font:600 13px inherit;font-family:inherit;text-shadow:var(--sh);cursor:pointer;padding:0}
@@ -44,7 +45,7 @@ button.p:disabled{opacity:.35}button.p[aria-pressed=true]{border:2px solid var(-
 <div id="eq" aria-live="polite"><div class="f">Q<sub>i</sub> = f( p<sub>i</sub>, m<sub>i</sub>, e<sub>i</sub> )</div><div>e<sub>i</sub>＝<i id="eE"></i></div><div id="clim" style="font-size:12px;opacity:.92"></div></div>
 <div id="yr" aria-live="polite"></div>
 <div id="sub" aria-live="polite"></div>
-<nav id="bar" aria-label="年代"></nav>
+<nav id="bar" aria-label="年代"></nav><div id="wipe" role="slider" aria-label="見くらべの境目" tabindex="0"><b>↔</b></div><div id="wl"></div><div id="wr"></div>
 <section id="cred" aria-label="仕組みと出典"><div class="in" id="credIn"></div></section>
 <button class="p" id="x">閉じる</button>
 <script>
@@ -75,7 +76,7 @@ function show(i){cur=i;fill(i);lays.forEach(function(q,j){if(q){q.el.style.opaci
  $('eE').textContent='氷川参道を上から・'+v.y+(v.y==='いま'?'':'年');
  $('sub').textContent=v.t;
  var K={'1974〜78':'観測が始まった直後の1978〜87年','いま':'2016〜25年'}[v.y],KV={'1974〜78':'14.2','いま':'16.2'}[v.y];$('clim').textContent=K?'さいたま（アメダス）'+K+'の平均気温 '+KV+'℃':'この年代のさいたまの観測はありません（1976年から）';
- var bb=$('bar').children;bb[0].disabled=i===0;bb[1].disabled=i===3;
+ var bb=$('bar').children;bb[0].disabled=i===0;bb[bb.length-1].disabled=i===3;
  if(i>0)fill(i-1);if(i<3)fill(i+1); /* となりの層を先に読む */
 }
 (function(){var bp=document.createElement('button');bp.className='p';bp.type='button';bp.textContent='← 前の年代';bp.onclick=function(){if(cur>0)show(cur-1)};var bn=document.createElement('button');bn.className='p';bn.type='button';bn.textContent='次の年代 →';bn.onclick=function(){if(cur<3)show(cur+1)};$('bar').appendChild(bp);$('bar').appendChild(bn)})();
@@ -85,9 +86,24 @@ $('map').addEventListener('pointermove',function(e){if(!dn)return;off.x=dn.ox+(e
 addEventListener('pointerup',function(){dn=null});
 var rt;addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){fill(cur)},120)});
 $('info').onclick=function(){
- $('credIn').innerHTML='<h2>仕組みと出典</h2><p>Q<sub>i</sub> = f( p<sub>i</sub>, m<sub>i</sub>, e<sub>i</sub> )。この道具は e（受けとり手にとっての環境）の側の道具です。同じ場所でも、年代の層を変えると、そこに立つ人が受けとれる並木・森・町の形が変わります。いまの環境の上に、前の層が重なっていることを確かめます。</p><p>空中写真も、だれかがその時代に空から受けとった記録（Q<sub>j</sub>）です。それがいま、あなたの環境 e<sub>i</sub> の層として届きます。「港」のボタンで預けると、ほかの道具の受けとりと一つにたまります。</p><h3>出典</h3><ol><li>空中写真：国土地理院「地理院タイル」（空中写真 1945〜1950年／1961〜1969年／1974〜1978年／全国最新写真〔シームレス〕）。出典：国土地理院。撮影期間は地理院タイル一覧の記載。</li><li>気温：気象庁ホームページ「過去の気象データ検索」さいたま（アメダス）年の値から、1978〜1987年と2016〜2025年の年平均気温の10年平均（mitsulab が計算）。</li><li>鳥の観察の記録：GBIF.org occurrence search（2026年12月取得、eBird ほか、CC0／CC BY 4.0）、2004〜2025年。</li></ol><p>位置は取りません。写真は国土地理院のサーバーから直接表示しています。プログラムとデザインは © mitsulab。</p><h3>ほかの道具へ</h3><p><a href="../63/">Qualia/meaning</a>　<a href="../02/">Qualia/sight</a></p>';
+ $('credIn').innerHTML='<h2>仕組みと出典</h2><p>Q<sub>i</sub> = f( p<sub>i</sub>, m<sub>i</sub>, e<sub>i</sub> )。この道具は e（受けとり手にとっての環境）の側の道具です。同じ場所でも、年代の層を変えると、そこに立つ人が受けとれる並木・森・町の形が変わります。いまの環境の上に、前の層が重なっていることを確かめます。</p><p>空中写真も、だれかがその時代に空から受けとった記録（Q<sub>j</sub>）です。それがいま、あなたの環境 e<sub>i</sub> の層として届きます。</p><h3>出典</h3><ol><li>空中写真：国土地理院「地理院タイル」（空中写真 1945〜1950年／1961〜1969年／1974〜1978年／全国最新写真〔シームレス〕）。出典：国土地理院。撮影期間は地理院タイル一覧の記載。</li><li>気温：気象庁ホームページ「過去の気象データ検索」さいたま（アメダス）年の値から、1978〜1987年と2016〜2025年の年平均気温の10年平均（mitsulab が計算）。</li><li>鳥の観察の記録：GBIF.org occurrence search（2026年12月取得、eBird ほか、CC0／CC BY 4.0）、2004〜2025年。</li></ol><p>位置は取りません。写真は国土地理院のサーバーから直接表示しています。プログラムとデザインは © mitsulab。</p><h3>ほかの道具へ</h3><p><a href="../63/">Qualia/meaning</a>　<a href="../02/">Qualia/sight</a></p>';
  $('cred').classList.add('on')};
 $('x').onclick=function(){$('cred').classList.remove('on')};
+/* 見くらべ（12-06）：境目を左右に動かし、一つ前の年代といまの年代を同じ場所で見くらべる */
+var cmp=false,wx_=0.5;function other(){return cur>0?cur-1:1}
+function clip(){var W=innerWidth,o=other();lays.forEach(function(q,j){if(!q)return;if(!cmp){q.el.style.clipPath='';return}
+ if(j===o){q.el.style.opacity=1;q.el.style.zIndex=3;var X=W*wx_-base.x;q.el.style.clipPath='polygon(-99999px -99999px,'+X+'px -99999px,'+X+'px 99999px,-99999px 99999px)'}else if(j!==cur){q.el.style.opacity=0}});
+ $('wipe').style.left=(W*wx_)+'px';$('wl').style.right=(W-W*wx_+12)+'px';$('wr').style.left=(W*wx_+12)+'px';
+ var a=L[o],b=L[cur],l=o<cur;$('wl').textContent=(l?a:b).y;$('wr').textContent=(l?b:a).y}
+var _show=show;show=function(i){_show(i);if(cmp){fill(other());clip()}};
+(function(){var bc=document.createElement('button');bc.className='p';bc.type='button';bc.textContent='見くらべる';bc.setAttribute('aria-pressed','false');
+ bc.onclick=function(){cmp=!cmp;document.body.classList.toggle('cmp',cmp);bc.setAttribute('aria-pressed',cmp);bc.textContent=cmp?'見くらべを閉じる':'見くらべる';if(cmp){fill(other());$('sub').textContent='境目を左右に動かすと、同じ場所の二つの年代が入れかわる。'}else{show(cur)}clip()};
+ $('bar').insertBefore(bc,$('bar').children[1]);
+ var wd=false;$('wipe').addEventListener('pointerdown',function(e){wd=true;this.setPointerCapture(e.pointerId);e.stopPropagation()});
+ $('wipe').addEventListener('pointermove',function(e){if(!wd)return;wx_=Math.min(.95,Math.max(.05,e.clientX/innerWidth));clip()});
+ $('wipe').addEventListener('pointerup',function(){wd=false});
+ $('wipe').addEventListener('keydown',function(e){if(e.key==='ArrowLeft'||e.key==='ArrowRight'){wx_=Math.min(.95,Math.max(.05,wx_+(e.key==='ArrowLeft'?-.04:.04)));clip();e.preventDefault()}});
+ $('map').addEventListener('pointermove',function(){if(cmp)clip()});addEventListener('resize',function(){if(cmp)setTimeout(clip,150)});})();
 window.qPortCfg={src:'strata',who:function(){return '参道の空（'+L[cur].y+'）'}};
 show(3);
 })();
