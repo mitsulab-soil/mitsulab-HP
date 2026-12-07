@@ -32,7 +32,7 @@ export const P = {
 /* 降りる所（歩きはじめ）：場所の少し手前の道の上。yaw は見たい物の方へ */
 const yawTo = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]);
 const SPN = (id, dx, dz, look) => { const p = P[id], s = [p[0] + dx, p[1] + dz]; return { x: s[0], z: s[1], yaw: yawTo(s, P[look || id]) }; };
-export const SPAWN = { port: (() => { const s = SPN("port", -4, 1); s.yaw = Math.atan2(-(P.lh[0] - s.x), -(P.lh[1] - s.z)); return s; })() /* 12-07 灯台の方を本当に向く（歩きの前＝(-sin, -cos)） */, town: SPN("town", 0, 7, "tower") /* 2026-12-07 広場の南から、通りの先の塔へ向く（壁を向かない） */, forest: (() => { const s = SPN("forest", 16, -8.6); s.yaw = Math.atan2(LAKE.x - s.x, -(LAKE.z - s.z)); return s; })() /* 12-07 森の縁の道（開けた所）から北の湖へ（歩きの向きは前＝(sin, -cos)）。幹で目の前がふさがらない */, beach: SPN("beach", -3, -3), lab: SPN("lab", -3, 4), tower: SPN("tower", 2, 4), hall: SPN("museum", 3, 3), yose: SPN("yose", -2, 3), lh: SPN("lh", -4, 3) };
+export const SPAWN = { port: (() => { const s = SPN("port", -4, 1); s.yaw = Math.atan2(-(44 - s.x), -(-9 - s.z));   /* 灯台と桟橋のあいだ（町の家並みも右に入る） */ return s; })() /* 12-07 灯台の方を本当に向く（歩きの前＝(-sin, -cos)） */, town: SPN("town", 0, 7, "tower") /* 2026-12-07 広場の南から、通りの先の塔へ向く（壁を向かない） */, forest: (() => { const s = SPN("forest", 16, -8.6); s.yaw = Math.atan2(LAKE.x - s.x, -(LAKE.z - s.z)); return s; })() /* 12-07 森の縁の道（開けた所）から北の湖へ（歩きの向きは前＝(sin, -cos)）。幹で目の前がふさがらない */, beach: SPN("beach", -3, -3), lab: SPN("lab", -3, 4), tower: SPN("tower", 2, 4), hall: SPN("museum", 3, 3), yose: SPN("yose", -2, 3), lh: SPN("lh", -4, 3) };
 
 /* SP・PL の一覧の x,z をここの場所に書きかえる（id → 場所） */
 const MAP = { forest: "forest", town: "town", hall: "museum", yose: "yose", lab: "lab", beach: "beach", port: "port", lh: "lh", tower: "tower", omiya: "real", kawagoe: "real", shibuya: "real", daily: "daily", real: "real" };

@@ -105,7 +105,7 @@ html.embed,html.embed body{background:transparent!important}html.embed #c,html.e
 <link rel="modulepreload" href="/x/10/vendor/three/build/three.module.js">
 <script type="module">
 import * as THREE from "three";
-import * as Z2M from "./z2/world.js?v=3";
+import * as Z2M from "./z2/world.js?v=4";
 const $ = id => document.getElementById(id);
 /* 2026-12-07 胡蝶島 z2（?z2=1）：地形の本体と座標は z2/world.js 一か所から読む */
 const Z2=/[?&]z2=1/.test(location.search)?Z2M:null;if(Z2)document.documentElement.classList.add("z2");window.__Z2=Z2;   /* 待たずに読む（ほかの部品が先に動くので await しない） */
