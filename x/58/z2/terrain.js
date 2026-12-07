@@ -208,19 +208,21 @@ const ROAD = (() => {
   for (let it = 0; it < 2; it++) { let ch = 0; nodes.forEach((o, n) => { if (!o.wet && !sp[n] && Math.abs(y[n] - o.raw) > SP_DEV) { sp[n] = 1; for (const [m] of adj[n]) sp[m] = 1; ch++; } }); if (!ch) break; y = solve(gOf); }
   nodes.forEach((o, n) => { o.y = y[n]; o.sp = sp[n]; });
   const segs = [], grid = new Map(), gc = 3;
-  for (const [a, b] of edges) { const A = nodes[a], B = nodes[b]; if (A.wet || B.wet) continue; const dev = Math.max(Math.abs(A.y - A.raw), Math.abs(B.y - B.raw), Math.abs((A.y + B.y) / 2 - Hraw((A.x + B.x) / 2, (A.z + B.z) / 2))), r = ROAD_W + Math.max(2.2, dev * 2.6) + .2, sg = { A, B, r }; segs.push(sg);
+  for (const [a, b] of edges) { const A = nodes[a], B = nodes[b]; if (A.wet || B.wet) continue; const dev = Math.max(Math.abs(A.y - A.raw), Math.abs(B.y - B.raw), Math.abs((A.y + B.y) / 2 - Hraw((A.x + B.x) / 2, (A.z + B.z) / 2))), r = ROAD_W + Math.max(3.4, dev * 3.6) + .8, sg = { A, B, r }; segs.push(sg);
     for (let i = Math.floor((Math.min(A.x, B.x) - r) / gc); i <= Math.floor((Math.max(A.x, B.x) + r) / gc); i++) for (let j = Math.floor((Math.min(A.z, B.z) - r) / gc); j <= Math.floor((Math.max(A.z, B.z) + r) / gc); j++) { const k = i + "," + j; (grid.get(k) || grid.set(k, []).get(k)).push(sg); } }
   return { nodes, segs, grid, gc };
 })();
 export const roadNodes = () => ROAD.nodes;
 function roadAdj(x, z, h) {
   const L = ROAD.grid.get(Math.floor(x / ROAD.gc) + "," + Math.floor(z / ROAD.gc)); if (!L || h < SEA - 1) return h;
-  const hit = []; for (const s of L) { const [d, t] = segD(x, z, s.A.x, s.A.z, s.B.x, s.B.z); if (d < s.r) hit.push([d, s.A.y + (s.B.y - s.A.y) * t]); }
+  const hit = []; for (const s of L) { const [d, t] = segD(x, z, s.A.x, s.A.z, s.B.x, s.B.z); if (d < s.r) hit.push([d, s.A.y + (s.B.y - s.A.y) * t, s.r]); }
   if (!hit.length || wetW(x, z)) return h;
   hit.sort((p, q) => q[0] - p[0]);
-  /* 2026-12-07 仕上げ：法面を平らな帯＋直線の斜面にせず、周りの地形へなだらかにすりつける（上は凸・下は凹の S 字）。段々に見えないように */
-  for (const [d, yy] of hit) { if (d <= ROAD_W) { h = yy; continue; } const R = Math.max(2.2, Math.abs(h - yy) * 2.6), w = 1 - sm((d - ROAD_W) / R); h = h * (1 - w) + yy * w; }
-  return h;
+  /* 2026-12-07 仕上げ：法面を平らな帯＋直線の斜面にせず、周りの地形へなだらかにすりつける（上は凸・下は凹の S 字）。段々に見えないように。12-07 最後：すりつけの幅を差の 4.5 倍（平均 1:4.5 の草の斜面）にし、届く範囲 r も広げて縁で切れない（切れ目が段の縁に見えていた） */
+  /* 道ごとに順に上書きせず、重みで平均する（上書きの継ぎ目が段の縁の線になっていた）。すりつけの幅は届く範囲 r の内側で必ず 0 になる */
+  { let bd = ROAD_W, y = null; for (const [d, yy] of hit) if (d <= bd) { bd = d; y = yy; } if (y !== null) return y; }   /* 道の上は道の高さそのもの（勾配を変えない） */
+  let ws = 0, num = 0, den = 0; for (const [d, yy, r] of hit) { const R = Math.min(r - ROAD_W - .05, Math.max(3, Math.abs(h - yy) * 3.2)), w = d <= ROAD_W ? 1 : 1 - sm((d - ROAD_W) / R); if (w <= 0) continue; const q = w * w * w; num += yy * q; den += q; ws = Math.max(ws, w); }
+  return den ? h * (1 - ws) + (num / den) * ws : h;
 }
 /* 湖の岸線：水面の高さの等高線をたどる（水面の形を岸に合わせる） */
 export function lakeShore(n = 96) { const pts = []; for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2, dx = Math.cos(a), dz = Math.sin(a); let r = 0; for (; r < 25; r += .1) { const x = LAKE.x + dx * r, z = LAKE.z + dz * r; if (H(x, z) > LAKE.lvl || lakeU(x, z) > 1.12) break; } pts.push([LAKE.x + dx * (r - .05), LAKE.z + dz * (r - .05)]); } return pts; }

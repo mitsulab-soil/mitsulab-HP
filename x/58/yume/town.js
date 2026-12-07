@@ -231,7 +231,7 @@ float vn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
         put("cedar", boxM(w + .1, .06, .16, 1.6), 0x3b2f26, x, y + .3, z, ry, 0, .62, d / 2 + .1); }   // 格子の下の敷居（影の線）
       if (h2) { put("tile", boxM(w + .2, .12, 1.1, 2.2), tc, x, y + .3, z, ry, 0, h1 + .15, d / 2 + .45, .38);   // 一階の庇
         put("cedar", boxM(w * .55, .7, .1, 1.2), 0x4b3b2e, x, y + .3, z, ry, 0, h1 + h2 * .5, d / 2 + .02); }     // 二階の窓（虫籠窓の板）
-      gable(x, y + .3 + H, z, ry, w, d, (kura ? .45 : .42) + PV, (kura ? .5 : .85) + PV, .55, kura ? 0x55585c : tc);
+      gable(x, y + .3 + H, z, ry, w, d, (kura ? .42 : .42) + PV /* 12-07 蔵も 5 寸以内（tan(.46)=.496） */, (kura ? .5 : .85) + PV, .55, kura ? 0x55585c : tc);
     } else if (l.kind === "house") {
       const H = 5.6 + HV; CTOP = y + .3 + H; put("plaster", boxM(w, H, d, 2.2), wc, x, y + .3, z, ry, 0, H / 2, 0);
       for (const fl of [1.6, 4.3]) for (const s of [-1, 1]) put("glass", boxM(1.5, 1.2, .08, 1), 0xffffff, x, y + .3, z, ry, s * w * .25, fl, d / 2 + .02);
