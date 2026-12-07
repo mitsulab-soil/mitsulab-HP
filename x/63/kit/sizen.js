@@ -48,8 +48,15 @@
     if (scene) scene.style.filter = busy ? '' : still > .01 ? 'saturate(' + (1 + still * .28).toFixed(3) + ') contrast(' + (1 + still * .1).toFixed(3) + ')' : '';
     var idle = now - lastIn;
     if (idle > 6000) document.body.classList.add('sz-q');
-    if (q && !asked && now - t0 > 40000 && idle > 12000) {
-      asked = true; aoi.textContent = q; aoi.classList.add('on');
+    if (q && !asked && now - t0 > 25000 && idle > 8000) {
+      asked = true; aoi.textContent = q;
+      /* 下の操作・字幕・年代の帯に重ならないよう、画面の下半分で字のある物のいちばん上より上に置く */
+      var top = innerHeight - 96, all = document.body.querySelectorAll('*');
+      for (var i = 0; i < all.length; i++) { var el = all[i]; if (el === aoi || el.id === 'szTilt') continue;
+        var r = el.getBoundingClientRect(); if (!r.width || r.top < innerHeight * .5 || r.top > innerHeight) continue;
+        var cs = getComputedStyle(el); if (cs.visibility === 'hidden' || +cs.opacity < .05) continue;
+        if (!(el.childNodes.length && (el.innerText || '').trim()) && el.tagName !== 'BUTTON') continue; top = Math.min(top, r.top); }
+      aoi.style.bottom = Math.max(96, innerHeight - top + 14) + 'px'; aoi.classList.add('on');
       setTimeout(function () { aoi.classList.remove('on'); }, 9000);
     }
     requestAnimationFrame(tick);

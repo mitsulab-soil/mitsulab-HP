@@ -74,8 +74,15 @@
     var open = document.body.matches('.qfr-open,.qu-popon,.qu-menuon,.qg-open') || !!document.querySelector('#dr.on,#menu.on,#why.on,#q3Drawer.on,#qgDrawer.on,.qg-drawer.on,details.fold[open]');
     /* 初めて開いたときは題と最初の字幕を読めるよう 12 秒は引かない。一覧や説明を開いたままなら 15 秒待ってから引く */
     if (now - t0 > 12000 && (idle > 6000 && !open || idle > 15000)) { quiet(true); hold(); }
-    if (q && !asked && now - t0 > 40000 && idle > 12000) {
-      asked = true; aoi.textContent = q; aoi.classList.add('on');
+    if (q && !asked && now - t0 > 25000 && idle > 8000) {
+      asked = true; aoi.textContent = q;
+      /* 下の操作・字幕・年代の帯に重ならないよう、画面の下半分で字のある物のいちばん上より上に置く */
+      var top = innerHeight - 96, all = document.body.querySelectorAll('*');
+      for (var i = 0; i < all.length; i++) { var el = all[i]; if (el === aoi || el.id === 'szTilt') continue;
+        var r = el.getBoundingClientRect(); if (!r.width || r.top < innerHeight * .5 || r.top > innerHeight) continue;
+        var cs = getComputedStyle(el); if (cs.visibility === 'hidden' || +cs.opacity < .05) continue;
+        if (!(el.childNodes.length && (el.innerText || '').trim()) && el.tagName !== 'BUTTON') continue; top = Math.min(top, r.top); }
+      aoi.style.bottom = Math.max(96, innerHeight - top + 14) + 'px'; aoi.classList.add('on');
       setTimeout(function () { aoi.classList.remove('on'); }, 9000);
     }
     requestAnimationFrame(tick);

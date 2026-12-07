@@ -26,7 +26,7 @@ export function buildMeiji(THREE, { terrain, world, camera, mode, mobile, onFirs
         vec3 paddy = mix(vec3(.34, .40, .20), vec3(.58, .60, .34), tuft) * (.85 + .3 * n(p * .25));
         float edge = smoothstep(.0, .25, m.r) * (1. - wtr);   // 岸の湿った縁
         vec3 col = water * wtr + paddy * low + vec3(.24, .27, .2) * edge;
-        float a = (wtr * (.72 + fr * .2) + low * .34 + edge * .3) * a0;
+        float a = (wtr * (.72 + fr * .2) + low * .46 + edge * .36) * a0;
         a *= .75 + .25 * n(p * .08 + t * .02); a *= mix(.35, 1., smoothstep(3., 22., d)) * (1. - .65 * bk);   /* 11-26 採点：手前とふり返ったときは淡く（道と碧を覆わない） */   // 縁を霞のようにゆらがせる
         gl_FragColor = vec4(mix(col, vec3(.03, .04, .04), sh / max(a + sh, 1e-3)), max(a, sh) * (1. - aH)); }` });
   const mesh = new THREE.Mesh(terrain.geometry, mat); mesh.name = "meiji"; mesh.renderOrder = 7; mesh.frustumCulled = false; mesh.visible = false; world.add(mesh);
@@ -37,6 +37,6 @@ export function buildMeiji(THREE, { terrain, world, camera, mode, mobile, onFirs
       { const e = U.eye.value; if (isNaN(mvP.x)) mvP.set(e.x, e.z); const ex = e.x - mvP.x, ez = e.z - mvP.y, ml = Math.hypot(ex, ez); if (ml > .6) { mvD.set(ex / ml, ez / ml); mvP.set(e.x, e.z); }   // 進んできた向き
         camera.getWorldDirection(_d); const fl = Math.hypot(_d.x, _d.z), bt = mvD.lengthSq() > .5 && fl > .05 && (_d.x * mvD.x + _d.z * mvD.y) / fl < -.3 ? 1 : 0; U.bk.value += (bt - U.bk.value) * Math.min(1, dt / .8); }   // ふり返った＝進んできた向きと逆を見る
       still = sp < .4 ? Math.min(1, still + dt / 2.5) : Math.max(0, still - dt * 1.5);
-      const on = mode() === "walk" ? 1 : 0; const tgt = on * (.22 + .4 * still);   // 11-13 採点：地面が灰緑の水の膜に見える＝明治の川と田の層を控えめに（立ち止まると少し濃く） U.k.value += (tgt - U.k.value) * Math.min(1, dt * 1.6);
+      const on = mode() === "walk" ? 1 : 0; const tgt = on * (.3 + .45 * still);   // 11-13 採点：地面が灰緑の水の膜に見える＝明治の川と田の層を控えめに（立ち止まると少し濃く） U.k.value += (tgt - U.k.value) * Math.min(1, dt * 1.6);
       if (!shown && on && still > .8) { shown = true; onFirst?.(); } } };
 }

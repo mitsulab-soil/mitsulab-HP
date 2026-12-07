@@ -105,7 +105,7 @@ export function start(canvas, ui) {
   const riverCurve = new THREE.CatmullRomCurve3([[-8, -7], [-5, -13], [1, -15], [9, -12], [18, -7], [30, -2], [44, 4]].map(([x, z]) => new THREE.Vector3(x, .035, z)));
   const pool = new THREE.Mesh(new THREE.CircleGeometry(4.8, 72), M(0x3a584a, { std: true, rough: .09, metal: .42, env: 1.3 })); pool.rotation.x = -Math.PI / 2; pool.position.set(-8, .025, -7); forest.add(pool);
   /* 2026-11-26 夜：起動を 1 秒以内に。最初のこまは空と霞だけ。森・海辺・映り込みは次のこまから組み、濃い霞から晴れて浮かぶ（組み上がった姿は前と同じ） */
-  let FOREST = { trunks: [], later: [], blocked: null, ground: null, stub: true }, fadeT0 = 0; const FOG_D = mobile ? .026 : .022; S.fog.density = .6;
+  let FOREST = { trunks: [], later: [], blocked: null, ground: null, stub: true }, fadeT0 = 0; const FOG_D = mobile ? .026 : .022; S.fog.density = .15;
   // 自分で置く物の入れ物（海辺の部品が林のはしの木を畳むとき、ここは畳まない）
   const mine = new THREE.Group(); mine.userData.keep = true; forest.add(mine);
   const city = new THREE.Group(); city.visible = false; S.add(city); const cityMine = new THREE.Group(); city.add(cityMine);
@@ -445,7 +445,7 @@ export function start(canvas, ui) {
   addEventListener("resize", size); size();
   let last = performance.now(), lastUI = 0, glowK = 0;
   R.setAnimationLoop(() => { const now = performance.now(), dtMs = Math.min(50, now - last), dt = dtMs / 1000; last = now; const t = now / 1000; U.uTime.value = t;
-    if (fadeT0) { const k = Math.min(1, (now - fadeT0) / 2400), e = 1 - Math.pow(1 - k, 3); S.fog.density = Math.exp(Math.log(.6) + (Math.log(FOG_D) - Math.log(.6)) * e); if (k >= 1) fadeT0 = 0; }
+    if (fadeT0) { const k = Math.min(1, (now - fadeT0) / 900), e = 1 - Math.pow(1 - k, 3); S.fog.density = Math.exp(Math.log(.15) + (Math.log(FOG_D) - Math.log(.15)) * e); if (k >= 1) fadeT0 = 0; }
     if (tw) { tw.t += dt / tw.dur; const k = Math.min(1, tw.t), s = k * k * (3 - 2 * k); cam.position.lerpVectors(tw.p0, tw.p1, s); cam.quaternion.slerpQuaternions(tw.q0, tw.q1, s); if (k >= 1) { const d = tw.done; tw = null; d && d(); } }
     else if (mode === "walk") { walkQ(); qTmp.setFromEuler(e3.set(pitch + (RM ? 0 : Math.sin(t * .21) * .01), yaw + (RM ? 0 : Math.sin(t * .13) * .02), 0)); cam.quaternion.copy(qTmp); }
     // 手ごたえ：動いていない間は静かに、縁を越えたら震えと音
