@@ -12,7 +12,7 @@ Unity・Unreal ほかの 3D 環境へ移すためのファイル。単位はメ�
 
 ## Unity
 1. Terrain を作り、Import Raw で `kochojima_height_513.r16` を読む（Depth 16 bit、Byte Order Windows＝little-endian、Width/Height 513、Flip Vertically を確かめる）。
-2. Terrain Size を X 128 × Z 128、Height を `height_max_m − height_min_m`（約 39.2 m）にし、Terrain の位置を (−64, height_min_m, −64) に置く。
+2. Terrain Size を X 128 × Z 128、Height を `height_max_m − height_min_m`（約 34.8 m）にし、Terrain の位置を (−64, height_min_m, −64) に置く。
 3. z が南向きなので、Unity（z が北）では Z を反転する（Terrain は Flip、glb は Scale Z = −1 か、親の回転 180°）。
 4. 海面は y＝`sea_level_m` に水の板を置く。
 5. glb は meshopt の展開に対応した importer（glTFast など）で読む。

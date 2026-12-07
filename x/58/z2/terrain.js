@@ -32,10 +32,11 @@ const RIDGES = [ /* 点列：x, z, 高さ, 幅（尾根の肩・鞍部はここ�
   [[-34, 4, 13, 10], [-24, 8, 9, 8], [-16, 14, 5, 7]] /* 森の丘から東へ下る支尾根 */,
   [[47, 5, 4, 5], [45, 11, 7.5, 5], [40, 15, 4.5, 4.5]] /* 2026-12-07 東：港と浜を分ける小さな岬の丘（松林） */,
 ];
+const RWK = +(globalThis.process?.env?.RWK ?? .3), SVW = +(globalThis.process?.env?.SVW ?? 8), RHK = +(globalThis.process?.env?.RHK ?? .25);
 function ridgeH(x, z) {
   let h = 0; const w = (fbm(x / 9 + 3, z / 9 + 1) - .5) * 4;
   for (const R of RIDGES) for (let i = 0; i < R.length - 1; i++) {
-    const [ax, az, ha, wa] = R[i], [bx, bz, hb, wb] = R[i + 1], [d, t] = segD(x + w, z - w * .5, ax, az, bx, bz), hh = ha + (hb - ha) * t, ww = wa + (wb - wa) * t;
+    const [ax, az, ha, wa] = R[i], [bx, bz, hb, wb] = R[i + 1], [d, t] = segD(x + w, z - w * .5, ax, az, bx, bz), hh0 = ha + (hb - ha) * t, hh = hh0 * (1 - RHK * sm((hh0 - 6) / 9)), ww = (wa + (wb - wa) * t) * (1 + RWK * sm((hh0 - 6) / 9));
     h = Math.max(h, hh * Math.exp(-(d * d) / (2 * ww * ww)));
   }
   return h;
@@ -50,7 +51,7 @@ const RIVER_AXIS = [[-11, -17], [-9, -13], [-6, -9], [-1, -5], [3, 0], [7, 6], [
 /* 蛇行：谷の軸の法線方向にずらす。湖の下流から振れ幅を増やし（上流は谷が狭く小さく）、河口の手前でまた細く直る */
 const RIVER0 = (() => { const out = []; const n = RIVER_AXIS.length - 1; for (let k = 0; k <= 72; k++) { const t = k / 72, f = t * n, i = Math.min(n - 1, Math.floor(f)), g = f - i, [ax, az] = RIVER_AXIS[i], [bx, bz] = RIVER_AXIS[i + 1], dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz), amp = t < .3 ? .4 : Math.min(2.6, .4 + (t - .3) * 6) * (t > .93 ? (1 - t) / .07 : 1); const o = amp * Math.sin(t * 26 + .6) + (fbm(t * 6, 2) - .5) * amp * .6; out.push([ax + dx * g - dz / L * o, az + dz * g + dx / L * o]); } return out; })();
 const STREAM0 = [[-27, -14], [-21, -12], [-15, -10], [-10, -9]];
-const FAN0 = [7, 6];
+const FAN0 = [7, 6], FAN_G = .022 /* 1 単位あたり＝世界で約 1/55 */, FAN_H = 1.95;
 /* 2026-12-07 川① 渓流：岩山の西の崖の下の湧き水から、湖を通らずに西の海へ落ちる短く急な沢 */
 const TORRENT0 = [[-28, -28.5], [-31, -29.5], [-34, -29], [-37, -27.6], [-40, -26.6], [-43, -26.2], [-46.5, -26], [-50, -26]];
 /* 川床の設計（2026-12-07）：区間ごとに河床勾配の幅を守る。上流から下流へだんだん緩く、逆向きにしない。
@@ -70,10 +71,10 @@ function designBed(P, n, kind) {
   const step = (k, lo, hi, tgt, lab) => { const ds = sw[k] - sw[k - 1], p = bed[k - 1], cLo = p - lo * ds, cHi = p - hi * ds; if (tgt >= cLo) return cLo; if (tgt >= cHi) return tgt; if (cHi - tgt > 1.2) { fl.push([k, +sw[k].toFixed(1), +(p - tgt).toFixed(2), lab]); return tgt } return cHi; }; /* 滝は 1.2 m を超える段だけ（あいだは 1/10 の瀬と淵） */
   let fan = null; const sShore = (() => { for (let k = 0; k < N; k++) if (coastU0(...pts[k]) >= 1) return sw[k]; return sw[N - 1]; })();
   if (kind === "torrent") for (let k = 0; k < N; k++) if (sw[k] >= sShore - 8) { mouth = low = k; break }
-  bed[0] = g[0] - .8; cls[0] = "渓流";
+  bed[0] = kind === "river" ? Math.min(g[0] - .8, LAKE0.lvl + +(globalThis.process?.env?.RHEAD ?? 4)) : g[0] - .8; cls[0] = "渓流";   /* 湖へ入る小さな沢の頭は、湖面の少し上から */
   for (let k = 1; k < N; k++) {
     if (k >= kIn && k <= kOut && kIn >= 0) { const t = LAKE0.lvl - .2; if (bed[k - 1] - t > .25) fl.push([k, +sw[k].toFixed(1), +(bed[k - 1] - t).toFixed(2), "滝（湖へ）"]); bed[k] = Math.min(bed[k - 1], t); cls[k] = "湖"; continue; }
-    if (k < apex && k < mouth) { const t = kIn >= 0 && k < kIn ? Math.max(g[k] - .8, LAKE0.lvl - .2 + (sw[kIn] - sw[k]) / 50) : g[k] - .8; bed[k] = step(k, 1 / 50, 1 / 10, t, "滝"); cls[k] = "渓流"; continue; }
+    if (k < apex && k < mouth) { const t = kIn >= 0 && k < kIn ? Math.max(g[k] - .8, LAKE0.lvl - .2 + (sw[kIn] - sw[k]) / 50) : kind === "river" && k > kOut ? Math.min(g[k] - .8, LAKE0.lvl - .2 - (LAKE0.lvl - .2 - (g[apex] - .7)) * (sw[k] - sw[kOut]) / (sw[apex] - sw[kOut])) : g[k] - .8; bed[k] = step(k, 1 / 50, 1 / 10, t, "滝"); cls[k] = "渓流"; continue; }
     if (k < low) { /* 扇状地：1/80 の流れに、0.6 m 以下の落差工を等間隔に置いて下流の高さへつなぐ */
       if (!fan) { const b0 = bed[k - 1], Lf = sw[low] - sw[k - 1], E = b0 - L0 - Lf / 80, nn = E > 0 ? Math.ceil(E / .6) : 0; fan = { b0, s0: sw[k - 1], Lf, E, nn, sl: E > 0 ? 1 / 80 : Math.min(1 / 50, Math.max(1 / 200, (b0 - L0) / Lf)), c: 0 }; }
       const q = (sw[k] - fan.s0) / fan.Lf, c = fan.nn ? Math.min(fan.nn, Math.floor(q * fan.nn + .5)) : 0; bed[k] = fan.b0 - (sw[k] - fan.s0) * fan.sl - (fan.nn ? fan.E * c / fan.nn : 0); if (c > fan.c) { fl.push([k, +sw[k].toFixed(1), +(fan.E / fan.nn).toFixed(2), "落差工"]); fan.c = c; } cls[k] = "扇状地"; continue; }
@@ -83,8 +84,8 @@ function designBed(P, n, kind) {
   }
   return { bed, cls, sw, pts };
 }
-let RD = null, TD = null;
-const rdz = () => RD || (RD = designBed(RIVER0, 160, "river")), tdz = () => TD || (TD = designBed(TORRENT0, 80, "torrent"));
+let RD = null, TD = null, GZ = [2, 2];
+const rdz = () => RD || (RD = designBed(RIVER0, 160, "river"), (() => { const c = RD.cls, n = c.length - 1; GZ = [c.lastIndexOf("湖") / n, c.indexOf("扇状地") / n]; })(), RD), tdz = () => TD || (TD = designBed(TORRENT0, 80, "torrent"));
 const at = (A, t) => { const f = Math.max(0, Math.min(1, t)) * (A.length - 1), i = Math.min(A.length - 2, Math.floor(f)); return A[i] + (A[i + 1] - A[i]) * (f - i); };
 const torW0 = t => .7 + t * .9;
 const TSHORE = (() => { const P = profile(TORRENT0, 200); for (const p of P) if (coastU0(...p) >= 1) return p; return P[P.length - 1]; })();   /* 渓流の河口（汀線） */
@@ -99,8 +100,43 @@ const RVP = profile(RIVER0, 120), BED = (() => { const b = RVP.map(([x, z]) => b
 const bedAt0 = t => { const f = t * (BED.length - 1), i = Math.min(BED.length - 2, Math.floor(f)); return BED[i] + (BED[i + 1] - BED[i]) * (f - i); };
 const riverW0 = t => 1.2 + t * 2.6;
 const STP = profile(STREAM0, 40), SBED = (() => { const b = STP.map(([x, z]) => base(x, z) - .8); for (let k = 1; k < b.length; k++) b[k] = Math.min(b[k], b[k - 1] - .05); b[b.length - 1] = Math.min(b[b.length - 1], LAKE0.lvl - .2); for (let k = b.length - 2; k >= 0; k--) b[k] = Math.max(b[k], b[k + 1] + .05); return b; })();
+/* 源頭の後ろ（流れの始まりより上手）は、離れるほど削りを弱める（直線の縁を作らない） */
+const behindW = (P, x, z, L) => { const dx = P[1][0] - P[0][0], dz = P[1][1] - P[0][1], b = -((x - P[0][0]) * dx + (z - P[0][1]) * dz) / Math.hypot(dx, dz); return 1 - sm(b / L); };
 const valley = (h, bed, d, W) => { const s = sm(d / W); return bed + (h - bed) * (s * s * .3 + s * .7); };
 
+/* ---- 2026-12-07 2 巡目：岩山の崖・崖錐・沖積錐 */
+const SCARP0 = [[-24.6, -31.8], [-25.7, -29.6], [-26.1, -27], [-25.9, -24.4], [-25, -22.2]];
+const SC_DROP = 7;   /* 崖の高さ（m、中ほど）。両端は低く */
+const SC_TOP = (() => profile(SCARP0, 40).map(([x, z]) => base(x, z)))();
+const TALUS0 = [[-26.9, -30.6, .55], [-27.3, -25.9, .5], [-26.4, -23.2, .42]];   /* 錐の頂（x, z, 崖のどこまで石が積もるか＝崖の高さの割合） */
+const TAN_T = 1.2 * .62;   /* 崖錐の面：世界で tan 32°（1 単位＝1.2 m） */
+function scarpSide(x, z) { let best = 1e9, sg = 1, bt = 0, acc = 0, L = 0; const n = SCARP0.length - 1, Ls = []; for (let i = 0; i < n; i++) { const l = Math.hypot(SCARP0[i + 1][0] - SCARP0[i][0], SCARP0[i + 1][1] - SCARP0[i][1]); Ls.push(l); L += l; } for (let i = 0; i < n; i++) { const [ax, az] = SCARP0[i], [bx, bz] = SCARP0[i + 1], [d, t] = segD(x, z, ax, az, bx, bz); if (d < best) { best = d; bt = (acc + t * Ls[i]) / L; sg = Math.sign((bx - ax) * (z - az) - (bz - az) * (x - ax)) || 1; } acc += Ls[i]; } return [best * sg, bt]; }
+function talusApex([cx, cz, f]) { const [, tc] = scarpSide(cx, cz); return at(SC_TOP, tc) - SC_DROP * Math.pow(Math.sin(Math.PI * tc), .6) * (1 - f); }
+/* 測る道具のため：崖錐・沖積錐・扇状地の面（世界の座標・m） */
+export const landforms = () => ({ talus: TALUS0.map(c => ({ x: c[0] * K, z: c[1] * K, apex: talusApex(c), tan: TAN_T / 1.2 })), alluvial: ({ x: ACONE0[0] * K, z: ACONE0[1] * K, apex: AC_H, tan: ACONE_TAN / 1.2, dir: ACONE_DIR }), fan: { x: FAN0[0] * K, z: FAN0[1] * K, apex: FAN_H, tan: FAN_G / 1.2 } });
+/* 岩場（崖・頂の岩肌・海の崖）：測る道具で斜面を分けるため（世界の座標） */
+export const rockZone = (x, z) => { const u = x / K, v = z / K; if (Math.hypot(u - PEAK0[0], v - PEAK0[1]) < 8) return "頂の岩肌"; const [sd, t] = scarpSide(u, v); if (sd > -1.6 && sd < 2.6 && t > 0 && t < 1) return "西の崖"; if (coastU0(u, v) > .72) return "海の崖・磯"; return ""; };
+function cliffTalus(x, z, h) {
+  const [sd, t] = scarpSide(x, z), out = sd + (fbm(x * .9 + 11, z * .9 - 3) - .5) * 1.1;   /* 正＝崖の外（西）。線をゆらす */
+  if (out > -2 && t > -.01 && t < 1.01) { const top = at(SC_TOP, t), drop = SC_DROP * Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, t))), .6), low = top - drop - Math.max(0, out) * .3, w = sm((out + .4) / 1.4) * sm((t + .02) / .12) * sm((1.02 - t) / .12); h = h * (1 - w) + Math.min(h, low) * w; }
+  for (const c of TALUS0) { const [cx, cz] = c, apex = talusApex(c), r = Math.hypot(x - cx, z - cz) * (1 + (fbm(x * 1.3 - 5, z * 1.3 + 2) - .5) * .06); if (r > 14) continue; const [sd2] = scarpSide(x, z); if (sd2 < -.3) continue; const cone = apex - r * TAN_T; if (cone > h) h = h + (cone - h) * sm((sd2 + .3) / .8); }
+  return h;
+}
+/* 沖積錐：研究所の丘（岩山から南へ下る支尾根）の東の肩を刻む小さな急な沢（GULLY）が、扇状地の面へ出る所に積もる錐（5〜15°）。
+   錐は積もるだけ（丘は削らない）。沢は錐の上を浅く刻んで扇の面へ消える */
+const GULLY0 = [[15.4, -12.2], [16.6, -10.1], [17.9, -8.1], [19.2, -6.0], [20.4, -4.5]];
+const ACONE0 = [20.4, -4.5], ACONE_DIR = Math.atan2(4.6, 3.6), ACONE_TAN = 1.2 * .2, AC_H = 4.5;   /* 頂の高さ（m）・面は世界で約 12° */
+let GL = null;
+function alluvialCone(x, z, h, noCh) {
+  if (!GL) { const P = profile(GULLY0, 30); GL = { top: base(...GULLY0[0]) - .6 }; }
+  { const [d, t] = plD(GULLY0, x, z); if (d < 5 && t > .0) { const floor = GL.top + (AC_H - .2 - GL.top) * t, v = floor + d * 1.2 * .75 + (fbm(x * 1.5, z * 1.5 + 9) - .5) * .2, wB = behindW(GULLY0, x, z, 1.5) * sm((5 - d) / 1.5); if (v < h) h = h + (v - h) * wB; } }
+  const dx = x - ACONE0[0], dz = z - ACONE0[1], r = Math.hypot(dx, dz); if (r > 15) return h;
+  const a = Math.atan2(dz, dx) - ACONE_DIR, e = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))), w = sm((1.45 - e) / .55) * sm((15 - r) / 3);
+  const cone = AC_H - r * ACONE_TAN * (1 + (fbm(x * 1.1 + 4, z * 1.1 - 8) - .5) * .05);
+  if (w > 0 && cone > h) h = h + (cone - h) * w;
+  if (!noCh && w > 0) { const lx = Math.cos(ACONE_DIR), lz = Math.sin(ACONE_DIR), along = dx * lx + dz * lz, off = Math.abs(-dx * lz + dz * lx + Math.sin(along * .9) * .5); if (along > 0 && off < 1) h -= .25 * sm(1 - off) * sm(1 - along / 10); }
+  return h;
+}
 /* 流路の床（旧）：2026-12-07 から designBed の値を使う */
 let CHB = null; function chBedOld(t) { if (!CHB) { CHB = RVP.map(([x, z], k) => { const tt = k / (RVP.length - 1); return tt < .3 ? BED[k] : Math.max(BED[k], H0(x, z, 1) - 1.05); }); for (let k = 1; k < CHB.length; k++) CHB[k] = Math.min(CHB[k], CHB[k - 1] - .01); } const f = t * (CHB.length - 1), i = Math.min(CHB.length - 2, Math.floor(f)); return CHB[i] + (CHB[i + 1] - CHB[i]) * (f - i); }
 function chBed(t) { return at(rdz().bed, t); }
@@ -110,15 +146,21 @@ function H0(x, z, noCh) {
   const u = coastU0(x, z);
   if (u > 1.4) return SEA - 7;
   let h = base(x, z);
-  /* 扇状地：扇頂から南東へ、ゆるい円錐の面（勾配 約 5%）。尾根の足もとへは、なめらかにつなぐ */
-  { const dx = x - FAN0[0], dz = z - FAN0[1], d = Math.hypot(dx, dz), a = Math.atan2(dz, dx); if (d < 34 && a > -.6 && a < 2.7) { const fanH = 6.9 - d * .062 + (fbm(x / 7 + 2, z / 7 + 5) - .5) * .5, k = sm((34 - d) / 10) * sm((a + .6) / .5) * sm((2.7 - a) / .5) * sm((.9 - coastU0(x, z)) / .32); if (h > fanH || k > .3) h = h * (1 - k) + fanH * k; } }
+  /* 2026-12-07 2 巡目 扇状地：谷が山から出る所（扇頂）から、扇の形に広がるゆるい円錐の面（世界の長さで約 1/55）。
+     扇頂の高さは汀線から逆算（扇の端で海面＋約 0.5 m）。扇の外へは横の距離でなめらかにつなぐ（角度で切らない） */
+  { const dx = x - FAN0[0], dz = z - FAN0[1], d = Math.hypot(dx, dz), a = Math.atan2(dz, dx), e = Math.max(0, -.6 - a, a - 2.7), lat = e > 1.4 ? 1e9 : d * Math.sin(e) + e * 2; if (d < 36) { const fanH = FAN_H - d * FAN_G + (fbm(x / 7 + 2, z / 7 + 5) - .5) * .12, k = sm((36 - d) / 10) * (e > 1.4 ? sm(1 - d / 2.5) : sm(1 - lat / 9)) * sm((.95 - coastU0(x, z)) / .3); if (h > fanH || k > .3) h = h * (1 - k) + fanH * k; } }
+  /* 2026-12-07 2 巡目 沖積錐：研究所の丘の東の小さな沢の出口（扇の面に重ねる） */
+  if (!globalThis.process?.env?.NOCONE) h = alluvialCone(x, z, h, noCh);
   /* 谷：川と沢が削った谷。上流は狭く、扇頂から下は広く浅い（扇状地・氾濫原） */
   { const [d0, t0] = plD(RIVER_AXIS, x, z), W = t0 < .35 ? 6 + t0 * 10 : 9.5 - (t0 - .35) * 8, bed0 = bedAt0(t0) + .6; if (d0 < W && h > bed0) h = valley(h, bed0, d0, W) * (1 - sm((t0 - .3) / .12)) + h * sm((t0 - .3) / .12);   /* 扇頂から下は谷を刻まない（扇の面のまま、流路だけ浅く） */
     /* 流路：蛇行の線に沿って浅く刻む。曲がりの外側は深く、内側は砂州で浅い */
-    const [d, t] = noCh ? [1e9, 0] : plD(RIVER0, x, z); if (d < 13 && t > .004 && lakeU0(x, z) > 1) { /* 2026-12-07 流路：床は設計の河床（曲がりの外側を少し深く）、岸は 1:2.5（1:2 より緩く）。世界の長さで 1:2.5＝縦 1 に横 2.5 m */ const bw = riverW0(t) * .5 + .25, e = .002, [dn] = plD(RIVER0, x + e, z), side = Math.sign(dn - d) || 1, curv = Math.sin(t * 26 + .6) * (t < .3 ? .2 : 1), bed = chBed(t) - .3 * Math.max(0, curv * side) * sm(1 - d / bw); const bank = bed + Math.max(0, d - bw) * 1.2 / 2.5; h = d < bw ? bed : Math.min(h, bank); } }
-  { const [d, t] = plD(STREAM0, x, z); if (d < 10) { const f = t * (SBED.length - 1), i = Math.min(SBED.length - 2, Math.floor(f)), bed = SBED[i] + (SBED[i + 1] - SBED[i]) * (f - i); if (h > bed) h = valley(h, bed, d, 5); } }
+    const [d, t] = noCh ? [1e9, 0] : plD(RIVER0, x, z); if (d < 18 && lakeU0(x, z) > 1) { /* 2026-12-07 流路：床は設計の河床（曲がりの外側を少し深く）、岸は 1:2.5（1:2 より緩く）。世界の長さで 1:2.5＝縦 1 に横 2.5 m */ const bw = riverW0(t) * .5 + .25, e = .002, [dn] = plD(RIVER0, x + e, z), side = Math.sign(dn - d) || 1, curv = Math.sin(t * 26 + .6) * (t < .3 ? .2 : 1), bed = chBed(t) - .3 * Math.max(0, curv * side) * sm(1 - d / bw); const bank = bed + Math.max(0, d - bw) * 1.2 / (t > GZ[0] && t < GZ[1] ? 1.6 : 2.5), wB = behindW(RIVER0, x, z, 8) * sm((18 - d) / 5); h = h * (1 - wB) + (d < bw ? bed : Math.min(h, bank)) * wB; } }
+  { const [d, t] = plD(STREAM0, x, z); if (d < 14) { const f = t * (SBED.length - 1), i = Math.min(SBED.length - 2, Math.floor(f)), bed = SBED[i] + (SBED[i + 1] - SBED[i]) * (f - i); if (h > bed) { const wB = behindW(STREAM0, x, z, 3); h = h * (1 - wB) + valley(h, bed, d, SVW) * wB; } } }
+  /* 2026-12-07 2 巡目 岩山の西の崖（岩場）と崖錐：崖の線より外（西）は一段低く、崖の下に崩れた石が三つの錐を作って重なる（30〜35°） */
+  h = cliffTalus(x, z, h);
+
   /* 2026-12-07 川① 渓流：床は設計の河床、岸は 1:2.2 */
-  if (!noCh) { const [d, t] = plD(TORRENT0, x, z); if (d < 6.5 && t > .004) { const bw = torW0(t) * .5 / 1.2 + .15, bed = at(tdz().bed, t), bank = bed + Math.max(0, d - bw) * 1.2 / 2.2; h = d < bw ? Math.min(h, bed) : Math.min(h, bank); } }
+  if (!noCh) { const [d, t] = plD(TORRENT0, x, z); if (d < 11) { const bw = torW0(t) * .5 / 1.2 + .15, bed = at(tdz().bed, t), bank = bed + Math.max(0, d - bw) * 1.2 / 2.2, wB = behindW(TORRENT0, x, z, 2.5) * sm((11 - d) / 4); h = h * (1 - wB) + (d < bw ? Math.min(h, bed) : Math.min(h, bank)) * wB; } }
   /* 湖：窪みに水がたまる（湖底はゆるく深くなる） */
   { const l = lakeU0(x, z); if (l < 1.25) { const k = sm((1.25 - l) / .35); h = h * (1 - k) + Math.min(h, LAKE0.lvl - .25 - 2 * sm((1 - l) / .7)) * k; } }
   /* 段丘：研究所の高台（扇状地の北の、一段高い古い平ら） */
@@ -151,7 +193,7 @@ export const bedInfo = () => ({ river: rdz(), torrent: tdz() });
 
 /* ---- 2026-12-07 道の縦断：layout.json の道を 1 m ごとの点の網にし、縦断勾配 9% 以内（やむを得ない所は 12%）に均した高さを決め、
    道の幅は平らに、外は盛土 1:1.5・切土 1:1.0 の法面で地形へつなぐ。神社の石段（祠のまわり 11 m）は階段として均さない。橋（川・湖の上）は地形を触らない。 */
-const ROAD_W = 1.4, G_STD = .088, G_SP = .118;
+const SP_DEV = +(globalThis.process?.env?.SPD ?? 3), ROAD_W = 1.4, G_STD = .088, G_SP = .118;
 const wetW = (x, z) => { const [d, t] = plD(RIVER, x, z); if (d < riverW(t) * .5 + 1.2 || lakeU(x, z) < 1.06) return 1; const [d2, t2] = plD(TORRENT, x, z); return d2 < torW(t2) * .5 + 1 ? 1 : 0; };
 export const isStair = (x, z) => Math.hypot(x - PEAK[0], z - PEAK[1]) < 11;
 const ROAD = (() => {
@@ -163,7 +205,7 @@ const ROAD = (() => {
   const solve = gOf => { const run = sgn => { const D = nodes.map(o => o.wet ? 1e9 : sgn * o.raw), done = new Uint8Array(nodes.length), Q = []; const push = (v, n) => { Q.push([v, n]); let i = Q.length - 1; while (i) { const p = (i - 1) >> 1; if (Q[p][0] <= Q[i][0]) break; [Q[p], Q[i]] = [Q[i], Q[p]]; i = p; } }; const pop = () => { const r = Q[0], e = Q.pop(); if (Q.length) { Q[0] = e; let i = 0; for (;;) { const a = 2 * i + 1, b = a + 1; let m = i; if (a < Q.length && Q[a][0] < Q[m][0]) m = a; if (b < Q.length && Q[b][0] < Q[m][0]) m = b; if (m === i) break; [Q[m], Q[i]] = [Q[i], Q[m]]; i = m; } } return r; }; D.forEach((v, n) => v < 1e8 && push(v, n)); while (Q.length) { const [v, n] = pop(); if (done[n]) continue; done[n] = 1; for (const [m, L] of adj[n]) { const w = v + L * gOf(n, m); if (w < D[m]) { D[m] = w; push(w, m); } } } return D.map(v => sgn * v); }; const U = run(1), Lo = run(-1); return nodes.map((o, n) => (U[n] + Lo[n]) / 2); };
   const sp = new Uint8Array(nodes.length), gOf = (a, b) => nodes[a].st || nodes[b].st ? 5 : sp[a] || sp[b] ? G_SP : G_STD;
   let y = solve(gOf);
-  for (let it = 0; it < 2; it++) { let ch = 0; nodes.forEach((o, n) => { if (!o.wet && !sp[n] && Math.abs(y[n] - o.raw) > 1.6) { sp[n] = 1; for (const [m] of adj[n]) sp[m] = 1; ch++; } }); if (!ch) break; y = solve(gOf); }
+  for (let it = 0; it < 2; it++) { let ch = 0; nodes.forEach((o, n) => { if (!o.wet && !sp[n] && Math.abs(y[n] - o.raw) > SP_DEV) { sp[n] = 1; for (const [m] of adj[n]) sp[m] = 1; ch++; } }); if (!ch) break; y = solve(gOf); }
   nodes.forEach((o, n) => { o.y = y[n]; o.sp = sp[n]; });
   const segs = [], grid = new Map(), gc = 3;
   for (const [a, b] of edges) { const A = nodes[a], B = nodes[b]; if (A.wet || B.wet) continue; const dev = Math.max(Math.abs(A.y - A.raw), Math.abs(B.y - B.raw), Math.abs((A.y + B.y) / 2 - Hraw((A.x + B.x) / 2, (A.z + B.z) / 2))), r = ROAD_W + dev * 1.6 + .6, sg = { A, B, r }; segs.push(sg);
