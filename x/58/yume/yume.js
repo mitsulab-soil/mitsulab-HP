@@ -9,7 +9,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { rockGeo } from "/x/02/nature.js?v=20261105s";
-import * as TOWN from "./town.js?v=17";
+import * as TOWN from "./town.js?v=18";
 import * as GROUND from "./ground.js?v=21";
 
 const TAU = Math.PI * 2, V3 = THREE.Vector3, lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a, b) => Math.max(a, Math.min(b, x));

@@ -164,7 +164,7 @@ function H0(x, z, noCh) {
   /* 湖：窪みに水がたまる（湖底はゆるく深くなる） */
   { const l = lakeU0(x, z); if (l < 1.25) { const k = sm((1.25 - l) / .35); h = h * (1 - k) + Math.min(h, LAKE0.lvl - .25 - 2 * sm((1 - l) / .7)) * k; } }
   /* 段丘：研究所の高台（扇状地の北の、一段高い古い平ら） */
-  { const d = Math.hypot((x - 15) / 6, (z + 15) / 5); if (d < 3.2) { const k = sm((3.2 - d) / 2.9) * .7; h = h * (1 - k) + TER * k; } }
+  { const d = Math.hypot((x - 15) / 6, (z + 15) / 5); if (d < 3.2) { const k = sm((3.2 - d) / 2.9) * .4; h = h * (1 - k) + (TER - (z + 15) * .05) * k; } }   /* 2026-12-07 仕上げ：平らな段にせず、ゆるい傾きの肩に */
   /* 海岸：湾の奥はゆるい砂浜、入り江は深く、北西は岩山の崖（垂直にはしない） */
   const db = Math.hypot(x - BAY0[0], z - BAY0[1]), beach = sm(1 - db / 18), cliff = sm(1 - Math.hypot(x + 22, z + 36) / 22);
   const cw = .2 - cliff * .1 + beach * .12, coast = sm((u - (1 - cw)) / (cw + .06));
@@ -208,7 +208,7 @@ const ROAD = (() => {
   for (let it = 0; it < 2; it++) { let ch = 0; nodes.forEach((o, n) => { if (!o.wet && !sp[n] && Math.abs(y[n] - o.raw) > SP_DEV) { sp[n] = 1; for (const [m] of adj[n]) sp[m] = 1; ch++; } }); if (!ch) break; y = solve(gOf); }
   nodes.forEach((o, n) => { o.y = y[n]; o.sp = sp[n]; });
   const segs = [], grid = new Map(), gc = 3;
-  for (const [a, b] of edges) { const A = nodes[a], B = nodes[b]; if (A.wet || B.wet) continue; const dev = Math.max(Math.abs(A.y - A.raw), Math.abs(B.y - B.raw), Math.abs((A.y + B.y) / 2 - Hraw((A.x + B.x) / 2, (A.z + B.z) / 2))), r = ROAD_W + dev * 1.6 + .6, sg = { A, B, r }; segs.push(sg);
+  for (const [a, b] of edges) { const A = nodes[a], B = nodes[b]; if (A.wet || B.wet) continue; const dev = Math.max(Math.abs(A.y - A.raw), Math.abs(B.y - B.raw), Math.abs((A.y + B.y) / 2 - Hraw((A.x + B.x) / 2, (A.z + B.z) / 2))), r = ROAD_W + Math.max(2.2, dev * 2.6) + .2, sg = { A, B, r }; segs.push(sg);
     for (let i = Math.floor((Math.min(A.x, B.x) - r) / gc); i <= Math.floor((Math.max(A.x, B.x) + r) / gc); i++) for (let j = Math.floor((Math.min(A.z, B.z) - r) / gc); j <= Math.floor((Math.max(A.z, B.z) + r) / gc); j++) { const k = i + "," + j; (grid.get(k) || grid.set(k, []).get(k)).push(sg); } }
   return { nodes, segs, grid, gc };
 })();
@@ -218,7 +218,8 @@ function roadAdj(x, z, h) {
   const hit = []; for (const s of L) { const [d, t] = segD(x, z, s.A.x, s.A.z, s.B.x, s.B.z); if (d < s.r) hit.push([d, s.A.y + (s.B.y - s.A.y) * t]); }
   if (!hit.length || wetW(x, z)) return h;
   hit.sort((p, q) => q[0] - p[0]);
-  for (const [d, yy] of hit) { if (d <= ROAD_W) h = yy; else h = Math.min(Math.max(h, yy - (d - ROAD_W) / 1.5), yy + (d - ROAD_W) / 1.0); }
+  /* 2026-12-07 仕上げ：法面を平らな帯＋直線の斜面にせず、周りの地形へなだらかにすりつける（上は凸・下は凹の S 字）。段々に見えないように */
+  for (const [d, yy] of hit) { if (d <= ROAD_W) { h = yy; continue; } const R = Math.max(2.2, Math.abs(h - yy) * 2.6), w = 1 - sm((d - ROAD_W) / R); h = h * (1 - w) + yy * w; }
   return h;
 }
 /* 湖の岸線：水面の高さの等高線をたどる（水面の形を岸に合わせる） */
