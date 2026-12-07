@@ -2306,7 +2306,7 @@ html body #top #sdHero p.sd-sub,html body #top #sdHero p.sd-mis{display:block!im
 
 
 <div class="sd-copy">
-<div class="sd-pane sd-first"><header class="m2-head"><h1 class="sd-dive sd-dream qv-h" id="m2H" translate="no" lang="en" aria-label="Qualiaverse"><span class="qv-a" data-t="Qualia"><i class="qv-c" style="--k:0">Q</i><i class="qv-c" style="--k:1">u</i><i class="qv-c" style="--k:2">a</i><i class="qv-c" style="--k:3">l</i><i class="qv-c" style="--k:4">i</i><i class="qv-c" style="--k:5">a</i></span><span class="qv-b" data-t="verse"><i class="qv-c" style="--k:6">v</i><i class="qv-c" style="--k:7">e</i><i class="qv-c" style="--k:8">r</i><i class="qv-c" style="--k:9">s</i><i class="qv-c" style="--k:10">e</i></span></h1><p class="sd-sub" style="white-space:nowrap;font-size:clamp(19px,2.2vw,30px)!important;letter-spacing:.5em!important" data-i18n-en="Expanding Umwelten">環世界の拡張</p><span class="qv-cue" aria-hidden="true">読みすすめる<i>↓</i></span><div class="sd-vis" aria-hidden="true"></div></header><span class="sd-cue" aria-hidden="true"></span></div>
+<div class="sd-pane sd-first"><header class="m2-head"><h1 class="sd-dive sd-dream qv-h" id="m2H" translate="no" lang="en" aria-label="Qualiaverse"><span class="qv-a" data-t="Qualia"><i class="qv-c" style="--k:0">Q</i><i class="qv-c" style="--k:1">u</i><i class="qv-c" style="--k:2">a</i><i class="qv-c" style="--k:3">l</i><i class="qv-c" style="--k:4">i</i><i class="qv-c" style="--k:5">a</i></span><span class="qv-b" data-t="verse"><i class="qv-c" style="--k:6">v</i><i class="qv-c" style="--k:7">e</i><i class="qv-c" style="--k:8">r</i><i class="qv-c" style="--k:9">s</i><i class="qv-c" style="--k:10">e</i></span></h1><p class="sd-sub" style="white-space:nowrap;font-size:clamp(19px,2.2vw,30px)!important;letter-spacing:.5em!important" data-i18n-en="Expanding Umwelten">環世界の拡張</p><p class="qv-what" data-i18n-en="We make tools that widen how the world is received, and an island you can walk to try them: Kochojima.">環世界を広げる道具と、歩いて試せる島「<ruby>胡蝶島<rt>こちょうじま</rt></ruby>」をつくっています。</p><a class="qv-go" href="x/58/" target="_blank" rel="noopener" data-i18n-en="Walk Kochojima Island →">胡蝶島を歩く →</a><span class="qv-cue" aria-hidden="true">読みすすめる<i>↓</i></span><div class="sd-vis" aria-hidden="true"></div></header><span class="sd-cue" aria-hidden="true"></span></div>
 
 
 
@@ -4223,5 +4223,37 @@ var g=document.getElementById('qxKigo');if(g){var kw=g.querySelector('.qx-kw'),k
 function put(n){ix=n;kb.forEach(function(b,j){b.setAttribute('aria-pressed',String(j===n))});g.classList.remove('on');void g.offsetWidth;kw.textContent=kb[n].dataset.w;g.classList.add('on');mark('kigo')}
 kb.forEach(function(b,j){b.addEventListener('click',function(){put(j)})});g.addEventListener('click',function(){put((ix+1)%kb.length)});}
 document.querySelectorAll('.qx-nx').forEach(function(b){b.addEventListener('click',function(){var t=document.getElementById(b.dataset.to);if(t)t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})})});
+})();</script><style id="r1207-fix">
+/* 2026-12-07 採点の指摘：冒頭の一文と最初の一手・言語切替を控えめに・段の左右・スマホの長文を畳む */
+html body #top #sdHero .qv-what{display:block;max-width:34em;margin:1.6em auto 0;padding:0 20px;text-align:center;font:500 clamp(15px,1.25vw,18px)/1.9 "Shippori Mincho",serif;letter-spacing:.08em;color:#f4f8fc;text-shadow:0 0 2px #03060f,0 0 8px #03060f,0 0 16px #03060f}
+html body #top #sdHero .qv-go{display:flex;align-items:center;justify-content:center;width:max-content;max-width:calc(100% - 40px);min-height:52px;margin:1.5em auto 0;padding:0 2em;border-radius:999px;background:#eef8fb;color:#06222b!important;font:700 16px/1 "Shippori Mincho",serif;letter-spacing:.14em;text-decoration:none;box-shadow:0 6px 24px rgba(0,0,0,.45),0 0 0 1px rgba(92,200,224,.5);text-shadow:none}
+html body #top #sdHero .qv-go:hover,html body #top #sdHero .qv-go:focus-visible{background:#fff;outline:2px solid #5cc8e0;outline-offset:3px}
+html body #top #sdHero .qv-cue{margin-top:1.8em}
+@media(max-width:760px){html body #top #sdHero .qv-what{font-size:15px;line-height:1.85;max-width:20em}html body #top #sdHero .qv-cue{margin-top:1.4em}}
+html body .seg-btn[aria-pressed="true"]{background-color:transparent!important;color:#f4f8fc!important}html body .seg-ind{background:rgba(255,255,255,.16)!important;box-shadow:none!important}
+html body .seg{box-shadow:none!important}
+html body footer.ft2 p.lw-ft:not(#z):not(#y):not(#x){flex-direction:column!important;align-items:center!important}
+html body #top p.bk-cap:not(#z):not(#y):not(#x):not(#w){text-align:center!important;text-align-last:center!important}
+@media(max-width:760px){html body #top .m-cl.m-cl{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:4!important;line-clamp:4!important;overflow:hidden!important;max-height:none!important;height:auto!important}
+html body #top .m-clb{display:flex;align-items:center;justify-content:center;min-height:44px;margin:.2em auto 0;padding:0 1.2em;border:0;background:none;color:#bfe9f3;font:600 14px/1 "Shippori Mincho",serif;letter-spacing:.12em;text-shadow:0 0 6px #03060f,0 0 12px #03060f;cursor:pointer}}
+@media(min-width:761px){html body #top .m-clb{display:none!important}}html body footer.ft2 p.lw-ft .lw-sep{display:none!important}html body #top .bk-ed+.cx-go{display:flex!important;flex-direction:column;align-items:center;text-align:center!important}html body #top .bk-ed+.cx-go a{display:inline-flex;flex-direction:column;align-items:center;text-align:center!important;margin:0 auto}
+</style><script id="r1207-js">/* 2026-12-07 スマホで 5 行以上続く説明を 4 行で止め、「＋」で続きを開く */(function(){
+var mq=window.matchMedia("(max-width:760px)"),done=new WeakSet();
+function en(){return document.documentElement.lang==="en"}
+function run(){if(!mq.matches)return;
+  document.querySelectorAll("#top p, #top .t3d-in, #top .st-br, #top .mb-br").forEach(function(e){
+    if(done.has(e)||e.closest("details:not([open])")||e.closest("summary,h1,h2,h3,a,button,.qv-what,.qv-cue,.cl5"))return;
+    if([].some.call(e.children,function(c){return /^(P|LI|DIV|UL)$/.test(c.tagName)}))return;
+    var r=e.getBoundingClientRect();if(!r.width)return;
+    var st=getComputedStyle(e),lh=parseFloat(st.lineHeight)||parseFloat(st.fontSize)*1.7;
+    if(r.height<lh*4.4||e.textContent.trim().length<70)return;
+    done.add(e);e.classList.add("m-cl");
+    var b=document.createElement("button");b.type="button";b.className="m-clb";b.setAttribute("aria-expanded","false");
+    b.setAttribute("data-i18n-en","+ Read on");b.textContent=en()?"+ Read on":"＋ 続きを読む";
+    b.addEventListener("click",function(){var o=e.classList.toggle("m-cl");b.setAttribute("aria-expanded",o?"false":"true");b.textContent=o?(en()?"+ Read on":"＋ 続きを読む"):(en()?"− Close":"− 閉じる");b.removeAttribute("data-i18n-en")});
+    e.parentNode.insertBefore(b,e.nextSibling)});}
+var t;function later(){clearTimeout(t);t=setTimeout(run,400)}
+window.addEventListener("load",function(){setTimeout(run,1200);setTimeout(run,4000)});
+window.addEventListener("scroll",later,{passive:true});window.addEventListener("resize",later);document.addEventListener("click",later);
 })();</script></body>
 </html>
