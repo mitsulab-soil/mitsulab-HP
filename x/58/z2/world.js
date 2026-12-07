@@ -1,8 +1,8 @@
 /* 胡蝶島 z2：地形の本体と、島のすべての座標をここ一か所にまとめる（2026-12-07 案 A）。
    index.html・walk.js・yume/*.js は ?z2=1 のとき、座標をここから読む（直に書かない）。
    x＝東、z＝南。単位 m。地形は terrain.js（尾根・流域・扇状地から先に決めた形）。 */
-import * as T from "./terrain.js?v=2";
-import LAYOUT from "./layout.json?v=3" with { type: "json" };   /* 配置（道・川・湖岸・葦）。plan.mjs が書き出す。ほかの 3D 環境もこの JSON を読む */
+import * as T from "./terrain.js?v=3";
+import LAYOUT from "./layout.json?v=4" with { type: "json" };   /* 配置（道・川・湖岸・葦）。plan.mjs が書き出す。ほかの 3D 環境もこの JSON を読む */
 export { LAYOUT };
 export const PATHS = LAYOUT.paths;
 export { T };

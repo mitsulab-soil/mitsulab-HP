@@ -8,7 +8,7 @@ Unity・Unreal ほかの 3D 環境へ移すためのファイル。単位はメ�
 | `kochojima_height_513.r16` | 同じ値の RAW（16bit little-endian、行＝z の北から南、列＝x の西から東） |
 | `kochojima_height.json` | 高さの換算（値 0＝height_min_m、65535＝height_max_m）、海面の高さ |
 | `kochojima_objects.glb` | 建物・木・岩などの形（glTF 2.0、PBR、meshopt 圧縮）。地形と水面は含まない |
-| `../layout.json` | 配置：道（勾配 13% 以内）・川・湖岸・葦の点。島の名前と読み |
+| `../layout.json` | 配置：道（縦断勾配 9%、特例 12% 以内。地形はこの道に沿って切り盛り済み）・川・湖岸・葦の点。川の河床と滝・落差工は terrain.js の bedInfo()・FALLS。島の名前と読み |
 
 ## Unity
 1. Terrain を作り、Import Raw で `kochojima_height_513.r16` を読む（Depth 16 bit、Byte Order Windows＝little-endian、Width/Height 513、Flip Vertically を確かめる）。

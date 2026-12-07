@@ -10,7 +10,7 @@
  ],
  "axes": "x=東(列)・z=南(行)・Y が上",
  "height_min_m": -12.8,
- "height_max_m": 26.373,
+ "height_max_m": 26.256,
  "sea_level_m": 0.7,
  "format": "16bit グレー PNG と RAW(16bit little-endian)。値0=height_min、65535=height_max"
 }
