@@ -913,3 +913,6 @@ window.__walkAt = (x, z) => { let px = x, pz = z; try { if (occupied(px, pz) || 
 
 /* 12-02 r59 P1：案内の字の後ろの大きなぼかしが板に見えた＝ぼかしを小さく。道具の帯の字は葉に重なっても読めるよう縁どる */
 { const st = document.createElement("style"); st.textContent = `body.walk #wHud{text-shadow:0 0 1px #000,0 1px 3px rgba(0,0,0,.9)!important}#wTools button.sn,#wTools button.sn small{-webkit-text-stroke:3px rgba(0,10,14,.8);paint-order:stroke fill;text-shadow:0 0 1px #000,0 1px 3px rgba(0,0,0,.95)}`; document.head.appendChild(st); }
+
+/* 2026-12-07 z2 P1：PC は「道具をえらぶ」の札を道具の帯の上へ。スマホの道具の帯は左右に 12px 以上あける */
+{ const st = document.createElement("style"); st.textContent = `@media (min-width:768px){body.walk #wCard{bottom:calc(env(safe-area-inset-bottom,0px) + 128px)!important}}@media (max-width:767px){body.walk #wTools{left:14px!important;right:auto!important;width:calc(100vw - 98px)!important}}`; document.head.appendChild(st); }

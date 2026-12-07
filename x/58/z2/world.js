@@ -32,14 +32,14 @@ export const P = {
 /* 降りる所（歩きはじめ）：場所の少し手前の道の上。yaw は見たい物の方へ */
 const yawTo = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]);
 const SPN = (id, dx, dz, look) => { const p = P[id], s = [p[0] + dx, p[1] + dz]; return { x: s[0], z: s[1], yaw: yawTo(s, P[look || id]) }; };
-export const SPAWN = { port: SPN("port", -4, 1, "lh"), town: SPN("town", 0, 7, "tower") /* 2026-12-07 広場の南から、通りの先の塔へ向く（壁を向かない） */, forest: SPN("forest", -2, -1, "lake") /* 12-07 森の中から湖の方へ（町の家が目の前に来ない）*/, beach: SPN("beach", -3, -3), lab: SPN("lab", -3, 4), tower: SPN("tower", 2, 4), hall: SPN("museum", 3, 3), yose: SPN("yose", -2, 3), lh: SPN("lh", -4, 3) };
+export const SPAWN = { port: SPN("port", -4, 1, "lh"), town: SPN("town", 0, 7, "tower") /* 2026-12-07 広場の南から、通りの先の塔へ向く（壁を向かない） */, forest: (() => { const s = SPN("forest", 16, -8.6); s.yaw = Math.atan2(LAKE.x - s.x, -(LAKE.z - s.z)); return s; })() /* 12-07 森の縁の道（開けた所）から北の湖へ（歩きの向きは前＝(sin, -cos)）。幹で目の前がふさがらない */, beach: SPN("beach", -3, -3), lab: SPN("lab", -3, 4), tower: SPN("tower", 2, 4), hall: SPN("museum", 3, 3), yose: SPN("yose", -2, 3), lh: SPN("lh", -4, 3) };
 
 /* SP・PL の一覧の x,z をここの場所に書きかえる（id → 場所） */
 const MAP = { forest: "forest", town: "town", hall: "museum", yose: "yose", lab: "lab", beach: "beach", port: "port", lh: "lh", tower: "tower", omiya: "real", kawagoe: "real", shibuya: "real", daily: "daily", real: "real" };
 export function place(list) { for (const o of list) { const k = MAP[o.id]; if (k && P[k]) { o.x = P[k][0]; o.z = P[k][1]; } } return list; }
 
 /* 全景の向き（?view=all）：南南東から。港・浜・町が手前、岩山と塔が奥に見える */
-export const VIEW_AZ = 0.35, VIEW_K = 1.15, VIEW_T = [4, -2], VIEW_K_SP = .9, VIEW_T_SP = [4, -2];   /* 向き・引き・見る中心（PC／スマホの縦長） */
+export const VIEW_AZ = 0.35, VIEW_K = 1.15, VIEW_T = [4, -2], VIEW_K_SP = 1.18, VIEW_T_SP = [4, -4];   /* 向き・引き・見る中心（PC／スマホの縦長） */
 /* 地区名（地面に沿う大きな明朝・引いた全景で出す）。位置は地区の重心、向きは等高線に沿う角度 */
 export const DISTRICTS = [
   ["岩山", -26, -24], ["森", -32, 12], ["湖", LAKE.x, LAKE.z + 1], ["町", 6, 12], ["段丘", 19, -21], ["尾根", 10, -36], ["浜", 26, 26], ["港", 40, -8], ["岬", 47, -26],
