@@ -98,6 +98,23 @@ export async function buildYume(Q) {
     if (!farEnough(x, z, f ? (MOB ? 2.35 : 1.75) : wd ? (MOB ? 3.4 : 2.4) : 6)) continue; put(x, z);
   }
 
+  /* 12-07 本人「草むらが自然に見えない」：遠景の島の写真にならい、斜面・谷・尾根を木立で覆う（一様な草地をやめる）。
+     谷と急な斜面は林、尾根と頂はまばらで低い木、なだらかな所だけ草地が残る。境目はゆらぐ。歩ける所・道・建物・湖岸は前のまま。遠くの木（LOD）で描く */
+  const WLK = new Map();
+  { const sl = (x, z) => Math.hypot(HN(x + 1.5, z) - HN(x - 1.5, z), HN(x, z + 1.5) - HN(x, z - 1.5)) / 3, lap = (x, z) => (HN(x + 5, z) + HN(x - 5, z) + HN(x, z + 5) + HN(x, z - 5)) / 4 - HN(x, z),
+      fn = (x, z) => Math.sin(x * .41 + Math.sin(z * .37) * 1.6) * .5 + Math.sin(z * .47 - x * .23) * .5;
+    let n = 0; const cap = MOB ? 700 : 2000;
+    for (let i = 0; i < (MOB ? 130000 : 260000) && n < cap; i++) { if (i % 3000 === 2999) await slice();
+      const x = rr(-225, 18), z = rr(-175, 150);
+      if (!Q.ok(x, z, "bush") || (Q.RM2 && Q.RM2(x, z) * HN(x, z) > 22 && fn(x * 1.7, z * 1.7) < -.15) || inLot(x, z, 3) || open_(x, z) || !wild(x, z) || (window.__CRAG && window.__CRAG(x, z) > 1.2) || (Q.LK && (Q.LK(x, z) < 1.3 || Q.LK(x, z, [-71, 3, 3.8, 2.7, .9]) < 1.5))) continue;
+      const y = HN(x, z), g = sl(x, z), v = Math.max(-1, Math.min(1, lap(x, z) * .6));
+      if (y < SEA + 1.6) continue;
+      const w = .42 * cop(x, z) / 2.25 + .9 * Math.min(g, .9) + .35 * v + .22 * fn(x, z) - (y > 20 ? .15 : 0);
+      if (w < .12) continue;
+      if (!farEnough(x, z, w > .5 ? (MOB ? 2.8 : 2.2) : (MOB ? 3.8 : 3.1))) continue;
+      put(x, z); n++;
+      WLK.set(x + "," + z, Math.max(.45, Math.min(1.35, (.88 + .3 * v + .12 * fn(x * 2, z * 2)) * (y > 15 ? .72 : 1) * rr(.7, 1.25))));
+    } }
   /* r38：葉の写真を待つあいだは、軽い樹冠（緑の丸い形）を先に出す＝枯れ枝や空き地に見えない */
   { const N = Math.min(placed.length, MOB ? 260 : 520), g = new THREE.IcosahedronGeometry(1, 1), m = new THREE.MeshStandardMaterial({ color: 0x5f7f4a, roughness: .95 }), im = new THREE.InstancedMesh(g, m, N), o = new THREE.Object3D();
     for (let i = 0; i < N; i++) { const [x, z] = placed[Math.floor(i * placed.length / N)]; const sc = 2.2 + R() * 1.3; o.position.set(x, HN(x, z) + 4.5 + R(), z); o.scale.set(sc, sc * .85, sc); o.rotation.y = R() * 6.28; o.updateMatrix(); im.setMatrixAt(i, o.matrix); }
@@ -154,7 +171,14 @@ export async function buildYume(Q) {
     const ctr = top.clone().add(new V3(0, rr(.6, 1.4) * scale, 0)), n = Math.round(rr(7, 12));
     for (let i = 0; i < n; i++) { const d = new V3(R() - .5, (R() - .35) * .8, R() - .5).normalize(), pos = ctr.clone().addScaledVector(d, rr(.9, 2.2) * scale);
       cards[kind].push([pos, d, ctr.clone(), scale * rr(1.7, 2.4), clamp((pos.y - ctr.y + 2 * scale) / (4 * scale), 0, 1), tone]); } }
-  for (const [x, z] of placed) { if (farT(x, z)) { const ag = R(); lite(R() < .58 ? "konara" : "keyaki", x, z, ag < .25 ? rr(.6, .8) : ag < .8 ? rr(.85, 1.15) : rr(1.2, 1.5)); continue; } const ag = R(); tree(R() < .58 ? "konara" : "keyaki", x, z, ag < .22 ? rr(.5, .72) : ag < .8 ? rr(.85, 1.15) : rr(1.2, 1.45), ag < .22 ? rr(.65, .85) : ag < .8 ? rr(.9, 1.1) : rr(1.35, 1.8)); if (++yc % 6 === 0) await slice(); }
+  for (const [x, z] of placed) { const wk = WLK.get(x + "," + z); if (wk) { wlite(R() < .5 ? "konara" : "keyaki", x, z, wk); if (++yc % 12 === 0) await slice(); continue; } if (farT(x, z)) { const ag = R(); lite(R() < .58 ? "konara" : "keyaki", x, z, ag < .25 ? rr(.6, .8) : ag < .8 ? rr(.85, 1.15) : rr(1.2, 1.5)); continue; } const ag = R(); tree(R() < .58 ? "konara" : "keyaki", x, z, ag < .22 ? rr(.5, .72) : ag < .8 ? rr(.85, 1.15) : rr(1.2, 1.45), ag < .22 ? rr(.65, .85) : ag < .8 ? rr(.9, 1.1) : rr(1.35, 1.8)); if (++yc % 6 === 0) await slice(); }
+  /* 12-07 斜面の林の木：遠くから見ると幹はほとんど見えず、樹冠が重なって丸い塊が連なる＝幹は短く、葉の房を多く大きく、樹冠を低めに。色は群ごとに常緑の濃い緑と落葉の明るい緑がまだらに */
+  function wlite(kind, x, z, scale) { const y0 = HN(x, z) - .2, tH = rr(1.6, 2.6) * scale, top = new V3(x + rr(-.1, .1), y0 + tH, z + rr(-.1, .1)), r0 = rr(.14, .22) * scale, ev = Math.sin(x * .13 + Math.sin(z * .11) * 2) + Math.sin(z * .17 - x * .07) * .6 + Math.sin(x * .5 + z * .43) * .35 > -.15,
+      tone = ev ? [rr(.5, .66), rr(.62, .78), rr(.5, .64)] : [rr(.84, 1.08), rr(.88, 1.06), rr(.74, 1)];
+    wood[kind].push(taperTube([new V3(x, y0 - .3, z), top], r0, r0 * .6, 5, 2));
+    const ctr = top.clone().add(new V3(0, rr(1.1, 1.8) * scale, 0)), n = Math.round(rr(MOB ? 10 : 13, MOB ? 13 : 18)), rw = rr(1.1, 1.5);
+    for (let i = 0; i < n; i++) { const d = new V3(R() - .5, (R() - .3) * .75, R() - .5).normalize(), pos = ctr.clone().add(new V3(d.x * rw, d.y, d.z * rw).multiplyScalar(rr(1, 2.3) * scale));
+      cards[kind].push([pos, d, ctr.clone(), scale * rr(2, 2.8), clamp((pos.y - ctr.y + 2 * scale) / (4 * scale), 0, 1), tone]); } }
   /* 記録の地区の街路樹と大宮の参道の並木（欅）。島の外から見る木は葉の房を少なく */
   for (const [x, z, sd] of TP.trees) { tree("keyaki", x, z, sd ? rr(.95, 1.15) : rr(.72, .9)); if (++yc % 6 === 0) await slice(); }
   /* 幹：材ごとに一つの形へ */
@@ -185,6 +209,13 @@ export async function buildYume(Q) {
       for (let k = 0; k < nC; k++) { const a = R() * TAU, rd = rr(.15, .55) * hh, pos = new V3(x + Math.cos(a) * rd, y + rr(.05, hh * .8), z + Math.sin(a) * rd), o = pos.clone().sub(ctr).normalize();
         list.push([pos, o, ctr, rr(.55, .8) * hh, (pos.y - y) / hh, tone]); }
     }
+    /* 12-07 海沿いの崖と斜面には潮風に低く刈られた低木の帯（入り江の浜はあける＝なだらかな所は置かない） */
+    for (let i = 0, b = 0; i < (MOB ? 5000 : 16000) && b < (MOB ? 110 : 320); i++) { const x = rr(-225, 18), z = rr(-175, 150), y = HN(x, z);
+      if (y < SEA + 1.2 || y > SEA + 6 || !ok(x, z, "bush") || inLot(x, z, 1.5) || open_(x, z) || !wild(x, z)) continue;
+      if (Math.hypot(HN(x + 1.5, z) - HN(x - 1.5, z), HN(x, z + 1.5) - HN(x, z - 1.5)) / 3 < .28) continue; b++;
+      const hh = rr(.5, 1.1), ctr = new V3(x, y + hh * .4, z), tone = [rr(.72, .9), rr(.8, .95), rr(.7, .88)], nC = MOB ? 7 : 11, wd = rr(1, 1.8);
+      for (let k = 0; k < nC; k++) { const a = R() * TAU, rd = rr(.2, .7) * hh * wd, pos = new V3(x + Math.cos(a) * rd, y + rr(.02, hh * .6), z + Math.sin(a) * rd), o = pos.clone().sub(ctr).normalize();
+        list.push([pos, o, ctr, rr(.6, .9) * hh, (pos.y - y) / hh, tone]); } }
     const g = new THREE.PlaneGeometry(1, .56); g.translate(0, .28, 0);
     cardsIM(list, g, leafMat(cluster), [.8, .9, .72], false);
   }
