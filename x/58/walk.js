@@ -508,7 +508,7 @@ css.textContent += `body.wscan #wTags{display:none!important}
 #wTools button{font-size:15px;font-weight:700;color:#fff6e6;text-shadow:0 0 1px #000,0 0 2px #000,0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,8,12,.95),0 0 20px rgba(0,8,12,.8)}#wTools .g{font-size:13px;color:#e6fbff}
 body.walk #qlKeep,body.walk .qfr,body.walk .qfr-l,body.walk .qfr-l button,body.walk .qlm-row button,body.walk .qlm-sub{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;font-weight:700;text-shadow:0 0 1px #000,0 0 2px #000,0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,8,12,.95)!important}
 #wTools button,#wTools .g{-webkit-text-stroke:3px rgba(0,10,14,.8);paint-order:stroke fill}
-@media (max-width:767px){#wTools button{font-size:14px;padding:0 6px}#wTools .g{font-size:13px;color:#f2fbff}}/* r76b：スマホの道具の下の一行を読める大きさに */
+@media (max-width:767px){#wTools button{font-size:14px;padding:0 2px;letter-spacing:0!important}#wTools .g{font-size:12px;letter-spacing:0!important;color:#f2fbff;white-space:nowrap}#wTools{max-width:calc(100vw - 84px)!important;gap:0!important}}/* r76b：スマホの道具の下の一行を読める大きさに */
 /* r29：切り分け方の札が計器（PC は座標・スマホは方位の帯）に重なっていた＝その下へ */
 body.walk .qfr{top:calc(env(safe-area-inset-top,0px) + 168px)!important}body.walk .qfr-l{top:calc(env(safe-area-inset-top,0px) + 212px)!important}
 @media (max-width:767px){body.walk .qfr{top:calc(env(safe-area-inset-top,0px) + 190px)!important}body.walk .qfr-l{top:calc(env(safe-area-inset-top,0px) + 234px)!important}}`;
@@ -888,6 +888,14 @@ if (/[?&]walk=1/.test(location.search) && !W.on) enter();
 /* 12-06 本人：島のどこを押しても、その場所へ降りて体験を始める（建物の中なら、すぐ外の空いた所へ） */
 window.__walkAt = (x, z) => { let px = x, pz = z; try { if (occupied(px, pz) || hitCol(px, pz, .3)) { let ok = 0; for (let r = 1; r < 9 && !ok; r += 1) for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2, qx = x + Math.cos(a) * r, qz = z + Math.sin(a) * r; if (HN(qx, qz) > SEA + .6 && !occupied(qx, qz) && !hitCol(qx, qz, .3)) { px = qx; pz = qz; ok = 1; break; } } } } catch (e) { } let yaw = Math.atan2(px - 0, pz - 0); try { yaw = openYaw(px, pz, yaw); } catch (e) { } const sp = { x: px, z: pz, yaw, back: 1 }; if (W.on) { W.x = px; W.z = pz; W.yaw = yaw; W._px = undefined; W.keepYaw = true; W.dest = null; W.path = null; } else enter(sp); W.armed = true; setTimeout(() => { try { faceOpen(); } catch (e) { } }, 500); };
 { const m = /[?&]wx=(-?[\d.]+)&wz=(-?[\d.]+)/.exec(location.search); if (m) setTimeout(() => window.__walkAt(+m[1], +m[2]), 0); }
+/* 2026-12-07 P1：降りた向きの 6 m 以内に壁があれば、家の形がそろった所で、いちばん開けた向きへ向け直す（スマホで壁・屋根しか写らなかった） */
+{ const E0 = window.__walkEnter; window.__walkEnter = id => { E0(id); const t0 = performance.now(); const fix = () => { if (!W.on) return; const Y = window.__yume; if (!(Y && Y.collidersReady) && performance.now() - t0 < 30000) return setTimeout(fix, 300);
+  const blk = (x, z) => occupied(x, z) || (typeof hitCol === "function" && hitCol(x, z, .35)) || (HN(x, z) || 0) - W.y > 1.6; const free = a => { let d = .5; for (; d < 14; d += .5) if (blk(W.x - Math.sin(a) * d, W.z - Math.cos(a) * d)) break; return d; };
+  const side = (x, z) => { let m = 9; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; for (let d = .5; d < m; d += .5) if (blk(x + Math.cos(a) * d, z + Math.sin(a) * d)) { m = d; break; } } return m; };
+  if (free(W.yaw) >= 8 && side(W.x, W.z) >= 2.5) return; const x0 = W.x, z0 = W.z; let B = null;
+  for (let r = 0; r <= 7; r += 1) for (let k = 0; k < Math.max(1, r * 6); k++) { const t = k / Math.max(1, r * 6) * Math.PI * 2, x = x0 + Math.cos(t) * r, z = z0 + Math.sin(t) * r; if (blk(x, z) || (typeof walkable === "function" && !walkable(x, z))) continue; W.x = x; W.z = z; const sd = Math.min(3, side(x, z));
+    for (let j = 0; j < 32; j++) { const a = W.yaw + (j % 2 ? 1 : -1) * Math.ceil(j / 2) * Math.PI / 16, d = Math.min(12, free(a)), sc = d + sd * 2 - r * .6 - Math.ceil(j / 2) * .12; if (!B || sc > B[3]) B = [x, z, a, sc]; } }
+  W.x = x0; W.z = z0; if (B) { W.x = B[0]; W.z = B[1]; W.yaw = B[2]; W.y = HN(W.x, W.z); W.dest = null; W.path = null; W.turnTo = null; W.lockYaw = performance.now() + 3000; } }; setTimeout(fix, 0); }; }
 { const m = /[?&]at=(\w+)/.exec(location.search); if (m && window.__walkSpawn[m[1]]) setTimeout(() => window.__walkEnter(m[1]), 0); } /* 持ち歩く地図（back.js）から来たとき */
 /* 2026-12-01 r28 P1：PC で帯・字幕・上の行・札の字が小さく空に溶けた＝PC だけ字を大きく、濃い縁取り（板は使わない） */
 { const st = document.createElement("style"); const K = "-webkit-text-stroke:3.5px rgba(0,8,12,.85);paint-order:stroke fill;text-shadow:0 0 2px #000,0 1px 4px rgba(0,0,0,.95),0 0 14px rgba(0,8,12,.9)";
