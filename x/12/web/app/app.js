@@ -75,8 +75,8 @@ function landSweep() {
 const camera = new THREE.PerspectiveCamera(66 /* 11-03 sight と同じ画角 */, innerWidth / innerHeight, .08, 7000); scene.add(camera); QW.camera = camera;
 const FOG = new THREE.Color("#c6ced8");   // 2026-10-29 夜 本人「淡くなりすぎ」→ 少し濃く（#d2d8df→#c6ced8）・歩くときの霞は 300 m から。以前の注記：空の写真の地平の色（#dddfe4 付近）に合わせ、地面の果てと空の継ぎ目を消す（旧 #b9c8d6）
 scene.fog = new THREE.Fog(FOG, 900, 3800);
-const hemi = new THREE.HemisphereLight("#dbe6f4", "#857c6e", 1.45);   /* 2026-10-29：日の当たらない側の壁が黒く沈み、空との差で浮いていた→空と地面の照り返しを少し強く（旧 #5a5246・1.1） */ scene.add(hemi);
-const sun = new THREE.DirectionalLight("#ffeedd", 2.4); sun.position.set(-420, 380, 160); scene.add(sun, sun.target);
+const hemi = new THREE.HemisphereLight("#dbe6f4", "#857c6e", 1.05); scene.environmentIntensity = .62;   /* 2026-12-07 夜：建物の面が平たく見える→空の照り返しを弱め、日の当たる面と陰の面の差を出す */   /* 2026-10-29：日の当たらない側の壁が黒く沈み、空との差で浮いていた→空と地面の照り返しを少し強く（旧 #5a5246・1.1） */ scene.add(hemi);
+const sun = new THREE.DirectionalLight("#ffeedd", 3.1); sun.position.set(-420, 380, 160); scene.add(sun, sun.target);
 { const setSun = () => { const d = sunDir(35.92348, 139.48334); sun.position.set(d.x * 600, d.y * 600, d.z * 600); QW.sunAE = [Math.round(d.az), Math.round(d.el)]; }; setSun(); setInterval(setSun, 300000); }   // 11-02 本人決定：太陽の向きは、いまの日時とこの場所から計算（kit/sunpos.js・夜は光の高さだけ 12 度で止める）   // 午後の西日（一番街の東側の店蔵の正面を照らす向き）
 function skyTex() { const c = document.createElement("canvas"); c.width = 4; c.height = 256; const x = c.getContext("2d"), g = x.createLinearGradient(0, 0, 0, 256);
   g.addColorStop(0, "#6f8fb4"); g.addColorStop(.42, "#a9bfd4"); g.addColorStop(.5, "#c3cdd6"); g.addColorStop(1, "#c8ccc9"); x.fillStyle = g; x.fillRect(0, 0, 4, 256);
