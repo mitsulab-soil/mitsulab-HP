@@ -137,7 +137,7 @@ export async function buildYume(Q) {
   function tree(kind, x, z, scale, girth = 1) {
     const sp = SP[kind], det = !MOB || near(x, z), y0 = HN(x, z) - .15, base = new V3(x, y0, z), acc = { geos: [], tips: [], mids: [] };
     const tone = toneAt(x, z, [rr(.86, 1.1), rr(.9, 1.08), rr(.82, 1.1)]);
-    const tH = rr(...sp.trunkH) * scale, r0 = rr(...sp.r) * scale * girth; CO.push({ x: +x.toFixed(2), z: +z.toFixed(2), r: +(r0 * 1.25 + .15).toFixed(2) }); const
+    const tH = rr(...sp.trunkH) * scale, r0 = rr(...sp.r) * scale * girth; CO.push({ x: +x.toFixed(2), z: +z.toFixed(2), r: +(r0 * 1.0 + .04).toFixed(2) }); const
       lean = new V3(rr(-.19, .19), 1, rr(-.19, .19)).normalize(), top = base.clone().addScaledVector(lean, tH), bw = r0 * rr(.4, 1.4);   /* 2026-11-30 傾きと曲がりを一本ずつ変える */
     acc.geos.push(taperTube([base.clone().setY(y0 - .3), base.clone().lerp(top, .33).add(new V3(rr(-1, 1) * bw, 0, rr(-1, 1) * bw)), base.clone().lerp(top, .68).add(new V3(rr(-1, 1) * bw, 0, rr(-1, 1) * bw)), top], r0 * rr(1.15, 1.4), r0 * rr(.62, .8), det ? 9 : 6, det ? 6 : 3));
     /* 根張り（幹の根もとから 4〜6 本、外へ下へ）・こぶ・下枝（2026-11-30 夜） */
@@ -165,9 +165,9 @@ export async function buildYume(Q) {
       if (nl < (MOB ? 5 : 9) && R() < .5) { const a = R() * TAU, Ln = rr(2.5, 5.5), r = rr(.1, .2), dx = Math.cos(a) * Ln / 2, dz = Math.sin(a) * Ln / 2, ya = HN(x - dx, z - dz), yb = HN(x + dx, z + dz);
         if (Math.abs(ya - yb) > 1.2 || !ok(x + dx, z + dz, "bush") || !ok(x - dx, z - dz, "bush")) continue; nl++;
         wood[kind].push(taperTube([new V3(x - dx, ya + r * .7, z - dz), new V3(x + rr(-.15, .15), HN(x, z) + r * .75, z + rr(-.15, .15)), new V3(x + dx, yb + r * .6, z + dz)], r, r * .6, 7, 4));
-        for (let t = -.4; t <= .4; t += .2) CO.push({ x: +(x + dx * t * 2).toFixed(2), z: +(z + dz * t * 2).toFixed(2), r: +(r + .1).toFixed(2) }); }
+        for (let t = -.4; t <= .4; t += .2) CO.push({ x: +(x + dx * t * 2).toFixed(2), z: +(z + dz * t * 2).toFixed(2), r: +(r + .03).toFixed(2) }); }
       else if (ns < (MOB ? 6 : 12)) { ns++; const r = rr(.16, .32), h = rr(.25, .6), y = HN(x, z); const st = new THREE.CylinderGeometry(r * .92, r * 1.25, h + .2, 9, 1, false); st.translate(x, y + h / 2 - .1, z); const uv = st.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * r * 6.3, uv.getY(k) * h); wood[kind].push(st);
-        CO.push({ x: +x.toFixed(2), z: +z.toFixed(2), r: +(r + .1).toFixed(2) }); } } }
+        CO.push({ x: +x.toFixed(2), z: +z.toFixed(2), r: +(r + .03).toFixed(2) }); } } }
   /* 樹齢をばらす（2026-11-30 r13）：若い木は細く低く、古い木は太く高い（胸高直径の幅を広げる） */
   /* 12-02 遠くの木（LOD）：歩ける所から離れた森は、幹 1 本と大きめの葉の房だけ（同じ葉の写真・まとめて描く） */
   const farT = (x, z) => !inForest(x, z) && !RCH.some(([a, b, r]) => Math.hypot(x - a, z - b) < r + 14);
@@ -276,7 +276,7 @@ export async function buildYume(Q) {
     const culmM = new THREE.MeshStandardMaterial({ map: bt, roughness: .38, metalness: 0 }), gs = [], list = [];
     for (const [x, y, z, h0] of Q.bamboo.filter(([x, , z]) => !(Q.Z2 && Q.Z2.T.lakeU(x, z) < 1.6) /* 2026-12-07 z2：竹が湖の上に立って水面を隠していた */ && !inLot(x, z, .6) && SPC.every(([a, b, r]) => Math.hypot(x - a, z - b) > r) && !(Math.hypot(x + 6, z - 6) < 16 && Math.min(Math.abs(z - 6), Math.abs(x + 5)) < 3.8))) { const h = h0 * 1.8, lx = rr(-.3, .3), lz = rr(-.3, .3), top = new V3(x + lx, y + h, z + lz);
       const tb = taperTube([new V3(x, y - .2, z), new V3(x + lx * .3, y + h * .5, z + lz * .3), top], .065, .03, 7, 4), uv = tb.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setY(k, uv.getY(k) * .98 + x * .37); gs.push(tb);
-      CO.push({ x: +x.toFixed(2), z: +z.toFixed(2), r: .14 });
+      CO.push({ x: +x.toFixed(2), z: +z.toFixed(2), r: .09 });   /* 12-08 本人「森でかくかく」：当たりは稈の太さだけ */
       const ctr = new V3(x + lx * .8, y + h * .78, z + lz * .8), tone = [rr(.95, 1.1), rr(.95, 1.08), rr(.8, .95)];
       for (let k = 0; k < (MOB ? 6 : 11); k++) { const t = rr(.55, 1), pos = new V3(x + lx * t + rr(-.6, .6), y + h * t, z + lz * t + rr(-.6, .6)), o = pos.clone().sub(ctr).normalize(); list.push([pos, o, ctr, rr(.8, 1.2), t, tone]); } }
     if (gs.length) { const m = new THREE.Mesh(mergeGeometries(gs), culmM); m.castShadow = !MOB; forest.add(m); }
