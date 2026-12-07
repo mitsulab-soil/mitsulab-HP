@@ -9,7 +9,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { rockGeo } from "/x/02/nature.js?v=20261105s";
-import * as TOWN from "./town.js?v=15";
+import * as TOWN from "./town.js?v=16";
 import * as GROUND from "./ground.js?v=21";
 
 const TAU = Math.PI * 2, V3 = THREE.Vector3, lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -274,13 +274,13 @@ export async function buildYume(Q) {
       g.fillStyle = "rgba(220,225,200,.35)"; g.fillRect(0, 8, 64, 14); g.fillStyle = "#3f5520"; g.fillRect(0, 0, 64, 4); g.fillStyle = "rgba(200,215,150,.7)"; g.fillRect(0, 4, 64, 2); }
     const bt = new THREE.CanvasTexture(bc); bt.colorSpace = THREE.SRGBColorSpace; bt.wrapS = bt.wrapT = THREE.RepeatWrapping; bt.repeat.set(1, 1.6); bt.anisotropy = 4;
     const culmM = new THREE.MeshStandardMaterial({ map: bt, roughness: .38, metalness: 0 }), gs = [], list = [];
-    for (const [x, y, z, h0] of Q.bamboo.filter(([x, , z]) => !inLot(x, z, .6) && SPC.every(([a, b, r]) => Math.hypot(x - a, z - b) > r) && !(Math.hypot(x + 6, z - 6) < 16 && Math.min(Math.abs(z - 6), Math.abs(x + 5)) < 3.8))) { const h = h0 * 1.8, lx = rr(-.3, .3), lz = rr(-.3, .3), top = new V3(x + lx, y + h, z + lz);
+    for (const [x, y, z, h0] of Q.bamboo.filter(([x, , z]) => !(Q.Z2 && Q.Z2.T.lakeU(x, z) < 1.6) /* 2026-12-07 z2：竹が湖の上に立って水面を隠していた */ && !inLot(x, z, .6) && SPC.every(([a, b, r]) => Math.hypot(x - a, z - b) > r) && !(Math.hypot(x + 6, z - 6) < 16 && Math.min(Math.abs(z - 6), Math.abs(x + 5)) < 3.8))) { const h = h0 * 1.8, lx = rr(-.3, .3), lz = rr(-.3, .3), top = new V3(x + lx, y + h, z + lz);
       const tb = taperTube([new V3(x, y - .2, z), new V3(x + lx * .3, y + h * .5, z + lz * .3), top], .065, .03, 7, 4), uv = tb.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setY(k, uv.getY(k) * .98 + x * .37); gs.push(tb);
       CO.push({ x: +x.toFixed(2), z: +z.toFixed(2), r: .14 });
       const ctr = new V3(x + lx * .8, y + h * .78, z + lz * .8), tone = [rr(.95, 1.1), rr(.95, 1.08), rr(.8, .95)];
       for (let k = 0; k < (MOB ? 6 : 11); k++) { const t = rr(.55, 1), pos = new V3(x + lx * t + rr(-.6, .6), y + h * t, z + lz * t + rr(-.6, .6)), o = pos.clone().sub(ctr).normalize(); list.push([pos, o, ctr, rr(.8, 1.2), t, tone]); } }
-    const m = new THREE.Mesh(mergeGeometries(gs), culmM); m.castShadow = !MOB; forest.add(m);
-    cardsIM(list, cardGeo(.9), leafMat(spray), [.95, 1, .7], !MOB);
+    if (gs.length) { const m = new THREE.Mesh(mergeGeometries(gs), culmM); m.castShadow = !MOB; forest.add(m); }
+    if (list.length) cardsIM(list, cardGeo(.9), leafMat(spray), [.95, 1, .7], !MOB);
     await slice();
   }
   /* ---- 草原の花：2026-11-30 実在しない五弁の花だったので外した。夏（7 月）の野草は ground.js の実在の種で描く */
@@ -348,7 +348,8 @@ void main(){ float e = 1. - abs(vUv.x - .5) * 2.; vec2 p = vec2(vUv.x * 3., vUv.
     /* 12-02 湖：岸の形は index.html の LK と同じ（直線にしない）。水面は川と同じ材で、岸へ向けて浅く透ける */
     if (Q.LK) for (const [LC, LWv] of (Q.LKS || [[Q.LKC, Q.LW]])) { const [cx, cz, A, B, ro] = LC, c = Math.cos(ro), sn = Math.sin(ro), NA = 72, NR = 7, pos = [], uvs = [], idx = [];
       const rho = a => { let lo = .2, hi = 2; for (let k = 0; k < 22; k++) { const m = (lo + hi) / 2, ex = Math.cos(a) * m, ez = Math.sin(a) * m; (Q.LK(cx + (ex * A) * c - (ez * B) * sn, cz + (ex * A) * sn + (ez * B) * c, LC) < 1.04 ? lo = m : hi = m); } return lo; };
-      for (let j = 0; j < NA; j++) { const a = j / NA * TAU, r1 = rho(a); for (let i = 0; i <= NR; i++) { const f = i / NR, m = r1 * f, ex = Math.cos(a) * m * A, ez = Math.sin(a) * m * B; pos.push(cx + ex * c - ez * sn, LWv, cz + ex * sn + ez * c); uvs.push(.5 + .5 * f, (Math.sin(a) * m * B) * .6 + 40); } }
+      const SH = Q.Z2 && LC === Q.LKC ? Q.Z2.T.lakeShore(NA) : null;   /* 2026-12-07 z2：水面の縁を地形の岸線（水面の高さの等高線）に合わせ、湖ぜんたいに水を張る */
+      for (let j = 0; j < NA; j++) { const a = j / NA * TAU, r1 = SH ? 0 : rho(a); for (let i = 0; i <= NR; i++) { const f = i / NR; if (SH) { const [sx, sz] = SH[j], k = f * 1.04; pos.push(Q.Z2.LAKE.x + (sx - Q.Z2.LAKE.x) * k, LWv, Q.Z2.LAKE.z + (sz - Q.Z2.LAKE.z) * k); uvs.push(.5 + .5 * f, f * 6 + 40); continue; } const m = r1 * f, ex = Math.cos(a) * m * A, ez = Math.sin(a) * m * B; pos.push(cx + ex * c - ez * sn, LWv, cz + ex * sn + ez * c); uvs.push(.5 + .5 * f, (Math.sin(a) * m * B) * .6 + 40); } }
       for (let j = 0; j < NA; j++) { const j2 = (j + 1) % NA; for (let i = 0; i < NR; i++) { const a = j * (NR + 1) + i, b = j2 * (NR + 1) + i; idx.push(a, b, a + 1, a + 1, b, b + 1); } }
       const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2)); g.setIndex(idx); g.computeVertexNormals();
       const lk = new THREE.Mesh(g, rm); lk.renderOrder = 3; lk.raycast = () => {}; forest.add(lk); }

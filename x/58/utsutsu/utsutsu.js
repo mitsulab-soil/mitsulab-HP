@@ -453,8 +453,8 @@ function buildGates() {
 /* ---------- 名前の札（3D から写した文字。板なし・影だけ） */
 const css = document.createElement("style");
 css.textContent = `#uTags{position:fixed;inset:0;pointer-events:none;z-index:6}#uTags span{position:absolute;left:0;top:0;transform:translate(-50%,-100%);display:none;color:#e9fbff;font:500 12.5px/1.5 "Shippori Mincho","Hiragino Mincho ProN",serif;letter-spacing:.14em;text-align:center;text-shadow:0 1px 8px rgba(0,16,24,1),0 0 2px rgba(0,16,24,.9);white-space:nowrap;will-change:transform}
-#uTags span small{display:block;font-size:10.5px;letter-spacing:.04em;opacity:.82;max-width:240px;white-space:normal}#uTags span.g{color:#ffe9bd}#uTags span.n{font-size:10px;letter-spacing:.1em;opacity:.7}
-body:not(.walk) #uTags,body.wscan #uTags{display:none}@media (max-width:767px){#uTags span{font-size:12px}#uTags span small{max-width:190px;font-size:10px}}`;
+#uTags span small{display:block;font-size:12px;letter-spacing:.04em;opacity:.82;max-width:240px;white-space:normal}#uTags span.g{color:#ffe9bd}#uTags span.n{font-size:12px;letter-spacing:.1em;opacity:.7}
+body:not(.walk) #uTags,body.wscan #uTags{display:none}@media (max-width:767px){#uTags span{font-size:12px}#uTags span small{max-width:190px;font-size:12px}}`;
 document.head.appendChild(css);
 const tagBox = Object.assign(document.createElement("div"), { id: "uTags" }); document.body.appendChild(tagBox);
 const TAGS = [];

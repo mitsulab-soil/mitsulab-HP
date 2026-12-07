@@ -361,6 +361,61 @@ float vn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   }
   for (const [x, z, ry, w, d] of HALLS) footprint(x, z, ry, w, d);
   await slice();
+  /* 2026-12-07 z2 歴史の断片（一つの通りに明治〜平成を重ねる。寸法は実寸の見当・出典表＝資料/胡蝶島の歴史の断片_出典.md）。
+     道標・地蔵と小祠・石積み・煉瓦の倉・ほうろう看板（字なしの自作の色面）・舗装の継ぎはぎ。どれも数 cm 傾けて直線にしない */
+  if (Q.Z2 && Q.Z2.STREETS.length) {
+    const st = Q.Z2.STREETS.reduce((a, b) => b.length > a.length ? b : a), at = f => { const i = Math.min(st.length - 2, Math.floor(f * (st.length - 1))), [x0, z0] = st[i], [x1, z1] = st[i + 1], L = Math.hypot(x1 - x0, z1 - z0) || 1; return { x: x0, z: z0, tx: (x1 - x0) / L, tz: (z1 - z0) / L, ry: Math.atan2(x1 - x0, z1 - z0) }; };
+    const side = (p, d) => [p.x - p.tz * d, p.z + p.tx * d];
+    { const p = at(.18), [x, z] = side(p, 1.7), y = HN(x, z); put("stone", boxM(.21, 1.25, .21, 1), 0x8f8b83, x, y + .55, z, p.ry, 0, 0, 0, .025); }   /* 道標（花崗岩の角柱 約 21 cm 角・地上 約 1.2 m） */
+    { const p = at(.33), [x, z] = side(p, -1.8), y = HN(x, z);   /* 地蔵と小さな祠 */
+      put("stone", boxM(.9, .35, .7, 1), 0x7e7a72, x, y + .1, z, p.ry, 0, 0, 0, 0); put("cedar", boxM(.66, .72, .5, 1), 0x4b3a2b, x, y + .64, z, p.ry, 0, 0, 0, 0);
+      gable(x, y + 1.0, z, p.ry, .95, .78, .22, .12, .06, 0x3f4245);
+      const [jx, jz] = side(p, -.6 - 1.8); const jy = HN(jx, jz); put("stone", new THREE.CylinderGeometry(.13, .17, .5, 10), 0x9a958b, jx, jy + .25, jz, 0, 0, 0, 0, .03); put("stone", new THREE.SphereGeometry(.1, 10, 8), 0x9a958b, jx, jy + .58, jz, 0, 0, 0, 0); put("plaster", new THREE.CylinderGeometry(.15, .16, .1, 10), 0x9b3a30, jx, jy + .42, jz, 0, 0, 0, 0); }   /* 赤い前掛け */
+    for (let k = 0; k < 9; k++) { const p = at(.45 + k * .012), [x, z] = side(p, 2.2), y = HN(x, z);   /* 明治の石積み擁壁（不ぞろいの間知石） */
+      for (let r = 0; r < 3; r++) put("stone", boxM(.55 + (k * 7 + r * 3) % 5 * .05, .3, .4, 1), 0x7a766d - r * 0x020202, x, y - .3 + r * .31, z, p.ry + (r % 2 ? .04 : -.03), 0, 0, 0, .02); }
+    { const p = at(.62), [x, z] = side(p, 4.6), ys = [[-2, -2.5], [2, -2.5], [-2, 2.5], [2, 2.5]].map(([a, b]) => HN(x + a, z + b)), y = Math.max(...ys);   /* 煉瓦の倉（間口 4 m・奥行 5 m）と、昭和に足した看板建築の正面 */
+      put("stone", boxM(4, Math.max(.4, y - Math.min(...ys) + .3), 5, 2), 0x6f6a62, x, y - .1 - Math.max(.4, y - Math.min(...ys) + .3) / 2 + .15, z, p.ry, 0, 0, 0, 0);
+      put("plaster", boxM(4, 3.6, 5, 1.2), 0x8a4a36, x, y + 1.85, z, p.ry, 0, 0, 0, 0); gable(x, y + 3.65, z, p.ry, 4.5, 5.4, .9, .25, .2, 0x4a4e52);
+      put("metal", boxM(4.1, 1.1, .08, 1), 0x6e7b75, x, y + 3.9, z, p.ry, 0, 0, -2.56, 0);   /* 看板建築の銅板の正面（緑青） */
+      put("metal", boxM(.45, .9, .02, 1), 0x1f3d6b, x, y + 1.6, z, p.ry, 1.3, 0, -2.55, 0); put("metal", boxM(.37, .1, .021, 1), 0xe9e4d6, x, y + 1.85, z, p.ry, 1.3, 0, -2.55, 0); }   /* ほうろう看板（字なし） */
+    /* 2026-12-07 歴史の断片の続き（出典表＝資料/胡蝶島の歴史の断片_出典.md）：大正の洋風の窓・昭和の用水路・棚田・松林・防波堤・港の倉庫。
+       地形に沿って置き、どれも数 cm 傾ける。令和の物（太陽光の板・点字ブロック）は置かない */
+    { const p = at(.62), [x, z] = side(p, 4.6), y = HN(x, z) + .1;   /* 大正の洋風の窓（縦長の上げ下げ窓・白い枠・桟）＝倉の正面の左 */
+      for (const lx of [-1.25, -.35]) { put("plaster", boxM(.66, 1.3, .07, 1), 0xd8d4c8, x, y + 1.95, z, p.ry, lx, 0, -2.57, .01);
+        put("glass", boxM(.52, 1.14, .075, 1), 0x56656c, x, y + 1.95, z, p.ry, lx, 0, -2.575, 0);
+        put("plaster", boxM(.54, .05, .08, 1), 0xd8d4c8, x, y + 1.95, z, p.ry, lx, 0, -2.58, 0); put("plaster", boxM(.05, 1.14, .08, 1), 0xd8d4c8, x, y + 1.95, z, p.ry, lx, 0, -2.58, 0);
+        put("stone", boxM(.78, .08, .14, 1), 0x8d887e, x, y + 1.26, z, p.ry, lx, 0, -2.6, .02); } }
+    for (let k = 0; k < 14; k++) { const p = at(.68 + k * .018), [x, z] = side(p, -2.9), y = HN(x, z);   /* 昭和の用水路（幅 0.6 m・深さ 0.4 m のコンクリートの溝。水は細い帯） */
+      if (y < Q.SEA + .8) continue; const ln = 1.7, j = Math.sin(k * 2.1) * .015;
+      put("stone", boxM(.12, .45, ln, 1), 0x8c8a84, x, y - .1, z, p.ry + j, -.36, 0, 0); put("stone", boxM(.12, .45, ln, 1), 0x87857f, x, y - .1, z, p.ry - j, .36, 0, 0);
+      put("glass", boxM(.6, .02, ln, 1), 0x3d4c48, x, y - .26, z, p.ry + j, 0, 0, 0); }
+    const gw = (x, z) => [(HN(x + .5, z) - HN(x - .5, z)), (HN(x, z + .5) - HN(x, z - .5))];
+    const pick = (cx, cz, R, ok) => { let b = null; for (let dx = -R; dx <= R; dx += 1.5) for (let dz = -R; dz <= R; dz += 1.5) { const x = cx + dx, z = cz + dz, v = ok(x, z); if (v !== false && (!b || v < b[2])) b = [x, z, v]; } return b; };
+    { const c = pick(Q.Z2.P.forest[0] + 8, Q.Z2.P.forest[1] + 8, 14, (x, z) => { const y = HN(x, z), [gx, gz] = gw(x, z), s = Math.hypot(gx, gz); if (y < Q.SEA + 2 || y > 12 || s < .1 || s > .3 || keepD(x, z) < 6 || (Q.Z2.T.lakeU && Q.Z2.T.lakeU(x, z) < 2)) return false; return Math.abs(s - .18); });
+      if (c) { const [x0, z0] = c, [gx, gz] = gw(x0, z0), L = Math.hypot(gx, gz), ux = -gx / L, uz = -gz / L, ry = Math.atan2(ux, uz);   /* 棚田（4 枚・1 枚の奥行 2.4 m・石の畦） */
+        for (let i = -2; i < 2; i++) { const x = x0 + ux * i * 2.4, z = z0 + uz * i * 2.4, w = 6.5 - Math.abs(i + .5) * .9, hs = [-1, 1].map(s => HN(x + uz * s * w / 2, z - ux * s * w / 2)).concat([HN(x, z)]), top = Math.max(...hs) + .08, lo = Math.min(...hs) - .6;
+          put("stone", boxM(w, top - lo, 2.4, 2), 0x6e6a5e, x, (top + lo) / 2 - .06, z, ry, 0, 0, 0, .012);
+          put("glass", boxM(w - .5, .03, 2.0, 1), 0x56664a, x, top + .02, z, ry, 0, 0, -.05, .01);
+          put("plaster", boxM(w - .2, .14, .26, 1), 0x2c3a20, x, top + .05, z, ry, 0, 0, 1.08, .02); } } }
+    { const bx = Q.Z2.P.beach[0], bz = Q.Z2.P.beach[1];   /* 松林（クロマツ。幹は傾き、樹冠は平たく段になる。高さ 6〜9 m） */
+      for (let k = 0, n = 0; k < 80 && n < (MOB ? 7 : 12); k++) { const a = k * 2.399, r = 7 + (k % 9) * 1.3, x = bx - 6 + Math.cos(a) * r, z = bz - 7 + Math.sin(a) * r * .7, y = HN(x, z);
+        if (y < Q.SEA + .9 || y > Q.SEA + 5 || keepD(x, z) < 2.5) continue; n++;
+        const h = 6 + (k % 4) * .8, lean = .12 + (k % 3) * .06, la = a + 1.2, tx = Math.sin(la) * lean * h, tz = Math.cos(la) * lean * h;
+        put("cedar", new THREE.CylinderGeometry(.12, .22, h, 7), 0x4a3a2c, x + tx / 2, y + h / 2 - .1, z + tz / 2, 0, 0, 0, 0, Math.cos(la) * lean, 0);
+        for (let t = 0; t < 5; t++) { const s = 1 - t * .14, g = new THREE.IcosahedronGeometry(1, 1); g.scale(2.2 * s + (k % 2) * .3, .5, 1.8 * s);
+          put("plaster", g, 0x1d2c17, x + tx * (.75 + t * .06) + Math.sin(k + t * 2.3) * 1.1, y + h * (.7 + t * .07), z + tz * (.75 + t * .06) + Math.cos(k * 3 + t * 1.9) * 1.1, a, 0, 0, 0, .05); } } }
+    { const [px, pz] = Q.Z2.P.port; let dx = 0, dz = 0, best = 0;   /* 防波堤（昭和のコンクリート。幅 2.2 m・海面から 1.3 m。少しずつ折れる） */
+      for (let a = 0; a < 6.28; a += .2) { let d = 0; for (; d < 12; d += .5) if (HN(px + Math.cos(a) * d, pz + Math.sin(a) * d) < Q.SEA - .4) break; const sc = d < 12 ? -d : -99; if (!best || sc > best) { best = sc; dx = Math.cos(a); dz = Math.sin(a); } }
+      if (best > -12) { let x = px + dx * (-best + 2) + dz * 6, z = pz + dz * (-best + 2) - dx * 6, ang = Math.atan2(dx, dz) + .5;
+        for (let i = 0; i < 8; i++) { const ry = ang + Math.sin(i * 1.7) * .03 + (i > 4 ? -.25 : 0), ux = Math.sin(ry), uz = Math.cos(ry), bot = Math.min(HN(x, z), Q.SEA - 1.5);
+          put("stone", boxM(2.2, Q.SEA + 1.3 - bot, 2.05, 2), 0x9b9890, x, (Q.SEA + 1.3 + bot) / 2, z, ry, 0, 0, 0, .008 * (i % 3 - 1)); x += ux * 2; z += uz * 2; } } }
+    { const [px, pz] = Q.Z2.P.port, c = pick(px - 6, pz + 2, 9, (x, z) => { const ys = [[-3.5, -5.5], [3.5, -5.5], [-3.5, 5.5], [3.5, 5.5]].map(([a, b]) => HN(x + a, z + b)); if (Math.min(...ys) < Q.SEA + .6 || keepD(x, z) < 6.5) return false; return Math.max(...ys) - Math.min(...ys); });
+      if (c && c[2] < 2.2) { const [x, z] = c, ys = [[-3.5, -5.5], [3.5, -5.5], [-3.5, 5.5], [3.5, 5.5]].map(([a, b]) => HN(x + a, z + b)), y = Math.max(...ys), lo = Math.min(...ys), ry = Math.atan2(px - x, pz - z);   /* 港の倉庫（昭和の波板の倉庫・間口 6 m・奥行 10 m・軒高 4.5 m） */
+        put("stone", boxM(6.4, y - lo + .4, 10.4, 2), 0x77746c, x, (y + lo) / 2 - .1, z, ry, 0, 0, 0, 0);
+        put("metal", boxM(6, 4.5, 10, 1), 0x6f7d80, x, y + 2.35, z, ry, 0, 0, 0, 0); gable(x, y + 4.6, z, ry + Math.PI / 2, 10.4, 6.4, .3, .3, .25, 0x5c6266);
+        put("metal", boxM(3.2, 3.4, .06, 1), 0x4f5658, x, y + 1.8, z, ry, 0, 0, 5.03, 0); } }
+    for (let k = 0; k < 5; k++) { const p = at(.2 + k * .13), [x, z] = side(p, (k % 2 ? .4 : -.3)), y = HN(x, z); put("stone", boxM(1.1 + k % 3 * .4, .025, .8 + k % 2 * .3, 1), k % 2 ? 0x4b4b48 : 0x5d5a55, x, y + .32, z, p.ry + .1 * (k - 2), 0, 0, 0, .01); }   /* 舗装の継ぎはぎ */
+  }
   /* 12-01 r26 P2：町の広場の真ん中の石の筒を、井戸と分かる形に＝木の柱二本・梁・滑車・釣瓶・小さな切妻の屋根・つるべ縄・木の蓋の半分 */
   { const [x, z] = Q.Z2 ? Q.Z2.P.town : [-6, 6], y = HN(x, z) + .65;
     for (const s of [-1, 1]) put("cedar", boxM(.14, 2.1, .14, 1), 0x5a4532, x, y + 1.05, z, 0, s * 1.0, 0, 0);

@@ -11,12 +11,12 @@ const CSS = `
 #qhud .cmp{position:absolute;left:30%;width:40%;top:104px;height:22px;overflow:hidden;border-top:1px solid rgba(191,238,246,.55);-webkit-mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
 #qhud .tape{position:absolute;top:0;left:50%;height:22px;will-change:transform}
 #qhud .tk{position:absolute;top:0;width:1px;height:4px;background:rgba(191,238,246,.55)}#qhud .tk.m{height:7px}
-#qhud .tl2{position:absolute;top:8px;transform:translateX(-50%);font-size:10.5px}
+#qhud .tl2{position:absolute;top:8px;transform:translateX(-50%);font-size:12px}
 #qhud .ptr{position:absolute;left:50%;top:-1px;width:1px;height:10px;background:#bfeef6}
-#qhud .deg{position:absolute;left:50%;top:128px;transform:translateX(-50%);font-size:10.5px}
+#qhud .deg{position:absolute;left:50%;top:128px;transform:translateX(-50%);font-size:12px}
 #qhud .pos{position:absolute;left:calc(20px + env(safe-area-inset-left));top:96px;white-space:pre}
 #qhud .rd{position:absolute;right:calc(20px + env(safe-area-inset-right));bottom:150px;text-align:right;white-space:pre}
-@media(max-width:767px){body.wcard #qhud .pos{display:none}#qhud{font-size:11px}#qhud .cmp{left:auto;right:64px;width:50%;top:148px}#qhud .deg{left:auto;right:calc(64px + 25%);transform:translateX(50%);top:172px}#qhud .pos{top:auto;bottom:178px;max-width:120px}}
+@media(max-width:767px){body.wcard #qhud .pos{display:none}#qhud{font-size:12px}#qhud .cmp{left:auto;right:64px;width:50%;top:148px}#qhud .deg{left:auto;right:calc(64px + 25%);transform:translateX(50%);top:172px}#qhud .pos{top:auto;bottom:178px;max-width:120px}}
 @media(min-width:768px){#qhud{font-size:14px;color:#d8f8ff;-webkit-text-stroke:3px rgba(0,8,12,.85);paint-order:stroke fill;text-shadow:0 0 2px #000,0 1px 4px rgba(0,0,0,.95)}#qhud .tl2,#qhud .deg{font-size:12.5px}#qhud .tk,#qhud .ptr{background:#d8f8ff}}
 @media(max-height:430px){#qhud .cmp{top:6px}#qhud .deg,#qhud .rd{display:none}}
 `;

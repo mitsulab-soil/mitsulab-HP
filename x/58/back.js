@@ -16,11 +16,11 @@
 #qwMap a::before{content:"";width:9px;height:9px;border-radius:50%;background:#ffe2a8;box-shadow:0 0 0 2px rgba(0,0,0,.5);margin-right:5px;flex:none}
 #qwMap a.here{color:#ffe2a8}#qwMap .x{position:absolute;right:max(10px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 10px);width:48px;height:48px;border:0;background:none;color:#f4f0e6;font:300 30px/1 serif;text-shadow:0 1px 4px #000;cursor:pointer}
 #qwMap .t{position:absolute;left:0;right:0;top:-34px;text-align:center;color:#f4f0e6;font:600 14px "Shippori Mincho",serif;text-shadow:0 1px 4px #000}
-@media (max-width:767px){#qwMap a{font-size:11px;padding:0 2px}#qwMapB{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 64px);left:auto;right:max(10px,env(safe-area-inset-right,0px))}}`;
+@media (max-width:767px){#qwMap a{font-size:12px;padding:0 2px}#qwMapB{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 64px);left:auto;right:max(10px,env(safe-area-inset-right,0px))}}`;
   const b = document.createElement("button"); b.id = "qwMapB"; b.type = "button"; b.setAttribute("aria-label", "全体の地図をひらく");
   b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#ffe2a8" stroke-width="1.6"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>地図';
   const ov = document.createElement("div"); ov.id = "qwMap"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "全体の地図");
-  ov.innerHTML = '<div class="m"><div class="t">胡蝶島　行きたい場所を押す（右下の町へは港から渡る）</div><img alt="胡蝶島の地図" src="/x/58/tex/worldmap.webp?v=3" loading="lazy"></div><button class="x" type="button" aria-label="地図をとじる">×</button>';
+  ov.innerHTML = '<div class="m"><div class="t">胡蝶島（こちょうじま）　行きたい場所を押す（右下の町へは港から渡る）</div><img alt="胡蝶島の地図" src="/x/58/tex/worldmap.webp?v=3" loading="lazy"></div><button class="x" type="button" aria-label="地図をとじる">×</button>';
   const m = ov.querySelector(".m");
   for (const [n, x, y, u] of P) { const a = document.createElement("a"); a.href = u; a.textContent = n; a.style.left = x * 100 + "%"; a.style.top = y * 100 + "%"; if (u.split("?")[0] === here && !u.includes("?")) a.className = "here"; m.appendChild(a); }
   const close = () => ov.classList.remove("on");

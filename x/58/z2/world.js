@@ -2,7 +2,7 @@
    index.html・walk.js・yume/*.js は ?z2=1 のとき、座標をここから読む（直に書かない）。
    x＝東、z＝南。単位 m。地形は terrain.js（尾根・流域・扇状地から先に決めた形）。 */
 import * as T from "./terrain.js?v=2";
-import LAYOUT from "./layout.json?v=1" with { type: "json" };   /* 配置（道・川・湖岸・葦）。plan.mjs が書き出す。ほかの 3D 環境もこの JSON を読む */
+import LAYOUT from "./layout.json?v=2" with { type: "json" };   /* 配置（道・川・湖岸・葦）。plan.mjs が書き出す。ほかの 3D 環境もこの JSON を読む */
 export { LAYOUT };
 export const PATHS = LAYOUT.paths;
 export { T };
@@ -32,7 +32,7 @@ export const P = {
 /* 降りる所（歩きはじめ）：場所の少し手前の道の上。yaw は見たい物の方へ */
 const yawTo = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]);
 const SPN = (id, dx, dz, look) => { const p = P[id], s = [p[0] + dx, p[1] + dz]; return { x: s[0], z: s[1], yaw: yawTo(s, P[look || id]) }; };
-export const SPAWN = { port: SPN("port", -4, 1, "lh"), town: SPN("town", 3, 2, "yose"), forest: SPN("forest", 5, 2), beach: SPN("beach", -3, -3), lab: SPN("lab", -3, 4), tower: SPN("tower", 2, 4), hall: SPN("museum", 3, 3), yose: SPN("yose", -2, 3), lh: SPN("lh", -4, 3) };
+export const SPAWN = { port: SPN("port", -4, 1, "lh"), town: SPN("town", 0, 7, "tower") /* 2026-12-07 広場の南から、通りの先の塔へ向く（壁を向かない） */, forest: SPN("forest", 5, 2), beach: SPN("beach", -3, -3), lab: SPN("lab", -3, 4), tower: SPN("tower", 2, 4), hall: SPN("museum", 3, 3), yose: SPN("yose", -2, 3), lh: SPN("lh", -4, 3) };
 
 /* SP・PL の一覧の x,z をここの場所に書きかえる（id → 場所） */
 const MAP = { forest: "forest", town: "town", hall: "museum", yose: "yose", lab: "lab", beach: "beach", port: "port", lh: "lh", tower: "tower", omiya: "real", kawagoe: "real", shibuya: "real", daily: "daily", real: "real" };
