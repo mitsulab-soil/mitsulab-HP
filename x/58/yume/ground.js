@@ -35,9 +35,9 @@ export async function makeMask(Q, trees, lots) {
       const d = Math.hypot(Math.max(Math.abs(x - l.x) - l.hx, 0), Math.max(Math.abs(z - l.z) - l.hz, 0)); const v = d < .3 ? .0 : sst(pad, pad * .35, d); urb[j * MW + i] = Math.max(urb[j * MW + i], v); } }
   /* 参道（大宮）＝玉砂利。sando の並木の中心の線 */
   const sd = (Q.sando || []), sx0 = 27, sz0 = -14, sx1 = 35, sz1 = -12, sR = sx0 > sepX(sz0) ? DX : 0;
-  /* 夢島をめぐる輪の道（index.html の ringP）＝踏まれた土の道として地面に描く */
-  const RG = []; for (const sg of [...(window.__RING || []), ...(window.__ROADS || []).slice(0, 2).filter(r => r.length && r[0][0] < sepX(r[0][1]))]) for (let q = 0; q + 1 < sg.length; q++) RG.push(sg[q][0], sg[q][1], sg[q + 1][0], sg[q + 1][1]);
-  const RN = []; for (const sg of (window.__ROADS || []).slice(2)) for (let q = 0; q + 1 < sg.length; q++) RN.push(sg[q][0], sg[q][1], sg[q + 1][0], sg[q + 1][1]);
+  /* 胡蝶島をめぐる輪の道（index.html の ringP）＝踏まれた土の道として地面に描く */
+  const RG = []; if (Q.Z2) { for (const sg of [...Q.Z2.PATHS, ...Q.Z2.STREETS]) for (let q = 0; q + 1 < sg.length; q++) RG.push(sg[q][0], sg[q][1], sg[q + 1][0], sg[q + 1][1]); } else for (const sg of [...(window.__RING || []), ...(window.__ROADS || []).slice(0, 2).filter(r => r.length && r[0][0] < sepX(r[0][1]))]) for (let q = 0; q + 1 < sg.length; q++) RG.push(sg[q][0], sg[q][1], sg[q + 1][0], sg[q + 1][1]);
+  const RN = []; if (!Q.Z2) for (const sg of (window.__ROADS || []).slice(2)) for (let q = 0; q + 1 < sg.length; q++) RN.push(sg[q][0], sg[q][1], sg[q + 1][0], sg[q + 1][1]);
   /* 高さと川までの距離は 2 m 目で引いて間をならす（濡れの塗り分けにだけ使う。起動を軽く 2026-12-01） */
   const CW = (MW >> 1) + 2, CH = (MH >> 1) + 2, cY = new Float32Array(CW * CH), cRa = new Float32Array(CW * CH), cRb = new Float32Array(CW * CH);
   for (let b = 0; b < CH; b++) { await yq(); for (let a = 0; a < CW; a++) { const x = a * 2 + X0, z = b * 2 + Z0, q = b * CW + a; cY[q] = HN(x, z); cRa[q] = riverD(x, z); cRb[q] = riverD(x - DX, z); } }
@@ -45,7 +45,7 @@ export async function makeMask(Q, trees, lots) {
   for (let j = 0; j < MH; j++) { await yq(); for (let i = 0; i < MW; i++) {
     const x = i + X0, z = j + Z0, k = j * MW + i, L = x < sepX(z) + DX * .5;
     let p = 0;
-    if (L) { /* 森の小道（yok と同じ線）・町の二本の通りと広場 */
+    if (L && !Q.Z2) { /* 森の小道（yok と同じ線）・町の二本の通りと広場 */
       if (x > -56 && x < sepX(z) - 1) p = Math.max(p, sst(1.5, .25, Math.abs(z - (-2 + (x + 48) * .2 + Math.sin(x * .83) * .14 + Math.sin(x * 2.3 + 1) * .05))) * sst(-56, -52.5, x));   /* 12-02 r39 本人「道路の形状がおかしい」：まっすぐの線をやめ数 cm〜十数 cm ゆらす・森の端で途切れず薄れて消える */
       if (Math.hypot(x + 6, z - 6) < 32) { p = Math.max(p, sst(2.6, 1, Math.abs(z - 6 - Math.sin(x * 1.1) * .08 - Math.sin(x * .37) * .12)), sst(2.6, 1, Math.abs(x + 5 - Math.sin(z * 1.3) * .08 - Math.sin(z * .41) * .12)), sst(6.5, 4.5, Math.hypot(x + 6, z - 6)), sst(5.2, 3.6, Math.hypot(x + 30 + Math.sin(z * .7) * .3, z - 6))); }   /* 12-02 西の広場 */
     } else if (sd.length) { const d = segD(x, z, sx0 + sR, sz0, sx1 + sR, sz1); if (d < 2.4) urb[k] = Math.max(urb[k], sst(1.9, .9, d)); }
@@ -53,7 +53,7 @@ export async function makeMask(Q, trees, lots) {
     if (RN.length) { let dm = 9; for (let r = 0; r < RN.length; r += 4) { if (Math.abs(x - RN[r]) > 6 && Math.abs(x - RN[r + 2]) > 6) continue; const dd = segD(x, z, RN[r], RN[r + 1], RN[r + 2], RN[r + 3]); if (dd < dm) dm = dd; } if (dm < 1.6) p = Math.max(p, sst(.9, .15, dm) * .38); }   /* 12-02 r47 広げた陸の道は薄い踏み跡（黒い筋に見えた） */
     pth[k] = p;
     const y = cs(cY, x, z), rv = cs(L ? cRa : cRb, x, z);
-    wet[k] = Math.max(sst(4.5, 1.2, rv), sst(SEA + 2.2, SEA + 1.1, y) * .6, sst(10, 4, Math.hypot((x + 22) / 1.3, z - 26)));
+    wet[k] = Math.max(sst(4.5, 1.2, rv), sst(SEA + 2.2, SEA + 1.1, y) * .6, (Q.Z2 ? 0 : sst(10, 4, Math.hypot((x + 22) / 1.3, z - 26))));
     can[k] = Math.min(1, can[k]);
   } }
   const d = new Uint8Array(N * 4); for (let k = 0; k < N; k++) { d[k * 4] = can[k] * 255; d[k * 4 + 1] = pth[k] * 255; d[k * 4 + 2] = urb[k] * 255; d[k * 4 + 3] = wet[k] * 255; }
@@ -97,9 +97,9 @@ uniform sampler2DArray gCol, gNr; uniform sampler2D gMask, tAs, tAsN, tPv; float
 float h_(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vn_(vec2 p){ vec2 i = floor(p), f = fract(p), u = f*f*(3.-2.*f); return mix(mix(h_(i), h_(i+vec2(1,0)), u.x), mix(h_(i+vec2(0,1)), h_(i+vec2(1,1)), u.x), u.y); }
 float fb_(vec2 p){ return vn_(p)*.6 + vn_(p*2.1+vec2(5,3))*.3 + vn_(p*4.3+vec2(1,9))*.1; }
-vec3 gA_ = vec3(0.); vec3 gN_ = vec3(0.); float gR_ = .9; float gNf_ = 1.;
+vec3 gA_ = vec3(0.); vec3 gN_ = vec3(0.); float gR_ = .9; float gNf_ = 1.; float gB_ = 0.;
 /* 層を重ねる：写真の明るさで境目を少し噛ませる（高い所が先に出る） */
-void lay_(float L, float sc, vec2 q, float w){ if (w < .004) return; vec2 u = q / sc; vec3 c = texture(gCol, vec3(u, L)).rgb; if (L == 3.) c *= vec3(.66, .62, .55); if (L == 6.) c *= vec3(.95, .9, .8); vec3 n = gNf_ > .01 ? texture(gNr, vec3(u, L)).rgb : vec3(.5, .5, .88); /* 遠くは凹凸の読みを省く */
+void lay_(float L, float sc, vec2 q, float w){ if (w < .004) return; vec2 u = q / sc; vec3 c = texture(gCol, vec3(u, L), gB_).rgb; /* 2026-12-07 本人「幾何学的なもよう」：遠くは写真の細かな格子を溶かし、同じ写真の繰り返しは大きなむらで崩す */ c *= .84 + .32 * fb_(q * (.17 + .013 * L) + L * 7.3); c = mix(c, vec3(dot(c, vec3(.33))), .0); if (L == 3.) c *= vec3(.66, .62, .55); if (L == 6.) c *= vec3(.95, .9, .8); vec3 n = gNf_ > .01 ? texture(gNr, vec3(u, L), gB_ + 1.).rgb : vec3(.5, .5, .88); /* 遠くは凹凸の読みを省く */
   float hh = dot(c, vec3(.3,.59,.11)); float k = clamp((w - .5) * 2.2 + .5 + (hh - .35) * .9 * (1. - abs(w*2.-1.)), 0., 1.);
   gA_ = mix(gA_, c, k); gN_ = mix(gN_, vec3(n.xy * 2. - 1., 0.), k); gR_ = mix(gR_, n.z, k); }`)
       .replace("#include <map_fragment>", `#ifdef USE_MAP
@@ -111,7 +111,7 @@ void lay_(float L, float sc, vec2 q, float w){ if (w < .004) return; vec2 u = q 
   float can = smoothstep(.18, .62, mk.r + (n1 - .5) * .45), pth = mk.g, urb = mk.b, wet = mk.a;
   float sl = 1. - vGN.y;
   float dC_ = length(cameraPosition - vGW), nf_ = 1. - smoothstep(55., 105., dC_); /* 遠くは細かな層を省く（霞の中で見えない） */
-  gNf_ = 1. - smoothstep(45., 95., dC_);
+  gNf_ = 1. - smoothstep(45., 95., dC_); gB_ = smoothstep(14., 70., dC_) * 3.2;
   /* 地：日なたの草（二種の草の写真を大きなゆらぎで入れかえ、回した UV で繰り返しを消す） */
   vec2 qr = mat2(.8, -.6, .6, .8) * q;
   lay_(0., 2.6, q, 1.); lay_(8., 4.2, qr, smoothstep(.4, .7, n3));
@@ -153,7 +153,7 @@ void lay_(float L, float sc, vec2 q, float w){ if (w < .004) return; vec2 u = q 
   { float Lm = dot(gA_, vec3(.2126,.7152,.0722)); float cap = mix(.24, .2, can) * (1. - trod_ * .25) * (1. - .3 * ub); if (Lm > cap) gA_ *= cap / Lm; }
   /* 2026-11-30 町の通り＝舗装（実物の写真と見比べ：古いアスファルトの反射率 約 .10〜.12・縁石のコンクリート 約 .3・
      側溝の蓋は濡れて暗い・白線は擦れて .45 ほど・マンホールの鉄蓋 約 .07）。二本の通り（z=6・x=-5）の幅 約 5.4 m（r24 で広げた） */
-  if (vUtsu < .5 && length(q - vec2(-6., 6.)) < 19.5) {
+  if (${Q.Z2 ? "false && " : ""}vUtsu < .5 && length(q - vec2(-6., 6.)) < 19.5) {   /* 12-07 3 巡目：z2 では旧い町の舗装の円を描かない（歩く画面の地面に薄茶色の楕円が出ていた） */
     float dA = abs(q.y - 6.), dB = abs(q.x + 5.), dR = min(dA, dB), al = dA < dB ? q.x : q.y; /* al＝通りにそった距離 */
     float fade = 1. - smoothstep(14.5, 17.5, length(q - vec2(-6., 6.)) + (fb_(q * 1.7) - .5) * 2.4); /* 舗装の終わり：欠けた縁がほどけて土の道へ（r20） */
     float pz = 1. - smoothstep(6.2, 6.6, length(q - vec2(-6., 6.)) + (fb_(q * 1.3) - .5) * .5);                       /* 辻の広場＝敷石 */
@@ -200,7 +200,7 @@ void lay_(float L, float sc, vec2 q, float w){ if (w < .004) return; vec2 u = q 
 { vec2 gq_ = mix(gN_.xy, rdNv_ * 1.25, rdN_); vec3 nw = normalize(vGN + vec3(gq_.x, 0., -gq_.y) * .85 * gNf_); normal = normalize((viewMatrix * vec4(nw, 0.)).xyz); }`);
   };
   mt.needsUpdate = true; mt.userData.warmTex = [gCol, gNr, M.tx];
-  const hideRing = () => { if (Q.S) Q.S.traverse(o => { if (o.name === "ringPath" || o.name === "plaza" || (o.userData.road && o.geometry && (o.geometry.computeBoundingBox(), o.geometry.boundingBox.min.x < sepX(0)))) o.visible = false; /* 夢島の道は地面の材質で描く（舗装の上に土の帯が重なった） */ }); };
+  const hideRing = () => { if (Q.S) Q.S.traverse(o => { if (o.name === "ringPath" || o.name === "plaza" || (o.userData.road && o.geometry && (o.geometry.computeBoundingBox(), o.geometry.boundingBox.min.x < sepX(0)))) o.visible = false; /* 胡蝶島の道は地面の材質で描く（舗装の上に土の帯が重なった） */ }); };
   if (TERR.userData.dm) { mt.map = TERR.userData.dm; }
   if (window.__warm) { await window.__warm.swap([[TERR, mt]]); } else TERR.material = mt;
   if (TERR.userData.dm && TERR.material.map !== TERR.userData.dm) { TERR.material.map = TERR.userData.dm; TERR.material.needsUpdate = true; }

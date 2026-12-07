@@ -1,4 +1,4 @@
-/* utsutsu.js ── 研究所（夢島の東。2026-12-01 本人「施設は 4 つ」＝計測塔・記録館・点群の広場を一棟に：1 階 工房／2 階 記録館（床下に古い記録の箱・碧の故郷）／屋上 計測台。実際の町への門は港へ移した）（2026-11-30 起）
+/* utsutsu.js ── 研究所（胡蝶島の東。2026-12-01 本人「施設は 4 つ」＝計測塔・記録館・点群の広場を一棟に：1 階 工房／2 階 記録館（床下に古い記録の箱・碧の故郷）／屋上 計測台。実際の町への門は港へ移した）（2026-11-30 起）
    町の記録を写した島に、記録をとる装置・しまう館・ひらく広場・実際の町への門を置く。すべて描き起こした模式。
    1. 計測塔（LiDAR）：回るセンサーの頭から細いレーザーの扇。当たった所（地面・館）に点が残り、ゆっくり消える。
    2. 記録館：ガラスと金属の館。棚に三つの町の小さな写し（大宮＝鳥居と並木／川越＝時の鐘と蔵／渋谷＝谷とビル）。
@@ -453,8 +453,8 @@ function buildGates() {
 /* ---------- 名前の札（3D から写した文字。板なし・影だけ） */
 const css = document.createElement("style");
 css.textContent = `#uTags{position:fixed;inset:0;pointer-events:none;z-index:6}#uTags span{position:absolute;left:0;top:0;transform:translate(-50%,-100%);display:none;color:#e9fbff;font:500 12.5px/1.5 "Shippori Mincho","Hiragino Mincho ProN",serif;letter-spacing:.14em;text-align:center;text-shadow:0 1px 8px rgba(0,16,24,1),0 0 2px rgba(0,16,24,.9);white-space:nowrap;will-change:transform}
-#uTags span small{display:block;font-size:10.5px;letter-spacing:.04em;opacity:.82;max-width:240px;white-space:normal}#uTags span.g{color:#ffe9bd}#uTags span.n{font-size:10px;letter-spacing:.1em;opacity:.7}
-body:not(.walk) #uTags,body.wscan #uTags{display:none}@media (max-width:767px){#uTags span{font-size:12px}#uTags span small{max-width:190px;font-size:10px}}`;
+#uTags span small{display:block;font-size:12px;letter-spacing:.04em;opacity:.82;max-width:240px;white-space:normal}#uTags span.g{color:#ffe9bd}#uTags span.n{font-size:12px;letter-spacing:.1em;opacity:.7}
+body:not(.walk) #uTags,body.wscan #uTags{display:none}@media (max-width:767px){#uTags span{font-size:12px}#uTags span small{max-width:190px;font-size:12px}}`;
 document.head.appendChild(css);
 const tagBox = Object.assign(document.createElement("div"), { id: "uTags" }); document.body.appendChild(tagBox);
 const TAGS = [];

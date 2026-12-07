@@ -1,4 +1,4 @@
-/* 町並みと館（2026-11-30）── 夢島の町・館（博物館・寄席・研究所）と、記録の地区の町の記録の家並み。
+/* 町並みと館（2026-11-30）── 胡蝶島の町・館（博物館・寄席・研究所）と、記録の地区の町の記録の家並み。
    ・家は実寸に近い町家（間口 5〜7 m・奥行 7〜9 m・一階 3 m・二階まで約 5.5 m・屋根の勾配 約 4.5 寸・軒の出 0.6〜0.9 m）。
    ・材は CC0 の写真：漆喰（x/02/tex/plaster）・杉板（x/02/tex/planks_cedar）・瓦（Poly Haven grey_roof_tiles_02 → x/58/tex/roof_tiles）・石（x/02/tex/rock_surface）。
    ・材ごとに一つの形へまとめる（家が何十軒でも、描く回数は材の数だけ）。色の違いは頂点の色で。
@@ -35,6 +35,7 @@ const tri = (w, h, T) => { const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.l
 const RR = (x, z) => { const v = Math.max(0, Math.min(1, (x - 48) / 7)) * Math.max(0, Math.min(1, (-z + 8) / 14)); return v * v * (3 - 2 * v); };
 export { keepD, landD, RR };
 export function plan(Q) {
+  if (Q.Z2) return Q.Z2.townPlan(Q, RND);   /* 胡蝶島 z2：町は扇状地の等高線に沿って（座標は z2/world.js） */
   const { HN, SEA, sepX, DX, riverD, RM2 } = Q;
   const lots = [], trees = [];
   const flat = (x, z, r) => { const ys = [HN(x - r, z - r), HN(x + r, z - r), HN(x - r, z + r), HN(x + r, z + r), HN(x, z)]; return Math.max(...ys) - Math.min(...ys); };
@@ -47,7 +48,7 @@ export function plan(Q) {
       o.ry = base + (RND() - .5) * .6; const k = RND(); o.kind = k < .28 ? "kaya" : k < .5 ? "itakabe" : k < .62 ? "tsuchi" : o.kind;
       const r = Math.max(o.w, o.d) / 2 + .2; o.hx = o.hz = r; lots.push(o); return; }
     [o.hx, o.hz] = BX(o.ry, o.w, o.d); lots.push(o); };
-  /* ---- 夢島 町：東西の通り（z≈6）と南北の通り（x≈-5）にそって、間口を通りへ向けた町家 */
+  /* ---- 胡蝶島 町：東西の通り（z≈6）と南北の通り（x≈-5）にそって、間口を通りへ向けた町家 */
   const TOWN = [-6, 6];
   const LK0 = (x, z) => !Q.LK || (Q.LK(x, z) > 1.3 && Q.LK(x, z, [-71, 3, 3.8, 2.7, .9]) > 1.5), SL = plan.statsL = {}, whyL = k => (SL[k] = (SL[k] || 0) + 1, (window.__tw && window.__tw.push(k)), false);
   const leftOK0 = (x, z, r) => (x < sepX(z) - 3 || whyL("side")) && (HN(x, z) > SEA + 1.3 || whyL("sea")) && (riverD(x, z) > r * .45 + 1.2 || whyL("river")) && (Math.hypot(x + 20, z - 14) < 56 || whyL("far")) && (Math.hypot(x - 2, z + 24) > 16 || whyL("hall")) && (Math.hypot(x + 44, z + 1) > 9 || whyL("forest")) && (Math.hypot(x + 8, z - 37) > 10 || whyL("beach")) && (Math.hypot(x + 30, z - 6) > 5.5 || whyL("plaza2")) && (Math.hypot(x + 2, z - 8) > 8 && Math.hypot(x + 10, z - 4) > 6.5 || whyL("view")) && (LK0(x, z) || whyL("pond")) && (x > -38 || Math.abs(z - (-2 + (x + 48) * .2)) > 3.2 || whyL("path")) && (flat(x, z, r * .7) < 1.6 || whyL("slope"));
@@ -183,14 +184,14 @@ float vn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
     return rise;
   };
   const cols = [];
-  const ground = (l) => Math.min(HN(l.x - l.w / 2, l.z - l.d / 2), HN(l.x + l.w / 2, l.z - l.d / 2), HN(l.x - l.w / 2, l.z + l.d / 2), HN(l.x + l.w / 2, l.z + l.d / 2), HN(l.x, l.z)) - .05;
+  const ground = (l) => { const ys = [HN(l.x - l.w / 2, l.z - l.d / 2), HN(l.x + l.w / 2, l.z - l.d / 2), HN(l.x - l.w / 2, l.z + l.d / 2), HN(l.x + l.w / 2, l.z + l.d / 2), HN(l.x, l.z)], mn = Math.min(...ys); return (Q.Z2 ? mn + (ys.reduce((a, b) => a + b) / 5 - mn) * .6 : mn) - .05; };   /* 12-07 3 巡目 z2：斜面の家は低い角に合わせず少し埋める（基礎の石が通りから高く見えていた） */
   const footprint = (x, z, ry, w, d) => { const long = Math.max(w, d), short = Math.min(w, d), r = short / 2 + .15, n = Math.max(1, Math.ceil(long / short)), ax = w >= d ? [Math.cos(ry), -Math.sin(ry)] : [Math.sin(ry), Math.cos(ry)];
     for (let i = 0; i < n; i++) { const t = n === 1 ? 0 : (i / (n - 1) - .5) * (long - short); cols.push({ x: +(x + ax[0] * t).toFixed(2), z: +(z + ax[1] * t).toFixed(2), r: +r.toFixed(2) }); } };
   const WALL = { machiya: [0xe8e1d0, 0xded4bf, 0xd8ccb3, 0xe9e4d8], house: [0xeeece6, 0xd9d4ca, 0xc9c2b4, 0xe2d6c0, 0xb9b3a8], apart: [0xe7e4dc, 0xd2d0ca, 0xcfc6b6] };
   const TILE = [0x8c9096, 0x6f747a, 0x9a9590, 0x5f6266, 0x7a6252, 0x58524c, 0x8a7a68];
   let nh = 0; const DET = [];
   for (const l of P.lots) {
-    const { x, z, ry, w, d } = l, y = ground(l); CY0 = y; CTOP = -1e3; const wc = (WALL[l.kind] || WALL.machiya)[Math.floor(RND() * 5) % (WALL[l.kind] || WALL.machiya).length], tc = TILE[Math.floor(RND() * TILE.length)], PV = (RND() - .5) * .14, HV = (RND() - .5) * .8; HLX = (RND() - .5) * .008; HLZ = (RND() - .5) * .008;
+    const { x, z } = l, ry = l.ry + (RND() - .5) * .07, w = l.w * (Q.Z2 ? .94 + RND() * .12 : .9 + RND() * .24), d = l.d * (Q.Z2 ? .94 + RND() * .12 : .92 + RND() * .2), y = ground(l);   /* 12-07 HP 85 点の指摘：箱を並べたように見えた＝間口・奥行・向きを家ごとに少しずつ不ぞろいに */ CY0 = y; CTOP = -1e3; const wc = (WALL[l.kind] || WALL.machiya)[Math.floor(RND() * 5) % (WALL[l.kind] || WALL.machiya).length], tc = TILE[Math.floor(RND() * TILE.length)], PV = (RND() - .5) * .08, HV = (RND() - .5) * .8; HLX = (RND() - .5) * .008; HLZ = (RND() - .5) * .008;
     put("stone", boxM(w + .2, 1.3, d + .2, 2), 0x9c978e, x, y - 1, z, ry, 0, .65 - .0, 0);   // 基礎（地面の下まで）
     if (l.kind === "kaya") {   /* 12-06 本人「古民家のように」：茅葺きの寄棟・土壁・平屋（色と傷みに差） */
       const H = 2.7 + RND() * .3, wall = [0xb59c78, 0xa98f6c, 0xc2ab88][Math.floor(RND() * 3)]; CTOP = y + .3 + H + 3.6;
@@ -230,7 +231,7 @@ float vn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
         put("cedar", boxM(w + .1, .06, .16, 1.6), 0x3b2f26, x, y + .3, z, ry, 0, .62, d / 2 + .1); }   // 格子の下の敷居（影の線）
       if (h2) { put("tile", boxM(w + .2, .12, 1.1, 2.2), tc, x, y + .3, z, ry, 0, h1 + .15, d / 2 + .45, .38);   // 一階の庇
         put("cedar", boxM(w * .55, .7, .1, 1.2), 0x4b3b2e, x, y + .3, z, ry, 0, h1 + h2 * .5, d / 2 + .02); }     // 二階の窓（虫籠窓の板）
-      gable(x, y + .3 + H, z, ry, w, d, (kura ? .5 : .42) + PV, (kura ? .5 : .85) + PV, .55, kura ? 0x55585c : tc);
+      gable(x, y + .3 + H, z, ry, w, d, (kura ? .42 : .42) + PV /* 12-07 蔵も 5 寸以内（tan(.46)=.496） */, (kura ? .5 : .85) + PV, .55, kura ? 0x55585c : tc);
     } else if (l.kind === "house") {
       const H = 5.6 + HV; CTOP = y + .3 + H; put("plaster", boxM(w, H, d, 2.2), wc, x, y + .3, z, ry, 0, H / 2, 0);
       for (const fl of [1.6, 4.3]) for (const s of [-1, 1]) put("glass", boxM(1.5, 1.2, .08, 1), 0xffffff, x, y + .3, z, ry, s * w * .25, fl, d / 2 + .02);
@@ -293,8 +294,9 @@ float vn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   /* ---- 館（博物館・寄席・研究所）：index.html の古い箱と同じ所に、同じ大きさの見当で */
   const HALLS = []; CTOP = -1e3;
   {   /* 博物館：石の基壇・列柱・漆喰の本体・寄棟の瓦 */
-    const x = -6, z = -25, y = HN(x, z) - .1; CY0 = y;
-    put("plaster", boxM(10, 1, 7.5, 2), 0x9d9a94, x, y - .5, z, 0, 0, .5, 0); put("plaster", boxM(9, .4, 6.6, 2), 0xa8a59e, x, y + .5, z, 0, 0, .2, 0);
+    const [x, z] = Q.Z2 ? Q.Z2.P.museum : [-6, -25], mcs = [[-5, -3.8], [5, -3.8], [-5, 3.8], [5, 3.8], [0, 0], [0, 3.8], [0, -3.8], [-5, 0], [5, 0]].map(([a, b]) => HN(x + a, z + b)), mlo = Math.min(...mcs), y = Q.Z2 ? Math.max(...mcs) + .15 : HN(x, z) - .1; CY0 = y;
+    /* 2026-12-07 z2：土台が浮かないよう、いちばん高い角に据え、石の基壇をいちばん低い角の下まで下ろす */
+    { const bh = Math.max(1, y - mlo + .5); put("plaster", boxM(10, bh, 7.5, 2), 0x9d9a94, x, y - bh / 2, z, 0, 0, .5, 0); } put("plaster", boxM(9, .4, 6.6, 2), 0xa8a59e, x, y + .5, z, 0, 0, .2, 0);
     /* 2026-12-01 r25 P1：中に入れる博物館に。壁・天井は中空、床は杉の板、展示は「古今東西の生き物の見方」（museum.js） */
     { const fy = y + .9, H = 4.1, ty = fy + H / 2, x0 = -3.6, x1 = 3.6, z0 = -3.95, z1 = .75, T = .2;
       put("plaster", boxM(7.4, H, T, 2.4), 0xe9e4d8, x, ty, z, 0, 0, 0, z0);                       // 奥の壁
@@ -320,19 +322,19 @@ float vn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
     for (let i = 0; i < 6; i++) put("cedar", boxM(.24, 4.2, .24, 1.2), 0x7a5a3e, x, y + .9, z, 0, -3.1 + i * 1.24, 2.1, 2.3);
     { const fy = y + .9; for (const sx of [-1, 1]) put("cedar", boxM(2.8, 1.4, .06, 1.1), 0x8d6c4c, x, fy + .7, z, 0, sx * 2.27, 0, .86); put("cedar", boxM(.06, 1.4, 4.8, 1.1), 0x8d6c4c, x, fy + .7, z, 0, -3.73, 0, -1.6); put("cedar", boxM(.06, 1.4, 4.8, 1.1), 0x8d6c4c, x, fy + .7, z, 0, 3.73, 0, -1.6); for (const sx of [-1, 1]) put("cedar", boxM(2.8, .12, .1, 1.1), 0x5a4330, x, fy + 1.45, z, 0, sx * 2.27, 0, .88); }
     put("cedar", boxM(8.4, .5, 5.8, 1.2), 0x5e4632, x, y + 5.1, z, 0, 0, .3, 0);
-    gable(x, y + 5.6, z, 0, 8.6, 6.0, .3, .5, .4, 0x45494d);
+    gable(x, y + 5.6, z, 0, 8.6, 6.0, .4, .5, .4, 0x45494d);
 
   }
   {   /* 寄席：杉板の小屋・大きな切妻・のれん・提灯 */
     /* 2026-12-01 一点の高さで建てると斜面で浮いた・埋もれた＝床は敷地の四隅のいちばん高い所、石の基壇はいちばん低い所まで下ろす */
     /* 12-01 水ぎわの低地 (3,-27.5) から、博物館の前の台地（高さ 6 m 前後）の東の辺へ移し、西（広場）を向ける。博物館・寄席・研究所が広場を囲む */
-    const x = 7, z = -15.5, R = -Math.PI / 2, w = 7, d = 6, hs = [[0, 0], [-1, -1], [1, -1], [-1, 1], [1, 1], [0, 1.25]].map(([a, b]) => HN(x + (a * w / 2) * Math.cos(R) + (b * d / 2) * Math.sin(R), z - (a * w / 2) * Math.sin(R) + (b * d / 2) * Math.cos(R))), y = Math.max(...hs) + .02, lo = Math.min(...hs) - .25; CY0 = y; CTOP = y + .3 + 3.6;
+    const [x, z] = Q.Z2 ? Q.Z2.P.yose : [7, -15.5], R = -Math.PI / 2, w = 7, d = 6, hs = [[0, 0], [-1, -1], [1, -1], [-1, 1], [1, 1], [0, 1.25]].map(([a, b]) => HN(x + (a * w / 2) * Math.cos(R) + (b * d / 2) * Math.sin(R), z - (a * w / 2) * Math.sin(R) + (b * d / 2) * Math.cos(R))), y = Math.max(...hs) + .02, lo = Math.min(...hs) - .25; CY0 = y; CTOP = y + .3 + 3.6;
     put("stone", boxM(w + .3, y + .3 - lo, d + .3, 2), 0x8f8a82, x, lo, z, R, 0, (y + .3 - lo) / 2, 0);
     put("plaster", boxM(w, 3.6, d, 2.4), 0xe2dac8, x, y + .3, z, R, 0, 1.8, 0);
     put("cedar", boxM(w + .06, 3.2, .12, 1.6), 0x80634f, x, y + .3, z, R, 0, 1.6, d / 2); for (const s of [-1, 1]) put("cedar", boxM(.12, 1.1, d, 1.6), 0x7a5f4c, x, y + .3, z, R, s * w / 2, .55, 0);
     put("cedar", boxM(3.2, 1.1, .05, 1), 0x9d2b26, x, y + .3, z, R, 0, 2.05, d / 2 + .12);
     put("tile", boxM(w + .3, .12, 1.2, 2.2), 0x6f747a, x, y + .3, z, R, 0, 3.2, d / 2 + .5, .4);
-    gable(x, y + 3.9, z, R, w, d, .5, .9, .6, 0x5f6266);
+    gable(x, y + 3.9, z, R, w, d, .45, .9, .6, 0x5f6266);
     for (const s of [-1, 1]) { const g = new THREE.CylinderGeometry(.2, .2, .5, 16); put("glow", g, 0xd9c7a2, x, y + .3, z, R, s * 2.7, 2.45, d / 2 + .5); /* 12-01 提灯を細長い筒（径 40 cm・高さ 50 cm）に。大きな玉は作りものに見えた */ }
     {   /* 12-01 本人「寄席 胡蝶亭」：入口の横に、めくり（演目の札）と屋号の看板。墨の字・木の板 */
       const tx = (t, w, h, fs, vert) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const g2 = c.getContext("2d"); g2.fillStyle = "#e9dfc6"; g2.fillRect(0, 0, w, h); g2.fillStyle = "#1f1a16"; g2.font = `700 ${fs}px "Shippori Mincho", serif`; g2.textAlign = "center"; g2.textBaseline = "middle"; if (vert) [...t].forEach((ch, i) => g2.fillText(ch, w / 2, fs * (i + .8))); else g2.fillText(t, w / 2, h / 2); const T = new THREE.CanvasTexture(c); T.colorSpace = THREE.SRGBColorSpace; return T; };
@@ -344,23 +346,104 @@ float vn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
     }
     HALLS.push([x, z, R, w + .6, d + 1]);
   }
-  {   /* r38 本人：研究所は夢島の館の広場の西（前の夢島の建物を活かす）：1 階 工房・2 階 記録室・屋上 観測台 */
+  {   /* r38 本人：研究所は胡蝶島の館の広場の西（前の胡蝶島の建物を活かす）：1 階 工房・2 階 記録室・屋上 観測台 */
     /* 12-01 広場の西の辺へ移し、東（広場）を向ける。床は敷地のいちばん高い所、基壇は低い所まで */
-    const x = -7.5, z = -15.5, R = Math.PI / 2, hs = [[1, -1], [1, 1], [1, 0]].map(([a, b]) => HN(x + a * 2.9, z + b * 2.6)), y = Math.max(...hs) + .02, lo = Math.min(...hs) - .25;   /* 西の斜面に切りこんで建てる：床は広場の側（東の辺）の高さ */ CY0 = y; CTOP = -1e3;
+    const [x, z] = Q.Z2 ? Q.Z2.P.lab : [-7.5, -15.5], R = Math.PI / 2, hs = [[1, -1], [1, 1], [1, 0]].map(([a, b]) => HN(x + a * 2.9, z + b * 2.6)), y = Math.max(...hs) + .02, lo = Math.min(...hs) - .25;   /* 西の斜面に切りこんで建てる：床は広場の側（東の辺）の高さ */ CY0 = y; CTOP = -1e3;
     put("stone", boxM(6.4, y - lo + .1, 6, 2), 0x8f8a82, x, lo, z, R, 0, (y - lo + .1) / 2, 0);
     put("plaster", boxM(5.8, 5.4, 5.2, 2), 0x8e8d8a, x, y - 1, z, R, 0, 2.7, 0); put("plaster", boxM(6.2, .4, 5.6, 2), 0xb0aea9, x, y + 4.4, z, R, 0, .2, 0);
     put("plaster", boxM(2.4, 5.6, 2.4, 2), 0x8e8d8a, x, y + 4.8, z, R, -1.4, 2.8, -1.2);
     put("metal", new THREE.SphereGeometry(2.1, 32, 14, 0, TAU, 0, Math.PI / 2), 0xffffff, x, y + 4.8, z, R, 1.1, 0, .6);
     put("metal", new THREE.CylinderGeometry(.16, .22, 2.2, 12), 0xd8b47a, x, y + 4.8, z, R, 1.6, 1.4, .9, 0, 0);
     put("metal", new THREE.CircleGeometry(.7, 32), 0xd8b47a, x, y + 4.8, z, R, -1.4, 3.8, 0 + .01 - 1.2 + 1.21);
-    gable(x, y + 10.4, z, R, 2.6, 2.6, .55, .3, .3, 0x5f6266);
+    gable(x, y + 10.4, z, R, 2.6, 2.6, .46, .3, .3, 0x5f6266);
     put("cedar", boxM(1.2, 2.3, .1, 1.4), 0x3e3128, x, y + .2, z, R, 0, 1.15, 2.62);
     HALLS.push([x, z, R, 6.4, 6]);
   }
   for (const [x, z, ry, w, d] of HALLS) footprint(x, z, ry, w, d);
   await slice();
+  /* 2026-12-07 z2 歴史の断片（一つの通りに明治〜平成を重ねる。寸法は実寸の見当・出典表＝資料/胡蝶島の歴史の断片_出典.md）。
+     道標・地蔵と小祠・石積み・煉瓦の倉・ほうろう看板（字なしの自作の色面）・舗装の継ぎはぎ。どれも数 cm 傾けて直線にしない */
+  if (Q.Z2 && Q.Z2.STREETS.length) {
+    const st = Q.Z2.STREETS.reduce((a, b) => b.length > a.length ? b : a), at = f => { const i = Math.min(st.length - 2, Math.floor(f * (st.length - 1))), [x0, z0] = st[i], [x1, z1] = st[i + 1], L = Math.hypot(x1 - x0, z1 - z0) || 1; return { x: x0, z: z0, tx: (x1 - x0) / L, tz: (z1 - z0) / L, ry: Math.atan2(x1 - x0, z1 - z0) }; };
+    const side = (p, d) => [p.x - p.tz * d, p.z + p.tx * d];
+    { const p = at(.18), [x, z] = side(p, 1.7), y = HN(x, z); put("stone", boxM(.21, 1.25, .21, 1), 0x8f8b83, x, y + .55, z, p.ry, 0, 0, 0, .025); }   /* 道標（花崗岩の角柱 約 21 cm 角・地上 約 1.2 m） */
+    { const p = at(.33), [x, z] = side(p, -1.8), y = HN(x, z);   /* 地蔵と小さな祠 */
+      put("stone", boxM(.9, .35, .7, 1), 0x7e7a72, x, y + .1, z, p.ry, 0, 0, 0, 0); put("cedar", boxM(.66, .72, .5, 1), 0x4b3a2b, x, y + .64, z, p.ry, 0, 0, 0, 0);
+      gable(x, y + 1.0, z, p.ry, .95, .78, .22, .12, .06, 0x3f4245);
+      const [jx, jz] = side(p, -.6 - 1.8); const jy = HN(jx, jz); put("stone", new THREE.CylinderGeometry(.13, .17, .5, 10), 0x9a958b, jx, jy + .25, jz, 0, 0, 0, 0, .03); put("stone", new THREE.SphereGeometry(.1, 10, 8), 0x9a958b, jx, jy + .58, jz, 0, 0, 0, 0); put("plaster", new THREE.CylinderGeometry(.15, .16, .1, 10), 0x9b3a30, jx, jy + .42, jz, 0, 0, 0, 0); }   /* 赤い前掛け */
+    for (let k = 0; k < 9; k++) { const p = at(.45 + k * .012), [x, z] = side(p, 2.2), y = HN(x, z);   /* 明治の石積み擁壁（不ぞろいの間知石） */
+      for (let r = 0; r < 3; r++) put("stone", boxM(.55 + (k * 7 + r * 3) % 5 * .05, .3, .4, 1), 0x7a766d - r * 0x020202, x, y - .3 + r * .31, z, p.ry + (r % 2 ? .04 : -.03), 0, 0, 0, .02); }
+    const KF = (() => { for (const f of [.62, .55, .7, .48, .78, .4, .86, .3]) for (const sd of [4.6]) { const p = at(f), [x, z] = side(p, sd), ys = [[-2, -2.5], [2, -2.5], [-2, 2.5], [2, 2.5]].map(([a, b]) => HN(x + a, z + b)); if (Math.max(...ys) - Math.min(...ys) < .7 && !P.lots.some(l => Math.hypot(l.x - x, l.z - z) < 3.4 + Math.max(l.w, l.d) * .55)) return [f, sd]; } return null; })();   /* 12-07 3 巡目：町の家と重ならない所に（前は家に重なり、基礎が通りに高く出ていた） */
+    if (KF) { const p = at(KF[0]), [x, z] = side(p, KF[1]), ys = [[-2, -2.5], [2, -2.5], [-2, 2.5], [2, 2.5]].map(([a, b]) => HN(x + a, z + b)), y = Math.max(...ys);   /* 煉瓦の倉（間口 4 m・奥行 5 m）と、昭和に足した看板建築の正面 */
+      put("stone", boxM(4, Math.max(.4, y - Math.min(...ys) + .3), 5, 2), 0x6f6a62, x, y - .1 - Math.max(.4, y - Math.min(...ys) + .3) / 2 + .15, z, p.ry, 0, 0, 0, 0);
+      put("plaster", boxM(4, 3.6, 5, 1.2), 0x8a4a36, x, y + 1.85, z, p.ry, 0, 0, 0, 0); gable(x, y + 3.65, z, p.ry, 4.5, 5.4, .42, .25, .2, 0x4a4e52);
+      put("metal", boxM(4.1, 1.1, .08, 1), 0x6e7b75, x, y + 3.9, z, p.ry, 0, 0, -2.56, 0);   /* 看板建築の銅板の正面（緑青） */
+      put("metal", boxM(.45, .9, .02, 1), 0x1f3d6b, x, y + 1.6, z, p.ry, 1.3, 0, -2.55, 0); put("metal", boxM(.37, .1, .021, 1), 0xe9e4d6, x, y + 1.85, z, p.ry, 1.3, 0, -2.55, 0); }   /* ほうろう看板（字なし） */
+    /* 2026-12-07 歴史の断片の続き（出典表＝資料/胡蝶島の歴史の断片_出典.md）：大正の洋風の窓・昭和の用水路・棚田・松林・防波堤・港の倉庫。
+       地形に沿って置き、どれも数 cm 傾ける。令和の物（太陽光の板・点字ブロック）は置かない */
+    if (KF) { const p = at(KF[0]), [x, z] = side(p, KF[1]), y = HN(x, z) + .1;   /* 大正の洋風の窓（縦長の上げ下げ窓・白い枠・桟）＝倉の正面の左 */
+      for (const lx of [-1.25, -.35]) { put("plaster", boxM(.66, 1.3, .07, 1), 0xd8d4c8, x, y + 1.95, z, p.ry, lx, 0, -2.57, .01);
+        put("glass", boxM(.52, 1.14, .075, 1), 0x56656c, x, y + 1.95, z, p.ry, lx, 0, -2.575, 0);
+        put("plaster", boxM(.54, .05, .08, 1), 0xd8d4c8, x, y + 1.95, z, p.ry, lx, 0, -2.58, 0); put("plaster", boxM(.05, 1.14, .08, 1), 0xd8d4c8, x, y + 1.95, z, p.ry, lx, 0, -2.58, 0);
+        put("stone", boxM(.78, .08, .14, 1), 0x8d887e, x, y + 1.26, z, p.ry, lx, 0, -2.6, .02); } }
+    for (let k = 0; k < 14; k++) { const p = at(.68 + k * .018), [x, z] = side(p, -1.95), y = HN(x, z);   /* 昭和の用水路（幅 0.6 m・深さ 0.4 m のコンクリートの溝。水は細い帯） */
+      if (y < Q.SEA + .8) continue; const ln = 1.7, j = Math.sin(k * 2.1) * .015;
+      put("stone", boxM(.12, .45, ln, 1), 0x8c8a84, x, y - .1, z, p.ry + j, -.36, 0, 0); put("stone", boxM(.12, .45, ln, 1), 0x87857f, x, y - .1, z, p.ry - j, .36, 0, 0);
+      put("glass", boxM(.6, .02, ln, 1), 0x3d4c48, x, y - .26, z, p.ry + j, 0, 0, 0); }
+    const gw = (x, z) => [(HN(x + .5, z) - HN(x - .5, z)), (HN(x, z + .5) - HN(x, z - .5))];
+    const pick = (cx, cz, R, ok) => { let b = null; for (let dx = -R; dx <= R; dx += 1.5) for (let dz = -R; dz <= R; dz += 1.5) { const x = cx + dx, z = cz + dz, v = ok(x, z); if (v !== false && (!b || v < b[2])) b = [x, z, v]; } return b; };
+    { const c = pick(Q.Z2.P.forest[0] + 8, Q.Z2.P.forest[1] + 8, 14, (x, z) => { const y = HN(x, z), [gx, gz] = gw(x, z), s = Math.hypot(gx, gz); if (y < Q.SEA + 2 || y > 12 || s < .1 || s > .3 || keepD(x, z) < 6 || (Q.Z2.T.lakeU && Q.Z2.T.lakeU(x, z) < 2)) return false; return Math.abs(s - .18); });
+      if (c) { const [x0, z0] = c, [gx, gz] = gw(x0, z0), L = Math.hypot(gx, gz), ux = -gx / L, uz = -gz / L, ry = Math.atan2(ux, uz);   /* 棚田（4 枚・1 枚の奥行 2.4 m・石の畦） */
+        for (let i = -2; i < 2; i++) { const x = x0 + ux * i * 2.4, z = z0 + uz * i * 2.4, w = 6.5 - Math.abs(i + .5) * .9, hs = [-1, 1].map(s => HN(x + uz * s * w / 2, z - ux * s * w / 2)).concat([HN(x, z)]), top = Math.max(...hs) + .08, lo = Math.min(...hs) - .6;
+          put("stone", boxM(w, top - lo, 2.4, 2), 0x6e6a5e, x, (top + lo) / 2 - .06, z, ry, 0, 0, 0, .012);
+          put("glass", boxM(w - .5, .03, 2.0, 1), 0x56664a, x, top + .02, z, ry, 0, 0, -.05, .01);
+          put("plaster", boxM(w - .2, .14, .26, 1), 0x2c3a20, x, top + .05, z, ry, 0, 0, 1.08, .02); } } }
+    { const bx = Q.Z2.P.beach[0], bz = Q.Z2.P.beach[1];   /* 松林（クロマツ。幹は傾き、樹冠は平たく段になる。高さ 6〜9 m） */
+      for (let k = 0, n = 0; k < 80 && n < (MOB ? 7 : 12); k++) { const a = k * 2.399, r = 7 + (k % 9) * 1.3, x = bx - 6 + Math.cos(a) * r, z = bz - 7 + Math.sin(a) * r * .7, y = HN(x, z);
+        if (y < Q.SEA + .9 || y > Q.SEA + 5 || keepD(x, z) < 2.5) continue; n++;
+        const h = 6 + (k % 4) * .8, lean = .12 + (k % 3) * .06, la = a + 1.2, tx = Math.sin(la) * lean * h, tz = Math.cos(la) * lean * h;
+        put("cedar", new THREE.CylinderGeometry(.12, .22, h, 7), 0x4a3a2c, x + tx / 2, y + h / 2 - .1, z + tz / 2, 0, 0, 0, 0, Math.cos(la) * lean, 0);
+        for (let t = 0; t < 5; t++) { const s = 1 - t * .14, g = new THREE.IcosahedronGeometry(1, 1); g.scale(2.2 * s + (k % 2) * .3, .5, 1.8 * s);
+          put("plaster", g, 0x1d2c17, x + tx * (.75 + t * .06) + Math.sin(k + t * 2.3) * 1.1, y + h * (.7 + t * .07), z + tz * (.75 + t * .06) + Math.cos(k * 3 + t * 1.9) * 1.1, a, 0, 0, 0, .05); } } }
+    { const [px, pz] = Q.Z2.P.port; let dx = 0, dz = 0, best = 0;   /* 防波堤（昭和のコンクリート。幅 2.2 m・海面から 1.3 m。少しずつ折れる） */
+      for (let a = 0; a < 6.28; a += .2) { let d = 0; for (; d < 12; d += .5) if (HN(px + Math.cos(a) * d, pz + Math.sin(a) * d) < Q.SEA - .4) break; const sc = d < 12 ? -d : -99; if (!best || sc > best) { best = sc; dx = Math.cos(a); dz = Math.sin(a); } }
+      if (best > -12) { let x = px + dx * (-best + 2) + dz * 6, z = pz + dz * (-best + 2) - dx * 6, ang = Math.atan2(dx, dz) + .5;
+        for (let i = 0; i < 8; i++) { const ry = ang + Math.sin(i * 1.7) * .03 + (i > 4 ? -.25 : 0), ux = Math.sin(ry), uz = Math.cos(ry), bot = Math.min(HN(x, z), Q.SEA - 1.5);
+          put("stone", boxM(2.2, Q.SEA + 1.3 - bot, 2.05, 2), 0x9b9890, x, (Q.SEA + 1.3 + bot) / 2, z, ry, 0, 0, 0, .008 * (i % 3 - 1)); x += ux * 2; z += uz * 2; } } }
+    { const [px, pz] = Q.Z2.P.port, c = pick(px - 6, pz + 2, 9, (x, z) => { const ys = [[-3.5, -5.5], [3.5, -5.5], [-3.5, 5.5], [3.5, 5.5]].map(([a, b]) => HN(x + a, z + b)); if (Math.min(...ys) < Q.SEA + .6 || keepD(x, z) < 6.5) return false; return Math.max(...ys) - Math.min(...ys); });
+      if (c && c[2] < 2.2) { const [x, z] = c, ys = [[-3.5, -5.5], [3.5, -5.5], [-3.5, 5.5], [3.5, 5.5]].map(([a, b]) => HN(x + a, z + b)), y = Math.max(...ys), lo = Math.min(...ys), ry = Math.atan2(px - x, pz - z);   /* 港の倉庫（昭和の波板の倉庫・間口 6 m・奥行 10 m・軒高 4.5 m） */
+        put("stone", boxM(6.4, y - lo + .4, 10.4, 2), 0x77746c, x, (y + lo) / 2 - .1, z, ry, 0, 0, 0, 0);
+        put("metal", boxM(6, 4.5, 10, 1), 0x6f7d80, x, y + 2.35, z, ry, 0, 0, 0, 0); gable(x, y + 4.6, z, ry + Math.PI / 2, 10.4, 6.4, .4, .3, .25, 0x5c6266);
+        put("metal", boxM(3.2, 3.4, .06, 1), 0x4f5658, x, y + 1.8, z, ry, 0, 0, 5.03, 0); } }
+    /* 2026-12-07 仕上げ：水辺の柳（シダレヤナギ・高さ 8〜15 m）。湖の出口・川沿いの道・橋のたもと・水路沿いに数本ずつ。幹は傾き、枝は垂れて揺れる髪のように */
+    { const RV = Q.Z2.RIVER, lu = Q.Z2.T.lakeU, ws = []; let iOut = RV.findIndex(([x, z]) => lu(x, z) > 1.08); if (iOut < 0) iOut = 0;
+      const n = RV.length, want = [iOut + 1, iOut + 3, Math.round(n * .45), Math.round(n * .5), Math.round(n * .62), Math.round(n * .7), Math.round(n * .78), Math.round(n * .84)];
+      want.forEach((i, k) => { i = Math.min(n - 2, Math.max(1, i)); const [x0, z0] = RV[i], [x1, z1] = RV[i + 1], L = Math.hypot(x1 - x0, z1 - z0) || 1, s = k % 2 ? 1 : -1;
+        for (const off of [3.2, 4.2, 5.4]) { const x = x0 - (z1 - z0) / L * off * s, z = z0 + (x1 - x0) / L * off * s, y = HN(x, z); if (y < Q.SEA + .5 || lu(x, z) < 1.15 || keepD(x, z) < 1.6 || P.lots.some(l => Math.abs(l.x - x) < l.hx + 1 && Math.abs(l.z - z) < l.hz + 1)) continue; ws.push([x, y, z, k]); break; } });
+      ws.slice(0, MOB ? 5 : 8).forEach(([x, y, z, k]) => { const h = 8 + (k * 37 % 50) / 10, la = k * 2.1 + .4, lean = .06 + (k % 3) * .03, tx = Math.sin(la) * lean * h, tz = Math.cos(la) * lean * h, ch = h * .62;
+        put("cedar", new THREE.CylinderGeometry(.16, .34, ch, 8), 0x3e3a30, x + tx * .3, y + ch / 2 - .15, z + tz * .3, 0, 0, 0, 0, lean * 1.2, 0);   /* 幹（ひび割れた灰褐色の樹皮） */
+        const cx = x + tx * .6, cz = z + tz * .6, top = y + h;
+        for (let b = 0; b < (MOB ? 9 : 16); b++) { const a = b * 2.399 + k, r = .6 + (b % 5) * .55, len = 3.4 + (b * 7 % 10) * .32, g = new THREE.IcosahedronGeometry(1, 1); g.scale(.55 + (b % 3) * .15, len / 2, .5 + (b % 2) * .2);
+          { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const yy = p.getY(i); p.setX(i, p.getX(i) * (.55 + .45 * (yy / (len / 2) + 1) / 2)); } }   /* 下ほど細く垂れる */
+          put("plaster", g, [0x6f8a4a, 0x7d9652, 0x627c44][b % 3], cx + Math.cos(a) * r, top - .6 - (b % 4) * .35 - len / 2, cz + Math.sin(a) * r, a, 0, 0, 0, .04); }
+        { const g = new THREE.IcosahedronGeometry(1, 1); g.scale(2.1, 1.1, 2.1); put("plaster", g, 0x5f7a40, cx, top - .9, cz, k, 0, 0, 0, 0); }   /* 樹冠の芯 */ }); }
+    /* 2026-12-07 仕上げ：岩屋と磨崖の観音（岩山の西の崖の中腹、崖錐の上）。小さく、苔に覆われ、顔はすり減って目鼻が分からない。実在の像は写さず mitsulab で起こした形 */
+    { const K = 1.2, sx = -26.05 * K, sz = -27.2 * K, ry = -Math.PI / 2 + .12;   /* 崖の線の中ほど（西向きの面） */
+      let x = sx - .6, z = sz; for (let i = 0; i < 10; i++) { if (HN(x, z) < HN(sx + .8, sz) - 1.2) break; x -= .3; }   /* 崖の足もとの外（崖錐の上） */
+      const yb = HN(x, z), fx = x + .55, fz = z;   /* 崖の面（彫る所） */
+      put("stone", boxM(1.6, 1.5, .9, 1.4), 0x161512, fx + .15, yb + .95, fz, ry, 0, 0, 0, .02);   /* 岩屋の口（奥は暗い） */
+      put("stone", boxM(2.1, .35, 1.1, 1.4), 0x6d685c, fx - .05, yb + 1.85, fz, ry, 0, 0, 0, -.04);   /* 口の上の庇の岩 */
+      const kx = fx - .05, kz = fz + 1.9, kb = HN(kx - .4, kz);
+      put("stone", boxM(.95, 1.55, .35, 1.4), 0x77726a, kx, kb + 1.05, kz, ry, 0, 0, 0, .03);   /* 磨崖の龕（浅く彫った面） */
+      put("stone", new THREE.CylinderGeometry(.16, .3, .82, 9), 0x8a857a, kx - .12, kb + .98, kz, ry, 0, 0, 0, 0);   /* 像の体（浮彫り・すり減った輪郭） */
+      put("stone", new THREE.IcosahedronGeometry(.15, 1), 0x8a857a, kx - .14, kb + 1.5, kz, 0, 0, 0, 0, 0);   /* 顔（目鼻はすり減って見えない） */
+      put("stone", new THREE.TorusGeometry(.26, .025, 5, 14), 0x6f6a60, kx - .17, kb + 1.5, kz, ry + Math.PI / 2, 0, 0, 0, 0);   /* 光背の名残 */
+      for (let m = 0; m < 9; m++) { const g = new THREE.IcosahedronGeometry(1, 1); g.scale(.35 + (m % 3) * .15, .1, .3 + (m % 2) * .15); put("plaster", g, [0x3f5a2c, 0x4c6833, 0x35502a][m % 3], fx - .3 + (m % 3) * .2, yb + .3 + (m * .37 % 1.7), fz - .9 + m * .38, m, 0, 0, 0, 1.3); }   /* 苔（面に貼りつく） */
+      put("stone", boxM(.5, .3, .35, 1.2), 0x6a665e, kx - .45, kb + .1, kz, ry, 0, 0, 0, .05); }   /* 小さな花立ての石 */
+    for (let k = 0; k < 5; k++) { const p = at(.2 + k * .13), [x, z] = side(p, (k % 2 ? .4 : -.3)), y = HN(x, z); put("stone", boxM(1.1 + k % 3 * .4, .025, .8 + k % 2 * .3, 1), k % 2 ? 0x4b4b48 : 0x5d5a55, x, y + .32, z, p.ry + .1 * (k - 2), 0, 0, 0, .01); }   /* 舗装の継ぎはぎ */
+  }
   /* 12-01 r26 P2：町の広場の真ん中の石の筒を、井戸と分かる形に＝木の柱二本・梁・滑車・釣瓶・小さな切妻の屋根・つるべ縄・木の蓋の半分 */
-  { const x = -6, z = 6, y = HN(x, z) + .65;
+  { const [x, z] = Q.Z2 ? Q.Z2.P.town : [-6, 6], y = HN(x, z) + .65;
     for (const s of [-1, 1]) put("cedar", boxM(.14, 2.1, .14, 1), 0x5a4532, x, y + 1.05, z, 0, s * 1.0, 0, 0);
     put("cedar", boxM(2.3, .14, .16, 1), 0x4d3a2a, x, y + 2.05, z, 0, 0, 0, 0);
     put("metal", new THREE.CylinderGeometry(.13, .13, .06, 16).rotateX(Math.PI / 2), 0x6b6560, x, y + 1.85, z, 0, 0, 0, 0);

@@ -1,4 +1,4 @@
-/* 夢島の森と草木（2026-11-30）── Qualia/sight（x/02）の森と同じ作り方で、夢島（左の島）を描く。
+/* 胡蝶島の森と草木（2026-11-30）── Qualia/sight（x/02）の森と同じ作り方で、胡蝶島（左の島）を描く。
    ・木＝幹は先細りの管（枝分かれ）＋樹皮の写真（CC0・x/02/tex）。樹冠は葉の写真の板（葉の房）を枝先に散らし、
      法線を樹冠の中心から外へ向ける（x/02/zen.js の crownHook と同じ考え）＝下から見ても黒い板にならない。
    ・置き方＝最小距離つきの乱数（ポアソン円板）。森は密に、ほかは疎らに。家・館・浜・道・川はあける。
@@ -9,8 +9,8 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { rockGeo } from "/x/02/nature.js?v=20261105s";
-import * as TOWN from "./town.js?v=15";
-import * as GROUND from "./ground.js?v=21";
+import * as TOWN from "./town.js?v=19";
+import * as GROUND from "./ground.js?v=23";
 
 const TAU = Math.PI * 2, V3 = THREE.Vector3, lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -57,7 +57,7 @@ window.__yume = window.__yume || { keepClear: TOWN.KEEP, colliders: [], collider
 export async function buildYume(Q) {
   const { S, HN, SEA, MOB, cam, TERR } = Q;
   /* 着く場所（森）とその後ろのカメラの所には木を立てない＝手前の幹が画面をふさがない（2026-11-30） */
-  const SPC = [[9, 4, 7], [-10, 31.5, 2.5], [-30, 2, 3], [-2, 8, 3], [17, -.5, 3], [-32, -5, 2.5], [-30, -1, 2.5], [-35.5, 2.5, 2.5], [-13, 11, 2.5], [-4.2, 12.6, 2.5], [-1, -1, 2.5], [-0.6, -16.4, 2], [0.6, -15.8, 2], [1.2, -17.6, 2], [-8, 31, 3.2], [-8, 35, 3.6], [-2, -13, 6], [2, -17, 4], [7, -15.5, 5.2], [-7.5, -15.5, 4.8], [-.5, -11, 5.5]], ok = (x, z, k) => Q.ok(x, z, k) && (k !== "tree" || SPC.every(([a, b, r]) => Math.hypot(x - a, z - b) > r));
+  const SPC = Q.Z2 ? [...Object.values(Q.Z2.SPAWN).flatMap(p => [[p.x, p.z, 3], [p.x + Math.sin(p.yaw) * 3, p.z + Math.cos(p.yaw) * 3, 3], ...[4, 8, 12].map(d => [p.x - Math.sin(p.yaw) * d, p.z - Math.cos(p.yaw) * d, 3.5])]) /* 12-07 降りる所の前 12 m と後ろのカメラの所は木を立てない */, ...["museum", "yose", "lab", "town", "tower", "lh", "port"].map(k => [...Q.Z2.P[k], 7])] : [[9, 4, 7], [-10, 31.5, 2.5], [-30, 2, 3], [-2, 8, 3], [17, -.5, 3], [-32, -5, 2.5], [-30, -1, 2.5], [-35.5, 2.5, 2.5], [-13, 11, 2.5], [-4.2, 12.6, 2.5], [-1, -1, 2.5], [-0.6, -16.4, 2], [0.6, -15.8, 2], [1.2, -17.6, 2], [-8, 31, 3.2], [-8, 35, 3.6], [-2, -13, 6], [2, -17, 4], [7, -15.5, 5.2], [-7.5, -15.5, 4.8], [-.5, -11, 5.5]], ok = (x, z, k) => Q.ok(x, z, k) && (k !== "tree" || SPC.every(([a, b, r]) => Math.hypot(x - a, z - b) > r));
   const forest = new THREE.Group(); forest.name = "yume"; S.add(forest);
   const t0 = performance.now(); let tS = t0;
   const SB = /[?&]sb=(\d+)/.exec(location.search); const BUD = SB ? +SB[1] : (MOB ? 10 : 12); let nW = 0, wT = 0; const PH = {}; let pT = performance.now(); const mk = n => { const t = performance.now(); PH[n] = Math.round(t - pT); pT = t; }; window.__ysl = () => ({ nW, wT, PH });
@@ -82,15 +82,15 @@ export async function buildYume(Q) {
   const placed = [], cell = new Map(), CS = 4;
   const farEnough = (x, z, d) => { for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) for (const p of cell.get((Math.floor(x / CS) + i) + "," + (Math.floor(z / CS) + j)) || []) if (Math.hypot(p[0] - x, p[1] - z) < d) return false; return true; };
   const put = (x, z) => { placed.push([x, z]); const k = Math.floor(x / CS) + "," + Math.floor(z / CS); (cell.get(k) || cell.set(k, []).get(k)).push([x, z]); };
-  const inForest = (x, z) => Math.hypot((x + 48) / 1.2, z + 3) < 13 || Math.hypot((x + 150) / 1.3, (z - 50) / 1.6) < 26 + (Math.sin(x * .11) + Math.sin(z * .13)) * 4 + Math.sin(x * .37 + z * .29) * 3 + ((Math.sin(x * 12.99 + z * 78.23) * 43758.5) % 1 + 1) % 1 * 12;/* 12-02 本人：森のゾーン（南西の広げた陸にまとまった樹林） */   /* 12-02 本人「森が大きすぎ」：森を小さく */
+  const inForest = Q.Z2 ? Q.Z2.inForest : (x, z) => Math.hypot((x + 48) / 1.2, z + 3) < 13 || Math.hypot((x + 150) / 1.3, (z - 50) / 1.6) < 26 + (Math.sin(x * .11) + Math.sin(z * .13)) * 4 + Math.sin(x * .37 + z * .29) * 3 + ((Math.sin(x * 12.99 + z * 78.23) * 43758.5) % 1 + 1) % 1 * 12;/* 12-02 本人：森のゾーン（南西の広げた陸にまとまった樹林） */   /* 12-02 本人「森が大きすぎ」：森を小さく */
   const cop = (x, z) => Math.sin(x * .093 + Math.sin(z * .061) * 2.1) + Math.sin(z * .081 + Math.cos(x * .057) * 1.7) * .9 + Math.sin((x + z) * .17) * .35;   /* 森の外は木立をまばらに（草地・丘・山肌を見せる） */
   /* 2026-11-30 夜：sight（x/02/forest.js）の森の込み具合に近づける＝森の中は約 2.6 m（スマホ 3.3 m）おき。奥は霞に消える */
-  const TP = TOWN.plan(Q), CO = []; { const W0 = (x, z) => x < Q.sepX(z) + Q.DX / 2; TP.lots = TP.lots.filter(l => W0(l.x, l.z)); TP.trees = TP.trees.filter(([x, z]) => W0(x, z)); }   /* r38 本人：島は夢島一つ（東の家並み・街路樹は作らない） */
+  const TP = TOWN.plan(Q), CO = []; { const W0 = (x, z) => x < Q.sepX(z) + Q.DX / 2; TP.lots = TP.lots.filter(l => W0(l.x, l.z)); TP.trees = TP.trees.filter(([x, z]) => W0(x, z)); }   /* r38 本人：島は胡蝶島一つ（東の家並み・街路樹は作らない） */
   window.__yume.colliders = CO; /* 2026-11-30：組みながら当たりを足す（スマホで組み上がる前に数えると 42 しかなかった） */
   const inLot = (x, z, pad) => TP.lots.some(l => Math.abs(l.x - x) < l.hx + pad && Math.abs(l.z - z) < l.hz + pad);
   /* 記録の地区の草と低木：家・記録の装置の場所（keepClear）・目印をよけ、浜より上だけ */
   const rok = (x, z, pad) => false && x > Q.sepX(z) + Q.DX / 2 + 1 && HN(x, z) > SEA + 1 && !inLot(x, z, pad) && TOWN.keepD(x, z) > pad && TOWN.landD(x, z) > pad * .5 && TOWN.RR(x - Q.DX, z) < .5;
-  /* ---- 町と館（夢島）・家並み（記録の地区）を、木より先に組む。できたらすぐ古い箱の家と館を隠す（2026-11-30 夕：箱の家が残って見えた） */
+  /* ---- 町と館（胡蝶島）・家並み（記録の地区）を、木より先に組む。できたらすぐ古い箱の家と館を隠す（2026-11-30 夕：箱の家が残って見えた） */
   mk('mat');
   const tT = performance.now(), TB = await TOWN.build(Q, { tex, T02, T58, slice, group: forest }, TP), townMs = performance.now() - tT; mk('town'); try { (await import('./museum.js')).buildMuseum(Q.museum, forest, MOB); } catch (e) { console.warn('museum', e); }
   for (const o of window.__OLDH || []) o.visible = false;
@@ -226,16 +226,16 @@ export async function buildYume(Q) {
       const isl = R() < .28, fo = R() < .7, x = isl ? rr(-124, -40) : fo ? -48 + rr(-24, 24) : rr(-58, 16), z = isl ? rr(-96, 92) : fo ? -3 + rr(-14, 14) : rr(-44, 44);
       if (isl ? (!ok(x, z, "bush") || open_(x, z)) : (!ok(x, z, "bush") || inLot(x, z, .8))) continue; b++; if (false) CO.push({ x: +x.toFixed(2), z: +z.toFixed(2), r: .5 });
       const y = HN(x, z), hh = rr(.5, 1.3), ctr = new V3(x, y + hh * .45, z), tone = [rr(.9, 1.05), rr(.92, 1.06), rr(.85, 1.05)], nC = MOB ? 9 : 14;
-      for (let k = 0; k < nC; k++) { const a = R() * TAU, rd = rr(.15, .55) * hh, pos = new V3(x + Math.cos(a) * rd, y + rr(.05, hh * .8), z + Math.sin(a) * rd), o = pos.clone().sub(ctr).normalize();
-        list.push([pos, o, ctr, rr(.55, .8) * hh, (pos.y - y) / hh, tone]); }
+      for (let k = 0; k < nC; k++) { const a = R() * TAU, rd = rr(.15, .55) * hh, px = x + Math.cos(a) * rd, pz = z + Math.sin(a) * rd, gy = HN(px, pz), pos = new V3(px, gy + rr(.05, hh * .8), pz), o = pos.clone().sub(ctr).normalize();   /* 12-07 3 巡目：葉は自分の足もとの地面から（斜面の下側で浮いていた） */
+        list.push([pos, o, ctr, rr(.55, .8) * hh, (pos.y - gy) / hh, tone]); }
     }
     /* 12-07 海沿いの崖と斜面には潮風に低く刈られた低木の帯（入り江の浜はあける＝なだらかな所は置かない） */
     for (let i = 0, b = 0; i < (MOB ? 5000 : 16000) && b < (MOB ? 110 : 320); i++) { const x = rr(-225, 18), z = rr(-175, 150), y = HN(x, z);
       if (y < SEA + 1.2 || y > SEA + 6 || !ok(x, z, "bush") || inLot(x, z, 1.5) || open_(x, z) || !wild(x, z)) continue;
       if (Math.hypot(HN(x + 1.5, z) - HN(x - 1.5, z), HN(x, z + 1.5) - HN(x, z - 1.5)) / 3 < .28) continue; b++;
       const hh = rr(.5, 1.1), ctr = new V3(x, y + hh * .4, z), tone = [rr(.72, .9), rr(.8, .95), rr(.7, .88)], nC = MOB ? 7 : 11, wd = rr(1, 1.8);
-      for (let k = 0; k < nC; k++) { const a = R() * TAU, rd = rr(.2, .7) * hh * wd, pos = new V3(x + Math.cos(a) * rd, y + rr(.02, hh * .6), z + Math.sin(a) * rd), o = pos.clone().sub(ctr).normalize();
-        list.push([pos, o, ctr, rr(.6, .9) * hh, (pos.y - y) / hh, tone]); } }
+      for (let k = 0; k < nC; k++) { const a = R() * TAU, rd = rr(.2, .7) * hh * wd, px = x + Math.cos(a) * rd, pz = z + Math.sin(a) * rd, gy = HN(px, pz), pos = new V3(px, gy + rr(.02, hh * .6), pz), o = pos.clone().sub(ctr).normalize();   /* 12-07 3 巡目：浜の上の崖の低木が宙に浮いていた */
+        list.push([pos, o, ctr, rr(.6, .9) * hh, (pos.y - gy) / hh, tone]); } }
     const g = new THREE.PlaneGeometry(1, .56); g.translate(0, .28, 0);
     cardsIM(list, g, leafMat(cluster), [.8, .9, .72], false);
   }
@@ -274,13 +274,13 @@ export async function buildYume(Q) {
       g.fillStyle = "rgba(220,225,200,.35)"; g.fillRect(0, 8, 64, 14); g.fillStyle = "#3f5520"; g.fillRect(0, 0, 64, 4); g.fillStyle = "rgba(200,215,150,.7)"; g.fillRect(0, 4, 64, 2); }
     const bt = new THREE.CanvasTexture(bc); bt.colorSpace = THREE.SRGBColorSpace; bt.wrapS = bt.wrapT = THREE.RepeatWrapping; bt.repeat.set(1, 1.6); bt.anisotropy = 4;
     const culmM = new THREE.MeshStandardMaterial({ map: bt, roughness: .38, metalness: 0 }), gs = [], list = [];
-    for (const [x, y, z, h0] of Q.bamboo.filter(([x, , z]) => !inLot(x, z, .6) && SPC.every(([a, b, r]) => Math.hypot(x - a, z - b) > r) && !(Math.hypot(x + 6, z - 6) < 16 && Math.min(Math.abs(z - 6), Math.abs(x + 5)) < 3.8))) { const h = h0 * 1.8, lx = rr(-.3, .3), lz = rr(-.3, .3), top = new V3(x + lx, y + h, z + lz);
+    for (const [x, y, z, h0] of Q.bamboo.filter(([x, , z]) => !(Q.Z2 && Q.Z2.T.lakeU(x, z) < 1.6) /* 2026-12-07 z2：竹が湖の上に立って水面を隠していた */ && !inLot(x, z, .6) && SPC.every(([a, b, r]) => Math.hypot(x - a, z - b) > r) && !(Math.hypot(x + 6, z - 6) < 16 && Math.min(Math.abs(z - 6), Math.abs(x + 5)) < 3.8))) { const h = h0 * 1.8, lx = rr(-.3, .3), lz = rr(-.3, .3), top = new V3(x + lx, y + h, z + lz);
       const tb = taperTube([new V3(x, y - .2, z), new V3(x + lx * .3, y + h * .5, z + lz * .3), top], .065, .03, 7, 4), uv = tb.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setY(k, uv.getY(k) * .98 + x * .37); gs.push(tb);
       CO.push({ x: +x.toFixed(2), z: +z.toFixed(2), r: .14 });
       const ctr = new V3(x + lx * .8, y + h * .78, z + lz * .8), tone = [rr(.95, 1.1), rr(.95, 1.08), rr(.8, .95)];
       for (let k = 0; k < (MOB ? 6 : 11); k++) { const t = rr(.55, 1), pos = new V3(x + lx * t + rr(-.6, .6), y + h * t, z + lz * t + rr(-.6, .6)), o = pos.clone().sub(ctr).normalize(); list.push([pos, o, ctr, rr(.8, 1.2), t, tone]); } }
-    const m = new THREE.Mesh(mergeGeometries(gs), culmM); m.castShadow = !MOB; forest.add(m);
-    cardsIM(list, cardGeo(.9), leafMat(spray), [.95, 1, .7], !MOB);
+    if (gs.length) { const m = new THREE.Mesh(mergeGeometries(gs), culmM); m.castShadow = !MOB; forest.add(m); }
+    if (list.length) cardsIM(list, cardGeo(.9), leafMat(spray), [.95, 1, .7], !MOB);
     await slice();
   }
   /* ---- 草原の花：2026-11-30 実在しない五弁の花だったので外した。夏（7 月）の野草は ground.js の実在の種で描く */
@@ -329,16 +329,17 @@ void main(){ float e = 1. - abs(vUv.x - .5) * 2.; vec2 p = vec2(vUv.x * 3., vUv.
 #include <fog_fragment>
 }` });
     for (const [RVc, W0] of (Q.RVS || [[Q.RV, 2.1]])) {
-    const cv = new THREE.CatmullRomCurve3(RVc.map(([x, z]) => new V3(x, 0, z))), N = Math.ceil(cv.getLength() / .8), pos = [], uvs = [], idx = [];
+    let RVk = RVc; if (Q.Z2) { const e = RVc.findIndex(([x, z]) => HN(x, z) < SEA + .15); if (e > 2) RVk = RVc.slice(0, e + 1); }   /* 2026-12-07 z2：河口の先（海の底）に水の帯を描かない＝濁った筋を出さない */
+    const cv = new THREE.CatmullRomCurve3(RVk.map(([x, z]) => new V3(x, 0, z))), N = Math.ceil(cv.getLength() / .8), pos = [], uvs = [], idx = [];
     for (let i = 0; i <= N; i++) { const t = i / N, p = cv.getPointAt(t), tg = cv.getTangentAt(t), nx = -tg.z, nz = tg.x, wv = W0 + .3 * Math.sin(t * 17);   /* r50 川を溝の底の細い線でなく、水をたたえた小川に */
-      for (const s of [-1, 1]) { const ws = wv * (1 + .22 * Math.sin(t * 53 + s * 1.7) + .12 * Math.sin(t * 131 + s * 4.1)), x = p.x + nx * s * ws, z = p.z + nz * s * ws;   /* r51 岸の線をゆらす（まっすぐな帯にしない） */ let y = Infinity; for (let k = -2; k <= 2; k++) y = Math.min(y, HN(p.x + nx * k * .7, p.z + nz * k * .7)); pos.push(x, y + .8 - .4 * inTownW(p.x, p.z), z); uvs.push(s * .5 + .5, t * cv.getLength()); }
+      for (const s of [-1, 1]) { const ws = wv * (1 + .22 * Math.sin(t * 53 + s * 1.7) + .12 * Math.sin(t * 131 + s * 4.1)), x = p.x + nx * s * ws, z = p.z + nz * s * ws;   /* r51 岸の線をゆらす（まっすぐな帯にしない） */ let y = Infinity; for (let k = -2; k <= 2; k++) y = Math.min(y, HN(p.x + nx * k * .7, p.z + nz * k * .7)); pos.push(x, Q.Z2 ? Math.max(y + .8 - .4 * inTownW(p.x, p.z), SEA + .03) : y + .8 - .4 * inTownW(p.x, p.z), z); uvs.push(s * .5 + .5, t * cv.getLength()); }
       if (i < N) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2)); g.setIndex(idx); g.computeVertexNormals();
     { /* r56 町の中の小川は石の縁の水路に：両岸に不ぞろいな石を積み、水面を縁より下に（数 cm のゆらぎ・まっすぐな縁にしない） */
       const sp = [], L = cv.getLength(), M = Math.ceil(L / .5);
       for (let i = 0; i <= M; i++) { const t = i / M, p = cv.getPointAt(t); if (inTownW(p.x, p.z) < .5) continue; const tg = cv.getTangentAt(t), nx = -tg.z, nz = tg.x, wv = W0 + .3 * Math.sin(t * 17);
         let y = Infinity; for (let k = -2; k <= 2; k++) y = Math.min(y, HN(p.x + nx * k * .7, p.z + nz * k * .7)); const wy = y + .8 - .4 * inTownW(p.x, p.z);
-        for (const s of [-1, 1]) { const ws = wv * (1 + .22 * Math.sin(t * 53 + s * 1.7) + .12 * Math.sin(t * 131 + s * 4.1)) + .12, x = p.x + nx * s * ws, z = p.z + nz * s * ws, top = Math.max(wy + .1, HN(x, z) + .01 + (Math.sin(i * 7.3 + s) * .025)); sp.push([x, z, top, wy - .2, Math.atan2(tg.x, tg.z) + Math.sin(i * 3.1 + s * 2) * .12, i * 2 + (s > 0)]); } }
+        for (const s of [-1, 1]) { const ws = wv * (1 + .22 * Math.sin(t * 53 + s * 1.7) + .12 * Math.sin(t * 131 + s * 4.1)) + .12, x = p.x + nx * s * ws, z = p.z + nz * s * ws, top = (v => Q.Z2 ? Math.min(v, HN(x, z) + .12) : v)(Math.max(wy + .1, HN(x, z) + .01 + (Math.sin(i * 7.3 + s) * .025)));   /* z2 縁石を地面から 12 cm 以上出さない（浮き） */ sp.push([x, z, top, Math.min(wy - .2, HN(x, z) - .1), Math.atan2(tg.x, tg.z) + Math.sin(i * 3.1 + s * 2) * .12, i * 2 + (s > 0)]); } }
       if (sp.length) { const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), (() => { const ld = new THREE.TextureLoader(), tx = ld.load(T58 + "pbr_cobble_512.webp"), tn = ld.load(T58 + "pbr_rock_n_512.webp"); tx.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshStandardMaterial({ color: 0xc8c2b6, roughness: .95, map: tx, normalMap: tn, normalScale: new THREE.Vector2(.8, .8) }); })(), sp.length), m4 = new THREE.Matrix4(), qq = new THREE.Quaternion(), cc = new THREE.Color();
         sp.forEach(([x, z, top, bot, ry, k], j) => { const h = Math.max(.2, top - bot), r = a => (Math.sin(k * 12.9898 + a * 78.233) * 43758.5453) % 1; qq.setFromEuler(new THREE.Euler(r(1) * .05, ry, r(2) * .05)); m4.compose(new V3(x, bot + h / 2, z), qq, new V3(.34 + Math.abs(r(3)) * .08, h, .5 + Math.abs(r(4)) * .16)); im.setMatrixAt(j, m4); im.setColorAt(j, cc.setHSL(.09, .06 + Math.abs(r(5)) * .05, .42 + Math.abs(r(6)) * .1)); });
         im.castShadow = false; im.receiveShadow = true; im.raycast = () => {}; forest.add(im); } }
@@ -347,7 +348,8 @@ void main(){ float e = 1. - abs(vUv.x - .5) * 2.; vec2 p = vec2(vUv.x * 3., vUv.
     /* 12-02 湖：岸の形は index.html の LK と同じ（直線にしない）。水面は川と同じ材で、岸へ向けて浅く透ける */
     if (Q.LK) for (const [LC, LWv] of (Q.LKS || [[Q.LKC, Q.LW]])) { const [cx, cz, A, B, ro] = LC, c = Math.cos(ro), sn = Math.sin(ro), NA = 72, NR = 7, pos = [], uvs = [], idx = [];
       const rho = a => { let lo = .2, hi = 2; for (let k = 0; k < 22; k++) { const m = (lo + hi) / 2, ex = Math.cos(a) * m, ez = Math.sin(a) * m; (Q.LK(cx + (ex * A) * c - (ez * B) * sn, cz + (ex * A) * sn + (ez * B) * c, LC) < 1.04 ? lo = m : hi = m); } return lo; };
-      for (let j = 0; j < NA; j++) { const a = j / NA * TAU, r1 = rho(a); for (let i = 0; i <= NR; i++) { const f = i / NR, m = r1 * f, ex = Math.cos(a) * m * A, ez = Math.sin(a) * m * B; pos.push(cx + ex * c - ez * sn, LWv, cz + ex * sn + ez * c); uvs.push(.5 + .5 * f, (Math.sin(a) * m * B) * .6 + 40); } }
+      const SH = Q.Z2 && LC === Q.LKC ? Q.Z2.T.lakeShore(NA) : null;   /* 2026-12-07 z2：水面の縁を地形の岸線（水面の高さの等高線）に合わせ、湖ぜんたいに水を張る */
+      for (let j = 0; j < NA; j++) { const a = j / NA * TAU, r1 = SH ? 0 : rho(a); for (let i = 0; i <= NR; i++) { const f = i / NR; if (SH) { const [sx, sz] = SH[j], k = f * 1.04; pos.push(Q.Z2.LAKE.x + (sx - Q.Z2.LAKE.x) * k, LWv, Q.Z2.LAKE.z + (sz - Q.Z2.LAKE.z) * k); uvs.push(.5 + .5 * f, f * 6 + 40); continue; } const m = r1 * f, ex = Math.cos(a) * m * A, ez = Math.sin(a) * m * B; pos.push(cx + ex * c - ez * sn, LWv, cz + ex * sn + ez * c); uvs.push(.5 + .5 * f, (Math.sin(a) * m * B) * .6 + 40); } }
       for (let j = 0; j < NA; j++) { const j2 = (j + 1) % NA; for (let i = 0; i < NR; i++) { const a = j * (NR + 1) + i, b = j2 * (NR + 1) + i; idx.push(a, b, a + 1, a + 1, b, b + 1); } }
       const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2)); g.setIndex(idx); g.computeVertexNormals();
       const lk = new THREE.Mesh(g, rm); lk.renderOrder = 3; lk.raycast = () => {}; forest.add(lk); }
@@ -370,7 +372,7 @@ void main(){ float e = 1. - abs(vUv.x - .5) * 2.; vec2 p = vec2(vUv.x * 3., vUv.
 
   /* ---- 動き：風の時間。高い所から見るとき（地図）は草を消して軽く */
   const clk = new THREE.Clock();
-  /* 夢島を歩くときは、sight の森のような明るい霞の空気に（地図と記録の地区では元の色） */
+  /* 胡蝶島を歩くときは、sight の森のような明るい霞の空気に（地図と記録の地区では元の色） */
   const bg0 = S.background && S.background.isColor ? S.background.clone() : null, fg0 = S.fog ? S.fog.color.clone() : null, HAZE = new THREE.Color(0xaec3c2); let hz = 0;
   (function tick() { requestAnimationFrame(tick); const dt = Math.min(.05, clk.getDelta()); U.uT.value += dt; if (river) river.material.uniforms.uT.value = U.uT.value; if (grass) grass.visible = cam.position.y < 45;
     const W = window.__walk, want = W && W.on && cam.position.x < Q.sepX(cam.position.z) + Q.DX * .5 && Math.hypot((cam.position.x + 48) / 1.2, cam.position.z + 3) < 24 ? 1 : 0;   /* 12-02 霞は森の中だけ（山・湖・谷は遠くまで見通す） */ if (Math.abs(want - hz) > .001 || want) { hz += (want - hz) * Math.min(1, dt * 2.5);
