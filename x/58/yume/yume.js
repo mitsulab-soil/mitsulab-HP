@@ -57,7 +57,7 @@ window.__yume = window.__yume || { keepClear: TOWN.KEEP, colliders: [], collider
 export async function buildYume(Q) {
   const { S, HN, SEA, MOB, cam, TERR } = Q;
   /* 着く場所（森）とその後ろのカメラの所には木を立てない＝手前の幹が画面をふさがない（2026-11-30） */
-  const SPC = [[9, 4, 7], [-10, 31.5, 2.5], [-30, 2, 3], [-2, 8, 3], [17, -.5, 3], [-32, -5, 2.5], [-30, -1, 2.5], [-35.5, 2.5, 2.5], [-13, 11, 2.5], [-4.2, 12.6, 2.5], [-1, -1, 2.5], [-0.6, -16.4, 2], [0.6, -15.8, 2], [1.2, -17.6, 2], [-8, 31, 3.2], [-8, 35, 3.6], [-2, -13, 6], [2, -17, 4], [7, -15.5, 5.2], [-7.5, -15.5, 4.8], [-.5, -11, 5.5]], ok = (x, z, k) => Q.ok(x, z, k) && (k !== "tree" || SPC.every(([a, b, r]) => Math.hypot(x - a, z - b) > r));
+  const SPC = Q.Z2 ? [...Object.values(Q.Z2.SPAWN).map(p => [p.x, p.z, 3]), ...["museum", "yose", "lab", "town", "tower", "lh", "port"].map(k => [...Q.Z2.P[k], 7])] : [[9, 4, 7], [-10, 31.5, 2.5], [-30, 2, 3], [-2, 8, 3], [17, -.5, 3], [-32, -5, 2.5], [-30, -1, 2.5], [-35.5, 2.5, 2.5], [-13, 11, 2.5], [-4.2, 12.6, 2.5], [-1, -1, 2.5], [-0.6, -16.4, 2], [0.6, -15.8, 2], [1.2, -17.6, 2], [-8, 31, 3.2], [-8, 35, 3.6], [-2, -13, 6], [2, -17, 4], [7, -15.5, 5.2], [-7.5, -15.5, 4.8], [-.5, -11, 5.5]], ok = (x, z, k) => Q.ok(x, z, k) && (k !== "tree" || SPC.every(([a, b, r]) => Math.hypot(x - a, z - b) > r));
   const forest = new THREE.Group(); forest.name = "yume"; S.add(forest);
   const t0 = performance.now(); let tS = t0;
   const SB = /[?&]sb=(\d+)/.exec(location.search); const BUD = SB ? +SB[1] : (MOB ? 10 : 12); let nW = 0, wT = 0; const PH = {}; let pT = performance.now(); const mk = n => { const t = performance.now(); PH[n] = Math.round(t - pT); pT = t; }; window.__ysl = () => ({ nW, wT, PH });
@@ -82,7 +82,7 @@ export async function buildYume(Q) {
   const placed = [], cell = new Map(), CS = 4;
   const farEnough = (x, z, d) => { for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) for (const p of cell.get((Math.floor(x / CS) + i) + "," + (Math.floor(z / CS) + j)) || []) if (Math.hypot(p[0] - x, p[1] - z) < d) return false; return true; };
   const put = (x, z) => { placed.push([x, z]); const k = Math.floor(x / CS) + "," + Math.floor(z / CS); (cell.get(k) || cell.set(k, []).get(k)).push([x, z]); };
-  const inForest = (x, z) => Math.hypot((x + 48) / 1.2, z + 3) < 13 || Math.hypot((x + 150) / 1.3, (z - 50) / 1.6) < 26 + (Math.sin(x * .11) + Math.sin(z * .13)) * 4 + Math.sin(x * .37 + z * .29) * 3 + ((Math.sin(x * 12.99 + z * 78.23) * 43758.5) % 1 + 1) % 1 * 12;/* 12-02 本人：森のゾーン（南西の広げた陸にまとまった樹林） */   /* 12-02 本人「森が大きすぎ」：森を小さく */
+  const inForest = Q.Z2 ? Q.Z2.inForest : (x, z) => Math.hypot((x + 48) / 1.2, z + 3) < 13 || Math.hypot((x + 150) / 1.3, (z - 50) / 1.6) < 26 + (Math.sin(x * .11) + Math.sin(z * .13)) * 4 + Math.sin(x * .37 + z * .29) * 3 + ((Math.sin(x * 12.99 + z * 78.23) * 43758.5) % 1 + 1) % 1 * 12;/* 12-02 本人：森のゾーン（南西の広げた陸にまとまった樹林） */   /* 12-02 本人「森が大きすぎ」：森を小さく */
   const cop = (x, z) => Math.sin(x * .093 + Math.sin(z * .061) * 2.1) + Math.sin(z * .081 + Math.cos(x * .057) * 1.7) * .9 + Math.sin((x + z) * .17) * .35;   /* 森の外は木立をまばらに（草地・丘・山肌を見せる） */
   /* 2026-11-30 夜：sight（x/02/forest.js）の森の込み具合に近づける＝森の中は約 2.6 m（スマホ 3.3 m）おき。奥は霞に消える */
   const TP = TOWN.plan(Q), CO = []; { const W0 = (x, z) => x < Q.sepX(z) + Q.DX / 2; TP.lots = TP.lots.filter(l => W0(l.x, l.z)); TP.trees = TP.trees.filter(([x, z]) => W0(x, z)); }   /* r38 本人：島は夢島一つ（東の家並み・街路樹は作らない） */

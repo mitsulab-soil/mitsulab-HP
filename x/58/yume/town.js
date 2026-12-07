@@ -35,6 +35,7 @@ const tri = (w, h, T) => { const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.l
 const RR = (x, z) => { const v = Math.max(0, Math.min(1, (x - 48) / 7)) * Math.max(0, Math.min(1, (-z + 8) / 14)); return v * v * (3 - 2 * v); };
 export { keepD, landD, RR };
 export function plan(Q) {
+  if (Q.Z2) return Q.Z2.townPlan(Q, RND);   /* 夢島 z2：町は扇状地の等高線に沿って（座標は z2/world.js） */
   const { HN, SEA, sepX, DX, riverD, RM2 } = Q;
   const lots = [], trees = [];
   const flat = (x, z, r) => { const ys = [HN(x - r, z - r), HN(x + r, z - r), HN(x - r, z + r), HN(x + r, z + r), HN(x, z)]; return Math.max(...ys) - Math.min(...ys); };
@@ -293,7 +294,7 @@ float vn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   /* ---- 館（博物館・寄席・研究所）：index.html の古い箱と同じ所に、同じ大きさの見当で */
   const HALLS = []; CTOP = -1e3;
   {   /* 博物館：石の基壇・列柱・漆喰の本体・寄棟の瓦 */
-    const x = -6, z = -25, y = HN(x, z) - .1; CY0 = y;
+    const [x, z] = Q.Z2 ? Q.Z2.P.museum : [-6, -25], y = HN(x, z) - .1; CY0 = y;
     put("plaster", boxM(10, 1, 7.5, 2), 0x9d9a94, x, y - .5, z, 0, 0, .5, 0); put("plaster", boxM(9, .4, 6.6, 2), 0xa8a59e, x, y + .5, z, 0, 0, .2, 0);
     /* 2026-12-01 r25 P1：中に入れる博物館に。壁・天井は中空、床は杉の板、展示は「古今東西の生き物の見方」（museum.js） */
     { const fy = y + .9, H = 4.1, ty = fy + H / 2, x0 = -3.6, x1 = 3.6, z0 = -3.95, z1 = .75, T = .2;
@@ -326,7 +327,7 @@ float vn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   {   /* 寄席：杉板の小屋・大きな切妻・のれん・提灯 */
     /* 2026-12-01 一点の高さで建てると斜面で浮いた・埋もれた＝床は敷地の四隅のいちばん高い所、石の基壇はいちばん低い所まで下ろす */
     /* 12-01 水ぎわの低地 (3,-27.5) から、博物館の前の台地（高さ 6 m 前後）の東の辺へ移し、西（広場）を向ける。博物館・寄席・研究所が広場を囲む */
-    const x = 7, z = -15.5, R = -Math.PI / 2, w = 7, d = 6, hs = [[0, 0], [-1, -1], [1, -1], [-1, 1], [1, 1], [0, 1.25]].map(([a, b]) => HN(x + (a * w / 2) * Math.cos(R) + (b * d / 2) * Math.sin(R), z - (a * w / 2) * Math.sin(R) + (b * d / 2) * Math.cos(R))), y = Math.max(...hs) + .02, lo = Math.min(...hs) - .25; CY0 = y; CTOP = y + .3 + 3.6;
+    const [x, z] = Q.Z2 ? Q.Z2.P.yose : [7, -15.5], R = -Math.PI / 2, w = 7, d = 6, hs = [[0, 0], [-1, -1], [1, -1], [-1, 1], [1, 1], [0, 1.25]].map(([a, b]) => HN(x + (a * w / 2) * Math.cos(R) + (b * d / 2) * Math.sin(R), z - (a * w / 2) * Math.sin(R) + (b * d / 2) * Math.cos(R))), y = Math.max(...hs) + .02, lo = Math.min(...hs) - .25; CY0 = y; CTOP = y + .3 + 3.6;
     put("stone", boxM(w + .3, y + .3 - lo, d + .3, 2), 0x8f8a82, x, lo, z, R, 0, (y + .3 - lo) / 2, 0);
     put("plaster", boxM(w, 3.6, d, 2.4), 0xe2dac8, x, y + .3, z, R, 0, 1.8, 0);
     put("cedar", boxM(w + .06, 3.2, .12, 1.6), 0x80634f, x, y + .3, z, R, 0, 1.6, d / 2); for (const s of [-1, 1]) put("cedar", boxM(.12, 1.1, d, 1.6), 0x7a5f4c, x, y + .3, z, R, s * w / 2, .55, 0);
@@ -346,7 +347,7 @@ float vn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   }
   {   /* r38 本人：研究所は夢島の館の広場の西（前の夢島の建物を活かす）：1 階 工房・2 階 記録室・屋上 観測台 */
     /* 12-01 広場の西の辺へ移し、東（広場）を向ける。床は敷地のいちばん高い所、基壇は低い所まで */
-    const x = -7.5, z = -15.5, R = Math.PI / 2, hs = [[1, -1], [1, 1], [1, 0]].map(([a, b]) => HN(x + a * 2.9, z + b * 2.6)), y = Math.max(...hs) + .02, lo = Math.min(...hs) - .25;   /* 西の斜面に切りこんで建てる：床は広場の側（東の辺）の高さ */ CY0 = y; CTOP = -1e3;
+    const [x, z] = Q.Z2 ? Q.Z2.P.lab : [-7.5, -15.5], R = Math.PI / 2, hs = [[1, -1], [1, 1], [1, 0]].map(([a, b]) => HN(x + a * 2.9, z + b * 2.6)), y = Math.max(...hs) + .02, lo = Math.min(...hs) - .25;   /* 西の斜面に切りこんで建てる：床は広場の側（東の辺）の高さ */ CY0 = y; CTOP = -1e3;
     put("stone", boxM(6.4, y - lo + .1, 6, 2), 0x8f8a82, x, lo, z, R, 0, (y - lo + .1) / 2, 0);
     put("plaster", boxM(5.8, 5.4, 5.2, 2), 0x8e8d8a, x, y - 1, z, R, 0, 2.7, 0); put("plaster", boxM(6.2, .4, 5.6, 2), 0xb0aea9, x, y + 4.4, z, R, 0, .2, 0);
     put("plaster", boxM(2.4, 5.6, 2.4, 2), 0x8e8d8a, x, y + 4.8, z, R, -1.4, 2.8, -1.2);
@@ -360,7 +361,7 @@ float vn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   for (const [x, z, ry, w, d] of HALLS) footprint(x, z, ry, w, d);
   await slice();
   /* 12-01 r26 P2：町の広場の真ん中の石の筒を、井戸と分かる形に＝木の柱二本・梁・滑車・釣瓶・小さな切妻の屋根・つるべ縄・木の蓋の半分 */
-  { const x = -6, z = 6, y = HN(x, z) + .65;
+  { const [x, z] = Q.Z2 ? Q.Z2.P.town : [-6, 6], y = HN(x, z) + .65;
     for (const s of [-1, 1]) put("cedar", boxM(.14, 2.1, .14, 1), 0x5a4532, x, y + 1.05, z, 0, s * 1.0, 0, 0);
     put("cedar", boxM(2.3, .14, .16, 1), 0x4d3a2a, x, y + 2.05, z, 0, 0, 0, 0);
     put("metal", new THREE.CylinderGeometry(.13, .13, .06, 16).rotateX(Math.PI / 2), 0x6b6560, x, y + 1.85, z, 0, 0, 0, 0);
