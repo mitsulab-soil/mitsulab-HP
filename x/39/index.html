@@ -444,6 +444,6 @@ map.on('popupopen',function(e){if(ring)map.removeLayer(ring);ring=L.circleMarker
 map.on('popupclose',function(){if(ring){map.removeLayer(ring);ring=null}});
 var h=document.getElementById('bHere');if(h){var b=document.createElement('button');b.type='button';b.id='bJapan';b.className=h.className;b.textContent='日本全体';if(innerWidth<768)document.body.appendChild(b);else h.parentNode.insertBefore(b,h);
 b.onclick=function(){map.closePopup();map.flyToBounds(innerWidth<768?[[24.2,123.7],[45.5,145.8]]:[[26.0,127.5],[45.6,146.2]],{paddingTopLeft:innerWidth<768?[28,130]:[20,100],paddingBottomRight:innerWidth<768?[28,150]:[20,100],duration:.8})}}})();</script>
-<script src="../02/kit/sizen.js?v=8" data-scene="canvas" data-q-pc="画面から目を離して、いまこの部屋で、耳に届いている音をひとつ数えてみてください。" data-q="画面を下ろして、いまいる場所で、耳に届いている音をひとつ数えてみてください。"></script>
+<script src="../02/kit/sizen_b.js?v=1" data-scene="canvas" data-q-pc="画面から目を離して、いまこの部屋で、耳に届いている音をひとつ数えてみてください。" data-q="画面を下ろして、いまいる場所で、耳に届いている音をひとつ数えてみてください。"></script>
 </body>
 </html>
