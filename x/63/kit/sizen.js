@@ -16,7 +16,7 @@
   st.textContent = (chrome ? chrome.split(',').map(function (s) { return 'body.sz-q ' + s; }).join(',') + '{opacity:0!important;transition:opacity 1.6s!important}' +
     chrome + '{transition:opacity .25s}' : '') +
     '#szTilt{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity 1.2s}' +
-    '#szAoi{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);transform:translateX(-50%);z-index:40;width:min(640px,calc(100vw - 48px));text-align:center;margin:0;color:#f4f1e6;font:600 16px/1.8 "Shippori Mincho","Hiragino Mincho ProN",serif;text-shadow:0 0 3px #000,0 0 10px #000,0 1px 14px rgba(0,0,0,.95);opacity:0;transition:opacity 1.4s;pointer-events:none;text-wrap:balance}' +
+    '#szAoi{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);transform:translateX(-50%);z-index:40;width:min(640px,calc(100vw - 48px));text-align:center;margin:0;color:#f4f1e6;font:600 16px/1.8 "Shippori Mincho","Hiragino Mincho ProN",serif;text-shadow:0 0 3px #000,0 0 10px #000,0 1px 14px rgba(0,0,0,.95);opacity:0;transition:opacity 1.4s;pointer-events:none;text-wrap:balance;word-break:auto-phrase}' +
     '#szAoi.on{opacity:1}@media(min-width:1024px){#szAoi{font-size:19px}}' +
     '@media(prefers-reduced-motion:reduce){#szTilt,#szAoi{transition:none}}';
   document.head.appendChild(st);
@@ -50,13 +50,16 @@
     if (idle > 6000) document.body.classList.add('sz-q');
     if (q && !asked && now - t0 > 25000 && idle > 8000) {
       asked = true; aoi.textContent = q;
-      /* 下の操作・字幕・年代の帯に重ならないよう、画面の下半分で字のある物のいちばん上より上に置く */
-      var top = innerHeight - 96, all = document.body.querySelectorAll('*');
-      for (var i = 0; i < all.length; i++) { var el = all[i]; if (el === aoi || el.id === 'szTilt') continue;
-        var r = el.getBoundingClientRect(); if (!r.width || r.top < innerHeight * .5 || r.top > innerHeight) continue;
-        var cs = getComputedStyle(el); if (cs.visibility === 'hidden' || +cs.opacity < .05) continue;
-        if (!(el.childNodes.length && (el.innerText || '').trim()) && el.tagName !== 'BUTTON') continue; top = Math.min(top, r.top); }
-      aoi.style.bottom = Math.max(96, innerHeight - top + 14) + 'px'; aoi.classList.add('on');
+      /* 画面の下 7 割の中で、札・字幕・印・羅針盤など、ほかの物といちばん重ならない高さに置く（下ほど良い） */
+      var H = innerHeight, W = innerWidth, ah = aoi.offsetHeight || 60, aw = aoi.offsetWidth || W * .8, ax = (W - aw) / 2, rs = [], all = document.body.querySelectorAll('*');
+      for (var i = 0; i < all.length; i++) { var el = all[i]; if (el === aoi || el.id === 'szTilt' || el.contains(aoi)) continue;
+        var r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || r.bottom < 0 || r.top > H || r.width * r.height > W * H * .35) continue;
+        var cs = getComputedStyle(el); if (cs.visibility === 'hidden' || +cs.opacity < .05 || cs.display === 'none') continue; rs.push(r); }
+      var best = 96, bs = 1e18;
+      for (var b = 96; b <= H * .7; b += 12) { var y1 = H - b + 14, y0 = y1 - ah - 28, sc = (b - 96) * aw * .02;
+        for (var j = 0; j < rs.length; j++) { var q2 = rs[j], ox = Math.min(ax + aw, q2.right) - Math.max(ax, q2.left), oy = Math.min(y1, q2.bottom) - Math.max(y0, q2.top); if (ox > 0 && oy > 0) sc += ox * oy; }
+        if (sc < bs) { bs = sc; best = b; } }
+      aoi.style.bottom = best + 'px'; aoi.classList.add('on');
       setTimeout(function () { aoi.classList.remove('on'); }, 9000);
     }
     requestAnimationFrame(tick);
