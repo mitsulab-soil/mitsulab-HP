@@ -153,7 +153,7 @@ void lay_(float L, float sc, vec2 q, float w){ if (w < .004) return; vec2 u = q 
   { float Lm = dot(gA_, vec3(.2126,.7152,.0722)); float cap = mix(.24, .2, can) * (1. - trod_ * .25) * (1. - .3 * ub); if (Lm > cap) gA_ *= cap / Lm; }
   /* 2026-11-30 町の通り＝舗装（実物の写真と見比べ：古いアスファルトの反射率 約 .10〜.12・縁石のコンクリート 約 .3・
      側溝の蓋は濡れて暗い・白線は擦れて .45 ほど・マンホールの鉄蓋 約 .07）。二本の通り（z=6・x=-5）の幅 約 5.4 m（r24 で広げた） */
-  if (vUtsu < .5 && length(q - vec2(-6., 6.)) < 19.5) {
+  if (${Q.Z2 ? "false && " : ""}vUtsu < .5 && length(q - vec2(-6., 6.)) < 19.5) {   /* 12-07 3 巡目：z2 では旧い町の舗装の円を描かない（歩く画面の地面に薄茶色の楕円が出ていた） */
     float dA = abs(q.y - 6.), dB = abs(q.x + 5.), dR = min(dA, dB), al = dA < dB ? q.x : q.y; /* al＝通りにそった距離 */
     float fade = 1. - smoothstep(14.5, 17.5, length(q - vec2(-6., 6.)) + (fb_(q * 1.7) - .5) * 2.4); /* 舗装の終わり：欠けた縁がほどけて土の道へ（r20） */
     float pz = 1. - smoothstep(6.2, 6.6, length(q - vec2(-6., 6.)) + (fb_(q * 1.3) - .5) * .5);                       /* 辻の広場＝敷石 */

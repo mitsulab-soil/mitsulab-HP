@@ -184,14 +184,14 @@ float vn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
     return rise;
   };
   const cols = [];
-  const ground = (l) => Math.min(HN(l.x - l.w / 2, l.z - l.d / 2), HN(l.x + l.w / 2, l.z - l.d / 2), HN(l.x - l.w / 2, l.z + l.d / 2), HN(l.x + l.w / 2, l.z + l.d / 2), HN(l.x, l.z)) - .05;
+  const ground = (l) => { const ys = [HN(l.x - l.w / 2, l.z - l.d / 2), HN(l.x + l.w / 2, l.z - l.d / 2), HN(l.x - l.w / 2, l.z + l.d / 2), HN(l.x + l.w / 2, l.z + l.d / 2), HN(l.x, l.z)], mn = Math.min(...ys); return (Q.Z2 ? mn + (ys.reduce((a, b) => a + b) / 5 - mn) * .6 : mn) - .05; };   /* 12-07 3 巡目 z2：斜面の家は低い角に合わせず少し埋める（基礎の石が通りから高く見えていた） */
   const footprint = (x, z, ry, w, d) => { const long = Math.max(w, d), short = Math.min(w, d), r = short / 2 + .15, n = Math.max(1, Math.ceil(long / short)), ax = w >= d ? [Math.cos(ry), -Math.sin(ry)] : [Math.sin(ry), Math.cos(ry)];
     for (let i = 0; i < n; i++) { const t = n === 1 ? 0 : (i / (n - 1) - .5) * (long - short); cols.push({ x: +(x + ax[0] * t).toFixed(2), z: +(z + ax[1] * t).toFixed(2), r: +r.toFixed(2) }); } };
   const WALL = { machiya: [0xe8e1d0, 0xded4bf, 0xd8ccb3, 0xe9e4d8], house: [0xeeece6, 0xd9d4ca, 0xc9c2b4, 0xe2d6c0, 0xb9b3a8], apart: [0xe7e4dc, 0xd2d0ca, 0xcfc6b6] };
   const TILE = [0x8c9096, 0x6f747a, 0x9a9590, 0x5f6266, 0x7a6252, 0x58524c, 0x8a7a68];
   let nh = 0; const DET = [];
   for (const l of P.lots) {
-    const { x, z } = l, ry = l.ry + (RND() - .5) * .07, w = l.w * (.9 + RND() * .24), d = l.d * (.92 + RND() * .2), y = ground(l);   /* 12-07 HP 85 点の指摘：箱を並べたように見えた＝間口・奥行・向きを家ごとに少しずつ不ぞろいに */ CY0 = y; CTOP = -1e3; const wc = (WALL[l.kind] || WALL.machiya)[Math.floor(RND() * 5) % (WALL[l.kind] || WALL.machiya).length], tc = TILE[Math.floor(RND() * TILE.length)], PV = (RND() - .5) * .08, HV = (RND() - .5) * .8; HLX = (RND() - .5) * .008; HLZ = (RND() - .5) * .008;
+    const { x, z } = l, ry = l.ry + (RND() - .5) * .07, w = l.w * (Q.Z2 ? .94 + RND() * .12 : .9 + RND() * .24), d = l.d * (Q.Z2 ? .94 + RND() * .12 : .92 + RND() * .2), y = ground(l);   /* 12-07 HP 85 点の指摘：箱を並べたように見えた＝間口・奥行・向きを家ごとに少しずつ不ぞろいに */ CY0 = y; CTOP = -1e3; const wc = (WALL[l.kind] || WALL.machiya)[Math.floor(RND() * 5) % (WALL[l.kind] || WALL.machiya).length], tc = TILE[Math.floor(RND() * TILE.length)], PV = (RND() - .5) * .08, HV = (RND() - .5) * .8; HLX = (RND() - .5) * .008; HLZ = (RND() - .5) * .008;
     put("stone", boxM(w + .2, 1.3, d + .2, 2), 0x9c978e, x, y - 1, z, ry, 0, .65 - .0, 0);   // 基礎（地面の下まで）
     if (l.kind === "kaya") {   /* 12-06 本人「古民家のように」：茅葺きの寄棟・土壁・平屋（色と傷みに差） */
       const H = 2.7 + RND() * .3, wall = [0xb59c78, 0xa98f6c, 0xc2ab88][Math.floor(RND() * 3)]; CTOP = y + .3 + H + 3.6;
@@ -373,19 +373,20 @@ float vn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
       const [jx, jz] = side(p, -.6 - 1.8); const jy = HN(jx, jz); put("stone", new THREE.CylinderGeometry(.13, .17, .5, 10), 0x9a958b, jx, jy + .25, jz, 0, 0, 0, 0, .03); put("stone", new THREE.SphereGeometry(.1, 10, 8), 0x9a958b, jx, jy + .58, jz, 0, 0, 0, 0); put("plaster", new THREE.CylinderGeometry(.15, .16, .1, 10), 0x9b3a30, jx, jy + .42, jz, 0, 0, 0, 0); }   /* 赤い前掛け */
     for (let k = 0; k < 9; k++) { const p = at(.45 + k * .012), [x, z] = side(p, 2.2), y = HN(x, z);   /* 明治の石積み擁壁（不ぞろいの間知石） */
       for (let r = 0; r < 3; r++) put("stone", boxM(.55 + (k * 7 + r * 3) % 5 * .05, .3, .4, 1), 0x7a766d - r * 0x020202, x, y - .3 + r * .31, z, p.ry + (r % 2 ? .04 : -.03), 0, 0, 0, .02); }
-    { const p = at(.62), [x, z] = side(p, 4.6), ys = [[-2, -2.5], [2, -2.5], [-2, 2.5], [2, 2.5]].map(([a, b]) => HN(x + a, z + b)), y = Math.max(...ys);   /* 煉瓦の倉（間口 4 m・奥行 5 m）と、昭和に足した看板建築の正面 */
+    const KF = (() => { for (const f of [.62, .55, .7, .48, .78, .4, .86, .3]) for (const sd of [4.6]) { const p = at(f), [x, z] = side(p, sd), ys = [[-2, -2.5], [2, -2.5], [-2, 2.5], [2, 2.5]].map(([a, b]) => HN(x + a, z + b)); if (Math.max(...ys) - Math.min(...ys) < .7 && !P.lots.some(l => Math.hypot(l.x - x, l.z - z) < 3.4 + Math.max(l.w, l.d) * .55)) return [f, sd]; } return null; })();   /* 12-07 3 巡目：町の家と重ならない所に（前は家に重なり、基礎が通りに高く出ていた） */
+    if (KF) { const p = at(KF[0]), [x, z] = side(p, KF[1]), ys = [[-2, -2.5], [2, -2.5], [-2, 2.5], [2, 2.5]].map(([a, b]) => HN(x + a, z + b)), y = Math.max(...ys);   /* 煉瓦の倉（間口 4 m・奥行 5 m）と、昭和に足した看板建築の正面 */
       put("stone", boxM(4, Math.max(.4, y - Math.min(...ys) + .3), 5, 2), 0x6f6a62, x, y - .1 - Math.max(.4, y - Math.min(...ys) + .3) / 2 + .15, z, p.ry, 0, 0, 0, 0);
       put("plaster", boxM(4, 3.6, 5, 1.2), 0x8a4a36, x, y + 1.85, z, p.ry, 0, 0, 0, 0); gable(x, y + 3.65, z, p.ry, 4.5, 5.4, .42, .25, .2, 0x4a4e52);
       put("metal", boxM(4.1, 1.1, .08, 1), 0x6e7b75, x, y + 3.9, z, p.ry, 0, 0, -2.56, 0);   /* 看板建築の銅板の正面（緑青） */
       put("metal", boxM(.45, .9, .02, 1), 0x1f3d6b, x, y + 1.6, z, p.ry, 1.3, 0, -2.55, 0); put("metal", boxM(.37, .1, .021, 1), 0xe9e4d6, x, y + 1.85, z, p.ry, 1.3, 0, -2.55, 0); }   /* ほうろう看板（字なし） */
     /* 2026-12-07 歴史の断片の続き（出典表＝資料/胡蝶島の歴史の断片_出典.md）：大正の洋風の窓・昭和の用水路・棚田・松林・防波堤・港の倉庫。
        地形に沿って置き、どれも数 cm 傾ける。令和の物（太陽光の板・点字ブロック）は置かない */
-    { const p = at(.62), [x, z] = side(p, 4.6), y = HN(x, z) + .1;   /* 大正の洋風の窓（縦長の上げ下げ窓・白い枠・桟）＝倉の正面の左 */
+    if (KF) { const p = at(KF[0]), [x, z] = side(p, KF[1]), y = HN(x, z) + .1;   /* 大正の洋風の窓（縦長の上げ下げ窓・白い枠・桟）＝倉の正面の左 */
       for (const lx of [-1.25, -.35]) { put("plaster", boxM(.66, 1.3, .07, 1), 0xd8d4c8, x, y + 1.95, z, p.ry, lx, 0, -2.57, .01);
         put("glass", boxM(.52, 1.14, .075, 1), 0x56656c, x, y + 1.95, z, p.ry, lx, 0, -2.575, 0);
         put("plaster", boxM(.54, .05, .08, 1), 0xd8d4c8, x, y + 1.95, z, p.ry, lx, 0, -2.58, 0); put("plaster", boxM(.05, 1.14, .08, 1), 0xd8d4c8, x, y + 1.95, z, p.ry, lx, 0, -2.58, 0);
         put("stone", boxM(.78, .08, .14, 1), 0x8d887e, x, y + 1.26, z, p.ry, lx, 0, -2.6, .02); } }
-    for (let k = 0; k < 14; k++) { const p = at(.68 + k * .018), [x, z] = side(p, -2.9), y = HN(x, z);   /* 昭和の用水路（幅 0.6 m・深さ 0.4 m のコンクリートの溝。水は細い帯） */
+    for (let k = 0; k < 14; k++) { const p = at(.68 + k * .018), [x, z] = side(p, -1.95), y = HN(x, z);   /* 昭和の用水路（幅 0.6 m・深さ 0.4 m のコンクリートの溝。水は細い帯） */
       if (y < Q.SEA + .8) continue; const ln = 1.7, j = Math.sin(k * 2.1) * .015;
       put("stone", boxM(.12, .45, ln, 1), 0x8c8a84, x, y - .1, z, p.ry + j, -.36, 0, 0); put("stone", boxM(.12, .45, ln, 1), 0x87857f, x, y - .1, z, p.ry - j, .36, 0, 0);
       put("glass", boxM(.6, .02, ln, 1), 0x3d4c48, x, y - .26, z, p.ry + j, 0, 0, 0); }

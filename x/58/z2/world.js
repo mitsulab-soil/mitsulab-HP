@@ -1,7 +1,7 @@
 /* 胡蝶島 z2：地形の本体と、島のすべての座標をここ一か所にまとめる（2026-12-07 案 A）。
    index.html・walk.js・yume/*.js は ?z2=1 のとき、座標をここから読む（直に書かない）。
    x＝東、z＝南。単位 m。地形は terrain.js（尾根・流域・扇状地から先に決めた形）。 */
-import * as T from "./terrain.js?v=4";
+import * as T from "./terrain.js?v=5";
 import LAYOUT from "./layout.json?v=4" with { type: "json" };   /* 配置（道・川・湖岸・葦）。plan.mjs が書き出す。ほかの 3D 環境もこの JSON を読む */
 export { LAYOUT };
 export const PATHS = LAYOUT.paths;
@@ -30,16 +30,16 @@ export const P = {
   real:   [36, -2],    /* 実際の町への門＝港 */
 };
 /* 降りる所（歩きはじめ）：場所の少し手前の道の上。yaw は見たい物の方へ */
-const yawTo = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]);
+const yawTo = (a, b) => Math.atan2(-(b[0] - a[0]), -(b[1] - a[1]));   /* 歩きの前＝(-sin, -cos)。12-07 3 巡目：前は逆を向いていた（町で壁、浜で家並みを向いた） */
 const SPN = (id, dx, dz, look) => { const p = P[id], s = [p[0] + dx, p[1] + dz]; return { x: s[0], z: s[1], yaw: yawTo(s, P[look || id]) }; };
-export const SPAWN = { port: (() => { const s = SPN("port", -4, 1); s.yaw = Math.atan2(-(44 - s.x), -(-9 - s.z));   /* 灯台と桟橋のあいだ（町の家並みも右に入る） */ return s; })() /* 12-07 灯台の方を本当に向く（歩きの前＝(-sin, -cos)） */, town: SPN("town", 0, 7, "tower") /* 2026-12-07 広場の南から、通りの先の塔へ向く（壁を向かない） */, forest: (() => { const s = SPN("forest", 16, -8.6); s.yaw = Math.atan2(LAKE.x - s.x, -(LAKE.z - s.z)); return s; })() /* 12-07 森の縁の道（開けた所）から北の湖へ（歩きの向きは前＝(sin, -cos)）。幹で目の前がふさがらない */, beach: SPN("beach", -3, -3), lab: SPN("lab", -3, 4), tower: SPN("tower", 2, 4), hall: SPN("museum", 3, 3), yose: SPN("yose", -2, 3), lh: SPN("lh", -4, 3) };
+export const SPAWN = { port: (() => { const s = SPN("port", -4, 1); s.yaw = Math.atan2(-(44 - s.x), -(-9 - s.z));   /* 灯台と桟橋のあいだ（町の家並みも右に入る） */ return s; })() /* 12-07 灯台の方を本当に向く（歩きの前＝(-sin, -cos)） */, town: { x: 3.5, z: 20, yaw: 1.42 } /* 2026-12-07 3 巡目：西の本通りの東の端（橋のたもと）から、通りの家並みを西へ見通す */, forest: (() => { const s = SPN("forest", 16, -8.6); s.yaw = Math.atan2(LAKE.x - s.x, -(LAKE.z - s.z)); return s; })() /* 12-07 森の縁の道（開けた所）から北の湖へ（歩きの向きは前＝(sin, -cos)）。幹で目の前がふさがらない */, beach: SPN("beach", -3, -3), lab: SPN("lab", -3, 4), tower: SPN("tower", 2, 4), hall: SPN("museum", 3, 3), yose: SPN("yose", -2, 3), lh: SPN("lh", -4, 3) };
 
 /* SP・PL の一覧の x,z をここの場所に書きかえる（id → 場所） */
 const MAP = { forest: "forest", town: "town", hall: "museum", yose: "yose", lab: "lab", beach: "beach", port: "port", lh: "lh", tower: "tower", omiya: "real", kawagoe: "real", shibuya: "real", daily: "daily", real: "real" };
 export function place(list) { for (const o of list) { const k = MAP[o.id]; if (k && P[k]) { o.x = P[k][0]; o.z = P[k][1]; } } return list; }
 
 /* 全景の向き（?view=all）：南南東から。港・浜・町が手前、岩山と塔が奥に見える */
-export const VIEW_AZ = 0.35, VIEW_K = 1.15, VIEW_T = [4, -2], VIEW_K_SP = 1.08, VIEW_T_SP = [2, -2], VIEW_AZ_SP = 0.85;   /* 向き・引き・見る中心（PC／スマホの縦長） */
+export const VIEW_AZ = 0.35, VIEW_K = 1.15, VIEW_T = [4, -2], VIEW_K_SP = 1.25, VIEW_T_SP = [2, -2], VIEW_AZ_SP = 0.3;   /* 向き・引き・見る中心（PC／スマホの縦長） */
 /* 地区名（地面に沿う大きな明朝・引いた全景で出す）。位置は地区の重心、向きは等高線に沿う角度 */
 export const DISTRICTS = [
   ["岩山", -26, -24], ["森", -32, 12], ["湖", LAKE.x, LAKE.z + 1], ["町", 6, 12], ["段丘", 19, -21], ["尾根", 10, -36], ["浜", 26, 26], ["港", 40, -8], ["岬", 47, -26],
@@ -50,31 +50,61 @@ export const inForest = (x, z) => Math.hypot((x + 30) / 1.25, z - 6) < 15 + Math
 /* ---- 町：扇状地に、等高線に沿って通りを引き、家は通りに間口を向ける（格子にしない） */
 export const STREETS = [];
 export function townPlan(Q, RND) {
-  const lots = [], trees = [], rd = (x, z) => T.plD(RIVER, x, z)[0];
-  const ok = (x, z, r) => { const h = H(x, z); if (h < SEA + 1.1 || h > 11) return false; if (rd(x, z) < r + 1.4) return false; if (lakeU(x, z) < 1.9) return false;   /* 2026-12-07 湖の岸と湖の札から家を離す */
-    const sl = Math.hypot(H(x + r, z) - H(x - r, z), H(x, z + r) - H(x, z - r)) / (2 * r); if (sl > .38) return false;   /* 斜面は石積みの擁壁で段をつけて建てる */
-    for (const s of Object.values(SPAWN)) { const fx = -Math.sin(s.yaw), fz = -Math.cos(s.yaw); if (Math.hypot(x - s.x, z - s.z) < 7 + r || Math.hypot(x - s.x - fx * 8, z - s.z - fz * 8) < 6 + r) return false; }   /* 2026-12-07 本人「町をもっと」：降りる所の空きは 14 m から 11 m へ（正面は空けたまま） */   /* 2026-12-07 降りる所の周りと目の前 14 m に家を建てない（港で壁、森で屋根が画面をふさいだ＝P1） */
-    for (const k of ["museum", "yose", "town", "lab"]) if (Math.hypot(x - P[k][0], z - P[k][1]) < (k === "town" ? 3.5 : 4.5) + r * .7) return false;
-    return !lots.some(l => Math.hypot(l.x - x, l.z - z) < (l.rad + r) * .62 + .2); };
-  /* 扇の上のゆるい所に家を置く。向きは等高線に沿わせる（棟は等高線と平行、正面は谷側の道へ）。
-     平らな所は通り（STREETS）の向きにそろえる。並びは少しずつ不ぞろい（格子にしない） */
-  const cand = [];
-  for (let gz = -14; gz < 40; gz += 4.2) for (let gx = -18; gx < 48; gx += 4.2) { const x = gx + (RND() - .5) * 2.2 + (Math.floor(gz / 4.2) % 2) * 2.1, z = gz + (RND() - .5) * 2.2; cand.push([x, z, RND()]); }
-  cand.sort((a, b) => Math.hypot(a[0] - 22, a[1] - 6) - Math.hypot(b[0] - 22, b[1] - 6));   /* 広場の近くから埋める */
-  let outN = 0;   /* 町（扇状地と扇の端）にまとめ、町の外は数軒だけ（2026-12-07 本人） */
-  for (const [x, z] of cand) {
-    const inT = Math.hypot((x - 24) / 1.2, z - 4) < 26; if (!inT && outN >= 4) continue;
-    const w = 4.6 + RND() * 1.3, d = 5.6 + RND() * 1.5, r = Math.hypot(w, d) / 2 * .8;
-    if (!ok(x, z, r)) continue;
-    const gx = H(x + 1, z) - H(x - 1, z), gz = H(x, z + 1) - H(x, z - 1), sl = Math.hypot(gx, gz) / 2;
-    const down = Math.atan2(-gx, -gz);   /* 谷の向き */
-    const ry = sl > .03 ? down : Math.round(Math.atan2(x - T.FAN[0], z - T.FAN[1]) / (Math.PI / 2)) * Math.PI / 2;
-    const k = RND(), kind = k < .16 ? "kaya" : k < .3 ? "itakabe" : k < .38 ? "tsuchi" : k < .5 ? "kura" : k < .84 ? "machiya" : "house";
-    if (!inT) outN++;
-    lots.push({ isle: 0, kind, x, z, ry: ry + (RND() - .5) * .2, w, d, st: RND() < .5 ? 2 : 1, rad: r, hx: r, hz: r, wall: sl > .1 });   /* wall＝石積みの擁壁で段をつける */
-  }
-  STREETS.length = 0; for (let ring = 0; ring < 4; ring++) { const R0 = 7 + ring * 12, L = []; for (let a = -.55; a <= 2.65; a += .03) { const r = R0 + Math.sin(a * 3 + ring) * 1.2 + Math.sin(a * 7.3 + ring * 2) * .5, x = T.FAN[0] + Math.cos(a) * r, z = T.FAN[1] + Math.sin(a) * r; if (coastU(x, z) < .9 && H(x, z) > SEA + 1) L.push([x, z]); else if (L.length) { STREETS.push(L.splice(0)); } } if (L.length > 1) STREETS.push(L); }
-  /* 通りの木（屋敷林・社叢の名残）：家と家のすき間に少し */
-  for (let i = 0; i < 260 && trees.length < 60; i++) { const x = -12 + RND() * 50, z = -6 + RND() * 30; if (ok(x, z, 1.6) && H(x, z) > SEA + 1.5) trees.push([x, z]); }
+  /* 2026-12-07 3 巡目 本人「町を作り直す」：町の敷地（terrain.js の townW＝扇の西の面と川の東の平地をゆるい一枚の面に造成）に、
+     通り・路地・坂を先に引き、家・蔵・店を通りに間口を向けて並べる。川は町の中を流れる。施設（館・寄席・研究所・塔・灯台・港）は別に置く */
+  const lots = [], trees = [], rd = (x, z) => T.plD(RIVER, x, z)[0], tw = T.townW;
+  const ROUTES = [
+    [[-18, 13], [-11, 16.5], [-4, 18.6], [3, 19.8], [10.5, 19.2]],            /* 西の本通り（等高線に沿う） */
+    [[18, 17.5], [22.5, 13.5], [27, 10.5], [33, 7.5], [40, 5]],              /* 東の本通り（橋のたもとから港の方へ） */
+    [[23.5, -7], [25.2, -.5], [26.4, 5.5], [27, 10.5], [28.2, 16.5], [29.5, 21]], /* 東の坂（研究所の段丘から浜へ下る） */
+    [[-7, 7.5], [-5.6, 13], [-4, 18.6], [-2.6, 24.5], [-.5, 30]],            /* 西の横町 */
+    [[-17, 30], [-9, 31.2], [-2, 30.4], [4, 31.5]],                          /* 西の裏路地（浜へ下る手前） */
+    [[23, -1.5], [30, -2.5], [37, -3.5]],                                   /* 東の上の通り（段丘の裾） */
+  ];
+  const dens = L => { const o = []; for (let i = 0; i < L.length - 1; i++) { const [x0, z0] = L[i], [x1, z1] = L[i + 1], n = Math.ceil(Math.hypot(x1 - x0, z1 - z0)); for (let k = 0; k < n; k++) { const t = k / n; o.push([x0 + (x1 - x0) * t + Math.sin((z0 + t * (z1 - z0)) * .9) * .12, z0 + (z1 - z0) * t + Math.sin((x0 + t * (x1 - x0)) * .8) * .12]); } } o.push(L[L.length - 1]); return o; };
+  STREETS.length = 0;
+  for (const R of ROUTES) { let cur = []; for (const p of dens(R)) { if (rd(p[0], p[1]) < 3.2 || H(p[0], p[1]) < SEA + .6) { if (cur.length > 2) STREETS.push(cur); cur = []; } else cur.push(p); } if (cur.length > 2) STREETS.push(cur); }
+  const SEG = []; for (const L of STREETS) for (let i = 0; i < L.length - 1; i++) SEG.push(L[i][0], L[i][1], L[i + 1][0], L[i + 1][1]);
+  const stD = (x, z) => { let b = 1e9; for (let i = 0; i < SEG.length; i += 4) { const ax = SEG[i], az = SEG[i + 1], dx = SEG[i + 2] - ax, dz = SEG[i + 3] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))), d = (x - ax - dx * t) ** 2 + (z - az - dz * t) ** 2; if (d < b) b = d; } return Math.sqrt(b); };
+  /* 家どうしの重なり：向きつきの長方形で確かめる（town.js が間口・奥行を最大 1.14 倍にするので、その大きさで） */
+  const corners = (x, z, ry, w, d) => { const c = Math.cos(ry), s = Math.sin(ry), W = w * 1.06 / 2 + .06, D = d * 1.06 / 2 + .06; return [[-W, -D], [W, -D], [W, D], [-W, D]].map(([a, b]) => [x + a * c + b * s, z - a * s + b * c]); };
+  const sepAx = (A, B) => { for (const P of [A, B]) for (let i = 0; i < 4; i++) { const [x0, z0] = P[i], [x1, z1] = P[(i + 1) % 4], nx = z1 - z0, nz = x0 - x1; let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9; for (const [x, z] of A) { const v = x * nx + z * nz; a0 = Math.min(a0, v); a1 = Math.max(a1, v); } for (const [x, z] of B) { const v = x * nx + z * nz; b0 = Math.min(b0, v); b1 = Math.max(b1, v); } if (a1 < b0 || b1 < a0) return true; } return false; };
+  const clash = (x, z, ry, w, d) => { const A = corners(x, z, ry, w, d); return lots.some(l => Math.hypot(l.x - x, l.z - z) < 9 && !sepAx(A, l.cn)); };
+  const add = o => { if (clash(o.x, o.z, o.ry, o.w, o.d)) return false; o.cn = corners(o.x, o.z, o.ry, o.w, o.d); lots.push(o); return true; };
+  const spawnBad = (x, z, r) => { for (const [id, s] of Object.entries(SPAWN)) { const fx = -Math.sin(s.yaw), fz = -Math.cos(s.yaw); if (id === "beach" && Math.hypot(x - s.x, z - s.z) < 8 + r) return true;   /* 浜に降りた所は家並みの外 */
+    if (Math.hypot(x - s.x, z - s.z) < 2.2 + r * .6 || Math.hypot(x - s.x - fx * 6, z - s.z - fz * 6) < 2.6 + r * .6) return true; } return false; };
+  const ok = (x, z, r, st) => {   /* 軽い確かめから先に（同じ結果で、起動を軽く） */
+    if (lots.some(l => Math.hypot(l.x - x, l.z - z) < (l.rad + r) * .45)) return false;
+    for (const k of ["museum", "yose", "town", "lab", "port", "beach"]) if (Math.hypot(x - P[k][0], z - P[k][1]) < (k === "town" ? 3 : 3.4) + r * .5) return false;
+    if (spawnBad(x, z, r)) return false;
+    if (rd(x, z) < r + 1.1) return false; if (lakeU(x, z) < 1.9) return false;
+    if (stD(x, z) < (st || r * .75 + 1.3)) return false;
+    const h = H(x, z); if (h < SEA + .75 || h > 12) return false;
+    const sl = Math.hypot(H(x + r, z) - H(x - r, z), H(x, z + r) - H(x, z - r)) / (2 * r); return sl <= .28; };
+  const kindOf = (main) => { const k = RND(); return main ? (k < .55 ? "machiya" : k < .7 ? "kura" : k < .82 ? "itakabe" : k < .9 ? "tsuchi" : "house") : (k < .14 ? "kaya" : k < .3 ? "itakabe" : k < .4 ? "tsuchi" : k < .5 ? "kura" : k < .85 ? "machiya" : "house"); };
+  /* 通りの両側：間口を通りへ。ところどころ空き地・庭・小さな畑を残す */
+  for (let pass = 0; pass < 4; pass++) STREETS.forEach((L, si) => { const main = si < 3; for (const side of [-1, 1]) for (const row of [0, 1]) { for (let i = 1 + RND() * 3; i < L.length - 1; ) {
+      const w = (main ? 3.6 : 3.9) + RND() * 1, d = 4.5 + RND() * 1.2, r = Math.hypot(w, d) / 2 * .8;
+      const k = Math.max(1, Math.min(L.length - 1, Math.round(i))), [x0, z0] = L[k - 1], [x1, z1] = L[k], len = Math.hypot(x1 - x0, z1 - z0) || 1, nx = -(z1 - z0) / len * side, nz = (x1 - x0) / len * side;
+      const off = 2.6 + d / 2 + row * (d + 1.2 + RND() * .9) + (RND() - .5) * .4, x = x1 + nx * off, z = z1 + nz * off;
+      i += w * 1.06 + .35 + RND() * .7 + (RND() < .08 ? 3 + RND() * 3 : 0);   /* 間口と、ときどき空き地 */
+      if (row === 1 && RND() < .12) continue;
+      if (!ok(x, z, r, row === 0 ? off - 1.6 : 1.6 + d * .3)) continue;
+      const face = Math.atan2(-nx, -nz);   /* 正面（+z の面）を通りへ */
+      add({ isle: 0, kind: kindOf(main && row === 0), x, z, ry: face + (RND() - .5) * .14, w, d, st: main && row === 0 ? (RND() < .65 ? 2 : 1) : (RND() < .35 ? 2 : 1), rad: r, hx: r, hz: r, wall: false });
+    } } });
+  /* 通りから一本入った所（路地の奥）：敷地の中のすき間を埋める。向きはいちばん近い通りへ */
+  const near = (x, z) => { let b = 1e9, q = null; for (const L of STREETS) for (const p of L) { const d = Math.hypot(p[0] - x, p[1] - z); if (d < b) { b = d; q = p; } } return q; };
+  const fill = []; for (let gz = -14; gz < 36; gz += 1.2) for (let gx = -26; gx < 48; gx += 1.2) { const x = gx + (RND() - .5) * 1.6, z = gz + (RND() - .5) * 1.6, k = tw(x, z); if (k > .5) fill.push([x, z, k + RND() * .3]); }
+  fill.sort((a, b) => b[2] - a[2]);
+  for (const [x, z] of fill) { if (lots.length >= 72) break; const small = RND() < .35, w = small ? 3 + RND() * .6 : 3.7 + RND() * 1, d = small ? 3.6 + RND() * .8 : 4.4 + RND() * 1.2, r = Math.hypot(w, d) / 2 * .8; if (!ok(x, z, r, d / 2 + .9)) continue; const q = near(x, z), face = q ? Math.atan2(q[0] - x, q[1] - z) : 0;   /* small＝裏の蔵・納屋 */
+    add({ isle: 0, kind: small ? (RND() < .6 ? "kura" : "itakabe") : kindOf(false), x, z, ry: face + (RND() - .5) * .3, w, d, st: RND() < .3 ? 2 : 1, rad: r, hx: r, hz: r, wall: false }); }
+  /* 町の縁：敷地のなだらかな所に数軒（農家・茅葺き）。向きは谷へ */
+  let outN = 0;
+  for (let i = 0; i < 1500 && outN < 18; i++) { const x = -30 + RND() * 80, z = -16 + RND() * 52; if (tw(x, z) < .05 || tw(x, z) > .9) continue; const w = 5 + RND() * 1.5, d = 6 + RND() * 1.6, r = Math.hypot(w, d) / 2 * .8; if (!ok(x, z, r)) continue;
+    const gx = H(x + 1, z) - H(x - 1, z), gz = H(x, z + 1) - H(x, z - 1); add({ isle: 0, kind: RND() < .5 ? "kaya" : "tsuchi", x, z, ry: Math.atan2(-gx, -gz) + (RND() - .5) * .3, w, d, st: 1, rad: r, hx: r, hz: r, wall: Math.hypot(gx, gz) / 2 > .1 }); outN++; }
+  /* 屋敷林・庭木：家と家のすき間、町の縁で自然へつなぐ */
+  for (let i = 0; i < 900 && trees.length < 70; i++) { const x = -24 + RND() * 70, z = -12 + RND() * 46, k = tw(x, z); if (k < .08 || (k > .8 && RND() < .6)) continue; if (H(x, z) > SEA + 1.2 && rd(x, z) > 2.5 && lakeU(x, z) > 1.6 && stD(x, z) > 1.8 && !spawnBad(x, z, 0) && !lots.some(l => Math.hypot(l.x - x, l.z - z) < l.rad + 1.2)) trees.push([x, z]); }
   return { lots, trees };
 }
+

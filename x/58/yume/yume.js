@@ -9,8 +9,8 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { rockGeo } from "/x/02/nature.js?v=20261105s";
-import * as TOWN from "./town.js?v=18";
-import * as GROUND from "./ground.js?v=22";
+import * as TOWN from "./town.js?v=19";
+import * as GROUND from "./ground.js?v=23";
 
 const TAU = Math.PI * 2, V3 = THREE.Vector3, lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -226,16 +226,16 @@ export async function buildYume(Q) {
       const isl = R() < .28, fo = R() < .7, x = isl ? rr(-124, -40) : fo ? -48 + rr(-24, 24) : rr(-58, 16), z = isl ? rr(-96, 92) : fo ? -3 + rr(-14, 14) : rr(-44, 44);
       if (isl ? (!ok(x, z, "bush") || open_(x, z)) : (!ok(x, z, "bush") || inLot(x, z, .8))) continue; b++; if (false) CO.push({ x: +x.toFixed(2), z: +z.toFixed(2), r: .5 });
       const y = HN(x, z), hh = rr(.5, 1.3), ctr = new V3(x, y + hh * .45, z), tone = [rr(.9, 1.05), rr(.92, 1.06), rr(.85, 1.05)], nC = MOB ? 9 : 14;
-      for (let k = 0; k < nC; k++) { const a = R() * TAU, rd = rr(.15, .55) * hh, pos = new V3(x + Math.cos(a) * rd, y + rr(.05, hh * .8), z + Math.sin(a) * rd), o = pos.clone().sub(ctr).normalize();
-        list.push([pos, o, ctr, rr(.55, .8) * hh, (pos.y - y) / hh, tone]); }
+      for (let k = 0; k < nC; k++) { const a = R() * TAU, rd = rr(.15, .55) * hh, px = x + Math.cos(a) * rd, pz = z + Math.sin(a) * rd, gy = HN(px, pz), pos = new V3(px, gy + rr(.05, hh * .8), pz), o = pos.clone().sub(ctr).normalize();   /* 12-07 3 巡目：葉は自分の足もとの地面から（斜面の下側で浮いていた） */
+        list.push([pos, o, ctr, rr(.55, .8) * hh, (pos.y - gy) / hh, tone]); }
     }
     /* 12-07 海沿いの崖と斜面には潮風に低く刈られた低木の帯（入り江の浜はあける＝なだらかな所は置かない） */
     for (let i = 0, b = 0; i < (MOB ? 5000 : 16000) && b < (MOB ? 110 : 320); i++) { const x = rr(-225, 18), z = rr(-175, 150), y = HN(x, z);
       if (y < SEA + 1.2 || y > SEA + 6 || !ok(x, z, "bush") || inLot(x, z, 1.5) || open_(x, z) || !wild(x, z)) continue;
       if (Math.hypot(HN(x + 1.5, z) - HN(x - 1.5, z), HN(x, z + 1.5) - HN(x, z - 1.5)) / 3 < .28) continue; b++;
       const hh = rr(.5, 1.1), ctr = new V3(x, y + hh * .4, z), tone = [rr(.72, .9), rr(.8, .95), rr(.7, .88)], nC = MOB ? 7 : 11, wd = rr(1, 1.8);
-      for (let k = 0; k < nC; k++) { const a = R() * TAU, rd = rr(.2, .7) * hh * wd, pos = new V3(x + Math.cos(a) * rd, y + rr(.02, hh * .6), z + Math.sin(a) * rd), o = pos.clone().sub(ctr).normalize();
-        list.push([pos, o, ctr, rr(.6, .9) * hh, (pos.y - y) / hh, tone]); } }
+      for (let k = 0; k < nC; k++) { const a = R() * TAU, rd = rr(.2, .7) * hh * wd, px = x + Math.cos(a) * rd, pz = z + Math.sin(a) * rd, gy = HN(px, pz), pos = new V3(px, gy + rr(.02, hh * .6), pz), o = pos.clone().sub(ctr).normalize();   /* 12-07 3 巡目：浜の上の崖の低木が宙に浮いていた */
+        list.push([pos, o, ctr, rr(.6, .9) * hh, (pos.y - gy) / hh, tone]); } }
     const g = new THREE.PlaneGeometry(1, .56); g.translate(0, .28, 0);
     cardsIM(list, g, leafMat(cluster), [.8, .9, .72], false);
   }

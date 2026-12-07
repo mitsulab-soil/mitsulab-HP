@@ -142,6 +142,11 @@ let CHB = null; function chBedOld(t) { if (!CHB) { CHB = RVP.map(([x, z], k) => 
 function chBed(t) { return at(rdz().bed, t); }
 const TER = base(15, -15);
 const LAB0 = [15, -15];
+
+/* 町の敷地（世界の長さ。x 東・z 南）。二つの楕円の和＝扇の西の面と川の東の平地。川は町の中を流れる */
+const TOWN_PADS = [[-8, 20, 26, 16, 0.3], [29, 4, 22, 21, 0]];
+export function townW(X, Z) { let k = 0; for (const [cx, cz, a, b, r] of TOWN_PADS) { const c = Math.cos(r), s = Math.sin(r), dx = X - cx, dz = Z - cz, u = Math.hypot((dx * c + dz * s) / a, (-dx * s + dz * c) / b) + (fbm(X / 9 + 4, Z / 9 - 2) - .5) * .25; k = Math.max(k, sm((1.25 - u) / .5)); } return k; }
+function townPad(x, z, h) { const X = x * 1.2, Z = z * 1.2, k = townW(X, Z); if (k <= 0) return h; const tp = SEA + 2.3 - Z * .02 - Math.max(0, X - 20) * .012 + (fbm(X / 11 + 7, Z / 11 + 1) - .5) * .35; return h * (1 - k) + tp * k; }
 function H0(x, z, noCh) {
   const u = coastU0(x, z);
   if (u > 1.4) return SEA - 7;
@@ -149,6 +154,9 @@ function H0(x, z, noCh) {
   /* 2026-12-07 2 巡目 扇状地：谷が山から出る所（扇頂）から、扇の形に広がるゆるい円錐の面（世界の長さで約 1/55）。
      扇頂の高さは汀線から逆算（扇の端で海面＋約 0.5 m）。扇の外へは横の距離でなめらかにつなぐ（角度で切らない） */
   { const dx = x - FAN0[0], dz = z - FAN0[1], d = Math.hypot(dx, dz), a = Math.atan2(dz, dx), e = Math.max(0, -.6 - a, a - 2.7), lat = e > 1.4 ? 1e9 : d * Math.sin(e) + e * 2; if (d < 36) { const fanH = FAN_H - d * FAN_G + (fbm(x / 7 + 2, z / 7 + 5) - .5) * .12, k = sm((36 - d) / 10) * (e > 1.4 ? sm(1 - d / 2.5) : sm(1 - lat / 9)) * sm((.95 - coastU0(x, z)) / .3); if (h > fanH || k > .3) h = h * (1 - k) + fanH * k; } }
+  /* 2026-12-07 3 巡目 町の敷地：扇状地の西の面と、川の東の平地を、ゆるい一枚の傾き（南の海へ約 1/50）に造成する。
+     段にせず、縁は周りの地形へ広い帯でなだらかにすりつける（本人「町はある程度のエリアに」「段丘状にしない」） */
+  h = townPad(x, z, h);
   /* 2026-12-07 2 巡目 沖積錐：研究所の丘の東の小さな沢の出口（扇の面に重ねる） */
   if (!globalThis.process?.env?.NOCONE) h = alluvialCone(x, z, h, noCh);
   /* 谷：川と沢が削った谷。上流は狭く、扇頂から下は広く浅い（扇状地・氾濫原） */
