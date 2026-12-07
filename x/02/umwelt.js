@@ -97,7 +97,7 @@ mvPosition = viewMatrix * wq_;
 gl_Position = projectionMatrix * mvPosition;
 `;
 const HEAD = `varying vec3 vWP;
-uniform mat3 uM; uniform vec3 uUVw; uniform int uMode; uniform float uUV, uTemp, uEchoK, uWorm, uEchoW, uHeatR, uCell;
+uniform mat3 uM; uniform vec3 uUVw; uniform int uMode; uniform float uDim; uniform float uUV, uTemp, uEchoK, uWorm, uEchoW, uHeatR, uCell;
 uniform vec4 uEcho; uniform vec4 uTouch; uniform vec3 uCam;
 #ifdef HAS_UVMAP
 uniform sampler2D uUVMap;
@@ -109,6 +109,7 @@ float uvr = uUV;
 uvr *= texture2D(uUVMap, vMapUv).r;
 #endif
 diffuseColor.rgb = max(uM * diffuseColor.rgb + uUVw * uvr, 0.0);
+if (uM[0][0] != 1.0 || uM[1][1] != 1.0) diffuseColor.rgb *= uDim;   // 12-07 夜：色の置きかえで明るい衣が飽和して平たく見える→その物だけ少し落として陰を残す
 `;
 const END = `
 if (uMode == 1) {            // マムシ：目の像を暗く、温かいものを明るく重ねる（ピットの赤外）
@@ -140,7 +141,7 @@ if (uMode == 1) {            // マムシ：目の像を暗く、温かいもの
 }
 `;
 function prep(m, o = {}) {
-  m.userData.u = { uUV: { value: o.uv ?? .05 }, uTemp: { value: o.temp ?? .1 }, uEchoK: { value: o.echo ?? 1 }, uUVMap: { value: o.uvMap || null }, uWind: { value: o.wind || 0 }, uWindH: { value: o.windH || 8 } };
+  m.userData.u = { uUV: { value: o.uv ?? .05 }, uTemp: { value: o.temp ?? .1 }, uEchoK: { value: o.echo ?? 1 }, uUVMap: { value: o.uvMap || null }, uWind: { value: o.wind || 0 }, uWindH: { value: o.windH || 8 }, uDim: { value: o.dim ?? 1 } };
   if (o.uvMap) m.defines = { ...(m.defines || {}), HAS_UVMAP: 1 };
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, G, m.userData.u);
@@ -796,7 +797,7 @@ async function loadAoi() {
     v.humanoid.resetNormalizedPose(); v.update(0); v.scene.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(v.scene), h = box.max.y - box.min.y, sc = h > .5 ? AOI_H / h : 1;
     v.scene.scale.setScalar(sc); v.scene.position.y = -box.min.y * sc;
-    aoi.traverse(o=>{if(o.isMesh){o.material=[].concat(o.material).map(m=>{const n=new THREE.MeshStandardMaterial({map:m.map||null,color:m.color?.clone()||new THREE.Color(0xffffff),side:m.side,transparent:m.transparent,alphaTest:m.alphaTest||0,roughness:.85});n.name=m.name;if(/SKIN/i.test(m.name)){n.emissiveMap=m.map;n.emissive=new THREE.Color(.24,.2,.19);n.roughness=.7;}else if(/EYE|FACE/i.test(m.name)){n.emissiveMap=m.map;n.emissive=new THREE.Color(.45,.45,.45);}else if(/HAIR/i.test(m.name)){n.roughness=.62;}/* 2026-10-15：肌は光の当たらない側も少し透けて明るく（MToon から写すと顔が暗く沈んでいた）・目は暗くしない *//* 2026-10-27 熱の見え方（マムシ）：肌は温かく、衣は体温をさえぎって表面がぬるく、髪はさらに低い（人の赤外線の像で、顔と手が明るく衣が暗いのと同じ）。目は肌と同じ温度にして、光る点にしない */prep(n,{uv:.04,temp:/EYE/i.test(m.name)?.3:/SKIN|FACE|MOUTH|BROW/i.test(m.name)?.55:/HAIR/i.test(m.name)?.22:.38,echo:1});return n;});if(o.material.length===1)o.material=o.material[0];}});
+    aoi.traverse(o=>{if(o.isMesh){o.material=[].concat(o.material).map(m=>{const n=new THREE.MeshStandardMaterial({map:m.map||null,color:m.color?.clone()||new THREE.Color(0xffffff),side:m.side,transparent:m.transparent,alphaTest:m.alphaTest||0,roughness:.85});n.name=m.name;if(/SKIN/i.test(m.name)){n.emissiveMap=m.map;n.emissive=new THREE.Color(.24,.2,.19);n.roughness=.7;}else if(/EYE|FACE/i.test(m.name)){n.emissiveMap=m.map;n.emissive=new THREE.Color(.45,.45,.45);}else if(/HAIR/i.test(m.name)){n.roughness=.62;}/* 2026-10-15：肌は光の当たらない側も少し透けて明るく（MToon から写すと顔が暗く沈んでいた）・目は暗くしない *//* 2026-10-27 熱の見え方（マムシ）：肌は温かく、衣は体温をさえぎって表面がぬるく、髪はさらに低い（人の赤外線の像で、顔と手が明るく衣が暗いのと同じ）。目は肌と同じ温度にして、光る点にしない */prep(n,{dim:/SKIN|EYE|FACE|MOUTH|BROW|HAIR/i.test(m.name)?1:.58,uv:.04,temp:/EYE/i.test(m.name)?.3:/SKIN|FACE|MOUTH|BROW/i.test(m.name)?.55:/HAIR/i.test(m.name)?.22:.38,echo:1});return n;});if(o.material.length===1)o.material=o.material[0];}});
     A.mats = []; aoi.traverse(m => { if (m.isMesh) for (const mt of [].concat(m.material)) A.mats.push([mt, mt.transparent, mt.depthWrite]); });
     // 2026-10-13：体の動き・目・まばたき・口・表情・裾の布は共通部品 AoiMotion に任せる（本人「碧の動きを極限まで人間の自然な動作に近づけて」「表情も大事です」）
     aoi.position.copy(A.pos); aoi.updateMatrixWorld(true);

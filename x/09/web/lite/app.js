@@ -74,8 +74,8 @@ scene.add(camera);
 const FOG_SKY = new THREE.Color("#d2d8df"), NAVY = new THREE.Color("#03060f");
 scene.fog = new THREE.Fog(FOG_SKY, 900, 3600);
 scene.background = FOG_SKY.clone();
-const hemi = new THREE.HemisphereLight("#e2f0ff", "#77705a", 1.3)   /* 11-10 本人「氷川参道が暗すぎる」：昼の明るさへ */; scene.add(hemi);
-const sun = new THREE.DirectionalLight("#fff4e0", 2.6); sun.position.set(320, 520, 260); scene.add(sun); scene.add(sun.target);
+const hemi = new THREE.HemisphereLight("#e2f0ff", "#5d5644", .78)   /* 11-10 本人「氷川参道が暗すぎる」：昼の明るさへ */; scene.add(hemi);
+scene.environmentIntensity = .5;   /* 12-07 夜：葉と鳥居が平たい→照り返しを弱め日向と陰の差を出す */ const sun = new THREE.DirectionalLight("#fff4e0", 3.6); sun.position.set(320, 520, 260); scene.add(sun); scene.add(sun.target);
 { const setSun = () => { const d = sunDir(35.90725, 139.631); sun.position.set(d.x * 600, d.y * 600, d.z * 600); QW.sunAE = [Math.round(d.az), Math.round(d.el)]; }; setSun(); setInterval(setSun, 300000); }   // 11-02 本人決定：太陽の向きは、いまの日時とこの場所から計算（kit/sunpos.js・夜は光の高さだけ 12 度で止める）
 function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
 addEventListener("resize", resize); resize();
@@ -859,7 +859,7 @@ function loadLate() {
       o.traverse(n => { if (n.isMesh && n.material) { n.material.envMapIntensity = .6;
         if (n.material.name === "black" && /^torii_/.test(s.id)) { try { nemaki(n); } catch (e) { console.warn("nemaki", e); } }
         if (n.material.name === "black") { n.material = n.material.clone(); n.material.color.set("#1c1a19"); n.material.roughness = .38; n.material.metalness = .05; n.material.envMapIntensity = 1.25; }   // 根巻と笠木の黒：漆のような艶（平らな黒い箱に見えないように）
-        else if (/^shu_/.test(n.material.name)) { const nm = n.material.name; n.material = WMAT[nm] ||= (m => { m.color.multiply(new THREE.Color().setRGB(1.12, .44, .34)); m.envMapIntensity = .35; if (m.emissive) m.emissive.setRGB(.09, .012, .004); return m;   /* 11-10：霞の中でも朱がはっきり */ })(n.material.clone()); }   // 2026-10-29 本人「鳥居をもっと赤く」：朱の塗りの写真に赤みを掛け、霞と空の照り返しで桃色に浅くならないように
+        else if (/^shu_/.test(n.material.name)) { const nm = n.material.name; n.material = WMAT[nm] ||= (m => { m.color.multiply(new THREE.Color().setRGB(1.12, .44, .34)); m.envMapIntensity = .25; if (m.emissive) m.emissive.setRGB(.012, .002, .001); m.roughness = Math.max(m.roughness, .7); return m;   /* 11-10：霞の中でも朱がはっきり */ })(n.material.clone()); }   // 2026-10-29 本人「鳥居をもっと赤く」：朱の塗りの写真に赤みを掛け、霞と空の照り返しで桃色に浅くならないように
         else if (STRUCT_WEATHER[n.material.name]) { const nm = n.material.name; if (STRUCT_WEATHER[nm].edge) n.geometry = edgeGeo(n.geometry); n.material = WMAT[nm] ||= weather((m => { if (nm === "old_lantern" && m.color) { const L = .2126 * m.color.r + .7152 * m.color.g + .0722 * m.color.b; if (L < .34) m.color.multiplyScalar(.34 / Math.max(.05, L)); } return m; })(n.material.clone()), STRUCT_WEATHER[nm]); } } });
       o.name = s.id; structGroup.add(o); if (s.id === "shinkyo") DECK.o = o;
       if (!/^shinkyo/.test(s.id)) CSQ.push(o);   // 11-03：足もとの高さの柱・壁・柵を通れない所に（神橋の床は歩く）
