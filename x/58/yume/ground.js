@@ -97,9 +97,9 @@ uniform sampler2DArray gCol, gNr; uniform sampler2D gMask, tAs, tAsN, tPv; float
 float h_(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vn_(vec2 p){ vec2 i = floor(p), f = fract(p), u = f*f*(3.-2.*f); return mix(mix(h_(i), h_(i+vec2(1,0)), u.x), mix(h_(i+vec2(0,1)), h_(i+vec2(1,1)), u.x), u.y); }
 float fb_(vec2 p){ return vn_(p)*.6 + vn_(p*2.1+vec2(5,3))*.3 + vn_(p*4.3+vec2(1,9))*.1; }
-vec3 gA_ = vec3(0.); vec3 gN_ = vec3(0.); float gR_ = .9; float gNf_ = 1.;
+vec3 gA_ = vec3(0.); vec3 gN_ = vec3(0.); float gR_ = .9; float gNf_ = 1.; float gB_ = 0.;
 /* 層を重ねる：写真の明るさで境目を少し噛ませる（高い所が先に出る） */
-void lay_(float L, float sc, vec2 q, float w){ if (w < .004) return; vec2 u = q / sc; vec3 c = texture(gCol, vec3(u, L)).rgb; if (L == 3.) c *= vec3(.66, .62, .55); if (L == 6.) c *= vec3(.95, .9, .8); vec3 n = gNf_ > .01 ? texture(gNr, vec3(u, L)).rgb : vec3(.5, .5, .88); /* 遠くは凹凸の読みを省く */
+void lay_(float L, float sc, vec2 q, float w){ if (w < .004) return; vec2 u = q / sc; vec3 c = texture(gCol, vec3(u, L), gB_).rgb; /* 2026-12-07 本人「幾何学的なもよう」：遠くは写真の細かな格子を溶かし、同じ写真の繰り返しは大きなむらで崩す */ c *= .84 + .32 * fb_(q * (.17 + .013 * L) + L * 7.3); c = mix(c, vec3(dot(c, vec3(.33))), .0); if (L == 3.) c *= vec3(.66, .62, .55); if (L == 6.) c *= vec3(.95, .9, .8); vec3 n = gNf_ > .01 ? texture(gNr, vec3(u, L), gB_ + 1.).rgb : vec3(.5, .5, .88); /* 遠くは凹凸の読みを省く */
   float hh = dot(c, vec3(.3,.59,.11)); float k = clamp((w - .5) * 2.2 + .5 + (hh - .35) * .9 * (1. - abs(w*2.-1.)), 0., 1.);
   gA_ = mix(gA_, c, k); gN_ = mix(gN_, vec3(n.xy * 2. - 1., 0.), k); gR_ = mix(gR_, n.z, k); }`)
       .replace("#include <map_fragment>", `#ifdef USE_MAP
@@ -111,7 +111,7 @@ void lay_(float L, float sc, vec2 q, float w){ if (w < .004) return; vec2 u = q 
   float can = smoothstep(.18, .62, mk.r + (n1 - .5) * .45), pth = mk.g, urb = mk.b, wet = mk.a;
   float sl = 1. - vGN.y;
   float dC_ = length(cameraPosition - vGW), nf_ = 1. - smoothstep(55., 105., dC_); /* 遠くは細かな層を省く（霞の中で見えない） */
-  gNf_ = 1. - smoothstep(45., 95., dC_);
+  gNf_ = 1. - smoothstep(45., 95., dC_); gB_ = smoothstep(14., 70., dC_) * 3.2;
   /* 地：日なたの草（二種の草の写真を大きなゆらぎで入れかえ、回した UV で繰り返しを消す） */
   vec2 qr = mat2(.8, -.6, .6, .8) * q;
   lay_(0., 2.6, q, 1.); lay_(8., 4.2, qr, smoothstep(.4, .7, n3));
