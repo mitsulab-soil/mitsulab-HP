@@ -1,4 +1,4 @@
-/* 夢島 z2：地形の本体と、島のすべての座標をここ一か所にまとめる（2026-12-07 案 A）。
+/* 胡蝶島 z2：地形の本体と、島のすべての座標をここ一か所にまとめる（2026-12-07 案 A）。
    index.html・walk.js・yume/*.js は ?z2=1 のとき、座標をここから読む（直に書かない）。
    x＝東、z＝南。単位 m。地形は terrain.js（尾根・流域・扇状地から先に決めた形）。 */
 import * as T from "./terrain.js?v=2";
@@ -13,7 +13,7 @@ export const RIVER = T.RIVER, STREAM = T.STREAM, LAKE = T.LAKE, PEAK = T.PEAK;
 export const LKC = [LAKE.x, LAKE.z, LAKE.a, LAKE.b, LAKE.rot];
 export const LW = LAKE.lvl;
 
-/* ---- 場所（地形の理由で決めた所。ゾーニングの表＝資料/夢島のゾーニング_2026-12-07.md） */
+/* ---- 場所（地形の理由で決めた所。ゾーニングの表＝資料/胡蝶島のゾーニング_2026-12-07.md） */
 export const P = {
   town:   [1, 9],      /* 扇状地の西岸の広場（標高 約 6 m） */
   museum: [-7, 15],    /* 町の中の広場の北西 */
@@ -51,7 +51,7 @@ export const inForest = (x, z) => Math.hypot((x + 30) / 1.25, z - 6) < 15 + Math
 export const STREETS = [];
 export function townPlan(Q, RND) {
   const lots = [], trees = [], rd = (x, z) => T.plD(RIVER, x, z)[0];
-  const ok = (x, z, r) => { const h = H(x, z); if (h < SEA + 1.1 || h > 11) return false; if (rd(x, z) < r + 1.4) return false; if (lakeU(x, z) < 1.3) return false;
+  const ok = (x, z, r) => { const h = H(x, z); if (h < SEA + 1.1 || h > 11) return false; if (rd(x, z) < r + 1.4) return false; if (lakeU(x, z) < 1.9) return false;   /* 2026-12-07 湖の岸と湖の札から家を離す */
     const sl = Math.hypot(H(x + r, z) - H(x - r, z), H(x, z + r) - H(x, z - r)) / (2 * r); if (sl > .32) return false;   /* 斜面は石積みの擁壁で段をつけて建てる */
     for (const k of ["museum", "yose", "town", "lab"]) if (Math.hypot(x - P[k][0], z - P[k][1]) < (k === "town" ? 3.5 : 4.5) + r * .7) return false;
     return !lots.some(l => Math.hypot(l.x - x, l.z - z) < (l.rad + r) * .7 + .3); };

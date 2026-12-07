@@ -1,4 +1,4 @@
-/* 町並みと館（2026-11-30）── 夢島の町・館（博物館・寄席・研究所）と、記録の地区の町の記録の家並み。
+/* 町並みと館（2026-11-30）── 胡蝶島の町・館（博物館・寄席・研究所）と、記録の地区の町の記録の家並み。
    ・家は実寸に近い町家（間口 5〜7 m・奥行 7〜9 m・一階 3 m・二階まで約 5.5 m・屋根の勾配 約 4.5 寸・軒の出 0.6〜0.9 m）。
    ・材は CC0 の写真：漆喰（x/02/tex/plaster）・杉板（x/02/tex/planks_cedar）・瓦（Poly Haven grey_roof_tiles_02 → x/58/tex/roof_tiles）・石（x/02/tex/rock_surface）。
    ・材ごとに一つの形へまとめる（家が何十軒でも、描く回数は材の数だけ）。色の違いは頂点の色で。
@@ -35,7 +35,7 @@ const tri = (w, h, T) => { const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.l
 const RR = (x, z) => { const v = Math.max(0, Math.min(1, (x - 48) / 7)) * Math.max(0, Math.min(1, (-z + 8) / 14)); return v * v * (3 - 2 * v); };
 export { keepD, landD, RR };
 export function plan(Q) {
-  if (Q.Z2) return Q.Z2.townPlan(Q, RND);   /* 夢島 z2：町は扇状地の等高線に沿って（座標は z2/world.js） */
+  if (Q.Z2) return Q.Z2.townPlan(Q, RND);   /* 胡蝶島 z2：町は扇状地の等高線に沿って（座標は z2/world.js） */
   const { HN, SEA, sepX, DX, riverD, RM2 } = Q;
   const lots = [], trees = [];
   const flat = (x, z, r) => { const ys = [HN(x - r, z - r), HN(x + r, z - r), HN(x - r, z + r), HN(x + r, z + r), HN(x, z)]; return Math.max(...ys) - Math.min(...ys); };
@@ -48,7 +48,7 @@ export function plan(Q) {
       o.ry = base + (RND() - .5) * .6; const k = RND(); o.kind = k < .28 ? "kaya" : k < .5 ? "itakabe" : k < .62 ? "tsuchi" : o.kind;
       const r = Math.max(o.w, o.d) / 2 + .2; o.hx = o.hz = r; lots.push(o); return; }
     [o.hx, o.hz] = BX(o.ry, o.w, o.d); lots.push(o); };
-  /* ---- 夢島 町：東西の通り（z≈6）と南北の通り（x≈-5）にそって、間口を通りへ向けた町家 */
+  /* ---- 胡蝶島 町：東西の通り（z≈6）と南北の通り（x≈-5）にそって、間口を通りへ向けた町家 */
   const TOWN = [-6, 6];
   const LK0 = (x, z) => !Q.LK || (Q.LK(x, z) > 1.3 && Q.LK(x, z, [-71, 3, 3.8, 2.7, .9]) > 1.5), SL = plan.statsL = {}, whyL = k => (SL[k] = (SL[k] || 0) + 1, (window.__tw && window.__tw.push(k)), false);
   const leftOK0 = (x, z, r) => (x < sepX(z) - 3 || whyL("side")) && (HN(x, z) > SEA + 1.3 || whyL("sea")) && (riverD(x, z) > r * .45 + 1.2 || whyL("river")) && (Math.hypot(x + 20, z - 14) < 56 || whyL("far")) && (Math.hypot(x - 2, z + 24) > 16 || whyL("hall")) && (Math.hypot(x + 44, z + 1) > 9 || whyL("forest")) && (Math.hypot(x + 8, z - 37) > 10 || whyL("beach")) && (Math.hypot(x + 30, z - 6) > 5.5 || whyL("plaza2")) && (Math.hypot(x + 2, z - 8) > 8 && Math.hypot(x + 10, z - 4) > 6.5 || whyL("view")) && (LK0(x, z) || whyL("pond")) && (x > -38 || Math.abs(z - (-2 + (x + 48) * .2)) > 3.2 || whyL("path")) && (flat(x, z, r * .7) < 1.6 || whyL("slope"));
@@ -294,8 +294,9 @@ float vn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   /* ---- 館（博物館・寄席・研究所）：index.html の古い箱と同じ所に、同じ大きさの見当で */
   const HALLS = []; CTOP = -1e3;
   {   /* 博物館：石の基壇・列柱・漆喰の本体・寄棟の瓦 */
-    const [x, z] = Q.Z2 ? Q.Z2.P.museum : [-6, -25], y = HN(x, z) - .1; CY0 = y;
-    put("plaster", boxM(10, 1, 7.5, 2), 0x9d9a94, x, y - .5, z, 0, 0, .5, 0); put("plaster", boxM(9, .4, 6.6, 2), 0xa8a59e, x, y + .5, z, 0, 0, .2, 0);
+    const [x, z] = Q.Z2 ? Q.Z2.P.museum : [-6, -25], mcs = [[-5, -3.8], [5, -3.8], [-5, 3.8], [5, 3.8], [0, 0], [0, 3.8], [0, -3.8], [-5, 0], [5, 0]].map(([a, b]) => HN(x + a, z + b)), mlo = Math.min(...mcs), y = Q.Z2 ? Math.max(...mcs) + .15 : HN(x, z) - .1; CY0 = y;
+    /* 2026-12-07 z2：土台が浮かないよう、いちばん高い角に据え、石の基壇をいちばん低い角の下まで下ろす */
+    { const bh = Math.max(1, y - mlo + .5); put("plaster", boxM(10, bh, 7.5, 2), 0x9d9a94, x, y - bh / 2, z, 0, 0, .5, 0); } put("plaster", boxM(9, .4, 6.6, 2), 0xa8a59e, x, y + .5, z, 0, 0, .2, 0);
     /* 2026-12-01 r25 P1：中に入れる博物館に。壁・天井は中空、床は杉の板、展示は「古今東西の生き物の見方」（museum.js） */
     { const fy = y + .9, H = 4.1, ty = fy + H / 2, x0 = -3.6, x1 = 3.6, z0 = -3.95, z1 = .75, T = .2;
       put("plaster", boxM(7.4, H, T, 2.4), 0xe9e4d8, x, ty, z, 0, 0, 0, z0);                       // 奥の壁
@@ -345,7 +346,7 @@ float vn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
     }
     HALLS.push([x, z, R, w + .6, d + 1]);
   }
-  {   /* r38 本人：研究所は夢島の館の広場の西（前の夢島の建物を活かす）：1 階 工房・2 階 記録室・屋上 観測台 */
+  {   /* r38 本人：研究所は胡蝶島の館の広場の西（前の胡蝶島の建物を活かす）：1 階 工房・2 階 記録室・屋上 観測台 */
     /* 12-01 広場の西の辺へ移し、東（広場）を向ける。床は敷地のいちばん高い所、基壇は低い所まで */
     const [x, z] = Q.Z2 ? Q.Z2.P.lab : [-7.5, -15.5], R = Math.PI / 2, hs = [[1, -1], [1, 1], [1, 0]].map(([a, b]) => HN(x + a * 2.9, z + b * 2.6)), y = Math.max(...hs) + .02, lo = Math.min(...hs) - .25;   /* 西の斜面に切りこんで建てる：床は広場の側（東の辺）の高さ */ CY0 = y; CTOP = -1e3;
     put("stone", boxM(6.4, y - lo + .1, 6, 2), 0x8f8a82, x, lo, z, R, 0, (y - lo + .1) / 2, 0);

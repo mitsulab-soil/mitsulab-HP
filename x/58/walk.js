@@ -1,12 +1,12 @@
 /* walk.js ── Qualia/world の島の中を歩く（2026-11-30 本人）
    ・地図と同じ 3D の島に降り、目の高さで歩く（押した所へ歩く／ドラッグで見回す／PC は W A S D・矢印も）。
    ・場所に着くと、その道具がひらく（森と町では、感覚の道具 P と切り分け直す道具 M のどちらも選べる）。
-   ・島は一つ（夢島）。記録の地区（碧の故郷）へは陸続きの道を歩いて行く。Qualia Port は、ほかの環世界へ渡る入口＝船に乗ると沖へ出て、生き物の見え方に切りかわる（2026-12-01 本人）。
+   ・島は一つ（胡蝶島）。記録の地区（碧の故郷）へは陸続きの道を歩いて行く。Qualia Port は、ほかの環世界へ渡る入口＝船に乗ると沖へ出て、生き物の見え方に切りかわる（2026-12-01 本人）。
    ・冒険：森で見えない色を三つ → 町で物語を三つ → 館で目を借りる → 港から出航 → 記録の地区で町の記憶を三つ → 実際の町で確かめる。
      進み具合はこの端末の中（localStorage）だけ。個人の情報は取らない。区切りごとに、画面から目を上げる問いを一つ置く。
    ・島は描き起こした模式。実在の地形や縮尺ではない。 */
 import * as THREE from "three";
-const Q = window.__qw, I1 = window.ISLE1 || { n: "夢島", en: "YUMEJIMA" }, I2 = window.ISLE2 || { n: "研究所", en: "LAB" };
+const Q = window.__qw, I1 = window.ISLE1 || { n: "胡蝶島", en: "KOCHOJIMA ISLAND" }, I2 = window.ISLE2 || { n: "研究所", en: "LAB" };
 const { S, cam, R, SP, HN, sepX, DX, SEA, TERR, MOB, RM } = Q;
 const $ = id => document.getElementById(id);
 const byS = id => SP.find(s => s.id === id);
@@ -136,9 +136,9 @@ let _sm = null; function storyMats() { if (_sm) return _sm; const c = document.c
   return _sm = [side, side, side, side, face, face]; }
 /* ---- 冒険（端末の中だけ） */
 /* 2026-12-01 島のストーリー（01_経営/01_経営/03_資料/島のストーリー展開_2026-12-01.md）：序→一→二→三→四→五→終。碧は一言の字幕で行き先を示し、章の終わりに目を上げる問いを一つ */
-const CHN = ["序", "一", "二", "三", "四", "五", "終"], PORT = "夢島港 Qualia Port";
+const CHN = ["序", "一", "二", "三", "四", "五", "終"], PORT = "胡蝶島港 Qualia Port";
 const QS = [
-  { id: "wake", at: "beach", title: "浜で目を覚ます", n: "目覚め", pts: [[-10, 31.5, "足もとの砂。波が寄せるたびに、粒が少し動く。"]], aoi: "ここは夢島。手でふれられる島です。まず、足もとの砂の音を聞いてみて。", look: "いま、あなたの足もとには何がありますか。", mat: 0xffe3b0 },
+  { id: "wake", at: "beach", title: "浜で目を覚ます", n: "目覚め", pts: [[-10, 31.5, "足もとの砂。波が寄せるたびに、粒が少し動く。"]], aoi: "ここは胡蝶島。手でふれられる島です。まず、足もとの砂の音を聞いてみて。", look: "いま、あなたの足もとには何がありますか。", mat: 0xffe3b0 },
   { id: "uv", at: "forest", title: "森で、見えない色を三つ", n: "見えない色",
     pts: [[-32, -5, "白い花の真ん中に、ミツバチには見える模様が浮かぶ。蜜のありかを示す模様（紫外の模式）。"], [-30, -1, "ミツバチの目は、紫外・青・緑の三つの色で世界を受けとる。人の三つとは並びがずれている（模式）。"], [-35.5, 2.5, "赤い実は、ミツバチには見分けにくい。赤を受けとる受容体がないため（模式）。"]],
     look: "画面を下ろして。いちばん近い花は、何色に見えますか。", aoi: "同じ花でも、ミツバチには模様が見える。三つ、探してみましょう。", cargo: "見えない色", mat: 0xb69cff },
@@ -146,11 +146,11 @@ const QS = [
     pts: [[-13, 11, "通りや坂の名は、昔そこにあった川や地形の名を残していることがある。"], [-4.2, 12.6, "季語の「小春」は、冬のはじめの暖かな日のこと。冬の言葉なのに、春の字が入る。"], [-1, -1, "七十二候は、およそ五日ごとに名が替わる。一年を七十二の景色で数える暦。"]],
     look: "いま見えている道に、昔の名前はあると思いますか。", aoi: "名前を知ると、同じ道が違って見えます。町の人の言葉を集めて。", cargo: "町の物語", mat: 0xffd08a },
   { id: "eyes", at: "hall", title: "館で、生き物の目をひとつ借りる", n: "借りた目", aoi: "三つの館は、生き物の見方の入口。どれか一つ、借りてみて。", look: "目を上げて。いま一番速く動いているものは何ですか。", cargo: "借りた目" },
-  { id: "port", at: "port", title: PORT + " で、積み荷の地図を見る", n: "港", aoi: "夢島港へ案内します。桟橋の先に、積み荷の地図と灯台があります。", look: "画面から目を上げて。波の音は、どこから聞こえますか。" },
+  { id: "port", at: "port", title: PORT + " で、積み荷の地図を見る", n: "港", aoi: "胡蝶島港へ案内します。桟橋の先に、積み荷の地図と灯台があります。", look: "画面から目を上げて。波の音は、どこから聞こえますか。" },
   { id: "mem", at: "hall", title: "Qualiaverse 研究所で、町の記憶を三つ", n: "町の記憶",
     pts: [[-0.6, -16.4, "大宮の記録：氷川参道は、ケヤキを中心とした約 2 km の並木道。"], [0.6, -15.8, "川越の記録：一番街には、蔵造りの町並みと時の鐘が残る。"], [1.2, -17.6, "渋谷の記録：渋谷は台地にはさまれた谷。渋谷川の上流は暗渠になっている。"]],
     look: "記録に残らないものを、一つ思い浮かべて。音、におい、温度。", aoi: "館の広場の西、Qualiaverse 研究所へ。2 階が記録室、わたしが生まれた所です。床下には古い記録の箱がある。荷が届くと、記録に色が戻ります。", mat: 0x8fe8ff },
-  { id: "real", title: "実際の町で、確かめる", n: "", aoi: "夢島港へ戻りましょう。港から、ほんとうの町へ出られます。同じ道具を持って。", look: "明日、いつもの道で、何を探しますか。" }];
+  { id: "real", title: "実際の町で、確かめる", n: "", aoi: "胡蝶島港へ戻りましょう。港から、ほんとうの町へ出られます。同じ道具を持って。", look: "明日、いつもの道で、何を探しますか。" }];
 let qs = { s: 0, f: {}, cargo: [], col: 0 }; try { qs = Object.assign(qs, JSON.parse(localStorage.getItem("qw-quest2") || "{}")) } catch (e) { }
 const qsave = () => { try { localStorage.setItem("qw-quest2", JSON.stringify(qs)) } catch (e) { } };
 const marks = [];
@@ -317,7 +317,7 @@ addEventListener("qlens-noflower", ev => { if (!W.on || W.crossing) return; cons
   else aoiSay("近くに花が見あたらない。花のある所で、使ってみて。", 7000, 1); });
 /* ---- Qualia/scan（点群）：選んだときだけ、まわりを測った点の集まり（LiDAR の点群の模式）で見せる。
    点は、地形（HN）と、近くの木・家・装置の実際の面から、面積に比例して拾う。色は高さ（LiDAR の表示の慣わし：低い青 → 緑 → 黄 → 高い赤）。
-   PC は半径 40 m・3 万点まで、スマホは 25 m・1.2 万点まで。少しずつ組む（1 こまで数 ms まで）。記録の地区では計測塔から、夢島では自分から走査の輪が広がる。 */
+   PC は半径 40 m・3 万点まで、スマホは 25 m・1.2 万点まで。少しずつ組む（1 こまで数 ms まで）。記録の地区では計測塔から、胡蝶島では自分から走査の輪が広がる。 */
 const REC = { on: false, f: 0, R: MOB ? 25 : 40, MAX: MOB ? 12000 : 30000, job: null, cx: 1e9, cz: 1e9, sw: 0, pulse: 0, o: new THREE.Vector3() };
 const recMat = new THREE.ShaderMaterial({
   uniforms: { uO: { value: REC.o }, uR: { value: 0 }, uP: { value: -10 }, uA: { value: 0 }, uS: { value: (MOB ? 3.1 : 2.7) * Math.min(2, R.getPixelRatio()) } },
@@ -490,7 +490,7 @@ css.textContent += `#wHud{top:calc(env(safe-area-inset-top,0px) + 12px);padding:
 /* ---- 歩く */
 const W = { on: false, x: 0, z: 0, y: 0, yaw: 0, pitch: -.05, dest: null, crossing: null, armed: true, pending: null, near: null, keys: {} };
 window.__walk = W; W.piers = [pierA]; W.occ = (x, z) => [occupied(x, z), hitCol(x, z, .3), (solids().find(e => x > e.b.min.x && x < e.b.max.x && z > e.b.min.z && z < e.b.max.z) || {}).o?.name || '']; W.marks = () => marks.map(m => ({ q: m.q, i: m.i, x: m.x, z: m.z })); W.qs = () => qs; W.gates = () => (window.__utsutsu && __utsutsu.gates || []).map(g => ({ x: g.x, z: g.z, n: g.label })); W.recCount = () => SSP.count();
-/* 当たりの一覧（2026-11-30 r13）：夢島と記録の地区の幹・岩・家・装置の円 {x,z,r} をまとめて見せる。testBlock＝いちばん近い幹へ向かって実際に歩き、止まるかを確かめる */
+/* 当たりの一覧（2026-11-30 r13）：胡蝶島と記録の地区の幹・岩・家・装置の円 {x,z,r} をまとめて見せる。testBlock＝いちばん近い幹へ向かって実際に歩き、止まるかを確かめる */
 W.colliders = () => [window.__yume && window.__yume.colliders, window.__utsutsu && window.__utsutsu.colliders].flatMap(a => Array.isArray(a) ? a : []).filter(c => c && isFinite(c.x) && isFinite(c.z) && c.r > 0).map(c => ({ x: c.x, z: c.z, r: c.r }));
 W.testBlock = (ms = 2600) => new Promise(res => {
   if (!W.on) enter(); const L = W.colliders().filter(c => c.r > .08 && c.r < 1.2); if (!L.length) { res({ blocked: false, reason: "no colliders" }); return; }
@@ -526,7 +526,7 @@ exitB.onclick = leave;
 $("bWalk").addEventListener("click", () => { const id = window.__selSpot; if (id && window.__walkSpawn && window.__walkSpawn[id]) window.__walkEnter(id); else enter(); }); /* r21：選んでいる場所から歩きはじめる */
 /* 地図の場所から歩きはじめる所と向き（2026-11-30 r20：着いたとき、町なら家並みと通りが目に入るように） */
 window.__walkSpawn = { port: { x: 17, z: -.5, yaw: 2.173 } /* r38：灯台と船着場の方を向く */   /* r31 P2：船室が画面をふさがない */, town: { x: -2, z: 8, yaw: 1.736 } /* r38：家並みと木が映る向き（画で選んだ） */, forest: { x: -39, z: .25, yaw: 1.33 } /* 12-02 r39 UX：森の小道の上（z = -2 + (x+34)/4）に降り、道の先の花の方を向く */ /* r38：森の木が映る所（画で選んだ） */   /* r33：森の入口（fspawn の候補のうち建物・木に埋まらない所） */, hall: { x: -6, z: -19.5, yaw: 0 }, yose: { x: -2.6, z: -14, yaw: -1.75 }, lab: { x: .3, z: -23.3, yaw: 2.356 } /* r76 P2：寄席は正面の開けた所、研究所は館の前の平らな所に降りる（斜面と草で画面がふさがれていた） */ /* r74 P1：館の前の道から館を見る・寄席と研究所にも降りる所 */, beach: { x: -10, z: 29, yaw: 4.0 } /* r76：海が見える向き */ /* r74 P1：浜から入り江の海を向く */ };
-if (window.__Z2) Object.assign(window.__walkSpawn, window.__Z2.SPAWN);   /* 夢島 z2：降りる所は z2/world.js */
+if (window.__Z2) Object.assign(window.__walkSpawn, window.__Z2.SPAWN);   /* 胡蝶島 z2：降りる所は z2/world.js */
 /* r37 P2：森と町は、出発の向きを「目の前がいちばん開けた向き」に寄せる（壁の真正面を写さない） */
 function openYaw(x, z, y0) { let best = y0, bd = -1; for (const da of [0, .25, -.25, .5, -.5, .8, -.8, 1.1, -1.1, 1.5, -1.5]) { const y = y0 + da, fx = -Math.sin(y), fz = -Math.cos(y); let d = 0; for (; d < 14; d += .5) { const px = x + fx * d, pz = z + fz * d; if (occupied(px, pz) || (typeof hitCol === "function" && hitCol(px, pz, .3))) break; } const sc = d - Math.abs(da) * 1.2; if (sc > bd) { bd = sc; best = y; } } return best; }
 window.__walkEnter = id => { W.pitch = 0; W.lockYaw = performance.now() + 4000;   /* r76b：はじめて降りたときも決めた向きのまま（館の正面が写らなかった） */ W.atId = id; W.atP = window.__walkSpawn[id]; { let tries = 0; const putAoi = () => { if (!W.on) return; if (!AV) { if (++tries < 40) setTimeout(putAoi, 300); return; } const fx = -Math.sin(W.yaw), fz = -Math.cos(W.yaw), rx = Math.cos(W.yaw), rz = -Math.sin(W.yaw), g0 = groundY(W.x, W.z); const lo_ = innerWidth / innerHeight < .8 ? .2 : .8; let tx = W.x + fx * 2.6 + rx * lo_, tz = W.z + fz * 2.6 + rz * lo_;   /* r76 P2：スマホは横の幅が狭いので碧を真ん中寄りに（港で右端に切れた） */ for (let k = 0; k < 5 && (groundY(tx, tz) - g0 > .9 || (typeof hitCol === "function" && hitCol(tx, tz, .3))); k++) { tx = W.x + (tx - W.x) * .7; tz = W.z + (tz - W.z) * .7; } AVroot.position.y = groundY(tx, tz); AV.teleport(tx, tz, Math.atan2(fx, fz)); AVroot.visible = true; }; setTimeout(putAoi, 250); } /* r74 P1：降りたら碧を目の前（少し右）に立たせる（館の前で屋根の上に立って見えなくなっていた） */ if (id === "port") setTimeout(() => { W.pitch = .14; }, 50); let sp = window.__walkSpawn[id]; if (false && sp) { try { sp = Object.assign({}, sp, { yaw: openYaw(sp.x, sp.z, sp.yaw) }); } catch (e) { } } if (sp) { if (W.on) { W.x = sp.x; W.z = sp.z; W.yaw = sp.yaw; W._px = undefined; W.keepYaw = true; } else enter(Object.assign({ back: 1 }, sp)); W.armed = true; setTimeout(hudUpdate, 60); } };
@@ -608,10 +608,10 @@ function steer(x, z, mx, mz, rad) {
 }
 const BODY = .32;
 const _cr = new THREE.Raycaster(), _o2 = new THREE.Vector3(), _fw = new THREE.Vector3(); let _cs = null, _cst = -1e9;
-function camSolids() { const now = performance.now(); if (_cs && now - _cst < 5000) return _cs; _cst = now; _cs = []; const R = window.__utsutsu && window.__utsutsu.root; if (R) R.traverse(o => { if (o.isMesh && !o.isSkinnedMesh && o.visible && !(o.material && o.material.transparent)) _cs.push(o); }); S.traverse(o => { if (o.isMesh && /^town-(plaster|cedar|tile|stone|sign)/.test(o.name || "")) _cs.push(o); }); return _cs; }   /* r38：夢島の家・館の壁と屋根もカメラを押し戻す */
+function camSolids() { const now = performance.now(); if (_cs && now - _cst < 5000) return _cs; _cst = now; _cs = []; const R = window.__utsutsu && window.__utsutsu.root; if (R) R.traverse(o => { if (o.isMesh && !o.isSkinnedMesh && o.visible && !(o.material && o.material.transparent)) _cs.push(o); }); S.traverse(o => { if (o.isMesh && /^town-(plaster|cedar|tile|stone|sign)/.test(o.name || "")) _cs.push(o); }); return _cs; }   /* r38：胡蝶島の家・館の壁と屋根もカメラを押し戻す */
 const floorAt = (x, z) => { let y = -1e3; for (const f of window.__floors || []) if (x > f.x0 && x < f.x1 && z > f.z0 && z < f.z1 && f.y > y) y = f.y; return y; };   /* 2026-12-01 博物館の床・石段 */
 const groundY = (x, z) => Math.max(onPier(x, z) ? Math.max(HN(x, z), SEA + .88) : HN(x, z), floorAt(x, z));
-/* ---- 夢島の建物・岩などの「中」に入らない（2026-11-30 採点 r10 の P1）。
+/* ---- 胡蝶島の建物・岩などの「中」に入らない（2026-11-30 採点 r10 の P1）。
    当たりの円がない形（館・寄席・研究所の台や床、岩）を、上から下へ一本の線で調べる：体の高さ（地面 +0.25〜1.9 m）に面があれば、そこは入れない。結果は 0.5 m の升ごとに覚える */
 const SOL = { list: null, t: -1e9, cache: new Map() };
 const _rc = new THREE.Raycaster(), _dn = new THREE.Vector3(0, -1, 0), _o = new THREE.Vector3();
@@ -646,7 +646,7 @@ function arrive(s) {
 }
 function gateArrive(g) {
   const nm = String(g.label || g.id || "").replace(/[<>&"]/g, "").replace(/^\s*実際の町へ[\s　─―-]*/, "");
-  say(`<h3>${nm}への門</h3><p>この門をくぐると、夢島を出て、本物の${nm}の町を歩く道具（実際の町の画面）へ移ります。</p><div class="row"><a href="#" class="pri" data-go>町へ</a><button type="button" data-x>まだ歩く</button></div><small>町に着いたら、まず画面から目を上げて、記録にない音やにおいを一つ探して。</small>`);
+  say(`<h3>${nm}への門</h3><p>この門をくぐると、胡蝶島を出て、本物の${nm}の町を歩く道具（実際の町の画面）へ移ります。</p><div class="row"><a href="#" class="pri" data-go>町へ</a><button type="button" data-x>まだ歩く</button></div><small>町に着いたら、まず画面から目を上げて、記録にない音やにおいを一つ探して。</small>`);
   const go = () => { clearTimeout(W.pending); W.pending = null; try { sessionStorage.setItem("qw-walk", JSON.stringify({ x: W.x, z: W.z, yaw: W.yaw, t: Date.now() })); } catch (e) { } location.href = new URL(g.url, location.href).href; };
   card.querySelector("[data-go]").addEventListener("click", ev => { ev.preventDefault(); go(); });
   card.querySelector("[data-x]").onclick = () => { clearTimeout(W.pending); W.pending = null; W.gArm = false; hush(); };
@@ -724,7 +724,7 @@ setTimeout(() => { cargoUI(); window.__utsutsu && (window.__utsutsu._restoreN = 
 /* 三章：館の広場で、時間感覚・聴覚・磁力覚の目を借りる */
 addEventListener("qw-tool", e => { const id = e.detail && e.detail.id || ""; const qi = QS.findIndex(q => q.id === "eyes"); if (qs.s === qi && /^(hear|magnet|time)/.test(id)) { doneCh(qi); setTimeout(() => { say(`<h3>${QS[qi].n}</h3><p>── ${QS[qi].title}、そろいました。荷に「${QS[qi].cargo}」を積んだ。</p><small>${QS[qi].look}</small><div class="row"><button type="button" class="pri" data-ok>目を上げた</button></div>`); card.querySelector("[data-ok]").onclick = () => { hush(); nextAoi(); }; }, 2500); } });
 function realStep() {
-  say(`<h3>実際の町で、確かめる</h3><p>Qualiaverse 研究所の記録で解いた記憶を、本物の場所で確かめる。夢島港から出られます。参道・蔵の通り・谷の街、あるいはいつもの道で。道具は、町でもそのまま使える。</p><div class="row"><a href="/x/09/" class="pri">氷川参道へ</a><a href="/x/12/">川越へ</a><a href="/x/14/">渋谷へ</a><button type="button" data-ok>外で確かめた</button></div><small>確かめたかどうかは、あなたが決める。記録はこの端末の中だけ。</small>`);
+  say(`<h3>実際の町で、確かめる</h3><p>Qualiaverse 研究所の記録で解いた記憶を、本物の場所で確かめる。胡蝶島港から出られます。参道・蔵の通り・谷の街、あるいはいつもの道で。道具は、町でもそのまま使える。</p><div class="row"><a href="/x/09/" class="pri">氷川参道へ</a><a href="/x/12/">川越へ</a><a href="/x/14/">渋谷へ</a><button type="button" data-ok>外で確かめた</button></div><small>確かめたかどうかは、あなたが決める。記録はこの端末の中だけ。</small>`);
   card.querySelector("[data-ok]").onclick = () => { qs.s = QS.length; qsave(); hudUpdate(); cargoUI(); say(`<h3>旅の記録</h3><p>あなたが受けとり直した景色が、記録の色になりました。続きは、いつもの町で。</p><small>${QS[QS.length - 1].look}</small>`, 12000); };
 }
 function target() {
@@ -761,7 +761,7 @@ function hudUpdate() { if (W.on && W.atId && W.atP && Math.hypot(W.x - W.atP.x, 
   if (QS[q].id === "real") { hud.innerHTML = `<b>${CHN[q]}</b>実際の町で確かめる <i>・</i>`; return; }
   const n = marks.filter(x => x.q === q && qs.f[x.q + "_" + x.i]).length;
   /* いる場所に合わせる（r21）：冒険の場所と違う所にいるときは、いまの場所の名と、冒険の場所へ向かう印 */
-  if (W.on && right(W.x, W.z) && QS[q].id !== "mem") { { const F = window.FAC || {}; hud.innerHTML = `<b>${F.lab || I2.n}</b>1 階 ${F.f1}・2 階 ${F.f2}・屋上 ${F.roof}`; } return; }   /* r30 P1：記録の地区にいるのに夢島の章を出さない */
+  if (W.on && right(W.x, W.z) && QS[q].id !== "mem") { { const F = window.FAC || {}; hud.innerHTML = `<b>${F.lab || I2.n}</b>1 階 ${F.f1}・2 階 ${F.f2}・屋上 ${F.roof}`; } return; }   /* r30 P1：記録の地区にいるのに胡蝶島の章を出さない */
   const zn = W.on && !right(W.x, W.z) ? ZONES.find(z => Math.hypot(W.x - z.x, W.z - z.z) < z.r) : null, ZN = { forest: "森", town: "町", beach: "浜", hall: "三つの館", port: PORT };   /* r32 P2：森・町にいるとき、別の場所の章を見出しにしない */
   if (false && zn && QS[q].at !== zn.id && ZN[QS[q].at]) { hud.innerHTML = `<b>${ZN[zn.id]}</b>次：${QS[q].title}<i id="wArr">↑</i>`; return; }   /* 12-02 r39 UX：「序の場所：浜」でなく、次にすること */
   const all = marks.filter(x => x.q === q).length; { /* 12-02 案内を場所ごとの問いに：いる場所の景色へ目を向ける一行を先に、次の行き先は小さく */

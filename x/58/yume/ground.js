@@ -35,7 +35,7 @@ export async function makeMask(Q, trees, lots) {
       const d = Math.hypot(Math.max(Math.abs(x - l.x) - l.hx, 0), Math.max(Math.abs(z - l.z) - l.hz, 0)); const v = d < .3 ? .0 : sst(pad, pad * .35, d); urb[j * MW + i] = Math.max(urb[j * MW + i], v); } }
   /* 参道（大宮）＝玉砂利。sando の並木の中心の線 */
   const sd = (Q.sando || []), sx0 = 27, sz0 = -14, sx1 = 35, sz1 = -12, sR = sx0 > sepX(sz0) ? DX : 0;
-  /* 夢島をめぐる輪の道（index.html の ringP）＝踏まれた土の道として地面に描く */
+  /* 胡蝶島をめぐる輪の道（index.html の ringP）＝踏まれた土の道として地面に描く */
   const RG = []; if (Q.Z2) { for (const sg of [...Q.Z2.PATHS, ...Q.Z2.STREETS]) for (let q = 0; q + 1 < sg.length; q++) RG.push(sg[q][0], sg[q][1], sg[q + 1][0], sg[q + 1][1]); } else for (const sg of [...(window.__RING || []), ...(window.__ROADS || []).slice(0, 2).filter(r => r.length && r[0][0] < sepX(r[0][1]))]) for (let q = 0; q + 1 < sg.length; q++) RG.push(sg[q][0], sg[q][1], sg[q + 1][0], sg[q + 1][1]);
   const RN = []; if (!Q.Z2) for (const sg of (window.__ROADS || []).slice(2)) for (let q = 0; q + 1 < sg.length; q++) RN.push(sg[q][0], sg[q][1], sg[q + 1][0], sg[q + 1][1]);
   /* 高さと川までの距離は 2 m 目で引いて間をならす（濡れの塗り分けにだけ使う。起動を軽く 2026-12-01） */
@@ -200,7 +200,7 @@ void lay_(float L, float sc, vec2 q, float w){ if (w < .004) return; vec2 u = q 
 { vec2 gq_ = mix(gN_.xy, rdNv_ * 1.25, rdN_); vec3 nw = normalize(vGN + vec3(gq_.x, 0., -gq_.y) * .85 * gNf_); normal = normalize((viewMatrix * vec4(nw, 0.)).xyz); }`);
   };
   mt.needsUpdate = true; mt.userData.warmTex = [gCol, gNr, M.tx];
-  const hideRing = () => { if (Q.S) Q.S.traverse(o => { if (o.name === "ringPath" || o.name === "plaza" || (o.userData.road && o.geometry && (o.geometry.computeBoundingBox(), o.geometry.boundingBox.min.x < sepX(0)))) o.visible = false; /* 夢島の道は地面の材質で描く（舗装の上に土の帯が重なった） */ }); };
+  const hideRing = () => { if (Q.S) Q.S.traverse(o => { if (o.name === "ringPath" || o.name === "plaza" || (o.userData.road && o.geometry && (o.geometry.computeBoundingBox(), o.geometry.boundingBox.min.x < sepX(0)))) o.visible = false; /* 胡蝶島の道は地面の材質で描く（舗装の上に土の帯が重なった） */ }); };
   if (TERR.userData.dm) { mt.map = TERR.userData.dm; }
   if (window.__warm) { await window.__warm.swap([[TERR, mt]]); } else TERR.material = mt;
   if (TERR.userData.dm && TERR.material.map !== TERR.userData.dm) { TERR.material.map = TERR.userData.dm; TERR.material.needsUpdate = true; }
