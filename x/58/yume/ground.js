@@ -190,6 +190,8 @@ void lay_(float L, float sc, vec2 q, float w){ if (w < .004) return; vec2 u = q 
       vec3 gap = vec3(.15, .13, .11); vec3 tj = mix(gap, st * (.85 + .3 * (1. - md)), pb);
       float worn = smoothstep(.9, .2, ds) * smoothstep(.45, .75, fb_(q * .8)); tj = mix(tj, gA_ * .9, worn * .55);   /* 真ん中の踏まれた筋 */
       gA_ = mix(gA_, tj, w); gR_ = mix(gR_, .85, w); } }
+  /* r76 本人「一様なオリーブ色」：遠くから見ても分かる大きなむら（乾いた所・湿った所・草の濃淡） */
+  { float mo = fb_(q * .045 + 3.), mh = fb_(q * .11 + 17.); gA_ *= .8 + .4 * mo; gA_ = mix(gA_, gA_ * vec3(.86, 1.02, .9), smoothstep(.45, .75, mh) * (1. - can)); gA_ = mix(gA_, gA_ * vec3(1.1, 1., .86), smoothstep(.5, .25, mh) * .7 * (1. - can)); }
   vec3 vc = diffuseColor.rgb;
   diffuseColor.rgb = mix(gA_ * 1.05, gA_ * vc / max(dot(vc, vec3(.33)), .05) * .33, .18) * (1. + .4 * can + .9 * smoothstep(17., 9., length(vGW.xz - vec2(-48., -3.))));   /* 12-02 森の地面が黒くつぶれた＝樹冠の下の林床を明るく（落ち葉の色が読める） */
 }`)

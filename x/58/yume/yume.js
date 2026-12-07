@@ -10,7 +10,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { rockGeo } from "/x/02/nature.js?v=20261105s";
 import * as TOWN from "./town.js?v=15";
-import * as GROUND from "./ground.js?v=20";
+import * as GROUND from "./ground.js?v=21";
 
 const TAU = Math.PI * 2, V3 = THREE.Vector3, lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -38,6 +38,11 @@ function leafMat(map, tint = 0xffffff) {
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvCtr = aCtr; { float w = sin(uT*1.3 + aCtr.x*.7 + aCtr.z*.5)*.5 + sin(uT*2.9 + aCtr.z)*.25; transformed.x += w * .045 * position.y; transformed.z += w * .03 * position.y; }")
       .replace("#include <project_vertex>", "#include <project_vertex>\nvWP = (modelMatrix * instanceMatrix * vec4(transformed, 1.)).xyz;");
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vCtr; varying vec3 vWP;")
+      .replace("#include <alphatest_fragment>", `#ifdef USE_MAP
+{ /* r76 本人「葉が四角い板に見える」：板の縁に向かって葉を間引き、縁をゆらがせて四角い輪郭を崩す */ vec2 q_ = vMapUv - .5; float n_ = sin(vMapUv.x * 23. + vMapUv.y * 7.) * .5 + sin(vMapUv.y * 31. - vMapUv.x * 13.) * .5;
+  diffuseColor.a *= 1. - smoothstep(.26, .47, mix(max(abs(q_.x), abs(q_.y)), length(q_) * .8, .55) + n_ * .045); }
+#endif
+#include <alphatest_fragment>`)
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
 { vec3 cn_ = normalize((viewMatrix * vec4(normalize(vWP - vCtr + vec3(0.0, .25, 0.0)), 0.0)).xyz); normal = normalize(mix(normal, cn_, .72)); }`)
       .replace("#include <lights_fragment_end>", `#include <lights_fragment_end>
@@ -131,7 +136,7 @@ export async function buildYume(Q) {
   }
   function tree(kind, x, z, scale, girth = 1) {
     const sp = SP[kind], det = !MOB || near(x, z), y0 = HN(x, z) - .15, base = new V3(x, y0, z), acc = { geos: [], tips: [], mids: [] };
-    const tone = [rr(.86, 1.1), rr(.9, 1.08), rr(.82, 1.1)];
+    const tone = toneAt(x, z, [rr(.86, 1.1), rr(.9, 1.08), rr(.82, 1.1)]);
     const tH = rr(...sp.trunkH) * scale, r0 = rr(...sp.r) * scale * girth; CO.push({ x: +x.toFixed(2), z: +z.toFixed(2), r: +(r0 * 1.25 + .15).toFixed(2) }); const
       lean = new V3(rr(-.19, .19), 1, rr(-.19, .19)).normalize(), top = base.clone().addScaledVector(lean, tH), bw = r0 * rr(.4, 1.4);   /* 2026-11-30 傾きと曲がりを一本ずつ変える */
     acc.geos.push(taperTube([base.clone().setY(y0 - .3), base.clone().lerp(top, .33).add(new V3(rr(-1, 1) * bw, 0, rr(-1, 1) * bw)), base.clone().lerp(top, .68).add(new V3(rr(-1, 1) * bw, 0, rr(-1, 1) * bw)), top], r0 * rr(1.15, 1.4), r0 * rr(.62, .8), det ? 9 : 6, det ? 6 : 3));
@@ -166,15 +171,30 @@ export async function buildYume(Q) {
   /* 樹齢をばらす（2026-11-30 r13）：若い木は細く低く、古い木は太く高い（胸高直径の幅を広げる） */
   /* 12-02 遠くの木（LOD）：歩ける所から離れた森は、幹 1 本と大きめの葉の房だけ（同じ葉の写真・まとめて描く） */
   const farT = (x, z) => !inForest(x, z) && !RCH.some(([a, b, r]) => Math.hypot(x - a, z - b) < r + 14);
-  function lite(kind, x, z, scale) { const y0 = HN(x, z) - .15, tH = rr(3.2, 5) * scale, top = new V3(x + rr(-.12, .12), y0 + tH, z + rr(-.12, .12)), r0 = rr(.16, .26) * scale, tone = [rr(.86, 1.1), rr(.9, 1.08), rr(.82, 1.1)];
+  function lite(kind, x, z, scale) { const y0 = HN(x, z) - .15, tH = rr(3.2, 5) * scale, top = new V3(x + rr(-.12, .12), y0 + tH, z + rr(-.12, .12)), r0 = rr(.16, .26) * scale, tone = toneAt(x, z, [rr(.86, 1.1), rr(.9, 1.08), rr(.82, 1.1)]);
     wood[kind].push(taperTube([new V3(x, y0 - .3, z), new V3(x + rr(-.06, .06), y0 + tH * .5, z + rr(-.06, .06)), top], r0, r0 * .5, 6, 4));
     const ctr = top.clone().add(new V3(0, rr(.6, 1.4) * scale, 0)), n = Math.round(rr(7, 12));
     for (let i = 0; i < n; i++) { const d = new V3(R() - .5, (R() - .35) * .8, R() - .5).normalize(), pos = ctr.clone().addScaledVector(d, rr(.9, 2.2) * scale);
       cards[kind].push([pos, d, ctr.clone(), scale * rr(1.7, 2.4), clamp((pos.y - ctr.y + 2 * scale) / (4 * scale), 0, 1), tone]); } }
   for (const [x, z] of placed) { const wk = WLK.get(x + "," + z); if (wk) { wlite(R() < .5 ? "konara" : "keyaki", x, z, wk); if (++yc % 12 === 0) await slice(); continue; } if (farT(x, z)) { const ag = R(); lite(R() < .58 ? "konara" : "keyaki", x, z, ag < .25 ? rr(.6, .8) : ag < .8 ? rr(.85, 1.15) : rr(1.2, 1.5)); continue; } const ag = R(); tree(R() < .58 ? "konara" : "keyaki", x, z, ag < .22 ? rr(.5, .72) : ag < .8 ? rr(.85, 1.15) : rr(1.2, 1.45), ag < .22 ? rr(.65, .85) : ag < .8 ? rr(.9, 1.1) : rr(1.35, 1.8)); if (++yc % 6 === 0) await slice(); }
   /* 12-07 斜面の林の木：遠くから見ると幹はほとんど見えず、樹冠が重なって丸い塊が連なる＝幹は短く、葉の房を多く大きく、樹冠を低めに。色は群ごとに常緑の濃い緑と落葉の明るい緑がまだらに */
-  function wlite(kind, x, z, scale) { const y0 = HN(x, z) - .2, tH = rr(1.6, 2.6) * scale, top = new V3(x + rr(-.1, .1), y0 + tH, z + rr(-.1, .1)), r0 = rr(.14, .22) * scale, ev = Math.sin(x * .13 + Math.sin(z * .11) * 2) + Math.sin(z * .17 - x * .07) * .6 + Math.sin(x * .5 + z * .43) * .35 > -.15,
-      tone = ev ? [rr(.5, .66), rr(.62, .78), rr(.5, .64)] : [rr(.84, 1.08), rr(.88, 1.06), rr(.74, 1)];
+  /* r76 本人「東の山が一様な黄緑の毛布」：遠景の木の色を群ごとに分ける＝常緑の濃い緑が主、落葉の明るい緑はまだらに。谷は濃く、尾根は明るい */
+  function toneAt(x, z, light) { const lp = clamp(((HN(x + 5, z) + HN(x - 5, z) + HN(x, z + 5) + HN(x, z - 5)) / 4 - HN(x, z)) * .6, -1, 1), pat = Math.sin(x * .13 + Math.sin(z * .11) * 2) + Math.sin(z * .17 - x * .07) * .6 + Math.sin(x * .5 + z * .43) * .35, dk = 1 - .17 * lp + (lp < -.3 ? .06 : 0);
+    if (Math.hypot(x + 2, z - 6) < 26 || Math.hypot(x + 48, z + 3) < 22) return light;   /* 町・館のまわりと森（歩く所）の木は前のまま */
+    return (pat > -.35 ? [rr(.48, .62), rr(.58, .72), rr(.48, .6)] : light).map(v => v * dk); }
+  function wlite(kind, x, z, scale) { const y0 = HN(x, z) - .2, lp = clamp(((HN(x + 5, z) + HN(x - 5, z) + HN(x, z + 5) + HN(x, z - 5)) / 4 - HN(x, z)) * .6, -1, 1),
+      pat = Math.sin(x * .13 + Math.sin(z * .11) * 2) + Math.sin(z * .17 - x * .07) * .6 + Math.sin(x * .5 + z * .43) * .35,
+      cn = lp > -.5 && Math.sin(x * .19 - z * .08 + Math.sin(z * .23) * 1.5) + Math.sin(z * .15 + x * .11) * .7 > .7,   /* r76 本人：針葉樹（スギ・ヒノキの植林）の濃い緑の群を、谷と斜面の中ほどに混ぜる */
+      ev = !cn && pat > -.35, dk = 1 - .17 * lp + (lp < -.3 ? .06 : 0);   /* 谷（lp>0）は濃く暗く、尾根は明るく薄い */
+    const tone = (cn ? [rr(.27, .34), rr(.38, .46), rr(.34, .42)] : ev ? [rr(.4, .54), rr(.52, .66), rr(.42, .54)] : [rr(.8, 1), rr(.86, 1.02), rr(.66, .88)]).map(v => v * dk);
+    if (cn) { const tH = rr(5.5, 8) * scale, top = new V3(x + rr(-.08, .08), y0 + tH, z + rr(-.08, .08)), r0 = rr(.12, .18) * scale;
+      wood[kind].push(taperTube([new V3(x, y0 - .3, z), top], r0, r0 * .25, 5, 2));
+      const n = MOB ? 11 : 16, h0 = tH * .3;
+      for (let i = 0; i < n; i++) { const h = Math.pow(R(), .8), a = R() * TAU, rad = (1 - h) * rr(1, 1.35) * scale + .12, yy = y0 + h0 + h * (tH - h0) + .3, ax = new V3(x, yy + .25, z), pos = new V3(x + Math.cos(a) * rad, yy, z + Math.sin(a) * rad), d = new V3(Math.cos(a), -.35, Math.sin(a)).normalize();
+        cards[kind].push([pos, d, ax, scale * rr(1.2, 1.7) * (1.1 - h * .5), .35 + h * .4, tone]); }
+      return; }
+    const tH = rr(1.6, 2.6) * scale, top = new V3(x + rr(-.1, .1), y0 + tH, z + rr(-.1, .1)), r0 = rr(.14, .22) * scale;
+    { const ub = tone.map(v => v * .62); for (let i = 0, m = MOB ? 2 : 3; i < m; i++) { const a2 = R() * TAU, rd = rr(.6, 1.6) * scale, p = new V3(x + Math.cos(a2) * rd, y0 + rr(.05, .35), z + Math.sin(a2) * rd); cards[kind].push([p, new V3(Math.cos(a2), .5, Math.sin(a2)).normalize(), new V3(x, y0 + .6, z), scale * rr(.9, 1.3), 0, ub]); } }   /* r76 本人：木の根もとの下草（影の中なので暗い） */
     wood[kind].push(taperTube([new V3(x, y0 - .3, z), top], r0, r0 * .6, 5, 2));
     const ctr = top.clone().add(new V3(0, rr(1.1, 1.8) * scale, 0)), n = Math.round(rr(MOB ? 10 : 13, MOB ? 13 : 18)), rw = rr(1.1, 1.5);
     for (let i = 0; i < n; i++) { const d = new V3(R() - .5, (R() - .3) * .75, R() - .5).normalize(), pos = ctr.clone().add(new V3(d.x * rw, d.y, d.z * rw).multiplyScalar(rr(1, 2.3) * scale));
