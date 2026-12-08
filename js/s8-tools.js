@@ -141,12 +141,12 @@ if (box) {
     if (SP()) { cam.fov = 36; cam.position.set(.35, 1.45, 4.6); cam.lookAt(.35, 1.08, -.2); } else { cam.fov = 30; cam.position.set(.45, 1.42, 3.7); cam.lookAt(.45, 1.12, -.3); }
     cam.updateProjectionMatrix(); T.forEach((t, i) => { const o = tools[t.id]; if (o) o.home.copy(slot(i)); }); if (AV) AV.place(AX(), .05, 0); }
   /* 作業台の上に一列に並ぶ */
-  function slot(i) { const sp = SP(), r = i < 6 ? 0 : 1, j = r ? i - 6 : i, x0 = (sp ? .42 : .5) + r * (sp ? .09 : .15), dx = sp ? .18 : .3; return new THREE.Vector3(x0 + j * dx, sp ? .97 : 1.0, r ? -.3 : -.72); }
+  function slot(i) { const sp = SP(), r = i < 6 ? 0 : 1, j = r ? i - 6 : i, x0 = (sp ? .36 : .5) + r * (sp ? .1 : .15), dx = sp ? .21 : .3; return new THREE.Vector3(x0 + j * dx, sp ? .97 : 1.0, r ? -.3 : -.72); }
   async function load() {
     const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/libs/meshopt_decoder.module.js')]);
     const L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-    await Promise.all(T.map(async (t, i) => { try { const g = await L.loadAsync(U('../x/02/qlens/p-tools/' + t.id + '.glb')); const m = g.scene; const bx = new THREE.Box3().setFromObject(m), sz = bx.getSize(new THREE.Vector3()), sc = (SP() ? .17 : .32) / Math.max(sz.x, sz.y, sz.z); m.scale.setScalar(sc); m.position.sub(bx.getCenter(new THREE.Vector3()).multiplyScalar(sc));
-      const grp = new THREE.Group(); grp.add(m); const hb = new THREE.Mesh(new THREE.SphereGeometry(.16, 8, 6), new THREE.MeshBasicMaterial({ visible: false })); hb.userData.id = t.id; grp.add(hb);
+    await Promise.all(T.map(async (t, i) => { try { const g = await L.loadAsync(U('../x/02/qlens/p-tools/' + t.id + '.glb')); const m = g.scene; const bx = new THREE.Box3().setFromObject(m), sz = bx.getSize(new THREE.Vector3()), sc = (SP() ? .25 : .32) / Math.max(sz.x, sz.y, sz.z); m.scale.setScalar(sc); m.position.sub(bx.getCenter(new THREE.Vector3()).multiplyScalar(sc));
+      const grp = new THREE.Group(); grp.add(m); const hb = new THREE.Mesh(new THREE.SphereGeometry(SP() ? .2 : .16, 8, 6), new THREE.MeshBasicMaterial({ visible: false })); hb.userData.id = t.id; grp.add(hb);
       const home = slot(i); grp.position.copy(home); grp.rotation.y = -.4 + i * .3; S.add(grp); tools[t.id] = { g: grp, home, hitbox: hb, ry: grp.rotation.y, k: 0 }; } catch (e) { console.warn('道具の 3D', t.id, e?.message || e); } }));
     ready = true; run();
     try {
