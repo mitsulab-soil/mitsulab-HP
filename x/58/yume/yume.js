@@ -200,7 +200,7 @@ export async function buildYume(Q) {
     for (let i = 0; i < n; i++) { const d = new V3(R() - .5, (R() - .3) * .75, R() - .5).normalize(), pos = ctr.clone().add(new V3(d.x * rw, d.y, d.z * rw).multiplyScalar(rr(1, 2.3) * scale));
       cards[kind].push([pos, d, ctr.clone(), scale * rr(2, 2.8), clamp((pos.y - ctr.y + 2 * scale) / (4 * scale), 0, 1), tone]); } }
   /* 記録の地区の街路樹と大宮の参道の並木（欅）。島の外から見る木は葉の房を少なく */
-  for (const [x, z, sd] of TP.trees) { tree("keyaki", x, z, sd ? rr(.95, 1.15) : rr(.72, .9)); if (++yc % 6 === 0) await slice(); }
+  for (const [x, z, sd] of TP.trees) { tree(R() < .3 ? "konara" : "keyaki", x, z, sd ? rr(.95, 1.15) : rr(.5, 1.12)); if (++yc % 6 === 0) await slice(); }
   /* 幹：材ごとに一つの形へ */
   mk('treegen');
   for (const k of Object.keys(wood)) { if (!wood[k].length) continue; const mesh = new THREE.Mesh(mergeGeometries(wood[k]), bark[k]); mesh.castShadow = true; mesh.receiveShadow = true; forest.add(mesh); wood[k].length = 0; await slice(); }

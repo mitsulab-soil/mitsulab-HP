@@ -87,24 +87,24 @@ export function townPlan(Q, RND) {
       const w = (main ? 3.6 : 3.9) + RND() * 1, d = 4.5 + RND() * 1.2, r = Math.hypot(w, d) / 2 * .8;
       const k = Math.max(1, Math.min(L.length - 1, Math.round(i))), [x0, z0] = L[k - 1], [x1, z1] = L[k], len = Math.hypot(x1 - x0, z1 - z0) || 1, nx = -(z1 - z0) / len * side, nz = (x1 - x0) / len * side;
       const off = 2.6 + d / 2 + row * (d + 1.2 + RND() * .9) + (RND() - .5) * .4, x = x1 + nx * off, z = z1 + nz * off;
-      i += w * 1.06 + .35 + RND() * .7 + (RND() < .08 ? 3 + RND() * 3 : 0);   /* 間口と、ときどき空き地 */
-      if (row === 1 && RND() < .12) continue;
+      i += w * 1.06 + .8 + RND() * 1.7 + (RND() < .22 ? 3 + RND() * 4.5 : 0);   /* 12-08 本人「密集してジオラマっぽい」：家の間に庭・路地・空き地を、間隔にゆらぎ */   /* 間口と、ときどき空き地 */
+      if (row === 1 && RND() < .38) continue;
       if (!ok(x, z, r, row === 0 ? off - 1.6 : 1.6 + d * .3)) continue;
       const face = Math.atan2(-nx, -nz);   /* 正面（+z の面）を通りへ */
-      add({ isle: 0, kind: kindOf(main && row === 0), x, z, ry: face + (RND() - .5) * .14, w, d, st: main && row === 0 ? (RND() < .65 ? 2 : 1) : (RND() < .35 ? 2 : 1), rad: r, hx: r, hz: r, wall: false });
+      add({ isle: 0, kind: kindOf(main && row === 0), x, z, ry: face + (RND() - .5) * .3, w, d, st: main && row === 0 ? (RND() < .65 ? 2 : 1) : (RND() < .35 ? 2 : 1), rad: r, hx: r, hz: r, wall: false });
     } } });
   /* 通りから一本入った所（路地の奥）：敷地の中のすき間を埋める。向きはいちばん近い通りへ */
   const near = (x, z) => { let b = 1e9, q = null; for (const L of STREETS) for (const p of L) { const d = Math.hypot(p[0] - x, p[1] - z); if (d < b) { b = d; q = p; } } return q; };
   const fill = []; for (let gz = -14; gz < 36; gz += 1.2) for (let gx = -26; gx < 48; gx += 1.2) { const x = gx + (RND() - .5) * 1.6, z = gz + (RND() - .5) * 1.6, k = tw(x, z); if (k > .5) fill.push([x, z, k + RND() * .3]); }
   fill.sort((a, b) => b[2] - a[2]);
-  for (const [x, z] of fill) { if (lots.length >= 72) break; const small = RND() < .35, w = small ? 3 + RND() * .6 : 3.7 + RND() * 1, d = small ? 3.6 + RND() * .8 : 4.4 + RND() * 1.2, r = Math.hypot(w, d) / 2 * .8; if (!ok(x, z, r, d / 2 + .9)) continue; const q = near(x, z), face = q ? Math.atan2(q[0] - x, q[1] - z) : 0;   /* small＝裏の蔵・納屋 */
-    add({ isle: 0, kind: small ? (RND() < .6 ? "kura" : "itakabe") : kindOf(false), x, z, ry: face + (RND() - .5) * .3, w, d, st: RND() < .3 ? 2 : 1, rad: r, hx: r, hz: r, wall: false }); }
+  for (const [x, z] of fill) { if (lots.length >= 54) break; const small = RND() < .35, w = small ? 3 + RND() * .6 : 3.7 + RND() * 1, d = small ? 3.6 + RND() * .8 : 4.4 + RND() * 1.2, r = Math.hypot(w, d) / 2 * .8; if (!ok(x, z, r, d / 2 + .9) || lots.some(l => Math.hypot(l.x - x, l.z - z) < l.rad + r + 1.4)) continue; const q = near(x, z), face = q ? Math.atan2(q[0] - x, q[1] - z) : 0;   /* small＝裏の蔵・納屋 */
+    add({ isle: 0, kind: small ? (RND() < .6 ? "kura" : "itakabe") : kindOf(false), x, z, ry: face + (RND() - .5) * .55, w, d, st: RND() < .3 ? 2 : 1, rad: r, hx: r, hz: r, wall: false }); }
   /* 町の縁：敷地のなだらかな所に数軒（農家・茅葺き）。向きは谷へ */
   let outN = 0;
   for (let i = 0; i < 1500 && outN < 18; i++) { const x = -30 + RND() * 80, z = -16 + RND() * 52; if (tw(x, z) < .05 || tw(x, z) > .9) continue; const w = 5 + RND() * 1.5, d = 6 + RND() * 1.6, r = Math.hypot(w, d) / 2 * .8; if (!ok(x, z, r)) continue;
     const gx = H(x + 1, z) - H(x - 1, z), gz = H(x, z + 1) - H(x, z - 1); add({ isle: 0, kind: RND() < .5 ? "kaya" : "tsuchi", x, z, ry: Math.atan2(-gx, -gz) + (RND() - .5) * .3, w, d, st: 1, rad: r, hx: r, hz: r, wall: Math.hypot(gx, gz) / 2 > .1 }); outN++; }
   /* 屋敷林・庭木：家と家のすき間、町の縁で自然へつなぐ */
-  for (let i = 0; i < 900 && trees.length < 70; i++) { const x = -24 + RND() * 70, z = -12 + RND() * 46, k = tw(x, z); if (k < .08 || (k > .8 && RND() < .6)) continue; if (H(x, z) > SEA + 1.2 && rd(x, z) > 2.5 && lakeU(x, z) > 1.6 && stD(x, z) > 1.8 && !spawnBad(x, z, 0) && !lots.some(l => Math.hypot(l.x - x, l.z - z) < l.rad + 1.2)) trees.push([x, z]); }
+  for (let i = 0; i < 900 && trees.length < 120; i++) { const x = -24 + RND() * 70, z = -12 + RND() * 46, k = tw(x, z); if (k < .04 || (k > .8 && RND() < .25)) continue;   /* 12-08 庭木・屋敷林を増やし、町と森の境をあいまいに */ if (H(x, z) > SEA + 1.2 && rd(x, z) > 2.5 && lakeU(x, z) > 1.6 && stD(x, z) > 1.8 && !spawnBad(x, z, 0) && !lots.some(l => Math.hypot(l.x - x, l.z - z) < l.rad + 1.2)) trees.push([x, z]); }
   return { lots, trees };
 }
 
