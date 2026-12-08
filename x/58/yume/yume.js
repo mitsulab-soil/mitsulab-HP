@@ -10,7 +10,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { rockGeo } from "/x/02/nature.js?v=20261105s";
 import * as TOWN from "./town.js?v=19";
-import * as GROUND from "./ground.js?v=23";
+import * as GROUND from "./ground.js?v=25";
 
 const TAU = Math.PI * 2, V3 = THREE.Vector3, lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -136,7 +136,7 @@ export async function buildYume(Q) {
   }
   function tree(kind, x, z, scale, girth = 1) {
     const sp = SP[kind], det = !MOB || near(x, z), y0 = HN(x, z) - .15, base = new V3(x, y0, z), acc = { geos: [], tips: [], mids: [] };
-    const tone = toneAt(x, z, [rr(.86, 1.1), rr(.9, 1.08), rr(.82, 1.1)]);
+    const tone = toneAt(x, z, [rr(.8, 1.16), rr(.86, 1.12), rr(.74, 1.16)]);   /* 12-08 写実：木ごとの葉の色の差を少し広げる（一様な緑の塊に見えた） */
     const tH = rr(...sp.trunkH) * scale, r0 = rr(...sp.r) * scale * girth; CO.push({ x: +x.toFixed(2), z: +z.toFixed(2), r: +(r0 * 1.0 + .04).toFixed(2) }); const
       lean = new V3(rr(-.19, .19), 1, rr(-.19, .19)).normalize(), top = base.clone().addScaledVector(lean, tH), bw = r0 * rr(.4, 1.4);   /* 2026-11-30 傾きと曲がりを一本ずつ変える */
     acc.geos.push(taperTube([base.clone().setY(y0 - .3), base.clone().lerp(top, .33).add(new V3(rr(-1, 1) * bw, 0, rr(-1, 1) * bw)), base.clone().lerp(top, .68).add(new V3(rr(-1, 1) * bw, 0, rr(-1, 1) * bw)), top], r0 * rr(1.15, 1.4), r0 * rr(.62, .8), det ? 9 : 6, det ? 6 : 3));

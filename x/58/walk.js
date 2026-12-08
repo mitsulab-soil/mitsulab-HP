@@ -228,6 +228,7 @@ function loadAoi() {
     v.scene.traverse(o => { o.frustumCulled = false; if (o.isMesh) o.castShadow = true }); v.humanoid.resetNormalizedPose(); v.update(0); v.scene.updateMatrixWorld(true);
     const bx = new THREE.Box3().setFromObject(v.scene), hh = bx.max.y - bx.min.y, sc = hh > .5 ? 1.6 / hh : 1; v.scene.scale.setScalar(sc); v.scene.position.y = -bx.min.y * sc;   /* 実寸：身の丈 約 1.6 m */
     AVroot = new THREE.Group(); AVroot.add(v.scene); S.add(AVroot); W._avr = AVroot;
+    { const M = []; v.scene.traverse(o => { if (o.isMesh) [].concat(o.material).forEach(m => { if (m && !M.some(x => x.m === m)) M.push({ m, t: m.transparent, o: m.opacity, d: m.depthWrite }); }); }); W._avFade = { M, f: 0 }; M.forEach(x => { x.m.transparent = true; x.m.opacity = 0; x.m.needsUpdate = true; }); }   /* 12-08 本人：碧は読み込めたら、ふわっと現れる */
     window.__aoiReady = 1; AV = new AoiMotion(v, { root: AVroot, reducedMotion: RM, wind: .3, startCalm: 1, posture: "natural", uprightWeight: .25, faceLight: .5, groundAt: (x, z) => groundY(x, z) });   /* 12-02 r39 本人「足が変な風に伸びる」：sight と同じく足ごとに地面の高さで踏み、腰は低いほうの足に合わせる */
     const rx = Math.cos(W.yaw), rz = -Math.sin(W.yaw); AVroot.position.y = groundY(W.x + rx, W.z + rz); AV.place(W.x + rx, W.z + rz, Math.atan2(-Math.sin(W.yaw), -Math.cos(W.yaw)));
     aoi.visible = false;
@@ -248,7 +249,7 @@ function stepAoi(dt, t, fx, fz) {
   { const g0 = groundY(W.x, W.z), bad = (x, z) => groundY(x, z) - g0 > .9 || !dry(x, z) || (typeof hitCol === "function" && hitCol(x, z, .3)) || Math.hypot(x - W.x, z - W.z) < 2;
     if (bad(tx, tz)) { const C = [[.7, sr], [.5, sr], [0, 0, 3.2, sr], [0, 0, 2.6, -sr], [0, 0, 2.4, nar ? .35 : 1.4], [0, 0, 2.4, nar ? -.35 : -1.4], [0, 0, 3.4, 0], [0, 0, 2.2, 0]]; for (const c of C) { const f = c[0] ? sf * c[0] : c[2], s = c[0] ? c[1] : c[3], a = W.x + fx * f + rx * s, b = W.z + fz * f + rz * s; if (!bad(a, b)) { tx = a; tz = b; break; } } } }   /* r76 P1：碧の立つ所が屋根・壁・水・近すぎなら、目の前の別の所を順に探す（縮めて足もとまで寄せると、碧が近すぎて隠れた） */   /* r74 P1：碧の立つ所が屋根や斜面の上（自分の足もとより 0.9 m 以上高い）なら手前へ寄せる（館の前で碧が消えた） */
   if (AV) {
-    AVroot.visible = W.on && !W.crossing && Math.hypot(AV.pos.x - cam.position.x, AV.pos.z - cam.position.z) > 1.4;   /* r30 P1：近すぎる碧（髪が画面をふさぐ）は見せない */
+    AVroot.visible = W.on && !W.crossing && Math.hypot(AV.pos.x - cam.position.x, AV.pos.z - cam.position.z) > 1.4; { const F = W._avFade; if (F && AVroot.visible) { F.f = Math.min(1, F.f + dt / .9); const e = F.f * F.f * (3 - 2 * F.f); F.M.forEach(x => { x.m.opacity = x.o * e; }); if (F.f >= 1) { F.M.forEach(x => { x.m.transparent = x.t; x.m.opacity = x.o; x.m.needsUpdate = true; }); W._avFade = null; } } }   /* r30 P1：近すぎる碧（髪が画面をふさぐ）は見せない */
     const p = AV.pos; ({ x: tx, z: tz } = pushOut(tx, tz, .3)); const d = Math.hypot(tx - p.x, tz - p.z);
     const oov = (() => { const ax = p.x - W.x, az = p.z - W.z, l = Math.hypot(ax, az) || 1; return (ax * fx + az * fz) / l < .8; })(), idle = !W.dest && !Object.values(W.keys).some(Boolean);
     if (W.crossing || d > 9 || !dry(p.x, p.z) || (idle && d > 2.5 && oov)) {   /* r31：止まっているのに碧が画面の外で取り残されたら、見えない所で横へ戻す */ AVroot.position.y = groundY(tx, tz); AV.teleport(tx, tz, Math.atan2(fx, fz)); W.av = null; }

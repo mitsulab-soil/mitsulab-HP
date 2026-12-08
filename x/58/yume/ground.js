@@ -136,21 +136,22 @@ void lay_(float L, float sc, vec2 q, float w){ if (w < .004) return; vec2 u = q 
   lay_(3., 1.6, q, ub * smoothstep(.35, .6, urb + (n1 - .5) * .4));
   /* 水の近く＝泥、浜＝砂 */
   lay_(4., 2.6, q, smoothstep(.35, .8, wet + (n1 - .5) * .35) * (1. - smoothstep(uSea + 1.2, uSea + .7, vGW.y)));
-  lay_(6., 2.2, q, smoothstep(uSea + 1.15, uSea + .55, vGW.y + (n2 - .5) * .25));
+  float snd_ = smoothstep(uSea + 1.15, uSea + .55, vGW.y + (n2 - .5) * .25) * (1. - smoothstep(.2, .34, sl)); lay_(6., 2.2, q, snd_);   /* 12-08 浜は崖にのぼらない */
   /* 12-01 r25 P2：水際が一直線に見えた＝波が寄せた跡の濡れた帯を、ゆらぐ縁で（暗く・少し艶） */
   { float wv = (n1 - .5) * .32 + sin(vGW.x * .7 + n2 * 5.) * .07 + sin(vGW.z * 1.3 + n1 * 3.) * .05;
     float wb = smoothstep(uSea + .55 + wv, uSea + .18 + wv, vGW.y) * (1. - smoothstep(.15, .3, sl)); gA_ *= 1. - .32 * wb;
     float ln = smoothstep(.06, 0., abs(vGW.y - (uSea + .5 + wv))) * (1. - smoothstep(.15, .3, sl)) * smoothstep(.45, .7, n2); gA_ = mix(gA_, gA_ * .8 + .08, ln * .5); }
   /* 斜面＝崩れた土、急な所＝岩 */
   lay_(2., 2.5, qr, smoothstep(.2, .32, sl + (n1 - .5) * .1) * .5);
-  lay_(7., 3., q, smoothstep(.17, .3, sl + (n2 - .5) * .08));
+  lay_(7., 3., q, smoothstep(.13, .26, sl + (n2 - .5) * .1));   /* 12-08 写実：急な斜面と崖は岩肌が出る（ジオラマの草の斜面に見えた） */
+  lay_(7., 1.4, qr, smoothstep(.1, .2, sl + (n1 - .5) * .12) * smoothstep(uSea + 4., uSea + 1., vGW.y) * .7);   /* 海ぎわの斜面は波と潮風で岩が露出 */
   /* 2026-11-30 道の写実（実物の踏み分け道・砂利道の写真と見比べ）：細かな砂利の粒の明暗・縁の湿り・轍の筋 */
   { float gr = fb_(q * 14.) , gr2 = fb_(q * 31. + 5.); float onP = max(pc, ub * .8) * nf_;
     gA_ *= 1. + onP * ((gr - .5) * .35 + smoothstep(.72, .9, gr2) * .35 - smoothstep(.1, .28, gr2) * .25);
     gA_ *= 1. - .18 * pe * (1. - pc) * smoothstep(.4, .7, n1);
     float rut = pc * (1. - can) * smoothstep(.45, .5, abs(fract(fb_(q * .5) * 3.) - .5)) * .12 * nf_; gA_ *= 1. - rut; }
   /* 実の明るさ（線形の反射率）にそろえる：土 .15〜.25・林床 .1〜.18。明るすぎる写真の層を抑える */
-  { float Lm = dot(gA_, vec3(.2126,.7152,.0722)); float cap = mix(.24, .2, can) * (1. - trod_ * .25) * (1. - .3 * ub); if (Lm > cap) gA_ *= cap / Lm; }
+  { float Lm = dot(gA_, vec3(.2126,.7152,.0722)); float cap = mix(.24, .2, can) * (1. - trod_ * .25) * (1. - .3 * ub); cap = mix(cap, .27, snd_); if (Lm > cap) gA_ *= cap / Lm; gA_ = mix(gA_, gA_ * vec3(1.05, .98, .84), snd_ * .8); }   /* 12-08 浜の砂は乾くと明るい（反射率 約 .3〜.4）・やや黄みの灰 */
   /* 2026-11-30 町の通り＝舗装（実物の写真と見比べ：古いアスファルトの反射率 約 .10〜.12・縁石のコンクリート 約 .3・
      側溝の蓋は濡れて暗い・白線は擦れて .45 ほど・マンホールの鉄蓋 約 .07）。二本の通り（z=6・x=-5）の幅 約 5.4 m（r24 で広げた） */
   if (${Q.Z2 ? "false && " : ""}vUtsu < .5 && length(q - vec2(-6., 6.)) < 19.5) {   /* 12-07 3 巡目：z2 では旧い町の舗装の円を描かない（歩く画面の地面に薄茶色の楕円が出ていた） */
