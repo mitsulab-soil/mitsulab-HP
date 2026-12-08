@@ -69,7 +69,7 @@ if (box) {
     g.fillStyle = bee ? '#8a4a24' : '#7e9a52'; g.fillRect(0, H * .52, W, H);
     g.strokeStyle = bee ? '#b27c54' : '#c8b58c'; g.lineWidth = 22; g.beginPath(); g.moveTo(W * .42, H); g.bezierCurveTo(W * .5, H * .8, W * .62, H * .66, W * .7, H * .53); g.stroke();
     for (let i = 0; i < 70; i++) { const x = r2() * W, y = H * .56 + r2() * H * .44, s = 3 + (y / H) * 5; g.fillStyle = bee ? '#d34fb8' : '#f2d23c'; g.beginPath(); g.arc(x, y, s, 0, 6.3); g.fill(); g.fillStyle = bee ? '#5a1010' : '#e0a91a'; g.beginPath(); g.arc(x, y, s * (bee ? .55 : .35), 0, 6.3); g.fill(); }
-    const lab = (t, x, y, c, f = 24) => { g.font = `${f}px "Shippori Mincho",serif`; g.fillStyle = c; g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 3; g.strokeText(t, x, y); g.fillText(t, x, y); };
+    const lab = (t, x, y, c, f = 24) => { g.font = `${f}px "Shippori Mincho",serif`; g.fillStyle = c; g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 3; x = Math.max(44, x); y = Math.max(54, y); g.strokeText(t, x, y); g.fillText(t, x, y); };
     if (mode === 'carve') { g.fillStyle = 'rgba(70,130,160,.35)'; g.fillRect(0, 0, W, H); g.strokeStyle = '#f3f0e6'; g.lineWidth = 2; g.setLineDash([6, 5]); g.beginPath(); g.moveTo(0, H * .3); g.lineTo(W, H * .3); g.stroke(); g.setLineDash([]); lab('あお（空）', 30, 40, '#fff'); lab('あお（草・葉）', 30, H * .8, '#fff'); lab('あか・き（花）', W * .62, H * .92, '#fff'); }
     if (mode === 'lang') { const r3 = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(5); g.lineWidth = 2.5; for (let i = 0; i < 40; i++) { const x = r3() * W, h = 60 + r3() * 70; r3(); r3(); if (i % 5) continue; g.strokeStyle = '#7fe0a0'; g.beginPath(); g.ellipse(x, H * .52 - h * .35, 30, h * .52, 0, 0, 6.3); g.stroke(); } g.strokeStyle = '#ffb3d0'; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(60 + i * 80, H * .78 + (i % 2) * 20, 16, 0, 6.3); g.stroke(); } lab('木', 20, H * .3, '#7fe0a0', 34); lab('花', W - 40, H * .7, '#ffb3d0', 34); }
     if (mode === 'koyomi') { const N = ['春分', '清明', '穀雨', '立夏', '小満', '芒種', '夏至', '小暑', '大暑', '立秋', '処暑', '白露', '秋分', '寒露', '霜降', '立冬', '小雪', '大雪', '冬至', '小寒', '大寒', '立春', '雨水', '啓蟄'];
@@ -136,9 +136,9 @@ if (box) {
     cv.addEventListener('click', e => { const t = hit(e); if (t) pick(t); });
   }
   function hit(e) { const r = cv.getBoundingClientRect(); ptr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ptr, cam); const h = ray.intersectObjects(Object.values(tools).map(t => t.hitbox), false)[0]; return h && h.object.userData.id; }
-  const AX = () => SP() ? -.55 : -.35;
+  const AX = () => SP() ? -.2 : -.35;
   function size() { const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h;
-    if (SP()) { cam.fov = 36; cam.position.set(.3, 1.45, 4.3); cam.lookAt(.3, 1.08, -.2); } else { cam.fov = 30; cam.position.set(.45, 1.42, 3.7); cam.lookAt(.45, 1.12, -.3); }
+    if (SP()) { cam.fov = 36; cam.position.set(.35, 1.45, 4.6); cam.lookAt(.35, 1.08, -.2); } else { cam.fov = 30; cam.position.set(.45, 1.42, 3.7); cam.lookAt(.45, 1.12, -.3); }
     cam.updateProjectionMatrix(); T.forEach((t, i) => { const o = tools[t.id]; if (o) o.home.copy(slot(i)); }); if (AV) AV.place(AX(), .05, 0); }
   /* 作業台の上に一列に並ぶ */
   function slot(i) { const sp = SP(), r = i < 6 ? 0 : 1, j = r ? i - 6 : i, x0 = (sp ? .42 : .5) + r * (sp ? .09 : .15), dx = sp ? .18 : .3; return new THREE.Vector3(x0 + j * dx, sp ? .97 : 1.0, r ? -.3 : -.72); }
