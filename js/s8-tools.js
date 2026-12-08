@@ -13,22 +13,21 @@ if (box) {
   const d0 = new Date(), doy = (d0 - new Date(d0.getFullYear(), 0, 0)) / 864e5, SK = Math.floor(((doy - 79.5 + 365.2422) % 365.2422) / 365.2422 * 24) % 24;
   /* 道具（公開中の x/02 の道具を、似たものごとに 6 つにまとめた。中の切りかえ＝m） */
   const T = [
-    { id: 'see', glb: 'sight', ja: '見る', en: 'See', m: [
-      { id: 'sight', ja: '生き物の目', en: 'Creature’s eye', s: 'ミツバチの目（紫外・青・緑）の模式。花の中心が紫外を吸い、蜜のありかの印として浮かぶ。', se: 'A model of a honeybee’s eye (UV, blue, green): flower centres absorb UV and stand out as nectar guides.' },
-      { id: 'carve', ja: '色と方位', en: 'Colour & bearings', s: '色の境目を、言葉の区切りで引き直す。昔の日本語の「あお」は、空の青も草の緑も含んでいた。', se: 'Colour borders redrawn by a language: old Japanese “ao” covered both sky blue and grass green.' }] },
-    { id: 'listen', glb: 'hear', ja: '聴く', en: 'Listen', m: [
+    { id: 'see', shape: 'glasses', ja: 'いきものメガネ', en: 'Creature Glasses', m: [
+      { id: 'sight', ja: '生き物の目', en: 'Creature’s eye', s: 'ミツバチの目（紫外・青・緑）の模式。花の中心が紫外を吸い、蜜のありかの印として浮かぶ。', se: 'A model of a honeybee’s eye (UV, blue, green): flower centres absorb UV and stand out as nectar guides.' }] },
+    { id: 'listen', shape: 'phones', ja: 'ききみみヘッドホン', en: 'Keen-Ear Headphones', m: [
       { id: 'hear', ja: '聴こえない音', en: 'Unheard sound', s: 'コウモリの声（約 80→45 kHz）を、時間 10 倍・高さ 1/10 にして鳴らす模式。声の広がりが輪になって見える。', se: 'A bat’s call (about 80→45 kHz), played 10× slower and 1/10 the pitch; its spread shows as rings.' }] },
-    { id: 'clock', glb: 'time', ja: '時をはかる', en: 'Measure time', m: [
+    { id: 'clock', shape: 'dial', ja: 'ときのダイヤル', en: 'Time Dial', m: [
       { id: 'time', ja: '時間感覚', en: 'Time sense', s: 'ハエの目の 1 秒の刻み（人の約 4 倍）で見ると、落ち葉がゆっくりになる。', se: 'Through a fly’s slicing of a second (about 4× ours), falling leaves slow down.' },
       { id: 'koyomi', ja: '暦', en: 'Calendar', s: '太陽の通り道から、今日を二十四節気の一日として見る。空に今日の太陽の道が浮かぶ。', se: 'From the sun’s path, today becomes a day of the 24 solar terms; its arc appears in the sky.' }] },
-    { id: 'record', glb: 'oldmap', ja: '場所の記録', en: 'Place records', m: [
+    { id: 'record', shape: 'scoop', ja: 'じかんスコップ', en: 'Time Scoop', m: [
       { id: 'oldmap', ja: '昔の地図', en: 'Old maps', s: '足もとに、昔の地図の道を重ねる（模式）。今の歩く向きと、昔の道がずれて見える。', se: 'An old-map road laid at your feet (a model): today’s way and the old one part ways.' },
       { id: 'strata', ja: '地層', en: 'Strata', s: '足もとの下の断面を、取り出して見る（模式）。表土・下層土・礫の層が重なっている。', se: 'The ground below as a cross-section (a model): topsoil, subsoil and gravel.' },
       { id: 'civil', ja: '工学の目', en: 'Builder’s eye', s: '道や庭をつくる人の目で、10 cm ごとの等高線と、水の流れる向きを浮かびあがらせる。', se: 'With a builder’s eye: 10 cm contour lines and the way water runs.' }] },
-    { id: 'words', glb: 'language', ja: 'ことば', en: 'Words', m: [
-      { id: 'language', ja: 'ことば', en: 'Words', s: '同じ名前で呼ぶものを、同じ輪郭でまとめる。「花」「石」「草」で、空き地が分かれて見える。', se: 'Things with the same name share one outline: “flower”, “stone”, “grass” divide the clearing.' },
-      { id: 'role', ja: '立場の目', en: 'Points of view', s: '見る人を切りかえる。庭師は草の伸びを、虫の研究者は花の中心を、子どもは落ち葉を見る。', se: 'Switch who is looking: a gardener sees the grass, an insect researcher the flower centres, a child the falling leaves.' }] },
-    { id: 'feel', glb: 'touch', ja: 'ふれる', en: 'Feel', m: [
+    { id: 'words', shape: 'hat', ja: 'なりきりぼうし', en: 'Be-Someone Hat', m: [
+      { id: 'language', ja: 'ことば', en: 'Words', s: 'ぼうしをかぶると、ことばを話す人になりきる。同じ名前で呼ぶもの（「花」「石」「草」）が、同じ輪郭でまとまって見える。', se: 'Things with the same name share one outline: “flower”, “stone”, “grass” divide the clearing.' },
+      { id: 'role', ja: '立場の目', en: 'Points of view', s: 'ぼうしをかぶると、その人になりきって景色が語られる。庭師は草の伸びを、虫の研究者は花の中心を、子どもは落ち葉を見る。', se: 'Switch who is looking: a gardener sees the grass, an insect researcher the flower centres, a child the falling leaves.' }] },
+    { id: 'feel', shape: 'glove', ja: 'さわれるグローブ', en: 'Touch Glove', m: [
       { id: 'touch', ja: '手ざわり', en: 'Touch', s: '指で受けとる凹凸を、目に見える起伏として示す（模式）。石はざらつき、葉はなめらか。スマホでは小さく震える。', se: 'Bumps a fingertip feels, shown as relief (a model): rough stone, smooth leaf. Phones give a small buzz.' },
       { id: 'magnet', ja: '磁力覚', en: 'Magnetoreception', s: '感じない地磁気を線で重ねる。磁北は真北から西へ約 7.5°、線は地面へ約 49° で沈む。', se: 'The unfelt geomagnetic field as lines: about 7.5° west of true north, dipping about 49°.' }] }
   ];
@@ -152,7 +151,6 @@ if (box) {
     /* HUD の札 */
     const F = flowerCs, top = koy.userData.top;
     tag('sight', F[2], '蜜のありか', 'Nectar guide', 'UV · 300–400nm'); tag('sight', F[3], '紫外を吸う中心', 'UV-dark centre', 'BEE · UV/B/G');
-    tag('carve', new THREE.Vector3(-1.2, 1.9, -2), 'あお（空）', 'ao (sky)', 'ZONE A'); tag('carve', new THREE.Vector3(1.1, .1, .6), 'あお（草）', 'ao (grass)', 'ZONE A'); tag('carve', F[1], 'き（花）', 'ki (flower)', 'ZONE B');
     tag('hear', bat, 'コウモリの声', 'Bat call', '8→4.5kHz · ×1/10');
     tag('time', new THREE.Vector3(.9, 1.6, .2), '1 秒 ≒ 人の 4 倍の刻み', '1 s ≈ 4× our slices', 'CFF · ×0.25');
     tag('koyomi', top, '今日は ' + SEK[SK], 'Today: ' + SEKE[SK], 'SOLAR TERM ' + (SK + 1) + '/24');
@@ -171,12 +169,26 @@ if (box) {
   function size() { const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; if (w / h < 1) { cam.fov = 36; cam.position.set(0, 1.4, 4.7); cam.lookAt(0, .95, .1); } else { cam.fov = 30; cam.position.set(0, 1.35, 3.7); cam.lookAt(0, .95, 0); } cam.updateProjectionMatrix(); T.forEach((t, i) => { const o = tools[t.id]; if (o) o.home.copy(slot(i)); }); }
   /* 道具の置き場：碧の周りに輪になって浮かぶ（胸から腰の高さ・前寄り） */
   function slot(i) { const n = T.length, sp = cam && cam.aspect < 1, a = (i / n) * Math.PI * 2 + Math.PI * .5 + .25, rx = sp ? .66 : .9, rz = .42; return new THREE.Vector3(-.15 + Math.cos(a) * rx, .72 + (i % 2) * .26 + Math.sin(a) * .06, -.35 + Math.sin(a) * rz + .15); }
+  /* 道具の形（名前に合わせて自作：真鍮・木・革の質感でそろえる） */
+  function makeTool(k) {
+    const g = new THREE.Group(), brass = new THREE.MeshStandardMaterial({ color: 0xb8924e, metalness: .8, roughness: .32 }), wood = new THREE.MeshStandardMaterial({ color: 0x6b4a2e, roughness: .7 }), dark = new THREE.MeshStandardMaterial({ color: 0x2b2420, roughness: .55 }), lens = new THREE.MeshPhysicalMaterial({ color: 0x9fe6dc, roughness: .05, metalness: 0, transmission: .5, transparent: true, opacity: .6 }), leather = new THREE.MeshStandardMaterial({ color: 0x8a5a36, roughness: .8 });
+    const add = (geo, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); g.add(o); return o; };
+    if (k === 'glasses') { for (const x of [-.11, .11]) { add(new THREE.TorusGeometry(.075, .01, 10, 32), brass, x); add(new THREE.CircleGeometry(.072, 28), lens, x); } add(new THREE.TorusGeometry(.03, .007, 6, 16, Math.PI), brass, 0, .015); for (const x of [-.19, .19]) add(new THREE.CylinderGeometry(.006, .006, .2, 6), brass, x, 0, -.1, Math.PI / 2); }
+    else if (k === 'phones') { add(new THREE.TorusGeometry(.14, .014, 10, 40, Math.PI), brass); for (const x of [-.14, .14]) { add(new THREE.CylinderGeometry(.06, .06, .05, 24), leather, x, -.02, 0, 0, 0, Math.PI / 2); add(new THREE.CylinderGeometry(.045, .045, .052, 24), dark, x, -.02, 0, 0, 0, Math.PI / 2); } }
+    else if (k === 'dial') { add(new THREE.CylinderGeometry(.12, .12, .04, 40), brass, 0, 0, 0, Math.PI / 2); add(new THREE.CircleGeometry(.1, 40), new THREE.MeshStandardMaterial({ color: 0xefe6d2, roughness: .9 }), 0, 0, .021); for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; add(new THREE.BoxGeometry(.004, i % 6 ? .012 : .024, .002), dark, Math.sin(a) * .088, Math.cos(a) * .088, .023, 0, 0, -a); } add(new THREE.BoxGeometry(.006, .08, .003), dark, 0, .035, .025); add(new THREE.CylinderGeometry(.02, .02, .03, 16), brass, 0, .14, 0); }
+    else if (k === 'scoop') { const b = add(new THREE.SphereGeometry(.08, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), brass, 0, -.14, 0, Math.PI, 0, 0); b.scale.set(1, 1.5, .6); add(new THREE.CylinderGeometry(.012, .014, .26, 10), wood, 0, .06); add(new THREE.BoxGeometry(.08, .025, .025), wood, 0, .2); }
+    else if (k === 'hat') { const felt = new THREE.MeshStandardMaterial({ color: 0x3e5a58, roughness: .85 }); add(new THREE.CylinderGeometry(.17, .17, .012, 36), felt); add(new THREE.CylinderGeometry(.085, .1, .12, 28), felt, 0, .065); add(new THREE.CylinderGeometry(.101, .101, .025, 28), brass, 0, .02); }
+    else if (k === 'mic') { add(new THREE.SphereGeometry(.06, 20, 14), new THREE.MeshStandardMaterial({ color: 0x8f8a80, metalness: .7, roughness: .45, wireframe: false }), 0, .12); add(new THREE.TorusGeometry(.06, .006, 6, 28), brass, 0, .12, 0, Math.PI / 2); add(new THREE.CylinderGeometry(.022, .016, .2, 16), dark, 0, -.03); add(new THREE.CylinderGeometry(.026, .026, .02, 16), brass, 0, .065); }
+    else { const p = add(new THREE.BoxGeometry(.13, .14, .045), leather, 0, -.02); p.geometry.translate(0, 0, 0); for (let i = 0; i < 4; i++) add(new THREE.CapsuleGeometry(.016, .07 + (i === 1 || i === 2 ? .02 : 0), 4, 8), leather, -.048 + i * .032, .1 + (i === 1 || i === 2 ? .01 : 0)); add(new THREE.CapsuleGeometry(.017, .05, 4, 8), leather, -.085, .02, 0, 0, 0, .7); add(new THREE.CylinderGeometry(.07, .07, .03, 20), brass, 0, -.1, 0, 0, 0, 0).scale.set(1, 1, .4); }
+    g.traverse(o => { if (o.geometry) { const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) * (1 + (wob() - .5) * .01), p.getY(i), p.getZ(i)); o.geometry.computeVertexNormals(); } });
+    return g;
+  }
   async function load() {
     const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/libs/meshopt_decoder.module.js')]);
     const L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-    await Promise.all(T.map(async (t, i) => { try { const g = await L.loadAsync(U('../x/02/qlens/p-tools/' + t.glb + '.glb')); const m = g.scene; const bx = new THREE.Box3().setFromObject(m), sz = bx.getSize(new THREE.Vector3()), sc = (SP() ? .34 : .42) / Math.max(sz.x, sz.y, sz.z); m.scale.setScalar(sc); m.position.sub(bx.getCenter(new THREE.Vector3()).multiplyScalar(sc));
+    T.forEach((t, i) => { { const m = makeTool(t.shape); const bx = new THREE.Box3().setFromObject(m), sz = bx.getSize(new THREE.Vector3()), sc = (SP() ? .34 : .42) / Math.max(sz.x, sz.y, sz.z); m.scale.setScalar(sc); m.position.sub(bx.getCenter(new THREE.Vector3()).multiplyScalar(sc));
       const grp = new THREE.Group(); grp.add(m); const hb = new THREE.Mesh(new THREE.SphereGeometry(.22, 8, 6), new THREE.MeshBasicMaterial({ visible: false })); hb.userData.id = t.id; grp.add(hb);
-      const home = slot(i); grp.position.copy(home); S.add(grp); tools[t.id] = { g: grp, home, hitbox: hb, ph: i * 1.3, k: 0 }; } catch (e) { console.warn('道具の 3D', t.id, e?.message || e); } }));
+      const home = slot(i); grp.position.copy(home); S.add(grp); tools[t.id] = { g: grp, home, hitbox: hb, ph: i * 1.3, k: 0 }; } });
     ready = true; run();
     try {
       const [V, { AoiMotion }, buf] = await Promise.all([import('@pixiv/three-vrm'), import(U('../x/02/kit/aoi_motion.js')), fetch(U('../x/02/assets/aoi/aoi.vrm')).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))]);
@@ -207,13 +219,13 @@ if (box) {
   const qL = (() => { const w = new THREE.Vector3(-.12, .28, 1).normalize(); return new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(-1, 0, 0), w.applyQuaternion(qU.clone().invert())); })();
   const qH = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, .15));
   const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e3 = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1), sc3 = new THREE.Vector3(), pv = new THREE.Vector3();
-  const LOOK = { sight: () => flowerCs[2], carve: () => tmp2.set(-1, 1.9, -2).clone(), hear: () => bat, time: () => tmp2.set(.6, 1.6, 0).clone(), koyomi: () => koy.userData.top, oldmap: () => tmp2.set(-1, 1.2, -1.5).clone(), strata: () => tmp2.set(.95, 1.2, .25).clone(), civil: () => tmp2.set(1.2, 1.2, .3).clone(), language: () => flowerCs[5], role: () => tmp2.set(1, 1.3, 1).clone(), touch: () => stones[0], magnet: () => tmp2.set(0, 1.2, -1.3).clone() };
+  const LOOK = { sight: () => flowerCs[2], hear: () => bat, time: () => tmp2.set(.6, 1.6, 0).clone(), koyomi: () => koy.userData.top, oldmap: () => tmp2.set(-1, 1.2, -1.5).clone(), strata: () => tmp2.set(.95, 1.2, .25).clone(), civil: () => tmp2.set(1.2, 1.2, .3).clone(), language: () => flowerCs[5], role: () => tmp2.set(1, 1.3, 1).clone(), touch: () => stones[0], magnet: () => tmp2.set(0, 1.2, -1.3).clone() };
   function frame() {
     if (!vis || document.hidden) { raf = 0; return; } raf = requestAnimationFrame(frame);
     const now = clock.getElapsedTime(), dt0 = Math.min(.05, now - last); last = now; const since = now - pickT, mid = mode && mode.id;
     for (const t of T) for (const m of t.m) { const on = mid === m.id && since > 1.5 ? 1 : 0; fx[m.id] = (fx[m.id] || 0) + (on - (fx[m.id] || 0)) * Math.min(1, dt0 * 2.4); }
     tw += ((mid === 'time' && since > 1.5 ? .25 : 1) - tw) * Math.min(1, dt0 * 2); const dt = dt0 * tw; wt += dt;
-    holdW += ((cur && since > .35 ? 1 : 0) - holdW) * Math.min(1, dt0 * 3.2);
+    holdW += ((cur && cur.shape !== 'hat' && since > .35 ? 1 : 0) - holdW) * Math.min(1, dt0 * 3.2);
     /* 碧 */
     if (AV) { const d = Math.min(dt0, 1 / 30); AV.update(d, cam, { vrmUpdate: false });
       if (holdW > .001) { const H = vrm.humanoid, u = H.getNormalizedBoneNode('rightUpperArm'), l = H.getNormalizedBoneNode('rightLowerArm'), h = H.getNormalizedBoneNode('rightHand'); const w = THREE.MathUtils.smootherstep(holdW, 0, 1); u && u.quaternion.slerp(qU, w); l && l.quaternion.slerp(qL, w); h && h.quaternion.slerp(qH, w); }
@@ -221,10 +233,10 @@ if (box) {
       if (mid && since > 1.6 && since < 1.7) { const L = LOOK[mid] && LOOK[mid](); if (L) AV.lookAt(L); }
       if (mid && since > 6 && since < 6.1) AV.lookAt(null); }
     /* 道具：碧の周りを浮かぶ → 選んだものは碧の右手へ */
-    let hp = null; if (vrm && holdW > .01) { const hb = vrm.humanoid.getRawBoneNode('rightHand'); if (hb) { hb.updateWorldMatrix(true, false); hp = hb.getWorldPosition(tmp).add(tmp2.set(0, .02, .07)); } }
+    let hp = null; if (vrm && cur && cur.shape === 'hat' && since > .35) { const hb = vrm.humanoid.getRawBoneNode('head'); if (hb) { hb.updateWorldMatrix(true, false); hp = hb.getWorldPosition(tmp).add(tmp2.set(0, .2, -.01)); } } else if (vrm && holdW > .01) { const hb = vrm.humanoid.getRawBoneNode('rightHand'); if (hb) { hb.updateWorldMatrix(true, false); hp = hb.getWorldPosition(tmp).add(tmp2.set(0, .02, .07)); } }
     for (const t of T) { const o = tools[t.id]; if (!o) continue; const sel = cur === t && hp; o.k += ((sel ? 1 : 0) - o.k) * Math.min(1, dt0 * (sel ? 3 : 4)); const k = THREE.MathUtils.smootherstep(o.k, 0, 1);
       const bob = RM ? 0 : Math.sin(wt * 1.1 + o.ph) * .025; if (hp && o.k > .001) o.g.position.lerpVectors(o.home, hp, k); else o.g.position.copy(o.home); o.g.position.y += bob * (1 - k);
-      o.g.rotation.y = (RM ? .4 : wt * .26 + o.ph) * (1 - k); o.g.scale.setScalar((1 - .45 * k) * (cur || RM ? 1 : 1 + .06 * Math.max(0, Math.sin(wt * 2.2 - o.ph * 1.7)))); }
+      o.g.rotation.y = (RM ? .4 : wt * .26 + o.ph) * (1 - k); o.g.scale.setScalar((1 - (t.shape === 'hat' ? .15 : .45) * k) * (cur || RM ? 1 : 1 + .06 * Math.max(0, Math.sin(wt * 2.2 - o.ph * 1.7)))); }
     /* 生き物の目：蜂の三色（紫外・青・緑）を見える色へ＝紫外→青、青→緑、緑→赤 */
     const ks = fx.sight || 0; for (const m of env) { const c = m.userData.c, u = m.userData.uv; m.color.setRGB(c.r + (c.g * .95 - c.r) * ks, c.g + (c.b - c.g) * ks, c.b + (u - c.b) * ks); }
     for (const c of flowerCs) c.scale.setScalar(1 + .25 * ks), c.scale.y = .5;
