@@ -434,6 +434,10 @@ totalEmissiveRadiance+=diffuseColor.rgb*${kind === "cedar" ? ".4" : ".08"};`);  
       const yb = HN(x, z), fx = x + .55, fz = z;   /* 崖の面（彫る所） */
       put("stone", boxM(1.6, 1.5, .9, 1.4), 0x161512, fx + .15, yb + .95, fz, ry, 0, 0, 0, .02);   /* 岩屋の口（奥は暗い） */
       put("stone", boxM(2.1, .35, 1.1, 1.4), 0x6d685c, fx - .05, yb + 1.85, fz, ry, 0, 0, 0, -.04);   /* 口の上の庇の岩 */
+      /* 2026-12-08 本人：崖の下に小さな踏み跡と平らな足場（石段 3 段・苔）。崖錐の斜面は削らず、石を置くだけ */
+      { const sx0 = fx - 4.2, zs = fz - .4; for (let k = 0; k < 3; k++) { const px = sx0 - 2.2 + k * .75, pz = zs + Math.sin(k * 2.1) * .06, top = Math.max(HN(px - .3, pz), HN(px + .3, pz), HN(px, pz - .5), HN(px, pz + .5)) + .04; put("stone", boxM(.62, .5, 1.15, 1.3), 0x6a675d, px, top - .5, pz, ry + .05 * Math.sin(k * 5.3), 0, .25, 0, .02 * Math.sin(k * 3.7)); }
+        const top2 = Math.max(HN(sx0 - .7, zs - .7), HN(sx0 + .7, zs - .7), HN(sx0 - .7, zs + .7), HN(sx0 + .7, zs + .7), HN(sx0, zs)) + .05; put("stone", boxM(1.7, .45, 1.9, 1.2), 0x626a4c, sx0, top2 - .45, zs, ry + .04, 0, .22, 0, .015);   /* 平らな足場（苔の色） */
+        window.__IWAYA = { x: sx0, z: zs, y: top2, gx: fx, gz: fz, gy: yb + 1 }; }
       const kx = fx - .05, kz = fz + 1.9, kb = HN(kx - .4, kz);
       put("stone", boxM(.95, 1.55, .35, 1.4), 0x77726a, kx, kb + 1.05, kz, ry, 0, 0, 0, .03);   /* 磨崖の龕（浅く彫った面） */
       put("stone", new THREE.CylinderGeometry(.16, .3, .82, 9), 0x8a857a, kx - .12, kb + .98, kz, ry, 0, 0, 0, 0);   /* 像の体（浮彫り・すり減った輪郭） */
