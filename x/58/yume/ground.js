@@ -151,7 +151,8 @@ void lay_(float L, float sc, vec2 q, float w){ if (w < .004) return; vec2 u = q 
     gA_ *= 1. - .18 * pe * (1. - pc) * smoothstep(.4, .7, n1);
     float rut = pc * (1. - can) * smoothstep(.45, .5, abs(fract(fb_(q * .5) * 3.) - .5)) * .12 * nf_; gA_ *= 1. - rut; }
   /* 実の明るさ（線形の反射率）にそろえる：土 .15〜.25・林床 .1〜.18。明るすぎる写真の層を抑える */
-  { float Lm = dot(gA_, vec3(.2126,.7152,.0722)); float cap = mix(.24, .2, can) * (1. - trod_ * .25) * (1. - .3 * ub); cap = mix(cap, .27, snd_); if (Lm > cap) gA_ *= cap / Lm; gA_ = mix(gA_, gA_ * vec3(1.05, .98, .84), snd_ * .8); }   /* 12-08 浜の砂は乾くと明るい（反射率 約 .3〜.4）・やや黄みの灰 */
+  { float Lm = dot(gA_, vec3(.2126,.7152,.0722)); float cap = mix(.24, .2, can) * (1. - trod_ * .25) * (1. - .3 * ub); cap = mix(cap, .27, snd_); if (Lm > cap) gA_ *= cap / Lm; gA_ = mix(gA_, gA_ * vec3(1.05, .98, .84), snd_ * .8); }
+  { float sw_ = smoothstep(uSea + 1.8 + (n1 - .5) * .6, uSea - .2, vGW.y); gA_ = mix(gA_, gA_ * vec3(.5, .55, .56), sw_ * .9); gA_ = mix(gA_, vec3(.05, .11, .11), smoothstep(uSea + .1, uSea - 1.5, vGW.y) * .9); }   /* 12-08 水ぎわ：乾いた砂→濡れた砂→浅瀬の色へなじませ、縁の線を消す */   /* 12-08 浜の砂は乾くと明るい（反射率 約 .3〜.4）・やや黄みの灰 */
   /* 2026-11-30 町の通り＝舗装（実物の写真と見比べ：古いアスファルトの反射率 約 .10〜.12・縁石のコンクリート 約 .3・
      側溝の蓋は濡れて暗い・白線は擦れて .45 ほど・マンホールの鉄蓋 約 .07）。二本の通り（z=6・x=-5）の幅 約 5.4 m（r24 で広げた） */
   if (${Q.Z2 ? "false && " : ""}vUtsu < .5 && length(q - vec2(-6., 6.)) < 19.5) {   /* 12-07 3 巡目：z2 では旧い町の舗装の円を描かない（歩く画面の地面に薄茶色の楕円が出ていた） */
