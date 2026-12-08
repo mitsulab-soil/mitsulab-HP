@@ -21,7 +21,7 @@ body.qs #qsGo{display:none}
 #qsStage.show{display:block}#qsStage.on{opacity:1}
 #qsStage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#061418;opacity:0;transition:opacity .7s ease .1s}
 #qsStage.ready iframe{opacity:1}
-#qsName{position:absolute;left:0;right:0;top:46%;text-align:center;color:#f4efe2;font:500 20px/1.6 "Shippori Mincho",serif;letter-spacing:.3em;text-shadow:0 0 14px rgba(0,10,14,.9);transition:opacity .6s;pointer-events:none}
+#qsName{position:absolute;left:0;right:0;top:36%;text-align:center;color:#f4efe2;font:500 20px/1.6 "Shippori Mincho",serif;letter-spacing:.3em;text-shadow:0 0 14px rgba(0,10,14,.9);transition:opacity .6s;pointer-events:none}
 #qsName small{display:block;margin-top:10px;font-size:13.5px;letter-spacing:.18em;opacity:.8}
 #qsStage.ready #qsName{opacity:0}
 #qsBack{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 6px);z-index:3;min-height:44px;min-width:44px;padding:0 16px;border:1px solid rgba(240,228,200,.7);border-radius:22px;background:rgba(4,22,26,.55);color:#f7f1e2;font:600 13.5px "Shippori Mincho",serif;letter-spacing:.1em;cursor:pointer;-webkit-text-stroke:2.5px rgba(0,10,14,.8);paint-order:stroke fill;text-shadow:0 1px 3px #000}
