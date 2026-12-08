@@ -187,6 +187,18 @@ totalEmissiveRadiance+=diffuseColor.rgb*${kind === "cedar" ? ".4" : ".08"};`);  
     put("plaster", tri(d, rise, 2.5), 0xe4ddcc, x, y, z, ry, w / 2 - .05, 0, 0, 0, Math.PI / 2); put("plaster", tri(d, rise, 2.5), 0xe4ddcc, x, y, z, ry, -w / 2 + .05, 0, 0, 0, Math.PI / 2);
     return rise;
   };
+  /* 12-08 本人：屋根の形のばらつき＝寄棟（よせむね）。四方へ流れる瓦の面、棟は間口にそう */
+  const hip = (x, y, z, ry, w, d, th, ov, c, ridge = 0x3a3d40) => {
+    const A = w / 2 + ov * .8, B = d / 2 + ov, rise = (d / 2) * Math.tan(th), r = Math.max(.2, A - B), y0 = -Math.tan(th) * ov;
+    const P = [[-A, y0, B], [A, y0, B], [r, rise, 0], [-r, rise, 0], [A, y0, -B], [-A, y0, -B]];
+    const F = [[0, 1, 2], [0, 2, 3], [4, 5, 3], [4, 3, 2], [1, 4, 2], [5, 0, 3]], pos = [], uv = [];
+    for (const f of F) for (const i of f) { const p = P[i]; pos.push(p[0], p[1], p[2]); uv.push(p[0] / 2.2, (p[2] + p[1]) / 2.2); }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals();
+    const tc = new THREE.Color(c).multiplyScalar(.92 + RND() * .14); put("tile", g, tc.getHex(), x, y, z, ry, 0, .02, 0);
+    put("tile", boxM(r * 2 + .3, .24, .32, 2), ridge, x, y, z, ry, 0, rise + .08, 0);
+    put("cedar", boxM(w + .1, .22, d + .1, 1.6), 0x3b2f26, x, y, z, ry, 0, -.11, 0);
+    return rise;
+  };
   const cols = [];
   const ground = (l) => { const ys = [HN(l.x - l.w / 2, l.z - l.d / 2), HN(l.x + l.w / 2, l.z - l.d / 2), HN(l.x - l.w / 2, l.z + l.d / 2), HN(l.x + l.w / 2, l.z + l.d / 2), HN(l.x, l.z)], mn = Math.min(...ys); return (Q.Z2 ? mn + (ys.reduce((a, b) => a + b) / 5 - mn) * .6 : mn) - .05; };   /* 12-07 3 巡目 z2：斜面の家は低い角に合わせず少し埋める（基礎の石が通りから高く見えていた） */
   const footprint = (x, z, ry, w, d) => { const long = Math.max(w, d), short = Math.min(w, d), r = short / 2 + .15, n = Math.max(1, Math.ceil(long / short)), ax = w >= d ? [Math.cos(ry), -Math.sin(ry)] : [Math.sin(ry), Math.cos(ry)];
@@ -195,7 +207,7 @@ totalEmissiveRadiance+=diffuseColor.rgb*${kind === "cedar" ? ".4" : ".08"};`);  
   const TILE = [0x8c9096, 0x6f747a, 0x9a9590, 0x5f6266, 0x7a6252, 0x58524c, 0x8a7a68];
   let nh = 0; const DET = [];
   for (const l of P.lots) {
-    const { x, z } = l, ry = l.ry + (RND() - .5) * .07, w = l.w * (Q.Z2 ? .94 + RND() * .12 : .9 + RND() * .24), d = l.d * (Q.Z2 ? .94 + RND() * .12 : .92 + RND() * .2), y = ground(l);   /* 12-07 HP 85 点の指摘：箱を並べたように見えた＝間口・奥行・向きを家ごとに少しずつ不ぞろいに */ CY0 = y; CTOP = -1e3; const wc = (WALL[l.kind] || WALL.machiya)[Math.floor(RND() * 5) % (WALL[l.kind] || WALL.machiya).length], tc = TILE[Math.floor(RND() * TILE.length)], PV = (RND() - .5) * .08, HV = (RND() - .5) * .8; HLX = (RND() - .5) * .008; HLZ = (RND() - .5) * .008;
+    const { x, z } = l, ry = l.ry + (RND() - .5) * .07, w = l.w * (Q.Z2 ? .94 + RND() * .12 : .9 + RND() * .24), d = l.d * (Q.Z2 ? .94 + RND() * .12 : .92 + RND() * .2), y = ground(l);   /* 12-07 HP 85 点の指摘：箱を並べたように見えた＝間口・奥行・向きを家ごとに少しずつ不ぞろいに */ CY0 = y; CTOP = -1e3; const wc = (WALL[l.kind] || WALL.machiya)[Math.floor(RND() * 5) % (WALL[l.kind] || WALL.machiya).length], tc = TILE[Math.floor(RND() * TILE.length)], PV = (RND() - .5) * .14, HV = (RND() - .5) * .8; HLX = (RND() - .5) * .008; HLZ = (RND() - .5) * .008;
     put("stone", boxM(w + .2, 1.3, d + .2, 2), 0x9c978e, x, y - 1, z, ry, 0, .65 - .0, 0);   // 基礎（地面の下まで）
     if (l.kind === "kaya") {   /* 12-06 本人「古民家のように」：茅葺きの寄棟・土壁・平屋（色と傷みに差） */
       const H = 2.7 + RND() * .3, wall = [0xb59c78, 0xa98f6c, 0xc2ab88][Math.floor(RND() * 3)]; CTOP = y + .3 + H + 3.6;
@@ -210,7 +222,7 @@ totalEmissiveRadiance+=diffuseColor.rgb*${kind === "cedar" ? ".4" : ".08"};`);  
       put("cedar", boxM(w * .45, .45, .9, 1.6), 0x4f4436, x, y + .3 + H - .35, z, ry, 0, rise - .05, 0);   // 棟（押さえ）
       put("plaster", boxM(w + 1.95, .62, d + 1.95, 1.2), 0x8e7548, x, y + .3 + H - .62, z, ry, 0, 0, 0);   // 軒の茅の厚み（切り口は暗い藁色）
     } else if (l.kind === "machiya" || l.kind === "kura" || l.kind === "itakabe" || l.kind === "tsuchi") {
-      const kura = l.kind === "kura", h1 = kura ? 3.4 : 3, h2 = l.st === 2 ? (kura ? 2.6 : 2.3) : 0, H = h1 + h2, wcol = kura ? 0x2e2b29 : l.kind === "itakabe" ? [0x5a4636, 0x6a5240, 0x4e3e30][Math.floor(RND() * 3)] : l.kind === "tsuchi" ? [0xb59c78, 0xa88e6a][Math.floor(RND() * 2)] : wc; CTOP = y + .3 + H;
+      const kura = l.kind === "kura", h1 = kura ? 3.4 : 2.7 + RND() * .7, h2 = l.st === 2 ? (kura ? 2.6 : 2.3) : 0, H = h1 + h2, wcol = kura ? 0x2e2b29 : l.kind === "itakabe" ? [0x5a4636, 0x6a5240, 0x4e3e30][Math.floor(RND() * 3)] : l.kind === "tsuchi" ? [0xb59c78, 0xa88e6a][Math.floor(RND() * 2)] : wc; CTOP = y + .3 + H;
       put(l.kind === "itakabe" ? "cedar" : "plaster", boxM(w, H, d, l.kind === "itakabe" ? 1.6 : 2.4), wcol, x, y + .3, z, ry, 0, H / 2, 0);
       if (!kura) {
         put("cedar", boxM(w + .04, h1 - .2, .1, 1.6), 0x8a7060, x, y + .3, z, ry, 0, (h1 - .2) / 2, d / 2);            // 一階の表は杉板
@@ -235,7 +247,9 @@ totalEmissiveRadiance+=diffuseColor.rgb*${kind === "cedar" ? ".4" : ".08"};`);  
         put("cedar", boxM(w + .1, .06, .16, 1.6), 0x3b2f26, x, y + .3, z, ry, 0, .62, d / 2 + .1); }   // 格子の下の敷居（影の線）
       if (h2) { put("tile", boxM(w + .2, .12, 1.1, 2.2), tc, x, y + .3, z, ry, 0, h1 + .15, d / 2 + .45, .38);   // 一階の庇
         put("plaster", boxM(w * .55, .7, .1, 1.2), 0xb9b1a1, x, y + .3, z, ry, 0, h1 + h2 * .5, d / 2 + .02); { const nn = Math.max(4, Math.round(w * .55 / .22)); for (let k = 0; k < nn; k++) put("cedar", boxM(.06, .5, .04, 1), 0x2e261f, x, y + .3, z, ry, -w * .275 + (k + .5) * w * .55 / nn, h1 + h2 * .5, d / 2 + .08); } }   /* 12-08 虫籠窓＝漆喰に縦の細い穴（板一枚に見えた） */     // 二階の窓（虫籠窓の板）
-      gable(x, y + .3 + H, z, ry, w, d, (kura ? .42 : .42) + PV /* 12-07 蔵も 5 寸以内（tan(.46)=.496） */, (kura ? .5 : .85) + PV, .55, kura ? 0x55585c : tc);
+      { const rf = kura ? 0 : RND(); if (rf < .58) gable(x, y + .3 + H, z, ry, w, d, (kura ? .42 : .42) + PV /* 12-07 蔵も 5 寸以内（tan(.46)=.496） */, (kura ? .5 : .85) + PV, .55, kura ? 0x55585c : tc);
+        else if (rf < .84) hip(x, y + .3 + H, z, ry, w, d, .44 + PV, .85, tc);   /* 寄棟 */
+        else { const rs = hip(x, y + .3 + H, z, ry, w, d, .4 + PV, .85, tc); gable(x, y + .3 + H + rs * .45, z, ry, w * .55, d * .5, .5, .25, .2, tc); } }   /* 入母屋：寄棟の上に小さな切妻 */
     } else if (l.kind === "house") {
       const H = 5.6 + HV; CTOP = y + .3 + H; put("plaster", boxM(w, H, d, 2.2), wc, x, y + .3, z, ry, 0, H / 2, 0);
       for (const fl of [1.6, 4.3]) for (const s of [-1, 1]) put("glass", boxM(1.5, 1.2, .08, 1), 0xffffff, x, y + .3, z, ry, s * w * .25, fl, d / 2 + .02);
