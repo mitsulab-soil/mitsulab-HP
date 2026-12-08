@@ -8,7 +8,7 @@
     { ja: 'ききみみヘッドホン', m: [['聴こえない音', '/x/48/'], ['森の音', '/x/02/', { lens: 'hear' }]] },
     { ja: 'ときのダイヤル', m: [['時間感覚', '/x/02/', { lens: 'time' }], ['暦', '/x/63/', { t: 'koyomi' }]] },
     { ja: 'じかんスコップ', m: [['地層', '/x/68/'], ['昔の地図', '/x/63/', { t: 'oldmap' }], ['工学の目', '/x/63/', { t: 'civil' }]] },
-    { ja: 'なりきりぼうし', m: [['ことば', '/x/62/'], ['立場の目', '/x/63/', { t: 'role' }]] },
+    { ja: 'なりきりぼうし', m: [['ことば', '/x/02/', { lens: 'language' }], ['立場の目', '/x/63/', { t: 'role' }]] },
     { ja: 'さわれるグローブ', m: [['手ざわり', '/x/10/'], ['地磁気', '/x/44/']] }
   ];
   function href(m) { var q = m[2] ? '?' + new URLSearchParams(m[2]).toString() : ''; return m[1] + q; }
@@ -20,13 +20,13 @@
   if (!tool) return;
   window.qTool = { tool: tool.ja, mode: mode[0] };
   var css = document.createElement('style');
-  css.textContent = '#qtb{position:fixed;z-index:2147483000;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 8px);display:flex;flex-direction:column;align-items:center;pointer-events:none;font-family:"Shippori Mincho","Hiragino Mincho ProN",serif;color:#eafffb;text-shadow:0 0 2px #000,0 1px 4px #000,0 0 14px rgba(0,0,0,.9)}' +
+  css.textContent = '#qtb{position:fixed!important;z-index:2147483000;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 8px);display:flex;flex-direction:column;align-items:center;pointer-events:none;font-family:"Shippori Mincho","Hiragino Mincho ProN",serif;color:#eafffb;text-shadow:0 0 2px #000,0 1px 4px #000,0 0 14px rgba(0,0,0,.9)}' +
     '#qtb .n{font-size:17px;font-weight:600;letter-spacing:.12em;line-height:1.2;padding:2px 12px;position:relative}' +
     '#qtb .n::before,#qtb .n::after{content:"";position:absolute;width:7px;height:7px;border:1px solid rgba(159,230,220,.85)}#qtb .n::before{left:0;top:0;border-right:0;border-bottom:0}#qtb .n::after{right:0;bottom:0;border-left:0;border-top:0}' +
     '#qtb nav{display:flex;gap:2px;margin-top:2px;pointer-events:auto}' +
     '#qtb a{min-height:44px;min-width:44px;display:flex;align-items:center;padding:0 10px;color:rgba(234,255,251,.8);text-decoration:none;font-size:14px;letter-spacing:.08em;border-bottom:1px solid transparent}' +
     '#qtb a[aria-current=page]{color:#fff;border-bottom-color:rgba(159,230,220,.9)}#qtb a:focus-visible{outline:1px solid rgba(159,230,220,.9)}' +
-    'body.qtool header h1,body.qtool .brand,body.qtool #tool,body.qtool #tools{display:none!important}' +
+    'body.qtool header h1,body.qtool .top h1,body.qtool header b,body.qtool .brand,body.qtool #tool,body.qtool #tools{display:none!important}' +
     '@media(max-width:767px){#qtb .n{font-size:15px}#qtb a{font-size:13px;padding:0 8px}}';
   document.head.appendChild(css);
   function put() {
