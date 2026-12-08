@@ -372,8 +372,9 @@ totalEmissiveRadiance+=diffuseColor.rgb*${kind === "cedar" ? ".4" : ".08"};`);  
       put("stone", boxM(.9, .35, .7, 1), 0x7e7a72, x, y + .1, z, p.ry, 0, 0, 0, 0); put("cedar", boxM(.66, .72, .5, 1), 0x4b3a2b, x, y + .64, z, p.ry, 0, 0, 0, 0);
       gable(x, y + 1.0, z, p.ry, .95, .78, .22, .12, .06, 0x3f4245);
       const [jx, jz] = side(p, -.6 - 1.8); const jy = HN(jx, jz); put("stone", new THREE.CylinderGeometry(.13, .17, .5, 10), 0x9a958b, jx, jy + .25, jz, 0, 0, 0, 0, .03); put("stone", new THREE.SphereGeometry(.1, 10, 8), 0x9a958b, jx, jy + .58, jz, 0, 0, 0, 0); put("plaster", new THREE.CylinderGeometry(.15, .16, .1, 10), 0x9b3a30, jx, jy + .42, jz, 0, 0, 0, 0); }   /* 赤い前掛け */
+    CY0 = -1e3; CTOP = -1e3;   /* 12-08 家の足もとの泥はね・苔を、通りの石には載せない（黒く沈んだ） */
     for (let k = 0; k < 9; k++) { const p = at(.45 + k * .012), [x, z] = side(p, 2.2), y = HN(x, z);   /* 明治の石積み擁壁（不ぞろいの間知石） */
-      for (let r = 0; r < 3; r++) put("stone", boxM(.55 + (k * 7 + r * 3) % 5 * .05, .3, .4, 1), 0x7a766d - r * 0x020202, x, y - .3 + r * .31, z, p.ry + (r % 2 ? .04 : -.03), 0, 0, 0, .02); }
+      for (let r = 0; r < 3; r++) put("plaster", boxM(.55 + (k * 7 + r * 3) % 5 * .05, .3, .4, 1), [0x5f5c55, 0x58554f, 0x625e56][r], x, y - .3 + r * .31, z, p.ry + (r % 2 ? .04 : -.03), 0, 0, 0, .02); }
     const KF = (() => { for (const f of [.62, .55, .7, .48, .78, .4, .86, .3]) for (const sd of [4.6]) { const p = at(f), [x, z] = side(p, sd), ys = [[-2, -2.5], [2, -2.5], [-2, 2.5], [2, 2.5]].map(([a, b]) => HN(x + a, z + b)); if (Math.max(...ys) - Math.min(...ys) < .7 && !P.lots.some(l => Math.hypot(l.x - x, l.z - z) < 3.4 + Math.max(l.w, l.d) * .55)) return [f, sd]; } return null; })();   /* 12-07 3 巡目：町の家と重ならない所に（前は家に重なり、基礎が通りに高く出ていた） */
     if (KF) { const p = at(KF[0]), [x, z] = side(p, KF[1]), ys = [[-2, -2.5], [2, -2.5], [-2, 2.5], [2, 2.5]].map(([a, b]) => HN(x + a, z + b)), y = Math.max(...ys);   /* 煉瓦の倉（間口 4 m・奥行 5 m）と、昭和に足した看板建築の正面 */
       put("stone", boxM(4, Math.max(.4, y - Math.min(...ys) + .3), 5, 2), 0x6f6a62, x, y - .1 - Math.max(.4, y - Math.min(...ys) + .3) / 2 + .15, z, p.ry, 0, 0, 0, 0);
@@ -445,7 +446,8 @@ totalEmissiveRadiance+=diffuseColor.rgb*${kind === "cedar" ? ".4" : ".08"};`);  
       put("stone", new THREE.TorusGeometry(.26, .025, 5, 14), 0x6f6a60, kx - .17, kb + 1.5, kz, ry + Math.PI / 2, 0, 0, 0, 0);   /* 光背の名残 */
       for (let m = 0; m < 9; m++) { const g = new THREE.IcosahedronGeometry(1, 1); g.scale(.35 + (m % 3) * .15, .1, .3 + (m % 2) * .15); put("plaster", g, [0x3f5a2c, 0x4c6833, 0x35502a][m % 3], fx - .3 + (m % 3) * .2, yb + .3 + (m * .37 % 1.7), fz - .9 + m * .38, m, 0, 0, 0, 1.3); }   /* 苔（面に貼りつく） */
       put("stone", boxM(.5, .3, .35, 1.2), 0x6a665e, kx - .45, kb + .1, kz, ry, 0, 0, 0, .05); }   /* 小さな花立ての石 */
-    for (let k = 0; k < 5; k++) { const p = at(.2 + k * .13), [x, z] = side(p, (k % 2 ? .4 : -.3)), y = HN(x, z); put("stone", boxM(1.1 + k % 3 * .4, .025, .8 + k % 2 * .3, 1), k % 2 ? 0x4b4b48 : 0x5d5a55, x, y + .32, z, p.ry + .1 * (k - 2), 0, 0, 0, .01); }   /* 舗装の継ぎはぎ */
+    CY0 = -1e3; CTOP = -1e3;   /* 12-08 家の足もとの泥はね・苔を、通りの石には載せない（黒く沈んだ） */
+    for (let k = 0; k < 5; k++) { const p = at(.2 + k * .13), [x, z] = side(p, (k % 2 ? .4 : -.3)), y = HN(x, z); }   /* 12-08 本人：黒い平らな板に見えた＝舗装の継ぎの板は置かない（通りは地面の石畳のまま） */   /* 舗装の継ぎはぎ */
   }
   /* 12-01 r26 P2：町の広場の真ん中の石の筒を、井戸と分かる形に＝木の柱二本・梁・滑車・釣瓶・小さな切妻の屋根・つるべ縄・木の蓋の半分 */
   { const [x, z] = Q.Z2 ? Q.Z2.P.town : [-6, 6], y = HN(x, z) + .65;
