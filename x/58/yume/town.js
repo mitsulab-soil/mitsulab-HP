@@ -217,7 +217,7 @@ float vn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
         const PC = 0x4e3d30;
         for (const s of [-1, 1]) { const n = Math.max(2, Math.round(d / 1.8)); for (let k = 0; k <= n; k++) put("cedar", boxM(.08, H, .16, 1.6), PC, x, y + .3, z, ry, s * (w / 2 + .03), H / 2, -d / 2 + k * d / n);
           for (const hh of h2 ? [h1, H - .05] : [H - .05]) put("cedar", boxM(.07, .18, d + .1, 1.6), PC, x, y + .3, z, ry, s * (w / 2 + .03), hh, 0);
-          put("cedar", boxM(.07, 1, 1.4, 1.6), 0x3d3027, x, y + .3, z, ry, s * (w / 2 + .03), 1.7, -d * .18); for (let k = 0; k < 6; k++) put("cedar", boxM(.06, .96, .05, 1), 0x6a5444, x, y + .3, z, ry, s * (w / 2 + .07), 1.7, -d * .18 - .6 + k * .24); }
+          put("plaster", boxM(.05, .96, 1.36, 1), 0xd8d0bc, x, y + .3, z, ry, s * (w / 2 + .02), 1.7, -d * .18);   /* 12-08 本人：窓が板に見えた＝奥に障子の白、手前に格子と枠 */ for (const t of [-1, 1]) { put("cedar", boxM(.09, 1.08, .07, 1.6), 0x4a3a2d, x, y + .3, z, ry, s * (w / 2 + .07), 1.7, -d * .18 + t * .72); put("cedar", boxM(.09, .07, 1.5, 1.6), 0x4a3a2d, x, y + .3, z, ry, s * (w / 2 + .07), 1.7 + t * .52, -d * .18); } for (let k = 0; k < 6; k++) put("cedar", boxM(.06, .96, .04, 1), 0x5e4a3b, x, y + .3, z, ry, s * (w / 2 + .08), 1.7, -d * .18 - .6 + k * .24); }
         { const n = Math.max(2, Math.round(w / 1.8)); for (let k = 0; k <= n; k++) put("cedar", boxM(.16, H, .08, 1.6), PC, x, y + .3, z, ry, -w / 2 + k * w / n, H / 2, -d / 2 - .03);
           for (const hh of h2 ? [h1, H - .05] : [H - .05]) put("cedar", boxM(w + .1, .18, .07, 1.6), PC, x, y + .3, z, ry, 0, hh, -d / 2 - .03);
           put("cedar", boxM(1.6, 1, .07, 1.6), 0x3d3027, x, y + .3, z, ry, w * .2, 1.7, -d / 2 - .04); for (let k = 0; k < 7; k++) put("cedar", boxM(.05, .96, .06, 1), 0x6a5444, x, y + .3, z, ry, w * .2 - .72 + k * .24, 1.7, -d / 2 - .08);
@@ -230,7 +230,7 @@ float vn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
       if (!kura) { put("tile", boxM(2.1, .05, .45, 1.4), 0x4f5256, x, y + .3, z, ry, w * .2, 2.4, -d / 2 - .22, -.16);   // 背の窓の霧除け
         put("cedar", boxM(w + .1, .06, .16, 1.6), 0x3b2f26, x, y + .3, z, ry, 0, .62, d / 2 + .1); }   // 格子の下の敷居（影の線）
       if (h2) { put("tile", boxM(w + .2, .12, 1.1, 2.2), tc, x, y + .3, z, ry, 0, h1 + .15, d / 2 + .45, .38);   // 一階の庇
-        put("cedar", boxM(w * .55, .7, .1, 1.2), 0x4b3b2e, x, y + .3, z, ry, 0, h1 + h2 * .5, d / 2 + .02); }     // 二階の窓（虫籠窓の板）
+        put("plaster", boxM(w * .55, .7, .1, 1.2), 0xb9b1a1, x, y + .3, z, ry, 0, h1 + h2 * .5, d / 2 + .02); { const nn = Math.max(4, Math.round(w * .55 / .22)); for (let k = 0; k < nn; k++) put("cedar", boxM(.06, .5, .04, 1), 0x2e261f, x, y + .3, z, ry, -w * .275 + (k + .5) * w * .55 / nn, h1 + h2 * .5, d / 2 + .08); } }   /* 12-08 虫籠窓＝漆喰に縦の細い穴（板一枚に見えた） */     // 二階の窓（虫籠窓の板）
       gable(x, y + .3 + H, z, ry, w, d, (kura ? .42 : .42) + PV /* 12-07 蔵も 5 寸以内（tan(.46)=.496） */, (kura ? .5 : .85) + PV, .55, kura ? 0x55585c : tc);
     } else if (l.kind === "house") {
       const H = 5.6 + HV; CTOP = y + .3 + H; put("plaster", boxM(w, H, d, 2.2), wc, x, y + .3, z, ry, 0, H / 2, 0);

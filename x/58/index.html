@@ -219,7 +219,7 @@ function H00(x,z,rt){const wE=Math.max(0,Math.min(1,(-40-x)/18));let h=1.6+fbm(x
 H=H0;const S=new THREE.Scene();S.background=new THREE.Color(0x5d7b80).setRGB(.62,.72,.80,THREE.LinearSRGBColorSpace);S.fog=new THREE.Fog(0x9fb3b5,230,520);/* r38：初めの霧を白にしない（真っ白な島に見えた） */S.fog.color.setRGB(.70,.76,.80,THREE.LinearSRGBColorSpace);
 const narrow=()=>innerWidth/innerHeight<.8;
 const R=new THREE.WebGLRenderer({canvas:$("c"),alpha:FLOAT,premultipliedAlpha:true,antialias:true,powerPreference:"high-performance"});
-const MOB=innerWidth<768||matchMedia("(pointer:coarse)").matches;R.setPixelRatio(Math.min(MOB?1.25:2,devicePixelRatio||1));R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.9;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;
+const MOB=innerWidth<768||matchMedia("(pointer:coarse)").matches;R.setPixelRatio(Math.min(MOB?1.25:2,devicePixelRatio||1));R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.04/* 12-08 本人：町の場面が暗い（いつもの昼に） */;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;
 const cam=new THREE.PerspectiveCamera(30,1,1,900);
 /* 2026-11-30 読み込み直後の止まりをなくす：環境の光の枠を最初から置き（あとで HDRI を入れても材質を組み直さない）、あとから足すもの・入れかえる材質は裏で並列に組み立て、絵は少しずつ GPU へ送ってから見せる */
 {const pm=new THREE.PMREMGenerator(R);S.environment=pm.fromScene(new THREE.Scene()).texture;pm.dispose()}
@@ -249,7 +249,7 @@ window.__warm={swap:warmSwap,obj:warmObj,q:WQ};
 {const _il=THREE.ImageLoader.prototype.load;THREE.ImageLoader.prototype.load=function(url,onLoad,onProgress,onError){return _il.call(this,url,onLoad?img=>{if(img&&img.decode)img.decode().then(()=>onLoad(img),()=>onLoad(img));else onLoad(img)}:onLoad,onProgress,onError)}}
 /* 小さなものが何万も影を落としても、影の地図（1 画素＝約 10 cm）では見えない。草・野草・小石・落ち葉は影を落とさない（受けるだけ） */
 {let k=0;const sw=()=>{S.traverse(o=>{if(o.isInstancedMesh&&o.castShadow&&o.count>1500){const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();if(g.boundingSphere.radius<.45)o.castShadow=false}});if(++k<12)setTimeout(sw,1500)};setTimeout(sw,1500)}if(!/[?&]dbg=1/.test(location.search))R.debug.checkShaderErrors=false;
-S.add(new THREE.HemisphereLight(0xdfe9e6,0x1f3a3c,1.05));
+S.add(new THREE.HemisphereLight(0xe4ece8,0x5c5546,1.2));/* 12-08 本人：町の場面が暗い＝照り返しを土の色に（いつもの昼の明るさ・強調しない） */
 const sun=new THREE.DirectionalLight(0xffe7c4,2.4);if("intensity" in sun.shadow)sun.shadow.intensity=.72;/* 12-02 影の中が黒くつぶれない（森の林床・岩かげ） */sun.position.set(-60,90,50);sun.castShadow=true;sun.shadow.mapSize.set(MOB?1024:1536,MOB?1024:1536);Object.assign(sun.shadow.camera,{left:-80,right:80,top:70,bottom:-70,near:10,far:260});sun.shadow.bias=-.0006;sun.shadow.normalBias=.4;sun.shadow.radius=MOB?3:5;sun.shadow.blurSamples=MOB?8:16;S.add(sun);
 const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.82},o));
 const MAT={wood:M(0x5b3e2b),dark:M(0x2a2c31,{roughness:.7}),tile:M(0x3e444c,{metalness:.35,roughness:.5}),plaster:M(0xe7e0cf),stone:M(0xb8b1a1),stoneD:M(0x6d6a63),brass:M(0xb48f55,{metalness:.85,roughness:.32}),silver:M(0x8d949b,{metalness:.85,roughness:.3}),red:M(0xb3402c,{roughness:.6}),trunk:M(0x4a3626),sand:M(0xcbbd98),white:M(0xeeeeea),glow:new THREE.MeshBasicMaterial({color:0xffcf86}),cyan:new THREE.MeshBasicMaterial({color:0x9ff0f6})};
