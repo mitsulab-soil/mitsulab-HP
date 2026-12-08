@@ -6,22 +6,30 @@
    models に無い道具は、画面の中で組む簡単な形（仮）で出す。 */
 (function (g) {
   'use strict';
+  /* 2026-12-08 本人：道具は 6 つ（似たものを一つにまとめ、中で切りかえる）。色と方位・季語は非公開 */
   var GROUPS = [
-    { title: '感覚をひらく', items: [
-      { id: 'sight', lens: 'forest-hachi', ja: '生き物の目', d: '生き物の目の色の幅で森を見る。選ぶとミツバチの見え方に。歩いて花や葉の違いを探す。根拠：蜂の目は紫外・青・緑の三色型（模式）。' },
-      { id: 'hear', lens: 'hear-bat', ja: '聴こえない音', d: '聴こえない音を聴こえる形にする。コウモリの声が時間 10 倍・高さ 1/10 で鳴る。耳をすませて間と向きを聴く。根拠：超音波で周りを知る。' },
-      { id: 'touch', lens: 'touch-forest', ja: '手ざわり', d: '森の物の手ざわりを指で受けとる。樹皮・苔・石・土・葉を押すと面に寄り、なぞると振動と音が返る。根拠：森の材質の写真の凹凸（模式）。' },
-      { id: 'magnet', lens: 'magnet-field', ja: '地磁気', d: '感じない地磁気を景色に重ねる。見ている向きに磁北と線が出る。体ごと向きを変えて確かめる。根拠：国土地理院の磁気図（西へ約 7.5°）。' },
-      { id: 'time', lens: 'time-forest', ja: '時間感覚', d: '生き物ごとの 1 秒の刻み方で森を見る。ハエの目では葉や虫の動きがゆっくりに、オサガメの目では速く流れる。根拠：ちらつきが一続きに見えはじめる速さ（CFF）の論文（模式）。' } ] },   // museum は世界の地図（x/58）の場所へ（2026-11-27 本人）
-    /* 2026-12-02 本人「意味付けの道具も分類して」：M を分類ごとに一つずつ帯に並べる（押せばすぐその切り分け方に。二段の選択にしない）。物語・アートに当たる道具はまだ無いので空けておく */
-    { title: '意味付け', items: [
-      { id: 'carve', c: '言語', lens: 'm-frame', sub: 'carve', ja: '色と方位', a: '色の境目が、言葉の区切り方で引き直されました。方位の区切りも選べます。', d: '色の名と方位の区切り方を言語・文化ごとに切りかえる。同じ景色が、別の色の境目や東西南北で切り分けられる。根拠：色名の研究。' },
-      { id: 'language', c: '言語', lens: 'language', ja: 'ことば', a: '同じ名前で呼ぶものが、同じ色の輪郭でまとまりました。', d: '言語ごとの名前の切り分け方で景色を見直す。青と緑、蝶と蛾。同じ名前の物が同じ色の輪郭でまとまる。根拠：辞書（大辞泉・Larousse）と論文（PNAS 2007）。' },
+    { title: 'いきものメガネ', items: [
+      { id: 'sight', lens: 'forest-hachi', ja: '生き物の目', d: '生き物の目の色の幅で森を見る。選ぶとミツバチの見え方に。歩いて花や葉の違いを探す。根拠：蜂の目は紫外・青・緑の三色型（模式）。' }
+    ] },
+    { title: 'ききみみヘッドホン', items: [
+      { id: 'hear', lens: 'hear-bat', ja: '森の音', d: '聴こえない音を聴こえる形にする。コウモリの声が時間 10 倍・高さ 1/10 で鳴る。耳をすませて間と向きを聴く。根拠：超音波で周りを知る。' }
+    ] },
+    { title: 'ときのダイヤル', items: [
+      { id: 'time', lens: 'time-forest', ja: '時間感覚', d: '生き物ごとの 1 秒の刻み方で森を見る。ハエの目では葉や虫の動きがゆっくりに、オサガメの目では速く流れる。根拠：ちらつきが一続きに見えはじめる速さ（CFF）の論文（模式）。' },
+      { id: 'koyomi', c: '歴史', lens: 'm-frame', sub: 'koyomi', ja: '暦', a: '今日が、二十四節気と七十二候の一日として見えています。', d: '太陽の位置から、いまの二十四節気・七十二候と太陽の高さを景色に重ねる。根拠：国立天文台の暦。' }
+    ] },
+    { title: 'じかんスコップ', items: [
       { id: 'oldmap', c: '歴史', lens: 'm-frame', sub: 'oldmap', ja: '昔の地図', a: 'この森では模式の地図で読みます（実際の町では昔の空中写真）。', d: '景色を上から見た地図で読みなおす。森では模式の地図。実際の町の道具では、昔の空中写真と土地の高さに切りかえる（国土地理院）。' },
-      { id: 'koyomi', c: '歴史', lens: 'm-frame', sub: 'koyomi', ja: '暦', a: '今日が、二十四節気と七十二候の一日として見えています。', d: '太陽の位置から、いまの二十四節気・七十二候と太陽の高さを景色に重ねる。根拠：国立天文台の暦。' },
-      { id: 'kigo', c: '文化', lens: 'm-frame', sub: 'kigo', ja: '季語', a: '季節の言葉を枠にしました。目を向ける先が変わります。', d: '季語を枠にして景色を切りとる。いまの季節の言葉を選ぶと、何に目を向けるかが変わる。根拠：歳時記。' },
-      { id: 'civil', c: 'エンジニアリング', lens: 'm-frame', sub: 'civil', ja: '工学の目', a: '線・傾き・水の流れる向きが浮かびました。', d: '道や庭をつくる人の目に切りかえる。線・傾き・水の流れる向きが浮かび、景色が「つくられたもの」として読める。根拠：道路構造令ほか。' },
-      { id: 'role', c: '視点', lens: 'm-frame', sub: 'role', ja: '立場の目', a: '立場を切りかえました。目が向く所が変わります。', d: '見る人を切りかえる。植木職人・鳥の研究者・子どもで、同じ景色の中の目が向く所が変わる。' } ] }
+      { id: 'civil', c: 'エンジニアリング', lens: 'm-frame', sub: 'civil', ja: '工学の目', a: '線・傾き・水の流れる向きが浮かびました。', d: '道や庭をつくる人の目に切りかえる。線・傾き・水の流れる向きが浮かび、景色が「つくられたもの」として読める。根拠：道路構造令ほか。' }
+    ] },
+    { title: 'なりきりぼうし', items: [
+      { id: 'language', c: '言語', lens: 'language', ja: 'ことば', a: '同じ名前で呼ぶものが、同じ色の輪郭でまとまりました。', d: '言語ごとの名前の切り分け方で景色を見直す。青と緑、蝶と蛾。同じ名前の物が同じ色の輪郭でまとまる。根拠：辞書（大辞泉・Larousse）と論文（PNAS 2007）。' },
+      { id: 'role', c: '視点', lens: 'm-frame', sub: 'role', ja: '立場の目', a: '立場を切りかえました。目が向く所が変わります。', d: '見る人を切りかえる。植木職人・鳥の研究者・子どもで、同じ景色の中の目が向く所が変わる。' }
+    ] },
+    { title: 'さわれるグローブ', items: [
+      { id: 'touch', lens: 'touch-forest', ja: '手ざわり', d: '森の物の手ざわりを指で受けとる。樹皮・苔・石・土・葉を押すと面に寄り、なぞると振動と音が返る。根拠：森の材質の写真の凹凸（模式）。' },
+      { id: 'magnet', lens: 'magnet-field', ja: '地磁気', d: '感じない地磁気を景色に重ねる。見ている向きに磁北と線が出る。体ごと向きを変えて確かめる。根拠：国土地理院の磁気図（西へ約 7.5°）。' }
+    ] }
   ];
   var ALL = []; GROUPS.forEach(function (G) { G.items.forEach(function (it) { ALL.push(it); }); });
   var O, cur = null, box, badge, THREE = null, loader = null, models = {}, rr = null, live = null;
@@ -108,9 +116,9 @@
   function showBadge(it) {
     cancelAnimationFrame(live); badge.classList.toggle('on', !!it);
     /* 左上の名前を選んだ道具に合わせる（2026-12-01：time のときは Qualia/time） */
-    var nm = 'Qualia/' + (it ? (it.sub ? 'meaning' : it.id) : 'sight'); document.querySelectorAll('.dream-title').forEach(function (e) { e.textContent = nm; }); document.title = nm;
+    var nm = it ? it.g : '森'; document.querySelectorAll('.dream-title').forEach(function (e) { e.textContent = nm; }); document.title = it ? it.g + '（' + it.ja + '）｜mitsulab' : nm;
     if (!it) return;
-    badge.querySelector('b').firstChild.nodeValue = it.id; badge.querySelector('small').textContent = '';
+    badge.querySelector('b').firstChild.nodeValue = it.g; badge.querySelector('small').textContent = it.ja;
     var cv = badge.querySelector('canvas'), t0 = performance.now(), last = 0;
     model(it.id).then(function (o) {
       (function spin(t) { if (cur !== it) return; live = requestAnimationFrame(spin); if (t - last < 66) return; last = t; draw(o, cv, (t - t0) / 1600); })(t0);
@@ -159,7 +167,7 @@
       var gk = it.g;
       if (prevG && prevG !== gk) { var m = document.createElement('i'); m.className = 'qs-sep'; m.innerHTML = ''; bar.appendChild(m); seps.push({ el: m, at: i - .5 }); }
       prevG = gk;
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'qs-n'; b.innerHTML = it.ja + '<small>' + it.id + '</small>'; b.setAttribute('aria-label', it.ja + '（' + it.id + '）');
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'qs-n'; b.innerHTML = it.ja + '<small>' + it.g + '</small>'; b.setAttribute('aria-label', it.g + '（' + it.ja + '）');
       b.onclick = function () { if (moved) return; if (Math.round(pos) === i) pick(cur === it ? null : it); else { go(i); pick(it); } };   /* 12-07 夜 採点「押しても切りかわらない」→ 一度押せば寄せて選ぶ */   // 2026-12-02 使用中をもう一度押すと元に戻る   // 決めても帯は閉じない（2026-11-28 本人「出したままに」）
       its.push(b); bar.appendChild(b);
     });
@@ -184,6 +192,7 @@
   function pick(it) {
     if (pv) { pv.dataset.id = ''; if (it) { target = pos = ALL.indexOf(it); } setTimeout(function () { if (dial && !dial.hidden) { layout(); measure(); } }, 0); }
     if (it && it.sub) g.__qframeSub = it.sub;
+    try { var u = new URL(location.href); if (it) u.searchParams.set('lens', it.id); else u.searchParams.delete('lens'); history.replaceState(history.state, '', u); g.dispatchEvent(new Event('qtool:change')); } catch (e) { }
     cur = it; QLens.use(it ? it.lens : 'none', O.ctx()).catch(function (e) { console.warn('qtools', e); });
     showBadge(it); aoiSay(it);
   }
@@ -197,7 +206,7 @@
     GROUPS.forEach(function (G) { G.items.forEach(function (it) { it.g = G.title; }); });
     var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     box = document.createElement('button'); box.type = 'button'; box.className = 'qt-open';
-    box.innerHTML = '<span>道具をえらぶ</span><small>sight・hear・touch・magnet・carve ほか</small>';
+    box.innerHTML = '<span>道具をえらぶ</span><small>いきものメガネ・ききみみヘッドホン ほか</small>';
     box.onclick = function () { closeDrawer(); setTimeout(function () { openDial(true); }, 200); };
     badge = document.createElement('div'); badge.className = 'qt-badge'; badge.setAttribute('role', 'status');
     badge.innerHTML = '<canvas width="152" height="152" aria-hidden="true"></canvas><div><b>&nbsp;</b><small></small></div><button type="button" aria-label="道具をはずす">✕</button>';
@@ -209,7 +218,7 @@
     document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest(o.menu)) { put(); setTimeout(put, 0); setTimeout(put, 120); } }, true);
     /* ?lens=sight など：その道具を選んだ状態で始める */
     var q = (new URLSearchParams(location.search)).get('lens') || '';
-    q = q.replace(/^m-(carve|oldmap|civil|kigo|koyomi|role)$/, '$1'); if (q === 'frame' || q === 'm-frame' || q === 'meaning') q = 'carve';
+    q = q.replace(/^m-(carve|oldmap|civil|kigo|koyomi|role)$/, '$1'); if (q === 'frame' || q === 'm-frame' || q === 'meaning' || q === 'carve' || q === 'kigo' || q === 'm-carve' || q === 'm-kigo') q = 'oldmap';
     var it = ALL.filter(function (x) { return x.id === q || (x.lens === q && !x.sub) || 'm-' + x.id === q || (q === 'touch-ground' && x.id === 'touch'); })[0];
     /* 2026-11-30 起動 2 秒：?lens= の道具の部品は、森が組み上がるのを待たずに先に読みはじめる（森と並べて読む） */
     if (it && it.sub) g.__qframeSub = it.sub; if (it) { try { QLens.preload(it.lens).catch(function () { }); } catch (e) { }
@@ -218,5 +227,5 @@
     if (!g.__muToast) g.__muToast = function (t) { if (!dial) return; var el = dial.querySelector('.qs-say'); if (!el) { el = document.createElement('p'); el.className = 'qs-say'; el.setAttribute('aria-live', 'polite'); dial.insertBefore(el, bar); } clearTimeout(sayT); el.textContent = '碧 ── ' + t; el.classList.add('on'); sayT = setTimeout(function () { el.classList.remove('on'); }, Math.max(7000, 2500 + t.length * 200)); };
     var n = 0; (function w() { var u = g.__um; if (!u || !u.renderer || !u.camera || !g.__muBoot) { if (n++ < 1300) setTimeout(w, 30); return; } if (it) pick(it); openDial(false); if (innerWidth < 768 && u.me && u.me.pitch > -.2) u.me.pitch = -.24; })();   /* スマホは目線を少し下げ、碧が帯と札の上に見えるように */   // 帯は出したまま（2026-11-28 本人）
   }
-  g.QTools = { mount: mount, groups: GROUPS, open: function () { openDial(true); }, close: function () { closeDial(); }, pick: function (id) { if (id === 'frame' || id === 'meaning' || id === 'm-frame') id = 'carve'; pick(ALL.filter(function (x) { return x.id === id; })[0] || null); }, current: function () { return cur && cur.id; } };
+  g.QTools = { mount: mount, groups: GROUPS, open: function () { openDial(true); }, close: function () { closeDial(); }, pick: function (id) { if (id === 'frame' || id === 'meaning' || id === 'm-frame' || id === 'carve' || id === 'kigo') id = 'oldmap'; pick(ALL.filter(function (x) { return x.id === id; })[0] || null); }, current: function () { return cur && cur.id; } };
 })(window);
