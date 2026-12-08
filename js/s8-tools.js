@@ -21,13 +21,13 @@ if (box) {
   /* 見た目（背景なし・灰の板なし） */
   const css = document.createElement('style');
   css.textContent = `#s8Stage{position:relative;margin:1.2em auto 2.4em;max-width:980px}
-#s8Stage .ts-cv{display:block;width:100%;aspect-ratio:16/9;touch-action:pan-y;cursor:default;outline:none}
+#s8Stage .ts-cv{display:block;width:100%;aspect-ratio:16/9;touch-action:pan-y;cursor:default;outline:none;-webkit-mask-image:radial-gradient(ellipse 62% 60% at 50% 52%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 62% 60% at 50% 52%,#000 62%,transparent 100%)}
 #s8Stage .ts-row{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 6px;margin:.4em 0 0;padding:0;list-style:none}
 #s8Stage .ts-row button{min-height:44px;min-width:44px;padding:0 .8em;background:none;border:0;border-bottom:1px solid transparent;color:rgba(232,244,250,.82);font:inherit;font-size:14px;letter-spacing:.04em;cursor:pointer;text-shadow:0 1px 6px rgba(0,0,0,.7)}
 #s8Stage .ts-row button[aria-pressed=true]{color:#fff;border-bottom-color:rgba(196,226,242,.85)}
 #s8Stage .ts-row button:focus-visible{outline:1px solid rgba(196,226,242,.8)}
-#s8Stage .ts-say{min-height:4.2em;margin:.8em auto 0;max-width:34em;text-align:center;font-size:15px;line-height:1.9;color:#f2f8fb;text-shadow:0 1px 8px rgba(0,0,0,.8);opacity:0;transition:opacity .5s}
-#s8Stage .ts-say.on{opacity:1}
+#top #s8Stage .ts-say{text-align:center!important;min-height:4.2em;margin:.8em auto 0;max-width:34em;text-align:center;font-size:15px;line-height:1.9;color:#f2f8fb;text-shadow:0 1px 8px rgba(0,0,0,.8);opacity:0;transition:opacity .5s}
+#top #s8Stage .ts-say.on{opacity:1}
 #s8Stage .ts-say a{display:inline-block;min-height:44px;line-height:44px;color:#fff;text-decoration:none;border-bottom:1px solid rgba(196,226,242,.7);font-family:"Shippori Mincho",serif;letter-spacing:.06em}
 @media(max-width:759px){#s8Stage .ts-cv{aspect-ratio:4/5}#s8Stage .ts-row button{font-size:13px;padding:0 .55em}#s8Stage .ts-say{font-size:14px}}`;
   document.head.appendChild(css);
@@ -66,7 +66,7 @@ if (box) {
     const gy = (x, z) => -.05 * x + .015 * Math.sin(x * 2.1 + z * 1.7);
     /* 幹：空き地の縁に。まっすぐにしない（傾き・太さの不ぞろい） */
     const bark = mat(0x4a3a2c, .04, { roughness: 1 });
-    [[-2.6, -1.8, .16], [-1.4, -2.9, .12], [.6, -3.2, .2], [2.1, -2.4, .14], [3.1, -.9, .11], [-3.2, -.2, .13], [1.6, -3.6, .1]].forEach(([x, z, r]) => {
+    if (0) [[-2.6, -1.8, .16], [-1.4, -2.9, .12], [.6, -3.2, .2], [2.1, -2.4, .14], [3.1, -.9, .11], [-3.2, -.2, .13], [1.6, -3.6, .1]].forEach(([x, z, r]) => {
       const m = new THREE.Mesh(new THREE.CylinderGeometry(r * .8, r * 1.15, 7, 9, 4), bark); const p = m.geometry.attributes.position;
       for (let i = 0; i < p.count; i++) { const y = p.getY(i), a = Math.atan2(p.getZ(i), p.getX(i)); const k = 1 + .06 * Math.sin(a * 3 + y * 1.3); p.setX(i, p.getX(i) * k + .03 * Math.sin(y * .9)); p.setZ(i, p.getZ(i) * k); }
       m.geometry.computeVertexNormals(); m.position.set(x, gy(x, z) + 3.4, z); m.rotation.set((wob() - .5) * .06, wob() * 3, (wob() - .5) * .07); S.add(m); });
@@ -98,7 +98,7 @@ if (box) {
     for (let i = 0; i < 4; i++) { const r = new THREE.Mesh(new THREE.RingGeometry(.97, 1, 64), new THREE.MeshBasicMaterial({ color: 0xbfe6f5, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide })); r.userData.t = -1; S.add(r); rings.push(r); }
     /* 磁力覚：磁北の向き（真北＝奥から西へ 7.5°）と、地面へ 49° で沈む線 */
     mag = new THREE.Group(); const lm = new THREE.LineBasicMaterial({ color: 0xa9e3f5, transparent: true, opacity: 0 });
-    for (let i = -3; i <= 3; i++) { const pts = []; for (let k = 0; k <= 24; k++) { const s = -2.4 + k * .2; pts.push(new THREE.Vector3(i * .45, .9 - s * Math.tan(49 * Math.PI / 180) * .35, -s)); } mag.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), lm)); }
+    for (let i = -3; i <= 3; i++) for (const z0 of [-1.6, .4]) { const ze = z0 + (i % 2) * .35, pts = []; for (let k = 0; k <= 10; k++) { const d = k * .08; pts.push(new THREE.Vector3(i * .42, d * Math.tan(49 * Math.PI / 180) + .01, ze + d)); } mag.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), lm)); }
     const ar = new THREE.Mesh(new THREE.ConeGeometry(.05, .16, 4), new THREE.MeshBasicMaterial({ color: 0xd8f2fb, transparent: true, opacity: 0 })); ar.rotation.x = -Math.PI / 2; ar.position.set(0, .05, -1.3); mag.add(ar);
     mag.rotation.y = 7.5 * Math.PI / 180; mag.userData = { lm, am: ar.material }; S.add(mag);
     /* 工学の目：等高線（10 cm ごと）と水の向き（斜面を下る） */
@@ -115,15 +115,15 @@ if (box) {
     cv.addEventListener('click', e => { const t = hit(e); if (t) pick(t); });
   }
   function hit(e) { const r = cv.getBoundingClientRect(); ptr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ptr, cam); const o = Object.values(tools).map(t => t.hitbox); const h = ray.intersectObjects(o, false)[0]; return h && h.object.userData.id; }
-  function size() { const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; if (w / h < 1) { cam.fov = 34; cam.position.set(0, 1.45, 5.4); cam.lookAt(0, .92, .2); } else { cam.fov = 30; cam.position.set(0, 1.42, 4.6); cam.lookAt(0, 1.0, 0); } cam.updateProjectionMatrix(); layout(); }
+  function size() { const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; if (w / h < 1) { cam.fov = 34; cam.position.set(0, 1.4, 4.6); cam.lookAt(0, .9, .2); } else { cam.fov = 30; cam.position.set(0, 1.35, 3.7); cam.lookAt(0, .95, 0); } cam.updateProjectionMatrix(); layout(); }
   /* 道具の置き場：碧の前に弧を描いて浮かぶ（スマホは二段） */
-  function slot(i) { const n = T.length; if (cam.aspect < 1) { const r = i < 3 ? 0 : 1, c = i % 3; return new THREE.Vector3((c - 1) * .62, r ? .42 : .78, .95 + (r ? .35 : 0)); } const a = (i - (n - 1) / 2) * .3; return new THREE.Vector3(Math.sin(a) * 1.55, .78 + Math.cos(a * 2) * .04, .7 + Math.cos(a) * .45 - .3); }
+  function slot(i) { const n = T.length; if (cam.aspect < 1) { const r = i < 3 ? 0 : 1, c = i % 3; return new THREE.Vector3((c - 1) * .62, r ? .42 : .78, .95 + (r ? .35 : 0)); } const a = (i - (n - 1) / 2) * .3; return new THREE.Vector3(Math.sin(a) * 1.35, .78 + Math.cos(a * 2) * .04, .7 + Math.cos(a) * .45 - .3); }
   function layout() { T.forEach((t, i) => { const o = tools[t.id]; if (o) o.home.copy(slot(i)); }); }
   async function load() {
     const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/libs/meshopt_decoder.module.js')]);
     const L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     /* 道具を先に（小さい）。そろったら見せる */
-    await Promise.all(T.map(async (t, i) => { try { const g = await L.loadAsync(U('../x/02/qlens/p-tools/' + t.id + '.glb')); const m = g.scene; const bx = new THREE.Box3().setFromObject(m), sz = bx.getSize(new THREE.Vector3()), sc = .26 / Math.max(sz.x, sz.y, sz.z); m.scale.setScalar(sc); m.position.sub(bx.getCenter(new THREE.Vector3()).multiplyScalar(sc));
+    await Promise.all(T.map(async (t, i) => { try { const g = await L.loadAsync(U('../x/02/qlens/p-tools/' + t.id + '.glb')); const m = g.scene; const bx = new THREE.Box3().setFromObject(m), sz = bx.getSize(new THREE.Vector3()), sc = .34 / Math.max(sz.x, sz.y, sz.z); m.scale.setScalar(sc); m.position.sub(bx.getCenter(new THREE.Vector3()).multiplyScalar(sc));
       const grp = new THREE.Group(); grp.add(m); const hb = new THREE.Mesh(new THREE.SphereGeometry(.22, 8, 6), new THREE.MeshBasicMaterial({ visible: false })); hb.userData.id = t.id; grp.add(hb);
       const home = slot(i); grp.position.copy(home); S.add(grp); tools[t.id] = { g: grp, home, hitbox: hb, ph: i * 1.3, k: 0 }; } catch (e) { console.warn('道具の 3D', t.id, e?.message || e); } }));
     ready = true;
