@@ -6,9 +6,9 @@
 (function () {
   const F = window.FAC || {};
   const SITES = {
-    hall: { n: F.museum || "森羅博物館", u: "https://mitsulab-soil.github.io/museum/", cx: -6, cz: -25, r: 5 },
-    yose: { n: F.yose || "寄席 胡蝶亭", u: "https://mitsulab-soil.github.io/aoi-shizen-rakugo/", cx: 7, cz: -15.5, r: 4 },
-    lab: { n: F.lab || "Qualiaverse 研究所", u: "/x/61/", cx: -7.5, cz: -15.5, r: 4 }
+    hall: { n: F.museum || "森羅博物館", u: "https://mitsulab-soil.github.io/museum/", d: "絵の中の生き物が、額から抜け出す広間へ", cx: -6, cz: -25, r: 5 },
+    yose: { n: F.yose || "寄席 胡蝶亭", u: "https://mitsulab-soil.github.io/aoi-shizen-rakugo/", d: "景色が噺になる、高座の前へ", cx: 7, cz: -15.5, r: 4 },
+    lab: { n: F.lab || "Qualiaverse 研究所", u: "/x/61/", d: "受けとり方の記録が並ぶ、研究室へ", cx: -7.5, cz: -15.5, r: 4 }
   };
   const $ = id => document.getElementById(id);
   const css = document.createElement("style");
@@ -22,6 +22,7 @@ body.qs #qsGo{display:none}
 #qsStage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#061418;opacity:0;transition:opacity .7s ease .1s}
 #qsStage.ready iframe{opacity:1}
 #qsName{position:absolute;left:0;right:0;top:46%;text-align:center;color:#f4efe2;font:500 20px/1.6 "Shippori Mincho",serif;letter-spacing:.3em;text-shadow:0 0 14px rgba(0,10,14,.9);transition:opacity .6s;pointer-events:none}
+#qsName small{display:block;margin-top:10px;font-size:13.5px;letter-spacing:.18em;opacity:.8}
 #qsStage.ready #qsName{opacity:0}
 #qsBack{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 6px);z-index:3;min-height:44px;min-width:44px;padding:0 16px;border:1px solid rgba(240,228,200,.7);border-radius:22px;background:rgba(4,22,26,.55);color:#f7f1e2;font:600 13.5px "Shippori Mincho",serif;letter-spacing:.1em;cursor:pointer;-webkit-text-stroke:2.5px rgba(0,10,14,.8);paint-order:stroke fill;text-shadow:0 1px 3px #000}
 @media (max-width:767px){#qsBack{left:0;top:50%;transform:translateY(-50%);padding:0 14px 0 10px;border-radius:0 22px 22px 0;border-left:0;font-size:13px}}
@@ -68,7 +69,7 @@ body.qs #qsGo{display:none}
   function enter() {
     if (!cur || open) return;
     const k = cur; open = 1;
-    const f = mk(k); nameEl.textContent = SITES[k].n;
+    const f = mk(k); nameEl.innerHTML = "<span></span><small></small>"; nameEl.firstChild.textContent = SITES[k].n; nameEl.lastChild.textContent = SITES[k].d + "（読み込み中）";
     stage.classList.remove("ready"); stage.classList.add("show");
     requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.add("on")));
     document.body.classList.add("qs"); window.__qwHold = 1;
