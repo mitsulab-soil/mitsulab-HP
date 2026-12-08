@@ -260,7 +260,7 @@ function stepAoi(dt, t, fx, fz) {
     }
     { const g0 = groundY(AV.pos.x, AV.pos.z); if (!(Math.abs(AV.pos.y - g0) < .45)) AV.pos.y = AVroot.position.y = g0; }   /* r39：腰の高さは AoiMotion（groundAt）が決める。飛んだときだけ地面へ */   /* r38：斜面で足が地面にめり込まない（足もとのいちばん高い所に立つ） */ { const lp = W._avLast, jump = !lp || Math.hypot(AV.pos.x - lp.x, AV.pos.z - lp.z) > 2.5; W._avLast = { x: AV.pos.x, z: AV.pos.z }; const sbm = AV.vrm && AV.vrm.springBoneManager; if (jump && sbm && sbm.reset) { AVroot.updateMatrixWorld(true); sbm.setInitState && sbm.setInitState(); sbm.reset(); } } if (AV.feet) for (const k of ["L", "R"]) { const f = AV.feet[k]; if (!f || f.swing) continue; const gy = groundY(f.p.x, f.p.z) + (AV.ankleH || 0) * (AV.sc || 1); if (Math.abs(f.p.y - gy) > .12) f.p.y = gy; }   /* r41：置いた足が地面から 12 cm 以上ずれたら地面へ戻す（入った直後に足が地中に残って脚が伸びた） */ AV.update(Math.min(dt, 1 / 30), cam); { const gy0 = groundY(AV.pos.x, AV.pos.z); if (AVroot.position.y < gy0 - .15) { AV.teleport(AV.pos.x, AV.pos.z, AV.yaw); AV.pos.y = AVroot.position.y = gy0; } }   /* r41：腰が地面より 15 cm 以上沈んだら、その場で足を置き直す（森で膝を折ったまま歩いた） */   /* r37 P1：場所を飛んだあと・遅いこまで髪（揺れもの）が頭から浮いた＝飛んだら揺れを初めに戻し、dt を抑える */
   } else {
-    aoi.visible = W.on && !W.crossing;
+    aoi.visible = false;   /* 12-08 本人：碧の姿が読み込まれる前の仮の形（箱に見えた）は出さない */
     ({ x: tx, z: tz } = pushOut(tx, tz, .3)); aoi.position.x += (tx - aoi.position.x) * Math.min(1, dt * 5); aoi.position.z += (tz - aoi.position.z) * Math.min(1, dt * 5);
     aoi.position.y = groundY(aoi.position.x, aoi.position.z) + (W.dest && !RM ? Math.abs(Math.sin(t * 7 + 1)) * .05 : 0); aoi.rotation.y = W.yaw;
   }
