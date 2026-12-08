@@ -60,7 +60,7 @@
     '.qt-badge{position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 42px);z-index:25;display:flex;align-items:center;gap:8px;padding:4px 6px 4px 4px;border:1px solid rgba(170,226,236,.35);border-radius:28px;background:none;color:#e9f6f5;text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,8,12,.8);font-family:"Shippori Mincho",serif;opacity:0;transition:opacity .35s;pointer-events:none;cursor:pointer}' +
     '.qt-badge.on{opacity:1;pointer-events:auto}.qt-badge canvas{width:64px;height:64px;margin:-6px -2px -6px -4px}.qt-badge b{font:600 15px/1 "Cormorant Garamond","Shippori Mincho",serif;letter-spacing:.04em}.qt-badge small{display:block;font-size:11px;opacity:.85;margin-top:2px}' +
     'header#top{z-index:27!important}' +   /* 2026-12-02 道具の重ね絵（z 6）の下に左上の名前が沈まないように */
-    '.dream-title{color:#f4faf8!important;opacity:1!important;text-shadow:0 0 2px #000,0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,8,12,.9)!important}.qfr,.qfr-l{display:none!important}.qs-say{margin:0 auto 6px;padding:0 16px;max-width:600px;box-sizing:border-box;text-align:center;font:600 14.5px/1.55 "Shippori Mincho",serif;color:#ffe2a8;text-shadow:0 0 2px #000,0 1px 4px #000,0 0 14px rgba(0,8,10,.85);text-wrap:balance;word-break:auto-phrase;opacity:0;transition:opacity .15s;pointer-events:none}.qs-say.on{opacity:1}@media (min-width:1180px){.qs{left:50%!important}}.qs.saying .qs-pv{display:none!important}.qs.has.rest .qs-pv{display:none!important}.qs-n small{opacity:.95!important;font:500 12px/1.2 "Helvetica Neue",sans-serif!important;font-style:normal!important;color:#eef6f6;letter-spacing:.04em}@media (max-width:767px){body.qsay .qlm{opacity:0!important;transition:opacity .15s}}.qs-dot{bottom:1px!important;width:3px;height:3px}.qs-sep.sub{background:rgba(243,214,150,.35)}.qs-sep.sub s{opacity:.85;font-size:11px}' +
+    '.dream-title{color:#f4faf8!important;opacity:1!important;text-shadow:0 0 2px #000,0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,8,12,.9)!important}.qfr,.qfr-l{display:none!important}.qs-say{margin:0 auto 6px;padding:0 16px;max-width:600px;box-sizing:border-box;text-align:center;font:600 14.5px/1.55 "Shippori Mincho",serif;color:#ffe2a8;text-shadow:0 0 2px #000,0 1px 4px #000,0 0 14px rgba(0,8,10,.85);text-wrap:balance;word-break:auto-phrase;opacity:0;transition:opacity .15s;pointer-events:none}.qs-say.on{opacity:1}@media (min-width:1180px){.qs{left:50%!important}}.qs.saying .qs-pv{display:none!important}.qs.has.rest .qs-pv{display:none!important}.qs-n small{opacity:.95!important;font:500 13px/1.2 "Helvetica Neue",sans-serif!important;font-style:normal!important;color:#fff;letter-spacing:.04em}@media (max-width:767px){.qs-n small{font-size:12px!important}}@media (max-width:767px){body.qsay .qlm{opacity:0!important;transition:opacity .15s}}.qs-dot{bottom:1px!important;width:3px;height:3px}.qs-sep.sub{background:rgba(243,214,150,.35)}.qs-sep.sub s{opacity:.85;font-size:11px}' +
     '.qs-n{font:600 15px/1.15 "Shippori Mincho",serif!important;letter-spacing:.04em!important;line-height:1.15!important;padding-top:6px!important}.qs-n small{display:block;font:italic 11px/1.2 "Cormorant Garamond",serif;opacity:.7;letter-spacing:.06em}' +
     '@media (max-width:767px){.qt-badge canvas{width:48px;height:48px;margin:0}}' +   /* 375px で砂時計などの絵が枠線に重ならないように（2026-12-01） */
     '.qt-badge button{width:44px;height:44px;border:0;border-radius:22px;background:transparent;color:inherit;font-size:16px;cursor:pointer}';
@@ -126,14 +126,14 @@
   }
   /* ── 帯：道具を一つずつ送る。いまの名前は白くはっきり、前後は薄く小さく ── */
   var arrows = {}, dial, bar, pv, xb, its = [], seps = [], pos = 0, target = 0, raf2 = 0, settle = 0, pvSpin = 0;
-  function gap() { return innerWidth >= 768 ? 124 : 100; }
+  function gap() { return innerWidth >= 768 ? 150 : 100; }
   function layout() {
     var n = ALL.length, G = gap();
     /* 2026-12-02 端の道具を選んでいても帯に空きを作らない：見せる中心（vp）を端から k 個内側に止め、選んだ印だけを動かす */
-    var kk = innerWidth >= 768 ? 2 : 1, vp = Math.max(Math.min(kk, (n - 1) / 2), Math.min(n - 1 - kk, pos));
+    var kk = 1, vp = Math.max(Math.min(kk, (n - 1) / 2), Math.min(n - 1 - kk, pos));
     var dotE = bar.querySelector('.qs-dot'); if (dotE) dotE.style.left = 'calc(50% + ' + ((pos - vp) * G) + 'px)';
     its.forEach(function (b, i) {
-      var d = i - vp, dv = Math.abs(d), ad = Math.abs(i - pos), op = ad < .5 ? 1 : dv < 1.5 ? .66 : dv < 2.4 && innerWidth >= 768 ? .6 : 0;   /* 12-07 未明 採点「選んだ道具との差が弱い」 */   // 端で切れて見える名前は出さない
+      var d = i - vp, dv = Math.abs(d), ad = Math.abs(i - pos), op = ad < .5 ? 1 : dv < 1.5 ? .82 : 0;   /* 12-07 未明 採点「選んだ道具との差が弱い」 */   // 端で切れて見える名前は出さない
       b.style.transform = 'translateX(calc(-50% + ' + (d * G) + 'px)) scale(' + (ad < .5 ? 1 : .9) + ')'; b.style.opacity = op; b.style.pointerEvents = op ? 'auto' : 'none';
       b.style.fontWeight = ad < .5 ? 700 : 600; b.classList.toggle('cur', ad < .5);
     });
