@@ -134,6 +134,9 @@ float vn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   c*=1.-.1*smoothstep(1.,0.,et)*step(0.,et);                                   /* 軒の下のくすみ */
   float fd=vn_(vWq*.45+7.); c=mix(c,vec3(dot(c,vec3(.3,.45,.25)))*1.04,${kind === "cedar" ? ".35" : ".18"}*fd);   /* 日に焼けた退色 */
   c*=.9+.16*vn_(vWq*1.7);                                                      /* 壁のむら・汚れ */
+  ${kind === "plaster" ? `c*=.9+.14*vn_(vWq*vec3(.6,.25,.6)+2.)+.06*vn_(vWq*6.3);   /* 12-08 本人：漆喰の大きなむらと細かな汚れ */
+  { float ck=abs(vn_(vec3(a*3.1,vWq.y*2.2,4.))-.5); c*=1.-.1*smoothstep(.012,.0,ck)*step(.8,vn_(vec3(a*.9,vWq.y*.5,8.))); }   /* 細いひび（ところどころ） */
+  c*=1.-.12*smoothstep(.55,.9,vn_(vec3(a*7.,vWq.y*.35,6.)))*smoothstep(1.6,.2,hb);   /* 腰のあたりの雨じみ */` : ""}
   float sp=(1.-smoothstep(.08,.5+.3*vn_(vec3(a*2.,0.,5.)),hb))*(.55+.45*vn_(vWq*18.));
   c=mix(c,c*vec3(.55,.47,.37),clamp(sp,0.,1.)*.85);                             /* 泥はね */
   float ms=(1.-smoothstep(-.1,.28+.22*vn_(vec3(a*1.3,0.,2.)),hb))*smoothstep(.45,.75,vn_(vWq*2.3+3.));
