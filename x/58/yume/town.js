@@ -138,7 +138,8 @@ float vn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   c=mix(c,c*vec3(.55,.47,.37),clamp(sp,0.,1.)*.85);                             /* 泥はね */
   float ms=(1.-smoothstep(-.1,.28+.22*vn_(vec3(a*1.3,0.,2.)),hb))*smoothstep(.45,.75,vn_(vWq*2.3+3.));
   c=mix(c,vec3(.16,.21,.1)*(.75+.5*vn_(vWq*9.)),ms*.7);                        /* 苔 */
-  diffuseColor.rgb=c; }`);
+  diffuseColor.rgb=c; }`).replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+totalEmissiveRadiance+=diffuseColor.rgb*${kind === "cedar" ? ".4" : ".08"};`);   /* 12-08 本人：日陰の家が黒く沈んだ＝空からの回り込みの光を少し足す（模式でなく昼の見え方に寄せる） */
   }; m.customProgramCacheKey = () => "town-wx-" + kind; return m; };
   const MAT = {
     plaster: mk(T02 + "plaster.webp", T02 + "plaster_n.webp", T02 + "plaster_orm.webp"),
@@ -160,7 +161,7 @@ float vn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   const put = (k, g, c, x, y, z, ry, lx = 0, ly = 0, lz = 0, rx = 0, rly = 0) => {
     g = g.index ? g.toNonIndexed() : g; e.set(rx + HLX, rly, HLZ); q.setFromEuler(e); m4.compose(new V3(lx, ly, lz), q, new V3(1, 1, 1)); g.applyMatrix4(m4);
     e.set(0, ry, 0); q.setFromEuler(e); m4.compose(new V3(x, y, z), q, new V3(1, 1, 1)); g.applyMatrix4(m4);
-    col.set(c); const gn = GAIN[k]; if (gn) { col.r *= gn[0]; col.g *= gn[1]; col.b *= gn[2]; } const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([col.r, col.g, col.b], i * 3); g.setAttribute("color", new THREE.BufferAttribute(a, 3));
+    col.set(c); const gn = GAIN[k]; if (gn) { col.r *= gn[0]; col.g *= gn[1]; col.b *= gn[2]; } if (k === "cedar") col.multiplyScalar(1.15);   /* 12-08 本人：日陰の板壁が黒く沈んだ＝杉の地の色を昼の明るさに */ const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([col.r, col.g, col.b], i * 3); g.setAttribute("color", new THREE.BufferAttribute(a, 3));
     { const p = g.attributes.position, w = new Float32Array(n * 2); for (let i = 0; i < n; i++) { const yy = p.getY(i); w[i * 2] = yy - CY0; w[i * 2 + 1] = CTOP - yy; } g.setAttribute("wx", new THREE.BufferAttribute(w, 2)); }
     for (const nm of Object.keys(g.attributes)) if (!["position", "normal", "uv", "color", "wx"].includes(nm)) g.deleteAttribute(nm);
     G[k].push(g);
