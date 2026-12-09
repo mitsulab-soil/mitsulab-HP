@@ -51,7 +51,12 @@
       var n = L[noteI], s = n.src && C.sources && C.sources[n.src];
       sub.innerHTML = esc(n.text) + (s ? '<small><a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title) + '</a></small>' : '') + '<small>' + (noteI + 1) + ' / ' + L.length + '　次へ ›</small>';
     }
+    /* 2026-12-09 本人「ずれを並べて比べる」：左はいつもの目（下の 3D のまま）、右にこの目の切り分けを並べる。境は指で動かせる */
+    var spX = 1e5, spGoal = .5, spT0 = 0, spDrag = false, grip = null;
+    function spDraw(W, H) { var k = Math.min(1, (performance.now() - spT0) / 700); if (!spDrag) spX = W + (W * spGoal - W) * (1 - Math.pow(1 - k, 3)); if (grip) { grip.style.left = spX + 'px'; grip.style.opacity = spX < W - 4 ? 1 : 0; }
+      if (spX >= W - 2) return; cx.save(); cx.fillStyle = 'rgba(244,236,214,.85)'; cx.shadowColor = 'rgba(0,0,0,.8)'; cx.shadowBlur = 6; cx.fillRect(spX - 1, 0, 2, H); cx.font = '700 14px "Shippori Mincho",serif'; cx.textBaseline = 'bottom'; cx.lineWidth = 3; cx.strokeStyle = 'rgba(0,8,12,.85)'; var y = H * .56 - 30, a = '‹ いつもの目', b = (mode && mode.label ? mode.label + 'の目' : 'この目') + ' ›'; cx.textAlign = 'right'; cx.strokeText(a, spX - 10, y); cx.fillStyle = '#f6f0e2'; cx.fillText(a, spX - 10, y); cx.textAlign = 'left'; cx.strokeText(b, spX + 10, y); cx.fillText(b, spX + 10, y); cx.restore(); }
     function setMode(m, user) {
+      spT0 = performance.now(); if (!spDrag && grip && grip.dataset.moved !== '1') spGoal = .5;
       mode = m; noteI = -1; if (sub) sub.classList.remove('open'); m.enter && m.enter(S);
       row.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.id === m.id)); });
       say(); if (user) try { navigator.vibrate && navigator.vibrate(10); } catch (e) { }
@@ -76,10 +81,11 @@
         var d = sx.getImageData(0, 0, sw, sh); mode.fx(d.data, sw, sh, S);
         sx.putImageData(d, 0, 0);
         var dt = performance.now() - tq, q0 = window.__qmQ || 1; window.__qmQ = dt > 18 ? Math.max(.4, q0 * .85) : dt < 8 ? Math.min(1, q0 * 1.05) : q0; if (dt > 25) last = t + dt * 3;   /* 重い枠は描き直しの間をあけ、景色の 3D は止めない */
-        cx.clearRect(0, 0, W, H); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high'; cx.globalAlpha = .82; cx.drawImage(small, 0, 0, W, H); cx.globalAlpha = 1;   /* 下の 3D の輪郭を透かして粗く見せない */
+        cx.clearRect(0, 0, W, H); cx.save(); cx.beginPath(); cx.rect(Math.min(spX, W), 0, W, H); cx.clip(); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high'; cx.globalAlpha = .82; cx.drawImage(small, 0, 0, W, H); cx.globalAlpha = 1; cx.restore();   /* 下の 3D の輪郭を透かして粗く見せない */
       } else cx.clearRect(0, 0, W, H);
       S.W = W; S.H = H; S.t = t;
-      if (mode.over) { cx.save(); try { mode.over(cx, W, H, S, t); } catch (e) { } cx.restore(); }
+      if (mode.over) { cx.save(); cx.beginPath(); cx.rect(Math.min(spX, W), 0, W, H); cx.clip(); try { mode.over(cx, W, H, S, t); } catch (e) { } cx.restore(); }
+      spDraw(W, H);
     }
     return {
       apply: function () {
@@ -94,6 +100,13 @@
         sub.addEventListener('click', function (e) { if (e.target.closest('a')) return; if (innerWidth < 768 && !sub.classList.contains('open')) { sub.classList.add('open'); return; }   /* スマホは 1 行に畳み、押すと開く */ var L = notes(); if (C.onTap) { C.onTap(mode); noteI = -1; say(); return; } if (!L.length) return; noteI = noteI + 1 >= L.length ? -1 : noteI + 1; say(); });
         box.appendChild(row); box.appendChild(sub); document.body.appendChild(box);
         window.__qlensM = { say: say, C: C, mode: function () { return mode; }, S: S };
+        grip = document.createElement('button'); grip.type = 'button'; grip.textContent = '⇆'; grip.setAttribute('aria-label', 'いつもの目とこの目の境を動かす');
+        grip.style.cssText = 'position:fixed;z-index:31;width:44px;height:44px;margin-left:-22px;top:56%;border:1.5px solid rgba(244,236,214,.9);border-radius:22px;background:none;color:#f6f0e2;font:700 16px sans-serif;text-shadow:0 0 3px #000;touch-action:none;cursor:ew-resize;opacity:0';
+        grip.addEventListener('pointerdown', function (e) { spDrag = true; grip.dataset.moved = '1'; grip.setPointerCapture && grip.setPointerCapture(e.pointerId); e.stopPropagation(); });
+        grip.addEventListener('pointermove', function (e) { if (spDrag) { spX = Math.max(24, Math.min(innerWidth - 24, e.clientX)); spGoal = spX / innerWidth; last = 0; } });
+        grip.addEventListener('pointerup', function () { spDrag = false; spT0 = 0; });
+        grip.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { grip.dataset.moved = '1'; spGoal = Math.max(.05, Math.min(.95, spGoal + (e.key === 'ArrowLeft' ? -.05 : .05))); spT0 = 0; last = 0; e.preventDefault(); } });
+        document.body.appendChild(grip);
         r0 = R.render; var self = R;
         R.render = function (s, c) { r0.apply(self, arguments); if (c === cam) { try { after(); } catch (e) { console.warn('lens-m', e); } } };
         setMode(C.first ? C.modes.filter(function (m) { return m.id === C.first; })[0] || C.modes[0] : C.modes[0]);
@@ -101,7 +114,7 @@
       },
       dispose: function () {
         on = false; if (r0 && R) R.render = r0;
-        if (cv) cv.remove(); if (box) box.remove(); if (window.__qlensM && window.__qlensM.C === C) window.__qlensM = null;
+        if (grip) grip.remove(); if (cv) cv.remove(); if (box) box.remove(); if (window.__qlensM && window.__qlensM.C === C) window.__qlensM = null;
       }
     };
   }
