@@ -246,7 +246,7 @@ if (box) {
       /* ぼうしは髪より手前に描く（髪が透けて見えないように） */
       const front = sel && k > .6; if (o.front !== front) { o.front = front; o.g.traverse(m => { if (m.material && m.material.visible !== false) { m.material.depthTest = !front; m.renderOrder = front ? 20 : 0; m.material.needsUpdate = true; } }); } }
     /* 世界の見え方：道具ごとに画面の色と光を変える */
-    { const F = { see: 'saturate(1.55) hue-rotate(-28deg) contrast(1.08)', listen: 'brightness(.82) contrast(1.1)', clock: 'contrast(1.12) saturate(.75) blur(.4px)', record: 'sepia(.35) contrast(1.18) saturate(1.15)', words: 'grayscale(.55) contrast(1.05)', feel: 'contrast(1.35) saturate(.9)' }, f = cur && since > 1 ? F[cur.id] || 'none' : 'none'; if (cv.dataset.f !== f) { cv.dataset.f = f; cv.style.filter = f; } }
+    { const F = { see: 'saturate(1.22) hue-rotate(-14deg) contrast(1.06)', listen: 'brightness(.82) contrast(1.1)', clock: 'contrast(1.12) saturate(.75) blur(.4px)', record: 'sepia(.35) contrast(1.18) saturate(1.15)', words: 'grayscale(.55) contrast(1.05)', feel: 'contrast(1.35) saturate(.9)' }, f = cur && since > 1 ? F[cur.id] || 'none' : 'none'; if (cv.dataset.f !== f) { cv.dataset.f = f; cv.style.filter = f; } }
     /* 生き物の目：蜂の三色（紫外・青・緑）を見える色へ＝紫外→青、青→緑、緑→赤 */
     const ks = fx.sight || 0; for (const m of env) { const c = m.userData.c, u = m.userData.uv; m.color.setRGB(c.r + (c.g * .95 - c.r) * ks, c.g + (c.b - c.g) * ks, c.b + (u - c.b) * ks); }
     for (const c of flowerCs) c.scale.setScalar(1 + .25 * ks), c.scale.y = .5;
