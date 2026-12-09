@@ -36,11 +36,11 @@
     function Y(a) { return h0 - (h0 - top) * a / 90; }   /* 地平 0° から真上 90° までを、縦の目盛りで表す（模式） */
     c.save(); c.textAlign = 'left'; c.shadowColor = '#000'; c.shadowBlur = 8;
     c.strokeStyle = 'rgba(243,236,224,.45)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x, h0); c.lineTo(x, top); c.stroke();
-    F(c, 11); c.fillStyle = 'rgba(243,236,224,.8)'; c.fillText('真上 90°', x + 10, top + 4); c.fillText('地平 0°', x + 10, h0 + 4);
+    F(c, 13); c.fillStyle = '#f3ece0'; c.fillText('真上 90°', x + 10, top + 4); c.fillText('地平 0°', x + 10, h0 + 4);
     c.setLineDash([4, 6]); c.beginPath(); c.moveTo(x - 10, Y(sum)); c.lineTo(x + 10, Y(sum)); c.stroke(); c.setLineDash([]); F(c, 13); c.fillText((W < 768 ? '夏至 ' : '夏至の正午 ') + sum.toFixed(0) + '°', x + 16, Y(sum) + 5);
     var y = Y(alt * k); c.strokeStyle = 'rgba(243,214,150,.95)'; c.lineWidth = 3; c.beginPath(); c.moveTo(x, h0); c.lineTo(x, y); c.stroke();
     c.fillStyle = 'rgba(243,214,150,.98)'; c.beginPath(); c.arc(x, y, 9, 0, 7); c.fill();
-    if (k >= 1) { F(c, 15); c.fillStyle = '#f3ece0'; c.fillText((W < 768 ? '今日 ' : '今日の正午の太陽 ') + alt.toFixed(0) + '°', x + 16, y + 5); F(c, 11); c.fillStyle = 'rgba(243,236,224,.8)'; if (W >= 768) c.fillText('さいたま市の緯度で計算', x + 16, y + 21); }
+    if (k >= 1) { F(c, 15); c.fillStyle = '#f3ece0'; c.fillText((W < 768 ? '今日 ' : '今日の正午の太陽 ') + alt.toFixed(0) + '°', x + 16, y + 5); F(c, 13); c.fillStyle = '#f3ece0'; if (W >= 768) c.fillText('さいたま市の緯度で計算', x + 16, y + 23); }
     c.restore();
   }
   function sunDir(c, W, H, S, t) {
