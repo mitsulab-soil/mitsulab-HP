@@ -97,7 +97,7 @@ mvPosition = viewMatrix * wq_;
 gl_Position = projectionMatrix * mvPosition;
 `;
 const HEAD = `varying vec3 vWP;
-uniform mat3 uM; uniform vec3 uUVw; uniform int uMode; uniform float uDim; uniform float uUV, uTemp, uEchoK, uWorm, uEchoW, uHeatR, uCell;
+uniform mat3 uM; uniform vec3 uUVw; uniform int uMode; uniform float uUV, uTemp, uEchoK, uWorm, uEchoW, uHeatR, uCell;
 uniform vec4 uEcho; uniform vec4 uTouch; uniform vec3 uCam;
 #ifdef HAS_UVMAP
 uniform sampler2D uUVMap;
@@ -109,7 +109,6 @@ float uvr = uUV;
 uvr *= texture2D(uUVMap, vMapUv).r;
 #endif
 diffuseColor.rgb = max(uM * diffuseColor.rgb + uUVw * uvr, 0.0);
-if (uM[0][0] != 1.0 || uM[1][1] != 1.0) diffuseColor.rgb *= uDim;   // 12-07 夜：色の置きかえで明るい衣が飽和して平たく見える→その物だけ少し落として陰を残す
 `;
 const END = `
 if (uMode == 1) {            // マムシ：目の像を暗く、温かいものを明るく重ねる（ピットの赤外）
@@ -141,7 +140,7 @@ if (uMode == 1) {            // マムシ：目の像を暗く、温かいもの
 }
 `;
 function prep(m, o = {}) {
-  m.userData.u = { uUV: { value: o.uv ?? .05 }, uTemp: { value: o.temp ?? .1 }, uEchoK: { value: o.echo ?? 1 }, uUVMap: { value: o.uvMap || null }, uWind: { value: o.wind || 0 }, uWindH: { value: o.windH || 8 }, uDim: { value: o.dim ?? 1 } };
+  m.userData.u = { uUV: { value: o.uv ?? .05 }, uTemp: { value: o.temp ?? .1 }, uEchoK: { value: o.echo ?? 1 }, uUVMap: { value: o.uvMap || null }, uWind: { value: o.wind || 0 }, uWindH: { value: o.windH || 8 } };
   if (o.uvMap) m.defines = { ...(m.defines || {}), HAS_UVMAP: 1 };
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, G, m.userData.u);
@@ -402,7 +401,7 @@ const riverCurve=new THREE.CatmullRomCurve3([[-8,-7],[-5,-13],[1,-15],[9,-12],[1
    組み上がるまでの FOREST は、空の控え（幹なし・草地の位置だけ）。森を使う所は控えのまま動き、組み上がったら本物に替わる */
 let FOREST={trunks:[],meadow:MEADOW,blocked:()=>false,whiteFlower:{pos:new THREE.Vector3(MEADOW.x,.6,MEADOW.z)},lists:{},later:[],shafts:null,stub:true};
 
-const FOG_FOREST=mobile?.026:.021;   /* 12-07 夜 採点「霞が白く写実が弱い」→ 少し薄く */scene.fog.density=.6;   // 木々の奥が、かすみに溶ける（はじめは濃い霞から晴れていく）
+const FOG_FOREST=mobile?.03:.026;scene.fog.density=.6;   // 木々の奥が、かすみに溶ける（はじめは濃い霞から晴れていく）
 const forestReady=(async()=>{const nf1=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
   while(!STARTUP.firstFrameAt)await nf1(); const tw=performance.now(); while(document.querySelector('.mlq:not(.out)')&&performance.now()-tw<700)await nf1(); await nf1();   // 幕が上がって（操作できるようになって）から組む
   STARTUP.forestBuildStartedAt = performance.now();
@@ -464,6 +463,7 @@ let bodyYaw0=0,bodyRoll=0,showLens='',showT=0;
 const BODYREST = 1.6; const BODYRESTL = { hachi: .95 };   // 2026-12-02 sight の PC で蜂の体が画面の下半分をふさいだ → 蜂は小さく、下へ   // 2026-11-20 2 周目：見せ場のあとの自分の体を大きく（プレイ画面で体が小さかった）
 const BODYPOS={camera:[-.33,-.8],netsu:[-.3,-.72],hachi:[-.36,-1.02],chou:[-.3,-.98],tori:[-.2,-.84],inu:[-.3,-.98],hebi:[-.22,-.92],koumori:[-.19,-.84]};
 // 切り替えた直後の「寄り」（ry＝横へ回す・rx＝手前へ傾けて背を見せる・y z＝寄せる位置・s＝大きさの倍率）
+const _wingV = new THREE.Vector3();
 const SHOW={camera:{ry:.9,rx:.1,y:-.2,z:-.62,s:1.25},netsu:{ry:.9,rx:.15,y:-.16,z:-.6,s:1.0},def:{ry:1.2,rx:0,y:-.13,z:-.52,s:1.35},hachi:{ry:1.35,rx:.12,y:-.1,z:-.44,s:1.9},tori:{ry:1.3,rx:.1,y:-.2,z:-.48,s:1.2},chou:{ry:1.0,rx:.35,y:-.12,z:-.5,s:1.45},inu:{ry:1.25,rx:.05,y:-.15,z:-.55,s:1.35},hebi:{ry:.55,rx:.85,y:-.12,z:-.5,s:1.8},koumori:{ry:.4,rx:.55,y:-.05,z:-.82,s:1.0}};
 // 自分の体の質感（森の生きものと共有している質感は、透かさない）
 const worldMats = new Set(); forest.traverse(o => { if (o.isMesh) for (const mt of [].concat(o.material)) worldMats.add(mt); });
@@ -502,7 +502,7 @@ function initLegacyGarden() {
   STARTUP.legacyGardenBuilt = true; renderer.shadowMap.needsUpdate = true;
 }
 async function setHabitat(place){if(place==='city'&&!CITY){document.querySelectorAll('[data-habitat]').forEach(b=>b.setAttribute('aria-busy',String(b.dataset.habitat==='city')));try{await initCity();}catch(e){console.warn(e);return;}finally{document.querySelectorAll('[data-habitat]').forEach(b=>b.removeAttribute('aria-busy'));}}
-  window.__echoList=null;if(place==='garden')initLegacyGarden();habitat=place;me.path=null;scene.fog.density=place==='city'?(mobile?.014:.011):(mobile?.026:.021);me.pos.set(place==='city'?CITY.SPAWN.x:0,LENS[lens].eye||1.5,place==='forest'?4:place==='city'?CITY.SPAWN.z:11.2);me.yaw=0;if(LENS[lens].under&&place==='city')gardenSave.pos.copy(me.pos);me.pitch=-.05;applyLens(lens);document.querySelectorAll('[data-habitat]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.habitat===place)));setWhere();}
+  window.__echoList=null;if(place==='garden')initLegacyGarden();habitat=place;me.path=null;scene.fog.density=place==='city'?(mobile?.014:.011):(mobile?.03:.026);me.pos.set(place==='city'?CITY.SPAWN.x:0,LENS[lens].eye||1.5,place==='forest'?4:place==='city'?CITY.SPAWN.z:11.2);me.yaw=0;if(LENS[lens].under&&place==='city')gardenSave.pos.copy(me.pos);me.pitch=-.05;applyLens(lens);document.querySelectorAll('[data-habitat]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.habitat===place)));setWhere();}
 const LENS_IDS = S.lens.map(l => l.id);
 let lens = "hito", chapter = "umwelt", lensRequest = "hito", lensToken = 0;
 // 見え方だけを切りかえる（色の写し方・ぼかし・夜）。「人の目とくらべる」を押しているあいだは、ひとの見え方を一時的に重ねる（2026-10-13）
@@ -584,7 +584,7 @@ function walkTo(x, z) {
 // 押したところの印
 const ringM = new THREE.Mesh(new THREE.RingGeometry(.18, .24, 32), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false }));
 ringM.rotation.x = -Math.PI / 2; scene.add(ringM);
-function ring(x, z) { ringM.position.set(x, .03, z); ringM.material.opacity = .8; ringM.scale.setScalar(1); }
+function ring(x, z) { ringM.position.set(x, .03, z); ringM.material.opacity = 0; /* 2026-12-09 歩きの輪は出さない */ ringM.scale.setScalar(1); }
 function moveCam(dt) {
   const L = LENS[lens];
   if (chapter !== "umwelt") return;
@@ -797,7 +797,7 @@ async function loadAoi() {
     v.humanoid.resetNormalizedPose(); v.update(0); v.scene.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(v.scene), h = box.max.y - box.min.y, sc = h > .5 ? AOI_H / h : 1;
     v.scene.scale.setScalar(sc); v.scene.position.y = -box.min.y * sc;
-    aoi.traverse(o=>{if(o.isMesh){o.material=[].concat(o.material).map(m=>{const n=new THREE.MeshStandardMaterial({map:m.map||null,color:m.color?.clone()||new THREE.Color(0xffffff),side:m.side,transparent:m.transparent,alphaTest:m.alphaTest||0,roughness:.85});n.name=m.name;if(/SKIN/i.test(m.name)){n.emissiveMap=m.map;n.emissive=new THREE.Color(.24,.2,.19);n.roughness=.7;}else if(/EYE|FACE/i.test(m.name)){n.emissiveMap=m.map;n.emissive=new THREE.Color(.45,.45,.45);}else if(/HAIR/i.test(m.name)){n.roughness=.62;}/* 2026-10-15：肌は光の当たらない側も少し透けて明るく（MToon から写すと顔が暗く沈んでいた）・目は暗くしない *//* 2026-10-27 熱の見え方（マムシ）：肌は温かく、衣は体温をさえぎって表面がぬるく、髪はさらに低い（人の赤外線の像で、顔と手が明るく衣が暗いのと同じ）。目は肌と同じ温度にして、光る点にしない */prep(n,{dim:/SKIN|EYE|FACE|MOUTH|BROW|HAIR/i.test(m.name)?1:.58,uv:.04,temp:/EYE/i.test(m.name)?.3:/SKIN|FACE|MOUTH|BROW/i.test(m.name)?.55:/HAIR/i.test(m.name)?.22:.38,echo:1});return n;});if(o.material.length===1)o.material=o.material[0];}});
+    aoi.traverse(o=>{if(o.isMesh){o.material=[].concat(o.material).map(m=>{const n=new THREE.MeshStandardMaterial({map:m.map||null,color:m.color?.clone()||new THREE.Color(0xffffff),side:m.side,transparent:m.transparent,alphaTest:m.alphaTest||0,roughness:.85});n.name=m.name;if(/SKIN/i.test(m.name)){n.emissiveMap=m.map;n.emissive=new THREE.Color(.24,.2,.19);n.roughness=.7;}else if(/EYE|FACE/i.test(m.name)){n.emissiveMap=m.map;n.emissive=new THREE.Color(.45,.45,.45);}else if(/HAIR/i.test(m.name)){n.roughness=.62;}/* 2026-10-15：肌は光の当たらない側も少し透けて明るく（MToon から写すと顔が暗く沈んでいた）・目は暗くしない *//* 2026-10-27 熱の見え方（マムシ）：肌は温かく、衣は体温をさえぎって表面がぬるく、髪はさらに低い（人の赤外線の像で、顔と手が明るく衣が暗いのと同じ）。目は肌と同じ温度にして、光る点にしない */prep(n,{uv:.04,temp:/EYE/i.test(m.name)?.3:/SKIN|FACE|MOUTH|BROW/i.test(m.name)?.55:/HAIR/i.test(m.name)?.22:.38,echo:1});return n;});if(o.material.length===1)o.material=o.material[0];}});
     A.mats = []; aoi.traverse(m => { if (m.isMesh) for (const mt of [].concat(m.material)) A.mats.push([mt, mt.transparent, mt.depthWrite]); });
     // 2026-10-13：体の動き・目・まばたき・口・表情・裾の布は共通部品 AoiMotion に任せる（本人「碧の動きを極限まで人間の自然な動作に近づけて」「表情も大事です」）
     aoi.position.copy(A.pos); aoi.updateMatrixWorld(true);
@@ -1301,7 +1301,9 @@ function frame(now=0) {
     { if (lens !== showLens) { showLens = lens; showT = t; } const u = t - showT, sv = innerWidth < 700 && lens === 'hachi' ? { ...SHOW.hachi, y:-.20, z:-.72, s:1.2 } : SHOW[lens] || SHOW.def, wide = innerWidth / innerHeight > 1.2 ? 1.3 : 1,
         k = (RM || KUR.on || lens === 'hito' || lens === 'mimizu') ? 0 :   /* くらべる旅では体の見せ場を出さない（答えの瞬間に自分の体が花をふさいだ・2026-10-14 r3） */ sstep(0, .5, u) * (1 - sstep(3.3, 4.1, u)), bp = BODYPOS[lens] || [-.27, -.65];
       bodyRoot.rotation.set(0, Math.PI, 0, 'YXZ'); bodyRoot.position.set(0, bp[0] + (sv.y - bp[0]) * k, bp[1] + (sv.z - bp[1]) * k); { const br = BODYRESTL[lens] ?? BODYREST; bodyRoot.scale.setScalar(.2 * (br + (sv.s * wide - br) * k)); }
-      setBodyAlpha(lens, KUR.on ? k : .72 + .28 * k); if (KUR.on && k < .01) bodyRoot.visible = false; }   // くらべる旅では、見せ場のあとは自分の体を消して、見比べる花を隠さない（2026-10-14 r2：PC の犬が中央を占めた）
+      setBodyAlpha(lens, KUR.on ? k : .72 + .28 * k); if (KUR.on && k < .01) bodyRoot.visible = false; }
+    /* 2026-12-09 採点 P1：自分の蜂の翅がカメラの目の前に来ると、大きな板になって視界をふさぐ → 目から 0.22 より近い翅は描かない */
+    if (lens === 'hachi' && bodies.hachi) { const W = bodies.hachi.userData.__wings ||= (() => { const a = []; bodies.hachi.traverse(o => { const m = o.material; if (o.isMesh && m && !Array.isArray(m) && m.transparent && m.depthWrite === false && m.side === THREE.DoubleSide) a.push(o); }); return a; })(); for (const o of W) { o.getWorldPosition(_wingV); o.visible = _wingV.distanceTo(camera.position) > .22; } }   // くらべる旅では、見せ場のあとは自分の体を消して、見比べる花を隠さない（2026-10-14 r2：PC の犬が中央を占めた）
     if (quake > 0) { camera.position.y += (Math.random() - .5) * .02 * quake; quake = Math.max(0, quake - dt * 2); }
   }
   $('stage').dataset.flightHeight=flightHeight.toFixed(3);$('stage').dataset.lens=lens;$('stage').dataset.habitat=habitat;$('stage').dataset.position=camera.position.toArray().map(v=>v.toFixed(3)).join(',');$('stage').dataset.depth=me.depth.toFixed(3);
@@ -1430,4 +1432,4 @@ function kurMarks() {
 }
 /* 2026-11-23 本人「uv・heat を sight の機能に」＝?eye=hachi（紫外）・?eye=hebi（赤外）などで、その目から始める（x/47・x/49 からの案内） */
 { const EYE = new URLSearchParams(location.search).get("eye"); if (EYE && LENS[EYE] && EYE !== "hito") { const go = () => (STARTUP.interactiveAt || STARTUP.fallbackAt) ? setLens(EYE) : setTimeout(go, 120); setTimeout(go, 0); } }
-window.__um = {FPS,get habitat(){return habitat;},bodies,forest,get FOREST(){return FOREST;},setHabitat, NAT, renderer, get lens() { return lens; }, get chapter() { return chapter; }, setLens, setChapter, setLang, talk, iroMine, me, A, SP, LENS, G, walkTo, onTap, camera, IRO, get tunT() { return tunT; } };
+window.__um = {FPS,scene,get habitat(){return habitat;},bodies,forest,get FOREST(){return FOREST;},setHabitat, NAT, renderer, get lens() { return lens; }, get chapter() { return chapter; }, setLens, setChapter, setLang, talk, iroMine, me, A, SP, LENS, G, walkTo, onTap, camera, IRO, get tunT() { return tunT; } };

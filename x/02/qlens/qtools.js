@@ -58,11 +58,15 @@
     /* スマホ：はじめの説明の列を広く（3D を少し小さく） */
     '@media (max-width:767px){.qs-pv canvas{width:92px!important;height:92px!important;flex:0 0 92px!important;margin:-36px -14px -10px -14px!important}.qs .qs-pv p{font-size:12px!important;line-height:1.55!important}}' +
     '.qt-badge{position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 42px);z-index:25;display:flex;align-items:center;gap:8px;padding:4px 6px 4px 4px;border:1px solid rgba(170,226,236,.35);border-radius:28px;background:none;color:#e9f6f5;text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,8,12,.8);font-family:"Shippori Mincho",serif;opacity:0;transition:opacity .35s;pointer-events:none;cursor:pointer}' +
-    '.qt-badge.on{opacity:1;pointer-events:auto}.qt-badge canvas{width:64px;height:64px;margin:-6px -2px -6px -4px}.qt-badge b{font:600 15px/1 "Cormorant Garamond","Shippori Mincho",serif;letter-spacing:.04em}.qt-badge small{display:block;font-size:11px;opacity:.85;margin-top:2px}' +
+    '.qt-badge.on{opacity:1;pointer-events:auto}.qt-badge canvas{width:72px;height:72px;margin:-4px 0 -4px -2px}.qt-badge b{font:600 15px/1 "Cormorant Garamond","Shippori Mincho",serif;letter-spacing:.04em}.qt-badge small{display:block;font-size:11px;opacity:.85;margin-top:2px}' +
     'header#top{z-index:27!important}' +   /* 2026-12-02 道具の重ね絵（z 6）の下に左上の名前が沈まないように */
     '.dream-title{color:#f4faf8!important;opacity:1!important;text-shadow:0 0 2px #000,0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,8,12,.9)!important}.qfr,.qfr-l{display:none!important}.qs-say{margin:0 auto 6px;padding:0 16px;max-width:600px;box-sizing:border-box;text-align:center;font:600 14.5px/1.55 "Shippori Mincho",serif;color:#ffe2a8;text-shadow:0 0 2px #000,0 1px 4px #000,0 0 14px rgba(0,8,10,.85);text-wrap:balance;word-break:auto-phrase;opacity:0;transition:opacity .15s;pointer-events:none}.qs-say.on{opacity:1}@media (min-width:1180px){.qs{left:50%!important}}.qs.saying .qs-pv{display:none!important}.qs.has.rest .qs-pv{display:none!important}.qs-n small{opacity:.95!important;font:500 13px/1.2 "Helvetica Neue",sans-serif!important;font-style:normal!important;color:#fff;letter-spacing:.04em}@media (max-width:767px){.qs-n small{font-size:12px!important}}@media (max-width:767px){body.qsay .qlm{opacity:0!important;transition:opacity .15s}}.qs-dot{bottom:1px!important;width:3px;height:3px}.qs-sep.sub{background:rgba(243,214,150,.35)}.qs-sep.sub s{opacity:.85;font-size:11px}' +
     '.qs-n{font:600 15px/1.15 "Shippori Mincho",serif!important;letter-spacing:.04em!important;line-height:1.15!important;padding-top:6px!important}.qs-n small{display:block;font:italic 11px/1.2 "Cormorant Garamond",serif;opacity:.7;letter-spacing:.06em}' +
-    '@media (max-width:767px){.qt-badge canvas{width:48px;height:48px;margin:0}}' +   /* 375px で砂時計などの絵が枠線に重ならないように（2026-12-01） */
+    '@media (max-width:767px){.qt-badge canvas{width:64px;height:64px;margin:-8px -2px -8px -4px}}' +   /* 375px で砂時計などの絵が枠線に重ならないように（2026-12-01） */
+    '@keyframes qsHand{0%,100%{box-shadow:0 0 0 0 rgba(159,243,234,0)}50%{box-shadow:0 0 0 6px rgba(159,243,234,.35)}}.qs-hand{animation:qsHand 1.6s ease-in-out infinite;border-radius:24px}@media (prefers-reduced-motion:reduce){.qs-hand{animation:none;outline:1px solid rgba(159,243,234,.7)}}' +
+    '.qt-cmp{position:fixed;inset:0;overflow:hidden;z-index:1!important;z-index:24;--p:50%;touch-action:none;cursor:ew-resize}.qt-cmp .qc-l{position:absolute;left:0;top:0;width:100vw;height:100vh;clip-path:inset(0 calc(100% - var(--p)) 0 0)}.qt-cmp img{width:100vw;height:100vh;object-fit:cover;display:block}.qt-cmp .qc-bar{position:absolute;top:0;bottom:0;left:var(--p);width:2px;margin-left:-1px;background:rgba(200,246,240,.9);box-shadow:0 0 8px rgba(0,0,0,.6)}.qt-cmp .qc-bar b{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:22px;border:1px solid rgba(200,246,240,.9);display:grid;place-items:center;color:#eef;font:400 18px/1 serif;text-shadow:0 1px 3px #000}.qt-cmp span{position:absolute;top:40%;}.qt-cmp span{font:600 14px/1 "Shippori Mincho",serif;color:#f4faf8;text-shadow:0 1px 3px #000,0 0 10px #000}.qt-cmp .qc-a{left:16px}.qt-cmp .qc-b{right:16px}.qt-cmp .qc-x{position:absolute;right:12px;top:calc(env(safe-area-inset-top,0px) + 56px);width:44px;height:44px;border-radius:22px;border:1px solid rgba(200,246,240,.5);background:transparent;color:#fff;font-size:16px;text-shadow:0 1px 3px #000}' +
+    '.qt-cmpf{position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 150px);z-index:25;min-width:88px;height:44px;padding:0 14px;border:1px solid rgba(200,246,240,.55);border-radius:22px;background:transparent;color:#f4faf8;font:600 15px/1 "Shippori Mincho",serif;text-shadow:0 1px 3px #000,0 0 10px rgba(0,0,0,.7);cursor:pointer}.qt-cmpf small{font-size:13px}@media (max-width:767px){.qt-cmpf{top:auto;right:auto;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 22px)}body:has(.qt-cmpf:not([hidden])) .qs-hito,body:has(.qt-cmpf:not([hidden])) #hitoSel{visibility:hidden}}.qt-cmpf[hidden]{display:none}' +
+    '.qs-say .qs-v{margin-left:8px;width:44px;height:30px;border:1px solid rgba(200,246,240,.45);border-radius:15px;background:transparent;color:inherit;font-size:13px;vertical-align:middle;cursor:pointer;pointer-events:auto}' +
     '.qt-badge button{width:44px;height:44px;border:0;border-radius:22px;background:transparent;color:inherit;font-size:16px;cursor:pointer}';
 
   /* ── 3D の姿 ── */
@@ -92,9 +96,12 @@
     }
     return w;
   }
-  function fit(o) { var b = new THREE.Box3().setFromObject(o), s = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3()), k = 1.55 / Math.max(s.x, s.y, s.z, 1e-3); o.position.sub(c.multiplyScalar(k)); o.scale.multiplyScalar(k); var w = new THREE.Group(); w.add(o); return w; }
+  function fit(o) { var b = new THREE.Box3().setFromObject(o), s = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3()), k = 1.32 / Math.max(s.x, s.y, s.z, 1e-3); o.position.sub(c.multiplyScalar(k)); o.scale.multiplyScalar(k); var w = new THREE.Group(); w.add(o); return w; }
+  var SHAPE = { sight: 'glasses', hear: 'phones', time: 'dial', koyomi: 'dial', oldmap: 'scoop', civil: 'scoop', language: 'hat', role: 'hat', touch: 'glove', magnet: 'glove' }, envT = null;
   function model(id) {
     if (models[id]) return models[id];
+    var sk = SHAPE[id];   /* 2026-12-09 本人「道具のビジュアルの質」：HP と同じ石と光の線の意匠（tool-shapes.js）で組む */
+    if (sk) return models[id] = three().then(function () { return import(new URL((O.base || 'qlens/') + 'tool-shapes.js?v=1209', location.href).href); }).then(function (m) { if (!envT) { envT = m.toolEnv(stage().r); stage().sc.environment = envT; } var o = m.makeTool(sk); o.rotation.x = sk === 'dial' ? 0 : .18; return fit(o); });
     return models[id] = three().then(function () {
       var u = (O.models || {})[id];   // 置き場は呼ぶ側の表で決める（本番の 3D が届いたら、表の道のりを差し替えるだけ）
       if (!u) return fit(fallback(id));
@@ -103,7 +110,7 @@
   }
   function stage() {
     if (rr) return rr;
-    var r = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(1); r.setSize(256, 256, false); r.setClearColor(0, 0); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.7;
+    var r = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(1); r.setSize(256, 256, false); r.setClearColor(0, 0); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.15;
     var sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, .1, 20); cam.position.set(0, .35, 2.7);   // 道具を大きく（2026-11-28 本人） cam.lookAt(0, 0, 0);
     sc.add(new THREE.HemisphereLight(0xf2fafa, 0x6a5a48, 3.2)); var dl = new THREE.DirectionalLight(0xffffff, 3); dl.position.set(2, 3, 2.5); sc.add(dl); var rim = new THREE.DirectionalLight(0xbfe8f4, 2.6); rim.position.set(-2.5, 1.5, -2); sc.add(rim); sc.add(new THREE.AmbientLight(0xffffff, .8));   // 暗い道具も形が分かるように、正面と輪郭に光
     return rr = { r: r, sc: sc, cam: cam };
@@ -193,12 +200,52 @@
     if (pv) { pv.dataset.id = ''; if (it) { target = pos = ALL.indexOf(it); } setTimeout(function () { if (dial && !dial.hidden) { layout(); measure(); } }, 0); }
     if (it && it.sub) g.__qframeSub = it.sub;
     try { var u = new URL(location.href); if (it) u.searchParams.set('lens', it.id); else u.searchParams.delete('lens'); history.replaceState(history.state, '', u); g.dispatchEvent(new Event('qtool:change')); } catch (e) { }
+    if (it && !cur) snapBefore(); if (!it) cmpClose();
+    if (dial) { var se = dial.querySelector('.qs-say'); if (se) { clearTimeout(sayT); se.classList.remove('on'); se.textContent = ''; } }   /* 前の道具の字幕を残さない（12-09 採点） */
     cur = it; QLens.use(it ? it.lens : 'none', O.ctx()).catch(function (e) { console.warn('qtools', e); });
-    showBadge(it); aoiSay(it);
+    showBadge(it); aoiSay(it); if (cmpB) cmpB.hidden = !it || it.id === 'sight';   /* sight は自前の人の目／蜂の目の境目があるので出さない */ if (!booting) feel(it); booting = false; var hb = dial && dial.querySelector('.qs-hand'); if (hb) hb.classList.remove('qs-hand');
+  }
+  /* 2026-12-09 本人 B1・B5：身につけた瞬間に、石が触れ合う小さな音と光が灯る音（自作の合成。押してから鳴る）、スマホは短い振動 */
+  var booting = false, ac = null;
+  /* 2026-12-09 本人 1：使う前と後を左右に並べてくらべる。道具を身につける直前の景色を一枚とり、左に重ねる。指でなぞると境目が動く */
+  var before = null, cmp = null, cmpB = null;
+  function snapBefore() { try { var u = g.__um; if (!u || !u.scene) return; u.renderer.render(u.scene, u.camera); before = u.renderer.domElement.toDataURL('image/jpeg', .8); } catch (e) { before = null; } }
+  function cmpClose() { if (cmp) { cmp.remove(); cmp = null; } }
+  function cmpOpen() {
+    if (cmp) { cmpClose(); return; } if (!before) return;
+    cmp = document.createElement('div'); cmp.className = 'qt-cmp';
+    cmp.innerHTML = '<div class="qc-l"><img alt="使う前の景色"></div><i class="qc-bar"><b>⇆</b></i><span class="qc-a">使う前</span><span class="qc-b">使った後</span><button type="button" class="qc-x" aria-label="くらべるを閉じる">✕</button>';
+    cmp.querySelector('img').src = before; document.body.appendChild(cmp);
+    var set = function (x) { var p = Math.max(.04, Math.min(.96, x / innerWidth)); cmp.style.setProperty('--p', (p * 100) + '%'); };
+    set(innerWidth / 2); var dn = false;
+    cmp.addEventListener('pointerdown', function (e) { if (e.target.closest('.qc-x')) return; dn = true; set(e.clientX); try { cmp.setPointerCapture(e.pointerId); } catch (_) { } });
+    cmp.addEventListener('pointermove', function (e) { if (dn) set(e.clientX); });
+    cmp.addEventListener('pointerup', function () { dn = false; });
+    cmp.querySelector('.qc-x').onclick = cmpClose;
+  }
+  /* 2026-12-09 本人 13：字幕を碧の声でも聴ける（押したときだけ鳴る）。声は data/qvoice.js（VOICEVOX:冥鳴ひまり） */
+  var vAudio = null;
+  function vbtn(el, t) { if (!(g.QVOICE || {})[t]) return; var b = document.createElement('button'); b.type = 'button'; b.className = 'qs-v'; b.textContent = '♪ 声'; b.setAttribute('aria-label', '碧の声で聴く'); b.onclick = function (e) { e.stopPropagation(); speak(t); }; el.appendChild(b); }
+  function speak(t) { var V = g.QVOICE || {}, v = V[t]; if (!v) return false; try { if (vAudio) vAudio.pause(); vAudio = new Audio((O.base || 'qlens/') + '../' + v.f); vAudio.play().catch(function () { }); } catch (e) { } return true; }
+  function feel(it) {
+    try { if (navigator.vibrate) navigator.vibrate(it ? [12, 40, 8] : 10); } catch (e) { }
+    try {
+      ac = ac || new (g.AudioContext || g.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+      var t = ac.currentTime, out = ac.createGain(); out.gain.value = .22; out.connect(ac.destination);
+      [[0, 2350, .05], [.055, 1780, .04]].forEach(function (k) {   /* 石と石が触れる：短いノイズを帯域で絞る */
+        var n = ac.createBuffer(1, ac.sampleRate * .06 | 0, ac.sampleRate), d = n.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 6);
+        var src = ac.createBufferSource(), bp = ac.createBiquadFilter(), gn = ac.createGain(); src.buffer = n; bp.type = 'bandpass'; bp.frequency.value = k[1]; bp.Q.value = 6; gn.gain.value = 1.4;
+        src.connect(bp); bp.connect(gn); gn.connect(out); src.start(t + k[0]);
+      });
+      if (it) [[1318.5, .12], [1975.5, .2]].forEach(function (k) {   /* 光が灯る：澄んだ二音がゆっくり消える */
+        var o = ac.createOscillator(), gn = ac.createGain(); o.type = 'sine'; o.frequency.value = k[0]; gn.gain.setValueAtTime(0, t + k[1]); gn.gain.linearRampToValueAtTime(.16, t + k[1] + .02); gn.gain.exponentialRampToValueAtTime(.0005, t + k[1] + 1.1);
+        o.connect(gn); gn.connect(out); o.start(t + k[1]); o.stop(t + k[1] + 1.2);
+      });
+    } catch (e) { }
   }
   /* 2026-12-02 押したら、何が変わったかを碧が一言（帯の上の札に 3 秒） */
   var sayT = 0;
-  function aoiSay(it) { if (!dial || (it && !it.a)) return;   /* P の道具は道具自身の説明の一言（ctx.say）に任せる */ var el = dial.querySelector('.qs-say'); if (!el) { el = document.createElement('p'); el.className = 'qs-say'; el.setAttribute('aria-live', 'polite'); dial.insertBefore(el, bar); } clearTimeout(sayT); el.textContent = it ? (it.c ? it.c + '・' : '') + it.ja + ' ── ' + (it.a || 'に切りかえました。') : '元の景色に戻りました。'; el.classList.add('on'); dial.classList.add('saying'); document.body.classList.add('qsay'); sayT = setTimeout(function () { el.classList.remove('on'); dial.classList.remove('saying'); document.body.classList.remove('qsay'); }, Math.max(4500, 1500 + el.textContent.length * 160)); }
+  function aoiSay(it) { if (!dial || (it && !it.a)) return;   /* P の道具は道具自身の説明の一言（ctx.say）に任せる */ var el = dial.querySelector('.qs-say'); if (!el) { el = document.createElement('p'); el.className = 'qs-say'; el.setAttribute('aria-live', 'polite'); dial.insertBefore(el, bar); } clearTimeout(sayT); el.textContent = it ? (it.c ? it.c + '・' : '') + it.ja + ' ── ' + (it.a || 'に切りかえました。') : '元の景色に戻りました。'; vbtn(el, el.textContent); el.classList.add('on'); dial.classList.add('saying'); document.body.classList.add('qsay'); sayT = setTimeout(function () { el.classList.remove('on'); dial.classList.remove('saying'); document.body.classList.remove('qsay'); }, Math.max(4500, 1500 + el.textContent.length * 160)); }
   function closeDrawer() { var m = document.querySelector(O.menu); if (m && m.getAttribute('aria-expanded') === 'true') m.click(); }
 
   function mount(o) {
@@ -209,10 +256,11 @@
     box.innerHTML = '<span>道具をえらぶ</span><small>いきものメガネ・ききみみヘッドホン ほか</small>';
     box.onclick = function () { closeDrawer(); setTimeout(function () { openDial(true); }, 200); };
     badge = document.createElement('div'); badge.className = 'qt-badge'; badge.setAttribute('role', 'status');
-    badge.innerHTML = '<canvas width="152" height="152" aria-hidden="true"></canvas><div><b>&nbsp;</b><small></small></div><button type="button" aria-label="道具をはずす">✕</button>';
-    badge.querySelector('button').onclick = function (e) { e.stopPropagation(); pick(null); };
+    badge.innerHTML = '<canvas width="152" height="152" aria-hidden="true"></canvas><div><b>&nbsp;</b><small></small></div><button type="button" class="qt-off" aria-label="道具をはずす">✕</button>';
+    badge.querySelector('.qt-off').onclick = function (e) { e.stopPropagation(); pick(null); };
     badge.onclick = function () { openDial(true); };
     document.body.appendChild(badge);
+    cmpB = document.createElement('button'); cmpB.type = 'button'; cmpB.className = 'qt-cmpf'; cmpB.hidden = true; cmpB.innerHTML = '⇆ <small>前と後</small>'; cmpB.setAttribute('aria-label', '使う前と後をくらべる'); cmpB.onclick = cmpOpen; document.body.appendChild(cmpB);
     buildDial();
     function put() { var d = document.querySelector(o.drawer); if (d && !d.contains(box)) d.insertBefore(box, d.firstChild); }
     document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest(o.menu)) { put(); setTimeout(put, 0); setTimeout(put, 120); } }, true);
@@ -224,8 +272,10 @@
     if (it && it.sub) g.__qframeSub = it.sub; if (it) { try { QLens.preload(it.lens).catch(function () { }); } catch (e) { }
       if (it.lens === 'm-frame') ['m/mcam.js?v=5'].concat(/^(oldmap|civil)$/.test(g.__qframeSub || '') ? [] : ['m/' + (g.__qframeSub || 'carve') + '.js?v=10']).forEach(function (p) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = new URL(o.base + p, document.baseURI).href; document.head.appendChild(l); }); }
     /* 2026-12-02 道具の説明の一言（ctx.say）を帯の上の碧の一言の行に出す（それまで受け手がなく出ていなかった） */
-    if (!g.__muToast) g.__muToast = function (t) { if (!dial) return; var el = dial.querySelector('.qs-say'); if (!el) { el = document.createElement('p'); el.className = 'qs-say'; el.setAttribute('aria-live', 'polite'); dial.insertBefore(el, bar); } clearTimeout(sayT); el.textContent = '碧 ── ' + t; el.classList.add('on'); sayT = setTimeout(function () { el.classList.remove('on'); }, Math.max(7000, 2500 + t.length * 200)); };
-    var n = 0; (function w() { var u = g.__um; if (!u || !u.renderer || !u.camera || !g.__muBoot) { if (n++ < 1300) setTimeout(w, 30); return; } if (it) pick(it); openDial(false); if (innerWidth < 768 && u.me && u.me.pitch > -.2) u.me.pitch = -.24; })();   /* スマホは目線を少し下げ、碧が帯と札の上に見えるように */   // 帯は出したまま（2026-11-28 本人）
+    if (!g.__muToast) g.__muToast = function (t) { if (!dial) return; var el = dial.querySelector('.qs-say'); if (!el) { el = document.createElement('p'); el.className = 'qs-say'; el.setAttribute('aria-live', 'polite'); dial.insertBefore(el, bar); } clearTimeout(sayT); el.textContent = '碧 ── ' + t; vbtn(el, t); el.classList.add('on'); sayT = setTimeout(function () { el.classList.remove('on'); }, Math.max(7000, 2500 + t.length * 200)); };
+    var n = 0; (function w() { var u = g.__um; if (!u || !u.renderer || !u.camera || !g.__muBoot) { if (n++ < 1300) setTimeout(w, 30); return; } if (it) { booting = true; pick(it); } openDial(false);
+      /* 2026-12-09 本人 B6：最初の 10 秒＝碧が いきものメガネ を手渡す。帯をその道具に合わせ、押す所を光らせ、碧が一言 */
+      if (!it) setTimeout(function () { if (cur) return; var k = ALL.findIndex(function (x) { return x.id === 'sight'; }); go(k); var b = its[k]; if (b) b.classList.add('qs-hand'); var t = 'はい、いきものメガネ。押してかけると、ミツバチの目で森が見えます。'; g.__muToast && g.__muToast(t); clearTimeout(sayT); var el = dial.querySelector('.qs-say'); if (el) { el.classList.add('on'); dial.classList.add('saying'); sayT = setTimeout(function () { if (!cur) return; }, 0); } }, 900); if (innerWidth < 768 && u.me && u.me.pitch > -.2) u.me.pitch = -.24; })();   /* スマホは目線を少し下げ、碧が帯と札の上に見えるように */   // 帯は出したまま（2026-11-28 本人）
   }
   g.QTools = { mount: mount, groups: GROUPS, open: function () { openDial(true); }, close: function () { closeDial(); }, pick: function (id) { if (id === 'frame' || id === 'meaning' || id === 'm-frame' || id === 'carve' || id === 'kigo') id = 'oldmap'; pick(ALL.filter(function (x) { return x.id === id; })[0] || null); }, current: function () { return cur && cur.id; } };
 })(window);

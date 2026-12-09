@@ -18,7 +18,7 @@
   var st = document.createElement('style');
   st.textContent = (chrome ? chrome.split(',').map(function (s) { return 'body.sz-q ' + s; }).join(',') + '{opacity:0!important;transition:opacity 1.6s!important}' +
     chrome + '{transition:opacity .25s}' : '') +
-    (dim ? dim.split(',').map(function (s) { return 'body.sz-q ' + s; }).join(',') + '{opacity:.62!important;transition:opacity 1.6s!important}' : '') +
+    (dim ? dim.split(',').map(function (s) { return 'body.sz-q ' + s; }).join(',') + '{opacity:.32!important;transition:opacity 1.6s!important}' : '') +
     '#szTilt{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity 1.2s}' +
     '#szAoi{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);transform:translateX(-50%);z-index:40;width:min(640px,calc(100vw - 48px));text-align:center;margin:0;color:#f4f1e6;font:600 16px/1.8 "Shippori Mincho","Hiragino Mincho ProN",serif;text-shadow:0 0 3px #000,0 0 10px #000,0 1px 14px rgba(0,0,0,.95);opacity:0;transition:opacity 1.4s;pointer-events:none;text-wrap:balance;word-break:auto-phrase}' +
     '#szAoi.on{opacity:1}@media(min-width:1024px){#szAoi{font-size:19px}}' +
