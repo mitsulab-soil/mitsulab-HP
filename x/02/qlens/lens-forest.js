@@ -21,7 +21,7 @@
       grip.addEventListener('pointermove', function (e) { if (dr) { goal = sx = Math.max(24, Math.min(innerWidth - 24, e.clientX)); moved = true; place(); } });
       grip.addEventListener('pointerup', function () { dr = false; });
       grip.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { goal = sx = Math.max(24, Math.min(innerWidth - 24, sx + (e.key === "ArrowLeft" ? -40 : 40))); moved = true; place(); e.preventDefault(); } });
-      function place() { lay.style.clipPath = ''; cv.style.clipPath = 'inset(0 ' + Math.max(0, innerWidth - sx) + 'px 0 0)'; ln.style.left = sx + 'px'; tg.style.left = sx + 'px'; grip.style.left = sx + 'px'; ln.style.opacity = tg.style.opacity = grip.style.opacity = sx >= innerWidth - 2 ? 0 : 1; }
+      function place() { lay.style.clipPath = ''; cv.style.clipPath = 'inset(0 ' + Math.max(0, innerWidth - sx) + 'px 0 0)'; ln.style.left = sx + 'px'; tg.style.left = sx + 'px'; grip.style.left = sx + 'px'; ln.style.opacity = tg.style.opacity = grip.style.opacity = sx >= innerWidth - 2 ? 0 : 1; grip.style.pointerEvents = sx >= innerWidth - 2 ? 'none' : 'auto'; }
       var R0 = R.render, mine = R.render = function (sc, ca) {
         R0.apply(R, arguments); if (!on || ca !== U.camera || R.getRenderTarget() || U.lens !== 'hachi') return; var now = performance.now();
         if (now - lastL < (ph ? 140 : 100)) return; lastL = now;
