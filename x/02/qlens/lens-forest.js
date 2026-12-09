@@ -17,10 +17,10 @@
       var grip = document.createElement('button'); grip.type = 'button'; grip.setAttribute('aria-label', '人の目とミツバチの目の境を動かす'); grip.textContent = '⇆';
       grip.style.cssText = 'position:fixed;z-index:31;width:44px;height:44px;margin-left:-22px;top:56%;border:1.5px solid rgba(244,236,214,.9);border-radius:22px;background:none;color:#f6f0e2;font:700 16px sans-serif;text-shadow:0 0 3px #000;touch-action:none;cursor:ew-resize';
       document.body.appendChild(lay); document.body.appendChild(grip);
-      var dr = false; grip.addEventListener('pointerdown', function (e) { dr = true; grip.setPointerCapture && grip.setPointerCapture(e.pointerId); e.stopPropagation(); });
-      grip.addEventListener('pointermove', function (e) { if (dr) { goal = sx = Math.max(24, Math.min(innerWidth - 24, e.clientX)); place(); } });
+      var dr = false, moved = false; grip.addEventListener('pointerdown', function (e) { dr = true; grip.setPointerCapture && grip.setPointerCapture(e.pointerId); e.stopPropagation(); });
+      grip.addEventListener('pointermove', function (e) { if (dr) { goal = sx = Math.max(24, Math.min(innerWidth - 24, e.clientX)); moved = true; place(); } });
       grip.addEventListener('pointerup', function () { dr = false; });
-      grip.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { goal = sx = Math.max(24, Math.min(innerWidth - 24, sx + (e.key === 'ArrowLeft' ? -40 : 40))); place(); e.preventDefault(); } });
+      grip.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { goal = sx = Math.max(24, Math.min(innerWidth - 24, sx + (e.key === "ArrowLeft" ? -40 : 40))); moved = true; place(); e.preventDefault(); } });
       function place() { lay.style.clipPath = ''; cv.style.clipPath = 'inset(0 ' + Math.max(0, innerWidth - sx) + 'px 0 0)'; ln.style.left = sx + 'px'; tg.style.left = sx + 'px'; grip.style.left = sx + 'px'; ln.style.opacity = tg.style.opacity = grip.style.opacity = sx >= innerWidth - 2 ? 0 : 1; }
       var R0 = R.render, mine = R.render = function (sc, ca) {
         R0.apply(R, arguments); if (!on || ca !== U.camera || R.getRenderTarget() || U.lens !== 'hachi') return; var now = performance.now();
@@ -36,7 +36,7 @@
       (function tick(t) { if (!on) return; raf = requestAnimationFrame(tick);
         if (U.lens === 'hachi') { if (!t0) t0 = t; var k = Math.min(1, (t - t0) / 800); sx = dr ? sx : innerWidth + (goal - innerWidth) * (1 - Math.pow(1 - k, 3)); if (!dr && k >= 1) sx = goal; place();
           var F = U.FOREST, wf = F && F.whiteFlower && F.whiteFlower.pos, cam = U.camera;
-          if (wf && cam && wf.clone) { var v = wf.clone(); v.y += .12; v.project(cam); var x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight; var ok = v.z < 1 && x > sx + 30 && x < innerWidth - 20 && y > 120 && y < innerHeight - 140; why.style.left = x + 'px'; why.style.top = (y - 18) + 'px'; why.style.opacity = ok && t - t0 > 900 ? 1 : 0; } }
+          if (wf && cam && wf.clone) { var v = wf.clone(); v.y += .12; v.project(cam); var x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight; if (!moved && v.z < 1 && x > 40 && x < innerWidth * .5 + 80) goal = Math.max(innerWidth * .15, Math.min(innerWidth * .5, x - 90));   /* 白い花が人の側にあれば、境をその左へ寄せて花を蜂の側に入れる */ var ok = v.z < 1 && x > sx + 30 && x < innerWidth - 20 && y > 120 && y < innerHeight - 140; why.style.left = x + 'px'; why.style.top = (y - 18) + 'px'; why.style.opacity = ok && t - t0 > 900 ? 1 : 0; } }
         else { sx = innerWidth; place(); why.style.opacity = 0; } })(performance.now());
       place();
       return function () { on = false; cancelAnimationFrame(raf); if (R.render === mine) R.render = R0; lay.remove(); grip.remove(); why.remove(); };
