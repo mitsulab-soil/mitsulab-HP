@@ -85,6 +85,7 @@
       } else cx.clearRect(0, 0, W, H);
       S.W = W; S.H = H; S.t = t;
       if (mode.over) { cx.save(); if (mode.fx) { cx.beginPath(); cx.rect(Math.min(spX, W), 0, W, H); cx.clip(); } try { mode.over(cx, W, H, S, t); } catch (e) { } cx.restore(); }
+      if (mode.top) { cx.save(); try { mode.top(cx, W, H, S, t); } catch (e) { } cx.restore(); }
       spDraw(W, H);
     }
     return {
@@ -145,10 +146,10 @@
     for (i = 0; i < n; i++) Y[i] = px[i * 4] * .3 + px[i * 4 + 1] * .59 + px[i * 4 + 2] * .11;
     for (y = 1; y < h - 1; y++) for (x = 1; x < w - 1; x++) { var s0 = 0; for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) s0 += Y[(y + dy) * w + x + dx]; Z[y * w + x] = s0 / 9; }   /* 2026-12-02 ぼかし幅を半分に（後光＝飾りの光を出さない） */
     for (y = 5; y < h - 5; y++) for (x = 5; x < w - 5; x++) {
-      var k = y * w + x, gx = Z[k + 1] - Z[k - 1], gy = Z[k + w] - Z[k - w], g = Math.sqrt(gx * gx + gy * gy), e = Math.min(1, Math.max(0, (g - 22) / 24));
+      var k = y * w + x, gx = Z[k + 1] - Z[k - 1], gy = Z[k + w] - Z[k - w], g = Math.sqrt(gx * gx + gy * gy), e = Math.min(1, Math.max(0, (g - 14) / 18));
       if (!e) continue;
       if (B) { var ex = (x - B.cx) / (B.rx * .7), ey = (y - B.cy) / (B.ry * .95), d = ex * ex + ey * ey; if (d < 1.2) e *= Math.max(0, (d - .8) / .4); }
-      var q = k * 4, a = e * .55; px[q] += (170 - px[q]) * a; px[q + 1] += (230 - px[q + 1]) * a; px[q + 2] += (245 - px[q + 2]) * a;
+      var q = k * 4, a = e * .85; px[q] += (170 - px[q]) * a; px[q + 1] += (230 - px[q + 1]) * a; px[q + 2] += (245 - px[q + 2]) * a;
     }
   }
   var CIVIL = {
@@ -206,6 +207,18 @@
     c.restore(); c.strokeStyle = 'rgba(236,246,244,.45)'; c.strokeRect(x0, y0, sz, sz);
     label(c, '北', x0 + sz - 14, y0 + 18, 13); font(c, 11); c.textAlign = 'left'; c.fillStyle = '#eef5f2'; c.fillText('この森の模式の地図', x0 + 4, y0 + sz + 14);
     c.strokeStyle = '#eef5f2'; c.beginPath(); c.moveTo(x0 + 12, y0 + sz - 12); c.lineTo(x0 + 12 + 10 * k, y0 + sz - 12); c.stroke(); font(c, 11); c.textAlign = 'left'; c.fillStyle = '#eef5f2'; c.fillText('10 m', x0 + 12, y0 + sz - 18);
+  }
+  /* 2026-12-09 押すと、地図の線（この森の模型の川の筋と池の岸）が足もとの地面に浮かび、0.8 秒で引かれていく */
+  var gmT = 0, gmMode = null;
+  function groundMap(c, W, H, S) {
+    var m = window.__qlensM && window.__qlensM.mode && window.__qlensM.mode(); if (m !== gmMode) { gmMode = m; gmT = performance.now(); }
+    var k = Math.min(1, (performance.now() - gmT) / 800), n = Math.max(2, Math.ceil(RIVER.length * k)), rv = RIVER.slice(0, n);
+    if (k < 1 && n >= 2) { var a = RIVER[n - 2], b = RIVER[n - 1], f = RIVER.length * k - (n - 1); rv[n - 1] = [a[0] + (b[0] - a[0]) * Math.max(0, f), a[1] + (b[1] - a[1]) * Math.max(0, f)]; }
+    c.save(); c.lineCap = 'round'; c.strokeStyle = 'rgba(0,20,30,.55)'; c.lineWidth = 9; line3(c, W, H, rv, .04); c.strokeStyle = 'rgba(150,212,240,.95)'; c.lineWidth = 4; line3(c, W, H, rv, .04);
+    var pp = pondPts(), pn = Math.ceil(pp.length * k); c.lineWidth = 3; c.strokeStyle = 'rgba(150,212,240,.9)'; line3(c, W, H, pp.slice(0, Math.max(2, pn)), .04);
+    var q = proj(c, W, H, POND.x, .4, POND.z); if (q && k >= 1) label(c, '池', q[0], q[1], 15);
+    var qr = proj(c, W, H, RIVER[2][0], .4, RIVER[2][1]); if (qr && k >= 1) label(c, 'なぜ、川はここを通る？', qr[0], qr[1] - 8, 15);
+    c.restore();
   }
   var OLDMAP = {
     name: 'Qualia/oldmap ── 昔の地図（この森では模式の地図）', more: 'この読み方',
