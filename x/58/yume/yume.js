@@ -121,8 +121,13 @@ export async function buildYume(Q) {
       WLK.set(x + "," + z, Math.max(.45, Math.min(1.35, (.88 + .3 * v + .12 * fn(x * 2, z * 2)) * (y > 15 ? .72 : 1) * rr(.7, 1.25))));
     } }
   /* r38：葉の写真を待つあいだは、軽い樹冠（緑の丸い形）を先に出す＝枯れ枝や空き地に見えない */
-  { const N = Math.min(placed.length, MOB ? 260 : 520), g = new THREE.IcosahedronGeometry(1, 1), m = new THREE.MeshStandardMaterial({ color: 0x5f7f4a, roughness: .95 }), im = new THREE.InstancedMesh(g, m, N), o = new THREE.Object3D();
-    for (let i = 0; i < N; i++) { const [x, z] = placed[Math.floor(i * placed.length / N)]; const sc = 2.2 + R() * 1.3; o.position.set(x, HN(x, z) + 4.5 + R(), z); o.scale.set(sc, sc * .85, sc); o.rotation.y = R() * 6.28; o.updateMatrix(); im.setMatrixAt(i, o.matrix); }
+  /* 12-10：仮の形を丸い球でなく、幹と枝分かれした葉群の樹形に（地面から立つ・軽い） */
+  { const N = Math.min(placed.length, MOB ? 170 : 360), col = (g, c) => { const n = g.attributes.position.count, a = new Float32Array(n * 3), k = new THREE.Color(c); for (let i = 0; i < n; i++) k.toArray(a, i * 3); g.setAttribute("color", new THREE.BufferAttribute(a, 3)); return g; };
+    const parts = [col(new THREE.CylinderGeometry(.07, .13, 1.0, 5).translate(0, .5, 0), 0x4a3a2c)];
+    for (const [bx, bz, a] of [[.6, 0, .9], [-.5, .35, -.8], [-.1, -.55, .7]]) { const b = new THREE.CylinderGeometry(.03, .05, .55, 4); b.rotateZ(-a); b.rotateY(Math.atan2(bz, bx)); b.translate(bx * .4, .78, bz * .4); parts.push(col(b, 0x4a3a2c)); }
+    for (const [lx, ly, lz, r, c] of [[0, 1.25, 0, .5, 0x56763f], [.55, .98, .1, .36, 0x5f7f4a], [-.45, 1.0, .35, .34, 0x4f6e3a], [-.1, .95, -.5, .33, 0x5a7a44], [.15, 1.55, .1, .3, 0x64844d]]) { const g = new THREE.IcosahedronGeometry(r, 1); g.scale(1.15, .78, 1.15); g.translate(lx, ly, lz); parts.push(col(g, c)); }
+    const g = mergeGeometries(parts.map(p => p.index ? p.toNonIndexed() : p)), m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 }), im = new THREE.InstancedMesh(g, m, N), o = new THREE.Object3D();
+    for (let i = 0; i < N; i++) { const [x, z] = placed[Math.floor(i * placed.length / N)]; const sc = 2.9 + R() * 1.3; o.position.set(x, HN(x, z) - .1, z); o.scale.set(sc * (.9 + R() * .2), sc, sc * (.9 + R() * .2)); o.rotation.y = R() * 6.28; o.updateMatrix(); im.setMatrixAt(i, o.matrix); }
     im.name = "yume-lite"; S.add(im); window.__yumeLite = im; }
   /* ---- 木を組む */
   const wood = { keyaki: [], konara: [] }, cards = { keyaki: [], konara: [] };
