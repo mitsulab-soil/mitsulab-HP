@@ -34,7 +34,7 @@ if (box) {
   const css = document.createElement('style');
   css.textContent = `#s8Stage{position:relative;margin:1.2em auto 2.4em;max-width:980px}
 #s8Stage .ts-wrap{position:relative}
-#s8Stage .ts-cv{display:block;width:100%;aspect-ratio:16/9;touch-action:pan-y;cursor:default;outline:none;-webkit-mask-image:radial-gradient(ellipse 62% 60% at 50% 52%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 62% 60% at 50% 52%,#000 62%,transparent 100%)}
+#s8Stage .ts-cv{transition:filter 1.2s ease;display:block;width:100%;aspect-ratio:16/9;touch-action:pan-y;cursor:default;outline:none;-webkit-mask-image:radial-gradient(ellipse 62% 60% at 50% 52%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 62% 60% at 50% 52%,#000 62%,transparent 100%)}
 #s8Stage .ts-hud{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #s8Stage .ts-tag{position:absolute;left:0;top:0;opacity:0;transition:opacity .5s;white-space:nowrap;font:500 11px/1.35 "Shippori Mincho",serif;letter-spacing:.06em;color:#c9f4ee;text-shadow:0 0 6px rgba(0,0,0,.9)}
 #s8Stage .ts-tag.on{opacity:1}
@@ -72,7 +72,7 @@ if (box) {
   const btns = T.map(t => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.onclick = () => pick(t.id); row.appendChild(b); return b; });
   let cur = null, mode = null, started = false, ready = false, vis = false;
   function caption() { const en = EN(), m = mode; say.innerHTML = ''; say.append(document.createTextNode((en ? m.se : m.s) + ' ')); const a = document.createElement('a'); a.href = 'x/02/?lens=' + m.id; a.target = '_blank'; a.rel = 'noopener'; a.textContent = en ? 'Open ' + m.en + ' →' : m.ja + 'の道具をひらく →'; say.append(a); say.classList.add('on'); }
-  function hint() { if (cur) return; say.textContent = EN() ? 'Touch a tool floating around Aoi. She takes it in hand and tries it.' : '碧の周りに浮かぶ道具に触れると、碧が手に持って試します。'; say.classList.add('on'); }
+  function hint() { if (cur) return; say.textContent = EN() ? 'Touch a tool floating around Aoi. She puts it on, and the world looks different.' : '碧の周りに浮かぶ道具に触れると、碧が身につけて、世界の見え方が変わります。'; say.classList.add('on'); }
   function subRow() { sub.innerHTML = ''; if (!cur || cur.m.length < 2) return; const en = EN(); cur.m.forEach(m => { const b = document.createElement('button'); b.type = 'button'; b.textContent = en ? m.en : m.ja; b.setAttribute('aria-pressed', m === mode ? 'true' : 'false'); b.onclick = () => setMode(m); sub.appendChild(b); }); }
   const lang = () => { const en = EN(); btns.forEach((b, i) => b.textContent = en ? T[i].en : T[i].ja); cv.setAttribute('aria-label', en ? 'Aoi in a forest clearing with tools floating around her. Touch one and she tries it.' : '森の空き地で、碧の周りに道具が浮かぶ 3D。触れると碧が手に持って試す。'); row.setAttribute('aria-label', en ? 'Choose a tool' : '道具を選ぶ'); sub.setAttribute('aria-label', en ? 'Switch inside the tool' : '道具の中で切りかえる'); subRow(); if (cur) { if (say.classList.contains('on')) caption(); } else hint(); };
   new MutationObserver(lang).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] }); lang();
@@ -218,6 +218,9 @@ if (box) {
   const qU = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(-.18, -.9, .32).normalize());
   const qL = (() => { const w = new THREE.Vector3(-.12, .28, 1).normalize(); return new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(-1, 0, 0), w.applyQuaternion(qU.clone().invert())); })();
   const qH = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, .15));
+  const qe = (x, y, z) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z));
+  const WEAR = { glasses: { b: 'head', o: [0, .065, .085], w: .15 }, phones: { b: 'head', o: [0, .075, 0], w: .27 }, hat: { b: 'head', o: [0, .17, -.01], w: .3 }, dial: { b: 'rightHand', b2: 'rightLowerArm', t: .28, o: [0, .015, .045], w: .08, W: 1 }, glove: { b: 'rightHand', o: [0, .02, .03], w: .14, W: 1 }, scoop: { b: 'hips', o: [-.24, -.06, .1], w: .24, W: 1, r: qe(0, 0, -.35) } };
+  const wq = new THREE.Quaternion(), wq2 = new THREE.Quaternion();
   const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e3 = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1), sc3 = new THREE.Vector3(), pv = new THREE.Vector3();
   const LOOK = { sight: () => flowerCs[2], hear: () => bat, time: () => tmp2.set(.6, 1.6, 0).clone(), koyomi: () => koy.userData.top, oldmap: () => tmp2.set(-1, 1.2, -1.5).clone(), strata: () => tmp2.set(.95, 1.2, .25).clone(), civil: () => tmp2.set(1.2, 1.2, .3).clone(), language: () => flowerCs[5], role: () => tmp2.set(1, 1.3, 1).clone(), touch: () => stones[0], magnet: () => tmp2.set(0, 1.2, -1.3).clone() };
   function frame() {
@@ -225,7 +228,7 @@ if (box) {
     const now = clock.getElapsedTime(), dt0 = Math.min(.05, now - last); last = now; const since = now - pickT, mid = mode && mode.id;
     for (const t of T) for (const m of t.m) { const on = mid === m.id && since > 1.5 ? 1 : 0; fx[m.id] = (fx[m.id] || 0) + (on - (fx[m.id] || 0)) * Math.min(1, dt0 * 2.4); }
     tw += ((mid === 'time' && since > 1.5 ? .25 : 1) - tw) * Math.min(1, dt0 * 2); const dt = dt0 * tw; wt += dt;
-    holdW += ((cur && cur.shape !== 'hat' && since > .35 ? 1 : 0) - holdW) * Math.min(1, dt0 * 3.2);
+    holdW += ((cur && (cur.shape === 'dial' || cur.shape === 'glove') && since > .35 ? 1 : 0) - holdW) * Math.min(1, dt0 * 3.2);
     /* 碧 */
     if (AV) { const d = Math.min(dt0, 1 / 30); AV.update(d, cam, { vrmUpdate: false });
       if (holdW > .001) { const H = vrm.humanoid, u = H.getNormalizedBoneNode('rightUpperArm'), l = H.getNormalizedBoneNode('rightLowerArm'), h = H.getNormalizedBoneNode('rightHand'); const w = THREE.MathUtils.smootherstep(holdW, 0, 1); u && u.quaternion.slerp(qU, w); l && l.quaternion.slerp(qL, w); h && h.quaternion.slerp(qH, w); }
@@ -233,10 +236,17 @@ if (box) {
       if (mid && since > 1.6 && since < 1.7) { const L = LOOK[mid] && LOOK[mid](); if (L) AV.lookAt(L); }
       if (mid && since > 6 && since < 6.1) AV.lookAt(null); }
     /* 道具：碧の周りを浮かぶ → 選んだものは碧の右手へ */
-    let hp = null; if (vrm && cur && cur.shape === 'hat' && since > .35) { const hb = vrm.humanoid.getRawBoneNode('head'); if (hb) { hb.updateWorldMatrix(true, false); hp = hb.getWorldPosition(tmp).add(tmp2.set(0, .2, -.01)); } } else if (vrm && holdW > .01) { const hb = vrm.humanoid.getRawBoneNode('rightHand'); if (hb) { hb.updateWorldMatrix(true, false); hp = hb.getWorldPosition(tmp).add(tmp2.set(0, .02, .07)); } }
+    /* 道具を身につける：めがね＝顔、ヘッドホン＝耳、ぼうし＝頭、ダイヤル＝手首、グローブ＝手、スコップ＝腰 */
+    let hp = null, hq = null, ws = 1; const W8 = cur && WEAR[cur.shape];
+    if (vrm && W8 && since > .35) { const hb = vrm.humanoid.getRawBoneNode(W8.b); if (hb) { hb.updateWorldMatrix(true, false); hq = hb.getWorldQuaternion(wq); if (W8.W) hq = wq.identity(); hp = hb.getWorldPosition(tmp); if (W8.b2) { const b2 = vrm.humanoid.getRawBoneNode(W8.b2); if (b2) hp.lerp(b2.getWorldPosition(pv), W8.t); } hp.add(tmp2.set(W8.o[0], W8.o[1], W8.o[2]).applyQuaternion(hq)); ws = W8.w / (SP() ? .34 : .42); } }
     for (const t of T) { const o = tools[t.id]; if (!o) continue; const sel = cur === t && hp; o.k += ((sel ? 1 : 0) - o.k) * Math.min(1, dt0 * (sel ? 3 : 4)); const k = THREE.MathUtils.smootherstep(o.k, 0, 1);
       const bob = RM ? 0 : Math.sin(wt * 1.1 + o.ph) * .025; if (hp && o.k > .001) o.g.position.lerpVectors(o.home, hp, k); else o.g.position.copy(o.home); o.g.position.y += bob * (1 - k);
-      o.g.rotation.y = (RM ? .4 : wt * .26 + o.ph) * (1 - k); o.g.scale.setScalar((1 - (t.shape === 'hat' ? .15 : .45) * k) * (cur || RM ? 1 : 1 + .06 * Math.max(0, Math.sin(wt * 2.2 - o.ph * 1.7)))); }
+      o.g.quaternion.setFromEuler(e3.set(0, RM ? .4 : wt * .26 + o.ph, 0)); if (sel && hq) { wq2.copy(hq); if (WEAR[t.shape].r) wq2.multiply(WEAR[t.shape].r); o.g.quaternion.slerp(wq2, k); }
+      o.g.scale.setScalar((sel ? 1 + (ws - 1) * k : 1) * (cur || RM ? 1 : 1 + .06 * Math.max(0, Math.sin(wt * 2.2 - o.ph * 1.7))));
+      /* ぼうしは髪より手前に描く（髪が透けて見えないように） */
+      const front = sel && k > .6; if (o.front !== front) { o.front = front; o.g.traverse(m => { if (m.material && m.material.visible !== false) { m.material.depthTest = !front; m.renderOrder = front ? 20 : 0; m.material.needsUpdate = true; } }); } }
+    /* 世界の見え方：道具ごとに画面の色と光を変える */
+    { const F = { see: 'saturate(1.55) hue-rotate(-28deg) contrast(1.08)', listen: 'brightness(.82) contrast(1.1)', clock: 'contrast(1.12) saturate(.75) blur(.4px)', record: 'sepia(.35) contrast(1.18) saturate(1.15)', words: 'grayscale(.55) contrast(1.05)', feel: 'contrast(1.35) saturate(.9)' }, f = cur && since > 1 ? F[cur.id] || 'none' : 'none'; if (cv.dataset.f !== f) { cv.dataset.f = f; cv.style.filter = f; } }
     /* 生き物の目：蜂の三色（紫外・青・緑）を見える色へ＝紫外→青、青→緑、緑→赤 */
     const ks = fx.sight || 0; for (const m of env) { const c = m.userData.c, u = m.userData.uv; m.color.setRGB(c.r + (c.g * .95 - c.r) * ks, c.g + (c.b - c.g) * ks, c.b + (u - c.b) * ks); }
     for (const c of flowerCs) c.scale.setScalar(1 + .25 * ks), c.scale.y = .5;
@@ -247,7 +257,7 @@ if (box) {
     /* 色と方位：空と草を同じ「あお」に寄せる */
     /* 聴こえない音 */
     { const a = fx.hear || 0; bat.userData.bm.opacity = a; bat.visible = a > .01; bat.position.set(Math.cos(wt * .7) * 1.6 + .3, 2.15 + Math.sin(wt * 1.3) * .15, -1 + Math.sin(wt * .7) * .8); bat.rotation.y = -wt * .7; const f = Math.sin(wt * 18) * .6; bat.userData.wl.rotation.z = f; bat.userData.wr.rotation.z = -f;
-      for (const r of rings) { if (r.userData.t < 0) { r.material.opacity = 0; continue; } r.userData.t += dt0; r.scale.setScalar(.05 + r.userData.t * 1.6); r.lookAt(cam.position); r.material.opacity = Math.max(0, .55 * (1 - r.userData.t / 1.2)) * a; if (r.userData.t > 1.2) r.userData.t = -1; } }
+      for (const r of rings) { if (r.userData.t < 0) { r.material.opacity = 0; continue; } r.userData.t += dt0; r.scale.setScalar(.05 + r.userData.t * 1.6); r.lookAt(cam.position); r.material.opacity = Math.max(0, .85 * (1 - r.userData.t / 1.2)) * a; if (r.userData.t > 1.2) r.userData.t = -1; } }
     mag.userData.lm.opacity = (fx.magnet || 0) * .7; mag.userData.am.opacity = fx.magnet || 0; mag.visible = (fx.magnet || 0) > .01;
     civ.userData.cm.opacity = (fx.civil || 0) * .75; civ.userData.am.opacity = fx.civil || 0; civ.visible = (fx.civil || 0) > .01; for (const a of civ.userData.ar) { const s = (wt * .25 + a.userData.x0) % .3; a.position.x = a.userData.x0 + s; }
     koy.userData.km.opacity = (fx.koyomi || 0) * .8; koy.userData.sm.opacity = fx.koyomi || 0; koy.visible = (fx.koyomi || 0) > .01;
