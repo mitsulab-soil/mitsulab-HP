@@ -129,6 +129,8 @@ export async function buildYume(Q) {
     const g = mergeGeometries(parts.map(p => p.index ? p.toNonIndexed() : p)), m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 }), im = new THREE.InstancedMesh(g, m, N), o = new THREE.Object3D();
     for (let i = 0; i < N; i++) { const [x, z] = placed[Math.floor(i * placed.length / N)]; const sc = 2.9 + R() * 1.3; o.position.set(x, HN(x, z) - .1, z); o.scale.set(sc * (.9 + R() * .2), sc, sc * (.9 + R() * .2)); o.rotation.y = R() * 6.28; o.updateMatrix(); im.setMatrixAt(i, o.matrix); }
     im.name = "yume-lite"; S.add(im); window.__yumeLite = im; }
+  /* 12-10：歩く画面の地面（約 2 MB）を、仮の木を出した直後から読み始める＝地図から入ったとき地面が遅れない */
+  setTimeout(() => GROUND.prefetchTerr(T58), MOB ? 900 : 500);
   /* ---- 木を組む */
   const wood = { keyaki: [], konara: [] }, cards = { keyaki: [], konara: [] };
   const near = (x, z) => inForest(x, z);
