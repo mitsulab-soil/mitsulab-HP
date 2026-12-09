@@ -147,6 +147,7 @@
     for (y = 1; y < h - 1; y++) for (x = 1; x < w - 1; x++) { var s0 = 0; for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) s0 += Y[(y + dy) * w + x + dx]; Z[y * w + x] = s0 / 9; }   /* 2026-12-02 ぼかし幅を半分に（後光＝飾りの光を出さない） */
     for (y = 5; y < h - 5; y++) for (x = 5; x < w - 5; x++) {
       var k = y * w + x, gx = Z[k + 1] - Z[k - 1], gy = Z[k + w] - Z[k - w], g = Math.sqrt(gx * gx + gy * gy), e = Math.min(1, Math.max(0, (g - 14) / 18));
+      if (e && y < h * .5) e *= Math.max(0, (y / h - .3) / .2);   /* 2026-12-09 梢と空の境は線にしない（粗い画で鋸状の板に見えるため）。幹・岸・踏み跡の線だけ */
       if (!e) continue;
       if (B) { var ex = (x - B.cx) / (B.rx * .7), ey = (y - B.cy) / (B.ry * .95), d = ex * ex + ey * ey; if (d < 1.2) e *= Math.max(0, (d - .8) / .4); }
       var q = k * 4, a = e * .85; px[q] += (170 - px[q]) * a; px[q + 1] += (230 - px[q + 1]) * a; px[q + 2] += (245 - px[q + 2]) * a;
@@ -211,20 +212,21 @@
   /* 2026-12-09 押すと、地図の線（この森の模型の川の筋と池の岸）が足もとの地面に浮かび、0.8 秒で引かれていく */
   var gmT = 0, gmMode = null;
   function groundMap(c, W, H, S) {
+    var cp = window.__um && window.__um.camera && window.__um.camera.position, NEAR = RIVER.filter(function (p) { return !cp || Math.hypot(p[0] - cp.x, p[1] - cp.z) < 10; });   /* 遠い川筋は地平で帯に見えるので、近い所だけ */
+    if (NEAR.length < 2) NEAR = [];
     var m = window.__qlensM && window.__qlensM.mode && window.__qlensM.mode(); if (m !== gmMode) { gmMode = m; gmT = performance.now(); }
-    var k = Math.min(1, (performance.now() - gmT) / 800), n = Math.max(2, Math.ceil(RIVER.length * k)), rv = RIVER.slice(0, n);
-    if (k < 1 && n >= 2) { var a = RIVER[n - 2], b = RIVER[n - 1], f = RIVER.length * k - (n - 1); rv[n - 1] = [a[0] + (b[0] - a[0]) * Math.max(0, f), a[1] + (b[1] - a[1]) * Math.max(0, f)]; }
-    c.save(); c.lineCap = 'round'; c.strokeStyle = 'rgba(0,20,30,.55)'; c.lineWidth = 9; line3(c, W, H, rv, .04); c.strokeStyle = 'rgba(150,212,240,.95)'; c.lineWidth = 4; line3(c, W, H, rv, .04);
+    var k = Math.min(1, (performance.now() - gmT) / 800), n = Math.max(2, Math.ceil(NEAR.length * k)), rv = NEAR.slice(0, n);
+    if (k < 1 && NEAR.length >= 2) { var a = NEAR[n - 2], b = NEAR[n - 1], f = NEAR.length * k - (n - 1); rv[n - 1] = [a[0] + (b[0] - a[0]) * Math.max(0, f), a[1] + (b[1] - a[1]) * Math.max(0, f)]; }
+    c.save(); c.lineCap = 'round'; c.strokeStyle = 'rgba(0,20,30,.55)'; c.lineWidth = 9; if (rv.length >= 2) line3(c, W, H, rv, .04); c.strokeStyle = 'rgba(150,212,240,.95)'; c.lineWidth = 4; if (rv.length >= 2) line3(c, W, H, rv, .04);
     var pp = pondPts(), pn = Math.ceil(pp.length * k); c.lineWidth = 3; c.strokeStyle = 'rgba(150,212,240,.9)'; line3(c, W, H, pp.slice(0, Math.max(2, pn)), .04);
-    var q = proj(c, W, H, POND.x, .4, POND.z); if (q && k >= 1) label(c, '池', q[0], q[1], 15);
-    var qr = proj(c, W, H, RIVER[2][0], .4, RIVER[2][1]); if (qr && k >= 1) label(c, 'なぜ、川はここを通る？', qr[0], qr[1] - 8, 15);
+    var q = proj(c, W, H, POND.x, .4, POND.z); if (q && k >= 1) label(c, '地図の池', q[0], q[1], 15);
     c.restore();
   }
   var OLDMAP = {
     name: 'Qualia/oldmap ── 昔の地図（この森では模式の地図）', more: 'この読み方',
     sources: {},
     modes: [
-      { id: 'map', label: '上から見る', fx: function (px) { dim(px, .8); }, over: function (c, W, H, S) { mini(c, W, H, S); },
+      { id: 'map', label: '上から見る', fx: function (px) { dim(px, .8); }, top: groundMap, over: function (c, W, H, S) { mini(c, W, H, S); },
         ask: '地図の上の自分と、目の前の景色。池はどちらにありますか。',
         notes: [{ text: '地図は、景色を上から見た記号に置きかえる枠です。歩く人の目には一度に見えない、池と川のつながりが見えます。' }, { text: 'この森は、特定の場所ではない模型です。単体の道具では、いまいる所の昔の地図を重ねます。' }, { text: '画面を閉じたら、いつもの道で、地図にすると一本の線になる物を一つ探してみてください。' }] },
       { id: 'grid', label: '方眼で測る', fx: function (px) { dim(px, .7); },
