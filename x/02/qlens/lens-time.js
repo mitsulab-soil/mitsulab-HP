@@ -17,7 +17,7 @@
     'body.qd-on .qtm{bottom:calc(var(--qsb,92px) + var(--qsh,140px) + 8px)}' +
     '.qtm-row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:0 0 6px;pointer-events:auto}' +
     '.qtm-row button{flex:0 0 auto;min-height:44px;min-width:44px;padding:0 12px;border:1px solid rgba(170,226,236,.4);border-radius:22px;background:none;color:#f2faf8;font:inherit;font-size:13px;font-weight:700;text-shadow:inherit;cursor:pointer}' +
-    '.qtm-row button[aria-pressed=true]{border-color:rgba(243,214,150,.95);color:#f6dea6}' +
+    '.qtm-row button[aria-pressed=false]{border-color:rgba(170,226,236,.18);font-weight:600;transform:scale(.88)}.qtm-row button[aria-pressed=true]{border-color:rgba(243,214,150,.95);color:#f6dea6;border-width:1.5px;box-shadow:0 0 10px rgba(243,214,150,.35)}' +
     '.qtm-hz{margin:0;font:600 13px/1.5 "Cormorant Garamond","Shippori Mincho",serif;letter-spacing:.04em}.qtm-hz small{font:12px "Shippori Mincho",serif;opacity:.95;color:#eef3ee;margin-left:.5em;white-space:nowrap;display:inline-block}' +
     '#ring,html body #qgBar .qg-u.qu-grp,html body #qgBar .qu-grp{display:none!important}' +   /* time の間は右下の視点の札（ひと ▾）を隠し、生き物の札と迷わせない */
     '.qtm-big{position:fixed;left:0;right:0;top:38%;z-index:23;margin:0;text-align:center;font:700 30px/1.3 "Shippori Mincho",serif;color:#fff;letter-spacing:.2em;text-shadow:0 0 2px #000,0 1px 5px #000,0 0 18px rgba(0,8,12,.95),0 0 32px rgba(0,8,12,.7);pointer-events:none;opacity:0;transition:opacity .5s}.qtm-big.on{opacity:1}@media (max-width:767px){.qtm-big{top:calc(env(safe-area-inset-top,0px) + 156px);font-size:22px;letter-spacing:.12em}}@media (min-width:768px){.qtm.rest .qtm-say{display:none}}' +
