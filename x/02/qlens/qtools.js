@@ -204,7 +204,7 @@
   function mount(o) {
     O = o; QLens.setBase(o.base);
     GROUPS.forEach(function (G) { G.items.forEach(function (it) { it.g = G.title; }); });
-    var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+    var st = document.createElement('style'); /* 12-09 スマホ：碧の字幕が上の題と重なる→字幕の間は題を消す。帯の端の札が切れる→帯の端の見切りを浅く */ var CSS3 = '@media (max-width:767px){html body:has(#guide.talking) #top .dream-title,html body:has(#say:not(:empty)) #top .dream-title{visibility:hidden!important}.qs-bar{-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)!important;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)!important}}'; st.textContent = CSS + CSS3; document.head.appendChild(st);
     box = document.createElement('button'); box.type = 'button'; box.className = 'qt-open';
     box.innerHTML = '<span>道具をえらぶ</span><small>いきものメガネ・ききみみヘッドホン ほか</small>';
     box.onclick = function () { closeDrawer(); setTimeout(function () { openDial(true); }, 200); };
