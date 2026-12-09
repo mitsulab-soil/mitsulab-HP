@@ -86,7 +86,7 @@
             var A = window.__aoi && window.__aoi.aoi, cam = U.camera; if (A && A.visible !== false && cam && window.__qtV) {
               var V = window.__qtV, p = A.getWorldPosition(new V()), x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, ok = false, sc = A.getWorldScale(new V()).y || 1;
               [[-.45, 0], [.45, 0], [-.45, 1.8], [.45, 1.8], [0, 0], [0, 1.8]].forEach(function (d) { var q = new V(p.x + d[0], p.y + d[1] * sc, p.z).project(cam); if (q.z < 1) { ok = true; var sx = (q.x + 1) / 2 * w, sy = (1 - q.y) / 2 * h; x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy); } });
-              if (ok) { var pad = (x1 - x0) * .25 + 4; cx.clearRect(x0 - pad, y0 - pad, x1 - x0 + pad * 2, y1 - y0 + pad * 2); } } };
+              if (ok) { var pad = (x1 - x0) * .25 + 4, ccx = (x0 + x1) / 2, ccy = (y0 + y1) / 2, rx = (x1 - x0) / 2 + pad * 2, ry = (y1 - y0) / 2 + pad * 2; cx.save(); cx.globalCompositeOperation = 'destination-out'; cx.translate(ccx, ccy); cx.scale(1, ry / rx); var gr = cx.createRadialGradient(0, 0, rx * .55, 0, 0, rx); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); cx.fillStyle = gr; cx.beginPath(); cx.arc(0, 0, rx, 0, 7); cx.fill(); cx.restore(); } } };
           import('three').then(function (T) { window.__qtV = T.Vector3; pick.T = T; });
         }
         /* 風をすこし強めて、葉と草の揺れがいつも視界にあるようにする（比べられる動き・2026-12-01）。離れるときに元へ戻す */
