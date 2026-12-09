@@ -28,28 +28,41 @@
     '.qtm-cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:0;transition:opacity .6s}.qtm-cv.on{opacity:1}' +
     '@media (max-width:767px){.qtm.rest .qtm-hz small,.qtm.rest .qtm-kd{display:none}.qtm-row{padding-bottom:4px}.qtm-row button{padding:0 9px;font-size:12.5px}.qtm-hz small{display:block;margin:0;font-size:11px}.qtm-say{font-size:12px;transition:opacity .6s,max-height .6s;max-height:4em;overflow:hidden}.qtm-say.off{opacity:0;max-height:0}}';
   QLens.define({ id: 'time-forest', make: function () {
-    var big = null, gust = 0, mine = null, winds = [], box, st, cv, cx, R0, RR, gcv, cur = 'human', ts = 1, target = 1, raf = 0, stopAsk = null, picked = 0;
-    function step() { if (gust && performance.now() - gust > 2500) { gust = 0; winds.forEach(function (u) { u.uWind.value = u.__w0 * 2.4; }); } ts += (target - ts) * .08; if (Math.abs(target - ts) < .002) ts = target; window.__umTS = ts; raf = requestAnimationFrame(step); }   // 刻みを切りかえても景色は飛ばさず、なめらかに移る
+    var bird = null, lastT = 0, big = null, gust = 0, mine = null, winds = [], box, st, cv, cx, R0, RR, gcv, cur = 'human', ts = 1, target = 1, raf = 0, stopAsk = null, picked = 0;
+    function launch() {   /* 押した直後、ヒヨドリ大の鳥が 1 羽、目の前約 5 m を横切る（ヒヨドリの飛ぶ速さ 約 8 m/s・羽ばたき 約 10 回/秒を目安にした模式）。選んだ目のこまの刻みで、とびとび・尾引きに写る */
+      var T = pick.T, U = window.__um; if (!T || !U || !U.forest || !U.camera) return; var par = U.forest.parent || U.forest; if (bird) par.remove(bird.g);
+      var m = new T.MeshStandardMaterial({ color: 0x55574f, roughness: .85, side: T.DoubleSide }), g = new T.Group(), b = new T.Mesh(new T.SphereGeometry(.05, 8, 6), m); b.scale.set(1, .9, 2.6); g.add(b);
+      function wing(sx) { var ge = new T.BufferGeometry(); ge.setAttribute('position', new T.Float32BufferAttribute([0, 0, -.05, 0, 0, .06, sx * .19, 0, -.01], 3)); ge.computeVertexNormals(); var w = new T.Mesh(ge, m); g.add(w); return w; }
+      var wl = wing(-1), wr = wing(1), tl = new T.BufferGeometry(); tl.setAttribute('position', new T.Float32BufferAttribute([0, 0, -.1, -.04, 0, -.22, .04, 0, -.22], 3)); tl.computeVertexNormals(); g.add(new T.Mesh(tl, m));
+      var cam = U.camera, p = new T.Vector3().setFromMatrixPosition(cam.matrixWorld), f = new T.Vector3(0, 0, -1).applyQuaternion(cam.getWorldQuaternion(new T.Quaternion())); f.y = 0; f.normalize();
+      var r = new T.Vector3().crossVectors(f, new T.Vector3(0, 1, 0)).normalize(), c = p.clone().addScaledVector(f, 3.5); c.y = p.y + .2;
+      var s0 = c.clone().addScaledVector(r, -2.8), e0 = c.clone().addScaledVector(r, 2.8); g.position.copy(s0); g.lookAt(e0); par.add(g);
+      bird = { g: g, s: s0, e: e0, t: 0, dur: 5.6 / 8, gh: [], lq: -1, m: m, wl: wl, wr: wr, par: par };
+    }
+    function step() { var nw = performance.now(), dt = Math.min(.05, (nw - (lastT || nw)) / 1000); lastT = nw; if (bird) { bird.t += dt * (window.__umTS || 1); var k = bird.t / bird.dur; var sp = SP.filter(function (x) { return x.id === cur; })[0] || SP[2]; bird.gh = bird.gh.filter(function (o) { o.userData.a -= dt / .35; if (o.userData.a <= 0) { bird.par.remove(o); return false; } o.traverse(function (q) { if (q.material) q.material.opacity = o.userData.a * .55; }); return true; });
+      if (k >= 1 && !bird.gh.length) { bird.par.remove(bird.g); bird = null; } else if (k >= 1) { bird.g.visible = false; } else { if (sp.cff < 60) { var qn = Math.floor(bird.t * sp.cff); if (qn === bird.lq) { lastT = nw; raf = requestAnimationFrame(step); return; } if (bird.lq >= 0) { var gc = bird.g.clone(); gc.traverse(function (q) { if (q.material) { q.material = q.material.clone(); q.material.transparent = true; q.material.depthWrite = false; } }); gc.userData.a = 1; bird.par.add(gc); bird.gh.push(gc); } bird.lq = qn; k = qn / sp.cff / bird.dur; }   /* 遅い目：鳥は 1/CFF 秒ごとにだけ位置を変え（とびとび）、前のこまの姿が 0.35 秒ほど薄く残る（尾引き・模式） */
+        bird.g.position.lerpVectors(bird.s, bird.e, k); bird.g.position.y += Math.sin(k * Math.PI) * .25; var a = Math.sin(bird.t * Math.PI * 2 * 10) * .9; bird.wl.rotation.z = -a; bird.wr.rotation.z = a; } } if (gust && performance.now() - gust > 2500) { gust = 0; winds.forEach(function (u) { u.uWind.value = u.__w0 * 2.4; }); } ts += (target - ts) * .08; if (Math.abs(target - ts) < .002) ts = target; window.__umTS = ts; raf = requestAnimationFrame(step); }   // 刻みを切りかえても景色は飛ばさず、なめらかに移る
     function pick(id, quiet) {
-      var s = SP.filter(function (x) { return x.id === id; })[0]; if (!s) return; cur = id; target = s.cff > 60 ? 60 / s.cff : 1;   /* 遅い目は森の時間を速めない（速く見えると誤解させない）。違いは、こまの間隔（とびとびの描き方）と尾引きだけで見せる */
+      var s = SP.filter(function (x) { return x.id === id; })[0]; if (!s) return; cur = id; pick.t0 = performance.now(); target = s.cff > 60 ? 60 / s.cff : 1;   /* 遅い目は森の時間を速めない（速く見えると誤解させない）。違いは、こまの間隔（とびとびの描き方）と尾引きだけで見せる */
       box.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.id === id ? 'true' : 'false'); });
       box.querySelector('.qtm-hz').innerHTML = s.name + '　CFF ' + s.hz + '<span class="qtm-d">（ちらつきが一続きに見えはじめる速さ）</span><small>出典 ' + s.src + '</small>'; box.querySelector('.qtm-x').textContent = s.cff === 60 ? 'こまの細かさ 人と同じ' : 'こまの細かさ 人の約 ' + ({ 200: '3 倍', 100: '1.7 倍', 39: '2/3', 20: '1/3' }[s.cff] || '') + (s.cff < 60 ? '・立ち止まると尾引きが見える' : '') + '（模式）';
       box.querySelector('.qtm-say').textContent = s.say;
       if (cv) { cv.classList.toggle('on', s.cff !== 60); cv.style.opacity = s.cff === 60 ? '' : s.cff < 60 ? '1' : '.35'; cx.clearRect(0, 0, cv.width, cv.height); }
       /* 切りかえた直後の 2.5 秒だけ、数値より先に変化そのものを大きく一言で（模式） */
       var bg = big; bg.textContent = s.cff > 60 ? '細かく追える' : s.cff < 60 ? 'とびとびに、尾を引いて' : 'いつもの速さ'; bg.classList.add('on'); clearTimeout(pick.b); pick.b = setTimeout(function () { bg.classList.remove('on'); }, 2500);
+      box.querySelector('.qtm-tk').style.setProperty('--tk', Math.max(4, 700 / s.cff) + 'px');   /* こまの刻みの目盛り：細かさ＝CFF に比例（模式） */
       var sy = box.querySelector('.qtm-say'); sy.classList.remove('off'); clearTimeout(pick.h); if (innerWidth < 768) box.classList.remove('rest'); pick.h = setTimeout(function () { sy.classList.add('off'); box.classList.add('rest'); }, 5000);   // スマホは説明を 5 秒で消し、碧と足もとをあける
       gust = performance.now(); winds.forEach(function (u) { u.uWind.value = u.__w0 * 5; });   /* 切りかえた直後の 2.5 秒だけ、葉と草を大きく揺らして尾引きをはっきり見せる */
-      if (!quiet) { QLens.buzz && QLens.buzz([12]); picked++; }
+      if (id !== 'human') launch(); if (!quiet) { QLens.buzz && QLens.buzz([12]); picked++; }
       if (picked === 3 && QLens.lookAfter) QLens.lookAfter(9000, '顔を上げて、風に揺れる葉を一枚見つけてください。いま選んだ目なら、その揺れはどんな速さに見えるでしょう（模式）。');
       if (picked === 1 && !stopAsk && QLens.lookAfter) stopAsk = QLens.lookAfter(3500, '画面から顔を上げて。いま、目の前でいちばん速く動いているものは何ですか。いま選んだ目なら、それはどう見えるでしょう。');
     }
     return {
       apply: function () {
-        st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+        st = document.createElement('style'); st.textContent = CSS + '.qtm-tk{height:14px;margin:4px auto 8px;width:min(420px,76vw);background:repeating-linear-gradient(90deg,#f6dea6 0 2px,transparent 2px var(--tk,10px));filter:drop-shadow(0 0 2px #000) drop-shadow(0 0 4px rgba(0,0,0,.8));-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);pointer-events:none}'; document.head.appendChild(st);
         box = document.createElement('div'); box.className = 'qtm'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', '時間の刻み');
         big = document.createElement('p'); big.className = 'qtm-big'; big.setAttribute('aria-live', 'polite'); document.body.appendChild(big);
-        box.innerHTML = '<div class="qtm-row"></div><p class="qtm-hz"></p><p class="qtm-k"><b class="qtm-x"></b><span class="qtm-kd">CFF＝ちらつきが一続きに見えはじめる速さ</span></p><p class="qtm-say"></p>';
+        box.innerHTML = '<div class="qtm-row"></div><div class="qtm-tk" aria-hidden="true"></div><p class="qtm-hz"></p><p class="qtm-k"><b class="qtm-x"></b><span class="qtm-kd">CFF＝ちらつきが一続きに見えはじめる速さ</span></p><p class="qtm-say"></p>';
         var row = box.firstChild;
         SP.forEach(function (s) { var b = document.createElement('button'); b.type = 'button'; b.dataset.id = s.id; b.textContent = s.name; b.addEventListener('click', function (e) { e.stopPropagation(); pick(s.id); }); row.appendChild(b); });
         document.body.appendChild(box);
@@ -66,21 +79,22 @@
             var ce = U.camera && U.camera.matrixWorld.elements, moving = false; if (ce && pick.cm) { var d0 = 0; for (var i0 = 0; i0 < 16; i0++) d0 += Math.abs(ce[i0] - pick.cm[i0]); moving = d0 > .002; }
             if (s.cff < 60 && !moving && now - (pick.lf || 0) < 1000 / s.cff) return; pick.lf = now;
             var cm = U.camera && U.camera.matrixWorld.elements, mv = 0; if (cm) { if (pick.cm) for (var j = 0; j < 16; j++) mv += Math.abs(cm[j] - pick.cm[j]); pick.cm = cm.slice(); }
-            if (mv > .002) keep = 0;   /* 見る人が歩く・向きを変える間は残像を残さない（景色ごと流れて見えないように）。立ち止まると葉と鳥だけが尾を引く */
+            var fresh = !!bird || now - (pick.t0 || 0) < 1200; if (fresh) keep = s.cff < 60 ? .78 : .62;   /* 押した直後の 1.2 秒は残像を濃く残し、切りかわりを画で見せる（模式） */
+            if (mv > .002 && !fresh) keep = 0;   /* 見る人が歩く・向きを変える間は残像を残さない（景色ごと流れて見えないように）。立ち止まると葉と鳥だけが尾を引く */
             cx.globalAlpha = 1 - keep; try { cx.drawImage(gcv, 0, 0, w, h); } catch (e) { } cx.globalAlpha = 1;
             /* 碧には残像をかけない：碧の立つ所（足もとから頭の上まで）を残像の板から抜く。尾を引くのは葉と草と鳥だけ */
             var A = window.__aoi && window.__aoi.aoi, cam = U.camera; if (A && A.visible !== false && cam && window.__qtV) {
               var V = window.__qtV, p = A.getWorldPosition(new V()), x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, ok = false, sc = A.getWorldScale(new V()).y || 1;
               [[-.45, 0], [.45, 0], [-.45, 1.8], [.45, 1.8], [0, 0], [0, 1.8]].forEach(function (d) { var q = new V(p.x + d[0], p.y + d[1] * sc, p.z).project(cam); if (q.z < 1) { ok = true; var sx = (q.x + 1) / 2 * w, sy = (1 - q.y) / 2 * h; x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy); } });
               if (ok) { var pad = (x1 - x0) * .25 + 4; cx.clearRect(x0 - pad, y0 - pad, x1 - x0 + pad * 2, y1 - y0 + pad * 2); } } };
-          import('three').then(function (T) { window.__qtV = T.Vector3; });
+          import('three').then(function (T) { window.__qtV = T.Vector3; pick.T = T; });
         }
         /* 風をすこし強めて、葉と草の揺れがいつも視界にあるようにする（比べられる動き・2026-12-01）。離れるときに元へ戻す */
         if (U && U.forest) U.forest.traverse(function (o) { [].concat(o.material || []).forEach(function (m) { var u = m && m.userData && m.userData.u; if (u && u.uWind && u.uWind.value > 0 && !u.__w0) { u.__w0 = u.uWind.value; u.uWind.value *= 2.4; winds.push(u); } }); });
         pick('human', true); step(); setTimeout(function () { if (cur === 'human' && !picked) pick('fly', true); }, 1800);   // はじめは人の速さで見せ、ハエの目へ移って違いが分かるように
         var U = window.__um; if (U && U.setLens && U.lens !== 'hito') U.setLens('hito', true);
       },
-      dispose: function () { if (big) big.remove(); winds.forEach(function (u) { u.uWind.value = u.__w0; delete u.__w0; }); winds = []; if (RR && R0) { if (RR.render === mine) RR.render = R0; else if (RR.render.__inner === mine) RR.render.__inner = null; } if (cv) cv.remove(); cv = null; cancelAnimationFrame(raf); window.__umTS = 1; if (stopAsk) stopAsk(); if (box) box.remove(); if (st) st.remove(); }
+      dispose: function () { if (bird) { bird.par.remove(bird.g); bird.gh.forEach(function (o) { bird.par.remove(o); }); bird = null; } if (big) big.remove(); winds.forEach(function (u) { u.uWind.value = u.__w0; delete u.__w0; }); winds = []; if (RR && R0) { if (RR.render === mine) RR.render = R0; else if (RR.render.__inner === mine) RR.render.__inner = null; } if (cv) cv.remove(); cv = null; cancelAnimationFrame(raf); window.__umTS = 1; if (stopAsk) stopAsk(); if (box) box.remove(); if (st) st.remove(); }
     };
   } });
 })();
