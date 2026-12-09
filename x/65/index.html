@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noai,noimageai">
+<meta name="tdm-reservation" content="1">
+<meta name="description" content="氷川参道（さいたま市大宮区）の歩道を歩き、道具で手がかりを受けとり、画面を閉じて実物を見て解く、まち歩きの探究。">
+<link rel="icon" href="../39/favicon/icon.svg" type="image/svg+xml">
+<title>Qualia Quest ── 記録の空白</title>
+<style>
+:root{--bg:#0e1311;--ink:#e9e6dc;--sub:#a9ab9f;--line:rgba(233,230,220,.28);--ac:#8fc7c1;--warm:#d7b98a;
+--min:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif}
+*{box-sizing:border-box}
+html{background:#0a0d0c}
+html,body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#1b2420 0%,#0e1311 60%,#0a0d0c 100%);background-color:#0a0d0c;color:var(--ink);font-family:var(--min);-webkit-text-size-adjust:100%}
+main{width:min(100% - 32px,560px);margin:0 auto;padding:40px 0 72px;min-height:100vh}
+h1{font-weight:500;font-size:clamp(26px,7vw,36px);letter-spacing:.12em;margin:0 0 6px;text-align:center}
+.lead{color:var(--sub);text-align:center;font-size:14px;letter-spacing:.08em;margin:0 0 32px}
+h2{font-weight:500;font-size:22px;letter-spacing:.08em;margin:8px 0 14px}
+.no{color:var(--ac);font-size:13px;letter-spacing:.2em}
+p{line-height:2;margin:0 0 16px;font-size:16px}
+.aoi{border-left:1px solid var(--ac);padding-left:14px;color:#dbe9e6}
+.aoi b{font-weight:500;color:var(--ac);margin-right:.5em}
+.minato b{color:var(--warm)} .minato{border-color:var(--warm);color:#ece2d0}
+hr{border:0;border-top:1px solid var(--line);margin:28px 0}
+button,.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin:10px 0;padding:10px 16px;
+ font:inherit;font-size:16px;letter-spacing:.1em;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:2px;cursor:pointer;text-decoration:none;text-align:center}
+button.main{border-color:var(--ac);color:var(--ac)}
+button:active{opacity:.6}
+.opts button{justify-content:flex-start;text-align:left;letter-spacing:.04em}
+.note{color:var(--sub);font-size:13px;line-height:1.9}
+.src{color:var(--sub);font-size:12px;line-height:1.8;word-break:break-all}
+.src a{color:var(--sub)}
+svg{display:block;width:100%;height:auto;margin:8px 0 18px}
+.hide,#dark.hide{display:none}
+.res{margin:14px 0;color:var(--ac);line-height:2}
+.res.ng{color:var(--warm);font-size:17px;border-left:2px solid var(--warm);padding-left:12px}
+.map{display:flex;gap:6px;justify-content:center;margin:0 0 26px}
+.map{align-items:center;flex-wrap:wrap;row-gap:8px} .map i{width:26px;height:4px;background:var(--line)} .map span{color:var(--sub);font-size:13px;margin-left:8px;letter-spacing:.1em}
+.warn{color:var(--warm);font-size:15px;border:1px solid var(--warm);padding:8px 12px;line-height:1.8} .map i.on{background:var(--ac)} .map i.cur{background:var(--warm)}
+.tool{display:inline-block;border:1px solid var(--ac);color:var(--ac);font-size:13px;letter-spacing:.12em;padding:4px 12px;margin:0 0 8px}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+.rec{line-height:2.1;padding-left:1.4em;color:#dbe9e6}
+button.pick{border-color:var(--ac);color:var(--ac)}
+#dark button{max-width:320px}
+.res p{margin:0 0 10px}
+.multi button.pick{background:rgba(143,199,193,.14)}.multi button::before{content:'';display:inline-block;width:16px;height:16px;border:1px solid var(--sub);margin-right:10px;flex:none}.multi button.pick::before{content:'✓';border-color:var(--ac);color:var(--ac);font-size:13px;line-height:16px;text-align:center}
+button:disabled.main{opacity:.4}
+.hint{display:block;margin-top:8px;color:var(--ink);font-size:15px}
+.key{color:var(--warm)} .key b{font-size:22px;margin-left:.3em}
+.big{font-size:20px;text-align:center;letter-spacing:.1em;line-height:2}
+.keys{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.keys button{width:52px;font-size:22px;letter-spacing:0}
+#dark{position:fixed;inset:0;background:#000;color:#cfcfc6;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;text-align:center;z-index:9}
+#dark p{font-size:18px;max-width:22em}
+#dark .t{color:#666;font-size:13px}
+</style></head>
+<body>
+<main id="app"></main>
+<div id="dark" class="hide"></div>
+<script>
+const N=6;
+const tool=(t,k)=>`<p class="no">${k}</p><p class="tool">道具：${t}</p>`;
+const bar=i=>`<div class="map">${Array.from({length:N},(_,j)=>`<i class="${j<i?'on':''}${j==i?' cur':''}"></i>`).join('')}<span>${i<N?'地点 '+(i+1)+' / '+N+'　'+PLACES[i]:'六地点 済'}</span></div>`;
+const close=(msg,next)=>`<button class="main" onclick="closeScreen(\`${msg}\`,'${next}')">画面を閉じて、実物を見る</button>`;
+const arrive=(n,where,walk,next,extra='')=>`${bar(n)}<p class="no">地点 ${'一二三四五六'[n]}</p><h2>${where}</h2>${route(n)}<p>${walk}</p><p class="warn">道路や横断歩道を渡るときは、画面を閉じてから。</p><p class="note">着いたら、歩道の端で立ち止まってから押します。${extra}</p><button class="main" onclick="go(${next})">着いた（立ち止まった）</button>`;
+const arrive5=(...a)=>arrive(...a).replace(/<button class="main"[^]*$/,'')+`<p>いまは、春から秋の夕方ですか。</p><button class="main" onclick="go('t5')">はい、夕方（春〜秋）</button><button onclick="skip('q5')">いいえ（昼・冬）── 空の帯だけ見上げて次へ</button>`;
+const LINES=[],KEYS=[];const KANA='うけとりかた';const PLACES=['一の鳥居','歩道と車道','平成ひろば','二の鳥居','並木の下','三の鳥居'];
+const route=n=>`<svg viewBox="0 0 320 ${PLACES.length*34+10}" aria-label="道順の図（南から北へ）"><line x1="40" y1="${PLACES.length*34-10}" x2="40" y2="20" stroke="#a9ab9f"/>${PLACES.map((p,j)=>{const y=PLACES.length*34-10-j*34,c=j<n?'#8fc7c1':j==n?'#d7b98a':'#555';return `<circle cx="40" cy="${y}" r="${j==n?7:5}" fill="${c}"/><text x="60" y="${y+4}" font-family="serif" font-size="13" fill="${j==n?'#d7b98a':'#a9ab9f'}">${p}${j==n?'　← いまから向かう所':''}</text>`}).join('')}<text x="300" y="18" font-family="serif" font-size="11" fill="#a9ab9f" text-anchor="end">北 ↑</text></svg>`;
+const S={
+start:{html:`<h1>記録の空白</h1><p class="lead">Qualia Quest　氷川参道 ── 六つの地点・約90分</p>
+<p class="aoi"><b>碧</b>未来の記録室に、この参道の頁があります。人の目だけで書かれた頁です。ところどころ、白く空いています。</p>
+<p class="aoi minato"><b>湊</b>ミツバチの見る色、コウモリの道、足もとの高さ……人の目では書けなかった所か。</p>
+<p class="aoi"><b>碧</b>はい。道具で手がかりを受けとって、画面を閉じて、実物を見てください。答えは景色の中にあります。</p>
+<hr><p class="note">・歩きながら画面を見ないでください。道路や横断歩道を渡るときは、必ず画面を閉じてください。地点に着き、歩道の端で立ち止まってから開きます。<br>・位置情報や名前は取りません。進んだ所だけを、この端末の中に残します。「着いた」はご自分で押します。<br>・境内（三の鳥居より内）には入りません。参道の歩道だけで遊べます。<br>・正月三が日・例大祭・十日市など混む日は避けてください。</p>
+<button class="main" onclick="go('a1')">はじめる</button>`},
+a1:{html:arrive(0,'一の鳥居の先、並木のはじまり','画面を閉じて、一の鳥居をくぐり、並木の歩道へ歩いてください。','t1')},
+t1:{html:`${bar(0)}${tool('昔の地図','地点 一')}<h2>並木は、ずっとこの姿だったか</h2>
+<p class="aoi"><b>碧</b>記録には「並木がある」とだけあり、どんな木の並木かが空白です。</p>
+<svg viewBox="0 0 320 150" aria-label="並木の移り変わりの模式"><line x1="20" y1="120" x2="300" y2="120" stroke="#a9ab9f"/>
+<g font-family="serif" font-size="12" fill="#e9e6dc" text-anchor="middle"><text x="160" y="140">いまの並木</text>
+<text x="260" y="30" fill="#8fc7c1">？</text></g>
+<g stroke="#a9ab9f" fill="none">
+<text x="260" y="85" font-size="22" fill="#8fc7c1" stroke="none" text-anchor="middle">？</text></g></svg>
+<p class="aoi minato"><b>湊</b>葉より、幹の肌のほうが見分けやすい。</p>
+${close('目の前の並木の幹を、5本見比べてください。<br>同じ肌の木は、何本ありますか。<br>うろこのようにはがれて、まだらになった肌を探してください。','q1')}`},
+q1:{hints:['見る場所：目の高さの幹を、近くで見てください。', '着眼点：肌が、うろこのように、はがれていますか。', 'もう一歩：この参道の並木で、はがれてまだらになる肌の木は、ケヤキです。'],html:`${bar(0)}<p class="no">地点 一 ／ 答える</p><h2>この並木の木は</h2><p class="note">見比べた幹の肌から選んでください。</p>
+<div class="opts"><button onclick="ans(this,0)">松</button><button onclick="ans(this,1)">ケヤキ</button><button onclick="ans(this,0)">杉</button><button onclick="ans(this,0)">クスノキ</button></div>
+<div id="r" class="res hide"></div><p class="note">目の高さで、指一本ぶんの近さまで幹に寄って見てください。間違えると、ヒントが一段ずつ開きます。</p>`,
+ ng:'まだ空白のままです。もう一度、幹の肌を見比べてください。',
+ ok:'ケヤキです。古くなると樹皮がうろこ状にはがれ、まだらの肌になります。神社は、約2kmの参道の両側に「美しいケヤキ並木」が並ぶと伝えています。',
+ line:'並木の木は、幹の肌で見分けられる。',
+ src:'出典：武蔵一宮 氷川神社「由緒・歴史」https://www.musashiichinomiya-hikawa.or.jp/about/',next:'a2'},
+a2:{html:arrive(1,'歩道と車道が分かれた区間','画面を閉じて、並木の歩道を北へ歩いてください。歩道と車道が分かれている所まで。','t2','車道には出ません。')},
+t2:{html:`${bar(1)}${tool('土木の目','地点 二')}<h2>道は、だれが、どう分けたか</h2>
+<p class="aoi"><b>碧</b>土木の目で見ると、道は「つくられたもの」に見えてきます。人と、車と、木。三つの通り道の並びが空白です。</p>
+<svg viewBox="0 0 320 120" aria-label="道の断面の模式"><line x1="10" y1="100" x2="310" y2="100" stroke="#a9ab9f"/>
+<g stroke="#a9ab9f" fill="none" stroke-dasharray="3 4"><rect x="20" y="60" width="80" height="40"/><rect x="120" y="60" width="80" height="40"/><rect x="220" y="60" width="80" height="40"/></g>
+<g font-family="serif" font-size="20" fill="#8fc7c1" text-anchor="middle"><text x="60" y="88">？</text><text x="160" y="88">？</text><text x="260" y="88">？</text></g>
+<text x="160" y="30" font-family="serif" font-size="12" fill="#a9ab9f" text-anchor="middle">いま立っている所の、横の並び（模式）</text></svg>
+${close('いま立っている所から、横を見てください。<br>人が歩く所、木が立つ所、車が走る所は、どう並んでいますか。<br>縁石、柵、植え込みの切れ目も見てください。','q2')}`},
+q2:{hints:['見る場所：足もとの縁石と、いちばん近い木の根もとを見てください。','着眼点：車が通る所と木のあいだに、何がありますか。','もう一歩：木が車の道のまんなかに立つ並木は、この参道にはありません。'],html:`${bar(1)}<p class="no">地点 二 ／ 答える</p><h2>見えた並びは</h2><p class="note">見えたとおりに選んでください。</p>
+<div class="opts"><button onclick="ans(this,1)">木の列が、人の道と車の道のあいだに立っている</button><button onclick="ans(this,0)">木の列が、車の道のまんなかに立っている</button><button onclick="ans(this,1)">ここは人だけの道で、車の道がない</button></div><div id="r" class="res hide"></div>`,
+ ok:'参道には、木の列が人の道と車の道を分ける所と、人だけが歩く所があります。並びを見ると、道が「つくられたもの」だと分かります。',ng:'まだ空白のままです。もう一度、足もとの縁石と木の位置を見てください。',
+ line:'道は、人と車と木の通り道を分けてつくられている。',
+ src:'あなたが見た並びが、この地点の記録です。',next:'a3'},
+a3:{html:arrive(2,'平成ひろば','画面を閉じて、北へ歩いてください。参道の脇の広場（平成ひろば）まで。','t3','広場の中で立ち止まります。')},
+t3:{html:`${bar(2)}${tool('視覚（ミツバチの目）','地点 三')}<h2>同じ花を、ミツバチはどう見るか</h2>
+<p class="aoi"><b>碧</b>ミツバチの目は、紫外の光を受けとります。そのかわり、赤は見分けにくい。人の記録には、この見え方が書かれていません。</p>
+<svg viewBox="0 0 320 130" aria-label="人とミツバチが受けとる光の幅の模式">
+<defs><linearGradient id="hv" x1="0" x2="1"><stop offset="0" stop-color="#6a5acd"/><stop offset=".35" stop-color="#3a8fd0"/><stop offset=".6" stop-color="#6bbf59"/><stop offset=".8" stop-color="#e0c040"/><stop offset="1" stop-color="#d04a3a"/></linearGradient></defs>
+<g font-family="serif" font-size="12" fill="#e9e6dc"><text x="10" y="40">人</text><text x="10" y="90">ミツバチ</text></g>
+<rect x="110" y="26" width="200" height="20" fill="url(#hv)" opacity=".85"/>
+<rect x="70" y="76" width="40" height="20" fill="#8fc7c1" opacity=".7"/><rect x="110" y="76" width="200" height="20" fill="url(#hv)" opacity=".6"/><rect x="250" y="76" width="60" height="20" fill="#0e1311" opacity=".65"/>
+<g font-family="serif" font-size="11" fill="#a9ab9f" text-anchor="middle"><text x="90" y="118">紫外</text><text x="180" y="118">人に見える光</text><text x="285" y="118">赤</text></g></svg>
+<p class="note">模式です。ミツバチが受けとる色を、人に見える色に移して描いています。</p>
+${close('広場の花や草を探してください。<br>花があれば、真ん中と外側の色の差を見てください。<br>人の目でも、真ん中だけ色が違う花はありますか。<br>花がない季節なら、赤い花や葉を思い浮かべてください。ミツバチには、赤は見分けにくいとされます。','q3')}`},
+q3:{html:`${bar(2)}<p class="no">地点 三 ／ 答える</p><h2>人の目で、真ん中の色が違う花はあったか</h2>
+<div class="opts"><button onclick="ans(this,1)">真ん中の色が違う花があった</button><button onclick="ans(this,1)">花はなかった・色の差は見えなかった</button><button onclick="ans(this,0)">花の色は、ミツバチと人で同じに見える</button></div>
+<div id="r" class="res hide"></div>`,
+ ng:'まだ空白のままです。道具の帯の、左のはみ出しを思い出してください。',
+ ok:'ミツバチは紫外・青・緑のあたりの光を受けとり、花の中には、紫外で見ると真ん中へ導く模様（蜜標）をもつものがあります。赤は見分けにくいとされます。',
+ line:'同じ花でも、受けとり手によって見えている絵が違う。',
+ src:'出典：Chittka, L. & Kevan, P. G. (2005) Flower colour as advertisement. In: Practical Pollination Biology. ミツバチが受けとる色は模式です。',next:'a4'},
+a4:{html:arrive(3,'二の鳥居の前（公道側）','画面を閉じて、北へ歩いてください。木の鳥居（二の鳥居）が見える所まで。','t4','鳥居をくぐる必要はありません。')},
+t4:{html:`${bar(3)}${tool('暦','地点 四')}<h2>この鳥居は、いつ、どこから来たか</h2>
+<p class="aoi"><b>碧</b>記録には、この鳥居が「ここに立っている」とだけあります。来た道が空白です。</p>
+<svg viewBox="0 0 320 110" aria-label="暦の帯"><line x1="20" y1="60" x2="300" y2="60" stroke="#a9ab9f"/>
+<g font-family="serif" font-size="12" fill="#e9e6dc" text-anchor="middle"><text x="50" y="90">明治</text><text x="120" y="90">大正</text><text x="200" y="90">昭和</text><text x="275" y="90">平成・令和</text></g>
+<circle cx="230" cy="60" r="5" fill="#8fc7c1"/><text x="230" y="40" font-family="serif" font-size="12" fill="#8fc7c1" text-anchor="middle">昭和51年　？から</text></svg>
+${close('鳥居を見上げてください。<br>石か、金属か、木か。<br>柱の太さ、木の肌、色を見てください。<br>大きな木の鳥居は、どこにありそうですか。','q4')}`},
+q4:{hints:['見る場所：柱の根もとと、上の横木を見てください。', '着眼点：ひびや木目は見えますか。', 'もう一歩：木目とひびがあれば、木です。'],html:`${bar(3)}<p class="no">地点 四 ／ 答える</p><h2>柱は、何でできていたか</h2>
+<div class="opts"><button onclick="ans(this,0)">石</button><button onclick="ans(this,1)">木</button><button onclick="ans(this,0)">金属（銅や鉄）</button><button onclick="ans(this,0)">平成に、石で新しく作られた</button></div>
+<div id="r" class="res hide"></div>`,
+ ng:'まだ空白のままです。材と、暦の帯の印を見なおしてください。',
+ ok:'そう、木です。二の鳥居は、昭和51年（1976年）に明治神宮から移された木の鳥居で、大正9年に建てられ、台湾の阿里山の檜でできていると、氷川神社が伝えています。目の前の物にも、別の場所の時間が重なっています。',
+ line:'目の前の鳥居には、別の場所の時間が重なっている。',
+ src:'出典：武蔵一宮 氷川神社「由緒・歴史」https://www.musashiichinomiya-hikawa.or.jp/about/',next:'a5'},
+a5:{html:arrive5(4,'参道の中ほど、並木の下','画面を閉じて、もとの参道へ戻り、並木の歩道を歩いてください。空が見える所まで。','t5','夕方（日没の前）の回だけの地点です。明るい時間なら、先へ進めます。')},
+t5:{html:`${bar(4)}${tool('聴覚（コウモリの声を聴こえる高さに）','地点 五')+'<p class="note">コウモリが飛ぶのは春から秋の夕方です（冬はほとんど飛びません）。見上げるのは立ち止まっている間だけ。植え込みの側に寄り、足もとと自転車に気をつけてください。</p>'}<h2>並木は、だれの道か</h2>
+<p class="aoi"><b>碧</b>コウモリは、人には聴こえない高い声を出し、はね返りで周りを受けとります。夕方の並木の記録は、空白です。</p>
+<svg viewBox="0 0 320 120" aria-label="並木と樹冠の縁の模式"><g stroke="#a9ab9f" fill="none">
+<path d="M20 110 L20 60 M10 70 Q20 30 40 55 Q50 70 20 60"/><path d="M300 110 L300 60 M290 60 Q300 25 315 55"/>
+<path d="M40 40 C110 10 210 10 280 40" stroke="#8fc7c1" stroke-dasharray="4 5"/></g>
+<text x="160" y="60" font-family="serif" font-size="12" fill="#8fc7c1" text-anchor="middle">？</text></svg>
+<button onclick="chirp()">声を、聴こえる高さに移して鳴らす（模式）</button>
+<p class="note">模式です。実際の声の高さ（およそ20〜100kHz）を、聴こえる高さへ下げた音を作って鳴らしています。録音ではありません。</p>
+${close('画面を閉じて、空と並木の境目を見上げてください。<br>枝の縁、道の真上の空。<br>小さく、ひらひらと速く折れ曲がって飛ぶ影はありますか。<br>見えなくても大丈夫です。どこを通りそうかを見てください。','q5')}
+`},
+q5:{html:`${bar(4)}<p class="no">地点 五 ／ 答える</p><h2>コウモリが通りそうな所は</h2>
+<div class="opts"><button onclick="ans(this,1)">並木の枝の縁、道の真上の空の帯</button><button onclick="ans(this,0)">車道のまんなか、地面のすぐ上</button><button onclick="ans(this,1)">影が見えた（見えたままが記録になります）</button></div>
+<div id="r" class="res hide"></div>`,
+ ng:'まだ空白のままです。虫が集まり、ぶつかる物の少ない「縁」を思い浮かべてください。',
+ ok:'mitsulab が調べた範囲では、この参道でコウモリを調べた記録は見当たりませんでした。あなたが見た空の帯が、最初の手がかりになります。',
+ line:'夕方の空の帯は、まだだれも記録していない。',
+ src:'参道での観察の記録はありません。声の音は、高さを下げて作った模式です。',next:'a6'},
+a6:{html:arrive(5,'三の鳥居の手前（境内に入らない）','画面を閉じて、北へ歩いてください。三の鳥居の手前まで。','t6','鳥居はくぐらず、手前の歩道で立ち止まります。')},
+t6:{html:`${bar(5)}${tool('昔の地図（地形）','地点 六')}<h2>参道は、どんな土地の上を通っているか</h2>
+<p class="aoi"><b>碧</b>昔の地図に土地の高さを重ねると、最後の空白が見えてきます。参道の足もとの高さです。</p>
+<svg viewBox="0 0 320 140" aria-label="大宮台地と見沼の低地の断面の模式">
+<path d="M10 110 L10 60 L210 60 Q235 62 250 100 L310 100 L310 130 L10 130 Z" fill="#2a332d" stroke="#a9ab9f"/>
+<g font-family="serif" font-size="12" text-anchor="middle"><text x="110" y="50" fill="#8fc7c1">参道　？</text><text x="280" y="92" fill="#a9ab9f">見沼の低地</text><text x="110" y="100" fill="#a9ab9f">？</text></g>
+<g stroke="#d7b98a"><line x1="40" y1="20" x2="40" y2="40"/><path d="M35 26 L40 18 L45 26" fill="none"/></g><text x="52" y="30" font-family="serif" font-size="11" fill="#d7b98a">北（模式）</text></svg>
+${close('画面を閉じて、来た道をふり返ってください。<br>一の鳥居から、ここまで、上り坂や下り坂はありましたか。<br>足の裏で、道の傾きを感じてください。','q6')}`},
+q6:{hints:['見る場所：一の鳥居からの道を思い出してください。', '着眼点：坂で息が上がったり、足が前へ出たりしましたか。', 'もう一歩：多くの人は、ほとんど傾きを感じません。'],html:`${bar(5)}<p class="no">地点 六 ／ 答える</p><h2>一の鳥居からここまで、道の傾きは</h2>
+<div class="opts"><button onclick="ans(this,0)">ゆるやかに上ってきた</button><button onclick="ans(this,1)">ほとんど平ら</button><button onclick="ans(this,0)">いちど下って、また上った</button><button onclick="ans(this,0)">ゆるやかに下ってきた</button></div>
+<div id="r" class="res hide"></div>`,
+ ng:'まだ空白のままです。足の裏で感じた傾きを思い出してください。',
+ ok:'ほとんど平らです。参道は、おおむね大宮台地の上を、中山道から約2km通っています（台地の名と東の見沼の低地は地理院地図の地形分類で見られます）。平らに見える道は、台地の上を通る一本の線です。',
+ line:'参道は、台地の上を北へ通る一本の線。',
+ src:'出典：武蔵一宮 氷川神社「由緒・歴史」https://www.musashiichinomiya-hikawa.or.jp/about/・国土地理院「地理院地図」https://maps.gsi.go.jp/',next:'fin'},
+nazo:{html:()=>`${bar(6)}<h2>最後の問い</h2><p class="aoi"><b>碧</b>書き足した行のうち、人の体では受けとれず、ほかの生き物の受けとり方を借りて埋めた行は、どれですか。当てはまるものを、すべて選んでください。</p><div class="opts multi">${['地点一　並木の幹の肌を見比べた','地点二　道の並びを見た','地点三　花の紫外の色の差を見た','地点四　鳥居の来た道を知った',(SKIP5?'地点五　夕方の空の高い声を聴く（またの夕方に）':'地点五　夕方の空の高い声を聴いた'),'地点六　足の裏で道の傾きを感じた'].map((t,k)=>`<button data-k="${k}" onclick="this.classList.toggle('pick');document.getElementById('dc').disabled=!document.querySelector('.multi .pick')">${t}</button>`).join('')}</div><button class="main" id="dc" disabled onclick="judge()">これで決める</button><div id="r" class="res hide"></div>`,hints:['見る場所：道具の札を思い出してください。どの地点で、生き物の名前が付いていましたか。','着眼点：人の目や体でも受けとれるものは、外します。','もう一歩：紫外の色と、高すぎる声。人の体では受けとれません。'],ng:'まだ頁は閉じません。',ok:'ミツバチの紫外と、コウモリの高い声。この二つは人の体では受けとれず、道具で受けとり方を借りて、はじめて記録に書けました。ほかの四つは、人も、近づき、見上げ、足で感じ、記録を読めば受けとれます。人の目も、使い方しだいで広がります。',line:'世界は、受けとり方の数だけある。',src:'六つの地点の記録より。',next:'end'},
+fin:{html:()=>{const sh=[...KEYS].sort(()=>Math.random()-.5);return `${bar(6)}<h2>最後の空白</h2><p class="aoi"><b>碧</b>六つの地点で受けとった文字を、正しく並べてください。記録の頁の、いちばん上の一行になります。</p><p class="big">世界は、<span id="w">＿＿＿＿＿＿</span>の数だけある。</p><div class="keys">${sh.map(c=>`<button onclick="pick(this,'${c}')">${c}</button>`).join('')}</div><div id="r" class="res hide"></div><button onclick="go('fin')">並べなおす</button><details class="note"><summary>ヒント</summary>人も、ミツバチも、コウモリも、同じ景色を別のしかたで○○○○○○。</details>`}},
+end:{html:()=>`${bar(6)}<h2>記録の空白が、埋まりました</h2>
+<p class="aoi"><b>碧</b>未来の記録室の参道の頁に、${LINES.length}行が書き足されました。人の目のほかの受けとり方も入った頁です。</p>
+<ol class="rec">${LINES.map(l=>`<li>${l}</li>`).join('')}</ol>
+<p class="aoi minato"><b>湊</b>同じ並木なのに、来たときと違って見える。</p>
+<p class="aoi"><b>碧</b>帰り道は、画面を閉じて歩いてください。今度は、だれの目で見ますか。</p>
+<hr><p class="note">道具をひらく（mitsulab の道具）</p>
+<a class="btn" href="https://mitsulab.jp/x/02/" target="_blank" rel="noopener">はじまりの森の道具</a>
+<a class="btn" href="https://mitsulab.jp/x/63/" target="_blank" rel="noopener">町で使う道具</a>
+<a class="btn" href="https://mitsulab.jp/x/58/">胡蝶島にもどる（記録室の頁の六つ目が読めます）</a><button onclick="LINES.length=0;KEYS.length=0;SKIP5=false;go('start')">はじめから</button>`}
+};
+const app=document.getElementById('app'),dk=document.getElementById('dark');let cur='start';
+function save(){try{localStorage.setItem('hq',JSON.stringify({cur,L:LINES,K:KEYS,S5:SKIP5}))}catch(e){}}
+function go(k){cur=k;if(k=='fin')W='';const h=S[k].html;app.innerHTML=typeof h=='function'?h():h;save();scrollTo(0,0)}
+function judge(){const sel=[...document.querySelectorAll('.multi .pick')].map(b=>+b.dataset.k).sort().join();const s=S.nazo,r=document.getElementById('r');r.classList.remove('hide');if(sel=='2,4'){r.className='res';LINES.push(s.line);r.innerHTML=`<p>${s.ok}</p><button class="main" onclick="go('end')">頁を閉じる</button>`;document.querySelectorAll('.multi button').forEach(x=>x.disabled=true)}else{const a=sel?sel.split(',').map(Number):[];const right=a.filter(x=>x==2||x==4).length,wrong=a.length-right;const h=s.hints[Math.min(s.hi||0,2)];s.hi=(s.hi||0)+1;r.className='res ng';r.innerHTML=`当たり ${right}／2　${wrong?'違う行が '+wrong+' つ混じっています':'あと '+(2-right)+' つ'}<br><span class="hint">ヒント ${Math.min(s.hi,3)}／3　${h}</span>`}}
+let W='';function pick(b,c){b.disabled=true;W+=c;document.getElementById('w').textContent=W+'＿'.repeat(6-W.length);if(W.length==6){const r=document.getElementById('r');r.classList.remove('hide');if(W==KANA){r.className='res';r.innerHTML='<p>「世界は、受けとり方の数だけある。」</p><button class="main" onclick="go(\'nazo\')">最後の問いへ</button>'}else{r.className='res ng';r.textContent='まだ読めない一行です。並べなおしてください。'}}}
+let SKIP5=false;function skip(k){SKIP5=true;LINES.push('（夕方の並木の頁は、またの夕方に）');KEYS.push('か');go(S[k].next)}
+function closeScreen(msg,next){
+ dk.innerHTML=`<p>${msg}</p><p class="t" id="cd"></p>`;dk.classList.remove('hide');
+ let n=location.hash=='#fast'?1:20;setTimeout(()=>{if(!document.getElementById('bk'))dk.insertAdjacentHTML('beforeend','<button class="main" id="bk">見た。答える</button>'),document.getElementById('bk').onclick=()=>{dk.classList.add('hide');go(next)}},10);const cd=document.getElementById('cd');const tick=()=>{cd.textContent=n+' 秒、景色を見てください'};tick();
+ const t=setInterval(()=>{n--;if(n>0)tick();else{clearInterval(t);cd.textContent='もう少し見ても、答えても大丈夫です'}},1000)}
+function ans(b,ok){const s=S[cur],r=document.getElementById('r');r.classList.remove('hide');
+ if(ok){r.className='res';LINES.push(s.line);const k=KANA['q1q2q3q4q5q6'.indexOf(cur)/2];if(k&&!KEYS.includes(k))KEYS.push(k);r.innerHTML=`<p>${s.ok}</p>${k?`<p class="key">記録の一文字：<b>${k}</b></p>`:''}<div class="src">${s.src}</div><button class="main" onclick="go('${s.next}')">記録に書き足す</button>`;
+  b.closest('.opts').querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.add('pick')}
+ else{r.className='res ng';s.hi=(s.hi||0);const h=s.hints&&s.hints[Math.min(s.hi,s.hints.length-1)];s.hi++;r.innerHTML=(s.ng||'まだ空白のままです。もう一度、見てください。')+(h?`<br><span class="hint">ヒント ${Math.min(s.hi,3)}／3　${h}</span>`:'')}}
+let ac;function chirp(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t0=ac.currentTime;
+ for(let i=0;i<6;i++){const o=ac.createOscillator(),g=ac.createGain(),s=t0+i*0.12;o.frequency.setValueAtTime(2600,s);o.frequency.exponentialRampToValueAtTime(900,s+0.03);
+ g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.2,s+.004);g.gain.exponentialRampToValueAtTime(.001,s+.035);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+.04)}}catch(e){}}
+(()=>{try{const d=JSON.parse(localStorage.getItem('hq')||'null');if(d&&d.cur&&d.cur!='start'&&d.cur!='end'){LINES.push(...d.L);KEYS.push(...d.K);SKIP5=!!d.S5;go(d.cur.startsWith('q')?'a'+d.cur[1]:d.cur.startsWith('t')?'a'+d.cur[1]:d.cur);app.insertAdjacentHTML('afterbegin','<p class="note">前回の続きからです（この端末の中だけに、進んだ所と集めた文字を残しています）。<button onclick="LINES.length=0;KEYS.length=0;go(\'start\')">はじめから</button></p>');return}}catch(e){}go('start')})();
+</script>
+<footer style="background:#0a0d0c;margin:0;text-align:center;color:#777;font-size:12px;padding:0 16px 32px">© mitsulab. All rights reserved. AI の学習・生成への利用はお断りします。</footer>
+<!-- © mitsulab. All rights reserved. AI の学習・生成への利用はお断りします。 -->
+</body></html>
