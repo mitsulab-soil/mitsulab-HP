@@ -32,7 +32,7 @@
         try { cx.drawImage(gcv, 0, 0, w, h); } catch (e) { }
         G.uM.value.copy(m0); G.uUVw.value.copy(w0); G.uMode.value = d0; R0.apply(R, arguments);   /* 画面に出るのは蜂の色の一こま */
       };
-      var why = document.createElement('p'); why.textContent = 'なぜ、真ん中だけ？'; why.style.cssText = 'position:fixed;z-index:9;margin:0;transform:translate(-50%,-100%);pointer-events:none;opacity:0;transition:opacity .6s;color:#f2eaff;font:700 15px "Shippori Mincho","Hiragino Mincho ProN",serif;white-space:nowrap;text-shadow:0 0 2px #000,0 1px 4px #000,0 0 12px rgba(0,8,12,.95)'; document.body.appendChild(why);
+      var why = document.createElement('p'); why.textContent = 'なぜ、真ん中だけ？'; why.className = 'qf-why'; why.style.cssText = 'position:fixed;z-index:9;margin:0;transform:translate(-50%,-100%);pointer-events:none;opacity:0;transition:opacity .6s;color:#f2eaff;font:700 15px "Shippori Mincho","Hiragino Mincho ProN",serif;white-space:nowrap;text-shadow:0 0 2px #000,0 1px 4px #000,0 0 12px rgba(0,8,12,.95)'; document.body.appendChild(why);
       (function tick(t) { if (!on) return; raf = requestAnimationFrame(tick);
         if (U.lens === 'hachi') { if (!t0) t0 = t; var k = Math.min(1, (t - t0) / 800); sx = dr ? sx : innerWidth + (goal - innerWidth) * (1 - Math.pow(1 - k, 3)); if (!dr && k >= 1) sx = goal; place();
           var F = U.FOREST, wf = F && F.whiteFlower && F.whiteFlower.pos, cam = U.camera;
