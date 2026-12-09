@@ -24,6 +24,25 @@
     for (var i = 0; i < w.length; i++) c.fillText(w[i], x, y + fs * 1.15 * (i + 1));
     F(c, 12); c.fillStyle = 'rgba(243,236,224,.85)'; var r = n.ko[2]; for (var j = 0; j < r.length; j++) c.fillText(r[j], x - fs * 1.1, y + 15 * (j + 1) + fs * .3); c.shadowBlur = 0;
   }
+  /* 2026-12-09 押すと、今日の正午の太陽の高さ（さいたま市の緯度 35.9° で計算）が、景色の空に印として出る。夏至の高さと並べる */
+  var nT = 0;
+  function noon(c, W, H, S) {
+    var U = window.__um, cam = U && U.camera; if (!cam || !cam.getWorldDirection) return;
+    if (!nT) nT = performance.now(); var k = Math.min(1, (performance.now() - nT) / 900);
+    var l = now(S).s.lambda * Math.PI / 180, dec = Math.asin(Math.sin(23.44 * Math.PI / 180) * Math.sin(l)) * 180 / Math.PI, alt = 90 - 35.9 + dec, sum = 90 - 35.9 + 23.44;
+    var d = cam.getWorldDirection(cam.position.clone()); d.y = 0; if (d.length() < 1e-6) return; d.normalize();
+    var h0 = (function () { var v = cam.position.clone().addScaledVector(d, 100); v.project(cam); return (1 - v.y) / 2 * H; })(), top = W < 768 ? 170 : 120, x = W * (W < 768 ? .56 : .62);
+    if (h0 - top < 60) return;
+    function Y(a) { return h0 - (h0 - top) * a / 90; }   /* 地平 0° から真上 90° までを、縦の目盛りで表す（模式） */
+    c.save(); c.textAlign = 'left'; c.shadowColor = '#000'; c.shadowBlur = 8;
+    c.strokeStyle = 'rgba(243,236,224,.45)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x, h0); c.lineTo(x, top); c.stroke();
+    F(c, 11); c.fillStyle = 'rgba(243,236,224,.8)'; c.fillText('真上 90°', x + 10, top + 4); c.fillText('地平 0°', x + 10, h0 + 4);
+    c.setLineDash([4, 6]); c.beginPath(); c.moveTo(x - 10, Y(sum)); c.lineTo(x + 10, Y(sum)); c.stroke(); c.setLineDash([]); F(c, 13); c.fillText((W < 768 ? '夏至 ' : '夏至の正午 ') + sum.toFixed(0) + '°', x + 16, Y(sum) + 5);
+    var y = Y(alt * k); c.strokeStyle = 'rgba(243,214,150,.95)'; c.lineWidth = 3; c.beginPath(); c.moveTo(x, h0); c.lineTo(x, y); c.stroke();
+    c.fillStyle = 'rgba(243,214,150,.98)'; c.beginPath(); c.arc(x, y, 9, 0, 7); c.fill();
+    if (k >= 1) { F(c, 15); c.fillStyle = '#f3ece0'; c.fillText((W < 768 ? '今日 ' : '今日の正午の太陽 ') + alt.toFixed(0) + '°', x + 16, y + 5); F(c, 11); c.fillStyle = 'rgba(243,236,224,.8)'; if (W >= 768) c.fillText('さいたま市の緯度で計算', x + 16, y + 21); }
+    c.restore();
+  }
   function sunDir(c, W, H, S, t) {
     c.textAlign = 'center'; F(c, 13); c.shadowColor = '#000'; c.shadowBlur = 8; c.fillStyle = '#eef5f2';
     if (!S.pos) { c.fillText('位置を許可すると、ここから見た太陽の高さと向きを計算します', W / 2, H * .3); c.shadowBlur = 0; return; }
@@ -37,7 +56,7 @@
     about: '<p>暦は、一年を区切って景色に名をつける枠です。太陽の黄経（地球から見た太陽の位置）を 15° ずつに区切ると二十四節気、5° ずつに区切ると七十二候になります。この道具は、いまの日時から太陽の位置を計算して、いまの節気と候を出します。どこにいても同じです。</p><p>七十二候の名とよみは、国立天文台の暦Wiki の表（宝暦暦以降の欄）によります。太陽の位置は簡単な式による目安で、区切りの日の前後では、暦の本とずれることがあります。</p>',
     sources: { k72: { title: '国立天文台 暦計算室「暦Wiki 七十二候」', url: 'https://eco.mtk.nao.ac.jp/koyomi/wiki/B5A8C0E12FBCB7BDBDC6F3B8F5.html' }, sek: { title: '国立天文台 暦計算室「暦Wiki 二十四節気とは？」', url: 'https://eco.mtk.nao.ac.jp/koyomi/wiki/B5A8C0E12FC6F3BDBDBBCDC0E1B5A4A4C8A4CFA1A9.html' } },
     modes: [
-      { id: 'kou', label: '七十二候', fx: function (px) { M.tone(px, [.78, .76, .72], [10, 9, 6]); }, over: kou,
+      { id: 'kou', label: '七十二候', fx: function (px) { M.tone(px, [.78, .76, .72], [10, 9, 6]); }, over: function (c, W, H, S, t) { noon(c, W, H, S); kou(c, W, H, S, t); }, enter: function () { nT = 0; },
         ask: function (S) { var n = now(S); return n.ko ? 'いまは' + n.sek + '、「' + n.ko[1].replace(/\(.*\)/, '') + '（' + n.ko[2] + '）」のころ。目の前の景色に、その気配はありますか。' : ''; },
         notes: [{ text: '七十二候は、二十四節気をさらに三つずつに分けたもので、多くが生き物や天気の様子を表します。', src: 'k72' }, { text: '中国から伝わった七十二候を、江戸時代に渋川春海が日本の気候や生き物に合わせて改めました。', src: 'k72' }, { text: '画面を閉じたら、帰り道で、いまの候の気配を一つ探してみてください。' }] },
       { id: 'sek', label: '二十四節気', fx: function (px) { M.tone(px, [.55, .57, .6], [6, 8, 10]); }, over: ring,
