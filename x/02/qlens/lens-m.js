@@ -145,8 +145,11 @@
     var n = w * h, Y = new Float32Array(n), Z = new Float32Array(n), B = aoiBox(w, h), i, x, y;
     for (i = 0; i < n; i++) Y[i] = px[i * 4] * .3 + px[i * 4 + 1] * .59 + px[i * 4 + 2] * .11;
     for (y = 1; y < h - 1; y++) for (x = 1; x < w - 1; x++) { var s0 = 0; for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) s0 += Y[(y + dy) * w + x + dx]; Z[y * w + x] = s0 / 9; }   /* 2026-12-02 ぼかし幅を半分に（後光＝飾りの光を出さない） */
+    var G = new Float32Array(n), GX = new Float32Array(n), GY = new Float32Array(n);
+    for (y = 2; y < h - 2; y++) for (x = 2; x < w - 2; x++) { var kk = y * w + x; GX[kk] = Z[kk + 1] - Z[kk - 1]; GY[kk] = Z[kk + w] - Z[kk - w]; G[kk] = Math.sqrt(GX[kk] * GX[kk] + GY[kk] * GY[kk]); }
     for (y = 5; y < h - 5; y++) for (x = 5; x < w - 5; x++) {
-      var k = y * w + x, gx = Z[k + 1] - Z[k - 1], gy = Z[k + w] - Z[k - w], g = Math.sqrt(gx * gx + gy * gy), e = Math.min(1, Math.max(0, (g - 14) / 18));
+      var k = y * w + x, g = G[k], st = Math.abs(GX[k]) > Math.abs(GY[k]) ? 1 : w; if (g < G[k - st] || g < G[k + st]) continue;   /* 2026-12-09 線の芯（勾配のいちばん強い所）だけを引き、にじんだ太い帯にしない */
+      var e = Math.min(1, Math.max(0, (g - 12) / 14));
       if (e && y < h * .5) e *= Math.max(0, (y / h - .3) / .2);   /* 2026-12-09 梢と空の境は線にしない（粗い画で鋸状の板に見えるため）。幹・岸・踏み跡の線だけ */
       if (!e) continue;
       if (B) { var ex = (x - B.cx) / (B.rx * .7), ey = (y - B.cy) / (B.ry * .95), d = ex * ex + ey * ey; if (d < 1.2) e *= Math.max(0, (d - .8) / .4); }
@@ -226,7 +229,7 @@
     name: 'Qualia/oldmap ── 昔の地図（この森では模式の地図）', more: 'この読み方',
     sources: {},
     modes: [
-      { id: 'map', label: '上から見る', fx: function (px) { dim(px, .8); }, top: groundMap, over: function (c, W, H, S) { mini(c, W, H, S); },
+      { id: 'map', label: '上から見る', fx: function (px) { for (var i = 0; i < px.length; i += 4) { var l = px[i] * .3 + px[i + 1] * .59 + px[i + 2] * .11; px[i] = l * .82 + 34; px[i + 1] = l * .74 + 26; px[i + 2] = l * .56 + 12; } },   /* 2026-12-09 押すと景色が紙の地図の色（色を抜いた生成り）に変わり、青い水の線だけが浮く */ top: groundMap, over: function (c, W, H, S) { mini(c, W, H, S); },
         ask: '地図の上の自分と、目の前の景色。池はどちらにありますか。',
         notes: [{ text: '地図は、景色を上から見た記号に置きかえる枠です。歩く人の目には一度に見えない、池と川のつながりが見えます。' }, { text: 'この森は、特定の場所ではない模型です。単体の道具では、いまいる所の昔の地図を重ねます。' }, { text: '画面を閉じたら、いつもの道で、地図にすると一本の線になる物を一つ探してみてください。' }] },
       { id: 'grid', label: '方眼で測る', fx: function (px) { dim(px, .7); },
