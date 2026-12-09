@@ -13,7 +13,7 @@
   }
   var tq = 0;
   QLens.define({ id: 'hear-bat', make: function () {
-    var ac, out, tm = 0, on = false, nCall = 0, cancel = null, cam = null, cv = null, x2 = null, raf = 0, P = [], LB = [], OBS = [], obsT = 0, ph = innerWidth < 768;
+    var ac, out, tm = 0, on = false, nCall = 0, cancel = null, cam = null, cv = null, x2 = null, raf = 0, BAT = null, WHY = 0, P = [], LB = [], OBS = [], obsT = 0, ph = innerWidth < 768;
     function call(t, g) {
       var o = ac.createOscillator(), gn = ac.createGain(), pan = ac.createStereoPanner ? ac.createStereoPanner() : null;
       o.type = 'sine'; o.frequency.setValueAtTime(8000, t); o.frequency.exponentialRampToValueAtTime(4500, t + .05);
@@ -40,6 +40,21 @@
       hits.forEach(function (h) { h.y = groundY(h.x, h.z, s.y) + 1.6; h.done = false; if (ac) call(at + 2 * h.d / C * SLOW, .05 * Math.min(1, 2.5 / h.d) * .6); });
       P.push({ t0: performance.now(), s: s, gy: groundY(s.x, s.z, s.y) + .15, hits: hits });
       if (!raf) raf = requestAnimationFrame(draw);
+    }
+    /* 2026-12-09 本人「中央を動く物が横切る・気づかせる」：アブラコウモリが 1 匹、目の前約 4 m を横切り（約 4 m/s の模式）、約 0.1 秒ごとの声が輪になって広がる。最初の一度だけ「なぜ、ぶつからない？」 */
+    function flyBat() { var s = camState(); if (!s) return; var rx = s.fz, rz = -s.fx, cx0 = s.x + s.fx * 4, cz0 = s.z + s.fz * 4, y = s.y + .45; BAT = { t0: performance.now(), a: [cx0 - rx * 3, y, cz0 - rz * 3], b: [cx0 + rx * 3, y, cz0 + rz * 3], r: [rx, rz], dur: 1500, rings: [], nx: 0 }; if (!raf) raf = requestAnimationFrame(draw); }
+    function drawBat(now) {
+      var B = BAT, k = (now - B.t0) / B.dur; if (k > 1) { if (!B.rings.length) BAT = null; } 
+      var kk = Math.min(1, k), p = [B.a[0] + (B.b[0] - B.a[0]) * kk, B.a[1] + Math.sin(kk * Math.PI * 3) * .12, B.a[2] + (B.b[2] - B.a[2]) * kk];
+      if (k <= 1 && now - B.t0 >= B.nx) { B.nx += 100; var q0 = proj(p[0], p[1], p[2]); if (q0) B.rings.push({ t: now, x: q0[0], y: q0[1] }); }
+      B.rings = B.rings.filter(function (g) { return now - g.t < 600; });
+      B.rings.forEach(function (g) { var u = (now - g.t) / 600; x2.lineWidth = 2; x2.strokeStyle = 'rgba(200,244,255,' + (.8 * (1 - u)).toFixed(3) + ')'; x2.beginPath(); x2.arc(g.x, g.y, 6 + 70 * u, 0, 6.2832); x2.stroke(); });
+      if (k > 1) return; var q = proj(p[0], p[1], p[2]), qw = proj(p[0] + B.r[0] * .15, p[1], p[2] + B.r[1] * .15); if (!q || !qw) return;
+      var w = Math.max(10, Math.abs(qw[0] - q[0]) * 1.2), f = Math.sin(now / 1000 * Math.PI * 2 * 11) * .55, dir = B.b[0] > B.a[0] ? 1 : 1;
+      x2.save(); x2.translate(q[0], q[1]); x2.fillStyle = '#17161b'; x2.strokeStyle = 'rgba(230,236,240,.55)'; x2.lineWidth = 1;
+      [-1, 1].forEach(function (sd) { x2.beginPath(); x2.moveTo(0, 0); x2.quadraticCurveTo(sd * w * .5, -w * (.35 + f * .5), sd * w, -w * f * .6); x2.lineTo(sd * w * .75, w * .12); x2.lineTo(sd * w * .5, w * .02); x2.lineTo(sd * w * .3, w * .14); x2.closePath(); x2.fill(); x2.stroke(); });
+      x2.beginPath(); x2.ellipse(0, w * .04, w * .13, w * .2, 0, 0, 6.2832); x2.fill(); x2.restore();
+      if (!WHY && k > .25) WHY = now; if (WHY && now - WHY < 2600 && now - WHY >= 0) { x2.font = '700 15px "Shippori Mincho","Hiragino Mincho ProN",serif'; x2.textAlign = 'center'; x2.shadowColor = 'rgba(0,10,14,.95)'; x2.shadowBlur = 6; x2.fillStyle = 'rgba(240,248,255,' + Math.min(1, (2600 - (now - WHY)) / 600).toFixed(2) + ')'; x2.fillText('なぜ、ぶつからない？', Math.max(90, Math.min(innerWidth - 90, q[0])), q[1] - w - 14); x2.shadowBlur = 0; }
     }
     function proj(x, y, z) {
       var v = cam.matrixWorldInverse.elements, p = cam.projectionMatrix.elements;
@@ -73,8 +88,8 @@
       LB = LB.filter(function (l) { return now - l.t0 < 3000; });
       x2.font = '700 15px "Shippori Mincho","Hiragino Mincho ProN",serif'; x2.textAlign = 'center'; x2.shadowColor = 'rgba(0,10,14,.95)'; x2.shadowBlur = 6;
       var DN = []; LB.slice().reverse().forEach(function (l) { var q = proj(l.x, l.y, l.z); if (!q || q[1] < 150) return; var qx = Math.max(72, Math.min(innerWidth - 72, q[0])), qy = Math.min(innerHeight - 120, q[1]); if (DN.some(function (p) { return Math.abs(p[0] - qx) < 120 && Math.abs(p[1] - qy) < 40; })) return; DN.push([qx, qy]);   /* r37：近い所の札は新しい一つだけ（「約4約4m」の二重） */ x2.fillStyle = 'rgba(255,236,196,' + Math.min(1, 1.4 * (1 - (now - l.t0) / 3000)).toFixed(3) + ')'; var tx = '約 ' + Math.max(1, Math.round(l.d)) + ' m', hw = x2.measureText(tx).width / 2 + 10; x2.lineWidth = 4; x2.strokeStyle = 'rgba(0,10,14,.85)'; x2.strokeText(tx, Math.max(hw + 16, Math.min(innerWidth - hw - 16, q[0])), qy); x2.fillText(tx, Math.max(hw + 16, Math.min(innerWidth - hw - 16, q[0])), qy); });   /* 画面の内に収める（2026-11-30 r11） */
-      x2.shadowBlur = 0;
-      if (P.length || LB.length) raf = requestAnimationFrame(draw); else x2.clearRect(0, 0, innerWidth, innerHeight);
+      x2.shadowBlur = 0; if (BAT) drawBat(now);
+      if (P.length || LB.length || BAT) raf = requestAnimationFrame(draw); else x2.clearRect(0, 0, innerWidth, innerHeight);
     }
     function loop() {
       if (!on) return; var t = ac.currentTime + .05, n = 3 + Math.floor(Math.random() * 4);
@@ -82,6 +97,7 @@
       /* 向きと近さを振動で（2026-11-29）：一回の鳴き交わしの間、近いほど長く・左右で間を変える（模式） */
       var near = .3 + Math.random() * .7, side = Math.sin(t * .7) < 0 ? 'left' : 'right', on1 = Math.round(18 + near * 40);
       QLens.buzz && QLens.buzz(side === 'left' ? [on1, 60, on1] : [on1]);
+      if (nCall % 3 === 2 && cam) flyBat();
       if (++nCall === 3) cancel = QLens.lookAfter ? QLens.lookAfter(1500, '目を閉じて、耳をすまして。いまの声は、右と左のどちらから来ましたか。夏の夕方、街灯のまわりを細かく曲がって飛ぶ影は、アブラコウモリかもしれません。') : null;
       tm = setTimeout(loop, (n * 1.0 + 2 + Math.random() * 3) * 1000);
     }
@@ -91,7 +107,7 @@
         cam = c.camera || (window.__um && window.__um.camera) || null;
         if (cam) { cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:7'; document.body.appendChild(cv); x2 = cv.getContext('2d'); }
         ac = new A(); out = ac.createGain(); out.gain.value = 1; out.connect(ac.destination); ac.resume && ac.resume();
-        on = true; loop();
+        on = true; loop(); if (cam) setTimeout(function () { if (on) flyBat(); }, 250);
         c.say && c.say('コウモリの声を時間 10 倍・高さ 1/10 にした模式。');
         tq = setTimeout(function () { if (on && c.say) c.say('外で手を叩き、返る音で壁の近さを聴いてみて。'); }, 7500);
       },
