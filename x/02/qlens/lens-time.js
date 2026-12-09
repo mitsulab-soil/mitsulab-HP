@@ -41,7 +41,7 @@
     }
     function step() { var nw = performance.now(), dt = Math.min(.05, (nw - (lastT || nw)) / 1000); lastT = nw; if (bird) { bird.t += dt * (window.__umTS || 1); var k = bird.t / bird.dur; var sp = SP.filter(function (x) { return x.id === cur; })[0] || SP[2]; bird.gh = bird.gh.filter(function (o) { o.userData.a -= dt / .35; if (o.userData.a <= 0) { bird.par.remove(o); return false; } o.traverse(function (q) { if (q.material) q.material.opacity = o.userData.a * .55; }); return true; });
       if (k >= 1 && !bird.gh.length) { bird.par.remove(bird.g); bird = null; } else if (k >= 1) { bird.g.visible = false; } else { if (sp.cff < 60) { var qn = Math.floor(bird.t * sp.cff); if (qn === bird.lq) { lastT = nw; raf = requestAnimationFrame(step); return; } if (bird.lq >= 0) { var gc = bird.g.clone(); gc.traverse(function (q) { if (q.material) { q.material = q.material.clone(); q.material.transparent = true; q.material.depthWrite = false; } }); gc.userData.a = 1; bird.par.add(gc); bird.gh.push(gc); } bird.lq = qn; k = qn / sp.cff / bird.dur; }   /* 遅い目：鳥は 1/CFF 秒ごとにだけ位置を変え（とびとび）、前のこまの姿が 0.35 秒ほど薄く残る（尾引き・模式） */
-        bird.g.position.lerpVectors(bird.s, bird.e, k); bird.g.position.y += Math.sin(k * Math.PI) * .25; var a = Math.sin(bird.t * Math.PI * 2 * 10) * .9; bird.wl.rotation.z = -a; bird.wr.rotation.z = a; } } if (gust && performance.now() - gust > 2500) { gust = 0; winds.forEach(function (u) { u.uWind.value = u.__w0 * 2.4; }); } ts += (target - ts) * .08; if (Math.abs(target - ts) < .002) ts = target; window.__umTS = ts; raf = requestAnimationFrame(step); }   // 刻みを切りかえても景色は飛ばさず、なめらかに移る
+        bird.g.position.lerpVectors(bird.s, bird.e, k); bird.g.position.y += Math.sin(k * Math.PI) * .25; var a = Math.sin(bird.t * Math.PI * 2 * 10) * .9; bird.wl.rotation.z = -a; bird.wr.rotation.z = a; } } if (gust && performance.now() - gust > 4000) { gust = 0; winds.forEach(function (u) { u.uWind.value = u.__w0 * 2.4; }); } ts += (target - ts) * .08; if (Math.abs(target - ts) < .002) ts = target; window.__umTS = ts; raf = requestAnimationFrame(step); }   // 刻みを切りかえても景色は飛ばさず、なめらかに移る
     function pick(id, quiet) {
       var s = SP.filter(function (x) { return x.id === id; })[0]; if (!s) return; cur = id; pick.t0 = performance.now(); target = s.cff > 60 ? 60 / s.cff : 1;   /* 遅い目は森の時間を速めない（速く見えると誤解させない）。違いは、こまの間隔（とびとびの描き方）と尾引きだけで見せる */
       box.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.id === id ? 'true' : 'false'); });
@@ -79,7 +79,7 @@
             var ce = U.camera && U.camera.matrixWorld.elements, moving = false; if (ce && pick.cm) { var d0 = 0; for (var i0 = 0; i0 < 16; i0++) d0 += Math.abs(ce[i0] - pick.cm[i0]); moving = d0 > .002; }
             if (s.cff < 60 && !moving && now - (pick.lf || 0) < 1000 / s.cff) return; pick.lf = now;
             var cm = U.camera && U.camera.matrixWorld.elements, mv = 0; if (cm) { if (pick.cm) for (var j = 0; j < 16; j++) mv += Math.abs(cm[j] - pick.cm[j]); pick.cm = cm.slice(); }
-            var fresh = !!bird || now - (pick.t0 || 0) < 1200; if (fresh) keep = s.cff < 60 ? .78 : .62;   /* 押した直後の 1.2 秒は残像を濃く残し、切りかわりを画で見せる（模式） */
+            var fresh = !!bird || now - (pick.t0 || 0) < 2500; if (fresh) keep = s.cff < 60 ? .78 : .62;   /* 押した直後の 1.2 秒は残像を濃く残し、切りかわりを画で見せる（模式） */
             if (mv > .002 && !fresh) keep = 0;   /* 見る人が歩く・向きを変える間は残像を残さない（景色ごと流れて見えないように）。立ち止まると葉と鳥だけが尾を引く */
             cx.globalAlpha = 1 - keep; try { cx.drawImage(gcv, 0, 0, w, h); } catch (e) { } cx.globalAlpha = 1;
             /* 碧には残像をかけない：碧の立つ所（足もとから頭の上まで）を残像の板から抜く。尾を引くのは葉と草と鳥だけ */
@@ -91,7 +91,7 @@
         }
         /* 風をすこし強めて、葉と草の揺れがいつも視界にあるようにする（比べられる動き・2026-12-01）。離れるときに元へ戻す */
         if (U && U.forest) U.forest.traverse(function (o) { [].concat(o.material || []).forEach(function (m) { var u = m && m.userData && m.userData.u; if (u && u.uWind && u.uWind.value > 0 && !u.__w0) { u.__w0 = u.uWind.value; u.uWind.value *= 2.4; winds.push(u); } }); });
-        pick('human', true); step(); setTimeout(function () { if (cur === 'human' && !picked) pick('fly', true); }, 1800);   // はじめは人の速さで見せ、ハエの目へ移って違いが分かるように
+        pick('human', true); step(); setTimeout(function () { if (cur === 'human' && !picked) pick('gecko', true); }, 1800);   // 2026-12-09 はじめは人の速さで見せ、ヤモリの目（とびとびと尾引きが景色にいちばん出る）へ移って違いが分かるように
         var U = window.__um; if (U && U.setLens && U.lens !== 'hito') U.setLens('hito', true);
       },
       dispose: function () { if (bird) { bird.par.remove(bird.g); bird.gh.forEach(function (o) { bird.par.remove(o); }); bird = null; } if (big) big.remove(); winds.forEach(function (u) { u.uWind.value = u.__w0; delete u.__w0; }); winds = []; if (RR && R0) { if (RR.render === mine) RR.render = R0; else if (RR.render.__inner === mine) RR.render.__inner = null; } if (cv) cv.remove(); cv = null; cancelAnimationFrame(raf); window.__umTS = 1; if (stopAsk) stopAsk(); if (box) box.remove(); if (st) st.remove(); }
