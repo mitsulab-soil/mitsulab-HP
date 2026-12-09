@@ -17,12 +17,13 @@
 #qsGo.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 body.qs #qsGo{display:none}
 @media (max-width:767px){#qsGo{bottom:calc(env(safe-area-inset-bottom,0px) + 112px);font-size:14px;padding:0 20px;max-width:calc(100vw - 32px)}}
-#qsStage{position:fixed;inset:0;z-index:60;display:none;background:#061418;opacity:0;transition:opacity .6s ease}
+#qsStage{position:fixed;inset:0;z-index:60;display:none;background:rgba(6,20,24,.5);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);opacity:0;transition:opacity .6s ease,background-color .7s ease}
+#qsStage.ready{background:#061418}
 #qsStage.show{display:block}#qsStage.on{opacity:1}
 #qsStage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#061418;opacity:0;transition:opacity .7s ease .1s}
 #qsStage.ready iframe{opacity:1}
 #qsName{position:absolute;left:0;right:0;top:36%;text-align:center;color:#f4efe2;font:500 20px/1.6 "Shippori Mincho",serif;letter-spacing:.3em;text-shadow:0 0 14px rgba(0,10,14,.9);transition:opacity .6s;pointer-events:none}
-#qsName small{display:block;margin-top:10px;font-size:13.5px;letter-spacing:.18em;opacity:.8}
+#qsName small{display:block;margin:10px auto 0;padding:0 24px;max-width:30em;font-size:13.5px;letter-spacing:.18em;opacity:.85;text-wrap:balance}
 #qsStage.ready #qsName{opacity:0}
 #qsBack{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 6px);z-index:3;min-height:44px;min-width:44px;padding:0 16px;border:1px solid rgba(240,228,200,.7);border-radius:22px;background:rgba(4,22,26,.55);color:#f7f1e2;font:600 13.5px "Shippori Mincho",serif;letter-spacing:.1em;cursor:pointer;-webkit-text-stroke:2.5px rgba(0,10,14,.8);paint-order:stroke fill;text-shadow:0 1px 3px #000}
 @media (max-width:767px){#qsBack{left:0;top:50%;transform:translateY(-50%);padding:0 14px 0 10px;border-radius:0 22px 22px 0;border-left:0;font-size:13px}}
@@ -98,9 +99,9 @@ body.qs #qsGo{display:none}
     }
     const card = $("wCard");
     go.classList.toggle("on", !!k && !open && !(card && card.classList.contains("on")));
-    /* PC は着いてから少し待って先読み＝押した直後に作品が出る（スマホは島を軽く保つため押してから読む） */
+    /* 着いてから少し待って先読み＝押した直後に作品が出る（スマホは少し長く待つ）。読み込み中は島の景色が透けて残る */
     clearTimeout(preT);
-    if (k && !open && !mobile() && frameFor !== k) preT = setTimeout(() => { if (cur === k && !open) mk(k); }, 1500);
+    if (k && !open && frameFor !== k) preT = setTimeout(() => { if (cur === k && !open) mk(k); }, mobile() ? 2200 : 1500);
     if (!k && !open && frame) kill();
   }, 250);
 })();
