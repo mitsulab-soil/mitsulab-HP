@@ -439,6 +439,7 @@ totalEmissiveRadiance+=diffuseColor.rgb*${kind === "cedar" ? ".4" : ".08"};`);  
       const n = RV.length, want = [iOut + 1, iOut + 3, Math.round(n * .45), Math.round(n * .5), Math.round(n * .62), Math.round(n * .7), Math.round(n * .78), Math.round(n * .84)];
       want.forEach((i, k) => { i = Math.min(n - 2, Math.max(1, i)); const [x0, z0] = RV[i], [x1, z1] = RV[i + 1], L = Math.hypot(x1 - x0, z1 - z0) || 1, s = k % 2 ? 1 : -1;
         for (const off of [3.2, 4.2, 5.4]) { const x = x0 - (z1 - z0) / L * off * s, z = z0 + (x1 - x0) / L * off * s, y = HN(x, z); if (y < Q.SEA + .5 || lu(x, z) < 1.15 || keepD(x, z) < 1.6 || P.lots.some(l => Math.abs(l.x - x) < l.hx + 1 && Math.abs(l.z - z) < l.hz + 1)) continue; ws.push([x, y, z, k]); break; } });
+      window.__willows = ws.slice(0, MOB ? 5 : 8).map(([x, y, z]) => [x, y, z]);
       ws.slice(0, MOB ? 5 : 8).forEach(([x, y, z, k]) => { const h = 8 + (k * 37 % 50) / 10, la = k * 2.1 + .4, lean = .06 + (k % 3) * .03, tx = Math.sin(la) * lean * h, tz = Math.cos(la) * lean * h, ch = h * .62;
         put("cedar", new THREE.CylinderGeometry(.16, .34, ch, 8), 0x3e3a30, x + tx * .3, y + ch / 2 - .15, z + tz * .3, 0, 0, 0, 0, lean * 1.2, 0);   /* 幹（ひび割れた灰褐色の樹皮） */
         const cx = x + tx * .6, cz = z + tz * .6, top = y + h;

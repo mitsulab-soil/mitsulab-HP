@@ -48,7 +48,7 @@ setTimeout(() => {
   const L = new THREE.TextureLoader(), base = new URL("tex/", import.meta.url).href;
   const detail = (img, k) => { const c = document.createElement("canvas"), n = 256; c.width = c.height = n; const x = c.getContext("2d"); x.drawImage(img, 0, 0, n, n); const d = x.getImageData(0, 0, n, n), a = d.data; let m = 0; for (let i = 0; i < a.length; i += 4) m += a[i] * .3 + a[i + 1] * .59 + a[i + 2] * .11; m /= a.length / 4; for (let i = 0; i < a.length; i += 4) { const l = a[i] * .3 + a[i + 1] * .59 + a[i + 2] * .11, v = Math.max(0, Math.min(255, 255 * (1 + (l / m - 1) * k) * .94)); a[i] = a[i + 1] = a[i + 2] = v; } x.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
   const use = (f, k, mats, rep) => L.load(base + f, tx => { const t = detail(tx.image, k); t.repeat.set(rep[0], rep[1]); mats.filter(Boolean).forEach(m => { m.map = t; m.needsUpdate = true; }); });
-  L.load(base + "forest_ground_04.webp", tx => { const t = detail(tx.image, .55); t.repeat.set(90, 72); TERR.userData.dm = t; TERR.material.map = t; TERR.material.needsUpdate = true; });   /* 12-02 地面のきめは、地面の材質が入れかわっても必ず付ける（順番しだいで付かず、白っぽく見えることがあった） */
+  L.load(base + "forest_ground_04.webp", tx => { const t = detail(tx.image, .55); t.repeat.set(90, 72); TERR.userData.dm = t; TERR.material.map = t; if (!window.__GU && TERR.material.color) TERR.material.color.setHex(0x8f9a6e); /* 12-09 本人「歩く画面の地面が白っぽい」：写真の地面がそろうまでの仮の地も、草と土の色に */ TERR.material.needsUpdate = true; });   /* 12-02 地面のきめは、地面の材質が入れかわっても必ず付ける（順番しだいで付かず、白っぽく見えることがあった） */
   if (Q.MAT) { use("bark_willow_02.webp", .7, [Q.MAT.trunk, Q.MAT.wood], [1, 2]); use("rock_face_03.webp", .6, [Q.MAT.stone, Q.MAT.stoneD], [1, 1]); }
 }, 400);
 
@@ -73,7 +73,10 @@ function pier(a, b, digi) {
   const g = new THREE.Group(), len = Math.hypot(b.x - a.x, b.z - a.z) + 1.4, ang = Math.atan2(b.x - a.x, b.z - a.z);
   /* 2026-11-30 r12：板を並べた桟橋（Poly Haven CC0 の板の質感）。記録の地区は打ちっぱなしの杭と梁（CC0 のコンクリート） */
   const NP = 9, pw = 1.9 / NP;
-  for (let i = 0; i < NP; i++) { const pl = new THREE.Mesh(new THREE.BoxGeometry(pw - .025, .07, len), PL.dv[(i * 7 + (digi ? 1 : 0)) % PL.dv.length]); pl.position.set(-.95 + pw * (i + .5), SEA + .86 + (i % 3 - 1) * .006, 0); pl.castShadow = pl.receiveShadow = true; g.add(pl); }
+  /* 12-10 板に見えた＝床板は幅 0.2 m の横板を 2〜3 cm の隙間で並べ、一枚ずつ長さ・高さ・向きを数 cm ずつ不ぞろいに（反り・浮き） */
+  const NB = Math.floor(len / .235), rr = k => { const v = Math.sin(k * 127.1 + (digi ? 3 : 0)) * 43758.5; return v - Math.floor(v); };
+  for (let i = 0; i < NB; i++) { const L2 = 1.9 + (rr(i) - .5) * .16, pl = new THREE.Mesh(new THREE.BoxGeometry(L2, .06, .2), PL.dv[(i * 7 + (digi ? 1 : 0)) % PL.dv.length]); const zz = -len / 2 + .12 + i * .235;
+    pl.position.set((rr(i + 50) - .5) * .06, SEA + .86 + (rr(i + 90) - .5) * .025 - Math.sin(zz / len * Math.PI + Math.PI / 2) * .03, zz); pl.rotation.set((rr(i + 7) - .5) * .03, (rr(i + 13) - .5) * .05, (rr(i + 21) - .5) * .025); pl.castShadow = pl.receiveShadow = true; g.add(pl); }
   for (const s of [-.9, .9]) { const bm = new THREE.Mesh(new THREE.BoxGeometry(.14, .2, len), digi ? PL.post : dark); bm.position.set(s, SEA + .72, 0); g.add(bm); }
   /* 12-01 r25 P2：杭は径 0.26 m（木）・0.3 m 角（コンクリート）、頭は梁の下で止め、二本ずつ横の繋ぎ材と斜めの筋かいで組む */
   for (let i = 0; i < 6; i++) { const zz = -len / 2 + .4 + i * (len - .8) / 5;
@@ -546,7 +549,7 @@ const V = $("v"); let dn = null;
 const inV = e => V.contains(e.target);
 addEventListener("pointerdown", e => { if (!W.on || !inV(e)) return; e.stopPropagation(); dn = { x: e.clientX, y: e.clientY, yaw: W.yaw, pitch: W.pitch, mv: 0, t: performance.now() }; }, true);
 addEventListener("pointermove", e => { if (!W.on || !dn) return; e.stopPropagation(); const dx = e.clientX - dn.x, dy = e.clientY - dn.y; dn.mv = Math.max(dn.mv, Math.abs(dx) + Math.abs(dy)); if (dn.mv > 6) { W.yaw = dn.yaw + dx * .005; W.pitch = Math.max(-.7, Math.min(.5, dn.pitch + dy * .004)); } }, true);
-addEventListener("pointerup", e => { if (!W.on || !dn) return; e.stopPropagation(); if (dn.mv < 7 && !W.crossing) tapGo(e.clientX, e.clientY); dn = null; }, true);
+addEventListener("pointerup", e => { if (!W.on || !dn) return; e.stopPropagation(); if (dn.mv < 7 && !W.crossing && !(window.__hibariHit && window.__hibariHit(e.clientX, e.clientY))) tapGo(e.clientX, e.clientY); dn = null; }, true);
 ["pointercancel", "wheel", "click"].forEach(t => addEventListener(t, e => { if (W.on && inV(e)) e.stopPropagation(); }, true));
 addEventListener("keydown", e => { if (!W.on) return; W.keys[e.key.toLowerCase()] = 1; if (e.key === "Escape") leave(); });
 addEventListener("keyup", e => { W.keys[e.key.toLowerCase()] = 0; });
@@ -556,7 +559,7 @@ function tapGo(cx, cy) {
   const h = rc.intersectObject(TERR, false)[0]; let p = h && h.point;
   if (!p) { const pl = new THREE.Plane(new THREE.Vector3(0, 1, 0), -(SEA + .8)), v = new THREE.Vector3(); if (rc.ray.intersectPlane(pl, v)) p = v; }
   if (!p) return; let d = Math.hypot(p.x - W.x, p.z - W.z); if (d > 60) return; if (d < 8 && d > .01) { const k = 8 / d, q = { x: W.x + (p.x - W.x) * k, z: W.z + (p.z - W.z) * k }; if (walkable(q.x, q.z)) { p.x = q.x; p.z = q.z; } }
-  W.go(p.x, p.z); ring.position.set(p.x, Math.max(HN(p.x, p.z), SEA + .85) + .06, p.z); ring.visible = true; ringT = 0;
+  W.go(p.x, p.z); ring.position.set(p.x, Math.max(HN(p.x, p.z), SEA + .85) + .06, p.z); ring.visible = false; ringT = 0; /* 12-09 本人：歩くとき足もと・行き先に輪を出さない */
 }
 const ring = new THREE.Mesh(new THREE.RingGeometry(.35, .45, 32), new THREE.MeshBasicMaterial({ color: 0x3c3a34, transparent: true, opacity: .55, depthWrite: false })); /* r38：行き先の輪は光らせない（地面に落ちた影の色） */ ring.rotation.x = -Math.PI / 2; ring.visible = false; S.add(ring); let ringT = 0;
 /* r38 本人：島の土地を全部は使わない＝歩けるのは道・町・施設のまわりと浜・港だけ。ほかは森・崖・岩場・湿地として遠くに見える */

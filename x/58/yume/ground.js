@@ -85,7 +85,7 @@ export async function applyTerrain(Q, M, T58) {
   /* 2026-11-30 町の舗装＝CC0 の写真（Poly Haven asphalt_04・concrete_pavers_02 ＝ x/02/tex。台帳 M-1015） */
   const T02 = T58.replace(/\/x\/58\/tex\/$/, "/x/02/tex/"), LD = new THREE.TextureLoader(), lt = (u, srgb) => { const t = LD.load(T02 + u); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
   const tAs = lt("city_asphalt.webp", true), tAsN = lt("city_asphalt_n.webp"), tPv = (() => { const t = LD.load(T58 + "pbr_cobble_512.webp"); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.colorSpace = THREE.SRGBColorSpace; return t; })(); /* 辻＝石畳（Poly Haven cobblestone_floor_08・CC0・台帳 M-1100） */
-  const GU = { tAs: { value: tAs }, tAsN: { value: tAsN }, tPv: { value: tPv }, gCol: { value: gCol }, gNr: { value: gNr }, gMask: { value: M.tx }, uSea: { value: SEA }, uSd: { value: new THREE.Vector4(27 + (27 > sepX(-14) ? DX : 0), -14, 35 + (27 > sepX(-14) ? DX : 0), -12) }, uM0: { value: new THREE.Vector4(X0, Z0, MW, MH) } };
+  const GU = { tAs: { value: tAs }, tAsN: { value: tAsN }, tPv: { value: tPv }, gCol: { value: gCol }, gNr: { value: gNr }, gMask: { value: M.tx }, uSea: { value: SEA }, uSd: { value: new THREE.Vector4(27 + (27 > sepX(-14) ? DX : 0), -14, 35 + (27 > sepX(-14) ? DX : 0), -12) }, uM0: { value: new THREE.Vector4(X0, Z0, MW, MH) }, uFl: { value: window.__FLOAT ? 1 : 0 }, uNt: { value: 0 }, uT: { value: 0 } }; window.__GU = GU;
   const mt = TERR.material, pre = mt.clone(); pre.onBeforeCompile = mt.onBeforeCompile; pre.customProgramCacheKey = mt.customProgramCacheKey; TERR.material = pre; /* 組み立てがすむまで前の材質で見せる */
   mt.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, GU);
@@ -93,7 +93,7 @@ export async function applyTerrain(Q, M, T58) {
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvUtsu = aUtsu; vGW = (modelMatrix * vec4(position,1.)).xyz; vGN = normalize(mat3(modelMatrix) * normal);");
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
 precision highp sampler2DArray;
-uniform sampler2DArray gCol, gNr; uniform sampler2D gMask, tAs, tAsN, tPv; float rdN_ = 0.; vec2 rdNv_ = vec2(0.); uniform float uSea; uniform vec4 uSd; uniform vec4 uM0; varying float vUtsu; varying vec3 vGW; varying vec3 vGN;
+uniform sampler2DArray gCol, gNr; uniform sampler2D gMask, tAs, tAsN, tPv; float rdN_ = 0.; vec2 rdNv_ = vec2(0.); uniform float uSea; uniform vec4 uSd; uniform vec4 uM0; uniform float uFl; uniform float uT; uniform float uNt; varying float vUtsu; varying vec3 vGW; varying vec3 vGN;
 float h_(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vn_(vec2 p){ vec2 i = floor(p), f = fract(p), u = f*f*(3.-2.*f); return mix(mix(h_(i), h_(i+vec2(1,0)), u.x), mix(h_(i+vec2(0,1)), h_(i+vec2(1,1)), u.x), u.y); }
 float fb_(vec2 p){ return vn_(p)*.6 + vn_(p*2.1+vec2(5,3))*.3 + vn_(p*4.3+vec2(1,9))*.1; }
@@ -151,7 +151,19 @@ void lay_(float L, float sc, vec2 q, float w){ if (w < .004) return; vec2 u = q 
     gA_ *= 1. - .18 * pe * (1. - pc) * smoothstep(.4, .7, n1);
     float rut = pc * (1. - can) * smoothstep(.45, .5, abs(fract(fb_(q * .5) * 3.) - .5)) * .12 * nf_; gA_ *= 1. - rut; }
   /* 実の明るさ（線形の反射率）にそろえる：土 .15〜.25・林床 .1〜.18。明るすぎる写真の層を抑える */
-  { float Lm = dot(gA_, vec3(.2126,.7152,.0722)); float cap = mix(.24, .2, can) * (1. - trod_ * .25) * (1. - .3 * ub); cap = mix(cap, .27, snd_); if (Lm > cap) gA_ *= cap / Lm; gA_ = mix(gA_, gA_ * vec3(1.05, .98, .84), snd_ * .8); }
+  { float Lm = dot(gA_, vec3(.2126,.7152,.0722)); float cap = mix(.24, .2, can) * (1. - trod_ * .25) * (1. - .3 * ub); cap = mix(cap, .27, snd_); if (Lm > cap) gA_ *= cap / Lm;
+    { /* 12-09 歩く画面も：白っぽい地を写実の草・土・石の色へ（写真のきめは明暗として残す）。 本人：地図の島を裸地だらけにしない＝離れて見たときの植生（草地・低木のやぶ・林の濃淡・岩肌）。強調しない実の反射率 */
+      float land = smoothstep(uSea + .75, uSea + 1.35, vGW.y) * (1. - smoothstep(.2, .34, sl)) * (1. - ub * .8) * (1. - pc * .75);
+      float pa = fb_(q * .11 + 40.), pb = fb_(q * .42 + 70.), pg = fb_(q * 1.6 + 9.);
+      vec3 meadow = mix(vec3(.085, .13, .045), vec3(.13, .15, .065), pb);
+      vec3 scrub = mix(vec3(.035, .07, .028), vec3(.055, .085, .035), pb);
+      vec3 veg = mix(meadow, scrub, smoothstep(.42, .66, pa + can * .45 + wet * .15));
+      veg = mix(veg, vec3(.12, .11, .08), smoothstep(.78, .9, pb) * .5);   /* ところどころ枯れ草 */
+      veg *= .82 + .36 * pg;
+      float dl_ = clamp(dot(gA_, vec3(.2126,.7152,.0722)) / .14, .55, 1.6); if (uFl < .5) veg *= dl_;
+      gA_ = mix(gA_, veg, land * mix(.7, .82, uFl));
+      gA_ *= 1. - .2 * smoothstep(.56, .74, fb_(q * .022 + uT * vec2(.011, .005)));   /* 12-09 本人：雲の影がゆっくり島を渡る（昼の光のまま） */
+      gA_ = mix(gA_, vec3(.15, .145, .13) * (.78 + .45 * n2), smoothstep(.2, .36, sl + (n1 - .5) * .12) * .55); } gA_ = mix(gA_, gA_ * vec3(1.05, .98, .84), snd_ * .8); }
   { float sw_ = smoothstep(uSea + 1.8 + (n1 - .5) * .6, uSea - .2, vGW.y); gA_ = mix(gA_, gA_ * vec3(.5, .55, .56), sw_ * .9); gA_ = mix(gA_, vec3(.05, .11, .11), smoothstep(uSea + .1, uSea - 1.5, vGW.y) * .9); }   /* 12-08 水ぎわ：乾いた砂→濡れた砂→浅瀬の色へなじませ、縁の線を消す */   /* 12-08 浜の砂は乾くと明るい（反射率 約 .3〜.4）・やや黄みの灰 */
   /* 2026-11-30 町の通り＝舗装（実物の写真と見比べ：古いアスファルトの反射率 約 .10〜.12・縁石のコンクリート 約 .3・
      側溝の蓋は濡れて暗い・白線は擦れて .45 ほど・マンホールの鉄蓋 約 .07）。二本の通り（z=6・x=-5）の幅 約 5.4 m（r24 で広げた） */

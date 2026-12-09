@@ -9,8 +9,8 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { rockGeo } from "/x/02/nature.js?v=20261105s";
-import * as TOWN from "./town.js?v=22";
-import * as GROUND from "./ground.js?v=27";
+import * as TOWN from "./town.js?v=23";
+import * as GROUND from "./ground.js?v=33";
 
 const TAU = Math.PI * 2, V3 = THREE.Vector3, lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -318,16 +318,17 @@ export async function buildYume(Q) {
     const rm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: true, side: THREE.DoubleSide, uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uT: { value: 0 } }]),
       vertexShader: "#include <fog_pars_vertex>\nvarying vec2 vUv; varying vec3 vW; void main(){ vUv=uv; vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; vec4 mvPosition=viewMatrix*w; gl_Position=projectionMatrix*mvPosition;\n#include <fog_vertex>\n}",
       fragmentShader: `#include <fog_pars_fragment>
-uniform float uT; varying vec2 vUv; varying vec3 vW;
+uniform float uT; uniform float uNt; varying vec2 vUv; varying vec3 vW;
 void main(){ float e = 1. - abs(vUv.x - .5) * 2.; vec2 p = vec2(vUv.x * 3., vUv.y);
   float r1 = sin(p.y * 2.3 - uT * 2.6 + sin(p.x * 4. + p.y * .7) * 1.2), r2 = sin(p.y * 5.1 - uT * 3.7 + p.x * 2.3 + sin(p.y * 1.3)), r3 = sin(p.y * 11. - uT * 5. - p.x * 6.);
   vec3 n = normalize(vec3((r1 * .5 + r2 * .3 + r3 * .12) * .16, 1., (r2 * .4 - r1 * .2) * .12)); vec3 V = normalize(cameraPosition - vW); float fr = pow(1. - max(dot(n, V), 0.), 4.);
   vec3 deep = vec3(.16, .27, .24), shal = vec3(.42, .48, .36), sky = vec3(.74, .84, .86); float nz = sin(vW.x * .7 + sin(vW.z * .5) * 1.3) * .5 + sin(vW.z * 1.3 - vW.x * .4) * .5; vec3 c = mix(shal, deep, smoothstep(.0, .8, e) * (.75 + .25 * nz));   /* r53 水の色に濃淡 */ c = mix(c, sky, clamp(fr * .7 + .04, 0., .6));   /* r53 白く光る一様な帯を抑える */
   vec3 L = normalize(vec3(-.5, .75, .4)); c += vec3(1., .96, .86) * pow(max(dot(reflect(-V, n), L), 0.), 60.) * .35;
   float foam = smoothstep(.92, 1., r2 * .5 + r3 * .5 + .2) * smoothstep(.35, .0, e) * .3; c = mix(c, vec3(.92), foam);
+  c *= mix(1., .22, uNt);   /* 12-09 夜：川と湖の水面が灰色の帯に見えたので、夜は空の映りを落とす */
   gl_FragColor = vec4(c, smoothstep(0., .38, e) * .9);
 #include <fog_fragment>
-}` });
+}` }); rm.uniforms.uNt = (window.__GU && window.__GU.uNt) || { value: 0 };
     for (const [RVc, W0] of (Q.RVS || [[Q.RV, 2.1]])) {
     let RVk = RVc; if (Q.Z2) { const e = RVc.findIndex(([x, z]) => HN(x, z) < SEA + .15); if (e > 2) RVk = RVc.slice(0, e + 1); }   /* 2026-12-07 z2：河口の先（海の底）に水の帯を描かない＝濁った筋を出さない */
     const cv = new THREE.CatmullRomCurve3(RVk.map(([x, z]) => new V3(x, 0, z))), N = Math.ceil(cv.getLength() / .8), pos = [], uvs = [], idx = [];
