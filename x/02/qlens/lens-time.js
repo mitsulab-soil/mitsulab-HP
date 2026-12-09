@@ -52,6 +52,9 @@
       var bg = big; bg.textContent = s.cff > 60 ? '細かく追える' : s.cff < 60 ? 'とびとびに、尾を引いて' : 'いつもの速さ'; bg.classList.add('on'); clearTimeout(pick.b); pick.b = setTimeout(function () { bg.classList.remove('on'); }, 2500);
       box.querySelector('.qtm-tk').style.setProperty('--tk', Math.max(4, 700 / s.cff) + 'px');   /* こまの刻みの目盛り：細かさ＝CFF に比例（模式） */
       var sy = box.querySelector('.qtm-say'); sy.classList.remove('off'); clearTimeout(pick.h); if (innerWidth < 768) box.classList.remove('rest'); pick.h = setTimeout(function () { sy.classList.add('off'); box.classList.add('rest'); }, 5000);   // スマホは説明を 5 秒で消し、碧と足もとをあける
+      /* 2026-12-09 説明が消えたあとに、景色についての問いを一つだけ残す（答えは言わない） */
+      var qq = box.querySelector('.qtm-q'); if (!qq) { qq = document.createElement('p'); qq.className = 'qtm-q'; qq.style.cssText = 'margin:4px 0 0;font:600 14px/1.6 "Shippori Mincho",serif;color:#f6dea6;opacity:0;transition:opacity .6s'; box.appendChild(qq); }
+      qq.style.opacity = '0'; clearTimeout(pick.q); pick.q = setTimeout(function () { qq.textContent = id === 'human' ? '顔を上げて。いま、いちばん速く動いているものは何ですか。' : '顔を上げて、風に揺れる葉を一枚。' + s.name + 'の目なら、どう見えるでしょう。'; qq.style.opacity = '1'; }, 5200);
       gust = performance.now(); winds.forEach(function (u) { u.uWind.value = u.__w0 * 5; });   /* 切りかえた直後の 2.5 秒だけ、葉と草を大きく揺らして尾引きをはっきり見せる */
       if (id !== 'human') launch(); if (!quiet) { QLens.buzz && QLens.buzz([12]); picked++; }
       if (picked === 3 && QLens.lookAfter) QLens.lookAfter(9000, '顔を上げて、風に揺れる葉を一枚見つけてください。いま選んだ目なら、その揺れはどんな速さに見えるでしょう（模式）。');
