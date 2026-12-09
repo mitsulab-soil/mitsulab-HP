@@ -110,3 +110,23 @@
     // 道具が部品を作り直しても列に戻す（ずっと見張る・1 こまに 1 回だけ）
   };
 })();
+/* 2026-12-10 道具の GUI の決まり（12_ブランド/道具の GUI の決まり_2026-12-10.md）：字は 12px 未満にしない・押す所は 44px 以上。
+   qgUnify を呼ばない道具でも、この js を読めば効く。文中のリンク（p・li の中）と 3D の中の字は変えない。15 秒のあいだ見張る。 */
+(function () {
+  var T = 'button,[role=button],summary,select,a.btn,.qg-u';
+  function floor() {
+    var all = document.body ? document.body.querySelectorAll('*') : [];
+    for (var i = 0; i < all.length; i++) { var e = all[i]; if (e.closest('svg,canvas,#qgBar,#qgPop')) continue;
+      var own = false; for (var n = e.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && n.textContent.trim()) { own = true; break; }
+      if (!own) continue; var fs = parseFloat(getComputedStyle(e).fontSize); if (fs && fs < 12) e.style.setProperty('font-size', '12px', 'important'); }
+    var bs = document.querySelectorAll(T);
+    for (var j = 0; j < bs.length; j++) { var b = bs[j]; if (b.closest('p,li,svg,header')) continue; var cs = getComputedStyle(b); if (cs.display === 'none' || cs.position === 'absolute' && b.offsetWidth === 0) continue;
+      var r = b.getBoundingClientRect(); if (!r.width || !r.height) continue;
+      if (r.height < 44) { b.style.setProperty('min-height', '44px', 'important'); if (cs.display === 'inline') b.style.setProperty('display', 'inline-flex', 'important'); b.style.setProperty('align-items', 'center', 'important'); }
+      if (r.width < 44) { b.style.setProperty('min-width', '44px', 'important'); b.style.setProperty('justify-content', 'center', 'important'); } }
+  }
+  var t0 = Date.now(), q = 0;
+  function go() { if (q) return; q = 1; setTimeout(function () { q = 0; floor(); }, 120); }
+  function start() { floor(); var mo = new MutationObserver(function () { if (Date.now() - t0 > 15000) { mo.disconnect(); return; } go(); }); mo.observe(document.body, { childList: true, subtree: true }); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
