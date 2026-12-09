@@ -2,9 +2,48 @@
    sight そのものの切りかえ（window.__um.setLens）を呼ぶだけ。森の外の道具では何もしない。 */
 (function () {
   QLens.define({ id: 'forest-hachi', make: function () {
-    var btn, th;
+    var btn, th, cmp = null, askStop = null;
+    /* 2026-12-09 本人「ずれを並べて比べる・気づかせる・外への問い」：
+       人の目とミツバチの目を左右に並べる（境の線は指で動かせる）。左は同じ一こまを人の色の写し方で描いた画（10 回/秒で描き直す）。
+       白い花の真ん中に「なぜ、真ん中だけ？」とだけ置き、答えは言わない。終わりに外で確かめる問いを一つ。 */
+    function compare() {
+      var U = window.__um; if (!U || !U.renderer || !U.G || !U.LENS || !U.LENS.hito) return null;
+      var R = U.renderer, gcv = R.domElement, G = U.G, H0 = U.LENS.hito, on = true, sx = innerWidth, goal = innerWidth * .5, t0 = 0, lastL = 0, raf = 0, ph = innerWidth < 768;
+      var lay = document.createElement('div'); lay.setAttribute('aria-hidden', 'true'); lay.style.cssText = 'position:fixed;inset:0;z-index:6;pointer-events:none';
+      var cv = document.createElement('canvas'); cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; lay.appendChild(cv); var cx = cv.getContext('2d');
+      var ln = document.createElement('div'); ln.style.cssText = 'position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(244,236,214,.85);box-shadow:0 0 6px rgba(0,0,0,.8)'; lay.appendChild(ln);
+      var tg = document.createElement('div'); tg.style.cssText = 'position:absolute;top:calc(56% - 40px);display:flex;gap:18px;transform:translateX(-50%);white-space:nowrap;color:#f6f0e2;font:700 14px "Shippori Mincho","Hiragino Mincho ProN",serif;text-shadow:0 0 2px #000,0 1px 4px #000,0 0 12px rgba(0,8,12,.9)';
+      tg.innerHTML = '<span>‹ 人の目</span><span>ミツバチの目 ›</span>'; lay.appendChild(tg);
+      var grip = document.createElement('button'); grip.type = 'button'; grip.setAttribute('aria-label', '人の目とミツバチの目の境を動かす'); grip.textContent = '⇆';
+      grip.style.cssText = 'position:fixed;z-index:31;width:44px;height:44px;margin-left:-22px;top:56%;border:1.5px solid rgba(244,236,214,.9);border-radius:22px;background:none;color:#f6f0e2;font:700 16px sans-serif;text-shadow:0 0 3px #000;touch-action:none;cursor:ew-resize';
+      document.body.appendChild(lay); document.body.appendChild(grip);
+      var dr = false; grip.addEventListener('pointerdown', function (e) { dr = true; grip.setPointerCapture && grip.setPointerCapture(e.pointerId); e.stopPropagation(); });
+      grip.addEventListener('pointermove', function (e) { if (dr) { goal = sx = Math.max(24, Math.min(innerWidth - 24, e.clientX)); place(); } });
+      grip.addEventListener('pointerup', function () { dr = false; });
+      grip.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { goal = sx = Math.max(24, Math.min(innerWidth - 24, sx + (e.key === 'ArrowLeft' ? -40 : 40))); place(); e.preventDefault(); } });
+      function place() { lay.style.clipPath = ''; cv.style.clipPath = 'inset(0 ' + Math.max(0, innerWidth - sx) + 'px 0 0)'; ln.style.left = sx + 'px'; tg.style.left = sx + 'px'; grip.style.left = sx + 'px'; ln.style.opacity = tg.style.opacity = grip.style.opacity = sx >= innerWidth - 2 ? 0 : 1; }
+      var R0 = R.render, mine = R.render = function (sc, ca) {
+        R0.apply(R, arguments); if (!on || ca !== U.camera || R.getRenderTarget() || U.lens !== 'hachi') return; var now = performance.now();
+        if (now - lastL < (ph ? 140 : 100)) return; lastL = now;
+        var m0 = G.uM.value.clone(), w0 = G.uUVw.value.clone(), d0 = G.uMode.value;
+        G.uM.value.set.apply(G.uM.value, H0.m); G.uUVw.value.set.apply(G.uUVw.value, H0.uvw); G.uMode.value = H0.mode || 0;
+        R0.apply(R, arguments);
+        var q = ph ? Math.min(devicePixelRatio || 1, 1.5) : 1, w = Math.round(innerWidth * q), h = Math.round(innerHeight * q); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+        try { cx.drawImage(gcv, 0, 0, w, h); } catch (e) { }
+        G.uM.value.copy(m0); G.uUVw.value.copy(w0); G.uMode.value = d0; R0.apply(R, arguments);   /* 画面に出るのは蜂の色の一こま */
+      };
+      var why = document.createElement('p'); why.textContent = 'なぜ、真ん中だけ？'; why.style.cssText = 'position:fixed;z-index:9;margin:0;transform:translate(-50%,-100%);pointer-events:none;opacity:0;transition:opacity .6s;color:#f2eaff;font:700 15px "Shippori Mincho","Hiragino Mincho ProN",serif;white-space:nowrap;text-shadow:0 0 2px #000,0 1px 4px #000,0 0 12px rgba(0,8,12,.95)'; document.body.appendChild(why);
+      (function tick(t) { if (!on) return; raf = requestAnimationFrame(tick);
+        if (U.lens === 'hachi') { if (!t0) t0 = t; var k = Math.min(1, (t - t0) / 800); sx = dr ? sx : innerWidth + (goal - innerWidth) * (1 - Math.pow(1 - k, 3)); if (!dr && k >= 1) sx = goal; place();
+          var F = U.FOREST, wf = F && F.whiteFlower && F.whiteFlower.pos, cam = U.camera;
+          if (wf && cam && wf.clone) { var v = wf.clone(); v.y += .12; v.project(cam); var x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight; var ok = v.z < 1 && x > sx + 30 && x < innerWidth - 20 && y > 120 && y < innerHeight - 140; why.style.left = x + 'px'; why.style.top = (y - 18) + 'px'; why.style.opacity = ok && t - t0 > 900 ? 1 : 0; } }
+        else { sx = innerWidth; place(); why.style.opacity = 0; } })(performance.now());
+      place();
+      return function () { on = false; cancelAnimationFrame(raf); if (R.render === mine) R.render = R0; lay.remove(); grip.remove(); why.remove(); };
+    }
     return {
-      apply: function (c) { var U = window.__um; if (U && U.setLens) U.setLens('hachi'); c && c.say && c.say('ミツバチの目の色の模式（紫外・青・緑の三色）。外で、黄色い花を一つ見つけてみて。');
+      apply: function (c) { var U = window.__um; if (U && U.setLens) U.setLens('hachi'); cmp = compare();
+        if (QLens.lookAfter) askStop = QLens.lookAfter(14000, '帰り道、白い花を一つ見つけて。真ん中と花びらの先は、同じ色に見えますか。ミツバチには、そこが違って見えるとしたら。'); c && c.say && c.say('ミツバチの目の色の模式（紫外・青・緑の三色）。外で、黄色い花を一つ見つけてみて。');
         /* 残す（2026-11-29）：いまの景色をミツバチの目のまま一枚だけ手元に残し、実物の花へ目を向ける問いを置く。端末の外へは送らない */
         btn = document.createElement('button'); btn.type = 'button'; btn.textContent = '◎ この目で残す'; btn.className = 'qf-keep';
         btn.style.cssText = 'position:fixed;right:' + (innerWidth >= 768 ? 'calc(50% - 300px)' : '16px') + ';top:calc(env(safe-area-inset-top,0px) + ' + (innerWidth >= 768 ? 96 : 124) + 'px);z-index:30;min-height:44px;padding:0 16px;border:1.5px solid rgba(200,240,246,.9);border-radius:22px;background:none;color:#f4faf8;font:600 13px "Shippori Mincho","Hiragino Mincho ProN",serif;text-shadow:0 0 2px #000,0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,8,12,.9)';   /* 2026-12-02 右上の地図の印と重ならない高さ・板なし */
@@ -22,7 +61,7 @@
           QLens.look && QLens.look('残しました。外の花を一つ見て。花びらの根もとが、先と違う色に見える所はありますか。ミツバチには、そこが紫外の的に見える花が多いとされます。');
         }
         document.body.appendChild(btn); },
-      dispose: function () { if (btn) btn.remove(); if (th) th.remove(); var U = window.__um; if (U && U.setLens && U.lens === 'hachi') U.setLens('hito', true); }
+      dispose: function () { if (cmp) { cmp(); cmp = null; } if (askStop) askStop(); if (btn) btn.remove(); if (th) th.remove(); var U = window.__um; if (U && U.setLens && U.lens === 'hachi') U.setLens('hito', true); }
     };
   } });
 })();
