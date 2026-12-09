@@ -84,16 +84,18 @@ body.cs #csBack{display:block}
   function say(html, ms) { clearTimeout(tT); toast.innerHTML = html; toast.classList.add("on"); tT = setTimeout(() => toast.classList.remove("on"), ms || 11000); }
   toast.addEventListener("click", () => { toast.classList.remove("on"); });
 
+  const qdone = () => { try { const d = JSON.parse(localStorage.getItem("hq") || "null"); return !!(d && d.cur === "end"); } catch (e) { return false; } };   /* 12-09 参道の Quest を終えた端末だけ、六つ目が読める */
   function render() {
     const n = nFound(), all = n === CL.length;
     const rows = CL.map((c, i) => st.f[c.id]
       ? `<li><span class="no">白 ${"①②③④⑤"[i]}</span><span class="tx"><span class="nt">${c.note}</span><span class="ft">いま分かっていること：${c.fact}</span></span></li>`
       : `<li><span class="no">白 ${"①②③④⑤"[i]}</span><span class="tx"><span class="blank">（白）</span><span class="ht">${c.hint}　道具＝${c.tn}</span></span></li>`).join("")
-      + `<li><span class="no">白 ⑥</span><span class="tx"><span class="blank">（白）</span><span class="ht">島の中には、手がかりがない。</span></span></li>`;
+      + (qdone() ? `<li><span class="no">白 ⑥</span><span class="tx"><span class="nt">世界は、受けとり方の数だけある。</span><span class="ft">いま分かっていること：参道で、あなたの目が書き足した一行。</span></span></li>`
+        : `<li><span class="no">白 ⑥</span><span class="tx"><span class="blank">（白）</span><span class="ht">島の中には、手がかりがない。</span></span></li>`);
     sheet.innerHTML = `<div class="in"><h2>記録室 ── 参道の頁</h2><p class="sub">${LAB} 2 階・未来の人の目だけで書かれた、氷川参道の頁</p>
 <p>百年かけて、人の目で写し、整えられてきた頁。ところどころ、白く空いている。白は、書けなかった所の印だ。</p><p>島のあちこちに、初代の付箋が一枚ずつ。道具を持って、近づいてみて。</p>
 <ul class="pg">${rows}</ul>`
-      + (all ? `<p class="why">五つの白は、人の目だけでは書けなかった所だった。では、初代は、なぜそれを書き足さずに、舟で沖へ出たのだろう。<br>答えは、頁のどこにも書かれていない。</p><p>六つ目の白だけは、島の外にある。</p>`
+      + (all ? `<p class="why">五つの白は、人の目だけでは書けなかった所だった。では、初代は、なぜそれを書き足さずに、舟で沖へ出たのだろう。<br>答えは、頁のどこにも書かれていない。</p><p>${qdone() ? "六つ目の白は、島の外で、あなたが書き足した。" : "六つ目の白だけは、島の外にある。"}</p>`
         : `<p class="sub">あと ${CL.length - n} つ。見つかるたびに、白が一つ読める。</p>`)
       + `<a class="out" href="/x/65/" target="_blank" rel="noopener">実際の参道で、六つ目を確かめる ›</a>`
       + `<p class="sub" style="margin-top:14px">氷川参道・約 90 分。画面を閉じて、実物を見る探究（Qualia Quest ── 記録の空白）。</p></div>`;
