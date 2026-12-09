@@ -70,7 +70,7 @@
 (function () {
   var KIND = [[/bark/, '樹皮', 1.0], [/rock/, '石', .7], [/soil/, '土', .45], [/leaf/, '葉', .3], [/hinoki|planks/, '木の板', .5], [/gravel|sand/, '砂利', .85]];
   QLens.define({ id: 'touch-forest', make: function () {
-    var THREE, ray, U, cv, panel, pc, px, lab, ac, on = true, cur = null, lastV = 0, hint, prevPick, asked = false, mk = null, mkRaf = 0;
+    var rc, rx, rT = 0, rOpen = 0, rTag, THREE, ray, U, cv, panel, pc, px, lab, ac, on = true, cur = null, lastV = 0, hint, prevPick, asked = false, mk = null, mkRaf = 0;
     function kindOf(hit) {
       var m = [].concat(hit.object.material)[0] || {}, F = (window.__um && window.__um.FOREST) || {}, src = ['map', 'normalMap', 'roughnessMap', 'aoMap', 'metalnessMap'].map(function (k) { var t = m[k]; return t ? [t.name, t.image && (t.image.currentSrc || t.image.src), t.source && t.source.data && t.source.data.src, t.userData && t.userData.src].join(' ') : ''; }).join(' ');
       if (hit.object === F.ground) src += ' soil';
@@ -89,10 +89,18 @@
     }
     function open(hit, k, x, y) {
       cur = { k: k, u: hit.uv ? hit.uv.x : Math.random(), v: hit.uv ? hit.uv.y : Math.random(), rep: (hit.object.material.map && hit.object.material.map.repeat) || { x: 1, y: 1 } };
-      lab.textContent = k.name + '　なぞってみてください';
+      lab.textContent = k.name + '　なぞって、いちばんざらつく所を探して';
       panel.style.transition = 'none'; panel.style.transformOrigin = x + 'px ' + y + 'px'; panel.style.transform = 'scale(.08)'; panel.style.opacity = 0; panel.hidden = false;
       requestAnimationFrame(function () { panel.style.transition = 'transform .7s cubic-bezier(.2,.8,.2,1), opacity .5s'; panel.style.transform = 'scale(1)'; panel.style.opacity = 1; });
-      paint(0, 0);
+      paint(0, 0); rOpen = performance.now(); relief(true); (function an() { if (panel.hidden) return; var k = Math.min(1, (performance.now() - rOpen) / 600); rc.style.clipPath = 'inset(0 0 0 ' + (100 - 50 * (1 - Math.pow(1 - k, 3))) + '%)'; if (k < 1) requestAnimationFrame(an); })();
+    }
+    /* 2026-12-09 本人「ずれを並べて比べる」：右半分に、同じ面を指先がひろう凹凸（画の明暗の差から起こした模式）で並べる */
+    function relief(now) {
+      var t = performance.now(); if (!now && t - rT < 40) return; rT = t; var W = pc.width >> 1, H = pc.height >> 1; if (rc.width !== W || rc.height !== H) { rc.width = W; rc.height = H; }
+      rx.drawImage(pc, 0, 0, W, H); var d = rx.getImageData(0, 0, W, H), p = d.data, L = new Float32Array(W * H), r = (cur && cur.k.rough) || .5;
+      for (var i = 0, j = 0; i < p.length; i += 4, j++) L[j] = p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11;
+      for (var y = 1; y < H - 1; y++) for (var x = 1; x < W - 1; x++) { var j2 = y * W + x, e = (L[j2 + W + 1] - L[j2 - W - 1]) * (1.5 + 3 * r), v = Math.max(0, Math.min(255, 128 + e)), o = j2 * 4; p[o] = v * 1.02; p[o + 1] = v * .96; p[o + 2] = v * .86; }
+      rx.putImageData(d, 0, 0);
     }
     function paint(dx, dy) {
       var W = pc.width, H = pc.height, img = cur.k.img, iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
@@ -141,14 +149,16 @@
         var back = document.createElement('button'); back.type = 'button'; back.textContent = '森へ戻る';
         back.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 96px);min-height:44px;padding:0 20px;border:1px solid rgba(170,226,236,.5);border-radius:22px;background:rgba(6,20,22,.62);color:#e9f6f5;font:500 14px "Shippori Mincho",serif';
         back.onclick = function (e) { e.stopPropagation(); if (!asked && cur && QLens.look) { asked = true; var nm = cur.k.name || '面'; setTimeout(function () { QLens.look('画面を置いて、近くの本物の' + nm + 'に指先で触れてみて。いまの振動と、どこが違いますか。冷たさ、湿り、重さ。'); }, 600); } panel.style.transform = 'scale(.08)'; panel.style.opacity = 0; setTimeout(function () { panel.hidden = true; }, 500); };
-        panel.appendChild(pc); panel.appendChild(lab); panel.appendChild(back); document.body.appendChild(panel);
+        rc = document.createElement('canvas'); rc.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;clip-path:inset(0 0 0 100%);border-left:2px solid rgba(244,236,214,.85)'; rx = rc.getContext('2d', { willReadFrequently: true });
+        rTag = document.createElement('p'); rTag.innerHTML = '<span>‹ 目で見た面</span><span>指先がひろう凹凸（模式）›</span>'; rTag.style.cssText = 'position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 140px);transform:translateX(-50%);margin:0;display:flex;gap:22px;white-space:nowrap;pointer-events:none;color:#f6f0e2;font:700 13px "Shippori Mincho",serif;text-shadow:0 0 2px #000,0 1px 4px #000,0 0 12px rgba(0,8,12,.9)';
+        panel.appendChild(pc); panel.appendChild(rc); panel.appendChild(rTag); panel.appendChild(lab); panel.appendChild(back); document.body.appendChild(panel);
         function size() { var d = Math.min(devicePixelRatio || 1, 2); pc.width = Math.round(innerWidth * d); pc.height = Math.round(innerHeight * d); if (cur && !panel.hidden) paint(0, 0); }
         size(); addEventListener('resize', size); px = pc.getContext('2d', { willReadFrequently: true });
         var last = null;
         panel.addEventListener('pointerdown', function (e) { if (e.target === back) return; last = { x: e.clientX, y: e.clientY, t: performance.now() }; panel.setPointerCapture && panel.setPointerCapture(e.pointerId); });
         panel.addEventListener('pointermove', function (e) {
           if (!last || !cur) return; var d = Math.min(devicePixelRatio || 1, 2), dx = (e.clientX - last.x) * d, dy = (e.clientY - last.y) * d, t = performance.now();
-          var sp = Math.min(1.5, Math.hypot(dx, dy) / Math.max(8, t - last.t)); paint(dx * .5, dy * .5); grain(feel(Math.round(e.clientX * d), Math.round(e.clientY * d)), sp);
+          var sp = Math.min(1.5, Math.hypot(dx, dy) / Math.max(8, t - last.t)); paint(dx * .5, dy * .5); relief(); grain(feel(Math.round(e.clientX * d), Math.round(e.clientY * d)), sp);
           last = { x: e.clientX, y: e.clientY, t: t };
         });
         panel.addEventListener('pointerup', function () { last = null; });
