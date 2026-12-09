@@ -53,7 +53,7 @@
     }
     /* 2026-12-09 本人「ずれを並べて比べる」：左はいつもの目（下の 3D のまま）、右にこの目の切り分けを並べる。境は指で動かせる */
     var spX = 1e5, spGoal = .5, spT0 = 0, spDrag = false, grip = null;
-    function spDraw(W, H) { var k = Math.min(1, (performance.now() - spT0) / 700); if (!spDrag) spX = W + (W * spGoal - W) * (1 - Math.pow(1 - k, 3)); if (grip) { grip.style.left = spX + 'px'; grip.style.opacity = spX < W - 4 ? 1 : 0; }
+    function spDraw(W, H) { if (!mode || !mode.fx) { spX = 1e5; if (grip) grip.style.opacity = 0; return; } var k = Math.min(1, (performance.now() - spT0) / 700); if (!spDrag) spX = W + (W * spGoal - W) * (1 - Math.pow(1 - k, 3)); if (grip) { grip.style.left = spX + 'px'; grip.style.opacity = spX < W - 4 ? 1 : 0; }
       if (spX >= W - 2) return; cx.save(); cx.fillStyle = 'rgba(244,236,214,.85)'; cx.shadowColor = 'rgba(0,0,0,.8)'; cx.shadowBlur = 6; cx.fillRect(spX - 1, 0, 2, H); cx.font = '700 14px "Shippori Mincho",serif'; cx.textBaseline = 'bottom'; cx.lineWidth = 3; cx.strokeStyle = 'rgba(0,8,12,.85)'; var y = H * .56 - 30, a = '‹ いつもの目', b = (mode && mode.label ? mode.label + 'の目' : 'この目') + ' ›'; cx.textAlign = 'right'; cx.strokeText(a, spX - 10, y); cx.fillStyle = '#f6f0e2'; cx.fillText(a, spX - 10, y); cx.textAlign = 'left'; cx.strokeText(b, spX + 10, y); cx.fillText(b, spX + 10, y); cx.restore(); }
     function setMode(m, user) {
       spT0 = performance.now(); if (!spDrag && grip && grip.dataset.moved !== '1') spGoal = .5;
@@ -84,7 +84,7 @@
         cx.clearRect(0, 0, W, H); cx.save(); cx.beginPath(); cx.rect(Math.min(spX, W), 0, W, H); cx.clip(); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high'; cx.globalAlpha = .82; cx.drawImage(small, 0, 0, W, H); cx.globalAlpha = 1; cx.restore();   /* 下の 3D の輪郭を透かして粗く見せない */
       } else cx.clearRect(0, 0, W, H);
       S.W = W; S.H = H; S.t = t;
-      if (mode.over) { cx.save(); cx.beginPath(); cx.rect(Math.min(spX, W), 0, W, H); cx.clip(); try { mode.over(cx, W, H, S, t); } catch (e) { } cx.restore(); }
+      if (mode.over) { cx.save(); if (mode.fx) { cx.beginPath(); cx.rect(Math.min(spX, W), 0, W, H); cx.clip(); } try { mode.over(cx, W, H, S, t); } catch (e) { } cx.restore(); }
       spDraw(W, H);
     }
     return {
