@@ -266,7 +266,7 @@ function stepAoi(dt, t, fx, fz) {
     aoi.position.y = groundY(aoi.position.x, aoi.position.z) + (W.dest && !RM ? Math.abs(Math.sin(t * 7 + 1)) * .05 : 0); aoi.rotation.y = W.yaw;
   }
   askStep();
-  { const zn = ZONES.find(z => Math.hypot(W.x - z.x, W.z - z.z) < z.r), k = right(W.x, W.z) ? "R" : zn ? zn.id : ""; if (k !== W._zone) { const was = W._zone; W._zone = k; { const FIRST = { forest: "視覚", beach: "聴覚", town: "意味付け", hall: "意味付け", R: "磁力覚" }[k]; strip.querySelectorAll("button.sn").forEach(b => { b.style.order = b.dataset.n === FIRST ? "-1" : ""; }); }/* 12-06 本人：場所に合った道具を先に出す */ hudUpdate(); if (was !== undefined && k) { const F = window.FAC || {}, nm = (W.atId && W.atP && Math.hypot(W.x - W.atP.x, W.z - W.atP.z) < 7 && { hall: F.museum, yose: F.yose, lab: F.lab }[W.atId]) || (k === "R" ? F.lab : { forest: "森", town: "町", hall: "三つの館" }[k]); /* r74 P2：館に降りたときは、その館の名で着いたと言う */ if (nm) aoiSay(`${nm}に着きました。`, 3500); } }   /* 12-01 本人：碧は水先案内＝着いたら一言迎える */ }
+  { const zn = W.room ? null : ZONES.find(z => Math.hypot(W.x - z.x, W.z - z.z) < z.r), k = right(W.x, W.z) ? "R" : zn ? zn.id : ""; if (k !== W._zone) { const was = W._zone; W._zone = k; { const FIRST = { forest: "視覚", beach: "聴覚", town: "意味付け", hall: "意味付け", R: "磁力覚" }[k]; strip.querySelectorAll("button.sn").forEach(b => { b.style.order = b.dataset.n === FIRST ? "-1" : ""; }); }/* 12-06 本人：場所に合った道具を先に出す */ hudUpdate(); if (was !== undefined && k) { const F = window.FAC || {}, nm = (W.atId && W.atP && Math.hypot(W.x - W.atP.x, W.z - W.atP.z) < 7 && { hall: F.museum, yose: F.yose, lab: F.lab }[W.atId]) || (k === "R" ? F.lab : { forest: "森", town: "町", hall: "三つの館" }[k]); /* r74 P2：館に降りたときは、その館の名で着いたと言う */ if (nm) aoiSay(`${nm}に着きました。`, 3500); } }   /* 12-01 本人：碧は水先案内＝着いたら一言迎える */ }
 }
 
 /* ---- 道具はいつも手元に（画面の下の帯。選ぶとその場で働く。森の道具と同じ部品を読む） */
@@ -564,7 +564,7 @@ const REACH_C = [[-48, -3, 13], [-9, 6, 25], [2, 12, 7], [-4, -19, 12], [-6, 31,
 const segDst = (x, z, a, b, c, d) => { const vx = c - a, vz = d - b, t = Math.max(0, Math.min(1, ((x - a) * vx + (z - b) * vz) / (vx * vx + vz * vz || 1))); return Math.hypot(x - a - vx * t, z - b - vz * t); };
 const REACH_S = () => { const L = [[-6, 28, -6, 14], [-1, 4, pierA.x, pierA.z], [6, 6, 9, 5], [0, -12, 9, 3], [-3, -10, -2, 0]]; (window.__ROADS || []).forEach(r => { for (let i = 0; i + 1 < r.length; i++) L.push([r[i][0], r[i][1], r[i + 1][0], r[i + 1][1]]); }); return L; };
 let _rs = null; const inReach = (x, z) => REACH_C.some(([a, b, r]) => Math.hypot(x - a, z - b) < r) || (_rs || (_rs = REACH_S())).some(l => segDst(x, z, ...l) < 3.4);
-const walkable = (x, z) => onPier(x, z) || (HN(x, z) > SEA + .3 && inReach(x, z));
+const walkable = (x, z) => W.room ? (x > W.room.x0 && x < W.room.x1 && z > W.room.z0 && z < W.room.z1) : onPier(x, z) || (HN(x, z) > SEA + .3 && inReach(x, z));
 const dry = (x, z) => walkable(x, z) && (onPier(x, z) || !Q.riverD || x > Q.sepX(z) || Q.riverD(x, z) > 1.5); /* 碧の足もと：川の中に立たない */
 /* 12-01 周 4：押した所へ、家や写しの間を回りこんで行く（まっすぐ行けないと止まって詰まった）。0.8 m の格子で道を探し、見通せる点だけ残す */
 W.path = null; W.bad = [];
@@ -605,7 +605,7 @@ const _nc = [];
 function slide(mx, mz, dt) { const st = SPEED * dt; for (const a of [.3, -.3, .6, -.6, .9, -.9, 1.2, -1.2, 1.5, -1.5]) { const c = Math.cos(a), s = Math.sin(a), ux = mx * c - mz * s, uz = mx * s + mz * c, k = st * Math.max(.35, c); let { x, z } = pushOut(W.x + ux * k, W.z + uz * k, BODY); if (walkable(x, z) && (onPier(x, z) || HN(x, z) > SEA + .7) && (onPier(x, z) || !occupied(x, z)) && slopeOK(x, z) && !hitCol(x, z, BODY)) { W.x = x; W.z = z; return true; } } return false; }
 function slopeOK(x, z) { const dx = x - W.x, dz = z - W.z, l = Math.hypot(dx, dz); if (l < 1e-4) return true; const ux = dx / l, uz = dz / l, g0 = groundY(W.x, W.z); let mx = 0, mn = 0; for (const t of [.4, .8]) { const s = (groundY(W.x + ux * t, W.z + uz * t) - g0) / t; mx = Math.max(mx, s); mn = Math.min(mn, s); } return mx <= 1.0 && mn >= -1.0; }
 function pushOut(x, z, rad) { for (let it = 0; it < 6; it++) { let moved = false; for (const c of nearCols(x, z, rad + 2, _nc)) { const dx = x - c.x, dz = z - c.z, d = Math.hypot(dx, dz), m = c.r + rad; if (d < m) { const k = d > 1e-4 ? m / d : 0; if (k) { x = c.x + dx * k; z = c.z + dz * k } else x = c.x + m; moved = true; } } if (!moved) break; } return { x, z }; }
-const hitCol = (x, z, rad) => nearCols(x, z, rad + 2, _nc).some(c => Math.hypot(x - c.x, z - c.z) < c.r + rad - .01);
+const hitCol = (x, z, rad) => W.room ? W.room.blocks.some(k => x > k[0] - rad && x < k[1] + rad && z > k[2] - rad && z < k[3] + rad) : nearCols(x, z, rad + 2, _nc).some(c => Math.hypot(x - c.x, z - c.z) < c.r + rad - .01);
 /* 行き先へまっすぐ行くと当たるとき、当たる円の脇へ向きを曲げる（単純な回りこみ） */
 function steer(x, z, mx, mz, rad) {
   let best = null, bt = 4; for (const c of nearCols(x + mx * 2, z + mz * 2, 4, _nc)) { const ox = c.x - x, oz = c.z - z, t = ox * mx + oz * mz; if (t < 0 || t > bt) continue; const px = ox - mx * t, pz = oz - mz * t, lat = Math.hypot(px, pz); if (lat < c.r + rad) { bt = t; best = { c, px, pz, lat } } }
@@ -629,7 +629,7 @@ function solids() {
   if (L.length !== (SOL.list ? SOL.list.length : -1)) SOL.cache.clear(); SOL.list = L; SOL.t = now; return L;
 }
 function occupied(x, z) {
-  if (right(x, z)) return false; const k = Math.round(x * 2) * 8192 + Math.round(z * 2); if (SOL.cache.has(k)) return SOL.cache.get(k);
+  if (W.room) return false; if (right(x, z)) return false; const k = Math.round(x * 2) * 8192 + Math.round(z * 2); if (SOL.cache.has(k)) return SOL.cache.get(k);
   const g = HN(x, z), C = solids().filter(e => x > e.b.min.x - .3 && x < e.b.max.x + .3 && z > e.b.min.z - .3 && z < e.b.max.z + .3 && e.b.max.y > g + .25 && e.b.min.y < g + 1.9).map(e => e.o);
   let hit = false; if (C.length) { _rc.set(_o.set(x, g + 40, z), _dn); _rc.far = 40 - .25; hit = _rc.intersectObjects(C, false).some(h => h.point.y < g + 1.9); }
   if (SOL.cache.size > 20000) SOL.cache.clear(); SOL.cache.set(k, hit); return hit;
@@ -637,7 +637,7 @@ function occupied(x, z) {
 const openAt = (x, z) => walkable(x, z) && !hitCol(x, z, BODY) && !occupied(x, z) && !occupied(x + .3, z) && !occupied(x - .3, z) && !occupied(x, z + .3) && !occupied(x, z - .3);
 /* いまいる所がふさがっていたら（瞬間移動のあとなど）、いちばん近い歩ける所へ出す */
 /* 急な斜面の底（谷・崖の下）：まわり 1.2 m の地面が 1 m 以上高い所は、立つ所にしない（瞬間移動のあとだけ見る） */
-const flatAt = (x, z) => { const g = HN(x, z); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; if (HN(x + Math.cos(a) * 1.2, z + Math.sin(a) * 1.2) - g > 1) return false; } return true; };
+const flatAt = (x, z) => { if (W.room) return true; const g = HN(x, z); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; if (HN(x + Math.cos(a) * 1.2, z + Math.sin(a) * 1.2) - g > 1) return false; } return true; };
 function unstick(jump) { const good = (x, z) => openAt(x, z) && (!jump || flatAt(x, z)); if (good(W.x, W.z)) return false; for (let r = .5; r <= 16; r += .5) { const n = Math.max(8, Math.round(r * 8)); for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, x = W.x + Math.cos(a) * r, z = W.z + Math.sin(a) * r; if (good(x, z)) { W.x = x; W.z = z; W.y = groundY(x, z); W.dest = null; ring.visible = false; return true; } } } return false; }
 
 /* 場所に着く */
@@ -795,7 +795,7 @@ function tagStep() {
 
 W.step = function (dt, t) {
   /* 海峡のクジラとイルカ（sea_life.js）：島が見えたあとで組む。遠く（25 m 以上）の深い所だけ */
-  if (!window.__fusL && window.__case && window.__walkSpawn && (W._fusT = (W._fusT || 0) + dt) > 1.2) { window.__fusL = 1; import("./fusen.js?v=10").then(m => m.fusen(Q, W, window.__walkSpawn, window.__case)).catch(e => console.warn("fusen", e)); }   /* 12-09 付箋の 3D */
+  if (!window.__fusL && window.__case && window.__walkSpawn && (W._fusT = (W._fusT || 0) + dt) > 1.2) { window.__fusL = 1; import("./fusen.js?v=10").then(m => m.fusen(Q, W, window.__walkSpawn, window.__case)).catch(e => console.warn("fusen", e)); setTimeout(() => import("./record_room.js?v=1").then(m => m.room(Q, W, window.__case)).catch(e => console.warn("room", e)), 1500);   /* 12-09 記録室 */ }   /* 12-09 付箋の 3D */
   if (!window.__seaL && (W._seaT = (W._seaT || 0) + dt) > .5) { window.__seaL = 1; const mz = (pierA.z + pierB.z) / 2; import("./sea_life.js?v=1").then(m => { window.__sea = m.seaLife(Q, () => { const z = mz + (Math.random() < .5 ? -1 : 1) * (25 + Math.random() * 35), x = Q.sepX(z) + (Math.random() - .5) * 8; return HN(x, z) < SEA - 6 && Math.hypot(x - W.x, z - W.z) > 45 ? { x, z } : null; }); }); }
   if (window.__sea) window.__sea.step(performance.now() / 1000, Math.min(dt, .1));
   /* 共通の HUD（gui_design.md §8）：歩いている間だけ。最初の描画のあとで読む */
@@ -856,7 +856,7 @@ W.step = function (dt, t) {
   /* 12-02 P1：立ち止まって 0.7 秒たっても目の前を壁・屋根がふさいでいたら、いちばん開けた向きへ向き直る（光線で確かめる faceOpen を使う・止まるたびに一度） */
   if (W.dest || W.crossing) W._open = 0; else if (!W._open) { W._open = 1; setTimeout(() => { if (!W.dest && W.turnTo == null && !W.crossing) faceOpen(); }, 300); }
   const back = -.15, up = 1.55, fx2 = -Math.sin(W.yaw), fz2 = -Math.cos(W.yaw); me.visible = false;
-  if (!W.crossing) { const q = pushOut(W.x, W.z, BODY); if (walkable(q.x, q.z)) { W.x = q.x; W.z = q.z; } else if (W._px !== undefined && walkable(W._px, W._pz)) { W.x = W._px; W.z = W._pz; W.dest = null; } }   /* r31 P1：押し出しで海へ出さない */
+  if (!W.crossing) { const q = W.room ? { x: W.x, z: W.z } : pushOut(W.x, W.z, BODY); if (walkable(q.x, q.z)) { W.x = q.x; W.z = q.z; } else if (W._px !== undefined && walkable(W._px, W._pz)) { W.x = W._px; W.z = W._pz; W.dest = null; } }   /* r31 P1：押し出しで海へ出さない */
   let cx = W.x - fx2 * (W.crossing ? -2.9 : back), cz = W.z - fz2 * (W.crossing ? -2.9 : back), cy = W.y + up; cy = Math.max(cy, (HN(cx, cz) || 0) + 1.2, SEA + 1.2);
   /* 目が地形や形の中に入らない：目のまわり 0.7 m の地面より 0.6 m 上に保ち、目の所がふさがっていれば頭の真上へ寄せる */
   for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; cy = Math.max(cy, HN(cx + Math.cos(a) * .7, cz + Math.sin(a) * .7) + .6); }
