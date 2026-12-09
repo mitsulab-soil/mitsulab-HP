@@ -78,7 +78,7 @@ button:disabled{opacity:.55}#pk:disabled{position:relative}#pk:disabled::after{c
 <div id="pocket"><span>画面を暗くしました。<br>顔を上げて、耳と体で北を探して。<br>触れると戻る</span></div>
 <script>
 (()=>{
-const $=id=>document.getElementById(id);
+const $=id=>document.getElementById(id)||document.createElement('div');/* 12-09 スマホで札が置きかわったあと null になるのを防ぐ */
 const NS='http://www.w3.org/2000/svg',ticks=$('ticks');for(let i=0;i<72;i++){const a=i*5*Math.PI/180,big=i%18==0,mid=i%6==0,r1=big?80:mid?85:88;const l=document.createElementNS(NS,'line');l.setAttribute('x1',Math.sin(a)*r1);l.setAttribute('y1',-Math.cos(a)*r1);l.setAttribute('x2',Math.sin(a)*92);l.setAttribute('y2',-Math.cos(a)*92);l.setAttribute('stroke',big?'rgba(233,239,235,.7)':mid?'rgba(160,205,192,.45)':'rgba(160,205,192,.2)');l.setAttribute('stroke-width',big?1.1:.6);ticks.appendChild(l)}
 [['北',0],['東',90],['南',180],['西',270]].forEach(([c,d])=>{const a=d*Math.PI/180,t=document.createElementNS(NS,'text');t.setAttribute('x',Math.sin(a)*72);t.setAttribute('y',-Math.cos(a)*72+3.5);t.setAttribute('fill',d?'rgba(200,215,210,.55)':'#e9efeb');t.setAttribute('font-size','11');t.setAttribute('text-anchor','middle');t.textContent=c;ticks.appendChild(t)});
 // 背景：地球の磁場を棒磁石（双極子）で近似したときの力線 r = L·sin²θ を、ゆっくり流れる線で描く（模式）
@@ -211,7 +211,7 @@ body.cam #arlab{display:block}body.cam:not(.nonote) #arlab{display:none}
 </div>
 <script>
 (()=>{
-const $=id=>document.getElementById(id);let bt=null,gm=null,stream=null;
+const $=id=>document.getElementById(id)||document.createElement('div');/* 12-09 スマホで札が置きかわったあと null になるのを防ぐ */let bt=null,gm=null,stream=null;
 // 鳥と地磁気の欄は ≡ の中へ
 const mo=$('more');if(mo){const dv=document.createElement('div');dv.id='birds';mo.querySelectorAll('p').forEach(p=>dv.appendChild(p));mo.remove();$('sheet').appendChild(dv)}
 addEventListener('deviceorientation',e=>{if(e.beta!=null){bt=e.beta;gm=e.gamma}});
