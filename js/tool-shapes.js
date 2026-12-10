@@ -38,6 +38,10 @@ function marbleTex() { const N = (typeof innerWidth !== 'undefined' && innerWidt
   for (let i = 0; i < 5; i++) vein(rnd() * N, rnd() * N, -.7 + rnd() * .5, 60, .8, 'rgba(92,96,104,.6)', 1); g.filter = 'none';
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
 let MTEX = null; const mtex = () => MTEX || (MTEX = marbleTex());
+/* 12-10 本人「mitsulab のロゴを水色のライトで小さく」：製品の刻印のように、面に淡く光るロゴ（HP の見出しのロゴと同じ形） */
+let LOGO = null; const logoMat = () => { if (LOGO) return LOGO; const N = 256, c = document.createElement('canvas'); c.width = c.height = N; const t = new THREE.CanvasTexture(c); t.anisotropy = 4;
+  LOGO = new THREE.MeshStandardMaterial({ color: 0x0a1418, map: t, emissive: 0x8fe0ff, emissiveMap: t, emissiveIntensity: 2.1, transparent: true, alphaTest: .3, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2 }); LIGHTS.add(LOGO);
+  const im = new Image(); im.onload = () => { const g = c.getContext('2d'); g.drawImage(im, 0, 0, N, N); const d = g.getImageData(0, 0, N, N), p = d.data; for (let i = 0; i < p.length; i += 4) { const l = (p[i] + p[i + 1] + p[i + 2]) / 3, a = p[i + 3] > 128 && l > 140 ? 255 : 0; p[i] = p[i + 1] = p[i + 2] = 255; p[i + 3] = a; } g.putImageData(d, 0, 0); t.needsUpdate = true; }; im.src = new URL('../img/brand/qualium_glyph.webp', import.meta.url).href; return LOGO; };
 const MARBLE = { color: 0xb8bcc2, roughness: .1, metalness: 0, clearcoat: 1, clearcoatRoughness: .03, specularIntensity: .9 };
 /* 12-10 本人「真鍮を少し入れる」：大理石の灰を主に、縁・金具・つまみ・ヒンジ・目盛りの小さな部分だけ艶のある真鍮（金属の PBR）。六つの道具で同じ差し方 */
 /* 12-10 本人「ベースはグレー、差し色は水色のライト」：真鍮をやめ、継ぎ目の金具はつや消しの明るい灰の金属に */
@@ -49,12 +53,16 @@ export function makeTool(k) {
     leather = M({ color: 0x6e7278, roughness: .3, clearcoatRoughness: .2 }),
     glass = new THREE.MeshPhysicalMaterial({ color: 0xc8d0d6, roughness: .04, transmission: .75, transparent: true, opacity: .42, clearcoat: 1, ior: 1.5 });
   const add = (geo, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { if (m && m.map === MTEX && geo.attributes.position) { const p = geo.attributes.position, u = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { const X = p.getX(i) + x, Y = p.getY(i) + y, Z = p.getZ(i) + z; u[i * 2] = (X * .8 + Z * .6) * 5; u[i * 2 + 1] = (Y + X * .3) * 5; } geo.setAttribute('uv', new THREE.BufferAttribute(u, 2)); } const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); g.add(o); return o; };
-  if (k === 'glasses') { /* 12-10 近未来のバイザー：一枚の曲面レンズ・薄い上縁・下縁に水色の光 */
-    const R = .2, A = 1.0, vis = new THREE.MeshPhysicalMaterial({ color: 0xc6d6e2, roughness: .04, metalness: .1, transmission: .7, transparent: true, opacity: .44, depthWrite: false, clearcoat: 1, side: THREE.DoubleSide });
-    add(new THREE.CylinderGeometry(R, R, .058, 64, 1, true, -A / 2, A), vis, 0, 0, -R + .01);
-    const arc = (y, r, m) => add(new THREE.TorusGeometry(R, r, 8, 64, A), m, 0, y, -R + .01, Math.PI / 2, 0, Math.PI / 2 - A / 2);
-    arc(.03, .003, steel); arc(.0255, .0011, light); arc(-.03, .0018, light);
-    for (const sg of [-1, 1]) { const x = Math.sin(A / 2) * R * sg, z = Math.cos(A / 2) * R - R + .01; add(new THREE.SphereGeometry(.0045, 16, 12), steel, x, .02, z); add(skin(new THREE.CylinderGeometry(.0022, .0022, .15, 10), vein), steel, x * 1.02, .02, z - .075, Math.PI / 2); } }
+  if (k === 'glasses') { /* 12-10 本人「曲線美・量感」：一枚の曲面レンズを、厚みのある一体の枠が包む。縁の光は細く上品に */
+    const R = .2, A = 1.0, Z = -R + .01, vis = new THREE.MeshPhysicalMaterial({ color: 0xb4cad8, roughness: .04, metalness: .15, transmission: .6, transparent: true, opacity: .52, depthWrite: false, clearcoat: 1, side: THREE.DoubleSide });
+    add(new THREE.CylinderGeometry(R, R, .056, 96, 1, true, -A / 2, A), vis, 0, 0, Z);
+    const arc = (y, r, m, rr = R) => add(m === light ? new THREE.TorusGeometry(rr, r, 10, 128, A) : skin(new THREE.TorusGeometry(rr, r, 20, 128, A), vein), m, 0, y, Z, Math.PI / 2, 0, Math.PI / 2 - A / 2);
+    arc(.03, .0042, steel); arc(-.03, .0034, steel); arc(.03, .0008, light, R + .0042); arc(-.03, .0008, light, R + .0034);
+    for (const sg of [-1, 1]) { const a = A / 2 * sg, x = Math.sin(a) * R, z = Math.cos(a) * R + Z;
+      const cap = add(skin(new THREE.CapsuleGeometry(.0042, .054, 16, 32), vein), steel, x, 0, z); cap.scale.set(1, 1, 1.2);
+      const tm = add(skin(new THREE.CapsuleGeometry(.0034, .14, 12, 24), vein), steel, x * 1.02, .02, z - .072, Math.PI / 2); tm.scale.set(1, 1, 1.5);
+      add(new THREE.CylinderGeometry(.0007, .0007, .12, 6), light, x * 1.02 + sg * .0036, .02, z - .072, Math.PI / 2);
+      if (sg > 0) add(new THREE.PlaneGeometry(0.021, 0.021), logoMat(), x * 1.02 + .0055, .02, z - .05, 0, Math.PI / 2, 0); } }
   else if (k === 'phones') { /* 12-10 一目でヘッドホン：太めの頭のアーチ＋左右の丸い耳当て（横を向く石の円盤）。光の線がアーチと耳当ての縁をなぞる */
     add(skin(new THREE.TorusGeometry(.13, .009, 24, 160, Math.PI), mottle(.08)), steel, 0, .02);
     add(new THREE.TorusGeometry(.13, .0016, 8, 96, Math.PI), light, 0, .02, .0095);
@@ -65,14 +73,14 @@ export function makeTool(k) {
       const cupG = skin(new THREE.LatheGeometry(prof, 96), mottle(.1)); add(cupG, steel, x * .14, -.05, 0, 0, 0, Math.PI / 2 * x);
       add(skin(new THREE.SphereGeometry(.062, 64, 32), mottle(.14)), leather, x * .118, -.05, 0, 0, 0, 0).scale.set(.32, 1, 1);
       add(new THREE.TorusGeometry(.0735, .0018, 10, 128), light, x * .14, -.05, 0, 0, Math.PI / 2, 0);
-      add(new THREE.TorusGeometry(.04, .0013, 8, 96), light, x * .161, -.05, 0, 0, Math.PI / 2, 0); add(new THREE.TorusGeometry(.016, .0011, 8, 64), light, x * .162, -.05, 0, 0, Math.PI / 2, 0); } }
+      add(new THREE.TorusGeometry(.04, .0013, 8, 96), light, x * .161, -.05, 0, 0, Math.PI / 2, 0); add(new THREE.PlaneGeometry(0.039, 0.039), logoMat(), x * .1625, -.05, 0, 0, Math.PI / 2 * x, 0); } }
   else if (k === 'dial') { /* 12-10 本人「もっと作り込む」：段のある縁・60 の刻み（5 ごとに長く）・二十四節気の 24 の点・中心のつまみと二本の針・横の竜頭・裏蓋とねじ。すべて同じ石 */
     add(skin(new THREE.CylinderGeometry(.126, .13, .03, 128, 1), vein), brass, 0, 0, 0, Math.PI / 2);
-    add(new THREE.TorusGeometry(.124, .007, 16, 128), BRASS, 0, 0, .015);
+    add(new THREE.TorusGeometry(.124, .007, 16, 128), BRASS, 0, 0, .015); add(new THREE.TorusGeometry(.1305, .0011, 8, 192), light, 0, 0, .006); add(new THREE.TorusGeometry(.0225, .0009, 8, 64), light, 0, 0, .0385); add(new THREE.PlaneGeometry(0.036, 0.036), logoMat(), 0, -.05, .0195);
     add(skin(new THREE.TorusGeometry(.112, .0035, 12, 128), vein), iron, 0, 0, .016);
     add(new THREE.TorusGeometry(.1185, .0012, 8, 160), light, 0, 0, .019);
     add(skin(new THREE.CylinderGeometry(.109, .109, .004, 128), vein), iron, 0, 0, .0155, Math.PI / 2);
-    for (let i = 0; i < 60; i++) { const t = i / 60 * Math.PI * 2, L = i % 5 ? .008 : .018, r = .104 - L / 2; add(new THREE.BoxGeometry(i % 5 ? .0016 : .0032, L, .002), i % 15 ? (i % 5 ? steel : BRASS) : light, Math.sin(t) * r, Math.cos(t) * r, .0185, 0, 0, -t); }
+    for (let i = 0; i < 60; i++) { const t = i / 60 * Math.PI * 2, L = i % 5 ? .008 : .018, r = .104 - L / 2; add(new THREE.BoxGeometry(i % 5 ? .0016 : .0032, L, .002), i % 5 ? steel : light, Math.sin(t) * r, Math.cos(t) * r, .0185, 0, 0, -t); }
     for (let i = 0; i < 24; i++) { const t = i / 24 * Math.PI * 2; add(new THREE.SphereGeometry(.0022, 8, 6), steel, Math.sin(t) * .074, Math.cos(t) * .074, .0185); }
     add(skin(new THREE.TorusGeometry(.064, .0018, 8, 96), vein), steel, 0, 0, .018);
     add(skin(new THREE.CylinderGeometry(.022, .026, .02, 48), vein), leather, 0, 0, .028, Math.PI / 2);
@@ -80,7 +88,7 @@ export function makeTool(k) {
     add(new THREE.CylinderGeometry(.012, .012, .006, 32), BRASS, 0, 0, .04, Math.PI / 2);
     add(new THREE.BoxGeometry(.0034, .082, .0018), light, 0, .036, .036).rotation.z = -.35;
     add(skin(new THREE.BoxGeometry(.005, .055, .002), vein), steel, 0, .024, .033, 0, 0, .9).position.set(-.022, .017, .033);
-    const crown = add(new THREE.CylinderGeometry(.011, .011, .022, 24), BRASS, .14, 0, 0, 0, 0, Math.PI / 2);
+    const crown = add(new THREE.CylinderGeometry(.011, .011, .022, 24), BRASS, .14, 0, 0, 0, 0, Math.PI / 2); add(new THREE.TorusGeometry(.0113, .0008, 6, 48), light, .151, 0, 0, 0, Math.PI / 2, 0);
     for (let i = 0; i < 12; i++) { const t = i / 12 * Math.PI * 2; add(new THREE.BoxGeometry(.02, .0018, .0018), iron, .14, Math.sin(t) * .0112, Math.cos(t) * .0112); }
     add(skin(new THREE.CylinderGeometry(.006, .006, .012, 16), vein), steel, .128, 0, 0, 0, 0, Math.PI / 2);
     add(skin(new THREE.CylinderGeometry(.115, .12, .012, 96), vein), leather, 0, 0, -.02, Math.PI / 2);
@@ -93,7 +101,9 @@ export function makeTool(k) {
     const pts = sh.getPoints(64).map(p => new THREE.Vector3(p.x, p.y - .015, p.x * p.x * 7 - (p.y + .15) * .03 + .0035));
     add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.slice(1, -1)), 96, .0011, 6), light);
     add(skin(new THREE.CylinderGeometry(.012, .009, .026, 32), vein), steel, 0, .0, .004);
-    add(skin(new THREE.CapsuleGeometry(.0135, .1, 16, 48), vein), wood, 0, .075, .004).scale.set(1, 1, .82);
+    { const pf = []; for (let i = 0; i <= 40; i++) { const t = i / 40, y = .022 + t * .122; const r = .0105 + .0035 * Math.sin(t * Math.PI * .85) - .0016 * Math.sin(t * Math.PI * 3) * (1 - t) - (t > .93 ? (t - .93) * .14 : 0); pf.push(new THREE.Vector2(Math.max(.001, r), y)); } add(skin(new THREE.LatheGeometry(pf, 64), vein), wood, 0, 0, .004).scale.set(1, 1, .84); }
+    { const gp = []; for (let i = 0; i <= 24; i++) { const y = -.02 - i / 24 * .11; gp.push(new THREE.Vector3(0, y - .015 + .015, (y + .15) * -.03 + .0012 + .0028)); } add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(gp), 48, .0007, 6), light); }
+    add(new THREE.TorusGeometry(.0118, .0008, 6, 48), light, 0, -.012, .004, Math.PI / 2); add(new THREE.PlaneGeometry(0.019, 0.019), logoMat(), 0, .0, .0165);
     add(new THREE.TorusGeometry(.0136, .0009, 6, 48), light, 0, .02, .004, Math.PI / 2);
     add(new THREE.TorusGeometry(.0042, .0011, 6, 24), steel, 0, .14, .004); add(new THREE.CylinderGeometry(.0008, .0008, .09, 6), light, 0, .075, .0155); }
   else if (k === 'hat') { /* 12-10 本人「麦わらでなく SF 的に」：額から後頭部へ沿う薄いヘッドバンド。前に短いバイザー、頭頂を渡る細い弧、水色の光の線 */
@@ -102,19 +112,19 @@ export function makeTool(k) {
     const vis = add(skin(new THREE.CylinderGeometry(.1, .108, .03, 64, 1, true, -.9, 1.8), vein), band.material, 0, -.016, .006); vis.scale.set(1, 1, 1.12);
     add(new THREE.TorusGeometry(.104, .001, 6, 64, 1.8), light, 0, -.031, .006, Math.PI / 2, 0, Math.PI / 2 - .9).scale.set(1, 1.12, 1);
     add(skin(new THREE.TorusGeometry(.105, .004, 10, 96, Math.PI), vein), steel, 0, .0, 0, 0, Math.PI / 2, 0).scale.set(1, .72, 1.16);
-    add(new THREE.TorusGeometry(.105, .0009, 6, 96, Math.PI), light, 0, .0, 0, 0, Math.PI / 2, 0).scale.set(1.03, .74, 1.17); }
+    add(new THREE.TorusGeometry(.105, .0009, 6, 96, Math.PI), light, 0, .0, 0, 0, Math.PI / 2, 0).scale.set(1.03, .74, 1.17); add(new THREE.PlaneGeometry(0.030, 0.030), logoMat(), .0945, .003, 0, 0, Math.PI / 2, 0); }
   else if (k === 'mic') { add(skin(new THREE.SphereGeometry(.055, 48, 32), mottle(.1)), steel, 0, .12, 0); add(new THREE.TorusGeometry(.056, .0025, 8, 40), light, 0, .12, 0, Math.PI / 2); add(skin(new THREE.CylinderGeometry(.014, .011, .19, 16), mottle(.12)), leather, 0, -.03); add(new THREE.CylinderGeometry(.016, .016, .012, 24), BRASS, 0, .063); }
   else { /* 12-10 本人「手袋をスタイリッシュに」：細身で手に沿う一体の面、指先から甲・袖口へ流れる水色の線、余計な凹凸なし */
     const cloth = M({}), C = (geo) => skin(geo, mottle(.1));
     const palm = add(C(new THREE.SphereGeometry(.05, 64, 48)), cloth, 0, -.006, 0); palm.scale.set(.88, 1.2, .3);
     const flow = [];
-    [[-.03, .04, .1, .07], [-.01, .046, .03, .08], [.011, .046, -.03, .082], [.031, .04, -.1, .066]].forEach(([x, y, rz, h], fi) => {
+    [[-.03, .038, .1, .066, .0078], [-.01, .046, .03, .08, .0092], [.011, .047, -.03, .084, .0096], [.031, .041, -.1, .072, .009]].forEach(([x, y, rz, h, r0], fi) => {
       let px = x, py = y, pz = 0, a = rz, b = 0; const line = [new THREE.Vector3(x * .7, -.02, .016)];
-      [.44, .32, .24].forEach((f, n) => { const L = h * f, r = .0088 - n * .0011; b += n ? .14 : .05; const dx = -Math.sin(a) * L, dy = Math.cos(a) * Math.cos(b) * L, dz = Math.sin(b) * L;
+      [.44, .32, .24].forEach((f, n) => { const L = h * f, r = r0 * (1 - n * .12); b += n ? .26 : .08; const dx = -Math.sin(a) * L, dy = Math.cos(a) * Math.cos(b) * L, dz = Math.sin(b) * L;
         const s1 = add(C(new THREE.CapsuleGeometry(r, L, 12, 32)), cloth, px + dx / 2, py + dy / 2, pz + dz / 2); s1.lookAt(s1.position.clone().add(new THREE.Vector3(dx, dy, dz))); s1.rotateX(Math.PI / 2);
         line.push(new THREE.Vector3(px + dx / 2, py + dy / 2, pz + dz / 2 + r * .95)); px += dx; py += dy; pz += dz; });
       line.push(new THREE.Vector3(px, py, pz + .006)); add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(line), 48, .0011, 6), light); });
-    const th = add(C(new THREE.CapsuleGeometry(.0105, .046, 12, 32)), cloth, .05, -.004, .008, .3, 0, -.95);
+    add(C(new THREE.CapsuleGeometry(.0112, .03, 12, 32)), cloth, .044, -.012, .006, .3, 0, -.8); add(C(new THREE.CapsuleGeometry(.0098, .026, 12, 32)), cloth, .064, .008, .016, .6, 0, -1.05); add(new THREE.PlaneGeometry(0.024, 0.024), logoMat(), 0, -.03, .0155);
     add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(.03, -.03, .014), new THREE.Vector3(.05, -.004, .016), new THREE.Vector3(.068, .018, .016)]), 32, .0008, 6), light);
     const cuff = add(C(new THREE.CylinderGeometry(.043, .04, .034, 96, 1, true)), cloth, 0, -.058, 0); cuff.scale.set(1, 1, .58); cuff.material = cloth.clone(); cuff.material.side = THREE.DoubleSide;
     add(new THREE.TorusGeometry(.0432, .0014, 10, 96), light, 0, -.041, 0, Math.PI / 2).scale.set(1, .58, 1); add(new THREE.TorusGeometry(.0402, .0011, 10, 96), light, 0, -.075, 0, Math.PI / 2).scale.set(1, .58, 1); }
