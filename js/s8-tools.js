@@ -2,7 +2,7 @@
    道具は 6 つ（似たものを一つにまとめ、中で切りかえる）。画面の文字と印は細い線の HUD（淡い青緑）。見え方の変化は確かめた事実にもとづく模式（誇張しない）。
    画面に入る手前で読みはじめ、画面の外では描かない。背景は透過（氷川の 3D の上）。 */
 import * as THREE from 'three';
-import { makeTool, toolEnv, breathe } from './tool-shapes.js?v=1210r';
+import { makeTool, toolEnv, breathe } from './tool-shapes.js?v=1210u';
 const box = document.getElementById('s8Stage');
 if (box) {
   const EN = () => document.documentElement.getAttribute('data-lang') === 'en';
@@ -267,7 +267,7 @@ if (box) {
   const qL = (() => { const w = new THREE.Vector3(-.16, -.62, .78).normalize(); return new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(-1, 0, 0), w.applyQuaternion(qU.clone().invert())); })();
   const qH = new THREE.Quaternion().setFromEuler(new THREE.Euler(-1.15, 0, -.18));
   const qe = (x, y, z) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z));
-  const WEAR = { glasses: { b: 'head', o: [0, .065, .085], w: .15 }, phones: { b: 'head', o: [0, .085, -.005], w: .3 }, hat: { b: 'head', o: [0, .185, -.015], w: .34 }, dial: { b: 'rightHand', b2: 'rightLowerArm', t: .28, o: [0, .015, .045], w: .08, W: 1 }, glove: { b: 'rightHand', o: [0, 0, 0], w: .14, W: 1 }, scoop: { b: 'hips', o: [-.24, -.06, .1], w: .24, W: 1, r: qe(0, 0, -.35) } };
+  const WEAR = { glasses: { b: 'head', o: [0, .065, .09], w: .17 }, phones: { b: 'head', o: [0, .085, -.005], w: .33 }, hat: { b: 'head', o: [0, .15, -.01], w: .34 }, dial: { b: 'rightHand', b2: 'rightLowerArm', t: .28, o: [0, .015, .045], w: .08, W: 1 }, glove: { b: 'rightHand', o: [0, 0, 0], w: .14, W: 1 }, scoop: { b: 'hips', o: [-.24, -.06, .1], w: .24, W: 1, r: qe(0, 0, -.35) } };
   const wq = new THREE.Quaternion(), wq2 = new THREE.Quaternion();
   const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e3 = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1), sc3 = new THREE.Vector3(), pv = new THREE.Vector3();
   const LOOK = { dog: () => flowerCs[2], pit: () => stones[1], gardener: () => tmp2.set(1.4, .6, .1).clone(), entom: () => flowerCs[4], child: () => tmp2.set(-1.6, 1.3, 0).clone(), sight: () => flowerCs[2], hear: () => bat, time: () => tmp2.set(.6, 1.6, 0).clone(), koyomi: () => koy.userData.top, oldmap: () => tmp2.set(-1, 1.2, -1.5).clone(), strata: () => tmp2.set(.95, 1.2, .25).clone(), civil: () => tmp2.set(1.2, 1.2, .3).clone(), language: () => flowerCs[5], role: () => tmp2.set(1, 1.3, 1).clone(), touch: () => stones[0], magnet: () => tmp2.set(0, 1.2, -1.3).clone() };
@@ -296,7 +296,7 @@ if (box) {
   }
   function umFrame() { if (!UM) umBuild(); const sh = (g, a) => { const u = UM[g]; u.visible = a > .01; u.userData.m.forEach(m => m.opacity = a * .75); };
     const ks = fx.sight || 0; sh('bee', ks); UM.bee.children.forEach(c => { if (c.userData.f) { c.position.copy(c.userData.f.position); c.position.y += .17 + (flowerGs.indexOf(c.userData.f) % 3) * .04; c.scale.setScalar(1 + .15 * Math.sin(wt * 2 + c.id)); } });
-    if (ks > 0) { const cr = cv.getBoundingClientRect(), sr = say.getBoundingClientRect(), lim = sr.height > 4 ? 1 - 2 * (sr.top - cr.top - 24) / cr.height : -2, v3 = new THREE.Vector3(); UM.bee.children.forEach(c => { if (c.userData.f) { v3.copy(c.position).project(cam); c.visible = v3.y > lim; } }); }
+    if (ks > 0) { const cr = cv.getBoundingClientRect(), sr = say.getBoundingClientRect(), lim = sr.height > 4 ? 1 - 2 * (sr.top - cr.top - (SP() ? 64 : 28)) / cr.height : -2, v3 = new THREE.Vector3(); UM.bee.children.forEach(c => { if (c.userData.f) { v3.copy(c.position).project(cam); c.visible = v3.y > lim; } }); }
     sh('dog', fx.dog || 0); UM.dog.lookAt(cam.position); sh('pit', fx.pit || 0);
     const P = CR.pit && CR.pit.g; if (P) { UM.pit.position.copy(P.position).add(tmp.set(0, .03, 0)); UM.pit.rotation.y = Math.atan2(-.15 - P.position.x, -.35 - P.position.z); }
     for (const g in CR) { const o = CR[g]; if (!o.g) continue; const a = fx[g] || 0; o.g.visible = a > .01; o.g.scale.setScalar(Math.max(.001, a));
