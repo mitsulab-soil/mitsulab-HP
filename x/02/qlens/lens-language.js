@@ -141,7 +141,7 @@
         LANGS.forEach(function (l) { var b = document.createElement('button'); b.type = 'button'; b.dataset.id = l.id; b.lang = l.id; b.textContent = l.label; b.onclick = function () { setLang(l); try { navigator.vibrate && navigator.vibrate(10); } catch (e) { } }; row.appendChild(b); });
         sub = document.createElement('button'); sub.type = 'button'; sub.className = 'qll-sub'; sub.onclick = function () { if (!L.notes.length) return; noteI = noteI + 1 >= L.notes.length ? -1 : noteI + 1; say(); };
         box.appendChild(row); box.appendChild(sub); document.body.appendChild(box);
-        srcBox = document.createElement('section'); srcBox.className = 'qll-src'; srcBox.innerHTML = '<b>Qualia/language の出典</b>' + SRC.map(function (s) { return '<a href="' + s.u + '" target="_blank" rel="noopener">' + s.t + '</a>'; }).join('');
+        srcBox = document.createElement('section'); srcBox.className = 'qll-src'; srcBox.innerHTML = '<b>ことばの出典</b>' + SRC.map(function (s) { return '<a href="' + s.u + '" target="_blank" rel="noopener">' + s.t + '</a>'; }).join('');
         var dr = document.querySelector((ctx && ctx.drawer) || '#qgDrawer'); if (dr) dr.appendChild(srcBox);
         r0 = R.render; var self = R; R.render = function (s, c) { if (c === cam) fly(); r0.apply(self, arguments); if (c === cam) { try { after(); } catch (e) { console.warn('lens-language', e); } } };
         setLang(LANGS[0]); spawn(); pondOn();

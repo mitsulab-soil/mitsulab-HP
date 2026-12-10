@@ -157,7 +157,7 @@
     }
   }
   var CIVIL = {
-    name: 'Qualia/civil ── 工学の目（森）', more: 'この読み方',
+    name: '工学の目（森）', more: 'この読み方',
     sources: { kozo: { title: '道路構造令 第24条（横断勾配）e-Gov 法令検索', url: 'https://laws.e-gov.go.jp/law/345CO0000000320' } },
     modes: [
       { id: 'line', label: '線で読む', fx: lineFx,
@@ -226,7 +226,7 @@
     c.restore();
   }
   var OLDMAP = {
-    name: 'Qualia/oldmap ── 昔の地図（この森では模式の地図）', more: 'この読み方',
+    name: '昔の地図（この森では模式の地図）', more: 'この読み方',
     sources: {},
     modes: [
       { id: 'map', label: '上から見る', fx: function (px) { for (var i = 0; i < px.length; i += 4) { var l = px[i] * .3 + px[i + 1] * .59 + px[i + 2] * .11; px[i] = l * .82 + 34; px[i + 1] = l * .74 + 26; px[i + 2] = l * .56 + 12; } },   /* 2026-12-09 押すと景色が紙の地図の色（色を抜いた生成り）に変わり、青い水の線だけが浮く */ top: groundMap, over: function (c, W, H, S) { mini(c, W, H, S); },
