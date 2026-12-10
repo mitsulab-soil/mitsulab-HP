@@ -170,6 +170,32 @@ export function start(opt){
   document.addEventListener('click',()=>setTimeout(()=>{marks();kick()},80));
   new MutationObserver(kick).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{size(1);kick()});
+  // ── 光（2026-12-10 本人）：章が進むにつれて、背景の光が朝 → 昼 → 夕へなめらかに移る（色温度・光の向き・強さ）。
+  //    TOP の本文（#s8）の読み進めた割合で決め、毎フレーム少しずつ追いつかせる（急に変わらない）。文字が読めるよう、暗くはしない。
+  if(stick&&!window.__qlightOff){
+    const lt=document.createElement('div');lt.id='qlight';lt.setAttribute('aria-hidden','true');
+    lt.style.cssText='position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;will-change:opacity';
+    const lw=document.createElement('div');lw.id='qlightW';lw.setAttribute('aria-hidden','true');
+    lw.style.cssText='position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply';
+    stick.appendChild(lw);stick.appendChild(lt);
+    const KEY=[ // [t, 光の向き(x%,y%), 光の色, 強さ, 地の色(乗算)]
+      [0.00,[12,8],[205,230,255],0.75,[236,242,250]],   // 朝：左上から青みの淡い光
+      [0.45,[50,0],[255,250,236],0.45,[255,255,252]],   // 昼：真上から白い光
+      [1.00,[92,62],[255,168,90],0.85,[255,226,196]]];  // 夕：右下から琥珀の低い光
+    const lerp=(a,b,t)=>a+(b-a)*t;
+    function at(p){let i=0;while(i<KEY.length-2&&p>KEY[i+1][0])i++;const A=KEY[i],Bk=KEY[i+1],t=cl((p-A[0])/(Bk[0]-A[0])),e=t*t*(3-2*t);
+      return{x:lerp(A[1][0],Bk[1][0],e),y:lerp(A[1][1],Bk[1][1],e),c:A[2].map((v,j)=>Math.round(lerp(v,Bk[2][j],e))),k:lerp(A[3],Bk[3],e),g:A[4].map((v,j)=>Math.round(lerp(v,Bk[4][j],e)))}}
+    let lp=-1,lraf=0;
+    function want(){const s=document.getElementById('s8'),top=document.getElementById('top');if(!s||!top||!top.classList.contains('active'))return 0;
+      const r=s.getBoundingClientRect(),span=Math.max(1,r.height-innerHeight*0.6);return cl((innerHeight*0.4-r.top)/span)}
+    function paint(){lraf=0;const w=want();if(lp<0||rm)lp=w;else lp+=(w-lp)*0.06;
+      const L=at(lp);
+      lt.style.background=`radial-gradient(ellipse 90% 80% at ${L.x}% ${L.y}%, rgba(${L.c},${L.k}) 0%, rgba(${L.c},${L.k*0.35}) 45%, rgba(${L.c},0) 80%)`;
+      lw.style.background=`rgb(${L.g})`;
+      if(Math.abs(w-lp)>0.002)lraf=requestAnimationFrame(paint)}
+    const lk=()=>{if(!lraf)lraf=requestAnimationFrame(paint)};
+    addEventListener('scroll',lk,{passive:true});addEventListener('resize',lk);document.addEventListener('click',()=>setTimeout(lk,80));paint();
+  }
   // ── 蝶（2026-12-10 本人）：背景の参道を 1〜2 匹がゆっくり飛ぶ。実際の蝶の飛び方をまねる＝羽ばたきの連なりと滑空を不規則に切りかえ、
   //    羽ばたくたびに少し浮き、滑空では沈む。向きはゆっくり乱れ（ノイズ）、弱い風に流され、地面の近く（下草）では遅くなって時々とまる。
   //    種：アサギマダラ（浅葱色の半透明の斑・焦げ茶の翅脈・栗色の後翅。淡く儚く＝12-10 本人）。本文の上では薄く。画面外・裏のタブ・reduced-motion では動かさない。
