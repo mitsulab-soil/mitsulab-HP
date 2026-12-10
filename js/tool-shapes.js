@@ -128,13 +128,13 @@ export function makeTool(k) {
     add(new THREE.PlaneGeometry(0.02, 0.02), logoMat(), .1, .01, 0, 0, Math.PI / 2, 0); }
   else if (k === 'mic') { add(skin(new THREE.SphereGeometry(.055, 48, 32), mottle(.1)), steel, 0, .12, 0); add(new THREE.TorusGeometry(.056, .0025, 8, 40), light, 0, .12, 0, Math.PI / 2); add(skin(new THREE.CylinderGeometry(.014, .011, .19, 16), mottle(.12)), leather, 0, -.03); add(new THREE.CylinderGeometry(.016, .016, .012, 24), BRASS, 0, .063); }
   else { /* 12-10 本人「手袋をスタイリッシュに」：細身で手に沿う一体の面、指先から甲・袖口へ流れる水色の線、余計な凹凸なし */
-    const cloth = LEATHER, C = (geo) => skin(geo, () => [1, 1, 1]);
+    const cloth = LEATHER, C = (geo) => skin(geo, () => [1, 1, 1]); const FLM = new THREE.MeshBasicMaterial({ color: 0x8fe3ea, transparent: true, opacity: .55, depthWrite: false }); FLM.userData.fl = 1; g.userData.fl = FLM;
     const palm = add(C(new THREE.SphereGeometry(.05, 64, 48)), cloth, 0, -.006, 0); palm.scale.set(.88, 1.2, .3);
     const flow = [];
     [[-.03, .038, .1, .066, .0092], [-.01, .046, .03, .08, .0108], [.011, .047, -.03, .084, .0112], [.031, .041, -.1, .072, .0105]].forEach(([x, y, rz, h, r0], fi) => {
       let px = x, py = y, pz = 0, a = rz, b = 0; const sw = (fi - 1.5) * .0035, line = [new THREE.Vector3(x * .55 + sw, -.05, .0135), new THREE.Vector3(x * .62 - sw, -.032, .0158), new THREE.Vector3(x * .8 + sw * .6, -.012, .0165), new THREE.Vector3(x * .95, .012, .0158), new THREE.Vector3(x, y - .004, .011)];
       [.44, .32, .24].forEach((f, n) => { const L = h * f, r = r0 * (1 - n * .12); b += n ? .26 : .08; const dx = -Math.sin(a) * L, dy = Math.cos(a) * Math.cos(b) * L, dz = Math.sin(b) * L;
-        const s1 = add(C(new THREE.CapsuleGeometry(r, L, 12, 32)), cloth, px + dx / 2, py + dy / 2, pz + dz / 2); s1.lookAt(s1.position.clone().add(new THREE.Vector3(dx, dy, dz))); s1.rotateX(Math.PI / 2);
+        const s1 = add(C(new THREE.CapsuleGeometry(r, L, 12, 32)), cloth, px + dx / 2, py + dy / 2, pz + dz / 2); s1.lookAt(s1.position.clone().add(new THREE.Vector3(dx, dy, dz))); s1.rotateX(Math.PI / 2); /* 12-10 本人「指に水色の線状のライト」：指の背に沿う細い光。関節で途切れる */ const ln = add(new THREE.CylinderGeometry(.0009, .0009, L * .7, 6), FLM, px + dx / 2, py + dy / 2, pz + dz / 2); ln.quaternion.copy(s1.quaternion); ln.translateZ(-r * .98); ln.renderOrder = 2;
         line.push(new THREE.Vector3(px + dx / 2 + Math.sin(n * 2 + fi) * r * .18, py + dy / 2, pz + dz / 2 + r * .97)); px += dx; py += dy; pz += dz; });
       line.length = 0; });
     add(C(new THREE.CapsuleGeometry(.0112, .03, 12, 32)), cloth, .044, -.012, .006, .3, 0, -.8); add(C(new THREE.CapsuleGeometry(.0098, .026, 12, 32)), cloth, .064, .008, .016, .6, 0, -1.05); add(new THREE.PlaneGeometry(0.024, 0.024), logoMat(), 0, -.03, .0155);
