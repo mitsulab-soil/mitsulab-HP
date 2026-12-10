@@ -638,7 +638,7 @@ if(EMB){const SI={forest:["森","forest","目を覚ます森。ミツバチの�
 
 
 /* ---- 碧（場所から場所へ歩いて旅をする）と道具の 3D は、最初の絵のあとで読む */
-let halo=null,AM=null,aoiG=null,AW=null;const AS=EMB?(innerWidth<700?6:4.5):3;/* 12-10 B2-3：HP の地図ではスマホでも見つかる大きさに */   // 碧はデフォルメで少し大きく（場所の中の旅人として見えるように）
+let halo=null,AM=null,aoiG=null,AW=null;const AS=EMB?(innerWidth<700?15:8):3;/* 12-10 B2-3：HP の地図ではスマホでも見つかる大きさに */   // 碧はデフォルメで少し大きく（場所の中の旅人として見えるように）
 let leg=0,wp=0,wait=3;
 /* 12-10 本人「3D 地図に光の線は外して」：HP の地図（埋め込み）では、光る道すじ・場所をつなぐ網の線・引き出し線を出さない（電線など実物の線は残す） */
 if(EMB){document.head.insertAdjacentHTML("beforeend","<style>html.embed .pin::after,html.embed .tlab::after,html.embed .tlab::before{display:none!important}</style>");const offL=()=>S.traverse(m=>{if((m.isLine||m.isLineSegments)&&m.name!=="town-wires"&&m.material&&(m.material.isShaderMaterial||m.material.isLineDashedMaterial||(m.material.color&&m.material.color.getHex()===0x9ff0f6)))m.visible=false});let k=0;const iv=setInterval(()=>{offL();if(++k>40)clearInterval(iv)},500)}
