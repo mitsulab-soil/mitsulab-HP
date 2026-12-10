@@ -291,7 +291,7 @@ if (box) {
   /* 12-10 本人「色の変化だけで表さない。生き物の 3D と、その生き物がどんな環世界にいるかをグラフィックで」：森（x/02）の生き物の 3D を、その環世界の印と一緒に出す。
      ミツバチ＝花の紫外の模様（蜜標）と空の偏光の向き／犬＝二種類の色の細胞の感度の山／マムシ＝ピットが熱を受ける向き／コウモリ＝声の反響の広がり */
   const CR = {}; let CRmod = null;
-  /* 出典（12-10 確かめ）：ミツバチの受容体の山 344/436/544 nm＝Peitsch et al. 1992, J Comp Physiol A 170:23–40／花の紫外の的（中心が吸い先が返す）＝Koski & Ashman 2014, Nature Plants／偏光＝背側の縁の紫外受容体（Labhart & Meyer 1999）／犬 429/555 nm＝Neitz, Geist & Jacobs 1989 */
+  /* 出典（12-10 確かめ）：ミツバチの受容体の山 344/436/544 nm＝Peitsch et al. 1992, J Comp Physiol A 170:23–40／花の紫外の的（中心が吸い先が返す）＝Koski & Ashman 2015, Nature Plants 1:14007（中心の紫外の的の例）／偏光＝背側の縁の紫外受容体（Labhart & Meyer 1999, Microsc Res Tech 47:368）／犬 429/555 nm＝Neitz, Geist & Jacobs 1989, Vis Neurosci 3:119（いずれも 12-10 に要旨と引用で確かめ）*/
   const CRDEF = { sight: { k: 'bee', L: .013 * 5, pos: [.62, 1.02, 1.55] }, dog: { k: 'dog', L: .62, pos: [.95, 0, .35] }, pit: { k: 'pit', L: .62, pos: [.8, .01, .6] }, hear: { k: 'bat', L: .25 } };
   function creature(g) { const d = CRDEF[g]; if (!d || CR[g]) return CR[g]; CR[g] = { g: null, d, k: 0 };
     (CRmod ||= import(U('../x/02/creatures.js'))).then(M => { const mk = { bee: M.makeBee, dog: M.makeDog, pit: M.makeMamushi, bat: M.makeBat }[d.k]; const c = mk(); const host = new THREE.Group(); host.add(c); host.visible = false;
