@@ -66,7 +66,7 @@ export function makeTool(k) {
     glass = new THREE.MeshPhysicalMaterial({ color: 0xc8d0d6, roughness: .04, transmission: .75, transparent: true, opacity: .42, clearcoat: 1, ior: 1.5 });
   const add = (geo, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { if (m && m.map === MTEX && geo.attributes.position) { const p = geo.attributes.position, u = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { const X = p.getX(i) + x, Y = p.getY(i) + y, Z = p.getZ(i) + z; u[i * 2] = (X * .8 + Z * .6) * 5; u[i * 2 + 1] = (Y + X * .3) * 5; } geo.setAttribute('uv', new THREE.BufferAttribute(u, 2)); } const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); g.add(o); return o; };
   if (k === 'glasses') { /* 12-10 本人「モダンファッション×SF」：顔に沿う一本の彫刻的な線（眉の線からつるへ流れ、耳にかかる）。レンズは細い一枚、光は縁の内側から淡くにじむだけ */
-    const R = .2, A = 1.0, Z = -R + .01, vis = new THREE.MeshPhysicalMaterial({ color: 0x5d6a74, roughness: .08, metalness: .3, transmission: .4, transparent: true, opacity: .55, depthWrite: false, clearcoat: 1, side: THREE.DoubleSide });
+    const R = .2, A = 1.0, Z = -R + .01, vis = new THREE.MeshPhysicalMaterial({ color: 0xbfe9f2, roughness: .1, metalness: 0, transmission: 0, transparent: true, opacity: .1, /* 12-10 採点：灰色の帯で目が隠れた→ごく淡く */ depthWrite: false, clearcoat: 1, side: THREE.DoubleSide });
     { const lv = add(new THREE.CylinderGeometry(R, R, .036, 96, 1, true, -A / 2, A), vis, 0, -.004, Z); layer(g, lv, .004, .006, .004, 1.02, .02); }
     const pt = (t, y, rr = R) => { const a = t * A / 2; return new THREE.Vector3(Math.sin(a) * rr, y, Math.cos(a) * rr + Z); };
     const brow = []; for (let i = -12; i <= 12; i++) { const t = i / 12; brow.push(pt(t, .015 + .004 * (1 - t * t) + (t > 0 ? .002 * t : 0), R + .002)); }
