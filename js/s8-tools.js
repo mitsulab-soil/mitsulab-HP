@@ -2,7 +2,7 @@
    道具は 6 つ（似たものを一つにまとめ、中で切りかえる）。画面の文字と印は細い線の HUD（淡い青緑）。見え方の変化は確かめた事実にもとづく模式（誇張しない）。
    画面に入る手前で読みはじめ、画面の外では描かない。背景は透過（氷川の 3D の上）。 */
 import * as THREE from 'three';
-import { makeTool, toolEnv, breathe } from './tool-shapes.js?v=1211d';
+import { makeTool, toolEnv, breathe } from './tool-shapes.js?v=1211m';
 const box = document.getElementById('s8Stage');
 if (box) {
   const EN = () => document.documentElement.getAttribute('data-lang') === 'en';
@@ -48,7 +48,7 @@ if (box) {
 #s8Stage .ts-cv{transition:filter 1.2s ease;display:block;width:100%;aspect-ratio:16/9;touch-action:pan-y;cursor:default;outline:none}
 #s8Stage .ts-hud{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #s8Stage .ts-tag{position:absolute;left:0;top:0;opacity:0;transition:opacity .5s;white-space:nowrap;font:500 11px/1.35 "Shippori Mincho",serif;letter-spacing:.06em;color:#e4fbf8;text-shadow:0 0 3px #000,0 0 8px rgba(0,0,0,.95),0 0 16px rgba(0,0,0,.8)}
-#s8Stage .ts-tag.on{opacity:1}
+#s8Stage .ts-tag.on{opacity:1}#s8Stage .ts-fn{display:block;font-style:normal;font-size:1.25em;letter-spacing:.08em;color:#bff0ff;text-shadow:0 0 10px rgba(99,205,242,.55),0 0 3px #000;margin:.15em 0 .35em}
 #s8Stage .ts-cmp{position:absolute;left:0;top:0;opacity:0;pointer-events:none;border:1px solid rgba(159,230,220,.45);transition:opacity .6s}#s8Stage .ts-cmp.on{opacity:1}#s8Stage .ts-cmp span{position:absolute;left:8px;top:6px;font:500 13px/1.3 \"Shippori Mincho\",serif;letter-spacing:.1em;color:#e8f6f4;text-shadow:0 1px 4px #000}
 #s8Stage .ts-tag i{position:absolute;left:-3px;top:-3px;width:5px;height:5px;border:1px solid #9fe6dc;border-radius:50%}
 #s8Stage .ts-tag b{position:absolute;left:2px;top:2px;width:18px;height:1px;background:rgba(159,230,220,.7);transform-origin:0 0;transform:rotate(-35deg)}
@@ -119,7 +119,7 @@ if (box) {
       child: ['同じ道を、しゃがんで子どもの目の高さで見てみて。', 'Crouch and look at the same street from a child’s eye height.'],
       touch: ['帰り道、木の幹に手のひらを当ててみて。', 'On your way home, lay your palm on a tree trunk.'],
       magnet: ['北はどっち？ 地図を見ずに当ててから、確かめてみて。', 'Which way is north? Guess before you check.'] };
-  function caption() { const en = EN(), m = mode; say.innerHTML = ''; const h = document.createElement('b'); h.textContent = (en ? cur.en + ' · ' + m.en : cur.ja + '・' + m.ja); { const t = en ? m.se : m.s, k = en ? t.indexOf('. ') : t.indexOf('。'), lead = k > 0 ? t.slice(0, k + 1) : t, rest = k > 0 ? t.slice(k + 1).trim() : ''; say.append(h, document.createTextNode(lead)); if (rest) { const r = document.createElement('span'); r.className = 'ts-more'; r.textContent = rest; say.append(r); } } if (m.cr) { const c = document.createElement('small'); c.style.cssText = 'display:block;font-size:11px;opacity:.75;margin-top:.2em'; c.textContent = m.cr; say.append(c); } say.classList.add('on'); stepOn(2);
+  function caption() { const en = EN(), m = mode; say.innerHTML = ''; const h = document.createElement('b'); h.textContent = (en ? cur.en + ' · ' + m.en : cur.ja + '・' + m.ja); { const t = en ? m.se : m.s, k = en ? t.indexOf('. ') : t.indexOf('。'), lead = k > 0 ? t.slice(0, k + 1) : t, rest = k > 0 ? t.slice(k + 1).trim() : ''; const FN = { sight: [j => j + 'の見え方になる', j => 'See as a ' + j], hear: [() => '聴こえない音が聴こえる', () => 'Hear the unheard'], time: [j => j + 'の時間の速さで見る', j => 'See at a ' + j + '’s speed'], strata: [() => '足もとの昔が見える', () => 'See the past underfoot'], language: [j => '「' + j + '」の見方になりきる', j => 'See as ' + j], touch: [() => '手ざわりが目に見える', () => 'See what touch feels'] }, fz = FN[m.g] || FN[cur.id]; if (fz) { const f = document.createElement('i'); f.className = 'ts-fn'; f.textContent = '▸ ' + fz[en ? 1 : 0](en ? m.en : m.ja); say.append(h, f, document.createTextNode(lead)); } else say.append(h, document.createTextNode(lead)); if (rest) { const r = document.createElement('span'); r.className = 'ts-more'; r.textContent = rest; say.append(r); } } if (m.cr) { const c = document.createElement('small'); c.style.cssText = 'display:block;font-size:11px;opacity:.75;margin-top:.2em'; c.textContent = m.cr; say.append(c); } say.classList.add('on'); stepOn(2);
     qd.innerHTML = ''; const dt = document.createElement('details'), sm = document.createElement('summary'); sm.textContent = en ? 'Check outside ＋' : '外で確かめる ＋'; dt.append(sm); qd.append(dt); const q = Q[m.g]; if (q) { const p = document.createElement('span'); p.className = 'ts-qq'; p.textContent = en ? q[1] : q[0]; dt.append(p); }
     const a = document.createElement('a'); a.href = 'x/02/?lens=' + (LENS[m.g] || m.g); a.target = '_blank'; a.rel = 'noopener'; a.textContent = en ? 'Try it in the forest →' : '森で、この道具を使ってみる →'; dt.append(a); }
   function hint() { if (cur) return; const en = EN(); say.innerHTML = ''; const h = document.createElement('b'); h.textContent = en ? 'Six eyes, one dawn' : '六つの目で、同じ夜明けを'; say.append(h, document.createTextNode(en ? 'Aoi came from the future with six tools, to see what lies outside what people take in. Pick one below or touch it: she puts it on and the view changes.' : '碧は未来から、人の受けとりの外を見るための道具を六つ持ってきた。下のボタンか、浮かぶ道具に触れてみて。碧が身につけると、景色が変わる。')); say.classList.add('on'); stepOn(0); qd.textContent = ''; }
@@ -220,7 +220,7 @@ if (box) {
   function koyArc(sk) { if (!koy) return; const k = sk < 0 ? SK : sk, alt = 1 - Math.abs(((k + 6) % 24) - 12) / 12, pts = []; for (let i = 0; i <= 40; i++) { const a = Math.PI * i / 40; pts.push(new THREE.Vector3(-Math.cos(a) * 2.6, .9 + Math.sin(a) * (.7 + 1.0 * alt), -2.2)); } koy.children[0].geometry.dispose(); koy.children[0].geometry = new THREE.BufferGeometry().setFromPoints(pts); koy.userData.top.copy(pts[20]); koy.userData.sn.position.copy(pts[20]); }
   function hit(e) { const r = cv.getBoundingClientRect(); ptr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ptr, cam); const h = ray.intersectObjects(Object.values(tools).map(t => t.hitbox), false)[0]; return h && h.object.userData.id; }
   const CB = { p: new THREE.Vector3(), l: new THREE.Vector3(), f: new THREE.Vector3(), t: new THREE.Vector3(), k: 0 };
-  function size() { const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; if (w / h < 1) { cam.fov = 44; cam.position.set(0, 1.25, 4.6); cam.lookAt(0, .55, .1); } else { cam.fov = 34; cam.position.set(0, 1.3, 3.7); cam.lookAt(0, .72, 0); } CB.p.copy(cam.position); CB.l.set(0, w / h < 1 ? .55 : .72, w / h < 1 ? .1 : 0); cam.updateProjectionMatrix(); T.forEach((t, i) => { const o = tools[t.id]; if (o) o.home.copy(slot(i)); }); }
+  function size() { const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; if (w / h < 1) { cam.fov = 38; cam.position.set(0, 1.2, 4.6); cam.lookAt(0, .5, .1); } else { cam.fov = 29; cam.position.set(0, 1.25, 3.7); cam.lookAt(-1.05, .78, 0); } CB.p.copy(cam.position); CB.l.set(w / h < 1 ? 0 : -1.05, w / h < 1 ? .5 : .78, w / h < 1 ? .1 : 0); cam.updateProjectionMatrix(); T.forEach((t, i) => { const o = tools[t.id]; if (o) o.home.copy(slot(i)); }); }
   /* 道具の置き場：碧の周りに輪になって浮かぶ（胸から腰の高さ・前寄り） */
   function slot(i) { const n = T.length, sp = cam && cam.aspect < 1, a = (i / n) * Math.PI * 2 + Math.PI * .5 + .25, rx = sp ? .66 : .9, rz = .42; return new THREE.Vector3(-.15 + Math.cos(a) * rx, .72 + (i % 2) * .26 + Math.sin(a) * .06, -.35 + Math.sin(a) * rz + .15); }
   async function load() {
@@ -268,7 +268,7 @@ if (box) {
   const qL = (() => { const w = new THREE.Vector3(-.16, -.62, .78).normalize(); return new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(-1, 0, 0), w.applyQuaternion(qU.clone().invert())); })();
   const qH = new THREE.Quaternion().setFromEuler(new THREE.Euler(-1.15, 0, -.18));
   const qe = (x, y, z) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z));
-  const WEAR = { glasses: { b: 'head', o: [0, .065, .09], w: .17 }, phones: { b: 'head', o: [0, .085, -.005], w: .33 }, hat: { b: 'head', o: [0, .18, -.012], w: .345 }, dial: { b: 'rightHand', b2: 'rightLowerArm', t: .28, o: [0, .015, .045], w: .08, W: 1 }, glove: { b: 'rightHand', o: [0, 0, 0], w: .14, W: 1 }, scoop: { b: 'rightHand', o: [0, -.02, .03], w: .29, W: 1, r: qe(0, 0, 0) } };
+  const WEAR = { glasses: { b: 'head', o: [0, .065, .09], w: .17 }, phones: { b: 'head', o: [0, .085, -.005], w: .33 }, hat: { b: 'head', o: [0, .125, -.01], w: .44 }, dial: { b: 'rightHand', b2: 'rightLowerArm', t: .28, o: [0, .015, .045], w: .08, W: 1 }, glove: { b: 'rightHand', o: [0, 0, 0], w: .14, W: 1 }, scoop: { b: 'rightHand', o: [0, -.02, .03], w: .29, W: 1, r: qe(0, 0, 0) } };
   const wq = new THREE.Quaternion(), wq2 = new THREE.Quaternion();
   const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e3 = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1), sc3 = new THREE.Vector3(), pv = new THREE.Vector3();
   const LOOK = { dog: () => flowerCs[2], pit: () => stones[1], gardener: () => tmp2.set(1.4, .6, .1).clone(), entom: () => flowerCs[4], child: () => tmp2.set(-1.6, 1.3, 0).clone(), sight: () => flowerCs[2], hear: () => bat, time: () => tmp2.set(.6, 1.6, 0).clone(), koyomi: () => koy.userData.top, oldmap: () => tmp2.set(-1, 1.2, -1.5).clone(), strata: () => tmp2.set(.95, 1.2, .25).clone(), civil: () => tmp2.set(1.2, 1.2, .3).clone(), language: () => flowerCs[5], role: () => tmp2.set(1, 1.3, 1).clone(), touch: () => stones[0], magnet: () => tmp2.set(0, 1.2, -1.3).clone() };
@@ -313,7 +313,7 @@ if (box) {
     if (puffs) for (const f of puffs) { const a = ae - f.t0; f.sp.visible = a > 0 && a < 1.1; if (f.sp.visible) { f.sp.scale.setScalar(f.r * (.35 + .85 * ez(a))); f.sp.material.opacity = .5 * Math.min(1, a * 6) * Math.pow(1 - a / 1.1, 2); } }
     if (AVroot) AVroot.scale.setScalar(Math.max(.001, ez((ae - .35) / .7)));
     const gid = mode && mode.g; for (const t of T) for (const m of t.m) { if (m !== t.m.find(x => x.g === m.g)) continue; const on = gid === m.g && since > 1.5 ? 1 : 0; fx[m.g] = (fx[m.g] || 0) + (on - (fx[m.g] || 0)) * Math.min(1, dt0 * 2.4); }
-    { const kz = Math.max(fx.sight || 0, fx.dog || 0, fx.pit || 0); CB.k += (kz - CB.k) * Math.min(1, dt0 * 1.5); const e = CB.k * CB.k * (3 - 2 * CB.k) * .2; cam.position.copy(CB.p).lerp(CB.f.set(0, 1.4, 0), e); cam.lookAt(CB.t.copy(CB.l).lerp(CB.f.set(0, 1.1, 0), e * 1.6)); }
+    { const kz = cur ? 1 : 0, hz = Math.max(fx.sight || 0, fx.dog || 0, fx.pit || 0, fx.language || 0, fx.gardener || 0, fx.entom || 0, fx.child || 0, fx.hear || 0); CB.k += (kz - CB.k) * Math.min(1, dt0 * 1.5); const sp = cam.aspect < 1, e = CB.k * CB.k * (3 - 2 * CB.k) * (sp ? .16 : .14); cam.position.copy(CB.p).lerp(CB.f.set(sp ? 0 : -.55, sp ? 1.25 : 1.2, 0), e); cam.lookAt(CB.t.copy(CB.l).lerp(CB.f.set(sp ? 0 : -2.3, sp ? .62 : .95, 0), sp ? e * 2.2 : e * 1.6)); }
     tw += ((gid === 'time' && since > 1.5 ? mode.tw : 1) - tw) * Math.min(1, dt0 * 2); const dt = dt0 * tw; wt += dt;
     holdW += ((cur && (cur.shape === 'dial' || cur.shape === 'glove') && since > .35 ? 1 : 0) - holdW) * Math.min(1, dt0 * 3.2);
     /* 碧 */
@@ -369,7 +369,7 @@ if (box) {
     if (mid && since > 7 && steps.querySelector('li.on') && steps.children[2].className === 'on') stepOn(3);
     R.render(S, cam);
     /* 12-10 本人「人の見え方と比べる」：生き物の目のとき、同じ場面の人の見え方を右上に小さく並べる（色を元に戻して一度だけ描く） */
-    { const kc = Math.max(fx.sight || 0, fx.dog || 0, fx.pit || 0), on = kc > .6 && gid && LOOK[gid]; cmp.classList.toggle('on', !!on);
+    { const kc = Math.max(fx.sight || 0, fx.dog || 0, fx.pit || 0), on = false && kc > .6 && gid && LOOK[gid]; cmp.classList.toggle('on', !!on);
       if (on) { const sp = SP(), iw = Math.round(W * (sp ? .34 : .2)), ih = Math.round(iw * .75), ix = sp ? 10 : 18, iy = sp ? 44 : 52; cmp.firstChild.textContent = en ? 'Human eye' : '人の目'; cmp.style.cssText = `left:${ix}px;top:${iy}px;width:${iw}px;height:${ih}px`;
         for (const m of env) m.color.copy(m.userData.c); if (UM) for (const k in UM) UM[k].visible = false; if (warm) warm.visible = false; for (const g in CR) if (CR[g].g) CR[g].g.visible = false;
         const L = LOOK[gid](), cq = cam.quaternion.clone(), ca = cam.aspect, cf = cam.fov; cam.aspect = iw / ih; cam.fov = 30; cam.lookAt(L.isObject3D ? L.getWorldPosition(tmp) : L); cam.updateProjectionMatrix();
