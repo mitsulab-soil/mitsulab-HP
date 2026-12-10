@@ -216,11 +216,11 @@ const MOUTH = ["aa", "ih", "ou", "ee", "oh"];
 // v4：笑み・眉は左右に分けた形（[形, 重み, 左右＝1 左・-1 右]）。分けた形が無い顔では、もとの形（FB）を使う
 const CH = { smile: [["AoiSmileL", 1, 1], ["AoiSmileR", 1, -1]], squint: [["Fcl_EYE_Fun", 1]], lidLow: [["AoiLidLow", 1]], cheek: [["AoiCheek", 1]], browUp: [["AoiBrowUpL", 1, 1], ["AoiBrowUpR", 1, -1]], browSad: [["Fcl_BRW_Sorrow", 1]], browJoy: [["AoiBrowJoyL", 1, 1], ["AoiBrowJoyR", 1, -1]], wide: [["Fcl_EYE_Spread", 1]], eyeSad: [["Fcl_EYE_Sorrow", 1]] };
 const CH_FB = { smile: [["Fcl_MTH_Fun", 1]], browUp: [["Fcl_BRW_Surprised", 1]], browJoy: [["Fcl_BRW_Fun", 1]] };
-const CHMAX = { squint: .2, lidLow: .45, cheek: 1 };   // v7.1：下まぶたの上限を下げた（スマホで半目・眠そうに見えた）
+const CHMAX = { squint: .2, lidLow: .62, cheek: 1 };
 // v5：身ぶりの手の形（指の曲がり。0＝伸ばす）。open＝ひらく・flat＝そろえて伸ばす・cup＝丸く包む・point＝人差し指で指す・pinch＝小さなものをつまむ
 const FING = { open: { Index: .1, Middle: .12, Ring: .16, Little: .2 }, flat: { Index: .04, Middle: .04, Ring: .06, Little: .08 }, cup: { Index: .45, Middle: .5, Ring: .55, Little: .6 }, point: { Index: .02, Middle: 1.15, Ring: 1.2, Little: 1.25 }, pinch: { Index: .8, Middle: .95, Ring: 1.05, Little: 1.1 } };   // 目を細めるのは 0.2 まで（閉じきるとまばたきに見える）。下まぶただけなら 0.62 まで
 export const EMOTIONS = {
-  calm:     { smile: .14, squint: .02, lidLow: .04, cheek: .12, browJoy: .10 },
+  calm:     { smile: .14, squint: .02, lidLow: .1, cheek: .12, browJoy: .10 },
   warm:     { smile: .3, squint: .05, lidLow: .3, cheek: .5, browJoy: .2 },
   smile:    { smile: .48, squint: .08, lidLow: .48, cheek: .85, browJoy: .3 },
   curious:  { smile: .08, browUp: .34, wide: .1 },
@@ -1283,9 +1283,9 @@ export class AoiMotion {
     else scan.multiplyScalar(Math.exp(-10 * dt));
     this.gazeObj.position.copy(Lk.cur).add(Lk.sac).add(scan);
     // 下を見るとき、上まぶたも少し下がる
-    { const el = Math.atan2(Lk.cur.y - hpos.y, Math.hypot(Lk.cur.x - hpos.x, Lk.cur.z - hpos.z)); this._lidDown = clamp(-el - .22, 0, .4) * .15;   /* v7.1：さらに控えめに */   /* v5.7：控えめに */ this._lidUp = clamp(el - .1, 0, .4) * .3; }   // v4：上を見るときは上まぶたが少し上がる
+    { const el = Math.atan2(Lk.cur.y - hpos.y, Math.hypot(Lk.cur.x - hpos.x, Lk.cur.z - hpos.z)); this._lidDown = clamp(-el - .16, 0, .5) * .3;   /* v5.7：控えめに */ this._lidUp = clamp(el - .1, 0, .4) * .3; }   // v4：上を見るときは上まぶたが少し上がる
   }
-  _pickAway(small = false) { const a = this.pz.away * (small ? .55 : 1), r = this.rand(), s = this.rand() < .5 ? -1 : 1, y = this.yaw + s * (small ? .32 + .12 * this.rand() : .22 + .3 * this.rand()) * a;   /* v4：目をそらす幅を 13〜30° に（大きく振り向くと唐突） */ const dn = (r < .4 ? -(.05 + .07 * this.rand()) : r < .9 ? -.03 : .12) * a;   /* v5.7：下へ大きく伏せない */   /* upright：目をそらす幅を小さく（うつむかない） */
+  _pickAway(small = false) { const a = this.pz.away * (small ? .55 : 1), r = this.rand(), s = this.rand() < .5 ? -1 : 1, y = this.yaw + s * (small ? .32 + .12 * this.rand() : .22 + .3 * this.rand()) * a;   /* v4：目をそらす幅を 13〜30° に（大きく振り向くと唐突） */ const dn = (r < .4 ? -(.12 + .18 * this.rand()) : r < .9 ? -.03 : .12) * a;   /* v5.7：下へ大きく伏せない */   /* upright：目をそらす幅を小さく（うつむかない） */
     this.look.awayDir.set(Math.sin(y) * 2, dn * 2, Math.cos(y) * 2); }
 
   // ---------------------------------------------------------------- まばたき・表情・口
@@ -1294,13 +1294,12 @@ export class AoiMotion {
     // まばたき：間隔は対数正規（ふだん中央値 3.4 秒・話すと 2.4 秒・聞くと 4 秒・考えるとき少し多い）。一割ほど二度まばたき。
     // v4：一回ごとに速さを変える（閉じる 55〜90ms・止まる 20〜60ms・ひらく 120〜220ms）。ときどき半分だけ・ゆっくりのまばたき（考えるとき）
     Bk.next -= dt;
-    if (Bk.t < 0 && Bk.next <= 0 && L && this.t - (Bk.last ?? -9) < 1.1) Bk.next = 1.1 - (this.t - Bk.last);   // v6.3
-    if (Bk.t < 0 && Bk.next <= 0) { Bk.t = 0; Bk.last = this.t; const r = this.rand(); Bk.amp = 1;   /* v5.4：半分だけのまばたきはやめた（止めたこまで左右の違う半目＝にらんで見えた＝11 人） */ const slow = Fc.emo === "thinking" || this.rand() < .08 ? 1.5 : 1;
+    if (Bk.t < 0 && Bk.next <= 0) { Bk.t = 0; const r = this.rand(); Bk.amp = 1;   /* v5.4：半分だけのまばたきはやめた（止めたこまで左右の違う半目＝にらんで見えた＝11 人） */ const slow = Fc.emo === "thinking" || this.rand() < .08 ? 1.5 : 1;
       Bk.c = (.055 + .035 * this.rand()) * slow; Bk.h = .02 + .04 * this.rand(); Bk.o = (.12 + .1 * this.rand()) * slow; }
     if (Bk.t >= 0) { Bk.t += dt; const u = Bk.t, c = Bk.c || .07, h = Bk.h || .04, o = Bk.o || .16; Bk.v = Bk.amp * (u < c ? sstep(u / c) : u < c + h ? 1 : 1 - sstep((u - c - h) / o));
-      if (u >= c + h + o) { Bk.t = -1; Bk.v = 0; const med = sp ? 3 : this.listening ? 4 : Fc.emo === "thinking" ? 2.8 : 3.4; Bk.next = !sp && this.rand() < .09 ? .12 + .1 * this.rand() : Math.min(sp ? 5 : 5.5, Math.max(sp ? 1.4 : .9, med * Math.exp(.45 * this._gauss())));   /* v5.6：話しながらは間を広く・二度まばたきなし */ } }
+      if (u >= c + h + o) { Bk.t = -1; Bk.v = 0; const med = sp ? 3 : this.listening ? 4 : Fc.emo === "thinking" ? 2.8 : 3.4; Bk.next = !sp && this.rand() < .09 ? .12 + .1 * this.rand() : Math.max(sp ? 1.4 : .7, med * Math.exp(.5 * this._gauss()));   /* v5.6：話しながらは間を広く・二度まばたきなし */ } }
     // まぶたは視線についていく：下を見ると上まぶたが下がり、上を見ると少し上がる（v4：上を見るときも）
-    em.setValue("blink", Math.min(1, Math.max(Bk.v + (this._lidDown || 0), this.eyesClosed || 0)));   // eyesClosed（0..1）＝アプリが目を閉じさせたいとき（胡蝶の夢の「感じている」窓）
+    em.setValue("blink", Math.min(1, Math.max(Bk.v + (this._lidDown || 0) + .02, this.eyesClosed || 0)));   // eyesClosed（0..1）＝アプリが目を閉じさせたいとき（胡蝶の夢の「感じている」窓）
     // 表情：いまの感情へゆっくり寄せ、小さな揺らぎを足す。話すと口の笑みは半分（口の形とぶつかるので）
     if (Fc.hold > 0 && Fc.hold < 1e8) { Fc.hold -= dt; if (Fc.hold <= 0) { Fc.emo = this.listening ? "warm" : "calm"; Fc.emoW.t = 1; } }
     Fc.emoW.step(dt); const E = EMOTIONS[Fc.emo] || EMOTIONS.calm, t = this.t, sd = this.seedPh;
@@ -1322,10 +1321,7 @@ export class AoiMotion {
       if (ch === "lidLow" || ch === "cheek") v *= 1 - .7 * (this.blink.v || 0);   // まばたきの最中は下まぶたを戻す（目を閉じきったように見せない）
       if (L) v += (ch === "smile" ? .035 : ch.startsWith("brow") ? (sp ? .07 : .03) : .015) * wob(t * (sp ? .9 : .5), sd + ch.length);
       if (ch === "browUp" && this.listening) v += .08;
-      // v7（2026-12-10 自然な表情の研究）：目元を伴う笑み＝口の笑みが出るとき、頬と下まぶたも一拍（約 0.1 秒）遅れて少し上がる（デュシェンヌ）。目元だけの笑みは出さない
-      if (ch === "smile") Fc.smT = v; else if ((ch === "lidLow" || ch === "cheek") && Fc.smT > .05) v = Math.max(v, Fc.smT * (ch === "cheek" ? 1.4 : .75) * (1 - .7 * (this.blink.v || 0)));
-      // v7：立ち上がりはやや速く（約 0.4 秒）、消えるのはゆっくり（約 1 秒）。自然な表情は消え方が長い（作った表情ほど急に消える）
-      o.v.t = clamp(v, 0, CHMAX[ch] ?? 1); o.v.step(dt, o.v.t > o.v.v ? 6.5 : 3);
+      o.v.t = clamp(v, 0, CHMAX[ch] ?? 1); o.v.step(dt);
       const ak = ch === "smile" ? 1 : ch.startsWith("brow") ? (ch === "browUp" && this._beat ? 1.6 : .7) : 0;   // 眉は拍のとき片方が少し強い
       for (const [m, i, w, s] of o.binds) m.morphTargetInfluences[i] = clamp(o.v.v * w * (1 + s * asym * ak * 2), 0, 1);
     }
