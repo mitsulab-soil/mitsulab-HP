@@ -47,11 +47,15 @@ const MARBLE = { color: 0xb8bcc2, roughness: .1, metalness: 0, clearcoat: 1, cle
 /* 12-10 本人「ベースはグレー、差し色は水色のライト」：真鍮をやめ、継ぎ目の金具はつや消しの明るい灰の金属に */
 const BRASS = new THREE.MeshPhysicalMaterial({ color: 0xb9bec4, metalness: .85, roughness: .32, clearcoat: .5, clearcoatRoughness: .1 });
 /* 12-10 本人「ヨウジヤマモトのようなモダンファッションと SF の統合」：墨〜灰の濃淡の布と革、光は線でなく隙間からにじむ */
-const FAB = new THREE.MeshPhysicalMaterial({ color: 0x2b2d31, roughness: .9, sheen: 1, sheenColor: 0x7d848c, sheenRoughness: .55 });
-const FAB2 = new THREE.MeshPhysicalMaterial({ color: 0x3c3f44, roughness: .85, sheen: 1, sheenColor: 0x9aa2aa, sheenRoughness: .5, side: THREE.DoubleSide });
-const LEATHER = new THREE.MeshPhysicalMaterial({ color: 0x36383d, roughness: .5, clearcoat: .35, clearcoatRoughness: .4, sheen: .6, sheenColor: 0x8a9096, vertexColors: true });
-const DARK = new THREE.MeshPhysicalMaterial({ color: 0x45484e, metalness: .6, roughness: .28, clearcoat: .8, clearcoatRoughness: .1, vertexColors: false });
+const FAB = new THREE.MeshPhysicalMaterial({ color: 0x4a4d53, roughness: .9, sheen: 1, sheenColor: 0x7d848c, sheenRoughness: .55 });
+const FAB2 = new THREE.MeshPhysicalMaterial({ color: 0x62656b, roughness: .85, sheen: 1, sheenColor: 0x9aa2aa, sheenRoughness: .5, side: THREE.DoubleSide });
+const LEATHER = new THREE.MeshPhysicalMaterial({ color: 0x5a5d63, roughness: .45, clearcoat: .45, clearcoatRoughness: .4, sheen: .6, sheenColor: 0x8a9096, vertexColors: true });
+const DARK = new THREE.MeshPhysicalMaterial({ color: 0x74787f, metalness: .6, roughness: .28, clearcoat: .8, clearcoatRoughness: .1, vertexColors: false });
 const SOFT = new THREE.MeshStandardMaterial({ color: 0x9fdcef, emissive: 0x63cdf2, emissiveIntensity: .9, roughness: .5, toneMapped: false, transparent: true, opacity: .85 }); LIGHTS.add(SOFT);
+const VEIL = new THREE.MeshPhysicalMaterial({ color: 0x3c4046, roughness: .55, transmission: 0, transparent: true, opacity: .6, side: THREE.DoubleSide, depthWrite: false, sheen: .5, sheenColor: 0xcfe8f2 });
+/* 12-10 本人「層を重ねて、そのずれと重なりの深みが、空間と身体をつなぐあわい」：薄い層をわずかにずらして重ね、隙間から光が漏れる */
+const layer = (g, o, dx, dy, dz, s = 1.03, rz = 0) => { const v = new THREE.Mesh(o.geometry, VEIL); v.position.copy(o.position).add(new THREE.Vector3(dx, dy, dz)); v.rotation.copy(o.rotation); v.rotation.z += rz; v.scale.copy(o.scale).multiplyScalar(s); g.add(v); const e = new THREE.Mesh(o.geometry, SOFT); e.position.copy(o.position).add(new THREE.Vector3(dx * .5, dy * .5, dz * .5)); e.rotation.copy(o.rotation); e.rotation.z += rz * .5; e.scale.copy(o.scale).multiplyScalar(1 + (s - 1) * .5); e.material = SOFT.clone(); e.material.opacity = .55; e.material.depthWrite = false; LIGHTS.add(e.material); g.add(e); return v; };
+const DARKV = DARK.clone(); DARKV.vertexColors = true;
 const M = (o) => new THREE.MeshPhysicalMaterial(Object.assign({ vertexColors: true, map: mtex() }, MARBLE, o));
 export function makeTool(k) {
   const g = new THREE.Group(), light = lightFor(k),
@@ -60,65 +64,63 @@ export function makeTool(k) {
     glass = new THREE.MeshPhysicalMaterial({ color: 0xc8d0d6, roughness: .04, transmission: .75, transparent: true, opacity: .42, clearcoat: 1, ior: 1.5 });
   const add = (geo, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { if (m && m.map === MTEX && geo.attributes.position) { const p = geo.attributes.position, u = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { const X = p.getX(i) + x, Y = p.getY(i) + y, Z = p.getZ(i) + z; u[i * 2] = (X * .8 + Z * .6) * 5; u[i * 2 + 1] = (Y + X * .3) * 5; } geo.setAttribute('uv', new THREE.BufferAttribute(u, 2)); } const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); g.add(o); return o; };
   if (k === 'glasses') { /* 12-10 本人「モダンファッション×SF」：顔に沿う一本の彫刻的な線（眉の線からつるへ流れ、耳にかかる）。レンズは細い一枚、光は縁の内側から淡くにじむだけ */
-    const R = .2, A = 1.0, Z = -R + .01, vis = new THREE.MeshPhysicalMaterial({ color: 0x9fb4c2, roughness: .05, metalness: .1, transmission: .55, transparent: true, opacity: .38, depthWrite: false, clearcoat: 1, side: THREE.DoubleSide });
-    add(new THREE.CylinderGeometry(R, R, .036, 96, 1, true, -A / 2, A), vis, 0, -.004, Z);
+    const R = .2, A = 1.0, Z = -R + .01, vis = new THREE.MeshPhysicalMaterial({ color: 0x5d6a74, roughness: .08, metalness: .3, transmission: .4, transparent: true, opacity: .55, depthWrite: false, clearcoat: 1, side: THREE.DoubleSide });
+    { const lv = add(new THREE.CylinderGeometry(R, R, .036, 96, 1, true, -A / 2, A), vis, 0, -.004, Z); layer(g, lv, .004, .006, .004, 1.02, .02); }
     const pt = (t, y, rr = R) => { const a = t * A / 2; return new THREE.Vector3(Math.sin(a) * rr, y, Math.cos(a) * rr + Z); };
     const brow = []; for (let i = -12; i <= 12; i++) { const t = i / 12; brow.push(pt(t, .015 + .004 * (1 - t * t) + (t > 0 ? .002 * t : 0), R + .002)); }
     const side = (sg) => { const e = pt(sg, .013, R + .002); return [e, new THREE.Vector3(e.x * 1.03, .012, e.z - .06), new THREE.Vector3(e.x * 1.04, .008, e.z - .12), new THREE.Vector3(e.x * 1.03, -.012, e.z - .155), new THREE.Vector3(e.x * 1.0, -.036, e.z - .165)]; };
     const line = [...side(-1).reverse(), ...brow, ...side(1)];
-    add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(line, false, 'centripetal'), 240, .0036, 16), DARK);
+    add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(line, false, 'centripetal'), 240, .005, 16), DARK);
     const glow = []; for (let i = -10; i <= 10; i++) glow.push(pt(i / 10.5, .0118, R - .0015));
-    add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(glow), 96, .0007, 6), SOFT);
+    add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(glow), 96, .0012, 6), SOFT);
     add(new THREE.PlaneGeometry(0.016, 0.016), logoMat(), pt(1, 0).x * 1.035 + .004, .01, pt(1, 0).z - .05, 0, Math.PI / 2, 0); }
   else if (k === 'phones') { /* 12-10 一目でヘッドホン：太めの頭のアーチ＋左右の丸い耳当て（横を向く石の円盤）。光の線がアーチと耳当ての縁をなぞる */
-    add(skin(new THREE.TorusGeometry(.13, .009, 24, 160, Math.PI), mottle(.08)), steel, 0, .02);
-    add(new THREE.TorusGeometry(.13, .0016, 8, 96, Math.PI), light, 0, .02, .0095);
+    add(skin(new THREE.TorusGeometry(.13, .009, 24, 160, Math.PI), mottle(.08)), DARKV, 0, .02);
+    
     for (const x of [-1, 1]) {
-      add(new THREE.CylinderGeometry(.006, .006, .05, 16), BRASS, x * .13, -.005); add(new THREE.SphereGeometry(.0085, 16, 12), BRASS, x * .13, .02);
+      add(new THREE.CylinderGeometry(.006, .006, .05, 16), DARK, x * .13, -.005); add(new THREE.SphereGeometry(.0085, 16, 12), DARK, x * .13, .02);
       /* 12-10 本人「曲線を美しく」：耳当ては角のない一体の曲面（回転体）に。縁と外面に水色の光 */
       const prof = []; for (let i = 0; i <= 24; i++) { const t = i / 24 * Math.PI; prof.push(new THREE.Vector2(.074 * Math.sin(t) + .0001, -.022 * Math.cos(t) * (1 - .25 * Math.sin(t)))); }
-      const cupG = skin(new THREE.LatheGeometry(prof, 96), mottle(.1)); add(cupG, steel, x * .14, -.05, 0, 0, 0, Math.PI / 2 * x);
-      add(skin(new THREE.SphereGeometry(.062, 64, 32), mottle(.14)), leather, x * .118, -.05, 0, 0, 0, 0).scale.set(.32, 1, 1);
-      add(new THREE.TorusGeometry(.0735, .0018, 10, 128), light, x * .14, -.05, 0, 0, Math.PI / 2, 0);
-      add(new THREE.TorusGeometry(.04, .0013, 8, 96), light, x * .161, -.05, 0, 0, Math.PI / 2, 0); add(new THREE.PlaneGeometry(0.039, 0.039), logoMat(), x * .1625, -.05, 0, 0, Math.PI / 2 * x, 0); } }
+      const cupG = skin(new THREE.LatheGeometry(prof, 96), mottle(.1)); { const cu = add(cupG, LEATHER, x * .14, -.05, 0, 0, 0, Math.PI / 2 * x); layer(g, cu, x * .006, .006, .006, 1.05, .08 * x); } if (0) add(cupG, LEATHER, x * .14, -.05, 0, 0, 0, Math.PI / 2 * x);
+      add(skin(new THREE.SphereGeometry(.062, 64, 32), mottle(.14)), FAB2, x * .118, -.05, 0, 0, 0, 0).scale.set(.32, 1, 1);
+      add(new THREE.TorusGeometry(.0715, .0012, 10, 128), SOFT, x * .124, -.05, 0, 0, Math.PI / 2, 0);
+      add(new THREE.PlaneGeometry(0.039, 0.039), logoMat(), x * .1625, -.05, 0, 0, Math.PI / 2 * x, 0); } }
   else if (k === 'dial') { /* 12-10 本人「もっと作り込む」：段のある縁・60 の刻み（5 ごとに長く）・二十四節気の 24 の点・中心のつまみと二本の針・横の竜頭・裏蓋とねじ。すべて同じ石 */
-    add(skin(new THREE.CylinderGeometry(.126, .13, .03, 128, 1), vein), brass, 0, 0, 0, Math.PI / 2);
-    add(new THREE.TorusGeometry(.124, .007, 16, 128), BRASS, 0, 0, .015); add(new THREE.TorusGeometry(.1305, .0011, 8, 192), light, 0, 0, .006); add(new THREE.TorusGeometry(.0225, .0009, 8, 64), light, 0, 0, .0385); add(new THREE.PlaneGeometry(0.036, 0.036), logoMat(), 0, -.05, .0195);
-    add(skin(new THREE.TorusGeometry(.112, .0035, 12, 128), vein), iron, 0, 0, .016);
-    add(new THREE.TorusGeometry(.1185, .0012, 8, 160), light, 0, 0, .019);
-    add(skin(new THREE.CylinderGeometry(.109, .109, .004, 128), vein), iron, 0, 0, .0155, Math.PI / 2);
-    for (let i = 0; i < 60; i++) { const t = i / 60 * Math.PI * 2, L = i % 5 ? .008 : .018, r = .104 - L / 2; add(new THREE.BoxGeometry(i % 5 ? .0016 : .0032, L, .002), i % 5 ? steel : light, Math.sin(t) * r, Math.cos(t) * r, .0185, 0, 0, -t); }
-    for (let i = 0; i < 24; i++) { const t = i / 24 * Math.PI * 2; add(new THREE.SphereGeometry(.0022, 8, 6), steel, Math.sin(t) * .074, Math.cos(t) * .074, .0185); }
-    add(skin(new THREE.TorusGeometry(.064, .0018, 8, 96), vein), steel, 0, 0, .018);
-    add(skin(new THREE.CylinderGeometry(.022, .026, .02, 48), vein), leather, 0, 0, .028, Math.PI / 2);
+    add(skin(new THREE.CylinderGeometry(.126, .13, .03, 128, 1), vein), LEATHER, 0, 0, 0, Math.PI / 2); { const dv = g.children[g.children.length - 1]; layer(g, dv, .006, .005, .006, 1.03, .05); }
+    add(new THREE.TorusGeometry(.124, .007, 16, 128), DARK, 0, 0, .015); add(new THREE.TorusGeometry(.1305, .0011, 8, 192), SOFT, 0, 0, .006);  add(new THREE.PlaneGeometry(0.036, 0.036), logoMat(), 0, -.05, .0195);
+    add(skin(new THREE.TorusGeometry(.112, .0035, 12, 128), vein), DARKV, 0, 0, .016);
+    
+    add(skin(new THREE.CylinderGeometry(.109, .109, .004, 128), vein), DARKV, 0, 0, .0155, Math.PI / 2);
+    for (let i = 0; i < 60; i++) { const t = i / 60 * Math.PI * 2, L = i % 5 ? .008 : .018, r = .104 - L / 2; add(new THREE.BoxGeometry(i % 5 ? .0016 : .0032, L, .002), i % 5 ? DARK : FAB2, Math.sin(t) * r, Math.cos(t) * r, .0185, 0, 0, -t); }
+    for (let i = 0; i < 24; i++) { const t = i / 24 * Math.PI * 2; add(new THREE.SphereGeometry(.0022, 8, 6), DARK, Math.sin(t) * .074, Math.cos(t) * .074, .0185); }
+    add(skin(new THREE.TorusGeometry(.064, .0018, 8, 96), vein), DARKV, 0, 0, .018);
+    add(skin(new THREE.CylinderGeometry(.022, .026, .02, 48), vein), LEATHER, 0, 0, .028, Math.PI / 2);
     for (let i = 0; i < 24; i++) { const t = i / 24 * Math.PI * 2; add(new THREE.BoxGeometry(.0024, .0024, .018), iron, Math.sin(t) * .0245, Math.cos(t) * .0245, .028); }
-    add(new THREE.CylinderGeometry(.012, .012, .006, 32), BRASS, 0, 0, .04, Math.PI / 2);
-    add(new THREE.BoxGeometry(.0034, .082, .0018), light, 0, .036, .036).rotation.z = -.35;
-    add(skin(new THREE.BoxGeometry(.005, .055, .002), vein), steel, 0, .024, .033, 0, 0, .9).position.set(-.022, .017, .033);
-    const crown = add(new THREE.CylinderGeometry(.011, .011, .022, 24), BRASS, .14, 0, 0, 0, 0, Math.PI / 2); add(new THREE.TorusGeometry(.0113, .0008, 6, 48), light, .151, 0, 0, 0, Math.PI / 2, 0);
-    for (let i = 0; i < 12; i++) { const t = i / 12 * Math.PI * 2; add(new THREE.BoxGeometry(.02, .0018, .0018), iron, .14, Math.sin(t) * .0112, Math.cos(t) * .0112); }
-    add(skin(new THREE.CylinderGeometry(.006, .006, .012, 16), vein), steel, .128, 0, 0, 0, 0, Math.PI / 2);
-    add(skin(new THREE.CylinderGeometry(.115, .12, .012, 96), vein), leather, 0, 0, -.02, Math.PI / 2);
-    for (let i = 0; i < 6; i++) { const t = i / 6 * Math.PI * 2 + .26; add(new THREE.CylinderGeometry(.004, .004, .003, 12), BRASS, Math.sin(t) * .1, Math.cos(t) * .1, -.027, Math.PI / 2); } }
+    add(new THREE.CylinderGeometry(.012, .012, .006, 32), DARK, 0, 0, .04, Math.PI / 2);
+    add(new THREE.BoxGeometry(.0034, .082, .0018), SOFT, 0, .036, .036).rotation.z = -.35;
+    add(skin(new THREE.BoxGeometry(.005, .055, .002), vein), DARKV, 0, .024, .033, 0, 0, .9).position.set(-.022, .017, .033);
+    const crown = add(new THREE.CylinderGeometry(.011, .011, .022, 24), DARK, .14, 0, 0, 0, 0, Math.PI / 2); 
+    for (let i = 0; i < 12; i++) { const t = i / 12 * Math.PI * 2; add(new THREE.BoxGeometry(.02, .0018, .0018), DARK, .14, Math.sin(t) * .0112, Math.cos(t) * .0112); }
+    add(skin(new THREE.CylinderGeometry(.006, .006, .012, 16), vein), DARKV, .128, 0, 0, 0, 0, Math.PI / 2);
+    add(skin(new THREE.CylinderGeometry(.115, .12, .012, 96), vein), LEATHER, 0, 0, -.02, Math.PI / 2);
+    for (let i = 0; i < 6; i++) { const t = i / 6 * Math.PI * 2 + .26; add(new THREE.CylinderGeometry(.004, .004, .003, 12), DARK, Math.sin(t) * .1, Math.cos(t) * .1, -.027, Math.PI / 2); } }
   else if (k === 'scoop') { /* 12-10 移植ごての比率：刃 約 15 cm・幅 約 7 cm・浅い樋の反り・厚み 2 mm、柄 約 12 cm。縁に水色の光 */
     const sh = new THREE.Shape(); sh.moveTo(-.036, 0); sh.bezierCurveTo(-.046, -.05, -.042, -.11, -.012, -.142); sh.quadraticCurveTo(0, -.152, .012, -.142); sh.bezierCurveTo(.042, -.11, .046, -.05, .036, 0); sh.lineTo(-.036, 0);
     const bg = new THREE.ExtrudeGeometry(sh, { depth: .002, bevelEnabled: true, bevelThickness: .001, bevelSize: .001, bevelSegments: 2, curveSegments: 32 }); const bp = bg.attributes.position;
     for (let i = 0; i < bp.count; i++) { const x = bp.getX(i), y = bp.getY(i); bp.setZ(i, bp.getZ(i) + x * x * 7 - (y + .15) * .03); } bg.computeVertexNormals();
-    add(skin(bg, vein), iron, 0, -.015, 0);
+    { const bl = add(skin(bg, vein), DARKV, 0, -.015, 0); layer(g, bl, .004, -.004, .004, 1.04, .04); }
     const pts = sh.getPoints(64).map(p => new THREE.Vector3(p.x, p.y - .015, p.x * p.x * 7 - (p.y + .15) * .03 + .0035));
-    add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.slice(1, -1)), 96, .0011, 6), light);
-    add(skin(new THREE.CylinderGeometry(.012, .009, .026, 32), vein), steel, 0, .0, .004);
-    { const pf = []; for (let i = 0; i <= 40; i++) { const t = i / 40, y = .022 + t * .122; const r = .0105 + .0035 * Math.sin(t * Math.PI * .85) - .0016 * Math.sin(t * Math.PI * 3) * (1 - t) - (t > .93 ? (t - .93) * .14 : 0); pf.push(new THREE.Vector2(Math.max(.001, r), y)); } add(skin(new THREE.LatheGeometry(pf, 64), vein), wood, 0, 0, .004).scale.set(1, 1, .84); }
-    { const gp = []; for (let i = 0; i <= 24; i++) { const y = -.02 - i / 24 * .11; gp.push(new THREE.Vector3(0, y - .015 + .015, (y + .15) * -.03 + .0012 + .0028)); } add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(gp), 48, .0007, 6), light); }
-    add(new THREE.TorusGeometry(.0118, .0008, 6, 48), light, 0, -.012, .004, Math.PI / 2); add(new THREE.PlaneGeometry(0.019, 0.019), logoMat(), 0, .0, .0165);
-    add(new THREE.TorusGeometry(.0136, .0009, 6, 48), light, 0, .02, .004, Math.PI / 2);
-    add(new THREE.TorusGeometry(.0042, .0011, 6, 24), steel, 0, .14, .004); add(new THREE.CylinderGeometry(.0008, .0008, .09, 6), light, 0, .075, .0155); }
+    add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.slice(1, -1)), 96, .0009, 6), SOFT);
+    add(skin(new THREE.CylinderGeometry(.012, .009, .026, 32), vein), DARKV, 0, .0, .004);
+    { const pf = []; for (let i = 0; i <= 40; i++) { const t = i / 40, y = .022 + t * .122; const r = .0105 + .0035 * Math.sin(t * Math.PI * .85) - .0016 * Math.sin(t * Math.PI * 3) * (1 - t) - (t > .93 ? (t - .93) * .14 : 0); pf.push(new THREE.Vector2(Math.max(.001, r), y)); } add(skin(new THREE.LatheGeometry(pf, 64), vein), LEATHER, 0, 0, .004).scale.set(1, 1, .84); }
+        add(new THREE.PlaneGeometry(0.019, 0.019), logoMat(), 0, .0, .0165);
+        add(new THREE.TorusGeometry(.0042, .0011, 6, 24), SOFT, 0, .14, .004); }
   else if (k === 'hat') { /* 12-10 本人「検査具でなく、ファッションとして洗練」：布の量感のあるつば広の帽子。つばは非対称に片側だけ落ち、内側の縁から水色がにじむ */
     const cp = []; for (let i = 0; i <= 20; i++) { const t = i / 20; cp.push(new THREE.Vector2(.098 - .012 * t * t + .0001, t * .085 - .02 * t * t * t)); } cp.push(new THREE.Vector2(.0001, .07));
     const crown = add(new THREE.LatheGeometry(cp, 96), FAB, 0, 0, 0); crown.scale.set(1, 1, 1.12);
     const bp = []; for (let i = 0; i <= 14; i++) { const t = i / 14; bp.push(new THREE.Vector2(.096 + t * .11, -t * t * .02 + (i === 14 ? -.002 : 0))); }
     const bg = new THREE.LatheGeometry(bp, 160), p = bg.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z), f = Math.max(0, (r - .096) / .11), a = Math.atan2(z, x); p.setY(i, p.getY(i) - f * f * (.045 * Math.max(0, Math.cos(a - 2.4)) + .006 * Math.sin(a * 3))); } bg.computeVertexNormals();
-    const brim = add(bg, FAB2, 0, 0, 0, .05, 0, -.04); brim.scale.set(1, 1, 1.1);
+    const brim = add(bg, FAB2, 0, 0, 0, .05, 0, -.04); brim.scale.set(1, 1, 1.1); layer(g, brim, .008, -.006, -.004, 1.04, .05);
     add(new THREE.TorusGeometry(.0985, .0016, 8, 160), SOFT, 0, -.004, 0, Math.PI / 2).scale.set(1, 1.12, 1);
     add(skin(new THREE.CylinderGeometry(.0995, .0995, .012, 96, 1, true), () => [.7, .7, .72]), DARK, 0, .008, 0).scale.set(1, 1, 1.12);
     add(new THREE.PlaneGeometry(0.02, 0.02), logoMat(), .1, .01, 0, 0, Math.PI / 2, 0); }
@@ -137,7 +139,7 @@ export function makeTool(k) {
     const cuff = add(C(new THREE.CylinderGeometry(.043, .04, .034, 96, 1, true)), cloth, 0, -.058, 0); cuff.scale.set(1, 1, .58); cuff.material = cloth.clone(); cuff.material.side = THREE.DoubleSide;
     /* 12-10 本人「指に線は不要」：甲から手首へ非対称に重なる一枚の布。その端だけがわずかに光る */
     const fl = new THREE.SphereGeometry(.056, 64, 32, -.2, 2.2, .9, 1.5), fp = fl.attributes.position; for (let i = 0; i < fp.count; i++) fp.setY(i, fp.getY(i) * 1.05); fl.computeVertexNormals();
-    const flap = add(fl, FAB2, -.004, -.03, .0, 0, -.9, .35); flap.scale.set(.95, 1.1, .38); flap.material = FAB2.clone(); flap.material.side = THREE.DoubleSide;
+    const flap = add(fl, FAB2, -.004, -.03, .0, 0, -.9, .35); flap.scale.set(.95, 1.1, .38); flap.material = FAB2.clone(); flap.material.side = THREE.DoubleSide; layer(g, flap, .006, -.008, .004, 1.05, .06);
     const ed = []; for (let i = 0; i <= 24; i++) { const t = i / 24; ed.push(new THREE.Vector3(-.044 + t * .09, -.064 + Math.sin(t * Math.PI) * .03 + t * .045, .019 + Math.sin(t * Math.PI) * .002)); } add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ed), 64, .0008, 6), SOFT); }
   return g;
 }
