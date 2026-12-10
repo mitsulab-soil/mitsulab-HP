@@ -1295,8 +1295,8 @@ export class AoiMotion {
     // v4：一回ごとに速さを変える（閉じる 55〜90ms・止まる 20〜60ms・ひらく 120〜220ms）。ときどき半分だけ・ゆっくりのまばたき（考えるとき）
     Bk.next -= dt;
     if (Bk.t < 0 && Bk.next <= 0) { Bk.t = 0; const r = this.rand(); Bk.amp = 1;   /* v5.4：半分だけのまばたきはやめた（止めたこまで左右の違う半目＝にらんで見えた＝11 人） */ const slow = Fc.emo === "thinking" || this.rand() < .08 ? 1.5 : 1;
-      Bk.c = (.055 + .035 * this.rand()) * slow; Bk.h = .02 + .04 * this.rand(); Bk.o = (.12 + .1 * this.rand()) * slow; }
-    if (Bk.t >= 0) { Bk.t += dt; const u = Bk.t, c = Bk.c || .07, h = Bk.h || .04, o = Bk.o || .16; Bk.v = Bk.amp * (u < c ? sstep(u / c) : u < c + h ? 1 : 1 - sstep((u - c - h) / o));
+      Bk.c = (.06 + .02 * this.rand()) * slow;   /* v7.5：閉じる側は 60〜80ms で一気に */ Bk.h = .02 + .04 * this.rand(); Bk.o = (.12 + .1 * this.rand()) * slow; }
+    if (Bk.t >= 0) { Bk.t += dt; const u = Bk.t, c = Bk.c || .07, h = Bk.h || .04, o = Bk.o || .16; Bk.v = Bk.amp * (u < c ? sstep(sstep(u / c)) : u < c + h ? 1 : 1 - sstep(sstep(sstep(Math.min(1, (u - c - h) / o)))));   /* v7.5：変化を両端に寄せ、途中の半目を 1 こま以下に（ひらく長さは同じ） */
       if (u >= c + h + o) { Bk.t = -1; Bk.v = 0; const med = sp ? 3 : this.listening ? 4 : Fc.emo === "thinking" ? 2.8 : 3.4; Bk.next = !sp && this.rand() < .09 ? .12 + .1 * this.rand() : Math.max(sp ? 1.4 : .7, med * Math.exp(.5 * this._gauss()));   /* v5.6：話しながらは間を広く・二度まばたきなし */ } }
     // まぶたは視線についていく：下を見ると上まぶたが下がり、上を見ると少し上がる（v4：上を見るときも）
     em.setValue("blink", Math.min(1, Math.max(Bk.v + (this._lidDown || 0) + .02, this.eyesClosed || 0)));   // eyesClosed（0..1）＝アプリが目を閉じさせたいとき（胡蝶の夢の「感じている」窓）
