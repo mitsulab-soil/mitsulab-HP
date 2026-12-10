@@ -32,7 +32,7 @@ body:not(.walk) #wTags{display:none}
 #wTags span{-webkit-text-stroke:3px rgba(0,8,12,.85);paint-order:stroke fill;position:absolute;left:0;top:0;transform:translate(-50%,-100%);color:#fff6e2;font:500 12.5px "Shippori Mincho",serif;letter-spacing:.2em;text-shadow:0 1px 8px rgba(0,20,28,1);white-space:nowrap;will-change:transform}
 #wTags span small{display:block;text-align:center;font-size:12px;letter-spacing:.38em;opacity:.7;margin-top:2px;font-family:ui-sans-serif,system-ui}#wTags span.d{color:#bff4ff;font-family:ui-monospace,Menlo,monospace;letter-spacing:.12em;font-size:12px}
 #wVeil{display:none}body.walk #say{background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-@media (max-width:767px){#wCard{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}#wHud{top:calc(env(safe-area-inset-top,0px) + 76px);max-width:calc(100vw - 32px);font-size:12.5px}}
+@media (max-width:767px){#wCard{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}#wHud{top:calc(env(safe-area-inset-top,0px) + 108px);max-width:calc(100vw - 32px);font-size:12.5px}}
 @media (prefers-reduced-motion:reduce){#wCard{transition:none}}
 body.wmf #wCard{bottom:calc(env(safe-area-inset-bottom,0px) + 200px)}@media (max-width:767px){body.wmf #wCard{bottom:calc(env(safe-area-inset-bottom,0px) + 250px)}}`;
 document.head.appendChild(css);
@@ -230,7 +230,7 @@ function loadAoi() {
     V.VRMUtils.removeUnnecessaryVertices(g.scene); (V.VRMUtils.combineSkeletons ?? V.VRMUtils.removeUnnecessaryJoints)?.(g.scene); V.VRMUtils.rotateVRM0(v);
     v.scene.traverse(o => { o.frustumCulled = false; if (o.isMesh) o.castShadow = true }); v.humanoid.resetNormalizedPose(); v.update(0); v.scene.updateMatrixWorld(true);
     const bx = new THREE.Box3().setFromObject(v.scene), hh = bx.max.y - bx.min.y, sc = hh > .5 ? 1.6 / hh : 1; v.scene.scale.setScalar(sc); v.scene.position.y = -bx.min.y * sc;   /* 実寸：身の丈 約 1.6 m */
-    AVroot = new THREE.Group(); AVroot.add(v.scene); S.add(AVroot); W._avr = AVroot;
+    AVroot = new THREE.Group(); AVroot.add(v.scene); S.add(AVroot); W._avr = AVroot; { const cv = document.createElement("canvas"); cv.width = cv.height = 64; const cx = cv.getContext("2d"), gr = cx.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(0,0,0,.55)"); gr.addColorStop(.5, "rgba(0,0,0,.25)"); gr.addColorStop(1, "rgba(0,0,0,0)"); cx.fillStyle = gr; cx.fillRect(0, 0, 64, 64); const sh = new THREE.Mesh(new THREE.PlaneGeometry(.95, .8), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, opacity: .7 })); sh.rotation.x = -Math.PI / 2; sh.position.y = .025; sh.renderOrder = 1; AVroot.add(sh); }   /* 12-10 採点：碧が浮いて見える＝足もとにやわらかい接地の影 */
     { const M = []; v.scene.traverse(o => { if (o.isMesh) [].concat(o.material).forEach(m => { if (m && !M.some(x => x.m === m)) M.push({ m, t: m.transparent, o: m.opacity, d: m.depthWrite }); }); }); W._avFade = { M, f: 0 }; M.forEach(x => { x.m.transparent = true; x.m.opacity = 0; x.m.needsUpdate = true; }); }   /* 12-08 本人：碧は読み込めたら、ふわっと現れる */
     window.__aoiReady = 1; AV = new AoiMotion(v, { root: AVroot, reducedMotion: RM, wind: .3, startCalm: 1, posture: "natural", uprightWeight: .25, faceLight: .5, groundAt: (x, z) => groundY(x, z) });   /* 12-02 r39 本人「足が変な風に伸びる」：sight と同じく足ごとに地面の高さで踏み、腰は低いほうの足に合わせる */
     const rx = Math.cos(W.yaw), rz = -Math.sin(W.yaw); AVroot.position.y = groundY(W.x + rx, W.z + rz); AV.place(W.x + rx, W.z + rz, Math.atan2(-Math.sin(W.yaw), -Math.cos(W.yaw)));

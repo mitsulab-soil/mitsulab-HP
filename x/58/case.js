@@ -37,13 +37,13 @@ body.walk #csHud{display:block}body.qs #csHud,body.cs #csHud{display:none}
 @media (max-width:767px){#csHud .cx{display:none}}
 #csHud b{color:#e8cf96;font-weight:600}
 @media (max-width:767px){#csHud{top:calc(env(safe-area-inset-top,0px) + 56px);left:6px}}
-#csToast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 120px);transform:translate(-50%,8px);z-index:34;width:min(520px,calc(100vw - 40px));box-sizing:border-box;padding:6px 4px;color:#f6f0e2;font:500 14.5px/1.8 "Shippori Mincho",serif;letter-spacing:.05em;text-align:left;opacity:0;pointer-events:none;transition:opacity .5s,transform .5s;-webkit-text-stroke:3px rgba(0,10,14,.8);paint-order:stroke fill;text-shadow:0 1px 3px #000,0 0 12px rgba(0,10,14,.95),0 0 22px rgba(0,8,12,.8)}
-#csToast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto;cursor:pointer}
+#csToast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 120px);transform:translate(-50%,8px);z-index:34;width:min(440px,calc(100vw - 40px));box-sizing:border-box;padding:6px 4px;color:#f6f0e2;font:500 14.5px/1.8 "Shippori Mincho",serif;letter-spacing:.05em;text-align:left;opacity:0;pointer-events:none;transition:opacity .5s,transform .5s;-webkit-text-stroke:3px rgba(0,10,14,.8);paint-order:stroke fill;text-shadow:0 1px 3px #000,0 0 12px rgba(0,10,14,.95),0 0 22px rgba(0,8,12,.8)}
+#csToast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto;cursor:pointer}@media (min-width:900px){#csToast{left:32px;top:auto;bottom:170px;transform:translateY(8px)}#csToast.on{transform:none}}
 #csToast .k{display:block;color:#ffe2a8;font-size:12.5px;letter-spacing:.22em;font-weight:600;margin-bottom:2px}
 #csToast .n{display:block;color:#ffe9bd}
 #csToast .f{display:block;margin-top:4px}
 #csToast .q{display:block;margin-top:6px;color:#bfeef6}
-@media (max-width:767px){#csToast{top:calc(env(safe-area-inset-top,0px) + 168px);font-size:14px}}
+@media (max-width:767px){#csToast{top:calc(env(safe-area-inset-top,0px) + 200px);font-size:14px}}
 body.qs #csToast,body.cs #csToast{display:none}
 #csGo{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 180px);transform:translate(-50%,8px);z-index:33;min-height:44px;padding:0 22px;border:1px solid rgba(240,228,200,.7);border-radius:22px;background:none;color:#f7f1e2;font:600 14px "Shippori Mincho",serif;letter-spacing:.14em;white-space:nowrap;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;-webkit-text-stroke:3px rgba(0,10,14,.78);paint-order:stroke fill;text-shadow:0 1px 3px #000,0 0 12px rgba(0,10,14,.95)}
 #csGo.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
@@ -134,7 +134,7 @@ body.cs #csBack{display:block}
     /* いちばん近い場所 */
     let best = null, bd = 1e9;
     for (const c of CL) { const d = Math.hypot(W.x - c.cx, W.z - c.cz); if (d < c.r && d - c.r < bd) { bd = d - c.r; best = c; } }
-    if (!st.intro && nearLab) { st.intro = 1; save(); say(`<span class="k">記録室の頁</span><span class="n">${LAB} の 2 階に、参道の頁がある。人の目だけで書かれた頁で、白く空いた所が六つ。</span><span class="f">島のあちこちに、初代の付箋が一枚ずつ。道具を持って、館や港のそばを歩いてみて。</span>`, 14000); }
+    if (!st.intro && nearLab) { st.intro = 1; save(); say(`<span class="k">記録室の頁</span><span class="n">人の目だけで書かれた頁に、白い所が六つ。</span><span class="f">付箋は館や港のそばに。道具を持って歩いてみて。</span>`, 9000); }
     if (!best) { dwell = { k: "", t: 0 }; return; }
     const hit = CL.find(c => !st.f[c.id] && c.tools.includes(tool) && Math.hypot(W.x - c.cx, W.z - c.cz) < c.r);
     if (hit) { find(hit); return; }
