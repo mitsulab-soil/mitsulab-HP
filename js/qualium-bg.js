@@ -178,7 +178,7 @@ export function start(opt){
     (stick||document.body).appendChild(bc);const bx=bc.getContext('2d');
     let BW=0,BH=0,BD=1;function bsz(){BW=W;BH=H;BD=Math.min(devicePixelRatio||1,1.5);bc.width=Math.round(BW*BD);bc.height=Math.round(BH*BD);bc.style.width=BW+'px';bc.style.height=BH+'px'}
     const rnd=Math.random,nz=(t,s)=>Math.sin(t*1.3+s)*0.6+Math.sin(t*2.9+s*1.7)*0.3+Math.sin(t*5.3+s*2.3)*0.1;   // なめらかなゆらぎ
-    const mk=(sp,s,sd)=>({sp,sd,x:BW*(0.5+sd*(0.25+0.15*rnd())),y:BH*(0.45+0.25*rnd()),h:rnd()*6.28,v:0,vy:0,ph:rnd()*6.28,st:'flap',tl:0.6+rnd(),seed:s,op:0,a:0});
+    const mk=(sk,s,sd)=>({sp:sk,sd,x:BW*(0.5+sd*(0.25+0.15*rnd())),y:BH*(sp()?0.76+0.06*rnd():0.45+0.25*rnd()),h:rnd()*6.28,v:0,vy:0,ph:rnd()*6.28,st:'flap',tl:0.6+rnd(),seed:s,op:0,a:0});
     let B=[];function reset(){bsz();B=sp()?[mk('ageha',1,1)]:[mk('ageha',1,-1),mk('shiro',7,1)]}
     // 一匹を描く（上から斜めに見た羽。羽の開き＝cos(ph)）
     function wing(s,o,sc,up){const g=s.sp==='ageha';
@@ -207,14 +207,15 @@ export function start(opt){
           if(s.st==='flap'){s.st=low&&rnd()<0.35?'rest':'glide';s.tl=s.st==='rest'?2+rnd()*4:0.3+rnd()*0.9}
           else{s.st='flap';s.tl=0.5+rnd()*1.6}}
         const k=s.seed;s.h+=nz(t*0.45,k)*dt*1.6;        // 向きのゆらぎ
-        const tx0=BW*(0.5+s.sd*(0.3+0.14*nz(t*0.05,k+2))),ty0=BH*(0.5+0.3*nz(t*0.06,k+5)),ta=Math.atan2(ty0-s.y,tx0-s.x),dh=Math.atan2(Math.sin(ta-s.h),Math.cos(ta-s.h));s.h+=dh*dt*0.35;   // ゆるく画面の中へ戻る
+        const tx0=BW*(0.5+s.sd*(0.3+0.14*nz(t*0.05,k+2))),ty0=BH*(sp()?0.76+0.1*nz(t*0.06,k+5):0.5+0.3*nz(t*0.06,k+5)),ta=Math.atan2(ty0-s.y,tx0-s.x),dh=Math.atan2(Math.sin(ta-s.h),Math.cos(ta-s.h));s.h+=dh*dt*0.35;   // ゆるく画面の中へ戻る
         if(s.y>BH*0.95)s.h=-Math.PI/2+nz(t,k)*0.8;
         const slow=s.y>BH*0.72?0.55:1,sp0=u*(s.sp==='ageha'?0.075:0.06)*slow;
         if(s.st==='flap'){s.ph+=dt*(s.sp==='ageha'?6:9)*6.283*0.5;s.v+=(sp0-s.v)*dt*2;s.vy+=(-Math.max(0,Math.sin(s.ph))*u*0.22-s.vy)*dt*3}
         else if(s.st==='glide'){s.ph=s.ph%(6.283);const tgt=Math.acos(0.92);s.ph+=(tgt-s.ph)*dt*6;s.v+=(sp0*0.8-s.v)*dt;s.vy+=(u*0.05-s.vy)*dt*1.5}
         else{s.v*=1-dt*4;s.vy*=1-dt*4;s.ph=(s.ph+dt*1.2)%6.283}
+        if(sp()&&s.y<BH*0.7)s.vy+=u*0.8*dt;   // スマホは窓と文字の下の帯を飛ぶ
         s.x+=(Math.cos(s.h)*s.v+wind)*dt;s.y+=(Math.sin(s.h)*s.v*0.5+s.vy)*dt+nz(t*1.7,k)*u*0.01*dt*(s.st==='rest'?0:1);
-        if(s.x<-60||s.x>BW+60||s.y<-60||s.y>BH+40){s.x=s.sd<0?-30:BW+30;s.y=BH*(0.35+0.4*rnd());s.h=s.x<0?0:Math.PI;s.op=0}
+        if(s.x<-60||s.x>BW+60||s.y<-60||s.y>BH+40){s.x=s.sd<0?-30:BW+30;s.y=BH*(sp()?0.72+0.1*rnd():0.35+0.4*rnd());s.h=s.x<0?0:Math.PI;s.op=0}
         s.op=Math.min(1,s.op+dt*0.5);
         const r=18,zr=ZK&&ZK.getBoundingClientRect(),inZ=zr&&s.x>zr.left-r&&s.x<zr.right+r&&s.y>zr.top-r&&s.y<zr.bottom+r;s.a+=((inZ?0:hitKO(s.x-r,s.y-r,s.x+r,s.y+r)?0.25:(sp()?0.8:0.85))-s.a)*dt*2;   // 本文の上では薄く
         one(s)}
