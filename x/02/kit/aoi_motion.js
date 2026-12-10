@@ -1307,7 +1307,7 @@ export class AoiMotion {
     const fl = Fc.flash > 0 ? Math.sin(Math.PI * clamp(1 - Fc.flash / .45, 0, 1)) : 0;   // 眉を上げる（あいさつ・話しはじめ。約 0.2〜0.4 秒）
     // v4：立っているだけのときも顔を止めない。6〜14 秒ごとに、ごく小さな気分の動き（ふっと口元がゆるむ・少し考える・眉が動く）を 1.5〜3 秒
     if (L && !sp && !this.listening && Fc.emo === "calm") { Fc.idleT = (Fc.idleT ?? 4 + 4 * this.rand()) - dt;
-      if (Fc.idleT <= 0) { Fc.idleT = 6 + 8 * this.rand(); const r = this.rand(); Fc.mic = r < .45 ? { smile: .08, cheek: .2, lidLow: .1 } : r < .7 ? { browSad: .1, lidLow: .06 } : r < .9 ? { browUp: .1 } : { smile: -.05 }; Fc.micT = 1.5 + 1.5 * this.rand(); Fc.micA = 0; } }
+      if (Fc.idleT <= 0) { Fc.idleT = 3.5 + 5 * this.rand(); const r = this.rand(); Fc.mic = r < .4 ? { smile: .1, cheek: .22, lidLow: .04 } : r < .6 ? { browUp: .12, smile: .04 } : r < .78 ? { browSad: .08 } : r < .92 ? { browUp: .08, wide: .04 } : { smile: -.05 };   /* v7.7（「表情が少し乏しい」）：小さな表情の移りを 3.5〜8.5 秒ごとに・まぶたを下げる量は小さく（半目にしない） */ Fc.micT = 1.5 + 1.5 * this.rand(); Fc.micA = 0; } }
     if (Fc.micT > 0) { Fc.micT -= dt; Fc.micA = Math.min(1, (Fc.micA || 0) + dt / .6); } else Fc.micA = Math.max(0, (Fc.micA || 0) - dt / .9);
     // v4：左右の差を、ときどき（2〜6 秒ごと）少し変える。いつもの側は保つ
     Fc.asymT -= dt; if (Fc.asymT <= 0) { Fc.asymT = 2 + 4 * this.rand(); Fc.asym.t = Fc.side + (this.rand() - .5) * .14; } Fc.asym.step(dt);
