@@ -696,9 +696,36 @@ export class AoiMotion {
           else { u.value = /SKIN/i.test(mt.name || "") ? 1 - Math.pow(1 - o, 3.2) : 1 - (1 - o) * (1 - o);   /* v5.7：肌を先に濃く（網目で顔だけ暗く見えた） */ if (mt.uniforms?.opacity) mt.uniforms.opacity.value = 1; if (!/outline/i.test(mt.name || "")) mt.blending = THREE.NoBlending; mt.depthWrite = mt.userData.aoiDW; }   /* 奥行きを書くかどうかは、もとの材質のまま（白目はもとから書かない＝黒目が隠れない） */ mt.userData.aoiDith = true; }   // 輪郭線の材質は重ね塗りのまま（重ね塗りをやめると、髪の輪郭線が黒い帯になる）
         else if (mt.userData.aoiDith) { u.value = 1; mt.userData.aoiCutU.value = 0; mt.blending = mt.userData.aoiBl; mt.depthWrite = mt.userData.aoiDW; mt.userData.aoiDith = false; } else u.value = 1; }; });
   }
+  // v7.9（島の採点役 2 人「アニメ調の碧が景色から浮く」）：セル調のまま、景色の光に寄せる。服と顔の形は変えない
+  // ①環境光：景色の空と地面の光（HemisphereLight）を服・髪にも受けさせる（GI のならしを弱める）②縁の光：景色の太陽の色で、ごく細い縁を
+  // ③足もとの接地の影：足の下にやわらかい丸い影（景色の影が碧に届かない場面でも、立っている所が分かる）
+  _sceneMatch() {
+    let sc = this.root; while (sc.parent) sc = sc.parent; if (!sc.isScene) return;
+    if (!this._sm) { let hemi = null, sun = null; sc.traverse(o => { if (o.isHemisphereLight && !hemi) hemi = o; if (o.isDirectionalLight && (!sun || o.intensity > sun.intensity)) sun = o; });
+      const sky = hemi ? hemi.color.clone() : new THREE.Color(.85, .9, 1), sunC = sun ? sun.color.clone() : new THREE.Color(1, .95, .88);
+      const lum = c => .2126 * c.r + .7152 * c.g + .0722 * c.b, Lx = (hemi ? hemi.intensity * lum(hemi.color) : 1) + (sun ? sun.intensity * lum(sun.color) * .35 : .6), ek = Math.min(1, Math.max(.3, Lx / 4.2) * .75);   // 景色が暗い・曇り・雨ほど、服と髪の自分の光を弱める
+      this.vrm.scene.traverse(o => { if (!o.isMesh) return; for (const m of [].concat(o.material)) { if (!m || m.isOutline || m.userData.aoiSM) continue; m.userData.aoiSM = 1;
+        if (m.emissive && /CLOTH|HAIR/i.test(m.name)) m.emissive.multiplyScalar(ek);
+        if (/CLOTH/i.test(m.name) && m.color) m.color.multiplyScalar(.8);   // 白い服の明るさを景色の空の光に合わせて 2 割落とす（色みと形はそのまま）
+        const skin = /SKIN|FACE/i.test(m.name), eye = /EYE|BROW|LASH|MOUTH/i.test(m.name); if (eye) continue;
+        if (m.giEqualizationFactor != null) m.giEqualizationFactor = Math.min(m.giEqualizationFactor, skin ? .35 : .12);
+        if (!skin && m.parametricRimColorFactor) { m.parametricRimColorFactor.copy(sunC).multiplyScalar(.16); m.parametricRimFresnelPowerFactor = 4.2; if (m.parametricRimLiftFactor != null) m.parametricRimLiftFactor = 0; }
+        if (!skin && m.rimLightingMixFactor != null) m.rimLightingMixFactor = Math.max(m.rimLightingMixFactor, .6);
+        if (m.shadeColorFactor && !skin) m.shadeColorFactor.lerp(sky.clone().multiplyScalar(.7), .3);
+        m.needsUpdate = true; } });
+      const cv = document.createElement("canvas"); cv.width = cv.height = 64; const g = cv.getContext("2d"), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, "rgba(0,0,0,.92)"); gr.addColorStop(.45, "rgba(0,0,0,.6)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+      const tx = new THREE.CanvasTexture(cv), bl = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, toneMapped: false }));
+      bl.rotation.x = -Math.PI / 2; bl.renderOrder = 1; bl.frustumCulled = false; bl.name = "aoiContactShadow"; sc.add(bl); this._sm = { bl }; }
+    const h = this.vrm.humanoid, lf = h?.getNormalizedBoneNode?.("leftFoot"), rf = h?.getNormalizedBoneNode?.("rightFoot"); if (!lf || !rf) return;
+    const a = lf.getWorldPosition(_v[7]), b = rf.getWorldPosition(_v[8]), bl = this._sm.bl, cx = (a.x + b.x) / 2, cz = (a.z + b.z) / 2;
+    const gy = this.groundAt ? this.groundAt(cx, cz) : this.root.getWorldPosition(_v[9]).y, lift = Math.max(0, Math.min(a.y, b.y) - gy - this.ankleH * this.sc);
+    const w = (.75 + Math.hypot(a.x - b.x, a.z - b.z)) * this.sc; bl.position.set(cx, gy + .035, cz); bl.scale.set(w, w * .8, 1); bl.material.opacity = Math.max(.35, 1 - lift * 3); bl.visible = this.root.visible !== false;
+  }
   update(dt, camera, { vrmUpdate = true } = {}) {
     this._elapsed = Math.min(Math.max(dt, 0), .25); this._qTick(dt); dt = Math.min(dt, .05); if (dt <= 0) return; this.t += dt; this._fid++; const S = this.s;
     if (this._fadingT != null && this.t - this._fadingT < .35 && this.blink.t < 0) this.blink.next = Math.max(this.blink.next, .35);   // v5：現れているあいだと直後はまばたきしない（目が線だけの一こまにしない）
+    try { this._sceneMatch(); } catch (e) { if (!this._smErr) { this._smErr = 1; console.warn("sceneMatch", e); } }
     this._locomotion(dt, camera);
     this._apply();
     const cam = camera ? camera.getWorldPosition(this._cam || (this._cam = new THREE.Vector3())) : null;
