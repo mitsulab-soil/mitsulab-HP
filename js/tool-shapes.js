@@ -26,16 +26,16 @@ export function breathe(t) { const v = 1.05 + Math.sin(t * 1.1) * .2; LIGHTS.for
 function skin(geo, f) { const p = geo.attributes.position, c = [], v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const s = f(v); c.push(s[0], s[1], s[2]); } geo.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); return geo; }
 /* 12-10 本人「ききみみヘッドホンの意匠を基準に」「グレーとダークの中間」「大理石の面のような」＝六つの道具を一つの磨いた石（大理石）の素材にそろえ、形で見分ける。
    筋（ベイン）は頂点の色で細く入れ、面は磨いた艶（クリアコート）。濃淡二つ（地＝灰黒の中間、当て物＝一段暗い）だけ */
-const vein = v => { const n = Math.sin(v.x * 34 + Math.sin(v.y * 21 + v.z * 9) * 2.4 + v.z * 17) , w = Math.pow(1 - Math.abs(n), 18), h = hash(v.x * 80, v.y * 80, v.z * 80) * .05; const s = .9 + h + w * .38 - Math.pow(1 - Math.abs(Math.sin(v.y * 57 + v.x * 23)), 40) * .08; return [s, s, s * 1.01]; };
+const vein = v => { const n = Math.sin(v.x * 34 + Math.sin(v.y * 21 + v.z * 9) * 2.4 + v.z * 17) , w = Math.pow(1 - Math.abs(n), 18), h = hash(v.x * 80, v.y * 80, v.z * 80) * .05; const d = Math.pow(1 - Math.abs(Math.sin(v.y * 29 - v.x * 13 + Math.sin(v.z * 19) * 1.8)), 26); const s = .92 + h + w * .3 - d * .24 - Math.pow(1 - Math.abs(Math.sin(v.y * 57 + v.x * 23)), 40) * .08; return [s, s, s * 1.01]; };
 const mottle = () => vein, grain = vein, patina = vein;
-const MARBLE = { color: 0x5c6064, roughness: .16, metalness: 0, clearcoat: 1, clearcoatRoughness: .06, specularIntensity: .7 };
+const MARBLE = { color: 0x9a9ea4, roughness: .14, metalness: 0, clearcoat: 1, clearcoatRoughness: .06, specularIntensity: .7 };
 /* 12-10 本人「真鍮を少し入れる」：大理石の灰を主に、縁・金具・つまみ・ヒンジ・目盛りの小さな部分だけ艶のある真鍮（金属の PBR）。六つの道具で同じ差し方 */
 const BRASS = new THREE.MeshPhysicalMaterial({ color: 0xc9a05a, metalness: 1, roughness: .26, clearcoat: .4, clearcoatRoughness: .12 });
 const M = (o) => new THREE.MeshPhysicalMaterial(Object.assign({ vertexColors: true }, MARBLE, o));
 export function makeTool(k) {
   const g = new THREE.Group(), light = lightFor(k),
-    brass = M({}), steel = M({}), iron = M({ color: 0x4a4e52 }), wood = M({}),
-    leather = M({ color: 0x3a3d40, roughness: .3, clearcoatRoughness: .2 }),
+    brass = M({}), steel = M({}), iron = M({ color: 0x7a7f86 }), wood = M({}),
+    leather = M({ color: 0x62666c, roughness: .3, clearcoatRoughness: .2 }),
     glass = new THREE.MeshPhysicalMaterial({ color: 0xc8d0d6, roughness: .04, transmission: .75, transparent: true, opacity: .42, clearcoat: 1, ior: 1.5 });
   const add = (geo, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); g.add(o); return o; };
   if (k === 'glasses') { /* 磨いた黒石の縁に、薄い水晶の板。つるは一本の細い線 */

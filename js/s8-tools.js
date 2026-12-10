@@ -2,7 +2,7 @@
    道具は 6 つ（似たものを一つにまとめ、中で切りかえる）。画面の文字と印は細い線の HUD（淡い青緑）。見え方の変化は確かめた事実にもとづく模式（誇張しない）。
    画面に入る手前で読みはじめ、画面の外では描かない。背景は透過（氷川の 3D の上）。 */
 import * as THREE from 'three';
-import { makeTool, toolEnv, breathe } from './tool-shapes.js?v=1210o';
+import { makeTool, toolEnv, breathe } from './tool-shapes.js?v=1210q';
 const box = document.getElementById('s8Stage');
 if (box) {
   const EN = () => document.documentElement.getAttribute('data-lang') === 'en';
