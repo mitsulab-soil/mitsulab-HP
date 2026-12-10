@@ -881,7 +881,7 @@ export class AoiMotion {
     // v4：歩く調子（1 秒の歩数）を速さに合わせる（人は速いほど歩数も歩幅も増える。秒速 0.85 m で約 1.75 歩・歩幅 0.49 m、1.3 m で約 1.9 歩）。
     // 一歩＝振る 8 割＋両足が着いている 2 割（歩きの一周期の 4 割が振り・1 割ずつ両足）。小さな碧に合わせ、身長の比で少し縮める
     // v5.3：速いとき（毎秒 1.2 m より上）は歩数をさらに増やし、歩幅が脚の届く長さを超えない（前は 1 秒 2.1 歩で頭打ち＝毎秒 2 m を超えると脚が届かず、腰が急に沈んで髪が跳ねた）
-    const vr = this.speed / Math.max(.5, this.sc), cad = clamp(1.65 + .42 * vr + .3 * Math.max(0, vr - 1.2), 1.7, 2.6), Tst = 1 / cad;
+    const vr = this.speed / Math.max(.5, this.sc), cad = clamp(1.65 + .42 * vr + .3 * Math.max(0, vr - 1.2) + .5 * Math.max(0, vr - 2), 1.7, 3.2)   /* v7.3（12-10 本人「大股で歩く」）：速く動かされたときは歩数を 1 秒 3.2 歩まで増やす */, Tst = 1 / cad;
     const swingT = moving ? .64 * Tst : .5, ds = moving ? .16 * Tst * (1 - .7 * clamp(vr - 1, 0, 1)) : .07, landLead = moving ? .42 * Tst : 0;
     const swinging = F.L.swing || F.R.swing; this._ds = (this._ds || 0) - dt;
     const tr = this._turn;
