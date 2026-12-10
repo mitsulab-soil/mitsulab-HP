@@ -2,7 +2,7 @@
    道具は 6 つ（似たものを一つにまとめ、中で切りかえる）。画面の文字と印は細い線の HUD（淡い青緑）。見え方の変化は確かめた事実にもとづく模式（誇張しない）。
    画面に入る手前で読みはじめ、画面の外では描かない。背景は透過（氷川の 3D の上）。 */
 import * as THREE from 'three';
-import { makeTool, toolEnv, breathe } from './tool-shapes.js?v=1210q';
+import { makeTool, toolEnv, breathe } from './tool-shapes.js?v=1210r';
 const box = document.getElementById('s8Stage');
 if (box) {
   const EN = () => document.documentElement.getAttribute('data-lang') === 'en';
@@ -16,11 +16,11 @@ if (box) {
   /* 12-10 本人「道具ごとにボタンを出し、機能を操作して使いこなせるように」：道具の中の切りかえ（m）。g＝効く景色の組、s＝何がどう違って見えるか・なぜ（森 x/02 の道具にある事実の範囲） */
   const T = [
     { id: 'see', shape: 'glasses', ja: 'いきものメガネ', en: 'Creature Glasses', m: [
-      { id: 'sight', g: 'sight', ja: 'ミツバチ', en: 'Honeybee', s: 'ミツバチの目が受けとる色は紫外・青・緑の三つ。人に見えない紫外を、見える色へ一つずらして示す（模式）。黄色い花の中心は紫外を吸うので、蜂には花びらとくっきり分かれて見える。その模様は、蜂に何を知らせているのだろう。', se: 'A honeybee’s eye takes in UV, blue and green. Here UV is shifted into colours we can see (a model). Yellow flower centres absorb UV, so to a bee they stand apart from the petals as a sign of nectar.' },
-      { id: 'dog', g: 'dog', ja: '犬', en: 'Dog', cr: '犬の 3D：quander「Animated Dog, Shiba Inu」CC BY 4.0（軽くして使用）', s: '犬の目で色を受ける細胞は二種類（約 429・555 nm）。人の三種類より一つ少ないので、赤と緑が近い色に見える（模式）。細かい所も人よりぼやける。黄色い花と緑の草が、同じような色に寄っていく。色が頼れないとき、犬は何で花を見分けている？', se: 'A dog’s eye has two kinds of colour cells (about 429 and 555 nm), one fewer than ours, so red and green look alike (a model), and fine detail is blurrier. Yellow flowers and green grass drift together.' },
-      { id: 'pit', g: 'pit', ja: 'マムシ', en: 'Pit viper', s: 'マムシは目と鼻のあいだのくぼみ（ピット）で赤外、つまり熱を感じる。目の像を暗く、温かいものを明るく重ねる模式。体温を自分で保つ人や鳥は明るく、まわりの気温に近い花や石は暗く沈む。いま、この景色でいちばん温かいのはどこ？', se: 'A pit viper senses infrared, that is heat, with pits between eye and nostril. A model: the eye’s image dims and warm things glow. People and birds, who keep their own heat, shine; flowers and stones near air temperature sink.' }] },
+      { id: 'sight', g: 'sight', ja: 'ミツバチ', en: 'Honeybee', s: 'ミツバチの目が受けとる色は紫外・青・緑の三つ。人に見えない紫外を、見える色へ一つずらして示す（模式）。黄色い花の中心は紫外を吸うので、蜂には花びらとくっきり分かれて見える。その模様は、蜂に何を知らせているのだろう。', se: 'A honeybee’s eye takes in UV, blue and green. Here UV is shifted into colours we can see (a model). Yellow flower centres absorb UV, so to a bee they stand apart from the petals as a sign of nectar. What is that pattern telling the bee?' },
+      { id: 'dog', g: 'dog', ja: '犬', en: 'Dog', cr: '犬の 3D：quander「Animated Dog, Shiba Inu」CC BY 4.0（軽くして使用）', s: '犬の目で色を受ける細胞は二種類（約 429・555 nm）。人の三種類より一つ少ないので、赤と緑が近い色に見える（模式）。細かい所も人よりぼやける。黄色い花と緑の草が、同じような色に寄っていく。色が頼れないとき、犬は何で花を見分けている？', se: 'A dog’s eye has two kinds of colour cells (about 429 and 555 nm), one fewer than ours, so red and green look alike (a model), and fine detail is blurrier. Yellow flowers and green grass drift towards the same colour. When colour can’t be trusted, how does a dog tell a flower apart?' },
+      { id: 'pit', g: 'pit', ja: 'マムシ', en: 'Pit viper', s: 'マムシは目と鼻のあいだのくぼみ（ピット）で赤外、つまり熱を感じる。目の像を暗く、温かいものを明るく重ねる模式。体温を自分で保つ人や鳥は明るく、まわりの気温に近い花や石は暗く沈む。いま、この景色でいちばん温かいのはどこ？', se: 'A pit viper senses infrared, that is heat, with pits between eye and nostril. A model: the eye’s image dims and warm things glow. People and birds, who keep their own heat, shine; flowers and stones near air temperature sink into the dark. Right now, what is the warmest thing in this view?' }] },
     { id: 'listen', shape: 'phones', ja: 'ききみみヘッドホン', en: 'Keen-Ear Headphones', m: [
-      { id: 'hear', g: 'hear', r: 10, ja: '高さ 1/10', en: 'Pitch 1/10', s: 'アブラコウモリの声は約 80→45 kHz。人の耳の上限（約 20 kHz）より高いので聴こえない。時間を 10 倍にのばし、高さを 1/10（約 8→4.5 kHz）に移して鳴らす。声が広がるようすを輪で示す（模式）。返ってきた声から、コウモリは何を知るのだろう。', se: 'A Japanese house bat calls at about 80→45 kHz, above our limit of about 20 kHz. Stretched 10× and moved to 1/10 the pitch (about 8→4.5 kHz) it becomes audible; rings show the call spreading (a model).' },
+      { id: 'hear', g: 'hear', r: 10, ja: '高さ 1/10', en: 'Pitch 1/10', s: 'アブラコウモリの声は約 80→45 kHz。人の耳の上限（約 20 kHz）より高いので聴こえない。時間を 10 倍にのばし、高さを 1/10（約 8→4.5 kHz）に移して鳴らす。声が広がるようすを輪で示す（模式）。返ってきた声から、コウモリは何を知るのだろう。', se: 'A Japanese house bat calls at about 80→45 kHz, above our limit of about 20 kHz. Stretched 10× and moved to 1/10 the pitch (about 8→4.5 kHz) it becomes audible; rings show the call spreading (a model). What does a bat learn from the echo that comes back?' },
       { id: 'hear20', g: 'hear', r: 20, ja: '高さ 1/20', en: 'Pitch 1/20', s: '同じコウモリの声を、時間 20 倍・高さ 1/20（約 4→2.25 kHz）に移す。のびた分、一声の中で高さが下がっていく形（周波数が下がる FM の声）が、耳でたどれるようになる。', se: 'The same bat call, 20× longer at 1/20 the pitch (about 4→2.25 kHz). Stretched further, you can follow by ear how the pitch falls within one call (a downward FM call).' }] },
     { id: 'clock', shape: 'dial', ja: 'ときのダイヤル', en: 'Time Dial', m: [
       { id: 'time', g: 'time', tw: .25, ja: 'ハエ', en: 'Fly', s: 'ハエの目は 1 秒を人の約 4 倍の細かさで刻む。その刻みで見ると、落ち葉は 1/4 の速さで、ひらりと舞うのが一枚ずつ追える（模式）。', se: 'A fly’s eye slices a second about 4× finer than ours. At that rate falling leaves drift at a quarter speed and you can follow each one (a model).' },
@@ -30,17 +30,17 @@ if (box) {
       { id: 'geshi', g: 'koyomi', sk: 6, ja: '夏至', en: 'Midsummer', s: '夏至の太陽は、一年でいちばん高い弧をえがく（東京で南中の高さ約 78°）。昼がいちばん長い日。', se: 'At midsummer the sun draws its highest arc of the year (about 78° at noon in Tokyo); the longest day.' },
       { id: 'toji', g: 'koyomi', sk: 18, ja: '冬至', en: 'Midwinter', s: '冬至の太陽は、一年でいちばん低い弧（東京で南中の高さ約 31°）。影がいちばん長くのびる日。', se: 'At midwinter the sun draws its lowest arc (about 31° at noon in Tokyo); shadows are longest.' }] },
     { id: 'record', shape: 'scoop', ja: 'じかんスコップ', en: 'Time Scoop', m: [
-      { id: 'oldmap', g: 'oldmap', ja: '昔の地図', en: 'Old maps', s: '足もとに、昔の地図の道を重ねる（模式）。今の歩く向きと昔の道がずれて見える。曲がった道は、地形や水にそって通された名残のことがある。いつもの道の曲がり方には、どんな理由がある？', se: 'An old-map road laid at your feet (a model): today’s way and the old one part ways. A bending road may be a trace of one laid along the land and water.' },
-      { id: 'strata', g: 'strata', ja: '地層', en: 'Strata', s: '足もとの下の断面を取り出して見る（模式）。いちばん上の表土は落ち葉が分解して黒く、下の層は色が明るくなり、さらに下に石まじりの礫の層。上ほど新しく積もったもの。足もとの土は、いつごろ積もったのだろう。', se: 'The ground below as a cross-section (a model): dark topsoil from rotted leaves, paler subsoil, then gravel. The higher, the more recent.' },
-      { id: 'civil', g: 'civil', ja: '工学の目', en: 'Builder’s eye', s: '道や庭をつくる人の目で、5 cm ごとの等高線と水の向きを浮かびあがらせる。線の間がせまい所ほど急で、水は線に直角に、低い方へ流れる。雨の日、この空き地の水はどこへ集まる？', se: 'With a builder’s eye: contour lines every 5 cm and the way water runs. Closer lines mean steeper ground; water crosses the lines at right angles, downhill.' }] },
+      { id: 'oldmap', g: 'oldmap', ja: '昔の地図', en: 'Old maps', s: '足もとに、昔の地図の道を重ねる（模式）。今の歩く向きと昔の道がずれて見える。曲がった道は、地形や水にそって通された名残のことがある。いつもの道の曲がり方には、どんな理由がある？', se: 'An old-map road laid at your feet (a model): today’s way and the old one part ways. A bending road may be a trace of one laid along the land and water. Why does your everyday street bend where it does?' },
+      { id: 'strata', g: 'strata', ja: '地層', en: 'Strata', s: '足もとの下の断面を取り出して見る（模式）。いちばん上の表土は落ち葉が分解して黒く、下の層は色が明るくなり、さらに下に石まじりの礫の層。上ほど新しく積もったもの。足もとの土は、いつごろ積もったのだろう。', se: 'The ground below as a cross-section (a model): dark topsoil from rotted leaves, paler subsoil, then gravel. The higher, the more recent. When was the soil under your feet laid down?' },
+      { id: 'civil', g: 'civil', ja: '工学の目', en: 'Builder’s eye', s: '道や庭をつくる人の目で、5 cm ごとの等高線と水の向きを浮かびあがらせる。線の間がせまい所ほど急で、水は線に直角に、低い方へ流れる。雨の日、この空き地の水はどこへ集まる？', se: 'With a builder’s eye: contour lines every 5 cm and the way water runs. Closer lines mean steeper ground; water crosses the lines at right angles, downhill. On a rainy day, where will the water in this clearing gather?' }] },
     { id: 'words', shape: 'hat', ja: 'なりきりぼうし', en: 'Be-Someone Hat', m: [
-      { id: 'language', g: 'language', ja: 'ことば', en: 'Words', s: 'ことばを話す人になりきる。同じ名前で呼ぶもの（「花」「石」「草」）が、同じ輪郭でまとまって見える。名前のない所は、景色からこぼれ落ちていく。', se: 'Things with the same name share one outline: “flower”, “stone”, “grass”. What has no name slips out of the view.' },
-      { id: 'gardener', g: 'gardener', ja: '庭師', en: 'Gardener', s: '庭師になりきる。目が向くのは草の伸びと、刈る高さ。同じ空き地が、手入れの段取りとして見えてくる。あなたなら、どこから手を入れる？', se: 'As a gardener, you see how the grass has grown and where to cut: the clearing becomes a plan of work.' },
-      { id: 'entom', g: 'entom', ja: '虫の研究者', en: 'Entomologist', s: '虫の研究者になりきる。目が向くのは花の中心。どの虫が来るか、蜜のありかはどこかを読む。', se: 'As an entomologist, you look at flower centres: which insects come, where the nectar is.' },
-      { id: 'child', g: 'child', ja: '子ども', en: 'Child', s: '子どもになりきる。目の高さが低くなり、目が向くのは落ちてくる葉。拾って、比べて、遊ぶもの。', se: 'As a child, your eyes are lower and follow the falling leaves: things to pick up, compare and play with.' }] },
+      { id: 'language', g: 'language', ja: 'ことば', en: 'Words', s: 'ことばを話す人になりきる。同じ名前で呼ぶもの（「花」「石」「草」）が、同じ輪郭でまとまって見える。名前のない所は、景色からこぼれ落ちていく。', se: 'Speak as someone with words: things called by the same name share one outline: “flower”, “stone”, “grass”. What has no name slips out of the view.' },
+      { id: 'gardener', g: 'gardener', ja: '庭師', en: 'Gardener', s: '庭師になりきる。目が向くのは草の伸びと、刈る高さ。同じ空き地が、手入れの段取りとして見えてくる。あなたなら、どこから手を入れる？', se: 'Become a gardener: your eye goes to how far the grass has grown and how high to cut it; the same clearing becomes a plan of work. Where would you start?' },
+      { id: 'entom', g: 'entom', ja: '虫の研究者', en: 'Entomologist', s: '虫の研究者になりきる。目が向くのは花の中心。どの虫が来るか、蜜のありかはどこかを読む。', se: 'Become an entomologist: your eye goes to the centres of flowers, reading which insects will come and where the nectar is.' },
+      { id: 'child', g: 'child', ja: '子ども', en: 'Child', s: '子どもになりきる。目の高さが低くなり、目が向くのは落ちてくる葉。拾って、比べて、遊ぶもの。', se: 'Become a child: your eyes drop lower and follow the falling leaves, things to pick up, compare and play with.' }] },
     { id: 'feel', shape: 'glove', ja: 'さわれるグローブ', en: 'Touch Glove', m: [
       { id: 'touch', g: 'touch', ja: '手ざわり', en: 'Touch', s: '指先で受けとる凹凸を、目に見える起伏として示す（模式）。石の肌はざらつき、葉はなめらか。スマホでは小さく震える。', se: 'Bumps a fingertip feels, shown as relief (a model): rough stone, smooth leaf. Phones give a small buzz.' },
-      { id: 'magnet', g: 'magnet', ja: '磁力覚', en: 'Magnetoreception', s: '人は感じない地磁気を、線で重ねる。関東では、磁石の北は真北から西へ約 7.5° ずれ、線は地面へ約 49° の角度で沈む。渡り鳥はこの向きと傾きを感じるとされる。見えない線に沿って飛ぶとき、空はどう見えているのだろう。', se: 'The geomagnetic field we cannot feel, as lines. Around Tokyo magnetic north lies about 7.5° west of true north and the lines dip about 49°. Migrating birds are thought to sense this.' }] }
+      { id: 'magnet', g: 'magnet', ja: '磁力覚', en: 'Magnetoreception', s: '人は感じない地磁気を、線で重ねる。関東では、磁石の北は真北から西へ約 7.5° ずれ、線は地面へ約 49° の角度で沈む。渡り鳥はこの向きと傾きを感じるとされる。見えない線に沿って飛ぶとき、空はどう見えているのだろう。', se: 'The Earth’s magnetic field, which we cannot feel, drawn as lines. Around Tokyo magnetic north lies about 7.5° west of true north and the lines dip about 49°. Migrating birds are thought to sense this direction and dip. Flying along invisible lines, how does the sky look to them?' }] }
   ];
   const css = document.createElement('style');
   css.textContent = `#s8Stage{position:relative;margin:1.2em auto 2.4em;max-width:980px}
@@ -49,7 +49,7 @@ if (box) {
 #s8Stage .ts-hud{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #s8Stage .ts-tag{position:absolute;left:0;top:0;opacity:0;transition:opacity .5s;white-space:nowrap;font:500 11px/1.35 "Shippori Mincho",serif;letter-spacing:.06em;color:#c9f4ee;text-shadow:0 0 6px rgba(0,0,0,.9)}
 #s8Stage .ts-tag.on{opacity:1}
-#s8Stage .ts-cmp{position:absolute;left:0;top:0;opacity:0;pointer-events:none;border:1px solid rgba(159,230,220,.45);transition:opacity .6s}#s8Stage .ts-cmp.on{opacity:1}#s8Stage .ts-cmp span{position:absolute;left:6px;top:4px;font:500 11px/1.3 \"Shippori Mincho\",serif;letter-spacing:.1em;color:#e8f6f4;text-shadow:0 1px 4px #000}
+#s8Stage .ts-cmp{position:absolute;left:0;top:0;opacity:0;pointer-events:none;border:1px solid rgba(159,230,220,.45);transition:opacity .6s}#s8Stage .ts-cmp.on{opacity:1}#s8Stage .ts-cmp span{position:absolute;left:8px;top:6px;font:500 13px/1.3 \"Shippori Mincho\",serif;letter-spacing:.1em;color:#e8f6f4;text-shadow:0 1px 4px #000}
 #s8Stage .ts-tag i{position:absolute;left:-3px;top:-3px;width:5px;height:5px;border:1px solid #9fe6dc;border-radius:50%}
 #s8Stage .ts-tag b{position:absolute;left:2px;top:2px;width:18px;height:1px;background:rgba(159,230,220,.7);transform-origin:0 0;transform:rotate(-35deg)}
 #s8Stage .ts-tag span{position:absolute;left:16px;top:-26px;padding:3px 7px;font-weight:500}
@@ -68,6 +68,9 @@ if (box) {
 #s8Stage .ts-sub button[aria-pressed=true]{border-bottom-color:transparent;color:#eafffb}
 #s8Stage .ts-sub button[aria-pressed=true]::before,#s8Stage .ts-sub button[aria-pressed=true]::after{opacity:1}
 #s8Stage .ts-row button:focus-visible{outline:1px solid rgba(196,226,242,.8)}
+#s8Stage .ts-row button.ts-first{animation:tsFirst 2.4s ease-in-out infinite}#s8Stage .ts-row button.ts-first::after{content:attr(data-hint);display:block;font-size:11.5px;letter-spacing:.12em;color:rgba(201,244,238,.85);line-height:1.2;margin-top:-2px}
+@keyframes tsFirst{0%,100%{text-shadow:0 1px 6px rgba(0,0,0,.7)}50%{text-shadow:0 0 12px rgba(159,230,220,.9),0 1px 6px rgba(0,0,0,.7)}}
+@media(prefers-reduced-motion:reduce){#s8Stage .ts-row button.ts-first{animation:none}}
 #top #s8Stage .ts-say{position:absolute!important;left:0;right:0;bottom:0;margin:0 auto!important;width:min(40em,calc(100% - 32px))!important;padding:0 0 14px;text-align:left!important;font-size:14.5px;line-height:1.85;color:#f6fafc;text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 14px rgba(0,0,0,.85);opacity:0;transition:opacity .5s;pointer-events:none}
 #s8Stage .ts-say b{display:block;font:500 12px/1.4 "Shippori Mincho",serif;letter-spacing:.14em;color:#c9f4ee;margin-bottom:.3em}
 #s8Stage .ts-steps{position:absolute;left:0;right:0;top:10px;display:flex;justify-content:center;gap:0 1.1em;margin:0;padding:0;list-style:none;font:500 12px/1.4 "Shippori Mincho",serif;letter-spacing:.1em;color:rgba(232,244,250,.55);text-shadow:0 1px 4px rgba(0,0,0,.9);pointer-events:none}
@@ -96,7 +99,7 @@ if (box) {
   /* 12-10 本人「ストーリーテリングを明確に」：碧が渡す → あなたが使う → 景色が変わる → 外で確かめる（『リードタイム・ゼロ』の六つの目） */
   const STEP = [['碧が渡す', 'Aoi hands it over'], ['使う', 'You use it'], ['景色が変わる', 'The view changes'], ['外で確かめる', 'Check outside']];
   function stepOn(n) { const en = EN(); steps.innerHTML = ''; STEP.forEach((x, i) => { const li = document.createElement('li'); li.textContent = en ? x[1] : x[0]; if (i === n) li.className = 'on'; steps.appendChild(li); }); }
-  const btns = T.map(t => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.onclick = () => pick(t.id); row.appendChild(b); return b; });
+  const btns = T.map((t, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', 'false'); if (i === 0) b.classList.add('ts-first'); b.onclick = () => { btns.forEach(x => x.classList.remove('ts-first')); pick(t.id); }; row.appendChild(b); return b; });
   let cur = null, mode = null, started = false, ready = false, vis = false;
   /* 現れ方：何もない所から舞台が広がり、碧、道具の順に空気に包まれて現れる（2026-12-09 本人） */
   let app0 = -1, avDone = false, puffs = null, puffTex = null;
@@ -121,7 +124,7 @@ if (box) {
     const a = document.createElement('a'); a.href = 'x/02/?lens=' + (LENS[m.g] || m.g); a.target = '_blank'; a.rel = 'noopener'; a.textContent = en ? 'Try it in the forest →' : '森で、この道具を使ってみる →'; dt.append(a); }
   function hint() { if (cur) return; const en = EN(); say.innerHTML = ''; const h = document.createElement('b'); h.textContent = en ? 'Six eyes, one dawn' : '六つの目で、同じ夜明けを'; say.append(h, document.createTextNode(en ? 'Aoi came from the future with six tools, to see what lies outside what people take in. Pick one below or touch it: she puts it on and the view changes.' : '碧は未来から、人の受けとりの外を見るための道具を六つ持ってきた。下のボタンか、浮かぶ道具に触れてみて。碧が身につけると、景色が変わる。')); say.classList.add('on'); stepOn(0); qd.textContent = ''; }
   function subRow() { sub.innerHTML = ''; if (!cur || cur.m.length < 2) return; const en = EN(); cur.m.forEach(m => { const b = document.createElement('button'); b.type = 'button'; b.textContent = en ? m.en : m.ja; b.dataset.id = m.id; b.setAttribute('aria-pressed', m === mode ? 'true' : 'false'); b.onclick = () => setMode(m); sub.appendChild(b); }); }
-  const lang = () => { const en = EN(); btns.forEach((b, i) => b.textContent = en ? T[i].en : T[i].ja); cv.setAttribute('aria-label', en ? 'Aoi in a forest clearing with tools floating around her. Touch one and she tries it.' : '森の空き地で、碧の周りに道具が浮かぶ 3D。触れると碧が手に持って試す。'); row.setAttribute('aria-label', en ? 'Choose a tool' : '道具を選ぶ'); sub.setAttribute('aria-label', en ? 'Switch inside the tool' : '道具の中で切りかえる'); subRow(); if (cur) { if (say.classList.contains('on')) caption(); } else hint(); };
+  const lang = () => { const en = EN(); btns.forEach((b, i) => b.textContent = en ? T[i].en : T[i].ja); if (btns[0]) btns[0].dataset.hint = en ? 'tap to try' : '押してみる'; cv.setAttribute('aria-label', en ? 'Aoi in a forest clearing with tools floating around her. Touch one and she tries it.' : '森の空き地で、碧の周りに道具が浮かぶ 3D。触れると碧が手に持って試す。'); row.setAttribute('aria-label', en ? 'Choose a tool' : '道具を選ぶ'); sub.setAttribute('aria-label', en ? 'Switch inside the tool' : '道具の中で切りかえる'); subRow(); if (cur) { if (say.classList.contains('on')) caption(); } else hint(); };
   new MutationObserver(lang).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] }); lang();
 
   /* ---- HUD の札（3D の点に結びつけて、画面に細い線で出す） ---- */
@@ -293,6 +296,7 @@ if (box) {
   }
   function umFrame() { if (!UM) umBuild(); const sh = (g, a) => { const u = UM[g]; u.visible = a > .01; u.userData.m.forEach(m => m.opacity = a * .75); };
     const ks = fx.sight || 0; sh('bee', ks); UM.bee.children.forEach(c => { if (c.userData.f) { c.position.copy(c.userData.f.position); c.position.y += .17 + (flowerGs.indexOf(c.userData.f) % 3) * .04; c.scale.setScalar(1 + .15 * Math.sin(wt * 2 + c.id)); } });
+    if (ks > 0) { const cr = cv.getBoundingClientRect(), sr = say.getBoundingClientRect(), lim = sr.height > 4 ? 1 - 2 * (sr.top - cr.top - 24) / cr.height : -2, v3 = new THREE.Vector3(); UM.bee.children.forEach(c => { if (c.userData.f) { v3.copy(c.position).project(cam); c.visible = v3.y > lim; } }); }
     sh('dog', fx.dog || 0); UM.dog.lookAt(cam.position); sh('pit', fx.pit || 0);
     const P = CR.pit && CR.pit.g; if (P) { UM.pit.position.copy(P.position).add(tmp.set(0, .03, 0)); UM.pit.rotation.y = Math.atan2(-.15 - P.position.x, -.35 - P.position.z); }
     for (const g in CR) { const o = CR[g]; if (!o.g) continue; const a = fx[g] || 0; o.g.visible = a > .01; o.g.scale.setScalar(Math.max(.001, a));
