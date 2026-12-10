@@ -1,6 +1,8 @@
 /* qgui-unify.css — 全道具の GUI の決まり（2026-11-26 本人「ボタンが多い・個別でなく全体で統一・洗練」）。決まりの本文＝README.md
    置き場：右下の一列＝［切りかえ］［主な操作］［≡］（≡ がいちばん右下の角）。左上＝道具名の札。下の中央＝字幕（列の上）。ほかはすべて ≡ か、選ぶ札（▾）の中。 */
 :root{--qu-gap:10px;--qu-h:48px}
+/* 12-10 qgui.css を読まない道具（x/61・63 ほか）でも端の余白を決まりどおりに（PC 24px／スマホ 16px） */
+html:not([data-qg-edge]){--qg-edge:24px}@media (max-width:767px){html:not([data-qg-edge]){--qg-edge:16px}}
 html body #qgBar{position:fixed!important;right:var(--qg-edge,24px);bottom:calc(env(safe-area-inset-bottom,0px) + var(--qg-edge,24px));left:auto;top:auto;z-index:60;display:flex;gap:var(--qu-gap);align-items:flex-end;flex-direction:row;pointer-events:none;margin:0;transform:none}
 html body #qgBar>*{pointer-events:auto}
 html body #qgBar .qg-u,html body #qgPop .qg-u{position:static!important;inset:auto!important;transform:none!important;margin:0!important;float:none!important;
