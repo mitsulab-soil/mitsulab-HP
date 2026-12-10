@@ -141,7 +141,7 @@ void lay_(float L, float sc, vec2 q, float w){ if (w < .004) return; vec2 u = q 
   lay_(3., 1.6, q, ub * smoothstep(.35, .6, urb + (n1 - .5) * .4));
   /* 水の近く＝泥、浜＝砂 */
   lay_(4., 2.6, q, smoothstep(.35, .8, wet + (n1 - .5) * .35) * (1. - smoothstep(uSea + 1.2, uSea + .7, vGW.y)));
-  float snd_ = smoothstep(uSea + 1.15, uSea + .55, vGW.y + (n2 - .5) * .25) * (1. - smoothstep(.2, .34, sl)); lay_(6., 2.2, q, snd_);   /* 12-08 浜は崖にのぼらない */
+  float snd_ = smoothstep(uSea + 1.15, uSea + .55, vGW.y + (n2 - .5) * .25) * (1. - smoothstep(.2, .34, sl)); { float bay_ = 1. - smoothstep(9., 17., length(vGW.xz - vec2(33., 28.)) * .8 + (n1 - .5) * 3.); snd_ = max(snd_, smoothstep(uSea + 3.4, uSea + 1.8, vGW.y + (n2 - .5) * .4) * bay_ * (1. - smoothstep(.2, .34, sl))); } lay_(6., 2.6, q, snd_);   /* 12-10 本人「浜をもっと砂地に」：湾の奥の浜は後ろの浜堤まで砂 */   /* 12-08 浜は崖にのぼらない */
   /* 12-01 r25 P2：水際が一直線に見えた＝波が寄せた跡の濡れた帯を、ゆらぐ縁で（暗く・少し艶） */
   { float wv = (n1 - .5) * .32 + sin(vGW.x * .7 + n2 * 5.) * .07 + sin(vGW.z * 1.3 + n1 * 3.) * .05;
     float wb = smoothstep(uSea + .55 + wv, uSea + .18 + wv, vGW.y) * (1. - smoothstep(.15, .3, sl)); gA_ *= 1. - .32 * wb;
@@ -168,7 +168,7 @@ void lay_(float L, float sc, vec2 q, float w){ if (w < .004) return; vec2 u = q 
       float dl_ = clamp(dot(gA_, vec3(.2126,.7152,.0722)) / .14, .55, 1.6); if (uFl < .5) veg *= dl_;
       gA_ = mix(gA_, veg, land * mix(.7, .82, uFl));
       gA_ *= 1. - .2 * smoothstep(.56, .74, fb_(q * .022 + uT * vec2(.011, .005)));   /* 12-09 本人：雲の影がゆっくり島を渡る（昼の光のまま） */
-      gA_ = mix(gA_, vec3(.15, .145, .13) * (.78 + .45 * n2), smoothstep(.2, .36, sl + (n1 - .5) * .12) * .55); } gA_ = mix(gA_, gA_ * vec3(1.05, .98, .84), snd_ * .8); }
+      gA_ = mix(gA_, vec3(.15, .145, .13) * (.78 + .45 * n2), smoothstep(.2, .36, sl + (n1 - .5) * .12) * .55); } gA_ = mix(gA_, vec3(.62, .55, .43) * (.82 + .36 * n2) * (.8 + .4 * fb_(q * 4.7)) * (.9 + .2 * vn_(q * 61.)) * (.94 + .12 * vn_(q * 23. + 7.)), snd_ * .95); gA_ = mix(gA_, vec3(.36, .32, .26) * (.85 + .3 * n1), snd_ * smoothstep(uSea + 1., uSea + .35, vGW.y + (n2 - .5) * .3) * .85); gA_ = mix(gA_, gA_ * vec3(1.05, .98, .84), snd_ * .8); }
   { float sw_ = smoothstep(uSea + 1.8 + (n1 - .5) * .6, uSea - .2, vGW.y); gA_ = mix(gA_, gA_ * vec3(.5, .55, .56), sw_ * .9); gA_ = mix(gA_, vec3(.05, .11, .11), smoothstep(uSea + .1, uSea - 1.5, vGW.y) * .9); }   /* 12-08 水ぎわ：乾いた砂→濡れた砂→浅瀬の色へなじませ、縁の線を消す */   /* 12-08 浜の砂は乾くと明るい（反射率 約 .3〜.4）・やや黄みの灰 */
   /* 2026-11-30 町の通り＝舗装（実物の写真と見比べ：古いアスファルトの反射率 約 .10〜.12・縁石のコンクリート 約 .3・
      側溝の蓋は濡れて暗い・白線は擦れて .45 ほど・マンホールの鉄蓋 約 .07）。二本の通り（z=6・x=-5）の幅 約 5.4 m（r24 で広げた） */

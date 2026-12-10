@@ -84,6 +84,8 @@ export function townPlan(Q, RND) {
     if (rd(x, z) < r + 1.1) return false; if (lakeU(x, z) < 1.9) return false;
     if (stD(x, z) < (st || r * .75 + 1.3)) return false;
     const h = H(x, z); if (h < SEA + .75 || h > 12) return false;
+    if (Math.hypot(x - 33, z - 28) * .8 < 16 + r) return false;   /* 12-10 湾の奥の浜（砂地）には家を建てない */
+    { const D = 11 + r; for (let q = 0; q < 12; q++) { const c = Math.cos(q * .5236), sn = Math.sin(q * .5236); if (H(x + c * D, z + sn * D) < SEA || H(x + c * D * .55, z + sn * D * .55) < SEA) return false; } }   /* 12-10 本人「海際から家が近すぎる」：水際から 11 m＋家の半径は空け、護岸の上に道と緑地を挟む */
     const sl = Math.hypot(H(x + r, z) - H(x - r, z), H(x, z + r) - H(x, z - r)) / (2 * r); return sl <= .28; };
   const kindOf = (main) => { const k = RND(); return main ? (k < .55 ? "machiya" : k < .7 ? "kura" : k < .82 ? "itakabe" : k < .9 ? "tsuchi" : "house") : (k < .14 ? "kaya" : k < .3 ? "itakabe" : k < .4 ? "tsuchi" : k < .5 ? "kura" : k < .85 ? "machiya" : "house"); };
   /* 通りの両側：間口を通りへ。ところどころ空き地・庭・小さな畑を残す */

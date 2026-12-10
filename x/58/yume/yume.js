@@ -7,16 +7,16 @@
    ・軽さ＝最初のこまのあと、40 ms ずつ区切って組む。遠くから見るとき（地図）は草を描かない。
    木の高さは実物の若い雑木（7〜13 m）。島は描き起こした模式。 */
 import * as THREE from "three";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { rockGeo } from "/x/02/nature.js?v=20261105s";
 import * as TOWN from "./town.js?v=23";
-import * as GROUND from "./ground.js?v=35";
+import * as GROUND from "./ground.js?v=41";
 
 const TAU = Math.PI * 2, V3 = THREE.Vector3, lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const R0 = rng(20261130); let RN = 0; const R = () => (RN++, R0()), rr = (a, b) => a + (b - a) * R(), Radv = n => { for (let i = 0; i < n; i++) R0(); RN += n; };
 /* 12-10 島を保存しておいて読むだけに：木の置き場所・幹の形・葉の札（乱数の結果）を _dev/bake.py で yume/bake_pc.bin・bake_sp.bin に書き出し、開いたら読む。島が変わると印（sig）が合わず、その場で組む */
-const BAKE_V = 2;
+const BAKE_V = 6;
 function bakeFetch(MOB) { if (/[?&](bake|nobake)=1/.test(location.search)) return null; return fetch(new URL("bake_" + (MOB ? "sp" : "pc") + ".gz?v=" + BAKE_V, import.meta.url)).then(r => r.ok && window.DecompressionStream ? new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer() : null).then(b => { if (!b) return null; const n = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))); return { h, b: b.slice(4 + n) }; }).catch(() => null); }
 function bakeSig(Q, HN, TP, RN) { let s = 0; for (let x = -220; x <= 20; x += 24) for (let z = -170; z <= 150; z += 32) s += HN(x, z) * (1 + (x * 7 + z) % 5); const cr = window.__CRAG ? window.__CRAG(-90, 20) + window.__CRAG(-130, -40) : 0;
   return [BAKE_V, RN, TP.trees.length, TP.lots.length, (window.__ROADS || []).length, (window.__OPEN || []).length, s.toFixed(3), cr.toFixed(3), Q.MOB ? 1 : 0].join("|"); }
@@ -305,6 +305,24 @@ export async function buildYume(Q) {
     const items = (Q.rocks || []).filter(([x, , z], i) => i % 3 === 0 && !inLot(x, z, 2));   /* 12-06 本人：石を大きく減らし、沢筋と崖の下だけに */
     for (let i = 0, c = 0; i < 1500 && c < (MOB ? 8 : 14); i++) { const x = -48 + rr(-22, 22), z = -3 + rr(-19, 19); if (!ok(x, z, "bush")) continue; c++; items.push([x, HN(x, z) - .08, z, rr(.18, .6), R() * 3, R() * 3]); }
     if (Q.Z2 && Q.Z2.P && Q.Z2.P.lh) { const [lx, lz] = Q.Z2.P.lh; let c = 0; for (let i = 0; i < 4000 && c < (MOB ? 26 : 48); i++) { const a = R() * TAU, d = 4 + R() * 22, x = lx + Math.cos(a) * d, z = lz + Math.sin(a) * d, h = HN(x, z); if (h < SEA - .7 || h > SEA + 1.4 || inLot(x, z, 1.5)) continue; c++; const big = R() < .35; items.push([x, h - .05, z, big ? rr(.8, 1.7) : rr(.3, .8), R() * 3, R() * 3]); } }   /* 12-10 本人「岩の多い磯」：灯台の岬の水際に、半ば水につかった岩の群れ */
+    /* 12-10 本人「家の近くの波打ち際には石で護岸を」：町に近い水際（浜と港の桟橋を除く）に石張りの護岸。
+       根固めの大きな石（満潮の下）→ 法面の張り石（目地を詰めて並べ、勾配に沿う）→ 天端の平たい石。石は大きさと向きをゆらがせ、直線にしない（hash で決め、乱数の列は変えない）。
+       色は花崗岩の灰、下ほど濡れて暗く、水ぎわに苔の緑 */
+    if (Q.Z2 && Q.Z2.P) { const hs = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+      const BE = Q.Z2.P.beach || [36, 25], PO = Q.Z2.P.port || [1e3, 1e3], SW = []; window.__SEAWALL = SW;
+      const da = .0075; for (let a = 0, k = 0; a < TAU; a += da, k++) { const ca = Math.cos(a), sa = Math.sin(a); let r0 = 0; for (let r = 30; r < 72; r += .15) if (HN(ca * r, sa * r) < SEA) { r0 = r; break; } if (!r0) continue;
+        const sx = ca * r0, sz = sa * r0; if (Math.hypot(sx - BE[0], sz - BE[1]) < 29 || Math.hypot(sx - PO[0], sz - PO[1]) < 6) continue;
+        if (!TP.lots.some(l => Math.hypot(l.x - sx, l.z - sz) < 24)) continue;
+        for (let row = 0; row < 9; row++) { if ((k + row) % 2 && row > 1 && row < 8) continue; const j = hs(k, row), d = -1.2 + row * .42 + (j - .5) * .12, x = ca * (r0 - d) + (hs(row, k) - .5) * .12, z = sa * (r0 - d) + (hs(k + 7, row) - .5) * .12, y = HN(x, z);
+          const fe = Math.min(1, (Math.hypot(sx - BE[0], sz - BE[1]) - 29) / 6), top = y > SEA + 1.1 || row === 8, toe = row < 2; if (row > 2 + fe * 6) break; const s = (.55 + .45 * fe) * (toe ? .42 + j * .22 : top ? .34 + j * .08 : .3 + j * .1);
+          SW.push([x, y, z, s, a + (top ? 0 : (j - .5) * .6), (hs(k, row + 3) - .5) * .3, top ? 2 : toe ? 0 : 1, Math.max(0, Math.min(1, (y - SEA + .6) / 1.8))]); if (top) break; } }
+      if (SW.length) { const swM = new THREE.MeshStandardMaterial({ color: 0xa7a59e, vertexColors: true, map: tex(T02 + "rock_surface.webp", true, 1), normalMap: tex(T02 + "rock_surface_n.webp", false, 1), roughnessMap: tex(T02 + "rock_surface_orm.webp", false, 1), roughness: 1 });
+        const g = (() => { const b = new THREE.BoxGeometry(1, 1, 1, 3, 2, 3), P = b.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), n = Math.sin(x * 9.1 + y * 5.3 + z * 7.7) * .05; const m = Math.max(Math.abs(x), Math.abs(y), Math.abs(z)); P.setXYZ(i, x * (1 + n) * (m > .49 && Math.abs(y) > .49 ? .9 : 1), y * (1 + n * .6), z * (1 - n)); } b.deleteAttribute('normal'); const g2 = mergeVertices(b); g2.computeVertexNormals(); const C = new Float32Array(g2.attributes.position.count * 3).fill(1); g2.setAttribute('color', new THREE.BufferAttribute(C, 3)); return g2; })(), p = g.attributes.position, uv = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { uv[i * 2] = (p.getX(i) + p.getZ(i) * .6) * .7; uv[i * 2 + 1] = p.getY(i) * .9 + p.getZ(i) * .4; } g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+        const im = new THREE.InstancedMesh(g, swM, SW.length), cc = new THREE.Color();
+        SW.forEach(([x, y, z, s, ry, rz, kd, wt], i) => { eul.set(0, ry, rz * .2); quat.setFromEuler(eul); const fy = kd === 2 ? .42 : kd === 0 ? .7 : .5; m4.compose(new V3(x, y - s * fy * .2, z), quat, new V3(s * (kd === 2 ? .8 : 1.6), s * fy * 1.1, s * (kd === 2 ? 1.9 : 1.15))); im.setMatrixAt(i, m4);
+          const v = .72 + .4 * wt + (hs(i, 9) - .5) * .14; cc.setRGB(v * (wt < .35 ? .86 : 1), v * (wt < .35 ? .95 : .99), v * (wt < .35 ? .82 : .96)); im.setColorAt(i, cc);
+          if (kd === 2) CO.push({ x: +x.toFixed(2), z: +z.toFixed(2), r: .35 }); });
+        im.castShadow = im.receiveShadow = true; im.computeBoundingSphere(); forest.add(im); } }
   const per = [[], [], []]; items.forEach((it, i) => per[i % 3].push(it));
     per.forEach((L2, k) => { if (!L2.length) return; const im = new THREE.InstancedMesh(geos[k], rockM, L2.length);
       L2.forEach(([x, y, z, s, a, b], i) => { if (s > .35 && y > SEA - .3) CO.push({ x: +x.toFixed(2), z: +z.toFixed(2), r: +(s * 1.05).toFixed(2) }); eul.set(0, a, b * .15); quat.setFromEuler(eul); m4.compose(new V3(x, Math.min(y, HN(x, z)) - s * .45, z), quat, new V3(s * 1.1, s, s * .95)); im.setMatrixAt(i, m4); /* 12-01 r26 P2：浜の岩が浮いて見えた＝地面の高さに合わせ、大きさの 3 割ほど埋める */ });
