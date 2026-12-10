@@ -292,10 +292,10 @@ ${FLOAT?' WV(.62,.78,.16,.32,.55)WV(-.83,.55,.23,.41,.42)WV(.15,-.99,.37,.5,.3)W
  vec3 col=mix(body,sky,clamp(fr*1.15,0.,.92));
  float sp=max(dot(Rf,sd),0.);col+=(1.-wet)*${FLOAT?'(1.-smoothstep(60.,120.,length(p-vec2(2.,-2.))))*':''}vec3(1.,.95,.84)*(pow(sp,${MOB?'90.':'220.'})*${MOB?'.9':'1.6'}+pow(sp,12.)*.06);
  float fo=ins*smoothstep(.16,.0,dep)*(.5+.5*sin(dep*60.-t*1.3+sin(p.x*.2)*2.));float brk=smoothstep(.35,.7,sin(p.x*.9+t*.4)*.5+sin(p.y*1.1-t*.3)*.5+.5);fo+=ins*(smoothstep(.13,.03,dep)-smoothstep(.03,.0,dep)*.5)*(.6+.4*sin(t*.55+p.x*.15))*(.45+.55*brk)*1.6;
- fo*=.78+.22*smoothstep(-1.1,1.1,rq*.5+rp*.4);col=mix(col,vec3(.93,.96,.94),min(1.,fo)*${FLOAT?'.22':'.62'});
+ fo*=.78+.22*smoothstep(-1.1,1.1,rq*.5+rp*.4);float swL=0.;{float swp=.05+.04*sin(t*.45+p.x*.05+p.y*.04)+.012*sin(t*1.1+p.y*.3);swL=smoothstep(.02,.0,abs(dep-swp))*ins;float lace=.7+.3*sin(p.x*.9+p.y*.7+sin(p.y*.5)*2.)*sin(p.y*1.1-p.x*.6+t*.2);swL*=.6+.4*smoothstep(-.3,.6,sin(p.x*.13+p.y*.11+t*.3));swL*=lace;float film=smoothstep(swp,swp*.3,dep)*ins;col=mix(col,vec3(.62,.58,.48),film*.35);col=mix(col,vec3(.95,.97,.96),clamp(swL*1.5,0.,1.)*${FLOAT?'.5':'.85'});}/* 12-10 本人「波打ち際」：寄せては返す白い泡の線と、引いたあとの薄い水の膜（砂の色が透ける） */col=mix(col,vec3(.93,.96,.94),min(1.,fo)*${FLOAT?'.22':'.62'});
  fo+=rok*smoothstep(.35,.0,dep)*(.5+.5*sin(t*1.7+p.x*.8+p.y*.6))*smoothstep(.1,.9,sin(t*.9+p.x*.3-p.y*.2)*.5+.5)*2.4;col=mix(col,vec3(.95,.97,.96),clamp(fo,0.,1.)*${FLOAT?'.08':'.35'});
 ${FLOAT?' {float sl=length(g);float sw=dot(n,normalize(vec3(.3,1.,.2)));col*=.86+.28*smoothstep(.9,1.,sw);float fI=1.-smoothstep(45.,105.,length(p-vec2(2.,-2.)));float wc=fI*smoothstep(.6,1.1,sl)*smoothstep(.2,.7,dep)*(.55+.45*sin(dot(p,vec2(.9,1.3))*3.1+t*1.7)*sin(dot(p,vec2(-1.2,.7))*2.3-t*1.3));col=mix(col,vec3(.86,.91,.92),clamp(wc,0.,1.)*.34);col+=vec3(1.,.96,.88)*(pow(sp,300.)*1.1*fI+pow(sp,60.)*.1);/* 12-09 遠くの沖で白い筋が並ばないように、白波と強い照り返しは島の近くだけ */}/* 12-09：白波は波の斜面から・照り返しは面の向きから（同じ模様のはんこをやめた） */':''}
- float a=mix(${FLOAT?'.62':'.28'},.96,smoothstep(0.,.6,dep));a=max(a,fr*.9);float ff=smoothstep(fogNear,fogFar,fd);
+ float a=mix(${FLOAT?'.62':'.28'},.96,smoothstep(0.,.6,dep));a=max(a,fr*.9);a=max(a,swL*.9);float ff=smoothstep(fogNear,fogFar,fd);
  ${FLOAT?'{float rd=length(wp.xz-vec2(2.,-2.));float gy=dot(col,vec3(.2126,.7152,.0722));col=mix(col,vec3(gy)*(.9+.05*sin(t*.021)),smoothstep(52.+7.*sin(t*.017),95.,rd));/* 12-09 本人：霞と遠くの海が時間とともにゆっくり変わる */gl_FragColor=vec4(col,a*(1.-smoothstep(70.,190.,rd)));return;}/* 12-08 本人：島の近くは青→離れると色を抜いた灰→その先で長くフェード */':''}
  col=mix(col,fogCol,ff);gl_FragColor=vec4(col,mix(a,1.,ff));}`}));
 water.rotation.x=-Math.PI/2;water.position.y=SEA;water.renderOrder=2;S.add(water);
@@ -712,15 +712,22 @@ async function pbrWarm(run){const pre=new Map();S.traverse(o=>{if(!o.material||A
  await run();const pairs=[];S.traverse(o=>{const p=pre.get(o);if(!p)return;const [m0,v0]=p,m=o.material;if(m!==m0){pairs.push([o,m]);o.material=m0}else{const k=keep.get(m);if(k&&m.version!==k[1]){pairs.push([o,m]);o.material=k[0]}}});const tx=new Set();pairs.forEach(([o,m])=>{for(const k in m)if(m[k]&&m[k].isTexture)tx.add(m[k])});pairs.forEach(([o,m])=>{m.userData.warmTex=[...tx]});await warmSwap(pairs)}
 /* ---- 12-06 本人「A 観測の塔」：島のまん中に、石の基壇・木の格子の細い塔・上に見晴らしの台（胡蝶島の目印。実在の塔の意匠は写さない） */
 {const TX=Z2?Z2.P.tower[0]:-76,TZ=Z2?Z2.P.tower[1]:-16,G=new THREE.Group();G.name="tower";const y0=Math.min(H(TX-3,TZ-3),H(TX+3,TZ+3),H(TX,TZ),H(TX-3,TZ+3),H(TX+3,TZ-3))-.4;G.position.set(TX,y0,TZ);S.add(G);
- const TW=new THREE.MeshStandardMaterial({color:0xb48d62,roughness:.8}),TB=new THREE.MeshStandardMaterial({color:0x8a6a48,roughness:.85}),TS=new THREE.MeshStandardMaterial({color:0x8a857a,roughness:.92});const st=cyl(4.4,5.0,2.0,TS,0,0,0,9,G);st.rotation.y=.2;const st2=cyl(3.5,3.9,1.3,MAT.stoneD,0,2.0,0,9,G);st2.rotation.y=.55;
- const B=(a,b,t,m)=>{const d=new THREE.Vector3().subVectors(b,a),L=d.length(),o=new THREE.Mesh(new THREE.BoxGeometry(t,L,t),m);o.position.copy(a).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());o.castShadow=o.receiveShadow=true;G.add(o);return o};
- const HT=24,r0=3.4,r1=2.4,yb=3.3,NL=6,cor=k=>[[1,1],[-1,1],[-1,-1],[1,-1]][k%4],P=(k,y)=>{const r=r0+(r1-r0)*((y-yb)/HT),c=cor(k);return new THREE.Vector3(c[0]*r*.72,y,c[1]*r*.72)};
- for(let k=0;k<4;k++)B(P(k,yb),P(k,yb+HT),.85,TW);
- for(let i=0;i<=NL;i++){const y=yb+HT*i/NL;for(let k=0;k<4;k++){B(P(k,y),P(k+1,y),.45,TW);if(i<NL){const y2=yb+HT*(i+1)/NL;B(P(k,y),P(k+1,y2),.3,TB);B(P(k+1,y),P(k,y2),.3,TB)}}}
- [2,4].forEach(i=>{const y=yb+HT*i/6,r=(r0+(r1-r0)*i/6)*.72;box(r*2+1.2,.22,r*2+1.2,TW,0,y,0,0,G)});const yt=yb+HT;cyl(4.0,3.6,.45,TW,0,yt,0,10,G);for(let k=0;k<14;k++){const a=k/14*Math.PI*2;box(.16,1.0,.16,TW,Math.cos(a)*3.8,yt+.35,Math.sin(a)*3.8,0,G)}
- const rail=new THREE.Mesh(new THREE.TorusGeometry(3.8,.09,4,28),TW);rail.rotation.x=Math.PI/2;rail.position.y=yt+1.35;G.add(rail);
- for(let k=0;k<4;k++){const c=cor(k);box(.26,2.2,.26,TW,c[0]*2.2,yt+.35,c[1]*2.2,0,G)}
- const rf=new THREE.Mesh(new THREE.ConeGeometry(4.0,2.0,4),MAT.tile);rf.rotation.y=Math.PI/4;rf.position.y=yt+3.4;rf.castShadow=true;G.add(rf);cyl(.06,.1,1.0,MAT.brass,0,yt+4.2,0,6,G);
+ /* 12-10 本人「塔を石造りの歴史ある灯台のように」：切石を積んだ円塔（段ごとに数 cm ずれる）・腰の太い裾・見張りの回廊・灯室（鉄の桟とガラス）・緑青の銅の屋根 */
+ const TL_=new THREE.TextureLoader(),stx=TL_.load("tex/pbr_cobble_512.webp"),stn=TL_.load("tex/pbr_rock_n_512.webp");stx.colorSpace=THREE.SRGBColorSpace;[stx,stn].forEach(t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,1)});
+ const TS=new THREE.MeshStandardMaterial({color:0xcfc6b4,map:stx,normalMap:stn,roughness:.95}),TSd=new THREE.MeshStandardMaterial({color:0x9d9585,map:stx,normalMap:stn,roughness:.95}),IRN=new THREE.MeshStandardMaterial({color:0x2c2d2e,roughness:.6,metalness:.6}),CU=new THREE.MeshStandardMaterial({color:0x5f8577,roughness:.55,metalness:.35}),GL=new THREE.MeshStandardMaterial({color:0xcfe3e6,roughness:.08,metalness:.1,transparent:true,opacity:.35});
+ const st=cyl(4.4,5.0,2.0,TSd,0,0,0,11,G);st.rotation.y=.2;const st2=cyl(3.6,4.0,1.3,TSd,0,2.0,0,11,G);st2.rotation.y=.55;
+ const HT=21,yb=3.3,NC=12,rr_=y=>3.15-(y-yb)/HT*1.0,jit=k=>Math.sin(k*12.9898)*43758.5%1;
+ for(let k=0;k<NC;k++){const y=yb+HT*k/NC,h=HT/NC,c=cyl(rr_(y+h),rr_(y),h+.02,k%4===3?TSd:TS,jit(k)*.04,y,jit(k+7)*.04,18,G);c.rotation.set(jit(k+3)*.006,k*.7,jit(k+5)*.006)}
+ cyl(rr_(yb)+.08,rr_(yb)+.12,.25,TSd,0,yb,0,18,G);[.33,.66].forEach(f=>{const y=yb+HT*f;cyl(rr_(y)+.07,rr_(y)+.07,.18,TSd,0,y,0,18,G)});
+ for(let k=0;k<5;k++){const y=yb+2.6+k*3.7,a=k*1.9,r=rr_(y)+.02;const w=box(.55,1.0,.25,IRN,Math.cos(a)*r,y,Math.sin(a)*r,0,G);if(w)w.rotation.y=-a+Math.PI/2}
+ {const dr=box(1.1,2.0,.3,M(0x4a3626,{roughness:.8}),0,yb,rr_(yb)+.02,0,G);}
+ const yt=yb+HT;for(let k=0;k<16;k++){const a=k/16*Math.PI*2;const cb=box(.35,.6,.5,TSd,Math.cos(a)*(rr_(yt)+.2),yt-.6,Math.sin(a)*(rr_(yt)+.2),0,G);if(cb)cb.rotation.y=-a}
+ cyl(2.95,2.75,.4,TS,0,yt,0,20,G);
+ const rail=new THREE.Mesh(new THREE.TorusGeometry(2.8,.04,4,32),IRN);rail.rotation.x=Math.PI/2;rail.position.y=yt+1.35;G.add(rail);for(let k=0;k<20;k++){const a=k/20*Math.PI*2;box(.05,.95,.05,IRN,Math.cos(a)*2.8,yt+.4,Math.sin(a)*2.8,0,G)}
+ cyl(1.75,1.85,.7,TS,0,yt+.4,0,16,G);cyl(1.45,1.45,2.1,GL,0,yt+1.1,0,16,G);for(let k=0;k<8;k++){const a=k/8*Math.PI*2;box(.07,2.1,.07,IRN,Math.cos(a)*1.47,yt+1.1,Math.sin(a)*1.47,0,G)}
+ {const ls=new THREE.Mesh(new THREE.SphereGeometry(.42,12,8),MAT.glow);ls.position.y=yt+2.05;G.add(ls)}
+ cyl(1.65,1.65,.15,IRN,0,yt+3.2,0,16,G);{const dm=new THREE.Mesh(new THREE.SphereGeometry(1.62,18,8,0,Math.PI*2,0,Math.PI/2),CU);dm.scale.y=.75;dm.position.y=yt+3.35;dm.castShadow=true;G.add(dm)}
+ cyl(.18,.25,.5,CU,0,yt+4.5,0,8,G);{const bl=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),CU);bl.position.y=yt+5.15;G.add(bl)}cyl(.03,.05,.8,IRN,0,yt+5.3,0,5,G);
  window.__tower={x:TX,z:TZ,top:y0+yt+5}}
 R.compileAsync(S,cam).catch(()=>{}).then(()=>loop());{const e2=$("isle2");e2.innerHTML=ISLE2.n+"<small>"+ISLE2.en+"</small>"}afterVis(()=>import("./tex/pbr_look.js?v=2").then(m=>pbrWarm(()=>m.apply(window.__qw))).then(()=>import("./tex/pbr_real.js?v=6")).then(m=>pbrWarm(()=>m.apply(window.__qw,{far,boats,RM2}))).catch(e=>console.error(e)),MOB?200:120);window.__qw={WU,S,cam,R,SP,PL,HN,sepX,DX,SEA,TERR,MOB,RM,MAT,PEDS,riverD,go:s=>go(s),save,got:()=>got,setCam,labels,aoi:()=>AM&&{x:AM.pos.x*AS,z:AM.pos.z*AS},look:(x,z,d,e,a)=>{want=null;tgt.set(x,H(x,z),z);dist=d;if(e!=null)el=e;if(a!=null){az=a;resize.u=1}}};
 /* 胡蝶島の森（Qualia/sight と同じ作り）：最初のこまのあとで組む */

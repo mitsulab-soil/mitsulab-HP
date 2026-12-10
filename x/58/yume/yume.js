@@ -267,7 +267,8 @@ export async function buildYume(Q) {
     for (const g of geos) { const p = g.attributes.position, uv = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { uv[i * 2] = (p.getX(i) + p.getZ(i) * .6) * .7; uv[i * 2 + 1] = p.getY(i) * .9 + p.getZ(i) * .4; } g.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); }
     const items = (Q.rocks || []).filter(([x, , z], i) => i % 3 === 0 && !inLot(x, z, 2));   /* 12-06 本人：石を大きく減らし、沢筋と崖の下だけに */
     for (let i = 0, c = 0; i < 1500 && c < (MOB ? 8 : 14); i++) { const x = -48 + rr(-22, 22), z = -3 + rr(-19, 19); if (!ok(x, z, "bush")) continue; c++; items.push([x, HN(x, z) - .08, z, rr(.18, .6), R() * 3, R() * 3]); }
-    const per = [[], [], []]; items.forEach((it, i) => per[i % 3].push(it));
+    if (Q.Z2 && Q.Z2.P && Q.Z2.P.lh) { const [lx, lz] = Q.Z2.P.lh; let c = 0; for (let i = 0; i < 4000 && c < (MOB ? 26 : 48); i++) { const a = R() * TAU, d = 4 + R() * 22, x = lx + Math.cos(a) * d, z = lz + Math.sin(a) * d, h = HN(x, z); if (h < SEA - .7 || h > SEA + 1.4 || inLot(x, z, 1.5)) continue; c++; const big = R() < .35; items.push([x, h - .05, z, big ? rr(.8, 1.7) : rr(.3, .8), R() * 3, R() * 3]); } }   /* 12-10 本人「岩の多い磯」：灯台の岬の水際に、半ば水につかった岩の群れ */
+  const per = [[], [], []]; items.forEach((it, i) => per[i % 3].push(it));
     per.forEach((L2, k) => { if (!L2.length) return; const im = new THREE.InstancedMesh(geos[k], rockM, L2.length);
       L2.forEach(([x, y, z, s, a, b], i) => { if (s > .35 && y > SEA - .3) CO.push({ x: +x.toFixed(2), z: +z.toFixed(2), r: +(s * 1.05).toFixed(2) }); eul.set(0, a, b * .15); quat.setFromEuler(eul); m4.compose(new V3(x, Math.min(y, HN(x, z)) - s * .45, z), quat, new V3(s * 1.1, s, s * .95)); im.setMatrixAt(i, m4); /* 12-01 r26 P2：浜の岩が浮いて見えた＝地面の高さに合わせ、大きさの 3 割ほど埋める */ });
       im.castShadow = im.receiveShadow = true; im.computeBoundingSphere(); forest.add(im); });

@@ -45,7 +45,7 @@ export function plan(Q) {
   const add = o => { if (o.isle === 0 && o.kind !== "apart") {
       const gx = HN(o.x + 2, o.z) - HN(o.x - 2, o.z), gz = HN(o.x, o.z + 2) - HN(o.x, o.z - 2), sl = Math.hypot(gx, gz), down = Math.atan2(-gx, -gz), u = RND();
       const base = sl > .35 ? down : u < .45 ? Math.PI / 2 : o.ry;   /* 南（+x）か、通りへ向く */
-      o.ry = base + (RND() - .5) * .6; const k = RND(); o.kind = k < .28 ? "kaya" : k < .5 ? "itakabe" : k < .62 ? "tsuchi" : o.kind;
+      o.ry = base + (RND() - .5) * .6; const k = RND(); o.kind = k < .28 ? "kaya" : k < .52 ? "itakabe" : k < .74 ? "tsuchi" : o.kind;   /* 12-10 土壁の家を増やす */
       const r = Math.max(o.w, o.d) / 2 + .2; o.hx = o.hz = r; lots.push(o); return; }
     [o.hx, o.hz] = BX(o.ry, o.w, o.d); lots.push(o); };
   /* ---- 胡蝶島 町：東西の通り（z≈6）と南北の通り（x≈-5）にそって、間口を通りへ向けた町家 */
@@ -203,12 +203,12 @@ totalEmissiveRadiance+=diffuseColor.rgb*${kind === "cedar" ? ".4" : ".08"};`);  
   const ground = (l) => { const ys = [HN(l.x - l.w / 2, l.z - l.d / 2), HN(l.x + l.w / 2, l.z - l.d / 2), HN(l.x - l.w / 2, l.z + l.d / 2), HN(l.x + l.w / 2, l.z + l.d / 2), HN(l.x, l.z)], mn = Math.min(...ys); return (Q.Z2 ? mn + (ys.reduce((a, b) => a + b) / 5 - mn) * .6 : mn) - .05; };   /* 12-07 3 巡目 z2：斜面の家は低い角に合わせず少し埋める（基礎の石が通りから高く見えていた） */
   const footprint = (x, z, ry, w, d) => { const long = Math.max(w, d), short = Math.min(w, d), r = short / 2 + .15, n = Math.max(1, Math.ceil(long / short)), ax = w >= d ? [Math.cos(ry), -Math.sin(ry)] : [Math.sin(ry), Math.cos(ry)];
     for (let i = 0; i < n; i++) { const t = n === 1 ? 0 : (i / (n - 1) - .5) * (long - short); cols.push({ x: +(x + ax[0] * t).toFixed(2), z: +(z + ax[1] * t).toFixed(2), r: +r.toFixed(2) }); } };
-  const WALL = { machiya: [0xe8e1d0, 0xded4bf, 0xd8ccb3, 0xe9e4d8], house: [0xeeece6, 0xd9d4ca, 0xc9c2b4, 0xe2d6c0, 0xb9b3a8], apart: [0xe7e4dc, 0xd2d0ca, 0xcfc6b6] };
+  const WALL = { machiya: [0xe2d8c2, 0xc9b28c, 0xd6c6a6, 0xb79e78], house: [0xd8cbb0, 0xc2aa84, 0xcdbb98, 0xb59c78, 0xa98f6c], apart: [0xd4c6aa, 0xc4ae8a, 0xcdbd9e] };   /* 12-10 本人「石・古木・土の伝統的な風合いに」：白い壁を減らし土壁の色に */
   const TILE = [0x8c9096, 0x6f747a, 0x9a9590, 0x5f6266, 0x7a6252, 0x58524c, 0x8a7a68];
   let nh = 0; const DET = [];
   for (const l of P.lots) {
     const { x, z } = l, ry = l.ry + (RND() - .5) * .07, w = l.w * (Q.Z2 ? .94 + RND() * .12 : .9 + RND() * .24), d = l.d * (Q.Z2 ? .94 + RND() * .12 : .92 + RND() * .2), y = ground(l);   /* 12-07 HP 85 点の指摘：箱を並べたように見えた＝間口・奥行・向きを家ごとに少しずつ不ぞろいに */ CY0 = y; CTOP = -1e3; const wc = (WALL[l.kind] || WALL.machiya)[Math.floor(RND() * 5) % (WALL[l.kind] || WALL.machiya).length], tc = TILE[Math.floor(RND() * TILE.length)], PV = (RND() - .5) * .14, HV = (RND() - .5) * .8; HLX = (RND() - .5) * .008; HLZ = (RND() - .5) * .008;
-    put("stone", boxM(w + .2, 1.3, d + .2, 2), 0x9c978e, x, y - 1, z, ry, 0, .65 - .0, 0);   // 基礎（地面の下まで）
+    put("stone", boxM(w + .2, 1.3, d + .2, 2), 0x8f8676, x, y - 1, z, ry, 0, .65 - .0, 0);   // 基礎（地面の下まで）
     if (l.kind === "kaya") {   /* 12-06 本人「古民家のように」：茅葺きの寄棟・土壁・平屋（色と傷みに差） */
       const H = 2.7 + RND() * .3, wall = [0xb59c78, 0xa98f6c, 0xc2ab88][Math.floor(RND() * 3)]; CTOP = y + .3 + H + 3.6;
       put("plaster", boxM(w, H, d, 2.4), wall, x, y + .3, z, ry, 0, H / 2, 0);
