@@ -170,4 +170,59 @@ export function start(opt){
   document.addEventListener('click',()=>setTimeout(()=>{marks();kick()},80));
   new MutationObserver(kick).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{size(1);kick()});
+  // ── 蝶（2026-12-10 本人）：背景の参道を 1〜2 匹がゆっくり飛ぶ。実際の蝶の飛び方をまねる＝羽ばたきの連なりと滑空を不規則に切りかえ、
+  //    羽ばたくたびに少し浮き、滑空では沈む。向きはゆっくり乱れ（ノイズ）、弱い風に流され、地面の近く（下草）では遅くなって時々とまる。
+  //    種：アゲハ（ナミアゲハ・黄に黒の筋）とモンシロチョウ（白に黒の点）。本文の上では薄く。画面外・裏のタブ・reduced-motion では動かさない。
+  if(!rm&&!window.__qbfOff){
+    const bc=document.createElement('canvas');bc.id='qbf';bc.setAttribute('aria-hidden','true');bc.style.cssText='position:absolute;left:0;top:0;pointer-events:none';
+    (stick||document.body).appendChild(bc);const bx=bc.getContext('2d');
+    let BW=0,BH=0,BD=1;function bsz(){BW=W;BH=H;BD=Math.min(devicePixelRatio||1,1.5);bc.width=Math.round(BW*BD);bc.height=Math.round(BH*BD);bc.style.width=BW+'px';bc.style.height=BH+'px'}
+    const rnd=Math.random,nz=(t,s)=>Math.sin(t*1.3+s)*0.6+Math.sin(t*2.9+s*1.7)*0.3+Math.sin(t*5.3+s*2.3)*0.1;   // なめらかなゆらぎ
+    const mk=(sp,s,sd)=>({sp,sd,x:BW*(0.5+sd*(0.25+0.15*rnd())),y:BH*(0.45+0.25*rnd()),h:rnd()*6.28,v:0,vy:0,ph:rnd()*6.28,st:'flap',tl:0.6+rnd(),seed:s,op:0,a:0});
+    let B=[];function reset(){bsz();B=sp()?[mk('ageha',1,1)]:[mk('ageha',1,-1),mk('shiro',7,1)]}
+    // 一匹を描く（上から斜めに見た羽。羽の開き＝cos(ph)）
+    function wing(s,o,sc,up){const g=s.sp==='ageha';
+      bx.save();bx.scale(o*sc,sc);
+      // 前翅
+      bx.beginPath();bx.moveTo(0,0);bx.bezierCurveTo(4,-9,13,-13,17,-10);bx.bezierCurveTo(16,-5,12,-1,2,1);bx.closePath();
+      bx.fillStyle=g?'rgba(236,214,120,'+up+')':'rgba(244,244,236,'+up+')';bx.fill();
+      if(g){bx.strokeStyle='rgba(20,18,16,'+up+')';bx.lineWidth=1.6;bx.beginPath();bx.moveTo(3,-4);bx.lineTo(9,-11);bx.moveTo(6,-2);bx.lineTo(13,-10);bx.moveTo(1,-1);bx.bezierCurveTo(6,-9,13,-13,17,-10);bx.stroke()}
+      else{bx.fillStyle='rgba(30,30,30,'+up*0.8+')';bx.beginPath();bx.arc(12,-6,1.3,0,7);bx.fill();bx.beginPath();bx.moveTo(14,-12);bx.lineTo(17,-10);bx.lineTo(15,-9);bx.fill()}
+      // 後翅
+      bx.beginPath();bx.moveTo(0,1);bx.bezierCurveTo(9,1,12,6,10,10);bx.bezierCurveTo(g?8:6,g?15:12,3,10,0,3);bx.closePath();
+      bx.fillStyle=g?'rgba(226,200,108,'+up+')':'rgba(240,240,232,'+up+')';bx.fill();
+      if(g){bx.strokeStyle='rgba(20,18,16,'+up+')';bx.lineWidth=1.3;bx.stroke();bx.beginPath();bx.moveTo(7,12);bx.lineTo(7.5,16);bx.stroke();bx.fillStyle='rgba(70,110,170,'+up*0.9+')';bx.beginPath();bx.arc(6,10,1,0,7);bx.fill()}
+      bx.restore()}
+    function one(s){const z=0.7+0.6*(s.y/BH),sc=(sp()?0.9:1.1)*z,open=Math.cos(s.ph),o=Math.max(0.12,Math.abs(open));
+      bx.save();bx.translate(s.x,s.y);bx.rotate(Math.sin(s.h)*0.35+(s.st==='rest'?0:Math.cos(s.h)*0.15));
+      const al=s.op*s.a;wing(s,o,sc,al);wing(s,-o,sc,al);
+      bx.fillStyle='rgba(28,24,20,'+al+')';bx.beginPath();bx.ellipse(0,1,1.2*sc,6*sc,0,0,7);bx.fill();bx.restore()}
+    const ZK=document.getElementById('zk');let lt=0,braf=0,vis=true,T0=performance.now();
+    function step(now){braf=0;if(!vis||document.hidden)return;const dt=Math.min(0.05,(now-(lt||now))/1000);lt=now;const t=(now-T0)/1000;
+      if(bc.width!==Math.round(W*BD)||BW!==W||BH!==H)bsz();
+      bx.setTransform(BD,0,0,BD,0,0);bx.clearRect(0,0,BW,BH);
+      const u=Math.min(BW,BH),wind=nz(t*0.07,3)*u*0.012;
+      for(const s of B){s.tl-=dt;
+        if(s.tl<=0){const low=s.y>BH*0.72;            // 状態の切りかえ：羽ばたき⇄滑空、下草の高さでは時々とまる
+          if(s.st==='flap'){s.st=low&&rnd()<0.35?'rest':'glide';s.tl=s.st==='rest'?2+rnd()*4:0.3+rnd()*0.9}
+          else{s.st='flap';s.tl=0.5+rnd()*1.6}}
+        const k=s.seed;s.h+=nz(t*0.45,k)*dt*1.6;        // 向きのゆらぎ
+        const tx0=BW*(0.5+s.sd*(0.3+0.14*nz(t*0.05,k+2))),ty0=BH*(0.5+0.3*nz(t*0.06,k+5)),ta=Math.atan2(ty0-s.y,tx0-s.x),dh=Math.atan2(Math.sin(ta-s.h),Math.cos(ta-s.h));s.h+=dh*dt*0.35;   // ゆるく画面の中へ戻る
+        if(s.y>BH*0.95)s.h=-Math.PI/2+nz(t,k)*0.8;
+        const slow=s.y>BH*0.72?0.55:1,sp0=u*(s.sp==='ageha'?0.075:0.06)*slow;
+        if(s.st==='flap'){s.ph+=dt*(s.sp==='ageha'?6:9)*6.283*0.5;s.v+=(sp0-s.v)*dt*2;s.vy+=(-Math.max(0,Math.sin(s.ph))*u*0.22-s.vy)*dt*3}
+        else if(s.st==='glide'){s.ph=s.ph%(6.283);const tgt=Math.acos(0.92);s.ph+=(tgt-s.ph)*dt*6;s.v+=(sp0*0.8-s.v)*dt;s.vy+=(u*0.05-s.vy)*dt*1.5}
+        else{s.v*=1-dt*4;s.vy*=1-dt*4;s.ph=(s.ph+dt*1.2)%6.283}
+        s.x+=(Math.cos(s.h)*s.v+wind)*dt;s.y+=(Math.sin(s.h)*s.v*0.5+s.vy)*dt+nz(t*1.7,k)*u*0.01*dt*(s.st==='rest'?0:1);
+        if(s.x<-60||s.x>BW+60||s.y<-60||s.y>BH+40){s.x=s.sd<0?-30:BW+30;s.y=BH*(0.35+0.4*rnd());s.h=s.x<0?0:Math.PI;s.op=0}
+        s.op=Math.min(1,s.op+dt*0.5);
+        const r=18,zr=ZK&&ZK.getBoundingClientRect(),inZ=zr&&s.x>zr.left-r&&s.x<zr.right+r&&s.y>zr.top-r&&s.y<zr.bottom+r;s.a+=((inZ?0:hitKO(s.x-r,s.y-r,s.x+r,s.y+r)?0.25:(sp()?0.8:0.85))-s.a)*dt*2;   // 本文の上では薄く
+        one(s)}
+      braf=requestAnimationFrame(step)}
+    const go=()=>{if(!braf&&vis&&!document.hidden){lt=0;braf=requestAnimationFrame(step)}};
+    reset();
+    if(stick&&'IntersectionObserver'in window)new IntersectionObserver(e=>{vis=e[0].isIntersecting;go()}).observe(stick);
+    document.addEventListener('visibilitychange',go);addEventListener('resize',()=>{bsz()});
+    go();
+  }
 }
