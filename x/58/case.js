@@ -43,7 +43,7 @@ body.walk #csHud{display:block}body.qs #csHud,body.cs #csHud{display:none}
 #csToast .n{display:block;color:#ffe9bd}
 #csToast .f{display:block;margin-top:4px}
 #csToast .q{display:block;margin-top:6px;color:#bfeef6}
-@media (max-width:767px){#csToast{top:calc(env(safe-area-inset-top,0px) + 200px);font-size:14px}}
+@media (max-width:767px){#csToast{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 250px);font-size:14px}}   /* 12-10 スマホで手がかりの文字が上の問いと碧に重なった＝下の帯とボタンの上へ */
 body.qs #csToast,body.cs #csToast{display:none}
 #csGo{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 180px);transform:translate(-50%,8px);z-index:33;min-height:44px;padding:0 22px;border:1px solid rgba(240,228,200,.7);border-radius:22px;background:none;color:#f7f1e2;font:600 14px "Shippori Mincho",serif;letter-spacing:.14em;white-space:nowrap;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;-webkit-text-stroke:3px rgba(0,10,14,.78);paint-order:stroke fill;text-shadow:0 1px 3px #000,0 0 12px rgba(0,10,14,.95)}
 #csGo.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
