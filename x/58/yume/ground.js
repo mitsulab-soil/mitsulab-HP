@@ -69,18 +69,18 @@ export async function makeMask(Q, trees, lots) {
 }
 
 /* ---- 配列のテクスチャ（帯の写真を層に分ける） */
-async function arrayTex(url, layers, srgb) {
+async function arrayTex(url, layers, srgb, fast) {
   const img = new Image(); img.src = url; await img.decode();
   const W = img.width, H = img.height / layers, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d", { willReadFrequently: true });
   /* 一度に読むと長く止まるので、層ごとに分けて読む */
-  const data = new Uint8Array(W * img.height * 4); for (let l = 0; l < layers; l++) { g.clearRect(0, 0, W, H); g.drawImage(img, 0, l * H, W, H, 0, 0, W, H); data.set(g.getImageData(0, 0, W, H).data, l * W * H * 4); await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); }
+  const data = new Uint8Array(W * img.height * 4); for (let l = 0; l < layers; l++) { g.clearRect(0, 0, W, H); g.drawImage(img, 0, l * H, W, H, 0, 0, W, H); data.set(g.getImageData(0, 0, W, H).data, l * W * H * 4); if (!fast) await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); }
   const t = new THREE.DataArrayTexture(data, W, H, layers); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4;
   if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t;
 }
 
 /* ---- 地面の材質：両島に。島の色（頂点の色）は少しだけ残し、写真の色ときめ・凹凸・粗さで描く */
 let _pT = null; /* 地面の写真は早めに読みはじめる（起動を軽く 2026-12-01） */
-export function prefetchTerr(T58) { return _pT || (_pT = Promise.all([arrayTex(T58 + "g_col.webp?v=1", 9, true), arrayTex(T58 + "g_nr.webp?v=1", 9, false)])); }
+export function prefetchTerr(T58) { const S = window.__FLOAT ? "_s" : ""; /* 12-10 地図（宙に浮かぶ島）では地面の写真は半分の大きさ（2 MB → 0.37 MB）で、層ごとに待たずに読む */ return _pT || (_pT = Promise.all([arrayTex(T58 + "g_col" + S + ".webp?v=1", 9, true, !!S), arrayTex(T58 + "g_nr" + S + ".webp?v=1", 9, false, !!S)])); }
 export async function applyTerrain(Q, M, T58) {
   const { TERR, SEA, MOB, sepX, DX } = Q; if (!TERR) return;
   const [gCol, gNr] = await prefetchTerr(T58);
