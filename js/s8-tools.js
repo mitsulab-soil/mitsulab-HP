@@ -2,7 +2,7 @@
    道具は 6 つ（似たものを一つにまとめ、中で切りかえる）。画面の文字と印は細い線の HUD（淡い青緑）。見え方の変化は確かめた事実にもとづく模式（誇張しない）。
    画面に入る手前で読みはじめ、画面の外では描かない。背景は透過（氷川の 3D の上）。 */
 import * as THREE from 'three';
-import { makeTool, toolEnv, breathe } from './tool-shapes.js?v=1210b';
+import { makeTool, toolEnv, breathe } from './tool-shapes.js?v=1210n';
 const box = document.getElementById('s8Stage');
 if (box) {
   const EN = () => document.documentElement.getAttribute('data-lang') === 'en';
@@ -13,24 +13,34 @@ if (box) {
   const SEKE = ['Spring equinox', 'Clear and bright', 'Grain rain', 'Start of summer', 'Grain buds', 'Grain in ear', 'Summer solstice', 'Minor heat', 'Major heat', 'Start of autumn', 'End of heat', 'White dew', 'Autumn equinox', 'Cold dew', 'Frost descent', 'Start of winter', 'Minor snow', 'Major snow', 'Winter solstice', 'Minor cold', 'Major cold', 'Start of spring', 'Rain water', 'Insects awaken'];
   const d0 = new Date(), doy = (d0 - new Date(d0.getFullYear(), 0, 0)) / 864e5, SK = Math.floor(((doy - 79.5 + 365.2422) % 365.2422) / 365.2422 * 24) % 24;
   /* 道具（公開中の x/02 の道具を、似たものごとに 6 つにまとめた。中の切りかえ＝m） */
+  /* 12-10 本人「道具ごとにボタンを出し、機能を操作して使いこなせるように」：道具の中の切りかえ（m）。g＝効く景色の組、s＝何がどう違って見えるか・なぜ（森 x/02 の道具にある事実の範囲） */
   const T = [
     { id: 'see', shape: 'glasses', ja: 'いきものメガネ', en: 'Creature Glasses', m: [
-      { id: 'sight', ja: '生き物の目', en: 'Creature’s eye', s: 'ミツバチの目（紫外・青・緑）の模式。花の中心が紫外を吸い、蜜のありかの印として浮かぶ。', se: 'A model of a honeybee’s eye (UV, blue, green): flower centres absorb UV and stand out as nectar guides.' }] },
+      { id: 'sight', g: 'sight', ja: 'ミツバチ', en: 'Honeybee', s: 'ミツバチの目が受けとる色は紫外・青・緑の三つ。人に見えない紫外を、見える色へ一つずらして示す（模式）。黄色い花の中心は紫外を吸うので、蜂には花びらとくっきり分かれ、蜜のありかの印になる。', se: 'A honeybee’s eye takes in UV, blue and green. Here UV is shifted into colours we can see (a model). Yellow flower centres absorb UV, so to a bee they stand apart from the petals as a sign of nectar.' },
+      { id: 'dog', g: 'dog', ja: '犬', en: 'Dog', cr: '犬の 3D：quander「Animated Dog, Shiba Inu」CC BY 4.0（軽くして使用）', s: '犬の目で色を受ける細胞は二種類（約 429・555 nm）。人の三種類より一つ少ないので、赤と緑が近い色に見える（模式）。細かい所も人よりぼやける。黄色い花と緑の草が、同じような色に寄っていく。', se: 'A dog’s eye has two kinds of colour cells (about 429 and 555 nm), one fewer than ours, so red and green look alike (a model), and fine detail is blurrier. Yellow flowers and green grass drift together.' },
+      { id: 'pit', g: 'pit', ja: 'マムシ', en: 'Pit viper', s: 'マムシは目と鼻のあいだのくぼみ（ピット）で赤外、つまり熱を感じる。目の像を暗く、温かいものを明るく重ねる模式。体温を自分で保つ人や鳥は明るく、まわりの気温に近い花や石は暗く沈む。', se: 'A pit viper senses infrared, that is heat, with pits between eye and nostril. A model: the eye’s image dims and warm things glow. People and birds, who keep their own heat, shine; flowers and stones near air temperature sink.' }] },
     { id: 'listen', shape: 'phones', ja: 'ききみみヘッドホン', en: 'Keen-Ear Headphones', m: [
-      { id: 'hear', ja: '聴こえない音', en: 'Unheard sound', s: 'コウモリの声（約 80→45 kHz）を、時間 10 倍・高さ 1/10 にして鳴らす模式。声の広がりが輪になって見える。', se: 'A bat’s call (about 80→45 kHz), played 10× slower and 1/10 the pitch; its spread shows as rings.' }] },
+      { id: 'hear', g: 'hear', r: 10, ja: '高さ 1/10', en: 'Pitch 1/10', s: 'アブラコウモリの声は約 80→45 kHz。人の耳の上限（約 20 kHz）より高いので聴こえない。時間を 10 倍にのばし、高さを 1/10（約 8→4.5 kHz）に移して鳴らす。声が広がるようすを輪で示す（模式）。', se: 'A Japanese house bat calls at about 80→45 kHz, above our limit of about 20 kHz. Stretched 10× and moved to 1/10 the pitch (about 8→4.5 kHz) it becomes audible; rings show the call spreading (a model).' },
+      { id: 'hear20', g: 'hear', r: 20, ja: '高さ 1/20', en: 'Pitch 1/20', s: '同じコウモリの声を、時間 20 倍・高さ 1/20（約 4→2.25 kHz）に移す。のびた分、一声の中で高さが下がっていく形（周波数が下がる FM の声）が、耳でたどれるようになる。', se: 'The same bat call, 20× longer at 1/20 the pitch (about 4→2.25 kHz). Stretched further, you can follow by ear how the pitch falls within one call (a downward FM call).' }] },
     { id: 'clock', shape: 'dial', ja: 'ときのダイヤル', en: 'Time Dial', m: [
-      { id: 'time', ja: '時間感覚', en: 'Time sense', s: 'ハエの目の 1 秒の刻み（人の約 4 倍）で見ると、落ち葉がゆっくりになる。', se: 'Through a fly’s slicing of a second (about 4× ours), falling leaves slow down.' },
-      { id: 'koyomi', ja: '暦', en: 'Calendar', s: '太陽の通り道から、今日を二十四節気の一日として見る。空に今日の太陽の道が浮かぶ。', se: 'From the sun’s path, today becomes a day of the 24 solar terms; its arc appears in the sky.' }] },
+      { id: 'time', g: 'time', tw: .25, ja: 'ハエ', en: 'Fly', s: 'ハエの目は 1 秒を人の約 4 倍の細かさで刻む。その刻みで見ると、落ち葉は 1/4 の速さで、ひらりと舞うのが一枚ずつ追える（模式）。', se: 'A fly’s eye slices a second about 4× finer than ours. At that rate falling leaves drift at a quarter speed and you can follow each one (a model).' },
+      { id: 'pigeon', g: 'time', tw: .6, ja: 'ハト', en: 'Pigeon', s: 'ハトの目がちらつきを見分けられるのは毎秒約 100 回まで。人より細かく刻むので、落ち葉が少しゆっくりに見える（目安）。速く飛びながら景色を読む目。', se: 'A pigeon’s eye tells flicker apart up to about 100 times a second, finer than ours, so leaves fall a little slower (a rough guide): an eye for reading the view in fast flight.' },
+      { id: 'gecko', g: 'time', tw: 2.2, ja: 'ヤモリ', en: 'Gecko', s: 'トッケイヤモリは毎秒約 20 回。人より粗く刻むので、こまとこまのあいだが長く、落ち葉は速く過ぎていく（目安）。夜に暗い所で光を集める目。', se: 'A tokay gecko’s eye reaches about 20 times a second, coarser than ours, so leaves rush past (a rough guide): an eye that gathers light in the dark.' },
+      { id: 'koyomi', g: 'koyomi', sk: -1, ja: '今日の太陽', en: 'Today’s sun', s: '太陽の通り道（黄経）から、今日を二十四節気の一日として見る。空に今日の太陽の道の弧が浮かぶ。', se: 'From the sun’s path, today becomes one day of the 24 solar terms; today’s arc appears in the sky.' },
+      { id: 'geshi', g: 'koyomi', sk: 6, ja: '夏至', en: 'Midsummer', s: '夏至の太陽は、一年でいちばん高い弧をえがく（東京で南中の高さ約 78°）。昼がいちばん長い日。', se: 'At midsummer the sun draws its highest arc of the year (about 78° at noon in Tokyo); the longest day.' },
+      { id: 'toji', g: 'koyomi', sk: 18, ja: '冬至', en: 'Midwinter', s: '冬至の太陽は、一年でいちばん低い弧（東京で南中の高さ約 31°）。影がいちばん長くのびる日。', se: 'At midwinter the sun draws its lowest arc (about 31° at noon in Tokyo); shadows are longest.' }] },
     { id: 'record', shape: 'scoop', ja: 'じかんスコップ', en: 'Time Scoop', m: [
-      { id: 'oldmap', ja: '昔の地図', en: 'Old maps', s: '足もとに、昔の地図の道を重ねる（模式）。今の歩く向きと、昔の道がずれて見える。', se: 'An old-map road laid at your feet (a model): today’s way and the old one part ways.' },
-      { id: 'strata', ja: '地層', en: 'Strata', s: '足もとの下の断面を、取り出して見る（模式）。表土・下層土・礫の層が重なっている。', se: 'The ground below as a cross-section (a model): topsoil, subsoil and gravel.' },
-      { id: 'civil', ja: '工学の目', en: 'Builder’s eye', s: '道や庭をつくる人の目で、10 cm ごとの等高線と、水の流れる向きを浮かびあがらせる。', se: 'With a builder’s eye: 10 cm contour lines and the way water runs.' }] },
+      { id: 'oldmap', g: 'oldmap', ja: '昔の地図', en: 'Old maps', s: '足もとに、昔の地図の道を重ねる（模式）。今の歩く向きと昔の道がずれて見える。曲がった道は、地形や水にそって通された名残のことがある。', se: 'An old-map road laid at your feet (a model): today’s way and the old one part ways. A bending road may be a trace of one laid along the land and water.' },
+      { id: 'strata', g: 'strata', ja: '地層', en: 'Strata', s: '足もとの下の断面を取り出して見る（模式）。いちばん上の表土は落ち葉が分解して黒く、下の層は色が明るくなり、さらに下に石まじりの礫の層。上ほど新しく積もったもの。', se: 'The ground below as a cross-section (a model): dark topsoil from rotted leaves, paler subsoil, then gravel. The higher, the more recent.' },
+      { id: 'civil', g: 'civil', ja: '工学の目', en: 'Builder’s eye', s: '道や庭をつくる人の目で、5 cm ごとの等高線と水の向きを浮かびあがらせる。線の間がせまい所ほど急で、水は線に直角に、低い方へ流れる。', se: 'With a builder’s eye: contour lines every 5 cm and the way water runs. Closer lines mean steeper ground; water crosses the lines at right angles, downhill.' }] },
     { id: 'words', shape: 'hat', ja: 'なりきりぼうし', en: 'Be-Someone Hat', m: [
-      { id: 'language', ja: 'ことば', en: 'Words', s: 'ぼうしをかぶると、ことばを話す人になりきる。同じ名前で呼ぶもの（「花」「石」「草」）が、同じ輪郭でまとまって見える。', se: 'Things with the same name share one outline: “flower”, “stone”, “grass” divide the clearing.' },
-      { id: 'role', ja: '立場の目', en: 'Points of view', s: 'ぼうしをかぶると、その人になりきって景色が語られる。庭師は草の伸びを、虫の研究者は花の中心を、子どもは落ち葉を見る。', se: 'Switch who is looking: a gardener sees the grass, an insect researcher the flower centres, a child the falling leaves.' }] },
+      { id: 'language', g: 'language', ja: 'ことば', en: 'Words', s: 'ことばを話す人になりきる。同じ名前で呼ぶもの（「花」「石」「草」）が、同じ輪郭でまとまって見える。名前のない所は、景色からこぼれ落ちていく。', se: 'Things with the same name share one outline: “flower”, “stone”, “grass”. What has no name slips out of the view.' },
+      { id: 'gardener', g: 'gardener', ja: '庭師', en: 'Gardener', s: '庭師になりきる。目が向くのは草の伸びと、刈る高さ。同じ空き地が、手入れの段取りとして見えてくる。', se: 'As a gardener, you see how the grass has grown and where to cut: the clearing becomes a plan of work.' },
+      { id: 'entom', g: 'entom', ja: '虫の研究者', en: 'Entomologist', s: '虫の研究者になりきる。目が向くのは花の中心。どの虫が来るか、蜜のありかはどこかを読む。', se: 'As an entomologist, you look at flower centres: which insects come, where the nectar is.' },
+      { id: 'child', g: 'child', ja: '子ども', en: 'Child', s: '子どもになりきる。目の高さが低くなり、目が向くのは落ちてくる葉。拾って、比べて、遊ぶもの。', se: 'As a child, your eyes are lower and follow the falling leaves: things to pick up, compare and play with.' }] },
     { id: 'feel', shape: 'glove', ja: 'さわれるグローブ', en: 'Touch Glove', m: [
-      { id: 'touch', ja: '手ざわり', en: 'Touch', s: '指で受けとる凹凸を、目に見える起伏として示す（模式）。石はざらつき、葉はなめらか。スマホでは小さく震える。', se: 'Bumps a fingertip feels, shown as relief (a model): rough stone, smooth leaf. Phones give a small buzz.' },
-      { id: 'magnet', ja: '磁力覚', en: 'Magnetoreception', s: '感じない地磁気を線で重ねる。磁北は真北から西へ約 7.5°、線は地面へ約 49° で沈む。', se: 'The unfelt geomagnetic field as lines: about 7.5° west of true north, dipping about 49°.' }] }
+      { id: 'touch', g: 'touch', ja: '手ざわり', en: 'Touch', s: '指先で受けとる凹凸を、目に見える起伏として示す（模式）。石の肌はざらつき、葉はなめらか。スマホでは小さく震える。', se: 'Bumps a fingertip feels, shown as relief (a model): rough stone, smooth leaf. Phones give a small buzz.' },
+      { id: 'magnet', g: 'magnet', ja: '磁力覚', en: 'Magnetoreception', s: '人は感じない地磁気を、線で重ねる。関東では、磁石の北は真北から西へ約 7.5° ずれ、線は地面へ約 49° の角度で沈む。渡り鳥はこの向きと傾きを感じるとされる。', se: 'The geomagnetic field we cannot feel, as lines. Around Tokyo magnetic north lies about 7.5° west of true north and the lines dip about 49°. Migrating birds are thought to sense this.' }] }
   ];
   const css = document.createElement('style');
   css.textContent = `#s8Stage{position:relative;margin:1.2em auto 2.4em;max-width:980px}
@@ -45,7 +55,7 @@ if (box) {
 #s8Stage .ts-tag span::before,#s8Stage .ts-tag span::after{content:"";position:absolute;width:6px;height:6px;border:1px solid rgba(159,230,220,.85)}
 #s8Stage .ts-tag span::before{left:0;top:0;border-right:0;border-bottom:0}
 #s8Stage .ts-tag span::after{right:0;bottom:0;border-left:0;border-top:0}
-#s8Stage .ts-tag small{display:block;font:9px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:rgba(159,230,220,.85)}
+#s8Stage .ts-tag small{display:block!important;font-size:9px!important;font:9px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:rgba(159,230,220,.85)}
 #s8Stage .ts-row{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 8px;margin:.4em auto 0;padding:0;max-width:40em}
 #s8Stage .ts-row button{min-height:44px;min-width:44px;padding:0 .9em;background:none;border:0;border-bottom:1px solid transparent;color:rgba(232,244,250,.85);font:inherit;font-family:"Shippori Mincho",serif;font-size:15px;letter-spacing:.08em;cursor:pointer;text-shadow:0 1px 6px rgba(0,0,0,.7)}
 #s8Stage .ts-row button[aria-pressed=true]{color:#fff;border-bottom-color:rgba(196,226,242,.85)}
@@ -57,10 +67,19 @@ if (box) {
 #s8Stage .ts-sub button[aria-pressed=true]{border-bottom-color:transparent;color:#eafffb}
 #s8Stage .ts-sub button[aria-pressed=true]::before,#s8Stage .ts-sub button[aria-pressed=true]::after{opacity:1}
 #s8Stage .ts-row button:focus-visible{outline:1px solid rgba(196,226,242,.8)}
-#top #s8Stage .ts-say{text-align:center!important;min-height:4.2em;margin:.6em auto 0;max-width:34em;font-size:15px;line-height:1.9;color:#f2f8fb;text-shadow:0 1px 8px rgba(0,0,0,.8);opacity:0;transition:opacity .5s}
+#top #s8Stage .ts-say{position:absolute!important;left:0;right:0;bottom:0;margin:0 auto!important;width:min(40em,calc(100% - 32px))!important;padding:0 0 14px;text-align:left!important;font-size:14.5px;line-height:1.85;color:#f6fafc;text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 14px rgba(0,0,0,.85);opacity:0;transition:opacity .5s;pointer-events:none}
+#s8Stage .ts-say b{display:block;font:500 12px/1.4 "Shippori Mincho",serif;letter-spacing:.14em;color:#c9f4ee;margin-bottom:.3em}
+#s8Stage .ts-steps{position:absolute;left:0;right:0;top:10px;display:flex;justify-content:center;gap:0 1.1em;margin:0;padding:0;list-style:none;font:500 12px/1.4 "Shippori Mincho",serif;letter-spacing:.1em;color:rgba(232,244,250,.55);text-shadow:0 1px 4px rgba(0,0,0,.9);pointer-events:none}
+#s8Stage .ts-steps li.on{color:#fff}#s8Stage .ts-steps li.on::before{content:"";display:inline-block;width:5px;height:5px;margin:0 .45em .15em 0;border:1px solid #9fe6dc;border-radius:50%}
+#top #s8Stage .ts-q{text-align:center;margin:.2em auto 0;width:min(34em,calc(100% - 32px));font-size:14.5px;line-height:1.85;color:#f2f8fb;text-shadow:0 1px 8px rgba(0,0,0,.8);min-height:2.6em}
+#s8Stage .ts-say .ts-more{display:block;margin-top:.35em;font-size:.86em;line-height:1.75;color:#e2ecf2}
+#s8Stage .ts-q details summary{display:inline-flex;align-items:center;min-height:44px;cursor:pointer;list-style:none;font-family:"Shippori Mincho",serif;letter-spacing:.1em;color:#c9f4ee}
+#s8Stage .ts-q details summary::-webkit-details-marker{display:none}
+#s8Stage .ts-q .ts-qq{display:block;margin:.2em 0 .1em}
+#s8Stage .ts-q b{font-weight:500;color:#c9f4ee;font-family:"Shippori Mincho",serif;letter-spacing:.1em;margin-right:.5em}
 #top #s8Stage .ts-say.on{opacity:1}
-#s8Stage .ts-say a{display:inline-block;min-height:44px;line-height:44px;color:#fff;text-decoration:none;border-bottom:1px solid rgba(196,226,242,.7);font-family:"Shippori Mincho",serif;letter-spacing:.06em}
-@media(max-width:759px){#s8Stage .ts-cv{aspect-ratio:4/5}#s8Stage .ts-row button{font-size:14px;padding:0 .6em}#top #s8Stage .ts-say{font-size:14px}#s8Stage .ts-tag{font-size:10px}}`;
+#s8Stage .ts-q a{display:inline-block;min-height:44px;line-height:44px;color:#fff;text-decoration:none;border-bottom:1px solid rgba(196,226,242,.7);font-family:"Shippori Mincho",serif;letter-spacing:.06em}
+@media(max-width:759px){#s8Stage .ts-cv{aspect-ratio:4/5}#s8Stage .ts-row button{font-size:14px;padding:0 .6em}#top #s8Stage .ts-say{font-size:13px;line-height:1.75}#top #s8Stage .ts-q{font-size:13.5px;min-height:0;margin-top:0}#s8Stage .ts-row:not(.ts-sub){display:grid;grid-template-columns:repeat(3,1fr);gap:0;max-width:none}#s8Stage .ts-row:not(.ts-sub) button{font-size:12px;letter-spacing:0;padding:0 .1em;white-space:nowrap}#s8Stage .ts-sub{gap:0 2px}#s8Stage .ts-sub button{min-width:0}#s8Stage .ts-sub{min-height:0}#s8Stage .ts-sub button{font-size:12px;padding:0 .6em}#top #s8Stage .ts-say{font-size:12.5px;line-height:1.7;padding-bottom:8px}#s8Stage .ts-steps{font-size:11px;gap:0 .7em}#s8Stage .ts-cv{aspect-ratio:3/4}#s8Stage .ts-tag{font-size:10px}}`;
   document.head.appendChild(css);
   const wrap = document.createElement('div'); wrap.className = 'ts-wrap';
   const cv = document.createElement('canvas'); cv.className = 'ts-cv'; cv.setAttribute('role', 'img');
@@ -69,27 +88,37 @@ if (box) {
   const row = document.createElement('div'); row.className = 'ts-row'; row.setAttribute('role', 'group');
   const sub = document.createElement('div'); sub.className = 'ts-row ts-sub'; sub.setAttribute('role', 'group');
   const say = document.createElement('p'); say.className = 'ts-say'; say.setAttribute('aria-live', 'polite');
-  box.append(wrap, row, sub, say);
+  const steps = document.createElement('ol'); steps.className = 'ts-steps'; steps.setAttribute('aria-hidden', 'true');
+  const qd = document.createElement('div'); qd.className = 'ts-q';
+  wrap.append(steps, say); box.append(wrap, row, sub, qd);
+  /* 12-10 本人「ストーリーテリングを明確に」：碧が渡す → あなたが使う → 景色が変わる → 外で確かめる（『リードタイム・ゼロ』の六つの目） */
+  const STEP = [['碧が渡す', 'Aoi hands it over'], ['使う', 'You use it'], ['景色が変わる', 'The view changes'], ['外で確かめる', 'Check outside']];
+  function stepOn(n) { const en = EN(); steps.innerHTML = ''; STEP.forEach((x, i) => { const li = document.createElement('li'); li.textContent = en ? x[1] : x[0]; if (i === n) li.className = 'on'; steps.appendChild(li); }); }
   const btns = T.map(t => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.onclick = () => pick(t.id); row.appendChild(b); return b; });
   let cur = null, mode = null, started = false, ready = false, vis = false;
   /* 現れ方：何もない所から舞台が広がり、碧、道具の順に空気に包まれて現れる（2026-12-09 本人） */
   let app0 = -1, avDone = false, puffs = null, puffTex = null;
-  function caption() { const en = EN(), m = mode; say.innerHTML = ''; say.append(document.createTextNode((en ? m.se : m.s) + ' ')); const a = document.createElement('a'); a.href = 'x/02/?lens=' + m.id; a.target = '_blank'; a.rel = 'noopener'; a.textContent = en ? 'Open ' + m.en + ' →' : m.ja + 'の道具をひらく →'; say.append(a); const Q = { sight: ['外に出たら、花の真ん中をのぞいてみて。蜂にはそこが印に見えている。', 'Outside, look into the centre of a flower: to a bee it is a sign.'],
+  const LENS = { dog: 'sight', pit: 'sight', hear: 'hear', time: 'time', koyomi: 'koyomi', gardener: 'role', entom: 'role', child: 'role' };
+  const Q = { sight: ['外に出たら、花の真ん中をのぞいてみて。蜂にはそこが印に見えている。', 'Outside, look into the centre of a flower: to a bee it is a sign.'],
+      dog: ['赤い実と緑の葉が並ぶ所を見かけたら、色を見ずに形だけで見分けてみて。', 'Where red berries meet green leaves, try telling them apart by shape alone.'],
+      pit: ['日なたの石と日かげの石に、そっと手をかざしてみて。温かさの違いが景色になる。', 'Hold your hand over a sunny stone and a shaded one: warmth becomes a view.'],
       hear: ['夕方の空を見上げて。音のない所で、コウモリが鳴いているかもしれない。', 'Look up at the dusk sky: a bat may be calling where you hear nothing.'],
-      time: ['落ちる葉を一枚、目で追ってみて。ハエにはどれだけゆっくりだろう。', 'Follow one falling leaf with your eyes: how slow is it for a fly?'],
+      time: ['落ちる葉を一枚、目で追ってみて。ほかの生き物には、どれだけの速さだろう。', 'Follow one falling leaf with your eyes: how fast is it for another creature?'],
       koyomi: ['今日、太陽はどこから昇った？ 明日の朝、確かめてみて。', 'Where did the sun rise today? Check tomorrow morning.'],
-      oldmap: ['いつもの道は、昔から道だった？ 足もとの形に手がかりがある。', 'Was your usual street always a street? The ground holds clues.'],
+      oldmap: ['いつもの道は、昔から道だった？ 曲がり方に手がかりがある。', 'Was your usual street always a street? The bends hold clues.'],
       strata: ['崖や工事の穴を見かけたら、土の色の重なりを数えてみて。', 'At a cutting or a dig, count the bands of soil colour.'],
       civil: ['雨の日、水がどこへ流れていくかを見てみて。', 'On a rainy day, watch where the water goes.'],
-      language: ['いつもの景色を、知らない言葉で呼んでみたら？', 'What if you called your usual view by a word from another language?'],
-      role: ['同じ道を、子どもの目の高さで見てみて。', 'Look at the same street from a child’s eye height.'],
+      language: ['いつもの景色の中で、名前を知らないものを一つ探してみて。', 'In your usual view, find one thing whose name you do not know.'],
+      gardener: ['帰り道の植え込みで、最近刈られた所を探してみて。', 'On your way home, find where a hedge was recently cut.'],
+      entom: ['花の前で一分だけ止まって、来る虫を数えてみて。', 'Stand by a flower for one minute and count the insects that come.'],
+      child: ['同じ道を、しゃがんで子どもの目の高さで見てみて。', 'Crouch and look at the same street from a child’s eye height.'],
       touch: ['帰り道、木の幹に手のひらを当ててみて。', 'On your way home, lay your palm on a tree trunk.'],
-      magnet: ['北はどっち？ 地図を見ずに当ててから、確かめてみて。', 'Which way is north? Guess before you check.'] }[m.id];
-    /* 12-09：道具の組み合わせを一つ見せる（めがねとダイヤルを重ねると、蜂の速さで花をめぐる時間が見える） */
-    /* 組み合わせの一行は事実の確認待ちで外した（2026-12-09） */
-    if (Q) { const q = document.createElement('span'); q.className = 'q'; q.style.cssText = 'display:block;margin-top:.5em;opacity:.85'; q.textContent = en ? Q[1] : Q[0]; say.append(q); } say.classList.add('on'); }
-  function hint() { if (cur) return; say.textContent = EN() ? 'Touch a tool floating around Aoi. She puts it on, and the world looks different.' : '碧の周りに浮かぶ道具に触れると、碧が身につけて、世界の見え方が変わります。'; say.classList.add('on'); }
-  function subRow() { sub.innerHTML = ''; if (!cur || cur.m.length < 2) return; const en = EN(); cur.m.forEach(m => { const b = document.createElement('button'); b.type = 'button'; b.textContent = en ? m.en : m.ja; b.setAttribute('aria-pressed', m === mode ? 'true' : 'false'); b.onclick = () => setMode(m); sub.appendChild(b); }); }
+      magnet: ['北はどっち？ 地図を見ずに当ててから、確かめてみて。', 'Which way is north? Guess before you check.'] };
+  function caption() { const en = EN(), m = mode; say.innerHTML = ''; const h = document.createElement('b'); h.textContent = (en ? cur.en + ' · ' + m.en : cur.ja + '・' + m.ja); { const t = en ? m.se : m.s, k = en ? t.indexOf('. ') : t.indexOf('。'), lead = k > 0 ? t.slice(0, k + 1) : t, rest = k > 0 ? t.slice(k + 1).trim() : ''; say.append(h, document.createTextNode(lead)); if (rest) { const r = document.createElement('span'); r.className = 'ts-more'; r.textContent = rest; say.append(r); } } if (m.cr) { const c = document.createElement('small'); c.style.cssText = 'display:block;font-size:11px;opacity:.75;margin-top:.2em'; c.textContent = m.cr; say.append(c); } say.classList.add('on'); stepOn(2);
+    qd.innerHTML = ''; const dt = document.createElement('details'), sm = document.createElement('summary'); sm.textContent = en ? 'Check outside ＋' : '外で確かめる ＋'; dt.append(sm); qd.append(dt); const q = Q[m.g]; if (q) { const p = document.createElement('span'); p.className = 'ts-qq'; p.textContent = en ? q[1] : q[0]; dt.append(p); }
+    const a = document.createElement('a'); a.href = 'x/02/?lens=' + (LENS[m.g] || m.g); a.target = '_blank'; a.rel = 'noopener'; a.textContent = en ? 'Try it in the forest →' : '森で、この道具を使ってみる →'; dt.append(a); }
+  function hint() { if (cur) return; const en = EN(); say.innerHTML = ''; const h = document.createElement('b'); h.textContent = en ? 'Six eyes, one dawn' : '六つの目で、同じ夜明けを'; say.append(h, document.createTextNode(en ? 'Aoi came from the future with six tools, to see what lies outside what people take in. Pick one below or touch it: she puts it on and the view changes.' : '碧は未来から、人の受けとりの外を見るための道具を六つ持ってきた。下のボタンか、浮かぶ道具に触れてみて。碧が身につけると、景色が変わる。')); say.classList.add('on'); stepOn(0); qd.textContent = ''; }
+  function subRow() { sub.innerHTML = ''; if (!cur || cur.m.length < 2) return; const en = EN(); cur.m.forEach(m => { const b = document.createElement('button'); b.type = 'button'; b.textContent = en ? m.en : m.ja; b.dataset.id = m.id; b.setAttribute('aria-pressed', m === mode ? 'true' : 'false'); b.onclick = () => setMode(m); sub.appendChild(b); }); }
   const lang = () => { const en = EN(); btns.forEach((b, i) => b.textContent = en ? T[i].en : T[i].ja); cv.setAttribute('aria-label', en ? 'Aoi in a forest clearing with tools floating around her. Touch one and she tries it.' : '森の空き地で、碧の周りに道具が浮かぶ 3D。触れると碧が手に持って試す。'); row.setAttribute('aria-label', en ? 'Choose a tool' : '道具を選ぶ'); sub.setAttribute('aria-label', en ? 'Switch inside the tool' : '道具の中で切りかえる'); subRow(); if (cur) { if (say.classList.contains('on')) caption(); } else hint(); };
   new MutationObserver(lang).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] }); lang();
 
@@ -99,7 +128,7 @@ if (box) {
 
   /* ---- 3D ---- */
   const SP = () => cv.clientWidth / Math.max(1, cv.clientHeight) < 1;
-  let R, S, cam, clock, AV, AVroot, vrm, tools = {}, fx = {}, env = [], leaves, grass, bat, rings = [], mag, civ, flowerCs = [], koy, road, strata, stones = [], leafM, flowerGs = [];
+  let warm = null, koyTag = null, R, S, cam, clock, AV, AVroot, vrm, tools = {}, fx = {}, env = [], leaves, grass, bat, rings = [], mag, civ, flowerCs = [], koy, road, strata, stones = [], leafM, flowerGs = [];
   let tw = 1, actx = null, pickT = -1, holdW = 0, raf = 0, wt = 0, last = 0;
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
   function mat(c, uv, o = {}) { const m = new THREE.MeshStandardMaterial({ color: c, roughness: .9, metalness: 0, ...o }); m.userData.c = m.color.clone(); m.userData.uv = uv; env.push(m); return m; }
@@ -157,32 +186,35 @@ if (box) {
     const am = new THREE.MeshBasicMaterial({ color: 0x9fd6ef, transparent: true, opacity: 0 }); civ.userData = { cm, am, ar: [] };
     for (const [x, z] of [[-1.6, .9], [-.6, 1.7], [.7, 1.5], [1.5, .3], [-1.2, -.6], [.9, -.9]]) { const a = new THREE.Mesh(new THREE.ConeGeometry(.03, .12, 3), am); a.rotation.z = -Math.PI / 2; a.position.set(x, gy(x, z) + .03, z); a.userData.x0 = x; civ.add(a); civ.userData.ar.push(a); }
     S.add(civ);
-    /* 暦：今日の太陽の道（南の空の弧。高さは節気で変わる模式） */
-    { const alt = 1 - Math.abs(((SK + 6) % 24) - 12) / 12, pts = []; for (let k = 0; k <= 40; k++) { const a = Math.PI * k / 40; pts.push(new THREE.Vector3(-Math.cos(a) * 2.6, .9 + Math.sin(a) * (.7 + 1.0 * alt), -2.2)); }
-      koy = new THREE.Group(); const km = lineMat(0xfff0c8); koy.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), km)); const sm = new THREE.MeshBasicMaterial({ color: 0xfff3c8, transparent: true, opacity: 0 }); const sn = new THREE.Mesh(new THREE.SphereGeometry(.06, 12, 8), sm); sn.position.copy(pts[20]); koy.add(sn); koy.userData = { km, sm, top: pts[20] }; S.add(koy); }
+    /* 暦：太陽の道（南の空の弧。高さは節気で変わる模式。12-10：夏至・冬至へ回せる） */
+    { koy = new THREE.Group(); const km = lineMat(0xfff0c8); koy.add(new THREE.Line(new THREE.BufferGeometry(), km)); const sm = new THREE.MeshBasicMaterial({ color: 0xfff3c8, transparent: true, opacity: 0 }); const sn = new THREE.Mesh(new THREE.SphereGeometry(.06, 12, 8), sm); koy.add(sn); koy.userData = { km, sm, top: new THREE.Vector3(), sn }; S.add(koy); koyArc(-1); }
     /* 昔の地図：足もとに昔の道（破線の模式） */
     { const pts = []; for (let k = 0; k <= 30; k++) { const z = -2.4 + k * .16, x = -1.8 + k * .1 + Math.sin(k * .3) * .25; pts.push(new THREE.Vector3(x, gy(x, z) + .015, z)); } const g = new THREE.BufferGeometry().setFromPoints(pts); road = new THREE.Line(g, new THREE.LineDashedMaterial({ color: 0xf2d9a8, dashSize: .12, gapSize: .08, transparent: true, opacity: 0 })); road.computeLineDistances(); S.add(road); }
     /* 地層：空き地の手前の断面（表土・下層土・礫） */
     { strata = new THREE.Group(); let y = .62; [[.12, 0x4a3424], [.18, 0x7a5a34], [.22, 0x8f8a80]].forEach(([h, c]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(.6, h, .04), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0, depthTest: false })); m.renderOrder = 5; m.position.set(.75, y - h / 2, .25); y -= h; strata.add(m); }); S.add(strata); }
+    { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,214,150,1)'); gr.addColorStop(.5, 'rgba(255,150,80,.45)'); gr.addColorStop(1, 'rgba(255,120,60,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); warm = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, opacity: 0, blending: THREE.AdditiveBlending })); warm.scale.set(.9, 1.9, 1); warm.visible = false; S.add(warm); }
     /* HUD の札 */
     const F = flowerCs, top = koy.userData.top;
-    tag('sight', F[2], '蜜のありか', 'Nectar guide', 'UV · 300–400nm'); tag('sight', F[3], '紫外を吸う中心', 'UV-dark centre', 'BEE · UV/B/G');
-    tag('hear', bat, 'コウモリの声', 'Bat call', '8→4.5kHz · ×1/10');
-    tag('time', new THREE.Vector3(.9, 1.6, .2), '1 秒 ≒ 人の 4 倍の刻み', '1 s ≈ 4× our slices', 'CFF · ×0.25');
-    tag('koyomi', top, '今日は ' + SEK[SK], 'Today: ' + SEKE[SK], 'SOLAR TERM ' + (SK + 1) + '/24');
+    tag('sight', F[3], '紫外の模様＝蜜のありか', 'UV pattern = nectar guide', 'UV · 300–400nm');
+    tag('hear', bat, 'コウモリの声', 'Bat call', ''); TAGS[TAGS.length - 1].dyn = 2;
+    
+    tag('koyomi', top, '', '', ''); TAGS[TAGS.length - 1].dyn = 3; koyTag = TAGS[TAGS.length - 1];
     tag('oldmap', new THREE.Vector3(-1.1, .05, -.8), '昔の道（模式）', 'Old road (model)', 'MAP · LAYER');
     tag('strata', new THREE.Vector3(1.05, .56, .27), '表土', 'Topsoil', 'L1'); tag('strata', new THREE.Vector3(1.05, .41, .27), '下層土', 'Subsoil', 'L2'); tag('strata', new THREE.Vector3(1.05, .2, .27), '礫の層', 'Gravel', 'L3');
     tag('civil', civ.userData.ar[3], '水の向き', 'Water flow', 'SLOPE 5%');
     tag('language', F[5], '花', 'flower', 'NAME 01'); tag('language', stones[1], '石', 'stone', 'NAME 02'); tag('language', new THREE.Vector3(.9, .15, .3), '草', 'grass', 'NAME 03');
-    tag('role', new THREE.Vector3(1.4, .15, .1), '庭師：草の伸び', 'Gardener: grass growth', 'VIEW 01'); tag('role', F[4], '虫の研究者：花の中心', 'Entomologist: flower centres', 'VIEW 02'); tag('role', new THREE.Vector3(-1.6, 1.3, 0), '子ども：落ち葉', 'Child: falling leaves', 'VIEW 03');
+    tag('gardener', new THREE.Vector3(1.4, .15, .1), '草の伸び・刈る高さ', 'Grass growth · cut height', 'VIEW 01'); tag('entom', F[4], '花の中心・来る虫', 'Flower centres · visitors', 'VIEW 02'); tag('child', new THREE.Vector3(-1.6, 1.3, 0), '落ちてくる葉', 'Falling leaves', 'VIEW 03');
+    tag('dog', new THREE.Vector3(.82, .86, .35), '犬：色の細胞は二種類', 'Dog: two colour cells', '429 / 555 nm'); tag('sight', new THREE.Vector3(.62, 1.1, 1.55), 'ミツバチ（5 倍に拡大）', 'Honeybee (×5)', 'BODY 12–15 mm'); tag('sight', new THREE.Vector3(1.8, 3.0, -3.2), '空の偏光の向き', 'Sky polarization', 'BEE · E-VECTOR'); tag('pit', new THREE.Vector3(.8, .14, .6), 'マムシ：ピットで熱を受けとる', 'Pit viper: heat via pits', 'IR'); tag('pit', new THREE.Vector3(-.15, 1.35, -.3), '人：温かい', 'Person: warm', 'PIT · IR'); 
+    tag('time', new THREE.Vector3(-1.2, 1.9, .2), '', '', ''); TAGS[TAGS.length - 1].dyn = 1;
     tag('touch', stones[0], '石：ざらざら', 'Stone: rough', 'Ra · HIGH'); tag('touch', new THREE.Vector3(-1.3, .4, .5), '葉：なめらか', 'Leaf: smooth', 'Ra · LOW');
     tag('magnet', new THREE.Vector3(.1, .1, -1.3), '磁北（西へ 7.5°）', 'Mag. north (7.5° W)', 'DIP 49°');
     size(); new ResizeObserver(size).observe(cv);
     cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') cv.style.cursor = hit(e) ? 'pointer' : 'default'; });
     cv.addEventListener('click', e => { const t = hit(e); if (t) pick(t); });
   }
+  function koyArc(sk) { if (!koy) return; const k = sk < 0 ? SK : sk, alt = 1 - Math.abs(((k + 6) % 24) - 12) / 12, pts = []; for (let i = 0; i <= 40; i++) { const a = Math.PI * i / 40; pts.push(new THREE.Vector3(-Math.cos(a) * 2.6, .9 + Math.sin(a) * (.7 + 1.0 * alt), -2.2)); } koy.children[0].geometry.dispose(); koy.children[0].geometry = new THREE.BufferGeometry().setFromPoints(pts); koy.userData.top.copy(pts[20]); koy.userData.sn.position.copy(pts[20]); }
   function hit(e) { const r = cv.getBoundingClientRect(); ptr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ptr, cam); const h = ray.intersectObjects(Object.values(tools).map(t => t.hitbox), false)[0]; return h && h.object.userData.id; }
-  function size() { const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; if (w / h < 1) { cam.fov = 36; cam.position.set(0, 1.4, 4.7); cam.lookAt(0, .95, .1); } else { cam.fov = 30; cam.position.set(0, 1.35, 3.7); cam.lookAt(0, .95, 0); } cam.updateProjectionMatrix(); T.forEach((t, i) => { const o = tools[t.id]; if (o) o.home.copy(slot(i)); }); }
+  function size() { const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; if (w / h < 1) { cam.fov = 44; cam.position.set(0, 1.25, 4.6); cam.lookAt(0, .55, .1); } else { cam.fov = 34; cam.position.set(0, 1.3, 3.7); cam.lookAt(0, .72, 0); } cam.updateProjectionMatrix(); T.forEach((t, i) => { const o = tools[t.id]; if (o) o.home.copy(slot(i)); }); }
   /* 道具の置き場：碧の周りに輪になって浮かぶ（胸から腰の高さ・前寄り） */
   function slot(i) { const n = T.length, sp = cam && cam.aspect < 1, a = (i / n) * Math.PI * 2 + Math.PI * .5 + .25, rx = sp ? .66 : .9, rz = .42; return new THREE.Vector3(-.15 + Math.cos(a) * rx, .72 + (i % 2) * .26 + Math.sin(a) * .06, -.35 + Math.sin(a) * rz + .15); }
   async function load() {
@@ -205,12 +237,12 @@ if (box) {
     } catch (e) { console.warn('碧の姿を読み込めませんでした', e?.message ?? e); }
     avDone = true;
   }
-  function setMode(m) { mode = m; pickT = clock ? clock.getElapsedTime() - 1.2 : 0; say.classList.remove('on'); [...sub.children].forEach(b => b.setAttribute('aria-pressed', b.textContent === (EN() ? m.en : m.ja) ? 'true' : 'false')); fxStart(); }
-  function fxStart() { if (mode.id === 'hear') beep(); else clearInterval(beepTimer); if (mode.id === 'touch' && navigator.vibrate) try { navigator.vibrate([12, 40, 12]); } catch (e) { } }
+  function setMode(m) { mode = m; pickT = clock ? clock.getElapsedTime() - 1.2 : 0; say.classList.remove('on'); [...sub.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.id === m.id ? 'true' : 'false')); stepOn(1); if (m.g === 'koyomi') koyArc(m.sk); fxStart(); }
+  function fxStart() { if (mode.g === 'hear') beep(); else clearInterval(beepTimer); if (mode.id === 'touch' && navigator.vibrate) try { navigator.vibrate([12, 40, 12]); } catch (e) { } }
   function pick(id) {
     const t = T.find(x => x.id === id); if (!t) return; if (!started) boot();
     btns.forEach((b, i) => b.setAttribute('aria-pressed', T[i].id === id ? 'true' : 'false'));
-    cur = t; mode = t.m[0]; pickT = clock ? clock.getElapsedTime() : 0; chime(); say.classList.remove('on'); subRow();
+    cur = t; mode = t.m[0]; pickT = clock ? clock.getElapsedTime() : 0; chime(); say.classList.remove('on'); subRow(); stepOn(1); if (mode.g === 'koyomi') koyArc(mode.sk);
     const o = tools[id]; if (AV && o) { AV.lookAt(o.g); /* 12-09：道具ごとに表情を少し変える（めがね＝興味、ヘッドホン＝耳をすます、ダイヤル＝驚き、スコップ＝考える、ぼうし＝やわらぐ、グローブ＝笑む） */ const E = { see: ['curious', .7], listen: ['thinking', .55], clock: ['surprise', .45], record: ['thinking', .6], words: ['warm', .65], feel: ['smile', .6] }[id] || ['smile', .6]; AV.express(E[0], E[1], 1e9); }
     fxStart();
   }
@@ -224,16 +256,44 @@ if (box) {
     const ns = actx.createBufferSource(), bp = actx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2400; bp.Q.value = 3; ns.buffer = nb; ns.connect(bp).connect(out); ns.start(t0);
     [[1318.5, .0], [1975.5, .04]].forEach(([f, dt]) => { const o = actx.createOscillator(), g = actx.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, t0 + .06 + dt); g.gain.linearRampToValueAtTime(.35, t0 + .08 + dt); g.gain.exponentialRampToValueAtTime(.001, t0 + 1.4 + dt); o.connect(g).connect(out); o.start(t0 + .06 + dt); o.stop(t0 + 1.5 + dt); });
   }
-  function beep() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) { return; } clearInterval(beepTimer); let n = 0; const one = () => { if (!mode || mode.id !== 'hear' || n++ > 24) { clearInterval(beepTimer); return; } const t0 = actx.currentTime, o = actx.createOscillator(), g = actx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(8000, t0); o.frequency.exponentialRampToValueAtTime(4500, t0 + .04); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.12, t0 + .004); g.gain.exponentialRampToValueAtTime(.001, t0 + .05); o.connect(g).connect(actx.destination); o.start(t0); o.stop(t0 + .06); const r = rings.find(r => r.userData.t < 0) || rings[0]; r.userData.t = 0; r.position.copy(bat.position); }; setTimeout(() => { one(); beepTimer = setInterval(one, 1000); }, 1500); }
+  function beep() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) { return; } clearInterval(beepTimer); let n = 0; const one = () => { if (!mode || mode.g !== 'hear' || n++ > 24) { clearInterval(beepTimer); return; } const t0 = actx.currentTime, o = actx.createOscillator(), g = actx.createGain(); o.type = 'sine'; const rr = mode.r || 10, du = .004 * rr; o.frequency.setValueAtTime(80000 / rr, t0); o.frequency.exponentialRampToValueAtTime(45000 / rr, t0 + du); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.12, t0 + .004); g.gain.exponentialRampToValueAtTime(.001, t0 + du + .01); o.connect(g).connect(actx.destination); o.start(t0); o.stop(t0 + du + .02); const r = rings.find(r => r.userData.t < 0) || rings[0]; r.userData.t = 0; r.position.copy(bat.position); }; setTimeout(() => { one(); beepTimer = setInterval(one, 1000); }, 1500); }
   /* 右手で持つ形（正規化した骨）：上腕は下へ・少し前、前腕は前へ折る */
   const qU = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(-.18, -.9, .32).normalize());
-  const qL = (() => { const w = new THREE.Vector3(-.12, .28, 1).normalize(); return new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(-1, 0, 0), w.applyQuaternion(qU.clone().invert())); })();
+  const qL = (() => { const w = new THREE.Vector3(-.22, .04, 1).normalize(); return new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(-1, 0, 0), w.applyQuaternion(qU.clone().invert())); })();
   const qH = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, .15));
   const qe = (x, y, z) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z));
-  const WEAR = { glasses: { b: 'head', o: [0, .065, .085], w: .15 }, phones: { b: 'head', o: [0, .075, 0], w: .27 }, hat: { b: 'head', o: [0, .17, -.01], w: .3 }, dial: { b: 'rightHand', b2: 'rightLowerArm', t: .28, o: [0, .015, .045], w: .08, W: 1 }, glove: { b: 'rightHand', o: [0, .02, .03], w: .14, W: 1 }, scoop: { b: 'hips', o: [-.24, -.06, .1], w: .24, W: 1, r: qe(0, 0, -.35) } };
+  const WEAR = { glasses: { b: 'head', o: [0, .065, .085], w: .15 }, phones: { b: 'head', o: [0, .085, -.005], w: .3 }, hat: { b: 'head', o: [0, .185, -.015], w: .34 }, dial: { b: 'rightHand', b2: 'rightLowerArm', t: .28, o: [0, .015, .045], w: .08, W: 1 }, glove: { b: 'rightHand', o: [0, 0, 0], w: .14, W: 1 }, scoop: { b: 'hips', o: [-.24, -.06, .1], w: .24, W: 1, r: qe(0, 0, -.35) } };
   const wq = new THREE.Quaternion(), wq2 = new THREE.Quaternion();
   const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e3 = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1), sc3 = new THREE.Vector3(), pv = new THREE.Vector3();
-  const LOOK = { sight: () => flowerCs[2], hear: () => bat, time: () => tmp2.set(.6, 1.6, 0).clone(), koyomi: () => koy.userData.top, oldmap: () => tmp2.set(-1, 1.2, -1.5).clone(), strata: () => tmp2.set(.95, 1.2, .25).clone(), civil: () => tmp2.set(1.2, 1.2, .3).clone(), language: () => flowerCs[5], role: () => tmp2.set(1, 1.3, 1).clone(), touch: () => stones[0], magnet: () => tmp2.set(0, 1.2, -1.3).clone() };
+  const LOOK = { dog: () => flowerCs[2], pit: () => stones[1], gardener: () => tmp2.set(1.4, .6, .1).clone(), entom: () => flowerCs[4], child: () => tmp2.set(-1.6, 1.3, 0).clone(), sight: () => flowerCs[2], hear: () => bat, time: () => tmp2.set(.6, 1.6, 0).clone(), koyomi: () => koy.userData.top, oldmap: () => tmp2.set(-1, 1.2, -1.5).clone(), strata: () => tmp2.set(.95, 1.2, .25).clone(), civil: () => tmp2.set(1.2, 1.2, .3).clone(), language: () => flowerCs[5], role: () => tmp2.set(1, 1.3, 1).clone(), touch: () => stones[0], magnet: () => tmp2.set(0, 1.2, -1.3).clone() };
+  /* 12-10 本人「色の変化だけで表さない。生き物の 3D と、その生き物がどんな環世界にいるかをグラフィックで」：森（x/02）の生き物の 3D を、その環世界の印と一緒に出す。
+     ミツバチ＝花の紫外の模様（蜜標）と空の偏光の向き／犬＝二種類の色の細胞の感度の山／マムシ＝ピットが熱を受ける向き／コウモリ＝声の反響の広がり */
+  const CR = {}; let CRmod = null;
+  const CRDEF = { sight: { k: 'bee', L: .013 * 5, pos: [.62, 1.02, 1.55] }, dog: { k: 'dog', L: .62, pos: [.95, 0, .35] }, pit: { k: 'pit', L: .62, pos: [.8, .01, .6] }, hear: { k: 'bat', L: .25 } };
+  function creature(g) { const d = CRDEF[g]; if (!d || CR[g]) return CR[g]; CR[g] = { g: null, d, k: 0 };
+    (CRmod ||= import(U('../x/02/creatures.js'))).then(M => { const mk = { bee: M.makeBee, dog: M.makeDog, pit: M.makeMamushi, bat: M.makeBat }[d.k]; const c = mk(); const host = new THREE.Group(); host.add(c); host.visible = false;
+      const fit = () => { c.scale.setScalar(1); c.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(c), sz = b.getSize(new THREE.Vector3()), L = Math.max(sz.x, sz.z, .0001); c.scale.setScalar(d.L / L); };
+      if (d.k === 'dog') c.scale.setScalar(.95); else if (d.k === 'pit') c.scale.setScalar(.8); else fit(); /* 犬・マムシは取りこんだ 3D（メートルの実寸の器）。骨つきの形は箱で測れないので、森と同じ倍率で */ if (d.pos) host.position.set(d.pos[0], d.pos[1] || gy(d.pos[0], d.pos[2]), d.pos[2]);
+      if (d.k === 'dog') host.rotation.y = -2.3; if (d.k === 'pit') host.rotation.y = -1.9; if (d.k === 'bee') host.rotation.y = -1.2;
+      S.add(host); CR[g].g = host; CR[g].c = c; if (d.k === 'bat') { bat.visible = false; bat.userData.real = host; } }).catch(e => console.warn('生き物の 3D', e?.message ?? e)); return CR[g]; }
+  /* 環世界の印（細い線。物理空間＝参道、情報空間＝数値と記録の札、認知空間＝その生き物の受けとり方の線） */
+  let UM = null;
+  function umBuild() { UM = {}; const lm = c => new THREE.LineBasicMaterial({ color: c, transparent: true, opacity: 0, depthWrite: false });
+    /* 蜂：花の中心のまわりの紫外の輪（蜜標）と、空の偏光の向き（太陽を中心とする同心円に沿う短い線） */
+    UM.bee = new THREE.Group(); const um = lm(0xb9a6ff); for (const f of flowerGs) for (const r of [.045, .062]) { const c = new THREE.Line(new THREE.BufferGeometry().setFromPoints(Array.from({ length: 33 }, (_, i) => new THREE.Vector3(Math.cos(i / 32 * 6.283) * r, 0, Math.sin(i / 32 * 6.283) * r))), um); c.userData.f = f; UM.bee.add(c); }
+    const pm = lm(0xcfe6ff), sun = new THREE.Vector3(1.8, 3.2, -3.2), pts = []; for (let i = 0; i < 70; i++) { const a = i * 2.399, rr = .5 + (i % 7) * .32, p = new THREE.Vector3(Math.cos(a) * rr * 1.6, Math.sin(a) * rr * .7, 0).add(sun); const t = new THREE.Vector3(-Math.sin(a), Math.cos(a) * .44, 0).normalize().multiplyScalar(.09); pts.push(p.clone().sub(t), p.clone().add(t)); } UM.bee.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), pm)); UM.bee.userData.m = [um, pm]; S.add(UM.bee);
+    /* 犬：二つの色の細胞の感度の山（約 429・555 nm）を、犬の上に小さな図として浮かべる */
+    UM.dog = new THREE.Group(); const dm1 = lm(0x8fb4ff), dm2 = lm(0xf2e27a), ax = lm(0xdfe9ef); const crv = (c, m) => new THREE.Line(new THREE.BufferGeometry().setFromPoints(Array.from({ length: 41 }, (_, i) => { const w = 380 + i * 8.5; return new THREE.Vector3((w - 380) / 340 * .5 - .25, Math.exp(-Math.pow((w - c) / 55, 2)) * .16, 0); })), m);
+    UM.dog.add(crv(429, dm1), crv(555, dm2), new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-.25, 0, 0), new THREE.Vector3(.25, 0, 0)]), ax)); UM.dog.position.set(.95, .66, .35); UM.dog.userData.m = [dm1, dm2, ax]; S.add(UM.dog);
+    /* マムシ：頭から前へ広がるピットの受けとる向き（円すいの縁の線） */
+    UM.pit = new THREE.Group(); const cm = lm(0xffb27a); for (let i = 0; i < 9; i++) { const a = (i / 8 - .5) * 1.6; UM.pit.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(Math.sin(a) * 1.2, .5 + Math.cos(i) * .05, Math.cos(a) * 1.2)]), cm)); } UM.pit.userData.m = [cm]; S.add(UM.pit);
+  }
+  function umFrame() { if (!UM) umBuild(); const sh = (g, a) => { const u = UM[g]; u.visible = a > .01; u.userData.m.forEach(m => m.opacity = a * .75); };
+    const ks = fx.sight || 0; sh('bee', ks); UM.bee.children.forEach(c => { if (c.userData.f) { c.position.copy(c.userData.f.position); c.position.y += .17 + (flowerGs.indexOf(c.userData.f) % 3) * .04; c.scale.setScalar(1 + .15 * Math.sin(wt * 2 + c.id)); } });
+    sh('dog', fx.dog || 0); UM.dog.lookAt(cam.position); sh('pit', fx.pit || 0);
+    const P = CR.pit && CR.pit.g; if (P) { UM.pit.position.copy(P.position).add(tmp.set(0, .03, 0)); UM.pit.rotation.y = Math.atan2(-.15 - P.position.x, -.35 - P.position.z); }
+    for (const g in CR) { const o = CR[g]; if (!o.g) continue; const a = fx[g] || 0; o.g.visible = a > .01; o.g.scale.setScalar(Math.max(.001, a));
+      if (o.g.visible) { o.c.userData.animate?.(wt, o.d.k === 'bee' || o.d.k === 'bat'); if (o.d.k === 'bee') { o.g.position.set(.62 + Math.sin(wt * .7) * .05, 1.02 + Math.sin(wt * 1.3) * .02, 1.55); } if (o.d.k === 'bat') { o.g.position.copy(bat.position); o.g.rotation.y = -wt * .7 + Math.PI / 2; } } } }
   function frame() {
     if (!vis || document.hidden) { raf = 0; return; } raf = requestAnimationFrame(frame);
     const now = clock.getElapsedTime(), dt0 = Math.min(.05, now - last); last = now; breathe(now); const since = now - pickT, mid = mode && mode.id;
@@ -244,14 +304,14 @@ if (box) {
       puffs = [mk(new THREE.Vector3(-.15, .95, -.35), 2.1, .3), ...T.map((t, i) => tools[t.id] ? mk(tools[t.id].home, .62, 1 + i * .14) : null).filter(Boolean)]; }
     if (puffs) for (const f of puffs) { const a = ae - f.t0; f.sp.visible = a > 0 && a < 1.1; if (f.sp.visible) { f.sp.scale.setScalar(f.r * (.35 + .85 * ez(a))); f.sp.material.opacity = .5 * Math.min(1, a * 6) * Math.pow(1 - a / 1.1, 2); } }
     if (AVroot) AVroot.scale.setScalar(Math.max(.001, ez((ae - .35) / .7)));
-    for (const t of T) for (const m of t.m) { const on = mid === m.id && since > 1.5 ? 1 : 0; fx[m.id] = (fx[m.id] || 0) + (on - (fx[m.id] || 0)) * Math.min(1, dt0 * 2.4); }
-    tw += ((mid === 'time' && since > 1.5 ? .25 : 1) - tw) * Math.min(1, dt0 * 2); const dt = dt0 * tw; wt += dt;
+    const gid = mode && mode.g; for (const t of T) for (const m of t.m) { if (m !== t.m.find(x => x.g === m.g)) continue; const on = gid === m.g && since > 1.5 ? 1 : 0; fx[m.g] = (fx[m.g] || 0) + (on - (fx[m.g] || 0)) * Math.min(1, dt0 * 2.4); }
+    tw += ((gid === 'time' && since > 1.5 ? mode.tw : 1) - tw) * Math.min(1, dt0 * 2); const dt = dt0 * tw; wt += dt;
     holdW += ((cur && (cur.shape === 'dial' || cur.shape === 'glove') && since > .35 ? 1 : 0) - holdW) * Math.min(1, dt0 * 3.2);
     /* 碧 */
     if (AV) { const d = Math.min(dt0, 1 / 30); AV.update(d, cam, { vrmUpdate: false });
       if (holdW > .001) { const H = vrm.humanoid, u = H.getNormalizedBoneNode('rightUpperArm'), l = H.getNormalizedBoneNode('rightLowerArm'), h = H.getNormalizedBoneNode('rightHand'); const w = THREE.MathUtils.smootherstep(holdW, 0, 1); u && u.quaternion.slerp(qU, w); l && l.quaternion.slerp(qL, w); h && h.quaternion.slerp(qH, w); }
       vrm.update(d); AV.afterVrmUpdate(d);
-      if (mid && since > 1.6 && since < 1.7) { const L = LOOK[mid] && LOOK[mid](); if (L) AV.lookAt(L); }
+      if (mid && since > 1.6 && since < 1.7) { const L = LOOK[gid] && LOOK[gid](); if (L) AV.lookAt(L); }
       if (mid && since > 6 && since < 6.1) AV.lookAt(null); }
     /* 道具：碧の周りを浮かぶ → 選んだものは碧の右手へ */
     /* 道具を身につける：めがね＝顔、ヘッドホン＝耳、ぼうし＝頭、ダイヤル＝手首、グローブ＝手、スコップ＝腰 */
@@ -259,43 +319,50 @@ if (box) {
     if (vrm && W8 && since > .35) { const hb = vrm.humanoid.getRawBoneNode(W8.b); if (hb) { hb.updateWorldMatrix(true, false); hq = hb.getWorldQuaternion(wq); if (W8.W) hq = wq.identity(); hp = hb.getWorldPosition(tmp); if (W8.b2) { const b2 = vrm.humanoid.getRawBoneNode(W8.b2); if (b2) hp.lerp(b2.getWorldPosition(pv), W8.t); } hp.add(tmp2.set(W8.o[0], W8.o[1], W8.o[2]).applyQuaternion(hq)); ws = W8.w / (SP() ? .34 : .42); } }
     /* めがねは左右の目の骨の中間・目の間隔に合わせた幅で（頭の骨からの決め打ちだと目からずれる） */
     if (hp && cur.shape === 'glasses') { const H = vrm.humanoid, le = H.getRawBoneNode('leftEye'), re = H.getRawBoneNode('rightEye'); if (le && re) { le.updateWorldMatrix(true, false); re.updateWorldMatrix(true, false); le.getWorldPosition(pv); re.getWorldPosition(tmp2); hp.set((pv.x + tmp2.x) / 2, (pv.y + tmp2.y) / 2 - .004, (pv.z + tmp2.z) / 2); hp.add(pv.set(0, 0, .045).applyQuaternion(hq)); ws = .14 / (SP() ? .34 : .42); } }
+    /* 12-10 本人「手袋が手に付いていない」：手首→中指の付け根の向きと、親指の側から、手の向きを作ってその形に沿わせる */
+    if (hp && (cur.shape === 'glove' || cur.shape === 'dial')) { const H = vrm.humanoid, hb = H.getRawBoneNode('rightHand'), mf = H.getRawBoneNode('rightMiddleProximal') || H.getRawBoneNode('rightMiddleIntermediate'), th = H.getRawBoneNode('rightThumbProximal') || H.getRawBoneNode('rightThumbMetacarpal'), lf = H.getRawBoneNode('rightLittleProximal');
+      if (hb && mf && th && lf) { const p0 = hb.getWorldPosition(new THREE.Vector3()), dir = mf.getWorldPosition(new THREE.Vector3()).sub(p0), L = dir.length(); dir.normalize(); const side = th.getWorldPosition(new THREE.Vector3()).sub(lf.getWorldPosition(new THREE.Vector3())); const nrm = new THREE.Vector3().crossVectors(dir, side).normalize(); side.crossVectors(nrm, dir).normalize();
+        if (cur.shape === 'dial') { hq = wq.identity(); hp.copy(p0).addScaledVector(dir, L * .8); hp.z += .05; ws = .11 / (SP() ? .34 : .42); } else { m4.makeBasis(side.negate(), dir, nrm); hq = wq.setFromRotationMatrix(m4); hp.copy(p0).addScaledVector(dir, L * .55); ws = Math.max(.16, L * 3.4) / (SP() ? .34 : .42); } } }
     for (const t of T) { const o = tools[t.id]; if (!o) continue; const sel = cur === t && hp; o.k += ((sel ? 1 : 0) - o.k) * Math.min(1, dt0 * (sel ? 3 : 4)); const k = THREE.MathUtils.smootherstep(o.k, 0, 1);
       const bob = RM ? 0 : Math.sin(wt * 1.1 + o.ph) * .025; if (hp && o.k > .001) o.g.position.lerpVectors(o.home, hp, k); else o.g.position.copy(o.home); o.g.position.y += bob * (1 - k);
       o.g.quaternion.setFromEuler(e3.set(0, RM ? .4 : wt * .26 + o.ph, 0)); if (sel && hq) { wq2.copy(hq); if (WEAR[t.shape].r) wq2.multiply(WEAR[t.shape].r); o.g.quaternion.slerp(wq2, k); }
       const ti = T.indexOf(t), ax = Math.min(1, Math.max(0, (ae - 1 - ti * .14) / .5)), ap = ax >= 1 ? 1 : 1 + 2.2 * Math.pow(ax - 1, 3) + 1.2 * Math.pow(ax - 1, 2); o.g.visible = ax > 0;
       o.g.scale.setScalar(Math.max(.001, ap) * ((sel ? 1 + (ws - 1) * k : 1) * (cur || RM ? 1 : 1 + .06 * Math.max(0, Math.sin(wt * 2.2 - o.ph * 1.7)))));
       /* ぼうしは髪より手前に描く（髪が透けて見えないように） */
-      const front = sel && k > .6; if (o.front !== front) { o.front = front; o.g.traverse(m => { if (m.material && m.material.visible !== false) { m.material.depthTest = !front; m.renderOrder = front ? 20 : 0; m.material.needsUpdate = true; } }); } }
+      const front = false; if (o.front !== front) { o.front = front; o.g.traverse(m => { if (m.material && m.material.visible !== false) { m.material.depthTest = !front; m.renderOrder = front ? 20 : 0; m.material.needsUpdate = true; } }); } }
     /* 世界の見え方：道具ごとに画面の色と光を変える */
-    { const F = { see: 'saturate(1.22) hue-rotate(-14deg) contrast(1.06)', listen: 'brightness(.82) contrast(1.1)', clock: 'contrast(1.12) saturate(.75) blur(.4px)', record: 'sepia(.35) contrast(1.18) saturate(1.15)', words: 'grayscale(.55) contrast(1.05)', feel: 'contrast(1.35) saturate(.9)' }, f = cur && since > 1 ? F[cur.id] || 'none' : 'none'; if (cv.dataset.f !== f) { cv.dataset.f = f; /* 12-09：碧と道具の色は変えず、背景の参道だけを変える（髪と肌の色がずれないように） */ bgF(f === 'none' ? 'none' : (BGF[cur.id] || f)); } }
+    { const F = { see: 'saturate(1.22) hue-rotate(-14deg) contrast(1.06)', listen: 'brightness(.82) contrast(1.1)', clock: 'contrast(1.12) saturate(.75) blur(.4px)', record: 'sepia(.35) contrast(1.18) saturate(1.15)', words: 'grayscale(.55) contrast(1.05)', feel: 'contrast(1.35) saturate(.9)' }, f = cur && since > 1 ? (F[cur.id] || 'none') + '|' + mode.g : 'none'; if (cv.dataset.f !== f) { cv.dataset.f = f; /* 12-09：碧と道具の色は変えず、背景の参道だけを変える（髪と肌の色がずれないように） */ bgF(f === 'none' ? 'none' : (BGF[mode.g] || BGF[cur.id] || f)); } }
     /* 生き物の目：蜂の三色（紫外・青・緑）を見える色へ＝紫外→青、青→緑、緑→赤 */
-    const ks = fx.sight || 0; for (const m of env) { const c = m.userData.c, u = m.userData.uv; m.color.setRGB(c.r + (c.g * .95 - c.r) * ks, c.g + (c.b - c.g) * ks, c.b + (u - c.b) * ks); }
+    const ks = fx.sight || 0, kd = fx.dog || 0, kp = fx.pit || 0; for (const m of env) { const c = m.userData.c, u = m.userData.uv; let r = c.r + (c.g * .95 - c.r) * ks, g = c.g + (c.b - c.g) * ks, b = c.b + (u - c.b) * ks; const y = (r + g) / 2; r += (y - r) * kd; g += (y - g) * kd; const d = 1 - .75 * kp; m.color.setRGB(r * d, g * d, b * d); }
+    if (warm) { warm.material.opacity = kp * .8; warm.visible = kp > .01; if (AVroot) { warm.position.set(-.15, 1.05, -.3); } }
     for (const c of flowerCs) c.scale.setScalar(1 + .25 * ks), c.scale.y = .5;
-    { const kf = Math.max(fx.sight || 0, fx.language || 0, fx.role || 0); for (const f of flowerGs) { f.visible = kf > .01; f.scale.setScalar(Math.max(.001, kf)); } const kt2 = Math.max(fx.touch || 0, fx.language || 0); for (const st of stones) st.visible = kt2 > .01; }
+    { const kf = Math.max(fx.sight || 0, fx.dog || 0, fx.pit || 0, fx.language || 0, fx.gardener || 0, fx.entom || 0, fx.child || 0); for (const f of flowerGs) { f.visible = kf > .01; f.scale.setScalar(Math.max(.001, kf)); } const kt2 = Math.max(fx.touch || 0, fx.language || 0, fx.pit || 0); for (const st of stones) st.visible = kt2 > .01; }
     /* 草と落ち葉（時間感覚で遅くなる。手ざわりで石の肌が立つ） */
     { const P = grass.userData.p; for (let i = 0; i < P.length; i++) { const [x, y, z, s, ph] = P[i]; e3.set(RM ? 0 : Math.sin(wt * 1.3 + ph) * .08, ph, RM ? 0 : Math.cos(wt * 1.1 + ph) * .05); m4.compose(tmp.set(x, y, z), q.setFromEuler(e3), sc3.copy(one).setScalar(s)); grass.setMatrixAt(i, m4); } grass.instanceMatrix.needsUpdate = true; }
     { const P = leaves.userData.p; for (let i = 0; i < P.length; i++) { const p = P[i]; if (!RM) { p.y -= p.v * dt; if (p.y < -.05) { p.y = 3.6 + wob(); p.x = (wob() - .5) * 6; } } const y = Math.max(p.y, -.05 * p.x + .01); e3.set(wt * 2 + p.w, p.w, Math.sin(wt * 1.7 + p.w) * .9); m4.compose(tmp.set(p.x + Math.sin(wt * .9 + p.w) * .18, y, p.z), q.setFromEuler(e3), sc3.copy(one).setScalar(p.s)); leaves.setMatrixAt(i, m4); } leaves.instanceMatrix.needsUpdate = true; }
     { const kt = fx.touch || 0; for (const s of stones) s.material.roughness = 1, s.material.flatShading = kt > .5, s.material.needsUpdate = (s.material.flatShading !== s.userData.f) && (s.userData.f = s.material.flatShading, true); }
     /* 色と方位：空と草を同じ「あお」に寄せる */
     /* 聴こえない音 */
-    { const a = fx.hear || 0; bat.userData.bm.opacity = a; bat.visible = a > .01; bat.position.set(Math.cos(wt * .7) * 1.6 + .3, 2.15 + Math.sin(wt * 1.3) * .15, -1 + Math.sin(wt * .7) * .8); bat.rotation.y = -wt * .7; const f = Math.sin(wt * 18) * .6; bat.userData.wl.rotation.z = f; bat.userData.wr.rotation.z = -f;
+    { const a = fx.hear || 0; bat.userData.bm.opacity = a; bat.visible = a > .01 && !bat.userData.real; bat.position.set(Math.cos(wt * .7) * 1.6 + .3, 2.15 + Math.sin(wt * 1.3) * .15, -1 + Math.sin(wt * .7) * .8); bat.rotation.y = -wt * .7; const f = Math.sin(wt * 18) * .6; bat.userData.wl.rotation.z = f; bat.userData.wr.rotation.z = -f;
       for (const r of rings) { if (r.userData.t < 0) { r.material.opacity = 0; continue; } r.userData.t += dt0; r.scale.setScalar(.05 + r.userData.t * 1.6); r.lookAt(cam.position); r.material.opacity = Math.max(0, .85 * (1 - r.userData.t / 1.2)) * a; if (r.userData.t > 1.2) r.userData.t = -1; } }
     mag.userData.lm.opacity = (fx.magnet || 0) * .7; mag.userData.am.opacity = fx.magnet || 0; mag.visible = (fx.magnet || 0) > .01;
     civ.userData.cm.opacity = (fx.civil || 0) * .75; civ.userData.am.opacity = fx.civil || 0; civ.visible = (fx.civil || 0) > .01; for (const a of civ.userData.ar) { const s = (wt * .25 + a.userData.x0) % .3; a.position.x = a.userData.x0 + s; }
     koy.userData.km.opacity = (fx.koyomi || 0) * .8; koy.userData.sm.opacity = fx.koyomi || 0; koy.visible = (fx.koyomi || 0) > .01;
     road.material.opacity = (fx.oldmap || 0) * .9; road.visible = (fx.oldmap || 0) > .01;
     strata.children.forEach(m => m.material.opacity = (fx.strata || 0) * .92); strata.visible = (fx.strata || 0) > .01;
+    for (const g of ['sight', 'dog', 'pit', 'hear']) if ((fx[g] || 0) > .01 || (mode && mode.g === g)) creature(g); umFrame();
     /* HUD の札 */
     const W = cv.clientWidth, H = cv.clientHeight, en = EN();
-    for (const g of TAGS) { const a = fx[g.modeId] || 0, on = a > .5; if (on) { pv.copy(g.pos.isObject3D ? g.pos.getWorldPosition(pv) : g.pos).project(cam); const x = (pv.x * .5 + .5) * W, y = (-pv.y * .5 + .5) * H; g.d.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; const t = (en ? g.en : g.ja); if (g.sp.dataset.t !== t) { g.sp.dataset.t = t; g.sp.innerHTML = ''; g.sp.append(t); const s = document.createElement('small'); s.textContent = g.code; g.sp.append(s); } } g.d.classList.toggle('on', on); }
+    for (const g of TAGS) { const a = fx[g.modeId] || 0, on = a > .5; let x = 0, y = 0; if (on) { pv.copy(g.pos.isObject3D ? g.pos.getWorldPosition(pv) : g.pos).project(cam); x = (pv.x * .5 + .5) * W; y = (-pv.y * .5 + .5) * H; x = Math.max(8, Math.min(x, W - 160)); y = Math.max(84, Math.min(y, H - (say.classList.contains('on') ? say.offsetHeight : 0) - 12)); g.d.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; let t = (en ? g.en : g.ja), code = g.code; if (g.dyn === 1) { t = en ? mode.en + ': 1 s in ' + ({ time: '~4× finer', pigeon: '~100 slices', gecko: '~20 slices' }[mode.id]) : mode.ja + '：1 秒を' + ({ time: '人の約 4 倍の細かさで', pigeon: '約 100 回に', gecko: '約 20 回に' }[mode.id]) + '刻む'; code = { time: 'FLY · ×4', pigeon: 'CFF ≈ 100 Hz', gecko: 'CFF ≈ 20 Hz' }[mode.id]; } else if (g.dyn === 2) { const r = mode.r || 10; code = (80 / r).toFixed(1).replace(/\.0$/, '') + '→' + (45 / r).toFixed(2).replace(/0+$/, '').replace(/\.$/, '') + 'kHz · ×1/' + r; } else if (g.dyn === 3) { const k = mode.sk < 0 ? SK : mode.sk; t = en ? (mode.sk < 0 ? 'Today: ' : '') + SEKE[k] : (mode.sk < 0 ? '今日は ' : '') + SEK[k]; code = 'SOLAR TERM ' + (k + 1) + '/24'; } if (g.sp.dataset.t !== t + code) { g.sp.dataset.t = t + code; g.sp.innerHTML = ''; g.sp.append(t); const s = document.createElement('small'); s.textContent = code; g.sp.append(s); } } g.d.classList.toggle('on', on && !(say.classList.contains('on') && y > H - say.offsetHeight - 26 && Math.abs(x - W / 2) < say.offsetWidth / 2 + 40)); }
     if (mid && since > 1.8 && !say.classList.contains('on')) caption();
+    if (mid && since > 7 && steps.querySelector('li.on') && steps.children[2].className === 'on') stepOn(3);
     R.render(S, cam);
   }
   function run() { if (!raf && ready && vis) { last = clock.getElapsedTime(); raf = requestAnimationFrame(frame); } }
   function boot() { if (started) return; started = true; build(); load().catch(e => console.warn('道具の場面', e)); }
   new IntersectionObserver(x => { x.forEach(k => { vis = k.isIntersecting; if (vis) { boot(); run(); } }); }, { rootMargin: '1600px 0px' }).observe(box);
   /* 背景の氷川参道も、道具の見え方に合わせて変える（道具の場面が画面にあるあいだだけ） */
-  const BGF = { see: 'sepia(.45) hue-rotate(205deg) saturate(2.4) brightness(1.12)', listen: 'brightness(.5) contrast(1.35) sepia(.35) hue-rotate(165deg) saturate(1.6)', clock: 'blur(2px) brightness(1.2) sepia(.35) hue-rotate(15deg)', record: 'sepia(1) saturate(1.9) brightness(1.12) contrast(1.1)', words: 'grayscale(1) contrast(1.45) brightness(1.18)', feel: 'contrast(1.9) brightness(1.15) sepia(.3) saturate(1.4)' };
+  const BGF = { dog: 'grayscale(.35) sepia(.5) hue-rotate(5deg) saturate(.9) blur(1.6px)', pit: 'grayscale(.85) brightness(.32) contrast(1.2)', see: 'sepia(.45) hue-rotate(205deg) saturate(2.4) brightness(1.12)', listen: 'brightness(.5) contrast(1.35) sepia(.35) hue-rotate(165deg) saturate(1.6)', clock: 'blur(2px) brightness(1.2) sepia(.35) hue-rotate(15deg)', record: 'sepia(1) saturate(1.9) brightness(1.12) contrast(1.1)', words: 'grayscale(1) contrast(1.45) brightness(1.18)', feel: 'contrast(1.9) brightness(1.15) sepia(.3) saturate(1.4)' };
   let bgLast = 'none', bgOn = false;
   function bgF(f) { if (f !== undefined) bgLast = f; const sd = document.querySelector('.sd-stick'); if (!sd) return;
     if (sd.dataset.f0 === undefined) { sd.style.removeProperty('filter'); const b = getComputedStyle(sd).filter; sd.dataset.f0 = b === 'none' ? '' : b; sd.style.transition = 'opacity .3s linear, filter 1.2s ease'; }
