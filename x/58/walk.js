@@ -200,16 +200,16 @@ css.textContent += `#wSub{position:fixed;left:50%;transform:translateX(-50%);top
 let subT = 0, subHold = 0; function aoiSay(t, ms = 6000, hold) { if (/[？?]|か。/.test(t) && card.classList.contains("on") && card.querySelector("small")) return; const now = performance.now(); if (!hold && now < subHold) return; if (hold) subHold = now + ms; sub.textContent = "碧：" + t; sub.classList.add("on"); clearTimeout(subT); subT = setTimeout(() => sub.classList.remove("on"), Math.max(ms, 9000)); }
 /* 場所ごとの問い（2026-11-30）：近づくと碧が一つだけ置く。一度の訪れで一回まで。目と耳と体を、画面の外の景色へ */
 const ASK = {
-  forest: "画面から目を上げて。いちばん近い木の幹に、触れられますか。",
-  town: "顔を上げて。いま聞こえる音のうち、人が立てている音はいくつ？",
+  forest: "画面から目を上げてみてください。いちばん近い木の幹に、触れられますか。",
+  town: "顔を上げてみてください。いま聞こえる音のうち、人が立てている音はいくつありますか。",
   hall: "あなたの部屋にある物で、百年後も残りそうなものは何ですか。",
-  yose: "目を閉じて。きのう聞いただれかの声を、一つ思い出せますか。",
-  lab: "身のまわりで、毎日少しずつ変わっているものを一つ探して。",
+  yose: "目を閉じてみてください。きのう聞いただれかの声を、一つ思い出せますか。",
+  lab: "身のまわりで、毎日少しずつ変わっているものを、一つ探してみてください。",
   beach: "耳をすませて。いちばん遠くの音は、どの方角から来ていますか。",
-  pier: "足の裏に気持ちを向けて。いま立っている所は、固い？やわらかい？",
+  pier: "足の裏に気持ちを向けてみてください。いま立っている所は、固いですか、やわらかいですか。",
   tower: "この塔は光で距離を測ります。いま、いちばん近い壁まで、何歩くらいだと思いますか。",   /* r30：壁に囲まれた所で「遠く」を聞かない */
   rec: "写真に残らないものを一つ。いまの空気は、どんなにおいですか。",
-  plaza: "窓の外の建物の角を、目でゆっくりなぞってみて。"
+  plaza: "窓の外の建物の角を、目でゆっくりなぞってみてください。"
 };
 const asked = new Set();
 function askStep() {
@@ -295,9 +295,9 @@ function useTool(id) {
   if (W._exp0 == null) W._exp0 = R.toneMappingExposure; R.toneMappingExposure = W._exp0 * (id === "sight-bee" ? 1.0 : id === "sight-papilio" ? 1.3 : 1);
   const lensId = id === "record" ? "none" : id;
   if (lensId !== "none" || qlensP) qlens().then(() => /^time-/.test(lensId) && !window.QTime ? new Promise(ok => { const sc = document.createElement("script"); sc.src = new URL("lens-time.js?v=1", import.meta.url).href; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); }) : 0).then(() => QLens.use(lensId, { renderer: R, camera: cam, scene: S })).catch(e => console.warn("tool", id, e));
-  if (id === "sight-bee") { const fl = [[-32, -5], [-30, -1], [-35.5, 2.5]].map(([x, z]) => [x, z, Math.hypot(x - W.x, z - W.z)]).sort((a, b) => a[2] - b[2])[0]; !card.classList.contains("on") && aoiSay(`ミツバチの目の色の模式。紫外・青・緑で受けとる。いちばん近い見どころの花は、約 ${Math.round(fl[2])} m 先。白い花を探して。画面を閉じたら、外の白い花の真ん中も、のぞいてみて。`, 9000); }
-  if (id === "time-fly" && !card.classList.contains("on")) aoiSay("ハエの目は、人よりずっとこまかく時間を刻むとされる（模式）。まわりの動きが、ゆっくりに見える。歩いて、確かめて。", 7000);
-  if (id === "time-turtle") aoiSay("オサガメの目は、1 秒を人の約 4 分の 1 に粗く刻む（模式）。動きが、とびとびに見える。歩いて、確かめて。", 7000);
+  if (id === "sight-bee") { const fl = [[-32, -5], [-30, -1], [-35.5, 2.5]].map(([x, z]) => [x, z, Math.hypot(x - W.x, z - W.z)]).sort((a, b) => a[2] - b[2])[0]; !card.classList.contains("on") && aoiSay(`ミツバチの目の色の模式です。紫外・青・緑で受けとります。いちばん近い見どころの花は、約 ${Math.round(fl[2])} m 先です。白い花を探してみてください。画面を閉じたら、外の白い花の真ん中も、のぞいてみてください。`, 9000); }
+  if (id === "time-fly" && !card.classList.contains("on")) aoiSay("ハエの目は、人よりずっとこまかく時間を刻むとされます（模式）。まわりの動きが、ゆっくりに見えます。歩いて、確かめてみてください。", 7000);
+  if (id === "time-turtle") aoiSay("オサガメの目は、1 秒を人の約 4 分の 1 に粗く刻みます（模式）。動きが、とびとびに見えます。歩いて、確かめてみてください。", 7000);
   try { dispatchEvent(new CustomEvent("qw-tool", { detail: { id } })); } catch (e) { }
 }
 /* 12-02 r39 UX：帯は感覚の名前だけ（視覚・聴覚・磁力覚・時間感覚・意味付け）。押すたびに借りる生き物が替わり、最後のあとは「なし」に戻る */
@@ -317,10 +317,10 @@ strip.addEventListener("scroll", arrUp, { passive: true }); addEventListener("re
 document.body.append(arrL, arrR);
 
 addEventListener("qlens-noflower", ev => { if (!W.on || W.crossing) return; const d = ev.detail || {};
-  if (d.d != null && right(W.x, W.z) && right(d.x, d.z) === false) { aoiSay(`この島の近くに花は見あたらない。花は西の森と浜にある。陸の道を歩いて行って、使ってみて。`, 8000, 1); return; }
+  if (d.d != null && right(W.x, W.z) && right(d.x, d.z) === false) { aoiSay(`この近くに花は見あたりません。花は西の森と浜にあります。陸の道を歩いて行って、使ってみてください。`, 8000, 1); return; }
   if (d.d != null && d.d < 200 && right(d.x, d.z) === right(W.x, W.z)) { const rel = dA(Math.atan2(-(d.x - W.x), -(d.z - W.z)), W.yaw), k = (Math.round(-rel / (Math.PI / 4)) % 8 + 8) % 8, dir = ["前", "右前", "右", "右うしろ", "うしろ", "左うしろ", "左", "左前"][k];
-    aoiSay(`いちばん近い花は、${dir}へ約 ${Math.max(1, Math.round(d.d))} m。花のある所で、使ってみて。`, 8000, 1); }
-  else aoiSay("近くに花が見あたらない。花のある所で、使ってみて。", 7000, 1); });
+    aoiSay(`いちばん近い花は、${dir}へ約 ${Math.max(1, Math.round(d.d))} m です。花のある所で、使ってみてください。`, 8000, 1); }
+  else aoiSay("近くに花が見あたりません。花のある所で、使ってみてください。", 7000, 1); });
 /* ---- Qualia/scan（点群）：選んだときだけ、まわりを測った点の集まり（LiDAR の点群の模式）で見せる。
    点は、地形（HN）と、近くの木・家・装置の実際の面から、面積に比例して拾う。色は高さ（LiDAR の表示の慣わし：低い青 → 緑 → 黄 → 高い赤）。
    PC は半径 40 m・3 万点まで、スマホは 25 m・1.2 万点まで。少しずつ組む（1 こまで数 ms まで）。記録の地区では計測塔から、胡蝶島では自分から走査の輪が広がる。 */
@@ -691,8 +691,8 @@ function crossStep(dt) {
   ferry.position.set(p.x, SEA + .15 + Math.sin(C.t * 1.3) * .06, p.z); ferry.rotation.y = Math.atan2(p2.x - p.x, p2.z - p.z) || ferry.rotation.y;
   W.x = p.x; W.z = p.z; W.y = SEA + .9; const fw = ferry.rotation.y; W.yaw += dA(fw + Math.PI, W.yaw) * Math.min(1, dt * 1.5);
   { const fx = ferry.userData.fx; fx.wakeU.uT.value = C.t; fx.wakeU.uA.value = Math.min(1, C.t / 1.2, (C.dur - C.t) / 1.2) * .9; fx.wake.visible = true; fx.spray.forEach(m => m.visible = true); }
-  if (!C.on && k > .3) { C.on = 1; useTool(C.v[0]); aoiSay(`沖に出た。いまは${C.v[1]}で見ている。同じ海が、どう変わりましたか。`, 7000, 1); }
-  if (C.on === 1 && k > .82) { C.on = 2; useTool("none"); aoiSay("港が近づいてきた。人の目に戻ります。", 4000, 1); }
+  if (!C.on && k > .3) { C.on = 1; useTool(C.v[0]); aoiSay(`沖に出ました。いまは${C.v[1]}で見ています。同じ海が、どう変わりましたか。`, 7000, 1); }
+  if (C.on === 1 && k > .82) { C.on = 2; useTool("none"); aoiSay("港が近づいてきました。人の目に戻ります。", 4000, 1); }
   if (k >= 1) { dockFerry(); ferry.userData.fx.wake.visible = false; ferry.userData.fx.spray.forEach(m => m.visible = false); W.x = pierA.x + (landA.x - pierA.x) * .55; W.z = pierA.z + (landA.z - pierA.z) * .55; W.yaw = Math.atan2(-(30 - W.x), -(14 - W.z)); W.keepYaw = true; W.crossing = null;   /* 戻ったら陸の道と記録の地区の方を向く */ veil.style.opacity = "0"; W.ferryArm = false;
     const pi = QS.findIndex(q => q.id === "port"); if (qs.s === pi) { doneCh(pi); say(`<h3>${CHN[pi]}　${QS[pi].n}</h3><p>── ${C.v[1]}の海から、港へ戻った。</p><small>${QS[pi].look}</small><div class="row"><button type="button" class="pri" data-ok>目を上げた</button></div>`); card.querySelector("[data-ok]").onclick = () => { hush(); nextAoi(); }; }
     hudUpdate(); }
