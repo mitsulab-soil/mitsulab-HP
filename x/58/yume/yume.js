@@ -40,9 +40,11 @@ function leafMat(map, tint = 0xffffff) {
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vCtr; varying vec3 vWP;")
       .replace("#include <alphatest_fragment>", `#ifdef USE_MAP
 { /* r76 本人「葉が四角い板に見える」：板の縁に向かって葉を間引き、縁をゆらがせて四角い輪郭を崩す */ vec2 q_ = vMapUv - .5; float n_ = sin(vMapUv.x * 23. + vMapUv.y * 7.) * .5 + sin(vMapUv.y * 31. - vMapUv.x * 13.) * .5;
-  diffuseColor.a *= 1. - smoothstep(.26, .47, mix(max(abs(q_.x), abs(q_.y)), length(q_) * .8, .55) + n_ * .045); }
+  diffuseColor.a *= 1. - smoothstep(.26, .47, mix(max(abs(q_.x), abs(q_.y)), length(q_) * .8, .55) + n_ * .09); }
 #endif
-#include <alphatest_fragment>`)
+#include <alphatest_fragment>
+{ /* 12-10 葉が同じ明るさの板の塊に見えた＝樹冠の内側ほど暗く（自分の影）、上の外側は明るく、房ごとに色をずらす */ vec3 dv_ = vWP - vCtr; float dd_ = length(dv_); float ao_ = mix(.42, 1., smoothstep(.6, 2.6, dd_)) * mix(.82, 1.08, smoothstep(-1.2, 1.6, dv_.y));
+  vec3 cl_ = floor(vWP * .9); float hh_ = fract(sin(dot(cl_, vec3(12.99, 78.23, 37.72))) * 43758.5); diffuseColor.rgb *= ao_ * vec3(.9 + hh_ * .2, .94 + hh_ * .1, .86 + (1. - hh_) * .22); }`)
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
 { vec3 cn_ = normalize((viewMatrix * vec4(normalize(vWP - vCtr + vec3(0.0, .25, 0.0)), 0.0)).xyz); normal = normalize(mix(normal, cn_, .72)); }`)
       .replace("#include <lights_fragment_end>", `#include <lights_fragment_end>
@@ -62,7 +64,7 @@ export async function buildYume(Q) {
   const t0 = performance.now(); let tS = t0;
   const SB = /[?&]sb=(\d+)/.exec(location.search); const BUD = SB ? +SB[1] : (MOB ? 10 : 12); let nW = 0, wT = 0; const PH = {}; let pT = performance.now(); const mk = n => { const t = performance.now(); PH[n] = Math.round(t - pT); pT = t; }; window.__ysl = () => ({ nW, wT, PH });
   const slice = async () => { if (performance.now() - tS > (window.__yume && window.__yume.visible ? BUD : 40)) { /* 見えるまでは霞の下なので、こまを譲る回数を減らして早く組む */ const w0 = performance.now(); nW++; await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); wT += performance.now() - w0; tS = performance.now(); } };
-  const K = MOB ? .55 : 1;
+  const K = MOB ? .55 : 1.4;   /* 12-10 樹冠がまばらな葉の札に見えた＝葉の札を増やし、房を枝先に寄せて塊にする */
   const m4 = new THREE.Matrix4(), col = new THREE.Color(), quat = new THREE.Quaternion(), eul = new THREE.Euler();
 
   /* ---- 材質（CC0 の写真。x/02/tex と x/58/tex） */
@@ -158,7 +160,7 @@ export async function buildYume(Q) {
     const ctr = acc.tips.reduce((s, t) => s.add(t), new V3()).multiplyScalar(1 / acc.tips.length); ctr.y -= .8;
     const n = Math.round(sp.cards * K * Math.max(scale, .3) * (det ? 1 : .85) * rr(.7, 1.25)), ymin = Math.min(...acc.tips.map(t => t.y)), ymax = Math.max(...acc.tips.map(t => t.y));
     const anchors = [...acc.tips, ...acc.tips, ...acc.mids];
-    for (let i = 0; i < n; i++) { const t = anchors[i % anchors.length], rd = sp.cluster * scale * (det ? 1 : .9) * (.2 + Math.pow(R(), .8) * .7);
+    for (let i = 0; i < n; i++) { const t = anchors[i % anchors.length], rd = sp.cluster * scale * (det ? 1 : .9) * (.15 + Math.pow(R(), 1.1) * .6);
       const pos = t.clone().add(new V3(R() - .5, (R() - .5) * .9, R() - .5).normalize().multiplyScalar(rd)), o = pos.clone().sub(ctr).normalize();
       cards[kind].push([pos, o, ctr.clone(), scale * (det ? 1 : 1.15) * (.8 + R() * .4), clamp((pos.y - ymin) / Math.max(1, ymax - ymin), 0, 1), tone]); }
     for (const g of acc.geos) wood[kind].push(g);
