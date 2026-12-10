@@ -93,7 +93,7 @@
   }
   function unlook() { clearTimeout(lookT); document.body.classList.remove('qlook-on'); if (lookEl) { var e = lookEl; lookEl = null; e.classList.remove('on'); setTimeout(function () { e.remove(); }, 800); } }
   /* 一つのレンズで、ms たったら一度だけ問いを置く（レンズを替えたら取り消す） */
-  function lookAfter(ms, text, o) { var id = curId, t = setTimeout(function () { if (curId === id) look(text, o); }, ms); return function () { clearTimeout(t); }; }
+  function lookAfter(ms, text, o) { var id = curId; if (Array.isArray(text)) { var k = 'qlook:' + id, n = 0; try { n = +(localStorage.getItem(k) || 0); localStorage.setItem(k, (n + 1) % text.length); } catch (e) {} text = text[n % text.length]; }   /* 2026-12-10 外で確かめる問いは道具ごとに 2〜3 個から順に出し分け（端末の中だけ） */ var t = setTimeout(function () { if (curId === id) look(text, o); }, ms); return function () { clearTimeout(t); }; }
   g.QLens = { buzz: buzz, look: look, unlook: unlook, lookAfter: lookAfter, list: LIST, define: define, use: use, mountE: mountE, current: function () { return curId; }, preload: function (id) { var it = LIST.filter(function (x) { return x.id === id; })[0]; return it ? load(it.tool) : Promise.resolve(); }, base: function () { return base; }, setBase: function (b) { base = b; } };
 })(window);
 /* 道具どうしをつなぐ・場所の一言・耳で歩く（2026-11-29 本人）

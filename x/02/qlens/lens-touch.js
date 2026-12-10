@@ -23,7 +23,7 @@
         var A = window.AudioContext || window.webkitAudioContext; if (A) { ac = new A(); ac.resume && ac.resume(); }
         ring = document.createElement('div'); ring.style.cssText = 'position:fixed;width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(214,192,155,.9);box-shadow:0 0 0 1px rgba(0,0,0,.35);pointer-events:none;opacity:0;z-index:40';
         document.body.appendChild(ring); fn = tap; cv.addEventListener('pointerdown', fn);
-        c.say && c.say('景色に触れると、手ざわりが返る（模式）');
+        c.say && c.say('景色に触れると、手ざわりが返る（模式）'); if (QLens.lookAfter) QLens.lookAfter(20000, ['外で、日なたと日かげの同じ石に手をあてて。温かさは、どれくらい違いますか（熱いときは、そっと）。', '外で、一本の木の幹を、根元と目の高さでなぞってみて。手ざわりは同じですか。']);
       },
       dispose: function () { if (cv && fn) cv.removeEventListener('pointerdown', fn); if (ring) ring.remove(); if (ac) { try { ac.close(); } catch (e) { } } }
     };

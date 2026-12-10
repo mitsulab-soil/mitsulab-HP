@@ -43,7 +43,7 @@
       apply: function (c) {
         cam = c.camera; cvs = document.createElement('canvas'); cvs.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;';   /* r38：磁力の線は空の側だけ＝碧と字の上を横切らない */
         document.body.appendChild(cvs); x = cvs.getContext('2d'); draw();
-        c.say && c.say('さいたま付近：北から西へ約 7.5°・地面へ約 49°（模式）。外で方位磁針の北と比べてみて。');
+        c.say && c.say('さいたま付近：北から西へ約 7.5°・地面へ約 49°（模式）。外で方位磁針の北と比べてみて。'); if (QLens.lookAfter) QLens.lookAfter(20000, ['車の来ない安全な所で、方位磁針を鉄の柵に近づけてみて。北の向きは、ずれますか。', '昼ごろ、太陽はおおよそ南にあります。太陽は直接見ずに、自分の影の向きと方位磁針の北をくらべて。']);
       },
       dispose: function () { cancelAnimationFrame(raf); if (cvs) cvs.remove(); }
     };

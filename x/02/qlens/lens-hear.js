@@ -98,7 +98,7 @@
       var near = .3 + Math.random() * .7, side = Math.sin(t * .7) < 0 ? 'left' : 'right', on1 = Math.round(18 + near * 40);
       QLens.buzz && QLens.buzz(side === 'left' ? [on1, 60, on1] : [on1]);
       if (nCall % 3 === 2 && cam) flyBat();
-      if (++nCall === 3) cancel = QLens.lookAfter ? QLens.lookAfter(1500, '目を閉じて、耳をすまして。いまの声は、右と左のどちらから来ましたか。夏の夕方、街灯のまわりを細かく曲がって飛ぶ影は、アブラコウモリかもしれません。') : null;
+      if (++nCall === 3) cancel = QLens.lookAfter ? QLens.lookAfter(1500, ['安全な所で立ち止まって、目を閉じて。いまの声は、右と左のどちらから来ましたか。夏の夕方、街灯のまわりを細かく曲がって飛ぶ影は、アブラコウモリかもしれません。', '安全な所で立ち止まり、目を閉じて。いま聴こえる音をいくつ数えられますか。いちばん遠い音から。', '外で、いちばん高い音を一つ探して。高い音は、年とともに聴こえにくくなります。年の離れた家族と、聴こえ方をくらべてみて。']) : null;
       tm = setTimeout(loop, (n * 1.0 + 2 + Math.random() * 3) * 1000);
     }
     return {

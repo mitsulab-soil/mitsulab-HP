@@ -43,7 +43,7 @@
     }
     return {
       apply: function (c) { var U = window.__um; if (U && U.setLens) U.setLens('hachi'); cmp = compare();
-        if (QLens.lookAfter) askStop = QLens.lookAfter(14000, '帰り道、白い花を一つ見つけて。真ん中と花びらの先は、同じ色に見えますか。ミツバチには、そこが違って見えるとしたら。'); c && c.say && c.say('ミツバチの目の色の模式（紫外・青・緑の三色）。外で、黄色い花を一つ見つけてみて。');
+        if (QLens.lookAfter) askStop = QLens.lookAfter(14000, ['帰り道、白い花を一つ見つけて。真ん中と花びらの先は、同じ色に見えますか。ミツバチには、そこが違って見えるとしたら。', '外で、黄色い花を一つ見つけて。ミツバチの目では、真ん中だけ暗い的の模様が見える花が多いとされます。あなたの目では、どこが真ん中に見えますか。', '外で、虫が来ている花を一つ見つけて。同じ花に、何回続けて来ていますか。']); c && c.say && c.say('ミツバチの目の色の模式（紫外・青・緑の三色）。外で、黄色い花を一つ見つけてみて。');
         /* 残す（2026-11-29）：いまの景色をミツバチの目のまま一枚だけ手元に残し、実物の花へ目を向ける問いを置く。端末の外へは送らない */
         btn = document.createElement('button'); btn.type = 'button'; btn.textContent = '◎ この目で残す'; btn.className = 'qf-keep';
         btn.style.cssText = 'position:fixed;right:' + (innerWidth >= 768 ? 'calc(50% - 300px)' : '16px') + ';top:calc(env(safe-area-inset-top,0px) + ' + (innerWidth >= 768 ? 96 : 124) + 'px);z-index:30;min-height:44px;padding:0 16px;border:1.5px solid rgba(200,240,246,.9);border-radius:22px;background:none;color:#f4faf8;font:600 13px "Shippori Mincho","Hiragino Mincho ProN",serif;text-shadow:0 0 2px #000,0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,8,12,.9)';   /* 2026-12-02 右上の地図の印と重ならない高さ・板なし */

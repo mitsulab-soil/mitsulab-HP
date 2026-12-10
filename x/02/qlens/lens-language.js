@@ -145,7 +145,7 @@
         var dr = document.querySelector((ctx && ctx.drawer) || '#qgDrawer'); if (dr) dr.appendChild(srcBox);
         r0 = R.render; var self = R; R.render = function (s, c) { if (c === cam) fly(); r0.apply(self, arguments); if (c === cam) { try { after(); } catch (e) { console.warn('lens-language', e); } } };
         setLang(LANGS[0]); spawn(); pondOn();
-        /* 顔を上げる問い（2026-11-29） */ if (QLens.lookAfter) lookCancel = QLens.lookAfter(25000, '外で、日本語では一つの名前で呼んでいる物を一つ見て。ほかのことばでは、それを分けて呼ぶかもしれません。いくつに分けられそうですか。');
+        /* 顔を上げる問い（2026-11-29） */ if (QLens.lookAfter) lookCancel = QLens.lookAfter(25000, ['外で、日本語では一つの名前で呼んでいる物を一つ見て。ほかのことばでは、それを分けて呼ぶかもしれません。いくつに分けられそうですか。', '外で、日本語で「青」と呼ぶのに、目には緑に見える物を一つ探して。青菜、青葉、青りんご。', '外で、名前を知らない草を一つ見つけて。名前がないとき、どこを見て見分けていますか。']);
         window.__qll = { set: function (id) { setLang(LANGS.filter(function (l) { return l.id === id; })[0] || LANGS[0]); }, langs: LANGS, src: SRC };
       },
       dispose: function () {
