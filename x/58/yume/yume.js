@@ -413,6 +413,8 @@ void main(){ float e = 1. - abs(vUv.x - .5) * 2.; vec2 p = vec2(vUv.x * 3., vUv.
   window.__yume.leaves = true; dispatchEvent(new CustomEvent("yume-leaves"));
   GROUND.prefetchTerr(T58);   /* r38：重い地面の写真（約 2 MB）は葉のあとで読む */
   })();
+  /* 12-10 足もとの草・小石は地図の高さでは見えないので、画面が出てから組む（読み込みの詰まりを避ける） */
+  if (window.__FLOAT) { const tw = performance.now(); while (!document.documentElement.classList.contains('ready') && performance.now() - tw < 6000) await new Promise(r => setTimeout(r, 100)); await new Promise(r => setTimeout(r, 400)); }
   if (GM0) try {
     gstat = await GROUND.scatter(Q, GM0, { group: forest, slice, T02, okL: (x, z) => x < Q.sepX(z) - 1.5 && ok(x, z, "grass") && !inLot(x, z, .3), okR: (x, z, p) => rok(x, z, p), okT: (x, z, p) => false && x > Q.sepX(z) + Q.DX / 2 + 1 && HN(x, z) > SEA + 1 && !inLot(x, z, p) && TOWN.keepD(x, z) > p && TOWN.RR(x - Q.DX, z) < .5 });
   } catch (e) { console.error(e); }
