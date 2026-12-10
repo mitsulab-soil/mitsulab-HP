@@ -353,7 +353,7 @@ setTimeout(()=>{const segX=(a,b,c,d)=>{const r=[b[0]-a[0],b[1]-a[1]],q=[d[0]-c[0
   for(let i=0;i<13;i++){const b=new THREE.Mesh(bg,wm);b.position.set(Math.sin(i*2.1+k)*.04,Math.sin(i*1.3)*.012,-2.4+i*.4);b.rotation.y=Math.sin(i*3.7+k)*.025;b.rotation.z=Math.sin(i*5.1)*.012;b.scale.x=1+Math.sin(i*2.9)*.03;b.castShadow=b.receiveShadow=true;g.add(b)}
   for(const sx of [-.88,.88]){const bm=new THREE.Mesh(new THREE.BoxGeometry(.1,.14,5.3),wm);bm.position.set(sx,-.08,0);bm.rotation.y=sx*.006;g.add(bm)}S.add(g)})},0);
 /* 碧の旅の道すじ（森→街→館→街→実在の街→いつもの街→街→森） */
-const rev=a=>a.slice().reverse();const ROUTE=[["forest",R1],["hall",R2],["town",rev(R2)],["forest",rev(R1)]];
+const rev=a=>a.slice().reverse();const EST=EMB&&Z2&&Z2.PATHS.length?(Z2.PATHS.find(p=>p.length>100&&p[0][0]>40&&p[p.length-1][1]>40)||Z2.PATHS[0]).filter(([x,z])=>z>27).map(([x,z])=>({x,z})):null;/* 12-10 B2-3 本人：HP の地図では、小さな碧が南の浜の道（木の陰にならない所）に沿ってゆっくり行き来する */const ROUTE=EST?[["town",EST],["town",rev(EST)]]:[["forest",R1],["hall",R2],["town",rev(R2)],["forest",rev(R1)]];
 
 /* ---- 森（大きな木々） */
 const trees=[];
@@ -638,7 +638,7 @@ if(EMB){const SI={forest:["森","forest","目を覚ます森。ミツバチの�
 
 
 /* ---- 碧（場所から場所へ歩いて旅をする）と道具の 3D は、最初の絵のあとで読む */
-let halo=null,AM=null,aoiG=null,AW=null;const AS=3;   // 碧はデフォルメで少し大きく（場所の中の旅人として見えるように）
+let halo=null,AM=null,aoiG=null,AW=null;const AS=EMB?(innerWidth<700?6:4.5):3;/* 12-10 B2-3：HP の地図ではスマホでも見つかる大きさに */   // 碧はデフォルメで少し大きく（場所の中の旅人として見えるように）
 let leg=0,wp=0,wait=3;
 function nextGoal(){const L=ROUTE[leg][1];if(wp>=L.length){leg=(leg+1)%ROUTE.length;wp=0;wait=4;return null}return L[wp]}
 async function late(){
@@ -652,14 +652,14 @@ async function late(){
   v.scene.traverse(o=>{o.frustumCulled=false;if(o.isMesh)o.castShadow=true});v.humanoid.resetNormalizedPose();v.update(0);v.scene.updateMatrixWorld(true);
   const bx=new THREE.Box3().setFromObject(v.scene),hh=bx.max.y-bx.min.y,sc=hh>.5?1.62/hh:1;v.scene.scale.setScalar(sc);v.scene.position.y=-bx.min.y*sc;
   AW=new THREE.Group();AW.scale.setScalar(AS);S.add(AW);aoiG=new THREE.Group();aoiG.add(v.scene);AW.add(aoiG);
-  const f=byId("forest"),sx=f.x+4,sz=f.z+2;aoiG.position.set(sx/AS,H(sx,sz)/AS,sz/AS);
+  const f=byId("forest"),sx=EST?EST[0].x:f.x+4,sz=EST?EST[0].z:f.z+2;aoiG.position.set(sx/AS,H(sx,sz)/AS,sz/AS);
   halo=new THREE.Mesh(new THREE.RingGeometry(1.1,1.5,40),new THREE.MeshBasicMaterial({color:0x9ff0f6,transparent:true,opacity:.55,depthWrite:false}));halo.rotation.x=-Math.PI/2;halo.visible=false;S.add(halo);/* 12-09 本人：碧の足もとに光の輪を出さない */AM=new AoiMotion(v,{root:aoiG,reducedMotion:RM,wind:.3,startCalm:2,posture:"natural",uprightWeight:.25,faceLight:.5,groundAt:(x,z)=>H(x*AS,z*AS)/AS});AM.place(sx/AS,sz/AS,0);
  }catch(e){console.warn("碧の姿を読み込めませんでした",e?.message??e)}}
 setTimeout(()=>late().catch(e=>console.warn(e)),350);
 /* 碧が遠く小さく見えるときは、体の揺れの計算を 2 こまに 1 回にまとめる（見た目は同じ・PC の重さが半分に） */
 let aoiAcc=0,aoiF=0;const _aoiV=new THREE.Vector3();
 function aoiStep(dt0){if(!AM)return;const p=AM.pos;let wx=p.x*AS,wz=p.z*AS;aoiAcc+=dt0;if(cam.position.distanceTo(_aoiV.set(wx,p.y*AS,wz))>30&&(++aoiF&1))return;const dt=Math.min(.1,aoiAcc);aoiAcc=0;
- if(wait>0){wait-=dt;AM.walkTo(null)}else{let g=nextGoal();while(g&&Math.hypot(g.x-wx,g.z-wz)<1.6){wp++;g=nextGoal()}if(g)AM.walkTo(new THREE.Vector3(g.x/AS,0,g.z/AS));else AM.walkTo(null)}
+ if(wait>0){wait-=dt;AM.walkTo(null)}else{let g=nextGoal();while(g&&Math.hypot(g.x-wx,g.z-wz)<(EST?.7:1.6))/* 12-10 B2-3：地図ではゆっくり（目標を近くに置く） */{wp++;g=nextGoal()}if(g)AM.walkTo(new THREE.Vector3(g.x/AS,0,g.z/AS));else AM.walkTo(null)}
  if(!(Math.abs(AM.pos.y-H(wx,wz)/AS)<.15))AM.pos.y=aoiG.position.y=H(wx,wz)/AS;/* r39：足ごとに地面で踏む（groundAt） */halo.position.set(wx,H(wx,wz)+.15,wz);AM.lookAt(wait>0?cam.position.clone().divideScalar(AS):null);AM.update(dt,cam)}
 
 /* ---- （旧）東の地区の配置 */
