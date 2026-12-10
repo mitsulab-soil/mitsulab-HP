@@ -60,8 +60,8 @@ export function makeTool(k) {
     arc(.03, .0042, steel); arc(-.03, .0034, steel); arc(.03, .0008, light, R + .0042); arc(-.03, .0008, light, R + .0034);
     for (const sg of [-1, 1]) { const a = A / 2 * sg, x = Math.sin(a) * R, z = Math.cos(a) * R + Z;
       const cap = add(skin(new THREE.CapsuleGeometry(.0042, .054, 16, 32), vein), steel, x, 0, z); cap.scale.set(1, 1, 1.2);
-      const tm = add(skin(new THREE.CapsuleGeometry(.0034, .14, 12, 24), vein), steel, x * 1.02, .02, z - .072, Math.PI / 2); tm.scale.set(1, 1, 1.5);
-      add(new THREE.CylinderGeometry(.0007, .0007, .12, 6), light, x * 1.02 + sg * .0036, .02, z - .072, Math.PI / 2);
+      /* 12-11 つるは耳まで沿って下へ曲がり、耳にかかる */ const tp = (o) => new THREE.CatmullRomCurve3([[0, .02, 0], [0, .02, -.08], [0, .016, -.13], [0, -.004, -.158], [0, -.03, -.168]].map(([a, b, c]) => new THREE.Vector3(x * 1.02 + a + o, b, z - .002 + c)));
+      add(skin(new THREE.TubeGeometry(tp(0), 64, .0034, 16), vein), steel); add(new THREE.TubeGeometry(tp(sg * .0036), 64, .0007, 6), light);
       if (sg > 0) add(new THREE.PlaneGeometry(0.021, 0.021), logoMat(), x * 1.02 + .0055, .02, z - .05, 0, Math.PI / 2, 0); } }
   else if (k === 'phones') { /* 12-10 一目でヘッドホン：太めの頭のアーチ＋左右の丸い耳当て（横を向く石の円盤）。光の線がアーチと耳当ての縁をなぞる */
     add(skin(new THREE.TorusGeometry(.13, .009, 24, 160, Math.PI), mottle(.08)), steel, 0, .02);
@@ -118,12 +118,12 @@ export function makeTool(k) {
     const cloth = M({}), C = (geo) => skin(geo, mottle(.1));
     const palm = add(C(new THREE.SphereGeometry(.05, 64, 48)), cloth, 0, -.006, 0); palm.scale.set(.88, 1.2, .3);
     const flow = [];
-    [[-.03, .038, .1, .066, .0078], [-.01, .046, .03, .08, .0092], [.011, .047, -.03, .084, .0096], [.031, .041, -.1, .072, .009]].forEach(([x, y, rz, h, r0], fi) => {
-      let px = x, py = y, pz = 0, a = rz, b = 0; const line = [new THREE.Vector3(x * .7, -.02, .016)];
+    [[-.03, .038, .1, .066, .0092], [-.01, .046, .03, .08, .0108], [.011, .047, -.03, .084, .0112], [.031, .041, -.1, .072, .0105]].forEach(([x, y, rz, h, r0], fi) => {
+      let px = x, py = y, pz = 0, a = rz, b = 0; const sw = (fi - 1.5) * .0035, line = [new THREE.Vector3(x * .55 + sw, -.05, .0135), new THREE.Vector3(x * .62 - sw, -.032, .0158), new THREE.Vector3(x * .8 + sw * .6, -.012, .0165), new THREE.Vector3(x * .95, .012, .0158), new THREE.Vector3(x, y - .004, .011)];
       [.44, .32, .24].forEach((f, n) => { const L = h * f, r = r0 * (1 - n * .12); b += n ? .26 : .08; const dx = -Math.sin(a) * L, dy = Math.cos(a) * Math.cos(b) * L, dz = Math.sin(b) * L;
         const s1 = add(C(new THREE.CapsuleGeometry(r, L, 12, 32)), cloth, px + dx / 2, py + dy / 2, pz + dz / 2); s1.lookAt(s1.position.clone().add(new THREE.Vector3(dx, dy, dz))); s1.rotateX(Math.PI / 2);
-        line.push(new THREE.Vector3(px + dx / 2, py + dy / 2, pz + dz / 2 + r * .95)); px += dx; py += dy; pz += dz; });
-      line.push(new THREE.Vector3(px, py, pz + .006)); add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(line), 48, .0011, 6), light); });
+        line.push(new THREE.Vector3(px + dx / 2 + Math.sin(n * 2 + fi) * r * .18, py + dy / 2, pz + dz / 2 + r * .97)); px += dx; py += dy; pz += dz; });
+      line.push(new THREE.Vector3(px, py, pz + .007)); add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(line, false, 'centripetal'), 96, .0011, 6), light); });
     add(C(new THREE.CapsuleGeometry(.0112, .03, 12, 32)), cloth, .044, -.012, .006, .3, 0, -.8); add(C(new THREE.CapsuleGeometry(.0098, .026, 12, 32)), cloth, .064, .008, .016, .6, 0, -1.05); add(new THREE.PlaneGeometry(0.024, 0.024), logoMat(), 0, -.03, .0155);
     add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(.03, -.03, .014), new THREE.Vector3(.05, -.004, .016), new THREE.Vector3(.068, .018, .016)]), 32, .0008, 6), light);
     const cuff = add(C(new THREE.CylinderGeometry(.043, .04, .034, 96, 1, true)), cloth, 0, -.058, 0); cuff.scale.set(1, 1, .58); cuff.material = cloth.clone(); cuff.material.side = THREE.DoubleSide;

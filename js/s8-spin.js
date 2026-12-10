@@ -1,7 +1,7 @@
 /* © mitsulab. HP「02 開発 ① 道具」の一覧：道具の 3D（碧の場面と同じ形＝tool-shapes.js。2026-12-09）を、枠なしでゆっくり回す（2026-12-08 本人）。
    描く器は一つだけ（WebGL を一つ）で、見えているカードの小さな画にだけ写す。画面の外では止める。読めないときは静止画のまま。 */
 import * as THREE from 'three';
-import { makeTool, toolEnv, breathe } from './tool-shapes.js?v=1211b';
+import { makeTool, toolEnv, breathe } from './tool-shapes.js?v=1211d';
 const SHAPE = { sight: 'glasses', hear: 'phones', time: 'dial', strata: 'scoop', language: 'hat', touch: 'glove' };
 const cards = [...document.querySelectorAll('#top .s8-cards .s8-im img[src*="tools3d/"]')];
 if (cards.length) {
@@ -48,7 +48,7 @@ if (cards.length) {
         it.k = (it.k || 0) + ((it.hot ? 1 : 0) - (it.k || 0)) * Math.min(1, dt * 5);
         if (!RM) it.a += dt * (.35 + it.k * .9);
         it.obj.scale.setScalar(1 + it.k * .18);
-        it.obj.rotation.y = it.id === 'sight' ? Math.sin(it.a) * .7 : it.id === 'time' ? Math.sin(it.a) * .6 : it.a; /* めがねは真横で消えないよう、ダイヤルは目盛りが読めるよう、正面の前で揺らす（12-10） */ scene.add(it.obj);
+        it.obj.rotation.y = it.id === 'sight' ? Math.sin(it.a) * .7 : it.id === 'time' ? Math.sin(it.a) * .6 : it.id === 'hear' ? Math.sin(it.a) * .55 : it.a; /* めがねは真横で消えないよう、ダイヤルは目盛りが読めるよう、正面の前で揺らす（12-10） */ scene.add(it.obj);
         cam.aspect = w / h; const dist = it.r / Math.sin(THREE.MathUtils.degToRad(cam.fov / 2)) * (cam.aspect < 1 ? 1 / cam.aspect : 1);
         cam.position.set(0, dist * .22, dist); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix();
         R.setPixelRatio(1); R.setSize(W, H, false); R.render(scene, cam); scene.remove(it.obj);
