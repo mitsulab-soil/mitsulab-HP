@@ -172,31 +172,41 @@ export function start(opt){
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{size(1);kick()});
   // ── 蝶（2026-12-10 本人）：背景の参道を 1〜2 匹がゆっくり飛ぶ。実際の蝶の飛び方をまねる＝羽ばたきの連なりと滑空を不規則に切りかえ、
   //    羽ばたくたびに少し浮き、滑空では沈む。向きはゆっくり乱れ（ノイズ）、弱い風に流され、地面の近く（下草）では遅くなって時々とまる。
-  //    種：アゲハ（ナミアゲハ・黄に黒の筋）とモンシロチョウ（白に黒の点）。本文の上では薄く。画面外・裏のタブ・reduced-motion では動かさない。
+  //    種：アサギマダラ（浅葱色の半透明の斑・焦げ茶の翅脈・栗色の後翅。淡く儚く＝12-10 本人）。本文の上では薄く。画面外・裏のタブ・reduced-motion では動かさない。
   if(!rm&&!window.__qbfOff){
     const bc=document.createElement('canvas');bc.id='qbf';bc.setAttribute('aria-hidden','true');bc.style.cssText='position:absolute;left:0;top:0;pointer-events:none';
     (stick||document.body).appendChild(bc);const bx=bc.getContext('2d');
     let BW=0,BH=0,BD=1;function bsz(){BW=W;BH=H;BD=Math.min(devicePixelRatio||1,1.5);bc.width=Math.round(BW*BD);bc.height=Math.round(BH*BD);bc.style.width=BW+'px';bc.style.height=BH+'px'}
     const rnd=Math.random,nz=(t,s)=>Math.sin(t*1.3+s)*0.6+Math.sin(t*2.9+s*1.7)*0.3+Math.sin(t*5.3+s*2.3)*0.1;   // なめらかなゆらぎ
-    const mk=(sk,s,sd)=>({sp:sk,sd,x:BW*(0.5+sd*(0.25+0.15*rnd())),y:BH*(sp()?0.76+0.06*rnd():0.45+0.25*rnd()),h:rnd()*6.28,v:0,vy:0,ph:rnd()*6.28,st:'flap',tl:0.6+rnd(),seed:s,op:0,a:0});
-    let B=[];function reset(){bsz();B=sp()?[mk('ageha',1,1)]:[mk('ageha',1,-1),mk('shiro',7,1)]}
-    // 一匹を描く（上から斜めに見た羽。羽の開き＝cos(ph)）
-    function wing(s,o,sc,up){const g=s.sp==='ageha';
-      bx.save();bx.scale(o*sc,sc);
-      // 前翅
-      bx.beginPath();bx.moveTo(0,0);bx.bezierCurveTo(4,-9,13,-13,17,-10);bx.bezierCurveTo(16,-5,12,-1,2,1);bx.closePath();
-      bx.fillStyle=g?'rgba(236,214,120,'+up+')':'rgba(244,244,236,'+up+')';bx.fill();
-      if(g){bx.strokeStyle='rgba(20,18,16,'+up+')';bx.lineWidth=1.6;bx.beginPath();bx.moveTo(3,-4);bx.lineTo(9,-11);bx.moveTo(6,-2);bx.lineTo(13,-10);bx.moveTo(1,-1);bx.bezierCurveTo(6,-9,13,-13,17,-10);bx.stroke()}
-      else{bx.fillStyle='rgba(30,30,30,'+up*0.8+')';bx.beginPath();bx.arc(12,-6,1.3,0,7);bx.fill();bx.beginPath();bx.moveTo(14,-12);bx.lineTo(17,-10);bx.lineTo(15,-9);bx.fill()}
-      // 後翅
-      bx.beginPath();bx.moveTo(0,1);bx.bezierCurveTo(9,1,12,6,10,10);bx.bezierCurveTo(g?8:6,g?15:12,3,10,0,3);bx.closePath();
-      bx.fillStyle=g?'rgba(226,200,108,'+up+')':'rgba(240,240,232,'+up+')';bx.fill();
-      if(g){bx.strokeStyle='rgba(20,18,16,'+up+')';bx.lineWidth=1.3;bx.stroke();bx.beginPath();bx.moveTo(7,12);bx.lineTo(7.5,16);bx.stroke();bx.fillStyle='rgba(70,110,170,'+up*0.9+')';bx.beginPath();bx.arc(6,10,1,0,7);bx.fill()}
+    const mk=(sk,s,sd)=>({sp:sk,sd,x:BW*(0.5+sd*(0.25+0.15*rnd())),y:BH*(sp()?0.88+0.04*rnd():0.45+0.25*rnd()),h:rnd()*6.28,v:0,vy:0,ph:rnd()*6.28,st:'flap',tl:0.6+rnd(),seed:s,op:0,a:0});
+    let B=[];function reset(){bsz();B=sp()?[mk('asagi',1,1)]:[mk('asagi',1,-1),mk('asagi',7,1)]}
+    // 翅の画（アサギマダラ：浅葱色の半透明の斑を焦げ茶の翅脈と縁が囲む。後翅は栗色。最初に一度だけ描いて、やわらかくぼかして使い回す）
+    function spr(f){const K=4,c=document.createElement('canvas');c.width=30*K;c.height=38*K;const g=c.getContext('2d');g.setTransform(K,0,0,K,K,19*K);
+      const P=new Path2D(),Q=new Path2D();
+      if(f){P.moveTo(0,0);P.bezierCurveTo(2,-7,15,-17,26,-16);P.bezierCurveTo(27,-12,24,-6,18,-2.5);P.bezierCurveTo(11,-0.5,4,1,0,0.6);   // 前翅：細長く先がとがり気味
+        Q.moveTo(1.5,-0.6);Q.bezierCurveTo(3,-6,12,-12.5,19,-12.5);Q.bezierCurveTo(20,-9,17,-5,13,-2.6);Q.bezierCurveTo(8,-1.2,4,-0.2,1.5,-0.6)}
+      else{P.moveTo(0,0.6);P.bezierCurveTo(7,-1,15.5,2,16,8.5);P.bezierCurveTo(15,14.5,7,17,3,12);P.bezierCurveTo(1,8.5,0,4,0,0.6);   // 後翅：丸い
+        Q.moveTo(1.2,1.4);Q.bezierCurveTo(6,0.4,12,2.6,12.4,7.6);Q.bezierCurveTo(11.6,11.6,6.5,13,4,10);Q.bezierCurveTo(2.2,7.5,1.2,4.4,1.2,1.4)}
+      const dk=f?'rgb(58,47,43)':'rgb(128,74,50)',vn=f?'rgba(52,42,38,0.95)':'rgba(92,58,44,0.9)';
+      g.save();g.clip(P);g.fillStyle=dk;g.fillRect(-2,-20,32,40);
+      g.fillStyle='rgba(214,238,241,1)';g.fill(Q);                       // 浅葱色の半透明の斑（広く）
+      if(f){g.beginPath();g.ellipse(21.5,-8.2,2.4,1.2,-0.4,0,7);g.ellipse(23.4,-11.4,1.4,0.8,-0.5,0,7);g.fill();
+        g.fillStyle='rgba(236,240,238,0.9)';for(const[x,y,r]of[[24.6,-14.2,0.55],[22.2,-14.6,0.5],[25.4,-9.4,0.45],[23.2,-5.6,0.5],[20.4,-4.2,0.45]]){g.beginPath();g.arc(x,y,r,0,7);g.fill()}}
+      g.strokeStyle=vn;g.lineWidth=0.7;g.beginPath();                    // 翅脈の網目（放射＋中室の横脈）
+      const n=f?8:8;for(let i=0;i<n;i++){const an=f?-0.98+i*0.135:-0.25+i*0.24,R=f?28:18;g.moveTo(0.5,0.3);g.lineTo(0.5+R*Math.cos(an),0.3+R*Math.sin(an))}
+      if(f){g.moveTo(9.5,-7.2);g.lineTo(11,-2.2)}else{g.moveTo(6.4,2);g.lineTo(4.6,6.6)}g.stroke();
+      g.lineWidth=f?3.2:4.2;g.strokeStyle=dk;g.stroke(P);g.restore();   // 縁（前翅は焦げ茶・後翅は栗色）
+      const d=document.createElement('canvas');d.width=c.width;d.height=c.height;const h=d.getContext('2d');h.filter='blur(1.1px)';h.drawImage(c,0,0);return d}
+    const SF=spr(1),SH=spr(0);
+    // 一匹を描く（上から斜めに見た翅。開き＝cos(ph)。後翅は少し遅れ、翅はわずかにしなる）
+    function one(s){const z=0.7+0.6*(s.y/BH),sc=(sp()?0.85:0.86)*z,al=s.op*s.a;if(al<0.01)return;
+      const oF=Math.max(0.1,Math.abs(Math.cos(s.ph))),oH=Math.max(0.1,Math.abs(Math.cos(s.ph-0.35))),bend=0.1*Math.sin(s.ph);
+      bx.save();bx.translate(s.x,s.y);bx.rotate(Math.sin(s.h)*0.35+(s.st==='rest'?0:Math.cos(s.h)*0.15));bx.globalAlpha=al;
+      for(const o of[1,-1]){bx.save();bx.scale(o*sc,sc);bx.save();bx.scale(oH,1);bx.transform(1,bend,0,1,0,0);bx.drawImage(SH,-1,-19,30,38);bx.restore();
+        bx.scale(oF,1);bx.transform(1,bend*0.7,0,1,0,0);bx.drawImage(SF,-1,-19,30,38);bx.restore()}
+      bx.globalAlpha=al*0.75;bx.fillStyle='rgb(40,34,30)';bx.beginPath();bx.ellipse(0,1.5*sc,1.1*sc,6.5*sc,0,0,7);bx.fill();
+      bx.globalAlpha=al*0.35;bx.strokeStyle='rgb(40,34,30)';bx.lineWidth=0.6;bx.beginPath();bx.moveTo(-0.4*sc,-4.5*sc);bx.quadraticCurveTo(-2*sc,-9*sc,-3.2*sc,-11*sc);bx.moveTo(0.4*sc,-4.5*sc);bx.quadraticCurveTo(2*sc,-9*sc,3.2*sc,-11*sc);bx.stroke();
       bx.restore()}
-    function one(s){const z=0.7+0.6*(s.y/BH),sc=(sp()?0.9:1.1)*z,open=Math.cos(s.ph),o=Math.max(0.12,Math.abs(open));
-      bx.save();bx.translate(s.x,s.y);bx.rotate(Math.sin(s.h)*0.35+(s.st==='rest'?0:Math.cos(s.h)*0.15));
-      const al=s.op*s.a;wing(s,o,sc,al);wing(s,-o,sc,al);
-      bx.fillStyle='rgba(28,24,20,'+al+')';bx.beginPath();bx.ellipse(0,1,1.2*sc,6*sc,0,0,7);bx.fill();bx.restore()}
     const ZK=document.getElementById('zk');let lt=0,braf=0,vis=true,T0=performance.now();
     function step(now){braf=0;if(!vis||document.hidden)return;const dt=Math.min(0.05,(now-(lt||now))/1000);lt=now;const t=(now-T0)/1000;
       if(bc.width!==Math.round(W*BD)||BW!==W||BH!==H)bsz();
@@ -207,17 +217,17 @@ export function start(opt){
           if(s.st==='flap'){s.st=low&&rnd()<0.35?'rest':'glide';s.tl=s.st==='rest'?2+rnd()*4:0.3+rnd()*0.9}
           else{s.st='flap';s.tl=0.5+rnd()*1.6}}
         const k=s.seed;s.h+=nz(t*0.45,k)*dt*1.6;        // 向きのゆらぎ
-        const tx0=BW*(0.5+s.sd*(0.3+0.14*nz(t*0.05,k+2))),ty0=BH*(sp()?0.76+0.1*nz(t*0.06,k+5):0.5+0.3*nz(t*0.06,k+5)),ta=Math.atan2(ty0-s.y,tx0-s.x),dh=Math.atan2(Math.sin(ta-s.h),Math.cos(ta-s.h));s.h+=dh*dt*0.35;   // ゆるく画面の中へ戻る
+        const tx0=BW*(0.5+s.sd*(0.3+0.14*nz(t*0.05,k+2))),ty0=BH*(sp()?0.89+0.04*nz(t*0.06,k+5):0.5+0.3*nz(t*0.06,k+5)),ta=Math.atan2(ty0-s.y,tx0-s.x),dh=Math.atan2(Math.sin(ta-s.h),Math.cos(ta-s.h));s.h+=dh*dt*0.35;   // ゆるく画面の中へ戻る
         if(s.y>BH*0.95)s.h=-Math.PI/2+nz(t,k)*0.8;
-        const slow=s.y>BH*0.72?0.55:1,sp0=u*(s.sp==='ageha'?0.075:0.06)*slow;
-        if(s.st==='flap'){s.ph+=dt*(s.sp==='ageha'?6:9)*6.283*0.5;s.v+=(sp0-s.v)*dt*2;s.vy+=(-Math.max(0,Math.sin(s.ph))*u*0.22-s.vy)*dt*3}
+        const slow=s.y>BH*0.72?0.55:1,sp0=u*0.055*slow;
+        if(s.st==='flap'){s.ph+=dt*3.2*6.283*0.5;s.v+=(sp0-s.v)*dt*2;s.vy+=(-Math.max(0,Math.sin(s.ph))*u*0.22-s.vy)*dt*3}
         else if(s.st==='glide'){s.ph=s.ph%(6.283);const tgt=Math.acos(0.92);s.ph+=(tgt-s.ph)*dt*6;s.v+=(sp0*0.8-s.v)*dt;s.vy+=(u*0.05-s.vy)*dt*1.5}
         else{s.v*=1-dt*4;s.vy*=1-dt*4;s.ph=(s.ph+dt*1.2)%6.283}
-        if(sp()&&s.y<BH*0.7)s.vy+=u*0.8*dt;   // スマホは窓と文字の下の帯を飛ぶ
+        if(sp()&&s.y<BH*0.83)s.vy+=u*1.2*dt;   // スマホは窓と文字の下の帯を飛ぶ
         s.x+=(Math.cos(s.h)*s.v+wind)*dt;s.y+=(Math.sin(s.h)*s.v*0.5+s.vy)*dt+nz(t*1.7,k)*u*0.01*dt*(s.st==='rest'?0:1);
-        if(s.x<-60||s.x>BW+60||s.y<-60||s.y>BH+40){s.x=s.sd<0?-30:BW+30;s.y=BH*(sp()?0.72+0.1*rnd():0.35+0.4*rnd());s.h=s.x<0?0:Math.PI;s.op=0}
+        if(s.x<-60||s.x>BW+60||s.y<-60||s.y>BH+40){s.x=s.sd<0?-30:BW+30;s.y=BH*(sp()?0.86+0.05*rnd():0.35+0.4*rnd());s.h=s.x<0?0:Math.PI;s.op=0}
         s.op=Math.min(1,s.op+dt*0.5);
-        const r=18,zr=ZK&&ZK.getBoundingClientRect(),inZ=zr&&s.x>zr.left-r&&s.x<zr.right+r&&s.y>zr.top-r&&s.y<zr.bottom+r;s.a+=((inZ?0:hitKO(s.x-r,s.y-r,s.x+r,s.y+r)?0.25:(sp()?0.8:0.85))-s.a)*dt*2;   // 本文の上では薄く
+        const r=18,zr=ZK&&ZK.getBoundingClientRect(),inZ=zr&&s.x>zr.left-r&&s.x<zr.right+r&&s.y>zr.top-r&&s.y<zr.bottom+r;s.a+=((inZ?0:hitKO(s.x-r,s.y-r,s.x+r,s.y+r)?0.16:(sp()?0.78:0.62))-s.a)*dt*2;   // 本文の上では薄く
         one(s)}
       braf=requestAnimationFrame(step)}
     const go=()=>{if(!braf&&vis&&!document.hidden){lt=0;braf=requestAnimationFrame(step)}};
