@@ -14,7 +14,37 @@ import * as GROUND from "./ground.js?v=34";
 
 const TAU = Math.PI * 2, V3 = THREE.Vector3, lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-const R = rng(20261130), rr = (a, b) => a + (b - a) * R();
+const R0 = rng(20261130); let RN = 0; const R = () => (RN++, R0()), rr = (a, b) => a + (b - a) * R(), Radv = n => { for (let i = 0; i < n; i++) R0(); RN += n; };
+/* 12-10 島を保存しておいて読むだけに：木の置き場所・幹の形・葉の札（乱数の結果）を _dev/bake.py で yume/bake_pc.bin・bake_sp.bin に書き出し、開いたら読む。島が変わると印（sig）が合わず、その場で組む */
+const BAKE_V = 2;
+function bakeFetch(MOB) { if (/[?&](bake|nobake)=1/.test(location.search)) return null; return fetch(new URL("bake_" + (MOB ? "sp" : "pc") + ".gz?v=" + BAKE_V, import.meta.url)).then(r => r.ok && window.DecompressionStream ? new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer() : null).then(b => { if (!b) return null; const n = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))); return { h, b: b.slice(4 + n) }; }).catch(() => null); }
+function bakeSig(Q, HN, TP, RN) { let s = 0; for (let x = -220; x <= 20; x += 24) for (let z = -170; z <= 150; z += 32) s += HN(x, z) * (1 + (x * 7 + z) % 5); const cr = window.__CRAG ? window.__CRAG(-90, 20) + window.__CRAG(-130, -40) : 0;
+  return [BAKE_V, RN, TP.trees.length, TP.lots.length, (window.__ROADS || []).length, (window.__OPEN || []).length, s.toFixed(3), cr.toFixed(3), Q.MOB ? 1 : 0].join("|"); }
+function bakeArr(BK, d) { const C = { f: Float32Array, u: Uint32Array, s: Uint16Array, i: Int16Array, I: Int32Array }[d[0]]; return new C(BK.b, d[1], d[2]); }
+function bakeWood(BK, forest, bark, CO) { for (const c of BK.h.co) CO.push(c);
+  for (const [k, q, pq, uq, ix] of BK.h.wood) { const g = new THREE.BufferGeometry(), pi = bakeArr(BK, pq), ui = bakeArr(BK, uq), n = pi.length / 3, P = new Float32Array(n * 3), UV = new Float32Array(n * 2);
+    for (let i = 0; i < n * 3; i++) { const c = i % 3; P[i] = q[c] + (pi[i] + 32768) * q[3 + c]; } for (let i = 0; i < n * 2; i++) UV[i] = ui[i] / 512;
+    const di = bakeArr(BK, ix), I = new Uint32Array(di.length); let a = 0; for (let i = 0; i < di.length; i++) { a += di[i]; I[i] = a; }
+    g.setAttribute("position", new THREE.BufferAttribute(P, 3)); g.setAttribute("uv", new THREE.BufferAttribute(UV, 2)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeVertexNormals(); g.computeBoundingSphere();
+    const m = new THREE.Mesh(g, bark[k]); m.castShadow = true; m.receiveShadow = true; forest.add(m); } }
+function bakeCards(BK, k, geo, mat, shadow, forest) { const [n, pd, sd, bd, cd, td] = BK.h.cardd[k], im = new THREE.InstancedMesh(geo, mat, n), M = im.instanceMatrix.array, p = bakeArr(BK, pd), sc = bakeArr(BK, sd), b = bakeArr(BK, bd), c = bakeArr(BK, cd), C = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { const o = i * 16, s = sc[i]; for (let j = 0; j < 3; j++) { M[o + j] = b[i * 9 + j] / 32767 * s; M[o + 4 + j] = b[i * 9 + 3 + j] / 32767 * s; M[o + 8 + j] = b[i * 9 + 6 + j] / 32767 * s; M[o + 12 + j] = p[i * 3 + j]; } M[o + 15] = 1; }
+  for (let i = 0; i < n * 3; i++) C[i] = c[i] / 16384;
+  im.instanceColor = new THREE.InstancedBufferAttribute(C, 3); geo.setAttribute("aCtr", new THREE.InstancedBufferAttribute(new Float32Array(bakeArr(BK, td)), 3));
+  im.raycast = () => {}; im.castShadow = shadow; im.receiveShadow = false; im.computeBoundingSphere(); forest.add(im); return im; }
+function bakeMake(h, WM, CM) { const bufs = []; let off = 0; const put = a => { const t = a instanceof Uint32Array ? "u" : a instanceof Uint16Array ? "s" : a instanceof Int16Array ? "i" : a instanceof Int32Array ? "I" : "f"; const ab = new Uint8Array(a.buffer, a.byteOffset, a.byteLength).slice(); bufs.push(ab); const d = [t, off, a.length]; off += ab.byteLength; off += (4 - off % 4) % 4; if (ab.byteLength % 4) bufs.push(new Uint8Array((4 - ab.byteLength % 4) % 4)); return d; };
+  h.wood = WM.map(([k, m]) => { const g = m.geometry.index ? m.geometry : null, P = m.geometry.attributes.position.array, U = m.geometry.attributes.uv.array, n = P.length / 3, lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+    for (let i = 0; i < n * 3; i++) { const c = i % 3; lo[c] = Math.min(lo[c], P[i]); hi[c] = Math.max(hi[c], P[i]); } const st = [0, 1, 2].map(c => (hi[c] - lo[c]) / 65535 || 1), q = [...lo, ...st];
+    const pi = new Int16Array(n * 3); for (let i = 0; i < n * 3; i++) { const c = i % 3; pi[i] = Math.round((P[i] - lo[c]) / st[c]) - 32768; } const ui = new Int16Array(n * 2); for (let i = 0; i < n * 2; i++) ui[i] = Math.max(-32768, Math.min(32767, Math.round(U[i] * 512)));
+    const I = m.geometry.index.array, di = new Int32Array(I.length); let a = 0; for (let i = 0; i < I.length; i++) { di[i] = I[i] - a; a = I[i]; }
+    return [k, q, put(pi), put(ui), put(di)]; });
+  h.cards = {}; h.cardd = {}; for (const [k, im] of CM) { const n = im.count, M = im.instanceMatrix.array, IC = im.instanceColor.array, p = new Float32Array(n * 3), sc = new Float32Array(n), b = new Int16Array(n * 9), c = new Uint16Array(n * 3);
+    for (let i = 0; i < n; i++) { const o = i * 16, s = Math.hypot(M[o], M[o + 1], M[o + 2]); sc[i] = s; for (let j = 0; j < 3; j++) { b[i * 9 + j] = Math.round(M[o + j] / s * 32767); b[i * 9 + 3 + j] = Math.round(M[o + 4 + j] / s * 32767); b[i * 9 + 6 + j] = Math.round(M[o + 8 + j] / s * 32767); p[i * 3 + j] = M[o + 12 + j]; } for (let j = 0; j < 3; j++) c[i * 3 + j] = Math.min(65535, Math.round(IC[i * 3 + j] * 16384)); }
+    h.cards[k] = n; h.cardd[k] = [n, put(p), put(sc), put(b), put(c), put(im.geometry.attributes.aCtr.array)]; }
+  return { h, bufs }; }
+window.__bakeB64 = async () => { const o = window.__bakeOut; if (!o) return null; const hd = new TextEncoder().encode(JSON.stringify(o.h)), n4 = new Uint8Array(4); new DataView(n4.buffer).setUint32(0, hd.length, true);
+  const bl = new Blob([n4, hd, ...o.bufs]), u = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(bl); }); return u.slice(u.indexOf(",") + 1); };
+
 const L = new THREE.TextureLoader();
 const tex = (url, srgb = true, rep = 1) => { const t = L.load(url); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = 4; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
 const T02 = "/x/02/tex/", T58 = new URL("../tex/", import.meta.url).href;
@@ -58,6 +88,7 @@ function leafMat(map, tint = 0xffffff) {
 window.__yume = window.__yume || { keepClear: TOWN.KEEP, colliders: [], collidersReady: false };
 export async function buildYume(Q) {
   const { S, HN, SEA, MOB, cam, TERR } = Q;
+  const BAKEP = bakeFetch(MOB);
   /* 着く場所（森）とその後ろのカメラの所には木を立てない＝手前の幹が画面をふさがない（2026-11-30） */
   const SPC = Q.Z2 ? [...Object.values(Q.Z2.SPAWN).flatMap(p => [[p.x, p.z, 3], [p.x + Math.sin(p.yaw) * 3, p.z + Math.cos(p.yaw) * 3, 3], ...[4, 8, 12].map(d => [p.x - Math.sin(p.yaw) * d, p.z - Math.cos(p.yaw) * d, 3.5])]) /* 12-07 降りる所の前 12 m と後ろのカメラの所は木を立てない */, ...["museum", "yose", "lab", "town", "tower", "lh", "port"].map(k => [...Q.Z2.P[k], 7])] : [[9, 4, 7], [-10, 31.5, 2.5], [-30, 2, 3], [-2, 8, 3], [17, -.5, 3], [-32, -5, 2.5], [-30, -1, 2.5], [-35.5, 2.5, 2.5], [-13, 11, 2.5], [-4.2, 12.6, 2.5], [-1, -1, 2.5], [-0.6, -16.4, 2], [0.6, -15.8, 2], [1.2, -17.6, 2], [-8, 31, 3.2], [-8, 35, 3.6], [-2, -13, 6], [2, -17, 4], [7, -15.5, 5.2], [-7.5, -15.5, 4.8], [-.5, -11, 5.5]], ok = (x, z, k) => Q.ok(x, z, k) && (k !== "tree" || SPC.every(([a, b, r]) => Math.hypot(x - a, z - b) > r));
   const forest = new THREE.Group(); forest.name = "yume"; S.add(forest);
@@ -99,6 +130,8 @@ export async function buildYume(Q) {
   for (const c of TB.colliders) CO.push(c); window.__yume.bld = TB.colliders.slice();   /* r38：建物の当たり（印を 6 m 離すのに使う） */
   /* r38 本人：立ち入れない所（道・町・施設のまわりの外）も、前の森と同じ木で森にする。歩ける所（walk.js の REACH と同じ円）は前のまま */
   const RCH = [[-48, -3, 13], [-9, 6, 25], [2, 12, 7], [-4, -19, 12], [-6, 31, 9], [9, 4, 8], [-75, 14, 11], [-62, -2, 2.6], [-107, -3, 9], [-86, -28, 9], [-58, 50, 9], [-50, 66, 7], [-64, 35, 7], [-55, 57, 8]], OPEN = window.__OPEN || [], open_ = (x, z) => OPEN.some(([a, b, r]) => Math.hypot(x - a, z - b) < r), wild = (x, z) => !RCH.some(([a, b, r]) => Math.hypot(x - a, z - b) < r + 2) && (window.__ROADS || []).every(rd => rd.every(p => Math.hypot(p[0] - x, p[1] - z) > 6));
+  const WLK = new Map(); let BK = BAKEP ? await BAKEP : null; const SIG = bakeSig(Q, HN, TP, RN); if (BK && BK.h.sig !== SIG) { console.warn('bake: 島が変わった＝その場で組む', BK.h.sig, SIG); BK = null; } window.__bakeUsed = !!BK; const RA0 = RN;
+  if (BK) { for (const p of BK.h.placed) put(p[0], p[1]); for (const [x, z, v] of BK.h.wlk) WLK.set(x + "," + z, v); Radv(BK.h.rnA); } else {
   for (let i = 0; i < (MOB ? 12000 : 120000); i++) {
     const fo = R() < .4, f2 = !fo && R() < .35, x = fo ? -48 + rr(-17, 17) : f2 ? -150 + rr(-45, 45) : rr(-225, 18), z = fo ? -3 + rr(-14, 14) : f2 ? 50 + rr(-60, 60) : rr(-175, 150);
     if (!ok(x, z, "tree") || inLot(x, z, 2) || open_(x, z) || (window.__CRAG && window.__CRAG(x, z) > 2.2) || (Q.LK && (Q.LK(x, z) < 2.1 || Q.LK(x, z, [-71, 3, 3.8, 2.7, .9]) < 1.8))) continue;   /* 湖と池の岸は開けて見通す */ const f = inForest(x, z), wd = !f && wild(x, z); { const sl = x < -60 && z < 10 && HN(x, z) > 6.5; if (!f && (cop(x, z) < (sl ? .05 : .55) || HN(x, z) > 19 || (HN(x, z) > 14 && R() < .55))) continue; }   /* 12-02 山すそと中腹は木の帯、頂は岩肌 */ if (!f && !wd && R() > .35) continue; if (!f && (x < -46 || Math.abs(z) > 48) && R() < .62) continue;   /* 12-02 r47 広げた陸は木立を間引き、丘・草地・岩場の地面を上から見せる */
@@ -107,7 +140,7 @@ export async function buildYume(Q) {
 
   /* 12-07 本人「草むらが自然に見えない」：遠景の島の写真にならい、斜面・谷・尾根を木立で覆う（一様な草地をやめる）。
      谷と急な斜面は林、尾根と頂はまばらで低い木、なだらかな所だけ草地が残る。境目はゆらぐ。歩ける所・道・建物・湖岸は前のまま。遠くの木（LOD）で描く */
-  const WLK = new Map();
+  /* (WLK は上で宣言) */
   { const sl = (x, z) => Math.hypot(HN(x + 1.5, z) - HN(x - 1.5, z), HN(x, z + 1.5) - HN(x, z - 1.5)) / 3, lap = (x, z) => (HN(x + 5, z) + HN(x - 5, z) + HN(x, z + 5) + HN(x, z - 5)) / 4 - HN(x, z),
       fn = (x, z) => Math.sin(x * .41 + Math.sin(z * .37) * 1.6) * .5 + Math.sin(z * .47 - x * .23) * .5;
     let n = 0; const cap = MOB ? 700 : 2000;
@@ -122,6 +155,7 @@ export async function buildYume(Q) {
       put(x, z); n++;
       WLK.set(x + "," + z, Math.max(.45, Math.min(1.35, (.88 + .3 * v + .12 * fn(x * 2, z * 2)) * (y > 15 ? .72 : 1) * rr(.7, 1.25))));
     } }
+  }  const RNA = RN - RA0; mk('place');
   /* r38：葉の写真を待つあいだは、軽い樹冠（緑の丸い形）を先に出す＝枯れ枝や空き地に見えない */
   /* 12-10：仮の形を丸い球でなく、幹と枝分かれした葉群の樹形に（地面から立つ・軽い） */
   { const N = Math.min(placed.length, MOB ? 170 : 360), col = (g, c) => { const n = g.attributes.position.count, a = new Float32Array(n * 3), k = new THREE.Color(c); for (let i = 0; i < n; i++) k.toArray(a, i * 3); g.setAttribute("color", new THREE.BufferAttribute(a, 3)); return g; };
@@ -165,12 +199,12 @@ export async function buildYume(Q) {
       cards[kind].push([pos, o, ctr.clone(), scale * (det ? 1 : 1.15) * (.8 + R() * .4), clamp((pos.y - ymin) / Math.max(1, ymax - ymin), 0, 1), tone]); }
     for (const g of acc.geos) wood[kind].push(g);
   }
-  let yc = 0;
+  const BKW = BK && BK.h.wood ? BK : null; /* 置き場所だけの版（軽い）と、木の形まで入れた版（重い）。いまは置き場所だけ */ let yc = 0; const RB0 = RN, CO0 = CO.length;
   /* 若木（林のすき間・林縁に 1.5〜4 m）＝個体の大きさをばらす */
-  { const sap = []; for (let i = 0; i < (MOB ? 900 : 2400) && sap.length < (MOB ? 40 : 95); i++) { const x = -48 + rr(-16, 16), z = -3 + rr(-13, 13); if (!ok(x, z, "tree") || inLot(x, z, 2) || !farEnough(x, z, 1.6)) continue; sap.push([x, z]); }
+  if (!BKW) { const sap = []; for (let i = 0; i < (MOB ? 900 : 2400) && sap.length < (MOB ? 40 : 95); i++) { const x = -48 + rr(-16, 16), z = -3 + rr(-13, 13); if (!ok(x, z, "tree") || inLot(x, z, 2) || !farEnough(x, z, 1.6)) continue; sap.push([x, z]); }
     for (const [x, z] of sap) { tree(R() < .6 ? "konara" : "keyaki", x, z, rr(.22, .4)); if (++yc % 8 === 0) await slice(); } }
   /* 倒木と切り株（林床に。樹皮の写真のまま、先細りの管） */
-  { let nl = 0, ns = 0; for (let i = 0; i < 800 && (nl < (MOB ? 5 : 9) || ns < (MOB ? 6 : 12)); i++) { const x = -48 + rr(-21, 21), z = -3 + rr(-18, 18); if (!ok(x, z, "bush") || inLot(x, z, 1) || !farEnough(x, z, 1.6)) continue; const kind = R() < .55 ? "konara" : "keyaki";
+  if (!BKW) { let nl = 0, ns = 0; for (let i = 0; i < 800 && (nl < (MOB ? 5 : 9) || ns < (MOB ? 6 : 12)); i++) { const x = -48 + rr(-21, 21), z = -3 + rr(-18, 18); if (!ok(x, z, "bush") || inLot(x, z, 1) || !farEnough(x, z, 1.6)) continue; const kind = R() < .55 ? "konara" : "keyaki";
       if (nl < (MOB ? 5 : 9) && R() < .5) { const a = R() * TAU, Ln = rr(2.5, 5.5), r = rr(.1, .2), dx = Math.cos(a) * Ln / 2, dz = Math.sin(a) * Ln / 2, ya = HN(x - dx, z - dz), yb = HN(x + dx, z + dz);
         if (Math.abs(ya - yb) > 1.2 || !ok(x + dx, z + dz, "bush") || !ok(x - dx, z - dz, "bush")) continue; nl++;
         wood[kind].push(taperTube([new V3(x - dx, ya + r * .7, z - dz), new V3(x + rr(-.15, .15), HN(x, z) + r * .75, z + rr(-.15, .15)), new V3(x + dx, yb + r * .6, z + dz)], r, r * .6, 7, 4));
@@ -185,7 +219,7 @@ export async function buildYume(Q) {
     const ctr = top.clone().add(new V3(0, rr(.6, 1.4) * scale, 0)), n = Math.round(rr(7, 12));
     for (let i = 0; i < n; i++) { const d = new V3(R() - .5, (R() - .35) * .8, R() - .5).normalize(), pos = ctr.clone().addScaledVector(d, rr(.9, 2.2) * scale);
       cards[kind].push([pos, d, ctr.clone(), scale * rr(1.7, 2.4), clamp((pos.y - ctr.y + 2 * scale) / (4 * scale), 0, 1), tone]); } }
-  for (const [x, z] of placed) { const wk = WLK.get(x + "," + z); if (wk) { wlite(R() < .5 ? "konara" : "keyaki", x, z, wk); if (++yc % 12 === 0) await slice(); continue; } if (farT(x, z)) { const ag = R(); lite(R() < .58 ? "konara" : "keyaki", x, z, ag < .25 ? rr(.6, .8) : ag < .8 ? rr(.85, 1.15) : rr(1.2, 1.5)); continue; } const ag = R(); tree(R() < .58 ? "konara" : "keyaki", x, z, ag < .22 ? rr(.5, .72) : ag < .8 ? rr(.85, 1.15) : rr(1.2, 1.45), ag < .22 ? rr(.65, .85) : ag < .8 ? rr(.9, 1.1) : rr(1.35, 1.8)); if (++yc % 6 === 0) await slice(); }
+  if (!BKW) for (const [x, z] of placed) { const wk = WLK.get(x + "," + z); if (wk) { wlite(R() < .5 ? "konara" : "keyaki", x, z, wk); if (++yc % 12 === 0) await slice(); continue; } if (farT(x, z)) { const ag = R(); lite(R() < .58 ? "konara" : "keyaki", x, z, ag < .25 ? rr(.6, .8) : ag < .8 ? rr(.85, 1.15) : rr(1.2, 1.5)); continue; } const ag = R(); tree(R() < .58 ? "konara" : "keyaki", x, z, ag < .22 ? rr(.5, .72) : ag < .8 ? rr(.85, 1.15) : rr(1.2, 1.45), ag < .22 ? rr(.65, .85) : ag < .8 ? rr(.9, 1.1) : rr(1.35, 1.8)); if (++yc % 6 === 0) await slice(); }
   /* 12-07 斜面の林の木：遠くから見ると幹はほとんど見えず、樹冠が重なって丸い塊が連なる＝幹は短く、葉の房を多く大きく、樹冠を低めに。色は群ごとに常緑の濃い緑と落葉の明るい緑がまだらに */
   /* r76 本人「東の山が一様な黄緑の毛布」：遠景の木の色を群ごとに分ける＝常緑の濃い緑が主、落葉の明るい緑はまだらに。谷は濃く、尾根は明るい */
   function toneAt(x, z, light) { const lp = clamp(((HN(x + 5, z) + HN(x - 5, z) + HN(x, z + 5) + HN(x, z - 5)) / 4 - HN(x, z)) * .6, -1, 1), pat = Math.sin(x * .13 + Math.sin(z * .11) * 2) + Math.sin(z * .17 - x * .07) * .6 + Math.sin(x * .5 + z * .43) * .35, dk = 1 - .17 * lp + (lp < -.3 ? .06 : 0);
@@ -209,10 +243,11 @@ export async function buildYume(Q) {
     for (let i = 0; i < n; i++) { const d = new V3(R() - .5, (R() - .3) * .75, R() - .5).normalize(), pos = ctr.clone().add(new V3(d.x * rw, d.y, d.z * rw).multiplyScalar(rr(1, 2.3) * scale));
       cards[kind].push([pos, d, ctr.clone(), scale * rr(2, 2.8), clamp((pos.y - ctr.y + 2 * scale) / (4 * scale), 0, 1), tone]); } }
   /* 記録の地区の街路樹と大宮の参道の並木（欅）。島の外から見る木は葉の房を少なく */
-  for (const [x, z, sd] of TP.trees) { tree(R() < .3 ? "konara" : "keyaki", x, z, sd ? rr(.95, 1.15) : rr(.5, 1.12)); if (++yc % 6 === 0) await slice(); }
+  if (!BKW) for (const [x, z, sd] of TP.trees) { tree(R() < .3 ? "konara" : "keyaki", x, z, sd ? rr(.95, 1.15) : rr(.5, 1.12)); if (++yc % 6 === 0) await slice(); }
   /* 幹：材ごとに一つの形へ */
   mk('treegen');
-  for (const k of Object.keys(wood)) { if (!wood[k].length) continue; const mesh = new THREE.Mesh(mergeGeometries(wood[k]), bark[k]); mesh.castShadow = true; mesh.receiveShadow = true; forest.add(mesh); wood[k].length = 0; await slice(); }
+  const WM = [], CM = []; if (BKW) { bakeWood(BKW, forest, bark, CO); Radv(BKW.h.rnB); } else
+  for (const k of Object.keys(wood)) { if (!wood[k].length) continue; const mesh = new THREE.Mesh(mergeGeometries(wood[k]), bark[k]); mesh.castShadow = true; mesh.receiveShadow = true; forest.add(mesh); WM.push([k, mesh]); wood[k].length = 0; await slice(); }
   /* 葉の房 */
   const cardGeo = Ln => { const g = new THREE.PlaneGeometry(Ln, Ln); g.translate(0, Ln / 2, 0); return g; };
   const xA = new V3(), yA = new V3(), zA = new V3(), rv = new V3();
@@ -226,7 +261,9 @@ export async function buildYume(Q) {
     });
     geo.setAttribute("aCtr", new THREE.InstancedBufferAttribute(ctrA, 3)); im.raycast = () => {}; im.castShadow = shadow; im.receiveShadow = false; im.computeBoundingSphere(); forest.add(im); return im;
   }
-  for (const k of Object.keys(cards)) if (cards[k].length) { cardsIM(cards[k], cardGeo(SP[k].card), SP[k].leaf, SP[k].tint, !MOB); await slice(); }
+  if (BKW) { for (const [k, n] of Object.entries(BKW.h.cards)) { bakeCards(BKW, k, cardGeo(SP[k].card), SP[k].leaf, !MOB, forest); cards[k] = { length: n }; await slice(); } } else {
+  for (const k of Object.keys(cards)) if (cards[k].length) { CM.push([k, cardsIM(cards[k], cardGeo(SP[k].card), SP[k].leaf, SP[k].tint, !MOB)]); await slice(); }
+  if (/[?&]bake=1/.test(location.search)) window.__bakeOut = bakeMake({ sig: SIG, rnA: RNA, rnB: RN - RB0, placed: BK ? null : placed.slice(), wlk: [...WLK].map(([k, v]) => [...k.split(',').map(Number), v]), co: CO.slice(CO0) }, WM, CM); }
 
   /* ---- 低木（葉の房の小さな株）：林の縁と林床 */
   {
