@@ -1,7 +1,7 @@
 /* © mitsulab. HP「02 開発 ① 道具」の一覧：道具の 3D（碧の場面と同じ形＝tool-shapes.js。2026-12-09）を、枠なしでゆっくり回す（2026-12-08 本人）。
    描く器は一つだけ（WebGL を一つ）で、見えているカードの小さな画にだけ写す。画面の外では止める。読めないときは静止画のまま。 */
 import * as THREE from 'three';
-import { makeTool, toolEnv, breathe } from './tool-shapes.js?v=1211w';
+import { makeTool, toolEnv, breathe } from './tool-shapes.js?v=1212b';
 const SHAPE = { sight: 'glasses', hear: 'phones', time: 'dial', strata: 'scoop', language: 'hat', touch: 'glove' };
 const cards = [...document.querySelectorAll('#top .s8-cards .s8-im img[src*="tools3d/"]')];
 if (cards.length) {
