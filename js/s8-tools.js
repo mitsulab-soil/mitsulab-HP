@@ -346,6 +346,7 @@ if (box) {
       if (o.g.visible) { o.c.userData.animate?.(wt, o.d.k === 'bee' || o.d.k === 'bat'); if (o.d.k === 'bee') { o.g.position.set(.62 + Math.sin(wt * .7) * .05, 1.02 + Math.sin(wt * 1.3) * .02, 1.55); } if (o.d.k === 'bat') { o.g.position.copy(bat.position); o.g.rotation.y = -wt * .7 + Math.PI / 2; } } } }
   function frame() {
     if (!vis || document.hidden) { raf = 0; return; } raf = requestAnimationFrame(frame);
+    { const tN = performance.now(); if (!cur && !mode && avDone && app0 >= 0 && clock.elapsedTime - app0 > 4 && tN - (frame.lt || 0) < 31) return; frame.lt = tN; } /* 何も選んでいないときは 30 回/秒に間引く（見た目は同じ） */
     const now = clock.getElapsedTime(), dt0 = Math.min(.05, now - last); last = now; breathe(now); const since = now - pickT, mid = mode && mode.id;
     if (app0 < 0 && avDone) app0 = now; const ae = RM ? 99 : (app0 < 0 ? 0 : now - app0), ez = x => { x = Math.min(1, Math.max(0, x)); return 1 - Math.pow(1 - x, 3); };
     if (!cv.dataset.ap) { if (ae >= 1.2) { cv.dataset.ap = 1; cv.style.opacity = ''; } else cv.style.opacity = Math.min(1, ae / .35); }
@@ -430,7 +431,8 @@ if (box) {
   }
   function run() { if (!raf && ready && vis) { last = clock.getElapsedTime(); raf = requestAnimationFrame(frame); } }
   function boot() { if (started) return; started = true; build(); load().catch(e => console.warn('道具の場面', e)); }
-  new IntersectionObserver(x => { x.forEach(k => { vis = k.isIntersecting; if (vis) { boot(); run(); } }); }, { rootMargin: '1600px 0px' }).observe(box);
+  new IntersectionObserver(x => { x.forEach(k => { if (k.isIntersecting) boot(); }); }, { rootMargin: '1600px 0px' }).observe(box); /* 近づいたら読み込むだけ */
+  new IntersectionObserver(x => { x.forEach(k => { vis = k.isIntersecting; if (vis) run(); }); }, { rootMargin: '80px 0px' }).observe(box); /* 見えているあいだだけ描く */
   /* 背景の氷川参道も、道具の見え方に合わせて変える（道具の場面が画面にあるあいだだけ） */
   const BGF = { dog: 'grayscale(.35) sepia(.5) hue-rotate(5deg) saturate(.9) blur(1.6px)', pit: 'grayscale(.85) brightness(.32) contrast(1.2)', see: 'sepia(.45) hue-rotate(205deg) saturate(2.4) brightness(1.12)', listen: 'brightness(.5) contrast(1.35) sepia(.35) hue-rotate(165deg) saturate(1.6)', clock: 'blur(2px) brightness(1.2) sepia(.35) hue-rotate(15deg)', record: 'sepia(1) saturate(1.9) brightness(1.12) contrast(1.1)', words: 'grayscale(1) contrast(1.45) brightness(1.18)', feel: 'contrast(1.9) brightness(1.15) sepia(.3) saturate(1.4)' };
   let bgLast = 'none', bgOn = false;
