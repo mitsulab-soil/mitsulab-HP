@@ -13,13 +13,13 @@
   }
   var tq = 0;
   QLens.define({ id: 'hear-bat', make: function () {
-    var ac, out, tm = 0, on = false, nCall = 0, cancel = null, cam = null, cv = null, x2 = null, raf = 0, BAT = null, WHY = 0, P = [], LB = [], OBS = [], obsT = 0, ph = innerWidth < 768;
+    var wake, ac, out, tm = 0, on = false, nCall = 0, cancel = null, cam = null, cv = null, x2 = null, raf = 0, BAT = null, WHY = 0, P = [], LB = [], OBS = [], obsT = 0, ph = innerWidth < 768;
     function call(t, g) {
       var o = ac.createOscillator(), gn = ac.createGain(), pan = ac.createStereoPanner ? ac.createStereoPanner() : null;
-      o.type = 'sine'; o.frequency.setValueAtTime(8000, t); o.frequency.exponentialRampToValueAtTime(4500, t + .05);
-      gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(g || .05, t + .006); gn.gain.exponentialRampToValueAtTime(.0005, t + .06);
+      o.type = 'sine'; o.frequency.setValueAtTime(80000 / SLOW, t); o.frequency.exponentialRampToValueAtTime(45000 / SLOW, t + .005 * SLOW);
+      gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(g || .05, t + .006); gn.gain.exponentialRampToValueAtTime(.0005, t + .006 * SLOW);
       o.connect(gn); if (pan) { pan.pan.value = Math.sin(t * .7) * .6; gn.connect(pan); pan.connect(out); } else gn.connect(out);
-      o.start(t); o.stop(t + .07);
+      o.start(t); o.stop(t + .007 * SLOW);
     }
     function camState() {
       if (!cam || !cam.matrixWorld) return null; var e = cam.matrixWorld.elements, fx = -e[8], fz = -e[10], l = Math.hypot(fx, fz) || 1;
@@ -93,25 +93,26 @@
     }
     function loop() {
       if (!on) return; var t = ac.currentTime + .05, n = 3 + Math.floor(Math.random() * 4);
-      for (var i = 0; i < n; i++) (function (at) { call(at); setTimeout(function () { if (on) pulse(at); }, Math.max(0, (at - ac.currentTime) * 1000)); })(t + i * (.9 + Math.random() * .3));   // 1 回が数ミリ秒・間は約 0.1 秒 → 10 倍
+      for (var i = 0; i < n; i++) (function (at) { call(at); setTimeout(function () { if (on) pulse(at); }, Math.max(0, (at - ac.currentTime) * 1000)); })(t + i * (.9 + Math.random() * .3) * SLOW / 10);   // 1 回が数ミリ秒・間は約 0.1 秒 → 10 倍
       /* 向きと近さを振動で（2026-11-29）：一回の鳴き交わしの間、近いほど長く・左右で間を変える（模式） */
       var near = .3 + Math.random() * .7, side = Math.sin(t * .7) < 0 ? 'left' : 'right', on1 = Math.round(18 + near * 40);
       QLens.buzz && QLens.buzz(side === 'left' ? [on1, 60, on1] : [on1]);
       if (nCall % 3 === 2 && cam) flyBat();
       if (++nCall === 3) cancel = QLens.lookAfter ? QLens.lookAfter(1500, ['安全な所で立ち止まって、目を閉じて。いまの声は、右と左のどちらから来ましたか。夏の夕方、街灯のまわりを細かく曲がって飛ぶ影は、アブラコウモリかもしれません。', '安全な所で立ち止まり、目を閉じて。いま聴こえる音をいくつ数えられますか。いちばん遠い音から。', '外で、いちばん高い音を一つ探して。高い音は、年とともに聴こえにくくなります。年の離れた家族と、聴こえ方をくらべてみて。']) : null;
-      tm = setTimeout(loop, (n * 1.0 + 2 + Math.random() * 3) * 1000);
+      tm = setTimeout(loop, (n * SLOW / 10 + 2 + Math.random() * 3) * 1000);
     }
     return {
       apply: function (c) {
         var A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+        SLOW = window.__qAs === 'hear20' ? 20 : 10; V = C / SLOW;   /* HP の「高さ 1/20」のまま（2026-12-11） */
         cam = c.camera || (window.__um && window.__um.camera) || null;
         if (cam) { cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:7'; document.body.appendChild(cv); x2 = cv.getContext('2d'); }
-        ac = new A(); out = ac.createGain(); out.gain.value = 1; out.connect(ac.destination); ac.resume && ac.resume();
+        ac = new A(); out = ac.createGain(); out.gain.value = 1; out.connect(ac.destination); ac.resume && ac.resume(); wake = function () { ac && ac.state === 'suspended' && ac.resume(); }; addEventListener('pointerdown', wake, true);   /* 開いた直後は音が止められていることがある→最初に触れたときに鳴らす */
         on = true; loop(); if (cam) setTimeout(function () { if (on) flyBat(); }, 250);
-        c.say && c.say('コウモリの声を時間 10 倍・高さ 1/10 にした模式。');
+        c.say && c.say('コウモリの声を時間 ' + SLOW + ' 倍・高さ 1/' + SLOW + ' にした模式。');
         tq = setTimeout(function () { if (on && c.say) c.say('外で手を叩き、返る音で壁の近さを聴いてみて。'); }, 7500);
       },
-      dispose: function () { if (cancel) cancel(); on = false; clearTimeout(tq); clearTimeout(tm); cancelAnimationFrame(raf); raf = 0; if (cv) cv.remove(); cv = null; if (ac) { try { ac.close(); } catch (e) { } } }
+      dispose: function () { if (cancel) cancel(); on = false; wake && removeEventListener('pointerdown', wake, true); clearTimeout(tq); clearTimeout(tm); cancelAnimationFrame(raf); raf = 0; if (cv) cv.remove(); cv = null; if (ac) { try { ac.close(); } catch (e) { } } }
     };
   } });
 })();

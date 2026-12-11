@@ -2,7 +2,7 @@
    sight そのものの切りかえ（window.__um.setLens）を呼ぶだけ。森の外の道具では何もしない。 */
 (function () {
   QLens.define({ id: 'forest-hachi', make: function () {
-    var btn, th, cmp = null, askStop = null;
+    var btn, th, cmp = null, askStop = null, eye = 'hachi';
     /* 2026-12-09 本人「ずれを並べて比べる・気づかせる・外への問い」：
        人の目とミツバチの目を左右に並べる（境の線は指で動かせる）。左は同じ一こまを人の色の写し方で描いた画（10 回/秒で描き直す）。
        白い花の真ん中に「なぜ、真ん中だけ？」とだけ置き、答えは言わない。終わりに外で確かめる問いを一つ。 */
@@ -42,7 +42,9 @@
       return function () { on = false; cancelAnimationFrame(raf); if (R.render === mine) R.render = R0; lay.remove(); grip.remove(); why.remove(); };
     }
     return {
-      apply: function (c) { var U = window.__um; if (U && U.setLens) U.setLens('hachi'); cmp = compare();
+      apply: function (c) { var U = window.__um, E = { dog: ['inu', '犬の目の色の模式（二色型）。赤と緑が、近い色に見えます。'], pit: ['hebi', 'マムシのピットの模式。温かいものが、明るく浮かびます。'], batsee: ['koumori', 'コウモリの声とこだまの模式。形と近さが、音で分かります。'] }[window.__qAs];
+        if (E) { eye = E[0]; if (U && U.setLens) U.setLens(eye); c && c.say && c.say(E[1]); return; }   /* HP で選んだ生き物のまま（2026-12-11） */
+        if (U && U.setLens) U.setLens('hachi'); cmp = compare();
         if (QLens.lookAfter) askStop = QLens.lookAfter(14000, ['帰り道、白い花を一つ見つけて。真ん中と花びらの先は、同じ色に見えますか。ミツバチには、そこが違って見えるとしたら。', '外で、黄色い花を一つ見つけて。ミツバチの目では、真ん中だけ暗い的の模様が見える花が多いとされます。あなたの目では、どこが真ん中に見えますか。', '外で、虫が来ている花を一つ見つけて。同じ花に、何回続けて来ていますか。']); c && c.say && c.say('ミツバチの目の色の模式（紫外・青・緑の三色）。外で、黄色い花を一つ見つけてみて。');
         /* 残す（2026-11-29）：いまの景色をミツバチの目のまま一枚だけ手元に残し、実物の花へ目を向ける問いを置く。端末の外へは送らない */
         btn = document.createElement('button'); btn.type = 'button'; btn.textContent = '◎ この目で残す'; btn.className = 'qf-keep';
@@ -61,7 +63,7 @@
           QLens.look && QLens.look('残しました。外の花を一つ見て。花びらの根もとが、先と違う色に見える所はありますか。ミツバチには、そこが紫外の的に見える花が多いとされます。');
         }
         document.body.appendChild(btn); },
-      dispose: function () { if (cmp) { cmp(); cmp = null; } if (askStop) askStop(); if (btn) btn.remove(); if (th) th.remove(); var U = window.__um; if (U && U.setLens && U.lens === 'hachi') U.setLens('hito', true); }
+      dispose: function () { if (cmp) { cmp(); cmp = null; } if (askStop) askStop(); if (btn) btn.remove(); if (th) th.remove(); var U = window.__um; if (U && U.setLens && U.lens === eye) U.setLens('hito', true); }
     };
   } });
 })();
@@ -163,7 +165,7 @@
         });
         panel.addEventListener('pointerup', function () { last = null; });
         import('three').then(function (T) { THREE = T; ray = new T.Raycaster(); cv.addEventListener('pointerdown', down, true); });
-        hint = document.createElement('p'); hint.textContent = '輪の所を押すと、その面に寄ります';
+        hint = document.createElement('p'); hint.textContent = { bark: '「樹皮」の輪を押すと、幹の面に寄ります', moss: '「土・苔」の輪を押すと、足もとの面に寄ります' }[window.__qAs] || '輪の所を押すと、その面に寄ります';
         hint.style.cssText = 'position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top,0px) + 132px);z-index:22;margin:0;padding:0 16px;max-width:calc(100vw - 32px);box-sizing:border-box;text-align:center;background:none;color:#f4faf8;font:600 14px/1.6 "Shippori Mincho",serif;text-shadow:0 0 1px #000,0 0 2px #000,0 1px 3px rgba(0,0,0,.95),0 0 12px rgba(0,8,12,.95);pointer-events:none';
         document.body.appendChild(hint);
         /* 2026-12-02 押せる面の印：近くの幹（森の一覧を読むだけ）に小さな輪と「樹皮」、足もとに「土・苔」 */

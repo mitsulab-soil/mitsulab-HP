@@ -91,7 +91,8 @@
         }
         /* 風をすこし強めて、葉と草の揺れがいつも視界にあるようにする（比べられる動き・2026-12-01）。離れるときに元へ戻す */
         if (U && U.forest) U.forest.traverse(function (o) { [].concat(o.material || []).forEach(function (m) { var u = m && m.userData && m.userData.u; if (u && u.uWind && u.uWind.value > 0 && !u.__w0) { u.__w0 = u.uWind.value; u.uWind.value *= 2.4; winds.push(u); } }); });
-        pick('human', true); step(); setTimeout(function () { if (cur === 'human' && !picked) pick('gecko', true); }, 1800);   // 2026-12-09 はじめは人の速さで見せ、ヤモリの目（とびとびと尾引きが景色にいちばん出る）へ移って違いが分かるように
+        var as = { time: 'fly', pigeon: 'pigeon', gecko: 'gecko' }[window.__qAs];   /* HP で選んだ目のまま（2026-12-11） */
+        pick(as || 'human', true); step(); if (as) setTimeout(function () { if (cur === as && box && box.isConnected) launch(); }, 900); else setTimeout(function () { if (cur === 'human' && !picked) pick('gecko', true); }, 1800);   // 2026-12-09 はじめは人の速さで見せ、ヤモリの目（とびとびと尾引きが景色にいちばん出る）へ移って違いが分かるように
         var U = window.__um; if (U && U.setLens && U.lens !== 'hito') U.setLens('hito', true);
       },
       dispose: function () { if (bird) { bird.par.remove(bird.g); bird.gh.forEach(function (o) { bird.par.remove(o); }); bird = null; } if (big) big.remove(); winds.forEach(function (u) { u.uWind.value = u.__w0; delete u.__w0; }); winds = []; if (RR && R0) { if (RR.render === mine) RR.render = R0; else if (RR.render.__inner === mine) RR.render.__inner = null; } if (cv) cv.remove(); cv = null; cancelAnimationFrame(raf); window.__umTS = 1; if (stopAsk) stopAsk(); if (box) box.remove(); if (st) st.remove(); }
