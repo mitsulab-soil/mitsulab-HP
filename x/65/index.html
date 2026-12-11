@@ -67,7 +67,7 @@ const LINES=[],KEYS=[];const KANA='うけとりかた';const PLACES=['一の鳥�
 const route=n=>`<svg viewBox="0 0 320 ${PLACES.length*34+10}" aria-label="道順の図（南から北へ）"><line x1="40" y1="${PLACES.length*34-10}" x2="40" y2="20" stroke="#a9ab9f"/>${PLACES.map((p,j)=>{const y=PLACES.length*34-10-j*34,c=j<n?'#8fc7c1':j==n?'#d7b98a':'#555';return `<circle cx="40" cy="${y}" r="${j==n?7:5}" fill="${c}"/><text x="60" y="${y+4}" font-family="serif" font-size="13" fill="${j==n?'#d7b98a':'#a9ab9f'}">${p}${j==n?'　← いまから向かう所':''}</text>`}).join('')}<text x="300" y="18" font-family="serif" font-size="11" fill="#a9ab9f" text-anchor="end">北 ↑</text></svg>`;
 const S={
 start:{html:`<h1>記録の空白</h1><p class="lead">Qualia Quest　氷川参道 ── 六つの地点・約90分</p>
-<p class="aoi"><b>碧</b>未来の記録室に、この参道の頁があります。人の目だけで書かれた頁です。ところどころ、白く空いています。</p>
+<p class="aoi"><b>碧</b>研究所の記録室に、この参道の頁があります。人の目だけで書かれた頁です。ところどころ、白く空いています。</p>
 <p class="aoi minato"><b>湊</b>ミツバチの見る色、コウモリの道、足もとの高さ……人の目では書けなかった所か。</p>
 <p class="aoi"><b>碧</b>はい。道具で手がかりを受けとって、画面を閉じて、実物を見てください。答えは景色の中にあります。</p>
 <hr><p class="note">・歩きながら画面を見ないでください。道路や横断歩道を渡るときは、必ず画面を閉じてください。地点に着き、歩道の端で立ち止まってから開きます。<br>・位置情報や名前は取りません。進んだ所だけを、この端末の中に残します。「着いた」はご自分で押します。<br>・境内（三の鳥居より内）には入りません。参道の歩道だけで遊べます。<br>・正月三が日・例大祭・十日市など混む日は避けてください。</p>
@@ -170,7 +170,7 @@ q6:{hints:['見る場所：一の鳥居からの道を思い出してくださ�
 nazo:{html:()=>`${bar(6)}<h2>最後の問い</h2><p class="aoi"><b>碧</b>書き足した行のうち、人の体では受けとれず、ほかの生き物の受けとり方を借りて埋めた行は、どれですか。当てはまるものを、すべて選んでください。</p><div class="opts multi">${['地点一　並木の幹の肌を見比べた','地点二　道の並びを見た','地点三　花の紫外の色の差を見た','地点四　鳥居の来た道を知った',(SKIP5?'地点五　夕方の空の高い声を聴く（またの夕方に）':'地点五　夕方の空の高い声を聴いた'),'地点六　足の裏で道の傾きを感じた'].map((t,k)=>`<button data-k="${k}" onclick="this.classList.toggle('pick');document.getElementById('dc').disabled=!document.querySelector('.multi .pick')">${t}</button>`).join('')}</div><button class="main" id="dc" disabled onclick="judge()">これで決める</button><div id="r" class="res hide"></div>`,hints:['見る場所：道具の札を思い出してください。どの地点で、生き物の名前が付いていましたか。','着眼点：人の目や体でも受けとれるものは、外します。','もう一歩：紫外の色と、高すぎる声。人の体では受けとれません。'],ng:'まだ頁は閉じません。',ok:'ミツバチの紫外と、コウモリの高い声。この二つは人の体では受けとれず、道具で受けとり方を借りて、はじめて記録に書けました。ほかの四つは、人も、近づき、見上げ、足で感じ、記録を読めば受けとれます。人の目も、使い方しだいで広がります。',line:'世界は、受けとり方の数だけある。',src:'六つの地点の記録より。',next:'end'},
 fin:{html:()=>{const sh=[...KEYS].sort(()=>Math.random()-.5);return `${bar(6)}<h2>最後の空白</h2><p class="aoi"><b>碧</b>六つの地点で受けとった文字を、正しく並べてください。記録の頁の、いちばん上の一行になります。</p><p class="big">世界は、<span id="w">＿＿＿＿＿＿</span>の数だけある。</p><div class="keys">${sh.map(c=>`<button onclick="pick(this,'${c}')">${c}</button>`).join('')}</div><div id="r" class="res hide"></div><button onclick="go('fin')">並べなおす</button><details class="note"><summary>ヒント</summary>人も、ミツバチも、コウモリも、同じ景色を別のしかたで○○○○○○。</details>`}},
 end:{html:()=>`${bar(6)}<h2>記録の空白が、埋まりました</h2>
-<p class="aoi"><b>碧</b>未来の記録室の参道の頁に、${LINES.length}行が書き足されました。人の目のほかの受けとり方も入った頁です。</p>
+<p class="aoi"><b>碧</b>研究所の記録室の参道の頁に、${LINES.length}行が書き足されました。人の目のほかの受けとり方も入った頁です。</p>
 <ol class="rec">${LINES.map(l=>`<li>${l}</li>`).join('')}</ol>
 <p class="aoi minato"><b>湊</b>同じ並木なのに、来たときと違って見える。</p>
 <p class="aoi"><b>碧</b>帰り道は、画面を閉じて歩いてください。今度は、だれの目で見ますか。</p>
