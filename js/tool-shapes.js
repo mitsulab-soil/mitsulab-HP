@@ -65,17 +65,15 @@ export function makeTool(k) {
     leather = M({ color: 0x6e7278, roughness: .3, clearcoatRoughness: .2 }),
     glass = new THREE.MeshPhysicalMaterial({ color: 0xc8d0d6, roughness: .04, transmission: .75, transparent: true, opacity: .42, clearcoat: 1, ior: 1.5 });
   const add = (geo, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { if (m && m.map === MTEX && geo.attributes.position) { const p = geo.attributes.position, u = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { const X = p.getX(i) + x, Y = p.getY(i) + y, Z = p.getZ(i) + z; u[i * 2] = (X * .8 + Z * .6) * 5; u[i * 2 + 1] = (Y + X * .3) * 5; } geo.setAttribute('uv', new THREE.BufferAttribute(u, 2)); } const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); g.add(o); return o; };
-  if (k === 'glasses') { /* 12-10 本人「モダンファッション×SF」：顔に沿う一本の彫刻的な線（眉の線からつるへ流れ、耳にかかる）。レンズは細い一枚、光は縁の内側から淡くにじむだけ */
-    const R = .2, A = 1.0, Z = -R + .01, vis = new THREE.MeshPhysicalMaterial({ color: 0xbfe9f2, roughness: .1, metalness: 0, transmission: 0, transparent: true, opacity: .1, /* 12-10 採点：灰色の帯で目が隠れた→ごく淡く */ depthWrite: false, clearcoat: 1, side: THREE.DoubleSide });
-    { const lv = add(new THREE.CylinderGeometry(R, R, .036, 96, 1, true, -A / 2, A), vis, 0, -.004, Z); layer(g, lv, .004, .006, .004, 1.02, .02); }
-    const pt = (t, y, rr = R) => { const a = t * A / 2; return new THREE.Vector3(Math.sin(a) * rr, y, Math.cos(a) * rr + Z); };
-    const brow = []; for (let i = -12; i <= 12; i++) { const t = i / 12; brow.push(pt(t, .015 + .004 * (1 - t * t) + (t > 0 ? .002 * t : 0), R + .002)); }
-    const side = (sg) => { const e = pt(sg, .013, R + .002); return [e, new THREE.Vector3(e.x * 1.03, .012, e.z - .06), new THREE.Vector3(e.x * 1.04, .008, e.z - .12), new THREE.Vector3(e.x * 1.03, -.012, e.z - .155), new THREE.Vector3(e.x * 1.0, -.036, e.z - .165)]; };
-    const line = [...side(-1).reverse(), ...brow, ...side(1)];
-    add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(line, false, 'centripetal'), 240, .005, 16), DARK);
-    const glow = []; for (let i = -10; i <= 10; i++) glow.push(pt(i / 10.5, .0118, R - .0015));
-    add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(glow), 96, .0012, 6), SOFT);
-    add(new THREE.PlaneGeometry(0.016, 0.016), logoMat(), pt(1, 0).x * 1.035 + .004, .01, pt(1, 0).z - .05, 0, Math.PI / 2, 0); }
+  if (k === 'glasses') { /* 12-11 本人「道具を空間に」と同時に：一枚の帯（バイザー）をやめ、左右二枚の丸みのあるレンズ・鼻の橋・つるの、ひと目でメガネと分かる形に。レンズは透けて目が見える */
+    const gl = new THREE.MeshPhysicalMaterial({ color: 0xcdeef5, roughness: .05, metalness: 0, transparent: true, opacity: .12, depthWrite: false, clearcoat: 1, side: THREE.DoubleSide });
+    const CX = .052, A = .043, B = .037, zc = x => -Math.abs(x) * Math.abs(x) * 1.6, P = (sg, t, f = 1) => { const c = Math.cos(t), n = Math.sin(t), q = 2 / 2.5, x = sg * CX + Math.sign(c) * Math.pow(Math.abs(c), q) * A * f, y = Math.sign(n) * Math.pow(Math.abs(n), q) * B * f * (n < 0 ? 1 : .96); return new THREE.Vector3(x, y, zc(x)); };
+    for (const sg of [-1, 1]) { const ring = []; for (let i = 0; i < 48; i++) ring.push(P(sg, i / 48 * Math.PI * 2)); add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ring, true), 120, .0034, 12, true), DARK);
+      const v = [sg * CX, 0, zc(CX)], ix = [], N = 64; for (let i = 0; i < N; i++) { const p = P(sg, i / N * Math.PI * 2, .97); v.push(p.x, p.y, p.z); ix.push(0, i + 1, (i + 1) % N + 1); } const g0 = new THREE.BufferGeometry(); g0.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g0.setIndex(ix); g0.computeVertexNormals(); add(g0, gl);
+      const arc = []; for (let i = 0; i <= 14; i++) { const p = P(sg, Math.PI * (.2 + .6 * i / 14), .93); p.z += .001; arc.push(p); } add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(arc), 40, .0009, 6), SOFT);
+      const e = sg * (CX + A), z = zc(e); add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(e, .012, z), new THREE.Vector3(e * 1.06, .013, z - .012), new THREE.Vector3(e * 1.08, .01, z - .07), new THREE.Vector3(e * 1.07, .002, z - .125), new THREE.Vector3(e * 1.04, -.018, z - .155)]), 60, .003, 10), DARK); }
+    add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(-CX + A, .01, 0), new THREE.Vector3(0, .017, .003), new THREE.Vector3(CX - A, .01, 0)]), 24, .0032, 10), DARK);
+    add(new THREE.PlaneGeometry(.012, .012), logoMat(), (CX + A) * 1.08 + .0035, .011, zc(CX + A) - .045, 0, Math.PI / 2, 0); }
   else if (k === 'phones') { /* 12-10 一目でヘッドホン：太めの頭のアーチ＋左右の丸い耳当て（横を向く石の円盤）。光の線がアーチと耳当ての縁をなぞる */
     add(skin(new THREE.TorusGeometry(.13, .009, 24, 160, Math.PI), mottle(.08)), DARKV, 0, .02);
     
