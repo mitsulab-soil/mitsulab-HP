@@ -59,7 +59,10 @@ const VEIL2 = new THREE.MeshPhysicalMaterial({ color: 0xa3a9b0, roughness: .12, 
 const layer = (g, o, dx, dy, dz, s = 1.03, rz = 0) => { { const u = new THREE.Mesh(o.geometry, VEIL2); u.position.copy(o.position).add(new THREE.Vector3(dx * 1.9, dy * 1.9, dz * 1.9)); u.rotation.copy(o.rotation); u.rotation.z += rz * 1.6; u.scale.copy(o.scale).multiplyScalar(1 + (s - 1) * 1.7); u.renderOrder = 2; g.add(u); } const v = new THREE.Mesh(o.geometry, VEIL); v.position.copy(o.position).add(new THREE.Vector3(dx, dy, dz)); v.rotation.copy(o.rotation); v.rotation.z += rz; v.scale.copy(o.scale).multiplyScalar(s); g.add(v); const e = new THREE.Mesh(o.geometry, SOFT); e.position.copy(o.position).add(new THREE.Vector3(dx * .5, dy * .5, dz * .5)); e.rotation.copy(o.rotation); e.rotation.z += rz * .5; e.scale.copy(o.scale).multiplyScalar(1 + (s - 1) * .5); e.material = SOFT.clone(); e.material.opacity = .46; e.material.depthWrite = false; LIGHTS.add(e.material); g.add(e); return v; };
 const DARKV = DARK.clone(); DARKV.vertexColors = true;
 const M = (o) => new THREE.MeshPhysicalMaterial(Object.assign({ vertexColors: true, map: mtex() }, MARBLE, o));
-export function makeTool(k) {
+export function makeTool(k) { if (k !== 'glove') return makeOne(k);
+  /* 12-11 本人「グローブは両手・道具もペアで」：左手用と、その鏡の右手用を少し重ねて並べる */
+  const g = new THREE.Group(), L = makeOne(k), R0 = makeOne(k), R = new THREE.Group(), LL = new THREE.Group(); R0.scale.x = -1; R0.traverse(o => { if (o.isMesh && o.geometry.type === 'PlaneGeometry') o.visible = false; }); R.add(R0); LL.add(L); LL.position.set(-.058, .012, 0); LL.rotation.z = .16; R.position.set(.058, -.012, .02); R.rotation.z = -.16; g.add(LL, R); g.userData.pair = { left: LL, right: R }; g.userData.fl = L.userData.fl; return g; }
+function makeOne(k) {
   const g = new THREE.Group(), light = lightFor(k),
     brass = M({}), steel = M({}), iron = M({ color: 0x8e939a }), wood = M({}),
     leather = M({ color: 0x6e7278, roughness: .3, clearcoatRoughness: .2 }),
@@ -107,7 +110,9 @@ export function makeTool(k) {
     add(skin(new THREE.CylinderGeometry(.022, .026, .02, 48), vein), LEATHER, 0, 0, .028, Math.PI / 2);
     for (let i = 0; i < 24; i++) { const t = i / 24 * Math.PI * 2; add(new THREE.BoxGeometry(.0024, .0024, .018), iron, Math.sin(t) * .0245, Math.cos(t) * .0245, .028); }
     add(new THREE.CylinderGeometry(.012, .012, .006, 32), DARK, 0, 0, .04, Math.PI / 2);
-    add(new THREE.BoxGeometry(.0034, .082, .0018), SOFT, 0, .036, .036).rotation.z = -.35;
+    const nd = add(new THREE.BoxGeometry(.0034, .082, .0018), SOFT, 0, .036, .036); nd.rotation.z = 0;
+    /* 12-11 縁の輪：指でつまむ溝のある輪だけが回り、針も一緒に動く */ { const bz = new THREE.Group(), gg = new THREE.BoxGeometry(.005, .004, .026); for (let i = 0; i < 48; i++) { const t = i / 48 * Math.PI * 2, o = new THREE.Mesh(gg, DARK); o.position.set(Math.cos(t) * .1315, Math.sin(t) * .1315, 0); o.rotation.z = t; bz.add(o); } bz.add(nd); const mk = new THREE.Mesh(new THREE.SphereGeometry(.004, 12, 8), SOFT); mk.position.set(0, .124, .022); bz.add(mk); g.add(bz); g.userData.bez = bz; }
+    /* 12-11 本人「首からかけるようなデザイン」：上の小さな輪（ひもは s8-tools.js が首に沿わせて描く） */ add(new THREE.CylinderGeometry(.008, .0105, .02, 24), DARK, 0, .139, 0); add(new THREE.TorusGeometry(.0125, .0032, 12, 40), DARK, 0, .158, 0, 0, Math.PI / 2 * 0);
     add(skin(new THREE.BoxGeometry(.005, .055, .002), vein), DARKV, 0, .024, .033, 0, 0, .9).position.set(-.022, .017, .033);
     const crown = add(new THREE.CylinderGeometry(.011, .011, .022, 24), DARK, .14, 0, 0, 0, 0, Math.PI / 2); 
     for (let i = 0; i < 12; i++) { const t = i / 12 * Math.PI * 2; add(new THREE.BoxGeometry(.02, .0018, .0018), DARK, .14, Math.sin(t) * .0112, Math.cos(t) * .0112); }
@@ -130,7 +135,7 @@ export function makeTool(k) {
     const crown = add(new THREE.LatheGeometry(cp, 96), FAB, 0, 0, 0); crown.scale.set(1, 1, 1.12);
     const bp = []; for (let i = 0; i <= 14; i++) { const t = i / 14; bp.push(new THREE.Vector2(.096 + t * .11, -t * t * .02 + (i === 14 ? -.002 : 0))); }
     const bg = new THREE.LatheGeometry(bp, 160), p = bg.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z), f = Math.max(0, (r - .096) / .11), a = Math.atan2(z, x); p.setY(i, p.getY(i) - f * f * (.045 * Math.max(0, Math.cos(a - 2.4)) + .006 * Math.sin(a * 3))); } bg.computeVertexNormals();
-    const brim = add(bg, FAB2, 0, 0, 0, .05, 0, -.04); brim.scale.set(1, 1, 1.1); layer(g, brim, .008, -.006, -.004, 1.04, .05);
+    const brim = g.userData.brim = add(bg, FAB2, 0, 0, 0, .05, 0, -.04); brim.scale.set(1, 1, 1.1); layer(g, brim, .008, -.006, -.004, 1.04, .05);
     add(new THREE.TorusGeometry(.0985, .0016, 8, 160), SOFT, 0, -.004, 0, Math.PI / 2).scale.set(1, 1.12, 1);
     add(skin(new THREE.CylinderGeometry(.0995, .0995, .012, 96, 1, true), () => [.7, .7, .72]), DARK, 0, .008, 0).scale.set(1, 1, 1.12);
     add(new THREE.PlaneGeometry(0.02, 0.02), logoMat(), .1, .01, 0, 0, Math.PI / 2, 0); }
