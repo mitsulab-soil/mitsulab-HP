@@ -1545,7 +1545,7 @@ const NAV = installNav({ THREE, canvas, camera, cam: CAM, mobile: MOBILE, mode: 
   here: () => ({ on: $("#hereBtn")?.getAttribute("aria-pressed") === "true" }), hereToggle: () => $("#hereBtn")?.click() });
 function showGoalRing(p) {
   if (!WALK.ring) { const g = new THREE.RingGeometry(.28, .34, 40); g.rotateX(-Math.PI / 2); WALK.ring = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: "#9bdcf0", transparent: true, opacity: .85, depthWrite: false })); world.add(WALK.ring); }
-  WALK.ring.material.opacity = .85; WALK.ring.position.set(p.x, groundY(p.x, p.z) + .04, p.z); WALK.ring.visible = true; WALK.ringT = 0;
+  WALK.ring.material.opacity = .85; WALK.ring.position.set(p.x, groundY(p.x, p.z) + .04, p.z); WALK.ring.visible = false; /* 2026-12-09 本人：歩くときの光の輪は出さない */ WALK.ringT = 0;
 }
 
 /* ---------- Qualia Layer：層を重ねる（記録の 9 層と、Qualia/sight・Qualia/sound） ---------- */
@@ -2940,7 +2940,7 @@ function stepViz(dt) {
     V.im.instanceMatrix.needsUpdate = true;
     for (const R of V.rings) { R.k = (R.k + dt * .4) % 1; R.r.scale.setScalar(1.3 + R.k * 9); R.r.material.opacity = (1 - R.k) * .5 * lv; }
   }
-  const S = SND.stepRing; if (S) { S.t += dt; V.step.visible = S.t < 1; V.step.position.set(S.x, groundY(S.x, S.z) + .04, S.z); V.step.scale.setScalar(.3 + S.t * 3.2); V.step.material.opacity = Math.max(0, .7 * (1 - S.t)); }
+  const S = SND.stepRing; if (S) { S.t += dt; V.step.visible = false; /* 2026-12-09 足もとの輪は出さない */ V.step.position.set(S.x, groundY(S.x, S.z) + .04, S.z); V.step.scale.setScalar(.3 + S.t * 3.2); V.step.material.opacity = Math.max(0, .7 * (1 - S.t)); }
 }
 function openSound(L) {
   const it = L.o.snd, g = GL.sound;
