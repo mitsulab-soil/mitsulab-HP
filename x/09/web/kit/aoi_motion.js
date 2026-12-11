@@ -1,4 +1,7 @@
-/* 碧（依代）の自然な動きと表情 ── aoi_motion.js（v6.3・2026-11-05 待つあいだの息・揺れ・向け直し）
+/* 碧（依代）の自然な動きと表情 ── aoi_motion.js（v8.0・2026-12-11 街と島の動きを一つに）
+   v8.0：街（v6.3）と島・道具（v7.3〜7.9）に分かれていた版を合わせた。待つあいだの息・揺れ・向け直しは v6.3、速く歩くときの歩数・まばたき・小さな表情・景色の光は v7 から。
+   足した動き：段・縁石では振る足の高さを今の面から次の面へつなぐ（前は一こまで跳んだ）／着いた足は面の変化へ寄せる／腰の高さをなめらかに／速いほど腰を少し下げて足を届かせる。
+   API は同じ。opts に match（景色の光に合わせる・既定 false）・shadow（足もとの影・match のとき既定 true）を足した。
    v6.3（Library の録画の比べ：v6.1〜6.2 の「待つあいだ腕を横に下ろしたまま」は人形のよう＝自然さ 68〜72、v5.9 の「手を前で重ねてほどく」は 80〜82）：
    v5.9 の動き（手を重ねてほどく間合い）を土台に戻し、v6.2 の warmAoi（出る瞬間の止まりを分ける）だけを残して、待つあいだの層を足した。
    - 息に合わせて肩と胸がわずかに上下する（待つときだけ強め・話す／歩く／指す／礼では v5.9 のまま）。
@@ -458,7 +461,8 @@ const IDLE_K = { "140_06": { arm: .4, torso: .7 }, "140_07": { arm: .45, torso: 
 const TALK_BONES = ["spine", "chest", "upperChest", "neck", "leftShoulder", "rightShoulder"];
 let _mocapShared = null;   // 同じページで何人分読んでも、記録は一度だけ読む
 export class AoiMotion {
-  constructor(vrm, { root = null, seed = 0, reducedMotion = false, wind = .6, faceViewer = true, startCalm = 2.2, mocap = "auto", robe = true, groundAt = null, posture = "natural", uprightWeight = .38, quality = "auto", hairSoft = true, faceLight = 0, hideLegs = true } = {}) {
+  constructor(vrm, { match = false, shadow = true, root = null, seed = 0, reducedMotion = false, wind = .6, faceViewer = true, startCalm = 2.2, mocap = "auto", robe = true, groundAt = null, posture = "natural", uprightWeight = .38, quality = "auto", hairSoft = true, faceLight = 0, hideLegs = true } = {}) {
+    this._smOn = match; this._smShadow = shadow;
     this.groundAt = groundAt;
     // 画質の段（v5）。auto＝端末の手がかり（芯の数・メモリ）で始め、こまの速さで上げ下げする
     { const nav = typeof navigator !== "undefined" ? navigator : {}, weak = (nav.hardwareConcurrency || 8) <= 4 || (nav.deviceMemory || 8) <= 2;
@@ -575,7 +579,7 @@ export class AoiMotion {
   }
 
   // ---------------------------------------------------------------- 外から呼ぶ
-  place(x, z, yaw = this.yaw) { this.pos.set(x, this.root.position.y, z); this.vel.set(0, 0, 0); this.goal = null; this.yaw = yaw; this.faceYaw = null; this._last.copy(this.pos); this._apply(); this._placeFeet(); this._robeReset = true; this._sprReset = true; this._turn = null; this.calm = Math.max(this.calm, .3); return this; }   // v5.3：置き直したら髪・裾のばねも休みの形へ（古い位置から引っぱられて房が跳ねない）
+  place(x, z, yaw = this.yaw) { this.pos.set(x, this.root.position.y, z); this.vel.set(0, 0, 0); this.goal = null; this.yaw = yaw; this.faceYaw = null; this._last.copy(this.pos); this._ySnap = true; this._apply(); this._placeFeet(); this._ySnap = true; this._robeReset = true; this._sprReset = true; this._turn = null; this.calm = Math.max(this.calm, .3); return this; }   // v5.3：置き直したら髪・裾のばねも休みの形へ（古い位置から引っぱられて房が跳ねない）
   // v5.3：とぶ（場面の切りかえ・ワープ）。place と同じだが、向きも即座に合わせ、揺れものを新しい位置の休みの形にする。calm 秒（既定 0.4）は揺れものを止めたまま
   teleport(x, z, yaw = this.yaw, { calm = .4 } = {}) { this.place(x, z, yaw); this.calm = Math.max(this.calm, calm); this.k = 0; this.speed = 0; return this; }
   // v5.3：髪・裾のばねを、いまの体の上で休みの形に戻す（アプリが碧を動かしたあと・見えなくしていたあとに呼べる）。焼きこまれた休みの形も、読み込んだときの形へ戻す
@@ -709,8 +713,35 @@ export class AoiMotion {
           else { u.value = /SKIN/i.test(mt.name || "") ? 1 - Math.pow(1 - o, 3.2) : 1 - (1 - o) * (1 - o);   /* v5.7：肌を先に濃く（網目で顔だけ暗く見えた） */ if (mt.uniforms?.opacity) mt.uniforms.opacity.value = 1; if (!/outline/i.test(mt.name || "")) mt.blending = THREE.NoBlending; mt.depthWrite = mt.userData.aoiDW; }   /* 奥行きを書くかどうかは、もとの材質のまま（白目はもとから書かない＝黒目が隠れない） */ mt.userData.aoiDith = true; }   // 輪郭線の材質は重ね塗りのまま（重ね塗りをやめると、髪の輪郭線が黒い帯になる）
         else if (mt.userData.aoiDith) { u.value = 1; mt.userData.aoiCutU.value = 0; mt.blending = mt.userData.aoiBl; mt.depthWrite = mt.userData.aoiDW; mt.userData.aoiDith = false; } else u.value = 1; }; });
   }
+  // v7.9（島の採点役 2 人「アニメ調の碧が景色から浮く」）：セル調のまま、景色の光に寄せる。服と顔の形は変えない
+  // ①環境光：景色の空と地面の光（HemisphereLight）を服・髪にも受けさせる（GI のならしを弱める）②縁の光：景色の太陽の色で、ごく細い縁を
+  // ③足もとの接地の影：足の下にやわらかい丸い影（景色の影が碧に届かない場面でも、立っている所が分かる）
+  _sceneMatch() {
+    let sc = this.root; while (sc.parent) sc = sc.parent; if (!sc.isScene) return;
+    if (!this._sm) { let hemi = null, sun = null; sc.traverse(o => { if (o.isHemisphereLight && !hemi) hemi = o; if (o.isDirectionalLight && (!sun || o.intensity > sun.intensity)) sun = o; });
+      const sky = hemi ? hemi.color.clone() : new THREE.Color(.85, .9, 1), sunC = sun ? sun.color.clone() : new THREE.Color(1, .95, .88);
+      const lum = c => .2126 * c.r + .7152 * c.g + .0722 * c.b, Lx = (hemi ? hemi.intensity * lum(hemi.color) : 1) + (sun ? sun.intensity * lum(sun.color) * .35 : .6), mt = +this._smOn || 0, ek = 1 + (Math.min(1, Math.max(.3, Lx / 4.2) * .75) - 1) * mt;   // 景色が暗い・曇り・雨ほど、服と髪の自分の光を弱める
+      this.vrm.scene.traverse(o => { if (!o.isMesh) return; for (const m of [].concat(o.material)) { if (!m || m.isOutline || m.userData.aoiSM) continue; m.userData.aoiSM = 1;
+        if (m.emissive && /CLOTH|HAIR/i.test(m.name)) m.emissive.multiplyScalar(ek);
+        if (/CLOTH/i.test(m.name) && m.color) m.color.multiplyScalar(1 - .2 * mt);   // 白い服の明るさを景色の空の光に合わせて 2 割落とす（色みと形はそのまま）
+        const skin = /SKIN|FACE/i.test(m.name), eye = /EYE|BROW|LASH|MOUTH/i.test(m.name); if (eye) continue;
+        if (m.giEqualizationFactor != null) m.giEqualizationFactor = Math.min(m.giEqualizationFactor, skin ? .35 : .12);
+        if (!skin && m.parametricRimColorFactor) { m.parametricRimColorFactor.copy(sunC).multiplyScalar(.16); m.parametricRimFresnelPowerFactor = 4.2; if (m.parametricRimLiftFactor != null) m.parametricRimLiftFactor = 0; }
+        if (!skin && m.rimLightingMixFactor != null) m.rimLightingMixFactor = Math.max(m.rimLightingMixFactor, .6);
+        if (m.shadeColorFactor && !skin) m.shadeColorFactor.lerp(sky.clone().multiplyScalar(.7), .3);
+        m.needsUpdate = true; } });
+      const cv = document.createElement("canvas"); cv.width = cv.height = 64; const g = cv.getContext("2d"), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, "rgba(0,0,0,.92)"); gr.addColorStop(.45, "rgba(0,0,0,.6)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+      const tx = new THREE.CanvasTexture(cv), bl = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, toneMapped: false }));
+      bl.rotation.x = -Math.PI / 2; bl.renderOrder = 1; bl.frustumCulled = false; bl.name = "aoiContactShadow"; sc.add(bl); this._sm = { bl }; }
+    if (this._smShadow === false) { this._sm.bl.visible = false; return; }
+    const h = this.vrm.humanoid, lf = h?.getNormalizedBoneNode?.("leftFoot"), rf = h?.getNormalizedBoneNode?.("rightFoot"); if (!lf || !rf) return;
+    const a = lf.getWorldPosition(_v[7]), b = rf.getWorldPosition(_v[8]), bl = this._sm.bl, cx = (a.x + b.x) / 2, cz = (a.z + b.z) / 2;
+    const gy = this.groundAt ? this.groundAt(cx, cz) : this.root.getWorldPosition(_v[9]).y, lift = Math.max(0, Math.min(a.y, b.y) - gy - this.ankleH * this.sc);
+    const w = (.56 + .8 * Math.hypot(a.x - b.x, a.z - b.z)) * this.sc; bl.position.set(cx, gy + .035, cz); bl.scale.set(w, w * .8, 1); bl.material.opacity = .72 * Math.max(.35, 1 - lift * 3); bl.visible = this.root.visible !== false;
+  }
   update(dt, camera, { vrmUpdate = true } = {}) {
-    this._elapsed = Math.min(Math.max(dt, 0), .25); this._qTick(dt); dt = Math.min(dt, .05); if (dt <= 0) return; this.t += dt; this._fid++; const S = this.s;
+    this._elapsed = Math.min(Math.max(dt, 0), .25); this._qTick(dt); dt = Math.min(dt, .05); if (dt <= 0) return; this._dt = dt; this.t += dt; this._fid++; const S = this.s;
     if (this._fadingT != null && this.t - this._fadingT < .35 && this.blink.t < 0) this.blink.next = Math.max(this.blink.next, .35);   // v5：現れているあいだと直後はまばたきしない（目が線だけの一こまにしない）
     this._locomotion(dt, camera);
     this._apply();
@@ -720,6 +751,7 @@ export class AoiMotion {
     this._legs(dt);
     this._arms(dt);
     this._headEyes(dt, cam);
+    if (this._smOn) try { this._sceneMatch(); } catch (e) { if (!this._smErr) { this._smErr = 1; console.warn("sceneMatch", e); } }
     this._faceTick(dt);
     if (this.springs.length && this.live && this.calm <= 0 && this.wind) { const t = this.t, a = this.wind; for (const s of this.springs) { s.j.settings.gravityDir.set(s.g.x + .18 * a * Math.sin(t * .63 + s.g.y), s.g.y, s.g.z + .1 * a * Math.sin(t * .41)).normalize(); s.j.settings.gravityPower = Math.max(s.p, .05); } }
     // v5.3：vrm.update は差しかえ済み（_wrapVrmUpdate）＝一こま一回・dt の上限・揺れものの刻み・low の一こまおき・現れるあいだは休みの形、をそこで守る
@@ -732,10 +764,11 @@ export class AoiMotion {
   afterVrmUpdate(dt) {
     if (!this.robe) return;
     if (this._robeReset) { this.robe.reset(); this._robeReset = false; }   // 揺れを止めて静止の形へ（そのあと脚との当たりだけは直す）
-    if (this.q.tier !== "high") { this.q.accR += dt; if (this.q.n & 1) return; dt = Math.min(this.q.accR, .05); this.q.accR = 0; }   // v5：mid・low では裾の布を一こまおき（たまった時間で進める）
+    if (this.q.tier !== "high") { this.q.accR += dt; const ev = this.q.tier === "low" || (typeof innerWidth === "number" && innerWidth < 768) ? 3 : 2; if (this.q.n % ev) return; dt = Math.min(this.q.accR, .066); this.q.accR = 0; }   /* 11-05 375 の fps：スマホの幅では裾の布を 3 こまに 1 回（たまった時間で進める） */   // v5：mid・low では裾の布を一こまおき（たまった時間で進める）
     this.robe.update(dt, { groundY: this.groundAt ? this.groundAt(this.pos.x, this.pos.z) : this.root.getWorldPosition(_v[9]).y, live: this.live });
   }
-  _apply() { if (this.groundAt) { const F = this.feet, g = this.groundAt(this.pos.x, this.pos.z), gl = F ? Math.min(F.L.p.y, F.R.p.y) - this.ankleH * this.sc : g; this.pos.y = Math.min(g, gl + .02 * this.sc); }   // 坂では低いほうの足に合わせて腰を下げる（脚が伸びきらない）
+  _apply() { if (this.groundAt) { const F = this.feet, g = this.groundAt(this.pos.x, this.pos.z), gl = F ? Math.min(F.L.p.y, F.R.p.y) - this.ankleH * this.sc : g; const y = Math.min(g, gl + .02 * this.sc);
+      /* v8.0：段を上り下りするとき、腰は一こまで跳ばない（置き直し・大きな差のときだけ即座に） */ if (this._ySnap !== false || Math.abs(y - this.pos.y) > .5) { this.pos.y = y; this._ySnap = false; } else this.pos.y += (y - this.pos.y) * (1 - Math.exp(-11 * (this._dt || .016))); }   // 坂では低いほうの足に合わせて腰を下げる（脚が伸びきらない）
     this.root.position.set(this.pos.x, this.pos.y, this.pos.z); this.root.rotation.y = this.yaw; }
 
   _locomotion(dt, camera) {
@@ -751,19 +784,19 @@ export class AoiMotion {
       this._driveStopped = Math.hypot(vx, vz) < .025;
       this.vel.x += (vx - this.vel.x) * a; this.vel.z += (vz - this.vel.z) * a;
     } else this.vel.multiplyScalar(Math.exp(-8 * dt));
-    if (Math.hypot(P.x - this._last.x, P.z - this._last.z) > 1.6) { this._last.copy(P); this._apply(); this._placeFeet(); this._robeReset = true; this._sprReset = true; this._turn = null; this.calm = Math.max(this.calm, .3); this.stat.jump++; }   // とんだときは足をそろえ直す（v5.3：髪・裾のばねも新しい位置の休みの形へ）
+    if (Math.hypot(P.x - this._last.x, P.z - this._last.z) > 1.6) { this._last.copy(P); this._ySnap = true; this._apply(); this._placeFeet(); this._ySnap = true; this._robeReset = true; this._sprReset = true; this._turn = null; this.calm = Math.max(this.calm, .3); this.stat.jump++; }   // とんだときは足をそろえ直す（v5.3：髪・裾のばねも新しい位置の休みの形へ）
     this._last.copy(P);
     this.speed = Math.hypot(this.vel.x, this.vel.z);
     const kT = clamp((this.speed - .12) / .6, 0, 1); this.k += (kT - this.k) * (1 - Math.exp(-4 * dt));
     // 向き：歩くときは進む方へ、止まっているときは決めた向きか見る人の方へ（大きく違うときだけ。足を踏みかえて向く）
     let want = this.yaw;
-    if (this.speed > .25) want = Math.atan2(this.vel.x, this.vel.z);
+    if (this.speed > .25 && !this.pivot) want = Math.atan2(this.vel.x, this.vel.z);   // v8.0：pivot＝止まりかけに体を返す（aoi_follow）
     else if (this.faceYaw != null) want = this.faceYaw;
     else if (this.pointing) want = Math.atan2(this.pointing.p.x - P.x, this.pointing.p.z - P.z) * .5 + this._toCam(camera) * .5;
     else if (this.faceViewer && camera) { const tc = this._toCam(camera); if (Math.abs(wrapA(tc - this.yaw)) > .5 || this.speaking || this.listening) want = tc; }
     const d = wrapA(want - this.yaw), rate = this.speed > .25 ? 2.6 : 1.5;
     // v5：止まっているときの向きかえは、目と頭→胴→足の順（Anastasopoulos ら 2009・Khobkhun ら 2022）。角度が大きいほど歩数と歩幅が増える
-    const standing = this.speed < .2 && !this.goal && this.k < .35;
+    const standing = this.speed < .2 && !this.goal && this.k < .75;   /* v8.0：止まったらすぐ向き直りはじめる（.35→.75・背中を向けたまま 1 秒立たない） */
     let tr = this._turn;
     if (tr && (!standing || !this.live)) { tr = this._turn = null; for (const f of Object.values(this.feet)) if (f.swing?.fix) { f.swing.fix = false; } }   // v5.4：向きかえの途中で歩き出したら、振っている一歩も歩きの一歩として着く先を決め直す
     if (standing && this.live) {
@@ -897,7 +930,7 @@ export class AoiMotion {
     // v4：歩く調子（1 秒の歩数）を速さに合わせる（人は速いほど歩数も歩幅も増える。秒速 0.85 m で約 1.75 歩・歩幅 0.49 m、1.3 m で約 1.9 歩）。
     // 一歩＝振る 8 割＋両足が着いている 2 割（歩きの一周期の 4 割が振り・1 割ずつ両足）。小さな碧に合わせ、身長の比で少し縮める
     // v5.3：速いとき（毎秒 1.2 m より上）は歩数をさらに増やし、歩幅が脚の届く長さを超えない（前は 1 秒 2.1 歩で頭打ち＝毎秒 2 m を超えると脚が届かず、腰が急に沈んで髪が跳ねた）
-    const vr = this.speed / Math.max(.5, this.sc), cad = clamp(1.65 + .42 * vr + .3 * Math.max(0, vr - 1.2), 1.7, 2.6), Tst = 1 / cad;
+    const vr = this.speed / Math.max(.5, this.sc), cad = clamp(1.65 + .42 * vr + .3 * Math.max(0, vr - 1.2) + .75 * Math.max(0, vr - 1.8), 1.7, 3.6)   /* v7.3（12-10 本人「大股で歩く」）：速く動かされたときは歩数を 1 秒 3.2 歩まで増やす */, Tst = 1 / cad;
     const swingT = moving ? .64 * Tst : .5, ds = moving ? .16 * Tst * (1 - .7 * clamp(vr - 1, 0, 1)) : .07, landLead = moving ? .42 * Tst : 0;
     const swinging = F.L.swing || F.R.swing; this._ds = (this._ds || 0) - dt;
     const tr = this._turn;
@@ -920,7 +953,7 @@ export class AoiMotion {
       const f = F[key], sw = f.swing; if (!sw) continue;
       if (moving && !sw.fix && sw.T > swingT) sw.T -= (sw.T - swingT) * Math.min(1, 12 * dt);   // v5.3：歩き出しで速くなっていくとき、振っている足も今の調子へ（遅い振りのまま体が先へ行き、着いた足が引きずられていた）
       // v5.4：立っている足が体の後ろへ離れすぎたら（歩き出しで速さが上がっていくとき）、振っている足を早めに着く（腰を沈めて脚を前後に開かない）
-      { const st = F[key === "L" ? "R" : "L"]; let hurry = 0; if (moving && !sw.fix && !st.swing) { const bh = Math.hypot(st.p.x - this.pos.x, st.p.z - this.pos.z) / this.sc; hurry = clamp((bh - .32) / .15, 0, .35); }
+      { const st = F[key === "L" ? "R" : "L"]; let hurry = 0; if (moving && !sw.fix && !st.swing) { const bh = Math.hypot(st.p.x - this.pos.x, st.p.z - this.pos.z) / this.sc; hurry = clamp((bh - .24) / .12, 0, .9);   /* v8.0：歩き出しで置き去りの足を引きずらない（.35→.9） */ }
         sw.u += dt / sw.T * (1 + hurry); this._hurry = hurry > .2; }
       const u = clamp(sw.u, 0, 1);
       this._home(f, home, moving ? (1 - u) * sw.T + landLead : 0);
@@ -928,13 +961,17 @@ export class AoiMotion {
       if (!sw.fix && (u < .7 || !sw.to)) sw.to = (sw.to || new THREE.Vector3()).copy(home);
       const e = sstep(u / .85), to = sw.to; f.p.x = sw.from.x + (to.x - sw.from.x) * e; f.p.z = sw.from.z + (to.z - sw.from.z) * e;
       const lift = (moving ? .05 : sw.fix ? .022 : .03) * this.sc * Math.pow(Math.sin(Math.PI * u), .7);   // すぐ地面から離れ、着く直前に下りる（向きかえの一歩は低く）
-      f.p.y = home.y + lift; f.yaw = sw.fy + wrapA((sw.fix ? sw.ty : this.yaw + f.side * .1) - sw.fy) * e;
+      // v8.0：段・縁石・坂：今の面から次の面へ。上がるときは早く上げ（つま先が段に埋まらない）、下りるときは遅く下ろす
+      { const y0 = sw.from.y, y1 = (sw.to || home).y, up = y1 > y0, uy = up ? sstep(u / .45) : sstep((u - .4) / .6); f.p.y = y0 + (y1 - y0) * uy + lift; }
+      f.yaw = sw.fy + wrapA((sw.fix ? sw.ty : this.yaw + f.side * .1) - sw.fy) * e;
       // v4：かかとから着く。振り出しはつま先が下（けり出しの続き）→ 半ばで水平 → 着く前につま先を 10° ほど上げる。着いたあとは、かかとを軸につま先を下ろす（下の roll）
       f.pitch = moving ? (.22 * Math.sin(Math.PI * clamp(u / .45, 0, 1)) * (1 - u) - .17 * sstep((u - .55) / .4)) : .12 * Math.sin(Math.PI * u);
       gait = { u, side: f.side, ph: f.side * (2 * u - 1) };
-      if (sw.u >= 1) { f.swing = null; f.p.x = sw.to.x; f.p.z = sw.to.z; f.p.y = home.y; f.roll = moving ? f.pitch : 0; f.rollT = 0; f.pitch = 0; this._ds = moving ? ds * (this._hurry ? .3 : 1) : .15; }
+      if (sw.u >= 1) { f.swing = null; f.p.x = sw.to.x; f.p.z = sw.to.z; f.p.y = sw.to.y; f.roll = moving ? f.pitch : 0; f.rollT = 0; f.pitch = 0; this._ds = moving ? ds * (this._hurry ? .3 : 1) : .15; }
     }
     this._gait = gait;
+    // v8.0：着いている足の下の面が変わったら（道や建物があとから読み込まれたとき）、面へなめらかに寄せる（地中に残らない・浮かない）
+    if (this.groundAt) for (const key of ["L", "R"]) { const f = F[key]; if (f.swing) continue; const gy = this.groundAt(f.p.x, f.p.z) + this.ankleH * this.sc, e = gy - f.p.y; if (Math.abs(e) > .004) f.p.y += e * (1 - Math.exp(-14 * dt)); }
     // 歩きの位相（記録の歩きと合わせる）：0＝左が着く・0.5＝右が着く。両足が着いているあいだは、次の振り出しへ向けてゆっくり進める
     { const dS = .08; let want;
       if (gait.side > 0) want = .5 + dS + (.5 - dS) * gait.u; else if (gait.side < 0) want = dS + (.5 - dS) * gait.u; else want = this._phi + dt * .35;
@@ -961,7 +998,7 @@ export class AoiMotion {
       for (const key of ["L", "R"]) { const s = key === "L" ? "left" : "right", up = B[s + "UpperLeg"], lo = B[s + "LowerLeg"], ft = B[s + "Foot"]; if (!up || !lo || !ft) continue;
         const A = up.getWorldPosition(_v[3]), T = tg[key], Lm = (lo.position.length() + ft.position.length()) * this.vs * .985, h2 = (A.x - T.x) ** 2 + (A.z - T.z) ** 2;
         const vy = A.y - T.y, need = h2 < Lm * Lm ? Math.sqrt(Lm * Lm - h2) : 0; if (vy > need) drop = Math.max(drop, vy - need); }
-      { const d0 = this._drop || 0, target = Math.min(drop, .025 * this.sc); this._drop = d0 + clamp(target - d0, -.10 * this.sc * dt, .10 * this.sc * dt); }   // 歩き始めに腰が上下しないよう、補正は2.5cm・毎秒10cm以内。踏み替えも短くして脚の到達を保つ。
+      { const d0 = this._drop || 0, fast = clamp((vr - 1.1) / 1.1, 0, 1), target = Math.min(drop, (.025 + .045 * fast) * this.sc); this._drop = d0 + clamp(target - d0, -(.10 + .25 * fast) * this.sc * dt, (.10 + .35 * fast) * this.sc * dt); }   // 歩き始めに腰が上下しないよう、補正は2.5cm・毎秒10cm以内。踏み替えも短くして脚の到達を保つ。
       if (hips && this._drop > 1e-5) hips.position.y -= this._drop / this.vs; }   // 世界の行列は、下の IK が太ももの親（腰）から順に取り直す（全身の更新はしない＝軽い）
     for (const key of ["L", "R"]) this._ik(key === "L" ? "left" : "right", tg[key], F[key].yaw, pit[key]);
   }
@@ -1321,8 +1358,8 @@ export class AoiMotion {
     Bk.next -= dt;
     if (Bk.t < 0 && Bk.next <= 0 && L && this.t - (Bk.last ?? -9) < 1.1) Bk.next = 1.1 - (this.t - Bk.last);   // v6.3：目の動きに添うまばたきが続けて起きない（1.1 秒あける）
     if (Bk.t < 0 && Bk.next <= 0) { Bk.t = 0; Bk.last = this.t; const r = this.rand(); Bk.amp = 1;   /* v5.4：半分だけのまばたきはやめた（止めたこまで左右の違う半目＝にらんで見えた＝11 人） */ const slow = Fc.emo === "thinking" || this.rand() < .08 ? 1.5 : 1;
-      Bk.c = (.055 + .035 * this.rand()) * slow; Bk.h = .02 + .04 * this.rand(); Bk.o = (.12 + .1 * this.rand()) * slow; }
-    if (Bk.t >= 0) { Bk.t += dt; const u = Bk.t, c = Bk.c || .07, h = Bk.h || .04, o = Bk.o || .16; Bk.v = Bk.amp * (u < c ? sstep(u / c) : u < c + h ? 1 : 1 - sstep((u - c - h) / o));
+      Bk.c = (.06 + .02 * this.rand()) * slow;   /* v7.5：閉じる側は 60〜80ms で一気に */ Bk.h = .02 + .04 * this.rand(); Bk.o = (.12 + .1 * this.rand()) * slow; }
+    if (Bk.t >= 0) { Bk.t += dt; const u = Bk.t, c = Bk.c || .07, h = Bk.h || .04, o = Bk.o || .16; Bk.v = Bk.amp * (u < c ? sstep(sstep(u / c)) : u < c + h ? 1 : 1 - sstep(sstep(sstep(Math.min(1, (u - c - h) / o)))));   /* v7.5：途中の半目を 1 こま以下に */
       if (u >= c + h + o) { Bk.t = -1; Bk.v = 0; const med = sp ? 3 : this.listening ? 4 : Fc.emo === "thinking" ? 2.8 : 3.4; Bk.next = !sp && this.rand() < .09 ? .12 + .1 * this.rand() : Math.min(sp ? 5 : 5.5, Math.max(sp ? 1.4 : .9, med * Math.exp(.45 * this._gauss())));   /* v6.3：間を 0.9〜5.5 秒に（話すとき 1.4〜5 秒） */   /* v5.6：話しながらは間を広く・二度まばたきなし */ } }
     // まぶたは視線についていく：下を見ると上まぶたが下がり、上を見ると少し上がる（v4：上を見るときも）
     em.setValue("blink", Math.min(1, Math.max(Bk.v + (this._lidDown || 0) + .02, this.eyesClosed || 0)));   // eyesClosed（0..1）＝アプリが目を閉じさせたいとき（胡蝶の夢の「感じている」窓）
@@ -1333,7 +1370,7 @@ export class AoiMotion {
     const fl = Fc.flash > 0 ? Math.sin(Math.PI * clamp(1 - Fc.flash / .45, 0, 1)) : 0;   // 眉を上げる（あいさつ・話しはじめ。約 0.2〜0.4 秒）
     // v4：立っているだけのときも顔を止めない。6〜14 秒ごとに、ごく小さな気分の動き（ふっと口元がゆるむ・少し考える・眉が動く）を 1.5〜3 秒
     if (L && !sp && !this.listening && Fc.emo === "calm") { Fc.idleT = (Fc.idleT ?? 4 + 4 * this.rand()) - dt;
-      if (Fc.idleT <= 0) { Fc.idleT = 6 + 8 * this.rand(); const r = this.rand(); Fc.mic = r < .45 ? { smile: .08, cheek: .2, lidLow: .1 } : r < .7 ? { browSad: .1, lidLow: .06 } : r < .9 ? { browUp: .1 } : { smile: -.05 }; Fc.micT = 1.5 + 1.5 * this.rand(); Fc.micA = 0; } }
+      if (Fc.idleT <= 0) { Fc.idleT = 3.5 + 5 * this.rand(); const r = this.rand(); Fc.mic = r < .4 ? { smile: .1, cheek: .22, lidLow: .04 } : r < .6 ? { browUp: .12, smile: .04 } : r < .78 ? { browSad: .08 } : r < .92 ? { browUp: .08, wide: .04 } : { smile: -.05 };   /* v7.7（「表情が少し乏しい」）：小さな表情の移りを 3.5〜8.5 秒ごとに・まぶたを下げる量は小さく（半目にしない） */ Fc.micT = 1.5 + 1.5 * this.rand(); Fc.micA = 0; } }
     if (Fc.micT > 0) { Fc.micT -= dt; Fc.micA = Math.min(1, (Fc.micA || 0) + dt / .6); } else Fc.micA = Math.max(0, (Fc.micA || 0) - dt / .9);
     // v4：左右の差を、ときどき（2〜6 秒ごと）少し変える。いつもの側は保つ
     Fc.asymT -= dt; if (Fc.asymT <= 0) { Fc.asymT = 2 + 4 * this.rand(); Fc.asym.t = Fc.side + (this.rand() - .5) * .14; } Fc.asym.step(dt);

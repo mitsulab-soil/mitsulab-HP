@@ -1165,17 +1165,17 @@ function footIndex(m) {   // 11-05 軽さ：配列を直に読み、行列が単
   return { p: P, c };
 }
 const _I4 = new THREE.Matrix4();
-function aoiFootY(x, z, own) {   // own＝町の依代など碧でないものの足もと（碧の差を使わず、碧の間引きの番もとらない）   // 10-29：碧の足もと＝描いている面の高さ。重さの原因だった光線の当て方を軽く（1 m 四方で覚える・0.3 秒に一度だけ当てる・その点の上にある面だけに当てる）
-  const g = groundY(x, z), k = Math.round(x) + "," + Math.round(z), c = FOOT.m.get(k); if (c !== undefined) return g + c;
+function aoiFootY(x, z) {   /* 12-11 足もと＝描いている面の高さ。0.25 m 四方で覚え、足ごとにその場で引く（前は 1 m 四方・0.3 秒に一度で、左右の足に同じ差を使い、縁石や段で足が 6〜25 cm 沈む・浮くことがあった）。面は 4 m の升目の索引で引くので軽い */
+  const g = groundY(x, z), k = Math.round(x * 4) * 1000003 + Math.round(z * 4), c = FOOT.m.get(k); if (c !== undefined) return g + c;
   const now = performance.now();
-  if (!FOOT.list || now - FOOT.t > 5000) { FOOT.t = now; FOOT.list = []; const skip = AOI.root || null, bb = new THREE.Box3();
-    (function walk(o) { if (o === skip || o.visible === false) return; if (o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && !(o.material && (o.material.transparent || o.material.depthWrite === false))) { const ge = o.geometry; if (!ge.boundingBox) ge.computeBoundingBox(); bb.copy(ge.boundingBox).applyMatrix4(o.matrixWorld); FOOT.list.push({ o, x0: bb.min.x, x1: bb.max.x, z0: bb.min.z, z1: bb.max.z, y1: bb.max.y }); } for (const ch of o.children) walk(ch); })(world); }
-  if (!own && now - FOOT.last < 300) return g + FOOT.off;   // 当てない間は、さっきの差のまま
-  if (!own) FOOT.last = now; FOOTIX.skip = false; const cand = []; for (const e of FOOT.list) if (x >= e.x0 && x <= e.x1 && z >= e.z0 && z <= e.z1 && e.y1 > g - .3) cand.push(e.o);
-  let y = g; for (const m of cand) { if (m === QW.terrain || m.name === "terrain" || m.name === "digiGround") continue; const h = footHit(m, x, z, g - .3, g + .9); if (h != null) y = Math.max(y, h); }   // 10-29 晩：地形（63 万面）に光線を当てていたのが PC の重さの元。地形は groundY で足り、ほかの面は 4 m の升目で引く
-  const off = Math.min(.9, y - g); if (!own && !FOOTIX.skip) FOOT.off = off; /* 索引が欠けているときは前の差を保つ（碧が一瞬沈まないように） */ if (FOOT.m.size > 6000) FOOT.m.clear(); if (!FOOTIX.skip) FOOT.m.set(k, off); return y;   // 索引がまだの面があったときは覚えない（あとで正しく引く）
+  if (!FOOT.list || now - FOOT.t > 5000) { FOOT.t = now; const n0 = FOOT.list ? FOOT.list.length : -1; FOOT.list = []; const skip = AOI.root || null, bb = new THREE.Box3();
+    (function walk(o) { if (o === skip || o.visible === false) return; if (o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && !(o.material && (o.material.transparent || o.material.depthWrite === false))) { const ge = o.geometry; if (!ge.boundingBox) ge.computeBoundingBox(); bb.copy(ge.boundingBox).applyMatrix4(o.matrixWorld); FOOT.list.push({ o, x0: bb.min.x, x1: bb.max.x, z0: bb.min.z, z1: bb.max.z, y1: bb.max.y }); } for (const ch of o.children) walk(ch); })(world); if (FOOT.list.length !== n0) FOOT.m.clear(); }
+  FOOTIX.skip = false; let y = g, n = 0;
+  for (const e of FOOT.list) { if (x < e.x0 || x > e.x1 || z < e.z0 || z > e.z1 || e.y1 < g - .3) continue; const m = e.o; if (m === QW.terrain || m.name === "terrain" || m.name === "digiGround") continue; const h = footHit(m, x, z, g - .3, g + .45); if (h != null) y = Math.max(y, h); }   /* 上に乗る面は 45 cm まで（車止めや植え込みの上に乗らない） */
+  const off = y - g; if (FOOTIX.skip) { const p = FOOT.m1.get(Math.round(x) + "," + Math.round(z)); return g + Math.max(off, p ?? 0); }   // 索引がまだの面があるあいだは覚えない
+  if (FOOT.m.size > 12000) { FOOT.m.clear(); FOOT.m1.clear(); } FOOT.m.set(k, off); FOOT.m1.set(Math.round(x) + "," + Math.round(z), off); return y;
 }
-const FOOT = { m: new Map(), list: null, t: 0, last: 0, off: 0 }, _fr = new THREE.Raycaster(), _fd = new THREE.Vector3(0, -1, 0), _fo = new THREE.Vector3();
+const FOOT = { m1: new Map(), m: new Map(), list: null, t: 0, last: 0, off: 0 }, _fr = new THREE.Raycaster(), _fd = new THREE.Vector3(0, -1, 0), _fo = new THREE.Vector3();
 let WL = null;
 function startWL() { if (WL) return; for (const L of LAYER.objs) L.qSight = !!sightFor(L);   /* 生きものの受けとり方へ入れる印の目印 */ QW.CAM = CAM;   /* 自動の通しのテストプレーで向きを変えるため */ WL = makeWorldLayers(THREE, world, { marks: () => LAYER.objs.filter(L => L.root?.visible && L.kind !== "sound"), pitch: () => CAM.pitch, narrate: (L, k, from) => narrate(L, k, from), color: L => GL[L.layer]?.color || "#bfe3ee", busy: () => !$("#panel").hidden, speaking: () => !!voiceQ, skip: M => THIN.test((M.o.title || "") + (M.o.lines || []).map(l => l.t || "").join("")),   /* 10-29：語りが途中で切りかわると PANEL.cur が残り、問い・ミクロ⇄マクロが止まっていた */ quietFor: () => { const cp = camera.position; let nd = 1e9; for (const M of LAYER.objs) { if (!M.root?.visible || M.qHide) continue; const d = Math.hypot(M.o.x - cp.x, M.o.z - cp.z); if (d > 6 && d < nd) nd = d; } const v = WALK.moving ? (WALK.speed || 1.3) : 1.3; return Math.max(8, Math.min(16, nd / v * .45)); },   /* 近くに印があれば早めに、遠ければゆっくり問う */ ask: () => { if (!WL_HINT.done) { const h = "足もとを見下ろすと小さなものの話を、見上げると土地の大きな形の話をします。"; speakLines([{ t: h, tc: h, hint: true }], null); return; } const q = nextMarkAsk(null) || nextMarkAsk(null, true); if (q) speakLines([{ t: q, tc: q }], null); },   /* 視野の外の印も含めて探す */   /* 10-28 晩：見下ろす／見上げるの知らせは、最初の静かな間に */ active: () => QW.mode === "walk" && !QW.hold, ground: (x, z) => groundY(x, z) }); }
 const WL_HINT = { n: 0, done: (() => { try { return sessionStorage.getItem("wl_hint") === "1"; } catch { return false; } })() };
@@ -1330,7 +1330,7 @@ QW.holdTalk = on => { on = !!on; if (on && !QW.hold && voiceQ) { if (voiceQ.talk
 function loadAoi() {
   if (AOI.loading) return AOI.loading;
   return AOI.loading = (async () => {
-    const [V, buf, Mot, Robe] = await Promise.all([import("@pixiv/three-vrm"), fetch("web/aoi.vrm").then(r => r.arrayBuffer()), import("../kit/aoi_motion.js?v=20261122n"), import("../kit/aoi_robe.js").catch(() => null)]);
+    const [V, buf, Mot, Robe, Fol] = await Promise.all([import("@pixiv/three-vrm"), fetch("web/aoi.vrm").then(r => r.arrayBuffer()), import("../kit/aoi_motion.js?v=20261211a"), import("../kit/aoi_robe.js?v=20261211a").catch(() => null), import("../kit/aoi_follow.js?v=20261211a")]);
     const ld = new GLTFLoader(); ld.setMeshoptDecoder(MeshoptDecoder); ld.register(p => new V.VRMLoaderPlugin(p));
     const gl = await ld.parseAsync(buf, ""); const v = gl.userData.vrm;
     const Y = Mot.aoiYield || (() => Promise.resolve()); await Y();   /* 11-03 本人「動いている時も 1 秒以内」：重い手順のあいだで一こま譲る */
@@ -1344,10 +1344,11 @@ function loadAoi() {
     v.scene.scale.setScalar(sc); v.scene.position.y = -box.min.y * sc;
     try { Robe?.hideCoveredLegs?.(v, { keep: .12 }); } catch { }
     await Y();
-    AOI.m = new Mot.AoiMotion(v, { root, posture: "natural", reducedMotion: RM, wind: 0, groundAt: (x, z) => aoiFootY(x, z), quality: MOBILE ? "mid" : "auto" }); if (MOBILE && AOI.m.q) { AOI.m.q.tier = "mid"; AOI.m.q.auto = true; }   /* 11-05 375 の fps：スマホは mid から始め、遅ければ low へ自動で下げる（髪・揺れものも一こまおき） */
+    AOI.m = new Mot.AoiMotion(v, { root, posture: "natural", reducedMotion: RM, wind: .3, match: 1, groundAt: (x, z) => aoiFootY(x, z), quality: MOBILE ? "mid" : "auto" }); if (MOBILE && AOI.m.q) { AOI.m.q.tier = "mid"; AOI.m.q.auto = true; }   /* 11-05 375 の fps：スマホは mid から始め、遅ければ low へ自動で下げる（髪・揺れものも一こまおき） */
     if (AOI.m.robe) AOI.m.robe.wind = .2;
     /* 11-21 P2「近くで見ると袖と手の輪郭に点のぎざぎざ」：碧を近くに寄せたので、肌と服の輪郭線（裏返しの殻）が指のすき間・袖口から点で透けていた＝肌・服の輪郭線を外す（髪は残す）。PC は切り抜きの縁を MSAA でなめらかに */
     v.scene.traverse(o => { for (const m of [].concat(o.material || [])) { if (/SKIN|CLOTH/.test(m.name || "")) { if (m.isOutline || /Outline/.test(m.name)) { m.visible = false; } else if (m.outlineWidthFactor != null) m.outlineWidthFactor = 0; } if (!MOBILE && m.alphaTest > 0 && !m.transparent) { m.alphaToCoverage = true; m.needsUpdate = true; } } });
+    AOI.F = new Fol.AoiFollow(THREE, AOI.m, { free: (x, z, r) => !inBld(x, z, r) }); try { AOI.m._sceneMatch(); } catch { }   /* 12-11 つきそい歩きは共通部品 aoi_follow・服と髪の光は島と同じく景色に合わせる（シェーダーを組む前に） */
     AOI.root = root; AOI.ready = true;
     try { if (Mot.warmAoi) await Mot.warmAoi(renderer, root, camera, scene); else { root.visible = true; await renderer.compileAsync(root, camera, scene); } } catch { } root.visible = QW.mode === "walk";   /* 11-03：見せないまま、テクスチャ・シェーダー・影を少しずつ組む（碧が出る瞬間に止まらない） */
   })().catch(e => console.warn("碧の姿を読み込めませんでした：", e?.message ?? e));
@@ -1400,22 +1401,18 @@ function aoiEdge(P) {   /* 12-07 未明 碧の体の左右の端（0.35 m）が�
   for (const k of [1, -1]) { _ndc.copy(P).addScaledVector(_rt, k).setY(P.y + 1).project(camera); if (_ndc.z < 1 && Math.abs(_ndc.x) > .94) return true; }
   return false; }
 function stepAoi(dt) {
-  if (!AOI.m || !AOI.root.visible) return;
+  if (!AOI.m || !AOI.root.visible) return; const F = AOI.F; F.v = AOI.v || 0;
   aoiSpot(_ap); if (aoiEdge(_ap)) { camera.updateMatrixWorld(); _ndc.set(MOBILE ? .18 : .3, -.35, .5).unproject(camera).sub(camera.position).setY(0).normalize(); const f = MOBILE ? 2.9 : 3.4, x = camera.position.x + _ndc.x * f, z = camera.position.z + _ndc.z * f; if (!inBld(x, z, .4)) _ap.set(x, 0, z); }   /* 12-07 未明 立ち位置が画面の外になったら、いま写っている向きの前に立つ */
   const P = AOI.m.pos, dx = _ap.x - P.x, dz = _ap.z - P.z, dist = Math.hypot(dx, dz);
-  AOI.bt = (_ndc.copy(P).setY(P.y + 1).project(camera).z > 1 || Math.abs(_ndc.x) > 1.05) && QW.mode === "walk" ? (AOI.bt || 0) + dt : 0;   // 10-30：碧が見る人の後ろに 1.2 秒より長くいたら、前の立ち位置へ（375px で後ろへ消えていた）
+  AOI.bt = QW.mode === "walk" ? F.offscreen(dt, camera) : 0;   // 画面の外にいる時間
   if (inBld(P.x, P.z, 0) && !inBld(_ap.x, _ap.z, .3)) AOI.bt = 9;   // 11-03：建物の中に立っていたら（建物が後から読みこまれたとき）、空いた立ち位置へ
-  if (dist > 18 || AOI.bt > .05 ||   /* 12-07 未明 PC で歩きはじめに碧が画面の外に 1 秒以上いた → .45 秒で立ち位置へ */ aoiEdge(P)) { AOI.bt = 0; AOI.m.teleport(_ap.x, _ap.z, CAM.yaw + Math.PI); AOI.v = 0; }   /* 11-23：スマホで碧が画面の端で切れたら、すぐ立ち位置へ */
+  if (dist > 18 || AOI.bt > 8) { AOI.bt = 0; AOI.m.teleport(_ap.x, _ap.z, CAM.yaw + Math.PI); AOI.v = 0; }
+  else if (AOI.bt > (MOBILE ? .2 : .4) || Math.hypot(P.x - CAM.pos.x, P.z - CAM.pos.z) < .95) { AOI.bt = 0; if (!F.reenter(camera, (MOBILE ? 2.9 : 4.2), _ap.x, _ap.z)) { AOI.m.teleport(_ap.x, _ap.z, CAM.yaw + Math.PI); F.v = 0; } AOI.v = F.v; }   /* 12-11 見えている所で瞬間移動しない：視野のすぐ外に置き直し、歩いて入る */
   else {
     const edge = MOBILE && Math.abs(_ndc.copy(P).setY(P.y + 1).project(camera).x) > .55;   /* 11-20：立ち位置そのものが .43 ほど脇になったので、端の判定は .55 から */
     if (MOBILE) { const sx = _ndc.copy(P).setY(P.y + 1).project(camera).x, sd = sx < -.08 ? "l" : sx > .08 ? "r" : null; if (sd && document.body.dataset.aoi !== sd) document.body.dataset.aoi = sd; }   // 11-05 375px：字幕を碧と反対の側へ   // 2026-10-25 375px で碧が画面の端で切れない：端に寄ったら、立ち位置へ歩いて戻る
     const presenting = !!voiceQ && !WALK.moving && dist < (edge ? .12 : .35);   /* 11-20：近くに寄せたので、端で切れているときは話す前に立ち位置へ */ // 案内中もまず安全な立ち位置まで移動し、着いてから見る人へ向く
-    const go = !presenting && (WALK.moving ? dist > .25 : dist > (AOI.v > .1 ? (edge ? .06 : .3) : edge ? .06 : !AOI.greeted ? .35 : 1.3)), want = go ? Math.min(WALK.moving ? Math.max(1.6, WALK.speed * 1.4) : 1.6, dist * 1.4 + (WALK.moving ? WALK.speed : 0)) : 0;   /* 10-30：歩く速さ（2.4 m/s）が碧の上限 1.6 を超え、375px で碧が後ろへ消えていた */
-    AOI.v += Math.max(-1.8 * dt, Math.min((WALK.moving ? 6 : 1.0) * dt, want - AOI.v));   /* 11-20：近くに寄せたので、歩きだしで見る人に追いつかれない（すぐ同じ速さに・追いつきは 1.4 倍まで） */   // 10-30：見る人が歩き出したら、碧もすぐ同じ速さに（追い越されて後ろへ消えない）
-    if (!presenting && (AOI.v > .02 || want > 0) && dist > .01) { const st = Math.min(dist, AOI.v * dt); let nx = P.x + dx / dist * st, nz = P.z + dz / dist * st;
-      if (inBld(nx, nz, .3) && !inBld(P.x, P.z, .3)) { if (!inBld(nx, P.z, .3)) nz = P.z; else if (!inBld(P.x, nz, .3)) nx = P.x; else { nx = P.x; nz = P.z; AOI.bt = 9; } }   // 11-03：碧も壁に沿ってすべる（抜けられないときは見る人の前へ移る）
-      AOI.m.drive(nx, nz); }
-    else { if (AOI.v !== 0 || AOI.m.driven) AOI.m.walkTo(null); AOI.v = 0; AOI.m.faceTo(Math.atan2(CAM.pos.x - P.x, CAM.pos.z - P.z)); }
+    F.step(dt, _ap.x, _ap.z, { moving: WALK.moving, viewer: CAM.pos, hurry: edge, speed: WALK.speed, stop: presenting,  far: edge ? .1 : !AOI.greeted ? .35 : 1.3, faceYaw: Math.atan2(CAM.pos.x - P.x, CAM.pos.z - P.z) }); AOI.v = F.v; if (F.blk > .6) AOI.bt = 9;   /* 12-11 共通部品 aoi_follow：体の向く方へ弧で進む・毎秒 2.6 m まで・ゆるめて止まる */
   }
   AOI.gT = (AOI.gT ?? 5) - dt;
   if (!AOI.focus && AOI.gT <= 0) { if (AOI.glance) { AOI.glance = null; AOI.gT = 5 + Math.random() * 6; } else { AOI.glance = KURA.tower && Math.hypot(KURA.tower.position.x - P.x, KURA.tower.position.z - P.z) < 60 ? new THREE.Vector3(KURA.tower.position.x, KURA.bellY, KURA.tower.position.z) : new THREE.Vector3(P.x - Math.sin(CAM.yaw) * 12, P.y + 6, P.z - Math.cos(CAM.yaw) * 12); AOI.gT = 1.6 + Math.random() * 1.4; } }
@@ -2141,8 +2138,8 @@ function frame0() {
   if (QW.mode === "sky" || QW.mode === "descend" || QW.mode === "walk" || QW.mode === "fly") renderer.toneMappingExposure += ((QW.mode === "sky" ? .55 : 1) - renderer.toneMappingExposure) * Math.min(1, dt * 3);   // 3D 地図は暗めに（白すぎないように）
   fpsAcc += dt; fpsN++; prT += dt;
   if (prT > 1.5) { const avg = fpsAcc / fpsN; fpsAcc = 0; fpsN = 0; prT = 0; const lim = MOBILE ? 1 / 32 : 1 / 52;
-    if (avg > lim && pr > (MOBILE ? 1.25 : .9)) { pr = Math.max(MOBILE ? 1.25 : .9, pr - .15); renderer.setPixelRatio(pr); resize(); resizePost(); }
-    else if (avg < lim * .62 && pr < PR_MAX) { pr = Math.min(PR_MAX, pr + .1); renderer.setPixelRatio(pr); resize(); resizePost(); } }
+    if (avg > lim && pr > (MOBILE ? 1.25 : .9)) { pr = Math.max(MOBILE ? 1.25 : .9, pr - .15); renderer.setPixelRatio(pr); resize(); resizePost(); if (QW.mode !== "sight") renderer.render(scene, camera); }
+    else if (avg < lim * .62 && pr < PR_MAX) { pr = Math.min(PR_MAX, pr + .1); renderer.setPixelRatio(pr); resize(); resizePost(); if (QW.mode !== "sight") renderer.render(scene, camera); } }
   QW.fps = 1 / dt;
 }
 addEventListener("resize", resizePost);
