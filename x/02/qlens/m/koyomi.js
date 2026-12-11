@@ -3,7 +3,10 @@
   var M = MCam, K72 = [], SEK = ['春分', '清明', '穀雨', '立夏', '小満', '芒種', '夏至', '小暑', '大暑', '立秋', '処暑', '白露', '秋分', '寒露', '霜降', '立冬', '小雪', '大雪', '冬至', '小寒', '大寒', '立春', '雨水', '啓蟄'];
   fetch('../kit/k72.json').then(function (r) { return r.json(); }).then(function (j) { K72 = j; M.say(); });
   function dayEnd(d) { var j = new Date(d.getTime() + 9 * 36e5); j.setUTCHours(23, 59, 59, 0); return new Date(j.getTime() - 9 * 36e5); }   // 日本時間のその日の終わり：区切りの黄経に達した日から次の節気・候（暦の表の日付と同じ決め方）
-  function now(S) { var s = M.sun(S.now, S.pos && S.pos.lat, S.pos && S.pos.lon), l = M.sun(dayEnd(S.now)).lambda; return { s: s, sek: SEK[Math.floor(l / 15) % 24], ko: K72[Math.floor(((l - 315 + 360) % 360) / 5)] }; }
+  /* HP の「夏至」「冬至」のまま（2026-12-11）：ことしのその日を、太陽の黄経から探す */
+  var AD = {}; function at(S) { var k = window.__qAs, L = { geshi: [5, 90], toji: [11, 270] }[k]; if (!L) return S.now; if (AD[k]) return AD[k]; for (var d = 19; d < 25; d++) { var D = new Date(Date.UTC(S.now.getFullYear(), L[0], d, 3)); if (M.sun(dayEnd(D)).lambda >= L[1]) break; } return AD[k] = D; }
+  function far() { return { geshi: '夏至', toji: '冬至' }[window.__qAs]; }
+  function now(S0) { var S = { now: at(S0), pos: S0.pos }; var s = M.sun(S.now, S.pos && S.pos.lat, S.pos && S.pos.lon), l = M.sun(dayEnd(S.now)).lambda; return { s: s, sek: SEK[Math.floor(l / 15) % 24], ko: K72[Math.floor(((l - 315 + 360) % 360) / 5)] }; }
   function F(c, px) { c.font = px + 'px ' + getComputedStyle(document.body).fontFamily; }
   function ring(c, W, H, S, t) {
     var n = now(S), cx = W / 2, cy = H * .4, R = Math.min(W, H) * (W < 768 ? .36 : .3), l = n.s.lambda;
@@ -37,10 +40,10 @@
     c.save(); c.textAlign = 'left'; c.shadowColor = '#000'; c.shadowBlur = 8;
     c.strokeStyle = 'rgba(243,236,224,.45)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x, h0); c.lineTo(x, top); c.stroke();
     F(c, 13); c.fillStyle = '#f3ece0'; c.fillText('真上 90°', x + 10, top + 4); c.fillText('地平 0°', x + 10, h0 + 4);
-    c.setLineDash([4, 6]); c.beginPath(); c.moveTo(x - 10, Y(sum)); c.lineTo(x + 10, Y(sum)); c.stroke(); c.setLineDash([]); F(c, 13); c.fillText((W < 768 ? '夏至 ' : '夏至の正午 ') + sum.toFixed(0) + '°', x + 16, Y(sum) + 5);
+    if (far() !== '夏至') { c.setLineDash([4, 6]); c.beginPath(); c.moveTo(x - 10, Y(sum)); c.lineTo(x + 10, Y(sum)); c.stroke(); c.setLineDash([]); F(c, 13); c.fillText((W < 768 ? '夏至 ' : '夏至の正午 ') + sum.toFixed(0) + '°', x + 16, Y(sum) + 5); }
     var y = Y(alt * k); c.strokeStyle = 'rgba(243,214,150,.95)'; c.lineWidth = 3; c.beginPath(); c.moveTo(x, h0); c.lineTo(x, y); c.stroke();
     c.fillStyle = 'rgba(243,214,150,.98)'; c.beginPath(); c.arc(x, y, 9, 0, 7); c.fill();
-    if (k >= 1) { F(c, 15); c.fillStyle = '#f3ece0'; c.fillText((W < 768 ? '今日 ' : '今日の正午の太陽 ') + alt.toFixed(0) + '°', x + 16, y + 5); F(c, 13); c.fillStyle = '#f3ece0'; if (W >= 768) c.fillText('さいたま市の緯度で計算', x + 16, y + 23); }
+    if (k >= 1) { F(c, 15); c.fillStyle = '#f3ece0'; c.fillText((far() || '今日') + (W < 768 ? ' ' : 'の正午の太陽 ') + alt.toFixed(0) + '°', x + 16, y + 5); F(c, 13); c.fillStyle = '#f3ece0'; if (W >= 768) c.fillText('さいたま市の緯度で計算', x + 16, y + 23); }
     c.restore();
   }
   function sunDir(c, W, H, S, t) {
@@ -57,7 +60,7 @@
     sources: { k72: { title: '国立天文台 暦計算室「暦Wiki 七十二候」', url: 'https://eco.mtk.nao.ac.jp/koyomi/wiki/B5A8C0E12FBCB7BDBDC6F3B8F5.html' }, sek: { title: '国立天文台 暦計算室「暦Wiki 二十四節気とは？」', url: 'https://eco.mtk.nao.ac.jp/koyomi/wiki/B5A8C0E12FC6F3BDBDBBCDC0E1B5A4A4C8A4CFA1A9.html' } },
     modes: [
       { id: 'kou', label: '七十二候', fx: function (px) { M.tone(px, [.78, .76, .72], [10, 9, 6]); }, over: function (c, W, H, S, t) { noon(c, W, H, S); kou(c, W, H, S, t); }, enter: function () { nT = 0; },
-        ask: function (S) { var n = now(S); return n.ko ? 'いまは' + n.sek + '、「' + n.ko[1].replace(/\(.*\)/, '') + '（' + n.ko[2] + '）」のころ。目の前の景色に、その気配はありますか。' : ''; },
+        ask: function (S) { var n = now(S); return n.ko ? (far() ? 'この日は' : 'いまは') + n.sek + '、「' + n.ko[1].replace(/\(.*\)/, '') + '（' + n.ko[2] + '）」のころ。目の前の景色に、その気配はありますか。' : ''; },
         notes: [{ text: '七十二候は、二十四節気をさらに三つずつに分けたもので、多くが生き物や天気の様子を表します。', src: 'k72' }, { text: '中国から伝わった七十二候を、江戸時代に渋川春海が日本の気候や生き物に合わせて改めました。', src: 'k72' }, { text: '画面を閉じたら、帰り道で、いまの候の気配を一つ探してみてください。' }] },
       { id: 'sek', label: '二十四節気', fx: function (px) { M.tone(px, [.55, .57, .6], [6, 8, 10]); }, over: ring,
         ask: function (S) { return 'いまは「' + now(S).sek + '」。太陽は、一年の環のこのあたりにいます。'; },
