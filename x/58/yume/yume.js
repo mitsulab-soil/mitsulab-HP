@@ -10,7 +10,7 @@ import * as THREE from "three";
 import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { rockGeo } from "/x/02/nature.js?v=20261105s";
 import * as TOWN from "./town.js?v=23";
-import * as GROUND from "./ground.js?v=44";
+import * as GROUND from "./ground.js?v=45";
 
 const TAU = Math.PI * 2, V3 = THREE.Vector3, lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -442,7 +442,7 @@ void main(){ float e = 1. - abs(vUv.x - .5) * 2.; vec2 p = vec2(vUv.x * 3., vUv.
   const clk = new THREE.Clock();
   /* 胡蝶島を歩くときは、sight の森のような明るい霞の空気に（地図と記録の地区では元の色） */
   const bg0 = S.background && S.background.isColor ? S.background.clone() : null, fg0 = S.fog ? S.fog.color.clone() : null, HAZE = new THREE.Color(0xaec3c2); let hz = 0;
-  (function tick() { requestAnimationFrame(tick); const dt = Math.min(.05, clk.getDelta()); U.uT.value += dt; if (river) river.material.uniforms.uT.value = U.uT.value; if (grass) grass.visible = cam.position.y < 45;
+  (function tick() { requestAnimationFrame(tick); const dt = Math.min(.05, clk.getDelta()) * (window.__tk || 1); U.uT.value += dt; if (river) river.material.uniforms.uT.value = U.uT.value; if (grass) grass.visible = cam.position.y < 45;
     const W = window.__walk, want = W && W.on && cam.position.x < Q.sepX(cam.position.z) + Q.DX * .5 && Math.hypot((cam.position.x + 48) / 1.2, cam.position.z + 3) < 24 ? 1 : 0;   /* 12-02 霞は森の中だけ（山・湖・谷は遠くまで見通す） */ if (Math.abs(want - hz) > .001 || want) { hz += (want - hz) * Math.min(1, dt * 2.5);
       if (bg0 && S.background && S.background.isColor && !(window.__mirror && S.background === window.__mirror.sky)) S.background.copy(bg0).lerp(HAZE, hz); window.__yumeHaze = hz; if (fg0 && S.fog) S.fog.color.copy((window.__mirror && window.__mirror.fogC) || fg0).lerp(HAZE, hz);
       if (W && W.on && S.fog) { S.fog.near = lerp(W.fogN ?? 25, 9, hz); S.fog.far = lerp(W.fogF ?? (MOB ? 92 : 110), MOB ? 70 : 92, hz); } } })();

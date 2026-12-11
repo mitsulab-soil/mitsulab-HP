@@ -13,7 +13,7 @@ export async function buildBirds(Q) {
   }
   const clk = new THREE.Clock(), p = new THREE.Vector3(), q = new THREE.Vector3();
   (function tick() {
-    requestAnimationFrame(tick); const dt = Math.min(.05, clk.getDelta()), t = clk.elapsedTime;
+    requestAnimationFrame(tick); const dt = Math.min(.05, clk.getDelta()) * (window.__tk || 1), t = (B.t = (B.t || 0) + dt);
     for (const b of B) {
       const a = b.ph + t * b.w, f = (a2) => p.set(b.cx + Math.cos(a2) * b.rx + Math.sin(a2 * 2.3) * 4, b.h + Math.sin(a2 * 1.7) * 2.2, b.cz + Math.sin(a2) * b.rz + Math.cos(a2 * 1.4) * 3);
       f(a); q.copy(p); f(a + .01 * Math.sign(b.w)); b.m.object.position.copy(q); b.m.object.lookAt(p);

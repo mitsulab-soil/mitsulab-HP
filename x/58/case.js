@@ -8,19 +8,19 @@
   const F = window.FAC || {}, LAB = F.lab || "Qualiaverse 研究所";
   /* 手がかり：場所・必要な道具・白の名前・いま分かっていること（事実）・初代の付箋（島の記録） */
   const CL = [
-    { id: "iro", n: "色", at: "hall", cx: -6, cz: -25, r: 12, tools: ["sight-bee", "sight-papilio"], tn: "視覚", hint: "額の中の花は、ミツバチの目にはどう見える？",
+    { id: "iro", n: "色", at: "hall", cx: -6, cz: -25, r: 12, tools: ["sight-bee", "sight-papilio"], tn: "メガネ", hint: "額の中の花は、ミツバチの目にはどう見える？",
       fact: "ミツバチは紫外・青・緑の三つの色を受けとるとされ、花の中心に、紫外で濃く見える模様をもつ種がある（模式）。人の目の三つとは並びがずれている。",
       note: "額の脇に、細い付箋が一枚。初代の字で「頁の白、一つ目。色。」" },
-    { id: "koe", n: "声", at: "yose", cx: 7, cz: -15.5, r: 11, tools: ["hear-bat"], tn: "聴覚", hint: "この噺の舞台には、人に聴こえない声がいる？",
+    { id: "koe", n: "声", at: "yose", cx: 7, cz: -15.5, r: 11, tools: ["hear-bat"], tn: "ヘッドホン", hint: "この噺の舞台には、人に聴こえない声がいる？",
       fact: "コウモリは、自分が出した超音波の反響で、まわりの形や虫の位置を受けとる（反響定位）。その声は人に聴こえない高さで、ここでは聴こえる高さに移した模式。",
       note: "幕の裏の釘に付箋。「二つ目。声。」" },
-    { id: "muki", n: "向き", at: "port", cx: 12.5, cz: -.5, r: 9, tools: ["magnet-field"], tn: "磁力覚", hint: "この桟橋の先に、見えない向きの手がかりはある？",
+    { id: "muki", n: "向き", at: "port", cx: 12.5, cz: -.5, r: 9, tools: ["magnet-field"], tn: "グローブ", hint: "この桟橋の先に、見えない向きの手がかりはある？",
       fact: "渡り鳥が地磁気を向きの手がかりにしているという研究がある。仕組みは、まだ研究が続いている。",
       note: "杭に結んだ荷札。「三つ目。向き。積むとき、だれの受けとりかを書くこと。」" },
-    { id: "toki", n: "時間", at: "lab", cx: -7.5, cz: -15.5, r: 10, tools: ["time-fly", "time-turtle"], tn: "時間感覚", hint: "この戸口の動きは、ハエにはどんな速さに見える？",
+    { id: "toki", n: "時間", at: "lab", cx: -7.5, cz: -15.5, r: 10, tools: ["time-fly", "time-turtle"], tn: "ダイヤル", hint: "この戸口の動きは、ハエにはどんな速さに見える？",
       fact: "ハエの目は人よりずっとこまかく時間を刻むとされる（模式）。人には一瞬の動きも、ゆっくり見えるらしい。オサガメの目は逆に粗く刻む（模式）。",
       note: "戸口の石の下に付箋。「四つ目。時間。」" },
-    { id: "na", n: "名", at: "town", cx: -6, cz: 6, r: 13, tools: ["m-frame"], tn: "意味付け", hint: "この通りの色や名前は、言葉でどう切り分けられている？",
+    { id: "na", n: "名", at: "town", cx: -6, cz: 6, r: 13, tools: ["m-frame"], tn: "ぼうし", hint: "この通りの色や名前は、言葉でどう切り分けられている？",
       fact: "同じ色の並びでも、どこで名前を切り分けるかは、言葉や土地や時代で違う。道の名にも、昔の川や地形が残ることがある。",
       note: "道しるべの裏に付箋。「五つ目。名前。」" }
   ];
@@ -140,7 +140,7 @@ body.cs #csBack{display:block}
     if (hit) { find(hit); return; }
     if (st.f[best.id]) return;
     if (dwell.k !== best.id) dwell = { k: best.id, t: performance.now() };
-    if (!hinted[best.id] && performance.now() - dwell.t > 3500 && st.intro && !toast.classList.contains("on")) { hinted[best.id] = 1; say(`<span class="k">ここに、手がかりがある</span><span class="q">${best.hint}</span><span class="f">下の帯の「${best.tn}」を押して、ぐるりと見回してみて。</span>`, 9000); }
+    if (!hinted[best.id] && performance.now() - dwell.t > 3500 && st.intro && !toast.classList.contains("on")) { hinted[best.id] = 1; say(`<span class="k">ここに、手がかりがある</span><span class="q">${best.hint}</span><span class="f">下の「${best.tn}」を身につけて、ぐるりと見回してみて。</span>`, 9000); }
   }
   setInterval(tick, 400);
   window.__case = { CL, st, find: id => { const c = CL.find(x => x.id === id); c && find(c); }, open: openSheet, reset: () => { st.f = {}; st.intro = 0; st.done = 0; save(); hudUp(); } };
