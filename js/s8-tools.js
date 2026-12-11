@@ -651,7 +651,7 @@ if (box) {
     mag.userData.lm.opacity = (fx.magnet || 0) * .7; mag.userData.am.opacity = fx.magnet || 0; mag.visible = (fx.magnet || 0) > .01; if (mag.visible) airDraw(mag, RM ? 1 : fx.magnet * 1.05);
     civ.userData.cm.opacity = (fx.civil || 0) * .75; civ.userData.am.opacity = fx.civil || 0; civ.visible = (fx.civil || 0) > .01; if (civ.visible) airDraw(civ, RM ? 1 : fx.civil * 1.05); for (const a of civ.userData.ar) { const s = (wt * .25 + a.userData.x0) % .3; a.position.x = a.userData.x0 + s; }
     koy.userData.km.opacity = (fx.koyomi || 0) * .8; koy.userData.sm.opacity = fx.koyomi || 0; koy.visible = (fx.koyomi || 0) > .01;
-    lanLight(dt0); road.material.opacity = (fx.oldmap || 0) * .9; road.children[0].material.opacity = (fx.oldmap || 0) * .42; road.visible = (fx.oldmap || 0) > .01;
+    lanLight(dt0); road.material.opacity = 0; /* まん中の破線は今の車道に見えるので出さない */ road.children[0].material.opacity = (fx.oldmap || 0) * .42; road.visible = (fx.oldmap || 0) > .01;
     strata.children.forEach(m => m.material.opacity = (fx.strata || 0) * .92); strata.visible = (fx.strata || 0) > .01;
     { const m = cur && mode || (PREt > 0 ? PREm : null); if (!cur) PREt -= dt0; for (const g of ['sight', 'hear']) { const w = m && m.g === g && (cur ? AC.k !== 'wear' || AC.t > .1 : 1) ? 1 : 0; PRE[g] = (PRE[g] || 0) + (w - (PRE[g] || 0)) * Math.min(1, dt0 * 5); } }
     for (const g of ['sight', 'dog', 'pit', 'hear']) if ((fx[g] || 0) > .01 || (mode && mode.g === g && cur)) creature(g); umFrame();
