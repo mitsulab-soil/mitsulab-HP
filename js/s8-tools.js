@@ -2,7 +2,7 @@
    道具は 6 つ（似たものを一つにまとめ、中で切りかえる）。画面の文字と印は細い線の HUD（淡い青緑）。見え方の変化は確かめた事実にもとづく模式（誇張しない）。
    画面に入る手前で読みはじめ、画面の外では描かない。背景は透過（氷川の 3D の上）。 */
 import * as THREE from 'three';
-import { makeTool, toolEnv, breathe } from './tool-shapes.js?v=1211f';
+import { makeTool, toolEnv, breathe } from './tool-shapes.js?v=1211w';
 const box = document.getElementById('s8Stage');
 if (box) {
   const EN = () => document.documentElement.getAttribute('data-lang') === 'en';
@@ -47,10 +47,10 @@ if (box) {
   ];
   const css = document.createElement('style');
   css.textContent = `/* 12-11 本人「道具は枠でなく空間に浮遊」「文字の説明が多すぎます」：枠・段の札・図・＋をなくし、道具そのものを押す */
-#s8Stage{position:relative;margin:.6em 0 2em;width:min(1240px,100vw);left:50%;transform:translateX(-50%)}
-#s8Stage .ts-wrap{position:relative;overflow:hidden}
-#s8Stage .ts-cv{display:block;width:100%;height:min(70vh,700px);touch-action:pan-y;cursor:default;outline:none;-webkit-mask-image:linear-gradient(#000 92%,transparent);mask-image:linear-gradient(#000 92%,transparent)}
-#s8Stage .ts-hud{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#s8Stage{position:relative;margin:.6em 0 2em;width:100vw;left:calc(50% - 50vw)}#s8:has(#s8Stage){isolation:isolate}
+#s8Stage .ts-wrap{position:relative;height:min(70vh,700px);touch-action:pan-y}
+/* 12-11 本人「四角の枠をなくし、画面いっぱいに途切れず」：描く面を画面の幅と、上下に 60vh ずつ広げ、文の後ろに敷く。上下の端は画面の外で薄れる */#s8Stage .ts-cv{position:absolute;left:0;top:-60vh;z-index:-1;display:block;width:100%;height:calc(100% + 120vh);pointer-events:none;outline:none;-webkit-mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
+#s8Stage .ts-hud{position:absolute;inset:0;pointer-events:none}
 #s8Stage .ts-tag{position:absolute;left:0;top:0;opacity:0;transition:opacity .4s;white-space:nowrap;font:500 14px/1.3 "Shippori Mincho",serif;letter-spacing:.08em;color:#f4f1e8;text-shadow:0 0 3px #000,0 1px 8px rgba(0,0,0,.9)}#s8Stage .ts-tag.on{opacity:1}
 #s8Stage .ts-fl{position:absolute;left:0;top:0;display:flex;align-items:flex-end;justify-content:center;min-width:56px;min-height:56px;padding:0;margin:0;background:none;border:0;border-radius:50%;cursor:pointer;opacity:0;transition:opacity .25s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 #s8Stage .ts-fl.on{opacity:1}#s8Stage .ts-fl[aria-pressed=true]{opacity:0;pointer-events:none}
@@ -66,7 +66,7 @@ if (box) {
 #top #s8Stage p.ts-hh{display:none;margin:0 auto!important;text-align:center!important;font:400 14px/1.6 "Shippori Mincho",serif!important;letter-spacing:.08em;color:rgba(232,244,250,.8);text-shadow:0 0 3px #000,0 1px 8px rgba(0,0,0,.9)}#top #s8Stage.ts-picked p.ts-hh{display:block}
 #s8Stage .ts-hum{position:absolute;left:50%;top:14px;transform:translateX(-50%);opacity:0;transition:opacity .1s;pointer-events:none;font:500 14px/1.4 "Shippori Mincho",serif;letter-spacing:.14em;color:#f4f1e8;text-shadow:0 0 3px #000,0 1px 8px rgba(0,0,0,.9)}#s8Stage .ts-hum.on{opacity:1}
 .s8-qsrc{display:none!important}html body #top #s8 .s8-qsrc+p.s8-go{text-align:center!important}
-@media(max-width:759px){#top #s8Stage p.ts-hh{font-size:12.5px!important}#top #s8Stage .ts-say small{font-size:10.5px!important}#s8Stage .ts-cv{height:auto;aspect-ratio:5/6}#s8Stage .ts-fl b{font-size:12.5px;letter-spacing:.04em}#top #s8Stage p.ts-say{font-size:15px!important;letter-spacing:.04em}#s8Stage .ts-sub{gap:0 2px}#s8Stage .ts-sub button{font-size:14px;padding:0 .6em;letter-spacing:.04em}#s8Stage .ts-side{min-height:150px}}`;
+@media(max-width:759px){#top #s8Stage p.ts-hh{font-size:12.5px!important}#top #s8Stage .ts-say small{font-size:10.5px!important}#s8Stage .ts-wrap{height:auto;aspect-ratio:5/6}#s8Stage .ts-fl b{font-size:12.5px;letter-spacing:.04em}#top #s8Stage p.ts-say{font-size:15px!important;letter-spacing:.04em}#s8Stage .ts-sub{gap:0 2px}#s8Stage .ts-sub button{font-size:14px;padding:0 .6em;letter-spacing:.04em}#s8Stage .ts-side{min-height:150px}}`;
   document.head.appendChild(css);
   const el = (t, c) => { const d = document.createElement(t); d.className = c; return d; };
   const wrap = el('div', 'ts-wrap'), cv = el('canvas', 'ts-cv'), hud = el('div', 'ts-hud'), row = el('div', 'ts-fls'), sub = el('div', 'ts-sub'), say = el('p', 'ts-say'), cmpTag = el('div', 'ts-hum'), holdHint = el('p', 'ts-hh'), side = el('div', 'ts-side');
@@ -81,19 +81,28 @@ if (box) {
   let app0 = -1, avDone = false, puffs = null, puffTex = null;
   const LENS = { dog: 'sight', pit: 'sight', hear: 'hear', time: 'time', koyomi: 'koyomi', gardener: 'role', entom: 'role', child: 'role' };
   /* 機能ごとの一言（何が起きるかだけ） */
-  const ONE = { sight: ['花の真ん中に、印が現れる。', 'A sign appears at the heart of the flower.'], dog: ['花と葉が、近い色になる。', 'Flower and leaf draw close in colour.'], pit: ['温かいものが、明るく浮かぶ。', 'Warm things glow.'], batsee: ['こだまで、かたちを知る。', 'Shapes, known by echo.'],
+  const ONE = { sight: ['紫外の光が、色になる。', 'Ultraviolet light turns into colour.'], dog: ['赤と緑が、近い色になる。', 'Red and green draw close.'], pit: ['温かいものが、明るく浮かぶ。', 'Warm things glow.'], batsee: ['こだまで、かたちを知る。', 'Shapes, known by echo.'],
     hear: ['耳に届かない声が、聴こえる。', 'A call beyond our ears.'], hear20: ['ひと声の中で、高さが下がっていく。', 'Within one call, the pitch falls.'],
     time: ['落ち葉が、ゆっくり舞う。', 'Leaves drift slowly.'], pigeon: ['落ち葉が、少しゆっくりになる。', 'Leaves fall a little slower.'], gecko: ['落ち葉が、速く過ぎていく。', 'Leaves rush past.'], koyomi: ['今日の太陽の道が、空に浮かぶ。', 'Today’s path of the sun.'], geshi: ['一年でいちばん高い、太陽の道。', 'The sun’s highest path.'], toji: ['一年でいちばん低い、太陽の道。', 'The sun’s lowest path.'],
     oldmap: ['足もとに、昔の道が重なる。', 'An old road lies under today’s.'], strata: ['足もとの下の、土の重なり。', 'Layers of soil beneath you.'], civil: ['雨の水は、どこへ流れる？', 'Where will the rain run?'],
-    language: ['名前のあるものだけが、立ちあがる。', 'Only what has a name stands out.'], gardener: ['どこから、手を入れる？', 'Where would you start?'], entom: ['花の中心に、目が向く。', 'Your eye goes to the flower’s heart.'], child: ['落ちてくる葉に、目が向く。', 'Your eye follows the falling leaves.'],
+    language: ['名前のあるものだけが、立ちあがる。', 'Only what has a name stands out.'], gardener: ['どこから、手を入れる？', 'Where would you start?'], entom: ['木肌のすきまに、目が向く。', 'Your eye goes to the cracks in the bark.'], child: ['落ちてくる葉に、目が向く。', 'Your eye follows the falling leaves.'],
     touch: ['石のざらざらを、指で読む。', 'Reading the roughness of stone.'], bark: ['樹皮の割れ目を、指で読む。', 'Reading the furrows of bark.'], moss: ['苔のやわらかさを、指で読む。', 'Reading the softness of moss.'], magnet: ['地球の磁力が、線になる。', 'The Earth’s magnetism, as lines.'] };
   /* AMT＝道具の見え方の強さ（景色を押すあいだ 0＝人の見え方） */
   let AMT = 1, DIALSPIN = 0; const e4q = new THREE.Quaternion();
-  function caption() { const en = EN() ? 1 : 0; say.innerHTML = ''; const h = document.createElement('b'); h.textContent = en ? cur.en : cur.ja; say.append(h, (ONE[mode.id] || ['', ''])[en]); if (mode.cr) { const c = document.createElement('small'); c.textContent = mode.cr; say.append(c); } }
+  function caption() { wood(); const en = EN() ? 1 : 0; say.innerHTML = ''; const h = document.createElement('b'); h.textContent = en ? cur.en : cur.ja; say.append(h, (ONE[mode.id] || ['', ''])[en]); if (mode.cr) { const c = document.createElement('small'); c.textContent = mode.cr; say.append(c); } }
   function hint() { if (!cur) say.textContent = EN() ? 'Touch a tool, and the view changes.' : '道具にふれると、景色が変わる。'; }
   function subRow() { sub.innerHTML = ''; if (!cur || cur.m.length < 2) return; const en = EN(); cur.m.forEach(m => { const b = document.createElement('button'); b.type = 'button'; b.textContent = en ? m.en : m.ja; b.dataset.id = m.id; b.setAttribute('aria-pressed', m === mode ? 'true' : 'false'); b.onclick = () => setMode(m); sub.appendChild(b); }); }
   const lang = () => { const en = EN(); cmpTag.textContent = en ? 'Human eye' : '人の見え方'; holdHint.textContent = en ? 'Press the scene: the human view' : '景色を押すあいだ、人の見え方'; btns.forEach((b, i) => { b.firstChild.textContent = NM[T[i].id][en ? 1 : 0]; b.setAttribute('aria-label', en ? T[i].en : T[i].ja); }); cv.setAttribute('aria-label', en ? 'Aoi in a forest clearing with six tools floating around her. Choose one and the view changes.' : '森の空き地に立つ碧のまわりに、六つの道具が浮かぶ 3D。道具を選ぶと、景色が変わる。'); row.setAttribute('aria-label', en ? 'Choose a tool' : '道具を選ぶ'); sub.setAttribute('aria-label', en ? 'Switch inside the tool' : '道具の中で切りかえる'); subRow(); if (cur) caption(); else hint(); };
   new MutationObserver(lang).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] }); lang();
+
+  /* ---- 森へ：いま着けている道具と切りかえのまま始める（x/02 の qtools.js の ?lens=・as=）。同じ窓で移り、戻ると同じ道具・同じ場所に戻る（2026-12-11 本人） ---- */
+  const WOOD = { see: 'sight', listen: 'hear', clock: 'time', koyomi: 'koyomi', geshi: 'koyomi', toji: 'koyomi', oldmap: 'oldmap', strata: 'oldmap', civil: 'civil', language: 'language', words: 'role', magnet: 'magnet', feel: 'touch' };
+  const woodA = box.parentElement && box.parentElement.querySelector('.s8-go a[href^="x/02/"]') || document.querySelector('.s8-go a[href^="x/02/"]');
+  function wood() { if (woodA) woodA.href = 'x/02/' + (cur && mode ? '?lens=' + (WOOD[mode.id] || WOOD[cur.id]) + '&as=' + mode.id + (EN() ? '&lang=en' : '') : ''); }
+  if (woodA) { woodA.removeAttribute('target'); woodA.addEventListener('click', () => { try { cur ? sessionStorage.setItem('s8wood', JSON.stringify([cur.id, mode.id])) : sessionStorage.removeItem('s8wood'); } catch (e) { } }); }
+  function backFromWood() { let k = null; try { k = JSON.parse(sessionStorage.getItem('s8wood')); sessionStorage.removeItem('s8wood'); } catch (e) { } const n = performance.getEntriesByType('navigation')[0]; if (!k || !n || n.type !== 'back_forward') return;
+    const t = T.find(x => x.id === k[0]), m = t && t.m.find(x => x.id === k[1]); if (!m) return; pick(t.id); if (m !== mode) setMode(m);
+    const see = () => box.scrollIntoView({ block: 'center', behavior: 'instant' }); see(); const at = performance.now(), stop = () => clearInterval(iv), iv = setInterval(() => { const r = box.getBoundingClientRect(); if (Math.abs(r.top + r.height / 2 - innerHeight / 2) > 40) see(); if (performance.now() - at > 3000) stop(); }, 120); for (const e of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(e, stop, { once: true, passive: true }); /* 上の段があとから伸びても場所を保つ。触れたらやめる */ }
 
   /* ---- HUD の札（3D の点に結びつけて、画面に細い線で出す） ---- */
   const TAGS = [];
@@ -155,9 +164,9 @@ if (box) {
     [[1.3, 1.9, .09], [-1.9, .6, .12], [2.4, -.3, .07], [-.9, .3, .06]].forEach(([x, z, r]) => { const g = new THREE.IcosahedronGeometry(r, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) * (1 + (wob() - .5) * .3), p.getY(i) * .55, p.getZ(i) * (1 + (wob() - .5) * .3)); g.computeVertexNormals(); const m = new THREE.Mesh(g, stoneM); m.position.set(x, gy(x, z) + r * .2, z); S.add(m); stones.push(m); });
     /* 落ち葉：ケヤキほどの大きさの、先のとがった反りのある葉 */
     const leafGeo = () => { const v = [0, 0, -.034], ix = [], N = 9; for (let i = 1; i < N; i++) { const t = i / N, w = .0165 * Math.pow(Math.sin(Math.PI * Math.pow(t, .8)), .9), z = -.034 + t * .068, y = .008 * Math.sin(t * 3); v.push(-w, y + w * .35, z, 0, y, z, w, y + w * .35, z); } v.push(0, 0, .034); const e = v.length / 3 - 1; ix.push(0, 1, 2, 0, 2, 3); for (let i = 0; i < N - 2; i++) { const a = 1 + i * 3; ix.push(a, a + 3, a + 1, a + 1, a + 3, a + 4, a + 1, a + 4, a + 2, a + 2, a + 4, a + 5); } const a = e - 3; ix.push(a, e, a + 1, a + 1, e, a + 2); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setIndex(ix); g.computeVertexNormals(); return g; };
-    const LN = SP() ? 26 : 44, lg = leafGeo(); leafM = mat(0xb07a2a, .05, { side: THREE.DoubleSide }); leaves = new THREE.InstancedMesh(lg, leafM, LN); leaves.userData.p = [];
-    for (let i = 0; i < LN; i++) leaves.userData.p.push({ x: (wob() - .5) * 6, z: -2.6 + wob() * 4, y: wob() * 4, v: .18 + wob() * .14, w: wob() * 6, s: .7 + wob() * .6 });
-    S.add(leaves);
+    const LN = NAR() ? 34 : 76, LX = NAR() ? 6 : 11, lg = leafGeo(); leafM = mat(0xb07a2a, .05, { side: THREE.DoubleSide }); leaves = new THREE.InstancedMesh(lg, leafM, LN); leaves.userData.p = [];
+    for (let i = 0; i < LN; i++) leaves.userData.p.push({ x: (wob() - .5) * LX, z: -2.6 + wob() * 4, y: wob() * 4.6, v: .18 + wob() * .14, w: wob() * 6, s: .7 + wob() * .6 });
+    leaves.userData.w = LX; leaves.frustumCulled = false; S.add(leaves);
     /* コウモリと声の輪 */
     bat = new THREE.Group(); const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, .14, .01, -.03, .05, 0, .06], 3)); wg.computeVertexNormals();
     const bm = new THREE.MeshBasicMaterial({ color: 0x15110e, side: THREE.DoubleSide, transparent: true, opacity: 0 });
@@ -170,23 +179,22 @@ if (box) {
     mag.rotation.y = 7.5 * Math.PI / 180; mag.userData = { lm, am: ar.material }; S.add(mag);
     /* 工学の目：等高線（5 cm ごとの高さを 10 cm の間で）と水の向き */
     civ = new THREE.Group(); const cm = lineMat(0xe9d9a8);
-    for (let h = -.15; h <= .151; h += .05) { const pts = []; for (let z = -2.4; z <= 2.4; z += .1) { let x = -h / .05; for (let j = 0; j < 3; j++) x = -(h - .015 * Math.sin(x * 2.1 + z * 1.7)) / .05; if (Math.hypot(x, z) < 3.2) pts.push(new THREE.Vector3(x, gy(x, z) + .012, z)); } if (pts.length > 2) civ.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), cm)); }
+    for (let h = -.25; h <= .251; h += .05) { const pts = []; for (let z = -7; z <= 3.4; z += .1) { let x = -h / .05; for (let j = 0; j < 3; j++) x = -(h - .015 * Math.sin(x * 2.1 + z * 1.7)) / .05; pts.push(new THREE.Vector3(x, gy(x, z) + .012, z)); } if (pts.length > 2) civ.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), cm)); }
     const am = new THREE.MeshBasicMaterial({ color: 0x9fd6ef, transparent: true, opacity: 0 }); civ.userData = { cm, am, ar: [] };
     for (const [x, z] of [[-1.6, .9], [-.6, 1.7], [.7, 1.5], [1.5, .3], [-1.2, -.6], [.9, -.9]]) { const a = new THREE.Mesh(new THREE.ConeGeometry(.03, .12, 3), am); a.rotation.z = -Math.PI / 2; a.position.set(x, gy(x, z) + .03, z); a.userData.x0 = x; civ.add(a); civ.userData.ar.push(a); }
     S.add(civ);
     /* 暦：太陽の道（南の空の弧。高さは節気で変わる模式。12-10：夏至・冬至へ回せる） */
     { koy = new THREE.Group(); const km = lineMat(0xfff0c8); koy.add(new THREE.Line(new THREE.BufferGeometry(), km)); const sm = new THREE.MeshBasicMaterial({ color: 0xfff3c8, transparent: true, opacity: 0 }); const sn = new THREE.Mesh(new THREE.SphereGeometry(.06, 12, 8), sm); koy.add(sn); koy.userData = { km, sm, top: new THREE.Vector3(), sn }; S.add(koy); koyArc(-1); }
     /* 昔の地図：足もとに昔の道（破線の模式） */
-    { const pts = []; for (let k = 0; k <= 30; k++) { const z = -2.4 + k * .16, x = -1.8 + k * .1 + Math.sin(k * .3) * .25; pts.push(new THREE.Vector3(x, gy(x, z) + .015, z)); } const g = new THREE.BufferGeometry().setFromPoints(pts); road = new THREE.Line(g, new THREE.LineDashedMaterial({ color: 0xf2d9a8, dashSize: .12, gapSize: .08, transparent: true, opacity: 0 })); road.computeLineDistances(); const v = [], ix = []; pts.forEach((p, i) => { const w = .2 + .03 * Math.sin(i * 1.7), w2 = .2 + .03 * Math.sin(i * 2.3 + 1); v.push(p.x - w, p.y - .004, p.z, p.x + w2, p.y - .004, p.z); if (i) { const j = i * 2; ix.push(j - 2, j, j - 1, j - 1, j, j + 1); } }); const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); bg.setIndex(ix); const bd = new THREE.Mesh(bg, new THREE.MeshBasicMaterial({ color: 0xe9c88e, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide })); road.add(bd); S.add(road); }
+    { const pts = []; for (let k = -60; k <= 46; k++) { const z = -2.4 + k * .16, x = -1.8 + k * .1 + Math.sin(k * .3) * .25; pts.push(new THREE.Vector3(x, gy(x, z) + .015, z)); } const g = new THREE.BufferGeometry().setFromPoints(pts.slice(44)); road = new THREE.Line(g, new THREE.LineDashedMaterial({ color: 0xf2d9a8, dashSize: .12, gapSize: .08, transparent: true, opacity: 0 })); road.computeLineDistances(); const v = [], ix = []; pts.forEach((p, i) => { const w = .2 + .03 * Math.sin(i * 1.7), w2 = .2 + .03 * Math.sin(i * 2.3 + 1); v.push(p.x - w, p.y - .004, p.z, p.x + w2, p.y - .004, p.z); if (i) { const j = i * 2; ix.push(j - 2, j, j - 1, j - 1, j, j + 1); } }); const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); bg.setIndex(ix); { const c = []; pts.forEach((_, i) => { const a = THREE.MathUtils.smoothstep(i, 22, 56); c.push(1, 1, 1, a, 1, 1, 1, a); }); bg.setAttribute('color', new THREE.Float32BufferAttribute(c, 4)); } const bd = new THREE.Mesh(bg, new THREE.MeshBasicMaterial({ color: 0xe9c88e, vertexColors: true, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide })); road.add(bd); S.add(road); }
     /* 地層：空き地の手前の断面（表土・下層土・礫） */
-    { strata = new THREE.Group(); const c = document.createElement('canvas'); c.width = 512; c.height = 448; const x = c.getContext('2d'), B = (y, k) => X => y + Math.sin(X * .017 + k) * 7 + Math.sin(X * .051 + k * 2) * 4, b1 = B(104, 1), b2 = B(258, 3), dot = (X, Y, r, col) => { x.fillStyle = col; x.beginPath(); for (let a = 0; a < 7; a++) { const q = a / 7 * 6.283, R = r * (.75 + wob() * .4); x.lineTo(X + Math.cos(q) * R * 1.2, Y + Math.sin(q) * R * .85); } x.closePath(); x.fill(); };
-      for (let X = 0; X < 512; X++) { x.fillStyle = '#31231a'; x.fillRect(X, 0, 1, b1(X)); x.fillStyle = '#76573a'; x.fillRect(X, b1(X), 1, b2(X) - b1(X)); x.fillStyle = '#6d665b'; x.fillRect(X, b2(X), 1, 448 - b2(X)); }
-      for (let i = 0; i < 5200; i++) { const X = wob() * 512, Y = wob() * 448, l = wob(); x.fillStyle = l > .5 ? 'rgba(255,236,205,' + (.05 + wob() * .1) + ')' : 'rgba(10,6,3,' + (.1 + wob() * .2) + ')'; x.fillRect(X, Y, 1 + wob() * 3, 1 + wob() * 2); }
-      for (let i = 0; i < 210; i++) { const X = wob() * 512, Y = b2(X) + 8 + wob() * 190, g = 90 + wob() * 90 | 0, r = 4 + wob() * 13; dot(X + 1.5, Y + 2.5, r, 'rgba(20,16,12,.6)'); dot(X, Y, r, `rgb(${g + 8},${g + 2},${g - 8})`); dot(X - r * .25, Y - r * .3, r * .45, 'rgba(255,250,235,.14)'); }
-      for (let i = 0; i < 16; i++) dot(wob() * 512, b1(0) + 20 + wob() * 120, 2 + wob() * 5, 'rgba(160,140,112,.7)');
-      x.lineCap = 'round'; for (let i = 0; i < 26; i++) { let X = wob() * 512, Y = 0; x.strokeStyle = 'rgba(176,148,108,.55)'; x.lineWidth = .8 + wob() * 1.6; x.beginPath(); x.moveTo(X, Y); for (let k = 0; k < 9; k++) { X += (wob() - .5) * 22; Y += 6 + wob() * 14; x.lineTo(X, Y); } x.stroke(); }
-      x.globalCompositeOperation = 'destination-out'; for (let X = 0; X < 512; X += 3) { x.fillRect(X, 0, 3, 5 + Math.sin(X * .03) * 4 + wob() * 4); x.fillRect(X, 440 + Math.sin(X * .04) * 4 - wob() * 5, 3, 20); } for (let Y = 0; Y < 448; Y += 3) { x.fillRect(0, Y, 5 + Math.sin(Y * .03) * 4 + wob() * 3, 3); x.fillRect(506 - Math.sin(Y * .04) * 4 - wob() * 3, Y, 12, 3); }
-      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const m = new THREE.Mesh(new THREE.PlaneGeometry(.6, .525), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0 })); m.position.set(NAR() ? .5 : .86, .33, NAR() ? -.2 : .1); m.rotation.y = -.22; if (NAR()) m.scale.setScalar(.8); strata.add(m); S.add(strata); }
+    { strata = new THREE.Group(); const c = document.createElement('canvas'); c.width = 1536; c.height = 448; const x = c.getContext('2d'), B = (y, k) => X => y + Math.sin(X * .017 + k) * 7 + Math.sin(X * .051 + k * 2) * 4, b1 = B(104, 1), b2 = B(258, 3), dot = (X, Y, r, col) => { x.fillStyle = col; x.beginPath(); for (let a = 0; a < 7; a++) { const q = a / 7 * 6.283, R = r * (.75 + wob() * .4); x.lineTo(X + Math.cos(q) * R * 1.2, Y + Math.sin(q) * R * .85); } x.closePath(); x.fill(); };
+      for (let X = 0; X < 1536; X++) { x.fillStyle = '#31231a'; x.fillRect(X, 0, 1, b1(X)); x.fillStyle = '#76573a'; x.fillRect(X, b1(X), 1, b2(X) - b1(X)); x.fillStyle = '#6d665b'; x.fillRect(X, b2(X), 1, 448 - b2(X)); }
+      for (let i = 0; i < 15600; i++) { const X = wob() * 1536, Y = wob() * 448, l = wob(); x.fillStyle = l > .5 ? 'rgba(255,236,205,' + (.05 + wob() * .1) + ')' : 'rgba(10,6,3,' + (.1 + wob() * .2) + ')'; x.fillRect(X, Y, 1 + wob() * 3, 1 + wob() * 2); }
+      for (let i = 0; i < 620; i++) { const X = wob() * 1536, Y = b2(X) + 8 + wob() * 190, g = 90 + wob() * 90 | 0, r = 4 + wob() * 13; dot(X + 1.5, Y + 2.5, r, 'rgba(20,16,12,.6)'); dot(X, Y, r, `rgb(${g + 8},${g + 2},${g - 8})`); dot(X - r * .25, Y - r * .3, r * .45, 'rgba(255,250,235,.14)'); }
+      for (let i = 0; i < 48; i++) dot(wob() * 1536, b1(0) + 20 + wob() * 120, 2 + wob() * 5, 'rgba(160,140,112,.7)');
+      x.lineCap = 'round'; for (let i = 0; i < 80; i++) { let X = wob() * 1536, Y = 0; x.strokeStyle = 'rgba(176,148,108,.55)'; x.lineWidth = .8 + wob() * 1.6; x.beginPath(); x.moveTo(X, Y); for (let k = 0; k < 9; k++) { X += (wob() - .5) * 22; Y += 6 + wob() * 14; x.lineTo(X, Y); } x.stroke(); }
+      x.globalCompositeOperation = 'destination-out'; for (let X = 0; X < 1536; X += 3) x.fillRect(X, 0, 3, 5 + Math.sin(X * .0327) * 4 + wob() * 4); { const gr = x.createLinearGradient(0, 250, 0, 448); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, '#000'); x.fillStyle = gr; x.fillRect(0, 250, 1536, 198); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.wrapS = THREE.MirroredRepeatWrapping; t.repeat.x = 3; const m = new THREE.Mesh(new THREE.PlaneGeometry(14, 1.36), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0 })); m.position.set(AX, -.7, -.5); strata.add(m); S.add(strata); }
     { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,214,150,1)'); gr.addColorStop(.5, 'rgba(255,150,80,.45)'); gr.addColorStop(1, 'rgba(255,120,60,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); warm = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, opacity: 0, blending: THREE.AdditiveBlending })); warm.scale.set(.9, 1.9, 1); warm.visible = false; S.add(warm); }
     /* HUD の札 */
     const F = flowerCs, top = koy.userData.top;
@@ -197,18 +205,18 @@ if (box) {
    
    
    
-    tag('language', new THREE.Vector3(FG[0][0] - .02, FG[0][2] + .05, FG[0][1]), '花', 'flower'); tag('language', new THREE.Vector3(AX + .16, 1.42, -.3), '碧', 'Aoi');
+    tag('language', new THREE.Vector3(AX + .16, 1.42, -.3), '碧', 'Aoi');
    
     tag('sight', new THREE.Vector3(BEE.x + .02, BEE.y, BEE.z), '×5', '×5'); 
    
    
    
     size(); new ResizeObserver(size).observe(cv);
-    /* 12-11 体験の深み：景色を押しているあいだは人の見え方に戻り、離すと道具の見え方へ。押したその場で比べられる（文字は一行の札だけ） */ { let hd = false; const dn = e => { if (!cur) return; hd = true; AMT = 0; cmpTag.classList.add('on'); }, up = () => { if (!hd) return; hd = false; AMT = 1; cmpTag.classList.remove('on'); }; cv.addEventListener('pointerdown', dn); ['pointerup', 'pointerleave', 'pointercancel'].forEach(k => cv.addEventListener(k, up)); }
+    /* 12-11 体験の深み：景色を押しているあいだは人の見え方に戻り、離すと道具の見え方へ。押したその場で比べられる（文字は一行の札だけ） */ { let hd = false; const dn = e => { if (!cur) return; hd = true; AMT = 0; cmpTag.classList.add('on'); }, up = () => { if (!hd) return; hd = false; AMT = 1; cmpTag.classList.remove('on'); }; wrap.addEventListener('pointerdown', e => { if (!e.target.closest('button')) dn(e); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(k => wrap.addEventListener(k, up)); }
   }
   function koyArc(sk) { if (!koy) return; const k = sk < 0 ? SK : sk, alt = 1 - Math.abs(((k + 6) % 24) - 12) / 12, pts = []; for (let i = 0; i <= 40; i++) { const a = Math.PI * i / 40; pts.push(new THREE.Vector3(-Math.cos(a) * 2.6, .9 + Math.sin(a) * (.7 + 1.0 * alt), -2.2)); } koy.children[0].geometry.dispose(); koy.children[0].geometry = new THREE.BufferGeometry().setFromPoints(pts); koy.userData.top.copy(pts[20]); koy.userData.sn.position.copy(pts[20]); }
   const CB = { p: new THREE.Vector3(), l: new THREE.Vector3(), f: new THREE.Vector3(), t: new THREE.Vector3(), k: 0 };
-  function size() { const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; cam.fov = 32; if (NAR()) { cam.position.set(AX, 1.08, 4.1); CB.l.set(AX, .86, .1); } else { cam.position.set(AX, 1.12, 3.55); CB.l.set(AX, .86, .1); } CB.p.copy(cam.position); cam.lookAt(CB.l); cam.updateProjectionMatrix(); T.forEach((t, i) => { const o = tools[t.id]; if (o) o.home.copy(slot(i)); }); }
+  let EX = 0, VH = 1; function size() { const w = wrap.clientWidth, h = wrap.clientHeight; if (!w || !h) return; VH = cv.clientHeight; EX = (VH - h) / 2; R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(3.6e6 / (w * VH)))); R.setSize(w, VH, false); cam.aspect = w / h; cam.fov = 32; cam.setViewOffset(w, h, 0, -EX, w, VH); if (NAR()) { cam.position.set(AX, 1.08, 4.1); CB.l.set(AX, .86, .1); } else { cam.position.set(AX, 1.12, 3.55); CB.l.set(AX, .86, .1); } CB.p.copy(cam.position); cam.lookAt(CB.l); cam.updateProjectionMatrix(); T.forEach((t, i) => { const o = tools[t.id]; if (o) o.home.copy(slot(i)); }); }
   /* 道具の置き場：碧の周りに輪になって浮かぶ（胸から腰の高さ・前寄り） */
   /* 12-11 本人「道具は枠でなく空間に浮遊」：碧（x＝AX）の左右に三つずつ、奥と手前・高さをずらして漂わせる（顔の前には来ない） */
   /* 手前に咲く黄色い花：道具を選ぶ前から見えていて、選ぶと見え方が変わる（近くにあるので大きく見える。実寸） */
@@ -240,17 +248,18 @@ if (box) {
     avDone = true;
   }
   function setMode(m) { mode = m; pickT = clock ? clock.getElapsedTime() - 1.2 : 0; caption(); [...sub.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.id === m.id ? 'true' : 'false')); if (m.g === 'koyomi') koyArc(m.sk); fxStart(); }
-  function fxStart() { if (mode.g === 'hear') beep(); else clearInterval(beepTimer); if (mode.id === 'touch' && navigator.vibrate) try { navigator.vibrate([12, 40, 12]); } catch (e) { } }
+  function fxStart() { if (mode.g === 'hear' && TAP()) beep(); else clearInterval(beepTimer); if (mode.id === 'touch' && navigator.vibrate && TAP()) try { navigator.vibrate([12, 40, 12]); } catch (e) { } }
   function pick(id) {
     const t = T.find(x => x.id === id); if (!t) return; if (!started) boot();
     btns.forEach((b, i) => b.setAttribute('aria-pressed', T[i].id === id ? 'true' : 'false'));
     box.classList.add('ts-picked'); cur = t; mode = t.m[0]; AMT = 1; pickT = clock ? clock.getElapsedTime() : 0; /* 音は見え方が変わった次のこまのあとに（押してすぐ景色が変わるのを先に） */ requestAnimationFrame(() => setTimeout(() => { chime(); fxStart(); }, 0)); subRow(); caption(); if (mode.g === 'koyomi') koyArc(mode.sk);
-    const o = tools[id]; if (AV && o) { AV.lookAt(id === 'words' ? null : o.g); /* 頭の上のぼうしは追わない（のけぞって見えるため） */ /* 12-09：道具ごとに表情を少し変える（めがね＝興味、ヘッドホン＝耳をすます、ダイヤル＝驚き、スコップ＝考える、ぼうし＝やわらぐ、グローブ＝笑む） */ const E = { see: ['curious', .7], listen: ['thinking', .55], clock: ['surprise', .45], record: ['thinking', .6], words: ['curious', .7], feel: ['curious', .55] }[id] || ['smile', .6]; AV.express(E[0], E[1], 1e9); }
+    const o = tools[id]; if (AV && o) { AV.lookAt(o.g); /* ぼうしも見上げる（12-11 本人「可愛かったのでもとに戻して」） */ /* 12-09：道具ごとに表情を少し変える（めがね＝興味、ヘッドホン＝耳をすます、ダイヤル＝驚き、スコップ＝考える、ぼうし＝やわらぐ、グローブ＝笑む） */ const E = { see: ['curious', .7], listen: ['thinking', .55], clock: ['surprise', .45], record: ['thinking', .6], words: ['warm', .65], feel: ['curious', .55] }[id] || ['smile', .6]; AV.express(E[0], E[1], 1e9); }
   }
   /* 聴こえない音：アブラコウモリの FM の声（約 80→45 kHz・数 ms）を、時間 10 倍・高さ 1/10 で（約 8→4.5 kHz・約 40 ms）。押したときだけ鳴る */
   let beepTimer = 0;
   /* 12-09：身につけた瞬間に、石が触れ合う小さな音と、光が灯る澄んだ音（押したあとだけ鳴る・自作の合成）。スマホは短く振動 */
-  function chime() { try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
+  const TAP = () => !navigator.userActivation || navigator.userActivation.hasBeenActive;
+  function chime() { if (!TAP()) return; /* 森から戻って開き直したときは鳴らさない */ try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
     try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) { return; }
     const t0 = actx.currentTime, out = actx.createGain(); out.gain.value = .16; out.connect(actx.destination);
     const nb = actx.createBuffer(1, actx.sampleRate * .05, actx.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 6);
@@ -266,7 +275,7 @@ if (box) {
   const WEAR = { glasses: { b: 'head', o: [0, .065, .09], w: .17 }, phones: { b: 'head', o: [0, .085, -.005], w: .33 }, hat: { b: 'head', o: [0, .145, -.015], w: .44, r: qe(0, Math.PI, 0) }, dial: { b: 'rightHand', b2: 'rightLowerArm', t: .28, o: [0, .015, .045], w: .08, W: 1 }, glove: { b: 'rightHand', o: [0, 0, 0], w: .14, W: 1 }, scoop: { b: 'rightHand', o: [0, -.02, .03], w: .29, W: 1, r: qe(0, 0, 0) } };
   const wq = new THREE.Quaternion(), wq2 = new THREE.Quaternion();
   const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e3 = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1), sc3 = new THREE.Vector3(), pv = new THREE.Vector3();
-  const LOOK = { dog: () => flowerCs[2], pit: () => stones[1], gardener: () => tmp2.set(1.4, .6, .1).clone(), entom: () => flowerCs[10], child: () => tmp2.set(-1.6, 1.3, 0).clone(), sight: () => flowerCs[10], hear: () => bat, time: () => tmp2.set(.6, 1.6, 0).clone(), koyomi: () => koy.userData.top, oldmap: () => tmp2.set(-1, 1.2, -1.5).clone(), strata: () => tmp2.set(.95, 1.2, .25).clone(), civil: () => tmp2.set(1.2, 1.2, .3).clone(), language: () => tmp2.set(.5, 1.36, 1.6).clone(), role: () => tmp2.set(1, 1.3, 1).clone(), touch: () => tmp2.set(-.75, 1.2, 1.2).clone(), magnet: () => tmp2.set(0, 1.2, -1.3).clone() };
+  const LOOK = { dog: () => tmp2.set(1.2, .6, -.6).clone(), pit: () => stones[1], gardener: () => tmp2.set(1.4, .6, .1).clone(), entom: () => tmp2.set(1.4, 1.3, -.4).clone(), child: () => tmp2.set(-1.6, 1.3, 0).clone(), sight: () => BEE, hear: () => bat, time: () => tmp2.set(.6, 1.6, 0).clone(), koyomi: () => koy.userData.top, oldmap: () => tmp2.set(-1, 1.2, -1.5).clone(), strata: () => tmp2.set(.95, 1.2, .25).clone(), civil: () => tmp2.set(1.2, 1.2, .3).clone(), language: () => tmp2.set(.5, 1.36, 1.6).clone(), role: () => tmp2.set(1, 1.3, 1).clone(), touch: () => tmp2.set(-.75, 1.2, 1.2).clone(), magnet: () => tmp2.set(0, 1.2, -1.3).clone() };
   /* 12-10 本人「色の変化だけで表さない。生き物の 3D と、その生き物がどんな環世界にいるかをグラフィックで」：森（x/02）の生き物の 3D を、その環世界の印と一緒に出す。
      ミツバチ＝花の紫外の模様（蜜標）と空の偏光の向き／犬＝二種類の色の細胞の感度の山／マムシ＝ピットが熱を受ける向き／コウモリ＝声の反響の広がり */
   const CR = {}; let CRmod = null;
@@ -369,12 +378,13 @@ if (box) {
     /* 世界の見え方：道具ごとに画面の色と光を変える */
     { const F = { see: 'saturate(1.22) hue-rotate(-14deg) contrast(1.06)', listen: 'brightness(.82) contrast(1.1)', clock: 'contrast(1.12) saturate(.75) blur(.4px)', record: 'sepia(.35) contrast(1.18) saturate(1.15)', words: 'grayscale(.55) contrast(1.05)', feel: 'contrast(1.35) saturate(.9)' }, f = cur && since > 0 && AMT > .15 ? (F[cur.id] || 'none') + '|' + mode.g : 'none'; if (cv.dataset.f !== f) { cv.dataset.f = f; /* 12-09：碧と道具の色は変えず、背景の参道だけを変える（髪と肌の色がずれないように） */ bgF(f === 'none' ? 'none' : (BGF[mode.g] || BGF[cur.id] || f)); } }
     /* 生き物の目：蜂の三色（紫外・青・緑）を見える色へ＝紫外→青、青→緑、緑→赤 */
+    { const gm = tools.see && tools.see.g.children[0]; gm && gm.userData.lens && gm.userData.lens(cur && cur.id === 'see' ? mode.id : 'sight'); }
     const ks = fx.sight || 0, kd = fx.dog || 0, kp = fx.pit || 0; for (const m of env) { const c = m.userData.c, u = m.userData.uv; let r = c.r + (c.g * .95 - c.r) * ks, g = c.g + (c.b - c.g) * ks, b = c.b + (u - c.b) * ks; const y = (r + g) / 2; r += (y - r) * kd; g += (y - g) * kd; const d = 1 - .75 * kp; m.color.setRGB(r * d, g * d, b * d); }
     if (warm) { warm.material.opacity = kp * .8; warm.visible = kp > .01; if (AVroot) { warm.position.set(-.15, 1.05, -.3); } }
-    { const k = Math.max(.001, ez((ae - 1) / .9)); for (const [i, f] of flowerGs.entries()) { f.visible = i > 8 && ae > 1; f.scale.setScalar(k); } const kt2 = Math.max(fx.touch || 0, fx.language || 0, fx.pit || 0); for (const st of stones) st.visible = kt2 > .01; }
+    { const k = Math.max(.001, ez((ae - 1) / .9)); for (const [i, f] of flowerGs.entries()) { f.visible = false; /* 12-11 本人：足もとの花は出さない */ f.scale.setScalar(k); } const kt2 = Math.max(fx.touch || 0, fx.language || 0, fx.pit || 0); for (const st of stones) st.visible = kt2 > .01; }
     /* 草と落ち葉（時間感覚で遅くなる。手ざわりで石の肌が立つ） */
     { const P = grass.userData.p; for (let i = 0; i < P.length; i++) { const [x, y, z, s, ph] = P[i]; e3.set(RM ? 0 : Math.sin(wt * 1.3 + ph) * .08, ph, RM ? 0 : Math.cos(wt * 1.1 + ph) * .05); m4.compose(tmp.set(x, y, z), q.setFromEuler(e3), sc3.copy(one).setScalar(s)); grass.setMatrixAt(i, m4); } grass.instanceMatrix.needsUpdate = true; }
-    { const P = leaves.userData.p; for (let i = 0; i < P.length; i++) { const p = P[i]; if (!RM) { p.y -= p.v * dt; if (p.y < -.05) { p.y = 3.6 + wob(); p.x = (wob() - .5) * 6; } } const y = Math.max(p.y, -.05 * p.x + .01); e3.set(wt * 2 + p.w, p.w, Math.sin(wt * 1.7 + p.w) * .9); const ox = p.x - AX, kx = p.z > -.6 && Math.abs(ox) < .55 ? (ox < 0 ? -.55 : .55) : 0; /* 碧の顔の前は通らない */ m4.compose(tmp.set(p.x + kx + Math.sin(wt * .9 + p.w) * .18, y, p.z), q.setFromEuler(e3), sc3.copy(one).setScalar(p.s)); leaves.setMatrixAt(i, m4); } leaves.instanceMatrix.needsUpdate = true; }
+    { const P = leaves.userData.p; for (let i = 0; i < P.length; i++) { const p = P[i]; if (!RM) { p.y -= p.v * dt; if (p.y < -.05) { p.y = 3.8 + wob(); p.x = (wob() - .5) * leaves.userData.w; } } const y = Math.max(p.y, -.05 * p.x + .01); e3.set(wt * 2 + p.w, p.w, Math.sin(wt * 1.7 + p.w) * .9); const ox = p.x - AX, kx = p.z > -.6 && Math.abs(ox) < .55 ? (ox < 0 ? -.55 : .55) : 0; /* 碧の顔の前は通らない */ m4.compose(tmp.set(p.x + kx + Math.sin(wt * .9 + p.w) * .18, y, p.z), q.setFromEuler(e3), sc3.copy(one).setScalar(p.s)); leaves.setMatrixAt(i, m4); } leaves.instanceMatrix.needsUpdate = true; }
     { const kt = fx.touch || 0; for (const s of stones) s.material.roughness = 1, s.material.flatShading = kt > .5, s.material.needsUpdate = (s.material.flatShading !== s.userData.f) && (s.userData.f = s.material.flatShading, true); }
     /* 色と方位：空と草を同じ「あお」に寄せる */
     /* 聴こえない音 */
@@ -387,11 +397,11 @@ if (box) {
     strata.children.forEach(m => m.material.opacity = (fx.strata || 0) * .92); strata.visible = (fx.strata || 0) > .01;
     for (const g of ['sight', 'dog', 'pit', 'hear']) if ((fx[g] || 0) > .01 || (mode && mode.g === g)) creature(g); umFrame();
     /* HUD の札 */
-    const W = cv.clientWidth, H = cv.clientHeight, en = EN();
+    const W = wrap.clientWidth, H = wrap.clientHeight, en = EN();
     /* 押す所と名前を、漂う道具の位置に合わせる（平たい道具は名前を近くに） */
-    { const th = Math.tan(cam.fov * Math.PI / 360); T.forEach((t, i) => { const o = tools[t.id], b = btns[i]; if (!o || !o.fp) return; pv.copy(o.fp); const d = cam.position.distanceTo(pv); pv.project(cam); const r = Math.max(30, .17 / (d * th) * H * .5), w = r * 2, h = r * 2 + 14, lift = t.shape === 'glasses' || t.shape === 'hat' ? r * .55 : 0, x = Math.max(0, Math.min(W - w, (pv.x * .5 + .5) * W - r)), y = Math.max(0, Math.min(H - h, (-pv.y * .5 + .5) * H - r));
+    { const th = Math.tan(cam.fov * Math.PI / 360); T.forEach((t, i) => { const o = tools[t.id], b = btns[i]; if (!o || !o.fp) return; pv.copy(o.fp); const d = cam.position.distanceTo(pv); pv.project(cam); const r = Math.max(30, .17 / (d * th) * H * .5), w = r * 2, h = r * 2 + 14, lift = t.shape === 'glasses' || t.shape === 'hat' ? r * .55 : 0, x = Math.max(0, Math.min(W - w, (pv.x * .5 + .5) * W - r)), y = Math.max(0, Math.min(H - h, (-pv.y * .5 + .5) * VH - EX - r));
       if (o.bw !== (w | 0)) { o.bw = w | 0; b.style.width = w.toFixed(0) + 'px'; b.style.height = h.toFixed(0) + 'px'; b.firstChild.style.marginBottom = lift.toFixed(0) + 'px'; } b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; b.style.zIndex = Math.round(50 - d * 10); b.classList.toggle('on', ae > 1.3 + i * .14); }); }
-    for (const g of TAGS) { let on = (fx[g.modeId] || 0) > .5; if (on) { pv.copy(g.pos.isObject3D ? g.pos.getWorldPosition(pv) : g.pos).project(cam); on = Math.abs(pv.x) < 1 && Math.abs(pv.y) < 1; g.d.style.transform = `translate(${Math.max(8, Math.min((pv.x * .5 + .5) * W + 10, W - 44)).toFixed(1)}px,${Math.max(8, Math.min((-pv.y * .5 + .5) * H - 26, H - 26)).toFixed(1)}px)`; const tx = en ? g.en : g.ja; if (g.d.textContent !== tx) g.d.textContent = tx; } g.d.classList.toggle('on', on); }
+    for (const g of TAGS) { let on = (fx[g.modeId] || 0) > .5; if (on) { pv.copy(g.pos.isObject3D ? g.pos.getWorldPosition(pv) : g.pos).project(cam); on = Math.abs(pv.x) < 1 && Math.abs(pv.y) * VH < H; g.d.style.transform = `translate(${Math.max(8, Math.min((pv.x * .5 + .5) * W + 10, W - 44)).toFixed(1)}px,${Math.max(8, Math.min((-pv.y * .5 + .5) * VH - EX - 26, H - 26)).toFixed(1)}px)`; const tx = en ? g.en : g.ja; if (g.d.textContent !== tx) g.d.textContent = tx; } g.d.classList.toggle('on', on); }
     { const gl = tools.feel; if (gl) { const fm = gl.g.children[0] && gl.g.children[0].userData.fl; if (fm) fm.opacity = cur && cur.id === 'feel' ? .45 + .5 * AMT * (.75 + .25 * Math.sin(wt * 6)) : .5; } }
     R.render(S, cam);
   }
@@ -400,11 +410,13 @@ if (box) {
   new IntersectionObserver(x => { x.forEach(k => { if (k.isIntersecting) boot(); }); }, { rootMargin: '1600px 0px' }).observe(box); /* 近づいたら読み込むだけ */
   new IntersectionObserver(x => { x.forEach(k => { vis = k.isIntersecting; if (vis) run(); }); }, { rootMargin: '80px 0px' }).observe(box); /* 見えているあいだだけ描く */
   /* 背景の氷川参道も、道具の見え方に合わせて変える（道具の場面が画面にあるあいだだけ） */
-  const BGF = { dog: 'grayscale(.35) sepia(.5) hue-rotate(5deg) saturate(.9) blur(1.6px)', pit: 'grayscale(.85) brightness(.32) contrast(1.2)', see: 'sepia(.45) hue-rotate(205deg) saturate(2.4) brightness(1.12)', listen: 'brightness(.5) contrast(1.35) sepia(.35) hue-rotate(165deg) saturate(1.6)', clock: 'blur(2px) brightness(1.2) sepia(.35) hue-rotate(15deg)', record: 'sepia(1) saturate(1.9) brightness(1.12) contrast(1.1)', words: 'grayscale(1) contrast(1.45) brightness(1.18)', feel: 'contrast(1.9) brightness(1.15) sepia(.3) saturate(1.4)' };
+  const BGF = { dog: 'grayscale(.35) sepia(.5) hue-rotate(5deg) saturate(.9)', pit: 'grayscale(.85) brightness(.32) contrast(1.2)', see: 'sepia(.45) hue-rotate(205deg) saturate(2.4) brightness(1.12)', listen: 'brightness(.5) contrast(1.35) sepia(.35) hue-rotate(165deg) saturate(1.6)', clock: 'brightness(1.2) sepia(.35) hue-rotate(15deg)', record: 'sepia(1) saturate(1.9) brightness(1.12) contrast(1.1)', words: 'grayscale(1) contrast(1.45) brightness(1.18)', feel: 'contrast(1.9) brightness(1.15) sepia(.3) saturate(1.4)' };
   let bgLast = 'none', bgOn = false;
   function bgF(f) { if (f !== undefined) bgLast = f; const sd = document.querySelector('.sd-stick'); if (!sd) return;
-    if (sd.dataset.f0 === undefined) { sd.style.removeProperty('filter'); const b = getComputedStyle(sd).filter; sd.dataset.f0 = b === 'none' ? '' : b; sd.style.transition = 'opacity .3s linear, filter 1.2s ease'; }
+    if (sd.dataset.f0 === undefined) { sd.style.removeProperty('filter'); const b = getComputedStyle(sd).filter; sd.dataset.f0 = b === 'none' ? '' : b; }
+    sd.style.transition = 'opacity .3s linear, filter ' + (f !== undefined ? '.09s linear' : '.9s ease');
     const g = bgOn && bgLast !== 'none' ? bgLast : ''; if (g) sd.style.setProperty('filter', (sd.dataset.f0 + ' ' + g).trim(), 'important'); else sd.style.removeProperty('filter'); }
   new IntersectionObserver(x => { x.forEach(k => { bgOn = k.isIntersecting; bgF(); }); }, { threshold: .15 }).observe(box);
   document.addEventListener('visibilitychange', run);
+  backFromWood();
 }
