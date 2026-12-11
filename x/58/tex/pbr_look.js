@@ -95,7 +95,7 @@ export async function apply(Q) {
   new RGBELoader().load(base + "pbr_sky_1k.hdr", hdr => {
     hdr.mapping = THREE.EquirectangularReflectionMapping;
     const env = pm.fromEquirectangular(hdr).texture; pm.dispose();
-    S.environment = env; if ("environmentIntensity" in S) S.environmentIntensity = .55;
+    S.environment = env; requestAnimationFrame(() => { window.__skyOk = 1; dispatchEvent(new Event("yume-sky")); }); if ("environmentIntensity" in S) S.environmentIntensity = .55;
     /* 2026-11-30 r11：空を平らな色でなく HDRI のまま背景に。霞の色は地平の HDRI の色（トーンマップ後）にそろえ、両島で同じ空・同じ霞 */
     S.background = hdr; S.backgroundIntensity = BGK; if ("backgroundRotation" in S) S.backgroundRotation.set(0, 0, 0);
     try { const hz = horizon(hdr, R.toneMappingExposure * BGK); if (S.fog) S.fog.color.setRGB(hz[0], hz[1], hz[2], THREE.LinearSRGBColorSpace); Q.hazeSRGB = hz; } catch (e) {}
