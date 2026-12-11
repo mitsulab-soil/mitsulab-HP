@@ -7,7 +7,7 @@
     { ja: 'いきものメガネ', m: [['生き物の目', '/x/02/', { lens: 'sight' }]] },
     { ja: 'ききみみヘッドホン', m: [['聴こえない音', '/x/48/'], ['森の音', '/x/02/', { lens: 'hear' }]] },
     { ja: 'ときのダイヤル', m: [['時間感覚', '/x/02/', { lens: 'time' }], ['暦', '/x/63/', { t: 'koyomi' }]] },
-    { ja: 'じかんスコップ', m: [['地層', '/x/68/'], ['昔の地図', '/x/63/', { t: 'oldmap' }], ['工学の目', '/x/63/', { t: 'civil' }]] },
+    { ja: 'じかんランタン', m: [['地層', '/x/68/'], ['昔の地図', '/x/63/', { t: 'oldmap' }], ['工学の目', '/x/63/', { t: 'civil' }]] },
     { ja: 'なりきりぼうし', m: [['ことば', '/x/02/', { lens: 'language' }], ['立場の目', '/x/63/', { t: 'role' }]] },
     { ja: 'さわれるグローブ', m: [['手ざわり', '/x/10/'], ['地磁気', '/x/44/']] }
   ];
@@ -16,7 +16,7 @@
   var tool = null, mode = null;
   function find() { tool = null; mode = null; Q = new URLSearchParams(location.search);
   TOOLS.forEach(function (t) { t.m.forEach(function (m) { if (!mode && match(m)) { tool = t; mode = m; } }); });
-  /* 引数のない入口：x/63 だけのとき（ほかの道具へ配られた切りかえ）は、じかんスコップの昔の地図へ */
+  /* 引数のない入口：x/63 だけのとき（ほかの道具へ配られた切りかえ）は、じかんランタンの昔の地図へ */
   }
   find();
   if (!tool && P === '/x/63/' && !Q.get('t')) { location.replace('/x/63/?t=oldmap'); return; }

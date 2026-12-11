@@ -7,7 +7,7 @@
      なめらかな水面は声をよそへはね返す（Greif & Siemers 2010）／ハエは人の約 4 倍の細かさ・オサガメは毎秒 約 15 回（Healy ほか 2013、lens-time.js と同じ）
      地磁気＝近畿のあたりで 西へ約 8°・下へ約 48°（国土地理院 磁気図の概数）／太陽の弧＝北緯 34.4° */
 import * as THREE from "three";
-import { makeTool, toolEnv, breathe } from "/js/tool-shapes.js?v=1212c";
+import { makeTool, toolEnv, breathe } from "/js/tool-shapes.js?v=1212d";
 const Q = window.__qw, R = Q.R, S = Q.S, cam = Q.cam, SEA = Q.SEA, W = window.__walk, Z2 = window.__Z2, RM = matchMedia("(prefers-reduced-motion:reduce)").matches;
 const MOB = innerWidth < 768 || matchMedia("(pointer:coarse)").matches, NAR = () => innerWidth / innerHeight < .8;
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z), cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ss = k => k * k * (3 - 2 * k);
@@ -18,7 +18,7 @@ const T = [
   { id: "see", shape: "glasses", ja: "いきものメガネ", n: "メガネ", m: [["sight-bee", "ミツバチ"], ["sight-papilio", "アゲハ"], ["sight-dog", "犬"]] },
   { id: "listen", shape: "phones", ja: "ききみみヘッドホン", n: "ヘッドホン", m: [["hear-bat", "コウモリ"]] },
   { id: "clock", shape: "dial", ja: "ときのダイヤル", n: "ダイヤル", m: [["time-fly", "ハエ"], ["time-turtle", "オサガメ"], ["sun-arc", "太陽の道"]] },
-  { id: "record", shape: "scoop", ja: "じかんスコップ", n: "スコップ", m: [["dig-strata", "地層"], ["dig-water", "水の道"]] },
+  { id: "record", shape: "lantern", ja: "じかんランタン", n: "ランタン", m: [["dig-strata", "地層"], ["dig-water", "水の道"]] },
   { id: "words", shape: "hat", ja: "なりきりぼうし", n: "ぼうし", m: [["role-child", "子ども"], ["role-painter", "絵師"], ["m-frame", "ことば"]] },
   { id: "feel", shape: "glove", ja: "さわれるグローブ", n: "グローブ", m: [["touch-ground", "手ざわり"], ["magnet-field", "地磁気"]] }];
 const OF = {}; T.forEach(t => t.m.forEach(m => OF[m[0]] = t));
@@ -151,13 +151,14 @@ const LENS = { m: null, set(id) { this.m = MAT[id] || null; },
 
 /* ---- 道具の 3D：下の帯に浮かべ、選ぶと碧のところへ飛ぶ */
 const DS = new THREE.Scene(), DC = new THREE.OrthographicCamera(0, 1, 1, 0, -400, 400); { const d = new THREE.DirectionalLight(0xfff4e2, 3.4); d.position.set(-.6, 1, .8); DS.add(d, new THREE.HemisphereLight(0xdff2ff, 0x8a8274, 2)); }
-const WEAR = { glasses: { w: .17 }, phones: { b: "head", o: [0, .085, -.005], w: .33 }, hat: { b: "head", o: [0, .15, -.02], w: .46, r: new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI, 0)) }, dial: { w: .11 }, glove: { w: .2 }, scoop: { b: "rightHand", o: [0, -.02, .03], w: .29, W: 1 } };
-const FACE = { glasses: .35, phones: .5, dial: .3, scoop: .35, hat: .3, glove: .25 };
+const WEAR = { glasses: { w: .17 }, phones: { b: "head", o: [0, .085, -.005], w: .33 }, hat: { b: "head", o: [0, .15, -.02], w: .46, r: new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI, 0)) }, dial: { w: .11 }, glove: { w: .2 }, lantern: { b: "rightHand", o: [0, -.148, .06], w: .28, W: 1 } };
+const FACE = { glasses: .35, phones: .5, dial: .3, lantern: .35, hat: .3, glove: .25 };
 /* 島の切り口（x=27 の面）で道具が欠けないように、道具の材は切らない */
 const whole = o => o && o.traverse(q => q.material && [].concat(q.material).forEach(m => { m.clippingPlanes = []; }));
 function mkTool(t) {
   const m = makeTool(t.shape), ev = toolEnv(R); m.traverse(o => { if (!o.isMesh) return; o.frustumCulled = false; if (o.material && !o.material.emissiveIntensity && !o.material.userData.fl) { o.material.envMap = ev; o.material.envMapIntensity = 1.7; } });
   const b = new THREE.Box3().setFromObject(m), s = b.getSize(V3(0, 0, 0)), k = 1 / Math.max(s.x, s.y, s.z); m.scale.setScalar(k); m.position.sub(b.getCenter(V3(0, 0, 0)).multiplyScalar(k));
+  { const U = m.userData.lan || (m.children[0] && m.children[0].userData.lan); if (U) { U.flame.emissiveIntensity = 2.4; U.gl.emissive.set(0xffc27a); U.gl.emissiveIntensity = .4; } }
   whole(m); const g = new THREE.Group(); g.add(m); t.g = g; t.k = 0; t.hv = 0; t.ph = T.indexOf(t) * 1.3; t.pop = 0; DS.add(g); g.visible = false;
 }
 let dockR = null; const measure = () => { dockR = T.map(t => { const r = t.b.getBoundingClientRect(); return [r.left + r.width / 2, innerHeight - (r.top + (r.height - 22) / 2), Math.min(r.width * .84, r.height - 30)]; }); DC.right = innerWidth; DC.top = innerHeight; DC.updateProjectionMatrix(); };
@@ -182,9 +183,10 @@ function gloveBuild() {
   { const bs = tb.map(B); if (bs.every(Boolean)) { const ps = bs.map(Wp); ps.push(ps[2].clone().add(ps[2].clone().sub(ps[1]).multiplyScalar(.8))); for (let i = 0; i < 3; i++) seg(bs[i], ps[i], ps[i + 1], gap * (i ? .76 : .95), i > 0); } }
   { const p0 = Wp(hb), dir = Wp(mp).sub(p0), L = dir.length(); dir.normalize(); const back = V3(0, 0, 0).crossVectors(dir, side).normalize(), s = hb.getWorldScale(V3(0, 0, 0)).x, palm = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), mt); put(hb, palm, p0.clone().addScaledVector(dir, L * .52), dir, back); palm.scale.set(gap * 2.7 / s, L * .7 / s, gap * 1.45 / s); const cuff = new THREE.Mesh(new THREE.CylinderGeometry(gap * 1.75, gap * 1.6, L * .45, 24, 1, true), mt); put(hb, cuff, p0.clone().addScaledVector(dir, -L * .05), dir, back); cuff.scale.z *= .62; }
 }
-/* 手の形：ダイヤル・グローブ・スコップは右手を胸の前へ（HP と同じ姿勢） */
+/* 手の形：ダイヤル・グローブ・ランタンは右手を胸の前へ（HP と同じ姿勢） */
 const qU = new THREE.Quaternion().setFromUnitVectors(V3(-1, 0, 0), V3(-.18, -.9, .32).normalize()), qL = new THREE.Quaternion().setFromUnitVectors(V3(-1, 0, 0), V3(-.16, -.62, .78).normalize().applyQuaternion(qU.clone().invert())), qH = new THREE.Quaternion().setFromEuler(new THREE.Euler(-1.15, 0, -.18)); let holdW = 0;
-function pose(A, dt) { const w0 = cur && /dial|glove|scoop/.test(cur.shape) ? 1 : 0; holdW += (w0 - holdW) * Math.min(1, dt * 5); if (holdW < .002) return; const H = A.vrm.humanoid, w = ss(cl(holdW)); [["rightUpperArm", qU], ["rightLowerArm", qL], ["rightHand", qH]].forEach(([n, q]) => { const b = H.getNormalizedBoneNode(n); b && b.quaternion.slerp(q, cur && cur.shape === "scoop" && n === "rightHand" ? w * .3 : w); }); }
+function pose(A, dt) { const w0 = cur && /dial|glove|lantern/.test(cur.shape) ? 1 : 0; holdW += (w0 - holdW) * Math.min(1, dt * 5); if (holdW < .002) return; const H = A.vrm.humanoid, w = ss(cl(holdW)); [["rightUpperArm", qU], ["rightLowerArm", qL], ["rightHand", qH]].forEach(([n, q]) => { const b = H.getNormalizedBoneNode(n); b && b.quaternion.slerp(q, cur && cur.shape === "lantern" && n === "rightHand" ? w * .3 : w); });
+  if (cur && cur.shape === "lantern") for (const f of ["Index", "Middle", "Ring", "Little"]) for (const [j, a] of [["Proximal", 1.15], ["Intermediate", 1.35], ["Distal", .7]]) { const b = H.getNormalizedBoneNode("right" + f + j); b && b.quaternion.slerp(new THREE.Quaternion().setFromAxisAngle(V3(0, 0, 1), a), w); } /* 持ち手を、指で包んで提げる */ }
 
 function stepTools(dt, now) {
   if (!dockR) measure(); const A = W.av3 && W.av3(), avv = !!(A && W._avr && W._avr.visible);
@@ -259,7 +261,7 @@ const LAYERS = {   /* 上から五つ：厚さ m・色・石の多さ。島の�
 const lay = p => LAYERS[{ lh: "rock", iwaya: "rock", hill: "rock", field: "forest", room: "town" }[p] || p] || LAYERS.forest;
 function seat(snap) { const n = NAR(), fx = -Math.sin(W.yaw), fz = -Math.cos(W.yaw), w = n ? 1.75 : 1.8, f = (n ? 3.75 : 3.05) + w; if (snap && Math.hypot(W.x - HMJ.cx, W.z - HMJ.cz) > 12) { HMJ.row = -1; heights(1); }
   const k = snap ? 1 : .2; let f2 = f; while (f2 > 1.9 && (dh => dh > 1 || dh < -1.9)(gT(W.x + fx * f2, W.z + fz * f2) - W.y)) f2 -= .3; seatT.set(W.x + fx * f2, 0, W.z + fz * f2); seatP.lerp(seatT, k); const A = U.uPA.value; A.set(A.x + (-fz - A.x) * k, A.y + (fx - A.y) * k).normalize(); seatP.y = gy(seatP.x, seatP.z); U.uPit.value.copy(seatP); U.uPR.value.set(0, w, 1.9);
-  const p = place(); if (p !== seat.p) { seat.p = p; lay(p).forEach(([h, c, g], i) => { U.uLy.value[i].set((c >> 16) / 255, (c >> 8 & 255) / 255, (c & 255) / 255, h); U.uLg.value[i] = g; }); } const wt = W.onPier && W.onPier(seatP.x, seatP.z) || Z2.H(seatP.x, seatP.z) < SEA || inLake(seatP.x, seatP.z) ? cl(gT(seatP.x, seatP.z) - Z2.H(seatP.x, seatP.z), .25, 1.25) : 0; U.uWet.value = wt;
+  const p = place(); if (p !== seat.p) { seat.p = p; lay(p).forEach(([h, c, g], i) => { U.uLy.value[i].set((c >> 16) / 255, (c >> 8 & 255) / 255, (c & 255) / 255, h); U.uLg.value[i] = g; }); } const wt = W.onPier && W.onPier(seatP.x, seatP.z) || (Z2 ? Z2.H(seatP.x, seatP.z) : gy(seatP.x, seatP.z)) < SEA || inLake(seatP.x, seatP.z) ? cl(gT(seatP.x, seatP.z) - (Z2 ? Z2.H(seatP.x, seatP.z) : gy(seatP.x, seatP.z)), .25, 1.25) : 0; U.uWet.value = wt;
 }
 
 /* ---- 音：選んだ道具のときだけ、小さく（その場で合成・外の音は使わない） */
