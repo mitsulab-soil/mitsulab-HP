@@ -18,7 +18,7 @@
       { id: 'time', lens: 'time-forest', ja: '時間感覚', d: '生き物ごとの 1 秒の刻み方で森を見る。ハエの目では葉や虫の動きがゆっくりに、オサガメの目では速く流れる。根拠：ちらつきが一続きに見えはじめる速さ（CFF）の論文（模式）。' },
       { id: 'koyomi', c: '歴史', lens: 'm-frame', sub: 'koyomi', ja: '暦', a: '同じ森なのに、なぜ今日は、この候なのでしょう。', d: '太陽の位置から、いまの二十四節気・七十二候と太陽の高さを景色に重ねる。根拠：国立天文台の暦。' }
     ] },
-    { title: 'じかんスコップ', items: [
+    { title: 'じかんランタン', items: [
       { id: 'oldmap', c: '歴史', lens: 'm-frame', sub: 'oldmap', ja: '昔の地図', a: 'この道は、なぜここを通っているのでしょう（森では模式の地図）。', d: '景色を上から見た地図で読みなおす。森では模式の地図。実際の町の道具では、昔の空中写真と土地の高さに切りかえる（国土地理院）。' },
       { id: 'civil', c: 'エンジニアリング', lens: 'm-frame', sub: 'civil', ja: '工学の目', a: '雨の水は、なぜそちらへ流れるのでしょう。', d: '道や庭をつくる人の目に切りかえる。線・傾き・水の流れる向きが浮かび、景色が「つくられたもの」として読める。根拠：道路構造令ほか。' }
     ] },
@@ -41,7 +41,7 @@
     language: ['language', 'ことば', 'words', 'Things with the same name share one outline.'], gardener: ['role', '植木職人の目', 'a gardener’s eye', 'Your eye goes to where the branches part.', '庭師に近い「植木職人」の目から。枝の分かれ目に、目が向くかもしれません。'], entom: ['role', '鳥を調べる人の目', 'a bird researcher’s eye', 'No entomologist here, so we start from a bird researcher.', '虫の研究者は、森にはいません。近い「鳥を調べる人」の目から始めます。'], child: ['role', '子どもの目', 'a child’s eye', 'Your eyes drop closer to the ground.', '目の高さが下がると、地面の近くのものが大きくなります。'],
     touch: ['touch', '手ざわり', 'touch', 'Press a ring to come close and feel.'], bark: ['touch', '樹皮の手ざわり', 'bark', 'Press the ring on a trunk to feel the bark.'], moss: ['touch', '苔の手ざわり', 'moss', 'Press the ring at your feet to feel moss and soil.'], magnet: ['magnet', '地磁気', 'magnetic field', 'The Earth’s magnetic field, as lines (a model).']
   };
-  var GE = { 'いきものメガネ': 'Creature Glasses', 'ききみみヘッドホン': 'Keen-Ear Headphones', 'ときのダイヤル': 'Time Dial', 'じかんスコップ': 'Time Scoop', 'なりきりぼうし': 'Be-Someone Hat', 'さわれるグローブ': 'Touch Glove' };
+  var GE = { 'いきものメガネ': 'Creature Glasses', 'ききみみヘッドホン': 'Keen-Ear Headphones', 'ときのダイヤル': 'Time Dial', 'じかんランタン': 'Time Lantern', 'なりきりぼうし': 'Be-Someone Hat', 'さわれるグローブ': 'Touch Glove' };
   var asKey = null, asEN = false;
   var ALL = []; GROUPS.forEach(function (G) { G.items.forEach(function (it) { ALL.push(it); }); });
   var O, cur = null, box, badge, THREE = null, loader = null, models = {}, rr = null, live = null;
@@ -110,11 +110,11 @@
     return w;
   }
   function fit(o) { var b = new THREE.Box3().setFromObject(o), s = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3()), k = 1.32 / Math.max(s.x, s.y, s.z, 1e-3); o.position.sub(c.multiplyScalar(k)); o.scale.multiplyScalar(k); var w = new THREE.Group(); w.add(o); return w; }
-  var SHAPE = { sight: 'glasses', hear: 'phones', time: 'dial', koyomi: 'dial', oldmap: 'scoop', civil: 'scoop', language: 'hat', role: 'hat', touch: 'glove', magnet: 'glove' }, envT = null;
+  var SHAPE = { sight: 'glasses', hear: 'phones', time: 'dial', koyomi: 'dial', oldmap: 'lantern', civil: 'lantern', language: 'hat', role: 'hat', touch: 'glove', magnet: 'glove' }, envT = null;
   function model(id) {
     if (models[id]) return models[id];
     var sk = SHAPE[id];   /* 2026-12-09 本人「道具のビジュアルの質」：HP と同じ石と光の線の意匠（tool-shapes.js）で組む */
-    if (sk) return models[id] = three().then(function () { return import(new URL((O.base || 'qlens/') + 'tool-shapes.js?v=1209', location.href).href); }).then(function (m) { if (!envT) { envT = m.toolEnv(stage().r); stage().sc.environment = envT; } var o = m.makeTool(sk); o.rotation.x = sk === 'dial' ? 0 : .18; return fit(o); });
+    if (sk) return models[id] = three().then(function () { return import(new URL((O.base || 'qlens/') + (sk === 'lantern' ? 'tool-lantern.js?v=1212' : 'tool-shapes.js?v=1209'), location.href).href); }).then(function (m) { if (!envT) { envT = m.toolEnv(stage().r); stage().sc.environment = envT; } var o = m.makeTool(sk), ln = o.userData.lan || (o.children[0] && o.children[0].userData.lan); if (ln) { ln.flame.emissiveIntensity = 2.6; ln.gl.emissive.set(0xffc27a); ln.gl.emissiveIntensity = .4; } o.rotation.x = sk === 'dial' ? 0 : .18; return fit(o); });
     return models[id] = three().then(function () {
       var u = (O.models || {})[id];   // 置き場は呼ぶ側の表で決める（本番の 3D が届いたら、表の道のりを差し替えるだけ）
       if (!u) return fit(fallback(id));
