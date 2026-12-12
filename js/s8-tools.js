@@ -3,7 +3,7 @@
    画面に入る手前で読みはじめ、画面の外では描かない。背景は透過（氷川の 3D の上）。 */
 import * as THREE from 'three';
 import { makeTool, toolEnv, breathe } from './tool-shapes.js?v=1212b';
-import { makeLight } from './tool-light.js?v=1212b';
+import { makeLight } from './tool-light.js?v=1213a';
 import { AoiReact } from './aoi-react.js?v=1211m';
 const box = document.getElementById('s8Stage');
 if (box) {
