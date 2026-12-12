@@ -337,7 +337,7 @@ stops.forEach((it, k) => {
 let lastUser = performance.now(), hintT = 0, stopK = -1;
 function showHint(txt) { const h = $('hint'); if (txt) h.innerHTML = txt; h.classList.remove('off'); clearTimeout(hintT); hintT = setTimeout(() => h.classList.add('off'), 7000); }
 function paintHall() {
-  $('capNo').textContent = '上原光瑛の書と言葉 ── Qualia/oto';
+  $('capNo').textContent = '上原光瑛の書と言葉 ── 音の間';
   $('capTi').textContent = '書と音の広間'; $('capTi').classList.remove('long');
   $('capRd').textContent = '光の一つひとつが、音の言葉。音は、その言葉から組み立てた音（合成）。';
   $('count').textContent = ''; $('count').style.visibility = 'hidden'; $('allBtn').style.visibility = 'hidden';   /* 第5周：番号のないあいだは空の枠も出さない */   // oto：書の前に立つまで番号は出さない
