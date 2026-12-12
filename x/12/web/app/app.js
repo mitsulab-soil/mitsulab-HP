@@ -1783,7 +1783,7 @@ $("#sBack").addEventListener("click", () => exitSight());
 let BELL = null;
 function bell() { if (!BELL) BELL = new BellSynth(); BELL.resume(); return BELL; }
 function openSound(L, no) {
-  const it = L.o, g = GL.sound;
+  const it = L.o, g = GL.sound; setTimeout(wvPatch, 30);
   if (it.kind === "far") {   // 遠くの音の道しるべ
     const c = it.cl; openPanel({ color: g.color, layer: no, title: it.title, lines: [{ t: `${c.nm}の音は、ここから${it.dir}へ約 ${it.m} m。歩く道からは遠くて届かないので、空から近づくと聞こえます。` }], more: ["その場所の音：" + c.list.map(s => s.title).join("・")], how: "", buttons: [{ label: "空から近づく", primary: true, run: () => flyOver(c) }] });
     return;
@@ -1861,14 +1861,25 @@ function stepSoundWalk(dt) {
 const WALDT = { t: 0 };
 function showTag(t, sec, sub) { const e = $("#sndTag"), k = sub || t; e.textContent = String(t).replace(/^[①-④]\s*/, "");   /* 11-05 番号の札をやめ、ふつうの一行に */ if (sub) { const s = document.createElement("small"); s.textContent = String(sub).replace(/^[①-④]\s*/, ""); e.appendChild(s); }
   e.dataset.k = k.startsWith("④") ? "poem" : k.startsWith("③") ? "re" : k.startsWith("②") ? "else" : "rec"; e.hidden = false; clearTimeout(e._t); const capOn = () => { const c = document.getElementById("caption"); return c && !c.hidden; }; let late = false; const end = () => { if (capOn()) { late = true; e._t = setTimeout(end, 400); return; } if (late) { late = false; e._t = setTimeout(end, 4000); return; } e.hidden = true; }; e._t = setTimeout(end, sec * 1000); }   /* 11-05 採点：字幕が出ているあいだ札は隠れる→字幕が消えたあと 4 秒出し直す */
+/* 12-12 ききみみヘッドホン：鐘が鳴ると町の色が沈み、音の届いた所から蔵の壁と道が色をとりもどして立ちあがる（音の広がりの模式・遅く見せている）。
+   町の材質に、鐘からの距離で色を沈める数行を足す（鐘の札をひらいたときに一度だけ。押してからの遅れを作らない）。 */
+const WV = { c: { value: new THREE.Vector3() }, r: { value: -1 }, on: { value: 0 }, done: false };
+function wvPatch() { if (WV.done) return; WV.done = true; const seen = new Set();
+  world.traverse(o => { if (!o.isMesh || o.isSkinnedMesh) return; for (const m of [].concat(o.material)) { if (!m || seen.has(m) || m.isShaderMaterial || !(m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshBasicMaterial || m.isMeshPhongMaterial)) continue; seen.add(m);
+    const ob = m.onBeforeCompile, ok = m.customProgramCacheKey;
+    m.onBeforeCompile = function (sh, r) { ob && ob.call(this, sh, r); sh.uniforms.wvC = WV.c; sh.uniforms.wvR = WV.r; sh.uniforms.wvOn = WV.on;
+      sh.vertexShader = "varying vec3 vWv;\n" + sh.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\n{ vec4 q = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nq = instanceMatrix * q;\n#endif\nvWv = (modelMatrix * q).xyz; }");
+      sh.fragmentShader = "uniform vec3 wvC; uniform float wvR, wvOn; varying vec3 vWv;\n" + sh.fragmentShader.replace("#include <dithering_fragment>", "if (wvOn > .001) { float dd = distance(vWv.xz, wvC.xz), lum = dot(gl_FragColor.rgb, vec3(.299, .587, .114)), ins = 1. - smoothstep(wvR - 3., wvR + .5, dd); vec3 sunk = vec3(lum) * vec3(.56, .6, .68); vec3 c = mix(sunk, gl_FragColor.rgb * 1.12 + vec3(.02, .015, .0), ins); float bd = (exp(-pow((dd - wvR) / 1.3, 2.)) + .4 * exp(-pow((dd - wvR + 7.) / 1.1, 2.)) + .18 * exp(-pow((dd - wvR + 14.) / 1., 2.))) * (1. - smoothstep(4., 22., vWv.y - wvC.y + 10.)); c += vec3(1., .86, .6) * bd * .85; gl_FragColor.rgb = mix(gl_FragColor.rgb, c, wvOn); }\n#include <dithering_fragment>"); };
+    m.customProgramCacheKey = function () { return (ok ? ok.call(this) : "") + "|wv"; }; m.needsUpdate = true; } }); }
 const WAVE = { rings: [], on: false, t0: 0,
-  start() { this.stop(); this.on = true; this.t0 = performance.now() / 1000; },
-  stop() { this.on = false; for (const r of this.rings) world.remove(r); this.rings.length = 0; },
+  start() { this.stop(); wvPatch(); this.on = true; this.t0 = performance.now() / 1000; },
+  stop() { this.on = false; WV.on.value = 0; for (const r of this.rings) world.remove(r); this.rings.length = 0; },
   step() { if (!this.on || !KURA.tower) return; const t = performance.now() / 1000 - this.t0;
     for (const k of [0, 7, 14]) { const age = t - k; let r = this.rings[k / 7]; if (age < 0) continue;
       if (!r) { r = new THREE.Mesh(new THREE.RingGeometry(.96, 1, 128), new THREE.MeshBasicMaterial({ color: "#8fb6dc", transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false })); r.rotation.x = -Math.PI / 2; r.position.set(KURA.tower.position.x, KURA.bellY - 2, KURA.tower.position.z); world.add(r); this.rings[k / 7] = r; }
-      const R = age * 340 * .25 + 1; r.scale.setScalar(R); r.material.opacity = Math.max(0, .7 * (1 - age / 8)); }
-    if (t > 24) this.stop(); } };
+      const R = age * 340 * .25 + 1; r.scale.setScalar(R); r.material.opacity = Math.max(0, .7 * (1 - age / 8)); WV.r.value = R; }
+    WV.c.value.set(KURA.tower.position.x, KURA.bellY ?? KURA.tower.position.y, KURA.tower.position.z); WV.on.value = Math.min(1, t / .25) * (1 - Math.min(1, Math.max(0, (t - 21) / 3)));
+    if (t > 24) this.stop(); } }; QW.WAVE = WAVE;
 
 /* ---------- Qualia/touch：触れると、振動と音で手ざわり（iPhone は震えないので、光の輪と音） ---------- */
 const TOUCH = { stop: null };
