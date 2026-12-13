@@ -45,7 +45,6 @@ export function mountZentai(root) {
 .zt{position:relative;height:100svh!important;min-height:560px;max-height:none;padding:0!important;margin:0!important;box-sizing:border-box;width:100%;overflow:hidden;color:#f4efe4;font-family:var(--mincho,"Shippori Mincho","Hiragino Mincho ProN",serif)}
 .zt canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .zt .zf{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(20px,3.2vw,38px);letter-spacing:.06em;text-shadow:0 0 12px rgba(150,200,255,.55),0 1px 3px #000;transition:opacity .4s;pointer-events:none}
-.zt .zf sub{font-size:.55em;vertical-align:-.25em;line-height:0;font-style:italic}
 .zt .zf.q{top:calc(7% + 40px)}.zt .zf.a{top:auto;bottom:26%;left:auto;right:7%;transform:none;font-size:clamp(18px,2.4vw,28px);opacity:0;text-shadow:0 0 12px rgba(255,210,150,.6),0 1px 3px #000}
 .zt .zh{position:absolute;left:50%;transform:translateX(-50%);top:calc(7% + 40px + clamp(34px,4.6vw,60px));font-size:clamp(13px,3.6vw,15px);letter-spacing:.08em;white-space:nowrap;text-shadow:0 0 8px #000,0 1px 2px #000;pointer-events:none}
 @keyframes ztp{0%,100%{text-shadow:0 0 8px #000}50%{text-shadow:0 0 14px #bfe3ff,0 0 4px #000}}.zt .zl.hint b{animation:ztp 2.4s ease-in-out infinite}
@@ -60,7 +59,7 @@ export function mountZentai(root) {
 .zt .zrb button.on{color:#fff;border-bottom-color:rgba(255,255,255,.75)}
 .zt .zrc p{text-wrap:pretty;margin:.15em 0;font-size:15px;line-height:1.6;text-shadow:0 0 8px #000,0 1px 2px #000}
 .zt .zrc p.o{color:#e6d4ff}.zt .zrc p.q{font-size:16px;color:#ffe2b0;margin-top:.4em}
-@media (max-aspect-ratio:9/10){.zt .zr{bottom:1.5%}.zt .zrc p{font-size:14px}.zt .zf.a{bottom:auto;top:calc(7% + 96px);bottom:auto;left:50%;right:auto;transform:translateX(-50%);font-size:18px}}
+@media (max-aspect-ratio:9/10){.zt .zr{bottom:1.5%}.zt .zrc p{font-size:14px}.zt .zf.a{bottom:auto;top:calc(7% + 106px);bottom:auto;left:50%;right:auto;transform:translateX(-50%);font-size:18px}}
 .zt .zs{position:absolute;transform:translate(-50%,-50%);font-size:15px;color:#d8e6ee;white-space:nowrap;opacity:0;pointer-events:none;text-shadow:0 0 6px #000,0 1px 2px #000;transition:opacity .4s}
 .zt .za{position:absolute;transform:translate(-50%,-50%);font-size:15px;pointer-events:none;text-shadow:0 0 8px #000;letter-spacing:.2em}`;
   document.head.appendChild(css);
@@ -126,8 +125,8 @@ export function mountZentai(root) {
   let backCurve = null, fwd = [];
 
   // 文字
-  const fq = Object.assign(document.createElement('div'), { className: 'zf q', innerHTML: 'Q<sub>i</sub> = f( p<sub>i</sub>, m<sub>i</sub>, e<sub>i</sub> )' });
-  const fa = Object.assign(document.createElement('div'), { className: 'zf a', innerHTML: 'e<sub>i</sub>′ = a( e<sub>i</sub>, Q<sub>i</sub> )' });
+  const fq = Object.assign(document.createElement('div'), { className: 'zf q', textContent: 'Qᵢ = f( pᵢ, mᵢ, eᵢ )' });
+  const fa = Object.assign(document.createElement('div'), { className: 'zf a', textContent: 'eᵢ′ = a( eᵢ, Qᵢ )' });
   let cur = 0;
   const zr = document.createElement('div'); zr.className = 'zr';
   const zb = document.createElement('div'); zb.className = 'zrb';
@@ -158,7 +157,7 @@ export function mountZentai(root) {
     const w = W(), h = H(), port = w / h < 0.9;
     renderer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix();
     if (port) { // スマホ：縦に p（上）・碧（中）・m と e（下の左右）
-      cam.position.set(0, 0.3, 11.5); pos.p.set(0, 1.62, 0); pos.m.set(-0.95, -1.25, 0.2); pos.e.set(0.95, -1.25, 0.2);
+      cam.position.set(0, 0.3, 11.5); pos.p.set(0, 1.9, 0); pos.m.set(-0.95, -1.25, 0.2); pos.e.set(0.95, -1.25, 0.2);
     } else { // PC：横に p（左）・碧・e（右）、m は上
       cam.position.set(0, 0.9, 7.6); pos.p.set(-2.7, 0.1, 0); pos.m.set(0, 1.35, -0.3); pos.e.set(2.7, 0.1, 0);
     }
