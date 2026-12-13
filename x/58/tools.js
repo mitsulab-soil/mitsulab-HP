@@ -8,6 +8,7 @@
      地磁気＝近畿のあたりで 西へ約 8°・下へ約 48°（国土地理院 磁気図の概数）／太陽の弧＝北緯 34.4° */
 import * as THREE from "three";
 import { makeTool, toolEnv, breathe } from "/js/tool-shapes.js?v=1212d";
+import { makeLight } from "/js/tool-light.js?v=1213a";
 const Q = window.__qw, R = Q.R, S = Q.S, cam = Q.cam, SEA = Q.SEA, W = window.__walk, Z2 = window.__Z2, RM = matchMedia("(prefers-reduced-motion:reduce)").matches;
 const MOB = innerWidth < 768 || matchMedia("(pointer:coarse)").matches, NAR = () => innerWidth / innerHeight < .8;
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z), cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ss = k => k * k * (3 - 2 * k);
@@ -185,12 +186,15 @@ function gloveBuild() {
 }
 /* 手の形：ダイヤル・グローブ・ランタンは右手を胸の前へ（HP と同じ姿勢） */
 const qU = new THREE.Quaternion().setFromUnitVectors(V3(-1, 0, 0), V3(-.18, -.9, .32).normalize()), qL = new THREE.Quaternion().setFromUnitVectors(V3(-1, 0, 0), V3(-.16, -.62, .78).normalize().applyQuaternion(qU.clone().invert())), qH = new THREE.Quaternion().setFromEuler(new THREE.Euler(-1.15, 0, -.18)); let holdW = 0;
-function pose(A, dt) { const w0 = cur && /dial|glove|lantern/.test(cur.shape) ? 1 : 0; holdW += (w0 - holdW) * Math.min(1, dt * 5); if (holdW < .002) return; const H = A.vrm.humanoid, w = ss(cl(holdW)); [["rightUpperArm", qU], ["rightLowerArm", qL], ["rightHand", qH]].forEach(([n, q]) => { const b = H.getNormalizedBoneNode(n); b && b.quaternion.slerp(q, cur && cur.shape === "lantern" && n === "rightHand" ? w * .3 : w); });
+/* 身につける動き：メガネ・ヘッドホン・ぼうしは、飛んでくる道具を右手で迎えて顔・耳・頭へ添え、下ろす（12-13 本人） */
+const qU2 = new THREE.Quaternion().setFromUnitVectors(V3(-1, 0, 0), V3(-.32, -.42, .85).normalize()), qL2 = new THREE.Quaternion().setFromUnitVectors(V3(-1, 0, 0), V3(.42, .86, .1).normalize().applyQuaternion(qU2.clone().invert())), qH2 = new THREE.Quaternion().setFromEuler(new THREE.Euler(.2, 0, .5)); let putW = 0;
+function putOn(A, dt) { const t = cur && /glasses|phones|hat/.test(cur.shape) ? cur : null, k = t ? cl(t.k) : 0, w0 = t && k < .995 ? Math.sin(Math.PI * Math.min(1, k * 1.15)) : 0; putW += (w0 - putW) * Math.min(1, dt * 9); if (putW < .002 || RM) return; const H = A.vrm.humanoid, w = ss(cl(putW)); [["rightUpperArm", qU2], ["rightLowerArm", qL2], ["rightHand", qH2]].forEach(([n, q]) => { const b = H.getNormalizedBoneNode(n); b && b.quaternion.slerp(q, w); }); }
+function pose(A, dt) { putOn(A, dt); const w0 = cur && /dial|glove|lantern/.test(cur.shape) ? 1 : 0; holdW += (w0 - holdW) * Math.min(1, dt * 5); if (holdW < .002) return; const H = A.vrm.humanoid, w = ss(cl(holdW)); [["rightUpperArm", qU], ["rightLowerArm", qL], ["rightHand", qH]].forEach(([n, q]) => { const b = H.getNormalizedBoneNode(n); b && b.quaternion.slerp(q, cur && cur.shape === "lantern" && n === "rightHand" ? w * .3 : w); });
   if (cur && cur.shape === "lantern") for (const f of ["Index", "Middle", "Ring", "Little"]) for (const [j, a] of [["Proximal", 1.15], ["Intermediate", 1.35], ["Distal", .7]]) { const b = H.getNormalizedBoneNode("right" + f + j); b && b.quaternion.slerp(new THREE.Quaternion().setFromAxisAngle(V3(0, 0, 1), a), w); } /* 持ち手を、指で包んで提げる */ }
 
 function stepTools(dt, now) {
   if (!dockR) measure(); const A = W.av3 && W.av3(), avv = !!(A && W._avr && W._avr.visible);
-  T.forEach((t, i) => { const g = t.g; if (!g) return; t.pop = Math.min(1, t.pop + dt * 2.2); const sel = cur === t; t.k += ((sel ? 1 : 0) - t.k) * Math.min(1, dt * (sel ? 6.5 : 7)); if (sel && t.k > .985) t.k = 1; if (!sel && t.k < .01) t.k = 0;
+  T.forEach((t, i) => { const g = t.g; if (!g) return; t.pop = Math.min(1, t.pop + dt * 2.2); const sel = cur === t; t.k += ((sel ? 1 : 0) - t.k) * Math.min(1, dt * (sel ? (/glasses|phones|hat/.test(t.shape) ? 3.2 : 6.5) : 7)); if (sel && t.k > .985) t.k = 1; if (!sel && t.k < .01) t.k = 0;
     const [x, y, s0] = dockR[i], s = t.shape === "glasses" && innerWidth < 768 ? s0 * .8 : s0, dr = RM ? 0 : 1, ph = t.ph; eu.set(dr * Math.sin(now * .5 + ph) * .14, FACE[t.shape] + (RM ? 0 : Math.sin(now * .45 + ph) * .5), dr * Math.sin(now * .33 + ph * 2) * .08); qB.setFromEuler(eu);
     const px = x + dr * Math.sin(now * .37 + ph * 2) * 2, py = y + dr * Math.sin(now * .9 + ph) * 3, pop = ss(t.pop), hs = 1 + .1 * (t.h1 = (t.h1 || 0) + ((t.hv || 0) - (t.h1 || 0)) * Math.min(1, dt * 12));
     if (t.k === 0) { if (g.parent !== DS) DS.add(g); g.visible = true; g.position.set(px, py, 0); g.quaternion.copy(qB); g.scale.setScalar(Math.max(.001, s * pop * hs)); return; }
@@ -199,7 +203,42 @@ function stepTools(dt, now) {
     const D = 1.1, f = 2 * D * Math.tan(cam.fov * Math.PI / 360) / innerHeight; tB.set((px / innerWidth) * 2 - 1, (py / innerHeight) * 2 - 1, .5).unproject(cam).sub(cam.position); tC2.set(0, 0, -1).applyQuaternion(cam.quaternion); tB.multiplyScalar(D / tB.dot(tC2)).add(cam.position);
     const k = ss(cl(t.k)); g.visible = !(t.shape === "glove" && k > .8); g.position.lerpVectors(tB, tA, k); g.position.y += Math.sin(Math.PI * k) * .18; g.quaternion.copy(cam.quaternion).multiply(qB).slerp(qA, k); g.scale.setScalar(s * f + (ws - s * f) * k); });
   const gw = !!(cur && cur.shape === "glove" && T[5].k > .8 && avv); if (GLV && GLV.on !== gw) { GLV.on = gw; GLV.parts.forEach(p => p.visible = gw); }
-  breathe(now);
+  stepMe(dt, now); breathe(now);
+}
+
+/* ---- 自分も同じ道具を使う（12-13 本人「碧と自分の視点で２人とも同じ道具を」）
+   ・ダイヤル・グローブ・ランタンは、自分の手元（画面の右下）に持って見える。切りかえると、ダイヤルは目盛りが回る。
+   ・メガネ・ヘッドホン・ぼうしは、下から目の前へ上がり、目・耳・頭へ（メガネは目の前を過ぎて見えなくなる＝かけた）。
+   ・かけたあとは、HP と同じ光の空中ディスプレイ（tool-light.js）が目の前に浮かぶ。板は付けない。光だけ足す。 */
+const HUD = new THREE.Group(); HUD.frustumCulled = false; S.add(HUD);
+const ME = { t: null, g: null, p: 0, on: 0, L: null, spin: 0, sel: 0 }, KINDM = { glasses: "lens", phones: "wave", hat: "level", dial: "ring", glove: "relief", lantern: "strata" };
+const HELD = { dial: .12, glove: .15, lantern: .17 }, WORN = { glasses: .17, phones: .2, hat: .26 }, P0 = { position: V3(0, 0, 0), quaternion: new THREE.Quaternion() };
+const mv = V3(0, 0, 0), mq = new THREE.Quaternion(), me1 = new THREE.Euler();
+function meClone(t) { if (t.me) return t.me; const g = new THREE.Group(); g.add(t.g.children[0].clone(true)); g.traverse(o => { o.frustumCulled = false; o.renderOrder = 3; }); g.visible = false; HUD.add(g); return t.me = g; }
+function stepMe(dt, now) {
+  HUD.position.copy(cam.position); HUD.quaternion.copy(cam.quaternion); HUD.updateMatrixWorld(true);
+  const t = W.on && cur && hold < .5 ? cur : null;
+  if (t !== ME.t) { if (ME.g) ME.g.visible = false; ME.t = t; ME.p = 0; ME.g = t && t.g ? meClone(t) : null; }
+  if (t) { const i = Math.max(0, t.m.findIndex(m => m[0] === mode)); if (i !== ME.sel) { ME.sel = i; ME.spin = 0; } }
+  ME.p = Math.min(1, ME.p + dt / (RM ? .2 : .85)); ME.spin = Math.min(1, ME.spin + dt * 3);
+  const n = NAR(), hand = t && HELD[t.shape], k = ss(ME.p), z0 = -.88;
+  if (ME.g) { const g = ME.g, sw = RM ? 0 : 1, bob = sw * Math.sin(now * 1.6) * .003;
+    if (hand) { /* 手元：下から上がって、少し上を向けて持つ */ const x = n ? .07 : .15, y = n ? -.15 : -.125; g.visible = true; g.position.set(x, y - (1 - k) * .3 + bob, z0); me1.set(-.9 + (1 - k) * .5 + sw * Math.sin(now * .7) * .02, n ? -.15 : -.3, (t.shape === "dial" ? (ME.sel + ss(ME.spin) - 1) * .7 : 0) + .1); g.quaternion.setFromEuler(me1); g.scale.setScalar(HELD[t.shape] * (n ? .85 : 1)); }
+    else { /* 身につける：下から目の前へ → 目・耳・頭へ */ const a = ss(cl(ME.p / .55)), b = ss(cl((ME.p - .55) / .45)), sc = WORN[t.shape];
+      if (t.shape === "glasses") g.position.set(0, -.35 * (1 - a) - .01, z0 - .2 + b * .25);
+      else if (t.shape === "hat") g.position.set(0, -.35 * (1 - a) + .05 + b * .32, z0 - .1 + b * .25);
+      else g.position.set(0, -.35 * (1 - a) + .02 + b * .25, z0 - .1 + b * .2);
+      me1.set(t.shape === "hat" ? -.25 - b * .5 : 0, Math.PI + (1 - a) * .4, 0); g.quaternion.setFromEuler(me1); g.scale.setScalar(sc * (1 + b * .4)); g.visible = b < .98; } }
+  /* 空中ディスプレイ */
+  const on = t ? (hand ? ss(cl((ME.p - .35) / .5)) : ss(cl((ME.p - .7) / .3))) : 0; ME.on += (on - ME.on) * Math.min(1, dt * (t ? 8 : 10));
+  if (!ME.L) { if (!t) return; ME.L = makeLight(THREE, HUD, { kind: KINDM[t.shape], dust: 24 }); }
+  const L = ME.L; if (ME.on < .004) { L.update(dt, { on: 0 }); return; }
+  if (t) { L.setKind(KINDM[t.shape]); ME.n = t.m.length; ME.src = hand ? V3(ME.g.position.x, ME.g.position.y + .03, ME.g.position.z + .02) : V3(0, -.1, -.6); }
+  const N = ME.n || 1, zd = -1.5, sp = n ? .17 : .24, pts = []; for (let i = 0; i < N; i++) { const x = (i - (N - 1) / 2) * sp; pts.push({ p: V3(x, .02 + (n ? .04 : 0), zd - Math.abs(i - ME.sel) * .06), x, side: x < -.01 ? -1 : x > .01 ? 1 : (i % 2 ? 1 : -1) }); }
+  L.update(dt, { src: ME.src, pts, sel: ME.sel, on: ME.on, press: ME.spin < 1 ? ME.spin * .6 : 9, cam: P0, px: R.getDrawingBufferSize(sz).y / (2 * Math.tan(cam.fov * Math.PI / 360)), still: RM, spill: .2, near: .6, power: .7, ground: -1.4 });
+  /* 光の筋と粒は世界の座標で描く作りなので、手元の座標から世界へ移す */
+  const seen = new Set(); L.group.traverse(o => { const u = o.material && o.material.uniforms; if (!u || !u.uX || seen.has(u.uO)) return; seen.add(u.uO); u.uO.value.applyMatrix4(HUD.matrixWorld); u.uN.value.applyMatrix4(HUD.matrixWorld); u.uX.value.applyQuaternion(HUD.quaternion); u.uY.value.applyQuaternion(HUD.quaternion); });
+  L.light.intensity = 0;
 }
 
 /* ---- その場に置くもの（島の中の 3D） */
