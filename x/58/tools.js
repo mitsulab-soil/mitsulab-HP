@@ -260,7 +260,7 @@ function seeMarks(now) {
 }
 let LB = null, NL = null, PL = null;
 /* ずれの一言（人とのちがい。事実だけを短く） */
-const ZURE = { "sight-bee": "人に見えない紫外が見える", "sight-papilio": "紫外から赤まで、人より多くの色", "sight-dog": "赤と緑のちがいが小さい", "hear-bat": "人に聞こえない高い声のこだま", "time-fly": "人より細かく時を刻む", "time-turtle": "人より粗く時を刻む", "magnet-field": "人が感じない地磁気の向き" };
+const ZURE = { "sight-bee": "人に見えない紫外が見える", "sight-papilio": "紫外から赤まで、視細胞は 6 種", "sight-dog": "赤と緑の見分けがつきにくい", "hear-bat": "人に聞こえない高い声のこだま", "time-fly": "人より細かく時を刻む", "time-turtle": "人より粗く時を刻む", "magnet-field": "人には意識できない地磁気の向き" };
 function labelDraw(s) { if (!s) return; const sub = ZURE[mode] || "", c = LB ? LB.material.map.image : document.createElement("canvas"); c.width = 1024; c.height = 200; const x = c.getContext("2d"); x.clearRect(0, 0, 1024, 200); x.textAlign = "center"; x.textBaseline = "middle"; x.lineJoin = "round";
   const put = (t, y, px, lw) => { x.font = `500 ${px}px 'Shippori Mincho','Hiragino Mincho ProN',serif`; x.shadowBlur = 0; x.lineWidth = lw; x.strokeStyle = "rgba(4,18,24,.55)"; x.strokeText(t, 512, y); x.shadowColor = "rgba(120,220,230,.9)"; x.shadowBlur = 16; x.fillStyle = "#f2fdff"; x.fillText(t, 512, y); };
   put(s, 62, 64, 10); if (sub) put(sub, 150, 42, 8);   /* 明るい空でも読める縁取りの影（板なし） */
