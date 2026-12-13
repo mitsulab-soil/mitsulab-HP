@@ -2435,6 +2435,16 @@ html body .lgx svg path.qd{stroke-width:2.6}
 .lgx g.aoi circle{fill:url(#aoiG);filter:drop-shadow(0 0 6px rgba(150,240,246,.95)) drop-shadow(0 0 14px rgba(120,226,236,.7))}
 .lgx g.aoi text{font:500 12px "Shippori Mincho",serif;fill:#e8fafb;paint-order:stroke;stroke:rgba(2,8,12,.85);stroke-width:2.4px}
 @media(max-width:760px){html body .lgx a.q{font-size:17px}html body .lgx a.k{font-size:14.5px}html body .lgx a.qv i{font-size:22px}html body .lgx a.s:not(.flow){padding:6px 10px}}
+</style><style id="lgx-1213e">/* 2026-12-13 本人：ロゴと字が溶け合うグラフィカルな字（ロゴと同じ銀と光の面・細い光の縁・ロゴへ向けた傾き） */
+html body .lgx a.k,html body .lgx a.q,html body .lgx a.qv{color:transparent!important;background:linear-gradient(180deg,#ffffff 0%,#e4ebf3 45%,#aebfd2 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:.5px rgba(220,248,252,.55);text-shadow:none!important;filter:drop-shadow(0 0 1px rgba(0,0,0,.9)) drop-shadow(0 1px 3px rgba(2,8,12,.9)) drop-shadow(0 0 9px rgba(140,225,236,.45))}
+html body .lgx a.k small,html body .lgx a.q small,html body .lgx a.qv small,html body .lgx a.qv i{color:transparent!important;text-shadow:none!important}
+html body .lgx a.k,html body .lgx a.qv{transform:translate(-50%,-50%) translate3d(calc(var(--mx,0)*var(--d,8)*1px),calc(var(--my,0)*var(--d,8)*1px),0) rotateY(var(--ry,0deg))}
+html body .lgx a.s:not(.flow)::before,html body .lgx a.s:not(.flow)::after{display:none}
+html body .lgx a.k{font-size:21px;font-weight:600;letter-spacing:.22em}
+html body .lgx a.k small,html body .lgx a.qv small{font-size:11px!important;-webkit-text-stroke:0}
+html body .lgx a.q sub{font-size:.62em;vertical-align:-.28em;line-height:0;font-style:italic}
+html body .lgx a.k small,html body .lgx a.qv small{font-size:12.5px!important;font-weight:600!important}
+@media(max-width:760px){html body .lgx a.k{font-size:16px}html body .lgx a.k small,html body .lgx a.qv small{font-size:9.5px!important}}
 </style><section class="sd-hero" id="sdHero" aria-label="Qualiaverse" data-i18n-aria="Qualiaverse ── as many worlds as there are ways of receiving.">
 <div class="sd-stick"><picture><source media="(max-width:760px)" srcset="img/hero/sando_real_sp_600.webp" width="600" height="1200"><img class="sd-poster" fetchpriority="high" src="img/hero/sando_real_1440.webp" srcset="img/hero/sando_real_960.webp 960w, img/hero/sando_real_1440.webp 1440w" sizes="100vw" width="1440" height="900" alt="" decoding="async"></picture><canvas class="sd-cv" aria-hidden="true"></canvas>
 <p class="sd-cap" aria-live="polite"></p>
@@ -2449,8 +2459,8 @@ html body .lgx svg path.qd{stroke-width:2.6}
 <a class="s k" href="#fsQv" style="--x:83%;--y:27%;--z:-70px;--d:14"><small>INFORMATION</small>情報空間</a>
 <a class="s k pc" href="#fsQv" style="--x:50%;--y:77%;--z:10px;--d:6"><small>COGNITION</small>認知空間</a>
 <a class="s k qv" href="#fsQv" style="--x:20%;--y:70%;--d:8" data-i18n-en="Qualiaverse"><small>三つの世界が絡まり合う</small><i>Qualiaverse</i></a>
-<a class="s q pc" href="#fsQv" style="--x:50%;--y:13%;--z:40px;--d:4" translate="no"><small>環世界の定義式</small>Qᵢ = f( pᵢ, mᵢ, eᵢ )</a>
-<a class="s q pc" href="#fsQv" style="--x:50%;--y:85.5%;--z:30px;--d:5" translate="no"><small>環境作用の定義式</small>eᵢ′ = a( eᵢ, Qᵢ )</a>
+<a class="s q pc" href="#fsQv" style="--x:50%;--y:13%;--z:40px;--d:4" translate="no"><small>環世界の定義式</small>Q<sub>i</sub> = f( p<sub>i</sub>, m<sub>i</sub>, e<sub>i</sub> )</a>
+<a class="s q pc" href="#fsQv" style="--x:50%;--y:85.5%;--z:30px;--d:5" translate="no"><small>環境作用の定義式</small>e<sub>i</sub>′ = a( e<sub>i</sub>, Q<sub>i</sub> )</a>
 <a class="o v pc" href="#fsQv" style="--x:22%;--y:43%;--z:-20px;--d:10;--i:0"><small>pᵢ</small>知覚</a>
 <a class="o v pc" href="#fsQv" style="--x:15%;--y:53%;--z:-40px;--d:12;--i:1"><small>mᵢ</small>意味付け</a>
 <a class="o v pc" href="#fsQv" style="--x:22%;--y:63%;--z:-20px;--d:10;--i:2"><small>eᵢ</small>環境</a>
@@ -2464,7 +2474,7 @@ html body .lgx svg path.qd{stroke-width:2.6}
 <a class="o t pc" href="#fs4" style="--x:57%;--y:96%;--z:-50px;--d:12;--i:7">じかんランタン</a>
 <a class="o t pc" href="#fs4" style="--x:71%;--y:94%;--z:-50px;--d:12;--i:8">なりきりぼうし</a>
 <a class="o t pc" href="#fs4" style="--x:83%;--y:91%;--z:-50px;--d:12;--i:9">さわれるグローブ</a>
-<a class="s q lgx-sp" href="#fsQv" style="--x:50%;--y:16.5%;--z:20px;--d:4" translate="no"><small>環世界の定義式</small>Qᵢ = f( pᵢ, mᵢ, eᵢ )</a>
+<a class="s q lgx-sp" href="#fsQv" style="--x:50%;--y:16.5%;--z:20px;--d:4" translate="no"><small>環世界の定義式</small>Q<sub>i</sub> = f( p<sub>i</sub>, m<sub>i</sub>, e<sub>i</sub> )</a>
 <a class="s k lgx-sp" href="#fsQv" style="--x:50%;--y:70.5%;--z:10px;--d:6"><small>COGNITION</small>認知空間</a>
 <a class="o lgx-sp nm" href="#fsQv" style="--x:50%;--y:76%;--i:0" data-i18n-en="Opening Umwelten with tools."><small>MISSION</small>道具で、環世界をひらく。</a>
 <a class="o t lgx-sp" href="#fs4" style="--x:29%;--y:81%;--i:1">いきものメガネ</a>
@@ -2514,7 +2524,7 @@ html body .lgx svg path.qd{stroke-width:2.6}
 function key(a){if(a.dataset.k)return"x";var s=a.querySelector("small");var t=a.textContent.trim();if(/環世界の定義式/.test(t))return"Q";if(/環境作用/.test(t))return"E";if(s){return{"PHYSICAL":"PHY","INFORMATION":"INF","COGNITION":"COG","三つの世界が絡まり合う":"QV"}[s.textContent.trim()]||"x"}return"x"}
 function lay(){var G=g.getBoundingClientRect();if(!G.width)return;var W=G.width,Ht=G.height,sp=W<=760,r=lg.getBoundingClientRect(),L={l:r.left-G.left,t:r.top-G.top,r:r.right-G.left,b:r.bottom-G.top};var cx=(L.l+L.r)/2,cy=(L.t+L.b)/2,R=Math.min(L.r-L.l,L.b-L.t)/2*.98;
 var M={};[].forEach.call(g.querySelectorAll("a"),function(a){var k=key(a),ok=k!="x"&&!(sp?a.classList.contains("pc")&&k!="E":a.classList.contains("lgx-sp"));if(ok&&!M[k]){M[k]=a;a.style.setProperty("display","block","important")}else a.style.setProperty("display","none","important")});
-function put(a,x,y){if(!a)return;var w=a.offsetWidth/2;x=Math.max(w+6,Math.min(W-w-6,x));a.style.setProperty("--x",x.toFixed(1)+"px","important");a.style.setProperty("--y",y.toFixed(1)+"px","important");a._x=x;a._y=y}
+function put(a,x,y){if(!a)return;var w=a.offsetWidth/2;x=Math.max(w+6,Math.min(W-w-6,x));a.style.setProperty("--x",x.toFixed(1)+"px","important");a.style.setProperty("--y",y.toFixed(1)+"px","important");a._x=x;a._y=y;a.style.setProperty("--ry",(sp?0:(x<cx?16:-16))+"deg")}
 function h(a){return a?a.offsetHeight:0}
 if(!sp){var d1=Math.max(170,Math.min(230,L.l*.42));put(M.COG,L.l-d1,L.t+(L.b-L.t)*.2);put(M.INF,L.r+d1,L.t+(L.b-L.t)*.2);put(M.QV,L.l-d1,L.b-(L.b-L.t)*.18);put(M.PHY,L.r+d1,L.b-(L.b-L.t)*.18);put(M.Q,cx,L.t-h(M.Q)/2-14);put(M.E,cx,L.b+h(M.E)/2+18)}
 else{var u=L.t-h(M.COG)/2-4;put(M.COG,W*.27,u);put(M.INF,W*.73,u);put(M.Q,cx,u-h(M.COG)/2-h(M.Q)/2+2);var v=L.b+h(M.QV)/2+8;put(M.QV,W*.25,v);put(M.PHY,W*.77,v);put(M.E,cx,v+Math.max(h(M.QV),h(M.PHY))/2+h(M.E)/2+22)}
@@ -2524,7 +2534,7 @@ ln(M.COG,-1,-1);ln(M.INF,1,-1);ln(M.PHY,1,1);ln(M.QV,-1,1);
 var rr=R*1.07;[[0,-1,-1,0],[1,0,0,-1],[0,1,1,0],[-1,0,0,1]].forEach(function(z,k){d.push('<path class="qd" style="animation-delay:'+(k*1.2-.35).toFixed(2)+'s" d="M'+f(cx+z[0]*rr)+" "+f(cy+z[1]*rr)+" A"+f(rr)+" "+f(rr)+" 0 0 0 "+f(cx+z[2]*rr)+" "+f(cy+z[3]*rr)+'"/>')});
 [[0,-1],[0,1],[-1,0],[1,0]].forEach(function(z){d.push('<path class="tk" d="M'+f(cx+z[0]*(rr-4))+" "+f(cy+z[1]*(rr-4))+"L"+f(cx+z[0]*(rr+10))+" "+f(cy+z[1]*(rr+10))+'"/>')});
 var q=R*.46,P=[[cx-q,cy-q],[cx+q,cy-q],[cx+q,cy+q],[cx-q,cy+q]],mp="M"+P.map(function(p){return f(p[0])+" "+f(p[1])}).join(" L")+" Z";
-d.push('<g class="aoi" aria-hidden="true"><circle r="'+(sp?6:8)+'"/><text x="'+(sp?10:13)+'" y="-9">碧</text><animateMotion dur="4.8s" repeatCount="indefinite" calcMode="linear" keyTimes="0;.1;.25;.35;.5;.6;.75;.85;1" keyPoints="0;0;.25;.25;.5;.5;.75;.75;1" path="'+mp+'"/></g>');
+d.push('<g class="aoi" aria-hidden="true"><circle r="'+(sp?6:8)+'"/><animateMotion dur="4.8s" repeatCount="indefinite" calcMode="linear" keyTimes="0;.1;.25;.35;.5;.6;.75;.85;1" keyPoints="0;0;.25;.25;.5;.5;.75;.75;1" path="'+mp+'"/></g>');
 sv.innerHTML=sv.querySelector("defs").outerHTML+'<defs><radialGradient id="aoiG"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#bff6fa"/><stop offset="1" stop-color="#5fd0dc" stop-opacity=".2"/></radialGradient></defs>'+d.join("")}}
 var t=0;function q(){cancelAnimationFrame(t);t=requestAnimationFrame(lay)}if(document.fonts&&document.fonts.ready)document.fonts.ready.then(q);q();addEventListener("load",q);var lw=innerWidth,lh=innerHeight;addEventListener("resize",function(){if(innerWidth!=lw||Math.abs(innerHeight-lh)>120){lw=innerWidth;lh=innerHeight;q()}},{passive:true})})();</script><script>(function(){var r=document.getElementById("qualiaModes");if(!r)return;var bs=r.querySelectorAll(".qm-b"),ps=r.querySelectorAll(".qm-p");function set(k){bs.forEach(function(b){b.setAttribute("aria-pressed",b.dataset.qm===k?"true":"false")});ps.forEach(function(p){p.hidden=p.dataset.qmP!==k});try{localStorage.setItem("qm",k)}catch(e){}}bs.forEach(function(b){b.addEventListener("click",function(){set(b.dataset.qm)})});var k="normal";try{k=localStorage.getItem("qm")||"normal"}catch(e){}if(!r.querySelector('[data-qm-p="'+k+'"]'))k="normal";set(k)})();</script>
 
