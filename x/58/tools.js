@@ -214,13 +214,13 @@ const ME = { t: null, on: 0, L: null, sel: 0, spin: 9, src: V3(0, 0, 0), h: V3(0
 function stepMe(dt) {
   HUD.position.copy(cam.position); HUD.quaternion.copy(cam.quaternion); HUD.updateMatrixWorld(true);
   const A = W.av3 && W.av3(), t = W.on && cur && hold < .5 && A && A.vrm && W._avr && W._avr.visible && cur.g && (cur.g.visible || cur.shape === "glove") && cur.k > .9 ? cur : null;
-  if (t !== ME.t) { ME.t = t; ME.spin = 9; }
+  if (t !== ME.t) { ME.t = t; ME.spin = 9; ME.w = 0; }
   if (t) { const i = Math.max(0, t.m.findIndex(m => m[0] === mode)); if (i !== ME.sel) { ME.sel = i; ME.spin = 0; } }
-  ME.spin += dt; ME.on += ((t ? 1 : 0) - ME.on) * Math.min(1, dt * (t ? 4 : 10));
-  if (!ME.L) { if (!t) return; ME.L = makeLight(THREE, HUD, { kind: KINDM[t.shape], dust: 30 }); }
+  ME.spin += dt; ME.w = t ? (ME.w || 0) + dt : 0; const go = t && ME.w > .3 ? 1 : 0; ME.on += (go - ME.on) * Math.min(1, dt * (go ? 4 : 10));   /* 碧が持つ・身につける一手が済んでから光る */
+  if (!ME.L) { if (!t) return; ME.L = makeLight(THREE, HUD, { kind: KINDM[t.shape], dust: MOB ? 16 : 30 }); }
   const L = ME.L; if (ME.on < .004) { L.update(dt, { on: 0 }); return; }
   if (t) { L.setKind(KINDM[t.shape]); ME.n = t.m.length; HUD.worldToLocal(t.g.getWorldPosition(ME.src)); const hb = A.vrm.humanoid.getRawBoneNode("head"); if (hb) HUD.worldToLocal(hb.getWorldPosition(ME.h)); }
-  const n = NAR(), N = ME.n || 1, h = ME.h, f = n ? .42 : .5, sp = (n ? .34 : .4) * f, cx = (n ? h.x : h.x + (h.x > 0 ? -1 : 1) * .55) * f, cy = (h.y + (n ? .38 : .05)) * f, cz = h.z * f, pts = [];   /* 碧への見通しの線の上で手前に寄せる＝碧の横に見えたまま、像を大きく */
+  const n = NAR(), N = ME.n || 1, h = ME.h, f = n ? .42 : .5, sp = (n ? .34 : .4) * f, near = ME.t && /glasses|phones/.test(ME.t.shape) ? .34 : .55, cx = (n ? h.x : h.x + (h.x > 0 ? -1 : 1) * near) * f, cy = (h.y + (n ? .38 : .05)) * f,   /* メガネ・ヘッドホンは顔のすぐ横に */ cz = h.z * f, pts = [];   /* 碧への見通しの線の上で手前に寄せる＝碧の横に見えたまま、像を大きく */
   for (let i = 0; i < N; i++) { const far = Math.abs(i - ME.sel), x = cx + (i - (N - 1) / 2) * sp * (far ? 1 : .6); pts.push({ p: V3(x, cy - far * .01, cz - far * .18), x, side: x < cx - .01 ? -1 : x > cx + .01 ? 1 : (i % 2 ? 1 : -1) }); }
   L.update(dt, { src: ME.src, pts, sel: ME.sel, on: ME.on, press: ME.spin < .6 ? ME.spin : 9, cam: P0, px: R.getDrawingBufferSize(sz).y / (2 * Math.tan(cam.fov * Math.PI / 360)), still: RM, spill: .3, near: .6, power: .85, ground: -60 });
   /* 光の筋と粒は世界の座標で描く作りなので、カメラの座標から世界へ移す */
@@ -316,7 +316,7 @@ function render(S, cam) {
   const n = performance.now(), dt = Math.min(.05, (n - lt) / 1000); lt = n; since += dt; U.uT.value = vt(); hold += ((held ? 1 : 0) - hold) * Math.min(1, dt * 16); if (hold < .01) hold = 0; U.uK.value = K1 * (1 - hold);
   window.__tk = mode === "time-fly" && hold < .5 ? .25 : 1; W.eyeUp = mode === "role-child" && hold < .5 ? 1 : 0;
   if (cur && n - lineT > 400) { lineT = n; line(); }
-  heights(); W.nearAv = mode === "dig-strata" ? 1 : 0; const on = (o, m) => { if (o) o.visible = mode === m && hold < .5; return o && o.visible; };
+  heights(); W.nearAv = mode === "dig-strata" || (cur && hold < .5 && NAR()) ? 1 : 0;   /* 12-13 スマホは道具を使うあいだ碧が近くへ来る＝碧と像を大きく */ const on = (o, m) => { if (o) o.visible = mode === m && hold < .5; return o && o.visible; };
   if (on(FL, "sight-bee")) FL.material.uniforms.uS.value = R.getDrawingBufferSize(sz).y / (2 * Math.tan(cam.fov * Math.PI / 360));
   if (LF) { LF.visible = mode === "time-fly" || mode === "time-turtle"; if (LF.visible) stepLeaves(dt, n / 1000); else LF.gh.visible = false; }
   if (mode === "dig-strata") seat(); if (on(SUN, "sun-arc")) { const nn = NAR(), f = nn ? 3 : 3.3, s0 = nn ? -.12 : -1.15, fx = -Math.sin(W.yaw), fz = -Math.cos(W.yaw); SUN.position.set(W.x + fx * f - fz * s0, W.y + (nn ? 1 : 1.1), W.z + fz * f + fx * s0); SUN.scale.setScalar((nn ? .62 : .85) * ss(cl(since * 3 + .3))); }
