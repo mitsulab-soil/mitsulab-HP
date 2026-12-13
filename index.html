@@ -2367,16 +2367,32 @@ html body .lgx a{color:#f2fcfd;font-weight:500;font-size:17px;text-shadow:0 0 1p
 html body .lgx a small{font-weight:700;font-size:11px;color:#a9eef3;opacity:1;text-shadow:0 0 1px #000,0 1px 2px rgba(0,0,0,.95),0 0 8px rgba(2,8,12,.9),0 0 16px rgba(2,8,12,.7)}
 html body .lgx a.k{font-size:18px;font-weight:600}
 html body .lgx a.q{font-size:20px;font-weight:400}
-html body .lgx a.t{font-size:15.5px}
+html body .lgx a.t{font-size:16.5px;letter-spacing:.12em}
 html body .lgx a.w{font-size:15.5px}
+html body #top #sdHero h1#m2H{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;margin:0!important;padding:0!important}
+html body .lgx a.qv i{display:block;font:italic 400 30px/1.15 "Cormorant Garamond","Times New Roman",serif;letter-spacing:.04em}
+html body .lgx a.qv small{letter-spacing:.24em}
 html body .lgx a.v small{font:italic 400 17px/1.2 "Times New Roman",serif;letter-spacing:.04em;color:#cff6f8}
 html body .lgx.on a.s{opacity:1}
 html body .lgx.open a.o{opacity:1}
 html body .lgx.on svg path{opacity:.8;stroke-width:1.3}
 html body .lgx.open svg path.o{opacity:.6}
 html body .lgx a:hover,html body .lgx a:focus-visible{color:#fff;text-shadow:0 0 1px #000,0 1px 2px rgba(0,0,0,.95),0 0 14px rgba(2,8,12,.8),0 0 18px rgba(150,240,246,.95)}
+html body .lgx a[href="#s8Isle"]{--z:-30px!important}
+html body .lgx a[href="#s8Isle"] small{color:#d6f8fa}
+html body .lgx a.t{min-height:44px;align-items:center;justify-content:center}
+@media(min-width:761px){html body .lgx a.t.pc{display:flex}}
+@media(max-width:760px){html body .lgx a.t.lgx-sp{display:flex}}
+html body .lgx a.t::before{content:"";position:absolute;left:14px;right:22px;bottom:9px;height:1px;background:linear-gradient(90deg,transparent,rgba(169,238,243,.75),transparent);opacity:.7;transition:opacity .1s}
+html body .lgx a.t:hover::before,html body .lgx a.t:focus-visible::before{opacity:1}
 @media(max-width:760px){
  html body .lgx a{font-size:12.5px}
+ html body .lgx a.t{min-height:44px;padding:4px 6px}
+ html body .zh .zlg{width:min(44vmin,190px)}
+ html body .lgx a.t{font-size:13.5px}
+ html body .lgx a.k small{letter-spacing:.16em}
+ html body .lgx a.k[href="#fsQv"]:nth-of-type(1){--x:27%!important}
+ html body .lgx a.k[href="#fsQv"]:nth-of-type(2){--x:73%!important}
  html body .lgx a small{font-size:9px}
  html body .lgx a.k{font-size:13.5px}
  html body .lgx a.q{font-size:16px}
@@ -2395,6 +2411,7 @@ html body .lgx a:hover,html body .lgx a:focus-visible{color:#fff;text-shadow:0 0
 <a class="s k" href="#fsQv" style="--x:17%;--y:27%;--z:-70px;--d:14"><small>PHYSICAL</small>物理空間</a>
 <a class="s k" href="#fsQv" style="--x:83%;--y:27%;--z:-70px;--d:14"><small>INFORMATION</small>情報空間</a>
 <a class="s k pc" href="#fsQv" style="--x:50%;--y:77%;--z:10px;--d:6"><small>COGNITION</small>認知空間</a>
+<a class="s k qv" href="#fsQv" style="--x:20%;--y:70%;--d:8" data-i18n-en="Qualiaverse"><small>三つの世界が絡まり合う</small><i>Qualiaverse</i></a>
 <a class="s q pc" href="#fsQv" style="--x:50%;--y:13%;--z:40px;--d:4" translate="no"><small>環世界の定義式</small>Qᵢ = f( pᵢ, mᵢ, eᵢ )</a>
 <a class="s q pc" href="#fsQv" style="--x:50%;--y:85.5%;--z:30px;--d:5" translate="no"><small>環境作用の定義式</small>eᵢ′ = a( eᵢ, Qᵢ )</a>
 <a class="o v pc" href="#fsQv" style="--x:22%;--y:43%;--z:-20px;--d:10;--i:0"><small>pᵢ</small>知覚</a>
@@ -2433,7 +2450,25 @@ html body .lgx a:hover,html body .lgx a:focus-visible{color:#fff;text-shadow:0 0
 
 
 </ol>
-</section><script>/* ロゴの空中表示：初めは静かに、触れる・動かす・少しスクロールで広がる。視差は transform だけ */(function(){var g=document.querySelector("#sdHero .lgx");if(!g)return;var R=matchMedia("(prefers-reduced-motion: reduce)").matches;requestAnimationFrame(function(){setTimeout(function(){g.classList.add("on")},R?0:500)});var op=0;function open(){if(op)return;op=1;g.classList.add("open")}setTimeout(open,R?0:2600);addEventListener("scroll",function(){if(scrollY>8)open()},{passive:true});g.addEventListener("pointerenter",open);g.addEventListener("focusin",open);addEventListener("touchstart",open,{passive:true,once:true});if(R||!matchMedia("(hover:hover)").matches)return;var raf=0,X=0,Y=0;addEventListener("pointermove",function(e){X=e.clientX/innerWidth*2-1;Y=e.clientY/innerHeight*2-1;if(scrollY<innerHeight&&!raf)raf=requestAnimationFrame(function(){raf=0;g.style.setProperty("--mx",X.toFixed(3));g.style.setProperty("--my",Y.toFixed(3));if(Math.abs(X)<.8&&Math.abs(Y)<.8)open()})},{passive:true})})();</script><script>(function(){var r=document.getElementById("qualiaModes");if(!r)return;var bs=r.querySelectorAll(".qm-b"),ps=r.querySelectorAll(".qm-p");function set(k){bs.forEach(function(b){b.setAttribute("aria-pressed",b.dataset.qm===k?"true":"false")});ps.forEach(function(p){p.hidden=p.dataset.qmP!==k});try{localStorage.setItem("qm",k)}catch(e){}}bs.forEach(function(b){b.addEventListener("click",function(){set(b.dataset.qm)})});var k="normal";try{k=localStorage.getItem("qm")||"normal"}catch(e){}if(!r.querySelector('[data-qm-p="'+k+'"]'))k="normal";set(k)})();</script>
+</section><script>/* ロゴの空中表示：初めは静かに、触れる・動かす・少しスクロールで広がる。視差は transform だけ */(function(){var g=document.querySelector("#sdHero .lgx");if(!g)return;var R=matchMedia("(prefers-reduced-motion: reduce)").matches;requestAnimationFrame(function(){setTimeout(function(){g.classList.add("on")},R?0:500)});var op=0;function open(){if(op)return;op=1;g.classList.add("open")}setTimeout(open,R?0:2600);addEventListener("scroll",function(){if(scrollY>8)open()},{passive:true});g.addEventListener("pointerenter",open);g.addEventListener("focusin",open);addEventListener("touchstart",open,{passive:true,once:true});if(R||!matchMedia("(hover:hover)").matches)return;var raf=0,X=0,Y=0;addEventListener("pointermove",function(e){X=e.clientX/innerWidth*2-1;Y=e.clientY/innerHeight*2-1;if(scrollY<innerHeight&&!raf)raf=requestAnimationFrame(function(){raf=0;g.style.setProperty("--mx",X.toFixed(3));g.style.setProperty("--my",Y.toFixed(3));if(Math.abs(X)<.8&&Math.abs(Y)<.8)open()})},{passive:true})})();</script><script>/* 2026-12-13 本人「ロゴと見出しに字を重ねない」：ロゴと見出しの外枠を測って、空中表示の字を重ならない所に置く（読み込み・大きさの変化のときだけ。スクロール中は動かさない） */(function(){var g=document.querySelector("#sdHero .lgx");if(!g)return;var lg=document.querySelector("#sdHero .zlg"),hd=document.querySelector("#m2H .m"),sv=g.querySelector("svg");if(!lg||!hd)return;
+function key(a){var s=a.querySelector("small");var t=a.textContent.trim();if(/^Q/.test(t)||/環世界の定義式/.test(t))return"Q";if(/環境作用/.test(t))return"E";if(s){var k=s.textContent.trim();return{"PHYSICAL":"PHY","INFORMATION":"INF","COGNITION":"COG","VISION":"VIS","MISSION":"MIS","ISLAND":"ISL","GUIDE":"GUI","pᵢ":"p","三つの世界が絡まり合う":"QV","mᵢ":"m","eᵢ":"e"}[k]||k}return"T:"+t}
+function lay(){var G=g.getBoundingClientRect();if(!G.width)return;var p=getComputedStyle(lg).transform;var L=lg.getBoundingClientRect(),H=hd.getBoundingClientRect();var W=G.width,Ht=G.height,o=function(r){return{l:r.left-G.left,t:r.top-G.top,r:r.right-G.left,b:r.bottom-G.top}};L=o(L);H=o(H);var cx=(L.l+L.r)/2,sp=W<=760;if(H.b-H.t<8)H={l:cx,r:cx,t:L.b,b:L.b};
+var A=[].filter.call(g.querySelectorAll("a"),function(a){return getComputedStyle(a).display!="none"});var M={},T=[];A.forEach(function(a){var k=key(a);if(k.indexOf("T:")==0)T.push(a);else M[k]=a});
+function put(a,x,y){if(!a)return;var w=a.offsetWidth/2;x=Math.max(w+6,Math.min(W-w-6,x));a.style.setProperty("--x",x.toFixed(1)+"px","important");a.style.setProperty("--y",y.toFixed(1)+"px","important");a.style.setProperty("--z","0px","important");a._x=x;a._y=y}
+function h(a){return a?a.offsetHeight:0}
+var lw2=L.r-L.l,lh2=L.b-L.t,ccy=(L.t+L.b)/2,R=Math.min(lw2,lh2)/2*.98;
+if(!sp){var c1=L.l-Math.max(150,Math.min(200,L.l*.36)),c2=L.r+(L.l-c1),o2=Math.min(W-60,c2+190);
+/* 左上＝認知空間 */put(M.COG,c1,L.t+15);put(M.Q,c1,L.t+80);put(M.p,c1-45,L.t+140);put(M.m,c1+45,L.t+140);
+/* 右上＝情報空間 */put(M.INF,c2,L.t+15);put(M.GUI,c2,L.t+85);
+/* 右下＝物理空間 */put(M.PHY,c2,L.t+190);put(M.e,c2-55,L.t+250);put(M.ISL,c2+55,L.t+250);put(M.E,c2,L.t+312);
+/* 左下＝つながり絡まり合う Qualiaverse */put(M.QV,c1,L.t+218);put(M.VIS,c1,L.t+292);put(M.MIS,c1,L.t+362);
+var ty=Math.max(H.b+40,L.t+418);T.forEach(function(a,i){put(a,cx+(i-2.5)*Math.min(175,W*.135),ty+(i==0||i==5?-10:0))})}
+else{var a1=W*.27,a2=W*.73;var u=L.t-h(M.COG)/2+2;put(M.COG,a1,u);put(M.Q,a1,u-h(M.COG)/2-h(M.Q)/2+4);put(M.INF,a2,u);put(M.GUI,a2,u-h(M.INF)/2-h(M.GUI)/2+4);
+var y=L.b+h(M.QV)/2+2;put(M.QV,a1,y);put(M.PHY,a2,y);y+=h(M.QV)/2+16;put(M.MIS,a1,y);put(M.ISL,a2,y);y+=48;T.forEach(function(a,i){put(a,i%2?a2:a1,y+Math.floor(i/2)*44)});}
+if(sv){sv.setAttribute("viewBox","0 0 "+W.toFixed(0)+" "+Ht.toFixed(0));var d=[];function ln(a,sx,sy){if(!a)return;var ex=cx+sx*R*.72,ey=ccy+sy*R*.72,ax=a._x,ay=a._y,bx=ax-sx*a.offsetWidth*.0,by=ay;var mx=ex+sx*Math.abs(ax-ex)*.4,my=ey;d.push("M"+(ax-sx*(a.offsetWidth/2+4)).toFixed(1)+" "+by.toFixed(1)+" Q"+(ex+(sx*Math.abs(ax-ex)*.25)).toFixed(1)+" "+(sp?ey:by).toFixed(1)+" "+ex.toFixed(1)+" "+ey.toFixed(1))}
+ln(M.COG,-1,-1);ln(M.INF,1,-1);ln(M.PHY,1,1);ln(M.QV,-1,1);
+sv.innerHTML=sv.querySelector("defs").outerHTML+d.map(function(s){return'<path d="'+s+'"/>'}).join("")}}
+var t=0;function q(){cancelAnimationFrame(t);t=requestAnimationFrame(lay)}if(document.fonts&&document.fonts.ready)document.fonts.ready.then(q);q();addEventListener("load",q);var lw=innerWidth,lh=innerHeight;addEventListener("resize",function(){if(innerWidth!=lw||Math.abs(innerHeight-lh)>120){lw=innerWidth;lh=innerHeight;q()}},{passive:true})})();</script><script>(function(){var r=document.getElementById("qualiaModes");if(!r)return;var bs=r.querySelectorAll(".qm-b"),ps=r.querySelectorAll(".qm-p");function set(k){bs.forEach(function(b){b.setAttribute("aria-pressed",b.dataset.qm===k?"true":"false")});ps.forEach(function(p){p.hidden=p.dataset.qmP!==k});try{localStorage.setItem("qm",k)}catch(e){}}bs.forEach(function(b){b.addEventListener("click",function(){set(b.dataset.qm)})});var k="normal";try{k=localStorage.getItem("qm")||"normal"}catch(e){}if(!r.querySelector('[data-qm-p="'+k+'"]'))k="normal";set(k)})();</script>
 
 
 <script>(function(){var b=document.querySelector("#sdHero .sd-snd");if(!b)return;var ac=null,g={},scene=-1,timer=0;
