@@ -217,7 +217,7 @@ const HELD = { dial: .12, glove: .15, lantern: .17 }, WORN = { glasses: .17, pho
 const mv = V3(0, 0, 0), mq = new THREE.Quaternion(), me1 = new THREE.Euler();
 function meClone(t) { if (t.me) return t.me; const g = new THREE.Group(); const src = t.g.children[0], ud = []; src.traverse(o => { ud.push([o, o.userData]); o.userData = {}; }); const c0 = src.clone(true); ud.forEach(([o, u]) => o.userData = u); g.add(c0);   /* userData は JSON で写されて警告が出るので外して写す */ g.traverse(o => { o.frustumCulled = false; o.renderOrder = 3; }); g.visible = false; HUD.add(g); return t.me = g; }
 function stepMe(dt, now) {
-  { const A = W._avr, hide = !!(W.on && cur && hold < .5); ME.av = (ME.av || 0) + ((hide ? 1 : 0) - (ME.av || 0)) * Math.min(1, dt * 4); if (A) { if (ME.av > .02) { A.scale.setScalar(Math.max(.001, (ME.s0 || (ME.s0 = A.scale.x)) * (1 - ss(cl(ME.av))))); A.visible = A.visible && ME.av < .98; } else if (ME.s0) { A.scale.setScalar(ME.s0); ME.s0 = 0; } } }   /* 12-13 道具を使うあいだ碧はふわっと退く（自分の視点） */
+  { const A = W._avr, hide = !!(W.on && cur && hold < .5); ME.av = (ME.av || 0) + ((hide ? 1 : 0) - (ME.av || 0)) * Math.min(1, dt * 4); if (A && ME.av > .5) A.visible = false; }   /* 12-13 道具を使うあいだ碧は退く（縮めると描く仕組みが作り直され警告が出たので、見えなくするだけに） */
   HUD.position.copy(cam.position); HUD.quaternion.copy(cam.quaternion); HUD.updateMatrixWorld(true);
   const t = W.on && cur && hold < .5 ? cur : null;
   if (t !== ME.t) { if (ME.g) ME.g.visible = false; if (ME.hd) { ME.hd.visible = false; ME.hd = null; } ME.t = t; ME.p = 0; ME.g = t && t.g ? meClone(t) : null; }
