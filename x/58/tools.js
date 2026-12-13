@@ -211,7 +211,7 @@ function stepTools(dt, now) {
    ・ダイヤル・グローブ・ランタンは、自分の手元（画面の右下）に持って見える。切りかえると、ダイヤルは目盛りが回る。
    ・メガネ・ヘッドホン・ぼうしは、下から目の前へ上がり、目・耳・頭へ（メガネは目の前を過ぎて見えなくなる＝かけた）。
    ・かけたあとは、HP と同じ光の空中ディスプレイ（tool-light.js）が目の前に浮かぶ。板は付けない。光だけ足す。 */
-const HUD = new THREE.Group(); HUD.frustumCulled = false; S.add(HUD);
+const HUD = new THREE.Group(); HUD.frustumCulled = false; const HS = new THREE.Scene(); HS.add(HUD); { const d = new THREE.DirectionalLight(0xfff4e2, 2.6); d.position.set(-.6, 1, .8); HS.add(d, new THREE.HemisphereLight(0xdff2ff, 0x8a8274, 1.6)); }   /* 手元と空中の像は、見え方の処理のあとに重ねて描く（コウモリの耳でも像が出る） */
 const ME = { t: null, g: null, p: 0, on: 0, L: null, spin: 0, sel: 0 }, KINDM = { glasses: "lens", phones: "wave", hat: "level", dial: "ring", glove: "relief", lantern: "strata" };
 const HELD = { dial: .12, glove: .15, lantern: .17 }, WORN = { glasses: .17, phones: .2, hat: .26 }, P0 = { position: V3(0, 0, 0), quaternion: new THREE.Quaternion() };
 const mv = V3(0, 0, 0), mq = new THREE.Quaternion(), me1 = new THREE.Euler();
@@ -236,13 +236,23 @@ function stepMe(dt, now) {
   const L = ME.L; if (ME.on < .004) { L.update(dt, { on: 0 }); return; }
   if (t) { L.setKind(KINDM[t.shape]); ME.n = t.m.length; ME.src = hand ? V3(ME.g.position.x, ME.g.position.y + .03, ME.g.position.z + .02) : V3(0, -.1, -.6); }
   const N = ME.n || 1, zd = n ? -1.2 : -1.5, sp = n ? .15 : .24, pts = []; for (let i = 0; i < N; i++) { const x = (i - (N - 1) / 2) * sp, far = Math.abs(i - ME.sel); pts.push({ p: V3(x * (far ? 1 : .6), (n ? .09 : .02) - far * .015, zd - far * .4), x: x * (far ? 1 : .6),   /* 選んだ一枚を主役に（手前・中央寄り）、ほかは奥へ小さく */ side: x < -.01 ? -1 : x > .01 ? 1 : (i % 2 ? 1 : -1) }); }
-  L.update(dt, { src: ME.src, pts, sel: ME.sel, on: ME.on, press: ME.spin < 1 ? ME.spin * .6 : 9, cam: P0, px: R.getDrawingBufferSize(sz).y / (2 * Math.tan(cam.fov * Math.PI / 360)), still: RM, spill: .2, near: .6, power: .7, ground: -1.4 });
+  L.update(dt, { src: ME.src, pts, sel: ME.sel, on: ME.on, press: ME.spin < 1 ? ME.spin * .6 : 9, cam: P0, marks: seeMarks(now), px: R.getDrawingBufferSize(sz).y / (2 * Math.tan(cam.fov * Math.PI / 360)), still: RM, spill: .2, near: .6, power: .7, ground: -1.4 });
   /* 光の筋と粒は世界の座標で描く作りなので、手元の座標から世界へ移す */
   const seen = new Set(); L.group.traverse(o => { const u = o.material && o.material.uniforms; if (!u || !u.uX || seen.has(u.uO)) return; seen.add(u.uO); u.uO.value.applyMatrix4(HUD.matrixWorld); u.uN.value.applyMatrix4(HUD.matrixWorld); u.uX.value.applyQuaternion(HUD.quaternion); u.uY.value.applyQuaternion(HUD.quaternion); });
   L.light.intensity = 0;
   /* 何の目・耳かを、光の字で主役の像の上に（板なし・足すだけの光） */
   const nm = t ? (t.m[ME.sel] || t.m[0])[1] + (t.shape === "glasses" ? "の目" : t.shape === "phones" ? "の耳" : "") : ME.nm; if (nm !== ME.nm) { ME.nm = nm; labelDraw(nm); }
-  if (LB) { const P = pts[ME.sel] || pts[0]; LB.position.set(P.x, P.p.y + (n ? .13 : .16), P.p.z); LB.material.opacity = ss(cl(ME.on)) * .95; LB.scale.set(LB.userData.w * (n ? .07 : .08), n ? .07 : .08, 1); LB.visible = ME.on > .02; }
+  if (LB) { const P = pts[ME.sel] || pts[0]; LB.position.set(P.x, P.p.y + (n ? .13 : .16), P.p.z); LB.material.opacity = ss(cl(ME.on)) * .9; LB.scale.set(LB.userData.w * (n ? .07 : .08), n ? .07 : .08, 1); LB.visible = ME.on > .02; }
+}
+/* 景色の見どころ：像から細い光が届き、その所が明るむ（ミツバチ＝花の的・コウモリ＝声を返す所・地磁気＝線の沈む先） */
+const MK = { t: 0, w: [] }, mvA = V3(0, 0, 0);
+const inView = v => { const q = mvA.copy(v).project(cam); return q.z < 1 && Math.abs(q.x) < .8 && q.y > -.55 && q.y < .75; };
+function seeMarks(now) {
+  if (now - MK.t > .4) { MK.t = now; MK.w = []; const fx = -Math.sin(W.yaw), fz = -Math.cos(W.yaw), cp = cam.position;
+    if (mode === "sight-bee" && FL) { const p = FL.geometry.attributes.position, c = [], v = V3(0, 0, 0); for (let i = 0; i < p.count; i += 2) { v.set(p.getX(i), p.getY(i), p.getZ(i)); const d = v.distanceTo(cp); if (d > 1.5 && d < 16 && inView(v)) c.push([d, i]); } c.sort((a, b) => a[0] - b[0]); for (const [, i] of c) { const w = V3(p.getX(i), p.getY(i), p.getZ(i)); if (MK.w.every(m => m.v.distanceTo(w) > 1.2)) MK.w.push({ v: w, r: .06 }); if (MK.w.length > 1) break; } }
+    else if (mode === "hear-bat" && W.hitCol) { for (const a of [-.22, 0, .22]) { const c = Math.cos(a), sn = Math.sin(a), dx = fx * c - fz * sn, dz = fz * c + fx * sn; for (let d = 1.5; d < 18; d += .4) { const x = cp.x + dx * d, z = cp.z + dz * d; if (W.hitCol(x, z, .2)) { const w = V3(x - dx * .2, Math.max(gy(x, z) + .6, cp.y - .25), z - dz * .2); if (inView(w)) MK.w.push({ v: w, r: .14 }); break; } } } }
+    else if (mode === "magnet-field") { for (const d of [4, 7]) { const w = V3(cp.x + fx * d, 0, cp.z + fz * d); w.y = gy(w.x, w.z) + .02; if (inView(w)) MK.w.push({ v: w, r: .1 }); } } }
+  const k = ss(cl(ME.on)); return MK.w.map(m => { const l = HUD.worldToLocal(mvA.copy(m.v)).clone(); return l.z < -.8 ? { p: l, r: m.r, k: k * .9 } : null; }).filter(Boolean);
 }
 let LB = null; function labelDraw(s) { if (!s) return; const c = LB ? LB.material.map.image : document.createElement("canvas"); c.width = 512; c.height = 96; const x = c.getContext("2d"); x.clearRect(0, 0, 512, 96); x.font = "500 56px 'Shippori Mincho','Hiragino Mincho ProN',serif"; const w = Math.min(500, x.measureText(s).width + 20); x.textAlign = "center"; x.textBaseline = "middle"; x.shadowColor = "rgba(120,220,230,.9)"; x.shadowBlur = 18; x.fillStyle = "#e9fcff"; x.fillText(s, 256, 50);
   if (!LB) { const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; LB = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); LB.renderOrder = 7; HUD.add(LB); } else LB.material.map.needsUpdate = true; LB.userData.w = 512 / 96; }
@@ -341,7 +351,7 @@ function render(S, cam) {
   if (LF) { LF.visible = mode === "time-fly" || mode === "time-turtle"; if (LF.visible) stepLeaves(dt, n / 1000); else LF.gh.visible = false; }
   if (mode === "dig-strata") seat(); if (on(SUN, "sun-arc")) { const nn = NAR(), f = nn ? 3 : 3.3, s0 = nn ? -.12 : -1.15, fx = -Math.sin(W.yaw), fz = -Math.cos(W.yaw); SUN.position.set(W.x + fx * f - fz * s0, W.y + (nn ? 1 : 1.1), W.z + fz * f + fx * s0); SUN.scale.setScalar((nn ? .62 : .85) * ss(cl(since * 3 + .3))); }
   if (on(SKY, "sun-arc")) SKY.position.copy(cam.position); if (on(RN, "dig-water")) stepRain(dt); if (on(MG, "magnet-field")) stepMag(); if (mode === "hear-bat" && !batQ) { batQ = 1; setTimeout(() => { batQ = 0; if (mode === "hear-bat") batStep(); }, 30); }
-  stepTools(dt, n / 1000); if (mode === "time-turtle" && hold > .5) { R.render(S, cam); } else LENS.draw(S, cam);
+  stepTools(dt, n / 1000); if (mode === "time-turtle" && hold > .5) { R.render(S, cam); } else LENS.draw(S, cam); if (HUD.visible && (ME.t || ME.on > .004)) { const a = R.autoClear; R.autoClear = false; R.clearDepth(); R.render(HS, cam); R.autoClear = a; }
   if (nav.offsetParent !== null || getComputedStyle(nav).display !== "none") { const a = R.autoClear; R.autoClear = false; R.state.buffers.depth.setMask(true); R.clearDepth(); R.render(DS, DC); R.autoClear = a; }
 }
 window.__itool = { apply, render, pose, tap, modes: OF, place, get mode() { return mode; }, get ready() { return ready; }, info: () => ({ flowers: FL && FL.n, dock: T.map(t => { let n = 0, d = 0; t.g && t.g.traverse(o => { if (o.isMesh) { d++; n += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; } }); return [t.shape, Math.round(n), d]; }) }) };
