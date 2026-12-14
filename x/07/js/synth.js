@@ -10,6 +10,14 @@ import { PerformanceFX, PERFORMANCE_DEFAULTS } from "./performance-fx.js";
 const lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 export function seedOf(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+// 2026-12-14 CC1：初めて押したときの待ちを減らす。雑音と、初期のつまみでの群れの残響を、押す前の空き時間に数列として作っておく（同じ式・同じ見え方）
+const PRE = { sr: 0, noise: null, ir: new Map() };
+function noiseData(sr, sec) { const n = Math.floor(sr * sec), out = []; for (let c = 0; c < 2; c++) { const d = new Float32Array(n); let b0 = 0, b1 = 0, b2 = 0; for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; b0 = .99765 * b0 + w * .099046; b1 = .963 * b1 + w * .2965164; b2 = .57 * b2 + w * 1.0526913; d[i] = (b0 + b1 + b2 + w * .1848) * .2; } out.push(d); } return out; }
+function irData(sr, sp, len) { const n = Math.floor(sr * len), k = Math.exp(-2 * Math.PI * Math.min(sp.lp, 9000) / sr), out = [];
+  for (let c = 0; c < 2; c++) { const d = new Float32Array(n); let lp = 0; for (let i = 0; i < n; i++) { const t = i / n; lp = lp * k + (Math.random() * 2 - 1) * (1 - k); d[i] = lp * Math.pow(1 - t, 2.4) * (i < 64 ? i / 64 : 1) * 3; }
+    for (const s of (sp.slap || [])) { const i = Math.floor(s * sr * (1 + c * .03)); if (i < n) d[i] += .5; } out.push(d); } return out; }
+const irLen = (sp, dist) => clamp(sp.len * lerp(.6, 1.6, dist), .3, 9), irKey = (sp, len) => `${sp.len}:${len.toFixed(1)}:${sp.lp}`;
+function toBuffer(ctx, data) { const b = ctx.createBuffer(data.length, data[0].length, ctx.sampleRate); data.forEach((d, c) => b.copyToChannel ? b.copyToChannel(d, c) : b.getChannelData(c).set(d)); return b; }
 export const readingOf = item => compose(item, rng(seedOf(item.t)), SCORES);
 
 export class QSynth {
@@ -20,7 +28,7 @@ export class QSynth {
       this.attach(new AC());
       try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}   // iPhone のマナーモードでも鳴るように
     }
-    if (this.ctx.state === "suspended") this.ctx.resume?.();
+    if (this.ctx.state === "suspended" || this.ctx.state === "interrupted") this.ctx.resume?.();   // iPhone で画面から戻ったときの "interrupted" も
     return this.ctx;
   }
   // 音の道すじ（確かめでは OfflineAudioContext を渡して、鳴らさずに書き出して測る）
@@ -35,7 +43,7 @@ export class QSynth {
     this.analyser = ctx.createAnalyser(); this.analyser.fftSize = 2048; this.analyser.smoothingTimeConstant = .6;
     this.fx = new PerformanceFX(ctx); this.fx.set(this.performance);
     this.hiCut.connect(this.loCut); this.loCut.connect(this.comp); this.comp.connect(this.out); this.out.connect(this.lim); this.lim.connect(this.fx.input); this.fx.output.connect(this.analyser); this.analyser.connect(ctx.destination);
-    this.noise = this.makeNoise(3);
+    this.noise = PRE.sr === ctx.sampleRate && PRE.noise ? toBuffer(ctx, PRE.noise) : this.makeNoise(3);
     return ctx;
   }
   setPerformance(values) {
@@ -49,17 +57,30 @@ export class QSynth {
   }
   // 群れの空間：長さ・暗さ・はじめの反射から、その場で残響をつくる
   space(W, dist) {
-    const sp = W.space, len = clamp(sp.len * lerp(.6, 1.6, dist), .3, 9), key = `${sp.len}:${len.toFixed(1)}:${sp.lp}`; if (this.irCache.has(key)) return this.irCache.get(key);
+    const sp = W.space, len = irLen(sp, dist), key = irKey(sp, len); if (this.irCache.has(key)) return this.irCache.get(key);
+    if (PRE.sr === this.ctx.sampleRate && PRE.ir.has(key)) { const b = toBuffer(this.ctx, PRE.ir.get(key)); PRE.ir.delete(key); this.irCache.set(key, b); return b; }
     const ctx = this.ctx, sr = ctx.sampleRate, n = Math.floor(sr * len), b = ctx.createBuffer(2, n, sr), k = Math.exp(-2 * Math.PI * Math.min(sp.lp, 9000) / sr);
     for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let lp = 0; for (let i = 0; i < n; i++) { const t = i / n; lp = lp * k + (Math.random() * 2 - 1) * (1 - k); d[i] = lp * Math.pow(1 - t, 2.4) * (i < 64 ? i / 64 : 1) * 3; }
       for (const s of (sp.slap || [])) { const i = Math.floor(s * sr * (1 + c * .03)); if (i < n) d[i] += .5; } }
     if (this.irCache.size > 12) this.irCache.delete(this.irCache.keys().next().value);
     this.irCache.set(key, b); return b;
   }
+  // 押す前の空き時間に、少しずつ下ごしらえする（一度に 1 つ・待ち時間を作らない）
+  prewarm(worlds, sr) {
+    sr = this.ctx?.sampleRate || sr || 48000; if (PRE.sr !== sr) { PRE.sr = sr; PRE.noise = null; PRE.ir.clear(); }
+    // 一番重い「音の道すじを作る」を最初に（押すまでは止めたまま。押した瞬間は起こすだけ）。3D が忙しく空き時間が来なくても 0.3 秒で順に進める
+    const jobs = [];
+    jobs.push(() => { if (this.ctx) return; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; try { const c = new AC(); if (c.state === "running") c.suspend?.(); if (c.sampleRate !== PRE.sr) { PRE.sr = c.sampleRate; PRE.noise = null; PRE.ir.clear(); } if (!PRE.noise) PRE.noise = noiseData(PRE.sr, 3); this.attach(c); try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {} } catch (e) {} });
+    for (const W of worlds) jobs.push(() => { const len = irLen(W.space, .5), key = irKey(W.space, len); if (!PRE.ir.has(key) && !this.irCache.has(key)) PRE.ir.set(key, irData(PRE.sr, W.space, len)); });
+    const idle = window.requestIdleCallback || (f => setTimeout(() => f({ timeRemaining: () => 8 }), 40));
+    const step = () => { const j = jobs.shift(); if (!j) return; j(); idle(step, { timeout: 300 }); }; idle(step, { timeout: 300 });
+  }
+  // 画面が隠れる前に、残りの出来事をすべて作っておく（画面を消しても音が途中で抜けない）
+  flush() { for (const v of this.voices) v.flush?.(); }
   get playing() { return !!this.cur; }
   releaseVoice(s) {
     if (s.closed) return; s.closed = true; this.voices.delete(s);
-    clearTimeout(s.timer); clearTimeout(s.tailTimer);
+    clearTimeout(s.timer); clearTimeout(s.tailTimer); clearTimeout(s.pump);
     try { s.bus.disconnect(); } catch (e) {}
     for (const node of s.nodes) { try { node.stop?.(); } catch (e) {} try { node.disconnect(); } catch (e) {} }
   }
@@ -67,7 +88,7 @@ export class QSynth {
     this.fx?.silence(fade); this.cur = null;
     // 一行が終わって cur が空でも、残響中の前の声まで止める。
     for (const s of [...this.voices]) {
-      this.voices.delete(s); clearTimeout(s.timer); clearTimeout(s.tailTimer);
+      this.voices.delete(s); clearTimeout(s.timer); clearTimeout(s.tailTimer); clearTimeout(s.pump);
       const t = this.ctx.currentTime; s.bus.gain.cancelScheduledValues(t); s.bus.gain.setValueAtTime(s.bus.gain.value, t); s.bus.gain.linearRampToValueAtTime(0, t + fade);
       s.tailTimer = setTimeout(() => this.releaseVoice(s), fade * 1000 + 80);
     }
@@ -99,7 +120,10 @@ export class QSynth {
     OPS.ground(X, T0, { dur: score.dur + .5, vol: .022, chord: W.ground.map(h => F0 * h) }, W);
     const first=Math.min(...score.ops.map(o=>o[0]));
     const fingerprint=seedOf(item.t), shift=Math.pow(2,((fingerprint%17)-8)/12), pace=.8+((fingerprint>>>8)%41)/100;
-    for (const [t,op,p] of score.ops){const fn=OPS[op];if(fn){const q={...p};if(!score.hand){if(q.chord)q.chord=q.chord.map(f=>f*shift);if(q.dur)q.dur*=pace;}fn(X,T0+Math.max(0,t-first)*(score.hand?1:pace),q,W);}}
+    // 2026-12-14 CC1：押した瞬間に作るのは、はじめの 0.8 秒に鳴る出来事だけ。後の出来事は鳴る 1.5 秒前までに順に作る（同じ時刻・同じ譜・同じ音。押してから鳴るまでの待ちを短く）
+    const later=[], offline=typeof OfflineAudioContext!=="undefined"&&ctx instanceof OfflineAudioContext;   // 書き出しの確かめでは全部をはじめに作る
+    for (const [t,op,p] of score.ops){const fn=OPS[op];if(fn){const q={...p};if(!score.hand){if(q.chord)q.chord=q.chord.map(f=>f*shift);if(q.dur)q.dur*=pace;}const at=T0+Math.max(0,t-first)*(score.hand?1:pace);if(at-T0<.8||offline)fn(X,at,q,W);else later.push([at,fn,q]);}}
+    later.sort((a,b)=>a[0]-b[0]);
     // このまま聴く：一行のあと、その群れの世界の響きが 45 秒ほど、ほとんど動かずに続く（深く聴くための持続）
     let total = score.dur;
     if (opt.long) { const hs = W.hs.slice().sort(() => R() - .5).slice(0, 3), ch = W.ground.map(h => F0 * h).concat(hs.map(h => W.under ? F0 * 16 / h : F0 * h)).map(f => { while (f > 900) f /= 2; return f; });
@@ -107,6 +131,8 @@ export class QSynth {
       total += 45; }   // 一行より大きくしない・低い音を長く続けない（測って下げた）
     const id = { item, d, t0: T0, dur: total, bus, nodes, score, pitch };
     this.cur = id; this.voices.add(id); this.fx.wake(); this.onstate?.(true);
+    if (later.length) { const pump = () => { if (id.closed || !this.voices.has(id)) return; const horizon = ctx.currentTime + 1.5; while (later.length && later[0][0] < horizon) { const [at, fn, q] = later.shift(); fn(X, Math.max(at, ctx.currentTime + .01), q, W); } if (later.length) id.pump = setTimeout(pump, 250); }; id.pump = setTimeout(pump, 0);
+      id.flush = () => { clearTimeout(id.pump); while (later.length) { const [at, fn, q] = later.shift(); fn(X, Math.max(at, ctx.currentTime + .01), q, W); } }; }
     const tail = Math.min(9, conv.buffer.duration) + .4;
     id.timer = setTimeout(() => {
       if (this.cur !== id) return;

@@ -11,7 +11,8 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { applyAtmosphere, fitRenderer } from "../kit/atmosphere.js";
 import { WIND, rng, growTree, plantTrees, leafMaterial, barkMaterial, poisson, grassField, groundPlane } from "../kit/vegetation.js";
 import { LAYER, lineMaterial } from "../kit/layers.js";
-import { QSynth, readingOf, seedOf } from "./synth.js";
+import { QSynth, readingOf, seedOf } from "./synth.js?v=20261214cc1";
+import { WORLDS } from "./world.js";
 
 import { SoundSpace } from "./sound-space.js?v=20261120a";
 import { PERFORMANCE_DEFAULTS, filterHz, rhythmHz } from "./performance-fx.js";
@@ -108,6 +109,9 @@ document.fonts?.ready.then(measure); addEventListener("resize", measure);
 
 // ---- 音
 const synth = new QSynth();
+// 2026-12-14 CC1：どこかに触れた瞬間に音の道すじを起こしておく（札・ボタンを押した最初の音が待たない）。画面から戻ったら止まった音の道すじを起こし直すだけで、鳴らし直さない
+addEventListener("pointerdown", () => synth.ensure(), { capture: true, passive: true }); addEventListener("keydown", () => synth.ensure(), { capture: true, passive: true });
+document.addEventListener("visibilitychange", () => { if (document.hidden) { synth.flush(); second.flush?.(); } if (!document.hidden && synth.ctx && synth.playing && synth.ctx.state !== "running") synth.ctx.resume?.(); });
 let cur = null;
 const dials = () => ({ dist: +$("dDist").value / 100, hard: +$("dHard").value / 100, light: +$("dLight").value / 100 });
 const setDials = d => { $("dDist").value = Math.round(d.dist * 100); $("dHard").value = Math.round(d.hard * 100); $("dLight").value = Math.round(d.light * 100); };
@@ -116,7 +120,9 @@ const second=new QSynth();let material=null,mixing=false;
 let space=null; // 演奏面を開くまで、2個目のWebGLは作らない。
 const say=t=>{const el=$('say');if(el&&el.textContent!==t)el.textContent=t;};   // 読み上げ：鳴る／止まるを短く伝える
 function halt(){const was=synth.playing||second.playing;synth.stop(.06);second.stop(.06);mixing=false;$('mixRatio').disabled=true;if(was&&cur)say('止めました：'+cur.t);}
-function playAs(){if(!cur||cur.quiet)return;halt();synth.play(cur,dials());say('鳴っています：'+cur.t);}
+// 2026-12-14 CC1：同じ行を 0.25 秒以内に二度鳴らさない（先押しの再生と本物の押下・画面に戻った直後の重なりで、頭が二重に聞こえるのを防ぐ）
+let lastPlay={it:null,at:0};
+function playAs(){if(!cur||cur.quiet)return;const nw=performance.now();if(lastPlay.it===cur&&nw-lastPlay.at<250&&playing())return;lastPlay={it:cur,at:nw};halt();synth.play(cur,dials());say('鳴っています：'+cur.t);}
 // 2026-11-22 体験の芯：三つ聴いたら一度だけ、画面から耳を外へ向ける（短い震え＋字幕。12 秒で消える）
 const heard=new Set();let awayDone=false;const awayOnce=()=>{heard.add(cur.t);if(awayDone||heard.size<3)return;awayDone=true;const el=$('away');if(!el)return;el.textContent='画面を伏せて、10 秒だけ耳を澄ます。いちばん遠い音は、どこから？';el.hidden=false;try{navigator.vibrate&&navigator.vibrate([30,80,30]);}catch(e){}setTimeout(()=>{el.hidden=true;},12000);};
 {const _p=playAs;playAs=function(){_p();if(cur&&!cur.quiet)awayOnce();};}
@@ -390,7 +396,7 @@ function loop(now) {
     renderer.render(scene, camera);forestFrame=now;startup.forestFrames++;
     if(startup.firstFrameMs===null){
       // 空・床・森・音の点を実際に描いた後に操作を開く。写真素材は別に計測する。
-      startup.firstFrameMs=performance.now();document.body.dataset.ready='true';window.MLLoader?.done();setTimeout(()=>{(window.requestIdleCallback||(f=>setTimeout(f,60)))(growLater,{timeout:700});},120);
+      startup.firstFrameMs=performance.now();document.body.dataset.ready='true';window.MLLoader?.done();setTimeout(()=>{(window.requestIdleCallback||(f=>setTimeout(f,60)))(growLater,{timeout:700});},120);setTimeout(()=>synth.prewarm(Object.values(WORLDS)),1500);
     }
   }
   startup.frames++;queueFrame();
