@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="スマホが受けとる地磁気の方位（磁北）を、音のうなりで感じる。">
 <meta name="tdm-reservation" content="1">
-<title>Qualia/magnet</title>
+<title>磁力覚 ── mitsulab</title>
 <style>
 :root{--bg:#070b0d;--ink:#e9efeb;--sub:#8ea39c;--line:rgba(160,205,192,.16);--acc:#86d3c1;--acc2:#d9b77a}
 *{box-sizing:border-box;margin:0}
@@ -40,6 +40,7 @@ button:disabled{opacity:.55}#pk:disabled{position:relative}#pk:disabled::after{c
 #pocket{position:fixed;inset:0;z-index:5;background:#000;display:none;align-items:center;justify-content:center;color:#333;font-size:13px;letter-spacing:.1em}
 #pocket.show{display:flex}#pocket span{max-width:300px;text-align:center;line-height:1.9;color:#6f817b;font-size:14px}
 @media (prefers-reduced-motion:reduce){#field{opacity:.4}}
+#uT{font-size:14px!important;color:#b9cbc4!important}#dec{font-size:14px;color:#b9cbc4;margin-top:4px;letter-spacing:.06em}
 </style>
 <style id="g1122">/* 2026-11-22 スマホで 2 つのボタンが同じ強さに見えた → 「はじめる」をはっきり先に */#start:not(.on){border-color:#7fc4b4!important;background:rgba(127,196,180,.16)!important;color:#f2fbf8!important;font-weight:600}#pk:disabled{border-color:rgba(159,179,173,.22)!important;color:rgba(200,215,210,.55)!important;background:transparent!important}</style>
 <style id="g1123a">/* 2026-11-23 スマホで「『はじめる』のあとで」がボタンの上に浮いて見え、方位の円の下が大きく空いた → 添えはボタンの中の二行目に・縦の並びを均等に */@media (max-width:767px),(pointer:coarse){body{justify-content:space-evenly}#dial{width:min(88vw,420px,52vh)}#read:has(#deg:empty){min-height:0}#pk:disabled::after{position:static;display:block;margin:4px 0 0;font-size:12px;letter-spacing:.02em;line-height:1.2;color:rgba(214,228,223,.75)}#pk:disabled{flex-direction:column;line-height:1.2;padding-top:6px;padding-bottom:6px}}</style>
@@ -52,7 +53,7 @@ button:disabled{opacity:.55}#pk:disabled{position:relative}#pk:disabled::after{c
 </head>
 <body><!--qgu--><script>(function(c,b,v){var l=document.createElement("link");l.rel="stylesheet";document.head.appendChild(l);function L(i){l.href=b[i]+"qgui-unify.css?v="+v;var s=document.createElement("script");s.src=b[i]+"qgui-unify.js?v="+v;s.onload=function(){qgUnify(c)};s.onerror=function(){if(i+1<b.length)L(i+1)};document.head.appendChild(s)}L(0)})({"menu": "#menuB", "main": "#start", "steps": ["#start", "#pk"], "toDrawer": ["#camB"], "drawer": "#sheet", "drawerEl": "#sheet", "foldText": "#sheet p, #sheet small", "foldLabel": "説明と出典", "menuHide": ["#note"]},["../_qgui/"],"20261127v7")</script><!--/qgu-->
 <canvas id="field" aria-hidden="true"></canvas>
-<header><span>mitsulab</span><b>Qualia<i>/</i>magnet</b></header>
+<header><span>mitsulab</span><b style="font-family:inherit;letter-spacing:.14em">磁力覚</b></header>
 <div id="dial" aria-label="北の向き">
 <svg viewBox="-100 -100 200 200">
  <defs>
@@ -71,9 +72,9 @@ button:disabled{opacity:.55}#pk:disabled{position:relative}#pk:disabled::after{c
 </svg>
 </div>
 <svg id="trail" viewBox="-60 -60 120 120" style="display:none;width:min(60vw,240px);height:min(60vw,240px)" aria-label="歩いたあいだに北がどう回ったか"></svg>
-<div id="read"><div id="deg"></div><div id="uT"></div></div>
+<div id="read"><div id="deg"></div><div id="uT">強さ 約 25〜65 µT（地球の磁場・場所による）</div><div id="dec">関東では、磁石の北は真北から西へ約 7.5°</div></div>
 <p id="note">「はじめる」で、北の向きが音に。<br>外では、近くの木のどちら側が北？</p>
-<details id="more"><summary aria-label="生き物の磁気の感覚について">＋ 鳥と地磁気</summary><p>ヨーロッパコマドリは、渡りの向きを決めるときに地磁気を手がかりにしていると考えられています（Wiltschko &amp; Wiltschko 1972, <i>Science</i> 176:62–64）。どのように感じているかは、まだ分かっていないことが多くあります。この音は、スマホの磁気センサーの方位を人の耳に移した模式です。</p><p><b>ほかの生き物</b>　サバクアリは巣のまわりを覚える歩きで地磁気を向きの手がかりにする（Fleischmann ほか 2018, <i>Curr. Biol.</i> 28:1440）。オオクビワコウモリは地磁気をずらすと帰る向きが変わった（Holland ほか 2006, <i>Nature</i> 444:702）。ウチワシュモクザメは、別の場所の磁場をつくると、捕まえた場所の方角へ向かった（Keller ほか 2021, <i>Curr. Biol.</i> 31:2881）。</p><p>Qualiaverse 式 Uᵢ = f( Pᵢ, Mᵢ, E ) でいえば、人の知覚 P に、地磁気という環境 E の手がかりを音で一つ足す試みです（mitsulab の模式）。</p></details>
+<details id="more"><summary aria-label="生き物の磁気の感覚について">＋ 鳥と地磁気</summary><p>ヨーロッパコマドリは、渡りの向きを決めるときに地磁気を手がかりにしていると考えられています（Wiltschko &amp; Wiltschko 1972, <i>Science</i> 176:62–64）。どのように感じているかは、まだ分かっていないことが多くあります。この音は、スマホの磁気センサーの方位を人の耳に移した模式です。</p><p><b>ほかの生き物</b>　サバクアリは巣のまわりを覚える歩きで地磁気を向きの手がかりにする（Fleischmann ほか 2018, <i>Curr. Biol.</i> 28:1440）。オオクビワコウモリは地磁気をずらすと帰る向きが変わった（Holland ほか 2006, <i>Nature</i> 444:702）。ウチワシュモクザメは、別の場所の磁場をつくると、捕まえた場所の方角へ向かった（Keller ほか 2021, <i>Curr. Biol.</i> 31:2881）。</p><p>Qualiaverse 式 環世界の定義式 Qᵢ = f( pᵢ, mᵢ, eᵢ ) でいえば、人の知覚 p に、地磁気という環境 e の手がかりを音で一つ足す試みです（mitsulab の模式）。地球の磁場の強さは場所によりおよそ 25〜65 µT で、冷蔵庫の磁石のおよそ百分の一です。東京では磁石の北が真北から西へ約 7°40′ ずれています（国土地理院 磁気図 2020.0年値）。</p></details>
 <div class="row"><button id="start">① はじめる</button><button id="pk" disabled>② 画面を消して歩く</button></div>
 <div id="pocket"><span>画面を暗くしました。<br>顔を上げて、耳と体で北を探して。<br>触れると戻る</span></div>
 <script>
@@ -138,7 +139,7 @@ function onOri(e){
 }
 function mag(){
  if(!('Magnetometer' in window)){return}
- try{const m=new Magnetometer({frequency:10});m.onreading=()=>{field=Math.hypot(m.x,m.y,m.z);$('uT').textContent='強さ '+field.toFixed(0)+' µT'};m.onerror=()=>{$('uT').textContent=''};m.start()}catch(_){$('uT').textContent=''}
+ try{const m=new Magnetometer({frequency:10});m.onreading=()=>{field=Math.hypot(m.x,m.y,m.z);$('uT').textContent='強さ '+field.toFixed(0)+' µT（この場所・地球の磁場は約 25〜65 µT）'};m.onerror=()=>{};m.start()}catch(_){}
 }
 $('start').onclick=async()=>{
  if(running){running=false;$('needle').classList.add('off');showTrail();gain&&gain.gain.setTargetAtTime(0,ctx.currentTime,.1);toneG&&toneG.gain.setTargetAtTime(0,ctx.currentTime,.1);$('start').textContent='① はじめる';$('start').classList.remove('on');$('pk').disabled=true;return}
