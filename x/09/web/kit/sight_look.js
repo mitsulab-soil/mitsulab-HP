@@ -172,6 +172,7 @@ export function updateCanopyNear(THREE, x, z) {
   const half = 60, mpp = C.mobile ? .25 : .15, W = Math.round(half * 2 / mpp), x0 = Math.round((x - half) / mpp) * mpp, z0 = Math.round((z - half) / mpp) * mpp, { dx, dz, elong } = C.el;
   const P = C.P.filter(p => Math.abs(p.x - x) < half + p.R * elong + 2 && Math.abs(p.z - z) < half + p.R * elong + 2);
   const cov = new Float32Array(W * W), D = new Uint8Array(W * W * 4); C.busy = 1;
+  const IDLE = f => window.requestIdleCallback ? requestIdleCallback(f, { timeout: 250 }) : setTimeout(f, 16);   // 12-14 CC4：木漏れ日の斑は、画面を描くこまの前でなく、手のすいた間に少しずつ（押してからの反応を待たせない）
   let k = 0; const step = () => {
     const t0 = performance.now();
     while (k < P.length && performance.now() - t0 < 2) {
@@ -182,7 +183,7 @@ export function updateCanopyNear(THREE, x, z) {
         const v = Math.max(0, Math.min(1, (1.15 - d) / .45)) * .92, o = j * W + i; cov[o] = 1 - (1 - cov[o]) * (1 - v);
       }
     }
-    if (k < P.length) { requestAnimationFrame(step); return; }
+    if (k < P.length) { IDLE(step); return; }
     /* 斑：升 1.1 m・確からしさ 45 %・半径 .25〜.5 m・日の向きに伸ばす */
     let j = 0; const spots = () => {
       const t1 = performance.now();
@@ -199,7 +200,7 @@ export function updateCanopyNear(THREE, x, z) {
         }
         const o = j * W + i; D[o * 4] = Math.min(255, cov[o] * 255); D[o * 4 + 1] = g * 255; D[o * 4 + 3] = 255;
       }
-      if (j < W) { requestAnimationFrame(spots); return; }
+      if (j < W) { IDLE(spots); return; }
       const T = C.ntex; if (T.image.width !== W) T.dispose(); T.image = { data: D, width: W, height: W }; T.magFilter = THREE.LinearFilter; T.minFilter = THREE.LinearMipmapLinearFilter; T.generateMipmaps = true; T.anisotropy = C.mobile ? 4 : 8; T.wrapS = T.wrapT = THREE.ClampToEdgeWrapping; T.needsUpdate = true;
       C.nbox.set(x0, z0, 1 / (W * mpp), C.nbox.w > 0 ? 1 : .001); C.nx = x; C.nz = z; C.busy = 0;
     }; spots();

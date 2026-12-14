@@ -11,7 +11,7 @@ import { makeQMarks, placeLabels } from "./qmarks.js?v=k25qv";
 import { makeSession } from "./session.js?v=s2qv";   // 10-29 本人「Qualiaverse に音を実装」：自然とのセッション（kit/session.js）
 import { makeWorldLayers } from "./worldlayers.js?v=w21qv";   // 10-28 晩：層は世界の中に（関係の線・見下ろす／見上げるでミクロ⇄マクロ）
 import { groundFarMat } from "../kit/ground_far.js?v=7qv";
-import { installDapple, makeSightGrass, SIGHT_AIR, sightBob, setCanopy, updateCanopyNear } from "../kit/sight_look.js?v=13qv";   // 11-05 本人「Qualia/sight のような風景の質感に」：木もれ日・草・霞・目の揺れ
+import { installDapple, makeSightGrass, SIGHT_AIR, sightBob, setCanopy, updateCanopyNear } from "../kit/sight_look.js?v=13qw";   // 11-05 本人「Qualia/sight のような風景の質感に」：木もれ日・草・霞・目の揺れ
 installDapple(THREE);
 const QM_OPT = { overWalls: true };   // 2026-10-27 夜：Qualiaverse 共通の基準（大宮・川越・渋谷で同じ）
 import { makeStartPins } from "../kit/startpins.js?v=sp13qv";
@@ -69,7 +69,37 @@ function landSweep() {
     }
   });
 }
-const camera = new THREE.PerspectiveCamera(66 /* 11-03 sight と同じ画角 */, innerWidth / innerHeight, .08, 6000);
+const camera = new THREE.PerspectiveCamera(66 /* 11-03 sight と同じ画角 */, innerWidth / innerHeight, .08, 6000);/* 12-14 CC4 matrix：位置・向き・大きさが前のこまと同じ物は、行列を組み直さない（止まっている建物・木など約 3 千の物を毎こま計算していた）。動いた物と、その子だけを計算する。?q3dmat=0 で従来。 *//* 12-14 CC4：あとから足す物で画面が止まらないように。
+   ①描き方（シェーダ）が組み上がっていない物は、そのこまでは描かずに裏で組み（KHR_parallel_shader_compile のある端末）、
+   ②操作できるようになったあとの画像は、先に裏で展開（decode）してから 1 こま 6ms までに分けて GPU へ送り、超えた物は次のこまに出す。③描き方の誤りの確かめ（毎回の待ち）は ?shadercheck=1 のときだけ。?q3dguard=0 で従来の描き方。 */
+{ const ON = !/[?&]q3dguard=0/.test(location.search), EXT = ON && renderer.extensions.has("KHR_parallel_shader_compile"), PEND = new Map(), SHOW = [], HELD = new WeakSet(), DONE = new WeakSet(); let busy = false, DIRTY = true, wasLate = false;
+  { const A = THREE.Object3D.prototype.add; THREE.Object3D.prototype.add = function (...a) { DIRTY = true; return A.apply(this, a); }; }   // 物が足されたこまだけ見回す（毎こま全部を見回すと、それ自体が重い）
+  const mats = o => Array.isArray(o.material) ? o.material : [o.material];
+  const notReady = o => { for (const m of mats(o)) { if (!m) continue; const p = renderer.properties.get(m).currentProgram; if (!p || !p.isReady()) return true; } return false; };
+  const texOf = o => { const out = []; for (const m of mats(o)) { if (!m) continue; for (const k in m) { const v = m[k]; if (v && v.isTexture) out.push(v); } if (m.uniforms) for (const u of Object.values(m.uniforms)) { const v = u && u.value; if (v && v.isTexture) out.push(v); } } return out; };
+  const needUp = tx => !tx.isRenderTargetTexture && tx.version > 0 && tx.image && !renderer.properties.get(tx).__webglTexture;
+  const settle = () => { busy = false; for (const [o, mk] of PEND) if (!notReady(o)) { SHOW.push([o, mk]); PEND.delete(o); } if (PEND.size) kick(); };
+  const kick = () => { if (busy) return; busy = true; let r; try { r = renderer.compileAsync(scene, camera); } catch (e) { r = Promise.resolve(); } r.then(settle, settle); };
+  const hold = (o, toPend) => { const mk = o.layers.mask; o.layers.disableAll(); if (toPend) PEND.set(o, mk); else SHOW.push([o, mk]); };
+  const undec = tx => { const im = tx.image; if (!(im instanceof HTMLImageElement) || tx.__dec) return false; if (!tx.__decP) tx.__decP = (im.decode ? im.decode() : Promise.resolve()).catch(() => { }).then(() => { tx.__dec = 1; }); return true; };
+  let bud = 0; const up = tx => { const t = performance.now(); try { renderer.initTexture(tx); } catch (e) { } bud -= performance.now() - t; };
+  let lastIn = -1e9, down = 0; for (const [ev, f] of [['pointerdown', () => { down = 1; lastIn = performance.now(); }], ['pointerup', () => { down = 0; lastIn = performance.now(); }], ['pointercancel', () => { down = 0; }], ['wheel', () => { lastIn = performance.now(); }], ['keydown', () => { lastIn = performance.now(); }]]) addEventListener(ev, f, { capture: true, passive: true });   // 12-14 第4回：触っている間と触ってから 0.4 秒は、画像を GPU へ送らない（止まっている間に足す）
+  const guard = () => { let n = 0; const late = QW.ready; bud = (down || performance.now() - lastIn < 400) ? 0 : 6;
+    if (late !== wasLate) { wasLate = late; DIRTY = true; } const walk = DIRTY; DIRTY = false;
+    if (walk)     scene.traverse(o => { if (!(o.isMesh || o.isPoints || o.isLine || o.isSprite) || !o.material || !o.layers.mask || PEND.has(o)) return;
+      if (EXT && !HELD.has(o) && notReady(o)) { hold(o, true); n++; return; } HELD.add(o);
+      if (!late || DONE.has(o)) return; const ts = texOf(o).filter(needUp); if (!ts.length) { DONE.add(o); return; }   // 送り終えた物は次のこまから見ない（毎こまの見回りを軽く）
+      if (ts.some(undec) || bud <= 0) { hold(o, false); n++; } else { for (const tx of ts) up(tx); DONE.add(o); } });
+    if (PEND.size) kick(); if (n) QW.held = (QW.held || 0) + n;
+    for (let i = SHOW.length; i > 0 && bud > 0; i--) { const e = SHOW.shift(), ts = texOf(e[0]).filter(needUp); if (ts.some(undec)) { SHOW.push(e); continue; } for (const tx of ts) up(tx); e[0].layers.mask = e[1]; } };
+  if (ON) { renderer.debug.checkShaderErrors = /[?&]shadercheck=1/.test(location.search); const R0 = renderer.render.bind(renderer); renderer.render = (sc, cam) => { if (sc === scene) guard(); return R0(sc, cam); }; } }
+
+if (!/[?&]q3dmat=0/.test(location.search)) { const P = THREE.Object3D.prototype;
+  P.updateMatrix = function () { const p = this.position, q = this.quaternion, s = this.scale; let c = this.__mc;
+    if (c && c[0] === p.x && c[1] === p.y && c[2] === p.z && c[3] === q.x && c[4] === q.y && c[5] === q.z && c[6] === q.w && c[7] === s.x && c[8] === s.y && c[9] === s.z) return;
+    if (!c) c = this.__mc = new Float64Array(10); c[0] = p.x; c[1] = p.y; c[2] = p.z; c[3] = q.x; c[4] = q.y; c[5] = q.z; c[6] = q.w; c[7] = s.x; c[8] = s.y; c[9] = s.z;
+    this.matrix.compose(p, q, s); this.matrixWorldNeedsUpdate = true; }; }
+
 scene.add(camera);
 const FOG_SKY = new THREE.Color("#d2d8df"), NAVY = new THREE.Color("#03060f");
 scene.fog = new THREE.Fog(FOG_SKY, 900, 3600);
