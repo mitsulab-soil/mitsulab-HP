@@ -104,6 +104,16 @@ html.seen .hd p{display:none}.hd a{display:inline-flex;align-items:center;min-he
 </style>
 <style id="m1122b">/* 2026-11-22 札の on/off が分かりにくい → on は色を敷き、off は薄く。スマホは札を詰めて右で切れにくく */.chip[aria-pressed="true"]{background:color-mix(in srgb,var(--c) 24%,rgba(3,6,15,.72))}.chip[aria-pressed="false"]{opacity:.42;background:rgba(3,6,15,.35)}@media (max-width:767px){.chip{padding:0 9px;gap:5px;font-size:12.5px;letter-spacing:.02em}}</style>
 <style id="m1122">/* 2026-11-22 スマホで感覚の札とボタンが 3 段に積み上がり地図が狭い → 札は横に流す 1 列に */@media (max-width:767px){.senses{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;pointer-events:auto;padding:2px 16px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}.senses::-webkit-scrollbar{display:none}.senses .chip{flex:0 0 auto;padding:0 10px}}</style>
+<style id="m1214">/* 2026-12-14 明るい航空写真（街）の上でも、見出し・置く画面の札・下段の札が読めるように。板の背景は付けず、文字の影と太さ、縁の影で */
+html body.placing .leaflet-tile-pane,html body.placing.dimsheet .leaflet-tile-pane{filter:brightness(1.04)!important}
+html body :is(.hd h1,.hd p,.hd a,.sheet .sk,.sheet .opt,.sheet .row button,.sheet .note,.sheet .err,#bHere#bHere,#bPut#bPut,#bCancel#bCancel,#bJapan#bJapan,.toast){text-shadow:0 0 2px #000,0 0 6px rgba(0,0,0,.95),0 1px 12px rgba(0,0,0,.85)!important}
+html body .sheet .sk{color:#e8f1f4!important;font-weight:600!important;font-size:12px!important}
+html body :is(#bHere#bHere,#bPut#bPut,#bCancel#bCancel,#bJapan#bJapan,.sheet .opt,.sheet .row button){font-weight:600!important;border-width:1.5px!important;box-shadow:0 0 0 1px rgba(0,0,0,.4),0 0 10px rgba(0,0,0,.5)!important}
+html body :is(#bHere#bHere,#bPut#bPut,#bCancel#bCancel,#bJapan#bJapan):not([aria-disabled="true"]){color:#f3f8fa!important}
+html body #bPut#bPut[aria-disabled="true"]{color:#dbe6ea!important;opacity:.85!important}
+@media(min-width:768px){html body.placing #bJapan#bJapan{display:none!important}}   /* PC で置いているあいだ「日本全体」が「ここに置く」に重なっていた */
+html body .sheet :is(.opt,.row button){color:#eef5f7!important}
+</style>
 </head>
 <body class="ml-root"><!--qgu--><script>(function(c,b,v){var l=document.createElement("link");l.rel="stylesheet";document.head.appendChild(l);function L(i){l.href=b[i]+"qgui-unify.css?v="+v;var s=document.createElement("script");s.src=b[i]+"qgui-unify.js?v="+v;s.onload=function(){qgUnify(c)};s.onerror=function(){if(i+1<b.length)L(i+1)};document.head.appendChild(s)}L(0)})({"main": "#bPut", "sw": "#bHere", "group": "#senses", "item": ".chip", "groupName": "感覚", "itemHtml": true},["../_qgui/"],"20261127v8")</script><!--/qgu-->
 <div id="map" role="application" aria-label="日本の地図"></div>
