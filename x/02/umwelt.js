@@ -937,8 +937,27 @@ $('bodyWheel').addEventListener('wheel',e=>{e.preventDefault();if(!e.repeat)setL
 async function veil(fn, token) { $("veil").classList.add("on"); await sleep(RM ? 60 : 260); if(token!==undefined&&token!==lensToken)return false; fn(); await sleep(60); if(token!==undefined&&token!==lensToken)return false; $("veil").classList.remove("on");return true; }
 // 都市でのその生きものの居場所（事実の範囲で一言。2026-11-23）
 const CITYNOTE = { hachi: "街路樹や花壇の花へ。ビルの屋上で飼われる蜂もいる", chou: "街路樹や庭の柑橘を探すアゲハ", tori: "街路樹にはシジュウカラも来る", inu: "散歩の道。においの跡が重なる", hebi: "駅前の通りにはふつういない。見え方だけの模式", koumori: "家に住むアブラコウモリは、街の夕方を飛ぶ", mimizu: "街路樹の植えますの土の中", netsu: "日なたの路面・車の前・自販機が温かい" };
+/* 12-15 ずれの一言：人の側から見たちがいを一行で、典拠つき（01_経営/01_経営/03_資料/道具の中身の案_2026-12-14.md） */
+const ZURE = {
+  hachi: ["赤い花の多くは、蜂には暗く沈む。", "Peitsch et al. 1992"],
+  chou: ["人に見えない紫外の模様も、アゲハには色。", "Arikawa 2003"],
+  tori: ["人に見えない紫外も、小鳥には色の一つ。", "Hart 2001"],
+  inu: ["赤いボールは、芝の上で目立たない。", "Neitz, Geist & Jacobs 1989"],
+  hebi: ["同じ温度の石は、マムシには見えにくい。", "Gracheva et al. 2010"],
+  koumori: ["人には静かな森が、コウモリには声でいっぱい。", "Fujioka et al. 2011"],
+  camera: ["一つの画素は、一つの色しか受けとらない。", "Bayer 1976"],
+};
+function zureShow() {   /* 道具の札（いきものメガネ・生き物の目）に、いまの生き物のずれの一言と出典を添える */
+  const pv = document.querySelector(".qs-pv"); if (!pv) return; let z = pv.querySelector(".qs-zure");
+  const d = chapter === "umwelt" && pv.dataset.id === "sight" && ZURE[lens];
+  if (!d) { if (z) z.hidden = true; return; }
+  if (!z) { z = document.createElement("p"); z.className = "qs-zure"; z.setAttribute("aria-live", "polite"); (pv.querySelector("p") || pv).after(z); }
+  const nm = (S.lens.find(x => x.id === lens) || {}).name || "";
+  z.hidden = false; z.innerHTML = "<b>" + nm + "</b>　" + d[0] + "<small>出典　" + d[1] + "</small>";
+}
+{ const w = () => { const pv = document.querySelector(".qs-pv"); if (!pv) return setTimeout(w, 400); new MutationObserver(zureShow).observe(pv, { attributes: true, attributeFilter: ["data-id"] }); zureShow(); }; setTimeout(w, 0); }
 function setWhere() {
-  if (chapter === "umwelt") { const l = S.lens.find(x => x.id === lens); $("whereName").textContent = l.name; $("whereSub").innerHTML = phrases(LENS[lens].sub) + (habitat === "city" && CITYNOTE[lens] ? '<span class="cityNote">' + CITYNOTE[lens] + '</span>' : ""); }
+  if (chapter === "umwelt") { const l = S.lens.find(x => x.id === lens); $("whereName").textContent = l.name; $("whereSub").innerHTML = phrases(LENS[lens].sub) + (habitat === "city" && CITYNOTE[lens] ? '<span class="cityNote">' + CITYNOTE[lens] + '</span>' : ""); zureShow(); }
   else if (chapter === "iro") { $("whereName").textContent = N.ch_iro; $("whereSub").textContent = IRO.lang ? LANGS[IRO.lang].name : "あなたの線を引く"; }
   else { $("whereName").textContent = N.ch_toki; $("whereSub").textContent = "同じ庭を、四つの速さで"; }
 }
