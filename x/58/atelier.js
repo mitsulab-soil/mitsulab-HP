@@ -39,6 +39,43 @@ export function atelier(Q, W) {
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(.08, BENCH.y - .07, .08, darkM, BENCH.x + sx * (BENCH.w / 2 - .1), (BENCH.y - .07) / 2, BENCH.z + sz * (BENCH.d / 2 - .1));
   box(BENCH.w - .25, .05, .05, darkM, BENCH.x, .18, BENCH.z);
   box(BENCH.w - .3, .006, .46, clothM, BENCH.x, BENCH.y + .003, BENCH.z + .05);
+  /* 12-14 夜：部屋が平板だった（質感・光・奥行き）。点の光は足さずに、光と陰を焼きこむ。
+     ①壁と床のすみの陰（床ぎわ・天井ぎわ・部屋の角を暗く）②高窓から台の前へ落ちる淡い光だまり（加算）
+     ③東の壁の棚（瓶・本・木箱・巻いた紙）と台の上の吊り灯（光る笠）④床の敷物と腰掛け。どれも日本の寸法で、直線は数 mm ゆらす */
+  {
+    const grad = (w, h, f) => { const t = cv(w, h, f); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t; };
+    const shadeT = grad(8, 256, (c, w, h) => { const q = c.createLinearGradient(0, 0, 0, h); q.addColorStop(0, "rgba(0,0,0,.42)"); q.addColorStop(.12, "rgba(0,0,0,.12)"); q.addColorStop(.45, "rgba(0,0,0,0)"); q.addColorStop(.78, "rgba(0,0,0,.08)"); q.addColorStop(.93, "rgba(0,0,0,.3)"); q.addColorStop(1, "rgba(0,0,0,.55)"); c.fillStyle = q; c.fillRect(0, 0, w, h); });
+    const sideT = grad(256, 8, (c, w, h) => { const q = c.createLinearGradient(0, 0, w, 0); q.addColorStop(0, "rgba(0,0,0,.4)"); q.addColorStop(.16, "rgba(0,0,0,.05)"); q.addColorStop(.84, "rgba(0,0,0,.05)"); q.addColorStop(1, "rgba(0,0,0,.4)"); c.fillStyle = q; c.fillRect(0, 0, w, h); });
+    const ov = (t, o = {}) => new THREE.MeshBasicMaterial(Object.assign({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, o));
+    const shM = ov(shadeT), sdM = ov(sideT);
+    const wallOv = (len, x, z, ry) => { for (const [m, y] of [[shM, 0], [sdM, 0]]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(len, HH), m); p.position.set(x, HH / 2, z); p.rotation.y = ry; p.renderOrder = 2; g.add(p); } };
+    wallOv(2 * HW, 0, -HD + .012, 0); wallOv(2 * HD, -HW + .012, 0, Math.PI / 2); wallOv(2 * HD, HW - .012, 0, -Math.PI / 2); wallOv(2 * HW, 0, HD - .012, Math.PI);
+    /* 床：へりと角を暗く、台の前に窓の光だまり */
+    const fAO = grad(256, 256, (c, w, h) => { const q = c.createRadialGradient(w / 2, h / 2, w * .18, w / 2, h / 2, w * .72); q.addColorStop(0, "rgba(0,0,0,0)"); q.addColorStop(1, "rgba(0,0,0,.5)"); c.fillStyle = q; c.fillRect(0, 0, w, h); });
+    { const p = new THREE.Mesh(new THREE.PlaneGeometry(2 * HW, 2 * HD), ov(fAO)); p.rotation.x = -Math.PI / 2; p.position.y = .004; p.renderOrder = 2; g.add(p); }
+    const poolT = grad(256, 256, (c, w, h) => { const q = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); q.addColorStop(0, "rgba(255,236,200,.28)"); q.addColorStop(.55, "rgba(255,226,180,.1)"); q.addColorStop(1, "rgba(255,220,170,0)"); c.fillStyle = q; c.fillRect(0, 0, w, h); });
+    const addM = t => ov(t, { blending: THREE.AdditiveBlending, opacity: 1 });
+    for (const wx of [-1.9, 1.9]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.3), addM(poolT)); p.rotation.x = -Math.PI / 2; p.rotation.z = jit(.1); p.position.set(wx * .92, .008, -HD + 1.75); p.renderOrder = 3; g.add(p); }
+    /* 東の壁の棚：板 3 段（奥行 0.3 m）と持ち送り。瓶・本・木箱・巻いた紙 */
+    const shelfM = L({ map: bT, color: 0x9a7650, emissive: 0x34241a, emissiveMap: bT, emissiveIntensity: .6 });
+    const SX = HW - .17, SZ0 = -.2;
+    for (const [i, y] of [[0, .95], [1, 1.45], [2, 1.95]].map(a => a)) { box(.3, .035, 2.4, shelfM, SX, y + jit(.006), SZ0 + jit(.01), jit(.004)); for (const sz of [-1.05, 0, 1.05]) box(.025, .14, .2, darkM, HW - .14, y - .08, SZ0 + sz); }
+    const bookCol = [0x6b2f2a, 0x2f4a52, 0x7a6a44, 0x3c3a2e, 0x8a5a36, 0x4a5a3a, 0x5c3a46, 0xb8a68a];
+    let zz = SZ0 - 1.12; while (zz < SZ0 - .1) { const t = .025 + rnd() * .03, hh = .2 + rnd() * .09, d = .17 + rnd() * .06; const b = box(d, hh, t, L({ color: bookCol[(rnd() * bookCol.length) | 0], emissive: 0x161210, emissiveIntensity: .5 }), SX - .02, 1.45 + .018 + hh / 2, zz + t / 2, 0); if (rnd() < .12) b.rotation.x = .18; zz += t + .004; }
+    const glassM = new THREE.MeshLambertMaterial({ color: 0xbcd4cc, transparent: true, opacity: .42, emissive: 0x24302c, emissiveIntensity: .6, depthWrite: false });
+    const corkM = L({ color: 0x8a6a48, emissive: 0x2a2014, emissiveIntensity: .5 }), seedM = L({ color: 0x6a5a3a, emissive: 0x1c160c, emissiveIntensity: .5 });
+    for (let j = 0; j < 6; j++) { const r = .045 + rnd() * .025, hh = .12 + rnd() * .1, z = SZ0 + .15 + j * .17 + jit(.03), y = .95 + .018; const jar = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.02, hh, 14), glassM); jar.position.set(SX + jit(.04), y + hh / 2, z); jar.renderOrder = 1; g.add(jar); const fill = new THREE.Mesh(new THREE.CylinderGeometry(r * .9, r * .9, hh * (.3 + rnd() * .5), 12), j % 2 ? seedM : L({ color: 0x8e9a6a, emissive: 0x22281a, emissiveIntensity: .5 })); fill.position.set(jar.position.x, y + fill.geometry.parameters.height / 2 + .004, z); g.add(fill); const ck = new THREE.Mesh(new THREE.CylinderGeometry(r * .7, r * .62, .03, 10), corkM); ck.position.set(jar.position.x, y + hh + .012, z); g.add(ck); }
+    for (const [z, w] of [[SZ0 + .25, .34], [SZ0 + .75, .28]]) { box(.26, .16, w, L({ map: bT, color: 0xb08a5c, emissive: 0x3a2a1a, emissiveMap: bT, emissiveIntensity: .55 }), SX, 1.95 + .018 + .08, z, jit(.06)); }
+    for (let j = 0; j < 4; j++) { const r = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .26, 10), L({ color: 0xe8dcc0, emissive: 0x5a5446, emissiveIntensity: .6 })); r.rotation.x = Math.PI / 2; r.rotation.y = jit(.3); r.position.set(SX - .02 + jit(.04), 1.95 + .05 + (j > 2 ? .06 : 0), SZ0 - .9 + j * .07); g.add(r); }
+    /* 台の上の吊り灯（光る笠・点の光は足さない）と、笠の下のにじみ */
+    const glowT = grad(128, 128, (c, w, h) => { const q = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); q.addColorStop(0, "rgba(255,214,150,.55)"); q.addColorStop(.35, "rgba(255,200,130,.16)"); q.addColorStop(1, "rgba(255,190,120,0)"); c.fillStyle = q; c.fillRect(0, 0, w, h); });
+    const shadeM = L({ color: 0x2e2a24, emissive: 0x18140e, emissiveIntensity: .6, side: THREE.DoubleSide }), bulbM = new THREE.MeshBasicMaterial({ color: 0xffe6b8 });
+    for (const lx of [-.85, .85]) { const top = HH, cy = 1.78; const cord = new THREE.Mesh(new THREE.CylinderGeometry(.005, .005, top - cy - .1, 4), darkM); cord.position.set(lx, (top + cy + .1) / 2, BENCH.z + .05); g.add(cord); const sh = new THREE.Mesh(new THREE.ConeGeometry(.19, .16, 24, 1, true), shadeM); sh.position.set(lx, cy + .02, BENCH.z + .05); g.add(sh); const bl = new THREE.Mesh(new THREE.SphereGeometry(.045, 12, 8), bulbM); bl.position.set(lx, cy - .05, BENCH.z + .05); g.add(bl); const gl = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.1), addM(glowT)); gl.rotation.x = -Math.PI / 2; gl.position.set(lx, BENCH.y + .012, BENCH.z + .05); gl.renderOrder = 3; g.add(gl); const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowT, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .55 })); halo.position.set(lx, cy - .07, BENCH.z + .05); halo.scale.set(.55, .55, 1); g.add(halo); }
+    /* 敷物（藍の刺し子・角はわずかに丸める）と、腰掛け */
+    const rugT = cv(256, 256, (c, w, h) => { c.fillStyle = "#24343e"; c.fillRect(0, 0, w, h); c.strokeStyle = "rgba(226,222,206,.32)"; c.lineWidth = 1.2; for (let i = 8; i < w; i += 16) for (let j = 8; j < h; j += 16) { c.beginPath(); c.moveTo(i - 4, j); c.lineTo(i + 4, j); c.moveTo(i, j - 4); c.lineTo(i, j + 4); c.stroke(); } c.strokeStyle = "rgba(226,222,206,.4)"; c.lineWidth = 3; c.strokeRect(10, 10, w - 20, h - 20); for (let i = 0; i < 1600; i++) { c.fillStyle = `rgba(0,0,0,${rnd() * .12})`; c.fillRect(rnd() * w, rnd() * h, 2, 2); } });
+    { const p = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.3), L({ map: rugT, emissive: 0x101820, emissiveMap: rugT, emissiveIntensity: .5 })); p.rotation.x = -Math.PI / 2; p.rotation.z = .06; p.position.set(-.2, .006, .9); g.add(p); }
+    { const sx = -1.35, sz = BENCH.z + .75; const seat = new THREE.Mesh(new THREE.CylinderGeometry(.17, .17, .045, 20), benchM); seat.position.set(sx, .45, sz); g.add(seat); for (let k = 0; k < 3; k++) { const a = k * 2.094 + .3, leg = new THREE.Mesh(new THREE.CylinderGeometry(.018, .022, .44, 6), darkM); leg.position.set(sx + Math.cos(a) * .11, .22, sz + Math.sin(a) * .11); leg.rotation.set(Math.sin(a) * .1, 0, -Math.cos(a) * .1); g.add(leg); } }
+  }
   g.traverse(o => { o.matrixAutoUpdate = false; o.updateMatrix(); }); S.add(g);
 
   /* ---- 6 つの道具を台に並べる（形は HP と同じ。島で使う道具の表は tools.js の __itool.modes から読む） */
