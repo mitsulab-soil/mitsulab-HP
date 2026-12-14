@@ -104,7 +104,7 @@
     if (C.render) { C.render(ctx, W, H, S, mode, t); if (mode.over) { ctx.save(); mode.over(ctx, W, H, S, t); ctx.restore(); } return; }
     if (mode && document.body.dataset.m !== mode.id) document.body.dataset.m = mode.id;
     var s = source(); if (!s) return;
-    var isStill = s === still && /色と方位|carve/.test(C.name || ''), sw = isStill ? Math.min(W >= 1200 ? 960 : 720, Math.round(W * (dpr > 1 ? 1 : .75))) : Math.min(W >= 1200 ? 720 : 420, Math.round(W * .6)), sh = Math.round(sw * H / W);
+    var isStill = s === still && /色と方位|ことば|carve/.test(C.name || ''), sw = isStill ? Math.min(W >= 1200 ? 960 : 720, Math.round(W * (dpr > 1 ? 1 : .75))) : Math.min(W >= 1200 ? 720 : 420, Math.round(W * .6)), sh = Math.round(sw * H / W);
     /* 2026-12-01 b：例の景色は同じ枠なら描き直さない（解像度を上げて境目のギザギザを減らすため） */
     var key = isStill && mode.fx ? mode.id + ':' + sw + 'x' + sh + ':' + C.name : null;
     if (small.width !== sw || small.height !== sh) { small.width = sw; small.height = sh; }
