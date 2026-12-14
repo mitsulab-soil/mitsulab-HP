@@ -127,12 +127,25 @@ if (uMode == 1) {            // マムシ：目の像を暗く、温かいもの
   /* 12-15 夜（採点 2 人「暗すぎ」）：①前の声で分かった形は、次の声を待つあいだも残す（声ごとに消えない）
      ②近い物ほどはっきり（声は広がり、高い音は空気に吸われて、遠いほどはね返りが弱い）③声の来た向きに面した所ほど強くはね返る＝形の起伏が読める。
      とどく範囲（6〜17 m で消える）は前のまま。色は付けない（反響は色を持たない） */
-  vec3 nn2 = normalize(cross(dFdx(vWP), dFdy(vWP)));
-  float face = .35 + .65 * abs(dot(nn2, normalize(uEcho.xyz - vWP)));
+  /* 12-15 昼（採点 P2「幹が平らな柱」）：面の向きは、なめらかな法線と樹皮の凹凸の地図（法線の地図）で見る＝幹の丸みと起伏が読める。
+     声に正対する面ほど強く、かすめる面（幹の両わき）ほど弱く返る */
+#ifdef UMW_FLAT
+  vec3 nn2 = normalize(cross(dFdx(vWP), dFdy(vWP)));   // 碧は前のまま：面の向きで顔の起伏を見せる（なめらかな法線では髪の縁が粒立ち、顔が平らになった）
+#else
+  vec3 nn2 = UMW_NRM;
+#endif
+  float fc = abs(dot(nn2, normalize(uEcho.xyz - vWP)));
+#ifdef UMW_FLAT
+  float face = .35 + .65 * fc;
+#else
+  float face = .22 + .78 * fc * fc * (3.0 - 2.0 * fc);
+#endif
   float near = 1.0 - smoothstep(1.5, 14.0, d);
   float reach = 1.0 - smoothstep(6.0, 17.0, d);
   float mem = .1 + .34 * near * near;
   float k = (band * 1.1 + trail + mem) * reach * face * uEchoK;
+  /* 12-15 昼（採点 P2「3 m の瞬間、足もとが白く飛ぶ」）：強さはそのまま順に残し（近いほど明るい）、上だけをなだらかにおさえる */
+  k = 1.15 * k / (1.0 + .6 * k);
   gl_FragColor.rgb = gl_FragColor.rgb * .02 + vec3(.55, .82, 1.0) * k;
 } else if (uMode == 4) {     // ミミズ：明るさだけ
   gl_FragColor.rgb = vec3(uWorm);
@@ -150,13 +163,14 @@ if (uMode == 1) {            // マムシ：目の像を暗く、温かいもの
 function prep(m, o = {}) {
   m.userData.u = { uUV: { value: o.uv ?? .05 }, uTemp: { value: o.temp ?? .1 }, uEchoK: { value: o.echo ?? 1 }, uUVMap: { value: o.uvMap || null }, uWind: { value: o.wind || 0 }, uWindH: { value: o.windH || 8 } };
   if (o.uvMap) m.defines = { ...(m.defines || {}), HAS_UVMAP: 1 };
+  if (o.flatEcho) m.defines = { ...(m.defines || {}), UMW_FLAT: 1 };   // 碧：反響の面の向きは前のまま（面ごと）
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, G, m.userData.u);
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vWP;")
       .replace("#include <project_vertex>", "#include <project_vertex>\nvec4 wp_ = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\nwp_ = instanceMatrix * wp_;\n#endif\nvWP = (modelMatrix * wp_).xyz;");
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\n" + HEAD)
       .replace("#include <color_fragment>", "#include <color_fragment>\n" + COLOR)
-      .replace("#include <dithering_fragment>", END + "\n#include <dithering_fragment>");
+      .replace("#include <dithering_fragment>", END.replace("UMW_NRM", m.isMeshBasicMaterial ? "normalize(cross(dFdx(vWP), dFdy(vWP)))" : "normalize((vec4(normal, 0.0) * viewMatrix).xyz)") + "\n#include <dithering_fragment>");
     if (o.wind) sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform float uTime, uWind, uWindH;").replace("#include <project_vertex>", WIND);
     if (o.hook) o.hook(sh);
   };
@@ -468,7 +482,10 @@ for (const o of [...butterflies, ageha, bee]) asAmbient(o);
 //   2026-10-13：画面のまん中をふさがないよう、少し小さく・下へ。切り替えた直後の見せ場のあとは、うすく透ける
 const bodyRoot=new THREE.Group();camera.add(bodyRoot);bodyRoot.position.set(0,-.27,-.65);bodyRoot.scale.setScalar(.2);bodyRoot.rotation.y=Math.PI;
 let bodyYaw0=0,bodyRoll=0,showLens='',showT=0;
-const BODYREST = 1.6; const BODYRESTL = { hachi: .95 };   // 2026-12-02 sight の PC で蜂の体が画面の下半分をふさいだ → 蜂は小さく、下へ   // 2026-11-20 2 周目：見せ場のあとの自分の体を大きく（プレイ画面で体が小さかった）
+const BODYREST = 1.6; const BODYRESTL = { hachi: .95 };
+/* 12-15 昼（採点 P2「コウモリの翼が碧に半透明で重なる」）：コウモリの自分の体は左に寄せて少し小さく、碧は右に立つ（重ならない）。体は碧のあとに描く */
+const batRest = () => innerWidth / innerHeight < .8 ? [.8, -.125] : [1.2, -.2];
+const bodyRestS = id => id === 'koumori' ? batRest()[0] : (BODYRESTL[id] ?? BODYREST), bodyRestX = id => id === 'koumori' ? batRest()[1] : 0;   // 2026-12-02 sight の PC で蜂の体が画面の下半分をふさいだ → 蜂は小さく、下へ   // 2026-11-20 2 周目：見せ場のあとの自分の体を大きく（プレイ画面で体が小さかった）
 const BODYPOS={camera:[-.33,-.8],netsu:[-.3,-.72],hachi:[-.36,-1.02],chou:[-.3,-.98],tori:[-.2,-.84],inu:[-.3,-.98],hebi:[-.22,-.92],koumori:[-.19,-.84]};
 // 切り替えた直後の「寄り」（ry＝横へ回す・rx＝手前へ傾けて背を見せる・y z＝寄せる位置・s＝大きさの倍率）
 const _wingV = new THREE.Vector3();
@@ -481,7 +498,7 @@ function ensureBody(id) {
   const b = makeBody(id, (c,o={})=>M(c,{temp:LENS[id]?.machine?.16:.7,uv:.05,...o}));   // 機械の体は温かくない
   if (['hachi','chou','hebi','mimizu'].includes(id)) asAmbient(b);
   const list=[]; b.traverse(o=>{if(o.isMesh)for(const mt of [].concat(o.material))if(!worldMats.has(mt))list.push([mt,mt.opacity,mt.transparent]);});
-  bodyMats[id]=list; b.visible=false; bodyRoot.add(b); bodies[id]=b;
+  bodyMats[id]=list; b.visible=false; bodyRoot.add(b); bodies[id]=b; if (id === 'koumori') b.traverse(o => { if (o.isMesh) o.renderOrder = 5; });
   // 2026-11-20 あとから届く体の 3D（犬・マムシのモデル）：届いたら、透かしの対象と温かさの扱いに足す
   b.userData.creature?.userData.whenReady?.(()=>{const seen=new Set(list.map(x=>x[0]));b.traverse(o=>{if(!o.isMesh)return;for(const mt of [].concat(o.material))if(!worldMats.has(mt)&&!seen.has(mt)){seen.add(mt);list.push([mt,mt.opacity,mt.transparent]);}});if(id==='hebi')asAmbient(b);const a=bodyA[id];if(a!=null&&a<.999){bodyA[id]=1;setBodyAlpha(id,a);}});
   return b;
@@ -550,7 +567,7 @@ function applyLens(id) {
   flightHeight=L.eye||1.5;
   if (!L.under) ensureBody(id);
   Object.entries(bodies).forEach(([key,b])=>{if(b)b.visible=key===id&&key!=='hito'&&!L.under;});
-  { const bp = BODYPOS[id] || [-.27, -.65]; bodyRoot.position.set(0, bp[0], bp[1]); }   // 画面の下の字幕に隠れない高さに（2026-10-12）
+  { const bp = BODYPOS[id] || [-.27, -.65]; bodyRoot.position.set(bodyRestX(id), bp[0], bp[1]); }   // 画面の下の字幕に隠れない高さに（2026-10-12）
   $('flightControls').hidden=!FLIGHT.has(id)||chapter!=='umwelt';
   // 操作の説明（2026-10-13）：指で触る端末では、キーボードの説明を出さない
   { const mn = $('moveNote'); mn.style.animation = 'none'; void mn.offsetWidth; mn.style.animation = ''; }   // 操作の一行は、体を入れかえてしばらくしたら消える（文字を減らす・2026-11-20）
@@ -805,7 +822,7 @@ async function loadAoi() {
     v.humanoid.resetNormalizedPose(); v.update(0); v.scene.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(v.scene), h = box.max.y - box.min.y, sc = h > .5 ? AOI_H / h : 1;
     v.scene.scale.setScalar(sc); v.scene.position.y = -box.min.y * sc;
-    aoi.traverse(o=>{if(o.isMesh){o.material=[].concat(o.material).map(m=>{const n=new THREE.MeshStandardMaterial({map:m.map||null,color:m.color?.clone()||new THREE.Color(0xffffff),side:m.side,transparent:m.transparent,alphaTest:m.alphaTest||0,roughness:.85});n.name=m.name;if(/SKIN/i.test(m.name)){n.emissiveMap=m.map;n.emissive=new THREE.Color(.24,.2,.19);n.roughness=.7;}else if(/EYE|FACE/i.test(m.name)){n.emissiveMap=m.map;n.emissive=new THREE.Color(.45,.45,.45);}else if(/HAIR/i.test(m.name)){n.roughness=.62;}/* 2026-10-15：肌は光の当たらない側も少し透けて明るく（MToon から写すと顔が暗く沈んでいた）・目は暗くしない *//* 2026-10-27 熱の見え方（マムシ）：肌は温かく、衣は体温をさえぎって表面がぬるく、髪はさらに低い（人の赤外線の像で、顔と手が明るく衣が暗いのと同じ）。目は肌と同じ温度にして、光る点にしない */prep(n,{uv:.04,temp:/EYE/i.test(m.name)?.3:/SKIN|FACE|MOUTH|BROW/i.test(m.name)?.55:/HAIR/i.test(m.name)?.22:.38,echo:1});return n;});if(o.material.length===1)o.material=o.material[0];}});
+    aoi.traverse(o=>{if(o.isMesh){o.material=[].concat(o.material).map(m=>{const n=new THREE.MeshStandardMaterial({map:m.map||null,color:m.color?.clone()||new THREE.Color(0xffffff),side:m.side,transparent:m.transparent,alphaTest:m.alphaTest||0,roughness:.85});n.name=m.name;if(/SKIN/i.test(m.name)){n.emissiveMap=m.map;n.emissive=new THREE.Color(.24,.2,.19);n.roughness=.7;}else if(/EYE|FACE/i.test(m.name)){n.emissiveMap=m.map;n.emissive=new THREE.Color(.45,.45,.45);}else if(/HAIR/i.test(m.name)){n.roughness=.62;}/* 2026-10-15：肌は光の当たらない側も少し透けて明るく（MToon から写すと顔が暗く沈んでいた）・目は暗くしない *//* 2026-10-27 熱の見え方（マムシ）：肌は温かく、衣は体温をさえぎって表面がぬるく、髪はさらに低い（人の赤外線の像で、顔と手が明るく衣が暗いのと同じ）。目は肌と同じ温度にして、光る点にしない */prep(n,{uv:.04,temp:/EYE/i.test(m.name)?.3:/SKIN|FACE|MOUTH|BROW/i.test(m.name)?.55:/HAIR/i.test(m.name)?.22:.38,echo:1,flatEcho:true});return n;});if(o.material.length===1)o.material=o.material[0];}});
     A.mats = []; aoi.traverse(m => { if (m.isMesh) for (const mt of [].concat(m.material)) A.mats.push([mt, mt.transparent, mt.depthWrite]); });
     // 2026-10-13：体の動き・目・まばたき・口・表情・裾の布は共通部品 AoiMotion に任せる（本人「碧の動きを極限まで人間の自然な動作に近づけて」「表情も大事です」）
     aoi.position.copy(A.pos); aoi.updateMatrixWorld(true);
@@ -881,7 +898,7 @@ function aoiTick(dt) {
     // 2026-10-08：生きものに切り替えているあいだは、碧は視界の端の少し奥（景色を隠さない）。ひとのときはとなりの右前
     const hf = 2 * Math.atan(Math.tan(camera.fov * Math.PI / 360) * camera.aspect), creature = lens !== "hito";
     const nar = innerWidth / innerHeight < .8, D = KUR.on ? (nar ? 6.2 : lens === "hebi" ? 6.4 : 4.6) : creature ? (lens === "koumori" ? 2.8 : 4.6) : (innerWidth / innerHeight < .8 ? 4.0 : 2.6), ang = (creature || KUR.on) ? hf / 2 * (nar ? (KUR.on ? .56 : .4) : .46) : aoiSideAng(hf);   // 縦長では右の操作ボタンに隠れないよう、まん中寄り（2026-10-14）   // くらべる旅では、花を見下ろしても頭が切れないよう少し奥に   // 縦長では右の操作ボタンに隠れないよう、まん中寄り（2026-10-13）
-    const angL = lens === "koumori" ? ang * .25 : ang, F = D * Math.cos(angL), X = D * Math.sin(angL), fx = -Math.sin(me.yaw), fz = -Math.cos(me.yaw);
+    const angL = ang, F = D * Math.cos(angL), X = D * Math.sin(angL), fx = -Math.sin(me.yaw), fz = -Math.cos(me.yaw);
     // 2026-10-12：見る人が向きを変えるたびに追いかけない（森羅研究室と同じ）。歩いているとき・視野の外に出たとき・近すぎ／遠すぎのときだけ立つ所を決めなおす
     const walking = !!me.path || ["w", "s", "a", "d", "arrowup", "arrowdown"].some(k => keys.has(k));
     const dMe = Math.hypot(A.pos.x - me.pos.x, A.pos.z - me.pos.z), rel = wrapA(Math.atan2(A.pos.x - me.pos.x, A.pos.z - me.pos.z) - Math.atan2(fx, fz));
@@ -1328,7 +1345,7 @@ function frame(now=0) {
     //   画面が横に広いと体が小さく見えるので大きく。見せ場は 3.6 秒。⟲ のボタン（showAgain）でもう一度見られる
     { if (lens !== showLens) { showLens = lens; showT = t; } const u = t - showT, sv = innerWidth < 700 && lens === 'hachi' ? { ...SHOW.hachi, y:-.20, z:-.72, s:1.2 } : SHOW[lens] || SHOW.def, wide = innerWidth / innerHeight > 1.2 ? 1.3 : 1,
         k = (RM || KUR.on || lens === 'hito' || lens === 'mimizu') ? 0 :   /* くらべる旅では体の見せ場を出さない（答えの瞬間に自分の体が花をふさいだ・2026-10-14 r3） */ sstep(0, .5, u) * (1 - sstep(3.3, 4.1, u)), bp = BODYPOS[lens] || [-.27, -.65];
-      bodyRoot.rotation.set(0, Math.PI, 0, 'YXZ'); bodyRoot.position.set(0, bp[0] + (sv.y - bp[0]) * k, bp[1] + (sv.z - bp[1]) * k); { const br = BODYRESTL[lens] ?? BODYREST; bodyRoot.scale.setScalar(.2 * (br + (sv.s * wide - br) * k)); }
+      bodyRoot.rotation.set(0, Math.PI, 0, 'YXZ'); bodyRoot.position.set(bodyRestX(lens) * (1 - k), bp[0] + (sv.y - bp[0]) * k, bp[1] + (sv.z - bp[1]) * k); { const br = bodyRestS(lens); bodyRoot.scale.setScalar(.2 * (br + (sv.s * wide - br) * k)); }
       setBodyAlpha(lens, KUR.on ? k : .72 + .28 * k); if (KUR.on && k < .01) bodyRoot.visible = false; }
     /* 2026-12-09 採点 P1：自分の蜂の翅がカメラの目の前に来ると、大きな板になって視界をふさぐ → 目から 0.22 より近い翅は描かない */
     if (lens === 'hachi' && bodies.hachi) { const W = bodies.hachi.userData.__wings ||= (() => { const a = []; bodies.hachi.traverse(o => { const m = o.material; if (o.isMesh && m && !Array.isArray(m) && m.transparent && m.depthWrite === false && m.side === THREE.DoubleSide) a.push(o); }); return a; })(); for (const o of W) { o.getWorldPosition(_wingV); o.visible = _wingV.distanceTo(camera.position) > .22; } }   // くらべる旅では、見せ場のあとは自分の体を消して、見比べる花を隠さない（2026-10-14 r2：PC の犬が中央を占めた）
