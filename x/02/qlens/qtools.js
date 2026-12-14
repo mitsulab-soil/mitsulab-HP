@@ -162,7 +162,7 @@
     seps.forEach(function (m) { m.el.style.left = 'calc(50% + ' + ((m.at - vp) * G) + 'px)'; m.el.style.opacity = Math.abs(m.at - vp) < 3.5 ? 1 : 0; });
     var it = ALL[((Math.round(pos) % n) + n) % n];
     dial.classList.toggle('has', !!cur); dial.classList.toggle('rest', !!cur && cur === it); if (cur === it) requestAnimationFrame(measure);
-    if (pv.dataset.id !== it.id) { pv.dataset.id = it.id; pv.querySelector('em').textContent = (it.c ? 'M ' + it.c : 'P ' + it.g) + '　·　' + it.ja + (cur === it ? '　·　使用中' : ''); pv.querySelector('b').textContent = it.id; /* 名前は道具の名前だけ（2026-11-28 本人） */ pv.querySelector('p').textContent = it.d; spinPv(it); }
+    if (pv.dataset.id !== it.id) { pv.dataset.id = it.id; pv.querySelector('em').textContent = (it.c ? 'M ' + it.c : 'P ' + it.g) + '　·　' + it.ja + (cur === it ? '　·　使用中' : ''); pv.querySelector('b').textContent = it.g || it.ja; /* 12-15：英語の id でなく、HP の正式な道具名 */ /* 名前は道具の名前だけ（2026-11-28 本人） */ pv.querySelector('p').textContent = it.d; spinPv(it); }
   }
   function spinPv(it) {
     cancelAnimationFrame(pvSpin); var cv = pv.querySelector('canvas'), t0 = performance.now(), last = 0;

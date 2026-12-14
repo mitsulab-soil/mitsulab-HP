@@ -124,7 +124,7 @@ if (uMode == 1) {            // マムシ：目の像を暗く、温かいもの
   float d = distance(vWP, uEcho.xyz);
   float band = exp(-pow((d - uEcho.w) / uEchoW, 2.0));
   float trail = d < uEcho.w ? exp(-(uEcho.w - d) * .5) * .3 : 0.0;
-  float k = (band + trail) * (1.0 - smoothstep(6.0, 17.0, d)) * uEchoK;
+  float k = (band + trail + (d < uEcho.w ? .14 : 0.0)) * (1.0 - smoothstep(6.0, 17.0, d)) * uEchoK;   /* 12-15：声のあいだも、前の声で分かった形をうすく残す（PC で画面がほぼ黒くなった指摘） */
   gl_FragColor.rgb = gl_FragColor.rgb * .015 + vec3(.55, .82, 1.0) * k;
 } else if (uMode == 4) {     // ミミズ：明るさだけ
   gl_FragColor.rgb = vec3(uWorm);
@@ -940,8 +940,8 @@ const CITYNOTE = { hachi: "街路樹や花壇の花へ。ビルの屋上で飼�
 /* 12-15 ずれの一言：人の側から見たちがいを一行で、典拠つき（01_経営/01_経営/03_資料/道具の中身の案_2026-12-14.md） */
 const ZURE = {
   hachi: ["赤い花の多くは、蜂には暗く沈む。", "Peitsch et al. 1992"],
-  chou: ["人に見えない紫外の模様も、アゲハには色。", "Arikawa 2003"],
-  tori: ["人に見えない紫外も、小鳥には色の一つ。", "Hart 2001"],
+  chou: ["人に見えない紫外も、アゲハの目は受けとる。", "Arikawa 2003"],
+  tori: ["色を受けとる細胞が、小鳥には人より一つ多い。", "Hart 2001"],
   inu: ["赤いボールは、芝の上で目立たない。", "Neitz, Geist & Jacobs 1989"],
   hebi: ["同じ温度の石は、マムシには見えにくい。", "Gracheva et al. 2010"],
   koumori: ["人には静かな森が、コウモリには声でいっぱい。", "Fujioka et al. 2011"],
@@ -950,9 +950,10 @@ const ZURE = {
 function zureShow() {   /* 道具の札（いきものメガネ・生き物の目）に、いまの生き物のずれの一言と出典を添える */
   const pv = document.querySelector(".qs-pv"); if (!pv) return; let z = pv.querySelector(".qs-zure");
   const d = chapter === "umwelt" && pv.dataset.id === "sight" && ZURE[lens];
-  if (!d) { if (z) z.hidden = true; return; }
+  if (!d) { if (z) z.hidden = true; const p = pv.querySelector("p:not(.qs-zure)"); if (p && pv.dataset.d0 && pv.dataset.d0id === pv.dataset.id) p.textContent = pv.dataset.d0; return; }
   if (!z) { z = document.createElement("p"); z.className = "qs-zure"; z.setAttribute("aria-live", "polite"); (pv.querySelector("p") || pv).after(z); }
   const nm = (S.lens.find(x => x.id === lens) || {}).name || "";
+  const p = pv.querySelector("p:not(.qs-zure)"); if (p) { if (!pv.dataset.d0 || pv.dataset.d0id !== pv.dataset.id) { pv.dataset.d0 = p.textContent; pv.dataset.d0id = pv.dataset.id; } p.textContent = lens === "hachi" ? pv.dataset.d0 : nm + "の受けとり方で森を見る。根拠：" + LENS[lens].sub + "（模式）。"; }   /* 12-15：札の本文を選んだ生き物に合わせる */
   z.hidden = false; z.innerHTML = "<b>" + nm + "</b>　" + d[0] + "<small>出典　" + d[1] + "</small>";
 }
 { const w = () => { const pv = document.querySelector(".qs-pv"); if (!pv) return setTimeout(w, 400); new MutationObserver(zureShow).observe(pv, { attributes: true, attributeFilter: ["data-id"] }); zureShow(); }; setTimeout(w, 0); }
