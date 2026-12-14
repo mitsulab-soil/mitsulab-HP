@@ -124,8 +124,16 @@ if (uMode == 1) {            // マムシ：目の像を暗く、温かいもの
   float d = distance(vWP, uEcho.xyz);
   float band = exp(-pow((d - uEcho.w) / uEchoW, 2.0));
   float trail = d < uEcho.w ? exp(-(uEcho.w - d) * .5) * .3 : 0.0;
-  float k = (band + trail + (d < uEcho.w ? .14 : 0.0)) * (1.0 - smoothstep(6.0, 17.0, d)) * uEchoK;   /* 12-15：声のあいだも、前の声で分かった形をうすく残す（PC で画面がほぼ黒くなった指摘） */
-  gl_FragColor.rgb = gl_FragColor.rgb * .015 + vec3(.55, .82, 1.0) * k;
+  /* 12-15 夜（採点 2 人「暗すぎ」）：①前の声で分かった形は、次の声を待つあいだも残す（声ごとに消えない）
+     ②近い物ほどはっきり（声は広がり、高い音は空気に吸われて、遠いほどはね返りが弱い）③声の来た向きに面した所ほど強くはね返る＝形の起伏が読める。
+     とどく範囲（6〜17 m で消える）は前のまま。色は付けない（反響は色を持たない） */
+  vec3 nn2 = normalize(cross(dFdx(vWP), dFdy(vWP)));
+  float face = .35 + .65 * abs(dot(nn2, normalize(uEcho.xyz - vWP)));
+  float near = 1.0 - smoothstep(1.5, 14.0, d);
+  float reach = 1.0 - smoothstep(6.0, 17.0, d);
+  float mem = .1 + .34 * near * near;
+  float k = (band * 1.1 + trail + mem) * reach * face * uEchoK;
+  gl_FragColor.rgb = gl_FragColor.rgb * .02 + vec3(.55, .82, 1.0) * k;
 } else if (uMode == 4) {     // ミミズ：明るさだけ
   gl_FragColor.rgb = vec3(uWorm);
 } else if (uMode == 5) {     // カメラ：一画素に一色（赤・緑・青の格子＝ベイヤー配列。緑が半分）を、大きくして見せる模式
@@ -362,7 +370,7 @@ const LENS = {
   // 犬：二色型（Neitz, Geist & Jacobs 1989：約 429・555 nm）。人の二色型の近似の行列（Machado et al. 2009）と、ぼかし
   inu: { eye: .5, spot: [...xz(bed(.4, 0, 4.6)), ...xyz(bed(1.4, .45, 2.2))], m: [.367322, .860646, -.227968, .280085, .672501, .047413, -.01182, .04294, .968881], uvw: [0, 0, 0], blur: .3, sub: "青と黄緑あたりの二色型", legend: "<b>二色型の近似</b><br>ぼかし＝細かさの見分けがあらい" },
   hebi: { eye: .25, mode: 1, spot: [MOUSE.x - .5, MOUSE.z + 1.4, MOUSE.x, .08, MOUSE.z], m: I3, uvw: [0, 0, 0], sub: "目と、ピット（赤外を熱で感じる）", legend: "<b>明るいところ</b>＝温かいもの<br>温かいものを見ると、低い音" },
-  koumori: { eye: 2.0, mode: 2, spot: [.5, 6.5, 1, 1.6, -1], m: I3, uvw: [0, 0, 0], night: true, sub: "反響で形をとらえる（エコーロケーション）", legend: "<b>光る輪</b>＝声のとどいたところ<br>（ゆっくりにして見せている）<br>音＝人に聞こえる高さに下げた作り音" },
+  koumori: { eye: 2.0, mode: 2, spot: [.5, 6.5, 1, 1.6, -1], m: I3, uvw: [0, 0, 0], night: true, sub: "反響で形をとらえる（エコーロケーション）", legend: "<b>光る輪</b>＝声のとどいたところ<br>（ゆっくりにして見せている）<br>近いほど明るい＝はね返りが強い<br>音＝人に聞こえる高さに下げた作り音" },
   mimizu: { under: "light", mode: 4, m: I3, uvw: [0, 0, 0], sub: "目はない・体で光の明るさを感じる", legend: "<b>画面の明るさ</b>＝光の明るさだけ<br>▲▼で上へ・下へ" },
   // 2026-11-20 機械（別の画面だったものを、同じ森の中の受けとり方に）。カメラ＝ベイヤー配列（Bayer 1976）、熱カメラ＝8〜14 µm の赤外を温度の値に（値は模式）
   camera: { eye: 1.35, mode: 5, machine: true, m: I3, uvw: [0, 0, 0], sub: "一画素に一色・のこりは計算でうめる", legend: "<b>格子</b>＝一画素が受ける一色（赤・緑・青）<br>大きくして見せている模式" },
