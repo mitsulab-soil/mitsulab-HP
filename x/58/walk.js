@@ -798,7 +798,7 @@ function tagStep() {
 
 W.step = function (dt, t) {
   /* 海峡のクジラとイルカ（sea_life.js）：島が見えたあとで組む。遠く（25 m 以上）の深い所だけ */
-  if (!window.__fusL && window.__case && window.__walkSpawn && (W._fusT = (W._fusT || 0) + dt) > 1.2) { window.__fusL = 1; import("./fusen.js?v=10").then(m => m.fusen(Q, W, window.__walkSpawn, window.__case)).catch(e => console.warn("fusen", e)); setTimeout(() => import("./record_room.js?v=1").then(m => m.room(Q, W, window.__case)).catch(e => console.warn("room", e)), 1500);   /* 12-09 記録室 */ }   /* 12-09 付箋の 3D */
+  if (!window.__fusL && window.__case && window.__walkSpawn && (W._fusT = (W._fusT || 0) + dt) > 1.2) { window.__fusL = 1; import("./fusen.js?v=10").then(m => m.fusen(Q, W, window.__walkSpawn, window.__case)).catch(e => console.warn("fusen", e)); setTimeout(() => import("./record_room.js?v=1").then(m => m.room(Q, W, window.__case)).catch(e => console.warn("room", e)), 1500); setTimeout(() => import("./atelier.js?v=6").then(m => m.atelier(Q, W)).catch(e => console.warn("atelier", e)), 600);   /* 12-14 工房（6 つの道具を手にとる） */   /* 12-09 記録室 */ }   /* 12-09 付箋の 3D */
   if (!window.__seaL && (W._seaT = (W._seaT || 0) + dt) > .5) { window.__seaL = 1; const mz = (pierA.z + pierB.z) / 2; import("./sea_life.js?v=1").then(m => { window.__sea = m.seaLife(Q, () => { const z = mz + (Math.random() < .5 ? -1 : 1) * (25 + Math.random() * 35), x = Q.sepX(z) + (Math.random() - .5) * 8; return HN(x, z) < SEA - 6 && Math.hypot(x - W.x, z - W.z) > 45 ? { x, z } : null; }); }); }
   if (window.__sea) window.__sea.step(window.__vt ?? performance.now() / 1000, Math.min(dt, .1));
   /* 共通の HUD（gui_design.md §8）：歩いている間だけ。最初の描画のあとで読む */

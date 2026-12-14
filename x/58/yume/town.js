@@ -440,22 +440,76 @@ totalEmissiveRadiance+=diffuseColor.rgb*${kind === "cedar" ? ".4" : ".08"};`);  
       want.forEach((i, k) => { i = Math.min(n - 2, Math.max(1, i)); const [x0, z0] = RV[i], [x1, z1] = RV[i + 1], L = Math.hypot(x1 - x0, z1 - z0) || 1, s = k % 2 ? 1 : -1;
         for (const off of [3.2, 4.2, 5.4]) { const x = x0 - (z1 - z0) / L * off * s, z = z0 + (x1 - x0) / L * off * s, y = HN(x, z); if (y < Q.SEA + .5 || lu(x, z) < 1.15 || keepD(x, z) < 1.6 || P.lots.some(l => Math.abs(l.x - x) < l.hx + 1 && Math.abs(l.z - z) < l.hz + 1)) continue; ws.push([x, y, z, k]); break; } });
       window.__willows = ws.slice(0, MOB ? 5 : 8).map(([x, y, z]) => [x, y, z]);
-      ws.slice(0, MOB ? 5 : 8).forEach(([x, y, z, k]) => { const h = 8 + (k * 37 % 50) / 10, la = k * 2.1 + .4, lean = .06 + (k % 3) * .03, tx = Math.sin(la) * lean * h, tz = Math.cos(la) * lean * h, ch = h * .62;
-        put("cedar", new THREE.CylinderGeometry(.16, .34, ch, 8), 0x3e3a30, x + tx * .3, y + ch / 2 - .15, z + tz * .3, 0, 0, 0, 0, lean * 1.2, 0);   /* 幹（ひび割れた灰褐色の樹皮） */
-        const cx = x + tx * .6, cz = z + tz * .6, top = y + h;
-        for (let b = 0; b < (MOB ? 9 : 16); b++) { const a = b * 2.399 + k, r = .6 + (b % 5) * .55, len = 3.4 + (b * 7 % 10) * .32, g = new THREE.IcosahedronGeometry(1, 1); g.scale(.55 + (b % 3) * .15, len / 2, .5 + (b % 2) * .2);
-          { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const yy = p.getY(i); p.setX(i, p.getX(i) * (.55 + .45 * (yy / (len / 2) + 1) / 2)); } }   /* 下ほど細く垂れる */
-          put("plaster", g, [0x6f8a4a, 0x7d9652, 0x627c44][b % 3], cx + Math.cos(a) * r, top - .6 - (b % 4) * .35 - len / 2, cz + Math.sin(a) * r, a, 0, 0, 0, .04); }
-        { const g = new THREE.IcosahedronGeometry(1, 1); g.scale(2.1, 1.1, 2.1); put("plaster", g, 0x5f7a40, cx, top - .9, cz, k, 0, 0, 0, 0); }   /* 樹冠の芯 */ }); }
+
+      // 12-14 柳の葉を板から、垂れる小枝ごとの葉の帯へ（Codex 12-13 の 6e40d1a の柳の部分だけを取り込み）。
+      // 柳。芯から伸びる枝ごとに下垂する小枝を分け、葉のない隙間を残す。
+      // 島の配置乱数には触れない。葉は全て一つの描画にまとめる。
+      const leafPos=[],leafUV=[],leafCol=[],leafIdx=[],drop=[];
+      const nearWillows=ws.slice(0,MOB?5:8);
+      nearWillows.forEach(([x,y,z,k])=>{
+        let seed=10483+k*771;
+        const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+        const h=8+k*37%50/10, bend=k*2.1+.4;
+        const at=(r,a,dy)=>new V3(x+Math.sin(a)*r,y+dy,z+Math.cos(a)*r);
+        const stem=[at(0,0,-.46),at(.12,bend,.6),at(.33,bend,h*.27),at(.82,bend,h*.45),at(.68,bend,h*.72)];
+        function limb(points,r,segments){
+          const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),segments,r,r>.15?8:4,false);
+          const p=g.attributes.position;
+          for(let i=0;i<p.count;i++){
+            const u=g.attributes.uv.getX(i),v=new V3().fromBufferAttribute(p,i),m=g.parameters.path.getPointAt(u);
+            v.sub(m).multiplyScalar(1.1-.85*u).add(m);p.setXYZ(i,v.x,v.y,v.z)
+          }
+          g.computeVertexNormals();put('cedar',g,0x837565,0,0,0,0);
+        }
+        limb(stem,.34,9);
+        for(let l=0;l<5;l++){const a=l*1.256+k,v=at(.89,a,0);v.y=HN(v.x,v.z)-.13;limb([stem[1],at(.36,a,.14),v],.16,3)}
+        const count=MOB?10:15;
+        for(let j=0;j<count;j++){
+          const a=j*2.399+k,r=1.15+rnd()*2.6,H=h-.38-r*.5+rnd()*.78;
+          const from=stem[j%3===0?3:4],knuckle=at(r*.58,a+.18,H-.32),tip=at(r,a,H-.78);
+          limb([from,knuckle,at(r*.85,a,H),tip],.084,6);
+          for(let l=0;l<(MOB?7:10);l++){
+            const u=.52+rnd()*.48,az=a+(rnd()-.5)*.56;
+            const start=at(r*u,az,H-.21-Math.abs(u-.85)*1.5);
+            const len=1.9+rnd()*Math.min(4.1,H-2.3),phase=rnd()*6.28;
+            const tint=.64+rnd()*.46;
+            let last=start;
+            for(let m=0;m<6;m++){
+              const f=(m+1)/6,v=start.clone();v.y-=len*f;
+              v.x+=Math.sin(az)*.36*f+Math.sin(f*4+phase)*.065;
+              v.z+=Math.cos(az)*.36*f+Math.cos(f*5+phase)*.075;
+              const size=(.18+.24*(1-f))*(.7+rnd()*.45),dx=Math.sin(phase)*size,dz=Math.cos(phase)*size;
+              const i=leafPos.length/3;
+              for(const [c,w] of [[last,-1],[last,1],[v,-.83],[v,.83]]){
+                leafPos.push(c.x+w*dx,c.y,c.z+w*dz);leafCol.push(.36*tint,.53*tint,.18*tint);drop.push(f-(c===last?1/6:0))
+              }
+              leafUV.push(0,1,1,1,0,0,1,0);leafIdx.push(i,i+2,i+1,i+1,i+2,i+3);last=v
+            }
+          }
+        }
+      });
+      if(leafIdx.length){
+        const g=new THREE.BufferGeometry();
+        for(const [key,data,n] of [['position',leafPos,3],['uv',leafUV,2],['color',leafCol,3],['fall',drop,1]])g.setAttribute(key,new THREE.Float32BufferAttribute(data,n));
+        g.setIndex(leafIdx);g.computeVertexNormals();
+        const mat=new THREE.MeshLambertMaterial({map:tex(T02+'leaf_spray2.webp'),side:THREE.DoubleSide,alphaTest:.39,vertexColors:true});
+        const clock={value:0},still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+        mat.onBeforeCompile=sh=>{sh.uniforms.breeze=clock;sh.vertexShader='uniform float breeze;attribute float fall;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+        transformed.x+=fall*fall*(.13*sin(breeze+position.z*.72)+.055*sin(breeze*1.8+position.x*.83));`)};
+        const tree=new THREE.Mesh(g,mat);tree.name='willow-leaves';tree.receiveShadow=true;
+        tree.onBeforeRender=()=>{clock.value=still?0:(window.__vt||0)*1.15};group.add(tree)
+      }
+    }
     /* 2026-12-07 仕上げ：岩屋と磨崖の観音（岩山の西の崖の中腹、崖錐の上）。小さく、苔に覆われ、顔はすり減って目鼻が分からない。実在の像は写さず mitsulab で起こした形 */
+    CY0 = -1e3; CTOP = -1e3;   /* 12-14 岩屋の石段・足場が黒い箱に見えていた（泥はねの色を外し、石の地の色を明るく） */
     { const K = 1.2, sx = -26.05 * K, sz = -27.2 * K, ry = -Math.PI / 2 + .12;   /* 崖の線の中ほど（西向きの面） */
       let x = sx - .6, z = sz; for (let i = 0; i < 10; i++) { if (HN(x, z) < HN(sx + .8, sz) - 1.2) break; x -= .3; }   /* 崖の足もとの外（崖錐の上） */
       const yb = HN(x, z), fx = x + .55, fz = z;   /* 崖の面（彫る所） */
       put("stone", boxM(1.6, 1.5, .9, 1.4), 0x161512, fx + .15, yb + .95, fz, ry, 0, 0, 0, .02);   /* 岩屋の口（奥は暗い） */
       put("stone", boxM(2.1, .35, 1.1, 1.4), 0x6d685c, fx - .05, yb + 1.85, fz, ry, 0, 0, 0, -.04);   /* 口の上の庇の岩 */
       /* 2026-12-08 本人：崖の下に小さな踏み跡と平らな足場（石段 3 段・苔）。崖錐の斜面は削らず、石を置くだけ */
-      { const sx0 = fx - 4.2, zs = fz - .4; for (let k = 0; k < 3; k++) { const px = sx0 - 2.2 + k * .75, pz = zs + Math.sin(k * 2.1) * .06, top = Math.max(HN(px - .3, pz), HN(px + .3, pz), HN(px, pz - .5), HN(px, pz + .5)) + .04; put("stone", boxM(.62, .5, 1.15, 1.3), 0x6a675d, px, top - .5, pz, ry + .05 * Math.sin(k * 5.3), 0, .25, 0, .02 * Math.sin(k * 3.7)); }
-        const top2 = Math.max(HN(sx0 - .7, zs - .7), HN(sx0 + .7, zs - .7), HN(sx0 - .7, zs + .7), HN(sx0 + .7, zs + .7), HN(sx0, zs)) + .05; put("stone", boxM(1.7, .45, 1.9, 1.2), 0x626a4c, sx0, top2 - .45, zs, ry + .04, 0, .22, 0, .015);   /* 平らな足場（苔の色） */
+      { const sx0 = fx - 4.2, zs = fz - .4; for (let k = 0; k < 3; k++) { const px = sx0 - 2.2 + k * .75, pz = zs + Math.sin(k * 2.1) * .06, top = Math.max(HN(px - .3, pz), HN(px + .3, pz), HN(px, pz - .5), HN(px, pz + .5)) + .04; put("stone", boxM(.62, .5, 1.15, 1.3), 0x9a9584, px, top - .5, pz, ry + .05 * Math.sin(k * 5.3), 0, .25, 0, .02 * Math.sin(k * 3.7)); }
+        const top2 = Math.max(HN(sx0 - .7, zs - .7), HN(sx0 + .7, zs - .7), HN(sx0 - .7, zs + .7), HN(sx0 + .7, zs + .7), HN(sx0, zs)) + .05; put("stone", boxM(1.7, .45, 1.9, 1.2), 0x8a9468, sx0, top2 - .45, zs, ry + .04, 0, .22, 0, .015);   /* 平らな足場（苔の色） */
         window.__IWAYA = { x: sx0, z: zs, y: top2, gx: fx, gz: fz, gy: yb + 1 }; }
       const kx = fx - .05, kz = fz + 1.9, kb = HN(kx - .4, kz);
       put("stone", boxM(.95, 1.55, .35, 1.4), 0x77726a, kx, kb + 1.05, kz, ry, 0, 0, 0, .03);   /* 磨崖の龕（浅く彫った面） */

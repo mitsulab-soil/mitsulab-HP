@@ -9,14 +9,14 @@
 import * as THREE from "three";
 import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { rockGeo } from "/x/02/nature.js?v=20261105s";
-import * as TOWN from "./town.js?v=23";
+import * as TOWN from "./town.js?v=26";
 import * as GROUND from "./ground.js?v=45";
 
 const TAU = Math.PI * 2, V3 = THREE.Vector3, lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const R0 = rng(20261130); let RN = 0; const R = () => (RN++, R0()), rr = (a, b) => a + (b - a) * R(), Radv = n => { for (let i = 0; i < n; i++) R0(); RN += n; };
 /* 12-10 島を保存しておいて読むだけに：木の置き場所・幹の形・葉の札（乱数の結果）を _dev/bake.py で yume/bake_pc.bin・bake_sp.bin に書き出し、開いたら読む。島が変わると印（sig）が合わず、その場で組む */
-const BAKE_V = 6;
+const BAKE_V = 7;
 function bakeFetch(MOB) { if (/[?&](bake|nobake)=1/.test(location.search)) return null; return fetch(new URL("bake_" + (MOB ? "sp" : "pc") + ".gz?v=" + BAKE_V, import.meta.url)).then(r => r.ok && window.DecompressionStream ? new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer() : null).then(b => { if (!b) return null; const n = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))); return { h, b: b.slice(4 + n) }; }).catch(() => null); }
 function bakeSig(Q, HN, TP, RN) { let s = 0; for (let x = -220; x <= 20; x += 24) for (let z = -170; z <= 150; z += 32) s += HN(x, z) * (1 + (x * 7 + z) % 5); const cr = window.__CRAG ? window.__CRAG(-90, 20) + window.__CRAG(-130, -40) : 0;
   return [BAKE_V, RN, TP.trees.length, TP.lots.length, (window.__ROADS || []).length, (window.__OPEN || []).length, s.toFixed(3), cr.toFixed(3), Q.MOB ? 1 : 0].join("|"); }
