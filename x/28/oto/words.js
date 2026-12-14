@@ -6,11 +6,15 @@ import * as THREE from 'three';
 import './sounds.js';
 import './hidden.js';
 import './gain.js';
-import { QSynth } from './synth.js';
+import { QSynth } from './synth.js?v=20261214';
+import { WORLDS } from './world.js';
 
 export function initWords({ scene, cam, works, mobile, soundOk, say, keepOut, HALF }) {
   const D = window.QS_SOUNDS, items = D.items.filter(i => /の音$/.test(i.t) && !(window.QS_HIDDEN || []).includes(i.n));
   const syn = new QSynth();
+  // 2026-12-14：押す前の空き時間に音の道すじ・雑音・残響を用意し、触れた瞬間に起こしておく（言葉を押してから鳴るまでを 0.1 秒以内に。音は同じ）
+  setTimeout(() => syn.prewarm(Object.values(WORLDS)), 1500);
+  addEventListener('pointerdown', () => { if (syn.ctx && soundOk()) syn.ensure(); }, { capture: true, passive: true });
   let seed = 9109; const R = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   const kanji = s => new Set([...s].filter(c => /[一-鿿]/.test(c) && c !== '音'));
   const titleOf = it => it.w && it.w.title;

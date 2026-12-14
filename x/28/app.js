@@ -393,6 +393,8 @@ addEventListener('keydown', e => { if (e.key === 'Escape') closeSheets(); });
 const sBtn = $('snd');
 const paintSnd = () => { sBtn.setAttribute('aria-pressed', soundOn); sBtn.textContent = soundOn ? '♪ 音あり' : '音なし'; };
 paintSnd();
+/* 2026-12-14：最初に触れた瞬間の待ち（約 0.3 秒＝音の道すじと回廊の響きを作っていた）をなくす。押す前の空き時間に、止めたままの道すじを書ごとに一つずつ用意しておき、触れたときは起こすだけ（音・大きさは同じ。端末の決まりで、触れるまで鳴らない） */
+function prewarmSnd() { if (!soundOn || audioWoken) return; const idle = window.requestIdleCallback || (f => setTimeout(f, 40)); let i = 0; const step = () => { if (!soundOn || audioWoken || i >= works.length) return; const it = works[i++]; try { it.snd && it.snd.start(); } catch (e) {} idle(step, { timeout: 300 }); }; idle(step, { timeout: 300 }); }
 function wake() {                                              // 最初の操作で音をひらく（自動再生の決まりを守る）
   if (audioWoken || !soundOn) return; audioWoken = true;
   works.forEach(it => it.snd && it.snd.start());
@@ -768,7 +770,7 @@ function frame() {
   }
   if (shakeAmp > 0) cam.position.add(tmpV.set(Math.sin(t * 71) * shakeAmp * 0.4, Math.cos(t * 67) * shakeAmp * 0.4, 0));
   dof.render(scene, cam, focusDist());
-  if (!started) { started = true; window.MLLoader?.done(); window.__shoReady = performance.now(); later().then(() => { STARTUP.room = performance.now(); return loadAoi(); }).then(prepRest).then(hiAll); }
+  if (!started) { started = true; window.MLLoader?.done(); window.__shoReady = performance.now(); setTimeout(prewarmSnd, 1200); later().then(() => { STARTUP.room = performance.now(); return loadAoi(); }).then(prepRest).then(hiAll); }
 }
 function focusDist() {                                         // 画面の中央に見えている書の距離（無ければ近い書）
   rc.setFromCamera(ndc.set(0, 0), cam); let best = 1e9;
@@ -803,4 +805,4 @@ if (SHOT) {                                                    // 静止画：?s
   window.MLLoader?.done(); window.__shotReady = true;
 } else frame();
 window.__sho = { works, P, goStop, pick, focusDist }; window.__cam = cam;
-import('./oto/words.js?v=10').then(m => { window.__oto = m.initWords({ scene, cam, works, mobile, HALF, keepOut, soundOk: () => soundOn && audioWoken, say: t => { $('capRd').classList.remove('aoi'); $('capRd').textContent = t; } }); }).catch(e => console.warn('oto', e));
+import('./oto/words.js?v=11').then(m => { window.__oto = m.initWords({ scene, cam, works, mobile, HALF, keepOut, soundOk: () => soundOn && audioWoken, say: t => { $('capRd').classList.remove('aoi'); $('capRd').textContent = t; } }); }).catch(e => console.warn('oto', e));
