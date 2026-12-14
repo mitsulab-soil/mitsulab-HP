@@ -284,7 +284,7 @@ radio(pS,S,'s');radio(pL,LV,'lv');function lvDef(){[].forEach.call(pL.children,f
 var body=document.body,bPut=document.getElementById('bPut'),bCancel=document.getElementById('bCancel'),bHere=document.getElementById('bHere'),err=document.getElementById('pErr'),txt=document.getElementById('pText');
 function ready(){var ng=!!(txt.value.trim()&&bad(txt.value.trim()));txt.classList.toggle('ng',ng);err.textContent=ng?'名前や連絡先・住所は書けません':err.textContent==='名前や連絡先・住所は書けません'?'':err.textContent;if(body.classList.contains('placing'))bPut.textContent=ng?'名前を消すと置けます':'ここに置く';if(!ng&&!err.textContent&&!st.s)err.innerHTML='<span class="hint0">↑ 感覚を一つ選ぶと「ここに置く」が押せます</span>';if(st.s&&/感覚を一つ選ぶと/.test(err.textContent))err.textContent='';bPut.setAttribute('aria-disabled',String(ng||!st.s));bPut.style.opacity=''}
 function open(){body.classList.add('placing');var sh=document.getElementById('sheet').getBoundingClientRect(),ay=Math.min(innerHeight/2,Math.max(150,(sh.top+120)/2));aimY=ay;aimEl.style.top=ay+'px';bCancel.hidden=false;bHere.hidden=true;map.closePopup();if(map.getZoom()<13)map.setZoom(13);ready()}
-function close(){needMove=false;body.classList.remove('placing');bCancel.hidden=true;bHere.hidden=false;bPut.textContent='感じたことを置く';st={s:null,lv:2,ph:null};bPut.removeAttribute('aria-disabled');txt.value='';txt.classList.remove('ng');err.textContent='';setThumb(null);[].forEach.call(document.querySelectorAll('.sheet [role=radio]'),function(x){x.setAttribute('aria-checked','false')});lvDef()}
+function close(){needMove=false;bPut.style.opacity='';body.classList.remove('placing');bCancel.hidden=true;bHere.hidden=false;bPut.textContent='感じたことを置く';st={s:null,lv:2,ph:null};bPut.removeAttribute('aria-disabled');txt.value='';txt.classList.remove('ng');err.textContent='';setThumb(null);[].forEach.call(document.querySelectorAll('.sheet [role=radio]'),function(x){x.setAttribute('aria-checked','false')});lvDef()}
 /* 名前・連絡先らしきものを弾く */
 /* 空白なしの漢字の氏名・ひらがなの氏名：よくある姓のあとに名が続き、地名の終わり（駅・城・町ほか）でないもの */
 var SEI='佐藤|鈴木|高橋|田中|伊藤|渡辺|山本|中村|小林|加藤|吉田|山田|佐々木|山口|松本|井上|木村|斎藤|清水|山崎|池田|橋本|阿部|石川|山下|中島|石井|小川|前田|岡田|長谷川|藤田|後藤|近藤|村上|遠藤|青木|坂本|斉藤|福田|太田|西村|藤井|金子|岡本|藤原|中野|三浦|原田|中川|松田|竹内|小野|田村|中山|和田|石田|森田|上田|内田|柴田|酒井|宮崎|横山|高木|安藤|宮本|大野|小島|工藤|谷口|今井|高田|丸山|増田|杉山|村田|大塚|小山|平野|藤本|河野|上野|野口|武田|松井|千葉|岩崎|菅原|木下|久保|佐野|野村|松尾';
@@ -304,7 +304,12 @@ function bad(t){return nameLike(t)||BAD.some(function(r){return r.test(t)})}
 function snap(la,lo){var a=7.5/3600,b=11.25/3600;return[(Math.floor(la/a)+.5)*a,(Math.floor(lo/b)+.5)*b]}
 function band(){var d=new Date(),h=d.getHours(),m=d.getMonth()+1;var t=h>=5&&h<10?'朝':h<16&&h>=10?'昼':h<19&&h>=16?'夕':'夜';var s=m>=3&&m<=5?'春':m<=8&&m>=6?'夏':m<=11&&m>=9?'秋':'冬';return s+'の'+t}
 bPut.onclick=function(){
-  if(!body.classList.contains('placing')){open();return}
+  /* 2026-12-14：いつもの街で使うとき、一手で始める。地図が広いまま「置く」を押したら、置く画面を開きながら現在地へ寄る（押したときだけ・約 250 m に丸める・どこにも残さない）。使えないときは、地図を動かして合わせる */
+  if(!body.classList.contains('placing')){var far=map.getZoom()<12;open();
+    if(far&&navigator.geolocation){needMove=true;bPut.style.opacity='.45';err.textContent='現在地へ寄せています';
+      navigator.geolocation.getCurrentPosition(function(q){if(!body.classList.contains('placing'))return;var g=snap(q.coords.latitude,q.coords.longitude);map.setView(g,15);needMove=false;bPut.style.opacity='';if(err.textContent==='現在地へ寄せています')err.textContent='';ready()},
+        function(){if(!body.classList.contains('placing'))return;bHere.hidden=false;err.textContent='地図を動かして、場所を合わせてください';map.once('dragstart zoomstart',function(){needMove=false;bPut.style.opacity='';err.textContent=''})},{enableHighAccuracy:false,timeout:8000,maximumAge:600000})}
+    return}
   if(needMove){err.textContent='「現在地」を押すか地図を動かして、場所を合わせてください';return}
   if(!st.s){err.textContent='感覚を選んでください';return}
   var t=txt.value.trim().slice(0,40);
@@ -318,6 +323,8 @@ bPut.onclick=function(){
   if(st.ph)phPut(p.id,st.ph).then(fin,function(){p.ph=false;var b=load().map(function(x){return x.id===p.id?p:x});save(b);fin()});else fin();
 };
 bCancel.onclick=close;
+/* 2026-12-14：「置く」を初めて押したときの重さ（置く画面の初回の組み立て 約 0.1 秒）を、押す前の空き時間に見えないまま済ませておく */
+(window.requestIdleCallback||function(f){setTimeout(f,900)})(function(){if(body.classList.contains('placing'))return;var els=[document.getElementById('sheet'),document.querySelector('.aim')];els.forEach(function(e){if(e){e.style.visibility='hidden';e.style.display='block'}});void body.offsetHeight;els.forEach(function(e){if(e){e.style.display='';e.style.visibility=''}})},{timeout:1500});
 txt.addEventListener('input',function(){ready()});
 /* 2026-11-26 余景の一問で「はい」と答えた人が来たら、置く画面をすぐ開く（位置は約 250 m の格子に丸める snap のまま・投稿は端末の中） */
 if(/[?&]from=yokei/.test(location.search))setTimeout(function(){if(!body.classList.contains('placing'))bPut.click()},900);
