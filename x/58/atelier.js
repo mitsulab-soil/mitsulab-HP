@@ -95,7 +95,24 @@ export function atelier(Q, W) {
     });
     return true;
   }
-  function take(t) { const IT = window.__itool, cur = IT && IT.modes[IT.mode]; W.useTool(cur === t ? "none" : t.m[0][0]); sync(); }
+  /* 12-14 夜 ⑤：工房で手にとった道具ごとに、受けとり手と「ずれの一言」と典拠を台の上に浮かべる（板なし・字の影）。数は典拠の幅のまま。
+     典拠と言い方の正＝01_経営/01_経営/03_資料/道具の中身の案_2026-12-14.md */
+  const DEEP = {   /* 道具の受けとり方（mode）ごと */
+    "sight-bee": ["ミツバチの目", "紫外・青・緑の三色（山は約 340・440・540 nm）。赤の受容体がないので、赤は暗く沈む。", "赤い鳥居は、蜂には目立たない。", "Peitsch et al. 1992"],
+    "sight-dog": ["犬の目", "色の細胞は 2 種（約 429・555 nm）。赤と緑が近い色に寄る。", "赤いボールは、芝の上で目立たない。", "Neitz, Geist & Jacobs 1989"],
+    "hear-bat": ["アブラコウモリの耳", "声は約 90→45 kHz へ下がり、1 声は約 10 ms。人の耳は約 20 kHz まで。", "人には静かな路地が、コウモリには声でいっぱい。", "Fujioka et al. 2011"],
+    "time-fly": ["ハエの時間", "ちらつきを、人（毎秒約 60 回）の数倍細かく見分ける。体が小さいほど細かい傾向。", "同じ一枚の落ち葉が、ハエにはゆっくり落ちる。", "Healy et al. 2013"],
+    "sun-arc": ["太陽の道", "さいたま（北緯 約 36°）の南中の高さは、夏至 約 78°・冬至 約 31°。", "同じ窓の光が、冬は床の奥まで届く。", "天文の計算"],
+    "dig-strata": ["足もとの時間", "地層は、ふつう上ほど新しい（盛土などで乱れた所は別）。", "足もとの土は、下へ行くほど古い時間。", "地層累重の法則"],
+    "role-child": ["子どもの目", "同じ景色でも、立場によって目が止まる所がちがうことがある。", "同じ木に、庭師は枝を、子どもは落ち葉を見る。", ""],
+    "role-painter": ["絵師の目", "同じ景色でも、立場によって目が止まる所がちがうことがある。", "同じ木に、庭師は枝を、子どもは落ち葉を見る。", ""],
+    "touch-ground": ["手ざわり", "幹が太ると、外の皮が縦に割れる。苔には水を吸う根がなく、表面から水を吸う。", "目に平らな所も、指にはでこぼこがある。", ""],
+    "magnet-field": ["渡り鳥の向き", "関東の地磁気は、北から約 7.5° 西へずれ、約 49° 下へ傾く。コマドリは傾きで向きを知る。", "人は感じない北を、鳥は体で知っている。", "Wiltschko & Wiltschko 1972／国土地理院"],
+  };
+  const deep = document.createElement("div"); deep.id = "wkDeep"; deep.setAttribute("aria-live", "polite"); document.body.appendChild(deep);
+  { const st = document.createElement("style"); st.textContent = `#wkDeep{position:fixed;left:50%;transform:translateX(-50%);top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 232px);z-index:32;width:min(560px,calc(100vw - 40px));text-align:center;color:#f7f1e2;font:500 14px/1.75 "Shippori Mincho",serif;letter-spacing:.06em;text-shadow:0 0 3px #000,0 1px 10px rgba(0,0,0,.85);opacity:0;transition:opacity .25s;pointer-events:none}#wkDeep.on{opacity:1}#wkDeep b{display:block;font-size:17px;letter-spacing:.16em;color:#ffe2a8}#wkDeep i{display:block;font-style:normal;font-size:16px;margin-top:4px;color:#fff}#wkDeep small{display:block;font-size:11.5px;opacity:.78;margin-top:2px}body:not(.wk) #wkDeep{display:none}@media (max-width:767px){#wkDeep{bottom:calc(env(safe-area-inset-bottom,0px) + 246px);font-size:12.5px;line-height:1.6;width:calc(100vw - 32px)}#wkDeep i{font-size:14px;margin-top:2px}#wkDeep b{font-size:15.5px}#wkDeep i{font-size:14.5px}}`; document.head.appendChild(st); }
+  function showDeep(on) { const IT = window.__itool, d = on && IT && DEEP[IT.mode]; if (!d) { deep.classList.remove("on"); return; } deep.innerHTML = `${d[1]}<i>${d[2]}</i>${d[3] ? `<small>出典　${d[3]}</small>` : ""}`; deep.classList.add("on"); }
+  function take(t) { const IT = window.__itool, cur = IT && IT.modes[IT.mode]; W.useTool(cur === t ? "none" : t.m[0][0]); sync(); showDeep(cur !== t); }
   function sync() { const IT = window.__itool, cur = IT && IT.modes[IT.mode]; items.forEach(it => { const on = cur === it.t; it.hold.visible = !on; it.b.setAttribute("aria-pressed", String(on)); }); }
 
   /* ---- 画面（入る・出る・道具の名札） */
@@ -147,7 +164,7 @@ body.wk #iT,body.wk #csHud,body.wk #csGo,body.wk #csToast,body.wk #qsGo,body.wk 
   const rc = new THREE.Raycaster(), nd = new THREE.Vector2();
   R.domElement.addEventListener("pointerup", e => { if (!inside || !items.length) return; const r = R.domElement.getBoundingClientRect(); nd.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); rc.setFromCamera(nd, cam);
     const hit = rc.intersectObjects(items.filter(i => i.hold.visible).map(i => i.hold), true)[0]; if (!hit) return; const it = items.find(i => { let o = hit.object; while (o) { if (o === i.hold) return true; o = o.parent; } return false; }); if (it) take(it.t); });
-  addEventListener("qw-tool", () => { if (inside) sync(); });
+  addEventListener("qw-tool", () => { if (inside) { sync(); const IT = window.__itool; showDeep(!!(IT && IT.modes[IT.mode])); } });
 
   /* 名札を道具の真下に置く（部屋にいるあいだだけ動かす） */
   const pv = new THREE.Vector3();
