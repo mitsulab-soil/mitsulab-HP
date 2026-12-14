@@ -157,6 +157,14 @@ export function start(canvas) {
   const ringM = new THREE.MeshBasicMaterial({ color: "#cfe9f0", transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, fog: false });
   const rings = []; for (let i = 0; i < 6; i++) { const r = new THREE.Mesh(new THREE.RingGeometry(.93, 1, 72), ringM.clone()); S.add(r); rings.push({ r, t: i / 6 }); }
   const fwd = new THREE.Vector3();
+  /* 12-14 聞こえない音の帯を、景色の場所に結ぶ：コウモリの群れの上に「この声の高さ」を浮かべる（板なし・字の影だけ）。
+     アブラコウモリの探す声 約 100→40 kHz（Hase ほか 2016）・人の耳の上限 約 20 kHz。 */
+  const bandTag = (() => { const c = document.createElement("canvas"); c.width = 1024; c.height = 256; const g = c.getContext("2d");
+    g.textAlign = "center"; g.textBaseline = "middle"; g.font = '600 84px "Hiragino Mincho ProN","Yu Mincho",serif'; g.shadowColor = "rgba(0,0,0,.95)"; g.shadowBlur = 14;
+    g.fillStyle = "#e8f6f8"; g.fillText("40〜100 kHz", 512, 92); g.font = '500 50px "Hiragino Mincho ProN","Yu Mincho",serif'; g.fillStyle = "#cfe3e8"; g.fillText("人の耳は 約 20 kHz まで", 512, 190);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false, fog: false, opacity: .0 })); sp.renderOrder = 10; S.add(sp); return sp; })();
+  const bandC = new THREE.Vector3(), _bw = new THREE.Vector3();
   function size() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w / h < .8 ? 70 : 58; cam.updateProjectionMatrix(); }
   addEventListener("resize", size); size();
   let level = 0, call = 0, last = performance.now(); const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -169,6 +177,10 @@ export function start(canvas) {
     /* 12-07 音の来る方：輪は目の前でなく、声を出しているコウモリのいる所から広がる（聴こえない声も、いつも淡く。高い音を拾うと濃く）。見回すと、音の来る方が風景の中に見える */
     rings.forEach((Rg, i) => { const B = bats[i % bats.length]; Rg.t = (Rg.t + dt * (RM ? 0 : .42)) % 1; const s = .25 + Rg.t * 3.6; Rg.r.scale.setScalar(s); if (B) Rg.r.position.copy(B.b.position); else Rg.r.position.copy(cam.position).addScaledVector(fwd, 3.2); Rg.r.quaternion.copy(cam.quaternion); Rg.r.material.opacity = (1 - Rg.t) * (1 - Rg.t) * (.2 + .6 * Math.min(1, level * 3 + call)); });
     call = Math.max(0, call - dt * .8);
+    if (bats.length) { let best = null, bx = 9; for (const Bt of bats) { Bt.b.getWorldPosition(_bw); const n = _bw.clone().project(cam); if (n.z < 1 && Math.abs(n.y) < .8 && Math.abs(n.x) < bx) { bx = Math.abs(n.x); best = _bw.clone(); } }
+      if (!best) { bats[0].b.getWorldPosition(_bw); best = _bw.clone(); } bandC.lerp(best, bandC.lengthSq() ? Math.min(1, dt * 2.5) : 1);
+      const d = cam.position.distanceTo(bandC), k = Math.max(2.6, d * (innerWidth / innerHeight < .8 ? .42 : .4)); bandTag.position.copy(bandC); bandTag.position.y += k * .28; bandTag.scale.set(k, k / 4, 1);
+      bandTag.material.opacity += ((.7 + .3 * Math.min(1, level * 3 + call)) - bandTag.material.opacity) * Math.min(1, dt * 3); }
     if (AM) { AM.eyesClosed = 0; AM.faceTo(null); AM.lookAt(level > .05 || call > .2 ? new THREE.Vector3(cx, 3.2 + hy, cz) : null); AM.update(dt, cam); }   // 高い音が来ると、碧も空のコウモリの方へ目を向ける
     if (place === "city" && CITY) CITY.update(t, dt); if (place === "forest" && SHORE) SHORE.update(t, dt, cam.position);
     R.render(S, cam); });
