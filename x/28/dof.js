@@ -56,6 +56,11 @@ export function createDOF(R, { mobile }) {
       const pr = R.getPixelRatio(), W = Math.max(4, Math.round(w * pr)), H = Math.max(4, Math.round(h * pr));
       main.setSize(W, H); down.uniforms.uPx.value.set(K * 0.5 / W, K * 0.5 / H); A.setSize(Math.ceil(W / K), Math.ceil(H / K)); B.setSize(Math.ceil(W / K), Math.ceil(H / K));
     },
+    async warm(scene, cam) {   // 12-15 起動を 1 秒以内に：最初のこまの描き方（ぼかしの描き先と三つの仕上げ）を、こまを止めずに並べて先に組む
+      if (!R.compileAsync) return; const was = R.getRenderTarget(), ps = [];
+      try { R.setRenderTarget(api.on ? main : null); ps.push(R.compileAsync(scene, cam)); if (api.on) for (const [m, t] of [[down, A], [blur, B], [comp, null]]) { quad.material = m; R.setRenderTarget(t); ps.push(R.compileAsync(sc, oc)); } } finally { R.setRenderTarget(was); }
+      await Promise.all(ps.map(p => p.catch(() => { })));
+    },
     render(scene, cam, focus) {
       if (!api.on) { R.setRenderTarget(null); R.render(scene, cam); return; }
       for (const u of [down.uniforms, comp.uniforms]) { u.uNear.value = cam.near; u.uFar.value = cam.far; u.uFocus.value = focus; }

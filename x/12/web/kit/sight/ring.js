@@ -53,6 +53,7 @@ export function makeRing({ host, items, onPick, makeBody, reduced = false }) {
   }
   function draw(now) {
     raf = 0; if (!alive || !renderer || document.hidden) return;
+    if (!W) return;   /* 12-15 並びが隠れている（画面の札の一覧に置きかわっている）あいだは描かない。毎こまの無駄な描画と、選んだ瞬間の描き方の組み立て（0.2 秒止まる）をなくす。見えるようになれば大きさの変化で描き直す */
     const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
     const d = wrap(target - pos); let moving = Math.abs(d) > .002 || dragX !== null;
     if (dragX === null) { pos = Math.abs(d) > .002 ? pos + d * (1 - Math.exp(-dt * 11)) : target; }

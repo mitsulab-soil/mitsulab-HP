@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { loadShoMap, createSho, createShoSound } from './kit/sho3d.js?v=20261107light';
 import { buildRoom, loadRoomTextures, setRoomHalf, setHallNiches } from './room.js?v=20261105s';
 import { createLive } from './live.js?v=20261023e';
-import { createDOF } from './dof.js?v=20261023e';
+import { createDOF } from './dof.js?v=20261215a';
 
 const q = new URLSearchParams(location.search);
 const SHOT = q.has('shot');                                    // 静止画（?shot=1&x=&z=&yaw=&pitch=&hit=027）
@@ -72,11 +72,12 @@ const PAPERS = [
   { id: '020', wall: 's', x: 6.6, y: 2.45, w: 2.0 },
 ];
 
+const LAYERS_P = fetch('data/layers.json').then(r => r.json()).catch(() => ({}));   /* 12-15 起動を 1 秒以内に：書の一覧と重ねの表を同時に読む（前は一つずつ待っていた） */
 const meta = await (await fetch('data/works.json')).json();
 // 2026-11-10 第4周：本人 10-27「宇宙の話も削除」→ 書 020 の題は画面に出さず番号で呼ぶ（works.json の元の題は残す・戻すときはこの表から消す）
 const HIDE_TITLE = { '020': '書 020' };
 meta.works.forEach(w => { if (HIDE_TITLE[w.id]) { w.title0 = w.title; w.title = HIDE_TITLE[w.id]; } });
-let layersMeta = {}; try { layersMeta = await (await fetch('data/layers.json')).json(); } catch (e) { /* 無ければ浮き彫りで */ }
+let layersMeta = {}; try { layersMeta = await LAYERS_P; } catch (e) { /* 無ければ浮き彫りで */ }
 const works = PLACE.map((p, i) => ({ ...p, i, w: meta.works.find(w => w.id === p.id), sho: null, snd: null, live: null, shadow: null, face: 0, base: 0, hold: 0, pressed: false, near: 0 })).filter(it => it.w);
 const paperW = meta.works.find(w => w.id === PAPER.id);
 PAPERS.forEach(p => { p.w8 = meta.works.find(w => w.id === p.id); });
@@ -803,6 +804,6 @@ if (SHOT) {                                                    // 静止画：?s
   await new Promise(r => setTimeout(r, 300));
   const still = () => { dof.render(scene, cam, focusDist()); requestAnimationFrame(still); }; still();
   window.MLLoader?.done(); window.__shotReady = true;
-} else frame();
+} else { try { await Promise.race([dof.warm(scene, cam), new Promise(r => setTimeout(r, 700))]); } catch (e) { } frame(); }   /* 12-15 描き方を並べて組んでから最初のこまを描く（組み終わらなくても 0.7 秒で描きはじめる） */
 window.__sho = { works, P, goStop, pick, focusDist }; window.__cam = cam;
 import('./oto/words.js?v=11').then(m => { window.__oto = m.initWords({ scene, cam, works, mobile, HALF, keepOut, soundOk: () => soundOn && audioWoken, say: t => { $('capRd').classList.remove('aoi'); $('capRd').textContent = t; } }); }).catch(e => console.warn('oto', e));

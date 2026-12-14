@@ -2,7 +2,7 @@
    Qualia/sight（x/02）の並び（ring.js の写し）を、画面の上に置く。まん中が選んでいる体、左右に前後の体。押すか、なぞって回す。
    はじめは「ひと」＝人の目。選ぶと、今までの生き物のボタン（#qIK。見えなくしただけで、動きはそのまま）を押す。 */
 import * as T from "three";
-import { makeRing } from "./ring.js?v=20261123a";
+import { makeRing } from "./ring.js?v=20261215a";
 const W = { hito: "人の目。色を受けとる細胞は三種類（三色型）", hachi: "紫外が見え、赤は見えない（模式）", chou: "紫外から赤まで、色の差が濃い（模式）", tori: "四色型。紫外も手がかりに（模式）", suzume: "しげみの高さ。紫外も手がかりに（模式）", tanuki: "地面から 30 cm。青と黄の二色（模式）", inu: "目の高さ 45 cm。青と黄の二色（模式）", hebi: "頬のピット器官で、熱を感じる（模式）", kikai: "点群・赤外線・等高線。押すたびに切りかわる" };
 export function mountRing(QW, items) {
   const ik = document.getElementById("qIK"); if (!ik) return;

@@ -140,11 +140,13 @@ export function attachIkimono(QW, opt = {}) {
     PO.rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: true });
     PO.rt.texture.minFilter = PO.rt.texture.magFilter = THREE.LinearFilter; PO.rt.texture.generateMipmaps = false;
     PO.mat = new THREE.ShaderMaterial({
-      uniforms: { tD: { value: PO.rt.texture }, uM: { value: new THREE.Matrix3() }, uUV: { value: new THREE.Vector3() }, uK: { value: 0 }, uUk: { value: 1 }, uRd: { value: 0 }, uW: { value: 0 }, uHex: { value: 0 }, uTx: { value: new THREE.Vector2(1, 1) }, res: { value: new THREE.Vector2(1, 1) } },
+      uniforms: { tD: { value: PO.rt.texture }, uSc: { value: new THREE.Vector2(1, 1) }, uHt: { value: new THREE.Vector2(0, 0) }, uM: { value: new THREE.Matrix3() }, uUV: { value: new THREE.Vector3() }, uK: { value: 0 }, uUk: { value: 1 }, uRd: { value: 0 }, uW: { value: 0 }, uHex: { value: 0 }, uTx: { value: new THREE.Vector2(1, 1) }, res: { value: new THREE.Vector2(1, 1) } },
       vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }",
-      fragmentShader: `uniform sampler2D tD; uniform mat3 uM; uniform vec3 uUV; uniform float uK; uniform float uUk; uniform float uRd; uniform float uW; uniform float uHex; uniform vec2 uTx; uniform vec2 res; varying vec2 vUv;
+      fragmentShader: `uniform sampler2D tD; uniform vec2 uSc; uniform vec2 uHt;
+        #define TD(p) texture2D(tD, clamp((p) * uSc, uHt, uSc - uHt))
+        uniform mat3 uM; uniform vec3 uUV; uniform float uK; uniform float uUk; uniform float uRd; uniform float uW; uniform float uHex; uniform vec2 uTx; uniform vec2 res; varying vec2 vUv;
         void main(){ vec2 q=vUv-.5; vec2 uv=.5+q*(1.-uW*uK*dot(q,q)*2.);
-          vec2 tx=uTx*1.2; vec3 c0=(texture2D(tD,uv).rgb*4.+texture2D(tD,uv+vec2(tx.x,0.)).rgb+texture2D(tD,uv-vec2(tx.x,0.)).rgb+texture2D(tD,uv+vec2(0.,tx.y)).rgb+texture2D(tD,uv-vec2(0.,tx.y)).rgb+texture2D(tD,uv+tx*.7).rgb+texture2D(tD,uv-tx*.7).rgb)/10.;   /* 粗い像をやわらかく（四角いモザイクにしない） */
+          vec2 tx=uTx*1.2; vec3 c0=(TD(uv).rgb*4.+TD(uv+vec2(tx.x,0.)).rgb+TD(uv-vec2(tx.x,0.)).rgb+TD(uv+vec2(0.,tx.y)).rgb+TD(uv-vec2(0.,tx.y)).rgb+TD(uv+tx*.7).rgb+TD(uv-tx*.7).rgb)/10.;   /* 粗い像をやわらかく（四角いモザイクにしない） */
           vec3 c=max(vec3(0.),uM*c0);
           float l=dot(c0,vec3(.2126,.7152,.0722));
           float uvk=smoothstep(.0,.2,c0.b-c0.r)*smoothstep(.15,.7,l)*(.4+.6*smoothstep(.4,.9,uv.y));   // 紫外の手がかり（模式）：空・青みの散乱光は紫外をふくむ、を置きかえの色で重ねる。紫外は測っていない
@@ -168,10 +170,10 @@ export function attachIkimono(QW, opt = {}) {
       if (PO.busy || sc !== scene || S.k < .01 || !id || IKIMONO[id]?.only || QW.mode !== "walk" || R.getRenderTarget() !== null) return orig(sc, cam);
       PO.busy = true; try {
         postSetup(); R.getDrawingBufferSize(PO.sz); const f = RES[id] ?? 1, k = S.k, kk = 1 + (f - 1) * k, w = Math.max(64, Math.round(PO.sz.x * kk)), h = Math.max(64, Math.round(PO.sz.y * kk));
-        if (PO.rt.width !== w || PO.rt.height !== h) PO.rt.setSize(w, h);
+        if (PO.rt.width !== PO.sz.x || PO.rt.height !== PO.sz.y) PO.rt.setSize(PO.sz.x, PO.sz.y); PO.rt.viewport.set(0, 0, w, h);   /* 12-15 面は画面と同じ大きさで一度だけ用意し、粗く描くときは左下の一部だけに描く（前は移り変わりの間じゅう毎こま面を作り直していた。描く画素の数と見え方は同じ） */
         const P = IKIMONO[id], m = MOV[id] || LENS[P.lens]?.m || [1, 0, 0, 0, 1, 0, 0, 0, 1], u = PO.mat.uniforms;
         u.uM.value.set(m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7], m[8]); const uw = LENS[P.lens]?.uvw || [0, 0, 0]; u.uUV.value.set(uw[0], uw[1], uw[2]);
-        u.uK.value = k; u.uUk.value = UVK[id] || 1; u.uRd.value = id === "hachi" ? 1 : 0; u.uW.value = WIDE[id] || 0; u.uHex.value = HEX[id] ? 1 : 0; u.res.value.copy(PO.sz); u.uTx.value.set(1 / w, 1 / h);
+        u.uK.value = k; u.uUk.value = UVK[id] || 1; u.uRd.value = id === "hachi" ? 1 : 0; u.uW.value = WIDE[id] || 0; u.uHex.value = HEX[id] ? 1 : 0; u.res.value.copy(PO.sz); u.uSc.value.set(w / PO.sz.x, h / PO.sz.y); u.uHt.value.set(.5 / PO.sz.x, .5 / PO.sz.y); u.uTx.value.set(1 / w, 1 / h);
         const keep = [QW.AOI?.root, S.body].filter(o => o && o.visible), hid = keep.map(o => (o.visible = false, o));   /* 2026-11-23 採点 P1「生き物の目で碧が白く透けて見える」：碧と生き物の体は置きかえ（色・粗さ）の外で、あとから重ねて描く（sight と同じく体はそのままの姿） */
         R.setRenderTarget(PO.rt); orig(sc, cam); R.setRenderTarget(null); orig(PO.sc, PO.cam);
         if (hid.length) { const vis = [], bg = sc.background, ac = R.autoClear; const anc = new Set(); for (const o of hid) for (let p = o.parent; p; p = p.parent) anc.add(p); const walk = nd => { for (const c of nd.children) { if (hid.includes(c)) continue; if (anc.has(c)) walk(c); else if (c.visible && !c.isLight) { vis.push(c); c.visible = false; } } }; walk(sc); for (const o of hid) o.visible = true;
@@ -252,7 +254,8 @@ export function attachIkimono(QW, opt = {}) {
   (function loop(t) { const dr = Math.min(.5, (t - tl) / 1000), dt = Math.min(.05, dr); tl = t; S.t += dt; updateFlight(dt, t); const want = S.id && QW.mode === "walk" ? 1 : 0, k0 = S.k;
     S.k += Math.sign(want - S.k) * Math.min(Math.abs(want - S.k), dr / .35);   /* 11-04 P1：こま数でなく時間で 0.35 秒（重い時も 1 秒以内） */ if (S.k !== k0) paint(); requestAnimationFrame(loop); })(tl);
   /* 切り替えを 1 秒以内に：歩きだして手が空いたら、体を一つずつ先に組んでおく（描き方も先に組む） */
-  const warm = async () => { for (const id of ["hachi", "suzume", "tanuki"]) { await new Promise(r => (window.requestIdleCallback || setTimeout)(r, { timeout: 1500 })); try { await bodyOf(id); } catch (e) { console.warn("ikimono", id, e); } } };
+  let warmN = -1; const warmPost = () => { const R = QW.renderer; if (!R || S.id || !R.info?.programs || R.info.programs.length === warmN) return; const prev = R.getRenderTarget(); try { postSetup(); R.getDrawingBufferSize(PO.sz); if (PO.rt.width !== PO.sz.x || PO.rt.height !== PO.sz.y) PO.rt.setSize(PO.sz.x, PO.sz.y); R.setRenderTarget(PO.rt); const p = R.compileAsync ? R.compileAsync(scene, camera) : R.compile(scene, camera); R.setRenderTarget(prev); p?.catch?.(() => { }); const q = R.compileAsync ? R.compileAsync(PO.sc, PO.cam) : R.compile(PO.sc, PO.cam); q?.catch?.(() => { }); if (scene.background && warmN < 0) { const hid = [], sm = R.shadowMap, au = sm.autoUpdate, nu = sm.needsUpdate; scene.traverse(o => { if ((o.isMesh || o.isPoints || o.isLine || o.isSprite) && o.visible) { hid.push(o); o.visible = false; } }); try { sm.autoUpdate = false; sm.needsUpdate = false; R.setRenderTarget(PO.rt); R.render(scene, camera); } finally { R.setRenderTarget(prev); sm.autoUpdate = au; sm.needsUpdate = nu; for (const o of hid) o.visible = true; } } }   /* 空（背景）の描き方は場面の木の外にあるので、物を隠して小さな面へ一度だけ空を描いて組む（影は描き直さない・物は必ず元に戻す） */ catch (e) { } finally { R.setRenderTarget(prev); warmN = R.info.programs.length; } };   /* 12-15 押した反応を 0.1 秒以内に：生き物の目は画面をいったん別の面へ描くため、初めて押した瞬間に町じゅうの材質の描き方（別の面向け）と置きかえの描き方を組み直して 0.5〜0.6 秒止まっていた。手が空いたときに先に組んでおく（見え方は変えない） */
+  const warm = async () => { await new Promise(r => (window.requestIdleCallback || setTimeout)(r, { timeout: 1500 })); warmPost(); for (const id of ["hachi", "chou", "tori", "inu", "suzume", "tanuki"]) { await new Promise(r => (window.requestIdleCallback || setTimeout)(r, { timeout: 1500 })); try { await bodyOf(id); } catch (e) { console.warn("ikimono", id, e); } } setInterval(() => (window.requestIdleCallback || setTimeout)(warmPost, { timeout: 1500 }), 2000); };   /* 町の材質があとから届いたり組み直されたりしたら（描き方の数が増えたら）、そのぶんだけまた先に組む */
   { const w = setInterval(() => { if (QW.mode === "walk") { clearInterval(w); setTimeout(warm, 600); } }, 500); }
   async function show(id) {   // 体だけ出す（マムシ・機械）。null で消す
     if (!id) { if (S.only) { S.id = null; S.only = false; document.body.classList.remove("iki", "ikOnly"); } return; }
