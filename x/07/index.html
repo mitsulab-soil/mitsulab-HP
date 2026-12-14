@@ -229,5 +229,6 @@ m.onclick=function(){var o=document.body.classList.toggle("qg-open");m.setAttrib
 n.addEventListener("click",function(e){if(e.target!==m&&e.target!==h&&e.target.closest("button,a")){document.body.classList.remove("qg-open");m.textContent="≡";m.setAttribute("aria-expanded","false")}});})();</script>
 <style>/* 2026-11-26 本人「ボタンがおおすぎ」：持ち帰りの一枚も ≡ の中へ */header nav.tools .icm{position:static!important;width:auto!important;padding:0 12px;gap:6px;font-size:13px;opacity:1}</style>
 <script>(function m(n){var i=document.querySelector("body>.icm"),t=document.querySelector("header nav.tools");if(!i||!t){if((n||0)<80)setTimeout(function(){m((n||0)+1)},100);return}i.insertAdjacentHTML("beforeend","<span>一枚を保存</span>");t.insertBefore(i,t.querySelector(".qg-menu"))})();</script>
+<a id="otoSwap" href="../28/" style='position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);right:14px;z-index:60;min-height:44px;line-height:44px;padding:0 6px;color:#f2efe6;font:600 14px "Shippori Mincho",serif;letter-spacing:.12em;text-decoration:none;text-shadow:0 0 3px #000,0 1px 8px rgba(0,0,0,.9);touch-action:manipulation' aria-label="音の間へ（書と音）">音の間 →</a><!-- 12-14 夜：音の言葉と音の間を一手で行き来 -->
 </body>
 </html>

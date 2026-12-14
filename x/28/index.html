@@ -129,5 +129,6 @@ h.onclick=function(){on=!on;document.body.classList.toggle("qg-help",on);h.setAt
 n.appendChild(h);var m=document.createElement("button");m.type="button";m.className="ml-btn ml-btn--quiet qg-menu";m.setAttribute("aria-label","メニュー");m.setAttribute("aria-expanded","false");m.textContent="≡";
 m.onclick=function(){var o=document.body.classList.toggle("qg-open");m.setAttribute("aria-expanded",o);m.textContent=o?"×":"≡"};n.appendChild(m);
 n.addEventListener("click",function(e){if(e.target!==m&&e.target!==h&&e.target.closest("button,a")){document.body.classList.remove("qg-open");m.textContent="≡";m.setAttribute("aria-expanded","false")}});})();</script>
+<a id="otoSwap" href="../07/" style='position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);right:14px;z-index:60;min-height:44px;line-height:44px;padding:0 6px;color:#f2efe6;font:600 14px "Shippori Mincho",serif;letter-spacing:.12em;text-decoration:none;text-shadow:0 0 3px #000,0 1px 8px rgba(0,0,0,.9);touch-action:manipulation' aria-label="音の言葉へ（ことばと音）">音の言葉 →</a><!-- 12-14 夜：音の言葉と音の間を一手で行き来 -->
 </body>
 </html>
