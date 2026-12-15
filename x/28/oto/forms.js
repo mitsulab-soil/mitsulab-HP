@@ -137,7 +137,7 @@ export function createForms({ scene, mobile, RM }) {
         f.grp.position.lerp(f.to, Math.min(1, dt * 1.5)); f.sz += (f.sz1 - f.sz) * Math.min(1, dt * (isC ? 7 : 1.5)); f.body.scale.setScalar(SC * f.sz);
         if (!RM) { f.flow.pts.rotation.y += dt * .05; f.sc.ls.rotation.y += dt * .16; f.wT.rotation.y = .12 * Math.sin(f.at + performance.now() * .00022); f.body.position.y = .04 * Math.sin(performance.now() * .0007 + f.at); }
         const want = Math.atan2(cam.position.x - f.grp.position.x, cam.position.z - f.grp.position.z); f.yaw += Math.atan2(Math.sin(want - f.yaw), Math.cos(want - f.yaw)) * Math.min(1, dt * 1.6); f.grp.rotation.y = f.yaw;
-        f.gl.material.color.copy(f.col); f.gl.material.opacity = (live ? .16 + .4 * f.lv : isC ? .12 : .05); const wo = f.word.me.material; wo.opacity += ((isC ? 1 : .0) - wo.opacity) * Math.min(1, dt * (isC ? 10 : 3)); f.word.me.visible = wo.opacity > .02; }
+        f.gl.material.color.copy(f.col).lerp(tmpC.setRGB(.75, .85, .95), .6); f.gl.material.opacity = (live ? .05 + .13 * f.lv : isC ? .04 : .02); const wo = f.word.me.material; wo.opacity += ((isC ? 1 : .0) - wo.opacity) * Math.min(1, dt * (isC ? 10 : 3)); f.word.me.visible = wo.opacity > .02; }
     },
     pick(x, y, cam) {   // 広間に残った形に触れる
       let best = null; for (const f of all) { if (!f.used) continue; const v = tmpV.copy(f.grp.position).project(cam); if (v.z > 1) continue; const d = f.grp.position.distanceTo(cam.position), r = .62 * f.sz * SC / d / Math.tan(cam.fov * Math.PI / 360) * innerHeight / 2; const sx = (v.x + 1) / 2 * innerWidth, sy = (1 - v.y) / 2 * innerHeight; if (Math.hypot(sx - x, sy - y) < Math.max(26, r) && (!best || d < best.d)) best = { f, d }; } return best && best.f; },
@@ -154,6 +154,6 @@ export function createHalo({ scene, mobile }) {
     on(w, an, sr) { if (it !== w) { flow.reset(); K = 0; } it = w; api.an = an; api.sr = sr; quiet = 0; g.visible = true; },
     tick(dt) { if (!it) return; acc += dt; if (acc > .05 && quiet < 8) { const d = acc; acc = 0; ear.listen(api.an, api.sr); if (ear.Ls > .12) { quiet = 0; flow.spawn(ear, R, .8); col.lerp(tmpC.setRGB(...freqColor(ear.c)), .25); } else quiet += d; }
       const aim = quiet < .3 ? .35 + .9 * ear.L : 0; K += (aim - K) * Math.min(1, dt * (aim > K ? 10 : .8)); flow.U.uT.value += dt; flow.U.uPx.value = innerHeight * Math.min(devicePixelRatio, mobile ? 1.5 : 1.6); flow.U.uK.value = 1.15;
-      const s = it.sho, S = Math.max(s.width, s.height) / 2; g.position.copy(s.group.position); g.quaternion.copy(s.group.quaternion); g.translateZ(it.form === 'floor' ? .05 : -.42); T.scale.setScalar(S * .92); T.rotation.z = 0; gl.scale.setScalar(S * 4.4); gl.material.color.copy(col); gl.material.opacity = .62 * K; if (quiet > 9) { g.visible = false; it = null; } } };
+      const s = it.sho, S = Math.max(s.width, s.height) / 2; g.position.copy(s.group.position); g.quaternion.copy(s.group.quaternion); g.translateZ(it.form === 'floor' ? .05 : -.42); T.scale.setScalar(S * .92); T.rotation.z = 0; gl.scale.setScalar(S * 4.4); gl.material.color.copy(col).lerp(tmpC.setRGB(.8, .86, .92), .55); gl.material.opacity = .42 * K; if (quiet > 9) { g.visible = false; it = null; } } };
   return api;
 }

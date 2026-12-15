@@ -33,10 +33,10 @@ function floorGLSL(H, niches, glow) {
   const N = s => niches.filter(n => n.side === s).map(n => `m*=1.-(smoothstep(-b,b,u-(${(n.x - n.w / 2 - .1).toFixed(2)}))-smoothstep(-b,b,u-(${(n.x + n.w / 2 + .1).toFixed(2)})));`).join('');
   return `uniform mat4 uWk[3]; uniform vec3 uWw, uWl; uniform sampler2D uW0,uW1,uW2; uniform vec4 uGp[4]; uniform vec3 uGc[4];
     float nicheM(int s,float u,float b){ float m=1.; if(s==1){${N(1)}} else if(s==2){${N(2)}} else if(s==3){${N(3)}} return m; }
-    vec3 hallR(vec3 p, vec3 r, float rg){ float hw=${HALF.toFixed(2)}; float tx=(sign(r.x)*hw-p.x)/(abs(r.x)<1e-4?1e-4:r.x), tz=(sign(r.z)*hw-p.z)/(abs(r.z)<1e-4?1e-4:r.z); float t=min(tx,tz); vec3 h=p+r*t; if(h.y>${H.toFixed(1)}) return vec3(.004);
+    vec3 hallR(vec3 p, vec3 r, float rg){ float hw=${HALF.toFixed(2)}; float sx=r.x<0.?-1.:1., sz=r.z<0.?-1.:1.; float tx=(sx*hw-p.x)/(sx*max(abs(r.x),1e-4)), tz=(sz*hw-p.z)/(sz*max(abs(r.z),1e-4)); float t=min(tx,tz); vec3 h=p+r*t; if(h.y>${H.toFixed(1)}) return vec3(.004);
       int s; float u; if(tx<tz){ if(r.x<0.) return vec3(.012,.012,.013)*(1.-h.y/9.); s=2; u=h.z; } else if(r.z<0.){ s=1; u=h.x; } else { s=3; u=-h.x; }
       float a=clamp((7.4-h.y)/5.6,0.,1.), v=(.2+.8*a*a*(3.-2.*a))*(.55+.45*clamp((h.y+.4)/1.5,0.,1.)); float g=s==1?${glow[1].toFixed(2)}:s==2?${glow[2].toFixed(2)}:${glow[3].toFixed(2)}; float b=.12+.03*t;
-      float k=abs(fract(u/.26)-.5)*2.; k=mix(.75,smoothstep(.0,.3,k),exp(-t*.16)); return vec3(.80,.90,1.)*v*g*k*nicheM(s,u,b); }
+      float k=abs(fract(u/.26)-.5)*2.; k=mix(.75,smoothstep(.0,.3,k),exp(-t*.16)); return vec3(.80,.90,1.)*v*g*k*nicheM(s,u,b)*smoothstep(-.02,.5,hw-abs(u)); }
     float inkR(sampler2D m, mat4 M, vec3 p, vec3 r, float ld, out float d){ vec3 o=(M*vec4(p,1.)).xyz, q=(M*vec4(r,0.)).xyz; d=-o.z/(abs(q.z)<1e-5?1e-5:q.z); if(d<0.) return 0.; vec2 uv=o.xy+q.xy*d; if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.) return 0.; float l=ld+log2(1.+d*1.6); return smoothstep(.22,.62,textureLod(m,uv,l).r); }`;
 }
 export function setRoomHalf(h) { HALF = h; }   // v7（10-23 本人「一つの広間」）：広間は部屋より広く
@@ -121,7 +121,7 @@ export function buildRoom(id, { mobile, tex }) {
     }`;
 
   // 床：古寺の板の間。窓の光がやわらかく落ちる
-  const floorMat = new THREE.MeshStandardMaterial({ color: NT ? (tex?.fc ? 0x6f6459 : 0x1b1815) : tex?.fc ? 0xf0e8dc : 0x4a433c, roughness: 0.82, map: tex?.fc || null, normalMap: tex?.fn || null, roughnessMap: tex?.fro || null, metalness: 0 });
+  const floorMat = new THREE.MeshStandardMaterial({ color: NT ? (tex?.fc ? 0xa08f7c : 0x2a241f) : tex?.fc ? 0xf0e8dc : 0x4a433c, roughness: 0.82, map: tex?.fc || null, normalMap: tex?.fn || null, roughnessMap: tex?.fro || null, metalness: 0 });
   if (tex?.fn) floorMat.normalScale.set(1.1, 1.1);
   floorMat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U, NT ? FLOOR_U : {});
@@ -137,7 +137,7 @@ export function buildRoom(id, { mobile, tex }) {
           float ct = clamp(dot(-V, Nr), 0., 1.), Fr = .055 + .945 * pow(1. - ct, 4.2), wr = .62 + .38 * (1. - smoothstep(.35, .95, roughnessFactor));
           vec3 rf = hallR(vWp, R1, 1.) * .34; float d0, a;
           a = inkR(uW0, uWk[0], vWp, R1, uWl.x, d0) * uWw.x; vec3 gl = vec3(0.);
-          for (int i = 0; i < 4; i++) { vec3 o = uGp[i].xyz - vWp; float tt = max(dot(o, R1), 0.), q = length(o - R1 * tt), s = uGp[i].w; gl += uGc[i] * (exp(-q * q / (s * s)) * .5 + .05 * exp(-q * .8)); float e = length(vWp.xz - uGp[i].xz); outgoingLight += diffuseColor.rgb * uGc[i] * .5 * exp(-e * e * .16); }
+          for (int i = 0; i < 4; i++) { vec3 o = uGp[i].xyz - vWp; float tt = max(dot(o, R1), 0.), q = length(o - R1 * tt), s = uGp[i].w; gl += uGc[i] * (exp(-q * q / (s * s)) * .5 + .05 * exp(-q * .8)); float e = length(vWp.xz - uGp[i].xz); outgoingLight += diffuseColor.rgb * uGc[i] * .22 * exp(-e * e * .3); }
           rf += gl; rf *= 1. - .93 * a;
           a = inkR(uW1, uWk[1], vWp, R1, uWl.y, d0) * uWw.y; rf *= 1. - .93 * a; a = inkR(uW2, uWk[2], vWp, R1, uWl.z, d0) * uWw.z; rf *= 1. - .93 * a;
           outgoingLight = outgoingLight + rf * Fr * wr * 1.5; }` : ''}
@@ -228,7 +228,7 @@ export function buildRoom(id, { mobile, tex }) {
   motes.frustumCulled = false; g.add(motes);
 
   // 光（窓の向きから）。書のための光も同じ向き
-  const hemi = new THREE.HemisphereLight(NT ? 0xd3dde6 : 0xe2e5e6, NT ? 0x4a4643 : 0x7a7068, (NT ? .72 : cfg.tall ? 1.45 : 1.25) * cfg.expo);   /* v11c 広間の床と壁を少し明るく（墨と紙の白の対比） */ g.add(hemi);
+  const hemi = new THREE.HemisphereLight(NT ? 0xd3dde6 : 0xe2e5e6, NT ? 0x4a4643 : 0x7a7068, (NT ? .86 : cfg.tall ? 1.45 : 1.25) * cfg.expo);   /* v11c 広間の床と壁を少し明るく（墨と紙の白の対比） */ g.add(hemi);
   const key = new THREE.DirectionalLight(NT ? 0xe4ecf4 : 0xf3efe8, (NT ? .62 : 1.8) * cfg.sun); key.position.copy(SUN).multiplyScalar(12); g.add(key);
 
   return {

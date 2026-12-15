@@ -42,7 +42,7 @@ export function initWords({ scene, cam, P, works, mobile, RM, soundOk, cap, onWo
     fragmentShader: 'varying vec3 vC; varying float vS; void main(){ float r = length(gl_PointCoord - .5); float k = smoothstep(6., 16., vS); float core = exp(-r * r * mix(22., 190., k)); float halo = exp(-r * r * 26.) * .22 * k; float a = (core + halo) * smoothstep(.5, .36, r); gl_FragColor = vec4(vC * a * 1.3, a); }' });
   const cloud = new THREE.Points(g, mat); cloud.frustumCulled = false; cloud.renderOrder = 3; scene.add(cloud);
   // 書と言葉をつなぐ細い線
-  const lg = new THREE.BufferGeometry(), lpos = new Float32Array(24 * 6); lg.setAttribute('position', new THREE.BufferAttribute(lpos, 3));
+  const lg = new THREE.BufferGeometry(), lpos = new Float32Array(8 * 12 * 6); lg.setAttribute('position', new THREE.BufferAttribute(lpos, 3));
   const lm = new THREE.LineBasicMaterial({ color: 0xd9c49a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }), lines = new THREE.LineSegments(lg, lm); lines.frustumCulled = false; scene.add(lines); let lineT = 0;
   // 近くの光には、その言葉を小さく浮かべる
   const mkLabel = () => { const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 96; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthWrite: false, depthTest: false, opacity: 0, fog: false })); s.renderOrder = 6; s.userData = { cv, tx, q: null }; scene.add(s); return s; };
@@ -57,10 +57,13 @@ export function initWords({ scene, cam, P, works, mobile, RM, soundOk, cap, onWo
   function mute() { const off = !soundOk(); if (!syn.analyser || muted === off) return; muted = off; try { if (off) syn.analyser.disconnect(syn.ctx.destination); else syn.analyser.connect(syn.ctx.destination); } catch (e) { /* つなぎ直しだけ */ } }   // 音なしのときも、形は同じ音から立つ（音は出さない）
   function balance() { const r = +$('mixRatio').value / 100; syn.out?.gain.setTargetAtTime(mixing ? .9 * Math.sqrt(1 - r) * 1.2 : 1.45, syn.ctx.currentTime, .04); sec.out?.gain.setTargetAtTime(.9 * Math.sqrt(r) * 1.2, sec.ctx.currentTime, .04); }
   const clearOfWorks = (x, z, r) => works.every(w => w.form === 'floor' || Math.hypot(w.x - x, w.z - z) > r);
-  function spot(q) {   // 見ている向きの、書をふさがない所。言葉の光のあるほうへ寄せる
-    const D0 = mobile ? 4.5 : 4.1, yw = P.turn != null ? P.turn : P.yaw; let want = Math.atan2(-(q.p.x - P.x), -(q.p.z - P.z)) - yw; want = Math.atan2(Math.sin(want), Math.cos(want)); const lim = mobile ? .07 : .24; want = Math.max(-lim, Math.min(lim, want)); let best = null;
-    for (const D of [D0, D0 - .6, D0 - 1.2]) for (const a of [want, want * .5, 0, -want, lim, -lim]) { const x = P.x - Math.sin(yw + a) * D, z = P.z - Math.cos(yw + a) * D; if (Math.abs(x) > HALF - 1.2 || Math.abs(z) > HALF - 1.2) continue; const c = clearOfWorks(x, z, 1.7); if (c) return new THREE.Vector3(x, mobile ? 1.78 : 1.72, z); best ||= new THREE.Vector3(x, 1.72, z); }
-    return best || new THREE.Vector3(P.x - Math.sin(yw) * 3, 1.72, P.z - Math.cos(yw) * 3);
+  function spot(q) {   // 見ている向きの、書にいちばん重ならない所（PC は横へ、スマホは書の下へ）
+    const D0 = mobile ? 4.0 : 4.1, yw = P.turn != null ? P.turn : P.yaw, lim = mobile ? .06 : .4, H = mobile ? 1.22 : 1.5; let best = null, bs = -1e9;
+    const near = works.filter(w => w.form !== 'floor').map(w => { const d = Math.hypot(w.x - P.x, w.z - P.z); let a = Math.atan2(-(w.x - P.x), -(w.z - P.z)) - yw; a = Math.atan2(Math.sin(a), Math.cos(a)); return { a, d, r: .5 * Math.max(w.sho ? w.sho.width : 2, 1.4) / Math.max(d, 1) }; }).filter(w => w.d < 10.5 && Math.abs(w.a) < 1);
+    let lean = Math.atan2(-(q.p.x - P.x), -(q.p.z - P.z)) - yw; lean = Math.atan2(Math.sin(lean), Math.cos(lean));
+    for (const D of [D0, D0 - .7, D0 - 1.4]) for (let i = -4; i <= 4; i++) { const a = lim * i / 4, x = P.x - Math.sin(yw + a) * D, z = P.z - Math.cos(yw + a) * D; if (Math.abs(x) > HALF - 1.2 || Math.abs(z) > HALF - 1.2) continue;
+      let s = -Math.abs(a) * .25 - Math.abs(a - Math.max(-lim, Math.min(lim, lean))) * .08 - (D0 - D) * .25 - (clearOfWorks(x, z, 1.5) ? 0 : 3); if (!mobile) for (const w of near) s -= Math.max(0, w.r + 1.05 / D - Math.abs(w.a - a)) * (w.d < 8.5 ? 1 : .45); if (s > bs) { bs = s; best = new THREE.Vector3(x, H, z); } }
+    return best || new THREE.Vector3(P.x - Math.sin(yw) * 3, H, P.z - Math.cos(yw) * 3);
   }
   function rest(f, at) {   // 前の形が残る所：新しい形・書・ほかの形・人から離れた、いちばん近い所
     let best = null, bs = 1e9; for (let x = -10.4; x <= 10.5; x += 1.3) for (let z = -10.4; z <= 10.5; z += 1.3) { if (!clearOfWorks(x, z, 2.1) || Math.hypot(x - at.x, z - at.z) < 2.6 || Math.hypot(x - P.x, z - P.z) < 4.6) continue; if (forms.all.some(o => o !== f && o.used && o !== forms.cur && Math.hypot(o.to.x - x, o.to.z - z) < 2.2)) continue; const s = Math.hypot(x - f.to.x, z - f.to.z); if (s < bs) { bs = s; best = [x, z]; } }
@@ -75,6 +78,7 @@ export function initWords({ scene, cam, P, works, mobile, RM, soundOk, cap, onWo
     if (keep || (B && prev)) at.copy(prev.to);
     if (keep || (B && prev)) { prev.used = prev.grp.visible = false; }   // 同じ言葉の鳴らし直し・重ねたときは、その場で育て直す
     const f = forms.start({ name, src: q, B }, at, Math.atan2(P.x - at.x, P.z - at.z), dur, sd); if (prev && prev !== f && prev.used) rest(prev, at);
+    { const yw = P.turn != null ? P.turn : P.yaw, a = Math.atan2(-(at.x - P.x), -(at.z - P.z)) - yw; f.word.me.position.x = (Math.atan2(Math.sin(a), Math.cos(a)) < -.06 ? -1 : 1) * (mobile ? .98 : 1.5); }   // 縦書きの言葉は、画面の内側に立てる
     for (const w of [q, B]) if (w) { w.glow = 1; w.fly = f; }
     document.body.classList.add('is-word'); el.play.classList.add('on'); paintLayer();
     const tg = x => x.onWork ? '書になった言葉' : x.own ? 'いま書いた言葉' : (TAG[x.it.tag] || '言葉');
@@ -99,9 +103,9 @@ export function initWords({ scene, cam, P, works, mobile, RM, soundOk, cap, onWo
   }
   function touchWork(it) {   // 書に触れた：その音が書の後ろで輪になって広がり、同じ字を持つ言葉の光へ線がのびる
     const tp = it.snd && it.snd.tap(); if (tp) halo.on(it, tp.an, tp.sr);
-    const k = kanji(titleOf(it) || ''), rel = k.size ? pts.map(q => ({ q, n: [...q.k].filter(ch => k.has(ch)).length })).filter(o => o.n > 0).sort((a, b) => b.n - a.n).slice(0, 12) : [];
+    const k = kanji(titleOf(it) || ''), rel = k.size ? pts.map(q => ({ q, n: [...q.k].filter(ch => k.has(ch)).length })).filter(o => o.n > 0).sort((a, b) => b.n - a.n).slice(0, 8) : [];
     const fr = new THREE.Vector3(it.x, it.form === 'floor' ? .3 : (it.sho ? it.sho.group.position.y : 2.2), it.z); lpos.fill(0);
-    rel.forEach((o, i) => { o.q.glow = Math.max(o.q.glow, .8); lpos.set([fr.x, fr.y, fr.z, o.q.p.x, o.q.p.y, o.q.p.z], i * 6); }); lg.attributes.position.needsUpdate = true; lg.setDrawRange(0, rel.length * 2); lineT = rel.length ? 4.5 : 0;
+    rel.forEach((o, i) => { o.q.glow = Math.max(o.q.glow, .8); const p = o.q.p, sg = 12, A = [0, 0, 0], h = (i % 2 ? .5 : -.35) + .12 * i, at = k => { const e = k / sg, b = 4 * e * (1 - e); A[0] = fr.x + (p.x - fr.x) * e + b * h * .5; A[1] = fr.y + (p.y - fr.y) * e + b * (.35 + .08 * i); A[2] = fr.z + (p.z - fr.z) * e - b * h * .5; return A; }; for (let k = 0; k < sg; k++) { lpos.set(at(k), (i * sg + k) * 6); lpos.set(at(k + 1), (i * sg + k) * 6 + 3); } }); lg.attributes.position.needsUpdate = true; lg.setDrawRange(0, rel.length * 24); lineT = rel.length ? 4.5 : 0;
     document.body.classList.remove('is-word');
   }
 
@@ -157,7 +161,7 @@ export function initWords({ scene, cam, P, works, mobile, RM, soundOk, cap, onWo
       const use = [], max = forms.cur && forms.cur.on ? (mobile ? 0 : 1) : labels.length; for (const o of near) { if (use.length >= max) break; tv.copy(o.q.p).project(cam); const X = (tv.x + 1) / 2 * innerWidth, Y = (1 - tv.y) / 2 * innerHeight; if (use.some(u => Math.abs(u.Y - Y) < (mobile ? 40 : 34) && Math.abs(u.X - X) < 300)) continue; use.push({ q: o.q, X, Y }); }
       labels.forEach(s => { if (s.userData.q && !use.some(u => u.q === s.userData.q)) s.userData.gone = true; }); for (const u of use) { const h = labels.find(s => s.userData.q === u.q); if (h) { h.userData.gone = false; continue; } const s = labels.find(s => !s.userData.q); if (s) { draw(s, u.q); s.userData.gone = false; } } }
     labels.forEach(s => { const q = s.userData.q; if (!q) { s.visible = false; return; } if (q.at > 0) s.userData.gone = true; tv.copy(q.p).project(cam); const low = tv.y < (mobile ? -.42 : -.72), o = s.material; o.opacity += ((s.userData.gone || low ? 0 : .92) - o.opacity) * Math.min(1, dt * (s.userData.gone ? 8 : 3)); if (s.userData.gone && o.opacity < .03) { s.userData.q = null; o.opacity = 0; s.visible = false; return; } s.visible = o.opacity > .01; const d = q.p.distanceTo(cam.position), w = (mobile ? .05 : .034) * d; s.scale.set(w * 10.67, w, 1); s.position.copy(q.p); const tw = s.userData.tw || 1; s.center.set(tv.x > .15 ? tw : 0, -.42); });
-    lineT = Math.max(0, lineT - dt); lm.opacity = Math.min(1, lineT / 1.5) * .34; lines.visible = lm.opacity > .01;
+    lineT = Math.max(0, lineT - dt); lm.opacity = Math.min(1, lineT / 1.5) * .2; lines.visible = lm.opacity > .01;
   }
   // 床と墨が映す光（広間に立っている形と、書の光背）
   function lights(out) { out.length = 0; if (halo.it && halo.K > .02) { const s = halo.it.sho; out.push({ p: halo.grp.position, c: halo.col, k: halo.K * .9, r: Math.max(s.width, s.height) * .55 }); } const L = forms.all.filter(f => f.used).sort((a, b) => (b === forms.cur) - (a === forms.cur) || b.K - a.K); for (const f of L) { if (out.length >= 4) break; out.push({ p: f.grp.position, c: f.col, k: f.K * (f === forms.cur ? .62 : .4), r: .95 * f.sz }); } return out; }

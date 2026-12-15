@@ -441,6 +441,7 @@ export function createSho(THREE, map, opts = {}) {
         c *= uDeep * (0.75 + 0.25 * smoothstep(0.0, 0.06, dot(c, vec3(0.3333))));   /* v3.1 */
         if (uHasEnv > 0.5 && uRim > 0.0) { float fr = pow(1.0 - nv, 3.0) * (1.0 - 0.7 * smoothstep(0.55, 0.95, dd)); c += vec3(dot(env, vec3(0.3333))) * fr * uRim * 0.5; }   /* v3.2 縁の湿った光沢：かすれ（乾き）には出さない */   /* v3.1 濃い所ほど深く沈める（淡墨との差は残す） */
         if (uLux > 0.0) {   /* 2026-12-15 本人「3D の書をもっとブラッシュアップ」：濡れた墨は障子の明かりを細く映し、かすれは乾いて映さない。縁は薄くにじみ、後ろの音の光が回りこむ。字の形は変えない */
+          c *= .36 + .34 * smoothstep(.25, .8, dd);   /* 墨の芯は黒く沈める。明るさは映りこみと縁だけが持つ */
           float wetQ = clamp(wet * 1.15 + .12, 0.0, 1.0) * (1.0 - smoothstep(.06, .42, dd));
           float F5 = pow(1.0 - nv, 5.0), Fw = .05 + .95 * F5;
           vec3 nb = normalize(n + (viewMatrix * vec4(vn(px * .05) - .5, vn(px * .05 + 9.0) - .5, 0.0, 0.0)).xyz * .22); vec3 rl = reflect(-v, nb); rl = normalize((vec4(rl, 0.0) * viewMatrix).xyz);
@@ -450,7 +451,7 @@ export function createSho(THREE, map, opts = {}) {
           float ed = pow(1.0 - nv, 2.2);
           c += vec3(.72, .84, .95) * ed * .018 * uLux * (.35 + .65 * wetQ);
           float bleed = 1.0 - smoothstep(.5, .86, m.r); c += vec3(.05, .052, .055) * bleed * (.5 + .7 * f0);   /* 縁のにじみ（淡墨） */
-          c += uBack * (ed * .55 + bleed * .34 + .012) * (1.0 - .4 * dd);
+          c += uBack * (pow(1.0 - nv, 3.0) * .5 + bleed * .12 + .002) * (1.0 - .4 * dd);
         }
         al *= cov;   /* ふちは原本の形の 1 画素ぶんだけ柔らかく（MSAA の alphaToCoverage で段を消す） */
         gl_FragColor = vec4(c, al);
