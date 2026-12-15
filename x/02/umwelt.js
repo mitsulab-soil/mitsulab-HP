@@ -12,7 +12,7 @@ import { buildForestAsync, shoreWob, riverWob, MEADOW } from "./forest.js?v=2026
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { buildNature, photoTex, makeTree, makeFlowers, makeGrass } from "./nature.js?v=20261105s";
 import { buildZen, YARD, ENGAWA, STONES, crownHook } from "./zen.js";
-const AOIMOD = import("./kit/aoi_motion81.js?v=20261215w");   /* 2026-12-15 碧の歩き方（v8.1）。kit/aoi_motion.js は胡蝶島と HP の道具が読むので、そちらは各担当の解除のあとに */ let inferGestures = () => []; AOIMOD.then(m => { inferGestures = m.inferGestures; }).catch(() => {});   /* 2026-11-25 起動 1 秒：碧の動きの部品（約 75KB）は森と操作の読み込みと競わないよう、あとから読む */   // v3.1（2026-10-13）：まっすぐ立ち、左右の揺れを小さく（posture:"upright"）   // 碧の動きと表情（共通部品 01_経営/03_対外書類/12_ブランド/_共通3D/kit/ の写し。人の動きの記録・裾の布・表情。2026-10-13）
+const AOIMOD = import("./kit/aoi_motion90.js?v=1216r");   /* 2026-12-15 碧の歩き方（v8.1）。kit/aoi_motion.js は胡蝶島と HP の道具が読むので、そちらは各担当の解除のあとに */ let inferGestures = () => []; AOIMOD.then(m => { inferGestures = m.inferGestures; }).catch(() => {});   /* 2026-11-25 起動 1 秒：碧の動きの部品（約 75KB）は森と操作の読み込みと競わないよう、あとから読む */   // v3.1（2026-10-13）：まっすぐ立ち、左右の揺れを小さく（posture:"upright"）   // 碧の動きと表情（共通部品 01_経営/03_対外書類/12_ブランド/_共通3D/kit/ の写し。人の動きの記録・裾の布・表情。2026-10-13）
 
 const $ = id => document.getElementById(id);
 const S = window.SCRIPT, N = S.names, VOICE = window.VOICE || {}, P = window.PATHS || {};
