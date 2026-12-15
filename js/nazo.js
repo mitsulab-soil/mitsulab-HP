@@ -61,7 +61,7 @@
   var css = document.createElement("style");
   css.textContent =
     "#nzC{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translate(-50%,-6px);z-index:40;width:min(420px,calc(100vw - 40px));box-sizing:border-box;text-align:center;color:#eef3ef;font:500 14px/1.6 'Shippori Mincho','Hiragino Mincho ProN',serif;letter-spacing:.04em;-webkit-text-stroke:3px rgba(0,12,16,.72);paint-order:stroke fill;text-shadow:0 0 10px rgba(0,8,12,.75);opacity:0;pointer-events:none;transition:opacity .35s,transform .35s}" +
-    "#nzC.on{opacity:1;transform:translate(-50%,0)}#nzC.on *{pointer-events:auto}" +
+    "#nzC.on{opacity:1;transform:translate(-50%,0)}#nzC.on button{pointer-events:auto}" +
     "#nzC .k{margin:0;font-size:12.5px;letter-spacing:.14em;color:#e2ebe6}" +
     "#nzC .v{margin:2px 0 0;font-size:16px;color:#f4f8f5;display:flex;align-items:center;justify-content:center;gap:4px}" +
     "#nzC .v s{text-decoration:none}" +
