@@ -40,10 +40,10 @@ function makeFlow(cap, mobile, { r0 = .42, sp = .16, life = 7, size = 1, up = .4
     fragmentShader: `uniform float uK; varying vec3 vC; varying float vA; void main(){ vec2 d=gl_PointCoord-.5; float a=exp(-dot(d,d)*15.)-.03; if(a<=0.)discard; gl_FragColor=vec4(vC*a*vA*uK*1.5,1.); }` });
   const pts = new THREE.Points(g, m); pts.frustumCulled = false; pts.renderOrder = 4; let w = 0; const col = [0, 0, 0];
   return { pts, U,
-    reset() { B.fill(-1e6); g.attributes.aB.needsUpdate = true; U.uT.value = 0; w = 0; },
-    spawn(ear, R, k = 1) { let n = 0; const K = (mobile ? 5 : 11) * k, mx = mobile ? 90 : 240;
+    reset() { B.fill(-1e6); g.attributes.aB.clearUpdateRanges(); g.attributes.aB.addUpdateRange(0, cap); g.attributes.aB.needsUpdate = true; U.uT.value = 0; w = 0; },
+    spawn(ear, R, k = 1) { let n = 0; const w0 = w; const K = (mobile ? 5 : 11) * k, mx = mobile ? 90 : 240;
       for (let x = 0; x < BINS; x++) { const v = ear.band[x]; if (v < .2) continue; let m = Math.floor(v * v * v * K + R()); while (m-- > 0 && n < mx) { const i = w; w = (w + 1) % cap; n++; const u = (x + R()) / BINS; B[i] = U.uT.value - R() * .06; D.set([u * TAU, v, R(), .6 + R() * .8], i * 4); freqColor(u, col); C.set(col, i * 3); } }
-      if (n) for (const a of ['aB', 'aD', 'color']) g.attributes[a].needsUpdate = true; return n; } };
+      if (n) for (const a of ['aB', 'aD', 'color']) { const A = g.attributes[a], s = A.itemSize; if (w0 + n <= cap) A.addUpdateRange(w0 * s, n * s); else { A.addUpdateRange(w0 * s, (cap - w0) * s); A.addUpdateRange(0, (w0 + n - cap) * s); } A.needsUpdate = true; } return n; } };
 }
 
 /* ── 波のかたち ── 一列＝その瞬間の波（約 21 ミリ秒）。手前＝鳴りはじめ、奥＝終わり */

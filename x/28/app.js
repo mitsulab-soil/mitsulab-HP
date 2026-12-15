@@ -83,7 +83,7 @@ function shoOpts(it, width, x = {}) {
     width, mobile, material: it.form === 'scroll' ? 'ink' : it.w.material, particleMode: 'ink', edgeGlow: 0, envGain: 0.4,   /* v11b 墨のつや消し・掛け軸はにじみの粒を出さない */ ink: 0x060708,
     particleSize: 0.0085, spread: width * 0.14, particles: mobile ? 600 : 1500, segments: Math.round((+(q.get('seg') || 0) || (mobile ? 170 : 320)) * Math.min(1, Math.sqrt(width / HMAX))),
     keep: true, deep: +(q.get('deep') || 0.8), rim: +(q.get('rim') ?? 0.24), inkCap: +(q.get('cap') || 0.07),   /* v8 縁は濡れた暗い墨の明るさまで（025 が金属の管に見えた）・縁の光沢は 027 だけ */
-    lux: +(q.get('lux') || 2.5), panelLight: 0.052, toLight: 0, depth: full * F.dp, thickness: full * F.th, seed: it.i * 1.7 + 0.4 + (x.j || 0) * 0.37, flow: 0.1,
+    lux: +(q.get('lux') || 2.1), panelLight: 0.052, toLight: 0, depth: full * F.dp, thickness: full * F.th, seed: it.i * 1.7 + 0.4 + (x.j || 0) * 0.37, flow: 0.1,
   };
 }
 // 筆の厚み（G）の分かれ目：書ごとに、薄い 3 割＝はらい・かすれ、厚い 2 割＝とめ・墨だまり
@@ -779,7 +779,7 @@ function mirror(dt) {
     const t = s.map2 || (s.subs && it.flatTex) || null; if (t) { FLOOR_U['uW' + i].value = t; FLOOR_U.uWl.value[k] = Math.max(0, Math.log2(t.image.width / 420)); } else if (it.map && !it.flatTex) { const n = new THREE.DataTexture(it.map.data, it.map.w, it.map.h, THREE.RGBAFormat); n.magFilter = THREE.LinearFilter; n.minFilter = THREE.LinearFilter; n.needsUpdate = true; it.flatTex = n; } });
   const O = window.__oto; O ? O.lights(LT) : (LT.length = 0);
   for (let i = 0; i < 4; i++) { const l = LT[i], c = FLOOR_U.uGc.value[i]; if (!l) { c.multiplyScalar(.9); continue; } FLOOR_U.uGp.value[i].set(l.p.x, l.p.y, l.p.z, l.r); const m = (l.c.r + l.c.g + l.c.b) / 3; c.set((l.c.r + m) * .5 * l.k, (l.c.g + m) * .5 * l.k, (l.c.b + m) * .5 * l.k); }
-  for (const it of works) { if (!it.sho || !it.sho.setBack) continue; let r = 0, g = 0, b = 0; for (const l of LT) { const d = Math.hypot(l.p.x - it.x, l.p.y - it.y, l.p.z - it.z), k = l.k * (d < .9 ? 1.5 : .9 / (1 + d * d * .35)); r += l.c.r * k; g += l.c.g * k; b += l.c.b * k; } const m = (r + g + b) / 3, q = it.form === 'floor' ? .06 : .5; it.sho.setBack((r * .5 + m * .5) * q, (g * .5 + m * .5) * q, (b * .5 + m * .5) * q); }
+  for (const it of works) { if (!it.sho || !it.sho.setBack) continue; let r = 0, g = 0, b = 0; for (const l of LT) { const d = Math.hypot(l.p.x - it.x, l.p.y - it.y, l.p.z - it.z), k = l.k * (d < .9 ? 1.5 : .9 / (1 + d * d * .35)); r += l.c.r * k; g += l.c.g * k; b += l.c.b * k; } const m = (r + g + b) / 3, q = it.form === 'floor' ? .04 : .26; it.sho.setBack((r * .5 + m * .5) * q, (g * .5 + m * .5) * q, (b * .5 + m * .5) * q); }
 }
 function posterOff() { const p = $('poster'); if (!p || !POST.live || p.classList.contains('off')) return; p.classList.add('off'); setTimeout(() => p.remove(), 600); }   /* 12-15 最初のこまが描けたら、同じ画の写真（boot の間に出していた）を消す */
 function focusDist() {
