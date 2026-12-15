@@ -1,6 +1,6 @@
 /* Qualia/walk 氷川 ── 軽い版（2026-10-20）／層を重ねる版（2026-10-22）
-   3D 地図（上空）から始める場所を選ぶ → 降りて歩く（見回しながら）／鳥になって飛ぶ／生きもの（Qualia/sight）になる。
-   Qualia Layer：記録の 9 層と、Qualia/sight・Qualia/sound の層を重ねると、その層の物（3D）が地図の座標に固定されて重なる（Qualiaverse の構想）。
+   3D 地図（上空）から始める場所を選ぶ → 降りて歩く（見回しながら）／鳥になって飛ぶ／生きもの（いきものメガネ）になる。
+   Qualia Layer：記録の 9 層と、いきものメガネ・ききみみヘッドホン の層を重ねると、その層の物（3D）が地図の座標に固定されて重なる（Qualiaverse の構想）。
    碧は、いまいる所に結びついた記録を話しつづける（出典は字幕から開く）。層は、見る人が選んだときだけ変わる。
    座標：x＝東 m・y＝標高 m・z＝南 m（原点 経度 139.631・緯度 35.90725）。 */
 import * as THREE from "three";
@@ -11,7 +11,7 @@ import { makeQMarks, placeLabels } from "./qmarks.js?v=k25qv";
 import { makeSession } from "./session.js?v=s2qv";   // 10-29 本人「Qualiaverse に音を実装」：自然とのセッション（kit/session.js）
 import { makeWorldLayers } from "./worldlayers.js?v=w21qv";   // 10-28 晩：層は世界の中に（関係の線・見下ろす／見上げるでミクロ⇄マクロ）
 import { groundFarMat } from "../kit/ground_far.js?v=7qv";
-import { installDapple, makeSightGrass, SIGHT_AIR, sightBob, setCanopy, updateCanopyNear } from "../kit/sight_look.js?v=13qw";   // 11-05 本人「Qualia/sight のような風景の質感に」：木もれ日・草・霞・目の揺れ
+import { installDapple, makeSightGrass, SIGHT_AIR, sightBob, setCanopy, updateCanopyNear } from "../kit/sight_look.js?v=13qw";   // 11-05 本人「いきものメガネ のような風景の質感に」：木もれ日・草・霞・目の揺れ
 installDapple(THREE);
 const QM_OPT = { overWalls: true };   // 2026-10-27 夜：Qualiaverse 共通の基準（大宮・川越・渋谷で同じ）
 import { makeStartPins } from "../kit/startpins.js?v=sp13qv";
@@ -362,7 +362,7 @@ function bldEdges(geo, cosT = Math.cos(28 * Math.PI / 180)) {
   for (const [k, t] of E) if (t >= 0) out.push(Math.floor(k / nv), k % nv);
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(px, 3)); g.setIndex(nv > 65535 ? new THREE.Uint32BufferAttribute(out, 1) : new THREE.Uint16BufferAttribute(out, 1)); return g;
 }
-/* Qualia/sight のヒヨドリ（2026-10-22 合格した自作の 3D・CC管理台帳 M-0860）。使い方を絞る：
+/* いきものメガネ のヒヨドリ（2026-10-22 合格した自作の 3D・CC管理台帳 M-0860）。使い方を絞る：
    近く＝植え込みにとまる横の姿（やや見下ろす角度だけ。いつも横を向け、2.5 m より寄らない）、遠く＝並木の上を飛ぶ姿（実寸のまま・画面で 120 px 以下のときだけ）。正面・真上・真下から寄って見せない */
 const HIYO = { near: null, far: null, loading: false, a: 0, yaw: null, c: null }; QW.HIYO = HIYO;
 /* 参道の縁の植え込みの、低木にも下草にも隠れない地面（d＝道のり） */
@@ -389,7 +389,7 @@ function loadMimi() {
     const sp = D.sight.find(q => q.id === "mimizu"), d = sp ? nearestOnLine(sp.x, sp.z).d : 640, { x, z } = clearSpot(d);
     const gy = surfaceY(x, z);
     m.object.position.set(x, gy + .012, z); m.object.scale.setScalar(4); m.play("crawl", 0, .8);
-    const lb = makeLabel(layerNo("sight"), "Qualia/sight", "ミミズ（4 倍で見せています）", GL.sight?.color || "#c9abe0"); lb.position.set(0, .06, 0); lb.scale.set(.16, .04, 1); lb.material.depthTest = false; lb.renderOrder = 9; m.object.add(lb); MIMI.lb = lb;
+    const lb = makeLabel(layerNo("sight"), "いきものメガネ", "ミミズ（4 倍で見せています）", GL.sight?.color || "#c9abe0"); lb.position.set(0, .06, 0); lb.scale.set(.16, .04, 1); lb.material.depthTest = false; lb.renderOrder = 9; m.object.add(lb); MIMI.lb = lb;
     await preC(m.object); m.object.visible = false; world.add(m.object); MIMI.m = m;
   }).catch(e => console.warn("mimizu", e));
 }
@@ -406,7 +406,7 @@ function loadHiyo() {
     let x = p.x - p.tz * side, z = p.z + p.tx * side, top = groundY(x, z) + 1.0; HIYO.c = { x, z, y: groundY(x, z) };
     await (VEG.p || Promise.resolve()); ({ x, z } = clearSpot(d)); top = surfaceY(x, z) + .02;   // とまる所＝参道の縁の植え込みの地面（落ち葉の上で餌をさがす横の姿）
     n.object.position.set(x, top, z); n.object.scale.setScalar(2.5); n.play("perch", 0);   // 見つけやすいよう 2.5 倍（札に書く）
-    const lb = makeLabel(layerNo("sight"), "Qualia/sight", "ヒヨドリ（2.5 倍で見せています）", GL.sight?.color || "#c9abe0"); lb.position.set(0, .22, 0); lb.scale.set(.44, .11, 1); lb.material.depthTest = false; lb.renderOrder = 9; n.object.add(lb); HIYO.lb = lb; await preC(n.object); await preC(f.object); n.object.visible = false; world.add(n.object); world.add(f.object);
+    const lb = makeLabel(layerNo("sight"), "いきものメガネ", "ヒヨドリ（2.5 倍で見せています）", GL.sight?.color || "#c9abe0"); lb.position.set(0, .22, 0); lb.scale.set(.44, .11, 1); lb.material.depthTest = false; lb.renderOrder = 9; n.object.add(lb); HIYO.lb = lb; await preC(n.object); await preC(f.object); n.object.visible = false; world.add(n.object); world.add(f.object);
     f.play("fly", 0, .7); f.object.visible = false;
     n.object.traverse(o => { if (o.isMesh) o.renderOrder = 3; }); HIYO.near = n; HIYO.far = f;
   }).catch(e => console.warn("hiyo", e));
@@ -912,7 +912,7 @@ function loadLate() {
    位置は _dev/20261020_lite/build_veg.mjs が決めた veg.bin（参道の植え込み・並木の根元・境内の縁。現地の一株ずつではなく、よくある植栽と下草の模式の配置）。
    葉の絵 veg.webp は ambientCG（Leaf001・LeafSet014、CC0）の葉の写真を組んだもの（build_surface.py）。
    種：0 ツツジ・1 アオキ・2 ヤツデ・3 ササ・4 チヂミザサ・5 ドクダミ・6 細い草。近くだけ描き、遠くの縁では小さくして消す。 */
-/* 11-05 本人「Qualia/sight のような風景」・採点「並木の外が霞の海に見える」：霞の奥（半径 150〜200 m）に、木立の影絵の帯を二重に巻く。
+/* 11-05 本人「いきものメガネ のような風景」・採点「並木の外が霞の海に見える」：霞の奥（半径 150〜200 m）に、木立の影絵の帯を二重に巻く。
    一枚の帯（canvas で描いた樹冠の輪郭・模式）を目の位置について回し、霞がほとんど溶かす。歩くときだけ出す */
 // 2026-11-07 実画面で円筒が板壁に見えたため、全ての追従樹影帯を非表示。既存の3D樹木・建物・霞を使う。
 const SHOW_DISTANT_TREE_BANDS = false;
@@ -1578,20 +1578,20 @@ function showGoalRing(p) {
   WALK.ring.material.opacity = .85; WALK.ring.position.set(p.x, groundY(p.x, p.z) + .04, p.z); WALK.ring.visible = false; /* 2026-12-09 本人：歩くときの光の輪は出さない */ WALK.ringT = 0;
 }
 
-/* ---------- Qualia Layer：層を重ねる（記録の 9 層と、Qualia/sight・Qualia/sound） ---------- */
+/* ---------- Qualia Layer：層を重ねる（記録の 9 層と、いきものメガネ・ききみみヘッドホン） ---------- */
 let ALL = [], GL = {};
 const LAYER = { worn: [], objs: [], ripple: null, rippleR: 0, wear: null, thumbs: null };
-/* 2026-10-23 本人「sight, touch, sound, nature, culture です」→ 層は 5 つ。Qualia/sho は sound の中、Qualia/rakugo と歴史は culture の中（中身はそのまま・どの層で重ねるかだけを付け替える） */
+/* 2026-10-23 本人「sight, touch, sound, nature, culture です」→ 層は 5 つ。書 は sound の中、寄席 胡蝶亭 と歴史は culture の中（中身はそのまま・どの層で重ねるかだけを付け替える） */
 const PARENT = { sho: "sound", rakugo: "culture", history: "culture" };
 const top5 = id => PARENT[id] || id;
 const COLOR5 = { sight: "#c9abe0", touch: "#f0d19d", sound: "#8fb6dc", nature: "#88b68f", culture: "#e79592" };   // 2026-10-23 本人「案１０で採用」：層の 5 色＝案 10（体の色：藤鼠 #a59fc3・砥粉 #d6c09b・藍鉄 #3a4360・老竹 #6c8d71・小豆 #864e4c）の、夜の地の HUD の線と字の列。sight と sound は夜の地で色相が近かったので、HUD の色だけ紫と青へ少し離した（体の色は変えない）
 const SUBNAME = { sho: "sho", rakugo: "rakugo", history: "history" };
 const LEAD5 = {
-  sound: "参道の音（葉ずれ・鳥と蟬の声・玉砂利・池の水）と、上原光瑛の書（Qualia/sho）。書に近づくと、音が鳴る",
-  culture: "参道の暮らし・祭礼と暦・街道と宿場・鳥居と石・地名・災害と変わり目、そしてその場所にちなんだ噺（Qualia/rakugo）",
+  sound: "参道の音（葉ずれ・鳥と蟬の声・玉砂利・池の水）と、上原光瑛の書（書）。書に近づくと、音が鳴る",
+  culture: "参道の暮らし・祭礼と暦・街道と宿場・鳥居と石・地名・災害と変わり目、そしてその場所にちなんだ噺（寄席 胡蝶亭）",
 };
 function layerNo(id) { return ALL.findIndex(l => l.id === top5(id)) + 1; }
-/* 2026-10-24 本人「Qualia/sound を増やす・音の体験を増やす」：並木の葉ずれ（再現音）と、参道を横切る車道の車（再現音）の地点を足す。どちらも録音ではなく、その場で組み立てる模式 */
+/* 2026-10-24 本人「ききみみヘッドホン を増やす・音の体験を増やす」：並木の葉ずれ（再現音）と、参道を横切る車道の車（再現音）の地点を足す。どちらも録音ではなく、その場で組み立てる模式 */
 function extraSounds() {
   if (D.sound.some(s => s.id === "x_leaf1")) return;
   const ll = (x, z) => [+(D.origin[0] + x / (111320 * Math.cos(D.origin[1] * Math.PI / 180))).toFixed(7), +(D.origin[1] - z / 110574).toFixed(7)];
@@ -1702,7 +1702,7 @@ function stepLayer(dt) {
   for (const L of LAYER.objs) if (L.label && L.label.visible && L.root.visible && !L.qHide) { if (!onScr(L)) { L.label.visible = false; continue; } lbs.push({ sp: L.label, L, d: Math.hypot(L.o.x - cp.x, L.o.z - cp.z), pri: PANEL.cur === L ? 1 : 0 }); }
   // 2026-10-26 16：町（東口・西口・新都心・公園）の典拠のある地点にも、近くに来たら名札（参道の札と同じ形・大きさ）
   if (!sky && !flyish) for (const L of AREA.marks || []) { const dA = Math.hypot(L.o.x - cp.x, L.o.z - cp.z), nearA = L.mark.visible && dA < LABEL_R && !L.qHide && onScr(L);
-    if (SHOW_LABEL && nearA && !L.label) { const k5 = top5(L.o.layer); { const k6 = QAK(L); L.label = makeLabel(layerNo(L.o.layer), k6 ? QAN(k6) : (GL[k5]?.name || ("Qualia/" + k5)), L.o.title, k6 ? QAC[k6] : (COLOR5[k5] || "#e8eef2")); } L.label.material.depthTest = false; L.label.renderOrder = 9; L.label.position.set(.9, .4, 0); L.label.userData.by = .4; L.glyph.add(L.label); }
+    if (SHOW_LABEL && nearA && !L.label) { const k5 = top5(L.o.layer); { const k6 = QAK(L); L.label = makeLabel(layerNo(L.o.layer), k6 ? QAN(k6) : (GL[k5]?.name || k5), L.o.title, k6 ? QAC[k6] : (COLOR5[k5] || "#e8eef2")); } L.label.material.depthTest = false; L.label.renderOrder = 9; L.label.position.set(.9, .4, 0); L.label.userData.by = .4; L.glyph.add(L.label); }
     if (L.label) { L.label.visible = nearA && !L.qHide;   /* 10-28：札は見せている印と同じものだけ */ if (nearA) { L.label.material.opacity = Math.min(1, (LABEL_R - dA) / 6); const fpx = innerHeight / 2 / Math.tan(camera.fov * Math.PI / 360), wh = (MOBILE ? 30 : 30) * Math.max(1, dA) / fpx, k = wh / .4; L.label.scale.set(1.6 * k, .4 * k, 1); lbs.push({ sp: L.label, L, d: dA, pri: 0 }); } } }
   { lbs.sort((p, q) => q.pri - p.pri || p.d - q.d); const cap = MOBILE ? 3 : 4; for (const e of lbs.splice(cap)) e.sp.visible = false; if (MOBILE) for (let i = lbs.length - 1; i >= 0; i--) if (lbs[i].d > 30 && !lbs[i].pri) { lbs[i].sp.visible = false; lbs.splice(i, 1); } }   /* 2026-10-27 夜：スマホは遠い札（鳥居や並木に透けて重なる）を出さず、近い札だけ */   // 2026-10-26 15：大きな札は近い順に PC 4・スマホ 3 まで
   if (lbs.length) { const av = [...(LAYER.qm?.rects || []), ...(AREA.qm?.rects || [])]; for (const id of ["qHere", "lstack", "caption", "qDir", "hud", "sndTag"]) { const e = document.getElementById(id); if (!e || e.hidden) continue; { const cs = getComputedStyle(e); if (cs.display === "none" || cs.visibility === "hidden" || +cs.opacity < .05) continue; } const r = e.getBoundingClientRect(); if (r.width && r.height) av.push({ x0: r.left - 4, x1: r.right + 4, y0: r.top - 4, y1: r.bottom + 4 }); } placeLabels(THREE, camera, lbs, av, dt); }   // 2026-10-26 15：札を大きくしたので、画面の板（重なりの数・層の一覧・字幕）にもかけない
@@ -1835,7 +1835,7 @@ function openObj(L) {
 }
 /* 2026-10-28 午後 本人「オーバーレイで説明が出るのではなく、碧が解説するように。オーバーレイしている最中に移動ができず、操作感が悪くなる。下に小さくナレーションで文字を」
    → 印に触れても重ね窓は出さない。碧がその場で語り（声と身ぶり）、画面の下に小さな字幕。語っているあいだも歩く・見回す・ほかの印に触れるがそのまま効く（ほかに触れたら語りは切りかわる）。
-   体験の芯＝「受けとり方が変わる」：生きものの手がかりのある印は、もう一度触れるとその生きものの受けとり方へ（Qualia/sight）。語りの終わりに、答えでなく次の印への問いを置く（歩くと分かる）。
+   体験の芯＝「受けとり方が変わる」：生きものの手がかりのある印は、もう一度触れるとその生きものの受けとり方へ（いきものメガネ）。語りの終わりに、答えでなく次の印への問いを置く（歩くと分かる）。
    表面的な話（舗装・割合・催しなど）は一言に縮める（データは消さず、出し方で）。 */
 /* 10-28 晩 本人「Qualia のレイヤーを画面左に配置するのではなく、世界自体にレイヤーとして重ね合わせて」→ 共通部品 kit/worldlayers.js（左の層の一覧は歩くときに出さない） */
 /* 10-29 本人の決定：依代（碧が姿を変えたもの）のしずくと石を置く（共通部品 kit/envAgents/yorishiro）。
@@ -2523,7 +2523,7 @@ function stepAreas(dt) {
     L.glyph.position.y = 2.1 + (RM ? 0 : Math.sin(performance.now() / 900 + L.o.x) * .08) + L.lift; } }
 }
 
-/* ---------- Qualia/sight：生きものを選んで、その身体へ ---------- */
+/* ---------- いきものメガネ：生きものを選んで、その身体へ ---------- */
 const EXP_FIG = {
   echo: `<figcaption>おもに、はね返ってくる音で、まわりの形をとらえる。押すたびに前へ音がひろがり、木と地面と建物に当たって戻るまでの時間の順に、点が灯ります。音の速さ（秒速 343 m）で計算し、時間を 16 倍に引きのばした模式です。鳴る音も 16 倍に引きのばした模式の音です。</figcaption>`,
   cones: `<svg viewBox="0 0 320 120" role="img" aria-label="人の三種類と鳥の四種類の錐体の、感じる光の範囲の模式"><defs><linearGradient id="spg" x1="0" x2="1"><stop offset="0" stop-color="#6b4bd8"/><stop offset=".18" stop-color="#5a5cf0"/><stop offset=".38" stop-color="#3fb4e0"/><stop offset=".58" stop-color="#7fe08a"/><stop offset=".78" stop-color="#f2cf5c"/><stop offset="1" stop-color="#ef6a4a"/></linearGradient></defs>
@@ -2796,10 +2796,10 @@ function hideSightUI() { $("#sightUI").hidden = true; $("#sUpDn").hidden = true;
 $("#sBack").addEventListener("click", () => exitSight());
 $("#sWhy").addEventListener("click", () => {
   const sp = SIGHT.sp; if (!sp) return; const g = GL.sight;
-  openPanel({ color: g.color, layer: `${String(layerNo("sight")).padStart(2, "0")}　Qualia/sight`, title: sp.name + "の手がかり", lines: [], more: [...sp.body, ...(sp.place?.length ? ["── この参道とのつながり", ...sp.place] : [])], src: [...sp.src, ...(sp.psrc || []).filter(x => !sp.src.some(y => y.t === x.t))], note: sp.note, how: "研究の知見（ほかの場所で調べられたこと）", figs: EXP_FIG[sp.fig] || "" });
+  openPanel({ color: g.color, layer: `${String(layerNo("sight")).padStart(2, "0")}　いきものメガネ`, title: sp.name + "の手がかり", lines: [], more: [...sp.body, ...(sp.place?.length ? ["── この参道とのつながり", ...sp.place] : [])], src: [...sp.src, ...(sp.psrc || []).filter(x => !sp.src.some(y => y.t === x.t))], note: sp.note, how: "研究の知見（ほかの場所で調べられたこと）", figs: EXP_FIG[sp.fig] || "" });
 });
 
-/* ---------- Qualia/sound：参道の時代ごとの音を、その場所に重ね、形にする ----------
+/* ---------- ききみみヘッドホン：参道の時代ごとの音を、その場所に重ね、形にする ----------
    どの音も、この作品の中で組み立てる（録音は使わない）。葉ずれと神池のしずくは近づくと小さく鳴り、境内では一歩ごとに玉砂利が鳴る。
    元往還の人と馬・中の区間の車は、物に触れたときに、その時代の音として鳴る。碧が話しているあいだは小さくする。 */
 const SND = { ac: null, out: null, an: null, live: {}, viz: null, step: 0, freq: null, wave: null, seq: [], buf: {}, loading: {}, tag: null, tagUntil: 0 };
@@ -2974,14 +2974,14 @@ function stepViz(dt) {
 }
 function openSound(L) {
   const it = L.o.snd, g = GL.sound;
-  openPanel({ color: g.color, layer: `${String(layerNo("sound")).padStart(2, "0")}　Qualia/sound　${it.era}`, title: it.title, lines: it.lines, more: [it.label, it.how], src: it.src, ll: it.ll,
+  openPanel({ color: g.color, layer: `${String(layerNo("sound")).padStart(2, "0")}　ききみみヘッドホン　${it.era}`, title: it.title, lines: it.lines, more: [it.label, it.how], src: it.src, ll: it.ll,
     how: it.kind === "rec" ? "ほかの場所で録った同じ種類の音（録音の出どころは下）" : /^poem/.test(it.kind) ? "詩の音（実在の音ではありません）" : "再現音（記録にもとづいて組み立てた音）",
     buttons: [{ label: "もう一度鳴らす", primary: true, run: () => playItem(it) }] });
   speakLines(it.lines, L); playItem(it);
 }
 function stopSound() { SND.seq.forEach(x => { clearTimeout(x); clearInterval(x); }); SND.seq.length = 0; if (SND.bus) { try { SND.bus.gain.setTargetAtTime(0, SND.ac.currentTime, .1); const b = SND.bus; setTimeout(() => b.disconnect(), 600); } catch { } SND.bus = null; } }
 
-/* ---------- Qualia/touch：参道の足もとと物に触れる（振動と音で手ざわり。iPhone は光の輪と音） ----------
+/* ---------- さわれるグローブ：参道の足もとと物に触れる（振動と音で手ざわり。iPhone は光の輪と音） ----------
    面の写真の凹凸（法線の地図）を指でなぞり、凹凸が変わるところで震え、その物らしい音の粒が鳴る。手ざわりの値は模式。 */
 const TMAT = {   // 硬さ（音の高さと短さ）・粒（小石のかちかち）・強さ
   gravel: { f: 3200, q: 3, dec: .012, grain: .8, gain: 1.2, tap: "click" }, granite: { f: 4200, q: 2, dec: .008, grain: .05, gain: .7, tap: "stone" },
@@ -2995,7 +2995,7 @@ function loadNormal(it) {
 }
 function openTouch(L) {
   const it = L.o.tch, g = GL.touch;
-  openPanel({ color: g.color, layer: `${String(layerNo("touch")).padStart(2, "0")}　Qualia/touch`, title: it.title, lines: it.lines, src: it.src, ll: it.ll,
+  openPanel({ color: g.color, layer: `${String(layerNo("touch")).padStart(2, "0")}　さわれるグローブ`, title: it.title, lines: it.lines, src: it.src, ll: it.ll,
     how: "手ざわり（硬さ・凹凸・粒）と音は、面の写真の凹凸から、この作品の中で組み立てた模式です" });
   const ex = $("#pExp"); ex.hidden = false;
   ex.insertAdjacentHTML("afterbegin", `<div class="tpad" id="tpad" style="background-image:url(${BASE}touch/${it.tex}_c.webp)"><span>指（マウス）でなでる・押す</span><i id="tring"></i></div>`);
@@ -3026,7 +3026,7 @@ function bindPad(it) {
 }
 function touchRing(amp, p) { const r = $("#tring"); if (!r) return; if (p) { r.style.left = (p[0] * 100) + "%"; r.style.top = (p[1] * 100) + "%"; } r.style.opacity = Math.min(1, .3 + amp); r.style.transform = `translate(-50%,-50%) scale(${.6 + amp * 1.4})`; clearTimeout(r._t); r._t = setTimeout(() => { r.style.opacity = 0; }, 160); }
 
-/* ---------- Qualia/sho：上原光瑛の書を参道に浮かべる（共通部品 sho3d.js）。近づくと粒にほどけ、音が鳴り、触れると震える ----------
+/* ---------- 書：上原光瑛の書を参道に浮かべる（共通部品 sho3d.js）。近づくと粒にほどけ、音が鳴り、触れると震える ----------
    書は層を重ねていて、60 m 以内に来たときにだけ読む・描く（遠い書は描かない）。題と場所の結びつけは作品としての解釈。 */
 let PAPER = null;
 function paperTex() {   // 書の後ろの、和紙のような淡い光（中ほどは明るく、ふちへ消える）
@@ -3048,7 +3048,7 @@ function stepSho(dt) {
         const halo = new THREE.Mesh(new THREE.PlaneGeometry(sho.width * 1.9, sho.height * 1.7), new THREE.MeshBasicMaterial({ map: paperTex(), color: "#ffffff", transparent: true, opacity: .85, depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false })); halo.position.set(0, 0, -.3); halo.renderOrder = -1; sho.group.add(halo);   // 書の後ろに、和紙のような淡い光（墨が木々に沈まず、遠くから読める）
         sho.setScale(innerHeight * renderer.getPixelRatio() * .9); world.add(sho.group);
         const ac = sndCtx(); const snd = ac ? SHO.mod.createShoSound(it.preset, { context: ac, destination: SND.out, volume: .45 }) : null;
-        const lb = makeLabel(layerNo("sho"), GL.sho?.name || "Qualia/sound", it.title, GL.sho?.color || "#8fb6dc"); lb.position.set(it.x, cy + sho.height / 2 + .5, it.z); lb.scale.set(4.4, 1.1, 1); lb.material.depthTest = false; lb.renderOrder = 9; world.add(lb);   // 層の物だと分かるように、層の名札を添える
+        const lb = makeLabel(layerNo("sho"), GL.sho?.name || "ききみみヘッドホン", it.title, GL.sho?.color || "#8fb6dc"); lb.position.set(it.x, cy + sho.height / 2 + .5, it.z); lb.scale.set(4.4, 1.1, 1); lb.material.depthTest = false; lb.renderOrder = 9; world.add(lb);   // 層の物だと分かるように、層の名札を添える
         SHO.live[it.id] = { sho, snd, it, hold: 0, lb };
       }).catch(e => console.warn("sho map", e)); }
       continue;
@@ -3072,13 +3072,13 @@ function openSho(L) {
     buttons: [{ label: "ほどく・集める", primary: true, run: () => touchSho(it) }] });
   touchSho(it);
 }
-/* Qualia/rakugo：公開中の Qualia/rakugo の演目を、その場所で一席（動画は rakugo の公開ページのものを流す・押すまで読まない） */
+/* 寄席 胡蝶亭：公開中の 寄席 胡蝶亭 の演目を、その場所で一席（動画は rakugo の公開ページのものを流す・押すまで読まない） */
 const RK_BASE = "https://mitsulab-soil.github.io/aoi-shizen-rakugo/";
 function openRakugo(L) {
   const it = L.o.rk, g = GL.rakugo, v = MOBILE ? "_v540" : "_h720", mm = s => `${Math.floor(s / 60)} 分`;
   const figs = `<video class="rkV" controls playsinline preload="none" poster="${RK_BASE}img/${esc(it.slug)}_poster${MOBILE ? "_v" : ""}.webp" src="${RK_BASE}video/${esc(it.slug)}${v}.mp4" aria-label="噺《${esc(it.title)}》の高座（約 ${mm(it.dur)}）"></video><figcaption>《${esc(it.title)}》（${esc(it.r)}）・約 ${mm(it.dur)}。高座の碧が演じます。音が出ます。</figcaption>`;
   openPanel({ color: g.color, layer: `${String(layerNo("rakugo")).padStart(2, "0")}　${g.name}`, title: `《${it.title}》`, lines: [it.say], more: [it.lead, "置いた場所：" + it.why, "ためしてみる：" + it.invite],
-    note: it.fic + (it.warn ? "　" + it.warn : ""), src: [{ t: "高座：Qualia/rakugo（mitsulab）", u: RK_BASE + "?e=" + it.slug }, ...it.src], ll: it.ll, how: "作品（mitsulab）── 噺の中の人物と見立ては作り話。典拠は噺のもとになった記録", figs });
+    note: it.fic + (it.warn ? "　" + it.warn : ""), src: [{ t: "高座：寄席 胡蝶亭（mitsulab）", u: RK_BASE + "?e=" + it.slug }, ...it.src], ll: it.ll, how: "作品（mitsulab）── 噺の中の人物と見立ては作り話。典拠は噺のもとになった記録", figs });
   const vid = $("#pExp video"); if (vid) { let was = null; vid.addEventListener("play", () => { stopVoice(); stopSound(); if (was === null) was = TALK.on; TALK.on = false; syncTalkBtn(); }); const back = () => { if (was) { TALK.on = true; syncTalkBtn(); TALK.nextT = performance.now() + 4000; } was = null; }; vid.addEventListener("pause", back); vid.addEventListener("ended", back); }   // 噺のあいだは、碧の歩きながらの話を止める
   speakLines([it.say], L);
 }
@@ -3154,7 +3154,7 @@ QW.sky = SKY;
 
 function fillMenu() {
   $("#about").textContent = D.about; $("#aoiNote").textContent = "碧（あおい）は案内役。いまいる所の記録を話します（典拠は字幕の「出典」から）。姿：mitsulab（VRoid）／声：VOICEVOX:冥鳴ひまり。";
-  $("#credit").textContent = "地形：国土地理院 標高タイル（DEM5A）・全国最新写真（シームレス）を mitsulab が加工／建物：国土交通省 PLATEAU さいたま市 2022（CC BY 4.0）を加工（形と高さ。窓と階の並びは模式）／道・木・鳥居・池の位置と、地図の道・公園・社寺の名前：© OpenStreetMap contributors（ODbL）／等高線：国土地理院 DEM5A から mitsulab が計算／舗装・樹皮・葉の質感：Poly Haven・ambientCG（CC0）／樹木の話：さいたま市・氷川の杜まちづくり協議会『氷川参道の樹木調査』・環境省 巨樹・巨木林データベース／歴史と文化の話：武蔵一宮氷川神社「由緒・歴史」「境内のご案内」「年間の祭典」・さいたま市・さいたま市立博物館・埼玉県立歴史と民俗の博物館・与野郷土資料館・埼玉県・国土地理院（それぞれの物と碧の話の「出典」に）／生きものの話：iNaturalist の投稿者のみなさん（種の名前）・研究論文（それぞれの「出典」に）／Qualia/sound の音：［ほかの場所で録った同じ種類の音］風に鳴る葉（Gravity Sound・CC BY 4.0・録音地の記載なし）・スズメ（Derek Paulo・CC BY-SA 4.0・フィリピン）・アブラゼミ（Cory・CC BY 2.1 JP・日本）・ハシブトガラス（Zeimusu・CC BY-SA 2.5・日本）＝いずれも Wikimedia Commons／［再現音］元往還の人と馬・中の区間の車・玉砂利・神池のしずく＝記録にもとづいて端末の中で組み立てた音／［詩の音］mitsulab のことばから組み立てた音／Qualia/touch：面＝この作品の路面と同じ Poly Haven・ambientCG の写真（CC0）、手ざわりと音は端末の中で組み立てた模式／層の物とグラスの形：mitsulab（three.js の基本形で作成）";
+  $("#credit").textContent = "地形：国土地理院 標高タイル（DEM5A）・全国最新写真（シームレス）を mitsulab が加工／建物：国土交通省 PLATEAU さいたま市 2022（CC BY 4.0）を加工（形と高さ。窓と階の並びは模式）／道・木・鳥居・池の位置と、地図の道・公園・社寺の名前：© OpenStreetMap contributors（ODbL）／等高線：国土地理院 DEM5A から mitsulab が計算／舗装・樹皮・葉の質感：Poly Haven・ambientCG（CC0）／樹木の話：さいたま市・氷川の杜まちづくり協議会『氷川参道の樹木調査』・環境省 巨樹・巨木林データベース／歴史と文化の話：武蔵一宮氷川神社「由緒・歴史」「境内のご案内」「年間の祭典」・さいたま市・さいたま市立博物館・埼玉県立歴史と民俗の博物館・与野郷土資料館・埼玉県・国土地理院（それぞれの物と碧の話の「出典」に）／生きものの話：iNaturalist の投稿者のみなさん（種の名前）・研究論文（それぞれの「出典」に）／ききみみヘッドホン の音：［ほかの場所で録った同じ種類の音］風に鳴る葉（Gravity Sound・CC BY 4.0・録音地の記載なし）・スズメ（Derek Paulo・CC BY-SA 4.0・フィリピン）・アブラゼミ（Cory・CC BY 2.1 JP・日本）・ハシブトガラス（Zeimusu・CC BY-SA 2.5・日本）＝いずれも Wikimedia Commons／［再現音］元往還の人と馬・中の区間の車・玉砂利・神池のしずく＝記録にもとづいて端末の中で組み立てた音／［詩の音］mitsulab のことばから組み立てた音／さわれるグローブ：面＝この作品の路面と同じ Poly Haven・ambientCG の写真（CC0）、手ざわりと音は端末の中で組み立てた模式／層の物とグラスの形：mitsulab（three.js の基本形で作成）";
   $("#music").textContent = "";
 }
 /* 左の層の板：一枚が一つの情報の層。触れると表示・非表示。板の色＝風景に重ねた物の色 */
