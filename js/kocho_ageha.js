@@ -24,10 +24,11 @@ function normalFrom(tex) { const im = tex.image, w = im.width >> 1, h = im.heigh
   for (let y = 0; y < h; y++) for (let X = 0; X < w; X++) { const j = y * w + X, dx = (H[y * w + Math.min(w - 1, X + 1)] - H[y * w + Math.max(0, X - 1)]) * k, dy = (H[Math.min(h - 1, y + 1) * w + X] - H[Math.max(0, y - 1) * w + X]) * k, l = 1 / Math.hypot(dx, dy, 1);
     q[j * 4] = (-dx * l * .5 + .5) * 255; q[j * 4 + 1] = (dy * l * .5 + .5) * 255; q[j * 4 + 2] = (l * .5 + .5) * 255; q[j * 4 + 3] = 255; }
   x.putImageData(o, 0, 0); const t = new T.CanvasTexture(c); t.anisotropy = 4; return t; }
+// small＝画面に数十ピクセルで出るとき（見えない細かな凹凸と大きな画を省く。2026-12-16）
 // makeButterfly('ageha') の翅を入れ替える。photo＝標本の写真の翅（m.userData.ready が写真の読みこみの完了）。それ以外＝標本の輪郭の形だけ
-export function upgradeAgeha(m, { photo = false, lite = false } = {}) {
+export function upgradeAgeha(m, { photo = false, lite = false, small = false } = {}) {
   GEO ||= { F: flatShape(OUT_F), H: flatShape(OUT_H) };
-  const size = lite ? 512 : 1024, jobs = [], bd = m.children[0];
+  const size = lite || small ? 512 : 1024, jobs = [], bd = m.children[0];
   if (bd && bd.children[1] && !bd.userData.wide) { bd.userData.wide = 1; bd.children[1].scale.x = 1.35; bd.children[0].scale.x = 1.15;
     for (const e of [bd.children[3], bd.children[4]]) if (e && e.isMesh) { e.scale.multiplyScalar(.8); e.position.x *= .9; } }   // 複眼は頭の幅におさめる   // 胸と腹の幅を標本の比に
 
@@ -40,7 +41,7 @@ export function upgradeAgeha(m, { photo = false, lite = false } = {}) {
         emissive: new T.Color(0xffffff), emissiveIntensity: under ? .18 : .1 });   // 翅は薄く、光が淡く透ける（影の側でも模様が沈みきらない）
       o.material = mt; o.visible = false;
       jobs.push(load(`ageha_${sd}${wing}${under ? 'v' : 'd'}_${size}.webp`).then(t => { const mt = o.material; mt.map = t; mt.emissiveMap = t; mt.needsUpdate = true; o.visible = true;
-        if (!lite) setTimeout(() => { try { const mt = o.material; mt.normalMap = t.userData.nm ||= normalFrom(t); mt.normalScale.set(.55, .55); mt.needsUpdate = true; } catch (e) {} }, 400 + jobs.length * 60); }));
+        if (!lite && !small) setTimeout(() => { try { const mt = o.material; mt.normalMap = t.userData.nm ||= normalFrom(t); mt.normalScale.set(.55, .55); mt.needsUpdate = true; } catch (e) {} }, 400 + jobs.length * 60); }));
     })); }
   m.userData.ready = Promise.all(jobs); return m;
 }
