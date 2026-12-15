@@ -15,14 +15,15 @@ export function buildMeiji(THREE, { terrain, world, camera, mode, mobile, onFirs
         float near = 1. - smoothstep(R * .2, R, d); near *= near; float a0 = near * k * smoothstep(.25, .95, ad); if (a0 < .004 && sh < .01) discard;
         float wtr = smoothstep(.45, .9, m.r), low = smoothstep(.15, .85, m.g) * (1. - wtr);
         vec2 p = vW.xz;
-        vec2 e = vec2(1. / 1024., 1. / 1430.) * 2.; vec2 gr = vec2(texture2D(tex, vU + vec2(e.x, 0.)).r - texture2D(tex, vU - vec2(e.x, 0.)).r, -(texture2D(tex, vU + vec2(0., e.y)).r - texture2D(tex, vU - vec2(0., e.y)).r));   // 川の幅の向き（地図の濃さの傾き）
-        vec2 acr = length(gr) > .02 ? normalize(gr) : vec2(1., 0.); vec2 fl = vec2(-acr.y, acr.x); if (fl.y < 0.) fl = -fl;   // 流れの向き＝幅に直交・南（下流＝天現寺・古川）へ
+        vec2 fl = normalize(vec2(.25, 1.)), acr = vec2(fl.y, -fl.x);   // 12-15 流れの向きは南南東（渋谷川・宇田川の下流＝古川へ）に固定。地図の濃さの傾きから向きを取ると、向きの小さな変わり目で筋がずれて、ぎざぎざの模様になっていた
         float along = dot(p, fl), across = dot(p, acr);
         float strk = n(vec2(along * .22 - t * 1.1, across * 2.6)) * .65 + n(vec2(along * .6 - t * 1.6, across * 5.)) * .35;   // 流れに沿って伸びる細い筋
         float rip = mix(n(p * 1.4 + t * .3), strk, .8);
         vec3 V = normalize(eye - vW); float fr = pow(1. - clamp(V.y, 0., 1.), 3.);
         float gl = pow(n(p * 3.1 + vec2(t * .9, -t * .4)), 5.);
-        vec3 water = vec3(.55, .82, 1.) * (.45 + 1.1 * pow(strk, 2.2)) + gl * .5 + fr * .15;   // 12-12 昔の川＝流れる光の筋（じかんランタンの光で浮かぶ・暗い水の膜にしない）
+        float wq = across * 1.15 + (n(vec2(along * .13 + t * .05, across * .11)) - .5) * 4.2 + (n(vec2(along * .45, across * .5)) - .5) * .7;   // 12-15 流れに沿う細い光の線（ゆるく揺れる・ぎざぎざにしない）
+        float wl = abs(fract(wq) - .5), ww = max(fwidth(wq), 1e-3) * 1.2; float fline = (1. - smoothstep(.0, ww + .03, wl)) * smoothstep(.42, .78, n(vec2(along * .16 - t * .9, floor(wq) * 1.7)));   // 途切れ途切れの筋に（まっすぐな格子にしない）
+        vec3 water = vec3(.55, .82, 1.) * (.42 + .8 * pow(strk, 2.2) + .55 * fline) + gl * .5 + fr * .15;   // 12-12 昔の川＝流れる光の筋（じかんランタンの光で浮かぶ・暗い水の膜にしない）
         float tuft = n(p * 1.7) * .6 + n(p * 6.) * .4;
         vec3 paddy = vec3(.5, .66, .9) * (.55 + .25 * tuft);   // 低い湿った土地＝淡い青の霞（緑にしない）
         float edge = smoothstep(.0, .25, m.r) * (1. - wtr);
