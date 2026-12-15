@@ -10,7 +10,7 @@ import * as THREE from "three";
 import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { rockGeo } from "/x/02/nature.js?v=20261105s";
 import * as TOWN from "./town.js?v=26";
-import * as GROUND from "./ground.js?v=45";
+import * as GROUND from "./ground.js?v=46";
 
 const TAU = Math.PI * 2, V3 = THREE.Vector3, lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -222,12 +222,14 @@ export async function buildYume(Q) {
   /* 樹齢をばらす（2026-11-30 r13）：若い木は細く低く、古い木は太く高い（胸高直径の幅を広げる） */
   /* 12-02 遠くの木（LOD）：歩ける所から離れた森は、幹 1 本と大きめの葉の房だけ（同じ葉の写真・まとめて描く） */
   const farT = (x, z) => !inForest(x, z) && !RCH.some(([a, b, r]) => Math.hypot(x - a, z - b) < r + 14);
-  function lite(kind, x, z, scale) { const y0 = HN(x, z) - .15, tH = rr(3.2, 5) * scale, top = new V3(x + rr(-.12, .12), y0 + tH, z + rr(-.12, .12)), r0 = rr(.16, .26) * scale, tone = toneAt(x, z, [rr(.86, 1.1), rr(.9, 1.08), rr(.82, 1.1)]);
-    wood[kind].push(taperTube([new V3(x, y0 - .3, z), new V3(x + rr(-.06, .06), y0 + tH * .5, z + rr(-.06, .06)), top], r0, r0 * .5, 6, 4));
+  /* 12-15 浜に着いて海の方を見る所では、遠くの木（幹 1 本と大きな葉の房）が葉だけ宙に浮いて見え、問いの字に重なった＝ここだけ立てない（乱数の順は変えない） */
+  const atBeach = (x, z) => z > 27 && Math.hypot(x + 10, z - 29) < 30;
+  function lite(kind, x, z, scale) { const off = atBeach(x, z), y0 = HN(x, z) - .15, tH = rr(3.2, 5) * scale, top = new V3(x + rr(-.12, .12), y0 + tH, z + rr(-.12, .12)), r0 = rr(.16, .26) * scale, tone = toneAt(x, z, [rr(.86, 1.1), rr(.9, 1.08), rr(.82, 1.1)]);
+    { const g = taperTube([new V3(x, y0 - .3, z), new V3(x + rr(-.06, .06), y0 + tH * .5, z + rr(-.06, .06)), top], r0, r0 * .5, 6, 4); if (!off) wood[kind].push(g); }
     const ctr = top.clone().add(new V3(0, rr(.6, 1.4) * scale, 0)), n = Math.round(rr(7, 12));
     for (let i = 0; i < n; i++) { const d = new V3(R() - .5, (R() - .35) * .8, R() - .5).normalize(), pos = ctr.clone().addScaledVector(d, rr(.9, 2.2) * scale);
-      cards[kind].push([pos, d, ctr.clone(), scale * rr(1.7, 2.4), clamp((pos.y - ctr.y + 2 * scale) / (4 * scale), 0, 1), tone]); } }
-  if (!BKW) for (const [x, z] of placed) { const wk = WLK.get(x + "," + z); if (wk) { wlite(R() < .5 ? "konara" : "keyaki", x, z, wk); if (++yc % 12 === 0) await slice(); continue; } if (farT(x, z)) { const ag = R(); lite(R() < .58 ? "konara" : "keyaki", x, z, ag < .25 ? rr(.6, .8) : ag < .8 ? rr(.85, 1.15) : rr(1.2, 1.5)); continue; } const ag = R(); tree(R() < .58 ? "konara" : "keyaki", x, z, ag < .22 ? rr(.5, .72) : ag < .8 ? rr(.85, 1.15) : rr(1.2, 1.45), ag < .22 ? rr(.65, .85) : ag < .8 ? rr(.9, 1.1) : rr(1.35, 1.8)); if (++yc % 6 === 0) await slice(); }
+      cards[kind].push([pos, d, ctr.clone(), scale * rr(1.7, 2.4) * (off ? 1e-4 : 1), clamp((pos.y - ctr.y + 2 * scale) / (4 * scale), 0, 1), tone]); } }
+  if (!BKW) for (const [x, z] of placed) { const wk = WLK.get(x + "," + z); if (wk) { const off = atBeach(x, z), n0 = off && Object.keys(cards).map(k => [k, cards[k].length, wood[k].length]); wlite(R() < .5 ? "konara" : "keyaki", x, z, wk); if (off) for (const [k, c, w] of n0) { wood[k].length = w; for (let i = c; i < cards[k].length; i++) cards[k][i][3] *= 1e-4; } if (++yc % 12 === 0) await slice(); continue; } if (farT(x, z)) { const ag = R(); lite(R() < .58 ? "konara" : "keyaki", x, z, ag < .25 ? rr(.6, .8) : ag < .8 ? rr(.85, 1.15) : rr(1.2, 1.5)); continue; } const ag = R(); tree(R() < .58 ? "konara" : "keyaki", x, z, ag < .22 ? rr(.5, .72) : ag < .8 ? rr(.85, 1.15) : rr(1.2, 1.45), ag < .22 ? rr(.65, .85) : ag < .8 ? rr(.9, 1.1) : rr(1.35, 1.8)); if (++yc % 6 === 0) await slice(); }
   /* 12-07 斜面の林の木：遠くから見ると幹はほとんど見えず、樹冠が重なって丸い塊が連なる＝幹は短く、葉の房を多く大きく、樹冠を低めに。色は群ごとに常緑の濃い緑と落葉の明るい緑がまだらに */
   /* r76 本人「東の山が一様な黄緑の毛布」：遠景の木の色を群ごとに分ける＝常緑の濃い緑が主、落葉の明るい緑はまだらに。谷は濃く、尾根は明るい */
   function toneAt(x, z, light) { const lp = clamp(((HN(x + 5, z) + HN(x - 5, z) + HN(x, z + 5) + HN(x, z - 5)) / 4 - HN(x, z)) * .6, -1, 1), pat = Math.sin(x * .13 + Math.sin(z * .11) * 2) + Math.sin(z * .17 - x * .07) * .6 + Math.sin(x * .5 + z * .43) * .35, dk = 1 - .17 * lp + (lp < -.3 ? .06 : 0);

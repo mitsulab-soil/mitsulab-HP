@@ -25,7 +25,7 @@ export function buildTech(Q) {
       const x = cx + (rnd(i, k) - .5) * 8, z = cz + (rnd(i, k + 40) - .5) * 8, y = HN(x, z);
       if (y < SEA + 1.4 || !ok(x, z, "bush")) continue;
       const h = 2.6 + rnd(i, 7) * .8, g = new THREE.Group();
-      g.add(noRay(new THREE.Mesh(new THREE.CylinderGeometry(.045, .065, h, 6), metal))).position.y = h / 2;
+      { const p = noRay(new THREE.Mesh(new THREE.CylinderGeometry(.045, .065, h, 6), metal)); p.position.y = h / 2; g.add(p); }   /* 12-15 柱が半分地面に埋まり、箱と板が宙に浮いていた（add が返すのは組のほう） */
       const box = noRay(new THREE.Mesh(new THREE.BoxGeometry(.28, .2, .18), dark)); box.position.set(0, h * .62, .1); g.add(box);
       const pan = noRay(new THREE.Mesh(new THREE.BoxGeometry(.42, .02, .3), dark)); pan.position.set(0, h + .02, 0); pan.rotation.x = -.5; g.add(pan);
       const l = noRay(new THREE.Mesh(new THREE.SphereGeometry(.05, 8, 6), led)); l.position.set(0, h * .62 + .02, .2); g.add(l);

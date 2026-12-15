@@ -8,11 +8,14 @@ const Z = () => window.__Z2, Wk = () => window.__walk;
 let ac = null, master = null, L = null, started = false;
 const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 
-function noiseBuf(ac, sec, brown) {
-  const n = ac.sampleRate * sec | 0, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); let last = 0;
-  for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; if (brown) { last = (last + .02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w; }
-  return b;
+/* 12-15 はじめて触れた瞬間に、音のもと（約 50 万点）を作って画面が止まっていた＝手の空いたときに少しずつ先に作り、組み立ては触れた反応を画面に出したあとにする */
+const SR = 48000, PRE = {};
+function noiseData(sec, brown) {
+  const n = SR * sec, d = new Float32Array(n); let last = 0, i = 0;
+  return { d, step(m) { for (const e = Math.min(n, i + m); i < e; i++) { const w = Math.random() * 2 - 1; if (brown) { last = (last + .02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w; } return i >= n; } };
 }
+{ const J = [PRE.w = noiseData(4, false), PRE.b = noiseData(6, true)], idle = f => (window.requestIdleCallback || (g => setTimeout(g, 40)))(f, { timeout: 500 }), run = () => { if (!J.length) return; if (J[0].step(24000)) J.shift(); idle(run); }; setTimeout(run, 1500); }
+function noiseBuf(ac, sec, brown) { const q = brown ? PRE.b : PRE.w; q.step(1e9); const b = ac.createBuffer(1, q.d.length, SR); b.copyToChannel(q.d, 0); return b; }
 function layer(buf, filt) {
   const s = ac.createBufferSource(); s.buffer = buf; s.loop = true; s.start(0, Math.random() * buf.duration);
   let n = s; for (const f of filt) { const q = ac.createBiquadFilter(); Object.assign(q, { type: f[0] }); q.frequency.value = f[1]; q.Q.value = f[2] ?? .7; n.connect(q); n = q; }
@@ -86,8 +89,7 @@ function chirp(t0, k) {
 function start() {
   if (started) { if (ac && ac.state === "suspended") ac.resume(); return; }
   const W = Wk(); if (!W || !W.on || window.__FLOAT) return;
-  try { build(); } catch (e) { return; } started = true; if (ac.state === "suspended") ac.resume();
-  setInterval(update, 250); update();
+  started = true; setTimeout(() => { try { build(); } catch (e) { started = false; return; } if (ac.state === "suspended") ac.resume(); setInterval(update, 250); update(); }, 140);
 }
 for (const ev of ["pointerdown", "keydown", "touchend"]) addEventListener(ev, start, { capture: true, passive: true });
 document.addEventListener("visibilitychange", () => { if (ac && master) master.gain.setTargetAtTime(document.hidden ? 0 : .55, ac.currentTime, .2); });

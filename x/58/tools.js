@@ -51,7 +51,10 @@ function place() {
 const nav = document.createElement("nav"); nav.id = "iT"; nav.setAttribute("aria-label", "道具");
 const say = document.createElement("div"); say.id = "iS"; say.setAttribute("aria-live", "polite"); say.innerHTML = `<b></b><p></p><div></div>`;
 const feel = document.createElement("div"); feel.id = "iF"; feel.setAttribute("aria-hidden", "true");
-T.forEach(t => { const b = document.createElement("button"); b.type = "button"; b.dataset.t = t.id; b.setAttribute("aria-label", t.ja); b.setAttribute("aria-pressed", "false"); b.innerHTML = `<span><i>${t.ja.slice(0, t.cut)}</i>${t.ja.slice(t.cut)}</span>`;   /* 12-15 本人：道具は略さず正式名で（狭い帯は二段に） */ b.onclick = e => { e.stopPropagation(); pick(t); }; b.onpointerenter = () => t.hv = 1; b.onpointerleave = () => t.hv = 0; t.b = b; nav.appendChild(b); });
+/* 12-15 押した反応：指・マウスが離れたその時に変える（click を待つと、指では一こまぶん以上おくれる）。続いて届く click は一度だけ捨てる。キーボードと読み上げは click のまま */
+let skip = 0; function fast(b, f) { let d = null; b.addEventListener("pointerdown", e => { d = e.isPrimary && !e.button ? [e.clientX, e.clientY] : null; if (d && window.__qwPress) window.__qwPress(); }); b.addEventListener("pointercancel", () => d = null);
+  b.addEventListener("pointerup", e => { if (!d || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 14) { d = null; return; } d = null; skip = performance.now(); f(); }); b.addEventListener("click", e => { e.stopPropagation(); if (e.detail && performance.now() - skip < 900) { skip = 0; return; } f(); }); }
+T.forEach(t => { const b = document.createElement("button"); b.type = "button"; b.dataset.t = t.id; b.setAttribute("aria-label", t.ja); b.setAttribute("aria-pressed", "false"); b.innerHTML = `<span><i>${t.ja.slice(0, t.cut)}</i>${t.ja.slice(t.cut)}</span>`;   /* 12-15 本人：道具は略さず正式名で（狭い帯は二段に） */ fast(b, () => pick(t)); b.onpointerenter = () => t.hv = 1; b.onpointerleave = () => t.hv = 0; t.b = b; nav.appendChild(b); });
 const css = document.createElement("style"), K = `-webkit-text-stroke:3px rgba(0,10,14,.72);paint-order:stroke fill;text-shadow:0 1px 3px rgba(0,0,0,.8)`;
 css.textContent = `html body.walk #wTools,html body #wTools,html body.walk #wMore,html body.walk #wTL,html body.walk #wTR{display:none!important}#iT,#iS{display:none;font-family:"Shippori Mincho","Hiragino Mincho ProN",serif;color:#fff8ea}
 body.walk #iT{display:flex;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 8px);z-index:31;justify-content:center;gap:6px}
@@ -70,10 +73,11 @@ let cur = null, mode = "none", since = 0, hold = 0, held = false, K1 = 0, plc = 
 const last = {};
 function pick(t) { W.useTool(cur === t ? "none" : last[t.id] || t.m[0][0]); }
 function apply(id) {   /* walk.js の useTool から呼ばれる */
+  if (window.__qwHot) window.__qwHot();
   const t = OF[id] || null; mode = t ? id : "none"; if (t !== cur) since = 0; cur = t; if (t) last[t.id] = id; hold = 0; held = false;
   T.forEach(q => q.b.setAttribute("aria-pressed", String(q === t))); document.body.classList.toggle("iTon", !!t);
   say.classList.toggle("on", !!t); K1 = t ? 1 : 0; window.__tk = id === "time-fly" ? .25 : 1; W.eyeUp = id === "role-child" ? 1 : 0;
-  if (t) { say.children[0].textContent = t.ja; plc = ""; line(); const d = say.children[2]; d.textContent = ""; if (t.m.length > 1) t.m.forEach(m => { const b = document.createElement("button"); b.type = "button"; b.textContent = m[1]; b.setAttribute("aria-pressed", String(m[0] === id)); b.onclick = () => W.useTool(m[0]); d.appendChild(b); }); const x = document.createElement("button"); x.type = "button"; x.className = "off"; x.textContent = "はずす"; x.onclick = () => W.useTool("none"); d.appendChild(x); }
+  if (t) { say.children[0].textContent = t.ja; plc = ""; line(); const d = say.children[2]; d.textContent = ""; if (t.m.length > 1) t.m.forEach(m => { const b = document.createElement("button"); b.type = "button"; b.textContent = m[1]; b.setAttribute("aria-pressed", String(m[0] === id)); fast(b, () => W.useTool(m[0])); d.appendChild(b); }); const x = document.createElement("button"); x.type = "button"; x.className = "off"; x.textContent = "はずす"; fast(x, () => W.useTool("none")); d.appendChild(x); }
   LENS.set(mode); U.uAD.value = mode === "hear-bat" ? .6 : 1; U.uKA.value = { "role-painter": 1, "time-turtle": 1 }[mode] || 0; if (mode === "hear-bat") { U.t0.value = vt(); batN = 0; } if (mode === "time-turtle") accN = 0; if (mode === "dig-strata") seat(1); if (mode === "dig-water") rain(1);
   if (t && W.av3 && W.av3()) { const A = W.av3(), E = { see: "curious", listen: "thinking", clock: "surprise", record: "thinking", words: "curious", feel: "curious" }[t.id]; try { A.express(E, .5, 3); } catch (e) { } W.faceT = performance.now() + 2600; }
 }
@@ -233,7 +237,7 @@ function stepMe(dt, now) {
       me1.set(t.shape === "hat" ? -.25 - b * .5 : 0, Math.PI + (1 - a) * .4, 0); g.quaternion.setFromEuler(me1); g.scale.setScalar(sc * (1 + b * .4)); g.visible = b < .98; } }
   /* 空中ディスプレイ */
   const on = t ? (hand ? ss(cl((ME.p - .35) / .5)) : ss(cl((ME.p - .7) / .3))) : 0; ME.on += (on - ME.on) * Math.min(1, dt * (t ? 8 : 10));
-  if (!ME.L) { if (!t) return; ME.L = makeLight(THREE, HUD, { kind: KINDM[t.shape], dust: 24 }); }
+  if (!ME.L) { if (!t) return; ME.L = makeLight(THREE, HUD, { kind: KINDM[t.shape], dust: 24 }); ME.L.light.removeFromParent(); }
   const L = ME.L; if (ME.on < .004) { L.update(dt, { on: 0 }); return; }
   if (t) { L.setKind(KINDM[t.shape]); L.color.setHex(t.shape === "phones" ? 0xffd8a8 : 0x9fdfe2);   /* コウモリの耳は青緑の景色に溶けない暖かい光 */ ME.n = t.m.length; ME.src = hand ? V3(ME.g.position.x, ME.g.position.y + .03, ME.g.position.z + .02) : V3(0, -.1, -.6); }
   const N = ME.n || 1, zd = n ? -.78 : -.82, sp = n ? .13 : .2, pts = [];   /* 12-13 像を約 2 倍に（目の近く・切れない距離） */ for (let i = 0; i < N; i++) { const x = (i - (N - 1) / 2) * sp, far = Math.abs(i - ME.sel); pts.push({ p: V3(x * (far ? 1 : .6), (n ? .045 : .02) - far * .015, zd - far * .3), x: x * (far ? 1 : .6),   /* 選んだ一枚を主役に（手前・中央寄り）、ほかは奥へ小さく */ side: x < -.01 ? -1 : x > .01 ? 1 : (i % 2 ? 1 : -1) }); }
@@ -368,15 +372,25 @@ function render(S, cam) {
 window.__itool = { apply, render, pose, tap, modes: OF, place, get mode() { return mode; }, get ready() { return ready; }, info: () => ({ flowers: FL && FL.n, dock: T.map(t => { let n = 0, d = 0; t.g && t.g.traverse(o => { if (o.isMesh) { d++; n += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; } }); return [t.shape, Math.round(n), d]; }) }) };
 
 /* ---- 手の空いたときに、少しずつ先に組む（押したときには全部できている） */
-let ready = false; const TM = []; const idle = () => new Promise(r => (window.requestIdleCallback || (f => setTimeout(f, 30)))(r, { timeout: 400 }));
+let ready = false; const TM = []; /* 材質を組みはじめ、少し待つ。compileAsync は、待つあいだに材質が組み直されると消えたものを調べ続けて止まることがある（GL の警告もここから） */
+const comp = async (o, c, s = null) => { try { R.compile(o, c, s); } catch (e) { } await new Promise(r => setTimeout(r, 60)); };
+const idle = () => new Promise(r => (window.requestIdleCallback || (f => setTimeout(f, 30)))(r, { timeout: 400 }));
 (async () => {
-  const t9 = performance.now(), mk = n => TM.push([n, Math.round(performance.now() - t9)]); window.__itoolT = TM; for (const t of T) { await idle(); mkTool(t); } mk("形"); await R.compileAsync(DS, DC).catch(() => 0); T.forEach(t => t.g.visible = true); mk("帯");
+  const t9 = performance.now(), mk = n => TM.push([n, Math.round(performance.now() - t9)]); window.__itoolT = TM; for (const t of T) { await idle(); mkTool(t); } mk("形"); await comp(DS, DC).catch(() => 0); T.forEach(t => t.g.visible = true); mk("帯");
   for (const f of [flowers, leaves, sunBuild, rainBuild, magBuild]) { await idle(); f(); }
-  await idle(); size(); { const G = new THREE.Scene(); for (const k in MAT) G.add(new THREE.Mesh(FQ.geometry, MAT[k])); G.add(new THREE.Mesh(FQ.geometry, probeM), new THREE.Mesh(FQ.geometry, copyM)); await R.compileAsync(G, FC).catch(() => 0); }
+  await idle(); size(); { const G = new THREE.Scene(); for (const k in MAT) G.add(new THREE.Mesh(FQ.geometry, MAT[k])); G.add(new THREE.Mesh(FQ.geometry, probeM), new THREE.Mesh(FQ.geometry, copyM)); await comp(G, FC).catch(() => 0); }
   mk("面"); /* 島の光の下での材質（身につけたとき用）と、置くものの材質 */
-  { const j = []; for (const o of [...T.map(t => t.g), FL, LF, LF.gh, SUN, SKY, RN, MG]) { await idle(); whole(o); const v = o.visible; o.visible = true; j.push(R.compileAsync(o, cam, S).catch(() => 0)); o.visible = v; } await Promise.all(j); }
-  mk("島の光"); for (let i = 0; i < 200 && !(W.av3 && W.av3()); i++) await new Promise(r => setTimeout(r, 100)); await idle(); gloveBuild(); if (GLV) { GLV.parts.forEach(p => p.visible = true); await R.compileAsync(W._avr, cam, S).catch(() => 0); GLV.parts.forEach(p => p.visible = false); }
-  mk("碧"); /* 描く面を一度だけ通しておく（はじめての一こまの引っかかりをなくす） */
+  { const j = []; for (const o of [...T.map(t => t.g), FL, LF, LF.gh, SUN, SKY, RN, MG]) { await idle(); whole(o); const v = o.visible; o.visible = true; j.push(comp(o, cam, S).catch(() => 0)); o.visible = v; } await Promise.all(j); }
+  mk("島の光"); for (let i = 0; i < 200 && !(W.av3 && W.av3()); i++) await new Promise(r => setTimeout(r, 100)); await idle(); gloveBuild(); if (GLV) { GLV.parts.forEach(p => p.visible = true); await comp(W._avr, cam, S).catch(() => 0); GLV.parts.forEach(p => p.visible = false); }
+  mk("碧"); /* 12-15 手元の道具と光の像も先に組む（はじめて押したときに組んで止まっていた） */
+  { for (const t of T) { await idle(); if (t.g) meClone(t); } await idle(); if (!ME.L) { ME.L = makeLight(THREE, HUD, { kind: "lens", dust: 24 }); ME.L.light.removeFromParent();   /* 明るさ 0 の灯りの出入りで、手元の材質が二度組み直されていた */ ME.L.update(.016, { on: 0 }); }
+    try { R.compile(HS, cam); } catch (e) { } await idle();
+    if (mode === "none") { const nm = ME.nm; labelDraw("・"); if (LB) LB.visible = false; size(); const glow = () => ME.L.update(.016, { src: V3(0, -.1, -.6), pts: [{ p: V3(0, 0, -.8), x: 0, side: 1 }], sel: 0, on: 1, press: 9, cam: P0, marks: [], px: 900, still: RM, spill: .2, near: .6, power: 1.05, ground: -1.4 });
+      for (const t of T) { await idle(); if (mode !== "none" || !t.me) break; glow(); t.me.visible = true; const a = R.getRenderTarget(), c = R.autoClear; R.setRenderTarget(rt); R.autoClear = false; R.render(HS, cam); R.autoClear = c; R.setRenderTarget(a); t.me.visible = false; ME.L.update(.016, { on: 0 }); }   /* 画面には出ない面へ一度描いておく */
+      ME.nm = nm; if (mode === "none") ME.L.update(.016, { on: 0 }); } }
+  /* 描く面を一度だけ通しておく（はじめての一こまの引っかかりをなくす） */
   for (const k in MAT) { await idle(); if (mode !== "none") break; LENS.m = MAT[k]; const K = U.uK.value; U.uK.value = 0; LENS.draw(S, cam); U.uK.value = K; LENS.m = null; R.autoClear = false; R.state.buffers.depth.setMask(true); R.clearDepth(); R.render(DS, DC); R.autoClear = true; }
+  /* 島の点の光の数は、館や碧が読み込まれるあいだに変わる。そろってからもう一度、同じ物をいまの光の数で組む（はじめて押したときに組み直して止まっていた） */
+  for (const o of [...T.map(t => t.g), FL, LF, LF.gh, SUN, SKY, RN, MG]) { await idle(); const v = o.visible; o.visible = true; try { R.compile(o, cam, S); } catch (e) { } o.visible = v; } await idle();
   mk("終"); ready = true; dispatchEvent(new Event("itool-ready"));
 })().catch(e => { console.warn("道具の準備", e); ready = true; });
