@@ -12,7 +12,7 @@ import { buildForestAsync, shoreWob, riverWob, MEADOW } from "./forest.js?v=2026
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { buildNature, photoTex, makeTree, makeFlowers, makeGrass } from "./nature.js?v=20261105s";
 import { buildZen, YARD, ENGAWA, STONES, crownHook } from "./zen.js";
-const AOIMOD = import("./kit/aoi_motion.js?v=20261104a"); let inferGestures = () => []; AOIMOD.then(m => { inferGestures = m.inferGestures; }).catch(() => {});   /* 2026-11-25 起動 1 秒：碧の動きの部品（約 75KB）は森と操作の読み込みと競わないよう、あとから読む */   // v3.1（2026-10-13）：まっすぐ立ち、左右の揺れを小さく（posture:"upright"）   // 碧の動きと表情（共通部品 01_経営/03_対外書類/12_ブランド/_共通3D/kit/ の写し。人の動きの記録・裾の布・表情。2026-10-13）
+const AOIMOD = import("./kit/aoi_motion81.js?v=20261215w");   /* 2026-12-15 碧の歩き方（v8.1）。kit/aoi_motion.js は胡蝶島と HP の道具が読むので、そちらは各担当の解除のあとに */ let inferGestures = () => []; AOIMOD.then(m => { inferGestures = m.inferGestures; }).catch(() => {});   /* 2026-11-25 起動 1 秒：碧の動きの部品（約 75KB）は森と操作の読み込みと競わないよう、あとから読む */   // v3.1（2026-10-13）：まっすぐ立ち、左右の揺れを小さく（posture:"upright"）   // 碧の動きと表情（共通部品 01_経営/03_対外書類/12_ブランド/_共通3D/kit/ の写し。人の動きの記録・裾の布・表情。2026-10-13）
 
 const $ = id => document.getElementById(id);
 const S = window.SCRIPT, N = S.names, VOICE = window.VOICE || {}, P = window.PATHS || {};
@@ -880,6 +880,12 @@ function aoiGlance(dt) {
   GL.v.set(A.pos.x + Math.sin(ang) * d, .18, A.pos.z + Math.cos(ang) * d); GL.on = true; GL.until = 1.5 + Math.random(); if (Math.random() < .45) AM.point(GL.v, 1.4 + Math.random());   /* 2026-10-27 待つあいだの手：ときどき見ている足もとを軽く指す（同じ握り手のままにしない） */
   return null;
 }
+// 2026-12-15：顔の補助光は碧の下に置くと、碧を隠す・出すたびに場面の光の数が変わり、森じゅうの材質を組み直して 0.35 秒止まっていた（スマホで見る人が碧に近づいたとき）。
+// 光は場面に置いたまま、碧の頭へついていき、隠れているあいだは明るさ 0 にする（光の数は変わらない）
+const _flp = new THREE.Vector3();
+function aoiLightSync() { const L = AM?.faceLight; if (!L || !aoi) return; if (L.parent !== scene) { L.userData.lp = L.position.clone(); L.userData.i0 = L.intensity; scene.add(L); }
+  let vis = aoi.visible && !!aoi.parent; for (let o = aoi.parent; vis && o; o = o.parent) if (!o.visible) vis = false;
+  L.intensity = vis ? L.userData.i0 : 0; if (vis) { aoi.updateMatrixWorld(); L.position.copy(_flp.copy(L.userData.lp).applyMatrix4(aoi.matrixWorld)); } }
 function aoiTick(dt) {
   if (!vrm) return;
   if (A.hold) { aoi.visible = false; return; }
@@ -916,9 +922,11 @@ function aoiTick(dt) {
   if (A.pos.distanceTo(goal) > 5) { A.pos.copy(goal); A.vel.set(0, 0, 0); A.sp = 0; AM.place(A.pos.x, A.pos.z); AM.calm = 1.2; A.fade = 0; opacity(0); A.appear = true; }
   const w = 3.2, n = Math.max(1, Math.ceil(dt / .02)), h = dt / n;
   for (let i = 0; i < n; i++) {
+    const ovx = A.vel.x, ovz = A.vel.z;
     A.vel.x += (w * w * (goal.x - A.pos.x) - 2 * w * A.vel.x) * h; A.vel.z += (w * w * (goal.z - A.pos.z) - 2 * w * A.vel.z) * h;
     { const dx = A.pos.x - me.pos.x, dz = A.pos.z - me.pos.z, d = Math.hypot(dx, dz); if (d < 1.4 && d > 1e-3) { const f = (1.4 - d) * 9, sx = -dz / d, sz = dx / d, sd = Math.sign(sx * A.vel.x + sz * A.vel.z) || 1; A.vel.x += (dx / d + sx * sd) * f * h; A.vel.z += (dz / d + sz * sd) * f * h; } }   // 見る人を通りぬけず、よけて回る
-    const m = Math.hypot(A.vel.x, A.vel.z); if (m > 2.4) A.vel.multiplyScalar(2.4 / m);
+    { const ax = A.vel.x - ovx, az = A.vel.z - ovz, am = Math.hypot(ax, az), lim = 2.2 * h; if (am > lim) { A.vel.x = ovx + ax * lim / am; A.vel.z = ovz + az * lim / am; } }   // 2026-12-15 本人「碧の歩き方をもっと自然に」：歩き出しと止まりは毎秒 2.2 m/s まで（一こまで速くならない）
+    const m = Math.hypot(A.vel.x, A.vel.z); if (m > 1.6) A.vel.multiplyScalar(1.6 / m);   // 歩く速さは秒速 1.6 m まで（足首までのローブで歩ける速さ）（前は 2.4 m＝走る速さを歩きの足で追い、ちょこちょこ滑って見えた）
     A.pos.x += A.vel.x * h; A.pos.z += A.vel.z * h;
   }
   A.sp += (Math.hypot(A.vel.x, A.vel.z) - A.sp) * ease(dt, 5);
@@ -1392,7 +1400,7 @@ function frame(now=0) {
     AUD.set(AUD.hum.g, lens === "hebi" && heat > .3 ? .18 * heat : 0); AUD.hum.o.frequency.value = 70 + heat * 60;
     if (AUD.wind) AUD.wind.gain.setTargetAtTime(chapter === "umwelt" && !LENS[lens].under && !LENS[lens].night ? .05 : 0, AUD.ctx.currentTime, .5);
   }
-  aoiTick(dt); kurMarks();
+  aoiTick(dt); aoiLightSync(); kurMarks();
   if (chapter === "toki") renderToki(); else { renderer.setViewport(0, 0, innerWidth, innerHeight); renderer.render(scene, camera); if (winMode()) renderAoiWindow(); window.__kes?.after(); }   // 2026-11-20 計算機を通す視点（keshiki.js）は、描いたすぐあとの画から作る
   if (!STARTUP.firstFrameAt) { STARTUP.firstFrameAt = performance.now(); window.MLLoader?.done(); setTimeout(schedulePortraits, 250, true); /* 2026-11-26 今の景色（AR）の部品は AR を押したときに読む（index.html の qgAr） */ setTimeout(() => import("./kit/city.js?v=20261123p").catch(() => {}), 4000); setTimeout(initShore, 1500); }   // 都市の場は、森が出てから形の書き方だけ先に読んでおく（組むのは切りかえたとき）   // 森と操作が出たら読み込み画面を消す（碧はあとから現れる・2026-11-03）
   // Do not count the old poster/boot state as usable 3D. Aoi must be visible.
