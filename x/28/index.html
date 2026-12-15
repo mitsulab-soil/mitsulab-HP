@@ -18,7 +18,9 @@
 <link rel="stylesheet" href="style.css?v=20261109r2">
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"../../vendor/three/examples/jsm/","@pixiv/three-vrm":"../../vendor/three-vrm/three-vrm.module.min.js"}}</script>
 <link rel="modulepreload" href="vendor/three/build/three.module.min.js"><!-- 12-15 three を縮めた版に（中身は同じ r170・送る量 267→172 KB） -->
-<link rel="modulepreload" href="app.js?v=20261215a">
+<link rel="preload" href="data/poster_sp.webp" as="image" media="(max-width:700px), (pointer:coarse)" fetchpriority="high"><link rel="preload" href="data/poster_pc.webp" as="image" media="(min-width:701px) and (pointer:fine)" fetchpriority="high"><!-- 12-15 最初の画（3D の最初のこまと同じ画の写真）を先に出す -->
+<link rel="modulepreload" href="boot.js?v=20261215b">
+<link rel="modulepreload" href="app.js?v=20261215b">
 <link rel="modulepreload" href="kit/sho3d.js?v=20261107light">
 <link rel="modulepreload" href="room.js?v=20261105s">
 <link rel="modulepreload" href="live.js?v=20261023e">
@@ -39,6 +41,9 @@
 <script src="loader/loader.js" data-title="音の間" data-en="calligraphy, as a layer" data-icon="favicon/icon.svg" data-max="6000"></script>
 
 <canvas id="cv" aria-label="書の広間の 3D。床を押すとその向きへ歩き、書に触れるとその書が震えて音が鳴る。ドラッグで見回す"></canvas>
+<picture id="poster" aria-hidden="true"><source media="(max-width:700px), (pointer:coarse)" srcset="data/poster_sp.webp"><img src="data/poster_pc.webp" alt="" fetchpriority="high"></picture>
+<style>/* 12-15 起動を 1 秒以内に：three を待たずに、3D の最初のこまと同じ画を出して押せる物を先に働かせる（boot.js）。3D が描けたら消える。最初の画が出たら、読み込みの印は最短の表示時間を待たずに消す（画と押せる物が見えている） */#poster{position:fixed;inset:0;z-index:2;pointer-events:none;transition:opacity .35s ease}#poster img{display:block;width:100%;height:100%;object-fit:cover}#poster.off{opacity:0}</style>
+<script>(function(){var p=document.getElementById("poster"),i=p.querySelector("img");if(/[?&](shot|nopost)/.test(location.search)){p.remove();return}var d=function(){var L=window.MLLoader;if(!L)return;L.done();var e=L.el;if(e&&!e.classList.contains("out")){e.classList.add("out");document.body.removeAttribute("aria-busy");setTimeout(function(){e.remove()},500)}};if(i.complete&&i.naturalWidth)d();else{i.onload=function(){(i.decode?i.decode():Promise.resolve()).then(d,d)};i.onerror=function(){p.remove()}}})()</script>
 <div id="veil" aria-hidden="true"></div>
 <div id="rings" aria-hidden="true"></div>
 
@@ -57,14 +62,14 @@
 
 <footer class="bottom">
   <div class="cap" aria-live="polite">
-    <span class="no" id="capNo"></span>
-    <span class="ti" id="capTi"></span>
-    <span class="rd" id="capRd"></span>
+    <span class="no" id="capNo">上原光瑛の書と言葉 ── 音の間</span>
+    <span class="ti" id="capTi">書と音の広間</span>
+    <span class="rd" id="capRd">光の一つひとつが、音の言葉。音は、その言葉から組み立てた音（合成）。</span>
     <span class="hint" id="hint"></span>
   </div>
   <div class="nav">
     <button class="ml-btn arrow" id="prev" type="button" aria-label="前の書の前へ歩く">‹</button>
-    <button class="ml-btn count" id="allBtn" type="button" aria-label="目録をひらく"><span id="count"></span></button>
+    <button class="ml-btn count" id="allBtn" type="button" aria-label="目録をひらく" style="visibility:hidden"><span id="count" style="visibility:hidden"></span></button>
     <button class="ml-btn arrow" id="next" type="button" aria-label="次の書の前へ歩く">›</button>
   </div>
 </footer>
@@ -107,7 +112,8 @@
 </section>
 
 <noscript><p class="nojs">この作品は JavaScript と WebGL で動きます。</p></noscript>
-<script type="module" src="app.js?v=20261215a"></script>
+<script type="module" src="boot.js?v=20261215b"></script>
+<script type="module" src="app.js?v=20261215b"></script>
 <link rel="stylesheet" href="qgui.css?v=20261126a">
 <style id="qgui-buttons-20261126">/* 2026-11-26 本人「GUI を洗練・ボタンも調整」：どの道具でもボタンを同じ形に（細い線・透ける地・押した所だけ光る・44px）。置き場と働きはそのまま */
 html body button:not([class*="leaflet"]):not(.qyk button){border:1px solid var(--qg-line)!important;background-color:var(--qg-ground)!important;background-image:none!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--qg-ink)!important;min-height:44px;min-width:44px;font-family:var(--qg-font);box-shadow:none;transition:box-shadow 80ms,transform 80ms,border-color 80ms}

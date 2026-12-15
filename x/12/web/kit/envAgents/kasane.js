@@ -30,7 +30,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 // 体の色（案 10・2026-10-23 本人決定）と、夜の地の HUD の線と字の色
 export const KASANE_BODY = { sight: "#a59fc3", touch: "#d6c09b", sound: "#3a4360", nature: "#6c8d71", culture: "#864e4c" };
 export const KASANE_HUD = { sight: "#c9abe0", touch: "#f0d19d", sound: "#8fb6dc", nature: "#88b68f", culture: "#e79592" };
-export const KASANE_NAME = { sight: "Qualia/sight", touch: "Qualia/touch", sound: "Qualia/sound", nature: "Qualia/nature", culture: "Qualia/culture" };
+export const KASANE_NAME = { sight: "いきものメガネ", touch: "さわれるグローブ", sound: "ききみみヘッドホン", nature: "自然", culture: "文化" };
 export const KASANE_H = .22;   // 形の高さ（m）。見せる大きさは scale を掛ける
 export const KASANE_SIZE = .75;   // 2026-10-23 本人「サイズをもう少し小さく」＝前の 7〜8 割（碧の膝より下）
 const LAYERS5 = ["sight", "touch", "sound", "nature", "culture"];
