@@ -6,26 +6,26 @@
 <meta name="tdm-reservation" content="1">
 <meta name="robots" content="noai, noimageai">
 <title>音の間 ／ mitsulab</title>
-<meta name="description" content="上原光瑛の書「〇〇の音」の連作から十作が、古寺の板の間の広間に墨の立体として浮かび、吊られ、床にひらく。壁にはそれぞれの紙の原本が掛かる。歩いて近づき、触れるとその書が震えて音が鳴る。碧が書の脇で語る。">
+<meta name="description" content="夜の古寺の板の間に、墨の立体の書と、光になった「◯◯の音」の言葉。触れると音が鳴り、その音の形が目の前に立つ。二つを重ねたり、自分の「◯◯の音」を書いて鳴らしたりできる。">
 <meta property="og:title" content="音の間 ／ mitsulab">
-<meta property="og:description" content="墨の立体の書が浮かぶ広間を歩き、触れると、その書の音が鳴る。">
+<meta property="og:description" content="書と言葉に触れると、音が鳴り、その音の形が広間に立つ。">
 <meta name="theme-color" content="#03060f">
 <link rel="icon" href="favicon/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600&family=Inter:wght@400;500&family=JetBrains+Mono&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="preload" href="../_qgui/qgui-unify.js?v=20261127v7" as="script"><link rel="preload" href="../_qgui/qgui-unify.css?v=20261127v7" as="style"><!-- 12-15 操作の列の部品を先に読みはじめる（前は字の形の読み込みを待ってから読みはじめていた） -->
 <link rel="stylesheet" href="tokens.css">
-<link rel="stylesheet" href="style.css?v=20261109r2">
+<link rel="stylesheet" href="style.css?v=20261216b">
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"../../vendor/three/examples/jsm/","@pixiv/three-vrm":"../../vendor/three-vrm/three-vrm.module.min.js"}}</script>
 <link rel="modulepreload" href="vendor/three/build/three.module.min.js"><!-- 12-15 three を縮めた版に（中身は同じ r170・送る量 267→172 KB） -->
-<link rel="preload" href="data/poster_sp.webp" as="image" media="(max-width:700px), (pointer:coarse)" fetchpriority="high"><link rel="preload" href="data/poster_pc.webp" as="image" media="(min-width:701px) and (pointer:fine)" fetchpriority="high"><!-- 12-15 最初の画（3D の最初のこまと同じ画の写真）を先に出す -->
-<link rel="modulepreload" href="boot.js?v=20261215b">
-<link rel="modulepreload" href="app.js?v=20261215b">
-<link rel="modulepreload" href="kit/sho3d.js?v=20261107light">
-<link rel="modulepreload" href="room.js?v=20261105s">
+<link rel="preload" href="data/poster_sp.webp?v=o" as="image" media="(max-width:700px), (pointer:coarse)" fetchpriority="high"><link rel="preload" href="data/poster_pc.webp?v=o" as="image" media="(min-width:701px) and (pointer:fine)" fetchpriority="high"><!-- 12-15 最初の画（3D の最初のこまと同じ画の写真）を先に出す -->
+<link rel="modulepreload" href="boot.js?v=20261216b">
+<link rel="modulepreload" href="app.js?v=20261216b">
+<link rel="modulepreload" href="kit/sho3d.js?v=20261216b">
+<link rel="modulepreload" href="room.js?v=20261216b">
 <link rel="modulepreload" href="live.js?v=20261023e">
 <link rel="modulepreload" href="dof.js?v=20261215a">
-<link rel="preload" href="data/works.json" as="fetch" crossorigin><link rel="preload" href="data/layers.json" as="fetch" crossorigin><link rel="preload" href="data/007.png" as="image" crossorigin><!-- 12-15 020.png の先読みはやめた（最初のこまに要るのは入口にいちばん近い 007 だけ。020 は動き出してから読む。先読みが three と回線を取り合っていた） --><link rel="modulepreload" href="oto/words.js?v=11">
+<link rel="preload" href="data/works.json" as="fetch" crossorigin><link rel="preload" href="data/layers.json" as="fetch" crossorigin><link rel="preload" href="data/oto.png" as="image" crossorigin><!-- 12-15 020.png の先読みはやめた（最初のこまに要るのははじまりの「音」の一字だけ。020 は動き出してから読む。先読みが three と回線を取り合っていた） --><link rel="modulepreload" href="oto/words.js?v=20261216b">
 <!-- 2026-11-26 碧の道具（GLTFLoader・vrm・aoi_motion）の先読みもやめ、最初の画面のあとで読む -->
 <!-- 2026-11-10 第5周：碧の VRM（2MB）は最初の画面のあとで読む（先読みしない） -->
 
@@ -41,7 +41,7 @@
 <script src="loader/loader.js" data-title="音の間" data-en="calligraphy, as a layer" data-icon="favicon/icon.svg" data-max="6000"></script>
 
 <canvas id="cv" aria-label="書の広間の 3D。床を押すとその向きへ歩き、書に触れるとその書が震えて音が鳴る。ドラッグで見回す"></canvas>
-<picture id="poster" aria-hidden="true"><source media="(max-width:700px), (pointer:coarse)" srcset="data/poster_sp.webp"><img src="data/poster_pc.webp" alt="" fetchpriority="high"></picture>
+<picture id="poster" aria-hidden="true"><source media="(max-width:700px), (pointer:coarse)" srcset="data/poster_sp.webp?v=o"><img src="data/poster_pc.webp?v=o" alt="" fetchpriority="high"></picture>
 <style>/* 12-15 起動を 1 秒以内に：three を待たずに、3D の最初のこまと同じ画を出して押せる物を先に働かせる（boot.js）。3D が描けたら消える。最初の画が出たら、読み込みの印は最短の表示時間を待たずに消す（画と押せる物が見えている） */#poster{position:fixed;inset:0;z-index:2;pointer-events:none;transition:opacity .35s ease}#poster img{display:block;width:100%;height:100%;object-fit:cover}#poster.off{opacity:0}</style>
 <script>(function(){var p=document.getElementById("poster"),i=p.querySelector("img");if(/[?&](shot|nopost)/.test(location.search)){p.remove();return}var d=function(){var L=window.MLLoader;if(!L)return;L.done();var e=L.el;if(e&&!e.classList.contains("out")){e.classList.add("out");document.body.removeAttribute("aria-busy");setTimeout(function(){e.remove()},500)}};if(i.complete&&i.naturalWidth)d();else{i.onload=function(){(i.decode?i.decode():Promise.resolve()).then(d,d)};i.onerror=function(){p.remove()}}})()</script>
 <div id="veil" aria-hidden="true"></div>
@@ -62,10 +62,26 @@
 
 <footer class="bottom">
   <div class="cap" aria-live="polite">
-    <span class="no" id="capNo">上原光瑛の書と言葉 ── 音の間</span>
-    <span class="ti" id="capTi">書と音の広間</span>
-    <span class="rd" id="capRd">光の一つひとつが、音の言葉。音は、その言葉から組み立てた音（合成）。</span>
+    <span class="no" id="capNo">音の間 ── 書と「◯◯の音」</span>
+    <span class="ti" id="capTi"><span>光に触れると、</span><span>言葉が音になって立つ</span></span>
+    <span class="rd" id="capRd">光は、書きためた言葉。墨の書に触れても、鳴る。床を押すと歩く。</span>
     <span class="hint" id="hint"></span>
+  </div>
+  <div class="play" id="play">
+    <div class="knobs" id="knobs" hidden>
+      <label><span>高さ</span><input id="dPitch" type="range" min="-12" max="12" step="1" value="0"><output id="vPitch"></output></label>
+      <label><span>こだま</span><input id="dEcho" type="range" min="0" max="100" value="0"><output id="vEcho"></output></label>
+      <label><span>刻み</span><input id="dRhythm" type="range" min="0" max="4" step="1" value="0"><output id="vRhythm"></output></label>
+      <label><span>こもり</span><input id="dFilter" type="range" min="0" max="100" value="100"><output id="vFilter"></output></label>
+      <label><span>近い</span><input id="dDist" type="range" min="0" max="100" value="50" aria-label="近い・遠い"><output>遠い</output></label>
+      <label><span>柔らかい</span><input id="dHard" type="range" min="0" max="100" value="50" aria-label="柔らかい・硬い"><output>硬い</output></label>
+      <label><span>暗い</span><input id="dLight" type="range" min="0" max="100" value="50" aria-label="暗い・明るい"><output>明るい</output></label>
+      <div class="kb"><button class="ml-btn" id="bReset" type="button">もとに戻す</button><button class="ml-btn" id="bStop" type="button">音を止める</button></div>
+    </div>
+    <label class="mixrow" id="mixRow" hidden><span>はじめの音</span><input id="mixRatio" type="range" min="0" max="100" value="50" aria-label="二つの音の割合"><span>重ねた音</span></label><i id="mixRow2" hidden></i>
+    <form id="ask" hidden><input id="newSound" maxlength="40" placeholder="雨と星" aria-label="◯◯の音の、◯◯に入る言葉" autocomplete="off" enterkeyhint="go"><span>の音</span><button class="ml-btn" type="submit">鳴らす</button></form>
+    <div class="row views" id="views" role="group" aria-label="音の形の見え方"><button class="ml-btn" type="button" data-view="flow">粒の流れ</button><button class="ml-btn" type="button" data-view="wave">波のかたち</button><button class="ml-btn" type="button" data-view="sculpt">音の彫刻</button></div>
+    <div class="row acts"><button class="ml-btn" id="bWrite" type="button" aria-expanded="false" aria-controls="ask">音を書く</button><button class="ml-btn" id="bAny" type="button">偶然</button><button class="ml-btn on-word" id="bLayer" type="button" aria-pressed="false">重ねる</button><button class="ml-btn on-word" id="bTune" type="button" aria-pressed="false" aria-controls="knobs">動かす</button></div>
   </div>
   <div class="nav">
     <button class="ml-btn arrow" id="prev" type="button" aria-label="前の書の前へ歩く">‹</button>
@@ -74,10 +90,14 @@
   </div>
 </footer>
 
+<button id="away" type="button" hidden>画面を伏せて、十秒だけ耳を澄ます。<br>いちばん遠い音は、どこから。</button>
+
 <section class="sheet" id="list" hidden aria-label="目録">
   <div class="sheet-in">
     <div class="sheet-head"><span class="ml-kicker">目録</span><button class="ml-btn close" type="button" data-close aria-label="閉じる">×</button></div>
+    <div class="tabs"><button class="ml-btn" id="tabS" type="button" aria-pressed="true">墨の書</button><button class="ml-btn" id="tabK" type="button" aria-pressed="false">音の言葉</button></div>
     <ol class="works" id="works"></ol>
+    <div id="wpane" hidden><input type="search" id="wq" placeholder="さがす（水・光・朝）" aria-label="言葉をさがす" autocomplete="off"><p id="wcount"></p><ol class="words" id="wlist"></ol></div>
   </div>
 </section>
 
@@ -91,16 +111,21 @@
 <section class="sheet" id="info" hidden aria-label="この作品について">
   <div class="sheet-in">
     <div class="sheet-head"><span class="ml-kicker">解説</span><button class="ml-btn close" type="button" data-close aria-label="閉じる">×</button></div>
-    <h2>音の間 ── 書と音の広間</h2>
-    <p>書の広間と、音の言葉（「〇〇の音」の言葉から音を組み立てる）を一つにした。広間には、書になった十の言葉と、まだ書になっていない約三百の「〇〇の音」の言葉が、同じ場所にある。光の点に触れると、その言葉から音の言葉と同じ規則で音をその場で組み立てて鳴らす（録音ではない合成。入力も記録も保存・送信しない）。書に触れると、同じ字を含む言葉の点が灯り、細い線で書とつながる。書になった言葉の点は、その書のそばに温かい色で浮かぶ。</p>
-    <p>上原光瑛が墨で書いた「〇〇の音」の連作から十作が、古寺の板の間の広間に、墨の立体としてある。それぞれの立体の近くの壁には、同じ書の紙の原本を掛けた。西の壁の「蕾が春化粧をする音」は、立体にせず紙の原本だけを掛けている。</p>
-    <p>立体の形は、書ごとに変えた。墨の厚みの浮き彫りで浮かぶもの、筆の幅の平たい帯のもの、一画ずつが離れて宙に浮かび正面でひとつの書になるもの、紙ごと掛け軸の形で浮かぶもの、細い糸で天井から吊られたもの、床にひらいた墨だまり。</p>
-    <p>紙の上の筆の跡を骨格にして、墨の太さから見立てた厚みと、前後へのふくらみを与えた立体にした。原本の墨のかすれ・擦れも、そのまま肌に写している。色は墨だけ。題の違いは、墨の状態（濡れ・乾き・にじみ・滴り）で表した。どう読んだかは、書に触れると出る一行に書いた（見立てで、題の正しい意味として示すものではない）。</p>
-    <p>床を押すと、その向きへ数歩ずつ歩く（矢印キー・WASD でも）。ドラッグで見回す。書に触れると、その書の音が鳴って題が出て、字の形のまま書が細かく震え、空間もかすかに震える。押しているあいだは震え続ける。下の矢印と目録で、書の前へ歩いていける。書に近づくと、碧が書の脇へ来て、その書のことを短く話す（字幕）。</p>
-    <p>音は書ごとの型から、その場で合成している（録音は使っていない）。触れた所の筆の跡から、起筆・送筆・はらい・とめを見立てて鳴り方を変える（はらいは長く下へ抜け、とめは短く「コツッ」と締まる）。上を触れるほど音は高い。広間の音はひとつの五音の音階にそろえてあり、二つの書を続けて触れると和音のように重なる。書に近づくと、触れる前からかすかに鳴り始める。</p>
-    <p>振動のある端末では、触れたときに端末も同じ形で震える（とめは押して止まる一打、はらいは細かく減っていく）。振動のない端末では、触れた所に光の輪が出る。画面も同じ形でかすかに震える。</p>
+    <h2>音の間</h2>
+    <p>夜の古寺の板の間に、墨の書と、光になった言葉がある。書は、上原光瑛が墨で書いた「◯◯の音」の連作から十作を立体にしたもの。光は、書きためた「◯◯の音」の言葉で、まだ書になっていないものがおよそ二百六十ある。</p>
+    <p>光に触れると、その言葉から組み立てた音が鳴り、音の形が目の前に立つ。鳴り終わった形は広間に残り、触れるとまた鳴る。書に触れると、書が震えて鳴り、その音が書の後ろに光の輪になって広がる。同じ字を持つ言葉の光へは、細い線がのびる。</p>
+    <h3>音の形</h3>
+    <p>形は三つとも、鳴っている音を読みとって描いている。<b>粒の流れ</b>は、輪をまわる向きが音の高さ（40 Hz〜16 kHz）、外ほど前に鳴った音。<b>波のかたち</b>は、一すじがその瞬間の音の波（およそ 21 ミリ秒）で、手前が鳴りはじめ、奥が終わり。<b>音の彫刻</b>は、低い・中ほど・高い音の強さが流れになって枝が伸び、音が変わると枝分かれする。色は、低い音ほど琥珀に、高い音ほど青白い。</p>
+    <h3>自分の音</h3>
+    <p>「音を書く」で、自分の「◯◯の音」を書いて鳴らせる。「重ねる」で二つの言葉の音を一つに混ぜ、「動かす」で高さ・こだま・刻み・こもり・遠さ・硬さ・明るさを変える。書いた言葉は、どこにも保存・送信しない。</p>
+    <h3>音のつくり</h3>
+    <p>音はすべて、その場での合成。言葉を九つの群れに分け、群れごとに音の高さの決まり・時間の流れ方・響きを変えて、一行を音の譜にしている。群れ分けと譜の決まりは LLM とともに設計した。どの言葉も 55 Hz の低い音とその倍音の上に立つので、重ねても同じ広間で響き合う。書の音は、触れた所の筆の跡から起筆・送筆・はらい・とめを見立てて変わる。上を触れるほど高く、二つの書を続けて触れると和音になる。</p>
+    <h3>書の立体</h3>
+    <p>紙の原本の字形をそのまま輪郭にし、墨の太さから見立てた厚みを与えた。濃い墨は濡れて障子の明かりを映し、かすれは乾いて映さない。浮くもの、一画ずつ離れて正面で一つの書になるもの、掛け軸、糸で吊られたもの、床にひらいたもの。近くの壁には、同じ書の紙の原本を掛けている。「蕾が春化粧をする音」は紙の原本だけ。</p>
+    <p>床を押すと歩き、ドラッグで見回す（矢印キー・WASD でも）。書に近づくと、碧が脇へ来て、その書のことを字幕で話す。振動のある端末では、触れた所の筆の形で端末も震える。</p>
+    <p>聴いたあとは画面を閉じて、いまいる場所の音を一つ、言葉にしてみてください。</p>
     <dl class="credit">
-      <dt>書</dt><dd>上原光瑛（墨・紙）</dd>
+      <dt>書・言葉</dt><dd>上原光瑛</dd>
       <dt>3D・音・プログラム</dt><dd>mitsulab</dd>
       <dt>碧</dt><dd>3D の姿 © mitsulab（この作品の中で表示するためだけに置いています）。動きの一部は人の動きの記録から（The data used in this project was obtained from <a href="http://mocap.cs.cmu.edu/" target="_blank" rel="noopener">mocap.cs.cmu.edu</a>. The database was created with funding from NSF EIA-0196217.）</dd>
       <dt>使った部品</dt><dd>three.js・three-vrm（MIT License）</dd>
@@ -112,8 +137,8 @@
 </section>
 
 <noscript><p class="nojs">この作品は JavaScript と WebGL で動きます。</p></noscript>
-<script type="module" src="boot.js?v=20261215b"></script>
-<script type="module" src="app.js?v=20261215b"></script>
+<script type="module" src="boot.js?v=20261216b"></script>
+<script type="module" src="app.js?v=20261216b"></script>
 <link rel="stylesheet" href="qgui.css?v=20261126a">
 <style id="qgui-buttons-20261126">/* 2026-11-26 本人「GUI を洗練・ボタンも調整」：どの道具でもボタンを同じ形に（細い線・透ける地・押した所だけ光る・44px）。置き場と働きはそのまま */
 html body button:not([class*="leaflet"]):not(.qyk button){border:1px solid var(--qg-line)!important;background-color:var(--qg-ground)!important;background-image:none!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--qg-ink)!important;min-height:44px;min-width:44px;font-family:var(--qg-font);box-shadow:none;transition:box-shadow 80ms,transform 80ms,border-color 80ms}
@@ -136,6 +161,5 @@ h.onclick=function(){on=!on;document.body.classList.toggle("qg-help",on);h.setAt
 n.appendChild(h);var m=document.createElement("button");m.type="button";m.className="ml-btn ml-btn--quiet qg-menu";m.setAttribute("aria-label","メニュー");m.setAttribute("aria-expanded","false");m.textContent="≡";
 m.onclick=function(){var o=document.body.classList.toggle("qg-open");m.setAttribute("aria-expanded",o);m.textContent=o?"×":"≡"};n.appendChild(m);
 n.addEventListener("click",function(e){if(e.target!==m&&e.target!==h&&e.target.closest("button,a")){document.body.classList.remove("qg-open");m.textContent="≡";m.setAttribute("aria-expanded","false")}});})();</script>
-<a id="otoSwap" href="../07/" style='position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);right:14px;z-index:60;min-height:44px;line-height:44px;padding:0 6px;color:#f2efe6;font:600 14px "Shippori Mincho",serif;letter-spacing:.12em;text-decoration:none;text-shadow:0 0 3px #000,0 1px 8px rgba(0,0,0,.9);touch-action:manipulation' aria-label="音の言葉へ（ことばと音）">音の言葉 →</a><!-- 12-14 夜：音の言葉と音の間を一手で行き来 -->
 </body>
 </html>

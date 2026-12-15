@@ -45,6 +45,8 @@ export const listP = metaP.then(meta => {
 }).catch(() => { });
 
 // 目録・解説はその場でひらく。元の書は、どの書の前にいるかが要るので 3D が来てからひらく
+// 目録の二つの見出し（書・言葉）
+const tabs = { tabS: ['works'], tabK: ['wpane'] }; Object.keys(tabs).forEach(t => $(t).addEventListener('click', () => { for (const k in tabs) { $(k).setAttribute('aria-pressed', k === t); tabs[k].forEach(i => { $(i).hidden = k !== t; }); } }));
 const sheets = { listBtn: $('list'), infoBtn: $('info'), origBtn: $('orig') };
 let opener = null;
 function closeSheets() { Object.entries(sheets).forEach(([b, s]) => { s.hidden = true; $(b).setAttribute('aria-expanded', 'false'); }); if (opener) { opener.focus(); opener = null; } }

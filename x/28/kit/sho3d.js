@@ -42,6 +42,7 @@ export async function loadShoMap(url, { tries = 3, budget = 6 } = {}) {
   const now = () => performance.now(), idle = () => new Promise(r => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(() => setTimeout(r, 0)) : setTimeout(r, 0)));
   // 下から上へ並べかえ（three の uv は左下が原点）。A に「ほどける順」を入れる。帯ごとに読んで、こまを譲る
   const data = new Uint8Array(w * h * 4), band = Math.max(1, Math.floor(262144 / w));
+  const bw = (w >> 3) + 1, blk = new Uint8Array(bw * ((h >> 3) + 1));   // 8 画素ごとの墨の濃さの最大（墨のないます目を描かないため）
   let t0 = now();
   for (let y0 = 0; y0 < h; y0 += band) {
     const y1 = Math.min(h, y0 + band), src = cx.getImageData(0, h - y1, w, y1 - y0).data;   // 画の上から (h - y1) 行め＝並べかえ後の y1-1 行め
@@ -49,13 +50,13 @@ export async function loadShoMap(url, { tries = 3, budget = 6 } = {}) {
       const sy = (y1 - 1) - y;   // 帯の中の行
       for (let x = 0; x < w; x++) {
         const i = (y * w + x) * 4, j = (sy * w + x) * 4;
-        data[i] = src[j]; data[i + 1] = src[j + 1]; data[i + 2] = src[j + 2];
+        const r = data[i] = src[j]; if (r > 8) { const b = (y >> 3) * bw + (x >> 3); if (r > blk[b]) blk[b] = r; } data[i + 1] = src[j + 1]; data[i + 2] = src[j + 2];
         data[i + 3] = Math.round(255 * orderAt(x / w, y / h));
       }
       if (now() - t0 > budget) { await idle(); t0 = now(); }
     }
   }
-  return { w, h, data, url };
+  return { w, h, data, url, blk, bw };
 }
 
 // ほどける順（0＝最初にほどける）。筆が入った左上から、払いの右下へ。ゆるい揺らぎを足す
@@ -113,6 +114,7 @@ export function createSho(THREE, map, opts = {}) {
     uSize: { value: (opts.particleSize ?? 0.009) * (MK.psize ?? 1) * width / 2.4 }, uScale: { value: 600 },
     uDeep: { value: opts.deep ?? 1 },
     uPanelLight: { value: opts.panelLight ?? 0 }, // 書の広間だけ: 障子の広い反射。基色は変えない
+    uLux: { value: opts.lux ?? 0 }, uBack: { value: new THREE.Vector3() },   /* 2026-12-15 暗い広間：濡れた墨が障子の明かりを映す強さ・書の後ろの音の光（色×強さ） */
     uRim: { value: opts.rim ?? 0 },   /* v3.2（10-23）濡れた墨の縁の湿った光沢（斜めほど障子を映す・照りの点は出さない）。0＝なし */   /* v3.1（10-23）墨の深さ：面の明るさをまとめて沈める（灰色のゴムに見えない・1＝そのまま） */
     uEdge: { value: opts.edgeGlow ?? 0.85 },   // ほどける縁の光（明るい場では弱く）
     uEnv: { value: opts.env ?? null }, uHasEnv: { value: opts.env ? 1 : 0 }, uEnvGain: { value: opts.envGain ?? 1 },
@@ -126,6 +128,25 @@ export function createSho(THREE, map, opts = {}) {
 
   // 起伏（表＝side +1、裏＝side −1）
   const relGeo = new THREE.PlaneGeometry(width, height, seg, Math.max(8, Math.round(seg * height / width)));
+  /* 2026-12-16 墨のないます目（まわり 1 区画ぶんの余白つき）は描かない。断片の側でも必ず捨てている所なので、見え方は同じで、頂点の仕事が減る */
+  let farGeo = null;
+  if (map.blk) {
+    const nx = relGeo.parameters.widthSegments, ny = relGeo.parameters.heightSegments, G1 = nx + 1, T = relGeo.index.array.constructor;
+    const cells = s => {   // s＝何ます分を一つの面にするか
+      const out = new T(Math.ceil(nx / s) * Math.ceil(ny / s) * 6); let n = 0;
+      for (let j = 0; j < ny; j += s) {
+        const j2 = Math.min(ny, j + s), y0 = Math.max(0, (((1 - j2 / ny) * map.h) >> 3) - 1), y1 = Math.min((map.h - 1) >> 3, (((1 - j / ny) * map.h) >> 3) + 1);
+        for (let i = 0; i < nx; i += s) {
+          const i2 = Math.min(nx, i + s), x0 = Math.max(0, ((i / nx * map.w) >> 3) - 1), x1 = Math.min((map.w - 1) >> 3, ((i2 / nx * map.w) >> 3) + 1); let hit = 0;
+          for (let y = y0; y <= y1 && !hit; y++) for (let x = x0; x <= x1; x++) if (map.blk[y * map.bw + x]) { hit = 1; break; }
+          if (hit) { const a = i + G1 * j, b = i + G1 * j2, c = i2 + G1 * j2, d = i2 + G1 * j; out[n++] = a; out[n++] = b; out[n++] = d; out[n++] = b; out[n++] = c; out[n++] = d; }
+        }
+      }
+      return new THREE.BufferAttribute(out.slice(0, n), 1);
+    };
+    relGeo.setIndex(cells(1));
+    if (!mobile && seg > 120) { farGeo = new THREE.BufferGeometry(); for (const k in relGeo.attributes) farGeo.setAttribute(k, relGeo.attributes[k]); farGeo.setIndex(cells(2)); relGeo.computeBoundingSphere(); farGeo.boundingSphere = relGeo.boundingSphere; }   // 遠い書は網の目を半分に（画面では 2〜3 画素に一ます）
+  }
   const relief = side => new THREE.ShaderMaterial({
     uniforms: { ...U, uSide: { value: side } },
     side: THREE.DoubleSide,   // ふちで面が向こうへ回りこむ所も描く（裂け目を作らない）
@@ -203,7 +224,10 @@ export function createSho(THREE, map, opts = {}) {
     fragmentShader: /* glsl */`
       uniform sampler2D uMap, uEnv; uniform vec2 uTexel; uniform float uThick, uSide, uU, uHasEnv, uEnvGain, uFiber, uMat, uTime, uSeed, uHasDet; uniform sampler2D uDet; uniform vec2 uDetTexel;
       #define uSeed2 uSeed
-      uniform vec3 uInk, uGlow, uTint, uLight; uniform float uEdge, uDeep, uRim, uInkCap, uPanelLight;
+      uniform vec3 uInk, uGlow, uTint, uLight; uniform float uEdge, uDeep, uRim, uInkCap, uPanelLight, uLux; uniform vec3 uBack;
+      // 広間の障子の明かり（北・東・南の面。桟の影が細く入る）：濡れた墨だけが映す
+      float shojiEnv(vec3 r){ float az = atan(r.x, -r.z); float side = .62 * exp(-az * az * 1.5) + 1.0 * exp(-pow(abs(az) - 1.5708, 2.0) * 1.7) * step(0.0, az) + .5 * exp(-pow(abs(az) - 3.1416, 2.0) * 1.5);
+        float v = smoothstep(-.42, -.06, r.y) * (1.0 - smoothstep(.12, .78, r.y)); float g = abs(fract(az * 5.4) - .5) * 2.0; return side * v * mix(.5, 1.0, smoothstep(.04, .34, g)); }
       varying vec2 vUv; varying vec3 vView; varying float vG, vGg; varying vec3 vNX, vNY, vNZ, vNg; varying vec2 vDs; varying vec3 vPm; varying float vPl; varying float vBk; varying vec2 vCr; uniform float uBurstA;
       uniform float uKeep, uDepth; uniform vec2 uWH;
       // 面の向きは画素ごとに求める（頂点の網の段が、ふちで縞にならないように）
@@ -436,6 +460,19 @@ export function createSho(THREE, map, opts = {}) {
         if (uInkCap > 0.0) { float gz = smoothstep(0.25, 0.85, 1.0 - nv), Lc = dot(c, vec3(0.3333)), cap = mix(0.16, uInkCap, gz); c *= min(1.0, cap / max(Lc, 1e-4)); }   /* v3.3 濡れた暗い墨：斜めの縁ほど明るさを低く抑える（なめらかな映りこみの帯＝金属の管にしない） */
         c *= uDeep * (0.75 + 0.25 * smoothstep(0.0, 0.06, dot(c, vec3(0.3333))));   /* v3.1 */
         if (uHasEnv > 0.5 && uRim > 0.0) { float fr = pow(1.0 - nv, 3.0) * (1.0 - 0.7 * smoothstep(0.55, 0.95, dd)); c += vec3(dot(env, vec3(0.3333))) * fr * uRim * 0.5; }   /* v3.2 縁の湿った光沢：かすれ（乾き）には出さない */   /* v3.1 濃い所ほど深く沈める（淡墨との差は残す） */
+        if (uLux > 0.0) {   /* 2026-12-15 本人「3D の書をもっとブラッシュアップ」：濡れた墨は障子の明かりを細く映し、かすれは乾いて映さない。縁は薄くにじみ、後ろの音の光が回りこむ。字の形は変えない */
+          c *= .36 + .34 * smoothstep(.25, .8, dd);   /* 墨の芯は黒く沈める。明るさは映りこみと縁だけが持つ */
+          float wetQ = clamp(wet * 1.15 + .12, 0.0, 1.0) * (1.0 - smoothstep(.06, .42, dd));
+          float F5 = pow(1.0 - nv, 5.0), Fw = .05 + .95 * F5;
+          vec3 nb = normalize(n + (viewMatrix * vec4(vn(px * .05) - .5, vn(px * .05 + 9.0) - .5, 0.0, 0.0)).xyz * .22); vec3 rl = reflect(-v, nb); rl = normalize((vec4(rl, 0.0) * viewMatrix).xyz);
+          float pn = shojiEnv(rl) * .55 + shojiEnv(rw) * .45;
+          float dryM = (M > 1.5 && M < 2.5) ? .45 : 1.0;
+          c += vec3(.86, .93, 1.0) * pn * Fw * uLux * dryM * (wetQ * 1.0 + .05) * (1.0 - .7 * wallC);
+          float ed = pow(1.0 - nv, 2.2);
+          c += vec3(.72, .84, .95) * ed * .018 * uLux * (.35 + .65 * wetQ);
+          float bleed = 1.0 - smoothstep(.5, .86, m.r); c += vec3(.05, .052, .055) * bleed * (.5 + .7 * f0);   /* 縁のにじみ（淡墨） */
+          c += uBack * (pow(1.0 - nv, 3.0) * .5 + bleed * .12 + .002) * (1.0 - .4 * dd);
+        }
         al *= cov;   /* ふちは原本の形の 1 画素ぶんだけ柔らかく（MSAA の alphaToCoverage で段を消す） */
         gl_FragColor = vec4(c, al);
         #include <colorspace_fragment>
@@ -576,6 +613,9 @@ export function createSho(THREE, map, opts = {}) {
     // 部屋に入ったとき：原本から作った高い解像度の地図と墨の濃さを差しこむ（形と網はそのまま）
     setIslands(t) { U.uIsl.value = t; U.uHasIsl.value = t ? 1 : 0; },   // ちぎれた墨の地図（{id}_f512.png。最近傍で読む）
     setFloat(v) { U.uFloat.value = v; },
+    setBack(r, g, b) { U.uBack.value.set(r, g, b); },
+    far(d) { if (!farGeo) return; const g = d > (front.geometry === farGeo ? 6.6 : 7.2) ? farGeo : relGeo; if (front.geometry !== g) front.geometry = back.geometry = g; },
+    get map2() { return U.uMap.value; },
     setHiRes(hiMap, detTex, renderer) {
       // v3.5：renderer を渡すと、差しかえる前に GPU へ 1 こまに 1 枚ずつ送る（差しかえた一こまで止まらない）。戻り値は Promise
       if (renderer) { const fr = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
@@ -608,7 +648,7 @@ export function createSho(THREE, map, opts = {}) {
       if (api.burstA < 4) api.burstA += dt; U.uBurstA.value = api.burstA < 4 ? api.burstA : 99;
       if (shadow) shadow.visible = group.visible;
     },
-    dispose() { relGeo.dispose(); pGeo.dispose(); front.material.dispose(); back.material.dispose(); pMat.dispose(); lightPts?.material.dispose(); shadow?.geometry.dispose(); shadow?.material.dispose(); tex.dispose(); },
+    dispose() { relGeo.dispose(); farGeo?.dispose(); pGeo.dispose(); front.material.dispose(); back.material.dispose(); pMat.dispose(); lightPts?.material.dispose(); shadow?.geometry.dispose(); shadow?.material.dispose(); tex.dispose(); },
   };
   return api;
 }
@@ -647,7 +687,7 @@ function hall(ctx, dest) {
   return (HALL = { ctx, conv, master });
 }
 export function createShoSound(preset = 'oto', opts = {}) {
-  let ctx = null, out = null, pn = null, send = null, nAcc = 0, an = null, bedG = null, buf = null, on = false, acc = 0, wasOpen = false, swG = null, swF = null, WB = null, holdG = null, holdO = null, held = false, relAt = 0, atkEnd = 0, holdSeen = 0;
+  let tapN = null; let ctx = null, out = null, pn = null, send = null, nAcc = 0, an = null, bedG = null, buf = null, on = false, acc = 0, wasOpen = false, swG = null, swF = null, WB = null, holdG = null, holdO = null, held = false, relAt = 0, atkEnd = 0, holdSeen = 0;
   const hits = [];   // v10 続けて触れた回数（重ねるほど一打を小さく）
   const vol = opts.volume ?? 0.5;
   const P = opts.pitch ?? 1;   // 音の高さ（同じ型の書を聞き分けるため。1＝そのまま）
@@ -655,7 +695,10 @@ export function createShoSound(preset = 'oto', opts = {}) {
   const api = {
     preset, level: 0,
     get running() { return on; },
+    /* 2026-12-15 この書の音だけを読む解析器（書の後ろに音の形を立てるため。鳴らす道すじは変えない） */
+    tap() { if (!an) return null; if (!tapN) { tapN = ctx.createAnalyser(); tapN.fftSize = 2048; tapN.smoothingTimeConstant = .6; const tg = ctx.createGain(); tg.gain.value = 4; an.connect(tg); tg.connect(tapN); } return { an: tapN, sr: ctx.sampleRate }; },
     wave() { if (!an) return null; an.getFloatTimeDomainData(buf); return buf; },   // 波形（画面の層に描く）
+    get made() { return !!ctx; },
     async start() {
       if (!ctx) {
         const AC = window.AudioContext || window.webkitAudioContext; ctx = opts.context || (SHARED ||= new AC());   // 書が幾つあっても一つの AudioContext

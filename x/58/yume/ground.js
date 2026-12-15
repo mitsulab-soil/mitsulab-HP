@@ -70,10 +70,10 @@ export async function makeMask(Q, trees, lots) {
 
 /* ---- 配列のテクスチャ（帯の写真を層に分ける） */
 async function arrayTex(url, layers, srgb, fast) {
-  const img = new Image(); img.src = url; await img.decode();
+  const img = await createImageBitmap(await (await fetch(url)).blob());   /* 12-16 画をほどくのは裏で（前は最初の一枚を描く時に 0.1 秒ほど画面が止まった） */
   const W = img.width, H = img.height / layers, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d", { willReadFrequently: true });
   /* 一度に読むと長く止まるので、層ごとに分けて読む */
-  const data = new Uint8Array(W * img.height * 4); for (let l = 0; l < layers; l++) { g.clearRect(0, 0, W, H); g.drawImage(img, 0, l * H, W, H, 0, 0, W, H); data.set(g.getImageData(0, 0, W, H).data, l * W * H * 4); if (!fast) await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); }
+  const N4 = W * img.height * 4, data = new Uint8Array(N4); for (let l = 0; l < layers; l++) { g.clearRect(0, 0, W, H); g.drawImage(img, 0, l * H, W, H, 0, 0, W, H); data.set(g.getImageData(0, 0, W, H).data, l * W * H * 4); if (!fast) await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); } img.close();
   const t = new THREE.DataArrayTexture(data, W, H, layers); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4;
   if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t;
 }
@@ -269,6 +269,7 @@ const SPH = [[.12, .22], [.06, .12], [.1, .2], [.5, .9], [.9, 1.4], [.2, .35], [
 /* ---- 草・野草・小石・落ち葉を、まばらに群れで置く */
 export async function scatter(Q, M, C) {
   const { HN, SEA, MOB, cam } = Q, { group, slice, okL, okR, T02 } = C, okT = C.okT || okR;
+  let tq = performance.now(); const tick = async () => { if (performance.now() - tq > 24) { await new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); }); tq = performance.now(); } };   /* 12-16 回数でなく時間で区切る（一度に 0.1 秒ほど止まっていた） */
   const K = MOB ? .45 : 1, CELL = 24, chunks = new Map(), m4 = new THREE.Matrix4(), quat = new THREE.Quaternion(), eul = new THREE.Euler(), col = new THREE.Color();
   const bucket = (kind, x, z) => { const k = kind + ":" + Math.floor(x / CELL) + "," + Math.floor(z / CELL); let b = chunks.get(k); if (!b) chunks.set(k, b = { kind, cx: (Math.floor(x / CELL) + .5) * CELL, cz: (Math.floor(z / CELL) + .5) * CELL, list: [] }); return b.list; };
   const pave = (x, z) => x < Q.sepX(z) && Math.hypot(x + 6, z - 6) < 16 && Math.min(Math.abs(z - 6), Math.abs(x + 5)) < 3.35; /* 舗装の通り（石も草も置かない） */
@@ -284,44 +285,42 @@ export async function scatter(Q, M, C) {
     let s = 0; for (const v of W) s += v; if (s < .05) return -1; let r = R() * s; for (let i = 0; i < 8; i++) { r -= W[i]; if (r <= 0) return i; } return 7; };
   /* 群れ：場所を選び、同じ種を数株〜十数株かためる。ゆらぎの低い所には置かない（まばらに） */
   const nPatch = Math.round(1500 * K);   /* 2026-11-30 群れを減らし、地の草（下の一枚ずつの葉）を主に */
-  for (let t = 0, made = 0; t < nPatch * 4 && made < nPatch; t++) {
+  for (let t = 0, made = 0; t < nPatch * 4 && made < nPatch; t++) { if (t % 16 === 0) await tick();
     const x = rr(-62, 92), z = rr(-46, 46); if (!ok(x, z, .4) || HN(x, z) < SEA + 1.1) continue; if (fb(x * .11, z * .11) < .42 && M.path(x, z) < .1 && M.urb(x, z) < .1) continue;
     const sp = pick(x, z); if (sp < 0) continue; made++;
     const nn = sp === 4 ? 1 : sp === 3 ? Math.floor(rr(1, 4)) : Math.floor(rr(3, sp === 2 || sp === 1 ? 12 : 7)), rad = sp === 2 ? 1.1 : sp === 4 ? 0 : .6, L = bucket("w", x, z);
     for (let j = 0; j < nn; j++) { const a = R() * TAU, d = Math.sqrt(R()) * rad, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d; if (!ok(px, pz, .3) || M.path(px, pz) > .8) continue;
       L.push([px, HN(px, pz) - .02, pz, sp, rr(...SPH[sp]) * (M.path(px, pz) > .3 ? .7 : 1)]); }
-    if (t % 500 === 0) await slice();
   }
   /* 路地・参道・小道の縁の雑草（7 月は縁にびっしり出る：オオバコ・カタバミ・エノコログサ・シロツメクサ）（2026-11-30 r13） */
-  for (let t = 0, made = 0, NE = Math.round(1800 * K); t < NE * 8 && made < NE; t++) {
+  for (let t = 0, made = 0, NE = Math.round(1800 * K); t < NE * 8 && made < NE; t++) { if (t % 16 === 0) await tick();
     const x = rr(-62, 92), z = rr(-46, 46); if (!ok(x, z, .3) || HN(x, z) < SEA + 1.1) continue;
     const p = M.path(x, z), u = M.urb(x, z), e = Math.max(sst(.08, .35, p) * (1 - sst(.55, .75, p)), sst(.1, .35, u) * (1 - sst(.55, .75, u)));
     if (R() > e) continue; made++; const sp = [0, 0, 1, 7, 2, 1][Math.floor(R() * 6)], L = bucket("w", x, z), nn = Math.floor(rr(2, 6));
     for (let j = 0; j < nn; j++) { const px = x + rr(-.35, .35), pz = z + rr(-.35, .35); if (!ok(px, pz, .2)) continue; L.push([px, HN(px, pz) - .02, pz, sp, rr(...SPH[sp]) * .85]); }
-    if (t % 800 === 0) await slice();
   }
   /* 現の島（町）：塀ぎわ・家の裏・空き地に雑草の群れを足す（r14：町の地面が平たく、植物が少ない） */
-  for (let t = 0, made = 0, NT = Math.round(1500 * K); t < NT * 6 && made < NT; t++) {
+  for (let t = 0, made = 0, NT = Math.round(1500 * K); t < NT * 6 && made < NT; t++) { if (t % 16 === 0) await tick();
     const x = rr(38, 92), z = rr(-40, 40); if (!okT(x, z, .3) || HN(x, z) < SEA + 1.1) continue;
     const u = M.urb(x, z), p = M.path(x, z); if (p > .75 || u > .8) continue; if (fb(x * .2 + 9, z * .2) < .35) continue; made++;
     const sp = [0, 0, 1, 1, 2, 2, 7, 7, 3, 5, 6][Math.floor(R() * 11)], L = bucket("w", x, z), nn = Math.floor(rr(3, 9)), rad = sp === 2 ? .9 : .5;
     for (let j = 0; j < nn; j++) { const a = R() * TAU, d = Math.sqrt(R()) * rad, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d; if (!okT(px, pz, .2)) continue; L.push([px, HN(px, pz) - .02, pz, sp, rr(...SPH[sp]) * (u > .3 ? .8 : 1)]); }
-    if (t % 600 === 0) await slice();
   }
   /* 地の草（2026-11-30 本人「sight の草と同じ雰囲気に」）：x/02 makeGrass と同じ作り＝一枚ずつ曲がる細い葉・根もとが濃い・色のむら・風。
      群れでなく、なだらかな濃淡（ノイズ）で密な所と疎な所を作り、道・林の奥・路地へ向かって薄れて地面になじむ */
-  for (let t = 0, n = 0, N = MOB ? 30000 : 44000; t < N * 10 && n < N; t++) {
+  for (let t = 0, n = 0, N = MOB ? 30000 : 44000; t < N * 10 && n < N; t++) { if (t % 16 === 0) await tick();
     const x = rr(-62, 92), z = rr(-46, 46); if (!(ok(x, z, .2) || okT(x, z, .2)) || HN(x, z) < SEA + 1.0) continue;
     const d = (.25 + .75 * sst(.3, .7, fb(x * .09 + 21, z * .09 - 7))) * (1 - sst(.2, .7, M.path(x, z))) * (1 - sst(.15, .7, M.urb(x, z))) * (1 - .75 * sst(.4, .9, M.can(x, z)));
+    const r0 = R(); if (r0 > d) continue;   /* 12-16 先に外れを落とす（答えは同じ・まわり 6 か所の調べを省く） */
     let ed = 0; for (const [ox, oz] of [[1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2], [.85, .85], [-.85, -.85]]) ed += (ok(x + ox, z + oz, .2) || okT(x + ox, z + oz, .2)) ? 1 : 0;   /* 縁へ向かって薄れる（帯の縁をぼかす） */
-    if (R() > d * (.15 + .85 * ed / 6)) continue; n++; bucket("g", x, z).push([x, HN(x, z) - .03, z, d]);
-    if (t % 4000 === 0) await slice(); }
+    if (r0 > d * (.15 + .85 * ed / 6)) continue; n++; bucket("g", x, z).push([x, HN(x, z) - .03, z, d]);
+ }
   /* 小石：道・路地・川辺・斜面の下に */
-  for (let t = 0, n = 0, N = Math.round(5200 * K); t < N * 5 && n < N; t++) { const x = rr(-62, 92), z = rr(-46, 46); if (!ok(x, z, .2)) continue;
+  for (let t = 0, n = 0, N = Math.round(5200 * K); t < N * 5 && n < N; t++) { if (t % 16 === 0) await tick(); const x = rr(-62, 92), z = rr(-46, 46); if (!ok(x, z, .2)) continue;
     const w = M.path(x, z) * .9 + M.urb(x, z) * .7 + M.wet(x, z) * .8 + .04; if (R() > w) continue; n++; bucket("p", x, z).push([x, HN(x, z), z, rr(.025, .09) * (R() < .1 ? 2 : 1)]); }
   await slice();
   /* 落ち葉：木の下ほど多く（前の秋の茶色い葉＋少し青い葉）。道の真ん中はまばら */
-  for (let t = 0, n = 0, N = Math.round(15000 * K); t < N * 4 && n < N; t++) { const x = rr(-62, 92), z = rr(-46, 46); const c = M.can(x, z); if (R() > c * (1 - M.path(x, z) * .7) + .01 || !ok(x, z, .2)) continue; n++; bucket("l", x, z).push([x, HN(x, z) + .012, z]); }
+  for (let t = 0, n = 0, N = Math.round(15000 * K); t < N * 4 && n < N; t++) { if (t % 16 === 0) await tick(); const x = rr(-62, 92), z = rr(-46, 46); const c = M.can(x, z); if (R() > c * (1 - M.path(x, z) * .7) + .01 || !ok(x, z, .2)) continue; n++; bucket("l", x, z).push([x, HN(x, z) + .012, z]); }
   await slice();
 
   /* 材と形 */

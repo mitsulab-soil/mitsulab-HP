@@ -2,7 +2,7 @@
    道具は 6 つ（似たものを一つにまとめ、中で切りかえる）。画面の文字と印は細い線の HUD（淡い青緑）。見え方の変化は確かめた事実にもとづく模式（誇張しない）。
    画面に入る手前で読みはじめ、画面の外では描かない。背景は透過（氷川の 3D の上）。 */
 import * as THREE from 'three';
-import { makeTool, toolEnv, breathe } from './tool-shapes.js?v=1215b';
+import { makeTool, toolEnv, breathe } from './tool-shapes.js?v=1216a';
 import { makeLight } from './tool-light.js?v=1213a';
 import { AoiReact } from './aoi-react.js?v=1211m';
 const box = document.getElementById('s8Stage');
@@ -338,7 +338,7 @@ if (box) {
   function slot(i, v = new THREE.Vector3()) { const p = (NAR() ? SLOT_SP : SLOT_PC)[i]; return v.set(AX + p[0], p[1], p[2]); }
   /* 12-10 本人「道具をもっといい感じに」：輪郭にだけ水色の縁光（面はベタに塗らない）。光の量は角度で決まる＝縁ほど強い */
   const RIM = (() => { const q = new URLSearchParams(location.search).get('tr'); return q === 'a' ? [.36, .85] : [.62, 1.0]; })();
-  function rim(m) { if (m.userData.rim) return; m.userData.rim = 1; const prev = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { prev && prev.call(m, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', '{ float fr = pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 3.0); gl_FragColor.rgb += vec3(.56, .89, .92) * fr * ' + RIM[0].toFixed(2) + '; }\n#include <dithering_fragment>'); }; m.customProgramCacheKey = () => 'rim' + RIM[0]; m.needsUpdate = true; }
+  function rim(m) { if (m.userData.rim || !m.isMeshStandardMaterial) return; /* 光を受けない材質には向きの値がなく、影絵が壊れて描かれない（2026-12-16） */ m.userData.rim = 1; const prev = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { prev && prev.call(m, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', '{ float fr = pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 3.0); gl_FragColor.rgb += vec3(.56, .89, .92) * fr * ' + RIM[0].toFixed(2) + '; }\n#include <dithering_fragment>'); }; m.customProgramCacheKey = () => 'rim' + RIM[0]; m.needsUpdate = true; }
   async function load() {
     const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/libs/meshopt_decoder.module.js')]);
     const L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -346,6 +346,8 @@ if (box) {
       const grp = new THREE.Group(); grp.add(m);
       const home = slot(i); grp.position.copy(home); S.add(grp); tools[t.id] = { g: grp, home, ph: i * 1.3, k: 0, wp: new THREE.Vector3(), wq: new THREE.Quaternion(), ws: 1, hv: 0, sh: toolShadow() }; } });
     TL0 = clock.getElapsedTime();
+    for (let i = 0; i < 2; i++) { const l = new THREE.PointLight(0, 0, 1, 2); PLH.push(l); S.add(l); } /* 明かりの場所取り：道具の光と碧の顔の光の分。明かりの数が途中で変わると、全部の影絵が作り直しになって止まる */
+    await R.compileAsync(S, cam).catch(() => { }); await prep(S); HOLD = false;
     ready = true; run();
     try {
       const [V, { AoiMotion, EMOTIONS }, buf] = await Promise.all([import('@pixiv/three-vrm'), import(U('../x/02/kit/aoi_motion.js')), fetch(U('../x/02/assets/aoi/aoi.vrm')).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))]);
@@ -353,14 +355,26 @@ if (box) {
       V.VRMUtils.removeUnnecessaryVertices(g.scene); (V.VRMUtils.combineSkeletons ?? V.VRMUtils.removeUnnecessaryJoints)?.(g.scene); V.VRMUtils.rotateVRM0(vrm);
       vrm.scene.traverse(o => { o.frustumCulled = false; }); vrm.humanoid.resetNormalizedPose(); vrm.update(0); vrm.scene.updateMatrixWorld(true);
       const bx = new THREE.Box3().setFromObject(vrm.scene), hh = bx.max.y - bx.min.y, sc = hh > .5 ? 1.6 / hh : 1; vrm.scene.scale.setScalar(sc); vrm.scene.position.y = -bx.min.y * sc;
-      AVroot = new THREE.Group(); AVroot.add(vrm.scene); S.add(AVroot);
+      AVroot = new THREE.Group(); AVroot.add(vrm.scene); AVroot.visible = false; S.add(AVroot);
       /* しゃきっと：まっすぐ立つ・揺れものの風は弱く・見る人を見る */
       AV = new AoiMotion(vrm, { root: AVroot, reducedMotion: RM, wind: .12, startCalm: 1, posture: 'upright', uprightWeight: .5, faceLight: .55, groundAt: gy });
       AV.place(-.15, -.35, 0); AV.express('smile', .55, 1e9); try { const kv = koy.visible; koy.visible = true; while (RSH.length < 7) RSH.push(mkR()); const sv = SCR && SCR.visible; if (SCR) SCR.visible = true; R.compileAsync && await R.compileAsync(S, cam); koy.traverse(o => { const t = o.material && o.material.map; if (t && R.initTexture) R.initTexture(t); }); koy.visible = kv; if (SCR) SCR.visible = sv; for (const m of RSH) m.visible = false; } catch (e) { }
       { KPRE = () => { if (fx.koyomi > .01) return; sunPre(); try { koyArc(); /* 天体時間の面をほぼ透明のまま実際に 1 こま描き、初回の準備をここで済ませる */ const kv = koy.visible, sv = SCR && SCR.visible; koy.visible = true; if (SCR) SCR.visible = true; koyStep(0, .02); R.render(S, cam); koy.visible = kv; if (SCR) SCR.visible = sv; koyStep(0, 0); } catch (e) { } }; } /* 天体時間の面も先に組んでおき、押したときに待たせない */
     } catch (e) { console.warn('碧の姿を読み込めませんでした', e?.message ?? e); }
-    avDone = true;
+    if (AVroot) { await prep(AVroot); if (AV && AV.faceLight) S.remove(PLH[1]); AVroot.visible = true; } avDone = true;
   }
+  /* 2026-12-16 初めてのこまで全部を一度に組むと 0.3〜0.5 秒止まるので、物と画を 1 こまに 1 つずつ先に描いておき、そろってから見せる。1 回ごとに見え方は必ず元に戻す */
+  const PLH = []; let WQ = [], HOLD = true;
+  function prep(root) {
+    const tx = new Set(), ms = [];
+    root.traverse(o => { if (o.isLight || !(o.isMesh || o.isPoints || o.isLine || o.isSprite)) return; ms.push(o); for (const m of [].concat(o.material || [])) for (const k in m) { const t = m[k]; if (t && t.isTexture && t.image && !t.isRenderTargetTexture && !t.isCubeTexture) tx.add(t); } });
+    const seen = new Set(), one = o => () => { const vis0 = [], set = (x, v) => { vis0.push([x, x.visible]); x.visible = v; }; const keep = new Set(); for (let p = o; p; p = p.parent) { keep.add(p); }
+      try { for (let p = o; p; p = p.parent) { set(p, true); if (p.parent) for (const c of p.parent.children) if (c !== p && !c.isLight && c.visible) set(c, false); } if (root === AVroot && PLH[1]) set(PLH[1], false); R.render(S, cam); } finally { for (let i = vis0.length; i--;) vis0[i][0].visible = vis0[i][1]; } };
+    for (const t of tx) WQ.push(() => R.initTexture(t));
+    for (const o of ms) { const k = [].concat(o.material).map(m => m.uuid).join() + o.geometry.uuid; if (seen.has(k)) continue; seen.add(k); WQ.push(one(o)); }
+    return new Promise(res => { WQ.push(res); const go = () => { if (!WQ.length) return; if (HOLD || !vis || document.hidden) warmOne(); setTimeout(go, vis ? 8 : 0); }; go(); });
+  }
+  function warmOne() { const t0 = performance.now(); while (WQ.length && performance.now() - t0 < 6) { try { WQ.shift()(); } catch (e) { } } if (HOLD) R.clear(); }
   function setMode(m) { if (m === mode) return; mode = m; caption(); [...sub.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.id === m.id ? 'true' : 'false')); if (!vrm || !tools[cur.id]) { show(true); return; } AC.look = false; if (RX) RX.stop(); act('sw', cur); gaze(); }
   function takeOff() { const t = cur; const L0 = SC ? objs(SC) : []; AFT = L0[0] ? L0[0].p : null; PREm = mode; PREt = 2.6; AO2 = AO; cur = null; mode = null; clearInterval(beepTimer); btns.forEach(b => b.setAttribute('aria-pressed', 'false')); box.classList.remove('ts-picked'); cmpTag.classList.remove('on'); AMT = 1; sub.innerHTML = ''; hint(); wood(); if (!vrm) { AC.tool = null; AC.k = ''; show(false); AC.P = 1; } else if (AC.pend) AC.pend = null; else act('off', t); if (AV) { AV.lookAt(null); AV.express('smile', .3, 2); } }
   function fxStart() { if (!mode) return; if (mode.g === 'hear' && TAP()) beep(); else clearInterval(beepTimer); if (mode.id === 'touch' && navigator.vibrate && TAP()) try { navigator.vibrate([12, 40, 12]); } catch (e) { } }
@@ -698,7 +712,7 @@ if (box) {
     const lp = mp({ ...o, wp: o.g.position, wq: o.g.quaternion }, 0, -.035, 0); GLW.a.position.copy(lp); GLW.a.material.color.copy(LT.c); GLW.a.material.opacity = .55 * LT.lit * fk; const low = { oldmap: 1.25, strata: 1, civil: 1.7 }[id]; GLW.p.position.set(lp.x, .02, lp.z - .1); GLW.p.scale.setScalar(low); GLW.p.material.color.copy(LT.c); GLW.p.material.opacity = .3 * LT.lit * fk; UL.value.copy(lp); const R1 = { oldmap: 2.1, strata: 2, civil: 3.4 }[id] * Math.max(.02, AC.P < 1 ? ss(AC.P, 0, 1) : 1); UR.value += (R1 * (on || LT.lit > .05 ? 1 : 0) - UR.value) * (1 - Math.exp(-dt * 8)); LT.s = lp; }
   const AN = [], LBs = [0, 1, 2].map(() => ({ x: 0, y: 0, k: 0, c: -1, o: null })); let LIT = null; const LKC = new THREE.Color(), LS = new THREE.Vector3(), pickT0 = () => performance.now() / 1000 - PKT; let PKT = -9; let CS = null, AF = 0, PRS = 9, PRS0 = 9; const prj = (p, W) => { pv.copy(p).project(cam); return [(pv.x * .5 + .5) * W, (-pv.y * .5 + .5) * VH - EX]; };
   function airFrame(dt, W, H, en) { cam.updateMatrixWorld(); if (!vrm || !RX) { sub.classList.toggle('on', !!cur); if (cur && !vrm) [...sub.children].forEach((b, i) => { b.style.opacity = 1; b.style.transform = `translate(${W * .66}px,${H * .2 + i * 46}px)`; }); return; }
-    if (!LIT) { LIT = makeLight(THREE, S, { kind: 'lens' }); if (LIT.light) S.attach(LIT.light); preWarm();/* 12-15 生き物の 3D（ミツバチ・犬・マムシ・コウモリ）と隠れている物の描き方を、押す前に一度だけ用意しておく（押した瞬間に作ると 0.1〜0.4 秒止まる）。見えるかどうかは変えない */ /* 12-15 点の光は群れの外に置き、いつも場面にある（光の数が変わると押した瞬間に全部の材質を組み直して止まる。消えているときは明るさ 0） */ /* 見えないうちに一度描いて、押したときに待たせない */ const z = V(AX, 1.2, 0); LIT.update(0, { src: z, pts: [{ p: z, side: 1 }, { p: z, side: -1 }], on: .004, cam, marks: [{ p: z, r: .02, k: .02 }] }); return; }
+    if (!LIT) { LIT = makeLight(THREE, S, { kind: 'lens' }); if (LIT.light) S.attach(LIT.light); if (PLH[0]) S.remove(PLH[0]); preWarm();/* 12-15 生き物の 3D（ミツバチ・犬・マムシ・コウモリ）と隠れている物の描き方を、押す前に一度だけ用意しておく（押した瞬間に作ると 0.1〜0.4 秒止まる）。見えるかどうかは変えない */ /* 12-15 点の光は群れの外に置き、いつも場面にある（光の数が変わると押した瞬間に全部の材質を組み直して止まる。消えているときは明るさ 0） */ /* 見えないうちに一度描いて、押したときに待たせない */ const z = V(AX, 1.2, 0); LIT.update(0, { src: z, pts: [{ p: z, side: 1 }, { p: z, side: -1 }], on: .004, cam, marks: [{ p: z, r: .02, k: .02 }] }); return; }
     const want = cur && AC.tool && AC.k !== 'off' ? 1 : 0; AO += Math.sign(want - AO) * Math.min(Math.abs(want - AO), dt / (RM ? .05 : want ? .5 : .25)); sub.classList.toggle('on', want === 1); const bs = [...sub.children];
     if (AO <= 0 && !want) { if (AF) { AF = 0; for (const k in airP) airP[k].setAttribute('d', ''); airR.forEach(e => e.setAttribute('d', '')); LB.forEach(l => { l.style.opacity = 0; }); LBs.forEach(l => { l.k = 0; l.o = null; }); if (LIT) LIT.group.visible = false, LIT.light.intensity = 0; bs.forEach(b => { b.style.opacity = 0; }); } return; } AF = 1;
     const o = AC.tool && tools[AC.tool.id], sh = AC.s, uc = nb('upperChest') || nb('chest'), cp = uc.getWorldPosition(V(0, 0, 0)); CS ||= cp.clone(); CS.lerp(cp, 1 - Math.exp(-dt * 4)); const lagx = (CS.x - AX) * .8, lagy = RM ? 0 : Math.sin(wt * .9) * .006;
@@ -730,6 +744,7 @@ if (box) {
   function frame() {
     if (!vis || document.hidden) { raf = 0; return; } raf = requestAnimationFrame(frame);
     { const tN = performance.now(); if (!cur && !mode && avDone && app0 >= 0 && clock.elapsedTime - app0 > 4 && tN - (frame.lt || 0) < 31) return; frame.lt = tN; } /* 何も選んでいないときは 30 回/秒に間引く（見た目は同じ） */
+    if (WQ.length) warmOne();
     if (SKIP) { SKIP = 0; return; } { const tn = performance.now(); if (CVD || tn - CVT > 500) { CVR = cv.getBoundingClientRect(); CVD = 0; CVT = tn; } } /* 位置は動いたとき（スクロール・大きさ）と 0.5 秒ごとだけ読む */ /* 12-15 画面での位置はこまの初めに一度だけ読む（途中で読むとページ全体の組み直しが毎こま起き、押した反応が遅れる） */
     const now = clock.getElapsedTime(), dt0 = Math.min(.05, now - last); last = now; breathe(now); const since = now - pickT;
     if (app0 < 0 && avDone) app0 = now; if (TT0 < 0 && TL0 >= 0 && (app0 >= 0 || now - TL0 > .5)) TT0 = app0 >= 0 ? Math.max(now, app0 + .35) : now; /* 12-14 道具は碧を待ちすぎない：碧の 0.35 秒後か、組めてから 0.5 秒で現れる */ const tae = RM ? 99 : TT0 < 0 ? -1 : now - TT0, ae = RM ? 99 : (app0 < 0 ? (TT0 >= 0 ? .2 : 0) : now - app0), ez = x => { x = Math.min(1, Math.max(0, x)); return 1 - Math.pow(1 - x, 3); };

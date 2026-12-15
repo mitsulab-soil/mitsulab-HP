@@ -6,14 +6,13 @@ const Q = new URLSearchParams(location.search), title = () => sec.classList.add(
 if (sec && stick && img) {
   const giveUp = setTimeout(title, 7000);                       // 3D が間に合わないときも題は出す
   const start = () => go().catch(e => { console.warn('topAoi', e && e.message); title(); });
-  const idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 400 }) : f => setTimeout(f, 60);
-  idle(start);   // 冒頭の画が出たらすぐ。load を待つと、回線の往復が重なって遅くなる
+  requestAnimationFrame(() => setTimeout(start));   // 冒頭の画が出たらすぐ。load を待つと、回線の往復が重なって遅くなる
 
   async function go() {
     if (Math.abs(scrollY) > innerHeight * 1.2) { title(); await new Promise(r => new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); r(); } }).observe(sec)); }
     const [THREE, { GLTFLoader }, { MeshoptDecoder }, V, { AoiMotion }, K, KA, buf] = await Promise.all([import('three'), import('three/addons/loaders/GLTFLoader.js'), import('three/addons/libs/meshopt_decoder.module.js'), import('@pixiv/three-vrm'),
       import('../x/02/kit/aoi_motion82.js?v=20261215a'), import('./creatures_kochou.js'), import('./kocho_ageha.js'), fetch('x/02/assets/aoi/aoi.vrm').then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error('vrm ' + r.status)))]);
-    const bf = K.makeButterfly('ageha'); KA.upgradeAgeha(bf, { photo: true, lite: SP() });   // 翅の画は、碧を組み立てるあいだに取りに行く
+    const bf = K.makeButterfly('ageha'); KA.upgradeAgeha(bf, { photo: true, lite: SP(), small: true });   // 翅の画は、碧を組み立てるあいだに取りに行く
     const cv = document.createElement('canvas'); cv.className = 'ta-cv'; cv.setAttribute('aria-hidden', 'true');
     const R = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, powerPreference: 'high-performance' });
     R.setPixelRatio(Math.min(devicePixelRatio || 1, SP() ? 2 : 1.6)); R.setClearColor(0, 0); R.autoClear = false; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -65,16 +64,17 @@ if (sec && stick && img) {
       wu.uM.value.set(W / dw, H / dh, -x0 / dw, 1 - (H - y0) / dh); wu.uM.value.w = (y0 + dh - H) / dh; wu.uAs.value = W / H; wu.uPx.value.set(1.2 / iw, 1.2 / ih);
       G = sp ? { z: -2.5, x: .04, f } : { z: -2.35, x: .30, f };
     }
-    if (!img.complete) await img.decode().catch(() => { }); fit(); tex.image = img; tex.needsUpdate = true; addEventListener('resize', fit);
+    if (!img.complete) await img.decode().catch(() => { }); fit(); addEventListener('resize', fit);
+    const ground = () => { tex.image = img; tex.needsUpdate = true; try { R.initTexture(tex); } catch (e) { } };   /* 輪に使う参道の画は、碧が出たあとに送る */
     const Z0 = RM ? G.z : G.z - 3.5, X0 = RM ? G.x : G.x + .22; AV.place(X0, Z0, 0); AV.express('calm', 1, 0);
 
     /* 先に影絵（シェーダー）を作っておく：動きだしで止まらないように */
-    wave.visible = true; wu.uA.value = 0; fit(); try { await R.compileAsync(SB, cam); await R.compileAsync(S, cam); } catch (e) { } if (R.initTexture) { try { R.initTexture(tex); } catch (e) { } S.traverse(o => { const m = o.material; [].concat(m || []).forEach(q => { if (q.map && q.map.image) try { R.initTexture(q.map); } catch (e) { } }); }); }
+    wave.visible = true; wu.uA.value = 0; fit(); S.remove(bf); try { await R.compileAsync(S, cam); } catch (e) { } R.compileAsync(SB, cam).catch(() => { }); R.compileAsync(bf, cam, S).catch(() => { }).then(() => S.add(bf));   /* 碧だけ先に。景色の輪と蝶は出番（数秒あと）までに裏で作る */ if (R.initTexture) { S.traverse(o => { const m = o.material; [].concat(m || []).forEach(q => { if (q.map && q.map.image) try { R.initTexture(q.map); } catch (e) { } }); }); }
     wave.visible = false; img.after(cv);
 
     let t = 0, last = 0, raf = 0, vis = true, perch = 0, rip = -1, stage = 0, op = 0; const tip = new THREE.Vector3(), bp = new THREE.Vector3(1.6, 2.1, G.z + .2), bv = new THREE.Vector3(), q = new THREE.Vector3(), look = new THREE.Object3D(); S.add(look);
     const M = { x: 0, y: 0, on: 0 }; addEventListener('pointermove', e => { M.x = e.clientX / innerWidth * 2 - 1; M.y = e.clientY / innerHeight * 2 - 1; M.on = t; }, { passive: true });
-    const ripple = () => { if (rip < 0) rip = 0; }; sec.addEventListener('click', e => { if (stage > 2 && !e.target.closest('a,button')) { const r = { x: e.clientX / innerWidth, y: 1 - e.clientY / innerHeight }; wu.uC.value.set(r.x, r.y); manual = 1; rip = 0; } }); let manual = 0;
+    const ripple = () => { if (rip < 0) rip = 0; if (!tex.image) ground(); }; sec.addEventListener('click', e => { if (stage > 2 && !e.target.closest('a,button')) { const r = { x: e.clientX / innerWidth, y: 1 - e.clientY / innerHeight }; wu.uC.value.set(r.x, r.y); manual = 1; rip = 0; if (!tex.image) ground(); } }); let manual = 0;
     const side = () => SP() ? -1 : -1;
     function hand() { const s = side() < 0 ? 'right' : 'left', b = bone(s + 'IndexDistal') || bone(s + 'Hand'); P(b, tip); return tip; }
     const pt = new THREE.Vector3();
@@ -104,6 +104,6 @@ if (sec && stick && img) {
     const run = () => { if (!raf && vis && !document.hidden) { last = 0; raf = requestAnimationFrame(step); } };
     new IntersectionObserver(e => { vis = e[0].isIntersecting; cv.style.visibility = vis ? '' : 'hidden'; run(); }).observe(sec); document.addEventListener('visibilitychange', run);
     window.__taFace = () => { const c = P(bone('head'), new THREE.Vector3()); c.y += .07; const h = c.clone(); h.y += .13; c.project(cam); h.project(cam); return [(c.x * .5 + .5) * W, (.5 - c.y * .5) * H, Math.abs(h.y - c.y) * H / 2]; };
-    run();
+    run(); setTimeout(ground, 900);
   }
 }
