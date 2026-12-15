@@ -6,11 +6,11 @@
 // v9（10-23 本人「音に触れてもバラバラにならないで、振動と音だけ発生させてください。また、それぞれの作品で、３d立体と合わせて、紙の作品を壁に飾ってください。また、碧も登場させてください。」）
 // 古寺の板の間の広間に、墨の立体の書が浮かぶ。床を押すとその向きへ歩き（一度に進むのは数歩まで）、書に触れるとその音が鳴って題が出て、墨が揺れる。動いたあとは字の形に戻る。
 import * as THREE from 'three';
-import { loadShoMap, createSho, createShoSound } from './kit/sho3d.js?v=20261107light';
-import { buildRoom, loadRoomTextures, setRoomHalf, setHallNiches } from './room.js?v=20261105s';
+import { loadShoMap, createSho, createShoSound } from './kit/sho3d.js?v=20261215o';
+import { buildRoom, loadRoomTextures, setRoomHalf, setHallNiches, FLOOR_U } from './room.js?v=20261215o';
 import { createLive } from './live.js?v=20261023e';
 import { createDOF } from './dof.js?v=20261215a';
-import { PLACE, PAPER_ID, sid, metaP, listP, takePending } from './boot.js?v=20261215b';   /* 12-15 最初の画面と押せる物は boot.js が three を待たずに出す。3D はその上に重なる */
+import { PLACE, PAPER_ID, sid, metaP, listP, takePending } from './boot.js?v=20261215o';   /* 12-15 最初の画面と押せる物は boot.js が three を待たずに出す。3D はその上に重なる */
 
 const q = new URLSearchParams(location.search);
 const SHOT = q.has('shot');                                    // 静止画（?shot=1&x=&z=&yaw=&pitch=&hit=027）
@@ -29,7 +29,7 @@ R.toneMapping = THREE.NeutralToneMapping; R.toneMappingExposure = 1.0;
 const dof = createDOF(R, { mobile }); if (q.has('nodof')) dof.on = false;   // 奥を自然に弱くぼかして、見ている書を読みやすく
 const scene = new THREE.Scene();
 const aoiFaceStub = new THREE.PointLight(0xffffff, 0, 2.4, 2); scene.add(aoiFaceStub);   /* 2026-11-03：碧の顔の補助光の代わり（はじめから光の数をそろえる。碧が入った一こまで場面じゅうの材質を組み直して 0.5〜0.7 秒止まっていた） */
-const FOG = new THREE.Color(0x9aa0a4);
+const FOG = new THREE.Color(0x07090b);   /* 2026-12-15 夜の板の間：奥は暗さに沈む */
 scene.background = FOG.clone();
 scene.fog = new THREE.FogExp2(FOG, 0.03);
 if (dof.on) scene.fog.color.copy(FOG).convertSRGBToLinear();
@@ -41,6 +41,7 @@ setRoomHalf(HALF);
 const EYE = 1.62;                                              // 目の高さ
 const Y_C = 2.75;                                              // 書の中心の高さ
 const HMAX = mobile ? 2.4 : 3.0;   /* 11-10 第7周 採点「墨の塊が重くこわい」：一つずつを小さく、まわりに余白 */                               // 書の大きいほうの辺（m）
+const START = { x: mobile ? -0.15 : 0.9, z: mobile ? 7.2 : 6.9, yaw: mobile ? 0.03 : 0.04, pitch: mobile ? 0.07 : 0.085 };   /* 2026-12-15 はじまり：「音」の一字の前。光の言葉の道が、足もとから書へ続く */
 const SPAWN = { x: 0, z: mobile ? 9.6 : 8.6, yaw: 0, pitch: 0.1 };   /* v11b 入口から近く大きく */   // 入口（南）から北を見る
 // v11（10-26 本人「3D の種類を増やす」）：十の書を、書ごとに合う形で置く
 //  relief＝墨の厚みの浮き彫りで浮かぶ／ribbon＝筆の幅の平たい帯（丸い管に見せない）／layers＝一画ずつが離れて宙に浮く（正面で一つの書になる）
@@ -82,7 +83,7 @@ function shoOpts(it, width, x = {}) {
     width, mobile, material: it.form === 'scroll' ? 'ink' : it.w.material, particleMode: 'ink', edgeGlow: 0, envGain: 0.4,   /* v11b 墨のつや消し・掛け軸はにじみの粒を出さない */ ink: 0x060708,
     particleSize: 0.0085, spread: width * 0.14, particles: mobile ? 600 : 1500, segments: Math.round((+(q.get('seg') || 0) || (mobile ? 170 : 320)) * Math.min(1, Math.sqrt(width / HMAX))),
     keep: true, deep: +(q.get('deep') || 0.8), rim: +(q.get('rim') ?? 0.24), inkCap: +(q.get('cap') || 0.07),   /* v8 縁は濡れた暗い墨の明るさまで（025 が金属の管に見えた）・縁の光沢は 027 だけ */
-    panelLight: 0.052, toLight: 0, depth: full * F.dp, thickness: full * F.th, seed: it.i * 1.7 + 0.4 + (x.j || 0) * 0.37, flow: 0.1,
+    lux: +(q.get('lux') || 1.5), panelLight: 0.052, toLight: 0, depth: full * F.dp, thickness: full * F.th, seed: it.i * 1.7 + 0.4 + (x.j || 0) * 0.37, flow: 0.1,
   };
 }
 // 筆の厚み（G）の分かれ目：書ごとに、薄い 3 割＝はらい・かすれ、厚い 2 割＝とめ・墨だまり
@@ -101,8 +102,8 @@ async function prepare(it) {
     const g = it.sho.group; if (it.form === 'floor') g.rotation.order = 'YXZ';
     g.position.set(it.x, it.y, it.z); g.rotation.y = it.face; if (it.form === 'floor') g.rotation.x = -Math.PI / 2;
     if (it.form === 'scroll') addScroll(it); else if (it.form === 'hang') addThreads(it);
-    if (it.form !== 'floor') { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), gr = x.createRadialGradient(64, 64, 4, 64, 64, 63); gr.addColorStop(0, 'rgba(236,226,206,.55)'); gr.addColorStop(.55, 'rgba(236,226,206,.16)'); gr.addColorStop(1, 'rgba(236,226,206,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
-      const bl = new THREE.Mesh(new THREE.PlaneGeometry(width * 1.7, width * 1.7), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .32 })); bl.position.z = -0.35; bl.renderOrder = -2; g.add(bl); }   /* 2026-11-22 PC で書の 3D が暗い壁に沈み、黒い塊に見えた → 書の後ろに淡い光（墨の形が影絵のように浮かぶ） */
+    if (it.form !== 'floor') { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), gr = x.createRadialGradient(64, 64, 4, 64, 64, 63); for (let k = 0; k <= 10; k++) gr.addColorStop(k / 10, `rgba(188,210,226,${(.5 * Math.pow(1 - k / 10, 2.2)).toFixed(3)})`); x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
+      const bl = new THREE.Mesh(new THREE.PlaneGeometry(width * 2.3, width * 2.3), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, opacity: it.form === 'scroll' ? .1 : .26 })); bl.position.z = -0.35; bl.renderOrder = -2; g.add(bl); }   /* 2026-11-22 PC で書の 3D が暗い壁に沈み、黒い塊に見えた → 書の後ろに淡い光（墨の形が影絵のように浮かぶ） */
     g.updateMatrixWorld(true);
     it.snd = createShoSound(it.w.preset, { pitch: it.w.pitch ?? 1, volume: 0.6, reverb: REVERB[it.w.preset] ?? 0.55 });
     if (soundOn && audioWoken) it.snd.start();
@@ -128,6 +129,8 @@ async function makeLayers(it, map, width) {
     setScale(v) { subs.forEach(s => s.setScale(v)); },
     setEnv(t, gn) { subs.forEach(s => s.setEnv(t, gn)); },
     setLight(d) { subs.forEach(s => s.setLight(d)); },
+    setBack(r, g, b) { subs.forEach(s => s.setBack(r, g, b)); },
+    get map2() { return it.map2; },
     kick(v, uv, side) { A.kickT = Math.max(A.kickT, v); subs.forEach(s => s.kick(v, uv ? loc(uv, s) : null, side)); },
     burst() { /* v9 崩さない */ },
     makeShadow(sun, o) { const g = new THREE.Group(); subs.forEach(s => g.add(s.makeShadow(sun, o))); return g; },
@@ -150,7 +153,7 @@ function addScroll(it) {
   const g = new THREE.Group(); g.name = 'scroll';
   const cloth = new THREE.Mesh(new THREE.PlaneGeometry(W + m * 1.2, H + m * 4.4), new THREE.MeshStandardMaterial({ color: 0x5a544b, roughness: 0.96 }));   /* 表具の裂地（くすんだ墨茶） */
   cloth.position.set(0, m * 0.3, z0 - 0.012);
-  const sheet = new THREE.Mesh(new THREE.PlaneGeometry(W + m * 0.5, H + m * 0.9), new THREE.MeshStandardMaterial({ map: PAPER_TEX, color: 0xf2ede3, roughness: 0.95, emissive: 0xcfc9bd, emissiveMap: PAPER_TEX, emissiveIntensity: 0.85 })   /* 紙は障子の照り返しを受けて明るく */);
+  const sheet = new THREE.Mesh(new THREE.PlaneGeometry(W + m * 0.5, H + m * 0.9), new THREE.MeshStandardMaterial({ map: PAPER_TEX, color: 0xf2ede3, roughness: 0.95, emissive: 0xcfc9bd, emissiveMap: PAPER_TEX, emissiveIntensity: 0.2 })   /* 紙は障子の照り返しを受けて明るく */);
   sheet.position.set(0, 0, z0);
   const wood = new THREE.MeshStandardMaterial({ color: 0x2a221c, roughness: 0.72 });
   const hasso = new THREE.Mesh(new THREE.BoxGeometry(W + m * 1.25, 0.03, 0.026), wood); hasso.position.set(0, H / 2 + m * 2.5, z0 - 0.012);   /* 上の八双 */
@@ -214,7 +217,7 @@ function placeInRoom(it) {
   if (ENV) it.sho.setEnv(ENV, ENVG);
   it.sho.setLight(room.sun);
   it.sho.setScale(innerHeight * R.getPixelRatio() * 0.9);
-  if (!it.live && it.form !== 'layers' && it.form !== 'floor') { it.live = createLive(scene, it.sho, { mobile, RM, drops: false }); it.live.grid.position.x = it.x; it.live.grid.position.z = it.z; }
+  if (!it.live && it.form !== 'layers' && it.form !== 'floor') { it.live = createLive(scene, it.sho, { mobile, RM, drops: false }); it.live.grid.position.x = it.x; it.live.grid.position.z = it.z; it.live.grid.visible = it.live.group.visible = false;   /* 2026-12-15 床の格子と輪の線は出さない。音の形は書の後ろの光（oto/forms.js）で見せる */ }
 }async function buildHall(tex, warm = false) {
   const nr = buildRoom('hall', { mobile, tex });
   if (warm) try { const W = await WARM; await W.warmScene(R, scene, cam, { root: nr.group, batch: 2, offscreen: dof.on }); } catch { }   // 2026-11-05：新しい部屋は、組み終えてから古い部屋と入れかえる（見た目は同じ）
@@ -231,10 +234,10 @@ function makePaper(p) {
   im.colorSpace = THREE.SRGBColorSpace;
   const asp = big ? 2000 / 1239 : p.w8.ow / p.w8.oh, w = asp >= 1 ? p.w : p.w * asp, h = asp >= 1 ? p.w / asp : p.w, m = 0.16;
   const g = new THREE.Group();
-  const back = new THREE.Mesh(new THREE.PlaneGeometry(w + m * 2, h + m * 2), new THREE.MeshStandardMaterial({ color: 0xcfc6b4, roughness: 0.95 }));   /* 表具の地（紙より少し沈んだ色） */
-  const sheet = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: im, color: 0xf3efe6, roughness: 0.95 }));
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(w + m * 2, h + m * 2), new THREE.MeshStandardMaterial({ color: 0x6d675c, roughness: 0.95 }));   /* 表具の地（紙より少し沈んだ色） */
+  const sheet = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: im, color: 0xa39e93, roughness: 0.95 }));
   sheet.position.z = 0.004;
-  const edge = new THREE.Mesh(new THREE.BoxGeometry(w + m * 2 + 0.012, h + m * 2 + 0.012, 0.016), new THREE.MeshStandardMaterial({ color: 0x6b5a48, roughness: 0.9 }));   /* 細い木の縁 */
+  const edge = new THREE.Mesh(new THREE.BoxGeometry(w + m * 2 + 0.012, h + m * 2 + 0.012, 0.016), new THREE.MeshStandardMaterial({ color: 0x2c251e, roughness: 0.9 }));   /* 細い木の縁 */
   edge.position.z = -0.012;
   g.add(edge, back, sheet);
   if (p.wall === 'w') { p.wx = -HALF + 0.08; p.wz = p.z; g.rotation.y = Math.PI / 2; }
@@ -303,7 +306,7 @@ function route(pts) {                                          // 書の前・�
   P.route = path.slice(1); P.goal = path[0]; P.fast = true; P.final = goal; showStep(goal);
 }
 // 足もとの印（押した向きへ進む先）：墨の薄い輪
-const stepMark = new THREE.Mesh(new THREE.RingGeometry(0.16, 0.2, 40), new THREE.MeshBasicMaterial({ color: 0x0d0d0e, transparent: true, opacity: 0, depthWrite: false }));
+const stepMark = new THREE.Mesh(new THREE.RingGeometry(0.16, 0.2, 40), new THREE.MeshBasicMaterial({ color: 0xbfe0ea, transparent: true, opacity: 0, depthWrite: false }));
 stepMark.rotation.x = -Math.PI / 2; stepMark.position.y = 0.015; scene.add(stepMark);
 let stepT = 0;
 function showStep(g) { stepMark.position.x = g.x; stepMark.position.z = g.z; stepT = 1.2; }
@@ -326,10 +329,12 @@ stops.forEach((it, k) => {
 });
 let lastUser = performance.now(), hintT = 0, stopK = -1;
 function showHint(txt) { const h = $('hint'); if (txt) h.innerHTML = txt; h.classList.remove('off'); clearTimeout(hintT); hintT = setTimeout(() => h.classList.add('off'), 7000); }
+const LEAD = '<span>光に触れると、</span><span>言葉が音になって立つ</span>';
+function setCap(no, ti, rd, long) { $('capRd').classList.remove('aoi'); $('capNo').textContent = no; $('capTi').textContent = ti; $('capTi').classList.toggle('long', !!long); $('capRd').textContent = rd || ''; $('count').style.visibility = 'hidden'; $('allBtn').style.visibility = 'hidden'; }
 function paintHall() {
-  $('capNo').textContent = '上原光瑛の書と言葉 ── 音の間';
-  $('capTi').textContent = '書と音の広間'; $('capTi').classList.remove('long');
-  $('capRd').textContent = '光の一つひとつが、音の言葉。音は、その言葉から組み立てた音（合成）。';
+  $('capNo').textContent = '音の間 ── 書と「◯◯の音」';
+  $('capTi').innerHTML = LEAD; $('capTi').classList.remove('long');
+  $('capRd').textContent = '光は、書きためた言葉。墨の書に触れても、鳴る。床を押すと歩く。';
   $('count').textContent = ''; $('count').style.visibility = 'hidden'; $('allBtn').style.visibility = 'hidden';   /* 第5周：番号のないあいだは空の枠も出さない */   // oto：書の前に立つまで番号は出さない
 }
 function setFocus(it) {
@@ -533,15 +538,15 @@ addEventListener('resize', resize);
 /* ── 始める ── */
 const nearest = () => { let b = null, bd = 1e9; for (const it of works) { const d = Math.hypot(it.x - P.x, it.z - P.z); if (d < bd) { bd = d; b = it; } } return b; };
 // v11 起動は近い書から：入口から近い数作だけ先に組んで、残りは動き出してから一つずつ
-const byNear = [...works].sort((a, b) => Math.hypot(a.x - SPAWN.x, a.z - SPAWN.z) - Math.hypot(b.x - SPAWN.x, b.z - SPAWN.z));
+const byNear = [...works].sort((a, b) => (b.w.id === 'oto') - (a.w.id === 'oto') || Math.hypot(a.x - SPAWN.x, a.z - SPAWN.z) - Math.hypot(b.x - SPAWN.x, b.z - SPAWN.z));
 await Promise.all(byNear.slice(0, SHOT ? works.length : 1).map(it => prepare(it).catch(e => { console.warn('prep', it.w?.id, e?.message ?? e); it.prep = null; })));   /* 11-03：書の画が読めなくても（3 回読み直したあと）、その書だけ外して起動を続ける */
 buildHall(null);
 works.filter(it => it.sho).forEach(placeInRoom);
 scene.add(paperG);
 resize();
 paintHall();
-if (!SHOT) { P.x = 3.4; P.z = 8.6; P.yaw = Math.PI / 2 - (mobile ? 0.07 : 0); P.pitch = -0.04; }   /* 2026-11-23 スマホで書が右に寄り右端で切れ気味 → 少し右を向いて書を中ほどに */   /* 2026-11-10 第4周：oto は sho と別の一枚＝入口の近くから西の漆喰の壁を向き、目の前の光の言葉が主役（墨の立体は遠く） */ //   // 2026-11-09 第3周：最初は入口の奥から広間を見わたす。墨の立体は小さく遠くに
-showHint('<b class="lead">光にさわると、音が鳴るよ。</b><span>床を押すと歩く。</span>');
+if (!SHOT) { P.x = START.x; P.z = START.z; P.yaw = START.yaw; P.pitch = START.pitch; }   /* 2026-11-23 スマホで書が右に寄り右端で切れ気味 → 少し右を向いて書を中ほどに */   /* 2026-11-10 第4周：oto は sho と別の一枚＝入口の近くから西の漆喰の壁を向き、目の前の光の言葉が主役（墨の立体は遠く） */ //   // 2026-11-09 第3周：最初は入口の奥から広間を見わたす。墨の立体は小さく遠くに
+$('hint').classList.add('off');
 const WARM = import('./kit/warm.js');   // 2026-11-05：あとから足す物は、隠したまま材質を組んでから見せる（起動直後の止まりを分ける）
 const warmIn = async (objs) => { try { const W = await WARM; const vs = objs.map(o => o.visible); objs.forEach(o => o.visible = false); for (const o of objs) await W.warmScene(R, scene, cam, { root: o, batch: 2, offscreen: dof.on }); objs.forEach((o, i) => o.visible = vs[i]); } catch (e) { console.warn('warm', e); } };
 const later = () => loadRoomTextures(R, mobile).then(async t => {
@@ -594,7 +599,7 @@ function loadAoi() {
       try { aoiOpacity(1); const W = await WARM; await W.keepVariant(R, root, cam, scene, () => { }, { offscreen: dof.on }); } catch { }   /* 2026-11-05 夕：現れ終わって透けない材質に戻るこまで 6〜10 個組み直して 0.15〜0.28 秒止まっていた → 透けない形を写しで先に組んで持っておく（kit/warm.js keepVariant） */
       try { const W = await WARM; for (const op of [1, 0]) { aoiOpacity(op); await W.warmAoi(R, root, cam, scene, { offscreen: dof.on }); } } catch { }   /* 2026-11-05 夕：kit/warm.js の warmAoi（ぼかしの描き先で組む形）に。aoi_motion.js の warmAoi は画面へ描く形で組み、ぼかしへ描く本番の形は碧が出たこまで組み直していた */   /* 11-03：見せる前に、テクスチャ・シェーダー・影を少しずつ（出る瞬間に止まらない） */
       if (mobile) { const f0 = fwd(P.yaw); AO.pos.set(P.x + f0.x * 5.2 - f0.z * 1.02, 0, P.z + f0.z * 5.2 + f0.x * 1.02);   /* 2026-11-22 スマホで碧が書と光の点にかぶった → もう少し右・手前に */ AO.M.place(AO.pos.x, AO.pos.z, Math.atan2(P.x - AO.pos.x, P.z - AO.pos.z)); }   /* 2026-11-22 スマホは見る人の前、少し右に立つ */
-      if (!RM) { if (!mobile) { const f0 = fwd(P.yaw), rx = -f0.z, rz = f0.x, sd = Math.sign((AO.pos.x - P.x) * rx + (AO.pos.z - P.z) * rz) || 1; AO.pos.x = P.x + f0.x * 4.6 + rx * sd * 1.25; AO.pos.z = P.z + f0.z * 4.6 + rz * sd * 1.25; }   /* 2026-11-22 PC で碧が右端に寄りすぎ → 見る人の前、少し右に */ const gx = AO.pos.x, gz = AO.pos.z, ax = gx - P.x, az = gz - P.z, al = Math.hypot(ax, az) || 1; AO.goal = AO.goal || { x: gx, z: gz }; { const f1 = fwd(P.yaw), out = mobile ? [f1.x, f1.z] : [ax / al, az / al]; [AO.pos.x, AO.pos.z] = keepOut(gx + out[0] * 2.2, gz + out[1] * 2.2); }   /* スマホはまっすぐ奥から（右端を通らない） */ AO.M.place(AO.pos.x, AO.pos.z, Math.atan2(P.x - AO.pos.x, P.z - AO.pos.z)); AO.fade = 1; }   /* 2026-11-22 はじめも、奥から不透明のまま歩いて入ってくる */
+      if (!RM) { if (!mobile) { const f0 = fwd(P.yaw), rx = -f0.z, rz = f0.x, sd = Math.sign((AO.pos.x - P.x) * rx + (AO.pos.z - P.z) * rz) || 1; AO.pos.x = P.x + f0.x * 4.5 + rx * 1.95; AO.pos.z = P.z + f0.z * 4.5 + rz * 1.95; void sd; }   /* 2026-11-22 PC で碧が右端に寄りすぎ → 見る人の前、少し右に */ const gx = AO.pos.x, gz = AO.pos.z, ax = gx - P.x, az = gz - P.z, al = Math.hypot(ax, az) || 1; AO.goal = AO.goal || { x: gx, z: gz }; { const f1 = fwd(P.yaw), out = mobile ? [f1.x, f1.z] : [ax / al, az / al]; [AO.pos.x, AO.pos.z] = keepOut(gx + out[0] * 2.2, gz + out[1] * 2.2); }   /* スマホはまっすぐ奥から（右端を通らない） */ AO.M.place(AO.pos.x, AO.pos.z, Math.atan2(P.x - AO.pos.x, P.z - AO.pos.z)); AO.fade = 1; }   /* 2026-11-22 はじめも、奥から不透明のまま歩いて入ってくる */
       STARTUP.warmed = performance.now(); scene.remove(aoiFaceStub); scene.add(root); AO.ready = true;
       window.__aoi = AO;
     } catch (e) { console.warn('碧の姿を読み込めませんでした：', e?.message ?? e); }
@@ -759,11 +764,26 @@ function frame() {
     cam.position.x += ox * Math.cos(P.yaw); cam.position.z -= ox * Math.sin(P.yaw); cam.position.y += oy; if (T > 2.2) shake = null;
   }
   if (shakeAmp > 0) cam.position.add(tmpV.set(Math.sin(t * 71) * shakeAmp * 0.4, Math.cos(t * 67) * shakeAmp * 0.4, 0));
-  dof.render(scene, cam, focusDist());
-  if (!started) { started = true; window.MLLoader?.done(); posterOff(); for (const [a, k] of takePending()) { if (a === 'stop') goStop(k); else $(a).click(); } window.__shoReady = performance.now(); setTimeout(prewarmSnd, 1200); later().then(() => { STARTUP.room = performance.now(); return loadAoi(); }).then(prepRest).then(hiAll); }
+  mirror(dt); dof.render(scene, cam, focusDist());
+  if (!started) { started = true; window.MLLoader?.done(); POST.live = true; setTimeout(posterOff, 4500); for (const [a, k] of takePending()) { if (a === 'stop') goStop(k); else $(a).click(); } window.__shoReady = performance.now(); setTimeout(prewarmSnd, 1200); Promise.all([later(), hiRes(works.find(it => it.sho)).then(() => 0, () => 0)]).then(() => { STARTUP.room = performance.now(); requestAnimationFrame(() => requestAnimationFrame(posterOff)); return loadAoi(); }).then(prepRest).then(hiAll); }
 }
-function posterOff() { const p = $('poster'); if (!p) return; p.classList.add('off'); setTimeout(() => p.remove(), 600); }   /* 12-15 最初のこまが描けたら、同じ画の写真（boot の間に出していた）を消す */
-function focusDist() {                                         // 画面の中央に見えている書の距離（無ければ近い書）
+const POST = { live: false }; addEventListener('pointerdown', e => { if (POST.live && e.target === cv) posterOff(); }, true);   /* 2026-12-15 最初の画（写真）は、質感のそろった同じ広間が描けてから静かに入れかえる。先に触れられたらすぐ 3D に */
+// 床と墨に、近い書の形と、鳴っている音の光を映す（room.js の床・kit/sho3d.js の墨）
+const mirM = new THREE.Matrix4(), mirS = new THREE.Matrix4(), LT = [], MW = [null, null, null];
+function mirror(dt) {
+  const f = fwd(P.yaw), L = works.filter(it => it.sho && it.form !== 'floor').map(it => { const dx = it.x - cam.position.x, dz = it.z - cam.position.z, d = Math.hypot(dx, dz); return { it, s: d - 3 * (dx * f.x + dz * f.z) / (d || 1), d }; }).filter(o => o.d < 15).sort((a, b) => a.s - b.s).slice(0, 3).map(o => o.it);
+  ['x', 'y', 'z'].forEach((k, i) => {   // 三つの枠：入れかわるときは、いったん薄れてから
+    const w = FLOOR_U.uWw.value; if (MW[i] && L.includes(MW[i])) w[k] = Math.min(1, w[k] + dt * 1.6); else { w[k] = Math.max(0, w[k] - dt * 2.4); if (w[k] <= 0) MW[i] = L.find(it => !MW.includes(it)) || null; }
+    const it = MW[i]; if (!it) { w[k] = 0; return; } const s = it.sho; s.group.updateMatrixWorld();
+    FLOOR_U.uWk.value[i].copy(mirM.copy(s.group.matrixWorld).invert().premultiply(mirS.set(1 / s.width, 0, 0, .5, 0, 1 / s.height, 0, .5, 0, 0, 1, 0, 0, 0, 0, 1)));
+    const t = s.map2 || (s.subs && it.flatTex) || null; if (t) { FLOOR_U['uW' + i].value = t; FLOOR_U.uWl.value[k] = Math.max(0, Math.log2(t.image.width / 420)); } else if (it.map && !it.flatTex) { const n = new THREE.DataTexture(it.map.data, it.map.w, it.map.h, THREE.RGBAFormat); n.magFilter = THREE.LinearFilter; n.minFilter = THREE.LinearFilter; n.needsUpdate = true; it.flatTex = n; } });
+  const O = window.__oto; O ? O.lights(LT) : (LT.length = 0);
+  for (let i = 0; i < 4; i++) { const l = LT[i], c = FLOOR_U.uGc.value[i]; if (!l) { c.multiplyScalar(.9); continue; } FLOOR_U.uGp.value[i].set(l.p.x, l.p.y, l.p.z, l.r); c.set(l.c.r * l.k, l.c.g * l.k, l.c.b * l.k); }
+  for (const it of works) { if (!it.sho || !it.sho.setBack) continue; let r = 0, g = 0, b = 0; for (const l of LT) { const d = Math.hypot(l.p.x - it.x, l.p.y - it.y, l.p.z - it.z), k = l.k * (d < .9 ? 1.5 : .9 / (1 + d * d * .35)); r += l.c.r * k; g += l.c.g * k; b += l.c.b * k; } it.sho.setBack(r * .5, g * .5, b * .5); }
+}
+function posterOff() { const p = $('poster'); if (!p || !POST.live || p.classList.contains('off')) return; p.classList.add('off'); setTimeout(() => p.remove(), 600); }   /* 12-15 最初のこまが描けたら、同じ画の写真（boot の間に出していた）を消す */
+function focusDist() {
+  { const O = window.__oto, f = O && O.forms.cur; if (f && f.used && document.body.classList.contains('is-word')) { const d = tmpV.copy(f.grp.position).sub(cam.position), l = d.length(); cam.getWorldDirection(rc.ray.direction); if (d.normalize().angleTo(rc.ray.direction) < .6) return Math.max(l, 3.4); } }   /* 2026-12-15 いま立っている音の形にピントを */                                         // 画面の中央に見えている書の距離（無ければ近い書）
   rc.setFromCamera(ndc.set(0, 0), cam); let best = 1e9;
   if (AO.ready && AO.root && AO.fade > 0.3) { const d = tmpV.set(AO.root.position.x, AO.root.position.y + AOI_H * 0.88, AO.root.position.z).sub(cam.position), l = d.length();   /* 2026-11-21 碧が近く・視野の中ほどにいるときは碧の顔に合わせる（書に合わせたままだと、近くの碧の顔がぼけて目が白くとんで見えた） */
     if (l < 6 && d.normalize().angleTo(rc.ray.direction) < 0.6) return l; }   /* 2026-11-22 スマホで碧は約 4.8m 先・中央から右に立ち、書に焦点が合って碧の顔がぼけ「目も口もない」ように見えた → 6m・0.6 まで碧に合わせる */
@@ -796,4 +816,5 @@ if (SHOT) {                                                    // 静止画：?s
   window.MLLoader?.done(); window.__shotReady = true;
 } else { try { await Promise.race([dof.warm(scene, cam), new Promise(r => setTimeout(r, 700))]); } catch (e) { } frame(); }   /* 12-15 描き方を並べて組んでから最初のこまを描く（組み終わらなくても 0.7 秒で描きはじめる） */
 window.__sho = { works, P, goStop, pick, focusDist }; window.__cam = cam;
-import('./oto/words.js?v=11').then(m => { window.__oto = m.initWords({ scene, cam, works, mobile, HALF, keepOut, soundOk: () => soundOn && audioWoken, say: t => { $('capRd').classList.remove('aoi'); $('capRd').textContent = t; } }); }).catch(e => console.warn('oto', e));
+window.__closeSheets = closeSheets;
+import('./oto/words.js?v=20261215o').then(m => { window.__oto = m.initWords({ scene, cam, P, works, mobile, RM, HALF, START, keepOut, soundOk: () => soundOn, warm: warmIn, cap: setCap, onWord: f => { focus = null; stopK = -1; AO.for = null; lastUser = performance.now(); stops.forEach(s => s.btn.setAttribute('aria-current', 'false')); if (AO.M) { AO.M.lookAt(f.grp.position.clone()); clearTimeout(AO.lk); AO.lk = setTimeout(() => AO.M.lookAt(null), 9000); } } }); for (const a of POST.q || []) a(); }).catch(e => console.warn('oto', e));

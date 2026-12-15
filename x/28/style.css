@@ -122,3 +122,45 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #b9
 @media (max-width:600px){.tag .tt{font-size:.86rem}}
 /* 2026-11-23 スマホで見出し「上原光瑛の書と言葉」に光の印が重なって読みにくい → 見出しの段の後ろに下から暗くなる地 */
 @media (max-width:600px){.cap{position:relative;z-index:1}.cap::before{content:"";position:absolute;left:-16px;right:-16px;top:-34px;bottom:-14px;background:linear-gradient(180deg,rgba(3,6,15,0),rgba(3,6,15,.8) 38%);z-index:-1;pointer-events:none}}
+
+/* ── 2026-12-15 音の言葉（x/07）を統合：夜の板の間・音の形・自分の音 ── */
+html,body{background:#07090b}
+.top{background:none}
+.bottom{background:linear-gradient(rgba(4,6,8,0),rgba(4,6,8,.62) 70%);padding-left:max(24px,env(safe-area-inset-left))}
+@media (min-width:900px){.cap{margin-left:0!important}}
+.cap .no{letter-spacing:.12em;font-family:var(--ml-serif);font-size:.82rem;color:#a9c3cd}
+.cap .ti{font-size:clamp(1.2rem,4.8vw,1.7rem);text-shadow:0 0 3px #000,0 1px 16px rgba(0,0,0,.9)}
+.cap .ti>span{display:inline-block}
+.cap .ti.long{font-size:clamp(1.05rem,4.2vw,1.45rem)}
+.play{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.play [hidden]{display:none!important}
+.row{display:flex;gap:6px}
+.row .ml-btn{flex:1 1 0;padding:0 6px;font:600 13.5px/1 var(--ml-serif);letter-spacing:.06em;white-space:nowrap}
+.play .views,.play .on-word{display:none}
+.play.on .views{display:flex}.play.on .on-word{display:inline-block}
+body.is-layer #bLayer{animation:lay 1.6s ease-in-out infinite}@keyframes lay{50%{box-shadow:0 0 18px rgba(190,236,246,.7)}}
+#ask{display:flex;align-items:center;gap:8px;font:600 16px/1 var(--ml-serif);color:var(--ml-ink);text-shadow:0 0 3px #000,0 1px 8px #000}
+#ask input,#wq{flex:1 1 0;min-width:0;min-height:44px;box-sizing:border-box;font:600 17px/1.2 var(--ml-serif);letter-spacing:.06em;color:#fff;background:none;border:0;border-bottom:1.5px solid rgba(190,226,236,.7);border-radius:0;padding:0 4px;outline:none;text-align:right}
+#ask input::placeholder,#wq::placeholder{color:rgba(220,236,240,.5)}
+#ask input:focus,#wq:focus{border-color:#d9fbff;box-shadow:0 8px 14px -12px #bff}
+#ask .ml-btn{padding:0 16px}
+.knobs{display:grid;gap:2px}
+.knobs label,.mixrow{display:grid;grid-template-columns:4.6em 1fr 4.8em;align-items:center;gap:10px;min-height:36px;font:600 13.5px/1 var(--ml-serif);color:var(--ml-ink);text-shadow:0 0 3px #000,0 1px 8px #000}
+.mixrow{grid-template-columns:auto 1fr auto;min-height:44px}
+.knobs output{text-align:right;font-variant-numeric:tabular-nums}
+.play input[type=range]{width:100%;min-width:0;height:36px;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer;touch-action:pan-y}
+.play input[type=range]::-webkit-slider-runnable-track{height:2px;background:linear-gradient(90deg,rgba(241,207,146,.8),rgba(150,216,236,.9));border-radius:2px;box-shadow:0 0 6px rgba(0,0,0,.9)}
+.play input[type=range]::-moz-range-track{height:2px;background:linear-gradient(90deg,rgba(241,207,146,.8),rgba(150,216,236,.9))}
+.play input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-10px;border-radius:50%;border:1.5px solid #e8fbff;background:#0b1a20;box-shadow:0 0 10px rgba(160,226,244,.6)}
+.play input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;border:1.5px solid #e8fbff;background:#0b1a20}
+.kb{display:flex;gap:6px;margin-top:4px}.kb .ml-btn{flex:1}
+#away{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 84px);transform:translateX(-50%);z-index:8;width:max-content;max-width:calc(100vw - 48px);text-align:center;font:600 clamp(17px,4.6vw,22px)/1.9 var(--ml-serif)!important;letter-spacing:.1em;color:#fff!important;background:none!important;border:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-shadow:0 0 4px #000,0 1px 18px #000;animation:aw 1.4s ease both}#away[hidden]{display:none}@keyframes aw{from{opacity:0}}
+.tabs{display:flex;gap:6px;margin:0 0 12px}.tabs .ml-btn{flex:1}
+#works[hidden],#wpane[hidden]{display:none}
+#wq{width:100%;text-align:left}#wcount{margin:10px 2px 4px;font-size:.82rem;color:var(--ml-ink-3)}
+.words{list-style:none;margin:0;padding:0}.words li[hidden]{display:none}
+html body .words button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;border:0!important;border-bottom:1px solid var(--ml-line-weak)!important;background:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;min-height:48px;padding:8px 4px;color:var(--ml-ink);cursor:pointer}
+.words .wt{font-family:var(--ml-serif);font-weight:600;letter-spacing:.05em;line-height:1.5}.words .wn{flex:none;font-size:.75rem;color:var(--ml-ink-3)}.words button[aria-current=true] .wt{color:var(--ml-aoi-2)}
+.sheet h3{font-family:var(--ml-serif);color:var(--ml-ink);font-size:1rem;letter-spacing:.08em;margin:22px 0 4px}
+@media (min-width:768px){.play{position:absolute;right:24px;bottom:88px;width:372px}.bottom{min-height:128px;align-items:flex-end;padding-bottom:26px}.cap{max-width:min(620px,calc(100vw - 460px))}.play .acts{order:5}}
+@media (max-width:767px){.bottom{flex-direction:column;align-items:stretch;gap:10px;padding-left:16px;padding-right:16px}.row .ml-btn{font-size:13px;letter-spacing:.03em;padding:0 2px}.cap::before{display:none}.nav{min-height:48px}body.is-tune .cap .rd{display:none!important}}
