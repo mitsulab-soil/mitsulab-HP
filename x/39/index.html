@@ -6,9 +6,9 @@
 <meta name="tdm-reservation" content="1">
 <meta name="robots" content="noai, noimageai">
 <meta name="referrer" content="no-referrer">
-<title>Qualia/map ／ mitsulab</title>
+<title>五感マップ ／ mitsulab</title>
 <meta name="description" content="五感マップ。見る・聴く・触れる・嗅ぐ・味わう・測る。感じたことを、日本の地図に置いて重ねる。">
-<meta property="og:title" content="Qualia/map ／ mitsulab">
+<meta property="og:title" content="五感マップ ／ mitsulab">
 <meta property="og:description" content="五感マップ。感じたことを、日本の地図に置いて重ねる。">
 <link rel="icon" href="favicon/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="tokens.css">
@@ -119,8 +119,8 @@ html body .sheet :is(.opt,.row button){color:#eef5f7!important}
 <div id="map" role="application" aria-label="日本の地図"></div>
 <header class="hd">
   <a href="/" translate="no">mitsulab</a>
-  <h1 translate="no">Qualia/map</h1>
-  <p>五感マップ。全国の見る・聴く・触れる・嗅ぐ・味わうに、あなたの感じたことを重ねる。</p>
+  <h1>五感マップ</h1>
+  <p>全国の見る・聴く・触れる・嗅ぐ・味わうに、あなたの感じたことを重ねる。</p>
 <script>try{if(localStorage.getItem('qmap.first')==='1')document.documentElement.classList.add('seen')}catch(e){}</script>
 </header>
 <div class="senses" id="senses" aria-label="感覚で絞りこむ"></div>
@@ -181,7 +181,7 @@ var Shape=L.CircleMarker.extend({_updatePath:function(){var R=this._renderer,c=R
 var SM={};S.forEach(function(s){SM[s.k]=s});
 var LV=['かすか','ふつう','つよい'];
 /* 11-20：印を開いたとき、その感覚をひらく公開中のアプリへの小さな入口（嗅ぐ・味わうは無い） */
-var APP={see:['02','Qualia/sight','見る道具'],hear:['07','Qualia/sound','聴く道具'],touch:['10','Qualia/touch','触れる道具'],meas:['44','Qualia/magnet','地磁気を測る道具']};
+var APP={see:['02','いきものメガネ','見る道具'],hear:['28','音の間','聴く道具'],touch:['10','さわれるグローブ','触れる道具'],meas:['44','磁力覚','地磁気を測る道具']};
 /* 11-20：印を読んだあと、画面から顔を上げて、いまいる場所で同じ感覚をひらく一言 */
 var ASK={see:'顔を上げて。いまいる場所で、いちばん遠くに見えるものは？',hear:'目を閉じて十秒。いまいる場所で、いちばん遠い音は？',touch:'いま手の届くものに、ひとつ触れてみて。',smell:'ひと息、鼻から吸ってみて。いまいる場所は、何のにおい？',taste:'さいごに食べたものの味を、まだ思い出せる？',meas:'いまの暑さ寒さを、肌は何度くらいと感じている？'};
 function app(k){var a=APP[k];return a?'<a class="pa" href="../'+a[0]+'/"><span style="font-family:var(--ml-sans);letter-spacing:.06em;color:var(--ml-ink-3);margin-right:10px">'+a[2]+'</span>'+a[1]+' ›</a>':''}
@@ -363,7 +363,7 @@ bHere.onclick=function(){
 /* 11-19：lens・magnet の「前と後の一問」から、本人が「地図に置く」を押して来たとき。下書きを置く画面に入れるだけで、置くかどうかはここで決める */
 (function(){var d=null;try{d=JSON.parse(sessionStorage.getItem('qmap.draft')||'null');sessionStorage.removeItem('qmap.draft')}catch(e){}
   if(!d||!SM[d.s]||typeof d.t!=='string')return;
-  var BK={'44':'Qualia/magnet','45':'Qualia/lens'}[d.b];if(BK){var ba=document.createElement('a');ba.href='../'+d.b+'/';ba.textContent='← '+BK+' に戻る';ba.style.cssText='display:inline-block;margin-top:6px;padding:15px 0;min-height:44px;box-sizing:border-box;font-size:13px;letter-spacing:.08em;color:var(--ml-ink-2,#cfe3ea)';document.querySelector('.hd').appendChild(ba)}
+  var BK={'44':'磁力覚','45':'景色を切り分ける道具'}[d.b];if(BK){var ba=document.createElement('a');ba.href='../'+d.b+'/';ba.textContent='← '+BK+' に戻る';ba.style.cssText='display:inline-block;margin-top:6px;padding:15px 0;min-height:44px;box-sizing:border-box;font-size:13px;letter-spacing:.08em;color:var(--ml-ink-2,#cfe3ea)';document.querySelector('.hd').appendChild(ba)}
   setTimeout(function(){open();bHere.hidden=false;needMove=true;bPut.style.opacity='.45';setTimeout(function(){map.once('movestart',function(){needMove=false;bPut.style.opacity=''})},1500);S.forEach(function(s,i){if(s.k===d.s)pS.children[i].click()});txt.value=d.t.slice(0,40);ready();
     var e=document.getElementById('toast');e.textContent='「現在地」か地図を動かして場所を合わせ、「ここに置く」';if(BK)e.style.top='calc(180px + env(safe-area-inset-top))';e.classList.add('on');setTimeout(function(){e.classList.remove('on');setTimeout(function(){e.style.top=''},400)},6000)},500)})();
 var tt;function toast(m,ms){var e=document.getElementById('toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){e.classList.remove('on')},ms||1800)}
