@@ -6,11 +6,11 @@
 // v9（10-23 本人「音に触れてもバラバラにならないで、振動と音だけ発生させてください。また、それぞれの作品で、３d立体と合わせて、紙の作品を壁に飾ってください。また、碧も登場させてください。」）
 // 古寺の板の間の広間に、墨の立体の書が浮かぶ。床を押すとその向きへ歩き（一度に進むのは数歩まで）、書に触れるとその音が鳴って題が出て、墨が揺れる。動いたあとは字の形に戻る。
 import * as THREE from 'three';
-import { loadShoMap, createSho, createShoSound } from './kit/sho3d.js?v=20261215o';
-import { buildRoom, loadRoomTextures, setRoomHalf, setHallNiches, FLOOR_U } from './room.js?v=20261215o';
+import { loadShoMap, createSho, createShoSound } from './kit/sho3d.js?v=20261216a';
+import { buildRoom, loadRoomTextures, setRoomHalf, setHallNiches, FLOOR_U } from './room.js?v=20261216a';
 import { createLive } from './live.js?v=20261023e';
 import { createDOF } from './dof.js?v=20261215a';
-import { PLACE, PAPER_ID, sid, metaP, listP, takePending } from './boot.js?v=20261215o';   /* 12-15 最初の画面と押せる物は boot.js が three を待たずに出す。3D はその上に重なる */
+import { PLACE, PAPER_ID, sid, metaP, listP, takePending } from './boot.js?v=20261216a';   /* 12-15 最初の画面と押せる物は boot.js が three を待たずに出す。3D はその上に重なる */
 
 const q = new URLSearchParams(location.search);
 const SHOT = q.has('shot');                                    // 静止画（?shot=1&x=&z=&yaw=&pitch=&hit=027）
@@ -106,7 +106,7 @@ async function prepare(it) {
       const bl = new THREE.Mesh(new THREE.PlaneGeometry(width * 2.3, width * 2.3), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, opacity: it.form === 'scroll' ? .1 : .26 })); bl.position.z = -0.35; bl.renderOrder = -2; g.add(bl); }   /* 2026-11-22 PC で書の 3D が暗い壁に沈み、黒い塊に見えた → 書の後ろに淡い光（墨の形が影絵のように浮かぶ） */
     g.updateMatrixWorld(true);
     it.snd = createShoSound(it.w.preset, { pitch: it.w.pitch ?? 1, volume: 0.6, reverb: REVERB[it.w.preset] ?? 0.55 });
-    if (soundOn && audioWoken) it.snd.start();
+    if (soundOn && audioWoken) it.snd.start(); else if (soundOn && prewarmSnd.on) prewarmSnd(it);   // 後から組めた書も、触れる前の空き時間に
     return it;
   })();
   return it.prep;
@@ -389,10 +389,10 @@ const sBtn = $('snd');
 const paintSnd = () => { sBtn.setAttribute('aria-pressed', soundOn); sBtn.textContent = soundOn ? '♪ 音あり' : '音なし'; };
 paintSnd();
 /* 2026-12-14：最初に触れた瞬間の待ち（約 0.3 秒＝音の道すじと回廊の響きを作っていた）をなくす。押す前の空き時間に、止めたままの道すじを書ごとに一つずつ用意しておき、触れたときは起こすだけ（音・大きさは同じ。端末の決まりで、触れるまで鳴らない） */
-function prewarmSnd() { if (!soundOn || audioWoken) return; const idle = window.requestIdleCallback || (f => setTimeout(f, 40)); let i = 0; const step = () => { if (!soundOn || audioWoken || i >= works.length) return; const it = works[i++]; try { it.snd && it.snd.start(); } catch (e) {} idle(step, { timeout: 300 }); }; idle(step, { timeout: 300 }); }
+function prewarmSnd(one) { prewarmSnd.on = true; if (!soundOn || audioWoken) return; const idle = window.requestIdleCallback || (f => setTimeout(f, 40)); if (one) { idle(() => { if (soundOn && !audioWoken) try { one.snd.start(); } catch (e) { /* 何もしない */ } }, { timeout: 600 }); return; } let i = 0; const step = () => { if (!soundOn || audioWoken || i >= works.length) return; const it = works[i++]; try { it.snd && it.snd.start(); } catch (e) {} idle(step, { timeout: 300 }); }; idle(step, { timeout: 300 }); }
 function wake() {                                              // 最初の操作で音をひらく（自動再生の決まりを守る）
   if (audioWoken || !soundOn) return; audioWoken = true;
-  works.forEach(it => it.snd && it.snd.start());
+  const rest = []; works.forEach(it => { if (it.snd) it.snd.made ? it.snd.start() : rest.push(it); }); const next = () => { const it = rest.shift(); if (!it) return; if (soundOn) it.snd.start(); setTimeout(next, 30); }; setTimeout(next, 120);   /* 用意ずみなので起こすだけ。まだの物が残っていても、押したこまを止めない */
 }
 sBtn.onclick = () => {
   soundOn = !soundOn; paintSnd(); try { localStorage.setItem('qsho-sound', soundOn ? 'on' : 'off'); } catch (e) { /* 何もしない */ }
@@ -619,8 +619,8 @@ function aoiSpot(it) {                                         // 書の脇（�
   if (pp) side = ((pp.wx - it.x) * lx + (pp.wz - it.z) * lz) > 0 ? -1 : 1;
   const hf = Math.atan(Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * cam.aspect), hw = Math.atan((it.sho ? it.sho.width / 2 : 1.6) / l);
   let a = Math.min(hw + 0.07, hf * 0.6), D = Math.max(3.0, l - 0.4);
-  if (mobile) { a = hf - 0.01; D = 2.7; }   /* v11c スマホは画面が細く、書の脇が画面の外になる：碧は手前の画面の端に立ち、書の前をふさがない */
-  if (it.paper && mobile) { a = hf - 0.02; D = 2.8; }   /* スマホの紙の前：紙の幅が画面いっぱいなので、碧は手前の端に */
+  if (mobile) { a = hf - 0.09; D = 3.6; }   /* v11c スマホは画面が細く、書の脇が画面の外になる：碧は手前の画面の端に立ち、書の前をふさがない */
+  if (it.paper && mobile) { a = hf - 0.09; D = 3.4; }   /* スマホの紙の前：紙の幅が画面いっぱいなので、碧は手前の端に */
   for (const sd of [side, -side]) { const [x, z] = keepOut(P.x + (dx * Math.cos(a) + lx * sd * Math.sin(a)) * D, P.z + (dz * Math.cos(a) + lz * sd * Math.sin(a)) * D); if (Math.hypot(x - P.x, z - P.z) > 1.4) return new THREE.Vector3(x, 0, z); }
   return null;
 }
@@ -765,7 +765,7 @@ function frame() {
   }
   if (shakeAmp > 0) cam.position.add(tmpV.set(Math.sin(t * 71) * shakeAmp * 0.4, Math.cos(t * 67) * shakeAmp * 0.4, 0));
   mirror(dt); dof.render(scene, cam, focusDist());
-  if (!started) { started = true; window.MLLoader?.done(); POST.live = true; setTimeout(posterOff, 4500); for (const [a, k] of takePending()) { if (a === 'stop') goStop(k); else $(a).click(); } window.__shoReady = performance.now(); setTimeout(prewarmSnd, 1200); Promise.all([later(), hiRes(works.find(it => it.sho)).then(() => 0, () => 0)]).then(() => { STARTUP.room = performance.now(); requestAnimationFrame(() => requestAnimationFrame(posterOff)); return loadAoi(); }).then(prepRest).then(hiAll); }
+  if (!started) { started = true; window.MLLoader?.done(); POST.live = true; setTimeout(posterOff, 4500); for (const [a, k] of takePending()) { if (a === 'stop') goStop(k); else $(a).click(); } window.__shoReady = performance.now(); setTimeout(() => prewarmSnd(), 1200); Promise.all([later(), hiRes(works.find(it => it.sho)).then(() => 0, () => 0)]).then(() => { STARTUP.room = performance.now(); requestAnimationFrame(() => requestAnimationFrame(posterOff)); return loadAoi(); }).then(prepRest).then(hiAll); }
 }
 const POST = { live: false }; addEventListener('pointerdown', e => { if (POST.live && e.target === cv) posterOff(); }, true);   /* 2026-12-15 最初の画（写真）は、質感のそろった同じ広間が描けてから静かに入れかえる。先に触れられたらすぐ 3D に */
 // 床と墨に、近い書の形と、鳴っている音の光を映す（room.js の床・kit/sho3d.js の墨）
@@ -817,4 +817,4 @@ if (SHOT) {                                                    // 静止画：?s
 } else { try { await Promise.race([dof.warm(scene, cam), new Promise(r => setTimeout(r, 700))]); } catch (e) { } frame(); }   /* 12-15 描き方を並べて組んでから最初のこまを描く（組み終わらなくても 0.7 秒で描きはじめる） */
 window.__sho = { works, P, scene, R, dof, FLOOR_U, goStop, pick, focusDist }; window.__cam = cam;
 window.__closeSheets = closeSheets;
-import('./oto/words.js?v=20261215o').then(m => { window.__oto = m.initWords({ scene, cam, P, works, mobile, RM, HALF, START, keepOut, soundOk: () => soundOn, warm: warmIn, cap: setCap, onWord: f => { focus = null; stopK = -1; AO.for = null; lastUser = performance.now(); stops.forEach(s => s.btn.setAttribute('aria-current', 'false')); if (AO.M) { AO.M.lookAt(f.grp.position.clone()); clearTimeout(AO.lk); AO.lk = setTimeout(() => AO.M.lookAt(null), 9000); } } }); for (const a of POST.q || []) a(); }).catch(e => console.warn('oto', e));
+import('./oto/words.js?v=20261216a').then(m => { window.__oto = m.initWords({ scene, cam, P, works, mobile, RM, HALF, START, keepOut, soundOk: () => soundOn, warm: warmIn, cap: setCap, onWord: f => { focus = null; stopK = -1; AO.for = null; lastUser = performance.now(); stops.forEach(s => s.btn.setAttribute('aria-current', 'false')); if (AO.M) { AO.M.lookAt(f.grp.position.clone()); clearTimeout(AO.lk); AO.lk = setTimeout(() => AO.M.lookAt(null), 9000); } } }); for (const a of POST.q || []) a(); }).catch(e => console.warn('oto', e));
