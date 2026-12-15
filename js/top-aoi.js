@@ -4,15 +4,16 @@ const sec = document.getElementById('topAoi'), stick = document.querySelector('#
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches, SP = () => innerWidth <= 760;
 const Q = new URLSearchParams(location.search), title = () => sec.classList.add('ta-on');
 if (sec && stick && img) {
-  const giveUp = setTimeout(title, 14000);                       // 3D が間に合わないときも題は出す
+  const giveUp = setTimeout(title, 7000);                       // 3D が間に合わないときも題は出す
   const start = () => go().catch(e => { console.warn('topAoi', e && e.message); title(); });
   const idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 400 }) : f => setTimeout(f, 60);
-  if (document.readyState === 'complete') idle(start); else addEventListener('load', () => idle(start), { once: true });
+  idle(start);   // 冒頭の画が出たらすぐ。load を待つと、回線の往復が重なって遅くなる
 
   async function go() {
     if (Math.abs(scrollY) > innerHeight * 1.2) { title(); await new Promise(r => new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); r(); } }).observe(sec)); }
     const [THREE, { GLTFLoader }, { MeshoptDecoder }, V, { AoiMotion }, K, KA, buf] = await Promise.all([import('three'), import('three/addons/loaders/GLTFLoader.js'), import('three/addons/libs/meshopt_decoder.module.js'), import('@pixiv/three-vrm'),
       import('../x/02/kit/aoi_motion82.js?v=20261215a'), import('./creatures_kochou.js'), import('./kocho_ageha.js'), fetch('x/02/assets/aoi/aoi.vrm').then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error('vrm ' + r.status)))]);
+    const bf = K.makeButterfly('ageha'); KA.upgradeAgeha(bf, { photo: true, lite: SP() });   // 翅の画は、碧を組み立てるあいだに取りに行く
     const cv = document.createElement('canvas'); cv.className = 'ta-cv'; cv.setAttribute('aria-hidden', 'true');
     const R = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, powerPreference: 'high-performance' });
     R.setPixelRatio(Math.min(devicePixelRatio || 1, SP() ? 2 : 1.6)); R.setClearColor(0, 0); R.autoClear = false; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -53,7 +54,7 @@ if (sec && stick && img) {
     const bone = n => v.humanoid.getNormalizedBoneNode(n), P = (o, t = new THREE.Vector3()) => o.getWorldPosition(t);
 
     /* アゲハ（実物の標本の翅）。約 2 倍の大きさに見えないよう実寸 */
-    const bf = K.makeButterfly('ageha'); KA.upgradeAgeha(bf, { photo: true, lite: SP() }); try { await Promise.race([bf.userData.ready, new Promise(r => setTimeout(r, 1500))]); } catch (e) { } bf.scale.setScalar(.034); S.add(bf); bf.traverse(o => { if (o.isMesh) o.castShadow = false; });
+    bf.userData.ready.then(() => bf.traverse(o => [].concat(o.material || []).forEach(m => { if (m.map) R.initTexture(m.map); }))).catch(() => { });   /* 蝶の出番は数秒あとなので、翅の画は待たない */ bf.scale.setScalar(.034); S.add(bf); bf.traverse(o => { if (o.isMesh) o.castShadow = false; });
 
     /* 目の位置：画の地平線・石畳の遠近に合わせる */
     let W = 0, H = 0, G = { z: 2.6, x: 0, f: 1 };

@@ -3,8 +3,9 @@
 (() => {
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches, L = []; let mx = null, mt = -1e9, raf = 0;
   addEventListener('pointermove', e => { mx = e.clientX; mt = performance.now(); }, { passive: true });
-  const near = new IntersectionObserver(es => es.forEach(e => { const o = L.find(q => q.c === e.target); if (!o) return; if (e.isIntersecting) { if (!o.im) load(o); } else if (o.ok) { o.im.close(); o.im = null; o.ok = false; } }), { rootMargin: '900px 0px' });
+  const near = new IntersectionObserver(es => es.forEach(e => { const o = L.find(q => q.c === e.target); if (!o) return; o.near = e.isIntersecting; if (e.isIntersecting) { if (!o.im) first(o); } else if (o.ok) { o.im.close(); o.im = null; o.ok = false; } }), { rootMargin: '900px 0px' });
   const on = new IntersectionObserver(es => { es.forEach(e => { const o = L.find(q => q.c === e.target); if (o) o.vis = e.isIntersecting; }); kick(); }, { rootMargin: '40px' });
+  const first = o => { const t = document.getElementById('topAoi'); if (!t || o.vis || scrollY > innerHeight * .25 || t.querySelector('.ta-cv') || performance.now() > 9000) { if (!o.im) load(o); } else if (o.near) setTimeout(first, 250, o); };   // 冒頭の碧を先に読む
   async function load(o) { o.im = 1; try { const b = await (await fetch(o.c.dataset.turn)).blob(); o.im = await createImageBitmap(b); o.ok = true; draw(o); o.c.classList.add('on'); o.c.parentNode.classList.add('turn-on'); kick(); } catch (e) { } }   // 読めないときは、下の静止した画のまま
   function draw(o) { const { c, n, cols, cell } = o, f = Math.max(0, Math.min(n - 1, o.f)), i = Math.floor(f), k = f - i, w = Math.min(cell, Math.round(c.clientWidth * Math.min(devicePixelRatio || 1, 2))) || cell; if (c.width !== w) { c.width = c.height = w; } const x = o.x; x.clearRect(0, 0, w, w); const put = (j, a) => { x.globalAlpha = a; x.drawImage(o.im, (j % cols) * cell, Math.floor(j / cols) * cell, cell, cell, 0, 0, w, w); };
     if (k < .04 || i >= n - 1) put(i, 1); else { put(i, 1); x.globalCompositeOperation = 'source-atop'; put(i + 1, k); x.globalCompositeOperation = 'destination-over'; put(i + 1, k); x.globalCompositeOperation = 'source-over'; } x.globalAlpha = 1; }
