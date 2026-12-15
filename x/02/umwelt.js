@@ -972,6 +972,16 @@ const ZURE = {
   koumori: ["人には静かな森が、コウモリには声でいっぱい。", "Fujioka et al. 2011"],
   camera: ["一つの画素は、一つの色しか受けとらない。", "Bayer 1976"],
 };
+/* 12-15 採点「札が説明で終わる」→ 生き物ごとに、画面を閉じて外で確かめる問いを一つ（答えは出さず、なぜ？で止める） */
+const TOI = {   /* 「|」は折り返してよい切れ目（スマホの細い列で語の途中で切らない） */
+  hachi: "今日の帰り道、|赤い花と|黄色い花を見つけたら、|蜂がよく来るのは|どちらか見てみて。|なぜ？",
+  chou: "今日の帰り道、|チョウを見かけたら、|どの色の花に|止まるか見てみて。|なぜ、その花？",
+  tori: "今日の帰り道、|鳥を見かけたら、|羽の色を覚えておいて。|鳥どうしにも、|同じ色に見えている？",
+  inu: "今日の帰り道、|散歩の犬を見かけたら、|目で探すか、|鼻で探すか見てみて。|なぜ？",
+  hebi: "今日の帰り道、|日なたの石と|日かげの石に手をかざして、|温かさを比べて。|マムシには、|どちらが目立つ？",
+  koumori: "今日の夕方、|空をひらひら飛ぶ|小さな影を見たら、|耳をすませて。|鳴いているのに、|なぜ聞こえない？",
+  camera: "今日の帰り道、|細かい格子の柵を|スマホで撮って、|大きく広げてみて。|ない色が|にじんでいない？|なぜ？",
+};
 function zureShow() {   /* 道具の札（いきものメガネ・生き物の目）に、いまの生き物のずれの一言と出典を添える */
   const pv = document.querySelector(".qs-pv"); if (!pv) return; let z = pv.querySelector(".qs-zure");
   const d = chapter === "umwelt" && pv.dataset.id === "sight" && ZURE[lens];
@@ -979,7 +989,7 @@ function zureShow() {   /* 道具の札（いきものメガネ・生き物の�
   if (!z) { z = document.createElement("p"); z.className = "qs-zure"; z.setAttribute("aria-live", "polite"); (pv.querySelector("p") || pv).after(z); }
   const nm = (S.lens.find(x => x.id === lens) || {}).name || "";
   const p = pv.querySelector("p:not(.qs-zure)"); if (p) { if (!pv.dataset.d0 || pv.dataset.d0id !== pv.dataset.id) { pv.dataset.d0 = p.textContent; pv.dataset.d0id = pv.dataset.id; } p.textContent = lens === "hachi" ? pv.dataset.d0 : nm + "の受けとり方で森を見る。根拠：" + LENS[lens].sub + "（模式）。"; }   /* 12-15：札の本文を選んだ生き物に合わせる */
-  z.hidden = false; z.innerHTML = "<b>" + nm + "</b>　" + d[0] + "<small>出典　" + d[1] + "</small>";
+  z.hidden = false; z.innerHTML = "<b>" + nm + "</b>　" + d[0] + (TOI[lens] ? "<span class=\"qs-toi\">" + TOI[lens].split("|").join("<wbr>") + "</span>" : "") + "<small>出典　" + d[1] + "</small>";
 }
 { const w = () => { const pv = document.querySelector(".qs-pv"); if (!pv) return setTimeout(w, 400); new MutationObserver(zureShow).observe(pv, { attributes: true, attributeFilter: ["data-id"] }); zureShow(); }; setTimeout(w, 0); }
 function setWhere() {
