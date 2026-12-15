@@ -3003,7 +3003,23 @@ new IntersectionObserver(function(es){vis=es[0].isIntersecting;if(vis){init();go
 document.addEventListener("visibilitychange",function(){if(document.hidden){cancelAnimationFrame(raf);raf=0}else go()});
 addEventListener("pointermove",function(e){if(!vis)return;tx=e.clientX/innerWidth*2-1;ty=e.clientY/innerHeight*2-1},{passive:true});
 size();
-})();</script>
+})();</script><style id="lgx-pop-1215">/* 12-15 B11：四つの世界を押すと、飛ぶ前にその世界の道具が宙に一瞬浮かぶ（押して次のこまで出る） */
+.lgxpop{position:fixed;left:0;top:0;width:0;height:0;z-index:80;pointer-events:none}
+.lgxpop img{position:absolute;left:0;top:0;height:auto;max-width:none;opacity:0;filter:drop-shadow(0 6px 14px rgba(0,0,0,.85));animation:lgxpop .66s cubic-bezier(.2,.7,.2,1) both;will-change:transform,opacity}
+@keyframes lgxpop{0%{opacity:0;transform:translate(-50%,-30%) translate(var(--dx),var(--dy)) scale(.72)}30%{opacity:1;transform:translate(-50%,-64%) translate(var(--dx),var(--dy)) scale(1)}72%{opacity:1;transform:translate(-50%,-78%) translate(var(--dx),var(--dy)) scale(1)}100%{opacity:0;transform:translate(-50%,-96%) translate(var(--dx),var(--dy)) scale(1)}}
+@media(prefers-reduced-motion:reduce){.lgxpop img{animation:lgxpopR .5s linear both}@keyframes lgxpopR{0%,80%{opacity:1;transform:translate(-50%,-70%) translate(var(--dx),var(--dy))}100%{opacity:0;transform:translate(-50%,-70%) translate(var(--dx),var(--dy))}}}
+</style><script>(function(){var host=document.getElementById("fsLogo"),g=host&&host.querySelector(".lgx");if(!g)return;
+var K=["glasses","phones","dial","lantern","hat","glove"],W={glasses:1.25,phones:1,dial:1,lantern:.62,hat:1.15,glove:1},
+T={INF:["glasses","phones","dial"],PHY:["lantern","glove"],COG:["hat"],QV:K},im={};
+function pre(){if(pre.d)return;pre.d=1;K.forEach(function(k){var i=new Image();i.decoding="async";i.src="img/tools3d/stone_"+k+".webp";im[k]=i})}
+if("IntersectionObserver"in window)new IntersectionObserver(function(es,o){if(es[0].isIntersecting){o.disconnect();pre()}},{rootMargin:"300px"}).observe(g);else pre();
+g.addEventListener("click",function(e){if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;var a=e.target.closest(".q4 a");if(!a)return;
+ if(a._go){a._go=0;return}var p=a.closest(".q4"),ks=T[p&&p.dataset.part];if(!ks)return;e.preventDefault();e.stopPropagation();pre();
+ var r=a.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top,sp=innerWidth<=760,u=sp?46:62,n=ks.length,box=document.createElement("div");box.className="lgxpop";box.setAttribute("aria-hidden","true");
+ ks.forEach(function(k,i){var m=document.createElement("img");m.src="img/tools3d/stone_"+k+".webp";m.alt="";var w=u*W[k]*(n>3?.8:1),gap=(n>3?.82:1.05)*u,x=(i-(n-1)/2)*gap,y=-Math.abs(i-(n-1)/2)*u*.12*(-1)-u*.15;
+  m.style.width=w.toFixed(0)+"px";m.style.setProperty("--dx",x.toFixed(1)+"px");m.style.setProperty("--dy",y.toFixed(1)+"px");m.style.animationDelay=(i*.03).toFixed(2)+"s";box.appendChild(m)});
+ var hw=((n-1)*(n>3?.82:1.05)*u+u*1.25*(n>3?.8:1))/2+8;cx=Math.min(Math.max(cx,hw),innerWidth-hw);box.style.left=cx.toFixed(1)+"px";box.style.top=cy.toFixed(1)+"px";document.body.appendChild(box);
+ setTimeout(function(){a._go=1;a.click()},360);setTimeout(function(){box.remove()},900)},true)})();</script>
 <div class="s8-glint" aria-hidden="true"><i></i></div>
 <section class="s8-sec" aria-label="道具" data-i18n-aria="Tools">
 <header class="s8-hd" id="fs4"><p class="s8-nm" translate="no">02</p><h2 class="s8-h" data-i18n-en="Tools">道具</h2><p class="s8-en" lang="en" aria-hidden="true" translate="no">Tools</p><p class="s8-st" data-i18n-en="Widening perception">知覚を広げる</p></header>
