@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="ja" data-theme="dark"><head><meta charset="utf-8">
 <script>/* 11-10 第5周：地図から・別の地点から始めるときの印 */if(/[?&](map|start)(=|&|$)/.test(location.search))document.documentElement.classList.add("qmap")</script><script data-embed>/* 2026-11-09：?embed=1 は集約アプリ（Qualia/yose・Qualiaverse x/31）の中で、自分の見出しを隠す。引数なしは今までどおり */if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add("embed")</script><style>.embed .brand,.embed .mu-logo{display:none!important}</style><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Qualia/shibuya</title>
+<title>谷の街（渋谷）</title>
 <meta name="description" content="坂道と渋谷川のまわりを碧と歩き、土地の記録・音・生き物の手がかりを重ねる。互いの受けとり方に触れ、現実の町へ問いを持ち帰るQualiaverse。">
 <meta name="tdm-reservation" content="1">
-<meta property="og:title" content="Qualia/shibuya"><meta property="og:description" content="坂道と渋谷川のまわりを碧と歩き、土地の記録・音・生き物の手がかりを重ねる。互いの受けとり方に触れ、現実の町へ問いを持ち帰るQualiaverse。"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="谷の街（渋谷）"><meta property="og:description" content="坂道と渋谷川のまわりを碧と歩き、土地の記録・音・生き物の手がかりを重ねる。互いの受けとり方に触れ、現実の町へ問いを持ち帰るQualiaverse。"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#03060f">
 <link rel="icon" href="favicon/favicon.ico" sizes="any"><link rel="icon" href="favicon/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="favicon/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -177,16 +177,16 @@ body[data-mode="boot"] #lstack{display:none}
 .spBtn .sn{font-family:var(--serif);font-size:15px;letter-spacing:.1em}
 .spBtn .sl{font-size:12px;line-height:1.45;color:var(--ml-ink-2)}
 @media (max-width:560px){#sightList{grid-template-columns:1fr}}
-/* Qualia/touch の触れる面 */
+/* さわれるグローブ の触れる面 */
 .tpad{position:relative;height:150px;margin:2px 0 8px;background-size:cover;background-position:center;border:1px solid rgba(194,199,204,.5);touch-action:none;cursor:crosshair;overflow:hidden}
 .tpad span{position:absolute;left:8px;bottom:6px;font:400 10px/1 var(--ml-mono);letter-spacing:.16em;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none}
 .tpad i{position:absolute;left:50%;top:50%;width:46px;height:46px;border:1.5px solid #fff;border-radius:50%;opacity:0;transform:translate(-50%,-50%);pointer-events:none;transition:opacity .15s;box-shadow:0 0 14px rgba(255,255,255,.6)}
 /* 鳴っている音の札（その場で録った音／ほかの場所で録った同じ種類の音／再現音／詩の音） */
 #sndTag{position:fixed;right:var(--g);top:calc(max(12px,env(safe-area-inset-top)) + 62px);z-index:5;max-width:min(360px,calc(100% - 100px));padding:7px 10px 7px 12px;font:500 11.5px/1.55 var(--serif);letter-spacing:.06em;color:var(--ml-ink);background:rgba(3,6,15,.6);border-right:2px solid #8fb6dc;text-align:right;pointer-events:none}
 #sndTag::before{display:block;font:400 8.5px/1.4 var(--ml-mono);letter-spacing:.3em;color:#8fb6dc}
-#sndTag[data-k="poem"]{border-color:#e6d3ff}#sndTag[data-k="poem"]::before{content:"QUALIA/SOUND　POEM";color:#e6d3ff}
-#sndTag[data-k="re"]::before{content:"QUALIA/SOUND　RE-CREATION"}#sndTag[data-k="rec"]::before{content:"QUALIA/SOUND　RECORDING"}
-#sndTag[data-k="else"]::before{content:"QUALIA/SOUND　RECORDED ELSEWHERE"}#sndTag small{display:block;margin-top:3px;font-size:9.5px;line-height:1.5;letter-spacing:.03em;opacity:.78}
+#sndTag[data-k="poem"]{border-color:#e6d3ff}#sndTag[data-k="poem"]::before{content:"LISTENING HEADPHONES　POEM";color:#e6d3ff}
+#sndTag[data-k="re"]::before{content:"LISTENING HEADPHONES　RE-CREATION"}#sndTag[data-k="rec"]::before{content:"LISTENING HEADPHONES　RECORDING"}
+#sndTag[data-k="else"]::before{content:"LISTENING HEADPHONES　RECORDED ELSEWHERE"}#sndTag small{display:block;margin-top:3px;font-size:9.5px;line-height:1.5;letter-spacing:.03em;opacity:.78}
 #pBody p.sndSrc{display:block!important;margin:.5em 0 0!important;font-size:11px;line-height:1.6;color:#cfe3ec;opacity:.8;text-shadow:0 1px 3px rgba(0,0,0,.9)}
 body[data-mode="sight"] #sndTag{top:calc(max(12px,env(safe-area-inset-top)) + 190px)}
 /* 2026-10-23 公開前：札が右上のパネル・スマホの字幕と重ならないように（パネルを開いているあいだはパネルの中に同じ札がある） */
@@ -199,7 +199,7 @@ body.pOpen #sndTag{display:none!important}
 .mapLabel.k-road{color:#ffe7b8}.mapLabel.k-park{color:#c9f0d4}.mapLabel.k-water{color:#9fe0f5}.mapLabel.k-shrine{color:#f6c9b8}.mapLabel.k-station{color:#e2e8ff}
 .mapLabel.k-torii{font-size:13px;font-weight:600;color:#fff;padding:3px 8px 3px 10px;background:rgba(150,40,30,.55);border-left:2px solid #ff8a6e;margin:-12px 0 0 6px}.mapLabel.k-torii::before{display:none}
 .mapLabel.k-here{font-size:13px;font-weight:600;color:#03060f;background:#fff;padding:4px 9px;margin:-14px 0 0 8px}.mapLabel.k-here::before{display:none}
-/* Qualia/sight：生きものの身体 */
+/* いきものメガネ：生きものの身体 */
 #sightUI{position:fixed;right:var(--g);top:calc(max(12px,env(safe-area-inset-top)) + 58px);z-index:5;max-width:min(420px,calc(100% - 32px));padding:12px 14px;background:rgba(3,6,15,.5);border-right:2px solid #c9abe0;text-align:right}
 #sightUI .sRow{justify-content:flex-end}
 #sightUI .sTop{display:grid;gap:3px}
@@ -601,7 +601,7 @@ html body:has(#caption:not([hidden])) #sndTag{visibility:hidden!important}
 <style id="fix14-1201i">#qDir{display:none!important}</style>
 </head>
 <body data-mode="boot" class="ml-root"><!--qgu--><style>#qgBar{position:fixed;right:24px;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);z-index:60;display:flex;gap:10px}@media(max-width:767px){#qgBar{right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);gap:8px}}#qgBar .qu-pre{min-width:48px;height:48px;padding:0 16px;border:1px solid rgba(170,226,236,.55);border-radius:999px;background:rgba(6,34,38,.38);color:#e9f6f5;font:500 13px/1 "Shippori Mincho","Hiragino Mincho ProN",serif;letter-spacing:.08em;opacity:.75}#qgBar .qu-menu{width:48px;padding:0;font-size:20px}</style><div id="qgBar" role="toolbar" aria-label="操作"><button type="button" class="qg-u qu-pre qu-grp" data-k="grp" aria-busy="true" onclick="(window.__quPend=window.__quPend||{}).grp=1;this.classList.add('qu-wait')">ひと ▾</button><button type="button" class="qg-u qu-pre qu-main" data-k="main" aria-busy="true" onclick="(window.__quPend=window.__quPend||{}).main=1;this.classList.add('qu-wait')">歩く</button><button type="button" class="qg-u qu-pre qu-menu" data-k="menu" aria-busy="true" onclick="(window.__quPend=window.__quPend||{}).menu=1;this.classList.add('qu-wait')">≡</button></div><script>(function(c,b,v){var l=document.createElement("link");l.rel="stylesheet";document.head.appendChild(l);function L(i){l.href=b[i]+"qgui-unify.css?v="+v;var s=document.createElement("script");s.src=b[i]+"qgui-unify.js?v="+v;s.onload=function(){qgUnify(c)};s.onerror=function(){if(i+1<b.length)L(i+1)};document.head.appendChild(s)}L(0)})({"menu": "#q3Menu", "main": "#q3Main", "group": "#qRing", "item": ".rg-it", "groupName": "生き物", "pre": {"menu": "≡", "main": "歩く", "grp": "ひと ▾"}, "drawerEl": "#q3Drawer"},["../_qgui/"],"20261127v7")</script><!--/qgu-->
-<script data-title="Qualia/shibuya" data-en="Qualia/shibuya" data-icon="favicon/icon.svg" data-max="500">/* 11-20 起動：読み込み画面の部品（loader/loader.js と同じ中身）をここに埋める＝解析を止める通信を一つ減らす */
+<script data-title="谷の街（渋谷）" data-en="The Valley Town (Shibuya)" data-icon="favicon/icon.svg" data-max="500">/* 11-20 起動：読み込み画面の部品（loader/loader.js と同じ中身）をここに埋める＝解析を止める通信を一つ減らす */
 /* mitsulab 共通の読み込み画面（Qualiaverse のロゴのグラフィックだけ・2026-10-27 本人）
    Qualiaverse の印（左右の二枚の画像）。一色（碧）で、左右は同じ色。時間とともに色相がゆっくり移る。文字（QUALIUM・mitsulab）は出さない。
    使い方：<body> のすぐ後に <script src="loader/loader.js" data-auto="load"><\/script>（HP は js/loader_qualium.js）
@@ -717,7 +717,7 @@ html:not(.qmap) #qEye{display:none}
     <div id="starts" role="group" aria-label="始める場所"></div>
     <div id="stMeter" aria-hidden="true"><span class="tr"><i></i></span><span id="stHint"></span></div>
     <div class="row"><button class="mu-btn ml-btn ml-btn--primary" id="goDown" disabled>ここから歩く</button><button class="mu-btn ml-btn" id="skyFly">鳥になって飛ぶ</button></div>
-    <div class="row r2"><button class="mu-btn ml-btn ml-btn--quiet" id="skyHere" aria-pressed="false">現在地から歩く</button><button class="mu-btn ml-btn ml-btn--quiet" id="skySight">生きものの身体に入る<br>（Qualia/sight）</button></div>
+    <div class="row r2"><button class="mu-btn ml-btn ml-btn--quiet" id="skyHere" aria-pressed="false">現在地から歩く</button><button class="mu-btn ml-btn ml-btn--quiet" id="skySight">生きものの身体に入る<br>（いきものメガネ）</button></div>
   </div>
 </section>
 
@@ -732,10 +732,10 @@ html:not(.qmap) #qEye{display:none}
   </div>
 </aside>
 <div id="qHere" hidden aria-hidden="true"></div><div id="qDir" hidden aria-hidden="true"><span></span><small></small></div>
-<section id="sightBox" class="ml-panel ml-panel--corner" hidden aria-label="Qualia/sight の生きもの"><div class="hd"><h2>Qualia/sight<small>どの生きものの身体に入りますか（いまいる所で入れ替わります）</small></h2><button class="ib" id="sightX" aria-label="閉じる">×</button></div><div id="sightList"></div></section>
+<section id="sightBox" class="ml-panel ml-panel--corner" hidden aria-label="いきものメガネの生きもの"><div class="hd"><h2>いきものメガネ<small>どの生きものの身体に入りますか（いまいる所で入れ替わります）</small></h2><button class="ib" id="sightX" aria-label="閉じる">×</button></div><div id="sightList"></div></section>
 
 <div id="walkUI" hidden><button class="ib" id="myBtn" title="この場所に、あなたの層を置く（端末の中だけ）">層を置く</button><button class="ib" id="earBtn" aria-pressed="false">耳で歩く</button><button class="ib" id="hereBtn" aria-pressed="false">現在地で歩く</button><button class="ib" id="autoBtn" aria-pressed="false"><span>歩きつづける</span></button></div>
-<section id="sightUI" hidden aria-label="Qualia/sight"><div class="sTop"><span class="sk">QUALIA/SIGHT　<b id="sEn"></b></span><span class="sn" id="sName"></span><span class="sl" id="sLead"></span></div><div class="sRow"><button class="ib" id="sWhy">手がかりと出典</button><button class="ib" id="sBack">人にもどる</button></div></section>
+<section id="sightUI" hidden aria-label="いきものメガネ"><div class="sTop"><span class="sk">CREATURE GLASSES　<b id="sEn"></b></span><span class="sn" id="sName"></span><span class="sl" id="sLead"></span></div><div class="sRow"><button class="ib" id="sWhy">手がかりと出典</button><button class="ib" id="sBack">人にもどる</button></div></section>
 <div id="sUpDn" hidden><button class="ib ud" id="sUp" aria-label="押しているあいだ、上がる（R キー）">上へ</button><button class="ib ud" id="sDown" aria-label="押しているあいだ、下がる（F キー）">下へ</button><button class="ib ud" id="sFwd" aria-label="押しているあいだ、前へ進む（W キー）">前へ</button></div>
 <div id="flyUI" hidden><button class="ib ud" id="flyUp" aria-label="押しているあいだ、上がる">上へ</button><button class="ib ud" id="flyDown" aria-label="押しているあいだ、下がる">下へ</button><button class="ib" id="land">地上へ降りる</button></div>
 
@@ -754,7 +754,7 @@ html:not(.qmap) #qEye{display:none}
 
 <nav id="menu" class="ml-panel ml-panel--corner" hidden aria-label="メニュー">
   <button class="ib" id="menuX" aria-label="閉じる">×</button>
-  <h3>Qualia/shibuya</h3>
+  <h3>谷の街（渋谷）</h3>
   <div class="mrow"><button class="mu-btn ml-btn" id="sndBtn" aria-pressed="true">声と音 オン</button><button class="mu-btn ml-btn" id="earBtn" aria-pressed="false">鳥の声を聞く</button></div>
   <p id="about"></p>
   <p class="small">碧（あおい）は案内役。いまいる所の記録を話します（典拠は字幕の「出典」から）。姿：mitsulab（VRoid）／声：VOICEVOX:冥鳴ひまり。</p>
@@ -767,7 +767,7 @@ html:not(.qmap) #qEye{display:none}
 <script>if(!window.WebGLRenderingContext){document.body.insertAdjacentHTML("beforeend",'<p style="position:fixed;inset:auto 16px 40% 16px;text-align:center;line-height:1.8">この端末では 3D を表示できません。</p>');window.MLLoader&&MLLoader.done();}</script>
 <script type="module">
 const t = setInterval(() => { const q = window.__qw; if (q && q.ready) { clearInterval(t); window.MLLoader && MLLoader.done(); } }, 60);
-/* 12-14 夜（大宮 x/09 とそろえる）：本体の読み込みに失敗したら、2 回まで自動でやり直す。だめなら「もう一度ひらく」を出す */((U)=>{const go=n=>import(n?U+(U.includes("?")?"&":"?")+"r="+n+Date.now():U).catch(e=>{console.error(e);if(n<2)return new Promise(r=>setTimeout(r,400*(n+1))).then(()=>go(n+1));window.MLLoader&&MLLoader.done();if(window.__qw&&__qw.ready)return;const b=document.createElement("button");b.type="button";b.id="qRetry";b.textContent="読み込めませんでした。もう一度ひらく";b.style.cssText="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99999;min-height:48px;padding:0 22px;border-radius:24px;border:1px solid rgba(255,255,255,.55);background:transparent;color:#fff;font:600 15px/1 'Shippori Mincho',serif;text-shadow:0 1px 3px #000;touch-action:manipulation;cursor:pointer;white-space:nowrap;max-width:calc(100vw - 32px)";b.onclick=()=>location.reload();document.body.appendChild(b);const w=setInterval(()=>{if(window.__qw&&__qw.ready){b.remove();clearInterval(w)}},300);});go(0);addEventListener("online",()=>{if(document.getElementById("qRetry"))location.reload()});})("./web/app/app.js?v=20261211b");
+/* 12-14 夜（大宮 x/09 とそろえる）：本体の読み込みに失敗したら、2 回まで自動でやり直す。だめなら「もう一度ひらく」を出す */((U)=>{const go=n=>import(n?U+(U.includes("?")?"&":"?")+"r="+n+Date.now():U).catch(e=>{console.error(e);if(n<2)return new Promise(r=>setTimeout(r,400*(n+1))).then(()=>go(n+1));window.MLLoader&&MLLoader.done();if(window.__qw&&__qw.ready)return;const b=document.createElement("button");b.type="button";b.id="qRetry";b.textContent="読み込めませんでした。もう一度ひらく";b.style.cssText="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99999;min-height:48px;padding:0 22px;border-radius:24px;border:1px solid rgba(255,255,255,.55);background:transparent;color:#fff;font:600 15px/1 'Shippori Mincho',serif;text-shadow:0 1px 3px #000;touch-action:manipulation;cursor:pointer;white-space:nowrap;max-width:calc(100vw - 32px)";b.onclick=()=>location.reload();document.body.appendChild(b);const w=setInterval(()=>{if(window.__qw&&__qw.ready){b.remove();clearInterval(w)}},300);});go(0);addEventListener("online",()=>{if(document.getElementById("qRetry"))location.reload()});})("./web/app/app.js?v=20261215n");
 /* 11-04 本人：環世界に入るのはリアルな生き物だけ（変身はやめた）＝右の 4 つを押すと、その生き物の目のまま歩ける（kit/ikimono.js・大宮と同じ） */
 { const h = setInterval(() => { const q = window.__qw; if (q && q.ready && q.camera) { clearInterval(h); import("./web/kit/ikimono.js?v=20261215b").then(m => m.attachIkimono(q, { speak: l => q.speak?.(l) })).then(() => import("./web/app/senses6.js?v=16")).then(s6 => { q.S6 = s6.mountSenses(q); }).catch(e => console.warn("ikimono", e)); } }, 300); }
 </script>
@@ -779,11 +779,11 @@ body:not(.q4used)[data-mode="walk"] #qS6 button:nth-child(2){animation:q4l 2.2s 
 <style id="q-1121a">/* 11-21 P2：①スマホの下の一列が窮屈＝「＋ 足もと」に縮め、写真の札をその右へ寄せる ②足もとの高さの板が碧の胴にかかる＝スマホは碧と反対の側に細く出す ③出典の行を … で切らない（折り返す） */@media (max-width:640px){html body .icm{left:calc(98px + env(safe-area-inset-left))!important}html body .qck{padding:0 11px!important}html body .qckp{max-width:min(212px,56vw)!important}html body[data-aoi="l"] .qckp{left:auto!important;right:calc(12px + env(safe-area-inset-right))!important}html body #caption #capTag{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.5!important;-webkit-line-clamp:none!important;line-clamp:none!important;max-height:none!important}html body[data-mode="walk"] #caption#caption{max-height:min(190px,30vh)!important}}/* ④現実へ向ける問いを見やすく＝問いのあいだは字幕・写真の板を消し、字を大きく、地を少し濃く */html body #qKao{background:rgba(3,6,12,.9)}html body #qKao div{font-size:19px;line-height:1.95;max-width:460px}html body:has(#qKao.on) #caption,html body:has(#qKao.on) .tsg,html body:has(#qKao.on) .qckp{opacity:0!important;transition:opacity .6s}</style>
 <script>addEventListener("DOMContentLoaded",()=>setTimeout(()=>{if(!matchMedia("(max-width:640px)").matches)return;const b=document.querySelector(".qck");if(b){b.textContent="＋ 足もと";b.setAttribute("aria-label","足もとの高さ");}},0));</script>
 <script>addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest("#qS6"))document.body.classList.add("q4used")},true);addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest("#qS6"))document.body.classList.add("q4used")},true);</script>
-<script src="kit/jidai.js?v=20" data-box="-825.786,-1547.061,1628.056,2275.090" data-imgs="web/geo/photo_1936.webp?v=2|足もとの窓は、1936 年ごろの空から。／明治の地図では、すぐそばが渋谷川。|1936 年ごろ;web/geo/photo_1947.webp?v=2|窓は、1945〜50 年ごろの空から。|1945〜50 年ごろ;web/geo/photo_1960s.webp?v=2|窓は、1960 年代の空から。／上流は、このころ暗渠に。|1960 年代" data-hi="web/geo/photo_1936_river.webp?v=3|web/geo/photo_1947_river.webp?v=2|web/geo/photo_1960s_river.webp?v=2,-120,-120,680,540" data-snd="web/snd/ogawa.m4a" data-tex="web/tex/grass_ground_c.webp,web/tex/grass_ground_n.webp,web/tex/farm_soil_c.webp,web/tex/farm_soil_n.webp" defer></script>
+<script src="kit/jidai.js?v=20261215n" data-box="-825.786,-1547.061,1628.056,2275.090" data-imgs="web/geo/photo_1936.webp?v=2|足もとの窓は、1936 年ごろの空から。／明治の地図では、すぐそばが渋谷川。|1936 年ごろ;web/geo/photo_1947.webp?v=2|窓は、1945〜50 年ごろの空から。|1945〜50 年ごろ;web/geo/photo_1960s.webp?v=2|窓は、1960 年代の空から。／上流は、このころ暗渠に。|1960 年代" data-hi="web/geo/photo_1936_river.webp?v=3|web/geo/photo_1947_river.webp?v=2|web/geo/photo_1960s_river.webp?v=2,-120,-120,680,540" data-snd="web/snd/ogawa.m4a" data-tex="web/tex/grass_ground_c.webp,web/tex/grass_ground_n.webp,web/tex/farm_soil_c.webp,web/tex/farm_soil_n.webp" defer></script>
 <script src="kit/chikei.js?v=3" data-left="12" data-bottom="17" defer></script>
 <script src="kit/kaoage.js?v=6" data-pts="6,4,顔を上げて、まわりの人の流れを見てみて。どちらへ多く向かっている？;136,-58,足もとの坂を感じてみて。坂の上と下で、空の広さはどう違う？;208,150,顔を上げて、渋谷川の水面を見てみて。水はどちらへ流れている？;-381,152,足もとの坂を感じてみて。この道はどちらへ下っている？;520,150,近くの桜の木を探して、枝ぶりを見てみて。;161,-425,足もとは、坂の上？ 谷の底？ 低い音に耳をすませて、足で確かめてみて。" data-end="画面を閉じたら、いつもの道で一つだけ、さっきの受けとり方で見てみて。" defer></script>
-<script src="kit/tsugi.js" data-bottom="220" data-href="../09/" data-name="Qualia/omiya" data-line="氷川参道の杜を歩く" defer></script>
-<script src="kit/ichimai.js" data-name="Qualia/shibuya" data-left="140" data-bottom="17" defer></script>
+<script src="kit/tsugi.js" data-bottom="220" data-href="../09/" data-name="氷川参道（大宮）" data-line="氷川参道の杜を歩く" defer></script>
+<script src="kit/ichimai.js" data-name="谷の街（渋谷）" data-left="140" data-bottom="17" defer></script>
 <!-- 2026-11-22 夜：はじめは人の目で（川越と同じく、最初のひと目のミツバチの色をやめた） -->
 <style id="q1122cap">/* 11-22 本人の決まり「文章の左右の余白をそろえる」：字幕は碧の反対の欄でなく画面の中央に。暗い帯を敷き、碧や建物に重なっても字幕と分かるように */html body[data-mode][data-mode] #caption#caption#caption#caption{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:max-content!important;max-width:min(560px,calc(100% - 32px))!important;text-align:center!important;align-items:center!important;background:rgba(4,8,16,.66)!important;padding:7px 14px!important;border-radius:14px!important}html body[data-mode][data-mode] #caption#caption#caption#caption #capText,html body[data-mode][data-mode] #caption#caption#caption#caption #capTag{text-align:center!important}@media (max-width:640px){html body[data-mode][data-mode] #caption#caption#caption#caption{top:auto!important;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 120px)!important;padding:4px 12px!important;border-radius:10px!important;line-height:1.35!important}html body[data-mode][data-mode] #caption#caption#caption#caption #capText{font-size:12px!important;letter-spacing:0!important;-webkit-line-clamp:1!important;line-height:1.4!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;display:block!important;max-width:100%!important}html body[data-mode][data-mode] #caption#caption#caption#caption #capText br{display:none}html body[data-mode][data-mode] #caption#caption#caption#caption #capTag{font-size:9px!important;margin-top:1px!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.3!important}html body[data-mode][data-mode] #caption#caption#caption#caption #capText{word-break:auto-phrase!important}}</style>
 <style id="ik1122">/* 2026-11-22 スマホの下半分が込み入っていた → 生き物の列を畳める（選んでいる一つだけ残す） */@media (max-width:767px){body:not(.ikOpen) #qIK>button:not([aria-pressed="true"]):not(#ikTog){display:none!important}#ikTog{min-height:44px;min-width:52px;border-radius:22px;border:1px solid #dce8ee66;background:rgba(3,6,15,.55);color:#edf5f7;font:500 12px/1.2 var(--serif,"Shippori Mincho",serif);letter-spacing:.04em;padding:4px 10px;white-space:nowrap}}@media (min-width:768px){#ikTog{display:none!important}}</style>
@@ -806,7 +806,7 @@ new MutationObserver(function(){if(me)return;if(t.dataset.sf==="1"&&!t.querySele
 <style id="cap1123s">/* 2026-11-23 4 周目：スマホで字幕が碧の裾に重なる→碧は近いまま、字幕を空の側（窓の札の下・碧の頭の上）へ。細い帯で */@media (max-width:640px){html body[data-mode="walk"][data-mode="walk"] #caption#caption#caption#caption#caption{top:calc(max(12px,env(safe-area-inset-top)) + 186px)!important;bottom:auto!important;background:rgba(4,8,16,.5)!important;padding:3px 12px!important}}</style>
 <style id="cap1123s2">/* 6 周目：空の側の字幕の地を濃く（ビルの窓の柄に負けない） */@media (max-width:640px){html body[data-mode="walk"][data-mode="walk"] #caption#caption#caption#caption#caption{background:rgba(4,8,16,.76)!important}}</style>
 
-<script type="module">/* 2026-11-23 生き物の選び方を Qualia/sight の並びに（上に 3D の体の並び・はじめは「ひと」） */import("./web/kit/sight/qring.js?v=20261215a").then(m=>{const iv=setInterval(()=>{const q=window.__qw;if(q&&q.ikimono&&document.getElementById("qIK")){clearInterval(iv);m.mountRing(q,[{id:"hito",name:"ひと",sight:"hito"},{id:"hachi",name:"ミツバチ",key:"hachi"},{id:"chou",name:"ナミアゲハ",key:"chou"},{id:"tori",name:"小鳥",key:"tori",sight:"tori"},{id:"inu",name:"イヌ",key:"inu",sight:"inu"}])}},300)}).catch(e=>console.warn("qring",e));</script>
+<script type="module">/* 2026-11-23 生き物の選び方を いきものメガネの並びに（上に 3D の体の並び・はじめは「ひと」） */import("./web/kit/sight/qring.js?v=20261215a").then(m=>{const iv=setInterval(()=>{const q=window.__qw;if(q&&q.ikimono&&document.getElementById("qIK")){clearInterval(iv);m.mountRing(q,[{id:"hito",name:"ひと",sight:"hito"},{id:"hachi",name:"ミツバチ",key:"hachi"},{id:"chou",name:"ナミアゲハ",key:"chou"},{id:"tori",name:"小鳥",key:"tori",sight:"tori"},{id:"inu",name:"イヌ",key:"inu",sight:"inu"}])}},300)}).catch(e=>console.warn("qring",e));</script>
 <link rel="stylesheet" href="web/kit/qsite.css?v=1"><script src="web/kit/qsite.js?v=1" defer></script><script src="web/kit/qmini.js?v=1" defer></script><link rel="stylesheet" href="web/kit/qgui.css?v=20261125q"><link rel="stylesheet" href="web/kit/qsite-quiet.css?v=20261126b"><script defer src="web/kit/qsite-quiet.js?v=20261126a"></script>
 <script>(function(){var r=document.getElementById('qRing');if(!r)return;var t=0;function o(){clearTimeout(t);r.classList.add('open')}function c(d){clearTimeout(t);t=setTimeout(function(){if(!r.matches(':hover')&&!r.contains(document.activeElement))r.classList.remove('open')},d)}
 r.addEventListener('pointerenter',o);r.addEventListener('pointerdown',o);r.addEventListener('focusin',o);r.addEventListener('pointerleave',function(){c(600)});r.addEventListener('click',function(){c(1600)});addEventListener('pointerup',function(){if(r.classList.contains('open'))c(1800)});})();</script>
