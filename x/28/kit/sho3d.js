@@ -42,6 +42,7 @@ export async function loadShoMap(url, { tries = 3, budget = 6 } = {}) {
   const now = () => performance.now(), idle = () => new Promise(r => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(() => setTimeout(r, 0)) : setTimeout(r, 0)));
   // 下から上へ並べかえ（three の uv は左下が原点）。A に「ほどける順」を入れる。帯ごとに読んで、こまを譲る
   const data = new Uint8Array(w * h * 4), band = Math.max(1, Math.floor(262144 / w));
+  const bw = (w >> 3) + 1, blk = new Uint8Array(bw * ((h >> 3) + 1));   // 8 画素ごとの墨の濃さの最大（墨のないます目を描かないため）
   let t0 = now();
   for (let y0 = 0; y0 < h; y0 += band) {
     const y1 = Math.min(h, y0 + band), src = cx.getImageData(0, h - y1, w, y1 - y0).data;   // 画の上から (h - y1) 行め＝並べかえ後の y1-1 行め
@@ -49,13 +50,13 @@ export async function loadShoMap(url, { tries = 3, budget = 6 } = {}) {
       const sy = (y1 - 1) - y;   // 帯の中の行
       for (let x = 0; x < w; x++) {
         const i = (y * w + x) * 4, j = (sy * w + x) * 4;
-        data[i] = src[j]; data[i + 1] = src[j + 1]; data[i + 2] = src[j + 2];
+        const r = data[i] = src[j]; if (r > 8) { const b = (y >> 3) * bw + (x >> 3); if (r > blk[b]) blk[b] = r; } data[i + 1] = src[j + 1]; data[i + 2] = src[j + 2];
         data[i + 3] = Math.round(255 * orderAt(x / w, y / h));
       }
       if (now() - t0 > budget) { await idle(); t0 = now(); }
     }
   }
-  return { w, h, data, url };
+  return { w, h, data, url, blk, bw };
 }
 
 // ほどける順（0＝最初にほどける）。筆が入った左上から、払いの右下へ。ゆるい揺らぎを足す
@@ -127,6 +128,19 @@ export function createSho(THREE, map, opts = {}) {
 
   // 起伏（表＝side +1、裏＝side −1）
   const relGeo = new THREE.PlaneGeometry(width, height, seg, Math.max(8, Math.round(seg * height / width)));
+  /* 2026-12-16 墨のないます目（まわり 1 区画ぶんの余白つき）は描かない。断片の側でも必ず捨てている所なので、見え方は同じで、頂点の仕事が減る */
+  if (map.blk) {
+    const nx = relGeo.parameters.widthSegments, ny = relGeo.parameters.heightSegments, src = relGeo.index.array, out = new src.constructor(src.length); let n = 0;
+    for (let j = 0; j < ny; j++) {
+      const y0 = Math.max(0, (((1 - (j + 1) / ny) * map.h) >> 3) - 1), y1 = Math.min((map.h - 1) >> 3, (((1 - j / ny) * map.h) >> 3) + 1);
+      for (let i = 0; i < nx; i++) {
+        const x0 = Math.max(0, ((i / nx * map.w) >> 3) - 1), x1 = Math.min((map.w - 1) >> 3, (((i + 1) / nx * map.w) >> 3) + 1); let hit = 0;
+        for (let y = y0; y <= y1 && !hit; y++) for (let x = x0; x <= x1; x++) if (map.blk[y * map.bw + x]) { hit = 1; break; }
+        if (hit) { const k = (j * nx + i) * 6; for (let q = 0; q < 6; q++) out[n++] = src[k + q]; }
+      }
+    }
+    relGeo.setIndex(new THREE.BufferAttribute(out.slice(0, n), 1));
+  }
   const relief = side => new THREE.ShaderMaterial({
     uniforms: { ...U, uSide: { value: side } },
     side: THREE.DoubleSide,   // ふちで面が向こうへ回りこむ所も描く（裂け目を作らない）

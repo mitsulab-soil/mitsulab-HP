@@ -815,6 +815,6 @@ if (SHOT) {                                                    // 静止画：?s
   const still = () => { dof.render(scene, cam, focusDist()); requestAnimationFrame(still); }; still();
   window.MLLoader?.done(); window.__shotReady = true;
 } else { try { await Promise.race([dof.warm(scene, cam), new Promise(r => setTimeout(r, 700))]); } catch (e) { } frame(); }   /* 12-15 描き方を並べて組んでから最初のこまを描く（組み終わらなくても 0.7 秒で描きはじめる） */
-window.__sho = { works, P, scene, R, FLOOR_U, goStop, pick, focusDist }; window.__cam = cam;
+window.__sho = { works, P, scene, R, dof, FLOOR_U, goStop, pick, focusDist }; window.__cam = cam;
 window.__closeSheets = closeSheets;
 import('./oto/words.js?v=20261215o').then(m => { window.__oto = m.initWords({ scene, cam, P, works, mobile, RM, HALF, START, keepOut, soundOk: () => soundOn, warm: warmIn, cap: setCap, onWord: f => { focus = null; stopK = -1; AO.for = null; lastUser = performance.now(); stops.forEach(s => s.btn.setAttribute('aria-current', 'false')); if (AO.M) { AO.M.lookAt(f.grp.position.clone()); clearTimeout(AO.lk); AO.lk = setTimeout(() => AO.M.lookAt(null), 9000); } } }); for (const a of POST.q || []) a(); }).catch(e => console.warn('oto', e));
