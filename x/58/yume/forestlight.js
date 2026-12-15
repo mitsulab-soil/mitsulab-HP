@@ -75,7 +75,7 @@ void main(){float d=length(cameraPosition-wp);float k=smoothstep(9.,30.,d);
       const a = rnd(i, 21) * Math.PI * 2, r = Math.sqrt(rnd(i, 22)) * .7, x = C.x + Math.cos(a) * r * RX, z = C.z + Math.sin(a) * r * RZ, w = 12 + rnd(i, 23) * 10;
       const pg = new THREE.PlaneGeometry(w, 4.5); pg.translate(0, 2.25, 0); pg.rotateY(rnd(i, 24) * Math.PI); pg.translate(x, HN(x, z) - .3, z); gs.push(pg);
     }
-    const hz = new THREE.Mesh(mergeGeometries(gs), m); hz.renderOrder = 2; hz.raycast = () => {}; hz.frustumCulled = false; grp.add(hz);
+    const hz = new THREE.Mesh(mergeGeometries(gs), m); hz.renderOrder = 2; hz.raycast = () => {}; hz.frustumCulled = false; hz.visible = false; /* 12-15 霞の板は出さない */ grp.add(hz);
   }
 
   /* 見せる／消す・動き */

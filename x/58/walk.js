@@ -814,7 +814,7 @@ W.step = function (dt, t) {
     const tn = (W.crossing ? 16 : W.isB ? 22 : 25) * (1 + 1.2 * wOp) * (1 - .45 * lowW) * (1 + .25 * hi) * Math.min(1, .4 + .6 * mk), tf = (W.crossing ? (MOB ? 82 : 96) : W.isB ? (MOB ? 85 : 100) : (MOB ? 180 : 220)) * (1 - .3 * lowW) * (1 + .25 * hi) * mk * (1 + 1.1 * wOp);
     W.fogN = (W.fogN ?? tn) + (tn - (W.fogN ?? tn)) * k; W.fogF = (W.fogF ?? tf) + (tf - (W.fogF ?? tf)) * k;
     S.fog.near = W.fogN - (W.fogN - 3) * W.fz; S.fog.far = W.fogF - (W.fogF - (MOB ? 110 : 130)) * W.fz;/* 12-02 島を広げた：森の中でも遠くの山が霧の白い影にならない距離まで */
-    const cf = Math.ceil(S.fog.far + 15); if (Math.abs(cam.far - cf) > 4) { cam.far = cf; cam.updateProjectionMatrix(); } }   /* 霧の先は描かない（軽く） */
+    const cf = MOB ? 600 : 800; /* 12-15 霧を消したので、見える遠さは固定（島と海の端まで） */ if (Math.abs(cam.far - cf) > 4) { cam.far = cf; cam.updateProjectionMatrix(); } }   /* 霧の先は描かない（軽く） */
   if (W.crossing) crossStep(dt);
   else {
     if (W._px !== W.x || W._pz !== W.z) { const jump = W._px === undefined || Math.hypot(W.x - W._px, W.z - W._pz) > SPEED * dt * 2 + .05; unstick(jump); if (jump && !W.keepYaw && !(performance.now() < (W.lockYaw || 0)) && Math.hypot(W.x - (W._px ?? 1e9), W.z - (W._pz ?? 1e9)) > 3) { W.yaw = bestYaw(W.x, W.z); W.pitch = -.05; } W.keepYaw = false; }   /* 歩く速さで届かない動き＝瞬間移動・戻り */
