@@ -41,6 +41,16 @@ const Q = {
   hat: '子どもの目の高さでは、何が見えなくなる？',
   glove: 'いちばんざらざらしていそうな壁に、本当に触れてみて。'
 };
+/* スマホは一行で：何が起きるか（模式は模式と言う） */
+const SH = {
+  glasses: 'ミツバチの目の色（模式）。赤は暗く沈む。',
+  phones: () => HAS_WAVE() ? '鐘の音が届いた所から、色が戻る。' : 'コウモリの声を 10 倍のばして聞く（模式）。',
+  dial: '太陽を、日の出から日の入りまで動かす。',
+  lantern: () => HAS_MEIJI() ? '明治の川と低い土地が、足もとに浮かぶ。' : '足もとの高さを、線で（国土地理院の標高）。',
+  hat: '子どもの目の高さ（約 1 m）で見る。',
+  glove: '触れた手ざわりが、振動と音で返る（模式）。'
+};
+const setLn = (l, s) => { IN.ln.innerHTML = ''; if (!l) return; const a = document.createElement('span'); a.className = 'l'; a.textContent = l; const b = document.createElement('span'); b.className = 's'; b.textContent = s || l; IN.ln.append(a, b); };
 const HINT = { glasses: 'いきものメガネで、ミツバチの目に', phones: 'ききみみヘッドホンで、時の鐘を', lantern: 'じかんランタンで、明治の川を足もとに' };
 const say = (v) => typeof v === 'function' ? v() : v;
 
@@ -57,9 +67,12 @@ css.textContent = `
 #dgShelf .dg.main:not(.used)::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1px solid rgba(155,220,240,.75);animation:dgB 2.4s ease-in-out infinite}
 @keyframes dgB{0%,100%{opacity:.25;transform:scale(.97)}50%{opacity:1;transform:scale(1.02)}}
 #dgShelf .dg:focus-visible{outline:2px solid #bfe3f0;outline-offset:2px}
-#dgInfo{position:fixed;z-index:62;left:calc(22px + env(safe-area-inset-left));top:calc(54px + env(safe-area-inset-top));max-width:min(440px,calc(100vw - 44px));color:#eef5fb;
- font:400 13px/1.7 "Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;text-shadow:0 0 2px #000,0 0 5px rgba(0,0,0,.95),0 1px 12px rgba(0,0,0,.8),0 0 22px rgba(0,0,0,.55);pointer-events:none}
+#dgInfo{position:fixed;z-index:62;left:calc(22px + env(safe-area-inset-left));top:calc(54px + env(safe-area-inset-top));max-width:min(480px,calc(100vw - 44px));color:#eef5fb;
+ font:500 13.5px/1.7 "Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;text-shadow:0 0 2px #000,0 0 5px rgba(0,0,0,.95),0 1px 12px rgba(0,0,0,.8),0 0 22px rgba(0,0,0,.55);pointer-events:none}
 #dgInfo b{display:block;font-weight:600;font-size:15px;letter-spacing:.06em}
+#dgInfo .ln{display:block}#dgInfo .ln .s{display:none}
+/* 音の出典の札も、板を敷かずに字の影で読ませる（どの街でも） */
+html body #sndTag#sndTag#sndTag#sndTag#sndTag#sndTag#sndTag{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:0!important;font-weight:500!important;text-shadow:0 0 2px #000,0 0 5px rgba(0,0,0,.95),0 1px 12px rgba(0,0,0,.8),0 0 22px rgba(0,0,0,.55)!important}
 #dgInfo .q{display:block;margin-top:2px;color:#bfe9f4}
 #dgInfo .hint{display:block;font-size:13px;color:#cfeaf2}
 #dgInfo button{all:unset;pointer-events:auto;box-sizing:border-box;margin-top:8px;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;cursor:pointer;
@@ -80,6 +93,7 @@ body.dgAR #dgAR{display:block}
  #dgShelf .dg{width:48px;height:48px}#dgShelf .dg img{width:42px;height:42px}
  #dgInfo{left:calc(16px + env(safe-area-inset-left));top:calc(46px + env(safe-area-inset-top));max-width:calc(100vw - 32px);font-size:12.5px}
  #dgInfo b{font-size:14px}
+ #dgInfo .ln .l{display:none}#dgInfo .ln .s{display:inline}
  body.dgAR #dgShelf{bottom:calc(24px + env(safe-area-inset-bottom))}
 }
 body.dgHideAll #dgShelf,body.dgHideAll #dgInfo{display:none}
@@ -190,7 +204,7 @@ function lanternPlace(ax, ay, az) {
   const here = elevAt(ax, az); U.ok = here != null; if (here == null) return;
   const P = m.geometry.attributes.position, E = m.geometry.attributes.el, base = m.geometry.userData.b || (m.geometry.userData.b = Float32Array.from(P.array));
   let lo = 1e9, hi = -1e9; for (let i = 0; i < P.count; i++) { const x = base[i * 3] + ax, z = base[i * 3 + 2] + az, e = elevAt(x, z), v = e == null ? here : e; E.array[i] = v; if (v < lo) lo = v; if (v > hi) hi = v; P.array[i * 3 + 1] = ay + .32 + (v - here); }
-  const iv = hi - lo < 2.5 ? .25 : hi - lo < 6 ? .5 : 1; U.U.iv.value = iv; if (S.liv !== iv) { S.liv = iv; if (S.cur === 'lantern' && !S.ar) IN.ln.textContent = say(LN.lantern); }
+  const iv = hi - lo < 2.5 ? .25 : hi - lo < 6 ? .5 : 1; U.U.iv.value = iv; if (S.liv !== iv) { S.liv = iv; if (S.cur === 'lantern' && !S.ar) setLn(say(LN.lantern), say(SH.lantern)); }
   P.needsUpdate = true; E.needsUpdate = true; m.position.set(ax, 0, az); U.U.here.value = here; U.U.c.value.set(ax, az);
 }
 
@@ -213,7 +227,7 @@ function effectOff(k) {
 function render() {
   for (const b of shelf.children) b.setAttribute('aria-pressed', String(b.dataset.k === S.cur));
   const k = S.cur; IN.hint.textContent = k ? '' : (shelf.querySelector('.used') ? '' : (HINT[CFG.main] || ''));
-  IN.b.textContent = k ? TK[k].name : ''; IN.ln.textContent = k ? say(LN[k]) : ''; IN.q.textContent = k ? say(Q[k]) : '';
+  IN.b.textContent = k ? TK[k].name : ''; setLn(k ? say(LN[k]) : '', k ? say(SH[k]) : ''); IN.q.textContent = k ? say(Q[k]) : '';
   IN.cam.hidden = !(k && TOUCH && navigator.mediaDevices?.getUserMedia) || S.ar;
 }
 function pick(k) {
@@ -261,26 +275,41 @@ function before(cam) {
 
 /* ---------- 起動：町が出てから、手のすいた間に道具の形と描き方を用意する（押した瞬間に組まない） ---------- */
 const idle = (f, t) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: t }) : setTimeout(f, Math.min(t, 600)));
+/* 町は出てから数秒、建物や木を読み込んで重い。その間に道具の用意を重ねると、さらに重くなる。
+   こまの間が 0.05 秒より短い状態が 0.5 秒続いたら（落ちついたら）用意を始める。長くても 9 秒で始める */
+const settled = () => new Promise(res => { let ok = 0, last = 0; const t0 = performance.now();
+  const f = t => { if (last) ok = (t - last < 50) ? ok + (t - last) : 0; last = t; if (ok > 500 || t - t0 > 9000) res(); else requestAnimationFrame(f); }; requestAnimationFrame(f); });
+const nextFrame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
 (function wait() {
   const q = QW(); if (!q.ready || !q.scene || !q.renderer) { setTimeout(wait, 250); return; }
   hook(); render();
-  idle(async () => {
-    await loadShapes(); if (!makeTool) return;
-    const tmp = new THREE.Scene(); for (const t of T) { const h = buildWorn(t.k); h.visible = true; tmp.add(h); } if (!q.meiji) { const m = lanternMesh(); m.visible = true; tmp.add(m); }
+  (async () => { await loadShapes(); await settled();
+    /* 音の道具（ききみみ・さわれる）は押したときに音の器を作る。ページで最初の一つは作るのが重い（0.2〜0.6 秒）ので、鳴らさない器を一つ先に作っておく */
+    try { if (!window.__dgAC) { const A = window.AudioContext || window.webkitAudioContext; if (A) window.__dgAC = new A(); } } catch (e) { }
+    if (!makeTool) return;
+    const tmp = new THREE.Scene(); for (const t of T) { if (!S.worn[t.k]) await nextFrame(); const h = buildWorn(t.k); h.visible = true; tmp.add(h); } if (!q.meiji) { await nextFrame(); const m = lanternMesh(); m.visible = true; tmp.add(m); }
     try { await q.renderer.compileAsync(tmp, q.camera, q.scene); } catch (e) { }
     for (const t of T) { const h = S.worn[t.k]; tmp.remove(h); h.visible = false; } if (LM) { tmp.remove(LM); LM.visible = false; }
     if (S.cur && !S.worn[S.cur].parent) attach(S.cur);
     /* 川越：鐘の色の戻りの描き方も先に組む（WAVE の材質の差しかえを、押す前に一度だけ） */
+    /* 川越：鐘の音の器（AudioContext）は作るのに 0.1 秒ほどかかるので、手のすいた間に先に作っておく（鳴らすのは押したときだけ） */
+    if (q.WAVE && !bell) idle(async () => { try { const m = await import('../../app/bell.js?v=k1'); if (!bell) bell = new m.BellSynth(); } catch (e) { } }, 800);
     if (q.WAVE && !q.WAVE._dg) { q.WAVE._dg = 1; idle(async () => { try { q.WAVE.start(); q.WAVE.stop(); const r = new THREE.Mesh(new THREE.RingGeometry(.96, 1, 8), new THREE.MeshBasicMaterial({ color: '#8fb6dc', transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false })); r.position.y = -999; q.scene.add(r);
-      await q.renderer.compileAsync(q.scene, q.camera); setTimeout(() => { q.scene.remove(r); r.geometry.dispose(); }, 1500); } catch (e) { } }, 4000); }
+      await q.renderer.compileAsync(q.scene, q.camera); setTimeout(() => { q.scene.remove(r); r.geometry.dispose(); }, 1500); } catch (e) { } }, 800); }
     /* レンズの中身は先に読んでおく（キャッシュに） */
     ['touch', 'hear'].forEach(n => { const l = document.createElement('link'); l.rel = 'prefetch'; l.href = new URL('../../qlens/lens-' + n + '.js?v=14', BASE).href; document.head.appendChild(l); });
     if (TOUCH) { const s = document.createElement('script'); s.src = BASE + 'qgui.js?v=20261126a'; document.head.appendChild(s); }
-  }, 3000);
+  })();
 })();
 /* 生き物の目・空・飛ぶ・パネルのあいだは道具を隠さない（押せば戻れるように）。ただし 3D 地図（空）では見え方の道具を外す */
 let lastMode = '';
-setInterval(() => { const m = QW().mode || ''; if (m !== lastMode) { lastMode = m; document.body.classList.toggle('dgHideAll', m === 'sky' || m === 'descend' || m === 'boot'); } }, 400);
+/* 左上の小さな地図（渋谷ほか）と説明が重ならないよう、地図があればその下へ */
+let infoTop = -1;
+function placeInfo() { if (S.ar) { if (infoTop !== -1) { info.style.top = ''; infoTop = -1; } return; }
+  const mm = document.getElementById('qMini'); let y = 0;
+  if (mm && mm.offsetParent !== null) { const r = mm.getBoundingClientRect(); if (r.width > 0 && r.left < 320 && r.top < 260) y = Math.round(r.bottom + 30); }
+  if (y !== infoTop) { infoTop = y; info.style.top = y ? y + 'px' : ''; } }
+setInterval(() => { placeInfo(); const m = QW().mode || ''; if (m !== lastMode) { lastMode = m; document.body.classList.toggle('dgHideAll', m === 'sky' || m === 'descend' || m === 'boot'); } }, 400);
 
 /* ---------- 外の景色で使う（カメラ）。押したときだけ許可を求める。映像・音・位置は端末の中だけ（送らない・残さない） ---------- */
 const AR = (() => {
@@ -413,7 +442,7 @@ const AR = (() => {
     open, close,
     mode(m) { if (!S.ar) return; mode = m; const nd = needs(m); rings = []; touches = []; drawMap.told = 0; drawMap.key = '';
       if (nd.mic) startMic(); else stopMic(); if (nd.geo) startGeo(); else stopGeo(); if (nd.ori) { askOri().then(r => { if (r === 'granted') startOri(); }); } else stopOri();
-      if (m) { IN.ln.textContent = ({ glasses: 'ミツバチの色の幅の模式。赤い物は暗く沈み、細かい所はぼやける。', phones: '音が立つたび、輪が広がり、届いた所から色が戻る（速さは遅く見せた模式）。', dial: '今日のこの町の太陽の高さと向き。', lantern: here ? '' : '足もとの円に、高さの線が浮かぶ。', hat: '子どもの目の高さは、およそ 1 m。', glove: '景色に触れると、ざらつきが振動と音で返る（模式）。' })[m] || ''; }
+      if (m) { const al = ({ glasses: 'ミツバチの色の幅の模式。赤い物は暗く沈み、細かい所はぼやける。', phones: '音が立つたび、輪が広がり、届いた所から色が戻る（速さは遅く見せた模式）。', dial: '今日のこの町の太陽の高さと向き。', lantern: here ? '' : '足もとの円に、高さの線が浮かぶ。', hat: '子どもの目の高さは、およそ 1 m。', glove: '景色に触れると、ざらつきが振動と音で返る（模式）。' })[m] || ''; const as = ({ glasses: 'ミツバチの目の色（模式）。赤は沈み、細部はぼやける。', phones: '音が立つと輪が広がり、色が戻る（模式）。', lantern: here ? '' : '足もとの円に、高さの線。' })[m]; setLn(al, as || al); }
     }
   };
 })();
