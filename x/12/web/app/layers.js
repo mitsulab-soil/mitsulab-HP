@@ -1,14 +1,14 @@
 /* Qualia/walk 氷川 ── 層の物の形（2026-10-22）。mitsulab が three.js の基本形だけで組んだ 3D（外の模型は使っていない）。
    どの物も同じ骨組み：足もとの目盛りの輪（測る道具の目盛り）→ 細い光の柱 → 層ごとの形の頭 → 名札。
    形は層の中身から：樹木＝芽の形／土と水＝地層の重なり／生きもの＝まわる点／歴史＝碑／鳥居と石＝鳥居の線／
-   参道の暮らし＝道と人の流れ／祭礼と暦＝輪と暦の目盛り／地名＝印／災害＝三角／Qualia/sight＝目／Qualia/sound＝音の輪。 */
+   参道の暮らし＝道と人の流れ／祭礼と暦＝輪と暦の目盛り／地名＝印／災害＝三角／いきものメガネ＝目／ききみみヘッドホン＝音の輪。 */
 import * as THREE from "three";
 
 export const QLAYERS = [
-  { id: "sight", name: "Qualia/sight", en: "UMWELT", color: "#c4b2ff", lead: "生きものを選んで、その身体の高さと手がかりへ入る", q: true },
-  { id: "sound", name: "Qualia/sound", en: "SOUND", color: "#78b8ec", lead: "参道の音（葉ずれ・鳥と蟬の声・玉砂利・池の水）を、場所に重ねて形にする", q: true },
-  { id: "sho", name: "Qualia/sho", en: "SHO", color: "#9aa3b8", lead: "上原光瑛の書が参道に浮かび、近づくと粒にほどけ、音が鳴る", q: true },
-  { id: "touch", name: "Qualia/touch", en: "TOUCH", color: "#c2c7cc", lead: "樹皮・石・土・木に触れると、振動と音で手ざわりが返る", q: true },
+  { id: "sight", name: "いきものメガネ", en: "UMWELT", color: "#c4b2ff", lead: "生きものを選んで、その身体の高さと手がかりへ入る", q: true },
+  { id: "sound", name: "ききみみヘッドホン", en: "SOUND", color: "#78b8ec", lead: "参道の音（葉ずれ・鳥と蟬の声・玉砂利・池の水）を、場所に重ねて形にする", q: true },
+  { id: "sho", name: "書", en: "SHO", color: "#9aa3b8", lead: "上原光瑛の書が参道に浮かび、近づくと粒にほどけ、音が鳴る", q: true },
+  { id: "touch", name: "さわれるグローブ", en: "TOUCH", color: "#c2c7cc", lead: "樹皮・石・土・木に触れると、振動と音で手ざわりが返る", q: true },
 ];
 
 let GLOW = null;
