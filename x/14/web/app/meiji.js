@@ -22,7 +22,7 @@ export function buildMeiji(THREE, { terrain, world, camera, mode, mobile, onFirs
         float rip = mix(n(p * 1.4 + t * .3), strk, .8);
         vec3 V = normalize(eye - vW); float fr = pow(1. - clamp(V.y, 0., 1.), 3.);
         float gl = pow(n(p * 3.1 + vec2(t * .9, -t * .4)), 5.);
-        vec3 water = vec3(.55, .82, 1.) * (.45 + 1.1 * pow(strk, 2.2)) + gl * .5 + fr * .15;   // 12-12 昔の川＝流れる光の筋（ランタンの光で浮かぶ・暗い水の膜にしない）
+        vec3 water = vec3(.55, .82, 1.) * (.45 + 1.1 * pow(strk, 2.2)) + gl * .5 + fr * .15;   // 12-12 昔の川＝流れる光の筋（じかんランタンの光で浮かぶ・暗い水の膜にしない）
         float tuft = n(p * 1.7) * .6 + n(p * 6.) * .4;
         vec3 paddy = vec3(.5, .66, .9) * (.55 + .25 * tuft);   // 低い湿った土地＝淡い青の霞（緑にしない）
         float edge = smoothstep(.0, .25, m.r) * (1. - wtr);

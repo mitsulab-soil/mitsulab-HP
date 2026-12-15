@@ -3134,7 +3134,7 @@ let EAR = null;
 $("#earBtn")?.addEventListener("click", async () => { const b = $("#earBtn");
   if (!EAR) { const { makeBirdEar } = await import("../kit/birdear/birdear.js?v=3qv"); EAR = QW.BIRDEAR = makeBirdEar({ base: "web/kit/birdear/", model: (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) ? "web/kit/birdear/model/" : "https://mitsulab-soil.github.io/aoi-walk-hikawa/web/kit/birdear/model/"), busy: () => !!voiceQ,
     say: v => speakLines([{ t: v.t, tc: v.t, f: v.f, dur: v.dur, id: v.id }], null, { narr: true }),
-    onState: s => { b.setAttribute("aria-pressed", String(s === "on" || s === "load")); b.textContent = s === "load" ? "鳥の声 準備中…" : s === "on" ? "鳥の声を聞いています" : s === "denied" ? "マイクが許可されていません" : s === "error" ? "鳥の声を聞けませんでした" : "鳥の声を聞く"; } }); }
+    onState: s => { b.setAttribute("aria-pressed", String(s === "on" || s === "load")); b.textContent = s === "load" ? "鳥の声を聞いています" : s === "on" ? "鳥の声を聞いています" : s === "denied" ? "マイクが許可されていません" : s === "error" ? "鳥の声を聞けませんでした" : "鳥の声を聞く"; } }); }
   EAR.toggle(); });
 $("#sndBtn").addEventListener("click", () => { soundOn = !soundOn; $("#sndBtn").setAttribute("aria-pressed", String(soundOn)); $("#sndBtn").textContent = soundOn ? "声 オン" : "声 オフ"; if (!soundOn) { try { audio.pause(); } catch { } } });
 QW.autoWalk = on => { WALK.auto = !!on; syncAutoBtn(); };
