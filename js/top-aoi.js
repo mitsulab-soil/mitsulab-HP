@@ -15,7 +15,7 @@ if (sec && stick && img) {
     const bf = K.makeButterfly('ageha'); KA.upgradeAgeha(bf, { photo: true, lite: SP(), small: true });   // 翅の画は、碧を組み立てるあいだに取りに行く
     const cv = document.createElement('canvas'); cv.className = 'ta-cv'; cv.setAttribute('aria-hidden', 'true');
     const R = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, powerPreference: 'high-performance' });
-    R.setPixelRatio(Math.min(devicePixelRatio || 1, SP() ? 2 : 1.6)); R.setClearColor(0, 0); R.autoClear = false; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+    R.setPixelRatio(Math.min(devicePixelRatio || 1, SP() ? 1.55 : 1.4)); R.setClearColor(0, 0); R.autoClear = false; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
     const G0Z = -3.6, S = new THREE.Scene(), SB = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, 1, .1, 60); cam.position.set(0, 1.6, 0); S.add(cam);
 
     /* 光：日は左の奥（参道の影と同じ向き）。手前は空の青い照り返し */
@@ -36,10 +36,15 @@ if (sec && stick && img) {
       fragmentShader: `precision highp float;varying vec2 v;uniform sampler2D uT;uniform float uR,uA,uAs,uTm;uniform vec2 uC,uPx;uniform vec4 uM;
       float L(vec2 p){return dot(texture2D(uT,p).rgb,vec3(.3,.59,.11));}
       void main(){vec2 d=(v-uC)*vec2(uAs,1.);float r=length(d);float w=.012*sin(atan(d.y,d.x)*7.+uTm*.8)+.008*sin(atan(d.y,d.x)*13.-uTm*1.1);float e=uR+w*uR;
-      float inn=smoothstep(e,e-.10,r),rim=exp(-pow((r-e)/.012,2.))+.35*exp(-pow((r-e)/.06,2.));if(inn<.003&&rim<.003)discard;
+      float inn=1.-smoothstep(e-.10,e,r),rim=exp(-pow(abs(r-e)/.012,2.))+.35*exp(-pow(abs(r-e)/.06,2.));if(inn<.003&&rim<.003)discard;
       vec2 p=v*uM.xy+uM.zw;vec3 c=texture2D(uT,p).rgb;float a=L(p+vec2(uPx.x,0.))-L(p-vec2(uPx.x,0.)),b=L(p+vec2(0.,uPx.y))-L(p-vec2(0.,uPx.y));float ed=clamp(length(vec2(a,b))*2.6,0.,1.);float l=dot(c,vec3(.3,.59,.11));
       vec3 o=mix(vec3(.012,.03,.075),vec3(.30,.24,.62),smoothstep(.05,.62,l));o=mix(o,vec3(.62,.86,.95),smoothstep(.5,.92,l)*.65);o+=vec3(.25,.85,.9)*ed*.75;
-      float al=inn*.86*uA;vec3 g=vec3(.62,.97,1.)*rim*uA;gl_FragColor=vec4(o*al+g*.8,clamp(al+rim*.6*uA,0.,1.));}`, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }));
+      // The butterfly reveals gradients in the canopy and wakes in the air.
+      float flow=d.y+.027*sin(d.x*10.-uTm*1.8)+.018*sin(d.x*17.+uTm);
+      float stream=exp(-abs(flow)*12.)*pow(.5+.5*cos(flow*280.+d.x*4.),12.);
+      float glint=smoothstep(.12,.64,ed)*(.5+.5*cos(l*30.+uTm*1.7));
+      o=mix(o,vec3(.98,.80,.45),glint*.67)+vec3(.35,.64,.53)*stream;
+      float al=inn*.76*uA;vec3 g=vec3(.62,.97,1.)*rim*uA;gl_FragColor=vec4(o*al+g*.36,clamp(al+rim*.6*uA,0.,1.));}`, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }));
     wave.frustumCulled = false; wave.renderOrder = -10; wave.visible = false; SB.add(wave);
 
     /* 碧 */
@@ -55,10 +60,44 @@ if (sec && stick && img) {
     /* アゲハ（実物の標本の翅）。約 2 倍の大きさに見えないよう実寸 */
     bf.userData.ready.then(() => bf.traverse(o => [].concat(o.material || []).forEach(m => { if (m.map) R.initTexture(m.map); }))).catch(() => { });   /* 蝶の出番は数秒あとなので、翅の画は待たない */ bf.scale.setScalar(.034); S.add(bf); bf.traverse(o => { if (o.isMesh) o.castShadow = false; });
 
+    // A single draw call for the verge. Nectar markings appear only in the butterfly's wake.
+    const meadow=(()=>{
+      const geo=new THREE.BufferGeometry(),pos=[],uv=[],idx=[];
+      for(let i=0;i<18;i++){
+        const side=i%2?1:-1, v=i/18, h=.12+.08*Math.sin(31*i), z=-2.95-v*1.24;
+        const x=side*(.45+.31*v+.19*Math.cos(4*i)), radius=.025+.011*Math.cos(77*i);
+        function quad(x0,y0,z0,x1,y1,z1,w,tag){
+          const j=pos.length/3;
+          pos.push(x0-w,y0,z0,x0+w,y0,z0,x1+w,y1,z1,x1-w,y1,z1);
+          uv.push(tag,0,tag+1,0,tag+1,1,tag,1);
+          idx.push(j,j+1,j+2,j,j+2,j+3);
+        }
+        quad(x-.03,0,z,x,h,z,.0027,2);
+        quad(x,h-radius*.76,z+radius*.65,x,h+radius*.76,z-radius*.65,radius,0);
+      }
+      geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+      geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); geo.setIndex(idx);
+      const mesh=new THREE.Mesh(geo,new THREE.ShaderMaterial({
+        uniforms:wu,side:THREE.DoubleSide,
+        vertexShader:`varying vec2 st;varying vec2 screen;
+        void main(){st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);screen=.5+.5*gl_Position.xy/gl_Position.w;}`,
+        fragmentShader:`varying vec2 st;varying vec2 screen;uniform float uA,uR,uAs;uniform vec2 uC;
+        void main(){
+          if(st.x>1.5){gl_FragColor=vec4(.20,.31,.148,1.);return;}
+          vec2 p=st*2.-1.;float r=length(p),a=atan(p.y,p.x);
+          float petal=pow(abs(cos(a*4.)),.62);
+          if(r>.39+.60*petal)discard;
+          float open=uA*(1.-smoothstep(uR-.08,uR,length((screen-uC)*vec2(uAs,1.))));
+          vec3 color=mix(vec3(.63,.38,.075),vec3(.96,.86,.61),smoothstep(.22,.55,r)*(.6+.4*petal));
+          color=mix(color,mix(vec3(.15,.062,.30),vec3(.63,.92,.97),smoothstep(.39,.64,r)),open);
+          gl_FragColor=vec4(color*(.85+.15*cos(24.*a)),1.);
+        }`
+      })); S.add(mesh);return mesh;
+    })();
     /* 目の位置：画の地平線・石畳の遠近に合わせる */
     let W = 0, H = 0, G = { z: 2.6, x: 0, f: 1 };
     function fit() {
-      W = innerWidth; H = innerHeight; R.setSize(W, H, false); const sp = SP(), b = img.getBoundingClientRect(), iw = img.naturalWidth || 1440, ih = img.naturalHeight || 900, k = Math.max(b.width / iw, b.height / ih);
+      W = innerWidth; H = innerHeight; meadow.scale.x=Math.min(2.3,W/H*1.45); R.setSize(W, H, false); const sp = SP(), b = img.getBoundingClientRect(), iw = img.naturalWidth || 1440, ih = img.naturalHeight || 900, k = Math.max(b.width / iw, b.height / ih);
       const dw = iw * k, dh = ih * k, x0 = b.left + (b.width - dw) / 2, y0 = b.top + (b.height - dh) / 2, hy = y0 + dh * (sp ? .508 : .515), hx = x0 + dw * .502, f = dh * (sp ? .98 : 1.0625);
       cam.fov = 2 * Math.atan(H / 2 / f) * 180 / Math.PI; cam.aspect = W / H; cam.setViewOffset(W, H, W / 2 - hx, H / 2 - hy, W, H); cam.updateProjectionMatrix();
       wu.uM.value.set(W / dw, H / dh, -x0 / dw, 1 - (H - y0) / dh); wu.uM.value.w = (y0 + dh - H) / dh; wu.uAs.value = W / H; wu.uPx.value.set(1.2 / iw, 1.2 / ih);
