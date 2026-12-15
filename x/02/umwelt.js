@@ -485,7 +485,7 @@ for (const o of [...butterflies, ageha, bee]) asAmbient(o);
 const bodyRoot=new THREE.Group();camera.add(bodyRoot);bodyRoot.position.set(0,-.27,-.65);bodyRoot.scale.setScalar(.2);bodyRoot.rotation.y=Math.PI;
 let bodyYaw0=0,bodyRoll=0,showLens='',showT=0;
 /* 12-15 B15：犬・小鳥・アゲハの近くの質感と明るさをコウモリと同じ段に。犬は細かさのあらさ（視力はおよそ人の 1/4〜1/3 とされる）をぼかしで残しつつ、画素を半分に落とすのをやめて樹皮の起伏を残す。三つとも影の底を少し持ち上げる */
-const LENSPOST = { inu: m => `blur(${m ? 1.1 : 1.5}px) contrast(1.1) brightness(1.08) saturate(1.05)`, tori: () => "contrast(1.05) brightness(1.07)", chou: () => "contrast(1.05) brightness(1.07)" };
+const LENSPOST = { inu: m => `blur(${m ? 1.1 : 1.5}px) contrast(1.12) brightness(1.17)`, tori: () => "contrast(1.05) brightness(1.07)", chou: () => "contrast(1.05) brightness(1.07)" };
 /* 犬・小鳥・アゲハでは樹皮の起伏（法線の地図）を少し深く読む＝コウモリと同じく、近くで幹の丸みと溝が分かる。水面・石・碧には触れない（樹皮の強さ .5〜1.4 の材だけ） */
 let barkNS = null; const barkDeep = id => { if (!barkNS || barkNS.length < 3) { barkNS = []; scene.traverse(o => { if (!o.isMesh || o === aoi) return; for (const mt of [].concat(o.material)) if (mt?.normalMap && mt.normalScale && mt.normalScale.x >= .5 && mt.normalScale.x <= 1.4 && !barkNS.some(b => b[0] === mt)) barkNS.push([mt, mt.normalScale.x]); }); }
   const k = id in LENSPOST ? 1.7 : 1; for (const [mt, v] of barkNS) mt.normalScale.set(v * k, v * k); };
@@ -586,7 +586,7 @@ function applyLens(id) {
   $("legend").dataset.lens = id; $("legend").innerHTML = L.legend; $("legend").hidden = !L.legend || chapter !== "umwelt" || innerWidth < 700;   // 2026-11-22 スマホは文字の層を減らす（上の一行と重なる）
   $("worm").hidden = id !== "mimizu" || chapter !== "umwelt";
   $("cmpBtn").hidden = id === "hito" || !!L.under || chapter !== "umwelt";
-  if (id === "kikai" && !window.__kikai) import("./kit/kikai.js?v=20261215b").catch(() => {});
+  if (id === "kikai" && !window.__kikai) import("./kit/kikai.js?v=20261215d").catch(() => {});
   window.__kes?.lens(id);   // 2026-11-20 今の景色の窓・計算機を通す視点へ、体が変わったことを伝える
 }
 

@@ -15,6 +15,9 @@ $('stage').after(cv); const g = cv.getContext('2d');
 const btn = document.createElement('button'); btn.type = 'button'; btn.id = 'kkWide'; btn.hidden = true; btn.setAttribute('aria-pressed', 'false');
 btn.innerHTML = '<i aria-hidden="true"></i>受けとりを広げる';
 document.body.appendChild(btn);
+/* 外で確かめる問い（答えは出さない）。字の影だけで、板は付けない */
+const q = document.createElement('p'); q.id = 'kkQ'; q.hidden = true; q.innerHTML = '帰り道で、一つ探してみて。<br>機械が名前を付けられそうにないものは、どこにある？';
+document.body.appendChild(q);
 const css = document.createElement('style'); css.textContent = `
 #kkWide{all:unset;position:fixed;z-index:6;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;cursor:pointer;right:calc(20px + env(safe-area-inset-right));top:calc(16px + env(safe-area-inset-top));
  border:1px solid rgba(170,226,236,.6);color:#eef5f2;font:500 13px "Shippori Mincho","Hiragino Mincho ProN",serif;letter-spacing:.04em;text-shadow:0 0 3px #000,0 0 8px rgba(0,0,0,.8);touch-action:manipulation}
@@ -23,7 +26,11 @@ const css = document.createElement('style'); css.textContent = `
 #kkWide[aria-pressed=true]{border-color:#9bdcf0;box-shadow:0 0 0 1px #5cc8e0 inset}#kkWide[aria-pressed=true] i{background:#bfe9f4}
 #kkWide:active{transform:scale(.96)}#kkWide:focus-visible{outline:2px solid #bfe3f0;outline-offset:2px}
 @media (max-width:699px){#kkWide{right:auto;left:calc(16px + env(safe-area-inset-left));top:calc(70px + env(safe-area-inset-top))}}
-body.kes-ar #kkWide,body.kur #kkWide{display:none}`;
+#kkQ{position:fixed;z-index:5;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top));width:min(560px,calc(100% - 40px));margin:0;text-align:center;pointer-events:none;
+ color:#fff;font:700 17px/1.8 "Shippori Mincho","Hiragino Mincho ProN",serif;letter-spacing:.04em;text-shadow:0 1px 2px #000,0 0 4px #000,0 0 12px rgba(0,0,0,.9),0 0 26px rgba(0,0,0,.7)}
+#kkQ[hidden]{display:none}
+@media (max-width:699px){#kkQ{top:calc(124px + env(safe-area-inset-top));font-size:15px;width:calc(100% - 40px)}}
+body.kes-ar #kkWide,body.kur #kkWide,body.kes-ar #kkQ,body.kur #kkQ{display:none}`;
 document.head.appendChild(css);
 
 let wide = false; btn.onclick = () => { wide = !wide; btn.setAttribute('aria-pressed', String(wide)); U.talk?.([wide ? 'センサーを足しました。小さな虫の名前、花のにおい、弱い光。さっきこぼれていたものが、札になって戻ってきます。' : 'もとの幅に戻しました。名前のないものは、また見えなくなります。'], []); };
@@ -57,7 +64,7 @@ function setHidden(h) {
 function pre() {
   const now = U.lens === 'kikai' && U.chapter === 'umwelt';
   comparing = $('cmpBtn')?.getAttribute('aria-pressed') === 'true';
-  if (now !== on) { on = now; btn.hidden = !on; cv.style.display = on ? 'block' : 'none'; if (!on) { setHidden(false); g.clearRect(0, 0, cv.width, cv.height); wide = false; btn.setAttribute('aria-pressed', 'false'); } }
+  if (now !== on) { on = now; btn.hidden = !on; q.hidden = !on; cv.style.display = on ? 'block' : 'none'; if (!on) { setHidden(false); g.clearRect(0, 0, cv.width, cv.height); wide = false; btn.setAttribute('aria-pressed', 'false'); } }
   if (!on) return;
   setHidden(false); if (!comparing && !wide) setHidden(true);
   if (!comparing && wide && U.FOREST?.shafts) U.FOREST.shafts.visible = true;   /* 弱い光のセンサー */
@@ -109,7 +116,7 @@ function post() {
   const list = [];
   for (const o of OBJ) { const dx = o.p.x - c.x, dz = o.p.z - c.z, dist = Math.hypot(dx, dz); if (dist < .8 || dist > (o.fl ? 12 : 24)) continue; if ((dx * fw.x + dz * fw.z) / dist < .35) continue; list.push([dist, o]); }
   list.sort((a, b) => a[0] - b[0]);
-  const top = mob() ? 132 : 40, cap = { 木: mob() ? 2 : 3, 花: mob() ? 2 : 3, 石: 1 }, cnt = {}, used = [];   /* 上の押す所と重ねない・数を絞る（読める量に） */
+  const top = mob() ? 196 : 130, cap = { 木: mob() ? 2 : 3, 花: mob() ? 2 : 3, 石: 1 }, cnt = {}, used = [];   /* 上の押す所と重ねない・数を絞る（読める量に） */
   const free = (x, y) => used.every(([a, b]) => Math.abs(a - x) > 90 || Math.abs(b - y) > 18);
   for (const [dist, o] of list) { if ((cnt[o.k] || 0) >= cap[o.k]) continue; const r = rectOf(o.p, o.w, o.h, o.y0); if (!r || r[0].y - 6 < top || !free(r[0].x, r[0].y)) continue; const cf = o.c * (1 - Math.max(0, Math.min(1, (dist - 6) / 18)) * .3); if (cf < .5) continue; box(r[0], r[1]); label(r[0].x, r[0].y - 6, o.k, o.e, cf); used.push([r[0].x, r[0].y]); cnt[o.k] = (cnt[o.k] || 0) + 1; }
   const a = window.__aoi?.aoi; if (a && a.visible !== false) { const p = a.getWorldPosition(new THREE.Vector3()), r = rectOf(p, .62, 1.62, p.y); if (r && p.distanceTo(c) < 20) { box(r[0], r[1]); label(r[0].x, r[0].y - 6, '人', 'person', .97); temp((r[0].x + r[1].x) / 2, r[0].y + (r[1].y - r[0].y) * .1, '顔', 33.6); } }

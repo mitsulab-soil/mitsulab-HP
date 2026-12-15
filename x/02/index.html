@@ -236,7 +236,7 @@ body{word-break:auto-phrase;line-break:strict}
 "@pixiv/three-vrm":"./vendor/three-vrm/three-vrm.module.min.js"}}
 </script>
 <!-- 20261017 Explicit dependency preloads: existing same-version modules and first-view assets only. -->
-<link rel="modulepreload" href="umwelt.js?v=20261215n">
+<link rel="modulepreload" href="umwelt.js?v=20261215q">
 <link rel="modulepreload" href="vendor/three/build/three.module.js?v=m1" fetchpriority="high">
 <link rel="modulepreload" href="bodies.js?v=20261215a">
 <link rel="modulepreload" href="forest.js?v=20261202b">
@@ -408,7 +408,7 @@ for(const f of ["leaf_spray.webp","leaf_spray2.webp"])a(f,S||F?"image":"fetch");
 /* 2026-10-14 テストプレー：広告よけの機能などで読みこみが止まると、森が黒いままになった → 止まったら知らせて、もう一度読みこめるようにする */
 window.__bootFail=function(){if(window.__muBoot||window.__bootFailed)return;window.__bootFailed=true;var m=document.getElementById('bootMsg');if(m)m.textContent='森の読みこみが止まりました。通信が切れたか、ブラウザの広告よけの機能が読みこみを止めたのかもしれません。';var b=document.getElementById('start');b.hidden=false;b.id='bootFail';b.textContent='もう一度読みこむ';b.onclick=function(){location.reload();};};
 addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='SCRIPT'&&!/voice\.js/.test(t.src))window.__bootFail();},true);
-if(location.protocol!=='file:'){if(!window.SCRIPT)window.__bootFail();var s=document.createElement('script');s.type='module';s.src='umwelt.js?v=20261215n';s.onerror=window.__bootFail;document.body.appendChild(s);
+if(location.protocol!=='file:'){if(!window.SCRIPT)window.__bootFail();var s=document.createElement('script');s.type='module';s.src='umwelt.js?v=20261215q';s.onerror=window.__bootFail;document.body.appendChild(s);
   setTimeout(function(){if(!window.__muBoot){var m=document.getElementById('bootMsg');if(m&&!window.__bootFailed)m.textContent='まだ組み立てています。止まって見えるときは、下のボタンでもう一度読みこめます。';var b=document.getElementById('start');if(b&&!window.__bootFailed){b.hidden=false;b.textContent='もう一度読みこむ';b.onclick=function(){location.reload();};}}},45000);}
 </script>
 <noscript><p style="padding:20px">この体験は JavaScript で動きます。</p></noscript>
@@ -572,6 +572,13 @@ setInterval(function(){if(ar&&window.__kes&&!window.__kes.state.open)off();tagUp
 })();
 </script>
 <!-- 2026-12-15 本物の景色に道具をかける（町 x/09・12・14 の「外の景色で使う」と同じ触り方）。スマホだけ。押したときだけカメラの許可を求め、映像は端末の中だけ（送らない・残さない）。PC と許可しない人は、この森の 3D で同じ目 -->
+<style id="bar-1215">
+/* 12-15 スマホの下の帯：最初の一手（生き物を選ぶ）だけを強く。進むは字を残して地の色を控えめに */
+@media (max-width:700px){
+html body #qgBar #qgBar .qg-u.qu-grp,html body #qgBar .qg-u.qu-grp{background:rgba(10,52,58,.62)!important;border-color:var(--qg-line-hi,#bff3fb)!important;padding:0 20px!important;font-size:14px!important}
+html body #qgBar #bodyForward.qg-u.qu-main,html body #qgBar .qg-u.qu-main#bodyForward{padding:0 14px!important;background:var(--qg-ground,rgba(6,34,38,.38))!important;border-color:var(--qg-line,rgba(170,226,236,.55))!important}
+}
+</style>
 <style id="soto-1215">
 html body #qgAr#qgAr#qgAr,html body #arTag#arTag{display:none!important}
 #soto{all:unset;position:fixed;z-index:6;left:calc(16px + env(safe-area-inset-left));top:calc(16px + env(safe-area-inset-top));box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;cursor:pointer;
