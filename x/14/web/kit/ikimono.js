@@ -164,9 +164,23 @@ export function attachIkimono(QW, opt = {}) {
     const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), PO.mat); quad.frustumCulled = false;
     PO.sc = new THREE.Scene(); PO.sc.add(quad); PO.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   }
+  /* 12-15 初めて生き物を選んだときの止まり（PC で 3 回に 1 回 50〜117 ms・その次のこまで 0.1〜2 秒）をなくす：
+     描き方は先に組んであったが、GPU 側の描く準備（描く先の面の形式ごと）は初めて描いた瞬間に作られていた。
+     押す前の普通のこまの頭で、生き物の目と同じ三つの描き（町→別の面・置きかえ→画面・体→画面）を 1 画素の範囲だけ一度行い、すぐ上から普通のこまで描き直す（画面には出ない）。 */
+  const SC0 = new THREE.Vector4();
+  function rehearse(orig, sc, cam) {
+    const R = QW.renderer; PO.rehearse = false; PO.busy = true; const bodies = Object.values(cache); const st = R.getScissorTest(); R.getScissor(SC0); const bg = sc.background, ac = R.autoClear, vis = [];
+    try {
+      postSetup(); R.getDrawingBufferSize(PO.sz); if (PO.rt.width !== PO.sz.x || PO.rt.height !== PO.sz.y) PO.rt.setSize(PO.sz.x, PO.sz.y); PO.rt.viewport.set(0, 0, 8, 8);
+      R.setRenderTarget(PO.rt); orig(sc, cam); R.setRenderTarget(null);
+      R.setScissorTest(true); R.setScissor(0, 0, 1, 1); orig(PO.sc, PO.cam);
+      if (bodies.length) { for (const c of sc.children) if (c.visible && !c.isLight && !bodies.includes(c)) { vis.push(c); c.visible = false; } for (const g of bodies) g.visible = true; sc.background = null; R.autoClear = false; R.clearDepth(); orig(sc, cam); }
+    } catch (e) { } finally { for (const g of bodies) g.visible = false; for (const c of vis) c.visible = true; sc.background = bg; R.autoClear = ac; R.setScissor(SC0); R.setScissorTest(st); R.setRenderTarget(null); PO.busy = false; }
+  }
   { const R = QW.renderer; if (R && !R.__ikPost) { R.__ikPost = true; const orig = R.render.bind(R);
     R.render = function (sc, cam) {
       const id = S.id || S.last;
+      if (PO.rehearse && !PO.busy && sc === scene && !S.id && S.k < .01 && QW.mode === "walk" && R.getRenderTarget() === null) rehearse(orig, sc, cam);
       if (PO.busy || sc !== scene || S.k < .01 || !id || IKIMONO[id]?.only || QW.mode !== "walk" || R.getRenderTarget() !== null) return orig(sc, cam);
       PO.busy = true; try {
         postSetup(); R.getDrawingBufferSize(PO.sz); const f = RES[id] ?? 1, k = S.k, kk = 1 + (f - 1) * k, w = Math.max(64, Math.round(PO.sz.x * kk)), h = Math.max(64, Math.round(PO.sz.y * kk));
@@ -254,8 +268,8 @@ export function attachIkimono(QW, opt = {}) {
   (function loop(t) { const dr = Math.min(.5, (t - tl) / 1000), dt = Math.min(.05, dr); tl = t; S.t += dt; updateFlight(dt, t); const want = S.id && QW.mode === "walk" ? 1 : 0, k0 = S.k;
     S.k += Math.sign(want - S.k) * Math.min(Math.abs(want - S.k), dr / .35);   /* 11-04 P1：こま数でなく時間で 0.35 秒（重い時も 1 秒以内） */ if (S.k !== k0) paint(); requestAnimationFrame(loop); })(tl);
   /* 切り替えを 1 秒以内に：歩きだして手が空いたら、体を一つずつ先に組んでおく（描き方も先に組む） */
-  let warmN = -1; const warmPost = () => { const R = QW.renderer; if (!R || S.id || !R.info?.programs || R.info.programs.length === warmN) return; const prev = R.getRenderTarget(); try { postSetup(); R.getDrawingBufferSize(PO.sz); if (PO.rt.width !== PO.sz.x || PO.rt.height !== PO.sz.y) PO.rt.setSize(PO.sz.x, PO.sz.y); R.setRenderTarget(PO.rt); const p = R.compileAsync ? R.compileAsync(scene, camera) : R.compile(scene, camera); R.setRenderTarget(prev); p?.catch?.(() => { }); const q = R.compileAsync ? R.compileAsync(PO.sc, PO.cam) : R.compile(PO.sc, PO.cam); q?.catch?.(() => { }); if (scene.background && warmN < 0) { const hid = [], sm = R.shadowMap, au = sm.autoUpdate, nu = sm.needsUpdate; scene.traverse(o => { if ((o.isMesh || o.isPoints || o.isLine || o.isSprite) && o.visible) { hid.push(o); o.visible = false; } }); try { sm.autoUpdate = false; sm.needsUpdate = false; R.setRenderTarget(PO.rt); R.render(scene, camera); } finally { R.setRenderTarget(prev); sm.autoUpdate = au; sm.needsUpdate = nu; for (const o of hid) o.visible = true; } } }   /* 空（背景）の描き方は場面の木の外にあるので、物を隠して小さな面へ一度だけ空を描いて組む（影は描き直さない・物は必ず元に戻す） */ catch (e) { } finally { R.setRenderTarget(prev); warmN = R.info.programs.length; } };   /* 12-15 押した反応を 0.1 秒以内に：生き物の目は画面をいったん別の面へ描くため、初めて押した瞬間に町じゅうの材質の描き方（別の面向け）と置きかえの描き方を組み直して 0.5〜0.6 秒止まっていた。手が空いたときに先に組んでおく（見え方は変えない） */
-  const warm = async () => { await new Promise(r => (window.requestIdleCallback || setTimeout)(r, { timeout: 1500 })); warmPost(); for (const id of ["hachi", "chou", "tori", "inu", "suzume", "tanuki"]) { await new Promise(r => (window.requestIdleCallback || setTimeout)(r, { timeout: 1500 })); try { await bodyOf(id); } catch (e) { console.warn("ikimono", id, e); } } setInterval(() => (window.requestIdleCallback || setTimeout)(warmPost, { timeout: 1500 }), 2000); };   /* 町の材質があとから届いたり組み直されたりしたら（描き方の数が増えたら）、そのぶんだけまた先に組む */
+  let warmN = -1; const warmPost = () => { const R = QW.renderer; if (!R || S.id || !R.info?.programs || R.info.programs.length === warmN) return; const prev = R.getRenderTarget(); try { postSetup(); R.getDrawingBufferSize(PO.sz); if (PO.rt.width !== PO.sz.x || PO.rt.height !== PO.sz.y) PO.rt.setSize(PO.sz.x, PO.sz.y); R.setRenderTarget(PO.rt); const p = R.compileAsync ? R.compileAsync(scene, camera) : R.compile(scene, camera); R.setRenderTarget(prev); p?.catch?.(() => { }); const q = R.compileAsync ? R.compileAsync(PO.sc, PO.cam) : R.compile(PO.sc, PO.cam); q?.catch?.(() => { }); if (scene.background && warmN < 0) { const hid = [], sm = R.shadowMap, au = sm.autoUpdate, nu = sm.needsUpdate; scene.traverse(o => { if ((o.isMesh || o.isPoints || o.isLine || o.isSprite) && o.visible) { hid.push(o); o.visible = false; } }); try { sm.autoUpdate = false; sm.needsUpdate = false; R.setRenderTarget(PO.rt); R.render(scene, camera); } finally { R.setRenderTarget(prev); sm.autoUpdate = au; sm.needsUpdate = nu; for (const o of hid) o.visible = true; } } }   /* 空（背景）の描き方は場面の木の外にあるので、物を隠して小さな面へ一度だけ空を描いて組む（影は描き直さない・物は必ず元に戻す） */ catch (e) { } finally { R.setRenderTarget(prev); warmN = R.info.programs.length; PO.rehearse = true; } };   /* 12-15 押した反応を 0.1 秒以内に：生き物の目は画面をいったん別の面へ描くため、初めて押した瞬間に町じゅうの材質の描き方（別の面向け）と置きかえの描き方を組み直して 0.5〜0.6 秒止まっていた。手が空いたときに先に組んでおく（見え方は変えない） */
+  const warm = async () => { await new Promise(r => (window.requestIdleCallback || setTimeout)(r, { timeout: 1500 })); warmPost(); for (const id of ["hachi", "chou", "tori", "inu", "suzume", "tanuki"]) { await new Promise(r => (window.requestIdleCallback || setTimeout)(r, { timeout: 1500 })); try { await bodyOf(id); } catch (e) { console.warn("ikimono", id, e); } } PO.rehearse = true; setInterval(() => (window.requestIdleCallback || setTimeout)(warmPost, { timeout: 1500 }), 2000); };   /* 町の材質があとから届いたり組み直されたりしたら（描き方の数が増えたら）、そのぶんだけまた先に組む */
   { const w = setInterval(() => { if (QW.mode === "walk") { clearInterval(w); setTimeout(warm, 600); } }, 500); }
   async function show(id) {   // 体だけ出す（マムシ・機械）。null で消す
     if (!id) { if (S.only) { S.id = null; S.only = false; document.body.classList.remove("iki", "ikOnly"); } return; }

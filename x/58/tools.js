@@ -16,12 +16,12 @@ const gy = (x, z) => W.groundY ? W.groundY(x, z) : Z2.H(x, z);
 
 /* ---- 道具と、その中の切りかえ */
 const T = [
-  { id: "see", shape: "glasses", ja: "いきものメガネ", n: "メガネ", m: [["sight-bee", "ミツバチ"], ["sight-papilio", "アゲハ"], ["sight-dog", "犬"]] },
-  { id: "listen", shape: "phones", ja: "ききみみヘッドホン", n: "ヘッドホン", m: [["hear-bat", "コウモリ"]] },
-  { id: "clock", shape: "dial", ja: "ときのダイヤル", n: "ダイヤル", m: [["time-fly", "ハエ"], ["time-turtle", "オサガメ"], ["sun-arc", "太陽の道"]] },
-  { id: "record", shape: "lantern", ja: "じかんランタン", n: "ランタン", m: [["dig-strata", "地層"], ["dig-water", "水の道"]] },
-  { id: "words", shape: "hat", ja: "なりきりぼうし", n: "ぼうし", m: [["role-child", "子ども"], ["role-painter", "絵師"], ["m-frame", "ことば"]] },
-  { id: "feel", shape: "glove", ja: "さわれるグローブ", n: "グローブ", m: [["touch-ground", "手ざわり"], ["magnet-field", "地磁気"]] }];
+  { id: "see", shape: "glasses", ja: "いきものメガネ", cut: 4, m: [["sight-bee", "ミツバチ"], ["sight-papilio", "アゲハ"], ["sight-dog", "犬"]] },
+  { id: "listen", shape: "phones", ja: "ききみみヘッドホン", cut: 4, m: [["hear-bat", "コウモリ"]] },
+  { id: "clock", shape: "dial", ja: "ときのダイヤル", cut: 3, m: [["time-fly", "ハエ"], ["time-turtle", "オサガメ"], ["sun-arc", "太陽の道"]] },
+  { id: "record", shape: "lantern", ja: "じかんランタン", cut: 3, m: [["dig-strata", "地層"], ["dig-water", "水の道"]] },
+  { id: "words", shape: "hat", ja: "なりきりぼうし", cut: 4, m: [["role-child", "子ども"], ["role-painter", "絵師"], ["m-frame", "ことば"]] },
+  { id: "feel", shape: "glove", ja: "さわれるグローブ", cut: 4, m: [["touch-ground", "手ざわり"], ["magnet-field", "地磁気"]] }];
 const OF = {}; T.forEach(t => t.m.forEach(m => OF[m[0]] = t));
 /* 一言：場所ごと（なければ _）。見えたものを言い切らず、一つだけ気づきを置く */
 const LINE = {
@@ -51,18 +51,18 @@ function place() {
 const nav = document.createElement("nav"); nav.id = "iT"; nav.setAttribute("aria-label", "道具");
 const say = document.createElement("div"); say.id = "iS"; say.setAttribute("aria-live", "polite"); say.innerHTML = `<b></b><p></p><div></div>`;
 const feel = document.createElement("div"); feel.id = "iF"; feel.setAttribute("aria-hidden", "true");
-T.forEach(t => { const b = document.createElement("button"); b.type = "button"; b.dataset.t = t.id; b.setAttribute("aria-label", t.ja); b.setAttribute("aria-pressed", "false"); b.innerHTML = `<span>${t.n}</span>`; b.onclick = e => { e.stopPropagation(); pick(t); }; b.onpointerenter = () => t.hv = 1; b.onpointerleave = () => t.hv = 0; t.b = b; nav.appendChild(b); });
+T.forEach(t => { const b = document.createElement("button"); b.type = "button"; b.dataset.t = t.id; b.setAttribute("aria-label", t.ja); b.setAttribute("aria-pressed", "false"); b.innerHTML = `<span><i>${t.ja.slice(0, t.cut)}</i>${t.ja.slice(t.cut)}</span>`;   /* 12-15 本人：道具は略さず正式名で（狭い帯は二段に） */ b.onclick = e => { e.stopPropagation(); pick(t); }; b.onpointerenter = () => t.hv = 1; b.onpointerleave = () => t.hv = 0; t.b = b; nav.appendChild(b); });
 const css = document.createElement("style"), K = `-webkit-text-stroke:3px rgba(0,10,14,.72);paint-order:stroke fill;text-shadow:0 1px 3px rgba(0,0,0,.8)`;
 css.textContent = `html body.walk #wTools,html body #wTools,html body.walk #wMore,html body.walk #wTL,html body.walk #wTR{display:none!important}#iT,#iS{display:none;font-family:"Shippori Mincho","Hiragino Mincho ProN",serif;color:#fff8ea}
 body.walk #iT{display:flex;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 8px);z-index:31;justify-content:center;gap:6px}
 #iT button{width:104px;height:104px;padding:0 0 4px;border:0;background:none;color:inherit;font:600 14px/1 inherit;font-family:inherit;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-#iT span{${K};font-weight:600;letter-spacing:.04em;white-space:nowrap}#iT button[aria-pressed=true] span{color:#a9eef2}#iT button:focus-visible{outline:2px solid #a9eef2;outline-offset:-6px;border-radius:12px}
+#iT span{${K};font-weight:600;letter-spacing:.04em;white-space:nowrap;text-align:center;line-height:1.15}#iT span i{display:block;font-style:normal;font-size:.82em;letter-spacing:.06em;margin-bottom:2px}#iT button[aria-pressed=true] span{color:#a9eef2}#iT button:focus-visible{outline:2px solid #a9eef2;outline-offset:-6px;border-radius:12px}
 body.walk #iS.on{display:flex;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 116px);z-index:31;width:min(640px,calc(100vw - 32px));flex-direction:column;align-items:center;gap:2px;pointer-events:none;text-align:center}
 #iS b{font-weight:700;font-size:15px;letter-spacing:.1em;color:#a9eef2;${K}}#iS p{margin:0;font-size:19px;line-height:1.55;font-weight:600;text-wrap:balance;${K}}#iS div{display:flex;gap:4px;pointer-events:auto;justify-content:center}
 #iS button{min-height:44px;min-width:44px;padding:0 14px;border:0;background:none;color:#fff8ea;font:600 16px/1 "Shippori Mincho",serif;cursor:pointer;${K};touch-action:manipulation}#iS button[aria-pressed=true]{color:#a9eef2;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:7px}#iS button.off{opacity:.85;margin-left:10px}
 #iF{position:fixed;z-index:30;left:0;top:0;pointer-events:none;opacity:0;color:#fff8ea;font:700 24px/1 "Shippori Mincho",serif;letter-spacing:.12em;${K}}
 body.walk #wCard{bottom:calc(env(safe-area-inset-bottom,0px) + 124px)!important}body.walk.iTon #wCard{display:none!important}body.walk.iTon #wSub{display:none!important}body.cs #iT,body.qs #iT,body.cs #iS,body.qs #iS,body:has(#bag.show) #iT,body:has(#bag.show) #iS{display:none!important}body.walk .qlm{bottom:calc(env(safe-area-inset-bottom,0px) + 214px)!important}
-@media (max-width:767px){html body.walk #qgBar{top:calc(env(safe-area-inset-top,0px) + 48px)!important;bottom:auto!important}body.walk #iT{left:0;right:0;transform:none;gap:0;bottom:calc(env(safe-area-inset-bottom,0px) + 2px);padding:0 4px}#iT button{flex:1 1 0;width:auto;min-width:0;height:84px;padding-bottom:6px}#iT span{font-size:12px;letter-spacing:-.02em}body.walk #iS.on{bottom:calc(env(safe-area-inset-bottom,0px) + 88px)}#iS p{font-size:16px}#iS b{font-size:13px}#iS button{font-size:15px;padding:0 10px}body.walk #wCard{bottom:calc(env(safe-area-inset-bottom,0px) + 92px)!important}body.walk .qlm{bottom:calc(env(safe-area-inset-bottom,0px) + 186px)!important}}`;
+@media (max-width:767px){html body.walk #qgBar{top:calc(env(safe-area-inset-top,0px) + 48px)!important;bottom:auto!important}body.walk #iT{left:0;right:0;transform:none;gap:0;bottom:calc(env(safe-area-inset-bottom,0px) + 2px);padding:0 4px}#iT button{flex:1 1 0;width:auto;min-width:0;height:84px;padding-bottom:6px}#iT span{font-size:11.5px;letter-spacing:-.03em}#iT span i{font-size:11px;letter-spacing:0}body.walk #iS.on{bottom:calc(env(safe-area-inset-bottom,0px) + 88px)}#iS p{font-size:16px}#iS b{font-size:13px}#iS button{font-size:15px;padding:0 10px}body.walk #wCard{bottom:calc(env(safe-area-inset-bottom,0px) + 92px)!important}body.walk .qlm{bottom:calc(env(safe-area-inset-bottom,0px) + 186px)!important}}`;
 document.head.appendChild(css); document.body.append(nav, say, feel);
 
 /* ---- 選ぶ */

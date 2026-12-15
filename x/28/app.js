@@ -10,6 +10,7 @@ import { loadShoMap, createSho, createShoSound } from './kit/sho3d.js?v=20261107
 import { buildRoom, loadRoomTextures, setRoomHalf, setHallNiches } from './room.js?v=20261105s';
 import { createLive } from './live.js?v=20261023e';
 import { createDOF } from './dof.js?v=20261215a';
+import { PLACE, PAPER_ID, sid, metaP, listP, takePending } from './boot.js?v=20261215b';   /* 12-15 最初の画面と押せる物は boot.js が three を待たずに出す。3D はその上に重なる */
 
 const q = new URLSearchParams(location.search);
 const SHOT = q.has('shot');                                    // 静止画（?shot=1&x=&z=&yaw=&pitch=&hit=027）
@@ -44,19 +45,8 @@ const SPAWN = { x: 0, z: mobile ? 9.6 : 8.6, yaw: 0, pitch: 0.1 };   /* v11b 入
 // v11（10-26 本人「3D の種類を増やす」）：十の書を、書ごとに合う形で置く
 //  relief＝墨の厚みの浮き彫りで浮かぶ／ribbon＝筆の幅の平たい帯（丸い管に見せない）／layers＝一画ずつが離れて宙に浮く（正面で一つの書になる）
 //  scroll＝紙ごと掛け軸の形で浮かぶ／hang＝細い糸で天井から吊る（クモの巣の水滴）／floor＝床にひらく墨だまり（のぞきこむ）
-const PLACE = [
-  { id: 'oto', x: -0.4, z: 0.6, y: 3.05, form: 'relief', s: 1.0 },
-  { id: '020', x: 4.2, z: 6.4, y: 0.07, form: 'floor', s: 1.2 },
-  { id: '027', x: 3.0, z: -6.0, y: 3.0, form: 'relief', s: 1.0 },
-  { id: '012', x: -7.4, z: 3.6, y: 2.55, form: 'relief', s: 0.95 },
-  { id: '025', x: 7.8, z: 2.0, y: 2.85, form: 'ribbon', s: 0.95 },
-  { id: '035', x: -4.4, z: -5.6, y: 2.9, form: 'layers', s: 1.0 },
-  { id: '038', x: 8.0, z: -7.6, y: 2.8, form: 'relief', s: 0.9 },
-  { id: '001', x: -8.4, z: -3.0, y: 2.75, form: 'scroll', s: 0.8 },
-  { id: '008', x: 8.6, z: 7.4, y: 2.95, form: 'hang', s: 0.85 },
-  { id: '007', x: -4.6, z: 7.6, y: 2.6, form: 'relief', s: 0.85 },
-];
-const PAPER = { id: '034', x: -HALF + 0.05, z: -9.2, y: 2.25, w: 3.1 };   // 紙の原本だけ：西の漆喰の壁に掛ける（3D にしない）
+/* PLACE（書の置き場の表）は boot.js に移した（three を待たずに目録を作るため） */
+const PAPER = { id: PAPER_ID, x: -HALF + 0.05, z: -9.2, y: 2.25, w: 3.1 };   // 紙の原本だけ：西の漆喰の壁に掛ける（3D にしない）
 // v9 立体の書の近くの壁に、同じ書の紙の原本を一枚ずつ（北・東・南は障子なので、漆喰の壁を一間ぶん入れて掛ける＝room.js の niches）
 const PAPERS = [
   { id: '034', wall: 'w', z: PAPER.z, y: PAPER.y, w: PAPER.w, only: true },
@@ -73,10 +63,8 @@ const PAPERS = [
 ];
 
 const LAYERS_P = fetch('data/layers.json').then(r => r.json()).catch(() => ({}));   /* 12-15 起動を 1 秒以内に：書の一覧と重ねの表を同時に読む（前は一つずつ待っていた） */
-const meta = await (await fetch('data/works.json')).json();
+const meta = await metaP;   /* boot.js で読みはじめ、020 の題の置きかえも済んでいる */
 // 2026-11-10 第4周：本人 10-27「宇宙の話も削除」→ 書 020 の題は画面に出さず番号で呼ぶ（works.json の元の題は残す・戻すときはこの表から消す）
-const HIDE_TITLE = { '020': '書 020' };
-meta.works.forEach(w => { if (HIDE_TITLE[w.id]) { w.title0 = w.title; w.title = HIDE_TITLE[w.id]; } });
 let layersMeta = {}; try { layersMeta = await LAYERS_P; } catch (e) { /* 無ければ浮き彫りで */ }
 const works = PLACE.map((p, i) => ({ ...p, i, w: meta.works.find(w => w.id === p.id), sho: null, snd: null, live: null, shadow: null, face: 0, base: 0, hold: 0, pressed: false, near: 0 })).filter(it => it.w);
 const paperW = meta.works.find(w => w.id === PAPER.id);
@@ -321,12 +309,13 @@ let stepT = 0;
 function showStep(g) { stepMark.position.x = g.x; stepMark.position.z = g.z; stepT = 1.2; }
 
 /* ── 画面の文字 ── */
-const sid = id => /^\d+$/.test(id) ? `Qualia${id}/sound` : '連作の芯の一字';
 const idLabel = w => `上原光瑛の書 ── ${sid(w.id)}`;
 let focus = null;                                              // いま題を出している書（触れた・近い）
 const listEl = $('works');
 const stops = [...works, { paper: true, w: paperW, i: works.length }];
+await listP; const preBtns = listEl.querySelectorAll('li > button');   /* boot.js が先に作った目録のボタンをそのまま使う */
 stops.forEach((it, k) => {
+  if (preBtns.length === stops.length) { const b = preBtns[k]; b.onclick = () => { closeSheets(); goStop(k); }; it.btn = b; return; }
   const li = document.createElement('li'), b = document.createElement('button');
   b.type = 'button'; b.innerHTML = `<img class="wi" alt="" loading="lazy" decoding="async" width="90" height="60"><span class="wx"><span class="wn"></span><span class="wt"></span></span>`;
   b.querySelector('.wi').src = it.paper ? `data/orig/${it.w.id}.webp` : `data/thumb/${it.w.id}.webp`;
@@ -771,8 +760,9 @@ function frame() {
   }
   if (shakeAmp > 0) cam.position.add(tmpV.set(Math.sin(t * 71) * shakeAmp * 0.4, Math.cos(t * 67) * shakeAmp * 0.4, 0));
   dof.render(scene, cam, focusDist());
-  if (!started) { started = true; window.MLLoader?.done(); window.__shoReady = performance.now(); setTimeout(prewarmSnd, 1200); later().then(() => { STARTUP.room = performance.now(); return loadAoi(); }).then(prepRest).then(hiAll); }
+  if (!started) { started = true; window.MLLoader?.done(); posterOff(); for (const [a, k] of takePending()) { if (a === 'stop') goStop(k); else $(a).click(); } window.__shoReady = performance.now(); setTimeout(prewarmSnd, 1200); later().then(() => { STARTUP.room = performance.now(); return loadAoi(); }).then(prepRest).then(hiAll); }
 }
+function posterOff() { const p = $('poster'); if (!p) return; p.classList.add('off'); setTimeout(() => p.remove(), 600); }   /* 12-15 最初のこまが描けたら、同じ画の写真（boot の間に出していた）を消す */
 function focusDist() {                                         // 画面の中央に見えている書の距離（無ければ近い書）
   rc.setFromCamera(ndc.set(0, 0), cam); let best = 1e9;
   if (AO.ready && AO.root && AO.fade > 0.3) { const d = tmpV.set(AO.root.position.x, AO.root.position.y + AOI_H * 0.88, AO.root.position.z).sub(cam.position), l = d.length();   /* 2026-11-21 碧が近く・視野の中ほどにいるときは碧の顔に合わせる（書に合わせたままだと、近くの碧の顔がぼけて目が白くとんで見えた） */
@@ -787,7 +777,7 @@ function focusDist() {                                         // 画面の中�
 if (SHOT) {                                                    // 静止画：?shot=1&x=0&z=8.2&yaw=0&pitch=0.1&t=6&hit=027&u=0.5&v=0.5&pl=0.8
   const T = +(q.get('t') ?? 6);
   P.x = +(q.get('x') ?? SPAWN.x); P.z = +(q.get('z') ?? SPAWN.z); P.yaw = +(q.get('yaw') ?? SPAWN.yaw); P.pitch = +(q.get('pitch') ?? SPAWN.pitch);
-  await later(); await Promise.all(works.map(hiRes));
+  $('poster')?.remove(); await later(); await Promise.all(works.map(hiRes));
   const hit = works.find(it => it.w.id === q.get('hit'));
   if (q.get('face') !== '0') for (const it of works) { const az = Math.atan2(P.x - it.x, P.z - it.z), d = wrap(az - it.face), e = it.oneSide || Math.abs(d) <= Math.PI / 2 ? d : wrap(d - Math.PI), over = Math.abs(e) - 0.28; if (over > 0) it.face += Math.sign(e) * over; it.sho.group.rotation.y = it.face; }
   for (const it of works) { it.sho.target = it === hit ? +(q.get('u') ?? 0.6) : 0; for (let i = 0; i < T * 30; i++) it.sho.update(1 / 30, i / 30); it.sho.points.visible = false; if (it.sho.lightPoints) it.sho.lightPoints.visible = false; it.sho.group.updateMatrixWorld(true); }

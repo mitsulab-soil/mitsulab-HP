@@ -27,8 +27,16 @@ function bakeWood(BK, forest, bark, CO) { for (const c of BK.h.co) CO.push(c);
     const di = bakeArr(BK, ix), I = new Uint32Array(di.length); let a = 0; for (let i = 0; i < di.length; i++) { a += di[i]; I[i] = a; }
     g.setAttribute("position", new THREE.BufferAttribute(P, 3)); g.setAttribute("uv", new THREE.BufferAttribute(UV, 2)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeVertexNormals(); g.computeBoundingSphere();
     const m = new THREE.Mesh(g, bark[k]); m.castShadow = true; m.receiveShadow = true; forest.add(m); } }
-function bakeCards(BK, k, geo, mat, shadow, forest) { const [n, pd, sd, bd, cd, td] = BK.h.cardd[k], im = new THREE.InstancedMesh(geo, mat, n), M = im.instanceMatrix.array, p = bakeArr(BK, pd), sc = bakeArr(BK, sd), b = bakeArr(BK, bd), c = bakeArr(BK, cd), C = new Float32Array(n * 3);
+/* 12-15 本人「空に葉の切れ端が浮いて見える」：房から離れた一枚の葉の札（地面から 1.5 m より上で、半径 2.5 m に同じ種の札が 2 枚以下）を見つける。枝先から外れて宙に浮いて見えるので描かない */
+function loneMask(n, P, hn) { const G = new Map(), key = (a, b, c) => a + "," + b + "," + c, cl = i => [Math.floor(P[i * 3] / 2), Math.floor(P[i * 3 + 1] / 2), Math.floor(P[i * 3 + 2] / 2)], L = new Uint8Array(n);
+  for (let i = 0; i < n; i++) { const k = key(...cl(i)); let g = G.get(k); if (!g) G.set(k, g = []); g.push(i); }
+  for (let i = 0; i < n; i++) { const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2]; if (y - hn(x, z) <= 1.5) continue; const [gx, gy, gz] = cl(i); let m = 0;
+    out: for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let c = -1; c <= 1; c++) { const g = G.get(key(gx + a, gy + b, gz + c)); if (g) for (const j of g) if (j !== i && (P[j * 3] - x) ** 2 + (P[j * 3 + 1] - y) ** 2 + (P[j * 3 + 2] - z) ** 2 < 6.25 && ++m > 2) break out; }
+    if (m <= 2) L[i] = 1; }
+  return L; }
+function bakeCards(BK, k, geo, mat, shadow, forest, hn) { const [n, pd, sd, bd, cd, td] = BK.h.cardd[k], im = new THREE.InstancedMesh(geo, mat, n), M = im.instanceMatrix.array, p = bakeArr(BK, pd), sc = bakeArr(BK, sd), b = bakeArr(BK, bd), c = bakeArr(BK, cd), C = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) { const o = i * 16, s = sc[i]; for (let j = 0; j < 3; j++) { M[o + j] = b[i * 9 + j] / 32767 * s; M[o + 4 + j] = b[i * 9 + 3 + j] / 32767 * s; M[o + 8 + j] = b[i * 9 + 6 + j] / 32767 * s; M[o + 12 + j] = p[i * 3 + j]; } M[o + 15] = 1; }
+  if (hn) { const L = loneMask(n, p, hn); for (let i = 0; i < n; i++) if (L[i]) for (let j = 0; j < 11; j++) M[i * 16 + j] = 0; }
   for (let i = 0; i < n * 3; i++) C[i] = c[i] / 16384;
   im.instanceColor = new THREE.InstancedBufferAttribute(C, 3); geo.setAttribute("aCtr", new THREE.InstancedBufferAttribute(new Float32Array(bakeArr(BK, td)), 3));
   im.raycast = () => {}; im.castShadow = shadow; im.receiveShadow = false; im.computeBoundingSphere(); forest.add(im); return im; }
@@ -261,8 +269,9 @@ export async function buildYume(Q) {
     });
     geo.setAttribute("aCtr", new THREE.InstancedBufferAttribute(ctrA, 3)); im.raycast = () => {}; im.castShadow = shadow; im.receiveShadow = false; im.computeBoundingSphere(); forest.add(im); return im;
   }
-  if (BKW) { for (const [k, n] of Object.entries(BKW.h.cards)) { bakeCards(BKW, k, cardGeo(SP[k].card), SP[k].leaf, !MOB, forest); cards[k] = { length: n }; await slice(); } } else {
-  for (const k of Object.keys(cards)) if (cards[k].length) { CM.push([k, cardsIM(cards[k], cardGeo(SP[k].card), SP[k].leaf, SP[k].tint, !MOB)]); await slice(); }
+  if (BKW) { for (const [k, n] of Object.entries(BKW.h.cards)) { bakeCards(BKW, k, cardGeo(SP[k].card), SP[k].leaf, !MOB, forest, HN); cards[k] = { length: n }; await slice(); } } else {
+    const lone = L => { const P = new Float32Array(L.length * 3); L.forEach((e, i) => { P[i * 3] = e[0].x; P[i * 3 + 1] = e[0].y; P[i * 3 + 2] = e[0].z; }); const M = loneMask(L.length, P, HN); return L.filter((e, i) => !M[i]); };
+  for (const k of Object.keys(cards)) if (cards[k].length) { CM.push([k, cardsIM(lone(cards[k]), cardGeo(SP[k].card), SP[k].leaf, SP[k].tint, !MOB)]); await slice(); }
   if (/[?&]bake=1/.test(location.search)) window.__bakeOut = bakeMake({ sig: SIG, rnA: RNA, rnB: RN - RB0, placed: BK ? null : placed.slice(), wlk: [...WLK].map(([k, v]) => [...k.split(',').map(Number), v]), co: CO.slice(CO0) }, WM, CM); }
 
   /* ---- 低木（葉の房の小さな株）：林の縁と林床 */
@@ -443,7 +452,7 @@ void main(){ float e = 1. - abs(vUv.x - .5) * 2.; vec2 p = vec2(vUv.x * 3., vUv.
   /* 胡蝶島を歩くときは、sight の森のような明るい霞の空気に（地図と記録の地区では元の色） */
   const bg0 = S.background && S.background.isColor ? S.background.clone() : null, fg0 = S.fog ? S.fog.color.clone() : null, HAZE = new THREE.Color(0xaec3c2); let hz = 0;
   (function tick() { requestAnimationFrame(tick); const dt = Math.min(.05, clk.getDelta()) * (window.__tk || 1); U.uT.value += dt; if (river) river.material.uniforms.uT.value = U.uT.value; if (grass) grass.visible = cam.position.y < 45;
-    const W = window.__walk, want = W && W.on && cam.position.x < Q.sepX(cam.position.z) + Q.DX * .5 && Math.hypot((cam.position.x + 48) / 1.2, cam.position.z + 3) < 24 ? 1 : 0;   /* 12-02 霞は森の中だけ（山・湖・谷は遠くまで見通す） */ if (Math.abs(want - hz) > .001 || want) { hz += (want - hz) * Math.min(1, dt * 2.5);
+    const W = window.__walk, want = 0 /* 12-15 霞は出さない */ && W && W.on && cam.position.x < Q.sepX(cam.position.z) + Q.DX * .5 && Math.hypot((cam.position.x + 48) / 1.2, cam.position.z + 3) < 24 ? 1 : 0;   /* 12-02 霞は森の中だけ（山・湖・谷は遠くまで見通す） */ if (Math.abs(want - hz) > .001 || want) { hz += (want - hz) * Math.min(1, dt * 2.5);
       if (bg0 && S.background && S.background.isColor && !(window.__mirror && S.background === window.__mirror.sky)) S.background.copy(bg0).lerp(HAZE, hz); window.__yumeHaze = hz; if (fg0 && S.fog) S.fog.color.copy((window.__mirror && window.__mirror.fogC) || fg0).lerp(HAZE, hz);
       if (W && W.on && S.fog) { S.fog.near = lerp(W.fogN ?? 25, 9, hz); S.fog.far = lerp(W.fogF ?? (MOB ? 92 : 110), MOB ? 70 : 92, hz); } } })();
   mk('end'); const ms = performance.now() - t0;

@@ -1,13 +1,13 @@
-/* Qualia/shibuya ── 2026-10-26 Qualia/kawagoeの app.js を写して、渋谷の中身で組み直した（川越・大宮のファイルは触っていない）。未公開。
+/* 谷の街（渋谷） ── 2026-10-26 蔵造りの町（川越）の app.js を写して、渋谷の中身で組み直した（川越・大宮のファイルは触っていない）。未公開。
    町並みは霧と線の地（不透明の壁を立てない）。Qualia の目印・碧・かさねっこが主役。原点＝忠犬ハチ公像 35.65906N 139.70063E。
    以下は川越の版の説明（作りは同じ）：
-   3D 地図（上空）から始める場所を選ぶ → 降りて歩く（見回しながら）／鳥になって飛ぶ／生きもの（Qualia/sight）になる。
-   左の層の一覧：Qualia/sight・touch・sound（sho を含む）・nature・culture（歴史を含む）の 5 つ。触れると重ねる／外す（既定は全部重ねる）。
+   3D 地図（上空）から始める場所を選ぶ → 降りて歩く（見回しながら）／鳥になって飛ぶ／生きもの（いきものメガネ）になる。
+   左の層の一覧：いきものメガネ・touch・sound（sho を含む）・nature・culture（歴史を含む）の 5 つ。触れると重ねる／外す（既定は全部重ねる）。
    建物は OpenStreetMap の平面を、電脳の HUD のような半透明の薄いグラフィックに（高さは模式）。一番街の店蔵の型と時の鐘だけ写実の 3D。
    座標：x＝東 m・y＝標高 m・z＝南 m（原点＝時の鐘 35.92348N 139.48334E）。
    walk 氷川（web/lite/app.js）の作りを写して、川越の中身で組み直した（氷川のファイルは触っていない）。 */
 import * as THREE from "three";
-import { sightBob } from "../kit/sight_look.js?v=2qv";   // 11-05 本人「Qualia/sight のような風景の質感に」：sight の霞（近くから淡く）と目の揺れ。木もれ日は木の下にだけ落ちるもので、空のひらけた通りには落とさない
+import { sightBob } from "../kit/sight_look.js?v=2qv";   // 11-05 本人「いきものメガネ のような風景の質感に」：sight の霞（近くから淡く）と目の揺れ。木もれ日は木の下にだけ落ちるもので、空のひらけた通りには落とさない
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { QLAYERS, makeMarker, makeLabel, glowTex } from "./layers.js?v=k5qv";
@@ -496,7 +496,7 @@ function mergeIdx(gs) {   // 11-05 起動：配列への push をやめ、はじ
   for (const g of gs) { const ix = g.index.array; P.set(g.attributes.position.array, v * 3); U.set(g.attributes.uv.array, v * 2); N.set(g.attributes.normal.array, v * 3); for (let i = 0; i < ix.length; i++) I[k + i] = ix[i] + v; k += ix.length; v += g.attributes.position.count; g.dispose(); }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(P, 3)); g.setAttribute("uv", new THREE.BufferAttribute(U, 2)); g.setAttribute("normal", new THREE.BufferAttribute(N, 3)); g.setIndex(new THREE.BufferAttribute(I, 1)); return g; }
 const RIVU = { bk: { value: 0 }, ep: { value: camera.position } };
-function buildWater() {   // 渋谷：空の下の渋谷川（稲荷橋から下）は水の帯、暗渠（渋谷川・宇田川ほか。OSM の線）は足もとを流れる光の線（Qualia/nature の色・模式）
+function buildWater() {   // 渋谷：空の下の渋谷川（稲荷橋から下）は水の帯、暗渠（渋谷川・宇田川ほか。OSM の線）は足もとを流れる光の線（自然 の色・模式）
   const open = G.water.filter(w => !/暗渠/.test(w.nm) && w.k === "river").map(w => ribbon(densify(w.p, 3), 6, .2));
   if (open.length) { const rm = new THREE.MeshStandardMaterial({ color: "#22343a", roughness: .45, metalness: 0, envMapIntensity: .3, transparent: true, opacity: .9 });
     rm.onBeforeCompile = sh => { sh.uniforms.rbk = RIVU.bk; sh.uniforms.rep = RIVU.ep;   /* 11-26 採点：手前に来たとき・ふり返ったときは川の帯を淡く（道と碧を覆わない） */
@@ -948,10 +948,10 @@ function buildKura() {
   grp.position.set(b.x, b.y - .05, b.z); grp.rotation.y = ang; world.add(grp); KURA.tower = grp; KURA.bellY = b.y + bellY;
 }
 
-/* ---------- Qualia Layer：記録の 3 層と、Qualia/sight・sound・sho・touch ---------- */
+/* ---------- Qualia Layer：記録の 3 層と、いきものメガネ・sound・sho・touch ---------- */
 let ALL = [], GL = {};
 const LAYER = { worn: [], objs: [] };
-/* 2026-10-23 本人「sight, touch, sound, nature, culture です」→ 層は 5 つ。Qualia/sho は sound の中、歴史は culture の中（中身はそのまま・どの層で重ねるかだけを付け替える） */
+/* 2026-10-23 本人「sight, touch, sound, nature, culture です」→ 層は 5 つ。書 は sound の中、歴史は culture の中（中身はそのまま・どの層で重ねるかだけを付け替える） */
 const PARENT = { sho: "sound", history: "culture" }, SUBNAME = { sho: "sho", history: "history" };
 const top5 = id => PARENT[id] || id;
 const COLOR5 = { sight: "#c9abe0", touch: "#f0d19d", sound: "#8fb6dc", nature: "#88b68f", culture: "#e79592" };   // 2026-10-23 本人「案１０で採用」：層の 5 色＝案 10（体の色：藤鼠 #a59fc3・砥粉 #d6c09b・藍鉄 #3a4360・老竹 #6c8d71・小豆 #864e4c）の、夜の地の HUD の線と字の列。sight と sound は夜の地で色相が近かったので、HUD の色だけ紫と青へ少し離した（体の色は変えない）
@@ -1022,7 +1022,7 @@ function stepHere(cp, t, off) {
     for (const L of LAYER.objs) { if (!on(L)) continue; const d = Math.hypot(L.o.x - cp.x, L.o.z - cp.z);
       if (d < 30) { const k = (QAK(L) || "x").split(".")[0]; cnt[k] = (cnt[k] || 0) + 1; n++; }
       if (d > 4 && d < 70 && d < bd) { v.set(L.o.x, L.root.position.y + (L.o.h || 1.8), L.o.z).project(camera); if (v.z > 1 || Math.abs(v.x) > .92 || Math.abs(v.y) > .92) { bd = d; best = L; } } }
-    const ks = ["x", "sound", "touch", "sight", "taste", "smell"].filter(k => cnt[k]).map(k => ({ id: k, name: "Qualia/" + k, color: QAC[k === "x" ? "x.memory" : k] }));   // 10-30：6 層
+    const ks = ["x", "sound", "touch", "sight", "taste", "smell"].filter(k => cnt[k]).map(k => ({ id: k, name: ({ x: "この場所の記録", sound: "音", touch: "触れる", sight: "見る", taste: "味", smell: "におい" })[k] || k, color: QAC[k === "x" ? "x.memory" : k] }));   // 10-30：6 層
     QH.el.innerHTML = n ? `<b>${n}</b><span class="t">まわり半径 30 m の Qualia（前後左右すべて）</span>` + ks.map(l => `<i style="--c:${l.color}" title="${l.name}">${l.id}<em>${cnt[l.id]}</em></i>`).join("") : `<span class="t">この近くの Qualia は、少し先にあります</span>`;
     QH.el.hidden = false; QH.best = best;
   }
@@ -1190,7 +1190,7 @@ function QAK(L) { const o = L.o; if (!o) return null; const t = top5(L.layer || 
   if (/水路|流れ|街道|運ば|行き来|つなが|舟運/.test(tx)) return "x.link";
   return t === "culture" || t === "nature" ? "x.memory" : "x.memory"; }
 const QAC = { "x.umwelt": "#7f8cff", "x.beyond": "#a07cff", "x.memory": "#b98be8", "x.link": "#8fb0ff", "x.soil": "#9184c4", "x.scale": "#b0a2ff", sound: COLOR5.sound, touch: COLOR5.touch, sight: COLOR5.sight, taste: "#e3a76c", smell: "#b7d58a" };
-function QAN(k) { return k.startsWith("x.") ? XSUB[k.slice(2)] : "Qualia/" + k; }
+function QAN(k) { return k.startsWith("x.") ? XSUB[k.slice(2)] : (({ sound: "音", touch: "触れる", sight: "見る", taste: "味", smell: "におい" })[k] || k); }
 let QA = null, QAP = null;
 function startQA() { if (QA || QAP) return; QAP = import("./qaurora.js?v=b14hs6").then(({ makeQAurora, sunTimes }) => { QW.sunTimes = sunTimes; QA = QW.QA = makeQAurora(THREE, world, { camera, mobile: MOBILE, marks: () => LAYER.objs.filter(L => L.root?.visible !== false && L.show > .3 && !L.qHide), kind: QAK, color: k => QAC[k], ground: (x, z) => groundY(x, z), say: t => toast(t), hidden: () => true }); }).catch(e => console.warn("qaurora", e));
   setTimeout(() => { try { if (sessionStorage.getItem("q.h.qa")) return; sessionStorage.setItem("q.h.qa", "1"); } catch { } }, 9000);   /* 10-30 パネル：誘いの一言は qaurora.js の一つだけにする（二つ重ねない） */ }
@@ -1709,7 +1709,7 @@ function loadKasane() {
       for (let m = 1; m < n; m++) { const ly = lays[m], O = ly === main ? (others.find(X => top5(X.layer) === main && !mem.some(q => q.data === X)) || L) : others.find(X => top5(X.layer) === ly && !mem.some(q => q.data === X)); if (O) mem.push({ layer: top5(O.layer), data: O, target: { x: O.o.x, z: O.o.z } }); else mem.push({ layer: main, data: L, target: { x: L.o.x, z: L.o.z } }); }
       const G = herd.addGroup(mem, { x: p[0], z: p[1], radius: 2.6, role: k % 3 === 0 ? "watch" : "" }); for (const a of G.members) a.d = nearestOnLine(p[0], p[1]).d;
     }
-    // 地点のない区間（本川越駅から夢通りなど）にも：通り全体の記録（台地の上の通り）の子と、生きもの（Qualia/sight）へ誘う子の群れを 34 m ごとに
+    // 地点のない区間（本川越駅から夢通りなど）にも：通り全体の記録（台地の上の通り）の子と、生きもの（いきものメガネ）へ誘う子の群れを 34 m ごとに
     const daichi = LAYER.objs.find(L => L.o.id === "n_tani"), endD = G.lineD[G.lineD.length - 1]; let g = 0;
     for (let d = 15; d < endD - 6 && daichi; d += 64) {
       if (herd.agents.some(a => a.d != null && Math.abs(a.d - d) < 36)) continue;
@@ -1741,7 +1741,7 @@ function inviteLayer(a) {   // 触れたかさねっこが「この場所に層�
 }
 $("#myBtn")?.addEventListener("click", async () => { unlockAudio(); hidePanel(); const L = await loadMyLayer(); L?.openPlace(); });
 
-/* ---------- Qualia/sight：いまいる所で、生きものの身体に入れ替わる（動くのは見る人の操作だけ） ---------- */
+/* ---------- いきものメガネ：いまいる所で、生きものの身体に入れ替わる（動くのは見る人の操作だけ） ---------- */
 const SIGHT = { sp: null, post: null, fwd: false };
 function openSightChooser() {
   const box = $("#sightList"); box.innerHTML = "";
@@ -1814,10 +1814,10 @@ function stepSight(dt) {
   } else { WALK.hold = SIGHT.fwd; stepWalk(dt, sp.eye, sp.speed); }
 }
 function showSightUI(sp) { $("#sEn").textContent = sp.en; $("#sName").textContent = sp.name; $("#sLead").textContent = sp.lead; if (sp.mode === 1) $("#sLead").insertAdjacentHTML("beforeend", '<br><span class="smodel">紫は紫外の手がかりの模式（紫外は測っていません）</span>'); $("#sightUI").hidden = false; $("#sUpDn").hidden = false; $("#sUp").hidden = $("#sDown").hidden = sp.move !== "fly"; }
-$("#sWhy").addEventListener("click", () => { const sp = SIGHT.sp; if (!sp) return; openPanel({ color: GL.sight.color, layer: `${String(layerNo("sight")).padStart(2, "0")}　Qualia/sight`, title: sp.name + "の手がかり", lines: (sp.body || []).map(t => ({ t: String(t) })), more: sp.body,   /* 10-29：「手がかりと出典」は、入るときの一言でなく手がかりの本文を碧が語る */ note: sp.note, src: sp.src, how: "研究の一般論と記録（模式）" }); });
+$("#sWhy").addEventListener("click", () => { const sp = SIGHT.sp; if (!sp) return; openPanel({ color: GL.sight.color, layer: `${String(layerNo("sight")).padStart(2, "0")}　いきものメガネ`, title: sp.name + "の手がかり", lines: (sp.body || []).map(t => ({ t: String(t) })), more: sp.body,   /* 10-29：「手がかりと出典」は、入るときの一言でなく手がかりの本文を碧が語る */ note: sp.note, src: sp.src, how: "研究の一般論と記録（模式）" }); });
 $("#sBack").addEventListener("click", () => exitSight());
 
-/* ---------- Qualia/sound：記録から組み立てた時の鐘（③ 再現音・④ 詩の音） ---------- */
+/* ---------- ききみみヘッドホン：記録から組み立てた時の鐘（③ 再現音・④ 詩の音） ---------- */
 let BELL = null;
 function bell() { if (!BELL) BELL = new BellSynth(); BELL.resume(); return BELL; }
 function openSound(L, no) {
@@ -1842,7 +1842,7 @@ function openSound(L, no) {
   openPanel({ color: g.color, layer: no, title: it.title, lines: it.lines, more: [it.label, it.how], src: it.src, ll: it.ll, how: it.label.split("（")[0], buttons: [{ label: "鳴らす", primary: true, run }, { label: "止める", run: () => { BELL?.stop(); WAVE.stop(); } }] });
   speakLines(it.lines, L, { done: run });
 }
-/* 2026-10-24 本人「Qualia/sound を増やす・音の体験を増やす」
+/* 2026-10-24 本人「ききみみヘッドホン を増やす・音の体験を増やす」
    ・歩くと足音が変わる（車道のアスファルト／歩道の平板。壁の近くでは壁から返る音）・通りの車の地点（近づくと鳴る）。どちらも録音ではなく、その場で組み立てる模式 */
 function extraSounds() {
   if (C.sound.some(s => s.id === "x_car1")) return;
@@ -1899,7 +1899,7 @@ const WAVE = { rings: [], on: false, t0: 0,
       const R = age * 340 * .25 + 1; r.scale.setScalar(R); r.material.opacity = Math.max(0, .7 * (1 - age / 8)); }
     if (t > 24) this.stop(); } };
 
-/* ---------- Qualia/touch：触れると、振動と音で手ざわり（iPhone は震えないので、光の輪と音） ---------- */
+/* ---------- さわれるグローブ：触れると、振動と音で手ざわり（iPhone は震えないので、光の輪と音） ---------- */
 const TOUCH = { stop: null };
 function openTouch(L, no) {
   const it = L.o, g = GL.touch, M = kuraMats(TL, MOBILE);
@@ -1922,7 +1922,7 @@ function openTouch(L, no) {
   speakLines(it.lines, L, { narr: true });
 }
 
-/* ---------- Qualia/sho：上原光瑛の書を通りに浮かべる（共通部品 sho3d.js）。近づくと粒にほどけ、音が鳴る ---------- */
+/* ---------- 書：上原光瑛の書を通りに浮かべる（共通部品 sho3d.js）。近づくと粒にほどけ、音が鳴る ---------- */
 let PAPER = null;
 function paperTex() {   // 書の後ろの、和紙のような淡い光（中ほどは明るく、ふちへ消える）
   if (PAPER) return PAPER; const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"), g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
