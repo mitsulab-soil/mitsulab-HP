@@ -9,17 +9,30 @@ const mob = () => innerWidth < 700;
 const NAME = id => (S.lens.find(l => l.id === id) || {}).name || "";
 
 /* ---------------- 言葉（短く。模式・推定は言い切らない） ---------------- */
-const CAP = {
-  hito: "カメラが写した、今の景色。上の並びで体をえらぶと、その受けとり方の模式に変わります。",
-  inu: "犬の目の模式。色を受ける細胞は二種類で、赤と緑が近い色に。細かい所は人よりぼやけます。",
-  hachi: "ミツバチの目の模式。置きかえは森と同じ（緑→赤・青→緑・紫外→青）。カメラに紫外は写らないので、森で見える青がここでは出ず、黄や赤の粒に。粒の粗さも模式。",
-  chou: "アゲハの目の模式。紫外から赤まで受けるとされます。四つ目の色（紫外）はカメラに写らないので描けません。",
-  tori: "小鳥の目の模式。四種類の細胞で色を受け、種によって紫外まで。紫外はカメラに写らないので描けません。",
-  hebi: "マムシのピットは赤外（熱）を感じます。熱はこのカメラに写りません。熱の見え方は、まわりの森で確かめられます。",
-  koumori: "コウモリは声の反響で形をとらえます。光を写すカメラからは作れません。反響の見え方は、まわりの森で確かめられます。",
-  mimizu: "ミミズに目はなく、体で光の明るさだけを感じます。窓は、今の景色の明るさだけ。",
-  camera: "カメラの受けとり方の模式。一画素が受けるのは赤・緑・青のどれか一色（格子は大きくして見せています）。",
-  netsu: "熱カメラは赤外の量を温度の値にします。このカメラには写りません。熱の見え方は、まわりの森で確かめられます。",
+const CAP = {   /* 12-15 本人「写りませんなどの断り書きを出さない」＝できることだけを短く */
+  hito: "カメラが写した、今の景色。下の並びで生き物を選ぶと、その目の模式に変わる。",
+  inu: "犬の目の模式。色を受ける細胞は二種類で、赤と緑が近い色に。細かい所はぼやける。",
+  hachi: "ミツバチの目の模式（緑→赤・青→緑・紫外→青に置きかえ）。赤い物は暗く沈む。粒は複眼の粗さ。",
+  chou: "アゲハの目の模式。紫外から赤まで受けとるとされる。紫外は紫がかった光に置きかえ。",
+  tori: "小鳥の目の模式。色を受ける細胞は四種類。紫外は紫がかった光に置きかえ。",
+  hebi: "マムシの目の像は、暗くぼんやり。獲物は、ピットで温かさとしてとらえる。",
+  koumori: "コウモリは、声のはね返りで形をとらえる。光る輪＝声のとどいた所（模式）。押すと、そこから声。",
+  mimizu: "ミミズに目はない。体で、明るさだけを感じる。",
+  camera: "カメラの模式。一画素が受けるのは、赤・緑・青のどれか一色（格子は大きくして見せている）。",
+  netsu: "熱カメラは、赤外線の量を温度の値にする。",
+};
+/* 外で確かめる問い（答えは出さない・短く） */
+const ASK = {
+  hito: "画面と自分の目、どこがちがう？",
+  hachi: "近くの赤い花は、蜂にはどう見えている？",
+  chou: "いちばん鮮やかな花に、チョウは来ている？",
+  tori: "小鳥どうしには、羽の色はどう見えている？",
+  inu: "赤い物を一つ。犬には、まわりの緑より目立つ？",
+  hebi: "日なたの石と日かげの石、手をかざすと温かいのは？",
+  koumori: "目を閉じて。音だけで、壁までの遠さは分かる？",
+  mimizu: "目を閉じて。まぶたごしに、明るいほうは分かる？",
+  camera: "細かい柵を撮って広げると、ない色がにじんでいない？",
+  netsu: "日なたと日かげ、手をかざすと、どれくらいちがう？",
 };
 const UP = {
   hito: "顔を上げて、同じ景色を自分の目で。画面と、どこが違いますか。",
@@ -107,6 +120,18 @@ body.kes-open #bodyControls,body.kes-open .icm,body.kes-open .tsg,body.kes-open 
 }
 @media (min-width:700px){body.kes-open #kesDock,body.kes-open #moveNote{display:none!important}}
 @media (prefers-reduced-motion:reduce){#kesWin{animation:none}#kesBody>canvas,#kesRest{transition:none}}
+#kesInfo,#kesArX{display:none}
+body.kes-ar #kesWin:before,body.kes-ar #kesWin:after{display:none}
+body.kes-ar #kesInfo{display:block;position:fixed;z-index:7;left:calc(16px + env(safe-area-inset-left));top:calc(16px + env(safe-area-inset-top));max-width:min(440px,calc(100vw - 96px));color:#eef5fb;pointer-events:none;
+ font:400 13px/1.7 "Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;text-shadow:0 0 2px #000,0 0 5px rgba(0,0,0,.95),0 1px 12px rgba(0,0,0,.8),0 0 22px rgba(0,0,0,.55)}
+body.kes-ar #kesInfo b{display:block;font-weight:600;font-size:15px;letter-spacing:.06em}
+body.kes-ar #kesInfo .ln{display:block}
+body.kes-ar #kesInfo .q{display:block;margin-top:2px;color:#bfe9f4}
+body.kes-ar #kesArX{all:unset;display:grid;place-items:center;position:fixed;z-index:8;right:calc(14px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));width:48px;height:48px;border-radius:50%;cursor:pointer;
+ border:1px solid rgba(170,226,236,.6);color:#eef5f2;font:300 24px/1 serif;text-shadow:0 0 4px #000}
+body.kes-ar #kesArX:focus-visible{outline:2px solid #bfe3f0;outline-offset:2px}
+body.kes-ar #kesFoot p,body.kes-ar #kesFoot small,body.kes-ar #kesNum small{display:none!important}
+body.kes-ar #kesMsg{color:#eef5fb;text-shadow:0 0 2px #000,0 0 8px rgba(0,0,0,.9)}
 `;
 document.head.appendChild(css);
 
@@ -121,7 +146,8 @@ dock.append(tile, chips); document.body.appendChild(dock);
 const win = el("section", { id: "kesWin", hidden: "", "aria-label": "今の景色の窓" },
   `<div id="kesHead"><b id="kesTitle"></b><span><label><input type="file" id="kesPick" accept="image/*" hidden>写真をえらぶ</label><button type="button" id="kesX" aria-label="窓を閉じて森へ戻る">✕</button></span></div>
 <div id="kesBody"><div id="kesMsg" hidden></div><button type="button" id="kesRest" aria-live="polite"></button></div>
-<div id="kesFoot"><p id="kesCap"></p><small>映像は端末の中だけで使い、送らず、残しません。歩きながらは見ず、立ち止まって。</small></div>`);
+<div id="kesFoot"><p id="kesCap"></p><small>映像は端末の中だけで使い、送らず、残しません。歩きながらは見ず、立ち止まって。</small></div>
+<div id="kesInfo" aria-live="polite"><b></b><span class="ln"></span><span class="q"></span></div><button type="button" id="kesArX" aria-label="森へもどる">×</button>`);
 document.body.appendChild(win);
 const body = win.querySelector("#kesBody"), foot = win.querySelector("#kesFoot");
 const num = el("div", { id: "kesNum", hidden: "", "aria-hidden": "true" });
@@ -147,12 +173,17 @@ const FS = {
 void main(){vec3 c=texture2D(cl,u).rgb,p=texture2D(pl,u).rgb;vec4 s=texture2D(st,u);float m=smoothstep(thr.x,thr.y,length(c-p))*(1.-first);
 gl_FragColor=vec4(mix(s.rgb,c,max(alpha,first)),max(s.a-decay,m)*(1.-first));}`,
   stat: HEAD + `uniform sampler2D cl,st;void main(){vec3 c=texture2D(cl,u).rgb;gl_FragColor=vec4(veg(c),sky(c),dot(c,vec3(.299,.587,.114)),step(.3,texture2D(st,u).a));}`,
-  fin: HEAD + `uniform sampler2D cl,st;uniform int mode;uniform mat3 M;uniform float blurR,cells,cell,gain;
+  fin: HEAD + `uniform sampler2D cl,st;uniform int mode;uniform mat3 M;uniform vec3 UVw;uniform vec4 R[6];uniform float blurR,cells,cell,gain;
 vec3 lin(vec3 c){return pow(c,vec3(2.2));}vec3 enc(vec3 c){return pow(clamp(c,0.,1.),vec3(.4545));}
 vec3 blur(vec2 q,float r){vec3 c=vec3(0.);for(int i=-2;i<=2;i++)for(int j=-2;j<=2;j++)c+=S(q+vec2(float(i),float(j))*r/dres);return c/25.;}
 void main(){vec3 c=S(u);float l=dot(c,vec3(.299,.587,.114));
-if(mode==1){vec2 q=u,n=vec2(cells*dres.x/dres.y,cells);if(cells>0.)q=(floor(u*n)+.5)/n;c=blurR>0.?blur(q,blurR):S(q);c=enc(M*lin(c));
+if(mode==1){vec2 q=u,n=vec2(cells*dres.x/dres.y,cells);if(cells>0.)q=(floor(u*n)+.5)/n;c=blurR>0.?blur(q,blurR):S(q);
+ /* 12-15 紫外は模式の置きかえ（森と同じ写し先）：葉や土はほとんど返さず、青く明るい空はよく返す、とした目安 */
+ float lq=dot(c,vec3(.299,.587,.114)),uvE=smoothstep(.3,.75,lq)*smoothstep(.0,.1,c.b-max(c.r,c.g)*.92)*.8+.03*lq;
+ c=enc(M*lin(c)+UVw*uvE);
  if(cells>0.){vec2 f=fract(u*n)-.5;c*=1.-smoothstep(.36,.5,length(f))*.35;}}
+else if(mode==8){vec2 a=vec2(dres.x/dres.y,1.);float k=0.;for(int i=0;i<6;i++){vec4 r=R[i];if(r.w<=0.)continue;float d=distance(u*a,r.xy*a);k=max(k,exp(-pow((d-r.z)/.045,2.))*r.w+(d<r.z?exp(-(r.z-d)*3.)*.28*r.w:0.));}
+ c=vec3(.55,.82,1.)*(l*.9+.1)*k*1.25+vec3(l)*.035;}
 else if(mode==2){vec3 a=vec3(0.);for(int i=0;i<5;i++)for(int j=0;j<5;j++)a+=texture2D(st,(vec2(float(i),float(j))+.5)/5.).rgb;c=vec3(dot(a/25.,vec3(.299,.587,.114)))*vec3(1.,.97,.9);}
 else if(mode==3){c=mix(vec3(l),c,.25)*.32;}
 else if(mode==4){vec2 bc=mod(floor(gl_FragCoord.xy/cell),2.);vec3 bf=bc.x<.5?(bc.y<.5?vec3(0.,1.,0.):vec3(2.,0.,0.)):(bc.y<.5?vec3(0.,0.,2.):vec3(0.,1.,0.));
@@ -206,6 +237,8 @@ function step(srcEl, sw, sh, w, h, mode, upload = true) {
       const n = 576 * 255; stat = { veg: v / n, sky: s / n, move: m / n, hist }; showNum(mode); }
     u = use("fin", null, w, h); bind(0, T.src); bind(1, cl.t); bind(3, sN.t); gl.uniform1i(u.src, 0); gl.uniform1i(u.cl, 1); gl.uniform1i(u.st, 3); gl.uniform2f(u.sres, sw, sh); gl.uniform2f(u.dres, w, h);
     const L = LENS[lens] || LENS.hito; gl.uniform1i(u.mode, mode); gl.uniformMatrix3fv(u.M, false, new Float32Array(tr3(L.m)));
+    if (u.UVw) gl.uniform3f(u.UVw, ...(L.uvw || [0, 0, 0]));
+    if (u["R[0]"]) gl.uniform4fv(u["R[0]"], echoRings(now));
     gl.uniform1f(u.blurR, lens === "inu" ? 2.4 * (h / 520) : 0); gl.uniform1f(u.cells, lens === "hachi" ? 48 : 0); gl.uniform1f(u.cell, Math.max(3, Math.round(h / 150))); gl.uniform1f(u.gain, HF ? 9 : 5);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   } catch (e) { ok = false; console.warn("keshiki", e); calcOff(); }
@@ -222,7 +255,15 @@ function showNum(mode) {
 /* ---------------- 状態と切りかえ ---------------- */
 let pv = null, settle = 0;
 let lens = U.lens, open = false, calc = null, stream = null, photo = null, photoNew = false, lastV = 0, restT = 0, restOff = 0, said = false;
-const MODE = { hito: 0, hachi: 1, chou: 1, tori: 1, inu: 1, mimizu: 2, hebi: 3, koumori: 3, netsu: 3, camera: 4 }, CM = { ugoki: 5, kazu: 6, yure: 7 };
+const MODE = { hito: 0, hachi: 1, chou: 1, tori: 1, inu: 1, mimizu: 2, hebi: 3, koumori: 8, netsu: 3, camera: 4 }, CM = { ugoki: 5, kazu: 6, yure: 7 };
+/* 12-15 コウモリ：声の輪が画面の下（自分の口の位置）から広がり、とどいた所だけ光る（森の 3D と同じ見せ方の模式）。押した所からも声を出せる */
+const ECHO = []; let echoT = 0;
+function echoRings(now) {
+  if (lens === "koumori" && now - echoT > 1150) { echoT = now; ECHO.push({ x: .5, y: .02, t: now }); }
+  const a = new Float32Array(24); let i = 0;
+  for (let k = ECHO.length - 1; k >= 0 && i < 6; k--) { const r = ECHO[k], age = (now - r.t) / 1000; if (age > 3.2) { ECHO.splice(k, 1); continue; } a.set([r.x, r.y, age * .42, Math.max(0, 1 - age / 3.2)], i * 4); i++; }
+  return a;
+}
 const modeNow = () => lens === "camera" && calc ? CM[calc] : MODE[lens] || 0;
 function place() {   // 計算の画面を置く場所：窓がひらいていれば窓の中、とじていて計算機を通していれば森の全面
   const forest = !open && !!calc;
@@ -234,8 +275,9 @@ function refresh() {
   const cam = lens === "camera", um = U.chapter === "umwelt";
   chips.hidden = !cam || !um; chips.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.k === calc)));
   dock.hidden = !um || !ok || !$("boot").hidden;
-  if (open) { $("kesTitle").textContent = "今の景色 ── " + (lens === "hito" ? "カメラの画" : NAME(lens) + (cam && calc ? "・" + CALC[calc].name : MODE[lens] === 3 ? (lens === "koumori" ? "（反響は写りません）" : "（熱は写りません）") : "の模式"));
-    $("kesCap").textContent = cam && calc ? CALC[calc].cap : CAP[lens] || ""; }
+  if (open) { const ttl = lens === "hito" ? "外の景色" : NAME(lens) + (cam && calc ? "・" + CALC[calc].name : "の目"), cap = cam && calc ? CALC[calc].cap : CAP[lens] || "";
+    $("kesTitle").textContent = ttl; $("kesCap").textContent = cap;
+    const I = $("kesInfo"); I.querySelector("b").textContent = ttl; I.querySelector(".ln").textContent = cap; I.querySelector(".q").textContent = ASK[lens] || ""; }
   if (!open && cam && calc && um) { const lg = $("legend"); lg.innerHTML = CALC[calc].legend; lg.hidden = false; }
   document.body.classList.toggle("kes-calc", !open && !!calc && cam && um);
   lay();
@@ -255,17 +297,18 @@ function rest(key, ms) {   // 見たあとは画面を静め、自分の目で�
   restT = setTimeout(() => { if (!open || document.hidden) return; $("kesRest").textContent = "碧：" + (UP[key] || UP.hito); body.classList.add("rest"); try { navigator.vibrate?.(40); } catch (e) {} restOff = setTimeout(() => body.classList.remove("rest"), 12000); }, ms);
 }
 $("kesRest").onclick = () => { clearTimeout(restOff); body.classList.remove("rest"); };
+body.addEventListener("pointerdown", e => { if (lens !== "koumori" || !open) return; const r = body.getBoundingClientRect(); ECHO.push({ x: (e.clientX - r.left) / r.width, y: 1 - (e.clientY - r.top) / r.height, t: performance.now() }); });
 
 function msg(html) { const m = $("kesMsg"); m.hidden = !html; m.innerHTML = html || ""; if (html) { const i = m.querySelector("input"); if (i) i.onchange = pick; } }
 async function openWin() {
   if (open || !ok) return; open = true; document.body.classList.add("kes-open"); win.hidden = false; place(); refresh(); $("kesX").focus({ preventScroll: true });
-  msg(`<div>カメラをひらいています。<br><label><input type="file" accept="image/*" hidden>写真をえらぶ</label><small>カメラを使わないときは、写真を一枚。えらばなくても、森の中で体験できます。</small></div>`);
+  msg("");
   try {
     if (!navigator.mediaDevices?.getUserMedia) throw new Error("no camera api");
     stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
     if (!open || photo) { stopCam(); return; }   // 待つあいだに写真をえらんだら、写真のまま
     video.srcObject = stream; await video.play().catch(() => {}); msg(""); photo = null;
-    if (!said) { said = true; U.talk?.(["窓に、今いる場所の景色が映ります。上の並びで体をえらぶと、同じ景色がその受けとり方の模式に変わります。"], []); }
+    if (!said) { said = true; U.talk?.(["いま目の前の景色です。下の並びで生き物を選ぶと、同じ景色がその目の模式に変わります。"], []); }
     rest(calc && lens === "camera" ? calc : lens, 16000);
   } catch (e) {
     stream = null; if (!open) return;
@@ -286,7 +329,7 @@ async function pick(e) {
   stopCam(); photo = c; photoNew = true; firstN = 2; msg(""); rest(calc && lens === "camera" ? calc : lens, 14000);
 }
 $("kesPick").onchange = pick;
-tile.onclick = openWin; $("kesX").onclick = closeWin;
+tile.onclick = openWin; $("kesX").onclick = closeWin; $("kesArX").onclick = () => { const b = $("qgAr"); if (b && b.getAttribute("aria-pressed") === "true") b.click(); else closeWin(); };
 addEventListener("keydown", e => { if (e.key === "Escape" && open) closeWin(); });
 addEventListener("pagehide", stopCam);
 document.addEventListener("visibilitychange", () => { if (document.hidden && open && stream) closeWin(); });   // 画面を離れたらカメラを止める

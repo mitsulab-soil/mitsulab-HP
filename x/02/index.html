@@ -564,13 +564,32 @@ var ar=false,tag=$('arTag'),b=$('qgAr');
 function lensName(){var o=document.querySelector('#ring .rg-it.on span');return o?o.textContent.trim():''}
 function tagUp(){if(!ar)return;var n=lensName();tag.textContent='AR ── '+(n&&!/^(人|ひと)$/.test(n)?n+'の見え方の模式':'カメラの景色')+'・記録しません'}
 function off(){ar=false;document.body.classList.remove('kes-ar');tag.hidden=true;b.setAttribute('aria-pressed','false');window.__kes&&window.__kes.closeWin()}
-b.onclick=async function(){if(!window.__kes&&!ar){b.setAttribute('aria-busy','true');try{await import('./keshiki.js?v=20261126b');for(var i=0;i<20&&!window.__kes;i++)await new Promise(function(r){setTimeout(r,25)})}catch(e){console.warn(e)}b.removeAttribute('aria-busy')}var k=window.__kes;if(ar){off();return}if(!k||!k.state.ok){(window.__muToast||console.info)('AR はこの端末では使えません');return}
+b.onclick=async function(){if(!window.__kes&&!ar){b.setAttribute('aria-busy','true');try{await import('./keshiki.js?v=20261215a');for(var i=0;i<20&&!window.__kes;i++)await new Promise(function(r){setTimeout(r,25)})}catch(e){console.warn(e)}b.removeAttribute('aria-busy')}var k=window.__kes;if(ar){off();return}if(!k||!k.state.ok){(window.__muToast||console.info)('この端末では、この森で同じ目を。');return}
   ar=true;document.body.classList.add('kes-ar');b.setAttribute('aria-pressed','true');b.setAttribute('aria-busy','true');await k.openWin();b.removeAttribute('aria-busy');
-  var s=k.state;if(!s.live&&!s.photo){off();var t=$('toast');if(t){t.textContent='カメラがひらけなかったので、森の 3D に戻りました。';t.classList.add('on');setTimeout(function(){t.classList.remove('on')},3500)}return}
+  var s=k.state;if(!s.live&&!s.photo){off();var t=$('toast');if(t){t.textContent='カメラを使わないときは、この森で同じ目を。';t.classList.add('on');setTimeout(function(){t.classList.remove('on')},3500)}return}
   tag.hidden=false;tagUp()};
 setInterval(function(){if(ar&&window.__kes&&!window.__kes.state.open)off();tagUp()},500);
 })();
 </script>
+<!-- 2026-12-15 本物の景色に道具をかける（町 x/09・12・14 の「外の景色で使う」と同じ触り方）。スマホだけ。押したときだけカメラの許可を求め、映像は端末の中だけ（送らない・残さない）。PC と許可しない人は、この森の 3D で同じ目 -->
+<style id="soto-1215">
+html body #qgAr#qgAr#qgAr,html body #arTag#arTag{display:none!important}
+#soto{all:unset;position:fixed;z-index:6;left:calc(16px + env(safe-area-inset-left));top:calc(16px + env(safe-area-inset-top));box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;cursor:pointer;
+ border:1px solid rgba(170,226,236,.6);background:rgba(6,24,28,.5);color:#eef5f2;font:500 13px "Shippori Mincho","Hiragino Mincho ProN",serif;letter-spacing:.04em;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);text-shadow:0 0 3px #000;touch-action:manipulation}
+#soto[hidden],body.kes-ar #soto,body.kur #soto{display:none}
+#soto svg{width:18px;height:18px;flex:none}
+#soto:active{transform:scale(.96)}
+#soto:focus-visible{outline:2px solid #bfe3f0;outline-offset:2px}
+body.kes-ar #away,body.kes-ar #qwMapB,body.kes-ar #bodyForward,body.kes-ar #qgMenu,body.kes-ar #szAoi,body.kes-ar #bodyControls,body.kes-ar #qgEdge,body.kes-ar .qs,body.kes-ar #legend,body.kes-ar #where,body.kes-ar #moveNote,body.kes-ar #flightControls,body.kes-ar #aoiWin{visibility:hidden!important}
+html body.kes-ar #bodyForward,html body.kes-ar #qgMenu,html body.kes-ar #qwMapB,html body.kes-ar #away{display:none!important}
+</style>
+<button id="soto" type="button" hidden aria-label="外の景色で使う：カメラの景色を、選んだ生き物の目の模式で見る（映像は端末の中だけ）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 8h3l1.6-2h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.6"/></svg>外の景色で使う</button>
+<script>(function(){var b=document.getElementById('soto'),T=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window);
+if(!b||!T||!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia))return;
+function up(){var u=window.__um;b.hidden=!(u&&u.chapter==='umwelt'&&document.getElementById('boot').hidden)}
+setInterval(up,500);up();
+setTimeout(function(){var l=document.createElement('link');l.rel='prefetch';l.href='keshiki.js?v=20261215a';document.head.appendChild(l)},3500);   /* 押してすぐ開くように、部品だけ先に（組むのは押したとき） */
+b.addEventListener('click',function(){var a=document.getElementById('qgAr');if(a&&a.getAttribute('aria-pressed')!=='true')a.click()});})();</script>
 <script>(function(){var t=document.getElementById("takeaway");if(!t)return;new MutationObserver(function(){if(!t.hidden&&window.qYokei)setTimeout(qYokei.show,1500)}).observe(t,{attributes:true,attributeFilter:["hidden"]})})();</script>
 <!--qlens--><script src="qlens/qlens.js?v=108" defer></script><script src="qlens/qtools.js?v=1215" defer></script><script>/* 森＝全道具の入口（2026-11-27 本人）：≡ の中に、道具ごとに 3D の姿・名前・説明のカード。使っているあいだは左上に名前と小さな 3D。?lens=sight など 10 の入口。素材は選んだとき・≡ を開いたときだけ読む */
 addEventListener("DOMContentLoaded",function(){var P="qlens/p-tools/";QTools.mount({base:"qlens/",drawer:"#qgDrawer",menu:"#qgMenu",models:{sight:P+"sight.glb?v=1202j",hear:P+"hear.glb?v=1202j",touch:P+"touch.glb?v=1202j",magnet:P+"magnet.glb?v=1202j",carve:P+"carve.glb?v=1202j",oldmap:P+"oldmap.glb?v=1202j",civil:P+"civil.glb?v=1202j",kigo:P+"kigo.glb?v=1202j",koyomi:P+"koyomi.glb?v=1202j",role:P+"role.glb?v=1202j",time:P+"time.glb?v=1202j",language:P+"language.glb?v=1202j"},ctx:function(){var u=window.__um||{};return{renderer:u.renderer,camera:u.camera,canvas:u.renderer&&u.renderer.domElement,say:function(t){window.__muToast&&window.__muToast(t)}}}})})</script><!--/qlens--><style id="noplate">/* 2026-11-30 背景の板は置かない：釦と札の半透明の地を外し、文字の影で読ませる（縁の線は押せる目印として残す） */html body #qgBar .qg-u,html body #qgPop .qg-u,html body #qgBar .qg-u.qu-main,html body #qgBar .qg-u:active,html body .qg-btn,html body .ico,html body .icm,html body .btn.why{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 10px rgba(0,0,0,.55)!important}</style>
