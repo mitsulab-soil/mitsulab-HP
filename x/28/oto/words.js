@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import './sounds.js?v=20261215o';
 import './hidden.js';
 import './gain.js';
-import { QSynth, seedOf } from './synth.js?v=20261214';
+import { QSynth, seedOf, readingOf } from './synth.js?v=20261214';
 import { WORLDS } from './world.js?v=20261215o';
 import { PERFORMANCE_DEFAULTS, filterHz, rhythmHz } from './performance-fx.js';
 import { createForms, createHalo } from './forms.js?v=20261215o';
@@ -69,11 +69,16 @@ export function initWords({ scene, cam, P, works, mobile, RM, soundOk, cap, onWo
     let best = null, bs = 1e9; for (let x = -10.4; x <= 10.5; x += 1.3) for (let z = -10.4; z <= 10.5; z += 1.3) { if (!clearOfWorks(x, z, 2.1) || Math.hypot(x - at.x, z - at.z) < 2.6 || Math.hypot(x - P.x, z - P.z) < 4.6) continue; if (forms.all.some(o => o !== f && o.used && o !== forms.cur && Math.hypot(o.to.x - x, o.to.z - z) < 2.2)) continue; const s = Math.hypot(x - f.to.x, z - f.to.z); if (s < bs) { bs = s; best = [x, z]; } }
     if (best) forms.retire(f, new THREE.Vector3(best[0], 1.5 + .5 * ((f.at * .37) % 1), best[1])); else f.used = f.grp.visible = false;
   }
+  let tok = 0; $('bStop').addEventListener('click', () => tok++);
   function play(q, B = null) {
     if (!syn.ensure()) return; mute(); mixing = !!B; A = q; cur = B || q;
-    syn.setPerformance(V); const d = { ...T }; let dur = syn.play(q.it, d);
-    if (B) { if (!sec.ctx) { sec.attach(syn.ctx); sec.lim.disconnect(); sec.lim.connect(syn.lim); } sec.setPerformance({ pitch: V.pitch }); dur = Math.max(dur, sec.play(B.it, d)); } else if (sec.ctx) sec.stop(.12);
-    balance(); const sd = (seedOf(q.name) ^ (B ? seedOf(B.name) : 0) ^ Math.round(T.dist * 100 + T.hard * 1e4 + T.light * 1e6)) | 0, name = B ? `${q.name.replace(/の音$/, '')}／${B.name}` : q.name;
+    const d = { ...T }, my = ++tok; let dur = readingOf(q.it).dur; if (B) dur = Math.max(dur, readingOf(B.it).dur);
+    syn.stop(.12); if (sec.ctx) sec.stop(.12);
+    /* 2026-12-16 押したこまでは題と形だけを描き、音は描いた直後に組み立てる（見た目の反応を待たせない。音の遅れは一こまぶん） */
+    const sound = () => { if (my !== tok || sound.done) return; sound.done = true; syn.setPerformance(V); syn.play(q.it, d);
+      if (B) { if (!sec.ctx) { sec.attach(syn.ctx); sec.lim.disconnect(); sec.lim.connect(syn.lim); } sec.setPerformance({ pitch: V.pitch }); sec.play(B.it, d); } balance(); };
+    requestAnimationFrame(() => setTimeout(sound, 0)); setTimeout(sound, 90);
+    const sd = (seedOf(q.name) ^ (B ? seedOf(B.name) : 0) ^ Math.round(T.dist * 100 + T.hard * 1e4 + T.light * 1e6)) | 0, name = B ? `${q.name.replace(/の音$/, '')}／${B.name}` : q.name;
     const at = spot(B || q), keep = forms.cur && forms.cur.q && forms.cur.q.src === q && !B && forms.cur.on, prev = forms.cur;
     if (keep || (B && prev)) at.copy(prev.to);
     if (keep || (B && prev)) { prev.used = prev.grp.visible = false; }   // 同じ言葉の鳴らし直し・重ねたときは、その場で育て直す
@@ -90,7 +95,7 @@ export function initWords({ scene, cam, P, works, mobile, RM, soundOk, cap, onWo
   }
   const VIEWTX = { flow: '輪をまわる向きが音の高さ、外ほど前に鳴った音。', wave: '一すじが、その瞬間の音の波。手前が鳴りはじめ、奥が終わり。', sculpt: '低い音・中ほどの音・高い音の強さが流れになって、枝が伸びる。' };
   function ask() { const a = $('away'); a.hidden = false; forms.hush = true; clearTimeout(ask.t); ask.t = setTimeout(askOff, 14000); }
-  function askOff() { $('away').hidden = true; forms.hush = false; }   // 三つ聴いたら、耳を外へ
+  function askOff() { $('away').hidden = true; forms.hush = mobile && !el.knobs.hidden; }   // 三つ聴いたら、耳を外へ
   $('away').onclick = askOff;
   function choose(q) { if (armed && A && q !== A) { armed = false; play(A, q); } else { armed = false; play(q); } }
 
@@ -128,7 +133,7 @@ export function initWords({ scene, cam, P, works, mobile, RM, soundOk, cap, onWo
   el.views.querySelectorAll('button').forEach(b => b.onclick = () => { forms.setKind(b.dataset.view); paintKind(); if (cur) $('capRd').textContent = VIEWTX[forms.kind]; }); paintKind();
   function paintLayer() { el.mixB.setAttribute('aria-pressed', armed || mixing); el.mixB.textContent = armed ? '光を選ぶ' : mixing ? '重ねている' : '重ねる'; el.ratio.hidden = !mixing; $('mixRow2').hidden = !mixing; document.body.classList.toggle('is-layer', armed); }
   el.mixB.onclick = () => { if (mixing) { mixing = armed = false; play(A); return; } if (!A) return; armed = !armed; paintLayer(); if (armed) cap('重ねる', 'もう一つの光に触れると、いまの音に重なる', '', true); else cap(TAG[A.it.tag] || '言葉', A.name, VIEWTX[forms.kind], A.name.length > 16); };
-  el.tuneB.onclick = () => { const o = el.knobs.hidden; el.knobs.hidden = !o; el.tuneB.setAttribute('aria-pressed', o); document.body.classList.toggle('is-tune', o); };
+  el.tuneB.onclick = () => { const o = el.knobs.hidden; el.knobs.hidden = !o; el.tuneB.setAttribute('aria-pressed', o); document.body.classList.toggle('is-tune', o); forms.hush = !$('away').hidden || (mobile && o); };
   const out = { dPitch: v => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v) + ' 半音', dRhythm: v => rhythmHz(v) ? rhythmHz(v) + ' 回/秒' : 'なし', dFilter: v => { const h = filterHz(v); return h >= 1000 ? (h / 1000).toFixed(1).replace(/\.0$/, '') + ' kHz' : Math.round(h) + ' Hz'; }, dEcho: v => +v ? v + ' %' : 'なし' }, key = { dPitch: 'pitch', dRhythm: 'rhythm', dFilter: 'filter', dEcho: 'echo' };
   const perf = () => { for (const i in key) { V[key[i]] = +$(i).value; const s = out[i](+$(i).value); $(i.replace('d', 'v')).textContent = s; $(i).setAttribute('aria-valuetext', s); } if (syn.ctx) { syn.setPerformance(V); if (sec.ctx) sec.setPerformance({ pitch: V.pitch }); } };
   for (const i in key) $(i).oninput = () => { perf(); if (!syn.playing && !sec.playing && A) { clearTimeout(perf.t); perf.t = setTimeout(() => mixing ? play(A, cur) : play(A), 160); } };

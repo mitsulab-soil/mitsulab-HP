@@ -15,17 +15,17 @@
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600&family=Inter:wght@400;500&family=JetBrains+Mono&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="preload" href="../_qgui/qgui-unify.js?v=20261127v7" as="script"><link rel="preload" href="../_qgui/qgui-unify.css?v=20261127v7" as="style"><!-- 12-15 操作の列の部品を先に読みはじめる（前は字の形の読み込みを待ってから読みはじめていた） -->
 <link rel="stylesheet" href="tokens.css">
-<link rel="stylesheet" href="style.css?v=20261216a">
+<link rel="stylesheet" href="style.css?v=20261216b">
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"../../vendor/three/examples/jsm/","@pixiv/three-vrm":"../../vendor/three-vrm/three-vrm.module.min.js"}}</script>
 <link rel="modulepreload" href="vendor/three/build/three.module.min.js"><!-- 12-15 three を縮めた版に（中身は同じ r170・送る量 267→172 KB） -->
 <link rel="preload" href="data/poster_sp.webp?v=o" as="image" media="(max-width:700px), (pointer:coarse)" fetchpriority="high"><link rel="preload" href="data/poster_pc.webp?v=o" as="image" media="(min-width:701px) and (pointer:fine)" fetchpriority="high"><!-- 12-15 最初の画（3D の最初のこまと同じ画の写真）を先に出す -->
-<link rel="modulepreload" href="boot.js?v=20261216a">
-<link rel="modulepreload" href="app.js?v=20261216a">
-<link rel="modulepreload" href="kit/sho3d.js?v=20261216a">
-<link rel="modulepreload" href="room.js?v=20261216a">
+<link rel="modulepreload" href="boot.js?v=20261216b">
+<link rel="modulepreload" href="app.js?v=20261216b">
+<link rel="modulepreload" href="kit/sho3d.js?v=20261216b">
+<link rel="modulepreload" href="room.js?v=20261216b">
 <link rel="modulepreload" href="live.js?v=20261023e">
 <link rel="modulepreload" href="dof.js?v=20261215a">
-<link rel="preload" href="data/works.json" as="fetch" crossorigin><link rel="preload" href="data/layers.json" as="fetch" crossorigin><link rel="preload" href="data/oto.png" as="image" crossorigin><!-- 12-15 020.png の先読みはやめた（最初のこまに要るのははじまりの「音」の一字だけ。020 は動き出してから読む。先読みが three と回線を取り合っていた） --><link rel="modulepreload" href="oto/words.js?v=20261216a">
+<link rel="preload" href="data/works.json" as="fetch" crossorigin><link rel="preload" href="data/layers.json" as="fetch" crossorigin><link rel="preload" href="data/oto.png" as="image" crossorigin><!-- 12-15 020.png の先読みはやめた（最初のこまに要るのははじまりの「音」の一字だけ。020 は動き出してから読む。先読みが three と回線を取り合っていた） --><link rel="modulepreload" href="oto/words.js?v=20261216b">
 <!-- 2026-11-26 碧の道具（GLTFLoader・vrm・aoi_motion）の先読みもやめ、最初の画面のあとで読む -->
 <!-- 2026-11-10 第5周：碧の VRM（2MB）は最初の画面のあとで読む（先読みしない） -->
 
@@ -137,8 +137,8 @@
 </section>
 
 <noscript><p class="nojs">この作品は JavaScript と WebGL で動きます。</p></noscript>
-<script type="module" src="boot.js?v=20261216a"></script>
-<script type="module" src="app.js?v=20261216a"></script>
+<script type="module" src="boot.js?v=20261216b"></script>
+<script type="module" src="app.js?v=20261216b"></script>
 <link rel="stylesheet" href="qgui.css?v=20261126a">
 <style id="qgui-buttons-20261126">/* 2026-11-26 本人「GUI を洗練・ボタンも調整」：どの道具でもボタンを同じ形に（細い線・透ける地・押した所だけ光る・44px）。置き場と働きはそのまま */
 html body button:not([class*="leaflet"]):not(.qyk button){border:1px solid var(--qg-line)!important;background-color:var(--qg-ground)!important;background-image:none!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--qg-ink)!important;min-height:44px;min-width:44px;font-family:var(--qg-font);box-shadow:none;transition:box-shadow 80ms,transform 80ms,border-color 80ms}

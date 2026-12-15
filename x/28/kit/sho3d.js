@@ -129,17 +129,23 @@ export function createSho(THREE, map, opts = {}) {
   // 起伏（表＝side +1、裏＝side −1）
   const relGeo = new THREE.PlaneGeometry(width, height, seg, Math.max(8, Math.round(seg * height / width)));
   /* 2026-12-16 墨のないます目（まわり 1 区画ぶんの余白つき）は描かない。断片の側でも必ず捨てている所なので、見え方は同じで、頂点の仕事が減る */
+  let farGeo = null;
   if (map.blk) {
-    const nx = relGeo.parameters.widthSegments, ny = relGeo.parameters.heightSegments, src = relGeo.index.array, out = new src.constructor(src.length); let n = 0;
-    for (let j = 0; j < ny; j++) {
-      const y0 = Math.max(0, (((1 - (j + 1) / ny) * map.h) >> 3) - 1), y1 = Math.min((map.h - 1) >> 3, (((1 - j / ny) * map.h) >> 3) + 1);
-      for (let i = 0; i < nx; i++) {
-        const x0 = Math.max(0, ((i / nx * map.w) >> 3) - 1), x1 = Math.min((map.w - 1) >> 3, (((i + 1) / nx * map.w) >> 3) + 1); let hit = 0;
-        for (let y = y0; y <= y1 && !hit; y++) for (let x = x0; x <= x1; x++) if (map.blk[y * map.bw + x]) { hit = 1; break; }
-        if (hit) { const k = (j * nx + i) * 6; for (let q = 0; q < 6; q++) out[n++] = src[k + q]; }
+    const nx = relGeo.parameters.widthSegments, ny = relGeo.parameters.heightSegments, G1 = nx + 1, T = relGeo.index.array.constructor;
+    const cells = s => {   // s＝何ます分を一つの面にするか
+      const out = new T(Math.ceil(nx / s) * Math.ceil(ny / s) * 6); let n = 0;
+      for (let j = 0; j < ny; j += s) {
+        const j2 = Math.min(ny, j + s), y0 = Math.max(0, (((1 - j2 / ny) * map.h) >> 3) - 1), y1 = Math.min((map.h - 1) >> 3, (((1 - j / ny) * map.h) >> 3) + 1);
+        for (let i = 0; i < nx; i += s) {
+          const i2 = Math.min(nx, i + s), x0 = Math.max(0, ((i / nx * map.w) >> 3) - 1), x1 = Math.min((map.w - 1) >> 3, ((i2 / nx * map.w) >> 3) + 1); let hit = 0;
+          for (let y = y0; y <= y1 && !hit; y++) for (let x = x0; x <= x1; x++) if (map.blk[y * map.bw + x]) { hit = 1; break; }
+          if (hit) { const a = i + G1 * j, b = i + G1 * j2, c = i2 + G1 * j2, d = i2 + G1 * j; out[n++] = a; out[n++] = b; out[n++] = d; out[n++] = b; out[n++] = c; out[n++] = d; }
+        }
       }
-    }
-    relGeo.setIndex(new THREE.BufferAttribute(out.slice(0, n), 1));
+      return new THREE.BufferAttribute(out.slice(0, n), 1);
+    };
+    relGeo.setIndex(cells(1));
+    if (!mobile && seg > 120) { farGeo = new THREE.BufferGeometry(); for (const k in relGeo.attributes) farGeo.setAttribute(k, relGeo.attributes[k]); farGeo.setIndex(cells(2)); relGeo.computeBoundingSphere(); farGeo.boundingSphere = relGeo.boundingSphere; }   // 遠い書は網の目を半分に（画面では 2〜3 画素に一ます）
   }
   const relief = side => new THREE.ShaderMaterial({
     uniforms: { ...U, uSide: { value: side } },
@@ -608,6 +614,7 @@ export function createSho(THREE, map, opts = {}) {
     setIslands(t) { U.uIsl.value = t; U.uHasIsl.value = t ? 1 : 0; },   // ちぎれた墨の地図（{id}_f512.png。最近傍で読む）
     setFloat(v) { U.uFloat.value = v; },
     setBack(r, g, b) { U.uBack.value.set(r, g, b); },
+    far(d) { if (!farGeo) return; const g = d > (front.geometry === farGeo ? 6.6 : 7.2) ? farGeo : relGeo; if (front.geometry !== g) front.geometry = back.geometry = g; },
     get map2() { return U.uMap.value; },
     setHiRes(hiMap, detTex, renderer) {
       // v3.5：renderer を渡すと、差しかえる前に GPU へ 1 こまに 1 枚ずつ送る（差しかえた一こまで止まらない）。戻り値は Promise
@@ -641,7 +648,7 @@ export function createSho(THREE, map, opts = {}) {
       if (api.burstA < 4) api.burstA += dt; U.uBurstA.value = api.burstA < 4 ? api.burstA : 99;
       if (shadow) shadow.visible = group.visible;
     },
-    dispose() { relGeo.dispose(); pGeo.dispose(); front.material.dispose(); back.material.dispose(); pMat.dispose(); lightPts?.material.dispose(); shadow?.geometry.dispose(); shadow?.material.dispose(); tex.dispose(); },
+    dispose() { relGeo.dispose(); farGeo?.dispose(); pGeo.dispose(); front.material.dispose(); back.material.dispose(); pMat.dispose(); lightPts?.material.dispose(); shadow?.geometry.dispose(); shadow?.material.dispose(); tex.dispose(); },
   };
   return api;
 }
