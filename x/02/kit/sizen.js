@@ -74,7 +74,10 @@
     var open = document.body.matches('.qfr-open,.qu-popon,.qu-menuon,.qg-open') || !!document.querySelector('#dr.on,#menu.on,#why.on,#q3Drawer.on,#qgDrawer.on,.qg-drawer.on,details.fold[open]');
     /* 初めて開いたときは題と最初の字幕を読めるよう 12 秒は引かない。一覧や説明を開いたままなら 15 秒待ってから引く */
     if (now - t0 > 12000 && (idle > 6000 && !open || idle > 15000)) { quiet(true); hold(); }
-    if (q && !asked && now - t0 > 25000 && idle > 8000) {
+    /* 12-15 外へ目を向ける問いは一度に一つ：「画面から目を上げて」や機械の目の問いが出ているあいだは待つ */
+    var other = ['away', 'kkQ'].some(function (k) { var e = document.getElementById(k); return e && !e.hidden; });
+    if (other) aoi.classList.remove('on');
+    if (q && !asked && !other && now - t0 > 25000 && idle > 8000) {
       asked = true; aoi.textContent = q;
       /* 下の操作・字幕・年代の帯に重ならないよう、画面の下半分で字のある物のいちばん上より上に置く */
       var top = innerHeight - 96, all = document.body.querySelectorAll('*');

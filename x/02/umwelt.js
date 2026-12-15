@@ -7,7 +7,7 @@
 import * as THREE from "three";
 import { bitmapTex, texPending } from "./kit/warm.js";   // 2026-11-05 夕：起動 1 秒へ。写真の質感を別の糸でほどく（はじめのこまで 10 枚ほどほどいて約 0.1 秒かかっていた）
 import { makeBody, creaturePortrait, humanPortrait, makeCreature, disposePortraitRenderer } from "./bodies.js?v=20261215a";
-import { makeRing } from "./ring.js?v=20261215a";   // 2026-11-20 回して選ぶ、生きものの 3D の並び
+import { makeRing } from "./ring.js?v=20261216a";   // 2026-11-20 回して選ぶ、生きものの 3D の並び
 import { buildForestAsync, shoreWob, riverWob, MEADOW } from "./forest.js?v=20261202b";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { buildNature, photoTex, makeTree, makeFlowers, makeGrass } from "./nature.js?v=20261105s";
@@ -390,7 +390,7 @@ const LENS = {
   camera: { eye: 1.35, mode: 5, machine: true, m: I3, uvw: [0, 0, 0], sub: "一画素に一色・のこりは計算でうめる", legend: "<b>格子</b>＝一画素が受ける一色（赤・緑・青）<br>大きくして見せている模式" },
   netsu: { eye: 1.35, mode: 6, machine: true, m: I3, uvw: [0, 0, 0], sub: "赤外線の量を、温度の値に", legend: "<b>明るい</b>＝温かい　<b>暗い</b>＝冷たい<br>値は模式" },
   // 2026-12-15 機械の目（kit/kikai.js）：AI とセンサーが受けとるもの＝名前と確からしさ・温度・音の波。名前のない小さな生き物・におい・かすかな光はこぼれる
-  kikai: { eye: 1.35, machine: true, m: sat(.82), uvw: [0, 0, 0], sub: "名前と確からしさ・温度・音の波を受けとる", legend: "<b>札</b>＝物の名前と確からしさ（0〜1）<br><b>°C</b>＝温度の値（模式）　<b>波</b>＝いま鳴っている音<br>名前のない小さな生き物・におい・かすかな光は、こぼれる" },
+  kikai: { eye: 1.35, machine: true, m: sat(.82), uvw: [0, 0, 0], sub: "名前と確からしさ・温度・音の波を受けとる", legend: "<b>札</b>＝物の名前と確からしさ（0〜1・模式）<br><b>°C</b>＝温度の値（模式）　<b>波</b>＝いま鳴っている音<br>名前のない小さな生き物・におい・かすかな光は、こぼれる" },
 };
 const FLIGHT=new Set(['hachi','chou','tori','koumori']);
 const MOTION={hito:{speed:1.4,bob:.025,freq:9},hachi:{speed:2.2,bob:.015,freq:35},chou:{speed:1.3,bob:.065,freq:8},tori:{speed:3.2,bob:.025,freq:12},inu:{speed:1.3,bob:.035,freq:11},hebi:{speed:.7,bob:.006,freq:4},koumori:{speed:2.8,bob:.025,freq:16},mimizu:{speed:.04,bob:0,freq:3},camera:{speed:1.2,bob:.004,freq:7},netsu:{speed:1.2,bob:.012,freq:8},kikai:{speed:1.2,bob:.004,freq:7}};
@@ -517,14 +517,22 @@ let warmed = false;
 const slow = (k, t0) => { const d = performance.now() - t0; if (d > 30) (STARTUP.slow ||= []).push([k, Math.round(d), Math.round(t0)]); };   // 30ms を超えた裏の仕事を記録（コマ落ちの手がかり）
 async function warmAll() {
   if (warmed) return; warmed = true; const nx = () => new Promise(r => setTimeout(r, 0));
+  AUD.prep(); if (!window.__kikai) import("./kit/kikai.js?v=20261216a").catch(() => {});   // 音の装置と機械の目の部品は、押す前に用意しておく（押した反応 0.1 秒）
   for (const id of LENS_IDS) { if (id !== 'hito') { const t0 = performance.now(); ensureBody(id); slow('body:' + id, t0); await nx(); } }
   await Promise.race([Promise.all(Object.values(bodies).map(b => { const w = b?.userData.creature?.userData.whenReady; return w ? new Promise(r => w(r)) : 0; })), new Promise(r => setTimeout(r, 6000))]);   // 2026-11-20 犬・マムシのモデルが届いてから、材質を裏で組む
   // 一つずつ、別の時間に組む（まとめて組むと 1 秒を超えて止まった）
   const comp = async (o, prep, undo) => { const hid = []; let q = o; o.traverse(c => { if (!c.visible) { hid.push(c); c.visible = true; } }); prep && prep(); let p; try { p = renderer.compileAsync(o, camera, scene); } catch (e) {} for (const c of hid) c.visible = false; undo && undo(); if (p) await p.catch(() => {}); await nx(); };
   const KV = (await import("./kit/warm.js")).keepVariant;   // 2026-11-05：半透明の形は写しの材質で組んで持っておく（同じ材質で続けて組むと、前に組んだ不透明の形が捨てられ、体を入れかえたこまで 0.1〜0.2 秒止まっていた）
   for (const id in bodyMats) { const b = bodies[id]; if (!b) continue; try { await KV(renderer, b, camera, scene, k => { k.transparent = true; }, { batch: 3 }); } catch (e) {} await comp(b); }
+  for (const b of Object.values(bodies)) if (b) { const tx = new Set(); b.traverse(o => { for (const m of [].concat(o.material || [])) for (const k in m) if (m[k]?.isTexture && m[k].image) tx.add(m[k]); }); for (const t of tx) { try { renderer.initTexture(t); } catch (e) {} await nx(); } }   // 体の絵も先に送る
+  STARTUP.bodiesAt = performance.now();
   const roots = []; scene.traverse(o => { if (!o.visible && o !== bodyRoot && !Object.values(bodies).includes(o)) { let p = o.parent, top = true; while (p) { if (roots.includes(p)) { top = false; break; } p = p.parent; } if (top) roots.push(o); } });
   for (const o of roots) await comp(o);
+  /* 12-16 目を替えて立つ所が変わると、それまで視界の外だった木や草・現れ直す碧（半透明の形）を、そのこまで組んで 0.2〜2.4 秒止まっていた → いまの光の数で先に組み、絵も送っておく。見た目は変えない */
+  try { await (await import("./kit/warm.js")).warmScene(renderer, scene, camera, { root: forest, batch: 2 }); } catch (e) {}
+  if (aoi && A.loadDone) { try { await A.kvP; const ms = []; aoi.traverse(o => { if (o.isMesh) ms.push(o); });
+    const T = new Map(A.mats.map(([mt, tr]) => [mt, tr])), done = new Set();
+    for (const o of ms) { const L = [].concat(o.material).filter(m => T.has(m) && !done.has(m)); if (!L.length || A.fade < 1) continue; L.forEach(m => { done.add(m); m.transparent = true; m.needsUpdate = true; }); try { renderer.compile(o, camera, scene); } finally { L.forEach(m => { m.transparent = T.get(m); m.needsUpdate = true; }); } if (done.size % 4 === 0) await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); } } catch (e) {} }   // 写しでは同じ形と見なされないので、碧の材質そのものを一つずつ、同じ仕事の中で替えて戻す（画面には出ない）
   STARTUP.warmedAt = performance.now();
 }
 function setBodyAlpha(id, a) { if (Math.abs(a - (bodyA[id] ?? 1)) < .01) return; bodyA[id] = a; for (const [mt, o0, tr0] of bodyMats[id] || []) { const t = a < .999 || tr0; if (mt.transparent !== t) { mt.transparent = t; mt.needsUpdate = true; } mt.opacity = o0 * a; } }
@@ -586,7 +594,9 @@ function applyLens(id) {
   $("legend").dataset.lens = id; $("legend").innerHTML = L.legend; $("legend").hidden = !L.legend || chapter !== "umwelt" || innerWidth < 700;   // 2026-11-22 スマホは文字の層を減らす（上の一行と重なる）
   $("worm").hidden = id !== "mimizu" || chapter !== "umwelt";
   $("cmpBtn").hidden = id === "hito" || !!L.under || chapter !== "umwelt";
-  if (id === "kikai" && !window.__kikai) import("./kit/kikai.js?v=20261215d").catch(() => {});
+  if (id === "kikai" && !window.__kikai) import("./kit/kikai.js?v=20261216a").catch(() => {});
+  if (id === 'kikai') { const w = $('away'); if (w) w.hidden = true; }
+  dispatchEvent(new CustomEvent('um:lens', { detail: id }));
   window.__kes?.lens(id);   // 2026-11-20 今の景色の窓・計算機を通す視点へ、体が変わったことを伝える
 }
 
@@ -708,11 +718,13 @@ addEventListener("blur", () => { keys.clear(); compareView(false); });
 
 // ---------------------------------------------------------------- 音（はじめに押してから。碧の声・その場で作る音だけ。録音は使わない）
 const AUD = {
+  /* 12-16 音の装置は押す前に用意だけしておく（止まったまま。鳴らすのは押してから）。押したときに作ると、はじめの一押しだけ 0.2〜0.5 秒止まっていた */
+  pre: null, prep() { if (this.ctx || this.pre) return; const C = window.AudioContext || window.webkitAudioContext; try { if (C) this.pre = new C(); } catch {} },
   ctx: null, master: null, voice: null, an: null, td: null, hum: null, uvTone: null,
   init() {
     if (this.ctx) { this.ctx.resume?.(); return; }
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
-    const c = this.ctx = new C(); this.master = c.createGain(); this.master.gain.value = $("optSound").checked ? 1 : 0; this.master.connect(c.destination);
+    const c = this.ctx = this.pre || new C(); this.master = c.createGain(); this.master.gain.value = $("optSound").checked ? 1 : 0; this.master.connect(c.destination);
     const v = this.voice = new Audio(); v.preload = "auto";
     try { const s = c.createMediaElementSource(v); this.an = c.createAnalyser(); this.an.fftSize = 512; s.connect(this.an); const vg = c.createGain(); vg.gain.value = 1.1; this.an.connect(vg); vg.connect(this.master); } catch {}
     this.td = new Uint8Array(512);
@@ -789,7 +801,8 @@ function skipLine() { if (SP.playing) AUD.voice.pause(); SP.resolve?.(); }
 function hush() { SUB.t.forEach(clearTimeout); SUB.t = []; SP.tok++; if (SP.playing) AUD.voice.pause(); SP.resolve?.(); }
 const seenLens = new Set(); let awayDone = false;
 function awayOnce(id) { seenLens.add(id); if (awayDone || seenLens.size < 4) return; awayDone = true;
-  setTimeout(() => { const el = document.getElementById('away'); if (!el) return; el.textContent = '画面から目を上げて、近くの花か葉を一つ。いま選んだ生きものの目なら、どう見えるだろう。'; el.hidden = false; try { navigator.vibrate && navigator.vibrate([30, 80, 30]); } catch (e) {} setTimeout(() => { el.hidden = true; }, 12000); }, 2500); }
+  /* 12-15 外へ目を向ける知らせは一度に一つだけ：機械の目の問い（#kkQ）と碧の問い（#szAoi）が出ているあいだは待つ */
+  const show = () => { const el = document.getElementById('away'); if (!el) return; if (lensRequest === 'kikai' || document.querySelector('#szAoi.on')) { setTimeout(show, 1500); return; } el.textContent = '画面から目を上げて、近くの花か葉を一つ。いま選んだ生きものの目なら、どう見えるだろう。'; el.hidden = false; try { navigator.vibrate && navigator.vibrate([30, 80, 30]); } catch (e) {} setTimeout(() => { el.hidden = true; }, 12000); }; setTimeout(show, 2500); }
 async function sayQ(lines) {
   const tok = ++SP.tok; if (SP.playing) AUD.voice.pause(); SP.resolve?.();
   for (const l of [].concat(lines).filter(Boolean)) {
@@ -976,7 +989,8 @@ const bodyRing = makeRing({ host: $("ring"), items: S.lens.map(l => ({ id: l.id,
 bodyRing.set(lens, true);
 function layoutBodyWheel(){bodyRing.set(lensRequest);const cur=lensRequest;[...dial.children].forEach(b=>{b.hidden=b.dataset.id!==cur;b.style.transform='';b.style.opacity='';});}
 $('bodyWheel').addEventListener('wheel',e=>{e.preventDefault();if(!e.repeat)setLens(LENS_IDS[(LENS_IDS.indexOf(lensRequest)+(e.deltaY>0?1:LENS_IDS.length-1))%LENS_IDS.length]);},{passive:false});addEventListener('resize',layoutBodyWheel);layoutBodyWheel();
-async function veil(fn, token) { $("veil").classList.add("on"); await sleep(RM ? 60 : 260); if(token!==undefined&&token!==lensToken)return false; fn(); await sleep(60); if(token!==undefined&&token!==lensToken)return false; $("veil").classList.remove("on");return true; }
+async function veil(fn, token, now) { if (now) { fn(); return true; }   /* 12-15 目の切りかえは幕を引かずにすぐ（押してから見え方が変わるまで 0.1 秒以内。前は 0.26 秒の暗転を待っていた） */
+  $("veil").classList.add("on"); await sleep(RM ? 60 : 260); if(token!==undefined&&token!==lensToken)return false; fn(); await sleep(60); if(token!==undefined&&token!==lensToken)return false; $("veil").classList.remove("on");return true; }
 // 都市でのその生きものの居場所（事実の範囲で一言。2026-11-23）
 const CITYNOTE = { hachi: "街路樹や花壇の花へ。ビルの屋上で飼われる蜂もいる", chou: "街路樹や庭の柑橘を探すアゲハ", tori: "街路樹にはシジュウカラも来る", inu: "散歩の道。においの跡が重なる", hebi: "駅前の通りにはふつういない。見え方だけの模式", koumori: "家に住むアブラコウモリは、街の夕方を飛ぶ", mimizu: "街路樹の植えますの土の中", netsu: "日なたの路面・車の前・自販機が温かい" };
 /* 12-15 ずれの一言：人の側から見たちがいを一行で、典拠つき（01_経営/01_経営/03_資料/道具の中身の案_2026-12-14.md） */
@@ -1033,7 +1047,7 @@ async function setLens(id, silent = false, opt = {}) {
   for(const b of dial.children)b.setAttribute('aria-pressed',String(b.dataset.id===id));layoutBodyWheel();
   const was = LENS[lens];
   if (chapter !== "umwelt") { setChapter("umwelt", true); }
-  if (!STARTUP.warmedAt && renderer.compileAsync && id !== 'hito') { try { const b = ensureBody(id); if (b) { const hid = []; b.traverse(c => { if (!c.visible) { hid.push(c); c.visible = true; } }); const p = renderer.compileAsync(b, camera, scene); for (const c of hid) c.visible = false; const kv = import("./kit/warm.js").then(W => W.keepVariant(renderer, b, camera, scene, k => { k.transparent = true; }, { batch: 6 })); await Promise.race([Promise.all([p, kv]), new Promise(r => setTimeout(r, 450))]); } } catch (e) {} if (token !== lensToken) return; }   // 2026-11-05：まだ温め終わる前に体を入れかえたら、その体の材質だけ先に組む（入れかえたこまの 0.1〜0.2 秒の止まりを無くす）
+  if (!STARTUP.bodiesAt && renderer.compileAsync && id !== 'hito') { if (!LENS[id].under && !LENS[lens].under && chapter === 'umwelt') lensVisual(id);   /* 12-16 開いてすぐ押したときも、見え方はすぐ替える（体はそのあと） */ try { const b = ensureBody(id); if (b) { const hid = []; b.traverse(c => { if (!c.visible) { hid.push(c); c.visible = true; } }); const p = renderer.compileAsync(b, camera, scene); for (const c of hid) c.visible = false; const kv = import("./kit/warm.js").then(W => W.keepVariant(renderer, b, camera, scene, k => { k.transparent = true; }, { batch: 6 })); await Promise.race([Promise.all([p, kv]), new Promise(r => setTimeout(r, 450))]); } } catch (e) {} if (token !== lensToken) return; }   // 2026-11-05：まだ温め終わる前に体を入れかえたら、その体の材質だけ先に組む（入れかえたこまの 0.1〜0.2 秒の止まりを無くす）
   const applied=await veil(() => {
     if (!was.under) { gardenSave.pos.copy(me.pos); gardenSave.yaw = me.yaw; }
     lens = id; const L = LENS[id];
@@ -1053,7 +1067,7 @@ async function setLens(id, silent = false, opt = {}) {
     for (const b of dial.children) b.setAttribute("aria-pressed", String(b.dataset.id === id));layoutBodyWheel();
     
     setWhere();
-  },token);
+  },token,true);
   if(!applied)return;dial.setAttribute("aria-busy","false");
   if (!silent && !opt.at) talkLens(id);
   return true;

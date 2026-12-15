@@ -21,8 +21,14 @@ export function makeRing({ host, items, onPick, reduced = false }) {
     const g = new T.Group(), b = makeBody(ids[i]); try { b.userData.animate(ids[i] === 'koumori' ? .04 : .13, ids[i] === 'koumori'); } catch (e) {}
     const box = new T.Box3().setFromObject(b), c = box.getCenter(new T.Vector3()), s = box.getSize(new T.Vector3());
     b.position.sub(c); const k = 1 / Math.max(s.x, s.y * .86, s.z, .001); const inner = new T.Group(); inner.add(b); inner.scale.setScalar(k); g.add(inner);
-    b.userData.creature?.userData.whenReady?.(() => kick());   // あとから届く体の 3D（犬・マムシ）が届いたら描き直す
-    g.userData.body = b; g.userData.tall = s.y > Math.max(s.x, s.z) * 1.2; scene.add(g); slots[i] = g;
+    b.userData.creature?.userData.whenReady?.(() => { warm(g); kick(); });   // あとから届く体の 3D（犬・マムシ）が届いたら描き直す
+    g.userData.body = b; g.userData.tall = s.y > Math.max(s.x, s.z) * 1.2; scene.add(g); slots[i] = g; warm(g);
+  }
+  /* 12-16 並びの体は、見せる前に材質を組み、絵を送っておく（はじめて出るこまで 0.1〜1 秒止まっていた）。組めるまでは出さない */
+  function warm(g) {
+    if (!renderer?.compileAsync) return; const k = g.userData.wk = (g.userData.wk || 0) + 1; g.userData.wait = true;
+    const ok = () => { if (g.userData.wk === k) { g.userData.wait = false; place(); kick(); } };
+    try { renderer.compileAsync(g, cam, scene).then(() => { g.traverse(o => { for (const m of [].concat(o.material || [])) for (const q in m) if (m[q]?.isTexture && m[q].image) try { renderer.initTexture(m[q]); } catch (e) {} }); ok(); }, ok); } catch (e) { ok(); }
   }
   function init() {
     if (renderer) return true;
@@ -43,7 +49,7 @@ export function makeRing({ host, items, onPick, reduced = false }) {
       const k = wrap(i - pos), a = Math.abs(k), b = btns[i], on = a < reach;
       b.hidden = !on; b.tabIndex = on ? 0 : -1;
       if (on) { const sc = a < 1 ? 1 - a * .4 : Math.max(.36, .6 - (a - 1) * .2); b.style.transform = `translateX(${(k * fr * W).toFixed(1)}px)`; b.style.opacity = (a < .5 ? 1 : Math.max(.55, .95 - (a - .5) * .25)).toFixed(2);   /* 2026-11-22 となりの名が薄い */ b.classList.toggle('on', i === cur); b.style.setProperty('--s', sc.toFixed(3)); }
-      const g = slots[i]; if (!g) continue; g.visible = on; if (!on) continue;
+      const g = slots[i]; if (!g) continue; g.visible = on && !g.userData.wait; if (!on) continue;
       const sc = a < 1 ? 1 - a * .36 : Math.max(.34, .64 - (a - 1) * .2);
       g.position.set(k * fr * cam.userData.vw, (g.userData.tall ? .1 : .1) - a * .02, -a * .5); g.scale.setScalar(sc * (g.userData.tall ? 1.02 : .92));
       g.rotation.set(0, i === cur && a < .5 ? spin : -.75 - k * .12, 0);
