@@ -41,7 +41,7 @@
     language: ['language', 'ことば', 'words', 'Things with the same name share one outline.'], gardener: ['role', '植木職人の目', 'a gardener’s eye', 'Your eye goes to where the branches part.', '庭師に近い「植木職人」の目から。枝の分かれ目に、目が向くかもしれません。'], entom: ['role', '鳥を調べる人の目', 'a bird researcher’s eye', 'No entomologist here, so we start from a bird researcher.', '虫の研究者は、森にはいません。近い「鳥を調べる人」の目から始めます。'], child: ['role', '子どもの目', 'a child’s eye', 'Your eyes drop closer to the ground.', '目の高さが下がると、地面の近くのものが大きくなります。'],
     touch: ['touch', '手ざわり', 'touch', 'Press a ring to come close and feel.'], bark: ['touch', '樹皮の手ざわり', 'bark', 'Press the ring on a trunk to feel the bark.'], moss: ['touch', '苔の手ざわり', 'moss', 'Press the ring at your feet to feel moss and soil.'], magnet: ['magnet', '地磁気', 'magnetic field', 'The Earth’s magnetic field, as lines (a model).']
   };
-  var GE = { 'いきものメガネ': 'Creature Glasses', 'ききみみヘッドホン': 'Keen-Ear Headphones', 'ときのダイヤル': 'Time Dial', 'じかんランタン': 'Time Lantern', 'なりきりぼうし': 'Be-Someone Hat', 'さわれるグローブ': 'Touch Glove' };
+  var GE = { 'いきものメガネ': 'Creature Glasses', 'ききみみヘッドホン': 'Listening Headphones', 'ときのダイヤル': 'Time Dial', 'じかんランタン': 'Time Lantern', 'なりきりぼうし': 'Be-Someone Hat', 'さわれるグローブ': 'Touch Glove' };
   var asKey = null, asEN = false;
   var ALL = []; GROUPS.forEach(function (G) { G.items.forEach(function (it) { ALL.push(it); }); });
   var O, cur = null, box, badge, THREE = null, loader = null, models = {}, rr = null, live = null;
