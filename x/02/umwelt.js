@@ -484,6 +484,12 @@ for (const o of [...butterflies, ageha, bee]) asAmbient(o);
 //   2026-10-13：画面のまん中をふさがないよう、少し小さく・下へ。切り替えた直後の見せ場のあとは、うすく透ける
 const bodyRoot=new THREE.Group();camera.add(bodyRoot);bodyRoot.position.set(0,-.27,-.65);bodyRoot.scale.setScalar(.2);bodyRoot.rotation.y=Math.PI;
 let bodyYaw0=0,bodyRoll=0,showLens='',showT=0;
+/* 12-15 B15：犬・小鳥・アゲハの近くの質感と明るさをコウモリと同じ段に。犬は細かさのあらさ（視力はおよそ人の 1/4〜1/3 とされる）をぼかしで残しつつ、画素を半分に落とすのをやめて樹皮の起伏を残す。三つとも影の底を少し持ち上げる */
+const LENSPOST = { inu: m => `blur(${m ? 1.1 : 1.5}px) contrast(1.1) brightness(1.08) saturate(1.05)`, tori: () => "contrast(1.05) brightness(1.07)", chou: () => "contrast(1.05) brightness(1.07)" };
+/* 犬・小鳥・アゲハでは樹皮の起伏（法線の地図）を少し深く読む＝コウモリと同じく、近くで幹の丸みと溝が分かる。水面・石・碧には触れない（樹皮の強さ .5〜1.4 の材だけ） */
+let barkNS = null; const barkDeep = id => { if (!barkNS || barkNS.length < 3) { barkNS = []; scene.traverse(o => { if (!o.isMesh || o === aoi) return; for (const mt of [].concat(o.material)) if (mt?.normalMap && mt.normalScale && mt.normalScale.x >= .5 && mt.normalScale.x <= 1.4 && !barkNS.some(b => b[0] === mt)) barkNS.push([mt, mt.normalScale.x]); }); }
+  const k = id in LENSPOST ? 1.7 : 1; for (const [mt, v] of barkNS) mt.normalScale.set(v * k, v * k); };
+const lensPost = (L, id) => { const f = LENSPOST[id]; return f ? f(mobile) : L.blur ? `blur(${mobile ? 1.6 : 2.2}px)` : ""; };
 const BODYREST = 1.6; const BODYRESTL = { hachi: .95 };
 /* 12-15 昼（採点 P2「コウモリの翼が碧に半透明で重なる」）：コウモリの自分の体は左に寄せて少し小さく、碧は右に立つ（重ならない）。体は碧のあとに描く */
 const batRest = () => innerWidth / innerHeight < .8 ? [.8, -.125] : [1.2, -.2];
@@ -536,8 +542,8 @@ let lens = "hito", chapter = "umwelt", lensRequest = "hito", lensToken = 0;
 function lensVisual(id) {
   const L = LENS[id];
   G.uM.value.set(...L.m); G.uUVw.value.set(...L.uvw); G.uMode.value = L.mode || 0; G.uCell.value = (mobile ? 3 : 4) * BASE_PR;
-  renderer.setPixelRatio(L.blur ? Math.max(.5, BASE_PR * .5) : BASE_PR); renderer.setSize(innerWidth, innerHeight);
-  renderer.domElement.style.filter = L.blur ? `blur(${mobile ? 1.6 : 2.2}px)` : "";
+  renderer.setPixelRatio(L.blur ? Math.max(.75, BASE_PR * .75) : BASE_PR); renderer.setSize(innerWidth, innerHeight);
+  renderer.domElement.style.filter = lensPost(L, id); try { barkDeep(id); } catch (e) {}
   const night = !!L.night;
   if (night) { hemi.intensity = .05; sun.intensity = 0; scene.fog.color.set(0x020306); } else setDay(LIT.base);
   if (L.mode === 6) scene.fog.color.set(0x0a0a0a);   // 熱カメラ：晴れた空はとても冷たく写る（Berdahl & Martin 1984）＝遠くも空も暗い側へ
@@ -558,8 +564,8 @@ function applyLens(id) {
   if (comparing) { comparing = false; $("cmpBtn")?.setAttribute("aria-pressed", "false"); $("cmpTag") && ($("cmpTag").hidden = true); }
   G.uM.value.set(...L.m); G.uUVw.value.set(...L.uvw); G.uMode.value = L.mode || 0; G.uCell.value = (mobile ? 3 : 4) * BASE_PR;
   // 犬のぼかし（2026-10-13）：画素を粗くすると四角いモザイクに見えるので、描く細かさを半分にし、画面全体をなめらかにぼかす
-  renderer.setPixelRatio(L.blur ? Math.max(.5, BASE_PR * .5) : BASE_PR); renderer.setSize(innerWidth, innerHeight);
-  renderer.domElement.style.filter = L.blur ? `blur(${mobile ? 1.6 : 2.2}px)` : "";
+  renderer.setPixelRatio(L.blur ? Math.max(.75, BASE_PR * .75) : BASE_PR); renderer.setSize(innerWidth, innerHeight);
+  renderer.domElement.style.filter = lensPost(L, id); try { barkDeep(id); } catch (e) {}
   const night = !!L.night;
   if (night) { hemi.intensity = .05; sun.intensity = 0;scene.fog.color.set(0x020306); } else setDay(LIT.base);
   if (L.mode === 6) scene.fog.color.set(0x0a0a0a);
