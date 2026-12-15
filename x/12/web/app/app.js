@@ -1,3 +1,4 @@
+/* sidewalk1216 */
 /* 蔵造りの町（川越）（旧 Qualia/walk 川越）── （2026-10-22 初版・10-23 公開）
    3D 地図（上空）から始める場所を選ぶ → 降りて歩く（見回しながら）／鳥になって飛ぶ／生きもの（いきものメガネ）になる。
    左の層の一覧：いきものメガネ・touch・sound（sho を含む）・nature・culture（歴史を含む）の 5 つ。触れると重ねる／外す（既定は全部重ねる）。
@@ -318,8 +319,8 @@ async function buildBuildings() {
   let i = 0, nb = 0;
   while (i < a.length) {
     const n = a[i], hRaw = a[i + 1], low = (hRaw & 0x4000) !== 0, h = (hRaw & 0x3fff) / 10, y = a[i + 2] / 10; i += 3;
-    const ring = []; for (let k = 0; k < n; k++) { ring.push(new THREE.Vector2(a[i] / 10, a[i + 1] / 10)); i += 2; }
-    const cx = ring[0].x, cz = ring[0].y, box = inBox(cx, cz, 60); if (Math.hypot(cx, cz - 400) > LIM && !inBox(cx, cz, MOBILE ? 120 : 300)) continue; if (!low && AREAS.owned(cx, cz)) continue; nb++;
+    const cx = a[i]/10, cz = a[i+1]/10, box = inBox(cx, cz, 60); if (Math.hypot(cx, cz - 400) > LIM && !inBox(cx, cz, MOBILE ? 120 : 300)) {i+=2*n;continue;} if (!low && AREAS.owned(cx, cz)) {i+=2*n;continue;} nb++;const ring = []; for (let k = 0; k < n; k++) { ring.push(new THREE.Vector2(a[i] / 10, a[i + 1] / 10)); i += 2; }
+
     const top = low ? y + .06 : y + (Math.abs(THREE.ShapeUtils.area(ring)) < 25 ? Math.min(h, 2.6) : h),   /* 11-10 第6周：25 m² 未満（物置ほど）は高さを 2.6 m まで */ far = !box && Math.hypot(cx, cz - 400) > 600;   // 型を置いた所は、地面の地割の線だけ
     if (!low && box && NET.pw) { let mx = 0, mz = 0; for (const p of ring) { mx += p.x; mz += p.y; } mx /= n; mz /= n; const A = Math.abs(THREE.ShapeUtils.area(ring));
       if (A > 18 && A < 3000 && (Math.hypot(mx - 465, mz + 440) < 62 || NET.pw.some(w => mx > w.x0 && mx < w.x1 && mz > w.z0 && mz < w.z1 && inRing(w.r, mx, mz))) && !netCrosses(ring)) { addTemple(ring, y, A); continue; } }   // 2026-10-26 川越氷川神社の境内（OSM では点だけ）も寺社の型に   // 2026-10-25 寺社の境内の建物＝寺社の建物の型（模式）
@@ -810,9 +811,12 @@ const AREAS = QW.AREAS = makeAreas({ THREE, world, camera, groundY: (x, z) => gr
 /* ---------- 写実の 3D：店蔵の型（模式）と時の鐘 ---------- */
 const KURA = { meshes: [] }; QW.KURA = KURA;
 /* 11-05 375 の fps：スマホでは、遠くの蔵・町家の写し（instance）を描かない（0.4 秒ごとに近い順に詰め直す。PC は今までどおり） */
-function kuraCull(dt) { if (!MOBILE || !KURA.meshes.length) return; if ((KURA.ct = (KURA.ct || 0) - dt) > 0) return; KURA.ct = .4;
+function kuraCull(dt) { if (!MOBILE || !KURA.meshes.length) return; const movedFar = KURA.lastMode !== QW.mode || KURA.lastCount !== KURA.meshes.length ||
+    (QW.mode === "walk" && (camera.position.x - KURA.lastX) ** 2 + (camera.position.z - KURA.lastZ) ** 2 > 16);
+  if ((KURA.ct = (KURA.ct || 0) - dt) > 0 && !movedFar) return;
+  KURA.ct = .4; KURA.lastMode = QW.mode; KURA.lastCount = KURA.meshes.length; KURA.lastX = camera.position.x; KURA.lastZ = camera.position.z;
   const cx = camera.position.x, cz = camera.position.z, Rr = QW.mode === "walk" ? 120 : 1e9, R2 = Rr * Rr;
-  for (const im of KURA.meshes) { const u = im.userData, xz = u.xz; if (!xz) continue; if (!u.M0) { u.M0 = im.instanceMatrix.array.slice(); u.C0 = im.instanceColor ? im.instanceColor.array.slice() : null; u.sel = ""; }
+  for (const im of KURA.meshes) { const u = im.userData, xz = u.xz; if (!xz) continue; if (!u.M0) { u.M0 = im.instanceMatrix.array.slice(); u.C0 = im.instanceColor ? im.instanceColor.array.slice() : null; u.sel = null; }
     const keep = []; for (let i = 0; i < xz.length; i++) { const dx = xz[i][0] - cx, dz = xz[i][1] - cz; if (dx * dx + dz * dz < R2) keep.push(i); } const key = keep.join(","); if (key === u.sel) continue; u.sel = key;
     const A = im.instanceMatrix.array; keep.forEach((i, j) => A.set(u.M0.subarray(i * 16, i * 16 + 16), j * 16)); im.instanceMatrix.needsUpdate = true;
     if (u.C0) { const Cc = im.instanceColor.array; keep.forEach((i, j) => Cc.set(u.C0.subarray(i * 3, i * 3 + 3), j * 3)); im.instanceColor.needsUpdate = true; }
@@ -1347,7 +1351,7 @@ function loadAoi() {
     v.scene.scale.setScalar(sc); v.scene.position.y = -box.min.y * sc;
     try { Robe?.hideCoveredLegs?.(v, { keep: .12 }); } catch { }
     await Y();
-    AOI.m = new Mot.AoiMotion(v, { root, posture: "natural", reducedMotion: RM, wind: .3, match: 1, groundAt: (x, z) => aoiFootY(x, z), quality: MOBILE ? "mid" : "auto" }); if (MOBILE && AOI.m.q) { AOI.m.q.tier = "mid"; AOI.m.q.auto = true; }   /* 11-05 375 の fps：スマホは mid から始め、遅ければ low へ自動で下げる（髪・揺れものも一こまおき） */
+    AOI.m = new Mot.AoiMotion(v, { root, posture: "natural", startCalm:1, uprightWeight:.30, reducedMotion: RM, wind: .3, match: 1, groundAt: (x, z) => aoiFootY(x, z), quality: MOBILE ? "mid" : "auto" }); if (MOBILE && AOI.m.q) { AOI.m.q.tier = "mid"; AOI.m.q.auto = true; }   /* 11-05 375 の fps：スマホは mid から始め、遅ければ low へ自動で下げる（髪・揺れものも一こまおき） */
     if (AOI.m.robe) AOI.m.robe.wind = .2;
     AOI.F = new Fol.AoiFollow(THREE, AOI.m, { free: (x, z, r) => !solidAt(x, z, r) }); try { AOI.m._sceneMatch(); } catch { }   /* 12-11 つきそい歩きは共通部品 aoi_follow・服と髪の光は島と同じく景色に合わせる（シェーダーを組む前に） */
     AOI.root = root; AOI.ready = true;
@@ -1369,7 +1373,7 @@ function aoiFrom(p, ok) { const dx = p.x - CAM.pos.x, dz = p.z - CAM.pos.z, l = 
 function aoiArrive() {
   loadAoi().then(() => {
     if (!AOI.m || QW.mode !== "walk") return;
-    aoiSpot(AOI.pos); { const f = aoiFrom(AOI.pos, (x, z) => !solidAt(x, z, .3)); AOI.m.teleport(f.x, f.z, Math.atan2(AOI.pos.x - f.x, AOI.pos.z - f.z)); } AOI.v = 0; AOI.root.visible = true;
+    aoiSpot(AOI.pos); window.mitsuSidewalk?.city(AOI,camera,CAM,WALK,AOI.pos,.016,1); { const f = AOI.sidewalk?AOI.pos:aoiFrom(AOI.pos, (x, z) => !solidAt(x, z, .3)); AOI.m.teleport(f.x, f.z, AOI.sidewalk?CAM.yaw+Math.PI:Math.atan2(AOI.pos.x - f.x, AOI.pos.z - f.z)); } AOI.v = 0; AOI.root.visible = true;
     { const tg = [QW.kitain && { x: QW.kitain.fx, z: QW.kitain.fz, y: 3 }, QW.station && { x: 32, z: 1685, y: 8 }].filter(Boolean).find(t => Math.hypot(t.x - CAM.pos.x, t.z - CAM.pos.z) < 90);   // 2026-10-27 始める所では、碧が本堂・駅舎を指して見せる
       if (tg) setTimeout(() => { if (QW.mode === "walk" && AOI.m) { const p = new THREE.Vector3(tg.x, groundY(tg.x, tg.z) + tg.y, tg.z); const yw = Math.atan2(p.x - AOI.m.pos.x, p.z - AOI.m.pos.z); AOI.m.faceTo(yw); AOI.m.lookAt(p); setTimeout(() => { AOI.m?.faceTo(Math.atan2(CAM.pos.x - AOI.m.pos.x, CAM.pos.z - AOI.m.pos.z)); AOI.m?.lookAt(null); }, 3600); } }, 1800); }   // 対象へ体を向けてから指す
     if (!AOI.greeted) { setTimeout(() => { if (QW.mode === "walk") speakLines([C.intro], null, { done: () => { AOI.greeted = true; TALK.nextT = performance.now() + 2500; } }); else AOI.greeted = true; }, 900); }
@@ -1390,6 +1394,7 @@ function aoiZoom(dt) {
 function stepAoi(dt) {
   if (!AOI.m || !AOI.root.visible) return; const F = AOI.F; F.v = AOI.v || 0;
   aoiSpot(_ap); if (MOBILE) { _ndc.copy(_ap).setY(camera.position.y).project(camera); if (_ndc.z < 1 && Math.abs(_ndc.x) > .45) { _ndc.set(.2, -.35, .5).unproject(camera).sub(camera.position).setY(0).normalize(); const x = camera.position.x + _ndc.x * 3, z = camera.position.z + _ndc.z * 3; if (!solidAt(x, z, .35)) _ap.set(x, 0, z); } }   /* 12-11 スマホで袖が画面の端で切れない（渋谷と同じ） */
+  window.mitsuSidewalk?.city(AOI,camera,CAM,WALK,_ap,dt,1);
   const P = AOI.m.pos, dx = _ap.x - P.x, dz = _ap.z - P.z, dist = Math.hypot(dx, dz);
   AOI.bt = QW.mode === "walk" ? F.offscreen(dt, camera) : 0;   // 画面の外にいる時間
   if (solidAt(P.x, P.z, .1) && !solidAt(_ap.x, _ap.z, .3)) AOI.bt = 9;   // 11-05 採点「碧が建物の壁の中に立つ」：中に立っていたら、空いた立ち位置へ
@@ -1398,11 +1403,11 @@ function stepAoi(dt) {
   else {
     const edge = MOBILE && Math.abs(_ndc.copy(P).setY(P.y + 1).project(camera).x) > .4;
     if (MOBILE) { const sx = _ndc.copy(P).setY(P.y + 1).project(camera).x, sd = sx < -.08 ? "l" : sx > .08 ? "r" : null; if (sd && document.body.dataset.aoi !== sd) document.body.dataset.aoi = sd; }   // 11-05 375px：字幕を碧と反対の側へ   // 2026-10-25 375px で碧が画面の端で切れない：端に寄ったら、立ち位置へ歩いて戻る
-    F.step(dt, _ap.x, _ap.z, { moving: WALK.moving, viewer: CAM.pos, hurry: edge, speed: WALK.speed * (WALK.vk || 1), far: edge ? .2 : 1.3, faceYaw: Math.atan2(CAM.pos.x - P.x, CAM.pos.z - P.z) }); AOI.v = F.v; if (F.blk > .8) AOI.bt = 9;   /* 12-11 共通部品 aoi_follow：体の向く方へ弧で進む・毎秒 2.6 m まで・ゆるめて止まる */
+    F.step(dt, _ap.x, _ap.z, { moving: WALK.moving, viewer: CAM.pos, hurry: edge, speed: WALK.speed * (WALK.vk || 1), far: edge ? .2 : 1.3, faceYaw: AOI.sidewalk&&!AOI.m.speaking&&!AOI.focus?AOI.sidewalk.face:Math.atan2(CAM.pos.x - P.x, CAM.pos.z - P.z) }); AOI.v = F.v; if (F.blk > .8) AOI.bt = 9;   /* 12-11 共通部品 aoi_follow：体の向く方へ弧で進む・毎秒 2.6 m まで・ゆるめて止まる */
   }
   AOI.gT = (AOI.gT ?? 5) - dt;
   if (!AOI.focus && AOI.gT <= 0) { if (AOI.glance) { AOI.glance = null; AOI.gT = 5 + Math.random() * 6; } else { AOI.glance = KURA.tower && Math.hypot(KURA.tower.position.x - P.x, KURA.tower.position.z - P.z) < 60 ? new THREE.Vector3(KURA.tower.position.x, KURA.bellY, KURA.tower.position.z) : new THREE.Vector3(P.x - Math.sin(CAM.yaw) * 12, P.y + 6, P.z - Math.cos(CAM.yaw) * 12); AOI.gT = 1.6 + Math.random() * 1.4; } }
-  AOI.m.lookAt(AOI.focus || AOI.glance || null);
+  AOI.m.lookAt(AOI.focus || AOI.glance || (AOI.sidewalk&&(WALK.moving||AOI.sidewalk.speed>.25)&&!AOI.m.speaking?(AOI.sideGaze||=camera.position.clone()).set(AOI.m.pos.x-5*Math.sin(AOI.sidewalk.yaw),AOI.m.pos.y+1.45,AOI.m.pos.z-5*Math.cos(AOI.sidewalk.yaw)):null));
   AOI.m.update(dt, camera, { vrmUpdate: false }); aoiEyes(); AOI.m.vrm.update(dt); AOI.m.afterVrmUpdate?.(dt);   // 11-21：目の守りを vrm の更新の前に（大宮と同じ順）
 }
 
@@ -2107,13 +2112,13 @@ function frame() {
   if (KURA.tags) stepTag();
   aoiZoom(dt); if (QW.mode === "walk") { stepAoi(dt); EAR.update(dt); } else if (EAR.on && QW.mode !== "descend") EAR.stop();
   if (QW.mode === "sight") stepBody(dt);
+  fpsAcc += dt; fpsN++; prT += dt;
+  if (prT > 1.5) { const avg = fpsAcc / fpsN; fpsAcc = 0; fpsN = 0; prT = 0; const lim = MOBILE ? 1 / 32 : 1 / 52;
+    if (avg > lim && pr > .9) { pr = Math.max(.9, pr - .15); renderer.setPixelRatio(pr); resize(); resizePost(); }
+    else if (avg < lim * .62 && pr < PR_MAX) { pr = Math.min(PR_MAX, pr + .1); renderer.setPixelRatio(pr); resize(); resizePost(); } }
   if (SIGHT.post && QW.mode === "sight") { renderer.setRenderTarget(SIGHT.post.rt); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(SIGHT.post.ps, SIGHT.post.cam); renderBody(); }
   else { const _r0 = performance.now(); renderer.render(scene, camera); if ((QW.tm?.fr?.length ?? 9) < 4) QW.tm.fr.push(Math.round(performance.now() - _r0)); }
   if (QW.mode === "sky" || QW.mode === "descend" || QW.mode === "walk" || QW.mode === "fly") renderer.toneMappingExposure += ((QW.mode === "sky" ? .55 : 1) - renderer.toneMappingExposure) * Math.min(1, dt * 3);   // 3D 地図は暗めに（白すぎないように）
-  fpsAcc += dt; fpsN++; prT += dt;
-  if (prT > 1.5) { const avg = fpsAcc / fpsN; fpsAcc = 0; fpsN = 0; prT = 0; const lim = MOBILE ? 1 / 32 : 1 / 52;
-    if (avg > lim && pr > .9) { pr = Math.max(.9, pr - .15); renderer.setPixelRatio(pr); resize(); resizePost(); if (QW.mode !== "sight") renderer.render(scene, camera); }
-    else if (avg < lim * .62 && pr < PR_MAX) { pr = Math.min(PR_MAX, pr + .1); renderer.setPixelRatio(pr); resize(); resizePost(); if (QW.mode !== "sight") renderer.render(scene, camera); } }
   QW.fps = 1 / dt; if ((QW.tm?.ff?.length ?? 9) < 4) QW.tm.ff.push(Math.round(performance.now() - _f0));
 }
 addEventListener("resize", resizePost);

@@ -1,3 +1,4 @@
+/* sidewalk1216 */
 /* Qualia/walk 氷川 ── 軽い版（2026-10-20）／層を重ねる版（2026-10-22）
    3D 地図（上空）から始める場所を選ぶ → 降りて歩く（見回しながら）／鳥になって飛ぶ／生きもの（いきものメガネ）になる。
    Qualia Layer：記録の 9 層と、いきものメガネ・ききみみヘッドホン の層を重ねると、その層の物（3D）が地図の座標に固定されて重なる（Qualiaverse の構想）。
@@ -694,8 +695,8 @@ function buildImpostors() {
     mat.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vFc; varying vec3 vTn; varying float vDf; varying float vHf;")
         .replace("#include <fog_vertex>", "#include <fog_vertex>\n{ vDf = length(mvPosition.xyz); vHf = fract(sin(dot(instanceMatrix[3].xz, vec2(41.3, 17.9))) * 9183.7); vec3 nv = normalize(mat3(modelViewMatrix) * mat3(instanceMatrix) * normal); vFc = abs(dot(nv, normalize(-mvPosition.xyz))); vec3 ip = instanceMatrix[3].xyz; float h = fract(sin(dot(ip.xz, vec2(12.99, 78.23))) * 43758.5); vTn = vec3(.86 + .22 * h, .9 + .16 * fract(h * 7.3), .84 + .2 * fract(h * 3.1)); }");
       sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vFc; varying vec3 vTn; varying float vDf; varying float vHf;")
-        .replace("#include <alphatest_fragment>", "{ vec2 e = min(vMapUv, 1. - vMapUv); diffuseColor.a *= smoothstep(.0, .06, e.x) * smoothstep(.0, .04, 1. - vMapUv.y) * smoothstep(.12, .42, vFc); diffuseColor.rgb *= vTn; /* 11-11 板らしさ：樹冠の内側と下ほど暗く（葉の重なりの陰）、縁は少し明るく */ diffuseColor.rgb *= mix(.72, 1.06, smoothstep(.05, .45, e.x)) * mix(.78, 1., smoothstep(.1, .6, vMapUv.y)); /* 11-12 参道の消失点の白い柱：遠い板が何枚も重なって明るく積もっていた→遠いほど暗く・間引いて霞に溶かす */ diffuseColor.rgb *= mix(1., .5, smoothstep(70., 240., vDf)); if (vHf < smoothstep(110., 340., vDf) * .7) discard; }\n#include <alphatest_fragment>"); };
-    mat.customProgramCacheKey = () => "treeImp3";
+        .replace("#include <alphatest_fragment>", "{ vec2 e = min(vMapUv, 1. - vMapUv); diffuseColor.a *= smoothstep(.0, .06, e.x) * smoothstep(.0, .04, 1. - vMapUv.y) * smoothstep(.12, .42, vFc); float toneMix=smoothstep(90.,159.,vDf); diffuseColor.rgb *= mix(vec3(1.),vTn,toneMix); /* 11-11 板らしさ：樹冠の内側と下ほど暗く（葉の重なりの陰）、縁は少し明るく */ diffuseColor.rgb *= mix(1., mix(.72, 1.06, smoothstep(.05, .45, e.x)) * mix(.78, 1., smoothstep(.1, .6, vMapUv.y)),toneMix); /* 11-12 参道の消失点の白い柱：遠い板が何枚も重なって明るく積もっていた→遠いほど暗く・間引いて霞に溶かす */ diffuseColor.rgb *= mix(1., .5, smoothstep(70., 240., vDf)*toneMix); if (vHf < smoothstep(110., 340., vDf) * .7 * toneMix) discard; }\n#include <alphatest_fragment>"); };
+    mat.customProgramCacheKey = () => "treeTone4";
     const im = new THREE.InstancedMesh(geo, mat, count[sp] || 1); im.count = 0; im.frustumCulled = false; world.add(im); P.imp = im;
     { /* 11-10 採点 P2「遠景の木の低い板の並び」：同じ樹種で、細く高い型をもう一つ（横 .8・縦 1.25・45° 回した向きから写す） */
       const W2 = W * .8, H2 = H * 1.25, rt2 = new THREE.WebGLRenderTarget(R, Math.round(R * H2 / W2), { samples: 0 }); rt2.texture.colorSpace = THREE.SRGBColorSpace;
@@ -2230,7 +2231,7 @@ function loadAoi() {
     v.scene.scale.setScalar(sc); v.scene.position.y = -box.min.y * sc;
     try { Robe?.hideCoveredLegs?.(v, { keep: .12 }); } catch { }
     await Y();
-    AOI.m = new Mot.AoiMotion(v, { root, posture: "natural", reducedMotion: RM, wind: .3, match: .6, shadow: false, groundAt: (x, z) => aoiFootY(x, z), quality: MOBILE ? "mid" : "auto" });
+    AOI.m = new Mot.AoiMotion(v, { root, posture: "natural", startCalm:1, uprightWeight:.30, reducedMotion: RM, wind: .3, match: .6, shadow: false, groundAt: (x, z) => aoiFootY(x, z), quality: MOBILE ? "mid" : "auto" });
     if (AOI.m.robe) AOI.m.robe.wind = .25;
     AOI.F = new Fol.AoiFollow(THREE, AOI.m, { free: (x, z, r) => !blocked(x, z) }); try { AOI.m._sceneMatch(); } catch { }   /* 12-11 つきそい歩きは共通部品 aoi_follow・服と髪の光は島と同じく景色に合わせる（シェーダーを組む前に） */
     AOI.root = root; AOI.vrm = v; AOI.ready = true;
@@ -2289,7 +2290,7 @@ function aoiFrom(p, ok) { const dx = p.x - CAM.pos.x, dz = p.z - CAM.pos.z, l = 
 function aoiArrive() {
   loadAoi().then(() => new Promise(r => setTimeout(r, Math.max(0, 2200 - performance.now())))).then(() => {   /* 11-22：読み込みの幕が消えきる前に碧を出さない（幕ごしに透けて見えた） */
     if (!AOI.m || QW.mode !== "walk") return;
-    AOI.sy = aoiYaw(); aoiSpot(AOI.pos); { const f = aoiFrom(AOI.pos, (x, z) => !blocked(x, z)); AOI.m.teleport(f.x, f.z, Math.atan2(AOI.pos.x - f.x, AOI.pos.z - f.z)); } AOI.v = 0; AOI.root.visible = true;
+    AOI.sy = aoiYaw(); aoiSpot(AOI.pos); window.mitsuSidewalk?.city(AOI,camera,CAM,WALK,AOI.pos,.016,1); { const f = AOI.sidewalk?AOI.pos:aoiFrom(AOI.pos, (x, z) => !blocked(x, z)); AOI.m.teleport(f.x, f.z, AOI.sidewalk?CAM.yaw+Math.PI:Math.atan2(AOI.pos.x - f.x, AOI.pos.z - f.z)); } AOI.v = 0; AOI.root.visible = true;
     if (!AOI.greeted) { AOI.greeted = true; TALK.nextT = performance.now() + 7000; setTimeout(() => { if (QW.mode === "walk" && !PANEL.cur) { speakLines([D.intro], null); setTimeout(() => hintQ(), 5200); } }, 900); }
   });
 }
@@ -2312,6 +2313,7 @@ function stepAoi(dt) {
   { const y1 = aoiYaw(), y0 = AOI.sy ?? y1, e = wrap(y1 - y0); AOI.sy = y0 + e * (1 - Math.exp(-dt * 1.6)); const yv = CAM.yaw + (CAM.look || 0), ev = Math.abs(wrap(yv - (AOI.yv ?? yv))) / Math.max(dt, 1e-3); AOI.yv = yv; AOI.rot = Math.max(Math.abs(e), ev * .25, (AOI.rot || 0) * Math.exp(-dt * 1.5)); }   // 見回しの速さ（PC の見回し＝CAM.look も数える）
   const turning = AOI.rot > .12; if (turning) AOI.tT = performance.now(); const turned = performance.now() - (AOI.tT || -1e9) < 4000;   // 見回したあと 4 秒は、歩いて視野へ戻る（後ろで置き直さない）
   aoiSpot(_ap);
+  window.mitsuSidewalk?.city(AOI,camera,CAM,WALK,_ap,dt,PANEL.cur&&!MOBILE?-2:1);
   const P = AOI.m.pos, dx = _ap.x - P.x, dz = _ap.z - P.z, dist = Math.hypot(dx, dz);
   AOI.bt = QW.mode === "walk" ? F.offscreen(dt, camera) : 0;   // 画面の外にいる時間
   if (dist > 18) { AOI.bt = 0; AOI.m.teleport(_ap.x, _ap.z, CAM.yaw + Math.PI); AOI.v = 0; AOI.sy = aoiYaw(); }
@@ -2319,7 +2321,7 @@ function stepAoi(dt) {
   else {
     const edge = MOBILE && Math.abs(_ndc.copy(P).setY(P.y + 1).project(camera).x) > .3;   /* 10-28 夜 8：375px で碧が画面の端に寄ったら、立ち位置へ戻る（川越・渋谷と同じ） */
     const toCam = Math.atan2(CAM.pos.x - P.x, CAM.pos.z - P.z);
-    F.step(dt, _ap.x, _ap.z, { moving: WALK.moving, viewer: CAM.pos, hurry: edge, speed: WALK.speed * (WALK.vk || 1), far: edge || PANEL.cur ? .25 : 1.3, faceYaw: AOI.focus ? toCam + Math.max(-.9, Math.min(.9, wrap(Math.atan2(AOI.focus.x - P.x, AOI.focus.z - P.z) - toCam) * .4)) : toCam }); AOI.v = F.v;   /* 12-11 共通部品 aoi_follow：体の向く方へ弧で進む・毎秒 2.6 m まで・ゆるめて止まる */   // 待つあいだは見る人へ。話す物があれば、物の側へ少し体をひらく
+    F.step(dt, _ap.x, _ap.z, { moving: WALK.moving, viewer: CAM.pos, hurry: edge, speed: WALK.speed * (WALK.vk || 1), far: edge || PANEL.cur ? .25 : 1.3, faceYaw: AOI.sidewalk&&!AOI.m.speaking&&!AOI.focus?AOI.sidewalk.face:AOI.focus ? toCam + Math.max(-.9, Math.min(.9, wrap(Math.atan2(AOI.focus.x - P.x, AOI.focus.z - P.z) - toCam) * .4)) : toCam }); AOI.v = F.v;   /* 12-11 共通部品 aoi_follow：体の向く方へ弧で進む・毎秒 2.6 m まで・ゆるめて止まる */   // 待つあいだは見る人へ。話す物があれば、物の側へ少し体をひらく
   }
   // 話していないときは、ときどき近くの物（層の目じるし・木）へ目をやり、また見る人へ戻す（ずっと正面で立ちつくさない）
   AOI.gT = (AOI.gT ?? 5) - dt;
@@ -2328,7 +2330,7 @@ function stepAoi(dt) {
     else { let best = null, bd = 1e9; for (const L of LAYER.objs) { if (!L.root.visible) continue; const d = Math.hypot(L.o.x - P.x, L.o.z - P.z); if (d > 3 && d < 22 && d < bd) { bd = d; best = L; } }
       AOI.glance = best ? best.glyph.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(P.x - Math.sin(CAM.yaw) * 12, P.y + 6 + Math.random() * 4, P.z - Math.cos(CAM.yaw) * 12); AOI.gT = .9 + Math.random() * .6; }
   }
-  if (!AOI.focus) AOI.m.lookAt(AOI.glance || camera.position);
+  if (!AOI.focus) AOI.m.lookAt(AOI.glance || (AOI.sidewalk&&(WALK.moving||AOI.sidewalk.speed>.25)&&!AOI.m.speaking?(AOI.sideGaze||=camera.position.clone()).set(AOI.m.pos.x-5*Math.sin(AOI.sidewalk.yaw),AOI.m.pos.y+1.45,AOI.m.pos.z-5*Math.cos(AOI.sidewalk.yaw)):camera.position));
   // 2026-10-26 3（採点「目を閉じかけたまま止まる」）：待つあいだは、ときどき目をひらいた表情へ寄せる（話すあいだはしない）
   AOI.eT = (AOI.eT ?? 2) - dt; if (AOI.eT <= 0) { AOI.eT = 5 + Math.random() * 3; if (!voiceQ && (AOI.v || 0) < .05) AOI.m.express("curious", .35, 4); }   // 2026-10-26 3：目を見る人へ合わせる（焦点のない目にしない）
   // 2026-10-26 3（採点「待つ姿が固い・指が板のよう」）：共通部品は書き換えず、アプリの側で ①指に、指ごとに違う小さな曲がりと開き（ゆっくり変わる）を足し、②そのあとで vrm を進める

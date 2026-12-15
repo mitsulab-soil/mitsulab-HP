@@ -118,7 +118,18 @@ if (HINT[CFG.main]) IN.hint.textContent = HINT[CFG.main];
 /* ---------- 状態 ---------- */
 const S = { cur: null, worn: {}, wearT: 0, built: false, sweep: null, hat: 0, hatK: 0, lanternK: 0, ar: false };
 let makeTool = null, breathe = null, toolsP = null;
-function loadShapes() { return toolsP || (toolsP = import('/js/tool-shapes.js?v=1215b').then(m => { makeTool = m.makeTool; breathe = m.breathe; }).catch(e => { console.warn('dougu shapes', e); })); }
+let shapeAttempts=0;
+function loadShapes(){
+ if(toolsP)return toolsP;
+ if(shapeAttempts>=2)return Promise.resolve();
+ const uri='/js/tool-shapes.js?v=a22b142e99'+(shapeAttempts++?'&retry=1':'');
+ return toolsP=import(uri).then(m=>{makeTool=m.makeTool;breathe=m.breathe})
+  .catch(e=>{toolsP=null;console.warn('dougu shapes',e)});
+}
+addEventListener('online',()=>{
+ if(makeTool||shapeAttempts>=2)return;
+ loadShapes().then(()=>{if(makeTool&&S.cur)recoverWear(S.cur)})
+});
 const vrmOf = () => { const A = QW().AOI; return A && (A.vrm || A.m?.vrm) || null; };
 const rootOf = () => { const A = QW().AOI; return A && (A.root || A.m?.root || vrmOf()?.scene) || null; };
 
@@ -230,11 +241,30 @@ function render() {
   IN.b.textContent = k ? TK[k].name : ''; setLn(k ? say(LN[k]) : '', k ? say(SH[k]) : ''); IN.q.textContent = k ? say(Q[k]) : '';
   IN.cam.hidden = !(k && TOUCH && navigator.mediaDevices?.getUserMedia) || S.ar;
 }
+let waitingForRig=false;let pendingWear=0,wearSerial=0;
+function cancelWear(){waitingForRig=false;clearTimeout(pendingWear);pendingWear=0;wearSerial++}
+function recoverWear(k){
+ cancelWear();
+ const serial=wearSerial;
+ let attempt=0;
+ function tryWear(){
+  if(serial!==wearSerial||S.cur!==k||document.hidden)return;
+  const h=S.worn[k];
+  if(h?.parent&&h.parent===h.userData?.bone&&h.visible)return;
+  if(makeTool&&attach(k))return;waitingForRig=!!makeTool&&(!vrmOf()||!rootOf());
+  if(attempt++<30)pendingWear=setTimeout(tryWear,Math.min(1000,60*attempt));
+ }
+ if(makeTool)tryWear();else loadShapes().then(tryWear)
+}
+addEventListener('pagehide',cancelWear);
+addEventListener('pageshow',e=>{if(e.persisted&&S.cur)recoverWear(S.cur)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelWear();else if(S.cur)recoverWear(S.cur)});
 function pick(k) {
+  cancelWear();
   const prev = S.cur; if (prev) { effectOff(prev); detach(prev); }
   S.cur = prev === k ? null : k;
   shelf.querySelector(`[data-k="${k}"]`)?.classList.add('used'); shelf.querySelectorAll('.dg').forEach(b => b.classList.add('used'));
-  if (S.cur) { effectOn(S.cur); if (makeTool) attach(S.cur); else loadShapes().then(() => { if (S.cur === k) attach(k); }); try { navigator.vibrate && navigator.vibrate(8); } catch (e) { } }
+  if (S.cur) { effectOn(S.cur); recoverWear(S.cur); try { navigator.vibrate && navigator.vibrate(8); } catch (e) { } }
   render(); if (S.ar) AR.mode(S.cur);
 }
 shelf.addEventListener('click', e => { const b = e.target.closest('.dg'); if (b) pick(b.dataset.k); });
@@ -252,7 +282,8 @@ function hook() {
 }
 function before(cam) {
   const now = performance.now(), dt = Math.min(.1, (now - last) / 1000); last = now; const q = QW(), k = S.cur;
-  if (breathe) breathe(now / 1000);
+  if(waitingForRig&&k&&k===S.cur&&!document.hidden&&vrmOf()&&rootOf())recoverWear(k);
+  if (breathe && k && S.worn[k]?.visible) breathe(now / 1000);
   const h = k && S.worn[k]; if (h && h.visible) { S.wearT = Math.min(1, S.wearT + dt / .28); const e = 1 - Math.pow(1 - S.wearT, 3); h.userData.inner.scale.setScalar(h.userData.s * (.4 + .6 * e)); h.userData.inner.position.y = (1 - e) * .06;
     if (h.userData.t.up && h.parent) { h.parent.getWorldQuaternion(_pq); h.userData.root.getWorldQuaternion(_rq); h.quaternion.copy(_pq.invert().multiply(_rq)); } }
   /* ダイヤル：太陽を動かす */
@@ -287,15 +318,18 @@ const nextFrame = () => new Promise(r => requestAnimationFrame(() => setTimeout(
     /* 音の道具（ききみみ・さわれる）は押したときに音の器を作る。ページで最初の一つは作るのが重い（0.2〜0.6 秒）ので、鳴らさない器を一つ先に作っておく */
     try { if (!window.__dgAC) { const A = window.AudioContext || window.webkitAudioContext; if (A) window.__dgAC = new A(); } } catch (e) { }
     if (!makeTool) return;
-    const tmp = new THREE.Scene(); for (const t of T) { if (!S.worn[t.k]) await nextFrame(); const h = buildWorn(t.k); h.visible = true; tmp.add(h); } if (!q.meiji) { await nextFrame(); const m = lanternMesh(); m.visible = true; tmp.add(m); }
+    const tmp = new THREE.Scene(); for (const t of T) { if (!S.worn[t.k]) await nextFrame(); const h = buildWorn(t.k); if(!h.parent){h.visible = true; tmp.add(h);} } if (!q.meiji) { await nextFrame(); const m = lanternMesh(); if(!m.parent){m.visible=true;tmp.add(m);} }
     try { await q.renderer.compileAsync(tmp, q.camera, q.scene); } catch (e) { }
-    for (const t of T) { const h = S.worn[t.k]; tmp.remove(h); h.visible = false; } if (LM) { tmp.remove(LM); LM.visible = false; }
-    if (S.cur && !S.worn[S.cur].parent) attach(S.cur);
+    for (const t of T) { const h = S.worn[t.k]; if(h.parent===tmp){tmp.remove(h);h.visible=false;} } if(LM&&LM.parent===tmp){tmp.remove(LM);LM.visible=false;if(S.cur==="lantern"){q.scene.add(LM);}}
+    if (S.cur) recoverWear(S.cur);
     /* 川越：鐘の色の戻りの描き方も先に組む（WAVE の材質の差しかえを、押す前に一度だけ） */
     /* 川越：鐘の音の器（AudioContext）は作るのに 0.1 秒ほどかかるので、手のすいた間に先に作っておく（鳴らすのは押したときだけ） */
     if (q.WAVE && !bell) idle(async () => { try { const m = await import('../../app/bell.js?v=k1'); if (!bell) bell = new m.BellSynth(); } catch (e) { } }, 800);
-    if (q.WAVE && !q.WAVE._dg) { q.WAVE._dg = 1; idle(async () => { try { q.WAVE.start(); q.WAVE.stop(); const r = new THREE.Mesh(new THREE.RingGeometry(.96, 1, 8), new THREE.MeshBasicMaterial({ color: '#8fb6dc', transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false })); r.position.y = -999; q.scene.add(r);
-      await q.renderer.compileAsync(q.scene, q.camera); setTimeout(() => { q.scene.remove(r); r.geometry.dispose(); }, 1500); } catch (e) { } }, 800); }
+    if (q.WAVE && !q.WAVE._dg) { q.WAVE._dg = 1; idle(async () => { try { if(!q.WAVE.on&&S.cur!=="phones"){q.WAVE.start(); q.WAVE.stop();} const r = new THREE.Mesh(new THREE.RingGeometry(.96, 1, 8), new THREE.MeshBasicMaterial({ color: '#8fb6dc', transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false })); r.position.y = -999; const parent=q.scene;
+      const cleanup=()=>{parent.remove(r);r.geometry.dispose();r.material.dispose()};
+      let compiled=false;
+      try{parent.add(r);await q.renderer.compileAsync(parent,q.camera);compiled=true}
+      finally{if(compiled)setTimeout(cleanup,1500);else cleanup()} } catch (e) { } }, 800); }
     /* レンズの中身は先に読んでおく（キャッシュに） */
     ['touch', 'hear'].forEach(n => { const l = document.createElement('link'); l.rel = 'prefetch'; l.href = new URL('../../qlens/lens-' + n + '.js?v=14', BASE).href; document.head.appendChild(l); });
     if (TOUCH) { const s = document.createElement('script'); s.src = BASE + 'qgui.js?v=20261126a'; document.head.appendChild(s); }
