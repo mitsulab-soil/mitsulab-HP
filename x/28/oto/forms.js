@@ -131,13 +131,13 @@ export function createForms({ scene, mobile, RM }) {
         C.wa += d; if (C.wa >= C.int && (ear.Ls > .06 || C.wave.row)) { C.wa = 0; if (C.quiet < 1) C.wave.push(ear); }
         const k = freqColor(ear.c); C.col.lerp(tmpC.setRGB(...k), .2); C.lv = ear.L; if (C.quiet > 1.2 && C.t > 2) C.on = false; }
       for (const f of all) { if (!f.used) continue; const isC = f === C, live = isC && f.on;
-        f.K += ((live ? .95 + .5 * f.lv : isC ? .85 : .42) - f.K) * Math.min(1, dt * (live ? 9 : 1.4)); if (!live) f.lv *= Math.max(0, 1 - dt * 2);
+        f.K += ((live ? .95 + .5 * f.lv : isC ? .85 : .3) - f.K) * Math.min(1, dt * (live ? 9 : 1.4)); if (!live) f.lv *= Math.max(0, 1 - dt * 2);
         if (live) f.flow.U.uT.value += dt; else f.flow.U.uT.value += dt * .012;   // 鳴り終わると、粒はその場にとどまる
         f.flow.U.uPx.value = P; f.wave.tick(dt); for (const u of [f.flow.U, f.wave.U, f.sc.U]) u.uK.value = f.K;
         f.grp.position.lerp(f.to, Math.min(1, dt * 1.5)); f.sz += (f.sz1 - f.sz) * Math.min(1, dt * (isC ? 7 : 1.5)); f.body.scale.setScalar(SC * f.sz);
         if (!RM) { f.flow.pts.rotation.y += dt * .05; f.sc.ls.rotation.y += dt * .16; f.wT.rotation.y = .12 * Math.sin(f.at + performance.now() * .00022); f.body.position.y = .04 * Math.sin(performance.now() * .0007 + f.at); }
         const want = Math.atan2(cam.position.x - f.grp.position.x, cam.position.z - f.grp.position.z); f.yaw += Math.atan2(Math.sin(want - f.yaw), Math.cos(want - f.yaw)) * Math.min(1, dt * 1.6); f.grp.rotation.y = f.yaw;
-        f.gl.material.color.copy(f.col).lerp(tmpC.setRGB(.75, .85, .95), .6); f.gl.material.opacity = (live ? .05 + .13 * f.lv : isC ? .04 : .02); const wo = f.word.me.material; wo.opacity += ((isC ? 1 : .0) - wo.opacity) * Math.min(1, dt * (isC ? 10 : 3)); f.word.me.visible = wo.opacity > .02; }
+        f.gl.material.color.copy(f.col).lerp(tmpC.setRGB(.75, .85, .95), .6); f.gl.material.opacity = (live ? .05 + .13 * f.lv : isC ? .04 : .02); const wo = f.word.me.material; wo.opacity += ((isC && !api.hush ? 1 : .0) - wo.opacity) * Math.min(1, dt * (isC ? 10 : 3)); f.word.me.visible = wo.opacity > .02; }
     },
     pick(x, y, cam) {   // 広間に残った形に触れる
       let best = null; for (const f of all) { if (!f.used) continue; const v = tmpV.copy(f.grp.position).project(cam); if (v.z > 1) continue; const d = f.grp.position.distanceTo(cam.position), r = .62 * f.sz * SC / d / Math.tan(cam.fov * Math.PI / 360) * innerHeight / 2; const sx = (v.x + 1) / 2 * innerWidth, sy = (1 - v.y) / 2 * innerHeight; if (Math.hypot(sx - x, sy - y) < Math.max(26, r) && (!best || d < best.d)) best = { f, d }; } return best && best.f; },
@@ -148,12 +148,12 @@ const tmpC = new THREE.Color(), tmpV = new THREE.Vector3();
 
 /* ── 書の光背 ── 書に触れて鳴った音が、書の後ろで輪になって広がる（音の高さ＝向き・外ほど前の音）。墨はその光を背に受けて縁が浮かぶ */
 export function createHalo({ scene, mobile }) {
-  const ear = new Ear(), g = new THREE.Group(), flow = makeFlow(mobile ? 5000 : 16000, mobile, { r0: .62, sp: .17, life: 6.5, size: 1.15, up: .22 }), T = new THREE.Group(); T.rotation.x = Math.PI / 2; T.add(flow.pts); g.add(T);
+  const ear = new Ear(), g = new THREE.Group(), flow = makeFlow(mobile ? 5000 : 16000, mobile, { r0: .62, sp: .17, life: 6.5, size: 1.45, up: .22 }), T = new THREE.Group(); T.rotation.x = Math.PI / 2; T.add(flow.pts); g.add(T);
   const gl = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: glowTex(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0, fog: false })); gl.renderOrder = -1; g.add(gl); g.visible = false; scene.add(g); let it = null, acc = 0, K = 0, quiet = 9; const col = new THREE.Color(.9, .85, .7), R = Math.random;
   const api = { grp: g, ear, col, get it() { return it; }, get K() { return K; },
     on(w, an, sr) { if (it !== w) { flow.reset(); K = 0; } it = w; api.an = an; api.sr = sr; quiet = 0; g.visible = true; },
-    tick(dt) { if (!it) return; acc += dt; if (acc > .05 && quiet < 8) { const d = acc; acc = 0; ear.listen(api.an, api.sr); if (ear.Ls > .12) { quiet = 0; flow.spawn(ear, R, .8); col.lerp(tmpC.setRGB(...freqColor(ear.c)), .25); } else quiet += d; }
-      const aim = quiet < .3 ? .35 + .9 * ear.L : 0; K += (aim - K) * Math.min(1, dt * (aim > K ? 10 : .8)); flow.U.uT.value += dt; flow.U.uPx.value = innerHeight * Math.min(devicePixelRatio, mobile ? 1.5 : 1.6); flow.U.uK.value = 1.15;
+    tick(dt) { if (!it) return; acc += dt; if (acc > .05 && quiet < 8) { const d = acc; acc = 0; ear.listen(api.an, api.sr); if (ear.Ls > .12) { quiet = 0; flow.spawn(ear, R, 1.6); col.lerp(tmpC.setRGB(...freqColor(ear.c)), .25); } else quiet += d; }
+      const aim = quiet < .3 ? .35 + .9 * ear.L : 0; K += (aim - K) * Math.min(1, dt * (aim > K ? 10 : .8)); flow.U.uT.value += dt; flow.U.uPx.value = innerHeight * Math.min(devicePixelRatio, mobile ? 1.5 : 1.6); flow.U.uK.value = 1.7;
       const s = it.sho, S = Math.max(s.width, s.height) / 2; g.position.copy(s.group.position); g.quaternion.copy(s.group.quaternion); g.translateZ(it.form === 'floor' ? .05 : -.42); T.scale.setScalar(S * .92); T.rotation.z = 0; gl.scale.setScalar(S * 4.4); gl.material.color.copy(col).lerp(tmpC.setRGB(.8, .86, .92), .55); gl.material.opacity = .42 * K; if (quiet > 9) { g.visible = false; it = null; } } };
   return api;
 }

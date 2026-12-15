@@ -675,7 +675,7 @@ export function createShoSound(preset = 'oto', opts = {}) {
     preset, level: 0,
     get running() { return on; },
     /* 2026-12-15 この書の音だけを読む解析器（書の後ろに音の形を立てるため。鳴らす道すじは変えない） */
-    tap() { if (!an) return null; if (!tapN) { tapN = ctx.createAnalyser(); tapN.fftSize = 2048; tapN.smoothingTimeConstant = .6; an.connect(tapN); } return { an: tapN, sr: ctx.sampleRate }; },
+    tap() { if (!an) return null; if (!tapN) { tapN = ctx.createAnalyser(); tapN.fftSize = 2048; tapN.smoothingTimeConstant = .6; const tg = ctx.createGain(); tg.gain.value = 4; an.connect(tg); tg.connect(tapN); } return { an: tapN, sr: ctx.sampleRate }; },
     wave() { if (!an) return null; an.getFloatTimeDomainData(buf); return buf; },   // 波形（画面の層に描く）
     async start() {
       if (!ctx) {

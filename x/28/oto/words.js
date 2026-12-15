@@ -11,7 +11,7 @@ import { PERFORMANCE_DEFAULTS, filterHz, rhythmHz } from './performance-fx.js';
 import { createForms, createHalo } from './forms.js?v=20261215o';
 
 const DIMW = /不可視|結晶|自体|破壊|死|滅|虚|無|意識|輪廻|AI|俯瞰|点群|データ|毛並み|アルゴリズム|ピクセル|デジタル|ノイズ|波形|周波数/;
-const DARK = /悪魔|髑髏|恐|墓|痛|傷|邪|戦|崩壊/;
+const DARK = /悪魔|髑髏|恐|墓|痛|傷|邪|戦|崩壊|畜産|痩せ|免疫|細胞/;
 const clean = t => String(t).replace(/(?:の音){2,}$/, 'の音');
 const EN = /[?&]lang=en\b/.test(location.search);
 
@@ -32,7 +32,7 @@ export function initWords({ scene, cam, P, works, mobile, RM, soundOk, cap, onWo
     const onWork = works.find(w => titleOf(w) === it.t); let x, y, z, front = false;
     if (onWork) { x = onWork.x; z = onWork.z + .9; y = onWork.form === 'floor' ? .9 : Math.min(2.4, (onWork.y || 2) - .9); }
     else { for (let k = 0; k < 24; k++) { x = (R() * 2 - 1) * (HALF - 1.4); z = (R() * 2 - 1) * (HALF - 1.4); const dx = x - START.x, dz = z - START.z, a = dx * f0.x + dz * f0.z, b = Math.abs(dx * r0.x + dz * r0.z); if (works.every(w => Math.hypot(w.x - x, w.z - z) > 2) && !(a > -1 && a < 7 && b < a * .5 + 1)) break; } y = .7 + R() * 2; [x, z] = keepOut(x, z); }
-    if (!onWork && nC < 12 && (PRI.includes(it.n) || ((it.tag === 'mizu' || it.tag === 'seimei') && it.t.length <= 12 && !DIMW.test(it.t)))) { const a = 2.7 + nC * .36, b = (mobile ? .62 : 1.5) * Math.sin(nC * .62 - 1.15) * (a / 4.4); x = START.x + f0.x * a + r0.x * b; z = START.z + f0.z * a + r0.z * b; y = .98 + nC * .02 + Math.sin(nC * 1.3) * .09; nC++; front = true; }
+    if (!onWork && nC < 12 && (PRI.includes(it.n) || ((it.tag === 'mizu' || it.tag === 'seimei') && it.t.length <= 12 && !DIMW.test(it.t) && !DARK.test(it.t)))) { const a = 2.7 + nC * .36, b = (mobile ? .62 : 1.5) * Math.sin(nC * .62 - 1.15) * (a / 4.4); x = START.x + f0.x * a + r0.x * b; z = START.z + f0.z * a + r0.z * b; y = .98 + nC * .02 + Math.sin(nC * 1.3) * .09; nC++; front = true; }
     pts.push({ it, name: it.t, p: new THREE.Vector3(x, y, z), k: kanji(it.t), glow: front ? 1 : 0, ph: R() * 6.28, onWork, front, dim: !onWork && (it.t.length > 16 || DIMW.test(it.t) || DARK.test(it.t)) });
   }
   const CAP = pts.length + 24, g = new THREE.BufferGeometry(), pos = new Float32Array(CAP * 3), col = new Float32Array(CAP * 3), sz = new Float32Array(CAP);
@@ -58,7 +58,7 @@ export function initWords({ scene, cam, P, works, mobile, RM, soundOk, cap, onWo
   function balance() { const r = +$('mixRatio').value / 100; syn.out?.gain.setTargetAtTime(mixing ? .9 * Math.sqrt(1 - r) * 1.2 : 1.45, syn.ctx.currentTime, .04); sec.out?.gain.setTargetAtTime(.9 * Math.sqrt(r) * 1.2, sec.ctx.currentTime, .04); }
   const clearOfWorks = (x, z, r) => works.every(w => w.form === 'floor' || Math.hypot(w.x - x, w.z - z) > r);
   function spot(q) {   // 見ている向きの、書にいちばん重ならない所（PC は横へ、スマホは書の下へ）
-    const D0 = mobile ? 4.0 : 4.1, yw = P.turn != null ? P.turn : P.yaw, lim = mobile ? .06 : .4, H = mobile ? 1.22 : 1.5; let best = null, bs = -1e9;
+    const D0 = mobile ? 4.0 : 4.1, yw = P.turn != null ? P.turn : P.yaw, lim = mobile ? .06 : .4, H = mobile ? 1.34 : 1.62; let best = null, bs = -1e9;
     const near = works.filter(w => w.form !== 'floor').map(w => { const d = Math.hypot(w.x - P.x, w.z - P.z); let a = Math.atan2(-(w.x - P.x), -(w.z - P.z)) - yw; a = Math.atan2(Math.sin(a), Math.cos(a)); return { a, d, r: .5 * Math.max(w.sho ? w.sho.width : 2, 1.4) / Math.max(d, 1) }; }).filter(w => w.d < 10.5 && Math.abs(w.a) < 1);
     let lean = Math.atan2(-(q.p.x - P.x), -(q.p.z - P.z)) - yw; lean = Math.atan2(Math.sin(lean), Math.cos(lean));
     for (const D of [D0, D0 - .7, D0 - 1.4]) for (let i = -4; i <= 4; i++) { const a = lim * i / 4, x = P.x - Math.sin(yw + a) * D, z = P.z - Math.cos(yw + a) * D; if (Math.abs(x) > HALF - 1.2 || Math.abs(z) > HALF - 1.2) continue;
@@ -78,7 +78,7 @@ export function initWords({ scene, cam, P, works, mobile, RM, soundOk, cap, onWo
     if (keep || (B && prev)) at.copy(prev.to);
     if (keep || (B && prev)) { prev.used = prev.grp.visible = false; }   // 同じ言葉の鳴らし直し・重ねたときは、その場で育て直す
     const f = forms.start({ name, src: q, B }, at, Math.atan2(P.x - at.x, P.z - at.z), dur, sd); if (prev && prev !== f && prev.used) rest(prev, at);
-    { const yw = P.turn != null ? P.turn : P.yaw, a = Math.atan2(-(at.x - P.x), -(at.z - P.z)) - yw; f.word.me.position.x = (Math.atan2(Math.sin(a), Math.cos(a)) < -.06 ? -1 : 1) * (mobile ? .98 : 1.5); }   // 縦書きの言葉は、画面の内側に立てる
+    { const yw = P.turn != null ? P.turn : P.yaw, a = Math.atan2(-(at.x - P.x), -(at.z - P.z)) - yw; f.word.me.position.x = (Math.atan2(Math.sin(a), Math.cos(a)) < -.06 ? -1 : 1) * (mobile ? .98 : .74); f.word.me.position.x *= !mobile && f.word.me.position.x > 0 ? 2 : 1; }   // 縦書きの言葉は、画面の内側に立てる
     for (const w of [q, B]) if (w) { w.glow = 1; w.fly = f; }
     document.body.classList.add('is-word'); el.play.classList.add('on'); paintLayer();
     const tg = x => x.onWork ? '書になった言葉' : x.own ? 'いま書いた言葉' : (TAG[x.it.tag] || '言葉');
@@ -89,8 +89,9 @@ export function initWords({ scene, cam, P, works, mobile, RM, soundOk, cap, onWo
     if (++nPick >= 3 && !outDone) { outDone = true; setTimeout(() => ask(), 9000); }
   }
   const VIEWTX = { flow: '輪をまわる向きが音の高さ、外ほど前に鳴った音。', wave: '一すじが、その瞬間の音の波。手前が鳴りはじめ、奥が終わり。', sculpt: '低い音・中ほどの音・高い音の強さが流れになって、枝が伸びる。' };
-  function ask() { const a = $('away'); a.hidden = false; clearTimeout(ask.t); ask.t = setTimeout(() => { a.hidden = true; }, 14000); }   // 三つ聴いたら、耳を外へ
-  $('away').onclick = () => { $('away').hidden = true; };
+  function ask() { const a = $('away'); a.hidden = false; forms.hush = true; clearTimeout(ask.t); ask.t = setTimeout(askOff, 14000); }
+  function askOff() { $('away').hidden = true; forms.hush = false; }   // 三つ聴いたら、耳を外へ
+  $('away').onclick = askOff;
   function choose(q) { if (armed && A && q !== A) { armed = false; play(A, q); } else { armed = false; play(q); } }
 
   function pick(x, y) {
@@ -138,7 +139,7 @@ export function initWords({ scene, cam, P, works, mobile, RM, soundOk, cap, onWo
   perf();
 
   /* ── 言葉の目録（さがす）── */
-  const list = $('wlist'), LS = [...pts].sort((a, b) => (a.dim ? 1 : 0) - (b.dim ? 1 : 0) || a.it.n - b.it.n);
+  const list = $('wlist'), rank = q => (q.front ? 0 : q.onWork ? 1 : q.dim ? 4 : q.it.tag === 'mizu' || q.it.tag === 'seimei' || q.it.tag === 'iro' ? 2 : 3), LS = [...pts].sort((a, b) => rank(a) - rank(b) || (rank(a) > 1 ? a.name.length - b.name.length : 0) || a.it.n - b.it.n);
   let made = false; function fillList() { if (made) return; made = true; const fr = document.createDocumentFragment(); LS.forEach(q => { const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<span class="wt"></span><span class="wn"></span>'; b.firstChild.textContent = q.name; b.lastChild.textContent = TAG[q.it.tag] || ''; b.onclick = () => { window.__closeSheets?.(); choose(q); }; q.btn = b; q.li = li; li.append(b); fr.append(li); }); list.append(fr); $('wcount').textContent = LS.length + ' の言葉'; }
   (window.requestIdleCallback || (f => setTimeout(f, 2500)))(fillList, { timeout: 6000 });
   $('wq').oninput = () => { fillList(); const s = $('wq').value.trim(); let n = 0; LS.forEach(q => { const ok = !s || q.name.includes(s) || (TAG[q.it.tag] || '').includes(s); q.li.hidden = !ok; if (ok) n++; }); $('wcount').textContent = n ? n + ' の言葉' : 'この言葉は、まだありません。書いて鳴らせます。'; };
