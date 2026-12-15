@@ -43,7 +43,7 @@ function makeMachine(id, material) {
   const cyl = (c, r0, r1, h, x, y, z, rx = 0, rz = 0, o) => { const m = new T.Mesh(new T.CylinderGeometry(r0, r1, h, 36), material(c, o)); m.position.set(x, y, z); m.rotation.set(rx, 0, rz); g.add(m); return m; };
   const ring = (c, R, r, x, y, z, o) => { const m = new T.Mesh(new T.TorusGeometry(R, r, 8, 40), material(c, o)); m.position.set(x, y, z); g.add(m); return m; };
   const dark = 0x2e3136, body = 0x3c4046, mid = 0x5a6068, metal = 0xb4bac2, rubber = 0x22252a;
-  if (id === 'camera') {
+  if (id === 'camera' || id === 'kikai') {
     // 三脚：雲台・エレベーター・二段の脚（継ぎ目の締め輪）・石づき
     for (let i = 0; i < 3; i++) { const a = i * Math.PI * 2 / 3 + Math.PI / 6, sx = Math.sin(a), cz = Math.cos(a), leg = new T.Group(); leg.position.set(sx * .03, .63, cz * .03); leg.rotation.set(cz * .42, 0, -sx * .42); g.add(leg);
       const part = (c, r0, r1, h, y, o) => { const m = new T.Mesh(new T.CylinderGeometry(r0, r1, h, 16), material(c, o)); m.position.y = y; leg.add(m); };
@@ -55,6 +55,7 @@ function makeMachine(id, material) {
     box(rubber, .12, .1, .004, .085, Y - .02, .056, { rough: .95 }, .0015);   // 前の革張り
     cyl(metal, .016, .016, .01, -.118, Y + .09, .045, 0, 0, { rough: .28 }); cyl(dark, .026, .026, .018, .105, Y + .094, -.005, 0, 0, { rough: .7 }); cyl(dark, .02, .02, .014, -.07, Y + .092, -.02, 0, 0, { rough: .7 });   // シャッター・ダイヤル
     box(metal, .04, .006, .04, .012, Y + .137, -.004, { rough: .35 }, .002);   // アクセサリーの台
+    if (id === 'kikai') { cyl(dark, .009, .011, .03, .012, Y + .155, -.004, 0, 0, { rough: .5 }); cyl(0x34373c, .024, .024, .13, .012, Y + .185, .03, Math.PI / 2, 0, { rough: .98 }); cyl(dark, .025, .025, .012, .012, Y + .185, -.03, Math.PI / 2, 0, { rough: .6 }); }   // 2026-12-15 機械の目：カメラにマイク（風よけの覆い）
     box(0x0b0d10, .19, .11, .006, .015, Y - .005, -.057, { rough: .18 }, .002); box(dark, .04, .028, .02, .012, Y + .1, -.052, { rough: .8 }, .006);   // 背面の画面・のぞき窓
     // レンズ：台座・鏡胴・ピントの輪（細かい溝）・前の縁・前玉
     const LX = .02; cyl(metal, .07, .07, .012, LX, Y, .058, Math.PI / 2, 0, { rough: .3 }); cyl(dark, .066, .068, .06, LX, Y, .092, Math.PI / 2, 0, { rough: .5 });
@@ -86,7 +87,7 @@ export function makeCreature(id, mat = stdMat, o = {}) {
 }
 export function makeBody(id, material = (c, o) => stdMat(c, o)) {
   if (id === 'hito') { const g = new T.Group(), c = makeHuman(material, {}, () => makeHito(c => material(c, {}))); g.add(c); g.userData.creature = c; g.userData.animate = () => {}; return g; }   // 2026-11-20 2 周目：立ち姿は CC0 の人体に（読めないときは前の造形）
-  if (id === 'camera' || id === 'netsu') return makeMachine(id, (c, o = {}) => material(c, o));
+  if (id === 'camera' || id === 'netsu' || id === 'kikai') return makeMachine(id, (c, o = {}) => material(c, o));
   const g = new T.Group(), c = makeCreature(id, material);
   c.scale.setScalar(FIT[id] || 1); g.add(c);
   g.userData.creature = c; g.userData.animate = (t, moving = true) => c.userData.animate(t, moving);

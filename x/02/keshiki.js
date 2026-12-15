@@ -20,6 +20,7 @@ const CAP = {   /* 12-15 本人「写りませんなどの断り書きを出さ�
   mimizu: "ミミズに目はない。体で、明るさだけを感じる。",
   camera: "カメラの模式。一画素が受けるのは、赤・緑・青のどれか一色（格子は大きくして見せている）。",
   netsu: "熱カメラは、赤外線の量を温度の値にする。",
+  kikai: "機械の目の模式。景色を数にする：草木らしい色と空らしい色の割合、明るさの分布（色からの推定）。",
 };
 /* 外で確かめる問い（答えは出さない・短く） */
 const ASK = {
@@ -33,6 +34,7 @@ const ASK = {
   mimizu: "目を閉じて。まぶたごしに、明るいほうは分かる？",
   camera: "細かい柵を撮って広げると、ない色がにじんでいない？",
   netsu: "日なたと日かげ、手をかざすと、どれくらいちがう？",
+  kikai: "機械が名前を付けられそうにないものは、どこにある？",
 };
 const UP = {
   hito: "顔を上げて、同じ景色を自分の目で。画面と、どこが違いますか。",
@@ -264,7 +266,7 @@ function echoRings(now) {
   for (let k = ECHO.length - 1; k >= 0 && i < 6; k--) { const r = ECHO[k], age = (now - r.t) / 1000; if (age > 3.2) { ECHO.splice(k, 1); continue; } a.set([r.x, r.y, age * .42, Math.max(0, 1 - age / 3.2)], i * 4); i++; }
   return a;
 }
-const modeNow = () => lens === "camera" && calc ? CM[calc] : MODE[lens] || 0;
+const modeNow = () => lens === "camera" && calc ? CM[calc] : lens === "kikai" ? 6 : MODE[lens] || 0;
 function place() {   // 計算の画面を置く場所：窓がひらいていれば窓の中、とじていて計算機を通していれば森の全面
   const forest = !open && !!calc;
   if (open) { if (cv.parentNode !== body) body.prepend(cv); body.append(num); } else if (forest) { full.append(cv, num); }

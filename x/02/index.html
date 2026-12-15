@@ -236,16 +236,16 @@ body{word-break:auto-phrase;line-break:strict}
 "@pixiv/three-vrm":"./vendor/three-vrm/three-vrm.module.min.js"}}
 </script>
 <!-- 20261017 Explicit dependency preloads: existing same-version modules and first-view assets only. -->
-<link rel="modulepreload" href="umwelt.js?v=20261215w">
+<link rel="modulepreload" href="umwelt.js?v=20261215k">
 <link rel="modulepreload" href="vendor/three/build/three.module.js?v=m1" fetchpriority="high">
-<link rel="modulepreload" href="bodies.js?v=20261120r">
+<link rel="modulepreload" href="bodies.js?v=20261215a">
 <link rel="modulepreload" href="forest.js?v=20261202b">
 <link rel="modulepreload" href="vendor/three/examples/jsm/utils/BufferGeometryUtils.js">
 <link rel="modulepreload" href="nature.js?v=20261105s">
 <link rel="modulepreload" href="zen.js">
 <link rel="modulepreload" href="kit/warm.js">
 <link rel="modulepreload" href="creatures.js?v=20261120r">
-<link rel="modulepreload" href="ring.js?v=20261124d">
+<link rel="modulepreload" href="ring.js?v=20261215a">
 <!-- 最初に見える森の材質だけを先読みし、3D構築後の画像通信を避ける。 -->
 <!-- 2026-11-21 森の質感は fetch で読む（kit/warm.js の bitmapTex）。as="image" の先読みは使われず二度読みになっていた → 読み方に合わせる（Safari・Firefox の葉の絵だけは画像で読む） -->
 <script>(()=>{const U=navigator.userAgent,S=/^((?!chrome|android).)*safari/i.test(U),F=/firefox/i.test(U),h=document.head,a=(f,as)=>{const l=document.createElement("link");l.rel="preload";l.href="tex/"+f;l.as=as;l.crossOrigin="anonymous";l.fetchPriority="low";h.appendChild(l);};
@@ -401,14 +401,14 @@ for(const f of ["leaf_spray.webp","leaf_spray2.webp"])a(f,S||F?"image":"fetch");
 })();
 </script>
 <script src="data/paths.js?v=20261010"></script>
-<script src="data/daihon.js?v=20261210a"></script>
+<script src="data/daihon.js?v=20261215k"></script>
 <script src="data/voice.js?v=20261120a" onerror="window.VOICE={}"></script><script defer src="data/qvoice.js?v=1209" onerror="window.QVOICE={}"></script>
-<script src="data/why.js?v=20261123u" defer></script>
+<script src="data/why.js?v=20261215k" defer></script>
 <script>
 /* 2026-10-14 テストプレー：広告よけの機能などで読みこみが止まると、森が黒いままになった → 止まったら知らせて、もう一度読みこめるようにする */
 window.__bootFail=function(){if(window.__muBoot||window.__bootFailed)return;window.__bootFailed=true;var m=document.getElementById('bootMsg');if(m)m.textContent='森の読みこみが止まりました。通信が切れたか、ブラウザの広告よけの機能が読みこみを止めたのかもしれません。';var b=document.getElementById('start');b.hidden=false;b.id='bootFail';b.textContent='もう一度読みこむ';b.onclick=function(){location.reload();};};
 addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='SCRIPT'&&!/voice\.js/.test(t.src))window.__bootFail();},true);
-if(location.protocol!=='file:'){if(!window.SCRIPT)window.__bootFail();var s=document.createElement('script');s.type='module';s.src='umwelt.js?v=20261215w';s.onerror=window.__bootFail;document.body.appendChild(s);
+if(location.protocol!=='file:'){if(!window.SCRIPT)window.__bootFail();var s=document.createElement('script');s.type='module';s.src='umwelt.js?v=20261215k';s.onerror=window.__bootFail;document.body.appendChild(s);
   setTimeout(function(){if(!window.__muBoot){var m=document.getElementById('bootMsg');if(m&&!window.__bootFailed)m.textContent='まだ組み立てています。止まって見えるときは、下のボタンでもう一度読みこめます。';var b=document.getElementById('start');if(b&&!window.__bootFailed){b.hidden=false;b.textContent='もう一度読みこむ';b.onclick=function(){location.reload();};}}},45000);}
 </script>
 <noscript><p style="padding:20px">この体験は JavaScript で動きます。</p></noscript>
@@ -564,7 +564,7 @@ var ar=false,tag=$('arTag'),b=$('qgAr');
 function lensName(){var o=document.querySelector('#ring .rg-it.on span');return o?o.textContent.trim():''}
 function tagUp(){if(!ar)return;var n=lensName();tag.textContent='AR ── '+(n&&!/^(人|ひと)$/.test(n)?n+'の見え方の模式':'カメラの景色')+'・記録しません'}
 function off(){ar=false;document.body.classList.remove('kes-ar');tag.hidden=true;b.setAttribute('aria-pressed','false');window.__kes&&window.__kes.closeWin()}
-b.onclick=async function(){if(!window.__kes&&!ar){b.setAttribute('aria-busy','true');try{await import('./keshiki.js?v=20261215a');for(var i=0;i<20&&!window.__kes;i++)await new Promise(function(r){setTimeout(r,25)})}catch(e){console.warn(e)}b.removeAttribute('aria-busy')}var k=window.__kes;if(ar){off();return}if(!k||!k.state.ok){(window.__muToast||console.info)('この端末では、この森で同じ目を。');return}
+b.onclick=async function(){if(!window.__kes&&!ar){b.setAttribute('aria-busy','true');try{await import('./keshiki.js?v=20261215b');for(var i=0;i<20&&!window.__kes;i++)await new Promise(function(r){setTimeout(r,25)})}catch(e){console.warn(e)}b.removeAttribute('aria-busy')}var k=window.__kes;if(ar){off();return}if(!k||!k.state.ok){(window.__muToast||console.info)('この端末では、この森で同じ目を。');return}
   ar=true;document.body.classList.add('kes-ar');b.setAttribute('aria-pressed','true');b.setAttribute('aria-busy','true');await k.openWin();b.removeAttribute('aria-busy');
   var s=k.state;if(!s.live&&!s.photo){off();var t=$('toast');if(t){t.textContent='カメラを使わないときは、この森で同じ目を。';t.classList.add('on');setTimeout(function(){t.classList.remove('on')},3500)}return}
   tag.hidden=false;tagUp()};
@@ -577,6 +577,7 @@ html body #qgAr#qgAr#qgAr,html body #arTag#arTag{display:none!important}
 #soto{all:unset;position:fixed;z-index:6;left:calc(16px + env(safe-area-inset-left));top:calc(16px + env(safe-area-inset-top));box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;cursor:pointer;
  border:1px solid rgba(170,226,236,.6);background:rgba(6,24,28,.5);color:#eef5f2;font:500 13px "Shippori Mincho","Hiragino Mincho ProN",serif;letter-spacing:.04em;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);text-shadow:0 0 3px #000;touch-action:manipulation}
 #soto[hidden],body.kes-ar #soto,body.kur #soto{display:none}
+body:has(#cmpBtn[aria-pressed=true]) #soto{display:none}
 #soto svg{width:18px;height:18px;flex:none}
 #soto:active{transform:scale(.96)}
 #soto:focus-visible{outline:2px solid #bfe3f0;outline-offset:2px}
@@ -588,7 +589,7 @@ html body.kes-ar #bodyForward,html body.kes-ar #qgMenu,html body.kes-ar #qwMapB,
 if(!b||!T||!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia))return;
 function up(){var u=window.__um;b.hidden=!(u&&u.chapter==='umwelt'&&document.getElementById('boot').hidden)}
 setInterval(up,500);up();
-setTimeout(function(){var l=document.createElement('link');l.rel='prefetch';l.href='keshiki.js?v=20261215a';document.head.appendChild(l)},3500);   /* 押してすぐ開くように、部品だけ先に（組むのは押したとき） */
+setTimeout(function(){var l=document.createElement('link');l.rel='prefetch';l.href='keshiki.js?v=20261215b';document.head.appendChild(l)},3500);   /* 押してすぐ開くように、部品だけ先に（組むのは押したとき） */
 b.addEventListener('click',function(){var a=document.getElementById('qgAr');if(a&&a.getAttribute('aria-pressed')!=='true')a.click()});})();</script>
 <script>(function(){var t=document.getElementById("takeaway");if(!t)return;new MutationObserver(function(){if(!t.hidden&&window.qYokei)setTimeout(qYokei.show,1500)}).observe(t,{attributes:true,attributeFilter:["hidden"]})})();</script>
 <!--qlens--><script src="qlens/qlens.js?v=108" defer></script><script src="qlens/qtools.js?v=1215" defer></script><script>/* 森＝全道具の入口（2026-11-27 本人）：≡ の中に、道具ごとに 3D の姿・名前・説明のカード。使っているあいだは左上に名前と小さな 3D。?lens=sight など 10 の入口。素材は選んだとき・≡ を開いたときだけ読む */

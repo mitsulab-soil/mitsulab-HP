@@ -6,8 +6,8 @@
    操作は森羅博物館と同じ（押して歩く・一回 6 m まで／なぞって見回す／キーボード）。 */
 import * as THREE from "three";
 import { bitmapTex, texPending } from "./kit/warm.js";   // 2026-11-05 夕：起動 1 秒へ。写真の質感を別の糸でほどく（はじめのこまで 10 枚ほどほどいて約 0.1 秒かかっていた）
-import { makeBody, creaturePortrait, humanPortrait, makeCreature, disposePortraitRenderer } from "./bodies.js?v=20261120r";
-import { makeRing } from "./ring.js?v=20261124d";   // 2026-11-20 回して選ぶ、生きものの 3D の並び
+import { makeBody, creaturePortrait, humanPortrait, makeCreature, disposePortraitRenderer } from "./bodies.js?v=20261215a";
+import { makeRing } from "./ring.js?v=20261215a";   // 2026-11-20 回して選ぶ、生きものの 3D の並び
 import { buildForestAsync, shoreWob, riverWob, MEADOW } from "./forest.js?v=20261202b";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { buildNature, photoTex, makeTree, makeFlowers, makeGrass } from "./nature.js?v=20261105s";
@@ -389,9 +389,11 @@ const LENS = {
   // 2026-11-20 機械（別の画面だったものを、同じ森の中の受けとり方に）。カメラ＝ベイヤー配列（Bayer 1976）、熱カメラ＝8〜14 µm の赤外を温度の値に（値は模式）
   camera: { eye: 1.35, mode: 5, machine: true, m: I3, uvw: [0, 0, 0], sub: "一画素に一色・のこりは計算でうめる", legend: "<b>格子</b>＝一画素が受ける一色（赤・緑・青）<br>大きくして見せている模式" },
   netsu: { eye: 1.35, mode: 6, machine: true, m: I3, uvw: [0, 0, 0], sub: "赤外線の量を、温度の値に", legend: "<b>明るい</b>＝温かい　<b>暗い</b>＝冷たい<br>値は模式" },
+  // 2026-12-15 機械の目（kit/kikai.js）：AI とセンサーが受けとるもの＝名前と確からしさ・温度・音の波。名前のない小さな生き物・におい・かすかな光はこぼれる
+  kikai: { eye: 1.35, machine: true, m: sat(.82), uvw: [0, 0, 0], sub: "名前と確からしさ・温度・音の波を受けとる", legend: "<b>札</b>＝物の名前と確からしさ（0〜1）<br><b>°C</b>＝温度の値（模式）　<b>波</b>＝いま鳴っている音<br>名前のない小さな生き物・におい・かすかな光は、こぼれる" },
 };
 const FLIGHT=new Set(['hachi','chou','tori','koumori']);
-const MOTION={hito:{speed:1.4,bob:.025,freq:9},hachi:{speed:2.2,bob:.015,freq:35},chou:{speed:1.3,bob:.065,freq:8},tori:{speed:3.2,bob:.025,freq:12},inu:{speed:1.3,bob:.035,freq:11},hebi:{speed:.7,bob:.006,freq:4},koumori:{speed:2.8,bob:.025,freq:16},mimizu:{speed:.04,bob:0,freq:3},camera:{speed:1.2,bob:.004,freq:7},netsu:{speed:1.2,bob:.012,freq:8}};
+const MOTION={hito:{speed:1.4,bob:.025,freq:9},hachi:{speed:2.2,bob:.015,freq:35},chou:{speed:1.3,bob:.065,freq:8},tori:{speed:3.2,bob:.025,freq:12},inu:{speed:1.3,bob:.035,freq:11},hebi:{speed:.7,bob:.006,freq:4},koumori:{speed:2.8,bob:.025,freq:16},mimizu:{speed:.04,bob:0,freq:3},camera:{speed:1.2,bob:.004,freq:7},netsu:{speed:1.2,bob:.012,freq:8},kikai:{speed:1.2,bob:.004,freq:7}};
 // 森（2026-10-12 組み直し：モグラと都市を外し、木と草花を森らしく。forest.js）
 const forest=new THREE.Group();scene.add(forest);scene.add(sky);let habitat='forest',flightHeight=1.5;
 // 都市の場（2026-11-23 本人「都市の 3D 空間を別途作って、画面で切り替えられるように」）。はじめは読まず、切りかえたときに kit/city.js を読む（起動 1 秒を守る）
@@ -486,10 +488,10 @@ const BODYREST = 1.6; const BODYRESTL = { hachi: .95 };
 /* 12-15 昼（採点 P2「コウモリの翼が碧に半透明で重なる」）：コウモリの自分の体は左に寄せて少し小さく、碧は右に立つ（重ならない）。体は碧のあとに描く */
 const batRest = () => innerWidth / innerHeight < .8 ? [.8, -.125] : [1.2, -.2];
 const bodyRestS = id => id === 'koumori' ? batRest()[0] : (BODYRESTL[id] ?? BODYREST), bodyRestX = id => id === 'koumori' ? batRest()[1] : 0;   // 2026-12-02 sight の PC で蜂の体が画面の下半分をふさいだ → 蜂は小さく、下へ   // 2026-11-20 2 周目：見せ場のあとの自分の体を大きく（プレイ画面で体が小さかった）
-const BODYPOS={camera:[-.33,-.8],netsu:[-.3,-.72],hachi:[-.36,-1.02],chou:[-.3,-.98],tori:[-.2,-.84],inu:[-.3,-.98],hebi:[-.22,-.92],koumori:[-.19,-.84]};
+const BODYPOS={kikai:[-.33,-.8],camera:[-.33,-.8],netsu:[-.3,-.72],hachi:[-.36,-1.02],chou:[-.3,-.98],tori:[-.2,-.84],inu:[-.3,-.98],hebi:[-.22,-.92],koumori:[-.19,-.84]};
 // 切り替えた直後の「寄り」（ry＝横へ回す・rx＝手前へ傾けて背を見せる・y z＝寄せる位置・s＝大きさの倍率）
 const _wingV = new THREE.Vector3();
-const SHOW={camera:{ry:.9,rx:.1,y:-.2,z:-.62,s:1.25},netsu:{ry:.9,rx:.15,y:-.16,z:-.6,s:1.0},def:{ry:1.2,rx:0,y:-.13,z:-.52,s:1.35},hachi:{ry:1.35,rx:.12,y:-.1,z:-.44,s:1.9},tori:{ry:1.3,rx:.1,y:-.2,z:-.48,s:1.2},chou:{ry:1.0,rx:.35,y:-.12,z:-.5,s:1.45},inu:{ry:1.25,rx:.05,y:-.15,z:-.55,s:1.35},hebi:{ry:.55,rx:.85,y:-.12,z:-.5,s:1.8},koumori:{ry:.4,rx:.55,y:-.05,z:-.82,s:1.0}};
+const SHOW={kikai:{ry:.9,rx:.1,y:-.2,z:-.62,s:1.25},camera:{ry:.9,rx:.1,y:-.2,z:-.62,s:1.25},netsu:{ry:.9,rx:.15,y:-.16,z:-.6,s:1.0},def:{ry:1.2,rx:0,y:-.13,z:-.52,s:1.35},hachi:{ry:1.35,rx:.12,y:-.1,z:-.44,s:1.9},tori:{ry:1.3,rx:.1,y:-.2,z:-.48,s:1.2},chou:{ry:1.0,rx:.35,y:-.12,z:-.5,s:1.45},inu:{ry:1.25,rx:.05,y:-.15,z:-.55,s:1.35},hebi:{ry:.55,rx:.85,y:-.12,z:-.5,s:1.8},koumori:{ry:.4,rx:.55,y:-.05,z:-.82,s:1.0}};
 // 自分の体の質感（森の生きものと共有している質感は、透かさない）
 const worldMats = new Set(); forest.traverse(o => { if (o.isMesh) for (const mt of [].concat(o.material)) worldMats.add(mt); });
 const bodyMats = {};
@@ -578,6 +580,7 @@ function applyLens(id) {
   $("legend").dataset.lens = id; $("legend").innerHTML = L.legend; $("legend").hidden = !L.legend || chapter !== "umwelt" || innerWidth < 700;   // 2026-11-22 スマホは文字の層を減らす（上の一行と重なる）
   $("worm").hidden = id !== "mimizu" || chapter !== "umwelt";
   $("cmpBtn").hidden = id === "hito" || !!L.under || chapter !== "umwelt";
+  if (id === "kikai" && !window.__kikai) import("./kit/kikai.js?v=20261215b").catch(() => {});
   window.__kes?.lens(id);   // 2026-11-20 今の景色の窓・計算機を通す視点へ、体が変わったことを伝える
 }
 
@@ -979,6 +982,7 @@ const ZURE = {
   hebi: ["同じ温度の石は、マムシには見えにくい。", "Gracheva et al. 2010"],
   koumori: ["人には静かな森が、コウモリには声でいっぱい。", "Fujioka et al. 2011"],
   camera: ["一つの画素は、一つの色しか受けとらない。", "Bayer 1976"],
+  kikai: ["数画素の小さな虫には、名前が付きにくい。", "Lin et al. 2014（COCO）"],
 };
 /* 12-15 採点「札が説明で終わる」→ 生き物ごとに、画面を閉じて外で確かめる問いを一つ（答えは出さず、なぜ？で止める） */
 const TOI = {   /* 「|」は折り返してよい切れ目（スマホの細い列で語の途中で切らない） */
@@ -989,6 +993,7 @@ const TOI = {   /* 「|」は折り返してよい切れ目（スマホの細い
   hebi: "今日の帰り道、|日なたの石と|日かげの石に手をかざして、|温かさを比べて。|マムシには、|どちらが目立つ？",
   koumori: "今日の夕方、|空をひらひら飛ぶ|小さな影を見たら、|耳をすませて。|鳴いているのに、|なぜ聞こえない？",
   camera: "今日の帰り道、|細かい格子の柵を|スマホで撮って、|大きく広げてみて。|ない色が|にじんでいない？|なぜ？",
+  kikai: "今日の帰り道、|機械が名前を|付けられそうにないものを|一つ見つけて。|それは、そこで|何をしている？",
 };
 function zureShow() {   /* 道具の札（いきものメガネ・生き物の目）に、いまの生き物のずれの一言と出典を添える */
   const pv = document.querySelector(".qs-pv"); if (!pv) return; let z = pv.querySelector(".qs-zure");
@@ -1401,7 +1406,7 @@ function frame(now=0) {
     if (AUD.wind) AUD.wind.gain.setTargetAtTime(chapter === "umwelt" && !LENS[lens].under && !LENS[lens].night ? .05 : 0, AUD.ctx.currentTime, .5);
   }
   aoiTick(dt); aoiLightSync(); kurMarks();
-  if (chapter === "toki") renderToki(); else { renderer.setViewport(0, 0, innerWidth, innerHeight); renderer.render(scene, camera); if (winMode()) renderAoiWindow(); window.__kes?.after(); }   // 2026-11-20 計算機を通す視点（keshiki.js）は、描いたすぐあとの画から作る
+  if (chapter === "toki") renderToki(); else { window.__kikai?.pre(); renderer.setViewport(0, 0, innerWidth, innerHeight); renderer.render(scene, camera); if (winMode()) renderAoiWindow(); window.__kes?.after(); window.__kikai?.post(); }   // 2026-11-20 計算機を通す視点（keshiki.js）は、描いたすぐあとの画から作る
   if (!STARTUP.firstFrameAt) { STARTUP.firstFrameAt = performance.now(); window.MLLoader?.done(); setTimeout(schedulePortraits, 250, true); /* 2026-11-26 今の景色（AR）の部品は AR を押したときに読む（index.html の qgAr） */ setTimeout(() => import("./kit/city.js?v=20261123p").catch(() => {}), 4000); setTimeout(initShore, 1500); }   // 都市の場は、森が出てから形の書き方だけ先に読んでおく（組むのは切りかえたとき）   // 森と操作が出たら読み込み画面を消す（碧はあとから現れる・2026-11-03）
   // Do not count the old poster/boot state as usable 3D. Aoi must be visible.
   if (!STARTUP.interactiveAt && vrm && A.fade >= .99 && !STARTUP.assetsLoading && !STARTUP.assetErrors.length && $("boot").hidden) {
@@ -1495,4 +1500,4 @@ function kurMarks() {
 }
 /* 2026-11-23 本人「uv・heat を sight の機能に」＝?eye=hachi（紫外）・?eye=hebi（赤外）などで、その目から始める（x/47・x/49 からの案内） */
 { const EYE = new URLSearchParams(location.search).get("eye"); if (EYE && LENS[EYE] && EYE !== "hito") { const go = () => (STARTUP.interactiveAt || STARTUP.fallbackAt) ? setLens(EYE) : setTimeout(go, 120); setTimeout(go, 0); } }
-window.__um = {FPS,scene,get habitat(){return habitat;},bodies,forest,get FOREST(){return FOREST;},setHabitat, NAT, renderer, get lens() { return lens; }, get chapter() { return chapter; }, setLens, setChapter, setLang, talk, iroMine, me, A, SP, LENS, G, walkTo, onTap, camera, IRO, get tunT() { return tunT; } };
+window.__um = {FPS,scene,nat:NAT,residents,AUD,get habitat(){return habitat;},bodies,forest,get FOREST(){return FOREST;},setHabitat, NAT, renderer, get lens() { return lens; }, get chapter() { return chapter; }, setLens, setChapter, setLang, talk, iroMine, me, A, SP, LENS, G, walkTo, onTap, camera, IRO, get tunT() { return tunT; } };
