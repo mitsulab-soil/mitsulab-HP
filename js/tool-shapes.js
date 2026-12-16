@@ -48,15 +48,15 @@ let MTEX = null; const mtex = () => MTEX || (MTEX = marbleTex());
 let LOGO = null; const logoMat = () => { if (LOGO) return LOGO; const N = 256, c = document.createElement('canvas'); c.width = c.height = N; const t = new THREE.CanvasTexture(c); t.anisotropy = 4;
   LOGO = new THREE.MeshStandardMaterial({ color: 0x0a1418, map: t, emissive: 0x8fe0ff, emissiveMap: t, emissiveIntensity: 2.1, transparent: false, alphaTest: .45, depthWrite: true, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2 }); LIGHTS.add(LOGO);
   const im = new Image(); im.onload = () => { const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, N, N); const d = g.getImageData(0, 0, N, N), p = d.data; for (let i = 0; i < p.length; i += 4) { const l = (p[i] + p[i + 1] + p[i + 2]) / 3, a = p[i + 3] > 128 && l > 140 ? 255 : 0; p[i] = p[i + 1] = p[i + 2] = 255; p[i + 3] = a; } g.putImageData(d, 0, 0); t.needsUpdate = true; }; im.src = new URL('../img/brand/qualium_glyph.webp', import.meta.url).href; return LOGO; };
-const MARBLE = { color: 0x737f81, roughness: .54, metalness: .09, clearcoat: .16, clearcoatRoughness: .44, specularIntensity: .64 };
+const MARBLE = { color: 0x879292, roughness: .60, metalness: .06, clearcoat: .16, clearcoatRoughness: .44, specularIntensity: .64 };
 /* 12-10 本人「真鍮を少し入れる」：大理石の灰を主に、縁・金具・つまみ・ヒンジ・目盛りの小さな部分だけ艶のある真鍮（金属の PBR）。六つの道具で同じ差し方 */
 /* 12-10 本人「ベースはグレー、差し色は水色のライト」：真鍮をやめ、継ぎ目の金具はつや消しの明るい灰の金属に */
-const BRASS = new THREE.MeshPhysicalMaterial({ color: 0xc2ad87, metalness: .79, roughness: .36, clearcoat: .18, clearcoatRoughness: .1 });
+const BRASS = new THREE.MeshPhysicalMaterial({ color: 0xc9b692, metalness: .67, roughness: .34, clearcoat: .18, clearcoatRoughness: .1 });
 /* 12-10 本人「ヨウジヤマモトのようなモダンファッションと SF の統合」：墨〜灰の濃淡の布と革、光は線でなく隙間からにじむ */
 const FAB = new THREE.MeshPhysicalMaterial({ color: 0x374344, roughness: .9, sheen: 1, sheenColor: 0x7d848c, sheenRoughness: .55 });
-const FAB2 = new THREE.MeshPhysicalMaterial({ color: 0x505c5c, roughness: .85, sheen: 1, sheenColor: 0x9aa2aa, sheenRoughness: .5, side: THREE.DoubleSide });
-const LEATHER = new THREE.MeshPhysicalMaterial({ color: 0x484844, roughness: .64, clearcoat: .12, clearcoatRoughness: .4, sheen: .6, sheenColor: 0x8a9096, vertexColors: true });
-const DARK = new THREE.MeshPhysicalMaterial({ color: 0x536063, metalness: .44, roughness: .46, clearcoat: .21, clearcoatRoughness: .1, vertexColors: false });
+const FAB2 = new THREE.MeshPhysicalMaterial({ color: 0x5a6767, roughness: .86, sheen: 1, sheenColor: 0x9aa2aa, sheenRoughness: .5, side: THREE.DoubleSide });
+const LEATHER = new THREE.MeshPhysicalMaterial({ color: 0x584f45, roughness: .70, clearcoat: .12, clearcoatRoughness: .4, sheen: .6, sheenColor: 0x8a9096, vertexColors: true });
+const DARK = new THREE.MeshPhysicalMaterial({ color: 0x526366, metalness: .35, roughness: .39, clearcoat: .21, clearcoatRoughness: .1, vertexColors: false });
 const SOFT = new THREE.MeshStandardMaterial({ color: 0x95c4b8, emissive: 0x5ca499, emissiveIntensity: .9, roughness: .5, toneMapped: false, transparent: false, opacity: 1 }); LIGHTS.add(SOFT);
 const FACE = new THREE.MeshPhysicalMaterial({ color: 0x4a5f67, roughness: .4, clearcoat: .5, clearcoatRoughness: .2 });
 const DARKV = DARK.clone(); DARKV.vertexColors = true;
@@ -72,7 +72,9 @@ function makeOne(k) {
   const add = (geo, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { if (m && m.map === MTEX && geo.attributes.position) { const p = geo.attributes.position, u = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { const X = p.getX(i) + x, Y = p.getY(i) + y, Z = p.getZ(i) + z; u[i * 2] = (X * .8 + Z * .6) * 5; u[i * 2 + 1] = (Y + X * .3) * 5; } geo.setAttribute('uv', new THREE.BufferAttribute(u, 2)); } const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); g.add(o); return o; };
   if (k === 'glasses') { /* 12-11 本人「道具を空間に」と同時に：一枚の帯（バイザー）をやめ、左右二枚の丸みのあるレンズ・鼻の橋・つるの、ひと目でメガネと分かる形に。レンズは透けて目が見える */
     /* 12-11 本人：レンズはうすい青緑（目は透ける）・縁に近い所にだけ、その生き物の受けとり方の細い線。フレームは太め */
-    const gl = new THREE.MeshPhysicalMaterial({ color: 0x6fd0da, roughness: .05, metalness: 0, transparent: true, opacity: .25, depthWrite: false, clearcoat: 1, side: THREE.DoubleSide });
+    const gl = new THREE.MeshPhysicalMaterial({ color: 0x88ced0, roughness: .11, metalness: 0, transparent: true, opacity: .23, depthWrite: false, clearcoat: .65, clearcoatRoughness: .15, side: THREE.DoubleSide });
+    gl.forceSinglePass=true;
+    const rim326 = new THREE.MeshPhysicalMaterial({ color: 0x76898d, metalness: .57, roughness: .29, clearcoat: .32, clearcoatRoughness: .19, emissive:0x172728, emissiveIntensity:.4 });
     const CX = .052, A = .043, B = .037, zc = x => -Math.abs(x) * Math.abs(x) * 1.6, P = (sg, t, f = 1) => { const c = Math.cos(t), n = Math.sin(t), q = 2 / 2.5, x = sg * CX + Math.sign(c) * Math.pow(Math.abs(c), q) * A * f, y = Math.sign(n) * Math.pow(Math.abs(n), q) * B * f * (n < 0 ? 1 : .96); return new THREE.Vector3(x, y, zc(x)); };
     const TX = {}, gfx = new THREE.MeshBasicMaterial({ transparent: true, opacity: .8, depthWrite: false, side: THREE.DoubleSide });
     const draw = id => TX[id] || (TX[id] = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), L = (a, r0, r1) => { x.beginPath(); x.moveTo(128 + Math.cos(a) * r0, 128 + Math.sin(a) * r0); x.lineTo(128 + Math.cos(a) * r1, 128 + Math.sin(a) * r1); x.stroke(); }, O = (r, a0 = 0, a1 = 6.2832) => { x.beginPath(); x.arc(128, 128, r, a0, a1); x.stroke(); };
@@ -83,7 +85,7 @@ function makeOne(k) {
       else { x.strokeStyle = 'rgba(226,206,255,.8)'; for (let i = 0; i < 40; i++) { const a = i / 40 * 6.2832; L(a, i % 2 ? 98 : 88, 116); } }
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })());
     ['dog', 'pit', 'batsee', 'sight'].forEach(draw); gfx.map = draw('sight'); g.userData.lens = id => { const t = draw(id); if (gfx.map !== t) gfx.map = t; };
-    for (const sg of [-1, 1]) { const ring = []; for (let i = 0; i < 48; i++) ring.push(P(sg, i / 48 * Math.PI * 2)); add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ring, true), 120, .0052, 14, true), DARK);
+    for (const sg of [-1, 1]) { const ring = []; for (let i = 0; i < 48; i++) ring.push(P(sg, i / 48 * Math.PI * 2)); add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ring, true), 120, .00555, 14, true), rim326);
       const v = [sg * CX, 0, zc(CX)], ix = [], N = 64; for (let i = 0; i < N; i++) { const p = P(sg, i / N * Math.PI * 2, .97); v.push(p.x, p.y, p.z); ix.push(0, i + 1, (i + 1) % N + 1); } const g0 = new THREE.BufferGeometry(); g0.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g0.setIndex(ix); const uv = [.5, .5]; for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2; uv.push(.5 + .5 * Math.cos(a), .5 + .5 * Math.sin(a)); } g0.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g0.computeVertexNormals(); add(g0, gl); const ov = add(g0, gfx, 0, 0, .0012); ov.renderOrder = 3;
       const arc = []; for (let i = 0; i <= 14; i++) { const p = P(sg, Math.PI * (.2 + .6 * i / 14), .93); p.z += .001; arc.push(p); } add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(arc), 40, .0009, 6), SOFT);
       const e = sg * (CX + A), z = zc(e); add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(e, .012, z), new THREE.Vector3(e * 1.06, .013, z - .012), new THREE.Vector3(e * 1.08, .01, z - .07), new THREE.Vector3(e * 1.07, .002, z - .125), new THREE.Vector3(e * 1.04, -.018, z - .155)]), 60, .003, 10), DARK); }

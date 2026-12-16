@@ -3,7 +3,7 @@ import {face,equipment} from './equipment/catalog.mjs?v=ed574b206d';
    道具は 6 つ（似たものを一つにまとめ、中で切りかえる）。画面の文字と印は細い線の HUD（淡い青緑）。見え方の変化は確かめた事実にもとづく模式（誇張しない）。
    画面に入る手前で読みはじめ、画面の外では描かない。背景は透過（氷川の 3D の上）。 */
 import * as THREE from 'three';
-import { makeTool, toolEnv, breathe } from './tool-shapes.js?v=a22b142e99';
+import { makeTool, toolEnv, breathe } from './tool-shapes.js?v=a5ce134dbe';
 import { makeLight } from './tool-light.js?v=1213a';
 import { AoiReact } from './aoi-react.js?v=1211m';
 const box = document.getElementById('s8Stage');

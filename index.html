@@ -112,7 +112,7 @@
 </style>
 <script>addEventListener('load',function(){ document.getElementById('fontfaces-late').media='all'; });</script>
 <script>document.documentElement.classList.add('js');</script>
-<script type="importmap">{"imports":{"three":"./js/three-fast.js","three/addons/":"./vendor/three/examples/jsm/","@pixiv/three-vrm":"./vendor/three-vrm/three-vrm.module.min.js"}}</script><link rel="modulepreload" href="js/three-fast.js" fetchpriority="low"><link rel="modulepreload" href="vendor/three/build/three.module.js" fetchpriority="low"><link rel="modulepreload" href="vendor/three/examples/jsm/loaders/GLTFLoader.js" fetchpriority="low"><link rel="modulepreload" href="vendor/three/examples/jsm/utils/BufferGeometryUtils.js" fetchpriority="low"><link rel="modulepreload" href="vendor/three/examples/jsm/libs/meshopt_decoder.module.js" fetchpriority="low"><link rel="modulepreload" href="vendor/three-vrm/three-vrm.module.min.js" fetchpriority="low"><link rel="modulepreload" href="x/02/kit/aoi_motion82.js?v=20261215a" fetchpriority="low"><link rel="modulepreload" href="x/02/kit/aoi_mocap.js" fetchpriority="low"><link rel="modulepreload" href="x/02/kit/aoi_robe82.js" fetchpriority="low"><link rel="modulepreload" href="js/creatures_kochou.js" fetchpriority="low"><link rel="modulepreload" href="js/kocho_ageha.js" fetchpriority="low"><link rel="modulepreload" href="js/top-aoi.js?v=1c9a879b43" fetchpriority="low"><link rel="preload" as="fetch" crossorigin href="x/02/assets/aoi/aoi.vrm" fetchpriority="low"><link rel="preload" as="fetch" crossorigin href="x/02/kit/aoi_mocap.json" fetchpriority="low">
+<script type="importmap">{"imports":{"three":"./js/three-fast.js","three/addons/":"./vendor/three/examples/jsm/","@pixiv/three-vrm":"./vendor/three-vrm/three-vrm.module.min.js"}}</script><link rel="modulepreload" href="js/three-fast.js" fetchpriority="low"><link rel="modulepreload" href="vendor/three/build/three.module.js" fetchpriority="low"><link rel="modulepreload" href="vendor/three/examples/jsm/loaders/GLTFLoader.js" fetchpriority="low"><link rel="modulepreload" href="vendor/three/examples/jsm/utils/BufferGeometryUtils.js" fetchpriority="low"><link rel="modulepreload" href="vendor/three/examples/jsm/libs/meshopt_decoder.module.js" fetchpriority="low"><link rel="modulepreload" href="vendor/three-vrm/three-vrm.module.min.js" fetchpriority="low"><link rel="modulepreload" href="x/02/kit/aoi_motion82.js?v=20261215a" fetchpriority="low"><link rel="modulepreload" href="x/02/kit/aoi_mocap.js" fetchpriority="low"><link rel="modulepreload" href="x/02/kit/aoi_robe82.js" fetchpriority="low"><link rel="modulepreload" href="js/creatures_kochou.js" fetchpriority="low"><link rel="modulepreload" href="js/kocho_ageha.js" fetchpriority="low"><link rel="modulepreload" href="js/top-aoi.js?v=f12efa20c4" fetchpriority="low"><link rel="preload" as="fetch" crossorigin href="x/02/assets/aoi/aoi.vrm" fetchpriority="low"><link rel="preload" as="fetch" crossorigin href="x/02/kit/aoi_mocap.json" fetchpriority="low">
 <!-- 最初に見える点/線の3Dに使うThreeと地理データだけを並列取得。モデル用ローダー/VRM/詳細モデルは場面に応じて読む。 -->
 
 <script>(function(){try{var d=document.documentElement;if(matchMedia('(max-width:700px)').matches){d.classList.add('simple');return;}[].forEach(function(a){var l=document.createElement('link');l.rel=a[0];l.href=a[1];if(a[0]==='preload'){l.as='fetch';l.crossOrigin='anonymous';}document.head.appendChild(l);});}catch(e){}})();</script>
@@ -2505,7 +2505,17 @@ html body #top #sdHero #fsLogo .entry .zlg.zst{position:relative;overflow:visibl
 html body #top #sdHero #fsLogo .zst :is(img,canvas){position:absolute;left:-12%;top:-12%;width:124%!important;height:124%!important;max-width:none!important;display:block}#fsLogo .zst canvas{opacity:0}#fsLogo .zst canvas.on{opacity:1}#fsLogo .zst.turn-on img{opacity:0}
 html body #top #sdHero #fsLogo .entry:before{opacity:.22}html body #top #sdHero #fsLogo .entry:after{opacity:.42}
 #top #sdHero::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(62% 50% at 50% 50%,rgba(2,7,12,.66),rgba(2,7,12,.42) 55%,rgba(2,7,12,0))}
-</style><section id="topAoi" aria-label="Qualiaverse"><p class="ta-t" translate="no" lang="en" aria-hidden="true">Qualiaverse</p></section>
+</style><style id="first-frame">#top #topAoi [data-verse206]{position:absolute;left:0;width:100%;text-align:center;top:calc(15svh + clamp(58px,11.4vw,200px)*1.26);color:#f2fcfa;font:400 clamp(13px,1.25vw,19px)/1.55 "Shippori Mincho",serif;letter-spacing:.15em;text-shadow:0 1px 4px #03151d,0 1px 14px #03151d;pointer-events:none}
+@media(max-width:760px){#top #topAoi [data-verse206]{top:calc(18svh + 24.7vw)}}
+#sdHero .sd-stick .trailLight{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .28s}
+#sdHero .sd-stick .trailLight svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.trailLight .sig{position:absolute;white-space:nowrap;font:500 clamp(11px,1vw,14px)/1.4 "Yu Mincho",serif;color:#eafffa;letter-spacing:.14em;text-shadow:0 1px 3px #001316,0 0 5px #051819}
+.trailLight .sig:before{content:"";display:inline-block;width:4px;height:4px;margin:0 6px 3px 0;border:1px solid currentColor;transform:rotate(45deg);box-shadow:0 0 6px #b5ffed}
+.trailLight .sig:nth-of-type(1){left:6%;top:35%;color:#fff2ba}
+.trailLight .sig:nth-of-type(2){right:5%;top:47%}
+.trailLight .sig:nth-of-type(3){left:8%;top:73%}
+@media(max-height:510px){.trailLight .sig{display:none}}
+</style><section class="ta-on" id="topAoi" aria-label="Qualiaverse"><p class="ta-t" translate="no" lang="en" aria-hidden="true">Qualiaverse</p><span data-verse206 lang="ja">世界の感じ方が、織り変わる。</span></section>
 <section class="sd-hero" id="sdHero" aria-label="Qualiaverse" data-i18n-aria="Qualiaverse ── as many worlds as there are ways of receiving.">
 <div class="sd-stick"><picture><source media="(max-width:760px)" srcset="img/hero/sando_real_sp_600.webp" width="600" height="1200"><img class="sd-poster" fetchpriority="high" src="img/hero/sando_real_1440.webp" srcset="img/hero/sando_real_960.webp 960w, img/hero/sando_real_1440.webp 1440w" sizes="100vw" width="1440" height="900" alt="" decoding="async"></picture><canvas class="sd-cv" aria-hidden="true"></canvas>
 <p class="sd-cap" aria-live="polite"></p>
@@ -2527,7 +2537,7 @@ html body #top #sdHero #fsLogo .entry:before{opacity:.22}html body #top #sdHero 
 
 
 </ol>
-</section><script type="module" async src="js/top-aoi.js?v=1c9a879b43"></script><script>(function(){var r=document.getElementById("qualiaModes");if(!r)return;var bs=r.querySelectorAll(".qm-b"),ps=r.querySelectorAll(".qm-p");function set(k){bs.forEach(function(b){b.setAttribute("aria-pressed",b.dataset.qm===k?"true":"false")});ps.forEach(function(p){p.hidden=p.dataset.qmP!==k});try{localStorage.setItem("qm",k)}catch(e){}}bs.forEach(function(b){b.addEventListener("click",function(){set(b.dataset.qm)})});var k="normal";try{k=localStorage.getItem("qm")||"normal"}catch(e){}if(!r.querySelector('[data-qm-p="'+k+'"]'))k="normal";set(k)})();</script>
+</section><script type="module" async src="js/top-aoi.js?v=f12efa20c4"></script><script>(function(){var r=document.getElementById("qualiaModes");if(!r)return;var bs=r.querySelectorAll(".qm-b"),ps=r.querySelectorAll(".qm-p");function set(k){bs.forEach(function(b){b.setAttribute("aria-pressed",b.dataset.qm===k?"true":"false")});ps.forEach(function(p){p.hidden=p.dataset.qmP!==k});try{localStorage.setItem("qm",k)}catch(e){}}bs.forEach(function(b){b.addEventListener("click",function(){set(b.dataset.qm)})});var k="normal";try{k=localStorage.getItem("qm")||"normal"}catch(e){}if(!r.querySelector('[data-qm-p="'+k+'"]'))k="normal";set(k)})();</script>
 
 
 <script>(function(){var b=document.querySelector("#sdHero .sd-snd");if(!b)return;var ac=null,g={},scene=-1,timer=0;
@@ -2886,7 +2896,7 @@ html[data-lang=en] body #top #s8 #fsQv em{display:none!important}
 <p class="jt mf" data-i18n-en="With sensing, AI, GIS and spatial computing, we open a door between perception and imagination onto a world yet unseen.">センシング、AI、GIS、空間コンピューティングを手立てに、知覚と想像のあわいに、まだ見ぬ世界への扉をひらく。</p>
 <p class="jt mf" data-i18n-en="We make the tools and works of art that become that door.">その扉となる道具と作品を、私たちはつくる。</p>
 <p class="jt mf mf-s" data-i18n-en="mitsulab 2026">mitsulab　2026</p>
-<script defer src="js/manifesto-stone.js?v=135f94802e"></script>
+<script defer src="js/manifesto-stone.js?v=3f76a057a8"></script>
 </section>
 <section class="s8-sec mandala" aria-labelledby="um-title">
 <header class="s8-hd" id="fsMandala"><p class="s8-nm" translate="no">02　MANDALA</p><h2 class="s8-h" id="um-title" data-i18n-en="The Umwelt Mandala">環世界曼荼羅</h2><em lang="en" translate="no">The Umwelt Mandala</em></header>
@@ -3003,6 +3013,55 @@ var lw=innerWidth,lh=innerHeight;addEventListener("resize",function(){if(innerWi
 /* ---- 空中の 3D ディスプレイ ---- */
 var cvs=[].slice.call(host.querySelectorAll("canvas.q3"));if(!cvs.length)return;
 function rnd(n){var x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+/* relief268: projected facets and layered vellum, no additional renderer */
+function facets268(k,P){
+ var faces=[],tau=Math.PI*2;
+ function face(a,b,c,d,t){faces.push([a,b,c,d,t,0])}
+ if(k==="PHY"){
+  var base=P.length;
+  for(var j=0;j<=9;j++)for(var i=0;i<18;i++){
+   var v=(j+.01)/9.02*Math.PI,a=i*tau/18,y=Math.cos(v),x=Math.cos(a)*Math.sin(v),z=Math.sin(a)*Math.sin(v);
+   var b=1+.16*Math.sin(3.1*x+1.3)*Math.cos(2.7*z+.4)+.09*Math.sin(7.3*y+2.1*x);
+   P.push([x*b*1.05,y*b*.68-.08,z*b*.95,0,0]);
+   if(j<9){var p=base+18*j+i,q=base+18*j+(i+1)%18;face(p,q,q+18,p+18,0)}
+  }
+ }else if(k==="INF"){
+  for(var i=0;i<42;i++)for(var j=i+1;j<42;j++)for(var l=j+1;l<42;l++){
+   var a=P[i],b=P[j],d=P[l],u=b[0]-a[0],v=b[1]-a[1],w=b[2]-a[2],x=d[0]-a[0],y=d[1]-a[1],z=d[2]-a[2];
+   var nx=v*z-w*y,ny=w*x-u*z,nz=u*y-v*x,s=nx*a[0]+ny*a[1]+nz*a[2],ok=true;
+   for(var m=0;m<42;m++){var p=P[m];if((nx*p[0]+ny*p[1]+nz*p[2]-s)*s>1e-7){ok=false;break}}
+   if(ok)face(i,j,l,l,0)
+  }
+ }else if(k==="COG"){
+  for(var j=0;j<4;j++){
+   var o=P.length;P.push([0,-.62+j*.41,0,j,0]);
+   for(var i=0;i<15;i++){var h=150*j+7;face(o,h+i*10,h+((i+1)%15)*10,o,j)}
+  }
+ }else for(var j=0;j<3;j++){
+  var n=j===2?4:3;
+  for(var i=0;i<72;i++){
+   var a=j*216+i*n,b=j*216+((i+1)%72)*n;face(a,b,b+n-1,a+n-1,j)
+  }
+ }
+ return faces
+}
+function relief268(s,pr){
+ var c=s.x,k=s.k,fs=s.g.facets,stone=k==="PHY",band=k==="QV",film=k==="COG";
+ for(var i=0;i<fs.length;i++){var f=fs[i];f[5]=pr[f[0]][2]+pr[f[1]][2]+pr[f[2]][2]+pr[f[3]][2]}
+ fs.sort(function(a,b){return b[5]-a[5]});
+ for(var i=0;i<fs.length;i++){
+  var f=fs[i],a=pr[f[0]],b=pr[f[1]],d=pr[f[2]],e=pr[f[3]],u=b[4]-a[4],v=b[5]-a[5],w=b[2]-a[2],x=d[4]-a[4],y=d[5]-a[5],z=d[2]-a[2];
+  var nx=v*z-w*y,ny=w*x-u*z,nz=u*y-v*x;
+  var normal=(nz>0?-1:1)/Math.sqrt(nx*nx+ny*ny+nz*nz+1e-15);
+  var sun=Math.max(0,(-.49*nx+.69*ny-.53*nz)*normal),rim=1-Math.abs(nz*normal),front=Math.min(1,Math.max(0,.54-f[5]*.12));
+  var t=.12+.63*sun+.25*front,copper=band&&f[4]===0,amber=sun*sun*sun;
+  c.fillStyle='rgb('+Math.round(10+t*(copper?203:79)+amber*39)+','+Math.round(29+t*(copper?140:121)+amber*20)+','+Math.round(37+t*(copper?75:126))+')';
+  c.globalAlpha=stone?.96:band?.89:(film?.23:.08)+.24*rim+.16*front;
+  c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.lineTo(d[0],d[1]);c.lineTo(e[0],e[1]);c.closePath();c.fill();
+  if(!stone&&!film){c.globalAlpha=.1+.43*sun;c.strokeStyle=copper?'#fff1bf':'#bae6da';c.lineWidth=.53;c.stroke()}
+ }
+ c.globalAlpha=1
+}
 function geo(k){var P=[],E=[],i,n;
  if(k==="PHY"){n=900;for(i=0;i<n;i++){var y=1-2*(i+.5)/n,rr=Math.sqrt(1-y*y),th=i*2.39996,x=Math.cos(th)*rr,z=Math.sin(th)*rr;
   var b=1+.16*Math.sin(3.1*x+1.3)*Math.cos(2.7*z+.4)+.09*Math.sin(7.3*y+2.1*x)+.05*(rnd(i)-.5);var sh=Math.max(.12,(-.55*x+.7*y+.45*z+.25));
@@ -3012,24 +3071,61 @@ function geo(k){var P=[],E=[],i,n;
   for(i=0;i<n;i++){var ds=[];for(var m=0;m<n;m++)if(m!==i){var dx=P[i][0]-P[m][0],dy=P[i][1]-P[m][1],dz=P[i][2]-P[m][2];ds.push([dx*dx+dy*dy+dz*dz,m])}ds.sort(function(a,b){return a[0]-b[0]});for(var c=0;c<2;c++)if(ds[c][1]>i)E.push([i,ds[c][1],rnd(i*7+c)])}}
  else if(k==="COG"){for(var l=0;l<4;l++){var yy=-.62+l*.41;for(i=0;i<150;i++){var a2=i/150*6.283,ra=.45+.55*((i*7)%10)/10;ra*=1-.12*l;var w=.05*Math.sin(a2*3+l*1.7);P.push([Math.cos(a2)*ra,yy+w,Math.sin(a2)*ra,l,.4+.6*rnd(i+l*200)])}}
   for(i=0;i<9;i++){var b0=Math.floor(rnd(i+3)*150),l0=Math.floor(rnd(i+8)*3);E.push([l0*150+b0,(l0+1)*150+((b0+7)%150),rnd(i)])}}
- else{for(var c3=0;c3<3;c3++)for(i=0;i<220;i++){var a3=i/220*6.283,x3=Math.cos(a3)*.82,y3=Math.sin(a3)*.82,v3;
-  if(c3===0)v3=[x3+.28,y3*.9,.0];else if(c3===1)v3=[x3*.9-.28,0,y3];else v3=[0,x3*.9+.12,y3*.95-.05];P.push([v3[0],v3[1],v3[2],c3,.55+.45*rnd(i+c3*300)])}}
- return {P:P,E:E}}
-var COL={PHY:[[178,200,208],[112,176,188]],INF:[[120,206,220]],COG:[[190,214,222],[150,186,198],[120,190,204],[190,214,222]],QV:[[178,200,208],[120,206,220],[150,186,198]]};/* 12-15 本人「ロゴのグラフィックも石板とデザインを統一・もっとダークに」＝石の青に絞る */
+ else if(k==="QV"){/* woven206 */
+  // One closed path per domain, alternately in front and behind.
+  var count=72,tau=Math.PI*2;
+  for(var strand=0;strand<3;strand++){
+   var base=P.length;
+   for(var sample=0;sample<count;sample++){
+    var u=tau*sample/count,phase=3*u+strand*tau/3;
+    var radius=.735+.265*Math.cos(phase),lift=.28*Math.sin(phase);
+    var pz=lift+.135*Math.cos(2*u);
+    // Three tilted folds, a triangular lattice and a granular surface.
+    var lanes=strand===2?4:3;
+    for(var j=0;j<lanes;j++){
+     var strip=2*j/(lanes-1)-1;
+     var offset=strip*(strand===1?.054:.066);
+     var dist=radius+offset*Math.cos(phase+.65),z0=pz+offset*Math.sin(phase+.65);
+     if(strand===2){dist+=.04*(rnd(sample*4+j)-.5);z0+=.055*(rnd(sample*4+j+91)-.5)}
+     var y0=dist*Math.sin(u),x0=dist*Math.cos(u);
+     P.push([x0,y0*.966-z0*.259,y0*.259+z0*.966,strand,.72+.28*Math.cos(phase+.6)]);
+    }
+   }
+   for(var h=0;h<count;h++){
+    var t0=base+h*lanes,t1=base+(h+1)%count*lanes;
+    if(strand===1){
+     if(h%3===0){var t2=base+((h+3)%count)*lanes;
+      E.push([t0,t2,1],[t0+2,t2+2,1],[t0,t2+2,1]);}
+    }else if(strand===0)E.push([t0,t1,0],[t0+2,t1+2,0]);
+    else E.push([t0+1,t1+1,2]);
+   }
+  }
+ }
+ return {P:P,E:E,dots:P.length,facets:facets268(k,P),inks:k==="QV"?COL.QV.map(v=>"rgb("+v.join(",")+")"):null}}
+var COL={PHY:[[42,94,111],[97,131,133]],INF:[[12,123,139]],COG:[[69,87,135],[46,101,111],[59,144,136],[119,82,47]],QV:[[156,103,33],[18,120,111],[38,86,112]]};/* 12-15 本人「ロゴのグラフィックも石板とデザインを統一・もっとダークに」＝石の青に絞る */
 var S=cvs.map(function(c){return {c:c,x:c.getContext("2d"),k:c.dataset.q,g:null,w:0,h:0}}),dpr=Math.min(2,devicePixelRatio||1),mx=0,my=0,tx=0,ty=0,vis=false,raf=0,ok=false;
 function size(){S.forEach(function(s){var w=s.c.clientWidth,h=s.c.clientHeight;if(!w)return;s.w=w;s.h=h;s.c.width=Math.round(w*dpr);s.c.height=Math.round(h*dpr)})}
 function frame(s,T){var c=s.x,w=s.w,h=s.h;if(!w)return;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
  /* 薄い光の縁：角だけ、わずかにたわませる */
- c.strokeStyle="rgba(191,243,246,.42)";c.lineWidth=.8;var m=5,L=16;
+ c.strokeStyle="rgba(57,109,118,.42)";c.lineWidth=.8;var m=5,L=16;
  [[m,m,1,1],[w-m,m,-1,1],[m,h-m,1,-1],[w-m,h-m,-1,-1]].forEach(function(p,i){c.beginPath();c.moveTo(p[0],p[1]+p[3]*L);c.quadraticCurveTo(p[0]+p[2]*.6,p[1]+p[3]*.5,p[0]+p[2]*L,p[1]+p[3]*(.3+.25*i%2));c.stroke()});
  var G=s.g;if(!G)return;var yaw=T*.00022+(s.k==="INF"?1.1:s.k==="COG"?2.2:s.k==="QV"?.5:0)+mx*.35,pit=-.32+my*.18+.05*Math.sin(T*.0004),cyw=Math.cos(yaw),syw=Math.sin(yaw),cp=Math.cos(pit),spp=Math.sin(pit),sc=Math.min(w,h)*.42,ox=w/2,oy=h/2+2,col=COL[s.k],P=G.P,pr=new Array(P.length);
+ if(s.k==="QV"){
+  yaw=.18+.58*Math.sin(T*.00031)+mx*.22;cyw=Math.cos(yaw);syw=Math.sin(yaw);
+  sc=Math.min(w,h)*.443;
+ }
  for(var i=0;i<P.length;i++){var p=P[i],x=p[0],y=p[1],z=p[2];if(s.k==="COG"){var a=T*.0002*(p[3]%2?-1:1)*(1+p[3]*.3),ca=Math.cos(a),sa=Math.sin(a),x0=x;x=x0*ca-z*sa;z=x0*sa+z*ca}
-  var X=x*cyw-z*syw,Z=x*syw+z*cyw,Y=y*cp-Z*spp;Z=y*spp+Z*cp;var k=2.8/(Z+3.4);pr[i]=[ox+X*sc*k,oy-Y*sc*k,Z,k]}
- G.E.forEach(function(e){var a=pr[e[0]],b=pr[e[1]];if(!a||!b)return;var al=.12+.2*(1-(a[2]+b[2]+2)/4);c.strokeStyle="rgba("+(s.k==="INF"?"159,233,255":"220,228,232")+","+al.toFixed(3)+")";c.lineWidth=.7;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke();
-  if(s.k==="INF"){var u=(T*.00035+e[2])%1;c.fillStyle="rgba(230,252,255,"+(.5+.4*Math.sin(u*3.14)).toFixed(2)+")";c.fillRect(a[0]+(b[0]-a[0])*u-1,a[1]+(b[1]-a[1])*u-1,2,2)}});
- var rs=(s.k==="PHY"?1.25:s.k==="INF"?1.9:1.1)*(dpr>1?1:1.1),lastC=-1;
- for(i=0;i<P.length;i++){var q=pr[i],ci=P[i][3]%col.length,dep=1-(q[2]+1.3)/2.6;if(ci!==lastC){var cc=col[ci]||col[0];c.fillStyle="rgb("+cc[0]+","+cc[1]+","+cc[2]+")";lastC=ci}
-  c.globalAlpha=Math.max(.08,Math.min(1,(.25+.75*dep)*P[i][4]));var r=rs*q[3];c.fillRect(q[0]-r/2,q[1]-r/2,r,r)}c.globalAlpha=1}
+  var X=x*cyw-z*syw,Z=x*syw+z*cyw,Y=y*cp-Z*spp;Z=y*spp+Z*cp;var k=2.8/(Z+3.4);pr[i]=[ox+X*sc*k,oy-Y*sc*k,Z,k,X,Y]}
+ relief268(s,pr);
+ G.E.forEach(function(e){var a=pr[e[0]],b=pr[e[1]];if(!a||!b)return;var al=.21+.32*(1-(a[2]+b[2]+2)/4);if(s.k==="QV"){
+   c.strokeStyle=G.inks[e[2]];
+   c.globalAlpha=Math.min(.98,Math.max(.25,.69-.52*(a[2]+b[2])*.5));
+   c.lineWidth=e[2]===1?.64:.88
+  }else{c.strokeStyle="rgba("+(s.k==="INF"?"15,107,127":"56,69,109")+","+al.toFixed(3)+")";c.lineWidth=.7;}c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke();if(s.k==="QV")c.globalAlpha=1;
+});
+ var rs=(s.k==="PHY"?1.65:s.k==="INF"?2.15:1.45)*(dpr>1?1:1.1),lastC=-1;
+ for(i=0;i<G.dots;i++){var q=pr[i],ci=P[i][3]%col.length,dep=1-(q[2]+1.3)/2.6;if(ci!==lastC){var cc=col[ci]||col[0];c.fillStyle="rgb("+cc[0]+","+cc[1]+","+cc[2]+")";lastC=ci}
+  c.globalAlpha=Math.max(.004,Math.min(1,(.40+.72*dep)*P[i][4]*(s.k==="PHY"&&i<900?(q[2]>0?.022:.55):s.k==="QV"?.64:.88)));var r=rs*q[3];c.fillRect(q[0]-r/2,q[1]-r/2,r,r)}c.globalAlpha=1}
 var hold=0,last=-Infinity,dirty=true;
 function stop(){cancelAnimationFrame(raf);raf=0}
 function go(){if(!raf&&vis&&!document.hidden)raf=requestAnimationFrame(loop)}
@@ -3076,7 +3172,7 @@ g.addEventListener("click",function(e){if(e.metaKey||e.ctrlKey||e.shiftKey||e.al
 <section class="s8-sec" aria-label="道具" data-i18n-aria="Tools">
 <header class="s8-hd" id="fs4"><p class="s8-nm" translate="no">03</p><h2 class="s8-h" data-i18n-en="Tools">道具</h2><p class="s8-en" lang="en" aria-hidden="true" translate="no">Tools</p><p class="s8-st" data-i18n-en="Widening perception">知覚を広げる</p></header>
 <p class="jt" data-i18n-en="Only a small part of the world reaches human eyes and ears. Aoi’s six tools turn what did not reach us into forms we can see, sounds we can hear and shapes we can touch. Put on the Creature Glasses and a flower shows what a honeybee sees; the Listening Headphones bring a bat’s call down to a pitch we can hear; the Time Lantern lights old roads and layers of earth beneath your feet. The tools are mitsulab’s way into wider perception. Look up afterwards, and the familiar road begins to show layers you had not noticed.">人の目や耳に届くのは、世界のごく一部です。碧が持つ六つの道具は、届かなかったものを、見える形、聴こえる音、さわれる形に移しかえます。いきものメガネをかけると花がミツバチの見え方に変わり、ききみみヘッドホンはコウモリの声を人に聴こえる高さに下げて届け、じかんランタンは足もとに昔の道や土の層を照らします。道具は、mitsulab が知覚を広げるための入口です。顔を上げると、見慣れた道に、さっきまで気づかなかった層が重なって見えはじめます。</p>
-<div class="s8-stage" id="s8Stage"></div><script type="module" src="js/s8-tools.js?v=60889547f8"></script>
+<div class="s8-stage" id="s8Stage"></div><script type="module" src="js/s8-tools.js?v=61b2a0eb4b"></script>
 <p class="s8-go"><a href="x/02/" target="_blank" rel="noopener" data-i18n-en="Try them in the forest &lt;i aria-hidden=&quot;true&quot;&gt;→&lt;/i&gt;">森でためす <i aria-hidden="true">→</i></a></p>
 <p class="s8-ask" data-i18n-en="If you could sense more, what would you hold dear?">感じとれるものが<wbr>増えたら、<wbr>何を<wbr>大切にする？</p>
 <h3 class="s8-h3 qm-h" id="s8Isle" data-i18n-en="On the island, in real towns">島で、<wbr>街で</h3>
@@ -5026,5 +5122,32 @@ html body #top #s8 #fsLogo .entry svg{display:none}
 html body #top #s8 #fsLogo .lgx-w{transform:none!important}
 @media(max-width:760px){html body #top #s8 #fsLogo .lgx .q4{width:48%!important}html body #top #s8 #fsLogo .lgx .q4 a.s{width:100%!important}html body #top #s8 #fsLogo .entry{width:124px!important}}
 html body #top #s8 .mandala .um-prose p{box-sizing:border-box!important;max-width:calc(100% - 48px)!important;margin:1em auto!important;font-size:clamp(15px,1.4vw,17px)!important;line-height:1.95!important}
+</style><style id="mandala-light">/* Light falls away before the text. No additional animation loop. */
+html body #top #s8 .mandala.s8-sec{background:radial-gradient(ellipse at 50% 49%,#35565a 0%,#20383d 39%,#14272c 76%,#102027 100%)!important}
+#top #s8 .mandala:before{background:radial-gradient(ellipse at center,#b7ffec18,transparent 65%)!important}
+#top #s8 #fsLogo .lgx-st{background:radial-gradient(closest-side circle at center,#fff2c782 0%,#68d8cc53 41%,#3cbeb121 67%,transparent 99%)}
+html body #top #s8 #fsLogo .entry{background:radial-gradient(circle,#ffe7b346 20%,#94f9ec36 61%,transparent 72%);box-shadow:0 0 22px #ffe3a452,0 0 58px #80ffdf47}
+html body #top #s8 #fsLogo .entry .zlg.zst{filter:brightness(1.62) saturate(1.09) contrast(.89) drop-shadow(0 0 3px #fff5bbad) drop-shadow(0 0 11px #91ffed85)!important}
+html body #top #s8 #fsLogo .lgx .trace path,html body #top #s8 #fsLogo .lgx .qd{stroke:#ffe3a0!important;opacity:.92;stroke-width:1.25px}
+#top #s8 #fsLogo .q4{--shine:#a0ebff}
+#top #s8 #fsLogo .q4[data-part=COG]{--shine:#d0c3ff}
+#top #s8 #fsLogo .q4[data-part=PHY]{--shine:#98ffdc}
+#top #s8 #fsLogo .q4[data-part=QV]{--shine:#ffdb99}
+html body #top #s8 #fsLogo canvas.q3{opacity:1!important;filter:brightness(1.28) saturate(1.17) drop-shadow(0 0 3px color-mix(in srgb,var(--shine) 64%,transparent));background:radial-gradient(ellipse,color-mix(in srgb,var(--shine) 16%,transparent),transparent 69%)}
+html body #top #s8 #fsLogo .lgx a.s small{color:#ffe2a6!important}
+#top #s8 #um-title{text-shadow:0 0 16px #a5ffed65,0 1px 2px #05161a}
+</style><style id="porcelain">html body #top #s8 .s8-sec.mandala{color-scheme:light;background:radial-gradient(ellipse at 50% 47%,#fff 0%,#fafbf7 43%,#e8efed 89%,#d4e4e1 100%)!important}
+html body #top #s8 .mandala :is(#fsMandala,#fsLogo,.um-prose) :is(p,em,h2,span,a.s,i,small,.qdesc,.nw){color:#173740!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important;mix-blend-mode:normal!important}
+html body #top #s8 .mandala #fsLogo .lgx .q4 a.s :is(.qdesc,.nw){color:#28464b!important;text-shadow:none!important}
+html body #top #s8 .mandala #fsLogo .lgx .q4 a.s small,html body #top #s8 .mandala #fsMandala .s8-nm{color:#765126!important}
+html body #top #s8 .mandala #fsLogo .lgx-st{background:radial-gradient(closest-side circle,#fff 22%,#fff9db 40%,#d6e9e9aa 59%,transparent 90%)}
+html body #top #s8 .mandala #fsLogo .entry{background:radial-gradient(circle,#fff 25%,#e4f6f4 61%,#fff7d6 71%);box-shadow:0 0 0 1px #c5ac73,0 0 0 6px #fff9,0 0 26px 7px #fff,0 9px 42px #396f7545}
+html body #top #s8 .mandala #fsLogo .entry .zlg.zst{filter:brightness(1.53) saturate(.74) contrast(.84) drop-shadow(0 4px 4px #24566848)!important}
+html body #top #s8 .mandala #fsLogo canvas.q3{filter:contrast(1.16) saturate(.93) drop-shadow(0 3px 4px #2357653d)!important;mix-blend-mode:normal!important;background:radial-gradient(ellipse,#def1ef80,transparent 66%)}
+html body #top #s8 .mandala #fsLogo .lgx .trace path,html body #top #s8 .mandala #fsLogo .lgx .qd{stroke:#987039!important;opacity:.88!important}
+html body #top #s8 .mandala #fsLogo .trace circle{stroke:#34726f;fill:#fff;filter:drop-shadow(0 0 3px #d9b85d)}
+html body #top #s8 .mandala #fsLogo .lgx a.s:is(:hover,:focus-visible){color:#006765!important;text-decoration:underline;text-underline-offset:.28em}
+html body #top #s8 .mandala #fsLogo :focus-visible{outline:2px solid #137373!important;outline-offset:4px}
+html body #top #s8 .mandala #fsMandala:before{background:linear-gradient(transparent,#8d6b30);box-shadow:none}
 </style></body>
 </html>

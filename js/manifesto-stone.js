@@ -18,11 +18,11 @@ float sd(vec2 p){float d=dot(p-P[0],p-P[0]),s=1.;for(int i=0,j=17;i<18;j=i,i++){
 float D(vec2 p,float z){return sd(p)+(fb(p*.021*U+z*.013)-.5)*13./U+(fb(p*.11*U+vec2(z*.07,3.))-.5)*4.5/U;}
 vec2 g2(vec2 p,float z){vec2 e=vec2(1.2,0);return vec2(D(p+e.xy,z)-D(p-e.xy,z),D(p+e.yx,z)-D(p-e.yx,z))/2.4;}
 float gh(vec2 p){return texture(G,p/S).r;}
-float rock(vec2 p){return fb(p*.035*U)*9.+fb(p*.16*U+7.)*2.2+n1(p*.9)*.35;}
+float rock(vec2 p){return n1(p*.008*U)*19.+ fb(p*.035*U)*9.+fb(p*.16*U+7.)*2.2+n1(p*.9)*.35;}
 void main(){vec2 p=vec2(gl_FragCoord.x/R,S.y-gl_FragCoord.y/R);A=vec4(.5,.5,0,0);B=vec4(0);
  float d=D(p,0.);float cov=1.-smoothstep(-.6,.6,d);
  if(d<.6){float bw=(11.+9.*fb(p*.045*U))/U;float b=smoothstep(-bw,0.,d);vec2 n=vec2(0);if(b>0.)n=g2(p,0.)*b*(.75+.5*n1(p*.06));
-  vec2 e=vec2(1.,0);n-=vec2(rock(p+e.xy)-rock(p-e.xy),rock(p+e.yx)-rock(p-e.yx))*(.068+.25*b);
+  vec2 e=vec2(1.,0);n-=vec2(rock(p+e.xy)-rock(p-e.xy),rock(p+e.yx)-rock(p-e.yx))*(.147+.24*b);
   n+=vec2(gh(p+e.xy*.7)-gh(p-e.xy*.7),gh(p+e.yx*.7)-gh(p-e.yx*.7))*.9;
   vec4 t=texture(G,p/S);A=vec4(clamp(n*.5+.5,0.,1.),0.,cov);B=vec4(fb(p*.012*U+9.),t.r,t.r>.02?t.g/t.r:0.,b);}
  if(d>-.6){float hit=-1.;for(int i=1;i<=20;i++){float z=O.z*float(i)/20.;float q=D(p-O.xy*z/O.z,z);if(q<0.){hit=z;break;}}
@@ -49,7 +49,20 @@ void main(){vec2 uv=gl_FragCoord.xy/(S*R);vec4 a=texture(A,uv);if(a.a<.004){o=ve
  c*=.855+.265*grain;
  c+=vec3(.81,.72,.56)*fleck*(.025+.22*flash);
  if(!wall){
-   float flow=exp(-abs(p.y-L.y)*.006);
+   // Three different sampling scales meet in the stone's mineral veins.
+   vec2 grid=floor(p/5.);
+   vec2 pt=fract(p/5.)-.5;
+   float chip=1.-smoothstep(.045,.19,length(pt));
+   float node=fract(sin(dot(grid,vec2(73.31,17.59)))*1371.);
+   float junction=smoothstep(.12,.0+ .32,abs(p.x-Q.x)*.004);
+   float readout=exp(-abs(p.y-L.y)*.009);
+   float path=1.-smoothstep(.012,.072,abs(gr-.46));
+   c+=mix(vec3(.22,.60,.64),vec3(.93,.72,.41),step(.88,node))*chip*path*(.25+.75*readout)*(.15+.85*junction)*(1.-.88*col);
+   float w=fract(p.y*.00165+p.x*.00078+gr*.43-t*.112);
+   float flare=1.-smoothstep(.008,.103,abs(w-.5));
+   float spark=smoothstep(.55,.99,node)*chip*path;
+   float flow=.2*exp(-abs(p.y-L.y)*.006)+.8*flare;
+   c+=(seam*.54+spark*.81+path*.09)*flare*vec3(.43,.92,.89)*(1.-.86*col);
    vec3 glint=mix(vec3(.55,.46,.31),vec3(.37,.81,.83),flow);
    c+=glint*seam*(.12+.37*flow)*(.2+.8*grain)*(1.-.73*col);
    c+=vec3(.42,.61,.64)*flow*b.a*.14;
@@ -73,12 +86,17 @@ void main(){vec2 uv=gl_FragCoord.xy/(S*R);vec4 a=texture(A,uv);if(a.a<.004){o=ve
     gl.viewport(0, 0, cv.width, cv.height); gl.disable(gl.BLEND); gl.useProgram(PB); const l = uB; gl.uniform2f(l('S'), W, H); gl.uniform2fv(l('P'), new Float32Array(P.flat())); gl.uniform3f(l('O'), OX, OY, T); gl.uniform1f(l('U'), sp ? 1.7 : 1); gl.uniform1f(l('R'), dpr); gl.uniform1i(l('G'), 0); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tG); gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); const tp = document.querySelector('#s8 p.jt.mf'), b = stage.getBoundingClientRect(), q = tp && tp.getBoundingClientRect(); col = q ? [q.left - b.left + ML, q.right - b.left + ML] : [ML + 60, ML + w - 60]; ok = 1;
   }
+  let pulseTimer;
   function draw(now) {
-    raf = 0; if (!on || !ok) return; const t = 5, r = cv.getBoundingClientRect(); if (sp && !still) { const b = host.getBoundingClientRect(); rd = Math.max(0, Math.min(1, -b.top / Math.max(1, b.height - innerHeight))); tx = .5 - rd;  } mx += (tx - mx) * .18;
+    raf = 0; if (!on || !ok) return; const t = still?5:now*.001, r = cv.getBoundingClientRect(); if (sp && !still) { const b = host.getBoundingClientRect(); rd = Math.max(0, Math.min(1, -b.top / Math.max(1, b.height - innerHeight))); tx = .5 - rd;  } mx += (tx - mx) * .18;
     gl.viewport(0, 0, cv.width, cv.height); gl.useProgram(PL); const l = uL; gl.uniform2f(l('S'), W, H); gl.uniform1f(l('R'), dpr); gl.uniform1f(l('t'), t); gl.uniform1f(l('M'), mx);
     gl.uniform2f(l('L'), W * (.62 + mx * .7 + .07 * Math.sin(t * .21)), still ? H*.32 : sp ? H * (.12 + rd * .7) : innerHeight * .26 - r.top); gl.uniform4f(l('Q'), col[0], MT, col[1], h);
     gl.uniform1i(l('A'), 0); gl.uniform1i(l('B'), 1); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tA); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tB); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.activeTexture(gl.TEXTURE0);
-    if (!still && Math.abs(tx-mx)>.004) raf=requestAnimationFrame(draw);
+    clearTimeout(pulseTimer);
+    if(!still&&on&&!document.hidden){
+      if(Math.abs(tx-mx)>.004)raf=requestAnimationFrame(draw);
+      else if(r.top<innerHeight&&r.bottom>0)pulseTimer=setTimeout(kick,80);
+    }
   }
   const kick = () => { if (on && ok && !raf) raf = requestAnimationFrame(draw); };
   function init() {
@@ -89,6 +107,7 @@ void main(){vec2 uv=gl_FragCoord.xy/(S*R);vec4 a=texture(A,uv);if(a.a<.004){o=ve
     new ResizeObserver(() => { if (ok && (stage.clientWidth !== w || stage.clientHeight !== h)) { clearTimeout(tm); tm = setTimeout(() => { build(); kick(); }, 60); } }).observe(stage);
     cv.addEventListener('webglcontextlost', e => { e.preventDefault(); ok = 0; dead = 1;  host.classList.remove('gl'); cv.remove(); });
     addEventListener('pointermove', e => { if (!sp && e.pointerType === 'mouse'){tx=e.clientX / innerWidth - .5;if(!still) kick();} }, { passive: true });
+    document.addEventListener("visibilitychange",()=>{clearTimeout(pulseTimer);if(!document.hidden)kick()});
     if(!still) addEventListener('scroll', kick, { passive: true }); return true;
   }
   let made = null; const go = () => { if (made === null) { try { made = init(); } catch (x) { made = false; console.warn('manifesto-stone', x); } } kick(); };
