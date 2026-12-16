@@ -44,6 +44,17 @@
    vec3 paneColor14=mix(inner14,col*vec3(.85,1.02,1.115),fres14);
    paneColor14*=1.-shade14*.46;
    paneColor14+=vec3(.045,.07,.11)*(1.-shade14);
+   float family336=fract(br*17.73+.035);
+   float wide336=smoothstep(.47,.83,family336);
+   float shade336=1.-smoothstep(.14,.48,family336);
+   vec3 glass336=mix(vec3(1.075,1.015,.915),vec3(.86,1.025,1.08),family336);
+   float view336=1.-clamp(face14,0.,1.);
+   float reflection336=wide336*(.22+.35*view336);
+   vec3 sky336=vec3(.39,.51,.62)*(.72+.28*reflected14.y);
+   vec3 street336=mix(sky336,vec3(.108,.116,.132),shade14);
+   paneColor14=mix(paneColor14,street336,reflection336)*glass336;
+   float sill336=1.-smoothstep(.055,.11+aa14.y,margin14.y);
+   paneColor14*=1.-.20*shade336*sill336*near14;
    col=mix(col,paneColor14,pane14*reach14*.75);
    if(kind==2.){
     col*=1.-.43*near14*max(frame14.x,frame14.y);
@@ -54,6 +65,68 @@
    }
    float drip14=smoothstep(.97,1.,c.y)*near14;
    col*=1.-drip14*.26;
+  }
+  // Recess the existing glass bays. Preserve entrance, shutters and floor.
+  float shop341=length(cameraPosition-vPw);
+  // Use true geometric slope, prior shader flattens vertex normals for wall lighting.
+  vec3 surface369=cross(dFdx(vPw),dFdy(vPw));
+  if(gl_FrontFacing&&surface369.y*surface369.y<.04*dot(surface369,surface369)&&hb0>.31&&hb0<2.995&&br>0.&&isW>.85&&shop341<57.){
+    float pitch341=mix(3.6,6.2,fract(br*5.1));
+    float x341=fract(hz/pitch341);
+    float seed341=fract(floor(hz/pitch341)*.618034+br*9.7);
+    float face341=max(.23,face14);
+    vec3 axis344=look14-Nn*dot(look14,Nn);
+    float slide341=(abs(Nn.x)>abs(Nn.z)?axis344.z:axis344.x)/face341;
+    float depth341=.86+1.46*seed341;
+    vec2 shift344=-depth341*vec2(slide341/pitch341,axis344.y/face341);
+    vec2 front344=vec2(x341,hb0);
+    vec2 bound344=mix(front344-vec2(.04,.30),vec2(.96,3.)-front344,step(vec2(0.),shift344));
+    vec2 hit344=bound344/max(abs(shift344),vec2(.00001));
+    float reach344=clamp(min(hit344.x,hit344.y),0.,1.);
+    vec2 back341=front344+reach344*shift344;
+    float side341=smoothstep(.38,.48,abs(back341.x-.5));
+    float recess341=smoothstep(2.37,2.86,back341.y);
+    vec3 wood341=mix(vec3(.085,.061,.042),vec3(.118,.145,.154),seed341);
+    vec3 inside341=mix(wood341,wood341*.41,side341);
+    // Keep back-wall parallax. Display objects and the front rim stop at different depths.
+    vec2 counter364=front344+min(.48,reach344)*shift344;
+    vec2 product364=front344+min(.78,reach344)*shift344;
+    float shown364=smoothstep(.78,.82,reach344);
+    float head364=smoothstep(.65,.72,reach344);
+    float lip364=.86+seed341*.51;
+    float bench341=(1.-smoothstep(lip364-.025,lip364+.025,counter364.y))*smoothstep(.48,.54,reach344);
+    float trim364=1.-smoothstep(.025,.075+aa14.y,abs(counter364.y-lip364));
+    inside341*=1.-.48*bench341;
+    inside341+=vec3(.098,.072,.047)*trim364*smoothstep(.48,.54,reach344);
+    vec2 shelf341=abs(product364-vec2(.27+seed341*.43,1.42+seed341*.39));
+    float item341=(1.-smoothstep(.07,.105,shelf341.x))*(1.-smoothstep(.26,.33,shelf341.y));
+    // Fold the display into a lit top, front and recessed side in its own parallax plane.
+    vec2 box381=product364-vec2(.27+seed341*.43,1.42+seed341*.39);
+    vec2 blur381=clamp(vec2(aa14.x/pitch341,aa14.y),vec2(.010,.032),vec2(.028,.085));
+    float seam381=box381.x-.045+.011*box381.y;
+    float side381=smoothstep(-blur381.x,blur381.x,seam381);
+    float top381=smoothstep(.19-blur381.y,.19+blur381.y,box381.y-.052*side381);
+    float fold381=1.-smoothstep(.0,1.6*blur381.x,abs(seam381));
+    float foot381=1.-smoothstep(-.28,-.13,box381.y);
+    float tone381=.99-.47*side381+.34*top381+.24*fold381-.22*foot381;
+    inside341+=vec3(.146,.103,.058)*tone381*item341*shown364*(1.-bench341);
+    inside341=mix(inside341,vec3(.27,.239,.2),recess341*.7*(1.-side341));
+    float lamp364=1.-smoothstep(.036,.092+aa14.y,abs(front344.y+.62*shift344.y-2.61));
+    float lampWidth364=1.-smoothstep(.19,.24+aa14.x/pitch341,abs(front344.x+.62*shift344.x-.5));
+    inside341+=vec3(.205,.193,.15)*lamp364*lampWidth364*head364;
+    float edge341=smoothstep(.04,.075+min(.025,aa14.x/pitch341),min(x341,1.-x341));
+    float pane366=smoothstep(.31,.39,hb0)*(1.-smoothstep(2.87,2.995,hb0));
+    edge341*=pane366;
+    float near341=edge341*(1.-smoothstep(24.,57.,shop341))*smoothstep(.23,.53,face14)*smoothstep(.10,.40,shop341);
+    // Constrain the contribution of bright surfaces at grazing angles.
+    float grazing365=1.-smoothstep(.08,.55,clamp(face14,0.,1.));
+    float reach365=(1.-smoothstep(24.,57.,shop341))*edge341*smoothstep(.10,.40,shop341);
+    float high365=smoothstep(.13,.41,dot(col,vec3(.2126,.7152,.0722)));
+    col*=1.-.24*grazing365*high365*reach365;
+    col=mix(col,inside341,.62*near341);
+    emi*=1.-.81*near341;
+    float rail341=1.-smoothstep(.004,.012+aa14.x/pitch341,abs(x341-(seed341>.5?.215:.785)));
+    col*=1.-.61*rail341*near341;
   }
   if(hb0<4.4){
    float shade14=exp(-abs(hb0-3.03)*3.9);
@@ -118,7 +191,7 @@ function street14(q){
    sh.fragmentShader=sh.fragmentShader.slice(0,offset)+detail+sh.fragmentShader.slice(offset)
    mat.userData.shibuyaDepth=true
   }
-  mat.customProgramCacheKey=()=>key+'-depth14b'
+  mat.customProgramCacheKey=()=>key+'-shop381-depth14b-glass336'
   mat.needsUpdate=true
   return !!window.__qw.marks
  }
@@ -239,3 +312,118 @@ function street14(q){
  }
  ready()
 })();
+
+;
+// Shibuya: independent structural end mullions and window rails on PLATEAU vertical walls.
+// No names, signs, street data, or replacement building materials.
+;(()=>{
+ const start=performance.now()
+ function boot(){
+   const a=window.__qw,T=a?.THREE,block=a?.scene?.getObjectByName('plateau_plain')
+   if(!block||!T){if(performance.now()-start<60000)setTimeout(boot,200);return}
+   if(block.userData.frame334)return
+   const g=block.geometry,{position:p,hb}=g.attributes,ix=g.index?.array
+   if(!ix||!hb)return
+   const wallGrid=new Map(),slot=(x,z)=>Math.floor(x/20)*65536+Math.floor(z/20)
+   const info=block.userData.frame334={walls:0,drawn:0,ready:false}
+   let i=0
+   function batch(){
+    if(!block.parent)return
+    const stop=performance.now()+1.4
+    for(;i<ix.length;i+=3){
+      if(i%384===0&&performance.now()>stop){setTimeout(batch,12);return}
+      const j=ix[i],k=ix[i+1],l=ix[i+2]
+      const h0=p.getY(j),h1=p.getY(k),h2=p.getY(l)
+      if(Math.max(h0,h1,h2)-Math.min(h0,h1,h2)<4.8)continue
+      // Accept only a vertical triangle with horizontal bottom edge; require a matching top edge below.
+      let u=j,v=k,w=l
+      if(h2<h1){v=l;w=k}
+      if(p.getY(u)>p.getY(w)){const t=u;u=w;w=t}
+      const y=p.getY(u),top=p.getY(w)
+      if(Math.abs(y-p.getY(v))>.035||top-y<5.2||top-y>250)continue
+      let x=p.getX(u),z=p.getZ(u),dx=p.getX(v)-x,dz=p.getZ(v)-z
+      const length=Math.hypot(dx,dz)
+      if(length<2.5||length>85)continue
+      const end=Math.hypot(p.getX(w)-x-dx,p.getZ(w)-z-dz)
+      if(end>.045&&Math.hypot(p.getX(w)-x,p.getZ(w)-z)>.045)continue
+      const fourthX=end<.05?x:x+dx,fourthZ=end<.05?z:z+dz
+      let found=false
+      for(let n=Math.max(0,i-12);n<Math.min(ix.length,i+15);n+=3){
+        if(n===i)continue
+        let mask=0
+        for(let r=n;r<n+3;r++){
+          const id=ix[r],px=p.getX(id),py=p.getY(id),pz=p.getZ(id)
+          if(Math.hypot(px-fourthX,py-top,pz-fourthZ)<.06)mask|=1
+          if(Math.hypot(px-fourthX,py-y,pz-fourthZ)<.06)mask|=2
+          if(Math.hypot(px-p.getX(w),py-top,pz-p.getZ(w))<.06)mask|=4
+        }
+        if(mask===7){found=true;break}
+      }
+      if(!found)continue
+      const wall={x,z,y,top,dx:dx/length,dz:dz/length,length,base:y-hb.getX(u),br:hb.getY(w)}
+      for(let n=0;n<=Math.ceil(length/16);n++){
+        const f=n/Math.ceil(length/16),id=slot(x+f*dx,z+f*dz)
+        if(!wallGrid.has(id))wallGrid.set(id,new Set())
+        wallGrid.get(id).add(wall)
+      }
+      info.walls++
+    }
+    finish()
+   }
+   function finish(){
+    const limit=innerWidth<761?400:760
+    const mesh=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshStandardMaterial({color:0x617078,roughness:.48,metalness:.46}),limit)
+    mesh.count=0;mesh.name='window-frames334';mesh.frustumCulled=false
+    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);block.add(mesh)
+    const eye=new T.Vector3(),prev=new T.Vector3(Infinity,0,0),mat=new T.Matrix4(),scale=new T.Vector3()
+    const update=a.scene.onBeforeRender
+    a.scene.onBeforeRender=function(renderer,scene,cam,...rest){
+      update?.call(this,renderer,scene,cam,...rest)
+      if(cam!==a.camera||!block.visible)return
+      block.worldToLocal(eye.setFromMatrixPosition(cam.matrixWorld))
+      if(prev.distanceToSquared(eye)<.16)return
+      const stamp=performance.now();prev.copy(eye);mesh.count=0
+      const near=new Set(),key=slot(eye.x,eye.z)
+      for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++)wallGrid.get(key+x*65536+z)?.forEach(o=>near.add(o))
+      for(const o of near){
+        const {x,z,dx,dz,y,top,length,base}=o
+        const along=Math.min(length,Math.max(0,(eye.x-x)*dx+(eye.z-z)*dz))
+        const distance=Math.hypot(x+along*dx-eye.x,z+along*dz-eye.z)
+        if(distance>27||eye.y<y-12||eye.y>top+10)continue
+        const k=Math.min(1,Math.max(0,(27-distance)/12)),fade=k*k*(3-2*k)
+        if(fade<.045)continue
+        const orient=Math.atan2(-dz,dx)
+        function bar(u,h,w,H){
+          if(mesh.count>=limit)return
+          mat.makeRotationY(orient).scale(scale.set(w>.3?w:w*fade,H>.3?H:H*fade,.162*fade)).setPosition(x+dx*u,h,z+dz*u)
+          mesh.setMatrixAt(mesh.count++,mat)
+        }
+        const bottom=Math.max(y+.12,base+4.48),high=Math.min(top-.12,bottom+14)
+        if(high-bottom<1.65)continue
+        for(const u of [.085,length-.085])bar(u,(high+bottom)*.5,.115,high-bottom)
+        for(const h of [bottom,high])bar(length*.5,h,length-.10,.10)
+        // Use the existing wall's 30m cell, flat building seed and projected horizontal coordinate.
+        // Restrict interior mullions to likely curtain walls; non-glass walls keep only their edge trim.
+        const frac=t=>t-Math.floor(t),f=Math.fround
+        const xAxis=Math.abs(dx)>=Math.abs(dz),s0=xAxis?x:z,step=xAxis?dx:dz
+        const X=x+dx*length*.5,Z=z+dz*length*.5
+        const v=f(f(f(Math.floor(X/30)*f(12.9898))+f(Math.floor(Z/30)*f(78.233)))+f(o.br*f(917.3)))
+        const seed=frac(f(f(Math.sin(v))*f(43758.5)))
+        if(seed>=.46||high>55)continue
+        const bw=1.5*(.8+.55*frac(seed*5.17)),fh=3.9*(.92+.18*frac(seed*3.71))
+        for(let m0=Math.ceil(Math.min(s0,s0+step*length)/bw);m0*bw<Math.max(s0,s0+step*length);m0++){
+          const u=(m0*bw-s0)/step
+          if(u<.23||u>length-.23||Math.floor((x+u*dx)/30)!==Math.floor(X/30)||Math.floor((z+u*dz)/30)!==Math.floor(Z/30))continue
+          bar(u,(high+bottom)*.5,.059,high-bottom)
+        }
+        if(Math.floor(x/30)===Math.floor((x+length*dx)/30)&&Math.floor(z/30)===Math.floor((z+length*dz)/30))
+          for(let t=Math.ceil((bottom+.2)/fh)*fh;t<high-.2;t+=fh)bar(length*.5,t,length-.1,.058)
+      }
+      mesh.visible=mesh.count>0;mesh.instanceMatrix.needsUpdate=true;info.drawn=mesh.count;info.lastMs=performance.now()-stamp
+    }
+    info.ready=true
+   }
+   batch()
+ }
+ boot()
+})()

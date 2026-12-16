@@ -7,7 +7,7 @@
      なめらかな水面は声をよそへはね返す（Greif & Siemers 2010）／ハエは人の約 4 倍の細かさ・オサガメは毎秒 約 15 回（Healy ほか 2013、lens-time.js と同じ）
      地磁気＝近畿のあたりで 西へ約 8°・下へ約 48°（国土地理院 磁気図の概数）／太陽の弧＝北緯 34.4° */
 import * as THREE from "three";
-import { makeTool, toolEnv, breathe } from "/js/tool-shapes.js?v=a22b142e99";
+import { makeTool, toolEnv, breathe } from "/js/tool-shapes.js?v=a5ce134dbe";
 import { makeLight } from "/js/tool-light.js?v=1213a";
 const Q = window.__qw, R = Q.R, S = Q.S, cam = Q.cam, SEA = Q.SEA, W = window.__walk, Z2 = window.__Z2, RM = matchMedia("(prefers-reduced-motion:reduce)").matches;
 const MOB = innerWidth < 768 || matchMedia("(pointer:coarse)").matches, NAR = () => innerWidth / innerHeight < .8;
@@ -25,7 +25,7 @@ const T = [
 const OF = {}; T.forEach(t => t.m.forEach(m => OF[m[0]] = t));
 /* 一言：場所ごと（なければ _）。見えたものを言い切らず、一つだけ気づきを置く */
 const LINE = {
-  "sight-bee": { forest: "葉は沈み、花の真ん中に的が浮かぶ。だれのための印？", beach: "空の縞は、太陽を囲む輪。雲が隠しても、向きはわかる。", port: "空に、太陽を囲む縞。ミツバチの羅針盤。", town: "庭の花だけが、的になる。", lake: "赤は暗く、空には縞。水辺の花を探して。", _: "赤は暗く沈み、空に、太陽を囲む縞が浮かぶ。" },
+  "sight-bee": { forest: "花の中央に浮かぶ蜜標は模式表現。誰に届く模様だろう。", beach: "空の縞は、太陽を囲む輪。雲が隠しても、向きはわかる。", port: "空に、太陽を囲む縞。ミツバチの羅針盤。", town: "庭の花だけが、的になる。", lake: "赤は暗く、空には縞。水辺の花を探して。", _: "赤は暗く沈み、空に、太陽を囲む縞が浮かぶ。" },
   "sight-papilio": { forest: "赤も、紫外も。人より色の幅が広い。", town: "赤い花が、ミツバチの目より先に飛びこむ。", _: "紫外から赤まで。空の青に、もう一色まじる。" },
   "sight-dog": { forest: "緑と赤が、同じ色に寄る。花は、どこへ行った？", beach: "海の青は残り、砂と草が近づく。", _: "青と黄の二色。赤い物が、草にまぎれる。" },
   "hear-bat": { beach: "水は、声をよそへはね返す。海は黙って暗い。", port: "水は黒い。桟橋だけが、声を返す。", lake: "なめらかな水は、声を返さない。だから黒い所が、水。", forest: "葉の一枚ずつが、こだまを返す。", town: "壁が、くっきり返事をする。路地は、黙る。", iwaya: "岩が四方から返す。形は、声でできている。", room: "壁が近い。返事が、すぐ来る。", _: "声が届いた所だけ、形になる。" },
@@ -56,7 +56,8 @@ let skip = 0; function fast(b, f) { let d = null; b.addEventListener("pointerdow
   b.addEventListener("pointerup", e => { if (!d || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 14) { d = null; return; } d = null; skip = performance.now(); f(); }); b.addEventListener("click", e => { e.stopPropagation(); if (e.detail && performance.now() - skip < 900) { skip = 0; return; } f(); }); }
 T.forEach(t => { const b = document.createElement("button"); b.type = "button"; b.dataset.t = t.id; b.setAttribute("aria-label", t.ja); b.setAttribute("aria-pressed", "false"); b.innerHTML = `<span><i>${t.ja.slice(0, t.cut)}</i>${t.ja.slice(t.cut)}</span>`;   /* 12-15 本人：道具は略さず正式名で（狭い帯は二段に） */ fast(b, () => pick(t)); b.onpointerenter = () => t.hv = 1; b.onpointerleave = () => t.hv = 0; t.b = b; nav.appendChild(b); });
 const css = document.createElement("style"), K = `-webkit-text-stroke:3px rgba(0,10,14,.72);paint-order:stroke fill;text-shadow:0 1px 3px rgba(0,0,0,.8)`;
-css.textContent = `html body.walk #wTools,html body #wTools,html body.walk #wMore,html body.walk #wTL,html body.walk #wTR{display:none!important}#iT,#iS{display:none;font-family:"Shippori Mincho","Hiragino Mincho ProN",serif;color:#fff8ea}
+css.textContent = `body.walk #iS.on.lens356 b{font-size:clamp(12px,3.2vw,15px);letter-spacing:.015em;line-height:1.25;text-wrap:balance;max-width:100%;overflow-wrap:anywhere}
+html body.walk #wTools,html body #wTools,html body.walk #wMore,html body.walk #wTL,html body.walk #wTR{display:none!important}#iT,#iS{display:none;font-family:"Shippori Mincho","Hiragino Mincho ProN",serif;color:#fff8ea}
 body.walk #iT{display:flex;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 8px);z-index:31;justify-content:center;gap:6px}
 #iT button{width:104px;height:104px;padding:0 0 4px;border:0;background:none;color:inherit;font:600 14px/1 inherit;font-family:inherit;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #iT span{${K};font-weight:600;letter-spacing:.04em;white-space:nowrap;text-align:center;line-height:1.15}#iT span i{display:block;font-style:normal;font-size:.82em;letter-spacing:.06em;margin-bottom:2px}#iT button[aria-pressed=true] span{color:#a9eef2}#iT button:focus-visible{outline:2px solid #a9eef2;outline-offset:-6px;border-radius:12px}
@@ -74,16 +75,30 @@ document.head.appendChild(css); document.body.append(nav, say, feel);
 
 /* ---- 選ぶ */
 let cur = null, mode = "none", since = 0, hold = 0, held = false, K1 = 0, plc = "";
-let selectionEpoch=0; const last = {};
+let selectionEpoch=0,selectedAt343=0; const last = {};
 function pick(t) { W.useTool(cur === t ? "none" : last[t.id] || t.m[0][0]); }
 function clearFeelTag(){for(const a of feel.getAnimations?.()||[])a.cancel();feel.textContent=""}
 function apply(id) {   /* walk.js の useTool から呼ばれる */
   if (window.__qwHot) window.__qwHot();
   if(mode==="touch-ground"&&id!==mode)clearFeelTag();
-  const t = OF[id] || null; mode = t ? id : "none"; if (t !== cur) { since = 0; selectionEpoch++; resetHeld(); } cur = t; if (t) last[t.id] = id; hold = 0; held = false;
+  const t = OF[id] || null; mode = t ? id : "none"; if (t !== cur) { since = 0; selectionEpoch++;selectedAt343=performance.now(); resetHeld(); } cur = t; if (t) last[t.id] = id; hold = 0; held = false;
   T.forEach(q => q.b.setAttribute("aria-pressed", String(q === t))); document.body.classList.toggle("iTon", !!t);
   say.classList.toggle("on", !!t); K1 = t ? 1 : 0; window.__tk = id === "time-fly" ? .25 : 1; W.eyeUp = id === "role-child" ? 1 : 0;
-  if (t) { say.children[0].textContent = t.ja; plc = ""; line(); const d = say.children[2]; d.textContent = ""; if (t.m.length > 1) t.m.forEach(m => { const b = document.createElement("button"); b.type = "button"; b.textContent = m[1]; b.setAttribute("aria-pressed", String(m[0] === id)); fast(b, () => W.useTool(m[0])); d.appendChild(b); }); const x = document.createElement("button"); x.type = "button"; x.className = "off"; x.textContent = "はずす"; fast(x, () => W.useTool("none")); d.appendChild(x); }
+  if(!t){
+    say.classList.remove('lens356');
+    for(const node of say.children)node.textContent='';
+    for(const layer of [LB,PL,NL,NA])if(layer)layer.visible=false;
+    ME.nm=null;
+  }
+  if (t) { const compact356=t.shape==='glasses';
+    const label356=t.m.find(m=>m[0]===id)?.[1];
+    say.children[0].textContent=compact356&&label356?[t.ja,label356+'の目',ZURE[id]].filter(Boolean).join(' · '):t.ja;
+    say.classList.toggle('lens356',compact356); plc = ""; line(); const d = say.children[2]; d.textContent = ""; if (t.m.length > 1) t.m.forEach(m => { const b = document.createElement("button"); b.type = "button"; b.textContent = m[1]; b.setAttribute("aria-pressed", String(m[0] === id)); fast(b, () => W.useTool(m[0])); d.appendChild(b); }); const x = document.createElement("button"); x.type = "button"; x.className = "off"; x.textContent = "はずす"; fast(x, () => W.useTool("none")); d.appendChild(x); }
+  if(FL){
+    FL.visible=false;
+    FL.userData.next313=0;
+  }
+  MK.w=[];MK.t=-Infinity;
   LENS.set(mode); U.uAD.value = mode === "hear-bat" ? .6 : 1; U.uKA.value = { "role-painter": 1, "time-turtle": 1 }[mode] || 0; if (mode === "hear-bat") { U.t0.value = vt(); batN = 0; } if (mode === "time-turtle") accN = 0; if (mode === "dig-strata") seat(1); if (mode === "dig-water") rain(1);
   if (t && W.av3 && W.av3()) { const A = W.av3(), E = { see: "curious", listen: "thinking", clock: "surprise", record: "thinking", words: "curious", feel: "curious" }[t.id]; try { A.express(E, .5, 3); } catch (e) { } W.faceT = performance.now() + 2600; }
 }
@@ -104,7 +119,7 @@ float lum(vec3 c){return dot(c,vec3(.3,.59,.11));}
 bool water(vec3 p,vec3 n){return (n.y>.8&&p.y<uSea+.12)||(n.y>.25&&distance(p.xz,uLake.xy)<uLake.z&&p.y<uLake.w+.06);}
 `;
 const BODY = {
-  "sight-bee": `vec3 o=vec3(.42*c.r+.46*c.g,.46*c.g+.46*c.b,.06*c.g+.95*c.b)*.96;if(sky){vec3 v=normalize(p-uE);float a=dot(v,uSun),s2=1.-a*a,g=s2/(1.+a*a),th=acos(clamp(a,-1.,1.));float w=.5+.5*sin(th*58.);w=smoothstep(.35,.95,w);o=mix(o,o*vec3(.7,.78,1.05),g*.5);o+=vec3(.15,.1,.28)*w*g*.7;}`,
+  "sight-bee": `vec3 o=vec3(.42*c.r+.46*c.g,.46*c.g+.46*c.b,.06*c.g+.95*c.b)*.96;if(sky){vec3 v=normalize(p-uE);float a=dot(v,uSun),s2=1.-a*a,g=s2/(1.+a*a),th=acos(clamp(a,-1.,1.));float arc340=.5+.5*cos(th*16.);float pol340=clamp(g,0.,1.)*smoothstep(.015,.25,v.y);o=mix(o,o*vec3(.82,.90,1.018),pol340*.52);o+=vec3(.026,.020,.037)*arc340*pol340;}`,
   "sight-papilio": `vec3 o=vec3(1.06*c.r+.02*c.b,.86*c.g+.12*c.b,.2*c.r+.1*c.g+.84*c.b);float l=lum(o);o=mix(vec3(l),o,1.62);if(sky)o+=vec3(.13,-.03,.1);`,
   "sight-dog": `float y=c.r*.45+c.g*.55;vec3 o=vec3(y*1.02,y*.97,c.b*.92+y*.04);`,
   "hear-bat": `vec3 o=vec3(.006,.012,.018)+lum(c)*vec3(.03,.045,.058);if(!sky){vec3 n=nrm(vUv,p),v=normalize(uE-p);float d=distance(p,uE);bool wt=water(p,n);float f=max(0.,dot(n,v));
@@ -249,9 +264,9 @@ function stepMe(dt, now) {
   { const A = W._avr, hide = !!(W.on && cur && cur.g && hold < .5); ME.av = (ME.av || 0) + ((hide ? 1 : 0) - (ME.av || 0)) * Math.min(1, dt * 4); if (A && ME.av > .5) A.visible = false; }   /* 12-13 道具を使うあいだ碧は退く（縮めると描く仕組みが作り直され警告が出たので、見えなくするだけに） */
   HUD.position.copy(cam.position); HUD.quaternion.copy(cam.quaternion); HUD.updateMatrixWorld(true);
   const t = W.on && cur && cur.g && hold < .5 ? cur : null;
-  if (t !== ME.t || ME.epoch !== selectionEpoch) { ME.epoch=selectionEpoch; ME.on=0; for(const layer of [LB,PL,NL,NA])if(layer)layer.visible=false; if (ME.g) ME.g.visible = false; if (ME.hd) { ME.hd.visible = false; ME.hd = null; } ME.t = t; ME.p = 0; ME.first=true; ME.g = t && t.g ? meClone(t) : null; }
+  if (t !== ME.t || ME.epoch !== selectionEpoch) { ME.start343=(t&&ME.epoch!==selectionEpoch)?selectedAt343:performance.now(); ME.epoch=selectionEpoch; ME.on=0; ME.spin=1; for(const layer of [LB,PL,NL,NA])if(layer)layer.visible=false; if (ME.g) ME.g.visible = false; if (ME.hd) { ME.hd.visible = false; ME.hd = null; } ME.t = t; ME.p = 0; ME.first=true; ME.g = t && t.g ? meClone(t) : null; }
   if (t) { const i = Math.max(0, t.m.findIndex(m => m[0] === mode)); if (i !== ME.sel) { ME.sel = i; ME.spin = 0; } }
-  ME.p = (t && !RM && ME.first) ? 0 : Math.min(1, ME.p + dt / (RM ? .2 : .85)); ME.first=false; ME.spin = Math.min(1, ME.spin + dt * 3);
+  ME.p=t?Math.max(ME.p,Math.min(1,Math.max(0,performance.now()-ME.start343)/(RM?160:(HELD[t.shape]?435:465)))):0; ME.first=false; ME.spin = Math.min(1, ME.spin + dt * 3);
   const n = NAR(), hand = t && HELD[t.shape], k = ss(ME.p), z0 = -.88;
   if (ME.g) { const g = ME.g, sw = RM ? 0 : 1, bob = sw * Math.sin(now * 1.6) * .003;
     if (hand) { /* 手元：下から上がって、少し上を向けて持つ */ const x = n ? .07 : .15, y = n ? -.15 : -.125; g.visible = true; g.position.set(x, y - (1 - k) * .3 + bob, z0); me1.set(-.9 + (1 - k) * .5 + sw * Math.sin(now * .7) * .02, n ? -.15 : -.3, (t.shape === "dial" ? (ME.sel + ss(ME.spin) - 1) * .7 : 0) + .1); g.quaternion.setFromEuler(me1); g.scale.setScalar(HELD[t.shape] * (n ? .85 : 1)); { const gl = T[5], hd = t.shape !== "glove" && gl.g ? meClone(gl) : null; if (ME.hd && ME.hd !== hd) ME.hd.visible = false; ME.hd = hd; if (hd) { hd.visible = true; hd.position.copy(g.position).add(mv.set(.012, -.045, .03)); me1.set(-1.25, n ? -.1 : -.25, .25); hd.quaternion.setFromEuler(me1); hd.scale.setScalar(.12 * (n ? .85 : 1)); } } }   /* 自分の手（グローブと同じ形）で下から支える */
@@ -273,17 +288,42 @@ function stepMe(dt, now) {
     }
   }
   /* 空中ディスプレイ */
-  const on = t ? (hand ? ss(cl((ME.p - .35) / .5)) : ss(cl((ME.p - .7) / .3))) : 0; ME.on += (on - ME.on) * Math.min(1, dt * (t ? 8 : 10));
+  const on = t ? (hand ? ss(cl((ME.p - .35) / .5)) : ss(cl((ME.p - .60) / .38))) : 0; ME.on = t ? on : 0;
   if (!ME.L) { if (!t) return; ME.L = makeLight(THREE, HUD, { kind: KINDM[t.shape], dust: 24 }); ME.L.light.removeFromParent(); }
   const L = ME.L; if (ME.on < .004) { L.update(dt, { on: 0 }); return; }
   if (t) { L.setKind(KINDM[t.shape]); L.color.setHex(t.shape === "phones" ? 0xffd8a8 : 0x9fdfe2);   /* コウモリの耳は青緑の景色に溶けない暖かい光 */ ME.n = t.m.length; ME.src = hand ? V3(ME.g.position.x, ME.g.position.y + .03, ME.g.position.z + .02) : V3(0, -.1, -.6); }
   const N = ME.n || 1, zd = n ? -.78 : -.82, sp = n ? .13 : .2, pts = [];   /* 12-13 像を約 2 倍に（目の近く・切れない距離） */ for (let i = 0; i < N; i++) { const x = (i - (N - 1) / 2) * sp, far = Math.abs(i - ME.sel); pts.push({ p: V3(x * (far ? 1 : .6), (n ? .045 : .02) - far * .015, zd - far * .3), x: x * (far ? 1 : .6),   /* 選んだ一枚を主役に（手前・中央寄り）、ほかは奥へ小さく */ side: x < -.01 ? -1 : x > .01 ? 1 : (i % 2 ? 1 : -1) }); }
-  L.update(dt, { src: ME.src, pts, sel: ME.sel, on: ME.on, press: ME.spin < 1 ? ME.spin * .6 : 9, cam: P0, marks: (ME.mk = seeMarks(now)), px: R.getDrawingBufferSize(sz).y / (2 * Math.tan(cam.fov * Math.PI / 360)), still: RM, spill: .2, near: .6, power: 1.05, ground: -1.4 });
+  const lens352=t?.shape==='glasses'&&!cam.isArrayCamera;
+  let layer352=pts,src352=ME.src;
+  if(lens352){
+    const proj352=cam.projectionMatrix.elements;
+    const focal352=Math.max(1,innerWidth*proj352[0]*.5);
+    const rest352=RM?1:ss(cl((performance.now()-ME.start343-180)/245));
+    const diameter352=Math.min(72,innerWidth*.143)*(1.55-.55*rest352);
+    const depth352=.09+.355*focal352/Math.max(20,diameter352);
+    const h352=(.13+.50*rest352+proj352[8])/proj352[0];
+    const v352=(.055+.108*rest352+proj352[9])/proj352[5];
+    const point352=V3(depth352*h352,depth352*v352,-depth352);
+    layer352=[];layer352[ME.sel]={p:point352,x:point352.x,side:1};
+    src352=V3(point352.x,point352.y-.034,point352.z);
+  }
+  const glove359=t?.shape==='glove'&&!cam.isArrayCamera;
+  if(glove359){
+    const pr359=cam.projectionMatrix.elements;
+    const radius359=Math.min(72,innerWidth*.145,innerHeight*.081);
+    const z359=.09+.166*innerHeight*pr359[5]/Math.max(2,2*radius359);
+    const p359=pts[ME.sel];
+    p359.x=(-.28+pr359[8])*z359/pr359[0];
+    p359.p.set(p359.x,(.062+pr359[9])*z359/pr359[5],-z359);
+    p359.side=-1;
+    layer352=[];layer352[ME.sel]=p359;
+  }
+  L.update(dt, { src: src352, pts:layer352, sel: ME.sel, on: ME.on, press: ME.spin < 1 ? ME.spin * .6 : 9, cam: P0, marks: (ME.mk = seeMarks(now)), px: R.getDrawingBufferSize(sz).y / (2 * Math.tan(cam.fov * Math.PI / 360)), still: RM, spill: .2, near: .6, power: lens352?0:glove359?.46:1.05, ground: -1.4 });
   /* 光の筋と粒は世界の座標で描く作りなので、手元の座標から世界へ移す */
   const seen = new Set(); L.group.traverse(o => { const u = o.material && o.material.uniforms; if (!u || !u.uX || seen.has(u.uO)) return; seen.add(u.uO); u.uO.value.applyMatrix4(HUD.matrixWorld); u.uN.value.applyMatrix4(HUD.matrixWorld); u.uX.value.applyQuaternion(HUD.quaternion); u.uY.value.applyQuaternion(HUD.quaternion); });
   L.light.intensity = 0;
   /* 何の目・耳かを、光の字で主役の像の上に（板なし・足すだけの光） */
-  const nm = t ? (t.m[ME.sel] || t.m[0])[1] + (t.shape === "glasses" ? "の目" : t.shape === "phones" ? "の耳" : "") : ME.nm; if (t && nm + mode !== ME.nm) { ME.nm = nm + mode; labelDraw(nm); }
+  const nm = t ? (t.m[ME.sel] || t.m[0])[1] + (t.shape === "glasses" ? "の目" : t.shape === "phones" ? "の耳" : "") : ME.nm; if (t && t.shape!=='glasses' && nm + mode !== ME.nm) { ME.nm = nm + mode; labelDraw(nm); }
   { if (!PL) { PL = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(new Float32Array(24), 3)), new THREE.LineBasicMaterial({ color: 0xc8f6f8, transparent: true, opacity: 0, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); PL.frustumCulled = false; PL.renderOrder = 6; HUD.add(PL); }
     const P = pts[ME.sel] || pts[0], a = PL.geometry.attributes.position, mk = ME.mk || []; let k = 0; for (const m of mk.slice(0, 4)) { a.setXYZ(k++, P.x, P.p.y - .03, P.p.z); a.setXYZ(k++, m.p.x, m.p.y, m.p.z); } PL.geometry.setDrawRange(0, k); a.needsUpdate = true; PL.material.opacity = .7 * ss(cl(ME.on)); PL.visible = k > 0; }   /* 像から指す先へ、細い光の線 */
   { if (!NA) { const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"); x.translate(64, 64); x.strokeStyle = "#dffbff"; x.fillStyle = "#dffbff"; x.lineWidth = 6; x.lineCap = "round"; x.shadowColor = "rgba(120,220,230,.9)"; x.shadowBlur = 10; x.beginPath(); x.moveTo(0, 40); x.lineTo(0, -34); x.stroke(); x.beginPath(); x.moveTo(0, -52); x.lineTo(-15, -26); x.lineTo(15, -26); x.closePath(); x.fill(); const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; NA = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); NA.renderOrder = 7; HUD.add(NA); }
@@ -298,14 +338,20 @@ function stepMe(dt, now) {
   const bound=Math.max(0,extent-ink*h);
   LB.position.x=cl(P.x,-bound,bound);
  }
- LB.scale.set(LB.userData.w * h, h, 1); LB.position.y += h * .2; } LB.visible = ME.on > .02; }
+ if(glove359&&px>0){
+    const gap359=Math.min(72,innerWidth*.145,innerHeight*.081)+12;
+    h=Math.min(h,64/px);
+    LB.position.y=P.p.y+gap359/px+h*.3;
+ }
+ LB.scale.set(LB.userData.w * h, h, 1); LB.position.y += h * .2; } LB.visible = ME.on > .02 && t?.shape!=='glasses'; }
 }
 /* 景色の見どころ：像から細い光が届き、その所が明るむ（ミツバチ＝花の的・コウモリ＝声を返す所・地磁気＝線の沈む先） */
 const MK = { t: 0, w: [] }, mvA = V3(0, 0, 0);
 const inView = v => { const q = mvA.copy(v).project(cam); return q.z < 1 && Math.abs(q.x) < .8 && q.y > -.55 && q.y < .75; };
 function seeMarks(now) {
   if (now - MK.t > .4) { MK.t = now; MK.w = []; const fx = -Math.sin(W.yaw), fz = -Math.cos(W.yaw), cp = cam.position;
-    if (mode === "sight-bee" && FL) { const p = FL.geometry.attributes.position, c = [], v = V3(0, 0, 0); for (let i = 0; i < p.count; i += 2) { v.set(p.getX(i), p.getY(i), p.getZ(i)); const d = v.distanceTo(cp); if (d > 1.5 && d < 16 && inView(v)) c.push([d, i]); } c.sort((a, b) => a[0] - b[0]); for (const [, i] of c) { const w = V3(p.getX(i), p.getY(i), p.getZ(i)); if (MK.w.every(m => m.v.distanceTo(w) > 1.2)) MK.w.push({ v: w, r: .06 }); if (MK.w.length > 1) break; } }
+    // Keep the nectar pattern in the depth-tested scene, never on the HUD.
+    if (mode === "sight-bee") return [];
     else if (mode === "hear-bat" && W.hitCol) { for (const a of [-.22, 0, .22]) { const c = Math.cos(a), sn = Math.sin(a), dx = fx * c - fz * sn, dz = fz * c + fx * sn; for (let d = 1.5; d < 18; d += .4) { const x = cp.x + dx * d, z = cp.z + dz * d; if (W.hitCol(x, z, .2)) { const w = V3(x - dx * .2, Math.max(gy(x, z) + .6, cp.y - .25), z - dz * .2); if (inView(w)) MK.w.push({ v: w, r: .1 + .12 * (1 - d / 18), s: 1.15 - d / 18 }); break;   /* 近い返事ほど大きく強く */ } } } }
     else if (mode === "magnet-field") { for (const d of [4, 7]) { const w = V3(cp.x + fx * d, 0, cp.z + fz * d); w.y = gy(w.x, w.z) + .02; if (inView(w)) MK.w.push({ v: w, r: .1 }); } const D = -8 * Math.PI / 180, nw = V3(cp.x + Math.sin(D) * 9, 0, cp.z - Math.cos(D) * 9); nw.y = gy(nw.x, nw.z) + .3; if (inView(nw)) MK.w.push({ v: nw, r: .22, n: 1 }); }   /* 線の向かう先＝磁北（西へ約 8°） */ }
   const k = ss(cl(ME.on)); return MK.w.map(m => { const l = HUD.worldToLocal(mvA.copy(m.v)).clone(); return l.z < -.8 ? { p: l, r: m.r * 1.5, k: k * Math.min(1, m.s || 1) } : null; }).filter(Boolean);
@@ -326,11 +372,93 @@ function labelDraw(s) { if (!s) return; const sub = ZURE[mode] || "", c = LB ? L
 /* ---- その場に置くもの（島の中の 3D） */
 const add = o => { o.visible = false; o.frustumCulled = false; S.add(o); return o; };
 /* 花の的：ミツバチの目のときだけ、花の真ん中に紫外を吸う所が浮かぶ（模式） */
-let FL = null; function flowers() {
-  if (FL) return; const L = []; S.traverse(o => { const sp = o.isInstancedMesh && o.geometry.attributes.aSp; if (!sp) return; const c = o.instanceMatrix.array, e = o.matrixWorld.elements;   /* ground.js の野草のうち、花の真ん中が紫外を吸うとされる黄と白の花（カタバミ・ヒメジョオン） */
-    for (let i = 0; i < o.count; i++) { const k = Math.round(sp.getX(i)); if (k !== 1 && k !== 3) continue; const hh = c[i * 16 + 5], N = k === 3 ? 4 : 2; for (let j = 0; j < N; j++) { const r = (k === 3 ? .13 : .04) * Math.sqrt(Math.random()), a = Math.random() * 6.28; L.push(c[i * 16 + 12] + e[12] + Math.cos(a) * r, c[i * 16 + 13] + e[13] + hh * (.8 + Math.random() * .17), c[i * 16 + 14] + e[14] + Math.sin(a) * r); } } });
-  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(L, 3)); FL = add(new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, uniforms: { uS: { value: 900 } }, vertexShader: `uniform float uS;varying float vD;void main(){vec4 m=modelViewMatrix*vec4(position,1.);m.xyz*=.965;vD=-m.z;gl_Position=projectionMatrix*m;gl_PointSize=clamp(uS*.05/max(.4,-m.z),3.,44.);}`, fragmentShader: `varying float vD;void main(){if(vD>26.)discard;vec2 p=gl_PointCoord*2.-1.;float r=length(p),a=atan(p.y,p.x),e=.78+.2*cos(a*5.);if(r>e)discard;float k=smoothstep(.36,.48,r);vec3 c=mix(vec3(.16,.04,.3),vec3(.8,.72,1.),k);c*=1.-.25*smoothstep(.3,0.,abs(sin(a*5.)))*step(.4,r)*step(r,.7);gl_FragColor=vec4(c,smoothstep(26.,12.,vD)*.95);}` }))); FL.n = L.length / 3;
+/* nectar313: a schematic nectar guide, not measured ultraviolet reflectance */
+let FL=null;
+const floral313=[],buds313=[];
+function find313(){
+ floral313.length=buds313.length=0;
+ S.traverse(o=>{
+  if(o.userData?.corolla313)buds313.push(o);
+  if(o.isInstancedMesh&&o.geometry.attributes.aSp&&o.material?.map?.userData?.nectar313)floral313.push(o);
+ });
 }
+function update313(){
+ if(!FL)return;
+ const attrs=FL.geometry.attributes,p=attrs.position,r=attrs.aR;
+ const v=new THREE.Vector3(),m=new THREE.Matrix4(),cp=cam.position;
+ let n=0;
+ const normal=new THREE.Vector3();
+ function add313(radius,axis,flower){
+  normal.set(...axis).transformDirection(flower);
+  if(n>=p.count||v.distanceToSquared(cp)>20*20)return;
+  p.setXYZ(n,v.x,v.y,v.z);r.setX(n,radius);attrs.aN.setXYZ(n,normal.x,normal.y,normal.z);n++;
+ }
+ for(const bud of buds313){
+  if(!bud.parent||!bud.visible||!bud.parent.visible||!bud.parent.parent?.visible)continue;
+  bud.getWorldPosition(v);v.addScaledVector(normal.set(0,1,0).transformDirection(bud.matrixWorld),bud.isGroup ? .0165 : .009);add313(.044,[0,1,0],bud.matrixWorld);
+ }
+ for(const o of floral313){
+  if(!o.parent||!o.visible||!o.parent.visible)continue;
+  const chunk=o.userData.c;
+  if(chunk&&Math.hypot(chunk[0]-cp.x,chunk[1]-cp.z)>35)continue;
+  o.updateWorldMatrix(true,false);
+  const atlas=o.material.map.userData.nectar313,sp=o.geometry.attributes.aSp;
+  for(let i=0;i<o.count;i++){
+   const k=sp.getX(i),heads=atlas[k];if(!heads)continue;
+   o.getMatrixAt(i,m);m.premultiply(o.matrixWorld);
+   v.setFromMatrixPosition(m);
+   if(v.distanceToSquared(cp)>441)continue;
+   const radius=Math.hypot(m.elements[0],m.elements[1],m.elements[2])*(k===1?.075:.055);
+   for(const [x,y] of heads){
+    v.set(x,y,0).applyMatrix4(m);add313(radius,[0,0,1],m);
+    v.set(0,y,-x).applyMatrix4(m);add313(radius,[1,0,0],m);
+   }
+  }
+ }
+ p.needsUpdate=r.needsUpdate=attrs.aN.needsUpdate=true;
+ FL.geometry.setDrawRange(0,n);FL.n=n;
+}
+function flowers(){
+ if(FL)return;
+ const g=new THREE.BufferGeometry();
+ g.setAttribute("position",new THREE.BufferAttribute(new Float32Array(4096*3),3));
+ g.setAttribute("aR",new THREE.BufferAttribute(new Float32Array(4096),1));
+ g.setAttribute("aN",new THREE.BufferAttribute(new Float32Array(4096*3),3));
+ g.setDrawRange(0,0);
+ FL=add(new THREE.Points(g,new THREE.ShaderMaterial({
+ transparent:true,depthWrite:false,depthTest:true,toneMapped:false,
+ uniforms:{uS:{value:900}},
+ vertexShader:`uniform float uS;attribute float aR;attribute vec3 aN;varying float opacity313;varying vec3 guide314;varying float size366;
+ void main(){
+  vec4 m=modelViewMatrix*vec4(position,1.);
+  float d=max(.05,-m.z),px=2.*aR*uS/d;
+  vec3 axis=normalize(mat3(modelViewMatrix)*aN);
+  vec2 projected=vec2(axis.x,-axis.y);
+  float face=abs(dot(axis,normalize(-m.xyz)));
+  guide314=vec3(length(projected)>.0001?normalize(projected):vec2(1.,0.),max(.18,face));
+  opacity313=(1.-smoothstep(6.,15.,d))*smoothstep(.75,2.5,px)*smoothstep(.04,.31,face);
+  m.xyz*=1.-min(.002,.0015/d);
+  float close365=1.-smoothstep(1.,3.,d);
+  opacity313*=1.-.19*close365;
+  gl_Position=projectionMatrix*m;gl_PointSize=clamp(px*(1.-.14*close365),1.,64.);size366=gl_PointSize;
+ }`,
+ fragmentShader:`varying float opacity313;varying vec3 guide314;varying float size366;
+ void main(){
+  vec2 p=gl_PointCoord*2.-1.;
+  p+=guide314.xy*dot(p,guide314.xy)*(1./guide314.z-1.);
+  float r=length(p);
+  float bloom=.5+.5*cos(5.*atan(p.y,p.x+1e-6));
+  float alpha=(1.-smoothstep(.60+.18*bloom,.72+.18*bloom,r))*opacity313;
+  if(alpha<.02)discard;
+  vec3 c=mix(vec3(.10,.035,.19),vec3(.77,.73,1.),smoothstep(.32,.49,r+.14*bloom));
+  c=mix(c,vec3(.94,.78,.34),1.-smoothstep(.05,.19,r));
+  gl_FragColor=vec4(c,.9*alpha);
+ }`
+ })));
+ find313();update313();
+ if(!window.__yume?.collidersReady)window.addEventListener("yume-ready",()=>{find313();update313()},{once:true});
+}
+
 /* 風に乗った葉：時間の目で見る物。ハエの目では 1/4 の速さ */
 let LF = null; const LN = MOB ? 46 : 90; function leaves() {
   if (LF) return; const g = new THREE.PlaneGeometry(.075, .042, 4, 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getX(i) / .0375, v = p.getY(i) / .021; p.setY(i, p.getY(i) * Math.sqrt(Math.max(0, 1 - u * u)) * 1.05); p.setZ(i, Math.abs(v) * .004 - u * u * .006); } g.computeVertexNormals();
@@ -426,7 +554,11 @@ function render(S, cam) {
   window.__tk = mode === "time-fly" && hold < .5 ? .25 : 1; W.eyeUp = mode === "role-child" && hold < .5 ? 1 : 0;
   if (cur && n - lineT > 400) { lineT = n; line(); }
   heights(); W.nearAv = mode === "dig-strata" ? 1 : 0;   /* 12-13 スマホは道具を使うあいだ碧が近くへ来る＝碧と像を大きく */ const on = (o, m) => { if (o) o.visible = mode === m && hold < .5; return o && o.visible; };
-  if (on(FL, "sight-bee")) FL.material.uniforms.uS.value = R.getDrawingBufferSize(sz).y / (2 * Math.tan(cam.fov * Math.PI / 360));
+  if(on(FL,"sight-bee")&&W.on){
+    if(!FL.userData.next313||n>=FL.userData.next313){update313();FL.userData.next313=n+300}
+    FL.material.uniforms.uS.value=R.getDrawingBufferSize(sz).y/(2*Math.tan(cam.fov*Math.PI/360));
+  }
+  if(FL&&!W.on)FL.visible=false;
   if (LF) { LF.visible = mode === "time-fly" || mode === "time-turtle"; if (LF.visible) stepLeaves(dt, n / 1000); else LF.gh.visible = false; }
   if (mode === "dig-strata") seat(); if (on(SUN, "sun-arc")) { const nn = NAR(), f = nn ? 3 : 3.3, s0 = nn ? -.12 : -1.15, fx = -Math.sin(W.yaw), fz = -Math.cos(W.yaw); SUN.position.set(W.x + fx * f - fz * s0, W.y + (nn ? 1 : 1.1), W.z + fz * f + fx * s0); SUN.scale.setScalar((nn ? .62 : .85) * ss(cl(since * 3 + .3))); }
   if (on(SKY, "sun-arc")) SKY.position.copy(cam.position); if (on(RN, "dig-water")) stepRain(dt); if (on(MG, "magnet-field")) stepMag(); if (mode === "hear-bat" && !batQ) { batQ = 1; setTimeout(() => { batQ = 0; if (mode === "hear-bat") batStep(); }, 30); }

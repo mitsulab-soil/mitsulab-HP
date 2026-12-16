@@ -118,17 +118,23 @@ if (HINT[CFG.main]) IN.hint.textContent = HINT[CFG.main];
 /* ---------- 状態 ---------- */
 const S = { cur: null, worn: {}, wearT: 0, built: false, sweep: null, hat: 0, hatK: 0, lanternK: 0, ar: false };
 let makeTool = null, breathe = null, toolsP = null;
-let shapeAttempts=0;
+let shapeAttempts=0,warm355=null;
+function resume355(){
+ if(document.hidden)return;
+ if(S.cur)recoverWear(S.cur);
+ if(makeTool&&warm355){const run=warm355;warm355=null;run().catch(e=>console.warn("dougu warm",e))}
+}
+
 function loadShapes(){
  if(toolsP)return toolsP;
  if(shapeAttempts>=2)return Promise.resolve();
- const uri='/js/tool-shapes.js?v=a22b142e99'+(shapeAttempts++?'&retry=1':'');
- return toolsP=import(uri).then(m=>{makeTool=m.makeTool;breathe=m.breathe})
+ const uri='/js/tool-shapes.js?v=a5ce134dbe'+(shapeAttempts++?'&retry=1':'');
+ return toolsP=import(uri).then(m=>{makeTool=m.makeTool;breathe=m.breathe;queueMicrotask(resume355)})
   .catch(e=>{toolsP=null;console.warn('dougu shapes',e)});
 }
 addEventListener('online',()=>{
  if(makeTool||shapeAttempts>=2)return;
- loadShapes().then(()=>{if(makeTool&&S.cur)recoverWear(S.cur)})
+ loadShapes()
 });
 const vrmOf = () => { const A = QW().AOI; return A && (A.vrm || A.m?.vrm) || null; };
 const rootOf = () => { const A = QW().AOI; return A && (A.root || A.m?.root || vrmOf()?.scene) || null; };
@@ -142,7 +148,9 @@ function buildWorn(k) {
   const holder = new THREE.Group(), inner = new THREE.Group(); inner.add(g); g.position.sub(c); holder.add(inner);
   const s = t.w / Math.max(1e-3, Math.max(sz.x, sz.z)); inner.scale.setScalar(s); if (t.ry) inner.rotation.y = t.ry;
   holder.visible = false; holder.userData = { t, inner, s };
-  return S.worn[k] = holder;
+  S.worn[k]=holder;
+  window.dispatchEvent(new CustomEvent("ml-tool-built",{detail:{key:k}}));
+  return holder;
 }
 /* 骨につける：いまの姿勢で、碧の体の向き（前＝+z）の中の位置を、その骨の中の位置に換える */
 const _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _s = new THREE.Vector3();
@@ -161,13 +169,13 @@ function attach(k) {
 function detach(k) { const h = S.worn[k]; if (h) { h.visible = false; h.parent && h.parent.remove(h); } }
 
 /* ---------- 町での見え方 ---------- */
-const BEE = '0 .55 0 0 0  0 .2 .8 0 0  .35 .35 .6 0 0  0 0 0 1 0';   /* lens-sight.js と同じ（qfunc/senses.json の honeybee・uv） */
+const BEE = '0 .55 0 0 0  0 .2 .8 0 0  .26923076 .26923076 .46153846 0 0  0 0 0 1 0'; // 青の比率は保ち、飽和前に1/1.3へ。下の表で暗部と中間調を戻す。   /* lens-sight.js の比率を踏襲（qfunc/senses.json の honeybee・uv） */
 let beeSvg = null;
 const canvas = () => QW().renderer?.domElement;
 function beeOn() {
   const ik = QW().ikimono; if (ik && ik.state && ik.state.id) try { ik.go(ik.state.id); } catch (e) { }
   if (!beeSvg) { beeSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); beeSvg.setAttribute('width', 0); beeSvg.setAttribute('height', 0); beeSvg.style.position = 'absolute';
-    beeSvg.innerHTML = '<filter id="dgBee" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="' + BEE + '"/></filter>'; document.body.appendChild(beeSvg); }
+    beeSvg.innerHTML = '<filter id="dgBee" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="' + BEE + '"/><feComponentTransfer><feFuncB type="table" tableValues="0.0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 .792 .856 .902 .938 .967 .992"/></feComponentTransfer></filter>'; document.body.appendChild(beeSvg); }
   const c = canvas(); if (c) c.classList.add('dgBee');   /* 生き物の目の部品が毎こま style.filter を消すので、!important の組で掛ける */
 }
 function beeOff() { const c = canvas(); if (c) c.classList.remove('dgBee'); }
@@ -257,8 +265,8 @@ function recoverWear(k){
  if(makeTool)tryWear();else loadShapes().then(tryWear)
 }
 addEventListener('pagehide',cancelWear);
-addEventListener('pageshow',e=>{if(e.persisted&&S.cur)recoverWear(S.cur)});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelWear();else if(S.cur)recoverWear(S.cur)});
+addEventListener('pageshow',e=>{if(e.persisted)resume355()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelWear();else resume355()});
 function pick(k) {
   cancelWear();
   const prev = S.cur; if (prev) { effectOff(prev); detach(prev); }
@@ -307,21 +315,39 @@ function before(cam) {
 /* ---------- 起動：町が出てから、手のすいた間に道具の形と描き方を用意する（押した瞬間に組まない） ---------- */
 const idle = (f, t) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: t }) : setTimeout(f, Math.min(t, 600)));
 /* 町は出てから数秒、建物や木を読み込んで重い。その間に道具の用意を重ねると、さらに重くなる。
-   こまの間が 0.05 秒より短い状態が 0.5 秒続いたら（落ちついたら）用意を始める。長くても 9 秒で始める */
+   こまの間が 0.05 秒より短い状態が 0.2 秒続いたら（落ちついたら）用意を始める。安定しない場合は1.2秒経過後の次の描画で始める */
 const settled = () => new Promise(res => { let ok = 0, last = 0; const t0 = performance.now();
-  const f = t => { if (last) ok = (t - last < 50) ? ok + (t - last) : 0; last = t; if (ok > 500 || t - t0 > 9000) res(); else requestAnimationFrame(f); }; requestAnimationFrame(f); });
+  const f = t => { if (last) ok = (t - last < 50) ? ok + (t - last) : 0; last = t; if (ok >= 200 || t - t0 >= 1200) res(); else requestAnimationFrame(f); }; requestAnimationFrame(f); });
+const turn374=async()=>{
+  if(document.hidden)await new Promise(ok=>requestAnimationFrame(ok));
+  if(globalThis.scheduler?.yield)await globalThis.scheduler.yield();
+  else await new Promise(ok=>setTimeout(ok,0));
+  while(document.hidden)await new Promise(ok=>requestAnimationFrame(ok));
+};
 const nextFrame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
 (function wait() {
   const q = QW(); if (!q.ready || !q.scene || !q.renderer) { setTimeout(wait, 250); return; }
   hook(); render();
-  (async () => { await loadShapes(); await settled();
-    /* 音の道具（ききみみ・さわれる）は押したときに音の器を作る。ページで最初の一つは作るのが重い（0.2〜0.6 秒）ので、鳴らさない器を一つ先に作っておく */
-    try { if (!window.__dgAC) { const A = window.AudioContext || window.webkitAudioContext; if (A) window.__dgAC = new A(); } } catch (e) { }
+  const resumeWarm355=async()=>{
     if (!makeTool) return;
-    const tmp = new THREE.Scene(); for (const t of T) { if (!S.worn[t.k]) await nextFrame(); const h = buildWorn(t.k); if(!h.parent){h.visible = true; tmp.add(h);} } if (!q.meiji) { await nextFrame(); const m = lanternMesh(); if(!m.parent){m.visible=true;tmp.add(m);} }
+    const tmp = new THREE.Scene();
+    let deadline374=0;
+    for(const t of T){
+      if(!S.worn[t.k]&&(document.hidden||t.k==='glove'||performance.now()>=deadline374)){
+        await turn374();
+        deadline374=performance.now()+8;
+      }
+      const h=buildWorn(t.k); if(!h.parent){h.visible = true; tmp.add(h);} } if (!q.meiji) { await nextFrame(); const m = lanternMesh(); if(!m.parent){m.visible=true;tmp.add(m);} }
     try { await q.renderer.compileAsync(tmp, q.camera, q.scene); } catch (e) { }
     for (const t of T) { const h = S.worn[t.k]; if(h.parent===tmp){tmp.remove(h);h.visible=false;} } if(LM&&LM.parent===tmp){tmp.remove(LM);LM.visible=false;if(S.cur==="lantern"){q.scene.add(LM);}}
     if (S.cur) recoverWear(S.cur);
+    // Optional warmup only after all six drawings, in an idle visible tab.
+    const optional377=()=>{
+      if(document.hidden||window.__dgAC||S.cur||window.__mlEquipment?.models!==6||navigator.scheduling?.isInputPending?.())return;
+    /* 音の道具（ききみみ・さわれる）は押したときに音の器を作る。ページで最初の一つは作るのが重い（0.2〜0.6 秒）ので、鳴らさない器を一つ先に作っておく */
+    try { if (!window.__dgAC) { const A = window.AudioContext || window.webkitAudioContext; if (A) window.__dgAC = new A(); } } catch (e) { }
+    };
+    if(window.requestIdleCallback)setTimeout(()=>window.requestIdleCallback(optional377),1200);
     /* 川越：鐘の色の戻りの描き方も先に組む（WAVE の材質の差しかえを、押す前に一度だけ） */
     /* 川越：鐘の音の器（AudioContext）は作るのに 0.1 秒ほどかかるので、手のすいた間に先に作っておく（鳴らすのは押したときだけ） */
     if (q.WAVE && !bell) idle(async () => { try { const m = await import('../../app/bell.js?v=k1'); if (!bell) bell = new m.BellSynth(); } catch (e) { } }, 800);
@@ -333,7 +359,8 @@ const nextFrame = () => new Promise(r => requestAnimationFrame(() => setTimeout(
     /* レンズの中身は先に読んでおく（キャッシュに） */
     ['touch', 'hear'].forEach(n => { const l = document.createElement('link'); l.rel = 'prefetch'; l.href = new URL('../../qlens/lens-' + n + '.js?v=14', BASE).href; document.head.appendChild(l); });
     if (TOUCH) { const s = document.createElement('script'); s.src = BASE + 'qgui.js?v=20261126a'; document.head.appendChild(s); }
-  })();
+  };
+  loadShapes().then(settled).then(()=>{warm355=resumeWarm355;if(makeTool)resume355();else if(navigator.onLine!==false)loadShapes()});
 })();
 /* 生き物の目・空・飛ぶ・パネルのあいだは道具を隠さない（押せば戻れるように）。ただし 3D 地図（空）では見え方の道具を外す */
 let lastMode = '';

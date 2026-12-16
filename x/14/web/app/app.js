@@ -287,9 +287,27 @@ function buildPlaza() {   // 渋谷：駅前の広場（OSM の歩行者の面�
 }
 function offsetLine(P, d) { const out = []; for (let i = 0; i < P.length; i++) { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)]; let tx = b[0] - a[0], tz = b[1] - a[1]; const l = Math.hypot(tx, tz) || 1; out.push([P[i][0] - tz / l * d, P[i][1] + tx / l * d]); } return out; }
 function markMat(kind) {   // 路面標示（白・実寸の模式）：0＝実線、1＝破線（5 m 引いて 5 m あける）、2＝横断歩道の縞（幅 45 cm・間 45 cm）
-  const m = new THREE.MeshStandardMaterial({ color: "#f6f5f0", emissive: "#5a5a56", emissiveIntensity: .72, roughness: .76, metalness: 0, fog: false, polygonOffset: true, polygonOffsetFactor: -10, polygonOffsetUnits: -10 });
-  m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n" + (kind === 1 ? "if (fract(vUv.y / 10.) > .5) discard;" : kind === 2 ? "if (fract(vUv.x / .9) > .5) discard;" : "") + "\nfloat wear = fract(sin(dot(floor(vUv * vec2(9., 3.)), vec2(12.9898, 78.233))) * 43758.5); diffuseColor.rgb *= .86 + .14 * wear;"); };
-  m.defines = { USE_UV: "" }; m.customProgramCacheKey = () => "mark" + kind; return m;
+  const m = new THREE.MeshStandardMaterial({ color: "#f6f5f0", emissive: "#5a5a56", emissiveIntensity: .28, roughness: .86, metalness: 0, fog: true, polygonOffset: true, polygonOffsetFactor: -10, polygonOffsetUnits: -10 });
+  m.onBeforeCompile = sh => {
+    const stripe = kind===1?'vUv.y / 10.':kind===2?'vUv.x / .9':'0.';
+    sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+    {
+      float uRoad=${stripe};
+      float footprintRoad=max(fwidth(vUv.x),fwidth(vUv.y));
+      float stripeWidth=max(.0001,fwidth(uRoad));
+      float coverageRoad=1.-smoothstep(.14,.68,footprintRoad);
+      float edgeRoad=abs(fract(uRoad+.25)-.5);
+      float paintRoad=${kind===0?'1.':'1.-smoothstep(.25-min(.24,stripeWidth*.5),.25+min(.24,stripeWidth*.5),edgeRoad)'};
+      vec2 grainRoad=floor(vUv*vec2(71.,57.));
+      vec3 aRoad=fract(grainRoad.xyx*vec3(.1031,.1030,.0973));
+      aRoad+=dot(aRoad,aRoad.yzx+33.33);
+      float chipRoad=fract((aRoad.x+aRoad.y)*aRoad.z);
+      float detailRoad=1.-smoothstep(.005,.024,footprintRoad);
+      diffuseColor.rgb*=mix(.86,.63+.36*chipRoad,detailRoad)*mix(.48,1.,coverageRoad)*(.48+.52*paintRoad);
+      if(paintRoad<.5)discard;
+    }`);
+  };
+  m.defines = { USE_UV: "" }; m.customProgramCacheKey = () => "mark1318" + kind; return m;
 }
 function buildMarkings() {   // 2026-10-27 本人「道路もリアルに」：横断歩道（OSM の crossing）・車道の中央の破線と外側線・縁石（模式・実寸）。店名や字は描かない
   const solid = [], dash = [], zebra = [], curb = [];

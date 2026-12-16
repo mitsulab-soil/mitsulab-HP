@@ -161,6 +161,48 @@ let qs = { s: 0, f: {}, cargo: [], col: 0 }; try { qs = Object.assign(qs, JSON.p
 const qsave = () => { try { localStorage.setItem("qw-quest2", JSON.stringify(qs)) } catch (e) { } };
 const marks = [];
 const FLM = { sg: new THREE.CylinderGeometry(.004, .006, 1, 4).translate(0, 0, 0), pg: (() => { const g = new THREE.SphereGeometry(.03, 7, 4); g.scale(1.25, .18, .6); g.translate(.03, 0, 0); return g })(), cg: new THREE.SphereGeometry(.014, 7, 5).scale(1, .6, 1), st: new THREE.MeshStandardMaterial({ color: 0x55703c, roughness: .9 }), pe: new THREE.MeshStandardMaterial({ color: 0xf3f1ea, roughness: .75, side: THREE.DoubleSide }), ce: new THREE.MeshStandardMaterial({ color: 0xd9b23a, roughness: .8 }) };
+// meadow362: one unmarked, physical flower clump by the path.
+if(window.__Z2){
+ const bunch=new THREE.Group(),stem=new THREE.InstancedMesh(FLM.sg,FLM.st,12),
+ petal=new THREE.InstancedMesh(FLM.pg,FLM.pe,60),core=new THREE.InstancedMesh(FLM.cg,FLM.ce,12);
+ const tmp=new THREE.Object3D(),local=new THREE.Object3D(),heads=[];
+ // Keep the inner petal on the corolla and cup the free end.
+ petal.geometry=petal.geometry.clone();
+ const petal379=petal.geometry.attributes.position;
+ for(let i=0;i<petal379.count;i++){
+  const x=petal379.getX(i),z=petal379.getZ(i),u=Math.max(0,(x-.009)/.059);
+  petal379.setY(i,petal379.getY(i)+u*u*.007+u*z*z*7);
+ }
+ petal.geometry.computeVertexNormals();
+ bunch.name='forest-bloom362';bunch.add(stem,petal,core);
+ for(let k=0;k<12;k++){
+  const a=k*2.4,r=k?.08+k%3*.07:0,h=k<7?.22+(k*37%23)/100:.51+.024*(k-7),lean=(k*13%7-3)*.03;
+  const x=(k<7?-15.75:-19.75)+Math.cos(a)*r*.91,z=(k<7?-4.45:-10.75)+Math.sin(a)*r*.47;
+  const hd=new THREE.Group();hd.userData.corolla313=true;
+  // Tilt each flower toward the opening, with a fixed world direction.
+  hd.rotation.set(.43+.19*Math.cos(a),.37+.53*Math.sin(a),0,"YXZ");
+  bunch.add(hd);heads.push({hd,x,z,h,lean});
+ }
+ function place362(g){
+  const p=g.attributes.position,n=g.parameters.widthSegments,m=g.parameters.heightSegments;
+  for(let k=0;k<heads.length;k++){
+   const {hd,x,z,h,lean}=heads[k];
+   const u=(x-p.getX(0))*n/(p.getX(n)-p.getX(0)),v=(z-p.getZ(0))*m/(p.getZ(m*(n+1))-p.getZ(0));
+   const i=Math.floor(u),j=Math.floor(v),a=j*(n+1)+i,b=a+n+1,U=u-i,V=v-j;
+   const y=(U+V<=1?p.getY(a)*(1-U-V)+p.getY(a+1)*U+p.getY(b)*V:p.getY(b+1)*(U+V-1)+p.getY(a+1)*(1-V)+p.getY(b)*(1-U))-.012;
+   tmp.position.set(x+lean*(h+.003)/2,y+(h+.003)/2,z);tmp.rotation.z=-Math.atan(lean);tmp.scale.y=(h+.003)*Math.hypot(1,lean);tmp.updateMatrix();stem.setMatrixAt(k,tmp.matrix);
+   hd.position.set(x+lean*h,y+h,z);hd.updateMatrix();
+   local.position.set(0,.008,0);local.rotation.set(0,0,0);local.updateMatrix();core.setMatrixAt(k,local.matrix.premultiply(hd.matrix));
+   for(let f=0;f<5;f++){
+    const angle=f*1.256637;local.position.set(Math.cos(angle)*.007,.003,-Math.sin(angle)*.007);local.rotation.set(0,angle,.048*Math.sin(4.2*k+1.7*f),"YXZ");local.updateMatrix();
+    petal.setMatrixAt(5*k+f,local.matrix.premultiply(hd.matrix));
+   }
+  }
+  for(const im of [stem,petal,core]){im.instanceMatrix.needsUpdate=true;im.computeBoundingSphere()}
+  g.addEventListener('dispose',function swap(){g.removeEventListener('dispose',swap);if(TERR.geometry!==g&&bunch.parent)place362(TERR.geometry)});
+ }
+ S.add(bunch);place362(TERR.geometry);
+}
 const flowerTex = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(.3, "rgba(255,255,255,.5)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); return t })();
 QS.forEach((q, qi) => (q.pts || []).forEach((p, i) => {
   let x, z, txt; if (typeof p[0] === "string") { const s = byS(p[0]); const k = .55; x = s.x + (RC.x - s.x) * .0 + (s.x < RC.x ? 1 : -1) * s.r * k; z = s.z + s.r * k; txt = p[1]; } else { [x, z, txt] = p; if (window.__Z2) { const P = window.__Z2.P; if (q.id === "wake") { x = P.beach[0] - 1.7; z = P.beach[1] - 1.7; } if (q.id === "mem") { x += P.lab[0] - 3.4; z += P.lab[1] + 20.6; } } }   /* 12-16：z2 では、浜の砂と研究所の印もその場所へ */
@@ -168,7 +210,7 @@ QS.forEach((q, qi) => (q.pts || []).forEach((p, i) => {
   if (q.id === "uv") { /* 12-02 r40：白い傘の模型をやめ、地面から生える白い野の花の株に（実寸 20〜45 cm・花びら 5 枚・黄色い芯） */
     const stM = FLM.st, peM = FLM.pe, ceM = FLM.ce; for (let k = 0; k < 7; k++) { const a = k * 2.4 + i, r = k ? .08 + (k % 3) * .07 : 0, h = .22 + ((k * 37 + i * 11) % 23) / 100, bx = Math.cos(a) * r, bz = Math.sin(a) * r, lean = ((k * 13) % 7 - 3) * .03;
       const st = new THREE.Mesh(FLM.sg, stM); st.scale.y = h; st.position.set(bx + lean * h / 2, h / 2, bz); st.rotation.z = -lean; g.add(st);
-      const hd = new THREE.Group(); hd.position.set(bx + lean * h, h, bz); hd.rotation.set(-.5 + ((k * 7) % 5) * .15, a, 0); for (let p = 0; p < 5; p++) { const pe = new THREE.Mesh(FLM.pg, peM); pe.rotation.y = p * 1.2566 + k * .3; pe.position.set(Math.cos(p * 1.2566) * .028, 0, Math.sin(p * 1.2566) * .028); hd.add(pe); } const ce = new THREE.Mesh(FLM.cg, ceM); ce.position.y = .008; hd.add(ce); g.add(hd); } }
+      const hd = new THREE.Group(); hd.position.set(bx + lean * h, h, bz); hd.rotation.set(-.5 + ((k * 7) % 5) * .15, a, 0); for (let p = 0; p < 5; p++) { const pe = new THREE.Mesh(FLM.pg, peM); pe.rotation.y = p * 1.2566 + k * .3; pe.position.set(Math.cos(p * 1.2566) * .028, 0, Math.sin(p * 1.2566) * .028); hd.add(pe); } const ce = new THREE.Mesh(FLM.cg, ceM); ce.position.y = .008; ce.userData.corolla313=true; hd.add(ce); g.add(hd); } }
   else if (q.id === "story") { const ps = new THREE.Mesh(new THREE.BoxGeometry(.12, 1.1, .12), wood); ps.position.y = .55; ps.position.z = .1; /* 札の向き：見る側＝-z の面。柱はその裏へ */ g.add(ps); const bd = new THREE.Mesh(new THREE.BoxGeometry(.9, .55, .06), storyMats()); bd.position.y = 1.1; g.add(bd); }
   else if (q.id === "wake") { }
   else { const sh = new THREE.Mesh(new THREE.OctahedronGeometry(.32), new THREE.MeshStandardMaterial({ color: 0x8aa6ad, roughness: .35, metalness: .6 })   /* 12-01 周 14：光る印は光の点に見えた＝光らない金属の印に */); sh.position.y = 1.2; g.add(sh); g.userData.spin = sh; }
@@ -562,7 +604,7 @@ function enter(at) {
   asked.clear(); W.x = s.x; W.z = s.z; W.yaw = s.yaw ?? Math.PI; W.keepYaw = s.yaw != null && !!s.back; W.y = HN(W.x, W.z); W.dest = null; W.path = null; W.turnTo = null; W.armed = !at || !at.back;
   cam.near = .65; cam.fov = innerWidth / innerHeight < .8 ? 62 : 50; cam.updateProjectionMatrix();
   S.fog.near = 60; S.fog.far = MOB ? 260 : 320;/* 12-02 島を広げたので、遠くの山が霧で白い板に見えないよう霧を遠くへ */ W.fogN = W.fogF = undefined;
-  requestAnimationFrame(() => setTimeout(loadAoi, 60)); if (!W._it) W._it = import("./tools.js?v=e4ae45f45d").catch(e => console.warn("道具", e?.message ?? e));
+  requestAnimationFrame(() => setTimeout(loadAoi, 60)); if (!W._it) W._it = import("./tools.js?v=19a43a789f").catch(e => console.warn("道具", e?.message ?? e));
   const greetingEpoch=W._spawnEpoch;hudUpdate(); if (at && at.x === window.__walkSpawn.forest.x && at.z === window.__walkSpawn.forest.z) setTimeout(() => W.on && greetingEpoch===W._spawnEpoch && aoiSay("森です。道の先の白い花を、ミツバチの目で見てみましょう。下の「いきものメガネ」を押すとかけられます。", 7000), 900); if (!at) say(`<h3>森</h3><p>目を覚ます森。行きたい所を押すと歩く。ドラッグで見回す。</p><small>まず、足もとの土の感じを自分の足で。</small>`, 6000);
 }
 function endWalkInput(){for(const key of Object.keys(W.keys))W.keys[key]=0}
