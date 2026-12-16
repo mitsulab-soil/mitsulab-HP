@@ -237,7 +237,7 @@ const _avlp = new THREE.Vector3(); function avLightSync() { const L = AV && AV.f
 function loadAoi() {
   if (avP) return avP;
   return avP = (async () => {
-    const [{ GLTFLoader }, { MeshoptDecoder }, V, { AoiMotion }, buf] = await Promise.all([import("three/addons/loaders/GLTFLoader.js"), import("three/addons/libs/meshopt_decoder.module.js"), import("@pixiv/three-vrm"), import("/x/02/kit/aoi_motion82.js?v=20261215a"), fetch("/x/02/assets/aoi/aoi.vrm").then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))]);
+    const [{ GLTFLoader }, { MeshoptDecoder }, V, { AoiMotion }, buf] = await Promise.all([import("three/addons/loaders/GLTFLoader.js"), import("three/addons/libs/meshopt_decoder.module.js"), import("@pixiv/three-vrm"), import("/x/02/kit/aoi_motion90.js?v=1216r"), fetch("/x/02/assets/aoi/aoi.vrm").then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))]);
     const l = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder); l.register(p => new V.VRMLoaderPlugin(p)); const g = await l.parseAsync(buf, ""), v = g.userData.vrm;
     V.VRMUtils.removeUnnecessaryVertices(g.scene); (V.VRMUtils.combineSkeletons ?? V.VRMUtils.removeUnnecessaryJoints)?.(g.scene); V.VRMUtils.rotateVRM0(v);
     v.scene.traverse(o => { o.frustumCulled = false; if (o.isMesh) o.castShadow = true }); v.humanoid.resetNormalizedPose(); v.update(0); v.scene.updateMatrixWorld(true);
