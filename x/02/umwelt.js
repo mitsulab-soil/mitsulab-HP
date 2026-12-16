@@ -15,7 +15,7 @@ import { buildZen, YARD, ENGAWA, STONES, crownHook } from "./zen.js";
 const AOIMOD = import("./kit/aoi_motion90.js?v=1216r");   /* 2026-12-15 碧の歩き方（v8.1）。kit/aoi_motion.js は胡蝶島と HP の道具が読むので、そちらは各担当の解除のあとに */ let inferGestures = () => []; AOIMOD.then(m => { inferGestures = m.inferGestures; }).catch(() => {});   /* 2026-11-25 起動 1 秒：碧の動きの部品（約 75KB）は森と操作の読み込みと競わないよう、あとから読む */   // v3.1（2026-10-13）：まっすぐ立ち、左右の揺れを小さく（posture:"upright"）   // 碧の動きと表情（共通部品 01_経営/03_対外書類/12_ブランド/_共通3D/kit/ の写し。人の動きの記録・裾の布・表情。2026-10-13）
 
 const $ = id => document.getElementById(id);
-const S = window.SCRIPT, N = S.names, VOICE = window.VOICE || {}, P = window.PATHS || {};
+const S = window.SCRIPT, N = S.names, VOICE = new Proxy({}, { get: (_, k) => (window.VOICE || {})[k] })   /* 声の表は話すときに見る（読み込みを待たない） */, P = window.PATHS || {};
 const STARTUP = window.__umStartup = { moduleAt: performance.now(), firstFrameAt: null, interactiveAt: null, legacyGardenBuilt: false, assetsLoading: false, assetErrors: [] };
 THREE.DefaultLoadingManager.onStart = () => { STARTUP.assetsLoading = true; };
 THREE.DefaultLoadingManager.onLoad = () => { STARTUP.assetsLoading = false; STARTUP.assetsReadyAt = performance.now(); };
@@ -49,7 +49,8 @@ if (P.face) $("face").src = P.face;
 new ResizeObserver(() => document.documentElement.style.setProperty("--gh", ($("guide").offsetHeight + 6) + "px")).observe($("guide"));
 
 // ---------------------------------------------------------------- 描画の土台
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+const GL0 = window.__gl0; window.__gl0 = null;   // 12-16 index.html が先に用意した描く装置
+const renderer = new THREE.WebGLRenderer({ ...(GL0 && !GL0[1].isContextLost() ? { canvas: GL0[0], context: GL0[1] } : {}), antialias: true, powerPreference: "high-performance" }); renderer.setClearAlpha(1);
 const BASE_PR = Math.min(devicePixelRatio, 1.5);
 renderer.setPixelRatio(BASE_PR); renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -511,13 +512,20 @@ function ensureBody(id) {
   b.userData.creature?.userData.whenReady?.(()=>{const seen=new Set(list.map(x=>x[0]));b.traverse(o=>{if(!o.isMesh)return;for(const mt of [].concat(o.material))if(!worldMats.has(mt)&&!seen.has(mt)){seen.add(mt);list.push([mt,mt.opacity,mt.transparent]);}});if(id==='hebi')asAmbient(b);const a=bodyA[id];if(a!=null&&a<.999){bodyA[id]=1;setBodyAlpha(id,a);}});
   return b;
 }
-const bodyA = {};
+const bodyA = {}, bodyWait = new Set();   // bodyWait＝材質を組んでいる途中の体（組めるまで出さない）
+const bodyPrep = {}, bodyDone = new Set();   // 体ごとに一度だけ：組んで、材質を裏で用意する
+const prepBody = id => bodyPrep[id] ||= (async () => { const b = ensureBody(id), hid = []; if (!b) return; b.traverse(c => { if (!c.visible) { hid.push(c); c.visible = true; } }); const p = renderer.compileAsync(b, camera, scene); for (const c of hid) c.visible = false; await p; bodyDone.add(id); })().catch(() => {});
+async function bodySoon(id) { await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));   // 先に色と札を一こま描く
+  await Promise.race([prepBody(id), sleep(160)]);
+  bodyWait.delete(id); if (lens === id && !LENS[id].under && bodies[id]) { bodies[id].visible = true; showLens = ""; } }
+/* 12-16 生き物の並びを開いたら（まだ全部の用意が済む前）、選ばれそうな体から先に用意する */
+addEventListener("pointerdown", e => { if (STARTUP.bodiesAt || !renderer.compileAsync || !e.target.closest?.("#qgBar .qu-grp")) return; (async () => { for (const id of ["hachi", "inu", "tori", "kikai", "chou", "hebi", "koumori"]) { await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); if (STARTUP.bodiesAt) return; prepBody(id); } })(); }, true);
 // 2026-11-03 動いている間も 1 秒：生きものの体と、隠れている物（夜の蛾・土の中など）の材質を、起動のあとに裏で組んでおく（切り替えの一こまで組み直して 1〜4 秒止まっていた）
 let warmed = false;
 const slow = (k, t0) => { const d = performance.now() - t0; if (d > 30) (STARTUP.slow ||= []).push([k, Math.round(d), Math.round(t0)]); };   // 30ms を超えた裏の仕事を記録（コマ落ちの手がかり）
 async function warmAll() {
   if (warmed) return; warmed = true; const nx = () => new Promise(r => setTimeout(r, 0));
-  AUD.prep(); if (!window.__kikai) import("./kit/kikai.js?v=20261216a").catch(() => {});   // 音の装置と機械の目の部品は、押す前に用意しておく（押した反応 0.1 秒）
+  AUD.prep(); if (!window.__kikai) import("./kit/kikai.js?v=20261216b").catch(() => {});   // 音の装置と機械の目の部品は、押す前に用意しておく（押した反応 0.1 秒）
   for (const id of LENS_IDS) { if (id !== 'hito') { const t0 = performance.now(); ensureBody(id); slow('body:' + id, t0); await nx(); } }
   await Promise.race([Promise.all(Object.values(bodies).map(b => { const w = b?.userData.creature?.userData.whenReady; return w ? new Promise(r => w(r)) : 0; })), new Promise(r => setTimeout(r, 6000))]);   // 2026-11-20 犬・マムシのモデルが届いてから、材質を裏で組む
   // 一つずつ、別の時間に組む（まとめて組むと 1 秒を超えて止まった）
@@ -581,8 +589,8 @@ function applyLens(id) {
   nightNow = night; if (night) buildMoths(); for (const m of moths) m.visible = night;
   garden.visible = !L.under && habitat==='garden';forest.visible=!L.under && habitat==='forest';city.visible=!L.under && habitat==='city';if(FOREST.shafts)FOREST.shafts.visible=habitat==='forest'&&(id==='hito'||id==='inu')&&!night;
   flightHeight=L.eye||1.5;
-  if (!L.under) ensureBody(id);
-  Object.entries(bodies).forEach(([key,b])=>{if(b)b.visible=key===id&&key!=='hito'&&!L.under;});
+  if (!L.under && !bodyWait.has(id)) ensureBody(id);
+  Object.entries(bodies).forEach(([key,b])=>{if(b)b.visible=key===id&&key!=='hito'&&!L.under&&!bodyWait.has(key);});
   { const bp = BODYPOS[id] || [-.27, -.65]; bodyRoot.position.set(bodyRestX(id), bp[0], bp[1]); }   // 画面の下の字幕に隠れない高さに（2026-10-12）
   $('flightControls').hidden=!FLIGHT.has(id)||chapter!=='umwelt';
   // 操作の説明（2026-10-13）：指で触る端末では、キーボードの説明を出さない
@@ -594,7 +602,7 @@ function applyLens(id) {
   $("legend").dataset.lens = id; $("legend").innerHTML = L.legend; $("legend").hidden = !L.legend || chapter !== "umwelt" || innerWidth < 700;   // 2026-11-22 スマホは文字の層を減らす（上の一行と重なる）
   $("worm").hidden = id !== "mimizu" || chapter !== "umwelt";
   $("cmpBtn").hidden = id === "hito" || !!L.under || chapter !== "umwelt";
-  if (id === "kikai" && !window.__kikai) import("./kit/kikai.js?v=20261216a").catch(() => {});
+  if (id === "kikai" && !window.__kikai) import("./kit/kikai.js?v=20261216b").catch(() => {});
   if (id === 'kikai') { const w = $('away'); if (w) w.hidden = true; }
   dispatchEvent(new CustomEvent('um:lens', { detail: id }));
   window.__kes?.lens(id);   // 2026-11-20 今の景色の窓・計算機を通す視点へ、体が変わったことを伝える
@@ -1047,7 +1055,7 @@ async function setLens(id, silent = false, opt = {}) {
   for(const b of dial.children)b.setAttribute('aria-pressed',String(b.dataset.id===id));layoutBodyWheel();
   const was = LENS[lens];
   if (chapter !== "umwelt") { setChapter("umwelt", true); }
-  if (!STARTUP.bodiesAt && renderer.compileAsync && id !== 'hito') { if (!LENS[id].under && !LENS[lens].under && chapter === 'umwelt') lensVisual(id);   /* 12-16 開いてすぐ押したときも、見え方はすぐ替える（体はそのあと） */ try { const b = ensureBody(id); if (b) { const hid = []; b.traverse(c => { if (!c.visible) { hid.push(c); c.visible = true; } }); const p = renderer.compileAsync(b, camera, scene); for (const c of hid) c.visible = false; const kv = import("./kit/warm.js").then(W => W.keepVariant(renderer, b, camera, scene, k => { k.transparent = true; }, { batch: 6 })); await Promise.race([Promise.all([p, kv]), new Promise(r => setTimeout(r, 450))]); } } catch (e) {} if (token !== lensToken) return; }   // 2026-11-05：まだ温め終わる前に体を入れかえたら、その体の材質だけ先に組む（入れかえたこまの 0.1〜0.2 秒の止まりを無くす）
+  const early = !STARTUP.bodiesAt && renderer.compileAsync && id !== 'hito' && !LENS[id].under && !bodyDone.has(id);   /* 12-16 開いてすぐ押したとき：色・札・立つ所はすぐ替え、体は材質が組めしだい出す（前は体を最長 0.45 秒待っていた） */ if (early) bodyWait.add(id);
   const applied=await veil(() => {
     if (!was.under) { gardenSave.pos.copy(me.pos); gardenSave.yaw = me.yaw; }
     lens = id; const L = LENS[id];
@@ -1069,6 +1077,8 @@ async function setLens(id, silent = false, opt = {}) {
     setWhere();
   },token,true);
   if(!applied)return;dial.setAttribute("aria-busy","false");
+  if (early) bodySoon(id);
+  if (FOREST.stub && !silent && !opt.at && habitat === "forest" && FSPOT[id]) { const p0 = me.pos.clone(), y0 = me.yaw; forestReady.then(() => { if (token !== lensToken || me.path || me.yaw !== y0 || Math.hypot(me.pos.x - p0.x, me.pos.z - p0.z) > .05) return; const [x, z, g] = FSPOT[id](), e = LENS[id].eye || 1; me.pos.set(x, e, z); me.yaw = Math.atan2(-(g.x - x), -(g.z - z)); me.pitch = clamp(Math.atan2(g.y - e, Math.hypot(g.x - x, g.z - z)), -.6, .6); }); }   // 森が組み上がる前に選んだら、組み上がったときに（霞の中で）見せ場の前へ
   if (!silent && !opt.at) talkLens(id);
   return true;
 }
@@ -1493,8 +1503,8 @@ STARTUP.sceneBuiltAt = performance.now();
   /* 2026-11-04 コマ落ち：影の材質は前もって組めない（three の作り）→ 起動画面の裏で一こま描き、影の材質と絵を先に用意してから幕を上げる（はじめのこまの 0.2〜0.35 秒の止まりを幕の裏へ） */ if (texPending.size) await Promise.race([Promise.all([...texPending]), new Promise(r => setTimeout(r, 60))]);   /* 2026-11-18 起動 1 秒：400→60（あとは霞から現れる）。2026-11-05 夕：ほどいている質感がそろってから（幕を上げたあとに絵が入れかわらないように） */ try { renderer.render(scene, camera); } catch (e) {}
   requestAnimationFrame(frame); { const t0 = performance.now(); let lt = t0, n = 0; while (true) { await new Promise(r => requestAnimationFrame(r)); const t = performance.now(), dt = t - lt; lt = t; n++; if ((n >= 2 && dt < 50) || t - t0 > 160) break; } }   // 幕の裏で数こま回し、こまが落ち着いてから幕を上げる
   forestReady.then(() => { if (habitat !== 'forest') return; const f = scene.fog, D = FOG_FOREST, S0 = f.density, t0 = performance.now(); const st = () => { if (habitat !== 'forest') return; const k = Math.min(1, (performance.now() - t0) / 2400), e = 1 - Math.pow(1 - k, 3); f.density = Math.exp(Math.log(S0) + (Math.log(D) - Math.log(S0)) * e); if (k < 1) requestAnimationFrame(st); }; requestAnimationFrame(st); });   /* 2026-11-26 夜：森が組み上がってから、濃い霞（.6）から晴れる（はじめの 0.8 秒で森が浮かび、残りでゆっくり） */   // 2026-11-18 幕を上げたら、濃い霞からゆっくり晴れる（あとから入る遠くの木・質感が急に入れかわって見えない）
-  window.__muBoot = true; bootR(); bootOpen();
-  setTimeout(async () => { const g = new THREE.Group(); buildResidents(g); if (renderer.compileAsync) { try { await renderer.compileAsync(g, camera, scene); } catch (e) {} } for (const c of [...g.children]) forest.add(c); setTimeout(buildMoths, 400); if (renderer.compileAsync) for (const c of scene.children.filter(c => !c.visible)) { await new Promise(r => setTimeout(r, 120)); try { await renderer.compileAsync(c, camera, scene); } catch (e) {} } }, 60); $("boot").classList.add("gone"); setTimeout(() => $("boot").hidden = true, 180);
+  window.__muBoot = true; bootR(); bootOpen(); setTimeout(() => import("./kit/kikai.js?v=20261216b").catch(() => {}), 0);   // 機械の目の部品は、幕を上げたらすぐ用意
+  setTimeout(async () => { const g = new THREE.Group(); buildResidents(g); if (renderer.compileAsync) { try { await renderer.compileAsync(g, camera, scene); } catch (e) {} } for (const c of [...g.children]) forest.add(c); setTimeout(buildMoths, 400); if (renderer.compileAsync) for (const c of scene.children.filter(c => !c.visible)) { await new Promise(r => setTimeout(r, 120)); try { await renderer.compileAsync(c, camera, scene); } catch (e) {} } }, 60); if (document.querySelector(".mlq")) $("boot").hidden = true; /* 12-16 印の幕が上に重なって薄れていくので、下の地はすぐ外す */ else { $("boot").classList.add("gone"); setTimeout(() => $("boot").hidden = true, 180); }
   { const T0 = "となりは案内の碧。画面を押すと、はじまる。"; if (A.hold) A.sayOnShow = T0; else $("say").textContent = T0; }
   setActs([]);
   // 姿は、はじめて押す前から、揺れずにゆっくり現れる
