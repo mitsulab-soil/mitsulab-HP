@@ -1,6 +1,6 @@
 /* © mitsulab. 環世界宣言の石板：未来のロゼッタストーン（WebGL2・部品なし）。2026-12-15 本人「未来のロゼッタストーンのような 3D ビジュアルに。厚みのあるデザインで」
    角の欠けた分厚い石板。石の中の筋を光が流れる。同日 本人「両脇の小さなマークは不要」＝刻みの印は外した。
-   スマホ＝同日 本人「縦長でよくわからない」：石板を画面一つ分の大きさで留め（sticky）、その上を文が流れる。読み進むと光が動く
+   PC・スマホとも石と全文が一緒に移動する。
    形と法線は大きさが決まったときに一度だけ焼き、毎こまは光だけを計算する（軽い）。見えている間だけ描く。文字は動かさない */
 (() => {
   const host = document.getElementById('mfPanel'); if (!host || !window.IntersectionObserver) return;
@@ -20,15 +20,15 @@ vec2 g2(vec2 p,float z){vec2 e=vec2(1.2,0);return vec2(D(p+e.xy,z)-D(p-e.xy,z),D
 float gh(vec2 p){return texture(G,p/S).r;}
 float rock(vec2 p){return fb(p*.035*U)*9.+fb(p*.16*U+7.)*2.2+n1(p*.9)*.35;}
 void main(){vec2 p=vec2(gl_FragCoord.x/R,S.y-gl_FragCoord.y/R);A=vec4(.5,.5,0,0);B=vec4(0);
- float d=D(p,0.);float cov=smoothstep(.6,-.6,d);
- if(d<.6){float bw=(11.+9.*fb(p*.045*U))/U;float b=smoothstep(-bw,0.,d);vec2 n=g2(p,0.)*b*(.75+.5*n1(p*.06));
-  vec2 e=vec2(1.,0);n-=vec2(rock(p+e.xy)-rock(p-e.xy),rock(p+e.yx)-rock(p-e.yx))*(.016+.30*b);
+ float d=D(p,0.);float cov=1.-smoothstep(-.6,.6,d);
+ if(d<.6){float bw=(11.+9.*fb(p*.045*U))/U;float b=smoothstep(-bw,0.,d);vec2 n=vec2(0);if(b>0.)n=g2(p,0.)*b*(.75+.5*n1(p*.06));
+  vec2 e=vec2(1.,0);n-=vec2(rock(p+e.xy)-rock(p-e.xy),rock(p+e.yx)-rock(p-e.yx))*(.068+.25*b);
   n+=vec2(gh(p+e.xy*.7)-gh(p-e.xy*.7),gh(p+e.yx*.7)-gh(p-e.yx*.7))*.9;
   vec4 t=texture(G,p/S);A=vec4(clamp(n*.5+.5,0.,1.),0.,cov);B=vec4(fb(p*.012*U+9.),t.r,t.r>.02?t.g/t.r:0.,b);}
- if(d>-.6){float hit=-1.;for(int i=1;i<=44;i++){float z=O.z*float(i)/44.;float q=D(p-O.xy*z/O.z,z);if(q<0.){hit=z;break;}}
-  if(hit>0.){float lo=hit-O.z/44.,hi=hit;for(int i=0;i<5;i++){float m=(lo+hi)*.5;if(D(p-O.xy*m/O.z,m)<0.)hi=m;else lo=m;}hit=hi;vec2 q=p-O.xy*hit/O.z;vec2 n=normalize(g2(q,hit)+1e-5);
+ if(d>-.6){float hit=-1.;for(int i=1;i<=20;i++){float z=O.z*float(i)/20.;float q=D(p-O.xy*z/O.z,z);if(q<0.){hit=z;break;}}
+  if(hit>0.){float lo=hit-O.z/20.,hi=hit;for(int i=0;i<5;i++){float m=(lo+hi)*.5;if(D(p-O.xy*m/O.z,m)<0.)hi=m;else lo=m;}hit=hi;vec2 q=p-O.xy*hit/O.z;vec2 n=normalize(g2(q,hit)+1e-5);
    float st=fb(vec2(hit*.09*U,(q.x+q.y)*.02*U))-.5,ch=fb(vec2(hit*.05*U,(q.x-q.y)*.055*U)+4.)-.5;n=normalize(n+vec2(ch,st)*.62);
-   vec4 a=vec4(n*.46+.5,max(hit/O.z,.02),1.),b=vec4(fb(q*.03*U+hit*.05),0.,0.,smoothstep(.12,0.,hit/O.z)+smoothstep(.9,1.,hit/O.z)*.6);A=mix(a,vec4(A.rgb,1.),cov);B=mix(b,B,cov);if(cov<.5)A.b=a.b;}}
+   vec4 a=vec4(n*.46+.5,max(hit/O.z,.02),1.),b=vec4(fb(q*.03*U+hit*.05),0.,0.,(1.-smoothstep(0.,.12,hit/O.z))+smoothstep(.9,1.,hit/O.z)*.6);A=mix(a,vec4(A.rgb,1.),cov);B=mix(b,B,cov);if(cov<.5)A.b=a.b;}}
 }`;
   const FL = `#version 300 es
 precision highp float;uniform vec2 S;uniform float R,t,M,U;uniform vec2 L;uniform vec4 Q;uniform vec3 O;uniform sampler2D A,B;out vec4 o;
@@ -36,18 +36,26 @@ void main(){vec2 uv=gl_FragCoord.xy/(S*R);vec4 a=texture(A,uv);if(a.a<.004){o=ve
  vec2 n2=(a.rg-.5)*2.;bool wall=a.b>.01;vec3 n=normalize(vec3(n2,wall?.34:1.));
  vec3 l=normalize(vec3(L-p,wall?260.:330.)),v=vec3(0,0,1),k=normalize(l+v),l2=normalize(vec3(.75,-.62,.42));
  float df=max(dot(n,l),0.),sc=pow(max(dot(n,k),0.),wall?18.:46.),rim=max(dot(n,l2),0.);
- float col=smoothstep(Q.x-6.,Q.x+10.,p.x)*smoothstep(Q.z+6.,Q.z-10.,p.x)*smoothstep(Q.y+54.,Q.y+70.,p.y)*smoothstep(Q.y+Q.w-30.,Q.y+Q.w-50.,p.y);
- float gr=b.r;vec3 st=mix(vec3(.016,.026,.034),vec3(.050,.076,.092),gr);
- vec3 c=st*(.45+1.1*df)+vec3(.70,.82,.88)*sc*(wall?.40:.30*(1.-.6*col))*(.5+gr)+vec3(.58,.74,.82)*pow(rim,4.)*(wall?.20:.06+.50*b.a);
- // 中の光：奥の層が目の動きで少しずれて見える
- vec2 q=uv+vec2(M*.016,(L.y/S.y-.5)*-.02)+vec2(.004,.002)*sin(t*.13);float ve=texture(B,q).r;float vein=smoothstep(.014,0.,abs(ve-.5-.02*sin(t*.11)));float fl=.5+.5*sin(p.y*.011-p.x*.006-t*.9+ve*14.);
- vec3 zone=p.y<Q.y+(Q.w*.34)?vec3(.56,.98,.86):p.y<Q.y+(Q.w*.67)?vec3(.98,.86,.62):vec3(.50,.88,1.);
- c+=vec3(.16,.52,.60)*vein*(.045+.46*pow(fl,6.))*(1.-.72*col)*(wall?.8:1.);
+ float col=smoothstep(Q.x-6.,Q.x+10.,p.x)*(1.-smoothstep(Q.z-10.,Q.z+6.,p.x))*smoothstep(Q.y+54.,Q.y+70.,p.y)*(1.-smoothstep(Q.y+Q.w-50.,Q.y+Q.w-30.,p.y));
+ float gr=b.r;vec3 st=mix(vec3(.044,.054,.061),vec3(.18,.196,.20),gr);
+ vec3 c=st*(.45+1.1*df)+vec3(.70,.82,.88)*sc*(wall?.40:.15*(1.-.74*col))*(.5+gr)+vec3(.58,.74,.82)*pow(rim,4.)*(wall?.20:.035+.32*b.a);
+ // 細い石英脈。微細な金属粒は照明と石の角度が合うときだけ反射する。
+ float grain=fract(52.982*fract(dot(floor(p),vec2(.06711,.00583))));
+ float vline=abs(gr-.46+.035*n2.x);
+ float seam=1.-smoothstep(.002,.013,vline);
+ float fl=.5+.5*cos((p.y-L.y)*.008);
+ float fleck=smoothstep(.93,.998,grain);
+ float flash=pow(max(dot(n,k),0.),82.);
+ c*=.855+.265*grain;
+ c+=vec3(.81,.72,.56)*fleck*(.025+.22*flash);
+ if(!wall){
+   float flow=exp(-abs(p.y-L.y)*.006);
+   vec3 glint=mix(vec3(.55,.46,.31),vec3(.37,.81,.83),flow);
+   c+=glint*seam*(.12+.37*flow)*(.2+.8*grain)*(1.-.73*col);
+   c+=vec3(.42,.61,.64)*flow*b.a*.14;
+ }
  if(wall){float lay=pow(.5+.5*sin(a.b*34.+gr*9.),10.);c+=vec3(.22,.56,.66)*lay*.045*(.5+.8*fl);}
- // 刻み：位相の順に光が読んでいく
- float ph=b.b,e1=fract(ph*3.-t*.085),e2=fract(ph*7.+.37-t*.05);float w1=pow(e1,9.),w2=pow(e2,26.);
- float g=b.g*(1.-.9*col);c=mix(c,c*.45,g*.7);c+=zone*g*(.20+1.25*w1+1.1*w2);c+=vec3(.9,1.,1.)*g*pow(e1,60.)*1.3;
- float al=wall?mix(.58,.80,b.a):mix(.16,.62,b.a)+.12*col;c=c/(1.+c*.28);al=max(al,clamp(max(c.r,max(c.g,c.b)),0.,1.)*.55);o=vec4(c*a.a,al*a.a);}`;
+ float al=wall?.98:.994;c=c/(1.+c*.28);al=max(al,clamp(max(c.r,max(c.g,c.b)),0.,1.)*.55);o=vec4(c*a.a,al*a.a);}`;
   const prog = f => { const p = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, f]]) { const o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); gl.attachShader(p, o); } gl.linkProgram(p); return p; };
   const locs = p => { if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getShaderInfoLog(gl.getAttachedShaders(p)[1]) || gl.getProgramInfoLog(p) || 'link'); const c = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const k = gl.getActiveUniform(p, i).name.replace('[0]', ''); c[k] = gl.getUniformLocation(p, k); } return k => c[k] || null; };
   let uB, uL, dead = 0;
@@ -55,9 +63,9 @@ void main(){vec2 uv=gl_FragCoord.xy/(S*R);vec4 a=texture(A,uv);if(a.a<.004){o=ve
   let col;
   let fw;
   function build() {
-    bare();    w = stage.clientWidth; h = stage.clientHeight; sp = w < 600; dpr = Math.min(devicePixelRatio || 1, sp ? 2 : 1.6); OX = sp ? 13 : 62; OY = sp ? -22 : -46; const T = sp ? 60 : 130;
+        w = stage.clientWidth; h = stage.clientHeight; sp = w < 600; dpr = Math.min(devicePixelRatio || 1, sp ? 2 : 1.6); OX = sp ? 13 : 62; OY = sp ? -22 : -46; const T = sp ? 60 : 130;
     fw = sp ? w - 8 : w; ML = sp ? 6 : 24; MT = (sp ? 30 : 62); W = ML + w + (sp ? 8 : 76); H = MT + h + 24;
-    const s = sp ? .42 : 1, x0 = ML, x1 = ML + fw, y0 = MT, y1 = MT + h, cut = Math.max;
+    dpr=Math.min(dpr,Math.sqrt(1280000/(W*H)),gl.getParameter(gl.MAX_TEXTURE_SIZE)/Math.max(W,H)); const s = sp ? .42 : 1, x0 = ML, x1 = ML + fw, y0 = MT, y1 = MT + h, cut = Math.max;
     const P = [[x0, y0 + 168 * s], [x0 + 16 * s, y0 + 118 * s], [x0 + 62 * s, y0 + 92 * s], [x0 + 92 * s, y0 + 48 * s], [x0 + 158 * s, y0 + 26 * s], [x0 + 236 * s, y0 + 2], [x0 + fw * .52, y0 + 5 * s], [x1 - 196 * s, y0], [x1 - 128 * s, y0 + 30 * s], [x1 - 84 * s, y0 + 34 * s], [x1 - 22 * s, y0 + 98 * s], [x1, y0 + 176 * s], [x1 - 3 * s, y0 + h * .6], [x1, y1 - 150 * s], [x1 - 34 * s, y1 - 92 * s], [x1 - 118 * s, y1 - 12 * s], [x0 + 44 * s, y1], [x0, y1 - 40 * s]];
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.style.left = -ML + 'px'; cv.style.top = -MT + 'px';
     tex(tG, 1, 1);gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tG, 0); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, null, 0); gl.drawBuffers([gl.COLOR_ATTACHMENT0]); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.clearColor(0, 0, 0, 0); tex(tA, cv.width, cv.height); tex(tB, cv.width, cv.height);
@@ -65,15 +73,12 @@ void main(){vec2 uv=gl_FragCoord.xy/(S*R);vec4 a=texture(A,uv);if(a.a<.004){o=ve
     gl.viewport(0, 0, cv.width, cv.height); gl.disable(gl.BLEND); gl.useProgram(PB); const l = uB; gl.uniform2f(l('S'), W, H); gl.uniform2fv(l('P'), new Float32Array(P.flat())); gl.uniform3f(l('O'), OX, OY, T); gl.uniform1f(l('U'), sp ? 1.7 : 1); gl.uniform1f(l('R'), dpr); gl.uniform1i(l('G'), 0); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tG); gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); const tp = document.querySelector('#s8 p.jt.mf'), b = stage.getBoundingClientRect(), q = tp && tp.getBoundingClientRect(); col = q ? [q.left - b.left + ML, q.right - b.left + ML] : [ML + 60, ML + w - 60]; ok = 1;
   }
-  // スマホ：石板の下の縁から先の文は見せない（縁にかかる段だけに効かせる）
-  let ps = null; function edge(y) { ps = ps || [...document.querySelectorAll('#s8 p.jt.mf')]; for (const p of ps) { const b = p.getBoundingClientRect(), k = Math.round(y - b.top), m = k >= b.height ? '' : k <= 0 ? 'linear-gradient(transparent,transparent)' : `linear-gradient(#000 ${Math.max(0, k - 26)}px,transparent ${k}px)`; if (p._m !== m) { p._m = m; p.style.webkitMaskImage = p.style.maskImage = m; } } }
-  const bare = () => { if (ps) for (const p of ps) { p._m = ''; p.style.webkitMaskImage = p.style.maskImage = ''; } };
   function draw(now) {
-    raf = 0; if (!on || !ok) return; const t = still ? 5 : (now - t0) / 1000, r = cv.getBoundingClientRect(); if (sp) { const b = host.getBoundingClientRect(); rd = Math.max(0, Math.min(1, -b.top / Math.max(1, b.height - h))); tx = .5 - rd; edge(stage.getBoundingClientRect().bottom - 16); } mx += (tx - mx) * .07;
+    raf = 0; if (!on || !ok) return; const t = 5, r = cv.getBoundingClientRect(); if (sp && !still) { const b = host.getBoundingClientRect(); rd = Math.max(0, Math.min(1, -b.top / Math.max(1, b.height - innerHeight))); tx = .5 - rd;  } mx += (tx - mx) * .18;
     gl.viewport(0, 0, cv.width, cv.height); gl.useProgram(PL); const l = uL; gl.uniform2f(l('S'), W, H); gl.uniform1f(l('R'), dpr); gl.uniform1f(l('t'), t); gl.uniform1f(l('M'), mx);
-    gl.uniform2f(l('L'), W * (.62 + mx * .7 + .07 * Math.sin(t * .21)), sp ? H * (.12 + rd * .7) : innerHeight * .26 - r.top); gl.uniform4f(l('Q'), col[0], MT, col[1], h);
+    gl.uniform2f(l('L'), W * (.62 + mx * .7 + .07 * Math.sin(t * .21)), still ? H*.32 : sp ? H * (.12 + rd * .7) : innerHeight * .26 - r.top); gl.uniform4f(l('Q'), col[0], MT, col[1], h);
     gl.uniform1i(l('A'), 0); gl.uniform1i(l('B'), 1); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tA); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tB); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.activeTexture(gl.TEXTURE0);
-    if (!still) raf = requestAnimationFrame(draw);
+    if (!still && Math.abs(tx-mx)>.004) raf=requestAnimationFrame(draw);
   }
   const kick = () => { if (on && ok && !raf) raf = requestAnimationFrame(draw); };
   function init() {
@@ -82,13 +87,10 @@ void main(){vec2 uv=gl_FragCoord.xy/(S*R);vec4 a=texture(A,uv);if(a.a<.004){o=ve
     stage = document.createElement('div'); stage.className = 'mfp-s'; host.appendChild(stage); stage.appendChild(cv); t0 = performance.now(); let tm;
     const px = gl.getExtension('KHR_parallel_shader_compile'), wait = () => { if (dead) return; if (px && !(gl.getProgramParameter(PB, px.COMPLETION_STATUS_KHR) && gl.getProgramParameter(PL, px.COMPLETION_STATUS_KHR))) return void setTimeout(wait, 40); try { uB = locs(PB); uL = locs(PL); build(); host.classList.add('gl'); kick(); } catch (x) { dead = 1; cv.remove(); console.warn('manifesto-stone', x); } }; setTimeout(wait, 30);
     new ResizeObserver(() => { if (ok && (stage.clientWidth !== w || stage.clientHeight !== h)) { clearTimeout(tm); tm = setTimeout(() => { build(); kick(); }, 60); } }).observe(stage);
-    cv.addEventListener('webglcontextlost', e => { e.preventDefault(); ok = 0; dead = 1; bare(); host.classList.remove('gl'); cv.remove(); });
-    addEventListener('pointermove', e => { if (!sp && e.pointerType === 'mouse') tx = e.clientX / innerWidth - .5; }, { passive: true });
-    if (still) addEventListener('scroll', kick, { passive: true }); return true;
+    cv.addEventListener('webglcontextlost', e => { e.preventDefault(); ok = 0; dead = 1;  host.classList.remove('gl'); cv.remove(); });
+    addEventListener('pointermove', e => { if (!sp && e.pointerType === 'mouse'){tx=e.clientX / innerWidth - .5;if(!still) kick();} }, { passive: true });
+    if(!still) addEventListener('scroll', kick, { passive: true }); return true;
   }
   let made = null; const go = () => { if (made === null) { try { made = init(); } catch (x) { made = false; console.warn('manifesto-stone', x); } } kick(); };
-  // 準備は頁がひらいて手が空いてから裏で。描くのは見えている間だけ
-  const prep = () => (window.requestIdleCallback || (f => setTimeout(f, 200)))(go, { timeout: 1500 });
-  document.readyState === 'complete' ? setTimeout(prep, 300) : addEventListener('load', () => setTimeout(prep, 300), { once: true });
-  new IntersectionObserver(e => { on = e[e.length - 1].isIntersecting; if (on) go(); }, { rootMargin: '60px' }).observe(host);
+  new IntersectionObserver(e => { on = e[e.length - 1].isIntersecting; if (on) go(); }, { rootMargin: '320px' }).observe(host);
 })();

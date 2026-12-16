@@ -1,3 +1,4 @@
+/* sidewalk1216 */
 /* 谷の街（渋谷） ── 2026-10-26 蔵造りの町（川越）の app.js を写して、渋谷の中身で組み直した（川越・大宮のファイルは触っていない）。未公開。
    町並みは霧と線の地（不透明の壁を立てない）。Qualia の目印・碧・かさねっこが主役。原点＝忠犬ハチ公像 35.65906N 139.70063E。
    以下は川越の版の説明（作りは同じ）：
@@ -250,7 +251,7 @@ function roadMat() {   // 道の面：Poly Haven「Asphalt 04」（CC0）の色�
   return ASPH = m;
 }
 function ribbon(pts, w, lift = .05, uvScale = 3) {
-  const P = [], U = [], I = []; let acc = 0;
+  const P = [], U = [], I = []; let acc = uvScale===1.2 && pts.length ? ((Math.imul(Math.round(pts[0][0]*10),31)^Math.round(pts[0][1]*10))&127)*.4 : 0;
   for (let i = 0; i < pts.length; i++) {
     const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)]; let tx = b[0] - a[0], tz = b[1] - a[1]; const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l;
     if (i) acc += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
@@ -286,7 +287,7 @@ function buildPlaza() {   // 渋谷：駅前の広場（OSM の歩行者の面�
 }
 function offsetLine(P, d) { const out = []; for (let i = 0; i < P.length; i++) { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)]; let tx = b[0] - a[0], tz = b[1] - a[1]; const l = Math.hypot(tx, tz) || 1; out.push([P[i][0] - tz / l * d, P[i][1] + tx / l * d]); } return out; }
 function markMat(kind) {   // 路面標示（白・実寸の模式）：0＝実線、1＝破線（5 m 引いて 5 m あける）、2＝横断歩道の縞（幅 45 cm・間 45 cm）
-  const m = new THREE.MeshStandardMaterial({ color: "#f6f5f0", emissive: "#5a5a56", roughness: .6, metalness: 0, fog: false, polygonOffset: true, polygonOffsetFactor: -10, polygonOffsetUnits: -10 });
+  const m = new THREE.MeshStandardMaterial({ color: "#f6f5f0", emissive: "#5a5a56", emissiveIntensity: .72, roughness: .76, metalness: 0, fog: false, polygonOffset: true, polygonOffsetFactor: -10, polygonOffsetUnits: -10 });
   m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n" + (kind === 1 ? "if (fract(vUv.y / 10.) > .5) discard;" : kind === 2 ? "if (fract(vUv.x / .9) > .5) discard;" : "") + "\nfloat wear = fract(sin(dot(floor(vUv * vec2(9., 3.)), vec2(12.9898, 78.233))) * 43758.5); diffuseColor.rgb *= .86 + .14 * wear;"); };
   m.defines = { USE_UV: "" }; m.customProgramCacheKey = () => "mark" + kind; return m;
 }
@@ -550,7 +551,7 @@ async function buildBuildings() {
     vertexShader: `attribute float y0; varying float vY, vH, vUp; varying float vFogDepth; varying vec3 vN, vV;
       void main(){ vec4 mv=modelViewMatrix*vec4(position,1.); vV=mv.xyz; vY=position.y; vH=position.y-y0; vN=normal; vFogDepth=-mv.z; gl_Position=projectionMatrix*mv; }`,
     fragmentShader: `uniform float t; uniform float amul, farCut; uniform vec3 c; uniform vec3 fogColor; uniform float fogNear, fogFar; varying float vY, vH, vUp; varying float vFogDepth; varying vec3 vN, vV;
-      void main(){ float side=1.-abs(normalize(vN).y); float a=.03+.06*side;   /* 11-10 本人「建物をもう少し濃く」 */ float near=smoothstep(6.,40.,vFogDepth); a*=mix(.35,1.,near); a*=mix(1.,.3,smoothstep(14.,90.,vH));   // 渋谷：高いビルは上ほど霧へ（町並みは控えめな地）
+      void main(){ if(farCut==1. && dot(vV,vV)>2501.) discard; float side=1.-abs(normalize(vN).y); float a=.03+.06*side;   /* 11-10 本人「建物をもう少し濃く」 */ float near=smoothstep(6.,40.,vFogDepth); a*=mix(.35,1.,near); a*=mix(1.,.3,smoothstep(14.,90.,vH));   // 渋谷：高いビルは上ほど霧へ（町並みは控えめな地）
         float fl=smoothstep(.06,0.,abs(fract(vH/3.2)-.5)*2.-.94); a+=fl*.045*side*near*mix(1.,.4,smoothstep(14.,90.,vH));             // 階の線（3.2 m ごと・模式）
         float sc=exp(-pow((fract(vH*.05-t*.12)-.5)*9.,2.)); a+=sc*.025*side;                     // 上へ抜ける走査の帯
         float f=smoothstep(fogNear,fogFar,vFogDepth); a*=mix(1.,1.-smoothstep(20.,50.,length(vV)),farCut); a+=farCut*side*.16*(1.-smoothstep(3.,16.,length(vV)));   /* 11-03：ぶつかる壁は、近づくと淡いガラスの面として見える（見えない壁にしない） */   /* 11-03 P2：歩く目では遠いビルと高い所の半透明の殻を消す（空と遠景の縦の筋） */ gl_FragColor=vec4(c,a*amul*(1.-f*.9)); }`,
@@ -1344,7 +1345,7 @@ function loadAoi() {
     v.scene.scale.setScalar(sc); v.scene.position.y = -box.min.y * sc;
     try { Robe?.hideCoveredLegs?.(v, { keep: .12 }); } catch { }
     await Y();
-    AOI.m = new Mot.AoiMotion(v, { root, posture: "natural", reducedMotion: RM, wind: .3, match: 1, groundAt: (x, z) => aoiFootY(x, z), quality: MOBILE ? "mid" : "auto" }); if (MOBILE && AOI.m.q) { AOI.m.q.tier = "mid"; AOI.m.q.auto = true; }   /* 11-05 375 の fps：スマホは mid から始め、遅ければ low へ自動で下げる（髪・揺れものも一こまおき） */
+    AOI.m = new Mot.AoiMotion(v, { root, posture: "natural", startCalm:1, uprightWeight:.30, reducedMotion: RM, wind: .3, match: 1, groundAt: (x, z) => aoiFootY(x, z), quality: MOBILE ? "mid" : "auto" }); if (MOBILE && AOI.m.q) { AOI.m.q.tier = "mid"; AOI.m.q.auto = true; }   /* 11-05 375 の fps：スマホは mid から始め、遅ければ low へ自動で下げる（髪・揺れものも一こまおき） */
     if (AOI.m.robe) AOI.m.robe.wind = .2;
     /* 11-21 P2「近くで見ると袖と手の輪郭に点のぎざぎざ」：碧を近くに寄せたので、肌と服の輪郭線（裏返しの殻）が指のすき間・袖口から点で透けていた＝肌・服の輪郭線を外す（髪は残す）。PC は切り抜きの縁を MSAA でなめらかに */
     v.scene.traverse(o => { for (const m of [].concat(o.material || [])) { if (/SKIN|CLOTH/.test(m.name || "")) { if (m.isOutline || /Outline/.test(m.name)) { m.visible = false; } else if (m.outlineWidthFactor != null) m.outlineWidthFactor = 0; } if (!MOBILE && m.alphaTest > 0 && !m.transparent) { m.alphaToCoverage = true; m.needsUpdate = true; } } });
@@ -1377,14 +1378,14 @@ function aoiFrom(p, ok) { const dx = p.x - CAM.pos.x, dz = p.z - CAM.pos.z, l = 
 function aoiArrive() {
   loadAoi().then(() => {
     if (!AOI.m || QW.mode !== "walk") return;
-    aoiSpot(AOI.pos); { const f = aoiFrom(AOI.pos, (x, z) => !inBld(x, z, .3)); AOI.m.teleport(f.x, f.z, Math.atan2(AOI.pos.x - f.x, AOI.pos.z - f.z)); } AOI.v = 0; AOI.root.visible = true;
+    aoiSpot(AOI.pos); window.mitsuSidewalk?.city(AOI,camera,CAM,WALK,AOI.pos,.016,1); { const f = AOI.sidewalk?AOI.pos:aoiFrom(AOI.pos, (x, z) => !inBld(x, z, .3)); AOI.m.teleport(f.x, f.z, AOI.sidewalk?CAM.yaw+Math.PI:Math.atan2(AOI.pos.x - f.x, AOI.pos.z - f.z)); } AOI.v = 0; AOI.root.visible = true;
     if (!AOI.greeted && !AOI.greetPending) {
       AOI.greetPending = true;
       const beginIntro = () => {
         if (QW.mode !== "walk") { AOI.greetPending = false; return; }
-        const spot = aoiSpot(new THREE.Vector3());
+        const spot = AOI.sidewalk?{x:AOI.sidewalk.tx,z:AOI.sidewalk.tz}:aoiSpot(new THREE.Vector3());
         // 案内は立ち位置へ着き、正面を向いてから。移動操作は待たせない。
-        if (WALK.moving || Math.hypot(spot.x - AOI.m.pos.x, spot.z - AOI.m.pos.z) > .4 || AOI.v > .12) { setTimeout(beginIntro, 200); return; }
+        if (WALK.moving || Math.hypot(spot.x - AOI.m.pos.x, spot.z - AOI.m.pos.z) > (AOI.sidewalk ? 1.35 : .4) || AOI.v > .12) { setTimeout(beginIntro, 200); return; }
         AOI.m.faceTo(Math.atan2(CAM.pos.x - AOI.m.pos.x, CAM.pos.z - AOI.m.pos.z));
         AOI.greetPending = false;
         speakLines([C.intro], null, { done: () => { AOI.greeted = true; TALK.nextT = performance.now() + 2500; } });
@@ -1403,6 +1404,7 @@ function aoiEdge(P) {   /* 12-07 未明 碧の体の左右の端（0.35 m）が�
 function stepAoi(dt) {
   if (!AOI.m || !AOI.root.visible) return; const F = AOI.F; F.v = AOI.v || 0;
   aoiSpot(_ap); if (aoiEdge(_ap)) { camera.updateMatrixWorld(); _ndc.set(MOBILE ? .18 : .3, -.35, .5).unproject(camera).sub(camera.position).setY(0).normalize(); const f = MOBILE ? 2.9 : 3.4, x = camera.position.x + _ndc.x * f, z = camera.position.z + _ndc.z * f; if (!inBld(x, z, .4)) _ap.set(x, 0, z); }   /* 12-07 未明 立ち位置が画面の外になったら、いま写っている向きの前に立つ */
+  window.mitsuSidewalk?.city(AOI,camera,CAM,WALK,_ap,dt,1);
   const P = AOI.m.pos, dx = _ap.x - P.x, dz = _ap.z - P.z, dist = Math.hypot(dx, dz);
   AOI.bt = QW.mode === "walk" ? F.offscreen(dt, camera) : 0;   // 画面の外にいる時間
   if (inBld(P.x, P.z, 0) && !inBld(_ap.x, _ap.z, .3)) AOI.bt = 9;   // 11-03：建物の中に立っていたら（建物が後から読みこまれたとき）、空いた立ち位置へ
@@ -1412,11 +1414,11 @@ function stepAoi(dt) {
     const edge = MOBILE && Math.abs(_ndc.copy(P).setY(P.y + 1).project(camera).x) > .55;   /* 11-20：立ち位置そのものが .43 ほど脇になったので、端の判定は .55 から */
     if (MOBILE) { const sx = _ndc.copy(P).setY(P.y + 1).project(camera).x, sd = sx < -.08 ? "l" : sx > .08 ? "r" : null; if (sd && document.body.dataset.aoi !== sd) document.body.dataset.aoi = sd; }   // 11-05 375px：字幕を碧と反対の側へ   // 2026-10-25 375px で碧が画面の端で切れない：端に寄ったら、立ち位置へ歩いて戻る
     const presenting = !!voiceQ && !WALK.moving && dist < (edge ? .12 : .35);   /* 11-20：近くに寄せたので、端で切れているときは話す前に立ち位置へ */ // 案内中もまず安全な立ち位置まで移動し、着いてから見る人へ向く
-    F.step(dt, _ap.x, _ap.z, { moving: WALK.moving, viewer: CAM.pos, hurry: edge, speed: WALK.speed, stop: presenting,  far: edge ? .1 : !AOI.greeted ? .35 : 1.3, faceYaw: Math.atan2(CAM.pos.x - P.x, CAM.pos.z - P.z) }); AOI.v = F.v; if (F.blk > .6) AOI.bt = 9;   /* 12-11 共通部品 aoi_follow：体の向く方へ弧で進む・毎秒 2.6 m まで・ゆるめて止まる */
+    F.step(dt, _ap.x, _ap.z, { moving: WALK.moving, viewer: CAM.pos, hurry: edge, speed: WALK.speed, stop: presenting,  far: edge ? .1 : !AOI.greeted ? .35 : 1.3, faceYaw: AOI.sidewalk&&!AOI.m.speaking&&!AOI.focus?AOI.sidewalk.face:Math.atan2(CAM.pos.x - P.x, CAM.pos.z - P.z) }); AOI.v = F.v; if (F.blk > .6) AOI.bt = 9;   /* 12-11 共通部品 aoi_follow：体の向く方へ弧で進む・毎秒 2.6 m まで・ゆるめて止まる */
   }
   AOI.gT = (AOI.gT ?? 5) - dt;
   if (!AOI.focus && AOI.gT <= 0) { if (AOI.glance) { AOI.glance = null; AOI.gT = 5 + Math.random() * 6; } else { AOI.glance = KURA.tower && Math.hypot(KURA.tower.position.x - P.x, KURA.tower.position.z - P.z) < 60 ? new THREE.Vector3(KURA.tower.position.x, KURA.bellY, KURA.tower.position.z) : new THREE.Vector3(P.x - Math.sin(CAM.yaw) * 12, P.y + 6, P.z - Math.cos(CAM.yaw) * 12); AOI.gT = 1.6 + Math.random() * 1.4; } }
-  AOI.m.lookAt(voiceQ && !WALK.moving ? camera.position : (AOI.focus || AOI.glance || null)); // 停止中の案内は視線も見る人へ。歩行・観察中の目配せは維持
+  AOI.m.lookAt(voiceQ && !WALK.moving ? camera.position : (AOI.focus || AOI.glance || (AOI.sidewalk&&(WALK.moving||AOI.sidewalk.speed>.25)&&!AOI.m.speaking?(AOI.sideGaze||=camera.position.clone()).set(AOI.m.pos.x-5*Math.sin(AOI.sidewalk.yaw),AOI.m.pos.y+1.45,AOI.m.pos.z-5*Math.cos(AOI.sidewalk.yaw)):null))); // 停止中の案内は視線も見る人へ。歩行・観察中の目配せは維持
   AOI.m.update(dt, camera);
 }
 
@@ -1518,8 +1520,14 @@ function openYaw() { if (CAM.fixYaw) return;   // 11-13 採点：降りた目の
 function tallYaw() {   /* 11-17 採点 P1：縦長の画面は横の視野が狭く、正面に建物が一つもなかった＝開けた手前（15 m 以上）の先 40〜220 m に建物のある向きへ、±90° の中でいちばん近く回す */
   const hit = y0 => { let d = 0; for (; d < 400; d += 4) if (inBld(CAM.pos.x - Math.sin(y0) * d, CAM.pos.z - Math.cos(y0) * d, .3)) return d; return 1e9; }, ok = y => { const d = hit(y); return d >= 45 && d <= 400 && hit(y - .28) >= 22 && hit(y + .28) >= 22; };   /* 11-22 本人「スマホでビルの壁が画面の上半分をふさぐ」：縦長では、手前 45 m と左右の斜め 22 m が開けた（通りの奥が見える）向きへ */
   if (ok(CAM.yaw)) return; for (let k = 1; k <= 24; k++) for (const sg of [1, -1]) { const y1 = CAM.yaw + sg * k * Math.PI / 24; if (ok(y1) && ok(y1 + sg * Math.PI / 48)) { CAM.yaw = y1 + sg * Math.PI / 48; return; } } }
+// 稲荷橋の歩行開始時だけ、既存の歩行線上から通りを望む。地図の印と現在地は保つ。
+function walkEntrance(s) {
+  if (s.zone === 'river' && s.name === '渋谷川・稲荷橋' && s.x === 212 && s.z === 140)
+    return {x:218.9, z:139.1};
+  return stAt(s);
+}
 function descendTo(i, at, dur) {   // at＝現在地（GPS）の位置
-  const s = C.starts[i], xz = !at && s.x != null, d = xz ? 0 : Math.min(at ? at.d : s.d, G.lineD[G.lineD.length - 1] - 3), a = at ? { x: at.x, z: at.z } : xz ? stAt(s) : atD(d), y = groundY(a.x, a.z) + EYE;
+  const s = C.starts[i], xz = !at && s.x != null, d = xz ? 0 : Math.min(at ? at.d : s.d, G.lineD[G.lineD.length - 1] - 3), a = at ? { x: at.x, z: at.z } : xz ? walkEntrance(s) : atD(d), y = groundY(a.x, a.z) + EYE;
   const wait = AREAS.ensureAt(a.x, a.z);   // 広げたエリアの中なら、そのエリアの道と建物を読みながら降りる
   hideSkyUI(); exitSight(true); hideFlyUI(); setMode("descend"); hidePanel(); stopVoice();   // 前の場所の語りを、降りた先へ持ちこまない
   CAM.pos.set(a.x, y, a.z); CAM.yaw = xz ? stYaw(s) : /菓子屋/.test(s.name) ? yawAlong(d) + Math.PI : yawAlong(d); CAM.look = 0; CAM.pitch = innerWidth / innerHeight < .8 ? -.27 : -.15; CAM.fixYaw = false; if (!at && /ハチ公/.test(s.name)) { const c = atD(672); CAM.yaw = Math.atan2(-(c.x - a.x), -(c.z - a.z)); CAM.fixYaw = true; }   /* 11-26 採点：起動は渋谷の目印（スクランブル交差点）の見える向きで。開けた向きへ回す処理は通さない */   /* 11-26 採点：起動の直後に空とビルばかり → 目の高さのまま少し下を向け、道が見える */

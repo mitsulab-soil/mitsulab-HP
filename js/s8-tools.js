@@ -1,8 +1,9 @@
+import {face,equipment} from './equipment/catalog.mjs?v=ed574b206d';
 /* © mitsulab. HP「02 開発 ① 道具」：森の空き地で、碧の周りに浮かぶ道具に触れると、碧がそれを手に持って試す 3D の場面（2026-12-08 本人）。
    道具は 6 つ（似たものを一つにまとめ、中で切りかえる）。画面の文字と印は細い線の HUD（淡い青緑）。見え方の変化は確かめた事実にもとづく模式（誇張しない）。
    画面に入る手前で読みはじめ、画面の外では描かない。背景は透過（氷川の 3D の上）。 */
 import * as THREE from 'three';
-import { makeTool, toolEnv, breathe } from './tool-shapes.js?v=1216a';
+import { makeTool, toolEnv, breathe } from './tool-shapes.js?v=a22b142e99';
 import { makeLight } from './tool-light.js?v=1213a';
 import { AoiReact } from './aoi-react.js?v=1211m';
 const box = document.getElementById('s8Stage');
@@ -17,30 +18,30 @@ if (box) {
   /* 道具（公開中の x/02 の道具を、似たものごとに 6 つにまとめた。中の切りかえ＝m） */
   /* 12-10 本人「道具ごとにボタンを出し、機能を操作して使いこなせるように」：道具の中の切りかえ（m）。g＝効く景色の組、s＝何がどう違って見えるか・なぜ（森 x/02 の道具にある事実の範囲） */
   const T = [
-    { id: 'see', shape: 'glasses', ja: 'いきものメガネ', en: 'Creature Glasses', m: [
+    { ...equipment.find(item=>item.id==='see'), en: 'Creature Glasses', m: [
       { id: 'sight', g: 'sight', ja: 'ミツバチ', en: 'Honeybee', s: 'ミツバチの目が受けとる色は紫外（約 340 nm）・青（約 440 nm）・緑（約 540 nm）の三つ。人に見えない紫外を、見える色へ一つずらして示す（模式）。黄色い花には、中心が紫外を吸い、花びらの先は返すものがある。そんな花では、中心が蜂には花びらとくっきり分かれて見える。その模様は、蜂に何を知らせているのだろう。', se: 'A honeybee’s eye takes in UV (~340 nm), blue (~440 nm) and green (~540 nm). Here UV is shifted into colours we can see (a model). Some yellow flowers absorb UV at the centre and reflect it at the petal tips; to a bee, such a centre stands apart, often as a guide to nectar. What is that pattern telling the bee?' },
       { id: 'dog', g: 'dog', ja: '犬', en: 'Dog', cr: '3D：quander「Animated Dog, Shiba Inu」CC BY 4.0（軽量化）', s: '犬の目で色を受ける細胞は二種類（約 429・555 nm）。人の三種類より一つ少ないので、赤と緑が近い色に見える（模式）。細かい所も人よりぼやける。黄色い花と緑の草が、同じような色に寄っていく。色が頼れないとき、犬は何で花を見分けている？', se: 'A dog’s eye has two kinds of colour cells (about 429 and 555 nm), one fewer than ours, so red and green look alike (a model), and fine detail is blurrier. Yellow flowers and green grass drift towards the same colour. When colour can’t be trusted, how does a dog tell a flower apart?' },
       { id: 'pit', g: 'pit', ja: 'マムシ', en: 'Pit viper', s: 'マムシは目と鼻のあいだのくぼみ（ピット）で赤外、つまり熱を感じる。目の像を暗く、温かいものを明るく重ねる模式。体温を自分で保つ人や鳥は明るく、まわりの気温に近い花や石は暗く沈む。いま、この景色でいちばん温かいのはどこ？', se: 'A pit viper senses infrared, that is heat, with pits between eye and nostril. A model: the eye’s image dims and warm things glow. People and birds, who keep their own heat, shine; flowers and stones near air temperature sink into the dark. Right now, what is the warmest thing in this view?' },
       { id: 'batsee', g: 'hear', r: 10, ja: 'コウモリ', en: 'Bat', s: 'アブラコウモリは約 80→45 kHz の声を出し、はね返るこだまで前の物の形と距離をとらえる。声を高さ 1/10 に移して聴かせ、こだまの輪を景色に重ねる模式。', se: 'A Japanese pipistrelle calls at about 80→45 kHz and reads shapes and distances from the echoes. Shifted to 1/10 pitch, with echo rings over the scene (a model).' }] },
-    { id: 'listen', shape: 'phones', ja: 'ききみみヘッドホン', en: 'Listening Headphones', m: [
+    { ...equipment.find(item=>item.id==='listen'), en: 'Listening Headphones', m: [
       { id: 'hear', g: 'hear', r: 10, ja: '高さ 1/10', en: 'Pitch 1/10', s: 'アブラコウモリの声は約 80→45 kHz。人の耳の上限（約 20 kHz）より高いので聴こえない。時間を 10 倍にのばし、高さを 1/10（約 8→4.5 kHz）に移して鳴らす。声が広がるようすを輪で示す（模式）。返ってきた声から、コウモリは何を知るのだろう。', se: 'A Japanese house bat calls at about 80→45 kHz, above our limit of about 20 kHz. Stretched 10× and moved to 1/10 the pitch (about 8→4.5 kHz) it becomes audible; rings show the call spreading (a model). What does a bat learn from the echo that comes back?' },
       { id: 'hear20', g: 'hear', r: 20, ja: '高さ 1/20', en: 'Pitch 1/20', s: '同じコウモリの声を、時間 20 倍・高さ 1/20（約 4→2.25 kHz）に移す。のびた分、一声の中で高さが下がっていく形（周波数が下がる FM の声）が、耳でたどれるようになる。', se: 'The same bat call, 20× longer at 1/20 the pitch (about 4→2.25 kHz). Stretched further, you can follow by ear how the pitch falls within one call (a downward FM call).' }] },
-    { id: 'clock', shape: 'dial', ja: 'ときのダイヤル', en: 'Time Dial', m: [
+    { ...equipment.find(item=>item.id==='clock'), en: 'Time Dial', m: [
       { id: 'time', g: 'time', tw: .25, ja: 'ハエ', en: 'Fly', s: 'ハエの目は 1 秒を人の約 4 倍の細かさで刻む。その刻みで見ると、落ち葉は 1/4 の速さで、ひらりと舞うのが一枚ずつ追える（模式）。', se: 'A fly’s eye slices a second about 4× finer than ours. At that rate falling leaves drift at a quarter speed and you can follow each one (a model).' },
       { id: 'pigeon', g: 'time', tw: .6, ja: 'ハト', en: 'Pigeon', s: 'ハトの目がちらつきを見分けられるのは毎秒約 100 回まで。人より細かく刻むので、落ち葉が少しゆっくりに見える（目安）。速く飛びながら景色を読む目。', se: 'A pigeon’s eye tells flicker apart up to about 100 times a second, finer than ours, so leaves fall a little slower (a rough guide): an eye for reading the view in fast flight.' },
       { id: 'human', g: 'time', tw: 1, ja: '人', en: 'Human', s: '人の目がちらつきを見分けられるのは、毎秒およそ 60 回まで（明るさで変わる）。いつもの速さは、人の時間の大きさ。', se: 'Human eyes tell flicker apart up to roughly 60 times a second (it varies with brightness). The usual speed is the human scale of time.' },
       { id: 'gecko', g: 'time', tw: 3, ja: 'ヤモリ', en: 'Gecko', s: 'トッケイヤモリは毎秒約 20 回。人より粗く刻むので、こまとこまのあいだが長く、落ち葉は速く過ぎていく（目安）。夜に暗い所で光を集める目。', se: 'A tokay gecko’s eye reaches about 20 times a second, coarser than ours, so leaves rush past (a rough guide): an eye that gathers light in the dark.' },
       { id: 'koyomi', g: 'koyomi', sk: -1, ja: '天体時間', en: 'Celestial time', s: '一日と一年の大きさで見る（模式）。太陽は南の空を東から西へ渡り、季節で道の高さが変わる。南中の高さは、さいたま（北緯 約 36°）で夏至 約 78°、春分と秋分 約 54°、冬至 約 31°。太陽が低いほど、影は長くのびる。', se: 'A view at the scale of a day and a year (a model). The sun crosses the southern sky from east to west, and its path shifts with the seasons: at noon in Saitama (about 36° N) it stands about 78° high at the June solstice, 54° at the equinoxes and 31° at the December solstice. The lower the sun, the longer the shadows.' }] },
-    { id: 'record', shape: 'lantern', ja: 'じかんランタン', en: 'Time Lantern', m: [
+    { ...equipment.find(item=>item.id==='record'), en: 'Time Lantern', m: [
       { id: 'oldmap', g: 'oldmap', ja: '昔の地図', en: 'Old maps', s: '足もとに、昔の地図の道を重ねる（模式）。今の歩く向きと昔の道がずれて見える。曲がった道は、地形や水にそって通された名残のことがある。いつもの道の曲がり方には、どんな理由がある？', se: 'An old-map road laid at your feet (a model): today’s way and the old one part ways. A bending road may be a trace of one laid along the land and water. Why does your everyday street bend where it does?' },
       { id: 'strata', g: 'strata', ja: '地層', en: 'Strata', s: '足もとの下の断面を取り出して見る（模式）。いちばん上の表土は落ち葉が分解して黒く、下の層は色が明るくなり、さらに下に石まじりの礫の層。上ほど新しく積もったもの。足もとの土は、いつごろ積もったのだろう。', se: 'The ground below as a cross-section (a model): dark topsoil from rotted leaves, paler subsoil, then gravel. The higher, the more recent. When was the soil under your feet laid down?' },
       { id: 'civil', g: 'civil', ja: '工学の目', en: 'Builder’s eye', s: '道や庭をつくる人の目で、5 cm ごとの等高線と水の向きを浮かびあがらせる。線の間がせまい所ほど急で、水は線に直角に、低い方へ流れる。雨の日、この空き地の水はどこへ集まる？', se: 'With a builder’s eye: contour lines every 5 cm and the way water runs. Closer lines mean steeper ground; water crosses the lines at right angles, downhill. On a rainy day, where will the water in this clearing gather?' }] },
-    { id: 'words', shape: 'hat', ja: 'なりきりぼうし', en: 'Be-Someone Hat', m: [
+    { ...equipment.find(item=>item.id==='words'), en: 'Be-Someone Hat', m: [
       { id: 'language', g: 'language', ja: 'ことば', en: 'Words', s: 'ことばを話す人になりきる。同じ名前で呼ぶもの（「花」「石」「草」）が、同じ輪郭でまとまって見える。名前のない所は、景色からこぼれ落ちていく。', se: 'Speak as someone with words: things called by the same name share one outline: “flower”, “stone”, “grass”. What has no name slips out of the view.' },
       { id: 'gardener', g: 'gardener', ja: '庭師', en: 'Gardener', s: '庭師になりきる。目が向くのは草の伸びと、刈る高さ。同じ空き地が、手入れの段取りとして見えてくる。あなたなら、どこから手を入れる？', se: 'Become a gardener: your eye goes to how far the grass has grown and how high to cut it; the same clearing becomes a plan of work. Where would you start?' },
       { id: 'entom', g: 'entom', ja: '虫の研究者', en: 'Entomologist', s: '虫の研究者になりきる。目が向くのは花の中心。どの虫が来るか、蜜のありかはどこかを読む。', se: 'Become an entomologist: your eye goes to the centres of flowers, reading which insects will come and where the nectar is.' },
       { id: 'child', g: 'child', ja: '子ども', en: 'Child', s: '子どもになりきる。目の高さが低くなり、目が向くのは落ちてくる葉。拾って、比べて、遊ぶもの。', se: 'Become a child: your eyes drop lower and follow the falling leaves, things to pick up, compare and play with.' }] },
-    { id: 'feel', shape: 'glove', ja: 'さわれるグローブ', en: 'Touch Glove', m: [
+    { ...equipment.find(item=>item.id==='feel'), en: 'Touch Glove', m: [
       { id: 'touch', g: 'touch', ja: '手ざわり', en: 'Touch', s: '指先で受けとる凹凸を、目に見える起伏として示す（模式）。石の肌はざらつき、葉はなめらか。スマホでは小さく震える。', se: 'Bumps a fingertip feels, shown as relief (a model): rough stone, smooth leaf. Phones give a small buzz.' },
       { id: 'bark', g: 'touch', ja: '樹皮', en: 'Bark', s: '樹皮の縦の割れ目と盛り上がりを、目に見える起伏として示す（模式）。幹が太るにつれ外の皮が割れていくので、割れ目は縦に走る。', se: 'Bark ridges and furrows shown as relief (a model). As a trunk thickens the outer bark splits, so the furrows run lengthwise.' },
       { id: 'moss', g: 'touch', ja: '苔', en: 'Moss', s: '苔の細かい葉の重なりを、やわらかな起伏として示す（模式）。苔には根がなく、葉の表面から直接水を吸う。', se: 'Moss shown as soft fine relief (a model). Mosses have no true roots and take up water through their leaves.' },
@@ -106,7 +107,7 @@ if (box) {
   /* 12-14 本人「メガネだけでなく、いきものメガネのように道具の名前を書いて」：画面の名前も正式名（英語は HP の英語表示の名） */
   const NM = Object.fromEntries(T.map(t => [t.id, [t.ja, t.en]]));
   let hov = null; const btns = T.map(t => { const b = el('button', 'ts-fl'); b.type = 'button'; b.dataset.id = t.id; b.setAttribute('aria-pressed', 'false'); b.append(document.createElement('b')); b.onclick = () => pick(t.id); b.onpointerenter = b.onfocus = () => { hov = t.id; }; b.onpointerleave = b.onblur = () => { hov = null; }; row.appendChild(b); return b; });
-  const FACE = { glasses: .3, phones: .5, dial: .4, lantern: .35, scoop: .3, hat: .2, glove: 0 };
+  const FACE = {scoop:.3,...face};
   let cur = null, mode = null, started = false, ready = false, vis = false;
   /* 現れ方：何もない所から舞台が広がり、碧、道具の順に空気に包まれて現れる（2026-12-09 本人） */
   let app0 = -1, avDone = false, puffs = null, puffTex = null;
@@ -318,7 +319,7 @@ if (box) {
   /* 目の高さ・見上げ・横・寄り：子どもは約 1 m の高さから見上げる／庭師は枝を見上げる／虫の研究者は木肌へ寄る */
   const VIEW = { child: [-.34, .24, 0, 0], gardener: [0, .07, 0, .1], entom: [.07, .08, 0, -.3] }, BGV = { child: ['0 7vh', '1.3'], gardener: ['2vw 7vh', '1.18'], entom: ['3vw 0', '1.75'] };
   const CB = { p: new THREE.Vector3(), l: new THREE.Vector3(), f: new THREE.Vector3(), t: new THREE.Vector3(), k: 0 };
-  let EX = 0, VH = 1; function size() { const w = wrap.clientWidth, h = wrap.clientHeight; if (!w || !h) return; VH = cv.clientHeight; EX = (VH - h) / 2; R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(3.6e6 / (w * VH)))); R.setSize(w, VH, false); cam.aspect = w / h; cam.fov = 32; cam.setViewOffset(w, h, 0, -EX, w, VH); if (NAR()) { cam.position.set(AX, 1.08, 3.75); CB.l.set(AX, .86, .1); } else { cam.position.set(AX, 1.12, 3.2); CB.l.set(AX, .87, .1); } /* 12-14 本人「碧と道具をもっと大きく」：寄って撮る（舞台も少し高く） */ CB.p.copy(cam.position); cam.lookAt(CB.l); cam.updateProjectionMatrix(); T.forEach((t, i) => { const o = tools[t.id]; if (o) o.home.copy(slot(i)); }); }
+  let EX = 0, VH = 1; function size() { const w = wrap.clientWidth, h = wrap.clientHeight; if (!w || !h) return; VH = cv.clientHeight; EX = (VH - h) / 2; R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(2.15e6 / (w * VH)))); R.setSize(w, VH, false); cam.aspect = w / h; cam.fov = 32; cam.setViewOffset(w, h, 0, -EX, w, VH); if (NAR()) { cam.position.set(AX, 1.08, 3.75); CB.l.set(AX, .86, .1); } else { cam.position.set(AX, 1.12, 3.2); CB.l.set(AX, .87, .1); } /* 12-14 本人「碧と道具をもっと大きく」：寄って撮る（舞台も少し高く） */ CB.p.copy(cam.position); cam.lookAt(CB.l); cam.updateProjectionMatrix(); T.forEach((t, i) => { const o = tools[t.id]; if (o) o.home.copy(slot(i)); }); }
   /* 道具の置き場：碧の周りに輪になって浮かぶ（胸から腰の高さ・前寄り） */
   /* 12-11 本人「道具は枠でなく空間に浮遊」：碧（x＝AX）の左右に三つずつ、奥と手前・高さをずらして漂わせる（顔の前には来ない） */
   /* 手前に咲く黄色い花：道具を選ぶ前から見えていて、選ぶと見え方が変わる（近くにあるので大きく見える。実寸） */
@@ -839,7 +840,7 @@ if (box) {
   }
   function run() { if (!raf && ready && vis) { last = clock.getElapsedTime(); raf = requestAnimationFrame(frame); } }
   function boot() { if (started) return; started = true; build(); load().catch(e => console.warn('道具の場面', e)); }
-  new IntersectionObserver(x => { x.forEach(k => { if (k.isIntersecting) boot(); }); }, { rootMargin: '1600px 0px' }).observe(box); /* 近づいたら読み込むだけ */
+  new IntersectionObserver(x => { x.forEach(k => { if (k.isIntersecting) boot(); }); }, { rootMargin: '560px 0px' }).observe(box); /* 近づいたら読み込むだけ */
   new IntersectionObserver(x => { x.forEach(k => { vis = k.isIntersecting; if (vis) run(); }); }, { rootMargin: '80px 0px' }).observe(box); /* 見えているあいだだけ描く */
   /* 背景の氷川参道も、道具の見え方に合わせて変える（道具の場面が画面にあるあいだだけ） */
   /* 見え方ごとの色の式の値：灰・明・差・茶・色相・鮮・明 2・差 2（どれも同じ並び） */
