@@ -12,7 +12,7 @@
       { id: 'sight', lens: 'forest-hachi', ja: '生き物の目', d: '生き物の目の色の幅で森を見る。選ぶとミツバチの見え方に。歩いて花や葉の違いを探す。根拠：蜂の目は紫外・青・緑の三色型（模式）。' }
     ] },
     { title: 'ききみみヘッドホン', items: [
-      { id: 'hear', lens: 'hear-bat', ja: '森の音', d: '聴こえない音を聴こえる形にする。コウモリの声が時間 10 倍・高さ 1/10 で鳴る。耳をすませて間と向きを聴く。根拠：超音波で周りを知る。' }
+      { id: 'hear', lens: 'hear-forest', ja: '森の音', d: '人の耳にとどかない声を、時間 10 倍・高さ 1/10 に移して鳴らす（模式）。まず耳だけで、だれの声かを考える。' }
     ] },
     { title: 'ときのダイヤル', items: [
       { id: 'time', lens: 'time-forest', ja: '時間感覚', d: '生き物ごとの 1 秒の刻み方で森を見る。ハエの目では葉や虫の動きがゆっくりに、オサガメの目では速く流れる。根拠：ちらつきが一続きに見えはじめる速さ（CFF）の論文（模式）。' },
@@ -34,7 +34,7 @@
   /* 2026-12-11 HP の道具の場面で選んだ切りかえのまま始める：?lens=<道具>&as=<HP の切りかえ>（&lang=en）。n＝森に同じ切りかえがない所の一言 */
   var AS = {
     sight: ['sight', 'ミツバチの見え方', 'as a honeybee', 'The forest in a honeybee’s colours: UV, blue and green (a model).'], dog: ['sight', '犬の見え方', 'as a dog', 'The forest in a dog’s two-colour sight (a model).'], pit: ['sight', 'マムシの見え方', 'as a pit viper', 'Warm things glow (a model).'], batsee: ['sight', 'コウモリの見え方', 'as a bat', 'The forest by echo (a model).'],
-    hear: ['hear', 'コウモリの声・高さ 1/10', 'bat calls at 1/10 pitch', 'Bat calls, 10× longer at 1/10 the pitch (a model).'], hear20: ['hear', 'コウモリの声・高さ 1/20', 'bat calls at 1/20 pitch', 'Bat calls, 20× longer at 1/20 the pitch (a model).'],
+    hear: ['hear', '森の音・高さ 1/10', 'bat calls at 1/10 pitch', 'Bat calls, 10× longer at 1/10 the pitch (a model).'], hear20: ['hear', '森の音・高さ 1/20', 'bat calls at 1/20 pitch', 'Bat calls, 20× longer at 1/20 the pitch (a model).'],
     time: ['time', 'ハエの時間', 'time of a fly', 'The finer frames of a fly’s eye (a model).'], pigeon: ['time', 'ハトの時間', 'time of a pigeon', 'The slightly finer frames of a pigeon’s eye (a model).'], gecko: ['time', 'ヤモリの時間', 'time of a gecko', 'The coarser frames of a gecko’s eye (a model).'],
     koyomi: ['koyomi', '今日の太陽', 'today’s sun', 'Today’s noon height of the sun.'], geshi: ['koyomi', '夏至の太陽', 'midsummer sun', 'The sun at midsummer noon, the highest of the year.', '夏至の正午、太陽は一年でいちばん高くなります。'], toji: ['koyomi', '冬至の太陽', 'midwinter sun', 'The sun at midwinter noon, the lowest of the year.', '冬至の正午、太陽は一年でいちばん低くなります。'],
     oldmap: ['oldmap', '昔の地図', 'old map', 'The view redrawn as a map (a model).'], strata: ['oldmap', '昔の地図', 'old map', 'No cross-section of the soil here, so we start from the old map.', '地層の断面は、森にはありません。近い「昔の地図」から始めます。'], civil: ['civil', '工学の目', 'builder’s eye', 'Which way will the rain run?'],
@@ -264,7 +264,7 @@
   function closeDrawer() { var m = document.querySelector(O.menu); if (m && m.getAttribute('aria-expanded') === 'true') m.click(); }
 
   function mount(o) {
-    O = o; QLens.setBase(o.base);
+    O = o; QLens.setBase(o.base); if (!QLens.list.some(function (x) { return x.id === 'hear-forest'; })) QLens.list.push({ id: 'hear-forest', name: '森の音', tool: 'hearing' });   /* 12-16 森だけ：だれの声かを考えてから、コウモリの目録（hear-bat）へ渡す */
     GROUPS.forEach(function (G) { G.items.forEach(function (it) { it.g = G.title; }); });
     var st = document.createElement('style'); /* 12-09 スマホ：碧の字幕が上の題と重なる→字幕の間は題を消し、字幕と札の列は上の体の札の下へ（道具の札は隠す）。帯の端の札が切れる→帯の端の見切りを浅く */ var CSS3 = '@media (max-width:767px){html body:has(#guide.talking) .qt-badge.as.on{visibility:visible!important}html body:has(.qt-badge.as.on) #guide{top:calc(max(8px,env(safe-area-inset-top)) + 104px)!important}}' + '@media (min-width:768px){html body:has(.qt-badge) #habitats{margin-top:14px!important}}@media (max-width:767px){html body #guide{top:calc(max(8px,env(safe-area-inset-top)) + 46px)!important;width:calc(100vw - 76px)!important;max-width:calc(100vw - 76px)!important;left:8px!important;transform:none!important;z-index:40!important}html body #guide #say{pointer-events:none!important;font-size:12px!important;letter-spacing:0!important;white-space:normal!important;text-wrap:balance;word-break:auto-phrase}html body:has(#guide.talking) .qt-badge{visibility:hidden!important}html body:has(.qt-badge) #habitats{margin-top:8px!important}html body:has(.qt-badge) #where{display:none!important}html body #guide{pointer-events:none!important}html body #guide #acts button{pointer-events:auto!important}html body #acts.qt-rest{opacity:0!important;visibility:hidden!important;transition:opacity .6s,visibility 0s .6s}html body:has(.qt-badge) #top .dream-title,html body:has(#guide.talking) #top .dream-title,html body:has(#say:not(:empty)) #top .dream-title{visibility:hidden!important}.qs-bar{-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)!important;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)!important}html body .qs .qs-ar{display:none!important}}'; st.textContent = CSS + CSS3; /* 12-09 スマホ：話し終えて 5 秒たったら「もう一度・次」の列を引っ込める（下の道具の札の × を押せるように）。話しはじめるとまた出る */ (function () { var q0 = 0; setInterval(function () { var a = document.getElementById('acts'), g = document.getElementById('guide'); if (!a || !g) return; var sy = document.getElementById('say'); if (sy && /^となりは案内の碧/.test(sy.textContent) && document.querySelector('.qt-badge')) { sy.textContent = ''; } var qb = document.querySelector('.qt-badge'), qbt = qb ? qb.textContent : ''; if (qbt !== window.__qtB) { window.__qtB = qbt; if (qbt && sy && !document.querySelector('#guide.talking')) sy.textContent = ''; }   /* 道具をひらいたら、はじめの案内の一文は役目を終えるので消す（題や札と重ねない） */ var talk = g.classList.contains('talking'); if (talk || innerWidth > 767 || !a.querySelector('button')) { q0 = 0; a.classList.remove('qt-rest'); return; } if (!q0) q0 = Date.now(); if (Date.now() - q0 > 5000) a.classList.add('qt-rest'); }, 250); })(); document.head.appendChild(st);
     box = document.createElement('button'); box.type = 'button'; box.className = 'qt-open';
@@ -281,7 +281,7 @@
     document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest(o.menu)) { put(); setTimeout(put, 0); setTimeout(put, 120); } }, true);
     /* ?lens=sight など：その道具を選んだ状態で始める */
     var q = (new URLSearchParams(location.search)).get('lens') || '';
-    q = q.replace(/^m-(carve|oldmap|civil|kigo|koyomi|role)$/, '$1'); if (q === 'frame' || q === 'm-frame' || q === 'meaning' || q === 'carve' || q === 'kigo' || q === 'm-carve' || q === 'm-kigo') q = 'oldmap';
+    q = q.replace(/^m-(carve|oldmap|civil|kigo|koyomi|role)$/, '$1'); if (q === 'hear-bat') q = 'hear'; if (q === 'frame' || q === 'm-frame' || q === 'meaning' || q === 'carve' || q === 'kigo' || q === 'm-carve' || q === 'm-kigo') q = 'oldmap';
     asKey = (new URLSearchParams(location.search)).get('as'); if (!AS.hasOwnProperty(asKey || '')) asKey = null; if (asKey) { q = AS[asKey][0]; asEN = /[?&]lang=en\b/.test(location.search); }
     var it = ALL.filter(function (x) { return x.id === q || (x.lens === q && !x.sub) || 'm-' + x.id === q || (q === 'touch-ground' && x.id === 'touch'); })[0];
     /* 2026-11-30 起動 2 秒：?lens= の道具の部品は、森が組み上がるのを待たずに先に読みはじめる（森と並べて読む） */
