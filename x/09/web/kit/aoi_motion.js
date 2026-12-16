@@ -1,4 +1,11 @@
-/* 碧（依代）の自然な動きと表情 ── aoi_motion.js（v8.0・2026-12-11 街と島の動きを一つに）
+/* 碧（依代）の自然な動きと表情 ── aoi_motion.js（v9.0・2026-12-15 裾の布の作り直し〔aoi_robe.js v3〕・腕の振りが見えるように）
+   v9.0（採点役「腕の振りが 30〜35° あるのに 15〜20° に見える」）：前へ振るときは大きく・肘を曲げて手が前へ出る（人は前への振りで肘が曲がる）、後ろへは肘を伸ばして腰の後ろまで。
+   歩くあいだは手を体へ引き戻す制限を外す（前へ出た手を戻していた）・腕を少し体から離す（白い袖が白い胴に重ならない）・肩（鎖骨）も振りに合わせて前後へ。
+   ── 以下 v8.1 ──
+   （v8.1・2026-12-15 人の歩数と歩幅・腕の振り・足の幅・重心の左右）
+   v8.1（本人「碧の歩き方をもっと自然に」）：一歩の時間の配分の誤りで 1 秒 3 歩のちょこちょこ歩きだったのを人の歩数へ（秒速 1.4 m で約 2 歩）・腕の振りを肩で 30° 前後に・歩くと足を体の真ん中へ寄せる・重心が立つ足の上へ寄る。
+   ── 以下 v8.0 ──
+   (v8.0・2026-12-11 街と島の動きを一つに）
    v8.0：街（v6.3）と島・道具（v7.3〜7.9）に分かれていた版を合わせた。待つあいだの息・揺れ・向け直しは v6.3、速く歩くときの歩数・まばたき・小さな表情・景色の光は v7 から。
    足した動き：段・縁石では振る足の高さを今の面から次の面へつなぐ（前は一こまで跳んだ）／着いた足は面の変化へ寄せる／腰の高さをなめらかに／速いほど腰を少し下げて足を届かせる。
    API は同じ。opts に match（景色の光に合わせる・既定 false）・shadow（足もとの影・match のとき既定 true）を足した。
@@ -126,7 +133,7 @@
    動きを減らす設定（reducedMotion）：揺れ・身ぶりを止め、まばたき・口・視線だけ残す。 */
 import * as THREE from "three";
 import { loadMocap, decodeMocap, sampleClip } from "./aoi_mocap.js";
-import { AoiRobe, hideCoveredLegs } from "./aoi_robe.js";
+import { AoiRobe, hideCoveredLegs } from "./aoi_robe.js?v=20261216r9";
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const sstep = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
@@ -556,7 +563,7 @@ export class AoiMotion {
   }
   _foot(side) { return { side, p: new THREE.Vector3(), yaw: 0, swing: null, heel: 0 }; }
   _home(f, out, lead = 0) {   // その足の置き場所（体の向き・左右の幅・少し外へ開いたつま先）
-    let sx = f.side * this.halfW * this.sc * 1.05, fz = 0; const c = Math.cos(this.yaw), s = Math.sin(this.yaw);
+    let sx = f.side * this.halfW * this.sc * 1.05 * (1 - .25 * clamp(this.k, 0, 1)), fz = 0;   /* v8.1：歩くと足は体の真ん中へ少し寄る（足の幅 15 cm→約 11 cm。寄せすぎると裾の後ろの割れ目が開く） */ const c = Math.cos(this.yaw), s = Math.sin(this.yaw);
     // v5.5：立っているとき、重心を置いていない足（遊脚）は少し前（または横へ戻す）・少し外へ（コントラポスト）。量は置きなおすたびに変える
     { const fr = Math.max(0, -(this._cpc || 0) * f.side) * (1 - this.k); if (fr > .01 && !lead) { fz = (this._cpFz ?? .05) * fr * this.sc; sx += f.side * .014 * fr * this.sc; } }
     const predict = this.driven && this._driveStopped ? 0 : lead;
@@ -764,7 +771,8 @@ export class AoiMotion {
   afterVrmUpdate(dt) {
     if (!this.robe) return;
     if (this._robeReset) { this.robe.reset(); this._robeReset = false; }   // 揺れを止めて静止の形へ（そのあと脚との当たりだけは直す）
-    if (this.q.tier !== "high") { this.q.accR += dt; const ev = this.q.tier === "low" || (typeof innerWidth === "number" && innerWidth < 768) ? 3 : 2; if (this.q.n % ev) return; dt = Math.min(this.q.accR, .066); this.q.accR = 0; }   /* 11-05 375 の fps：スマホの幅では裾の布を 3 こまに 1 回（たまった時間で進める） */   // v5：mid・low では裾の布を一こまおき（たまった時間で進める）
+    if (this.q.tier !== "high" && this.k < .15) { this.q.accR += dt;   /* v8.1：歩いているあいだは裾の布を毎こま（間引くと脚の動きに布が遅れ、後ろ足のすねが裾の外に出て黒い筋に見えた） */ const ev = this.q.tier === "low" || (typeof innerWidth === "number" && innerWidth < 768) ? 3 : 2; if (this.q.n % ev) return; dt = Math.min(this.q.accR, .066); this.q.accR = 0; }   /* 11-05 375 の fps：スマホの幅では裾の布を 3 こまに 1 回（たまった時間で進める） */   // v5：mid・low では裾の布を一こまおき（たまった時間で進める）
+    if (this.q.accR > 0 && (this.q.tier === "high" || this.k >= .15)) { dt = Math.min(dt + this.q.accR, .066); this.q.accR = 0; }
     this.robe.update(dt, { groundY: this.groundAt ? this.groundAt(this.pos.x, this.pos.z) : this.root.getWorldPosition(_v[9]).y, live: this.live });
   }
   _apply() { if (this.groundAt) { const F = this.feet, g = this.groundAt(this.pos.x, this.pos.z), gl = F ? Math.min(F.L.p.y, F.R.p.y) - this.ankleH * this.sc : g; const y = Math.min(g, gl + .02 * this.sc);
@@ -858,7 +866,7 @@ export class AoiMotion {
     // 歩き始めや両足接地で位相が飛んでも、胴は一こまで跳ね返らない。
     this._bodyPhase = (this._bodyPhase || 0) + (g.ph - (this._bodyPhase || 0)) * (1 - Math.exp(-12 * dt));
     const phase = this._bodyPhase;
-    const upright = this.posture === "upright", leanB = (upright ? .018 : .05) * k, leanA = (upright ? .009 : .02) * tk + (upright ? .012 : .025) * ls, bt = this._beat || 0;
+    const upright = this.posture === "upright", leanB = ((upright ? .018 : .05) + .07 * clamp((this.speed / Math.max(.5, this.sc) - 1.5) / 1.1, 0, 1)) * k,   /* v8.2：速く歩くほど体を前へ（島の追いかけ 毎秒 2.6 m で約 7°） */ leanA = (upright ? .009 : .02) * tk + (upright ? .012 : .025) * ls, bt = this._beat || 0;
     P("hips", [.02 * k, -.12 * phase * k, .055 * ws - .035 * gs], [bA * .7, S.turnLead.v * .2 + .04 * cp, .06 * cp]);
     P("spine", [leanB * .4 + .004 * swZ, .07 * phase * k, -.05 * ws + .02 * gs], [leanA * .4 + bA * .1 + .008 * br + .015 * bt, S.turnLead.v * .15 - .015 * cp, -.03 * cp - .006 * swHx]);
     P("chest", [leanB * .3, .06 * phase * k, -.025 * ws + .012 * gs], [leanA * .3 + bA * .05 - .018 * br - .006 * br * iqb, S.turnLead.v * .12 - .02 * cp, -.028 * cp]);
@@ -873,7 +881,7 @@ export class AoiMotion {
     S.hipY.t = -.008 * k + .006 * k * Math.sin(Math.PI * g.u) * (1 - mw) - .006 * Math.abs(ws) * (1 - mw) - .004 * br * (1 - k) - .06 * Math.sin(bA) - .006 * Math.abs(cp);   /* 礼では膝を少しゆるめる */ S.hipY.step(dt);
     const L0 = this.legLen / this.sc, mp = this._mp;   // 記録の腰の揺れ（脚の長さに対する比）→ 碧の長さへ。腰が左右に寄りすぎないよう少し控える
     const mh = this.pz.mH + (this.posture === "upright" ? .2 * k : 0);   // 記録の腰の横の揺れは v3 の 4 割（左右の揺れを抑える）。upright ではさらに小さく
-    this._hipOff = [(.03 * ws + .004 * swX - .02 * gs) * (1 - mw) + mp.x * L0 * .11 * mh * mw + .032 * cp + .0045 * swHx, S.hipY.v + clamp(mp.y * L0 * .18 * mw, -.012, .012), (.005 * swZ) * (1 - mw) + mp.z * L0 * .3 * mh * mw - .07 * Math.sin(bA) + .003 * swHz];   /* v6.3：静かに立つ人の重心の揺れ（数 mm） */
+    this._hipOff = [(.03 * ws + .004 * swX - .02 * gs) * (1 - mw) + mp.x * L0 * .11 * mh * mw + .032 * cp + .0045 * swHx - .013 * g.side * Math.sin(Math.PI * g.u) * k,   /* v8.1：歩くと重心が立っている足の上へ寄る（左右に 2〜3 cm） */ S.hipY.v + clamp(mp.y * L0 * .18 * mw, -.012, .012), (.005 * swZ) * (1 - mw) + mp.z * L0 * .3 * mh * mw - .07 * Math.sin(bA) + .003 * swHz];   /* v6.3：静かに立つ人の重心の揺れ（数 mm） */
     this._ws = ws; this._br = br; this._tk = tk; this._ls = ls; this._bw = bw;
     // 骨へ：土台（手続きの形と記録を、記録の効きで混ぜる）× 重ねる動き
     const hips = B.hips; if (hips) { const h0 = this.rest.hip0; hips.position.set(h0.x + this._hipOff[0] * this.hk, h0.y + this._hipOff[1] * this.hk, h0.z + this._hipOff[2] * this.hk); }
@@ -930,9 +938,12 @@ export class AoiMotion {
     // v4：歩く調子（1 秒の歩数）を速さに合わせる（人は速いほど歩数も歩幅も増える。秒速 0.85 m で約 1.75 歩・歩幅 0.49 m、1.3 m で約 1.9 歩）。
     // 一歩＝振る 8 割＋両足が着いている 2 割（歩きの一周期の 4 割が振り・1 割ずつ両足）。小さな碧に合わせ、身長の比で少し縮める
     // v5.3：速いとき（毎秒 1.2 m より上）は歩数をさらに増やし、歩幅が脚の届く長さを超えない（前は 1 秒 2.1 歩で頭打ち＝毎秒 2 m を超えると脚が届かず、腰が急に沈んで髪が跳ねた）
-    const vr = this.speed / Math.max(.5, this.sc), cad = clamp(1.65 + .42 * vr + .3 * Math.max(0, vr - 1.2) + .75 * Math.max(0, vr - 1.8), 1.7, 3.6)   /* v7.3（12-10 本人「大股で歩く」）：速く動かされたときは歩数を 1 秒 3.2 歩まで増やす */, Tst = 1 / cad;
-    const swingT = moving ? .64 * Tst : .5, ds = moving ? .16 * Tst * (1 - .7 * clamp(vr - 1, 0, 1)) : .07, landLead = moving ? .42 * Tst : 0;
+    // v9.0：急な坂（およそ 11° より上）では歩幅を縮め、歩数を増やす（平地と同じ歩幅で上がると、ひざが腰の高さまで上がり、すねが裾の布の外へ出ていた）
+    { let g = 0; if (this.groundAt && moving) { const d = .5 * this.sc, sx = Math.sin(this.yaw) * d, sz = Math.cos(this.yaw) * d; g = Math.min(1.2, Math.abs(this.groundAt(this.pos.x + sx, this.pos.z + sz) - this.groundAt(this.pos.x - sx * .4, this.pos.z - sz * .4)) / (1.4 * d)); } this._steep = (this._steep || 0) + (g - (this._steep || 0)) * (1 - Math.exp(-8 * dt)); }
+    const steep = clamp((this._steep - .2) / .35, 0, 1.2), vr = this.speed / Math.max(.5, this.sc), cad = clamp((1.03 * (1.65 + .42 * vr) + .3 * Math.max(0, vr - 1.2) + .35 * Math.max(0, vr - 1.8)) * (1 + 1 * steep), 1.8, 3.2 + 1.4 * Math.min(1, steep))   /* v8.1：足首までのローブで歩く人の歩数（秒速 1.4 m で 1 秒 2.3 歩・歩幅 0.6 m。脚の長さいっぱいに開くと裾が割れる）。前は振り＋両足の時間が一歩の 8 割しかなく、実際は 1 秒 3 歩のちょこちょこ歩きになっていた */   /* v7.3（12-10 本人「大股で歩く」）：速く動かされたときは歩数を 1 秒 3.2 歩まで増やす */, Tst = 1 / cad;
+    const swingT = moving ? .8 * Tst : .5, ds = moving ? .2 * Tst * (1 - .7 * clamp(vr - 1.6, 0, 1)) : .07, landLead = moving ? .45 * Tst : 0;   /* v8.1：一歩＝振る 8 割＋両足が着いている 2 割（歩きの一周期の 4 割が振り・1 割ずつ両足） */
     const swinging = F.L.swing || F.R.swing; this._ds = (this._ds || 0) - dt;
+    if (moving && this._ds > 0 && (this._def || 0) > .012 * this.sc) this._ds = 0;   /* v9.0：着いた足に脚が届かなくなったら、待たずに次の足を出す（町の速い歩き・段で、後ろの足が地面から最大 13 cm 浮いていた） */
     const tr = this._turn;
     if (tr) { if (!swinging && tr.i < tr.n && tr.t >= tr.lead * .7 + tr.i * tr.T / tr.n) this._turnStep(tr); }   // v5：向きかえの最中は、決めた順に踏む（ほかの踏みかえはしない）
     else if (!swinging && this._ds <= 0) {
@@ -953,10 +964,11 @@ export class AoiMotion {
       const f = F[key], sw = f.swing; if (!sw) continue;
       if (moving && !sw.fix && sw.T > swingT) sw.T -= (sw.T - swingT) * Math.min(1, 12 * dt);   // v5.3：歩き出しで速くなっていくとき、振っている足も今の調子へ（遅い振りのまま体が先へ行き、着いた足が引きずられていた）
       // v5.4：立っている足が体の後ろへ離れすぎたら（歩き出しで速さが上がっていくとき）、振っている足を早めに着く（腰を沈めて脚を前後に開かない）
-      { const st = F[key === "L" ? "R" : "L"]; let hurry = 0; if (moving && !sw.fix && !st.swing) { const bh = Math.hypot(st.p.x - this.pos.x, st.p.z - this.pos.z) / this.sc; hurry = clamp((bh - .24) / .12, 0, .9);   /* v8.0：歩き出しで置き去りの足を引きずらない（.35→.9） */ }
-        sw.u += dt / sw.T * (1 + hurry); this._hurry = hurry > .2; }
+      { const st = F[key === "L" ? "R" : "L"]; let hurry = 0; if (moving && !sw.fix && !st.swing) { const bh = Math.hypot(st.p.x - this.pos.x, st.p.z - this.pos.z) / this.sc; hurry = clamp((bh - Math.max(.24, .62 * this.speed / Math.max(.5, this.sc) / cad)) / .12, 0, .9);   /* v8.1：置き去りの目安を歩幅に合わせる（長い歩幅でいつも急いで振り、歩数が増えていた） */   /* v8.0：歩き出しで置き去りの足を引きずらない（.35→.9） */ }
+        if (!sw.fix) hurry = Math.max(hurry, clamp(((this._def || 0) / this.sc - .012) / .03, 0, 2));   /* v9.0：同上 */
+        sw.hu = hurry; sw.u += dt / sw.T * (1 + hurry); this._hurry = hurry > .2; }
       const u = clamp(sw.u, 0, 1);
-      this._home(f, home, moving ? (1 - u) * sw.T + landLead : 0);
+      this._home(f, home, moving ? (1 - u) * sw.T / (1 + (sw.hu || 0)) + landLead : 0);   /* v9.0：急ぐ一歩は、そのぶん近くに着く（遠くへ着きすぎて、着いた足がすべっていた） */
       // 着く場所は振り出しの 7 割までに決め、横の動きは 85% で終える（下ろすあいだは横に動かさない＝着いてからすべらない）
       if (!sw.fix && (u < .7 || !sw.to)) sw.to = (sw.to || new THREE.Vector3()).copy(home);
       const e = sstep(u / .85), to = sw.to; f.p.x = sw.from.x + (to.x - sw.from.x) * e; f.p.z = sw.from.z + (to.z - sw.from.z) * e;
@@ -981,7 +993,7 @@ export class AoiMotion {
     for (const key of ["L", "R"]) {
       const f = F[key];
       // 後ろに残った足は、かかとから上がる（つま先を軸に）
-      let heel = 0; if (!f.swing && moving) { const fw = _v[1].set(Math.sin(this.yaw), 0, Math.cos(this.yaw)); const behind = -((f.p.x - this.pos.x) * fw.x + (f.p.z - this.pos.z) * fw.z); heel = clamp((behind - .12 * this.sc) * 1.6 / this.sc, 0, .25) * k; /* 長い裾をけり上げないよう、かかとの上がりは小さめ */ }
+      let heel = 0; if (!f.swing && moving) { const fw = _v[1].set(Math.sin(this.yaw), 0, Math.cos(this.yaw)); const behind = -((f.p.x - this.pos.x) * fw.x + (f.p.z - this.pos.z) * fw.z); heel = clamp((behind - .12 * this.sc) * 1.2 / this.sc, 0, .15) * k;   /* v8.1：後ろ足のすねが裾の外へ出ない（.25→.15） */ /* 長い裾をけり上げないよう、かかとの上がりは小さめ */ }
       else if (!f.swing) { const fr = Math.max(0, -(this._cpc || 0) * f.side); if (fr > .01) { const fw = _v[1].set(Math.sin(this.yaw), 0, Math.cos(this.yaw)), bh = -((f.p.x - this.pos.x) * fw.x + (f.p.z - this.pos.z) * fw.z); heel = fr * (.05 + .12 * clamp(bh / (.05 * this.sc), 0, 1)); } }   // v5.5：遊脚はかかとが少し上がる（後ろに置いた足ほど）
       f.heel += (heel - f.heel) * (1 - Math.exp(-14 * dt));
       // v4：着いたあとの「かかとを軸につま先を下ろす」（0.12 秒）
@@ -998,8 +1010,17 @@ export class AoiMotion {
       for (const key of ["L", "R"]) { const s = key === "L" ? "left" : "right", up = B[s + "UpperLeg"], lo = B[s + "LowerLeg"], ft = B[s + "Foot"]; if (!up || !lo || !ft) continue;
         const A = up.getWorldPosition(_v[3]), T = tg[key], Lm = (lo.position.length() + ft.position.length()) * this.vs * .985, h2 = (A.x - T.x) ** 2 + (A.z - T.z) ** 2;
         const vy = A.y - T.y, need = h2 < Lm * Lm ? Math.sqrt(Lm * Lm - h2) : 0; if (vy > need) drop = Math.max(drop, vy - need); }
-      { const d0 = this._drop || 0, fast = clamp((vr - 1.1) / 1.1, 0, 1), target = Math.min(drop, (.025 + .045 * fast) * this.sc); this._drop = d0 + clamp(target - d0, -(.10 + .25 * fast) * this.sc * dt, (.10 + .35 * fast) * this.sc * dt); }   // 歩き始めに腰が上下しないよう、補正は2.5cm・毎秒10cm以内。踏み替えも短くして脚の到達を保つ。
+      { const d0 = this._drop || 0, fast = clamp((vr - 1.1) / 1.1, 0, 1), stepH = Math.min(.16 * this.sc, Math.abs(this.feet.L.p.y - this.feet.R.p.y) + Math.max(0, ...["L", "R"].map(q => this.feet[q].swing ? this.feet[q].swing.from.y - (this.feet[q].swing.to || this.feet[q].p).y : 0))), stopF = this.wasMoving9 && vr < .7 ? 1 : 0, fs = Math.max(fast, stopF), target = Math.min(drop, (.025 + .045 * fs + .05 * clamp(((this._def || 0) / this.sc - .03) / .04, 0, 1)) * this.sc + stepH); this._drop = d0 + clamp(target - d0, -(.10 + .25 * fast) * this.sc * dt, (.10 + .35 * fs + 2.5 * stepH / this.sc) * this.sc * dt); }   /* v9.0（町の段・縁石で足が浮く＝脚が届かない）：両足の高さの差（下りる段の深さ）だけ、腰をさらに下げてよい（16 cm まで） */   // 歩き始めに腰が上下しないよう、補正は2.5cm・毎秒10cm以内。踏み替えも短くして脚の到達を保つ。
+      this.wasMoving9 = vr >= .7 || (this.wasMoving9 && (F.L.swing || F.R.swing || drop > .01 * this.sc));   /* v9.0：止まるとき、足がそろうまでは腰を下げて届かせる */
+      this._def = Math.max(0, drop - this._drop - .04 * this.sc);   /* v9.0：まだ届かないぶん（次のこまの踏みかえの判断に使う）。4 cm までは、かかとを上げて届く */
       if (hips && this._drop > 1e-5) hips.position.y -= this._drop / this.vs; }   // 世界の行列は、下の IK が太ももの親（腰）から順に取り直す（全身の更新はしない＝軽い）
+    // v9.0：腰を下げても脚が届かない後ろ足は、つま先を地面に残したまま、届くところまでかかとを上げる（人の蹴り出し）。前は足ごと地面から浮いていた
+    for (const key of ["L", "R"]) { const f = F[key]; if (f.swing || f.roll) continue; const s = key === "L" ? "left" : "right", up = this.bones[s + "UpperLeg"], lo = this.bones[s + "LowerLeg"], ft = this.bones[s + "Foot"]; if (!up || !lo || !ft) continue;
+      const A = up.getWorldPosition(_v[3]), T = tg[key], Lm = (lo.position.length() + ft.position.length()) * this.vs * .998; let dd = A.distanceTo(T); if (dd <= Lm) continue;
+      const fl = this.footLen * this.sc, dy = this.toeDy * this.sc, cy = Math.cos(f.yaw), sy = Math.sin(f.yaw); let h = Math.max(0, f.heel);
+      for (let i = 0; i < 18 && dd > Lm && h < .8; i++) { const h1 = h + .05, fz = fl * (1 - Math.cos(h1)) + dy * Math.sin(h1), P = _v[4].set(f.p.x + sy * fz, f.p.y + fl * Math.sin(h1) + dy * (Math.cos(h1) - 1), f.p.z + cy * fz), d1 = A.distanceTo(P);
+        if (d1 >= dd) break; const t = d1 < Lm ? (dd - Lm) / (dd - d1) : 1; T.lerp(P, t); h += .05 * t; dd += (d1 - dd) * t; if (t < 1) break; }
+      f.heel = h; pit[key] = h; }
     for (const key of ["L", "R"]) this._ik(key === "L" ? "left" : "right", tg[key], F[key].yaw, pit[key]);
   }
   _ik(s, T, footYaw, footPitch) {
@@ -1041,10 +1062,10 @@ export class AoiMotion {
     const fw = _v[0].set(Math.sin(this.yaw), 0, Math.cos(this.yaw)), F = this.feet;
     const fl = ((F.L.p.x - this.pos.x) * fw.x + (F.L.p.z - this.pos.z) * fw.z) / (.17 * this.sc), fr = ((F.R.p.x - this.pos.x) * fw.x + (F.R.p.z - this.pos.z) * fw.z) / (.17 * this.sc);
     // v4：振りの大きさは速さに合わせる（ゆっくりは小さく。秒速 0.85 m で前後に約 ±17°）。足の位置から決めるので、脚と必ず逆に振れる
-    const sa = (.26 + .2 * clamp((this.speed / Math.max(.5, this.sc) - .5) / .8, 0, 1)) * k;
-    { const df = (fr - fl) * .5; S.armL.t = -clamp(df / 1.4, -1, 1) * sa; S.armR.t = clamp(df / 1.4, -1, 1) * sa; }   // v5.6：左右の足の差から（止まるとき両腕がそろって後ろへ行き、前腕が前へ出ていた）   // 歩幅が v3 の 1.4 倍になったので、足の前後の位置を 1.4 で割る
+    const sa = (.58 + .3 * clamp((this.speed / Math.max(.5, this.sc) - .5) / .8, 0, 1) + .16 * clamp((this.speed / Math.max(.5, this.sc) - 1.6) / 1, 0, 1)) * k;   /* v8.2：速いときは腕も大きく振る */   /* v8.1：腕の振りを人の幅へ（肩で前後に 30〜40°） */
+    { const df = (fr - fl) * .5; S.armL.t = -clamp(df / 1.15, -1, 1) * sa; S.armR.t = clamp(df / 1.15, -1, 1) * sa; }   /* v9.0：1.4→1.15（振りが幅まで届く） */   // v5.6：左右の足の差から（止まるとき両腕がそろって後ろへ行き、前腕が前へ出ていた）   // 歩幅が v3 の 1.4 倍になったので、足の前後の位置を 1.4 で割る
     // 体の揺れ・向きの変化で、腕が少し遅れる（振り子）
-    S.armLz.t = -.6 * S.turnLead.v * (1 - k) * .1 + .04 * ws; S.armRz.t = -.6 * S.turnLead.v * (1 - k) * .1 + .04 * ws;
+    S.armLz.t = -.6 * S.turnLead.v * (1 - k) * .1 + .04 * ws + .1 * k; S.armRz.t = -.6 * S.turnLead.v * (1 - k) * .1 + .04 * ws + .1 * k;   /* v9.0：歩くと腕を少し体から離す */
     for (const n of ["armL", "armR"]) S[n].step(dt, 7);   // 腕は少し遅れてついてくる（振り子）
     for (const n of ["armLz", "armRz"]) S[n].step(dt);
     // 話すときの手：右手が主、ときどき両手。拍で小さく打つ
@@ -1081,9 +1102,10 @@ export class AoiMotion {
     const bA = this._bowA || 0, bw = this._bw;
     // 休めの形（上腕：脇へ下ろす・前腕：少し曲げる・手首：腿へ向く）
     const rest = (sd, swing, swingZ) => { const sg = sd === "left" ? 1 : -1;
-      return { ua: [-.06 + swing - bA * .3, sg * (.06 - .62 * bw), sg * (-1.3 + .02 * br + swingZ * sg) - sg * .02 * bw], la: [0, sg * -(.3 + .12 * k + .1 * Math.max(0, -swing / .45) * k * 2 + .38 * bw), 0], h: [.04 - .35 * bw, sg * (.05 + .25 * bw), sg * .1] }; };
+      return { ua: [-.06 + (swing < 0 ? (.8 + .12 * k) * swing : (1 + .2 * k) * swing) - bA * .3, sg * (.06 - .62 * bw), sg * (-1.3 + .02 * br + swingZ * sg) - sg * .02 * bw], la: [0, sg * -(.3 - .08 * k + .5 * Math.max(0, -swing / .6) * k + .38 * bw), 0], h: [.04 - .35 * bw, sg * (.05 + .25 * bw), sg * .1] }; };
     const sides = { left: rest("left", S.armL.v, S.armLz.v), right: rest("right", S.armR.v, S.armRz.v) };
     const rests = { left: rest("left", S.armL.v, S.armLz.v), right: rest("right", S.armR.v, S.armRz.v) };   // 身ぶりを足す前（記録と混ぜる土台）
+    if (k > .02) for (const [sd, sw] of [["left", S.armL.v], ["right", S.armR.v]]) { const shB = B[sd + "Shoulder"], sg = sd === "left" ? 1 : -1; if (shB) shB.quaternion.multiply(_q[0].setFromEuler(_e.set(0, sg * .12 * sw * k, 0))); }   /* v9.0：肩（鎖骨）も振りに合わせて前後へ */
     // 話す身ぶり（手のひらを少し上へ、体の前、腰〜胸の高さ）
     const gestPose = (sd, w, b) => { const sg = sd === "left" ? 1 : -1, o = sides[sd];
       // 肘は脇の近く（上腕はほぼ縦・少し内へ回す）、前腕は水平より 25〜45° 下、手は腰の前に寄る。構えの高さは句ごとに少し変える
@@ -1105,7 +1127,7 @@ export class AoiMotion {
     const mw = this.mcW.v * (this.mc ? 1 : 0) * (1 - bw) * (1 - .5 * (this._tw || 0)), qr = _q[3], qf = _q[4];   // v5：向きかえのあいだは、立ち姿の記録の前かがみ・腕の構えを半分に（背を立て、腕は脇へ）
     for (const sd of ["left", "right"]) { const o = sides[sd], r0 = rests[sd], pw2 = this._pointSide === sd ? this._pointW : 0, pw2L = this._pointSide === sd ? this._pointWL : 0, pw2H = this._pointSide === sd ? this._pointWH : 0;
       for (const [bn, key] of [["UpperArm", "ua"], ["LowerArm", "la"], ["Hand", "h"]]) { const b = B[sd + bn]; if (!b) continue;
-        qf.setFromEuler(_e.set(...o[key])); const w = mw * (MOCAP_W[sd + bn] || 0) * this.pz.mA * (1 + ((this._idleArm ?? 1) - 1) * (1 - this.k) * (1 - this._tk)), mq = this._mq[sd + bn];
+        qf.setFromEuler(_e.set(...o[key])); const w = mw * (MOCAP_W[sd + bn] || 0) * this.pz.mA * (1 + ((this._idleArm ?? 1) - 1) * (1 - this.k) * (1 - this._tk)) * (1 - .7 * this.k), mq = this._mq[sd + bn];
         if (w < 1e-3 || !mq) { b.quaternion.copy(qf); continue; }
         qr.setFromEuler(_e.set(...r0[key])); const dq = _q[0].copy(qr).invert().multiply(qf);   // 身ぶりの差（休めの形から）
         b.quaternion.copy(qr).slerp(mq, w).multiply(dq); if (pw2 > 1e-3) b.quaternion.slerp(qf, key === "ua" ? pw2 : key === "la" ? pw2L : pw2H); }
@@ -1113,7 +1135,7 @@ export class AoiMotion {
       { const lw = (1 - pw2) * (1 - (sd === "right" ? g : g2)) * (1 - this._bw); if (lw > .01) this._armLife(sd, dt, lw); }
       // v4：力を抜いた手が体から離れすぎない（記録によっては肘が横へ張り、手が腰から 20 cm 以上も離れる＝人形・構えに見える）。
       // 手の位置（碧の向きで見た横・前）が、横 15 cm・前 12 cm を越えたら、上腕を内へ・後ろへ戻す。指す・話す身ぶり・礼のときは外す
-      const ua = B[sd + "UpperArm"], hd = B[sd + "Hand"], sg = sd === "left" ? 1 : -1, free = (1 - pw2) * (1 - (sd === "right" ? g : g2)) * (1 - this._bw) * (1 - this.k * .7);
+      const ua = B[sd + "UpperArm"], hd = B[sd + "Hand"], sg = sd === "left" ? 1 : -1, free = (1 - pw2) * (1 - (sd === "right" ? g : g2)) * (1 - this._bw) * (1 - clamp(this.k * 1.2, 0, 1));   /* v9.0：歩くあいだは手を引き戻さない（前への振りを消していた） */
       if (ua && hd && free > .01) { const h = this.root.worldToLocal(hd.getWorldPosition(_v[1])), ex = sg * h.x - .15, ez = h.z - .12, Lr = .42;   /* 碧の入れ物から見た位置（大きさをそろえた体の寸法） */
         if (ex > 0) ua.quaternion.premultiply(_q[0].setFromAxisAngle(_v[2].set(0, 0, 1), -sg * Math.atan(ex / Lr) * 1.1 * free));
         if (ez > 0) ua.quaternion.premultiply(_q[0].setFromAxisAngle(_v[2].set(1, 0, 0), Math.atan(ez / Lr) * free)); }

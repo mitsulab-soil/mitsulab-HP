@@ -163,7 +163,7 @@ const marks = [];
 const FLM = { sg: new THREE.CylinderGeometry(.004, .006, 1, 4).translate(0, 0, 0), pg: (() => { const g = new THREE.SphereGeometry(.03, 7, 4); g.scale(1.25, .18, .6); g.translate(.03, 0, 0); return g })(), cg: new THREE.SphereGeometry(.014, 7, 5).scale(1, .6, 1), st: new THREE.MeshStandardMaterial({ color: 0x55703c, roughness: .9 }), pe: new THREE.MeshStandardMaterial({ color: 0xf3f1ea, roughness: .75, side: THREE.DoubleSide }), ce: new THREE.MeshStandardMaterial({ color: 0xd9b23a, roughness: .8 }) };
 const flowerTex = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(.3, "rgba(255,255,255,.5)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); return t })();
 QS.forEach((q, qi) => (q.pts || []).forEach((p, i) => {
-  let x, z, txt; if (typeof p[0] === "string") { const s = byS(p[0]); const k = .55; x = s.x + (RC.x - s.x) * .0 + (s.x < RC.x ? 1 : -1) * s.r * k; z = s.z + s.r * k; txt = p[1]; } else { [x, z, txt] = p; }
+  let x, z, txt; if (typeof p[0] === "string") { const s = byS(p[0]); const k = .55; x = s.x + (RC.x - s.x) * .0 + (s.x < RC.x ? 1 : -1) * s.r * k; z = s.z + s.r * k; txt = p[1]; } else { [x, z, txt] = p; if (window.__Z2) { const P = window.__Z2.P; if (q.id === "wake") { x = P.beach[0] - 1.7; z = P.beach[1] - 1.7; } if (q.id === "mem") { x += P.lab[0] - 3.4; z += P.lab[1] + 20.6; } } }   /* 12-16：z2 では、浜の砂と研究所の印もその場所へ */
   const y = HN(x, z), g = new THREE.Group(); g.position.set(x, y, z);
   if (q.id === "uv") { /* 12-02 r40：白い傘の模型をやめ、地面から生える白い野の花の株に（実寸 20〜45 cm・花びら 5 枚・黄色い芯） */
     const stM = FLM.st, peM = FLM.pe, ceM = FLM.ce; for (let k = 0; k < 7; k++) { const a = k * 2.4 + i, r = k ? .08 + (k % 3) * .07 : 0, h = .22 + ((k * 37 + i * 11) % 23) / 100, bx = Math.cos(a) * r, bz = Math.sin(a) * r, lean = ((k * 13) % 7 - 3) * .03;
@@ -192,15 +192,13 @@ const me = new THREE.Group();
   const hair = new THREE.Mesh(new THREE.SphereGeometry(.22, 16, 12, 0, Math.PI * 2, 0, Math.PI * .62), new THREE.MeshStandardMaterial({ color: 0x1f6f73, roughness: .6 })); hair.position.y = 1.47; hair.rotation.x = .25; me.add(hair);
   me.traverse(o => { if (o.isMesh) o.castShadow = true }); me.visible = false; S.add(me); }
 /* ---- 目の高さで歩く場所（森と町） */
-function walkZone(){
-  if(window.__Z2 && W.atId==="forest"){
-    const at=W.atP, id=W.atId;
-    if(at && Math.hypot(W.x-at.x,W.z-at.z)<8)return {id};
-    const k=window.__itool?.place?.();
-    if(k==="forest"||k==="town")return {id:k};
-    if(k==="lake")return null;
-  }
-  return ZONES.find(z => Math.hypot(W.x - z.x, W.z - z.z) < z.r);
+/* 12-16：z2 の島では、場所の表を z2/world.js の実際の場所から作る（前は古い島の座標のままで、浜に着いても「浜の問い」が出なかった）。n＝その館の名 */
+const Z2Z = window.__Z2 ? [["forest", "forest", 17], ["town", "town", 17], ["hall", "museum", 10], ["hall", "yose", 8], ["hall", "lab", 14], ["beach", "beach", 8], ["port", "port", 9]].map(([id, k, r]) => ({ id, k, x: window.__Z2.P[k][0], z: window.__Z2.P[k][1], r, get n() { return id === "hall" ? (window.FAC || {})[k] : ""; } })) : null;
+function walkZone() {
+  if (!Z2Z) return ZONES.find(z => Math.hypot(W.x - z.x, W.z - z.z) < z.r);
+  if (W.atP && Math.hypot(W.x - W.atP.x, W.z - W.atP.z) < 8) { const k = W.atId === "hall" ? "museum" : W.atId; return Z2Z.find(z => z.k === k); }   /* 降りた場所のそばは、その場所（湖・岬・塔はどの区でもない） */
+  const L = window.__Z2.LAKE; let b, bk = 1; for (const z of Z2Z) { const q = Math.hypot(W.x - z.x, W.z - z.z) / z.r; if (q < bk) { bk = q; b = z; } }
+  return b && b.k !== "lab" && Math.hypot(W.x - L.x, W.z - L.z) < Math.max(L.a, L.b) + 5 ? undefined : b;
 }
 const ZONES = [{ id: "forest", x: -48, z: -3, r: 11 }, { id: "town", x: -7, z: 6, r: 21 }, { id: "hall", x: -3.2, z: -21, r: 7 }, { id: "beach", x: -9, z: 34, r: 7 }];/* 12-02 r59 浜に着いたら案内を「浜 ここで」に */
 
@@ -231,6 +229,7 @@ function askStep() {
   if (!id && (Math.hypot(W.x - pierA.x, W.z - pierA.z) < 4)) id = "pier";
   const D = window.__utsutsu && window.__utsutsu.devices; if (!id && Array.isArray(D)) { let bd = 1e9; D.forEach(d => { if (!d || !isFinite(d.x)) return; const dd = Math.hypot(W.x - d.x, W.z - d.z); if (dd < (d.id === "hall" ? 9 : 4) && dd < bd) { bd = dd; id = d.id === "hall" ? "rec" : d.id; } }); }   /* r31：いちばん近い装置の問いだけ（館の前で塔の問いを出さない） */
   const curAt = QS[qs.s] && QS[qs.s].at; if ((id === "forest" || id === "town") && curAt && curAt !== id) return; /* 冒険の題と問いをそろえる（r19） */
+  if ((HF && W._hama) || (id === "beach" && !asked.has("hama"))) return;   /* 12-16：問いは一度に一つ。「浜の問い」が終わってから、耳の問いを出す（スマホで字が重なった） */
   if (id && ASK[id] && !asked.has(id) && !(card.classList.contains("on") && card.querySelector("small"))) { asked.add(id); aoiSay(ASK[id], 8000); }   /* r37 P2：カードに問いがあるあいだは、碧の問いを重ねない */
 }
 /* 本物の碧（x/02 と同じ VRM と動きの部品）を、歩きはじめた最初のこまのあとに読む。読めるまでは仮の姿 */
@@ -239,7 +238,7 @@ const _avlp = new THREE.Vector3(); function avLightSync() { const L = AV && AV.f
 function loadAoi() {
   if (avP) return avP;
   return avP = (async () => {
-    const [{ GLTFLoader }, { MeshoptDecoder }, V, { AoiMotion }, buf] = await Promise.all([import("three/addons/loaders/GLTFLoader.js"), import("three/addons/libs/meshopt_decoder.module.js"), import("@pixiv/three-vrm"), import("/x/02/kit/aoi_motion82.js?v=20261215a"), fetch("/x/02/assets/aoi/aoi.vrm").then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))]);
+    const [{ GLTFLoader }, { MeshoptDecoder }, V, { AoiMotion }, buf] = await Promise.all([import("three/addons/loaders/GLTFLoader.js"), import("three/addons/libs/meshopt_decoder.module.js"), import("@pixiv/three-vrm"), import("/x/02/kit/aoi_motion90.js?v=1216r"), fetch("/x/02/assets/aoi/aoi.vrm").then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))]);
     const l = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder); l.register(p => new V.VRMLoaderPlugin(p)); const g = await l.parseAsync(buf, ""), v = g.userData.vrm;
     V.VRMUtils.removeUnnecessaryVertices(g.scene); (V.VRMUtils.combineSkeletons ?? V.VRMUtils.removeUnnecessaryJoints)?.(g.scene); V.VRMUtils.rotateVRM0(v);
     v.scene.traverse(o => { o.frustumCulled = false; if (o.isMesh) o.castShadow = true }); v.humanoid.resetNormalizedPose(); v.update(0); v.scene.updateMatrixWorld(true);
@@ -302,7 +301,7 @@ function stepAoi(dt, t, fx, fz) {
     aoi.position.y = groundY(aoi.position.x, aoi.position.z) + (W.dest && !RM ? Math.abs(Math.sin(t * 7 + 1)) * .05 : 0); aoi.rotation.y = W.yaw;
   }
   askStep();
-  { const zn = W.room ? null : walkZone(), k = right(W.x, W.z) ? "R" : zn ? zn.id : ""; if (k !== W._zone) { const was = W._zone; W._zone = k; if (k === "beach" && !asked.has("hama")) { asked.add("hama"); W._hama = performance.now(); } { const FIRST = { forest: "視覚", beach: "聴覚", town: "意味付け", hall: "意味付け", R: "磁力覚" }[k]; strip.querySelectorAll("button.sn").forEach(b => { b.style.order = b.dataset.n === FIRST ? "-1" : ""; }); }/* 12-06 本人：場所に合った道具を先に出す */ hudUpdate(); if (was !== undefined && k) { const F = window.FAC || {}, nm = (W.atId && W.atP && Math.hypot(W.x - W.atP.x, W.z - W.atP.z) < 7 && { hall: F.museum, yose: F.yose, lab: F.lab }[W.atId]) || (k === "R" ? F.lab : { forest: "森", town: "町", hall: "三つの館" }[k]); /* r74 P2：館に降りたときは、その館の名で着いたと言う */ if (nm) aoiSay(`${nm}に着きました。`, 3500); } }   /* 12-01 本人：碧は水先案内＝着いたら一言迎える */ }
+  { const zn = W.room ? null : walkZone(), k = right(W.x, W.z) ? "R" : zn ? zn.id : ""; const kn = zn && zn.n || ""; if (k !== W._zone || kn !== W._zn) { const was = W._zone; W._zone = k; W._zn = kn;   /* 館から館へ移ったときも、その館の名で */ if (k === "beach" && !asked.has("hama")) { asked.add("hama"); W._hama = performance.now(); sub.classList.remove("on"); } { const FIRST = { forest: "視覚", beach: "聴覚", town: "意味付け", hall: "意味付け", R: "磁力覚" }[k]; strip.querySelectorAll("button.sn").forEach(b => { b.style.order = b.dataset.n === FIRST ? "-1" : ""; }); }/* 12-06 本人：場所に合った道具を先に出す */ hudUpdate(); if (was !== undefined && k) { const F = window.FAC || {}, nm = (W.atId && W.atP && Math.hypot(W.x - W.atP.x, W.z - W.atP.z) < 7 && { hall: F.museum, yose: F.yose, lab: F.lab }[W.atId]) || (k === "R" ? F.lab : zn && zn.n || { forest: "森", town: "町", hall: "三つの館" }[k]); /* r74 P2：館に降りたときは、その館の名で着いたと言う */ if (nm) aoiSay(`${nm}に着きました。`, 3500); } }   /* 12-01 本人：碧は水先案内＝着いたら一言迎える */ }
 }
 
 /* ---- 道具はいつも手元に（画面の下の帯。選ぶとその場で働く。森の道具と同じ部品を読む） */
@@ -559,7 +558,7 @@ function resizeWalkFov(){
 addEventListener('resize',resizeWalkFov);
 function enter(at) {
   closeBag(); W.on = true; document.body.classList.add("walk"); setTimeout(arrUp, 300); ["bWalk", "bHome"].forEach(i => { const e = $(i); if (e) e.style.setProperty("display", "none", "important") }); me.visible = true;
-  const s = at || { x: -8, z: 31, yaw: 0 };
+  const s = at || (window.__Z2 ? window.__walkSpawn.forest : { x: -8, z: 31, yaw: 0 });
   asked.clear(); W.x = s.x; W.z = s.z; W.yaw = s.yaw ?? Math.PI; W.keepYaw = s.yaw != null && !!s.back; W.y = HN(W.x, W.z); W.dest = null; W.path = null; W.turnTo = null; W.armed = !at || !at.back;
   cam.near = .65; cam.fov = innerWidth / innerHeight < .8 ? 62 : 50; cam.updateProjectionMatrix();
   S.fog.near = 60; S.fog.far = MOB ? 260 : 320;/* 12-02 島を広げたので、遠くの山が霧で白い板に見えないよう霧を遠くへ */ W.fogN = W.fogF = undefined;
@@ -826,7 +825,7 @@ function target() {
   const onB = right(W.x, W.z), sea = Q0.id === "port" || Q0.id === "mem";
   if (Q0.id === "port") return { x: pierA.x, z: pierA.z, n: PORT };
   if (Q0.id === "real") return { x: pierA.x, z: pierA.z, n: PORT };
-  if (Q0.id === "eyes") return { x: -.5, z: -13, n: "館の広場" };
+  if (Q0.id === "eyes") { const h = window.__Z2 && window.__walkSpawn.hall; return h ? { x: h.x, z: h.z, n: "森羅博物館" } : { x: -.5, z: -13, n: "館の広場" }; }
   let b = null, bd = 1e9; marks.forEach(m => { if (m.q !== q || qs.f[m.q + "_" + m.i]) return; const d = Math.hypot(m.x - W.x, m.z - W.z); if (d < bd) { bd = d; b = m } });
   return b && { x: b.x, z: b.z, n: QS[q].n };
 }
@@ -856,12 +855,12 @@ function hudUpdate() { if (W.on && W.atId && W.atP && Math.hypot(W.x - W.atP.x, 
   const n = marks.filter(x => x.q === q && qs.f[x.q + "_" + x.i]).length;
   /* いる場所に合わせる（r21）：冒険の場所と違う所にいるときは、いまの場所の名と、冒険の場所へ向かう印 */
   if (W.on && right(W.x, W.z) && QS[q].id !== "mem") { { const F = window.FAC || {}; hud.innerHTML = `<b>${F.lab || I2.n}</b>1 階 ${F.f1}・2 階 ${F.f2}・屋上 ${F.roof}`; } return; }   /* r30 P1：記録の地区にいるのに胡蝶島の章を出さない */
-  const zn = W.on && !right(W.x, W.z) ? walkZone() : null, ZN = { forest: "森", town: "町", beach: "浜", hall: "三つの館", port: PORT };   /* r32 P2：森・町にいるとき、別の場所の章を見出しにしない */
+  const zn = W.on && !right(W.x, W.z) ? walkZone() : null, ZN = { forest: "森", town: "町", beach: "浜", hall: "三つの館", port: PORT }; if (zn && zn.n) ZN.hall = zn.n;   /* r32 P2：森・町にいるとき、別の場所の章を見出しにしない */
   if (false && zn && QS[q].at !== zn.id && ZN[QS[q].at]) { hud.innerHTML = `<b>${ZN[zn.id]}</b>次：${QS[q].title}<i id="wArr">↑</i>`; return; }   /* 12-02 r39 UX：「序の場所：浜」でなく、次にすること */
   const all = marks.filter(x => x.q === q).length; { /* 12-02 案内を場所ごとの問いに：いる場所の景色へ目を向ける一行を先に、次の行き先は小さく */
     const LK0 = window.__LKC || [-64, -26], dL = Math.hypot(W.x - LK0[0], W.z - LK0[1]), hN = HN(W.x, W.z),
       zq = zn && { forest: "葉のすき間の光は、どこに落ちている？", town: "水路の音は、どちらから聞こえる？", beach: "波は、何秒ごとに寄せてくる？", hall: "館の壁の向こうに、何の気配がある？", port: "潮のにおいは、風上と風下でちがう？" }[zn.id],
-      dP = Math.hypot(W.x - 12.5, W.z + .5), dC = Math.hypot(W.x + 62, W.z + 2), dV = (W.x < -85 && W.z > -20 && W.z < 10),
+      Z2 = window.__Z2, pp = Z2 ? Z2.P.port : [12.5, -.5], pc = Z2 ? Z2.P.shrine : [-62, -2], dP = Math.hypot(W.x - pp[0], W.z - pp[1]), dC = Math.hypot(W.x - pc[0], W.z - pc[1]), dV = (!Z2 && W.x < -85 && W.z > -20 && W.z < 10),
       [pn, pq] = zq ? [ZN[zn.id], zq] : dP < 14 ? ["港", "潮のにおいは、風上と風下でちがう？"] : dC < 22 ? ["岩山", "岩肌の割れ目は、どの向きに走っている？"] : dL < 30 ? ["湖", "水面の揺れは、風の向きを映している？"] : dV ? ["谷", "谷川の音は、上流と下流でちがう？"] : hN > 10 ? ["山", "尾根の向こうの空は、どんな色？"] : ["野", "足もとの草は、どちらへなびいている？"], tq = pq;
     if (QS[q].at !== (zn && zn.id)) { hud.innerHTML = `<b>${pn}</b>${tq}<br><small style="opacity:.8">次：${QS[q].title}</small><i id="wArr">↑</i>`; return; } }
   hud.innerHTML = (zn && ZN[zn.id] ? (QS[q].at === zn.id ? `<b>${ZN[zn.id]}</b>ここで：` : `<b>${ZN[zn.id]}</b>次：`) : `<b>次</b>`)/* 12-02 r59 着いた場所では「ここで」 */ + `${QS[q].title}${all > 1 ? ` ${n} / ${all}` : ""}<i id="wArr">↑</i>`;
