@@ -99,11 +99,14 @@ function text() {
 }
 let raf = 0, at = 0;
 /* 押す前の用意：木を選び、この向きから見える物を小さく一度だけ描いて、装置に送っておく（押してすぐ出るように） */
+/* 先の用意は、碧がそろって、だれも触っていないときだけ（最初の一押しとぶつけない） */
+let inp = performance.now(); for (const e of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchmove']) addEventListener(e, () => { inp = performance.now(); }, { passive: true, capture: true });
+const calm = async () => { while (!on && (!window.__aoi?.aoi || document.hidden || performance.now() - inp < 2500)) await new Promise(r => setTimeout(r, 300)); };
 async function ready() {
-  if (document.hidden) return void setTimeout(ready, 3000); spot = spot || find(); if (!spot) return; const fr = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+  await calm(); if (on || U.habitat !== 'forest') return; spot = spot || find(); if (!spot) return; const fr = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
   try { aim(1.2); await R.compileAsync(U.forest, cam, U.scene); } catch (e) {}
   root.style.visibility = 'hidden'; root.hidden = false; root.offsetWidth; root.hidden = true; root.style.visibility = '';
-  for (let i = 0; i < 4; i++) { await fr(); if (on || U.habitat !== 'forest') return; layout(1); R0 = R.render; try { draw(U.scene, i); } catch (e) {} R.render(U.scene, U.camera); }   /* 同じこまの中で、すぐいつもの画に描き直す（画面には出ない） */
+  for (let i = 0; i < 4; i++) { await calm(); await fr(); if (on || U.habitat !== 'forest') return; layout(1); R0 = R.render; try { draw(U.scene, i); } catch (e) {} R.render(U.scene, U.camera); }   /* 同じこまの中で、すぐいつもの画に描き直す（画面には出ない） */
 }
 setTimeout(() => (window.requestIdleCallback || setTimeout)(ready, { timeout: 2000 }), 2600);
 function tick(t) { if (!on) return; raf = requestAnimationFrame(tick); const dt = Math.min(.05, (t - (t0 || t)) / 1000); t0 = t; const b = w.slice(); layout(1 - Math.exp(-dt * 11)); if (w.some((v, i) => Math.abs(v - b[i]) > .0006)) place(); }
