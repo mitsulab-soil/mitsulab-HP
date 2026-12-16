@@ -85,6 +85,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #veil.on{opacity:.85}
 #boot{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;text-align:center;transition:opacity .15s}
 #boot.gone{opacity:0;pointer-events:none}
+.mlq{transition-duration:.18s!important}
 #boot b{font-family:var(--mincho);font-size:30px;letter-spacing:.14em;font-weight:600}
 #boot p{color:var(--dim);font-size:15px;line-height:1.8;max-width:min(88vw,460px);margin:14px auto}
 #prog{width:200px;height:3px;background:var(--line);border-radius:3px;margin:14px auto;overflow:hidden}
@@ -238,7 +239,8 @@ body{word-break:auto-phrase;line-break:strict}
 <!-- 20261017 Explicit dependency preloads: existing same-version modules and first-view assets only. -->
 <!-- 12-16 押すボタンの小さな部品を、碧の大きなデータの後ろに並ばせない（開いてから押せるまでを短く） -->
 <link rel="preload" as="script" href="/x/_qgui/qgui-unify.js?v=20261127v7" fetchpriority="high">
-<link rel="modulepreload" href="umwelt.js?v=20261216r">
+<link rel="preload" as="style" href="/x/_qgui/qgui-unify.css?v=20261127v7">
+<link rel="modulepreload" href="umwelt.js?v=20261216s">
 <link rel="modulepreload" href="vendor/three/build/three.module.js?v=m1" fetchpriority="high">
 <link rel="modulepreload" href="bodies.js?v=20261215a">
 <link rel="modulepreload" href="forest.js?v=20261202b">
@@ -250,9 +252,11 @@ body{word-break:auto-phrase;line-break:strict}
 <link rel="modulepreload" href="ring.js?v=20261216a">
 <!-- 最初に見える森の材質だけを先読みし、3D構築後の画像通信を避ける。 -->
 <!-- 2026-11-21 森の質感は fetch で読む（kit/warm.js の bitmapTex）。as="image" の先読みは使われず二度読みになっていた → 読み方に合わせる（Safari・Firefox の葉の絵だけは画像で読む） -->
-<script>(()=>{const U=navigator.userAgent,S=/^((?!chrome|android).)*safari/i.test(U),F=/firefox/i.test(U),h=document.head,a=(f,as)=>{const l=document.createElement("link");l.rel="preload";l.href="tex/"+f;l.as=as;l.crossOrigin="anonymous";l.fetchPriority="low";h.appendChild(l);};
+<script>(()=>{/* 12-16 質感の絵は、動かす部品（three.js・umwelt.js）が届いてから読む（同じ回線を取り合わない＝開いてから押せるまでを短く。森は幕のあとに組むので間に合う） */const go=()=>{if(go.d)return;go.d=1;const U=navigator.userAgent,S=/^((?!chrome|android).)*safari/i.test(U),F=/firefox/i.test(U),h=document.head,a=(f,as)=>{const l=document.createElement("link");l.rel="preload";l.href="tex/"+f;l.as=as;l.crossOrigin="anonymous";l.fetchPriority="low";h.appendChild(l);};
 for(const f of ["soil_forest.webp","bark_camphor.webp","bark_zelkova.webp","rock_surface.webp","bark_camphor_n.webp","bark_camphor_orm.webp","bark_zelkova_n.webp","bark_zelkova_orm.webp"])a(f,"fetch");
-for(const f of ["leaf_spray.webp","leaf_spray2.webp"])a(f,S||F?"image":"fetch");})();</script>
+for(const f of ["leaf_spray.webp","leaf_spray2.webp"])a(f,S||F?"image":"fetch");};
+const L=[...document.querySelectorAll('link[rel=modulepreload][href^="umwelt"],link[rel=modulepreload][href*="three.module"]')];let n=L.length;L.forEach(l=>{l.addEventListener("load",()=>--n||go());l.addEventListener("error",go)});setTimeout(go,1500);})();</script>
+<script>/* 12-16 描く装置は、部品を待つあいだに用意しておく（umwelt.js が受けとる）。押せるまでを短く */try{(function(){var c=document.createElement("canvas"),g=c.getContext("webgl2",{alpha:true,depth:true,stencil:false,antialias:true,premultipliedAlpha:true,preserveDrawingBuffer:false,powerPreference:"high-performance",failIfMajorPerformanceCaveat:false});c.style.display="block";if(g)window.__gl0=[c,g]})()}catch(e){}</script>
 
 <link rel="stylesheet" href="kit/ui.css?v=20261103qv">
 <style id="mu-align">/* 共通 GUI（kit/ui.css）に合わせる＝左上の名前・押せる大きさを全アプリでそろえる（2026-11-03） */
@@ -402,15 +406,15 @@ for(const f of ["leaf_spray.webp","leaf_spray2.webp"])a(f,S||F?"image":"fetch");
   if(location.protocol==='file:'){document.getElementById('bootMsg').innerHTML='ファイルを直接ひらくと庭を組み立てられません。同じフォルダの<b>「ひらく.command」</b>をダブルクリックしてください。';document.getElementById('prog').hidden=true;}
 })();
 </script>
-<script src="data/paths.js?v=20261010"></script>
+<script>window.PATHS={aoi:"assets/aoi/aoi.vrm",face:"assets/aoi/face.webp"};/* data/paths.js と同じ（通信を一つ減らす） */</script>
 <script src="data/daihon.js?v=20261215r"></script>
-<script src="data/voice.js?v=20261120a" onerror="window.VOICE={}"></script><script defer src="data/qvoice.js?v=1209" onerror="window.QVOICE={}"></script>
+<script defer src="data/voice.js?v=20261120a" onerror="window.VOICE={}"></script><script defer src="data/qvoice.js?v=1209" onerror="window.QVOICE={}"></script>
 <script src="data/why.js?v=20261215r" defer></script>
 <script>
 /* 2026-10-14 テストプレー：広告よけの機能などで読みこみが止まると、森が黒いままになった → 止まったら知らせて、もう一度読みこめるようにする */
 window.__bootFail=function(){if(window.__muBoot||window.__bootFailed)return;window.__bootFailed=true;var m=document.getElementById('bootMsg');if(m)m.textContent='森の読みこみが止まりました。通信が切れたか、ブラウザの広告よけの機能が読みこみを止めたのかもしれません。';var b=document.getElementById('start');b.hidden=false;b.id='bootFail';b.textContent='もう一度読みこむ';b.onclick=function(){location.reload();};};
 addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='SCRIPT'&&!/voice\.js/.test(t.src))window.__bootFail();},true);
-if(location.protocol!=='file:'){if(!window.SCRIPT)window.__bootFail();var s=document.createElement('script');s.type='module';s.src='umwelt.js?v=20261216r';s.onerror=window.__bootFail;document.body.appendChild(s);
+if(location.protocol!=='file:'){if(!window.SCRIPT)window.__bootFail();var s=document.createElement('script');s.type='module';s.src='umwelt.js?v=20261216s';s.onerror=window.__bootFail;document.body.appendChild(s);
   setTimeout(function(){if(!window.__muBoot){var m=document.getElementById('bootMsg');if(m&&!window.__bootFailed)m.textContent='まだ組み立てています。止まって見えるときは、下のボタンでもう一度読みこめます。';var b=document.getElementById('start');if(b&&!window.__bootFailed){b.hidden=false;b.textContent='もう一度読みこむ';b.onclick=function(){location.reload();};}}},45000);}
 </script>
 <noscript><p style="padding:20px">この体験は JavaScript で動きます。</p></noscript>

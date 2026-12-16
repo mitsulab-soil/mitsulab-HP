@@ -19,7 +19,7 @@ document.body.appendChild(btn);
 const q = document.createElement('p'); q.id = 'kkQ'; q.hidden = true; q.innerHTML = '帰り道で、一つ探してみて。<br>機械が名前を付けられそうにないものは、どこにある？';
 document.body.appendChild(q);
 const css = document.createElement('style'); css.textContent = `
-#kkWide{all:unset;position:fixed;z-index:6;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;cursor:pointer;right:calc(20px + env(safe-area-inset-right));top:calc(16px + env(safe-area-inset-top));
+#kkWide{all:unset;position:fixed;z-index:6;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px 0 16px;border-radius:22px;cursor:pointer;right:calc(20px + env(safe-area-inset-right));top:calc(16px + env(safe-area-inset-top));
  border:1px solid rgba(170,226,236,.6);color:#eef5f2;font:500 13px "Shippori Mincho","Hiragino Mincho ProN",serif;letter-spacing:.04em;text-shadow:0 0 3px #000,0 0 8px rgba(0,0,0,.8);touch-action:manipulation}
 #kkWide[hidden]{display:none}
 #kkWide i{width:10px;height:10px;border-radius:50%;border:1px solid #bfe9f4;flex:none}
@@ -29,7 +29,8 @@ const css = document.createElement('style'); css.textContent = `
 #kkQ{position:fixed;z-index:5;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top));width:min(560px,calc(100% - 40px));margin:0;text-align:center;pointer-events:none;
  color:#fff;font:700 17px/1.8 "Shippori Mincho","Hiragino Mincho ProN",serif;letter-spacing:.04em;text-shadow:0 1px 2px #000,0 0 4px #000,0 0 12px rgba(0,0,0,.9),0 0 26px rgba(0,0,0,.7)}
 #kkQ[hidden]{display:none}
-@media (max-width:699px){#kkQ{top:calc(124px + env(safe-area-inset-top));font-size:15px;width:calc(100% - 40px)}}
+@media (min-width:700px) and (max-width:1080px){#kkQ{top:calc(84px + env(safe-area-inset-top))}}   /* 幅のせまい PC：右上のボタンの下へ */
+@media (max-width:699px){#kkQ{top:calc(134px + env(safe-area-inset-top));font-size:15px;width:calc(100% - 40px)}}
 body.kes-ar #kkWide,body.kur #kkWide,body.kes-ar #kkQ,body.kur #kkQ{display:none}`;
 document.head.appendChild(css);
 
@@ -103,7 +104,9 @@ function rectOf(p, w, h, y0) {   /* 立てた箱（幅 w・高さ h）の画面�
   const a = { x: Math.min(...pts.map(q => q.x)), y: Math.min(...pts.map(q => q.y)) }, b = { x: Math.max(...pts.map(q => q.x)), y: Math.max(...pts.map(q => q.y)) };
   if (b.x < 0 || a.x > innerWidth || b.y < 0 || a.y > innerHeight) return null; return [a, b];
 }
-function temp(x, y, k, t) { g.font = `500 ${mob() ? 11 : 12}px ui-monospace,Menlo,monospace`; const s = t.toFixed(1) + ' °C', w = g.measureText(s).width, R = [x - 3, y - 8, x + w + 38, y + 20]; if (hit(R)) return; used.push(R);
+/* side＝体の枠 [左, 右]：札を体の外に出し、測った所とは細い線でつなぐ（顔にかからないように・12-16） */
+function temp(x, y, k, t, side) { g.font = `500 ${mob() ? 11 : 12}px ui-monospace,Menlo,monospace`; const s = t.toFixed(1) + ' °C', w = g.measureText(s).width, fx = x; if (side) x = side[1] + w + 52 < innerWidth ? side[1] + 12 : side[0] - w - 50; if (side && x < 4) return; const R = [x - 3, y - 8, x + w + 38, y + 20]; if (hit(R)) return; used.push(R);
+  if (side) { g.strokeStyle = WARM; g.globalAlpha = .55; g.lineWidth = 1; g.beginPath(); const r = x > fx; g.moveTo(r ? side[1] : side[0], y); g.lineTo(r ? x - 4 : x + w + 38, y); g.stroke(); g.globalAlpha = 1; }
   g.fillStyle = WARM; g.beginPath(); g.arc(x, y, 2.6, 0, 7); g.fill(); g.fillText(s, x + 7, y + 4); g.font = MF(); g.fillText('模式', x + 12 + w, y + 4); g.fillText(k, x + 7, y + 17); }
 function post() {
   if (!on) return; const now = performance.now(); if (now - lastDraw < 66) return; lastDraw = now;
@@ -126,7 +129,7 @@ function post() {
   list.sort((a, b) => a[0] - b[0]);
   const top = mob() ? 196 : 130, cap = { 木: mob() ? 2 : 3, 花: mob() ? 2 : 3, 石: 1 }, cnt = {};   /* 上の押す所と重ねない・数を絞る（読める量に） */
   const y0 = mob() ? Math.round(H * .56) : Math.max(140, ($('guide')?.getBoundingClientRect().top || H) - 46); used = [[0, y0 - 14, W, y0 + 14], ...ui()];   /* 音の波の行は空けておく */
-  const a = window.__aoi?.aoi; if (a && a.visible !== false) { const p = a.getWorldPosition(new THREE.Vector3()), r = rectOf(p, .62, 1.62, p.y); if (r && p.distanceTo(c) < 20) { label(r[0].x, r[0].y - 6, '人', 'person', .97, () => box(r[0], r[1])); temp((r[0].x + r[1].x) / 2, r[0].y + (r[1].y - r[0].y) * .1, '顔', 33.6); } }
+  const a = window.__aoi?.aoi; if (a && a.visible !== false) { const p = a.getWorldPosition(new THREE.Vector3()), r = rectOf(p, .62, 1.62, p.y); if (r && p.distanceTo(c) < 20) { label(r[0].x, r[0].y - 6, '人', 'person', .97, () => box(r[0], r[1])); temp((r[0].x + r[1].x) / 2, r[0].y + (r[1].y - r[0].y) * .1, '顔', 33.6, [r[0].x, r[1].x]); used.push([r[0].x, r[0].y, r[1].x, r[1].y]); /* 花や石の札を、碧の体に重ねない */ } }
   for (const [dist, o] of list) { if ((cnt[o.k] || 0) >= cap[o.k]) continue; const r = rectOf(o.p, o.w, o.h, o.y0); if (!r || r[0].y - 6 < top) continue; const cf = o.c * (1 - Math.max(0, Math.min(1, (dist - 6) / 18)) * .3); if (cf < .5) continue; if (label(r[0].x, r[0].y - 6, o.k, o.e, cf, () => box(r[0], r[1]))) cnt[o.k] = (cnt[o.k] || 0) + 1; }
   if (wide) for (const o of smalls()) { const wp = o.getWorldPosition(new THREE.Vector3()), dist = wp.distanceTo(c); if (!o.visible || dist > 12) continue; const q = proj(wp); if (!q.ok || q.x < 0 || q.x > W || q.y < 0 || q.y > H) continue; const s = Math.max(16, 110 / dist), [k, e] = SMALLNAME(o);
     const cf = .38 + hsh(o.id, 1.7) * .22, dr = () => box({ x: q.x - s / 2, y: q.y - s / 2 }, { x: q.x + s / 2, y: q.y + s / 2 }); label(q.x - s / 2, q.y - s / 2 - 6, k, e, cf, dr) || label(q.x - s / 2, q.y + s / 2 + 16, k, e, cf, dr); }
