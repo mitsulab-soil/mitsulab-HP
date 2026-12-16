@@ -229,6 +229,7 @@ function askStep() {
   if (!id && (Math.hypot(W.x - pierA.x, W.z - pierA.z) < 4)) id = "pier";
   const D = window.__utsutsu && window.__utsutsu.devices; if (!id && Array.isArray(D)) { let bd = 1e9; D.forEach(d => { if (!d || !isFinite(d.x)) return; const dd = Math.hypot(W.x - d.x, W.z - d.z); if (dd < (d.id === "hall" ? 9 : 4) && dd < bd) { bd = dd; id = d.id === "hall" ? "rec" : d.id; } }); }   /* r31：いちばん近い装置の問いだけ（館の前で塔の問いを出さない） */
   const curAt = QS[qs.s] && QS[qs.s].at; if ((id === "forest" || id === "town") && curAt && curAt !== id) return; /* 冒険の題と問いをそろえる（r19） */
+  if ((HF && W._hama) || (id === "beach" && !asked.has("hama"))) return;   /* 12-16：問いは一度に一つ。「浜の問い」が終わってから、耳の問いを出す（スマホで字が重なった） */
   if (id && ASK[id] && !asked.has(id) && !(card.classList.contains("on") && card.querySelector("small"))) { asked.add(id); aoiSay(ASK[id], 8000); }   /* r37 P2：カードに問いがあるあいだは、碧の問いを重ねない */
 }
 /* 本物の碧（x/02 と同じ VRM と動きの部品）を、歩きはじめた最初のこまのあとに読む。読めるまでは仮の姿 */
