@@ -39,7 +39,7 @@ if (box) {
     { ...equipment.find(item=>item.id==='words'), en: 'Be-Someone Hat', m: [
       { id: 'language', g: 'language', ja: 'ことば', en: 'Words', s: 'ことばを話す人になりきる。同じ名前で呼ぶもの（「花」「石」「草」）が、同じ輪郭でまとまって見える。名前のない所は、景色からこぼれ落ちていく。', se: 'Speak as someone with words: things called by the same name share one outline: “flower”, “stone”, “grass”. What has no name slips out of the view.' },
       { id: 'gardener', g: 'gardener', ja: '庭師', en: 'Gardener', s: '庭師になりきる。目が向くのは草の伸びと、刈る高さ。同じ空き地が、手入れの段取りとして見えてくる。あなたなら、どこから手を入れる？', se: 'Become a gardener: your eye goes to how far the grass has grown and how high to cut it; the same clearing becomes a plan of work. Where would you start?' },
-      { id: 'entom', g: 'entom', ja: '虫の研究者', en: 'Entomologist', s: '虫の研究者になりきる。目が向くのは花の中心。どの虫が来るか、蜜のありかはどこかを読む。', se: 'Become an entomologist: your eye goes to the centres of flowers, reading which insects will come and where the nectar is.' },
+      { id: 'entom', g: 'entom', ja: '虫の研究者', en: 'Entomologist', s: '木肌のすきまや葉の裏に目を向けます。虫が通った跡や、隠れられそうな場所を探すと、木はどんな住まいに見えてくるでしょう。', se: 'Look in the cracks in the bark and under leaves. Where could an insect travel or find shelter?' },
       { id: 'child', g: 'child', ja: '子ども', en: 'Child', s: '子どもになりきる。目の高さが低くなり、目が向くのは落ちてくる葉。拾って、比べて、遊ぶもの。', se: 'Become a child: your eyes drop lower and follow the falling leaves, things to pick up, compare and play with.' }] },
     { ...equipment.find(item=>item.id==='feel'), en: 'Touch Glove', m: [
       { id: 'touch', g: 'touch', ja: '手ざわり', en: 'Touch', s: '指先で受けとる凹凸を、目に見える起伏として示す（模式）。石の肌はざらつき、葉はなめらか。スマホでは小さく震える。', se: 'Bumps a fingertip feels, shown as relief (a model): rough stone, smooth leaf. Phones give a small buzz.' },
@@ -97,6 +97,15 @@ if (box) {
 #top #s8Stage .ts-fl,#top #s8Stage .ts-sub button,#top #s8Stage .ts-lb{will-change:transform,opacity}
 #top #s8Stage .ts-fl b,#top #s8Stage .ts-sub button,#top #s8Stage .ts-lb,#top #s8Stage p.ts-say,#top #s8Stage .ts-tag,#top #s8Stage .ts-hum,#top #s8Stage p.ts-hh{animation-timing-function:steps(24)}/* 12-15 押した反応を 0.1 秒以内に：動く札は自分の層にして、光の縁取り（drop-shadow 5 重）を毎こま描き直さない。走査線の流れは 0.5px ずつ（見た目は同じ・描き直しは 1 秒に約 3 回） */
 @media(prefers-reduced-motion:reduce){#top #s8Stage .ts-fl b,#top #s8Stage .ts-sub button,#top #s8Stage .ts-lb,#top #s8Stage p.ts-say,#top #s8Stage .ts-tag,#top #s8Stage .ts-hum,#top #s8Stage p.ts-hh{animation:none}}`;
+  css.textContent += `
+#s8Stage .ts-fl b{flex:none;pointer-events:none}
+#s8Stage .ts-guide{max-width:34em;margin:.5em auto 0;padding:0 18px;color:#f4f8f7;font:400 16px/1.9 "Shippori Mincho",serif;letter-spacing:.045em;text-shadow:0 1px 4px #061419}
+#s8Stage .ts-guide summary{cursor:pointer;color:#dbf8fa;min-height:44px;line-height:1.6;padding:.6em 0;box-sizing:border-box;font-size:15px}
+#s8Stage .ts-guide summary:focus-visible{outline:1px solid currentColor}
+#s8Stage .ts-explanation{text-align:start;overflow-wrap:anywhere;padding:.8em 1em 1em;background:linear-gradient(115deg,#0b1b21e8,#0b191dcf);border-top:1px solid #92ccca59}
+#s8Stage .ts-guide[hidden]{display:none!important}
+@media(max-width:759px){#s8Stage.ts-picked .ts-fl b{max-width:18.5vw;white-space:normal;overflow-wrap:anywhere;line-height:1.15;font-size:11.5px;letter-spacing:0;text-wrap:balance}#s8Stage .ts-fl b{max-width:29vw;white-space:normal;overflow-wrap:anywhere;text-wrap:balance}}
+`;
   document.head.appendChild(css);
   const el = (t, c) => { const d = document.createElement(t); d.className = c; return d; };
   const wrap = el('div', 'ts-wrap'), cv = el('canvas', 'ts-cv'), hud = el('div', 'ts-hud'), row = el('div', 'ts-fls'), sub = el('div', 'ts-sub'), say = el('p', 'ts-say'), cmpTag = el('div', 'ts-hum'), holdHint = el('p', 'ts-hh'), side = el('div', 'ts-side');
@@ -123,8 +132,14 @@ if (box) {
     touch: ['石のざらざらを、指で読む。', 'Reading the roughness of stone.'], bark: ['樹皮の割れ目を、指で読む。', 'Reading the furrows of bark.'], moss: ['苔のやわらかさを、指で読む。', 'Reading the softness of moss.'], magnet: ['地球の磁力の向きが、光になる。', 'The direction of the Earth’s magnetism, as light.'] };
   /* AMT＝道具の見え方の強さ（景色を押すあいだ 0＝人の見え方） */
   let AMT = 1, DIALSPIN = 0; const e4q = new THREE.Quaternion();
-  function caption() { wood(); const en = EN() ? 1 : 0; say.innerHTML = ''; const h = document.createElement('b'); h.textContent = en ? cur.en : cur.ja; const l1 = document.createElement('span'); l1.textContent = (ONE[mode.id] || ['', ''])[en]; say.append(h, l1); { const o = OUT[mode.id]; if (o) { const q = document.createElement('i'); q.className = 'ts-out'; q.textContent = o[en]; say.append(q); } } if (mode.cr) { const c = document.createElement('small'); c.textContent = mode.cr; say.append(c); } }
-  function hint() { if (!cur) say.textContent = EN() ? 'Touch a tool, and the view changes.' : '道具にふれると、景色が変わる。'; }
+  const guide=el('details','ts-guide'), summary=el('summary','ts-summary'), explanation=el('div','ts-explanation');
+  guide.hidden=true; guide.append(summary,explanation); side.append(guide);
+  function caption() { wood();
+    guide.hidden=false; guide.dataset.mode=mode.id;
+    summary.textContent=EN()?mode.en+' · How to read the scene':mode.ja+'の見方を読む';
+    explanation.textContent=EN()?mode.se:mode.s;
+    btns.forEach(b=>{b.firstChild._t=null}); const en = EN() ? 1 : 0; say.innerHTML = ''; const h = document.createElement('b'); h.textContent = en ? cur.en : cur.ja; const l1 = document.createElement('span'); l1.textContent = (ONE[mode.id] || ['', ''])[en]; say.append(h, l1); { const o = OUT[mode.id]; if (o) { const q = document.createElement('i'); q.className = 'ts-out'; q.textContent = o[en]; say.append(q); } } if (mode.cr) { const c = document.createElement('small'); c.textContent = mode.cr; say.append(c); } }
+  function hint() { guide.hidden=true;guide.open=false;btns.forEach(b=>{b.firstChild._t=null}); if (!cur) say.textContent = EN() ? 'Touch a tool, and the view changes.' : '道具にふれると、景色が変わる。'; }
   function subRow() { sub.innerHTML = ''; if (!cur) return; const en = EN(); cur.m.forEach(m => { const b = document.createElement('button'); b.type = 'button'; { const sp = document.createElement('span'); sp.textContent = en ? m.en : m.ja; b.appendChild(sp); b.className = 'ts-s2'; } b.dataset.id = m.id; b.setAttribute('aria-pressed', m === mode ? 'true' : 'false'); b.onclick = () => setMode(m); sub.appendChild(b); b.style.opacity = 0; }); }
   const lang = () => { const en = EN(); cmpTag.textContent = en ? 'Human view' : '人の見え方'; holdHint.textContent = en ? 'Press the scene: the human view' : '景色を押すあいだ、人の見え方'; btns.forEach((b, i) => { b.firstChild.textContent = NM[T[i].id][en ? 1 : 0]; b.setAttribute('aria-label', en ? T[i].en : T[i].ja); }); cv.setAttribute('aria-label', en ? 'Aoi in a forest clearing with six tools floating around her. Choose one and the view changes.' : '森の空き地に立つ碧のまわりに、六つの道具が浮かぶ 3D。道具を選ぶと、景色が変わる。'); row.setAttribute('aria-label', en ? 'Choose a tool' : '道具を選ぶ'); sub.setAttribute('aria-label', en ? 'Switch inside the tool' : '道具の中で切りかえる'); subRow(); if (cur) caption(); else hint(); };
   new MutationObserver(lang).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] }); lang();
@@ -324,8 +339,8 @@ if (box) {
   /* 12-11 本人「道具は枠でなく空間に浮遊」：碧（x＝AX）の左右に三つずつ、奥と手前・高さをずらして漂わせる（顔の前には来ない） */
   /* 手前に咲く黄色い花：道具を選ぶ前から見えていて、選ぶと見え方が変わる（近くにあるので大きく見える。実寸） */
   const AX = -.15, FZ = NAR() ? 1.75 : 1.8, FG = NAR() ? [[AX - .17, FZ, .59], [AX + .15, FZ + .1, .63], [AX - .06, FZ - .3, .5]] : [[AX - .2, FZ, .76], [AX + .19, FZ + .05, .79], [AX - .1, FZ - .28, .66]], BEE = new THREE.Vector3(AX - (NAR() ? .42 : .5), 1.3, .3);
-  const SLOT_PC = [[-.52, 1.44, .25], [-1.12, 1.2, -.6], [-.72, .68, .2], [.7, .64, .15], [.58, 1.5, -.45], [.98, 1.06, .35]];
-  const SLOT_SP = [[-.46, 1.5, .2], [-.62, 1.02, -.5], [-.5, .44, .1], [.52, .42, -.1], [.52, 1.54, -.4], [.5, .98, .3]];
+  const SLOT_PC = [[-.82,1.46,0],[-.96,.93,-.12],[-.79,.37,0],[.79,.37,0],[.82,1.46,0],[.96,.93,-.12]];
+  const SLOT_SP = [[-.55,1.48,0],[-.58,.94,0],[-.55,.39,0],[.55,.39,0],[.55,1.48,0],[.58,.94,0]];
   function AWAY(i) { if (!cur || T[i] === cur) return null; let j = i; if (T.indexOf(cur) < i) j--; if (NAR()) return V((AX + (j - 2) * .4), 1.84 + .035 * Math.abs(j - 2) / 2, -1.1); const p = SLOT_PC[i]; return V(AX + p[0] + Math.sign(p[0]) * .42, p[1], p[2] - .3); }
   /* 12-14 道具の足もとの影：浮いている高さで薄く広がる（地面に触れた物らしさ）。板ではなく、ぼかした丸い陰だけ */
   let SHT = null, TL0 = -1, TT0 = -1; const tmp3 = new THREE.Vector3(), TAE0 = () => app0 >= 0 && TT0 >= 0 ? TT0 - app0 : .35;
@@ -336,14 +351,14 @@ if (box) {
   function studioEnv(R) { if (studioEnv.t) return studioEnv.t; const pm = new THREE.PMREMGenerator(R), rs = new THREE.Scene(); rs.add(new THREE.Mesh(new THREE.BoxGeometry(10, 6, 10), new THREE.MeshBasicMaterial({ color: 0x2c3236, side: THREE.BackSide })));
     [[-2.2, 2.9, 2.2, 3.6, .1, 2.6, 4.2, 4.0, 3.7], [4.9, 1.4, 1, .1, 3.2, .35, 3.4, 3.6, 3.8], [-4.9, 1.2, -1.5, .1, 1.4, 2.4, 1.2, 1.3, 1.4], [0, 1.6, 4.9, 4, 1.2, .1, 1.5, 1.45, 1.35], [0, -2.9, 0, 6, .1, 6, .32, .3, .26], [1.5, 2.9, -2, 1.2, .1, 4, 1.8, 1.9, 2.0]].forEach(([x, y, z, w, h, d, r, g, b]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: new THREE.Color(r, g, b) })); m.position.set(x, y, z); rs.add(m); });
     studioEnv.t = pm.fromScene(rs, .035).texture; pm.dispose(); return studioEnv.t; }
-  function slot(i, v = new THREE.Vector3()) { const p = (NAR() ? SLOT_SP : SLOT_PC)[i]; return v.set(AX + p[0], p[1], p[2]); }
+  function slot(i, v = new THREE.Vector3()) { const narrow=NAR(), p = (narrow ? SLOT_SP : SLOT_PC)[i]; const ratio=cam?.view?.fullWidth/cam?.view?.fullHeight; const edge=Number.isFinite(ratio)?Math.max(.39,(narrow?3.75:3.2)*.2867*ratio-(narrow?.21:.31)):1; return v.set(AX + Math.sign(p[0])*Math.min(Math.abs(p[0]),edge), p[1], p[2]); }
   /* 12-10 本人「道具をもっといい感じに」：輪郭にだけ水色の縁光（面はベタに塗らない）。光の量は角度で決まる＝縁ほど強い */
-  const RIM = (() => { const q = new URLSearchParams(location.search).get('tr'); return q === 'a' ? [.36, .85] : [.62, 1.0]; })();
-  function rim(m) { if (m.userData.rim || !m.isMeshStandardMaterial) return; /* 光を受けない材質には向きの値がなく、影絵が壊れて描かれない（2026-12-16） */ m.userData.rim = 1; const prev = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { prev && prev.call(m, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', '{ float fr = pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 3.0); gl_FragColor.rgb += vec3(.56, .89, .92) * fr * ' + RIM[0].toFixed(2) + '; }\n#include <dithering_fragment>'); }; m.customProgramCacheKey = () => 'rim' + RIM[0]; m.needsUpdate = true; }
+  const RIM = (() => { const q = new URLSearchParams(location.search).get('tr'); return q === 'a' ? [.22, .85] : [.30, 1.0]; })();
+  function rim(m) { if (m.userData.rim || !m.isMeshStandardMaterial) return; /* 光を受けない材質には向きの値がなく、影絵が壊れて描かれない（2026-12-16） */ m.userData.rim = 1; const key=m.customProgramCacheKey(); const prev = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { prev && prev.call(m, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', '{ float fr = pow(clamp(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))),0.,1.), 3.8); gl_FragColor.rgb += vec3(.56, .89, .92) * fr * ' + RIM[0].toFixed(2) + '; }\n#include <dithering_fragment>'); }; m.customProgramCacheKey = () => key + '|rim' + RIM[0]; m.needsUpdate = true; }
   async function load() {
     const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/libs/meshopt_decoder.module.js')]);
     const L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-    T.forEach((t, i) => { { const m = makeTool(t.shape); try { const ev = studioEnv(R); m.traverse(o => { if (o.isMesh && o.material && !o.material.emissiveIntensity && !o.material.userData.fl) { o.material.envMap = ev; o.material.envMapIntensity = 1.9; rim(o.material); } }); } catch (e) {} const bx = new THREE.Box3().setFromObject(m), sz = bx.getSize(new THREE.Vector3()), sc = (NAR() ? .36 : .5) / Math.max(sz.x, sz.y, sz.z); m.scale.setScalar(sc); m.position.sub(bx.getCenter(new THREE.Vector3()).multiplyScalar(sc));
+    T.forEach((t, i) => { { const m = makeTool(t.shape); try { const ev = studioEnv(R); m.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial && !o.material.transparent && !o.material.userData.fl) { o.material.envMap = ev; o.material.envMapIntensity = 1.9; rim(o.material); } }); } catch (e) {} const bx = new THREE.Box3().setFromObject(m), sz = bx.getSize(new THREE.Vector3()), sc = (NAR() ? .36 : .5) / Math.max(sz.x, sz.y, sz.z); m.scale.setScalar(sc); m.position.sub(bx.getCenter(new THREE.Vector3()).multiplyScalar(sc));
       const grp = new THREE.Group(); grp.add(m);
       const home = slot(i); grp.position.copy(home); S.add(grp); tools[t.id] = { g: grp, home, ph: i * 1.3, k: 0, wp: new THREE.Vector3(), wq: new THREE.Quaternion(), ws: 1, hv: 0, sh: toolShadow() }; } });
     TL0 = clock.getElapsedTime();
@@ -363,6 +378,10 @@ if (box) {
       { KPRE = () => { if (fx.koyomi > .01) return; sunPre(); try { koyArc(); /* 天体時間の面をほぼ透明のまま実際に 1 こま描き、初回の準備をここで済ませる */ const kv = koy.visible, sv = SCR && SCR.visible; koy.visible = true; if (SCR) SCR.visible = true; koyStep(0, .02); R.render(S, cam); koy.visible = kv; if (SCR) SCR.visible = sv; koyStep(0, 0); } catch (e) { } }; } /* 天体時間の面も先に組んでおき、押したときに待たせない */
     } catch (e) { console.warn('碧の姿を読み込めませんでした', e?.message ?? e); }
     if (AVroot) { await prep(AVroot); if (AV && AV.faceLight) S.remove(PLH[1]); AVroot.visible = true; } avDone = true;
+    // The hero can select a tool before the avatar finishes loading.
+    if (cur && AV && vrm && tools[cur.id] && !AC.tool) {
+      act('wear',cur); gaze();
+    }
   }
   /* 2026-12-16 初めてのこまで全部を一度に組むと 0.3〜0.5 秒止まるので、物と画を 1 こまに 1 つずつ先に描いておき、そろってから見せる。1 回ごとに見え方は必ず元に戻す */
   const PLH = []; let WQ = [], HOLD = true;
@@ -767,6 +786,7 @@ if (box) {
       vrm.update(d); AV.afterVrmUpdate(d); if (AC.tool && HEADQ && (AC.s === 'glasses' || AC.s === 'phones' || AC.s === 'hat')) { const o = tools[AC.tool.id], h = vrm.humanoid.getRawBoneNode('head'); h.updateWorldMatrix(true, false); const Q = h.getWorldQuaternion(Qx()).multiply(HEADQ.q.clone().invert()); o.wp.sub(HEADQ.p).applyQuaternion(Q).add(h.getWorldPosition(V(0, 0, 0))); o.wq.premultiply(Q); }
     }
     /* 道具：碧の周りを浮かぶ → 選んだものは碧の右手へ */
+    cam.updateMatrixWorld();
     /* 道具を身につける：めがね＝顔、ヘッドホン＝耳、ぼうし＝頭、ダイヤル＝手首、グローブ＝手、スコップ＝腰 */
     let hp = null, hq = null, ws = 1; const W8 = cur && WEAR[cur.shape]; if (AC.tool && !AC.free ) { const o = tools[AC.tool.id]; if (o && AC.s !== 'glove') { hp = tmp.copy(o.wp); hq = wq.copy(o.wq); ws = o.ws; } }
     /* 12-10 本人「手袋が手に付いていない」：手首→中指の付け根の向きと、親指の側から、手の向きを作ってその形に沿わせる */
@@ -779,13 +799,22 @@ if (box) {
     if (cur && puffTex && !RM && cur.shape !== 'glove') { if (!glow) { glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex, transparent: true, depthWrite: false, opacity: 0, blending: THREE.AdditiveBlending, color: 0x9fe6dc })); S.add(glow); } const o = tools[cur.id]; glow.visible = since < 1.5 && !!o; if (glow.visible) { glow.position.copy(o.g.position); const a = ss(since, 0, .12) * (1 - ss(since, .35, 1.5)); glow.scale.setScalar(.3 + .12 * a); glow.material.opacity = .3 * a; } } else if (glow) glow.visible = false;
     for (const t of T) { const o = tools[t.id]; if (!o) continue; const sel = AC.tool === t && !AC.free && t.shape !== 'glove' && hp; o.k = sel ? Math.min(1, o.k + dt0 / (RM ? .05 : (t.shape === 'hat' ? 1.5 : AC.k === 'wear' && AC.r0 ? 1.25 : 1.1) / AC.sp)) : Math.max(0, o.k - dt0 / (RM ? .05 : 1)); o.hl = sel ? 0 : (o.hl || 0) + dt0; const k = ss(o.k, 0, 1);
       /* 漂う：それぞれ違う周期でゆっくり上下・左右・前後へ。選ぶとその場から碧の体へ飛び、選びなおすと元の場所へ帰る */
-      const ti = T.indexOf(t), dr = RM ? 0 : 1; slot(ti, o.home); if (0) { /* スマホの犬の場面：右の道具を少し上へよけて、犬と重ねない */ o.up = (o.up || 0) + ((gid === 'dog' ? 1 : 0) - (o.up || 0)) * Math.min(1, dt0 * 4); o.home.y += o.up * (t.id === 'record' ? .28 : .13); } { const w = AWAY(ti); o.aw = (o.aw || 0) + ((w ? 1 : 0) - (o.aw || 0)) * Math.min(1, dt0 * 5); if (w) (o.ah ||= w.clone()).lerp(w, Math.min(1, dt0 * 5)); if (o.ah) o.home.lerp(o.ah, o.aw * o.aw * (3 - 2 * o.aw)); } tmp2.copy(o.home); tmp2.x += dr * Math.sin(now * .31 + o.ph * 2) * .035; tmp2.y += dr * Math.sin(now * .7 + o.ph) * .03; tmp2.z += dr * Math.sin(now * .23 + o.ph * 3) * .09;
+      const ti = T.indexOf(t), dr = RM || cur ? 0 : 1; slot(ti, o.home); if (0) { /* スマホの犬の場面：右の道具を少し上へよけて、犬と重ねない */ o.up = (o.up || 0) + ((gid === 'dog' ? 1 : 0) - (o.up || 0)) * Math.min(1, dt0 * 4); o.home.y += o.up * (t.id === 'record' ? .28 : .13); } { const w = AWAY(ti); o.aw = (o.aw || 0) + ((w ? 1 : 0) - (o.aw || 0)) * Math.min(1, dt0 * 5); if(w){
+        const mobile=NAR(),height=cam.view?.fullHeight||VH;
+        const ix=ti-(T.indexOf(cur)<ti?1:0);
+        const sx=mobile?[.09,.26,.405,.69,.90][ix]:(ti<3?.12:.88);
+        const sy=mobile?Math.max(.10,Math.min(.16,54/height)):[.19,.48,.76,.76,.19,.48][ti];
+        const wp=tmp3.set(2*sx-1,(1-2*sy)*height/VH,.5).unproject(cam);
+        const depth=(w.z-cam.position.z)/(wp.z-cam.position.z);
+        w.copy(wp).sub(cam.position).multiplyScalar(depth).add(cam.position);
+        (o.ah ||= w.clone()).lerp(w,Math.min(1,dt0*8));
+      } if (o.ah) o.home.lerp(o.ah, o.aw * o.aw * (3 - 2 * o.aw)); } tmp2.copy(o.home); tmp2.x += dr * Math.sin(now * .31 + o.ph * 2) * .035; tmp2.y += dr * Math.sin(now * .7 + o.ph) * .03; tmp2.z += dr * Math.sin(now * .23 + o.ph * 3) * .09;
       o.fp = (o.fp || new THREE.Vector3()).copy(tmp2); if (sel) { }
       o.g.position.lerpVectors(tmp2, o.wp, k); o.g.position.z += Math.sin(Math.PI * k) * .1;
       /* 12-14 本人「もっと３dの道具のような表現に」：手にとれる物のように、その場でゆっくり一回りする（約 30 秒で左右に大きく振れ、正面・横・奥行きが見える）。ふれると手前へ寄る */
       o.g.quaternion.setFromEuler(e3.set(dr * Math.sin(now * .4 + o.ph) * .12, RM ? .4 : FACE[t.shape] + Math.sin(now * .22 + o.ph) * .95, dr * Math.sin(now * .27 + o.ph * 2) * .08)).slerp(o.wq, k); if (o.hv > .002) { tmp3.copy(cam.position).sub(o.g.position).multiplyScalar(.16 * o.hv * (1 - k)); o.g.position.add(tmp3); }
       const ax = Math.min(1, Math.max(0, (tae - ti * .07) / .45)), ap = ax >= 1 ? 1 : 1 + 2.2 * Math.pow(ax - 1, 3) + 1.2 * Math.pow(ax - 1, 2), gl = t.shape === 'glove'; o.hv += ((hov === t.id && cur !== t ? 1 : 0) - o.hv) * Math.min(1, dt0 * 12);
-      o.g.visible = ax > 0; shadowFrame(o, k, ax); if (t.shape === 'dial') { const bz = o.g.children[0].userData.bez; if (bz) bz.rotation.z = BEZ || 0; } if (!sel && o.k <= 0) o.sx = 1; o.g.scale.setScalar(Math.max(.001, ap) * (1 + ((gl ? 1 : o.ws) - 1) * k) * (1 + .2 * o.hv) * (NAR() ? 1 - .16 * (o.aw || 0) * (1 - k) : 1)); o.g.scale.x *= 1 + ((o.sx || 1) - 1) * k;
+      o.g.visible = ax > 0; shadowFrame(o, k, ax); if (t.shape === 'dial') { const bz = o.g.children[0].userData.bez; if (bz) bz.rotation.z = BEZ || 0; } if (!sel && o.k <= 0) o.sx = 1; o.g.scale.setScalar(Math.max(.001, ap) * (1 + ((gl ? 1 : o.ws) - 1) * k) * (1 + .2 * o.hv) * (NAR() ? 1 - .45 * (o.aw || 0) * (1 - k) : 1 - .18 * (o.aw || 0) * (1 - k))); o.g.scale.x *= 1 + ((o.sx || 1) - 1) * k;
       if (t.shape === 'dial' && vrm && CO.Np) { const on = AC.tool === t && !AC.free; if (!on && k > 0) { CO.H += (.36 - CO.H) * Math.min(1, dt0 * 14); CO.m *= Math.exp(-dt0 * 22); } cordFrame(o, CO.Np, CO.Qc, k, CO.H, CO.m); } else if (t.shape === 'dial' && vrm) cordFrame(o, V(0, 0, 0), Qx(), 0, 0, 0);
       /* ぼうしは髪より手前に描く（髪が透けて見えないように） */
       const front = false; if (o.front !== front) { o.front = front; o.g.traverse(m => { if (m.material && m.material.visible !== false) { m.material.depthTest = !front; m.renderOrder = front ? 20 : 0; m.material.needsUpdate = true; } }); } }
@@ -828,11 +857,23 @@ if (box) {
     { const m = cur && mode || (PREt > 0 ? PREm : null); if (!cur) PREt -= dt0; for (const g of ['sight', 'hear']) { const w = m && m.g === g && (cur ? AC.k !== 'wear' || AC.t > .1 : 1) ? 1 : 0; PRE[g] = (PRE[g] || 0) + (w - (PRE[g] || 0)) * Math.min(1, dt0 * 5); } }
     for (const g of ['sight', 'dog', 'pit', 'hear']) if ((fx[g] || 0) > .01 || (mode && mode.g === g && cur)) creature(g); umFrame();
     /* HUD の札 */
-    const W = wrap.clientWidth, H = wrap.clientHeight, en = EN();
+    const W = wrap.clientWidth, H = wrap.clientHeight, en = EN(); cam.updateMatrixWorld();
     /* 押す所と名前を、漂う道具の位置に合わせる（平たい道具は名前を近くに） */
-    { const th = Math.tan(cam.fov * Math.PI / 360); T.forEach((t, i) => { const o = tools[t.id], b = btns[i]; if (!o || !o.fp) return; pv.copy(o.fp); const d = cam.position.distanceTo(pv); pv.project(cam); const r = Math.max(30, (NAR() ? .17 : .23) / (d * th) * H * .5) /* 12-14 道具を大きくした分、押せる所と名前の位置（道具の下）も広げる */, w = r * 2, h = r * 2 + 14, lift = t.shape === 'glasses' || t.shape === 'hat' ? r * .55 : 0, x = Math.max(0, Math.min(W - w, (pv.x * .5 + .5) * W - r)), y = Math.max(0, Math.min(H - h, (-pv.y * .5 + .5) * VH - EX - r));
-      if (o.bw !== (w | 0)) { o.bw = w | 0; b.style.width = w.toFixed(0) + 'px'; b.style.height = h.toFixed(0) + 'px'; b.firstChild.style.marginBottom = lift.toFixed(0) + 'px'; } b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; b.style.zIndex = Math.round(50 - d * 10); { const nm = b.firstChild; if (nm._t !== nm.textContent) { nm._t = nm.textContent; nm._w = nm.offsetWidth; nm._h = nm.offsetHeight; } /* 測るのは字が変わったときだけ（毎こま測ると重い） */ const nw = Math.max(nm._w || 40, r * 1.1), cx = x + w / 2, hw = (nm._w || 40) / 2; nm._dx = cx - hw < 10 ? 10 - (cx - hw) : cx + hw > W - 10 ? W - 10 - (cx + hw) : 0; b._r = { x: cx + nm._dx - nw / 2, y, w: nw, h }; b._L = { l: cx + nm._dx - hw, r: cx + nm._dx + hw, b: y + h - lift }; /* 12-14 正式名は長いので、画面の端では名前だけ内側へ寄せる */ /* 並び替わるあいだは名前を薄く */ const q = Math.abs(2 * (o.aw || 0) - 1), op = o.aw > .02 && o.aw < .985 ? (q * q * q).toFixed(2) : ''; if (nm.style.opacity !== op) nm.style.opacity = op; } b.classList.toggle('on', tae > .2 + i * .07); });
-      /* 名前どうしがふれる所は、上か下へずらす（12-14 正式名は長いので、実際の字の箱で重なりを調べ、空いている高さを選ぶ） */ const A = btns.filter(b => b._L && !(cur && b.dataset.id === cur.id)).sort((a, b) => a._L.l - b._L.l), PL = []; A.forEach(b => { const nm = b.firstChild, L = b._L, hh = (nm._h || 18) + 2, u0 = cur && cur.shape === 'hat' && NAR() && Math.abs((L.l + L.r) / 2 - W / 2) < 50 ? 11 : 0; let u = u0; for (const k of [nm._k || 0, 0, 1, -1, 2, -2]) { const uu = u0 + k * hh, t = L.b - hh - uu, bt = L.b - uu; if (!PL.some(q => q.l < L.r + 6 && L.l < q.r + 6 && q.t < bt + 3 && t - 3 < q.b)) { u = uu; nm._k = k; break; } } /* 前の高さが空いていれば保つ（ちらつかせない） */ PL.push({ l: L.l, r: L.r, t: L.b - hh - u, b: L.b - u }); nm._u = Math.abs((nm._u || 0) - u) < .3 ? u : (nm._u || 0) + (u - (nm._u || 0)) * Math.min(1, dt0 * 8); { const tf = Math.abs(nm._u) > .3 || nm._dx ? `translate(${(nm._dx || 0).toFixed(1)}px,${(-(Math.abs(nm._u) > .3 ? nm._u : 0)).toFixed(1)}px)` : ''; if (nm.style.transform !== tf) nm.style.transform = tf; } }); }
+    { const th = Math.tan(cam.fov * Math.PI / 360); T.forEach((t, i) => { const o = tools[t.id], b = btns[i]; if (!o || !o.fp) return; pv.copy(o.fp); const d = cam.position.distanceTo(pv); pv.project(cam); const r = Math.max(30, (NAR() ? .17 : .23) / (d * th) * H * .5) /* 12-14 道具を大きくした分、押せる所と名前の位置（道具の下）も広げる */, w = r * 2, h = r * 2 + 14, lift = -Math.max(6,r*.18), x = Math.max(0, Math.min(W - w, (pv.x * .5 + .5) * W - r)), y = Math.max(0, Math.min(H - h, (-pv.y * .5 + .5) * VH - EX - r));
+      if (o.bw !== (w | 0)) { o.bw = w | 0; b.style.width = w.toFixed(0) + 'px'; b.style.height = h.toFixed(0) + 'px'; b.firstChild.style.marginBottom = lift.toFixed(0) + 'px'; } b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; b.style.zIndex = Math.round(50 - d * 10); { const nm = b.firstChild; if (nm._t !== nm.textContent || nm._width!==W) { nm._width=W;nm._t = nm.textContent; nm._w = nm.offsetWidth; nm._h = nm.offsetHeight; } /* 測るのは字が変わったときだけ（毎こま測ると重い） */ const nw = Math.max(nm._w || 40, r * 1.1), cx = x + w / 2, hw = (nm._w || 40) / 2; nm._dx = cx - hw < 10 ? 10 - (cx - hw) : cx + hw > W - 10 ? W - 10 - (cx + hw) : 0; b._r = { x: cx + nm._dx - nw / 2, y, w: nw, h }; b._L = { cy:y+r,rad:r,l: cx + nm._dx - hw, r: cx + nm._dx + hw, b: y + h - lift }; /* 12-14 正式名は長いので、画面の端では名前だけ内側へ寄せる */ /* 並び替わるあいだは名前を薄く */ const q = Math.abs(2 * (o.aw || 0) - 1), op = o.aw > .02 && o.aw < .985 ? (q * q * q).toFixed(2) : ''; if (nm.style.opacity !== op) nm.style.opacity = op; } b.classList.toggle('on', tae > .2 + i * .07); });
+      const mobileRow=cur&&NAR();
+      const labels=btns.filter(b=>b._L&&b.dataset.id!==cur?.id).sort((a,b)=>a._L.l-b._L.l);
+      for(const [index,b] of labels.entries()){
+        const nm=b.firstChild,L=b._L,hh=nm._h||18,hw=(nm._w||60)*.5;
+        const x0=(L.l+L.r)*.5-nm._dx;
+        const mid=mobileRow?(index+.5)*W/5:x0;
+        const cx=Math.max(hw+4,Math.min(W-hw-4,mid));
+        const top=mobileRow?Math.max(1,L.cy-29-hh-3):Math.min(H-hh-2,L.cy+L.rad*((cur?.88:1.05)+.28*(tools[b.dataset.id].hv||0))+6);
+        const tf=`translate(${(cx-x0).toFixed(1)}px,${(top+hh-L.b).toFixed(1)}px)`;
+        if(nm.style.transform!==tf)nm.style.transform=tf;
+        b._r={x:cx-hw,y:Math.min(top,L.cy-L.rad),w:2*hw,h:Math.max(top+hh,L.cy+L.rad)-Math.min(top,L.cy-L.rad)};
+      }
+    }
     for (const g of TAGS) { let on = (fx[g.modeId] || 0) > .5; if (on) { pv.copy(g.pos.isObject3D ? g.pos.getWorldPosition(pv) : g.pos).project(cam); on = Math.abs(pv.x) < 1 && Math.abs(pv.y) * VH < H; g.d.style.transform = `translate(${Math.max(8, Math.min((pv.x * .5 + .5) * W + 10, W - 44)).toFixed(1)}px,${Math.max(8, Math.min((-pv.y * .5 + .5) * VH - EX - 26, H - 26)).toFixed(1)}px)`; const tx = en ? g.en : g.ja; if (g.d.textContent !== tx) g.d.textContent = tx; } g.d.classList.toggle('on', on); }
     airFrame(dt0, W, H, en);
     { const gl = tools.feel; if (gl) { const fm = gl.g.children[0] && gl.g.children[0].userData.fl; if (fm) fm.opacity = cur && cur.id === 'feel' ? .45 + .5 * AMT * (.75 + .25 * Math.sin(wt * 6)) : .5; } }

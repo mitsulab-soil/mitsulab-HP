@@ -19,7 +19,64 @@ if (sec && stick && img) {
   addEventListener('resize',reflow,{passive:true});
   const expose=(node,on)=>{node.style.visibility=on?'visible':'hidden';node.style.opacity=on?'1':'0';if(!RM)node.style.transition='opacity .65s ease'};
   title();expose(next,false);
-  const read=()=>{title();expose(next,true)};
+  const dock17=document.createElement('div'),opt17=document.createElement('div');
+  let active17=-1;
+  const isEN=()=>document.documentElement.lang==='en';
+  const modes17=[
+    ['see','メガネ','いきものメガネ','蝶の翅と葉の明暗を見比べる。蝶が捉えうる紫外線を想像するための配色。','Vision','Compare wing and leaf contrast. The colours suggest ultraviolet sensitivity.','saturate(.55) hue-rotate(56deg) contrast(1.24)'],
+    ['listen','ヘッドホン','ききみみヘッドホン','枝からの反響は早く、遠い鳥居からは遅い。コウモリが音で探る距離を、弧の間隔に置き換える。','Echo','An echo returns sooner from a branch than from the distant gate. The arcs suggest distance.','saturate(.25) brightness(.72)'],
+    ['clock','ダイヤル','ときのダイヤル','参道を横切る木陰を、朝から夕方までひと息にたどる。葉が落ちたあとの光の道はどう変わるだろう。','Time','Follow the moving shade. How would the path of light change after the leaves fall?','sepia(.42) brightness(1.09)'],
+    ['record','ランタン','じかんランタン','石畳の下に、落ち葉が積もる表土と、その下の土を重ねる。雨はどこから根に届くだろう。','Layers','Look beneath the paving. Where can rain reach the roots through the layers of soil?','sepia(.55) contrast(1.12)'],
+    ['words','ぼうし','なりきりぼうし','庭師なら枝先と道の空き具合を、虫の研究者なら葉裏と蝶の行き先を追う。視線の二つの道筋を重ねる。','Roles','Trace the canopy clearance as a gardener and the path of a butterfly as an insect researcher.','brightness(.86)'],
+    ['feel','グローブ','さわれるグローブ','左の幹に走る縦の割れ目と、足元の石の継ぎ目。指でなぞったときの抵抗を、線の密度で見比べる。','Touch','Compare the vertical furrows of bark with the paving joints. Denser lines suggest texture.','grayscale(.55) contrast(1.35)']
+  ];
+  dock17.className='field17';dock17.hidden=true;
+  dock17.innerHTML='<button type="button" class="start17" aria-expanded="false"></button><div class="read17" hidden><span></span><div aria-live="polite"></div><a href="#s8Stage"></a><button type="button"></button></div><div class="rack17" hidden></div>';
+  const [start17,story17,rack17]=dock17.children;
+  opt17.className='optic17';opt17.setAttribute('aria-hidden','true');
+  stick.append(opt17);sec.append(dock17);
+  const draw17=i=>{
+    let s='',x=SP()?58:139;
+    const line=(d,c='#f2d28a',w=1.3)=>s+='<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" vector-effect="non-scaling-stroke"/>';
+    if(i===0)for(let j=0;j<18;j++)line('M'+(x+j*9)+' '+(430-j*10)+' l-12 -34 34 7 -22 27 m0 0 4 -24','#b9f5ce',.85);
+    if(i===1)for(let j=0;j<9;j++){let r=30+j*j*6;line('M'+(840-r)+' 340 q0 '+r+' '+r+' '+r,'#acf7fc',1)}
+    if(i===2)for(let j=0;j<7;j++)line('M'+x+' 565 L'+(110+j*146)+' 880','#ffdda0',1+j*.4);
+    if(i===3)for(let j=0;j<8;j++)line('M0 '+(610+j*28)+'q180 -34 390 0t610 -5',j<3?'#ffe6a4':'#dea376',1+j*.36);
+    if(i===4){line('M'+x+' 540 Q'+x+' 280 290 330 T790 296 L874 536');line('M65 324 C86 465 435 312 294 451 S620 534 810 398','#99f6e2',2)}
+    if(i===5)for(let j=0;j<14;j++){line('M'+(x+j*3-21)+' 532l-8 -45 9 -38 -6 -36 7 -54','#ffe3b8',.85);line('M80 '+(598+j*j*2)+'l810 0','#ccebe7',.8)}
+    opt17.innerHTML=i<0?'':'<svg viewBox="0 0 1000 1000" fill="none" preserveAspectRatio="none">'+s+'</svg>';
+    if(i===2&&!RM)opt17.firstChild?.animate([{opacity:.2,transform:'skewX(-10deg)'},{opacity:1,transform:'skewX(0deg)'}],{duration:2100});
+  };
+  let filter17;
+  function choose17(i){
+    const en=isEN(),m=modes17[i];
+    if(active17<0)filter17=img.style.filter;
+    active17=i;story17.hidden=!m;
+    if(m){
+      story17.children[0].textContent=en?'Hikawa · '+m[4]+' / illustration':'氷川参道　／　'+m[2]+'（模式）';
+      story17.children[1].textContent=en?m[5]:m[3];
+      story17.children[2].textContent=en?'Wear it with Aoi ↗':'碧と装着する ↗';
+      story17.children[3].textContent=en?'Close':'閉じる';
+    }
+    img.style.filter=m?m[6]:filter17||'';
+    draw17(i);
+    [...rack17.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+  }
+  const init17=()=>{start17.textContent=isEN()?'Hikawa · Try a tool ＋':'氷川参道で道具を試す ＋'};
+  init17();
+  modes17.forEach((m,i)=>{const b=document.createElement('button');b.type='button';b.textContent=m[1];b.onclick=()=>choose17(i);rack17.append(b)});
+  start17.onclick=()=>{start17.hidden=true;rack17.hidden=false;[...rack17.children].forEach((b,i)=>b.textContent=modes17[i][isEN()?4:1]);choose17(0);rack17.firstChild.focus({preventScroll:true})};
+  function close17(){choose17(-1);rack17.hidden=true;start17.hidden=false;init17()}
+  story17.children[3].onclick=()=>{close17();start17.focus({preventScroll:true})};
+  dock17.onkeydown=e=>{if(e.key==='Escape'){close17();start17.focus({preventScroll:true})}};
+  story17.children[2].onclick=e=>{
+    const id=modes17[active17]?.[0],stage=document.getElementById('s8Stage');if(!stage)return;
+    e.preventDefault();close17();stage.scrollIntoView({behavior:'instant',block:'center'});
+    const b=stage.querySelector('.ts-fl[data-id="'+id+'"]');if(b&&b.getAttribute('aria-pressed')!=='true')b.click()
+  };
+  new IntersectionObserver(([entry])=>{if(!entry.isIntersecting&&active17>=0)close17()}).observe(sec);
+  const read=()=>{title();expose(next,true);dock17.hidden=false;init17()};
+
   const fallback=setTimeout(read,11000);
   if(RM)queueMicrotask(read);
   verse.dataset.verse206='';                       // 3D が間に合わないときも題は出す
@@ -224,7 +281,7 @@ if (sec && stick && img) {
     const trace=document.createElement('div');
     trace.className='trailLight';trace.setAttribute('aria-hidden','true');
     const en=document.documentElement.lang==='en';
-    trace.innerHTML='<svg viewBox="0 0 1000 1000" preserveAspectRatio="none" fill="none"><g stroke="#ffe2a4"></g><g stroke="#c8f7eb"></g><g stroke="#9fe7e6"></g></svg>'+ (en?['Canopy','Passage of time','Underfoot']:['葉の光','影の時間','石の肌']).map(x=>'<span class="sig">'+x+'</span>').join('');
+    trace.innerHTML='<svg viewBox="0 0 1000 1000" preserveAspectRatio="none" fill="none"><g stroke="#ffe2a4"></g><g stroke="#c8f7eb"></g><g stroke="#9fe7e6"></g></svg>'+ (en?['Canopy','Passage of time','Underfoot']:['欅の葉と光','木陰の移ろい','石畳の凹凸']).map(x=>'<span class="sig">'+x+'</span>').join('');
     const branches=[...trace.querySelectorAll('g')],words=[...trace.querySelectorAll('.sig')];
     const addTrace=(i,d,opacity,width=1)=>{
       const path=document.createElementNS('http://www.w3.org/2000/svg','path');
@@ -277,7 +334,7 @@ if (sec && stick && img) {
       if (stage >= 2) { const u = t - perch;                              // 着いてから：見上げる → 指先をさし出す → とまる
         if (u < .45) look.position.lerp(q.set(a.x - .5, 2.5, a.z + 1.1), .06);
         else if (stage === 2) { stage = 3; AV.speak({ text: '', dur: 8, autoGesture: false, gesture: [{ t: .26, type: 'metaphoric', hand: side() < 0 ? 'right' : 'left', hold: 2.05, perch: 1 }] }); }
-        else if (stage === 3) { look.position.lerp(hand(), .09); if (u > 1.26 && (bp.distanceTo(tip) < .03 || u > 2.08)) { stage = 4; perch = t; bf.userData.state = 'rest'; AV.express('warm', .9, 1e9);  } }
+        else if (stage === 3) { look.position.lerp(hand(), .09); if (u > 1.26 && (bp.distanceTo(tip) < .03 || u > 2.08)) { stage = 4; perch = t; dock17.hidden=false; bf.userData.state = 'rest'; AV.express('warm', .9, 1e9);  } }
         else if (stage === 4) { look.position.lerp(hand(), .1); if (u > 1.38) { stage = 5; bf.userData.state = null; AV.express('smile', .6, 3); } }
         else if (stage === 5) { if (t - M.on < 4 && M.on) look.position.lerp(q.set(M.x * 1.6, 1.55 - M.y * .8, .1), .05); else look.position.lerp(q.copy(bp), .03); } }
       /* 蝶 */
@@ -288,7 +345,7 @@ if (sec && stick && img) {
       bf.userData.animate && bf.userData.animate(t, true);
       if(!RM&&!hasShown&&t>.32&&img.naturalWidth){hasShown=true;reveal()}
       if(rip>=0){rip+=dt;wu.uTm.value=rip;layers.visible=rip<5.25;if(!layers.visible){rip=-1;wu.uTm.value=0}}
-      showTrace(rip);
+      showTrace(active17>=0?-1:rip);
       if(stage===5&&rip<0&&next.style.visibility==='hidden'){clearTimeout(fallback);read()}
       sun.position.set(a.x - 2.6, 5.2, a.z - 4.2); sun.target.position.set(a.x, .7, a.z); dap.position.set(a.x - 1.3, 5.4, a.z + 2.2); dap.target.position.set(a.x, .8, a.z); can.position.x = .12 * Math.sin(t * .5); can.position.z = .08 * Math.sin(t * .37); key.position.set(a.x + 1.6, 2.4, a.z + 2.6); key.target.position.set(a.x, 1.2, a.z);
       AV.update(dt, cam); contact280(); R.clear(); if (layers.visible) R.render(SB, cam); R.render(S, cam); window.__ta = { t, stage, rip, d, fr: (window.__ta ? window.__ta.fr : 0) + 1 };
