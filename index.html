@@ -112,7 +112,7 @@
 </style>
 <script>addEventListener('load',function(){ document.getElementById('fontfaces-late').media='all'; });</script>
 <script>document.documentElement.classList.add('js');</script>
-<script type="importmap">{"imports":{"three":"./js/three-fast.js","three/addons/":"./vendor/three/examples/jsm/","@pixiv/three-vrm":"./vendor/three-vrm/three-vrm.module.min.js"}}</script><link rel="modulepreload" href="js/three-fast.js" fetchpriority="low"><link rel="modulepreload" href="vendor/three/build/three.module.js" fetchpriority="low"><link rel="modulepreload" href="vendor/three/examples/jsm/loaders/GLTFLoader.js" fetchpriority="low"><link rel="modulepreload" href="vendor/three/examples/jsm/utils/BufferGeometryUtils.js" fetchpriority="low"><link rel="modulepreload" href="vendor/three/examples/jsm/libs/meshopt_decoder.module.js" fetchpriority="low"><link rel="modulepreload" href="vendor/three-vrm/three-vrm.module.min.js" fetchpriority="low"><link rel="modulepreload" href="x/02/kit/aoi_motion82.js?v=20261215a" fetchpriority="low"><link rel="modulepreload" href="x/02/kit/aoi_mocap.js" fetchpriority="low"><link rel="modulepreload" href="x/02/kit/aoi_robe82.js" fetchpriority="low"><link rel="modulepreload" href="js/creatures_kochou.js" fetchpriority="low"><link rel="modulepreload" href="js/kocho_ageha.js" fetchpriority="low"><link rel="modulepreload" href="js/top-aoi.js?v=9e56a6ce7c" fetchpriority="low"><link rel="preload" as="fetch" crossorigin href="x/02/assets/aoi/aoi.vrm" fetchpriority="low"><link rel="preload" as="fetch" crossorigin href="x/02/kit/aoi_mocap.json" fetchpriority="low">
+<script type="importmap">{"imports":{"three":"./js/three-fast.js","three/addons/":"./vendor/three/examples/jsm/","@pixiv/three-vrm":"./vendor/three-vrm/three-vrm.module.min.js"}}</script><link rel="modulepreload" href="js/three-fast.js" fetchpriority="low"><link rel="modulepreload" href="vendor/three/build/three.module.js" fetchpriority="low"><link rel="modulepreload" href="vendor/three/examples/jsm/loaders/GLTFLoader.js" fetchpriority="low"><link rel="modulepreload" href="vendor/three/examples/jsm/utils/BufferGeometryUtils.js" fetchpriority="low"><link rel="modulepreload" href="vendor/three/examples/jsm/libs/meshopt_decoder.module.js" fetchpriority="low"><link rel="modulepreload" href="vendor/three-vrm/three-vrm.module.min.js" fetchpriority="low"><link rel="modulepreload" href="x/02/kit/aoi_motion82.js?v=20261215a" fetchpriority="low"><link rel="modulepreload" href="x/02/kit/aoi_mocap.js" fetchpriority="low"><link rel="modulepreload" href="x/02/kit/aoi_robe82.js" fetchpriority="low"><link rel="modulepreload" href="js/creatures_kochou.js" fetchpriority="low"><link rel="modulepreload" href="js/kocho_ageha.js" fetchpriority="low"><link rel="modulepreload" href="js/top-aoi.js?v=af3a32a826" fetchpriority="low"><link rel="preload" as="fetch" crossorigin href="x/02/assets/aoi/aoi.vrm" fetchpriority="low"><link rel="preload" as="fetch" crossorigin href="x/02/kit/aoi_mocap.json" fetchpriority="low">
 <!-- 最初に見える点/線の3Dに使うThreeと地理データだけを並列取得。モデル用ローダー/VRM/詳細モデルは場面に応じて読む。 -->
 
 <script>(function(){try{var d=document.documentElement;if(matchMedia('(max-width:700px)').matches){d.classList.add('simple');return;}[].forEach(function(a){var l=document.createElement('link');l.rel=a[0];l.href=a[1];if(a[0]==='preload'){l.as='fetch';l.crossOrigin='anonymous';}document.head.appendChild(l);});}catch(e){}})();</script>
@@ -2411,7 +2411,7 @@ html body #top #topAoi.ta-on p.ta-t:not(#z):not(#y):not(#x):not(#w){opacity:1}
 
 
 </ol>
-</section><script type="module" async src="js/top-aoi.js?v=9e56a6ce7c"></script><script>(function(){var r=document.getElementById("qualiaModes");if(!r)return;var bs=r.querySelectorAll(".qm-b"),ps=r.querySelectorAll(".qm-p");function set(k){bs.forEach(function(b){b.setAttribute("aria-pressed",b.dataset.qm===k?"true":"false")});ps.forEach(function(p){p.hidden=p.dataset.qmP!==k});try{localStorage.setItem("qm",k)}catch(e){}}bs.forEach(function(b){b.addEventListener("click",function(){set(b.dataset.qm)})});var k="normal";try{k=localStorage.getItem("qm")||"normal"}catch(e){}if(!r.querySelector('[data-qm-p="'+k+'"]'))k="normal";set(k)})();</script>
+</section><script type="module" async src="js/top-aoi.js?v=af3a32a826"></script><script>(function(){var r=document.getElementById("qualiaModes");if(!r)return;var bs=r.querySelectorAll(".qm-b"),ps=r.querySelectorAll(".qm-p");function set(k){bs.forEach(function(b){b.setAttribute("aria-pressed",b.dataset.qm===k?"true":"false")});ps.forEach(function(p){p.hidden=p.dataset.qmP!==k});try{localStorage.setItem("qm",k)}catch(e){}}bs.forEach(function(b){b.addEventListener("click",function(){set(b.dataset.qm)})});var k="normal";try{k=localStorage.getItem("qm")||"normal"}catch(e){}if(!r.querySelector('[data-qm-p="'+k+'"]'))k="normal";set(k)})();</script>
 
 
 <script>(function(){var b=document.querySelector("#sdHero .sd-snd");if(!b)return;var ac=null,g={},scene=-1,timer=0;
@@ -4736,8 +4736,6 @@ html body #top #s8 .s8-hd .s8-h,html body .dt-h h2{letter-spacing:.11em!importan
 html body #top #s8 .s8-hd .s8-en,html body .dt-h em{color:#ccdbd8!important;letter-spacing:.12em}
 html body #top #s8 .s8-sec>.jt,html body .dt-w>p{line-height:2.12!important;text-wrap:pretty;line-break:strict}
 html body .tab-nav .tab-dd-b{border-color:#dfc79566!important;background:#07131766}
-#topAoi .wing18{position:absolute;left:0;top:0;width:72px;height:72px;pointer-events:auto;border:0;background:none;z-index:5;cursor:pointer;touch-action:manipulation}
-#topAoi .wing18:focus-visible{outline:1px solid #e6cca0;border-radius:50%}
 #top #topAoi .field17:has(.rack17:not([hidden])){inset:0;transform:none;width:100%;pointer-events:none}
 #top #topAoi .field17 .rack17{position:absolute;inset:0;display:block;pointer-events:none;border:0;border-radius:0;background:transparent!important}
 #top #topAoi .field17 .rack17 button{position:absolute;top:40%;left:50%;display:flex;align-items:flex-start;justify-content:center;transform:translate(-50%,-50%);width:clamp(80px,16vw,180px);height:calc(2 * var(--rad18,25px) + 32px);padding:calc(2 * var(--rad18,25px) + 15px) 0 0;pointer-events:auto;font:500 clamp(12px,1vw,15px)/1.3 "Yu Mincho",serif;letter-spacing:.07em;box-shadow:none;text-shadow:0 2px 4px #000,0 0 5px #000}
@@ -4755,9 +4753,7 @@ html body #top #topAoi .field17 .rack17 button:focus-visible{outline:0!important
 #top #topAoi .field17 .rack17 button{isolation:isolate;line-height:1.2;color:#fff9ea;font-weight:600}
 #top #topAoi .field17 .rack17 button[aria-pressed=true]{color:#ffe1a7;text-decoration:underline;text-underline-offset:5px}
 #top #topAoi .field17 .rack17 button:after{inset:auto -12px -20px;height:42px}
-#top #topAoi .wing18:after{content:"";position:absolute;inset:5px;border:1px solid #f1d8a1ae;border-radius:100%;mask:conic-gradient(#000 0 8%,transparent 8% 24%,#000 24% 34%,transparent 34% 50%,#000 50% 58%,transparent 58% 74%,#000 74% 84%,transparent 84%)}
 #top #topAoi .field17 .start17{font-size:clamp(13px,1.2vw,17px);padding:4px 22px;letter-spacing:.06em}
 #top #topAoi:has(.rack17:not([hidden])) .ta-t{transition:none}
-#top #topAoi .wing18:before{content:attr(data-hint);position:absolute;left:93%;top:35%;white-space:nowrap;font:13px/1.6 "Yu Mincho",serif;color:#fff3d8;text-shadow:0 1px 3px #000,0 1px 6px #000}
 </style></body>
 </html>

@@ -65,7 +65,7 @@ if (sec && stick && img) {
     draw17(i);
     [...rack17.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
   }
-  const init17=()=>{start17.textContent=isEN()?'Touch the butterfly · Six tools':'氷川参道で六つの道具を試す  ＋'};
+  const init17=()=>{start17.textContent=isEN()?'Try six tools on the Hikawa path  ＋':'氷川参道で六つの道具を試す  ＋'};
   init17();
   modes17.forEach((m,i)=>{const b=document.createElement('button');b.type='button';b.textContent=m[1];b.onclick=()=>choose17(i);b.style.left=(i<3?'14%':'86%');b.style.top=(38+(i%3)*15)+'%';rack17.append(b)});
   start17.onclick=()=>{start17.hidden=true;rack17.hidden=false;[...rack17.children].forEach((b,i)=>b.textContent=modes17[i][isEN()?4:1]);choose17(0);rack17.firstChild.focus({preventScroll:true})};
@@ -366,17 +366,8 @@ if (sec && stick && img) {
         scheduled(one)
       }).catch(()=>{building=false})
     }
-    const hit=document.createElement('button');
-    hit.type='button';hit.className='wing18';hit.setAttribute('aria-label',isEN()?'Touch butterfly to reveal tools':'蝶に触れて六つの道具をひらく');hit.hidden=true;sec.append(hit);
-    hit.onclick=()=>start17.click();hit.dataset.hint=isEN()?'Touch':'蝶に触れる';
     const dot=new THREE.Vector3();
     function orbit(now){
-      hit.hidden=stage<3||!rack17.hidden;
-      if(!hit.hidden){
-        dot.copy(bf.position).project(cam);
-        const x=(.5+.5*dot.x)*W,y=(.5-.5*dot.y)*H;
-        hit.style.transform='translate3d('+Math.round(x-36)+'px,'+Math.round(y-36)+'px,0)';
-      }
       if(rack17.hidden){opened=0;
         if(stage>=4&&models.length===6&&!tray.userData.prepped){
           tray.userData.prepped=true;
