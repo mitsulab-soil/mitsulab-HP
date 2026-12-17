@@ -168,3 +168,19 @@ html body .words button{width:100%;display:flex;justify-content:space-between;al
 body:not(.is-word) .play :is(.views,.on-word,.mixrow,.knobs){display:none!important}
 html body .sheet .words button{background:none!important;box-shadow:none!important;border-width:0 0 1px!important}
 body:has(.sheet:not([hidden])) #qgBar,body:has(.sheet:not([hidden])) #qgBar *{visibility:hidden!important}
+
+/* 夜の板の間。札や余白の上でも、床と墨を直接操作できる。 */
+html body #poster{transition:opacity .22s ease-out}
+html body #cv:focus-visible{outline:1px solid #d5c39a;outline-offset:-5px}
+html body .bottom .cap,html body .bottom .nav,html body .bottom .play,
+html body .bottom .play .row{pointer-events:none}
+html body .bottom .nav button,html body .bottom .play :is(button,input,label,form){pointer-events:auto}
+html body .bottom{background:linear-gradient(0deg,rgba(8,12,17,.88),rgba(8,12,17,.48) 56%,transparent)}
+html body .bottom .cap{border-inline-start:1px solid #ceb48999;padding-inline-start:14px;gap:4px}
+html body .bottom .cap .no{color:#e3c99f;font-size:12px;letter-spacing:.13em}
+html body .bottom .cap .ti{letter-spacing:.095em;font-weight:500;line-height:1.5}
+html body .bottom .cap .rd{font-size:13px;line-height:1.6;color:#e6e6df}
+html body #play .row button.ml-btn{background:rgba(10,19,22,.62);border:1px solid #d3d9cd40;border-radius:5px;box-shadow:none;color:#f1efe6;min-height:44px}
+html body #play .row button.ml-btn:is([aria-pressed=true],[aria-expanded=true],:focus-visible){color:#ffe4ae;border-color:#dbc391bb;background:rgba(46,39,29,.86)}
+@media(max-width:767px){html body .bottom .cap{padding-inline-start:10px;gap:2px}html body .bottom .cap .ti{font-size:18px}html body .bottom{gap:6px}}
+@media(prefers-reduced-motion:reduce){html body #poster{transition:none}}

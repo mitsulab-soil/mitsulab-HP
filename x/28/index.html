@@ -15,12 +15,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600&family=Inter:wght@400;500&family=JetBrains+Mono&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="preload" href="../_qgui/qgui-unify.js?v=20261127v7" as="script"><link rel="preload" href="../_qgui/qgui-unify.css?v=20261127v7" as="style"><!-- 12-15 操作の列の部品を先に読みはじめる（前は字の形の読み込みを待ってから読みはじめていた） -->
 <link rel="stylesheet" href="tokens.css">
-<link rel="stylesheet" href="style.css?v=20261216b">
+<link rel="stylesheet" href="style.css?v=adbaa49c0f">
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"../../vendor/three/examples/jsm/","@pixiv/three-vrm":"../../vendor/three-vrm/three-vrm.module.min.js"}}</script>
 <link rel="modulepreload" href="vendor/three/build/three.module.min.js"><!-- 12-15 three を縮めた版に（中身は同じ r170・送る量 267→172 KB） -->
 <link rel="preload" href="data/poster_sp.webp?v=o" as="image" media="(max-width:700px), (pointer:coarse)" fetchpriority="high"><link rel="preload" href="data/poster_pc.webp?v=o" as="image" media="(min-width:701px) and (pointer:fine)" fetchpriority="high"><!-- 12-15 最初の画（3D の最初のこまと同じ画の写真）を先に出す -->
 <link rel="modulepreload" href="boot.js?v=20261216b">
-<link rel="modulepreload" href="app.js?v=20261216b">
+<link rel="modulepreload" href="app.js?v=f4a7ea00b4">
 <link rel="modulepreload" href="kit/sho3d.js?v=20261216b">
 <link rel="modulepreload" href="room.js?v=20261216b">
 <link rel="modulepreload" href="live.js?v=20261023e">
@@ -40,7 +40,7 @@
 <body class="ml-root"><!--qgu--><script>(function(c,b,v){var l=document.createElement("link");l.rel="stylesheet";document.head.appendChild(l);function L(i){l.href=b[i]+"qgui-unify.css?v="+v;var s=document.createElement("script");s.src=b[i]+"qgui-unify.js?v="+v;s.onload=function(){qgUnify(c)};s.onerror=function(){if(i+1<b.length)L(i+1)};document.head.appendChild(s)}L(0)})({"menu": "text:≡", "sw": "#snd", "main": "#next", "labels": {"#next": "次の書 →"}, "hide": ["#prev"], "panel": [".top .tools"], "skin": [".top .tools button"], "menuHide": ["footer.bottom > :not(.nav)"], "name": ".top .brand"},["../_qgui/"],"20261127v7")</script><!--/qgu-->
 <script src="loader/loader.js" data-title="音の間" data-en="calligraphy, as a layer" data-icon="favicon/icon.svg" data-max="6000"></script>
 
-<canvas id="cv" aria-label="書の広間の 3D。床を押すとその向きへ歩き、書に触れるとその書が震えて音が鳴る。ドラッグで見回す"></canvas>
+<canvas id="cv" tabindex="0" aria-keyshortcuts="Enter Space" aria-label="書の広間の 3D。床を押すとその向きへ歩き、書に触れるとその書が震えて音が鳴る。ドラッグで見回す"></canvas>
 <picture id="poster" aria-hidden="true"><source media="(max-width:700px), (pointer:coarse)" srcset="data/poster_sp.webp?v=o"><img src="data/poster_pc.webp?v=o" alt="" fetchpriority="high"></picture>
 <style>/* 12-15 起動を 1 秒以内に：three を待たずに、3D の最初のこまと同じ画を出して押せる物を先に働かせる（boot.js）。3D が描けたら消える。最初の画が出たら、読み込みの印は最短の表示時間を待たずに消す（画と押せる物が見えている） */#poster{position:fixed;inset:0;z-index:2;pointer-events:none;transition:opacity .35s ease}#poster img{display:block;width:100%;height:100%;object-fit:cover}#poster.off{opacity:0}</style>
 <script>(function(){var p=document.getElementById("poster"),i=p.querySelector("img");if(/[?&](shot|nopost)/.test(location.search)){p.remove();return}var d=function(){var L=window.MLLoader;if(!L)return;L.done();var e=L.el;if(e&&!e.classList.contains("out")){e.classList.add("out");document.body.removeAttribute("aria-busy");setTimeout(function(){e.remove()},500)}};if(i.complete&&i.naturalWidth)d();else{i.onload=function(){(i.decode?i.decode():Promise.resolve()).then(d,d)};i.onerror=function(){p.remove()}}})()</script>
@@ -63,8 +63,8 @@
 <footer class="bottom">
   <div class="cap" aria-live="polite">
     <span class="no" id="capNo">音の間 ── 書と「◯◯の音」</span>
-    <span class="ti" id="capTi"><span>光に触れると、</span><span>言葉が音になって立つ</span></span>
-    <span class="rd" id="capRd">光は、書きためた言葉。墨の書に触れても、鳴る。床を押すと歩く。</span>
+    <span class="ti" id="capTi"><span>墨や光に触れると、音が立ち上がる。</span></span>
+    <span class="rd" id="capRd">床を押して歩く　なぞって見回す</span>
     <span class="hint" id="hint"></span>
   </div>
   <div class="play" id="play">
@@ -138,7 +138,7 @@
 
 <noscript><p class="nojs">この作品は JavaScript と WebGL で動きます。</p></noscript>
 <script type="module" src="boot.js?v=20261216b"></script>
-<script type="module" src="app.js?v=20261216b"></script>
+<script type="module" src="app.js?v=301a340dcf"></script>
 <link rel="stylesheet" href="qgui.css?v=20261126a">
 <style id="qgui-buttons-20261126">/* 2026-11-26 本人「GUI を洗練・ボタンも調整」：どの道具でもボタンを同じ形に（細い線・透ける地・押した所だけ光る・44px）。置き場と働きはそのまま */
 html body button:not([class*="leaflet"]):not(.qyk button){border:1px solid var(--qg-line)!important;background-color:var(--qg-ground)!important;background-image:none!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--qg-ink)!important;min-height:44px;min-width:44px;font-family:var(--qg-font);box-shadow:none;transition:box-shadow 80ms,transform 80ms,border-color 80ms}
@@ -161,5 +161,23 @@ h.onclick=function(){on=!on;document.body.classList.toggle("qg-help",on);h.setAt
 n.appendChild(h);var m=document.createElement("button");m.type="button";m.className="ml-btn ml-btn--quiet qg-menu";m.setAttribute("aria-label","メニュー");m.setAttribute("aria-expanded","false");m.textContent="≡";
 m.onclick=function(){var o=document.body.classList.toggle("qg-open");m.setAttribute("aria-expanded",o);m.textContent=o?"×":"≡"};n.appendChild(m);
 n.addEventListener("click",function(e){if(e.target!==m&&e.target!==h&&e.target.closest("button,a")){document.body.classList.remove("qg-open");m.textContent="≡";m.setAttribute("aria-expanded","false")}});})();</script>
-</body>
-</html>
+<!--sound18-->
+<style>
+html body:not(.edit18) #play#play{display:none!important}
+html body .bottom #studio18#studio18{align-self:center;cursor:pointer;pointer-events:auto;min-height:44px;padding:0 14px;border:0!important;border-left:1px solid #bea270!important;border-radius:0!important;background:linear-gradient(90deg,#171919ad,transparent)!important;color:#f1dfb7!important;box-shadow:none!important;letter-spacing:.13em;font:clamp(15px,1.3vw,18px) "Yu Mincho",serif}
+html body.edit18 .bottom #studio18#studio18{min-height:36px}
+html body.edit18 #play .row button.ml-btn{border:0!important;border-bottom:1px solid #b89f6d80!important;border-radius:1px!important;background:#0b1519c4!important;box-shadow:none!important}
+html body.edit18 #play .row button.ml-btn[aria-pressed=true]{border-color:#ead498!important;color:#ffe8b9!important}
+html body #qgBar button#snd,html body #qgBar button#next{box-shadow:none!important;border-color:#cfbb8c66!important}
+@media(min-width:768px){html body.edit18 .bottom{flex-wrap:wrap}html body .bottom #studio18#studio18{flex:none}}
+</style>
+<script>
+(()=>{
+const play=document.querySelector('#play'),b=document.createElement('button');
+b.id='studio18';b.type='button';b.setAttribute('aria-controls','play');
+function toggle(open){document.body.classList.toggle('edit18',open);b.setAttribute('aria-expanded',String(open));b.textContent=open?'閉じる  −':'音を重ねる・動かす  ＋'}
+toggle(false);play.before(b);
+b.onclick=()=>toggle(!document.body.classList.contains('edit18'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('edit18')&&!document.querySelector('.sheet:not([hidden])')){toggle(false);b.focus()}});
+})();
+</script></body></html>

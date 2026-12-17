@@ -329,12 +329,12 @@ stops.forEach((it, k) => {
 });
 let lastUser = performance.now(), hintT = 0, stopK = -1;
 function showHint(txt) { const h = $('hint'); if (txt) h.innerHTML = txt; h.classList.remove('off'); clearTimeout(hintT); hintT = setTimeout(() => h.classList.add('off'), 7000); }
-const LEAD = '<span>光に触れると、</span><span>言葉が音になって立つ</span>';
+const LEAD = '<span>墨や光に触れると、音が立ち上がる。</span>';
 function setCap(no, ti, rd, long) { $('capRd').classList.remove('aoi'); $('capNo').textContent = no; $('capTi').textContent = ti; $('capTi').classList.toggle('long', !!long); $('capRd').textContent = rd || ''; $('count').style.visibility = 'hidden'; $('allBtn').style.visibility = 'hidden'; }
 function paintHall() {
   $('capNo').textContent = '音の間 ── 書と「◯◯の音」';
   $('capTi').innerHTML = LEAD; $('capTi').classList.remove('long');
-  $('capRd').textContent = '光は、書きためた言葉。墨の書に触れても、鳴る。床を押すと歩く。';
+  $('capRd').textContent = '床を押して歩く　なぞって見回す';
   $('count').textContent = ''; $('count').style.visibility = 'hidden'; $('allBtn').style.visibility = 'hidden';   /* 第5周：番号のないあいだは空の枠も出さない */   // oto：書の前に立つまで番号は出さない
 }
 function setFocus(it) {
@@ -356,9 +356,10 @@ $('prev').onclick = () => goStop(stopK < 0 ? stops.length - 1 : stopK - 1);
 $('next').onclick = () => goStop(stopK + 1);
 $('allBtn').onclick = () => $('listBtn').click();
 addEventListener('keydown', e => {
+  if (e.target.closest?.('input,textarea,select,[contenteditable="true"]') || e.isComposing) return;
   if (e.target.closest && e.target.closest('.sheet')) { if (e.key === 'Escape') closeSheets(); return; }
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd', 'W', 'A', 'S', 'D'].includes(e.key)) { P.keys.add(e.key.toLowerCase()); e.preventDefault(); }
-  else if ((e.key === ' ' || e.key === 'Enter') && e.target === document.body) { e.preventDefault(); wake(); touchAt(innerWidth / 2, innerHeight / 2, 3.2); }
+  else if ((e.key === ' ' || e.key === 'Enter') && (e.target === document.body || e.target === cv)) { e.preventDefault(); if(e.repeat)return; wake(); touchAt(innerWidth / 2, innerHeight / 2, 3.2); }
   lastUser = performance.now();
 });
 addEventListener('keyup', e => P.keys.delete(e.key.toLowerCase()));
@@ -492,12 +493,17 @@ function touchAt(x, y, holdSec, force = 0.7) {
   else if (h.kind === 'floor' && holdSec < 50) { P.turn = null; walkToward(h.x, h.z); }
   return h;
 }
+// Let the canvas take the whole gesture. Cancel a held stroke before a pinch or focus loss.
+function releaseInk() {
+  if (gest?.held) { gest.held.hold = 0; gest.held.pressed = false; gest.held.sho.target = 0; }
+}
 const ptrs = new Map(); let gest = null;
 cv.addEventListener('pointerdown', e => {
+  if (e.button !== 0) return;
   wake(); cv.setPointerCapture?.(e.pointerId);
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (ptrs.size === 1) gest = { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t: performance.now(), drag: false, held: null, force: e.pressure > 0 && e.pressure !== 0.5 ? e.pressure : 0.7 };
-  else if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; gest = { pinch: Math.hypot(a.x - b.x, a.y - b.y), drag: true }; }
+  else if (ptrs.size === 2) { releaseInk(); const [a, b] = [...ptrs.values()]; gest = { pinch: Math.hypot(a.x - b.x, a.y - b.y), drag: true }; }
   lastUser = performance.now();
 });
 cv.addEventListener('pointermove', e => {
@@ -517,12 +523,14 @@ function endPtr(e) {
   if (!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId);
   if (ptrs.size) return;
   const g = gest; gest = null; if (!g || g.pinch) return;
-  if (!g.drag) {
+  if (g.held && e.type === "pointercancel") { g.held.hold = 0; g.held.sho.target = 0; }
+  if (!g.drag && e.type !== "pointercancel") {
     if (g.held) { const it = g.held; it.hold = 0; }
     else touchAt(g.x0, g.y0, 3.2, g.force);
   }
   works.forEach(it => { it.pressed = false; });
 }
+addEventListener('blur', () => { releaseInk(); ptrs.clear(); gest = null; });
 addEventListener('pointerup', endPtr); addEventListener('pointercancel', endPtr);
 setInterval(() => {                                            // 書を長く押すと、離すまで墨が引かれて湧く
   if (gest && !gest.drag && !gest.pinch && !gest.held && performance.now() - gest.t > 350) {
@@ -765,7 +773,7 @@ function frame() {
   }
   if (shakeAmp > 0) cam.position.add(tmpV.set(Math.sin(t * 71) * shakeAmp * 0.4, Math.cos(t * 67) * shakeAmp * 0.4, 0));
   mirror(dt); dof.render(scene, cam, focusDist());
-  if (!started) { started = true; window.MLLoader?.done(); POST.live = true; setTimeout(posterOff, 4500); for (const [a, k] of takePending()) { if (a === 'stop') goStop(k); else $(a).click(); } window.__shoReady = performance.now(); setTimeout(() => prewarmSnd(), 1200); Promise.all([later(), hiRes(works.find(it => it.sho)).then(() => 0, () => 0)]).then(() => { STARTUP.room = performance.now(); requestAnimationFrame(() => requestAnimationFrame(posterOff)); return loadAoi(); }).then(prepRest).then(hiAll); }
+  if (!started) { started = true; window.MLLoader?.done(); POST.live = true; requestAnimationFrame(posterOff); for (const [a, k] of takePending()) { if (a === 'stop') goStop(k); else $(a).click(); } window.__shoReady = performance.now(); setTimeout(() => prewarmSnd(), 1200); Promise.all([later(), hiRes(works.find(it => it.sho)).then(() => 0, () => 0)]).then(() => { STARTUP.room = performance.now(); requestAnimationFrame(() => requestAnimationFrame(posterOff)); return loadAoi(); }).then(prepRest).then(hiAll); }
 }
 const POST = { live: false }; addEventListener('pointerdown', e => { if (POST.live && e.target === cv) posterOff(); }, true);   /* 2026-12-15 最初の画（写真）は、質感のそろった同じ広間が描けてから静かに入れかえる。先に触れられたらすぐ 3D に */
 // 床と墨に、近い書の形と、鳴っている音の光を映す（room.js の床・kit/sho3d.js の墨）
@@ -817,4 +825,4 @@ if (SHOT) {                                                    // 静止画：?s
 } else { try { await Promise.race([dof.warm(scene, cam), new Promise(r => setTimeout(r, 700))]); } catch (e) { } frame(); }   /* 12-15 描き方を並べて組んでから最初のこまを描く（組み終わらなくても 0.7 秒で描きはじめる） */
 window.__sho = { works, P, scene, R, dof, FLOOR_U, goStop, pick, focusDist }; window.__cam = cam;
 window.__closeSheets = closeSheets;
-import('./oto/words.js?v=20261216b').then(m => { window.__oto = m.initWords({ scene, cam, P, works, mobile, RM, HALF, START, keepOut, soundOk: () => soundOn, warm: warmIn, cap: setCap, onWord: f => { focus = null; stopK = -1; AO.for = null; lastUser = performance.now(); stops.forEach(s => s.btn.setAttribute('aria-current', 'false')); if (AO.M) { AO.M.lookAt(f.grp.position.clone()); clearTimeout(AO.lk); AO.lk = setTimeout(() => AO.M.lookAt(null), 9000); } } }); for (const a of POST.q || []) a(); }).catch(e => console.warn('oto', e));
+import('./oto/words.js?v=2c53653d08').then(m => { window.__oto = m.initWords({ scene, cam, P, works, mobile, RM, HALF, START, keepOut, soundOk: () => soundOn, warm: warmIn, cap: setCap, onWord: f => { focus = null; stopK = -1; AO.for = null; lastUser = performance.now(); stops.forEach(s => s.btn.setAttribute('aria-current', 'false')); if (AO.M) { AO.M.lookAt(f.grp.position.clone()); clearTimeout(AO.lk); AO.lk = setTimeout(() => AO.M.lookAt(null), 9000); } } }); for (const a of POST.q || []) a(); }).catch(e => console.warn('oto', e));
