@@ -76,9 +76,13 @@
     if (now - t0 > 12000 && (idle > 6000 && !open || idle > 15000)) { quiet(true); hold(); }
     if (q && !asked && now - t0 > 25000 && idle > 8000) {
       asked = true; aoi.textContent = q;
+      /* 12-18 左に縦に並ぶ道具の列（スマホの街）には重ねない：列の幅を左右とも空けて、中央に置く */
+      var shelf = document.getElementById('dgShelf'), sr = shelf && shelf.getBoundingClientRect();
+      var col = sr && sr.height > sr.width && sr.right > 0 && sr.right < innerWidth * .3;
+      aoi.style.width = col ? Math.round(innerWidth - 2 * (sr.right + 10)) + 'px' : '';
       /* 画面の下 7 割の中で、札・字幕・印・羅針盤など、ほかの物といちばん重ならない高さに置く（下ほど良い） */
       var H = innerHeight, W = innerWidth, ah = aoi.offsetHeight || 60, aw = aoi.offsetWidth || W * .8, ax = (W - aw) / 2, rs = [], all = document.body.querySelectorAll('*');
-      for (var i = 0; i < all.length; i++) { var el = all[i]; if (el === aoi || el.id === 'szTilt' || el.contains(aoi)) continue;
+      for (var i = 0; i < all.length; i++) { var el = all[i]; if (el === aoi || el.id === 'szTilt' || el.contains(aoi) || col && shelf.contains(el)) continue;
         var r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || r.bottom < 0 || r.top > H || r.width * r.height > W * H * .35) continue;
         var cs = getComputedStyle(el); if (cs.visibility === 'hidden' || +cs.opacity < .05 || cs.display === 'none') continue; rs.push(r); }
       var best = 96, bs = 1e18;

@@ -79,9 +79,13 @@
     if (other) aoi.classList.remove('on');
     if (q && !asked && !other && now - t0 > 25000 && idle > 8000) {
       asked = true; aoi.textContent = q;
+      /* 12-18 左に縦に並ぶ道具の列（スマホの街）には重ねない：列の幅を左右とも空けて、中央に置く */
+      var shelf = document.getElementById('dgShelf'), sr = shelf && shelf.getBoundingClientRect();
+      var col = sr && sr.height > sr.width && sr.right > 0 && sr.right < innerWidth * .3;
+      aoi.style.width = col ? Math.round(innerWidth - 2 * (sr.right + 10)) + 'px' : '';
       /* 下の操作・字幕・年代の帯に重ならないよう、画面の下半分で字のある物のいちばん上より上に置く */
       var top = innerHeight - 96, all = document.body.querySelectorAll('*');
-      for (var i = 0; i < all.length; i++) { var el = all[i]; if (el === aoi || el.id === 'szTilt') continue;
+      for (var i = 0; i < all.length; i++) { var el = all[i]; if (el === aoi || el.id === 'szTilt' || col && shelf.contains(el)) continue;
         var r = el.getBoundingClientRect(); if (!r.width || r.top < innerHeight * .5 || r.top > innerHeight) continue;
         var cs = getComputedStyle(el); if (cs.visibility === 'hidden' || +cs.opacity < .05) continue;
         if (!(el.childNodes.length && (el.innerText || '').trim()) && el.tagName !== 'BUTTON') continue; top = Math.min(top, r.top); }
