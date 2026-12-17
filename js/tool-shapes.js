@@ -17,51 +17,65 @@ function stone(geo, amp = .004, spot = .28) {
 }
 
 // Inlaid satin bronze. Keep the shared API, with no animated light.
-const LIGHT = new THREE.MeshStandardMaterial({color:0xb99a69,metalness:.68,roughness:.42});
+const LIGHT = new THREE.MeshStandardMaterial({color:0xd9b878,metalness:.9,roughness:.2});
 function lightFor(){return LIGHT}
-export function breathe(t){}
+const FLOW={value:0};
+export function breathe(t){FLOW.value=t||0}
 function skin(geo, f) { const p = geo.attributes.position, c = [], v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const s = f(v); c.push(s[0], s[1], s[2]); } geo.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); return geo; }
 /* 12-10 本人「ききみみヘッドホンの意匠を基準に」「グレーとダークの中間」「大理石の面のような」＝六つの道具を一つの磨いた石（大理石）の素材にそろえ、形で見分ける。
    筋（ベイン）は頂点の色で細く入れ、面は磨いた艶（クリアコート）。濃淡二つ（地＝灰黒の中間、当て物＝一段暗い）だけ */
 const vein = v => { const n = Math.sin(v.x * 34 + Math.sin(v.y * 21 + v.z * 9) * 2.4 + v.z * 17) , w = Math.pow(1 - Math.abs(n), 18), h = hash(v.x * 80, v.y * 80, v.z * 80) * .05; const d = Math.pow(1 - Math.abs(Math.sin(v.y * 29 - v.x * 13 + Math.sin(v.z * 19) * 1.8)), 26); const s = .92 + h + w * .3 - d * .24 - Math.pow(1 - Math.abs(Math.sin(v.y * 57 + v.x * 23)), 40) * .08; return [s, s, s * 1.01]; };
 const mottle = () => vein, grain = vein, patina = vein;
-/* 12-10 本人「明るいグレー・高級感」：Canvas で磨いた大理石の筋（白と灰の細い筋が流れ、枝分かれする）を一度だけ描き、全道具で共有 */
-function marbleTex() { const N = (typeof innerWidth !== 'undefined' && innerWidth < 761) ? 256 : 512, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d');
-  g.fillStyle = '#d6d8db'; g.fillRect(0, 0, N, N); let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-  // Microgranite. Bake pigment just once for the six instruments.
-  const pixels=g.createImageData(N,N),d=pixels.data;
-  for(let j=0;j<d.length;j+=4){
-    const x=(j/4%N)/N,y=Math.floor(j/(4*N))/N;
-    const fold=Math.sin(12.566*x+6.283*y)+.6*Math.sin(25.133*y-6.283*x);
-    const band=Math.sin(37.699*y+12.566*x+fold*1.65);
-    const fleck=rnd()>.988, v=178+fold*11+band*9+(rnd()+rnd()-1)*52-(rnd()<.035?55:0);
-    d[j]=fleck?248:v-5; d[j+1]=fleck?224:v; d[j+2]=fleck?185:v+3; d[j+3]=255;
+/* 2026-12-17 本人「道具の色が地味すぎます。黒で光沢があり、環世界宣言の石碑のようなデザインが良い」＝磨いた黒い石に、石碑と同じ細い鉱脈。鉱脈の中を水色の光がゆっくり流れる。画は一度だけ焼き、六つの道具で共有 */
+let MTEX = null, VTEX = null;
+function bake() {
+  const N = (typeof innerWidth !== 'undefined' && innerWidth < 761) ? 256 : 512, mk = () => { const c = document.createElement('canvas'); c.width = c.height = N; return c; };
+  const a = mk(), b = mk(), ga = a.getContext('2d'), gb = b.getContext('2d'), A = ga.createImageData(N, N), B = gb.createImageData(N, N), da = A.data, db = B.data;
+  // つなぎ目のない起伏（格子を端で巻く）
+  const lat = []; let sd = 11; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let o = 0, f = 4; o < 5; o++, f *= 2) { const t = new Float32Array(f * f); for (let i = 0; i < t.length; i++) t[i] = rnd(); lat.push([t, f, .5 ** (o + 1)]); }
+  const fb = (u, v) => { let s = 0; for (const [t, f, w] of lat) { const x = u * f, y = v * f, i = Math.floor(x), j = Math.floor(y); let p = x - i, q = y - j; p = p * p * (3 - 2 * p); q = q * q * (3 - 2 * q); const i0 = ((i % f) + f) % f, i1 = (i0 + 1) % f, j0 = ((j % f) + f) % f * f, j1 = (j0 / f + 1) % f * f; s += w * ((t[j0 + i0] * (1 - p) + t[j0 + i1] * p) * (1 - q) + (t[j1 + i0] * (1 - p) + t[j1 + i1] * p) * q); } return s; };
+  const W = 1.1 / N;
+  for (let y = 0, k = 0; y < N; y++) for (let x = 0; x < N; x++, k += 4) {
+    const u = x / N, v = y / N, h = fb(u, v), gx = fb(u + W, v) - h, gy = fb(u, v + W) - h, gr = Math.hypot(gx, gy) + 1e-5;
+    const d = Math.abs(h - .47) / gr, d2 = Math.abs(h - .57) / gr, seam = Math.max(0, 1 - d / SEAM), halo = Math.max(0, 1 - d / 9) ** 2, gold = Math.max(0, 1 - d2 / 1.1) * (h > .5 ? 1 : 0);
+    const fl = rnd() > .9965 ? 46 : 0, g0 = 15 + h * 26 + (rnd() - .5) * 5;
+    da[k] = g0 + fl + gold * 92 + seam * 40; da[k + 1] = g0 + 4 + fl + gold * 70 + seam * 92; da[k + 2] = g0 + 8 + fl * .8 + gold * 34 + seam * 96; da[k + 3] = 255;
+    const e = Math.min(1, seam + halo * .22); db[k] = 92 * e; db[k + 1] = 226 * e; db[k + 2] = 232 * e; db[k + 3] = 255;
   }
-  g.putImageData(pixels,0,0);
-  const vein = (x, y, a, len, w, col, depth) => { g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < len; k++) { a += (rnd() - .5) * .5; x += Math.cos(a) * 4; y += Math.sin(a) * 4; g.lineTo(x, y); if (depth > 0 && rnd() < .025) { g.stroke(); vein(x, y, a + (rnd() - .5) * 1.6, len * .4 | 0, w * .55, col, depth - 1); g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(x, y); } } g.stroke(); };
-  g.filter = 'blur(1.2px)'; for (let i = 0; i < 7; i++) vein(rnd() * N, rnd() * N, -.6 + rnd() * .4, 90 + rnd() * 80, 2.4 + rnd() * 2, 'rgba(58,71,72,.42)', 2);
-  g.filter = 'blur(.5px)'; for (let i = 0; i < 9; i++) vein(rnd() * N, rnd() * N, -.5 + rnd() * .4, 70 + rnd() * 70,  .5 + rnd()*.7, 'rgba(243,229,194,.56)', 2);
-  for (let i = 0; i < 5; i++) vein(rnd() * N, rnd() * N, -.7 + rnd() * .5, 60, .8, 'rgba(92,96,104,.6)', 1); g.filter = 'none';
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
-let MTEX = null; const mtex = () => MTEX || (MTEX = marbleTex());
+  ga.putImageData(A, 0, 0); gb.putImageData(B, 0, 0);
+  const tx = c => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+  MTEX = tx(a); VTEX = tx(b);
+}
+const SEAM = 1.5;
+const mtex = () => (MTEX || bake(), MTEX), vtex = () => (VTEX || bake(), VTEX);
+/* 鉱脈の光の流れと、縁の淡い光（暗い景色の中でも形が立つ） */
+const RIM = 'float rk=1.-saturate(dot(normalize(vViewPosition),normal));totalEmissiveRadiance+=vec3(.30,.52,.58)*(rk*rk*rk*rk)*.75;';
+export function glaze(m) {
+  m.onBeforeCompile = sh => { sh.uniforms.uFlow = FLOW;
+    sh.fragmentShader = 'uniform float uFlow;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + (m.emissiveMap ? 'float fw=fract(vEmissiveMapUv.y*.55+vEmissiveMapUv.x*.23-uFlow*.085);totalEmissiveRadiance*=.42+1.5*(1.-smoothstep(.0,.22,abs(fw-.5)));' : '') + RIM); };
+  m.customProgramCacheKey = () => 'sekihi' + (m.emissiveMap ? 1 : 0); return m;
+}
 /* 12-10 本人「mitsulab のロゴを水色のライトで小さく」：製品の刻印のように、面に淡く光るロゴ（HP の見出しのロゴと同じ形） */
 let LOGO = null; const logoMat = () => { if (LOGO) return LOGO; const N = 256, c = document.createElement('canvas'); c.width = c.height = N; const t = new THREE.CanvasTexture(c); t.anisotropy = 4;
   LOGO = new THREE.MeshStandardMaterial({ color: 0xe1cc9b, map: t, metalness:.56, roughness:.46, transparent: false, alphaTest: .45, depthWrite: true, toneMapped: true, polygonOffset: true, polygonOffsetFactor: -2 });
   const im = new Image(); im.onload = () => { const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, N, N); const d = g.getImageData(0, 0, N, N), p = d.data; for (let i = 0; i < p.length; i += 4) { const l = (p[i] + p[i + 1] + p[i + 2]) / 3, a = p[i + 3] > 128 && l > 140 ? 255 : 0; p[i] = p[i + 1] = p[i + 2] = 255; p[i + 3] = a; } g.putImageData(d, 0, 0); t.needsUpdate = true; }; im.src = new URL('../img/brand/qualium_glyph.webp', import.meta.url).href; return LOGO; };
-const MARBLE = { color: 0xa9aea4, roughness: .72, metalness: .015, clearcoat: .045, clearcoatRoughness: .44, specularIntensity: .64 };
+const MARBLE = { color: 0xffffff, roughness: .17, metalness: .12, clearcoat: 1, clearcoatRoughness: .045 };
 /* 12-10 本人「真鍮を少し入れる」：大理石の灰を主に、縁・金具・つまみ・ヒンジ・目盛りの小さな部分だけ艶のある真鍮（金属の PBR）。六つの道具で同じ差し方 */
 /* 12-10 本人「ベースはグレー、差し色は水色のライト」：真鍮をやめ、継ぎ目の金具はつや消しの明るい灰の金属に */
-const BRASS = new THREE.MeshPhysicalMaterial({ color: 0xb29769, metalness: .72, roughness: .39, clearcoat: .06, clearcoatRoughness: .1 });
+const BRASS = glaze(new THREE.MeshPhysicalMaterial({ color: 0x3a4448, metalness: .95, roughness: .16, clearcoat: .6, clearcoatRoughness: .05 }));
 /* 12-10 本人「ヨウジヤマモトのようなモダンファッションと SF の統合」：墨〜灰の濃淡の布と革、光は線でなく隙間からにじむ */
-const FAB = new THREE.MeshPhysicalMaterial({ color: 0x455354, roughness: .9, sheen: 1, sheenColor: 0x7d848c, sheenRoughness: .55 });
-const FAB2 = new THREE.MeshPhysicalMaterial({ color: 0x5a6767, roughness: .86, sheen: 1, sheenColor: 0x9aa2aa, sheenRoughness: .5, side: THREE.DoubleSide });
-const LEATHER = new THREE.MeshPhysicalMaterial({ color: 0x584f45, roughness: .70, clearcoat: .12, clearcoatRoughness: .4, sheen: .6, sheenColor: 0x8a9096, vertexColors: true });
-const DARK = new THREE.MeshPhysicalMaterial({ color: 0x596360, metalness: .54, roughness: .47, clearcoat: .07, clearcoatRoughness: .1, vertexColors: false });
-const SOFT = new THREE.MeshStandardMaterial({color:0xd8c49a,metalness:.49,roughness:.42});
-const INLAY = new THREE.MeshStandardMaterial({color:0x242826,roughness:.75});
-const FACE = new THREE.MeshPhysicalMaterial({ color: 0x64716a, roughness: .59, clearcoat: .11, clearcoatRoughness: .2 });
-const DARKV = DARK.clone(); DARKV.vertexColors = true;
-const M = (o) => new THREE.MeshPhysicalMaterial(Object.assign({ vertexColors: true, map: mtex(), bumpMap:mtex(), bumpScale:.00032 }, MARBLE, o));
+
+
+const LEATHER = new THREE.MeshPhysicalMaterial({ color: 0x151a1d, roughness: .27, clearcoat: .85, clearcoatRoughness: .14, sheen: .5, sheenColor: 0x4d7078, vertexColors: true });
+const DARK = glaze(new THREE.MeshPhysicalMaterial({ color: 0x20282c, metalness: .85, roughness: .18, clearcoat: .7, clearcoatRoughness: .05, vertexColors: false }));
+const SOFT = new THREE.MeshStandardMaterial({color:0xe0bf80,metalness:.9,roughness:.2});
+const INLAY = new THREE.MeshStandardMaterial({color:0x7fb9bd,metalness:.7,roughness:.25});
+const FACE = glaze(new THREE.MeshPhysicalMaterial({ color: 0x0f1518, roughness: .14, clearcoat: 1, clearcoatRoughness: .04 }));
+const DARKV = glaze(DARK.clone()); DARKV.vertexColors = true;
+const M = (o) => { const p = Object.assign({ vertexColors: true, map: mtex(), emissive: 0xffffff, emissiveMap: vtex(), emissiveIntensity: 1 }, MARBLE, o);
+  p.color = new THREE.Color(p.color).lerp(new THREE.Color(0xffffff), .6); p.roughness = Math.min(p.roughness, .24); p.clearcoat = 1; p.clearcoatRoughness = .045; return glaze(new THREE.MeshPhysicalMaterial(p)); };
+const FAB = M({ vertexColors: false, roughness: .2 }), FAB2 = M({ vertexColors: false, side: THREE.DoubleSide });
 export function makeTool(k) { if (k !== 'glove') return makeOne(k);
   /* 12-11 本人「グローブは両手・道具もペアで」：左手用と、その鏡の右手用を少し重ねて並べる */
   const g = new THREE.Group(), L = makeOne(k), R0 = makeOne(k), R = new THREE.Group(), LL = new THREE.Group(); R0.scale.x = -1; R0.traverse(o => { if (o.isMesh && o.geometry.type === 'PlaneGeometry') o.visible = false; }); R.add(R0); LL.add(L); LL.position.set(-.058, .012, 0); LL.rotation.z = .16; R.position.set(.058, -.012, .02); R.rotation.z = -.16; g.add(LL, R); g.userData.pair = { left: LL, right: R }; g.userData.fl = L.userData.fl; return g; }
@@ -74,7 +88,7 @@ function makeOne(k) {
     /* 12-11 本人：レンズはうすい青緑（目は透ける）・縁に近い所にだけ、その生き物の受けとり方の細い線。フレームは太め */
     const gl = new THREE.MeshPhysicalMaterial({ color: 0xc6dad2, roughness: .11, metalness: 0, transparent: true, opacity: .23, depthWrite: false, clearcoat: .65, clearcoatRoughness: .15, side: THREE.DoubleSide });
     gl.forceSinglePass=true;
-    const rim326 = new THREE.MeshPhysicalMaterial({ color: 0x59605b, map:mtex(),bumpMap:mtex(),bumpScale:.00014,metalness: .12, roughness: .51, clearcoat: .12, clearcoatRoughness: .35 });
+    const rim326 = M({});
     const CX = .052, A = .043, B = .037, zc = x => -Math.abs(x) * Math.abs(x) * 1.6, P = (sg, t, f = 1) => { const c = Math.cos(t), n = Math.sin(t), q = 2 / 2.5, x = sg * CX + Math.sign(c) * Math.pow(Math.abs(c), q) * A * f, y = Math.sign(n) * Math.pow(Math.abs(n), q) * B * f * (n < 0 ? 1 : .96); return new THREE.Vector3(x, y, zc(x)); };
     const TX = {}, gfx = new THREE.MeshStandardMaterial({ color:0xc2b69d, roughness:.42, transparent: true, opacity: .58, depthWrite: false, side: THREE.DoubleSide });
     const draw = id => TX[id] || (TX[id] = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), L = (a, r0, r1) => { x.beginPath(); x.moveTo(128 + Math.cos(a) * r0, 128 + Math.sin(a) * r0); x.lineTo(128 + Math.cos(a) * r1, 128 + Math.sin(a) * r1); x.stroke(); }, O = (r, a0 = 0, a1 = 6.2832) => { x.beginPath(); x.arc(128, 128, r, a0, a1); x.stroke(); };
@@ -125,7 +139,7 @@ function makeOne(k) {
     for (let i = 0; i < 6; i++) { const t = i / 6 * Math.PI * 2 + .26; add(new THREE.CylinderGeometry(.004, .004, .003, 12), DARK, Math.sin(t) * .1, Math.cos(t) * .1, -.027, Math.PI / 2); } }
   else if (k === 'lantern') { /* 手に提げるランタン（自作）：高さ 28 cm。木の持ち手・細い弦・葉脈のような細い枠・色のうすいガラス・時代の層の台・つまみ */
     const LA = (p, n = 72) => new THREE.LatheGeometry((p[0][1] > p[p.length - 1][1] ? p.slice().reverse() : p).map(v => new THREE.Vector2(v[0], v[1])), n), tube = (p, r, seg = 40, m = DARK) => add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p.map(v => new THREE.Vector3(...v))), seg, r, 8), m);
-    const WOOD = new THREE.MeshPhysicalMaterial({ color: 0x8a6a4c, roughness: .5, clearcoat: .35, clearcoatRoughness: .4, vertexColors: true });
+    const WOOD = new THREE.MeshPhysicalMaterial({ color: 0x2b201a, roughness: .26, clearcoat: 1, clearcoatRoughness: .06, vertexColors: true });
     /* 木の持ち手：まん中が少しふくらみ、年輪の筋が流れる */
     { const pf = []; for (let i = 0; i <= 36; i++) { const t = i / 36, x = (t - .5) * .104; pf.push([Math.max(.0008, (.0098 + .0022 * Math.sin(Math.PI * t)) * Math.min(1, Math.sqrt(Math.max(0, 1 - Math.pow(Math.abs(t - .5) * 2, 14))))), x]); }
       const h = LA(pf, 40); skin(h, v => { const n = .78 + .2 * Math.sin(v.x * 900 + Math.sin(v.y * 60) * 2.2 + v.z * 500) * .5 + hash(v.x * 300, v.y * 40, v.z * 300) * .12; return [n, n * .97, n * .93]; }); add(h, WOOD, 0, .128, 0, 0, 0, Math.PI / 2); }

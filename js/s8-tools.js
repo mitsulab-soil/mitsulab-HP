@@ -3,7 +3,7 @@ import {face,equipment} from './equipment/catalog.mjs?v=ed574b206d';
    道具は 6 つ（似たものを一つにまとめ、中で切りかえる）。画面の文字と印は細い線の HUD（淡い青緑）。見え方の変化は確かめた事実にもとづく模式（誇張しない）。
    画面に入る手前で読みはじめ、画面の外では描かない。背景は透過（氷川の 3D の上）。 */
 import * as THREE from 'three';
-import { makeTool, toolEnv, breathe } from './tool-shapes.js?v=4462da785a';
+import { makeTool, toolEnv, breathe } from './tool-shapes.js?v=5c38be51ac';
 import { makeLight } from './tool-light.js?v=1213a';
 import { AoiReact } from './aoi-react.js?v=1211m';
 const box = document.getElementById('s8Stage');
@@ -355,7 +355,7 @@ if (box) {
   async function load() {
     const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/libs/meshopt_decoder.module.js')]);
     const L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-    T.forEach((t, i) => { { const m = makeTool(t.shape); try { const ev = studioEnv(R); m.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial && !o.material.transparent && !o.material.userData.fl) { o.material.envMap = ev; o.material.envMapIntensity = o.material.metalness>.35 ? 1.03 : .64; } }); } catch (e) {} const bx = new THREE.Box3().setFromObject(m), sz = bx.getSize(new THREE.Vector3()), sc = (NAR() ? .36 : .5) / Math.max(sz.x, sz.y, sz.z); m.scale.setScalar(sc); m.position.sub(bx.getCenter(new THREE.Vector3()).multiplyScalar(sc));
+    T.forEach((t, i) => { { const m = makeTool(t.shape); try { const ev = studioEnv(R); m.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial && !o.material.transparent && !o.material.userData.fl) { o.material.envMap = ev; o.material.envMapIntensity = o.material.metalness>.35 ? 1.5 : 1.25; } }); } catch (e) {} const bx = new THREE.Box3().setFromObject(m), sz = bx.getSize(new THREE.Vector3()), sc = (NAR() ? .36 : .5) / Math.max(sz.x, sz.y, sz.z); m.scale.setScalar(sc); m.position.sub(bx.getCenter(new THREE.Vector3()).multiplyScalar(sc));
       const grp = new THREE.Group(); grp.add(m);
       const home = slot(i); grp.position.copy(home); S.add(grp); tools[t.id] = { g: grp, home, ph: i * 1.3, k: 0, wp: new THREE.Vector3(), wq: new THREE.Quaternion(), ws: 1, hv: 0, sh: toolShadow() }; } });
     TL0 = clock.getElapsedTime();

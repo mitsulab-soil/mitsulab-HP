@@ -332,8 +332,8 @@ if (sec && stick && img) {
     // Reuse the hero GL context. Render the six models only during reveal or focus changes.
     const tray=new THREE.Scene(),orth=new THREE.OrthographicCamera(0,1,1,0,.01,1600);
     orth.position.z=600;
-    tray.add(new THREE.HemisphereLight(0xe8f4ff,0xc4a887,2.35));
-    for(const [x,y,z,col,p] of [[-3,5,3,0xffe9c7,4.85],[3,2,-2,0xcfe9ff,3.8],[1,1,4,0xe6f4ff,1.95]]){
+    tray.add(new THREE.HemisphereLight(0xe8f4ff,0x8a7a66,.7));
+    for(const [x,y,z,col,p] of [[-3,5,3,0xffe9c7,2.6],[3,2,-2,0xcfe9ff,2.4],[1,1,4,0xe6f4ff,.9]]){
       const l=new THREE.DirectionalLight(col,p);l.position.set(x,y,z);tray.add(l)
     }
     let target,plane,opened=0,trayDirty=true,building=false,lastTray=-1;
@@ -344,7 +344,8 @@ if (sec && stick && img) {
     function preloadTray(){
       if(building||models.length===6)return;
       building=true;
-      import('./tool-shapes.js?v=4462da785a').then(({makeTool})=>{
+      import('./tool-shapes.js?v=5c38be51ac').then(({makeTool,toolEnv})=>{
+        const ev=toolEnv(R);
         const mats=new Map();
         function one(){
           if(!vis||document.hidden){building=false;return}
@@ -353,7 +354,7 @@ if (sec && stick && img) {
             o.castShadow=o.receiveShadow=false;
             const simple=a=>{
               if(!a?.isMeshStandardMaterial)return a;
-              if(!mats.has(a))mats.set(a,new THREE.MeshStandardMaterial({map:a.map,color:a.color.clone().lerp(new THREE.Color(0xd7cbb0),.37),roughness:Math.max(.3,a.roughness),metalness:Math.min(.42,a.metalness),transparent:a.transparent,opacity:a.opacity,side:a.side,vertexColors:a.vertexColors,normalMap:a.normalMap}));
+              if(!mats.has(a))mats.set(a,new THREE.MeshStandardMaterial({map:a.map,color:a.color,roughness:Math.max(.16,a.roughness),metalness:a.metalness,emissive:a.emissiveMap?0xffffff:0x000000,emissiveMap:a.emissiveMap,emissiveIntensity:1.25,envMap:ev,envMapIntensity:1.7,transparent:a.transparent,opacity:a.opacity,side:a.side,vertexColors:a.vertexColors,normalMap:a.normalMap}));
               return mats.get(a)
             };o.material=Array.isArray(o.material)?o.material.map(simple):simple(o.material)
           });
@@ -379,8 +380,8 @@ if (sec && stick && img) {
         return}
       if(!opened){opened=now;tray.userData.done=false;preloadTray();trayDirty=true}
       const p=RM?1:Math.min(1,(now-opened)/620);
-      const scale18=Math.min(1,Math.sqrt(650000/(W*H))),tw18=Math.round(W*scale18),th18=Math.round(H*scale18);if(!target||target.width!==tw18||target.height!==th18){
-        target?.dispose();target=new THREE.WebGLRenderTarget(tw18,th18,{samples:0});
+      const scale18=Math.min(1,Math.sqrt(1200000/(W*H))),tw18=Math.round(W*scale18),th18=Math.round(H*scale18);if(!target||target.width!==tw18||target.height!==th18){
+        target?.dispose();target=new THREE.WebGLRenderTarget(tw18,th18,{samples:4});
         if(!plane){plane=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({transparent:true,depthTest:false,depthWrite:false,map:target.texture}));still.add(plane)}
         plane.material.map=target.texture;
         orth.right=W;orth.top=H;orth.updateProjectionMatrix();trayDirty=true
