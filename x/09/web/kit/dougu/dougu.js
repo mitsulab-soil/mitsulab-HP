@@ -15,11 +15,11 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- 道具（並びは HP の道具の段と同じ） ---------- */
 const T = [
-  { k: 'glasses', name: 'いきものメガネ', b: 'head', o: [0, .065, .09], w: .17 },
-  { k: 'phones', name: 'ききみみヘッドホン', b: 'head', o: [0, .085, -.005], w: .33 },
-  { k: 'dial', name: 'ときのダイヤル', b: 'rightHand', o: [0, -.02, .05], w: .09 },
-  { k: 'lantern', name: 'じかんランタン', b: 'rightHand', o: [0, -.16, .04], w: .14, up: 1 },
-  { k: 'hat', name: 'なりきりぼうし', b: 'head', o: [0, .145, -.015], w: .44, ry: Math.PI },
+  { k: 'glasses', name: 'いきものメガネ', b: 'head', o: [0, .066, .022], w: .138 },
+  { k: 'phones', name: 'ききみみヘッドホン', b: 'head', o: [0, .116, -.005], w: .282 },
+  { k: 'dial', name: 'ときのダイヤル', b: 'upperChest', o: [0, -.16, .172], w: .088 },
+  { k: 'lantern', name: 'じかんランタン', b: 'rightHand', o: [0, -.113, .004], w: .118, up: 1 },
+  { k: 'hat', name: 'なりきりぼうし', b: 'head', o: [0, .16, -.017], w: .382, ry: Math.PI },
   { k: 'glove', name: 'さわれるグローブ', b: 'rightHand', o: [0, -.02, .03], w: .14 }
 ];
 const TK = Object.fromEntries(T.map(t => [t.k, t]));
@@ -128,7 +128,7 @@ function resume355(){
 function loadShapes(){
  if(toolsP)return toolsP;
  if(shapeAttempts>=2)return Promise.resolve();
- const uri='/js/tool-shapes.js?v=a5ce134dbe'+(shapeAttempts++?'&retry=1':'');
+ const uri='/js/tool-shapes.js?v=d3172e087d'+(shapeAttempts++?'&retry=1':'');
  return toolsP=import(uri).then(m=>{makeTool=m.makeTool;breathe=m.breathe;queueMicrotask(resume355)})
   .catch(e=>{toolsP=null;console.warn('dougu shapes',e)});
 }
@@ -152,21 +152,55 @@ function buildWorn(k) {
   window.dispatchEvent(new CustomEvent("ml-tool-built",{detail:{key:k}}));
   return holder;
 }
-/* 骨につける：いまの姿勢で、碧の体の向き（前＝+z）の中の位置を、その骨の中の位置に換える */
+/* 骨につける（2026-12-18 本人「全ての道具を碧の大きさに自然にマッチするように」）：
+   頭の道具は頭の骨の向きに合わせ、横を向いてもついてくる。ダイヤルは首から下げ、ランタンは右手で提げ、グローブは両手にはめる */
 const _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _s = new THREE.Vector3();
+const boneOf = (vrm, n) => vrm.humanoid?.getRawBoneNode?.(n) || vrm.humanoid?.getBoneNode?.(n) || null;
+/* 手袋：碧の手の面をわずかにふくらませて写し、同じ骨で動かす */
+let GLV = null, glvQ = 0;
+function gloveSkins(vrm) {
+  if (GLV?.vrm === vrm) return GLV; GLV = { vrm, parts: [] }; let src = null, mat = null;
+  vrm.scene.traverse(o => { const n = [].concat(o.material || [])[0]?.name || ''; if (o.isSkinnedMesh && /Body/.test(n) && /SKIN/i.test(n)) src = o; });
+  S.worn.glove?.traverse(o => { if (!mat && o.isMesh && o.material?.color && !o.material.userData.fl) mat = o.material; }); if (!src || !mat) return GLV;
+  const base = mat.clone(); base.vertexColors = false; base.side = THREE.DoubleSide; base.transparent = false; base.opacity = 1;
+  const g = src.geometry, P = g.attributes.position, N = g.attributes.normal, SI = g.attributes.skinIndex, SW = g.attributes.skinWeight, ix = g.index, want = new Set();
+  for (const sd of ['right', 'left']) boneOf(vrm, sd + 'Hand')?.traverse(b => want.add(b));
+  const on = src.skeleton.bones.map(b => want.has(b)), map = new Map(), p = [], n = [], si = [], sw = [], out = [];
+  const ok = i => { let w = 0; for (let k = 0; k < 4; k++) if (on[SI.getComponent(i, k)]) w += SW.getComponent(i, k); return w > .45; };
+  const add = i => { if (!map.has(i)) { map.set(i, p.length / 3); p.push(P.getX(i) + N.getX(i) * .0015, P.getY(i) + N.getY(i) * .0015, P.getZ(i) + N.getZ(i) * .0015); n.push(N.getX(i), N.getY(i), N.getZ(i)); for (let k = 0; k < 4; k++) { si.push(SI.getComponent(i, k)); sw.push(SW.getComponent(i, k)); } } return map.get(i); };
+  for (let i = 0, c = ix ? ix.count : P.count; i < c; i += 3) { const t = [0, 1, 2].map(k => ix ? ix.getX(i + k) : i + k); if (t.every(ok)) out.push(...t.map(add)); }
+  const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); G.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); G.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4)); G.setIndex(out);
+  const k = new THREE.SkinnedMesh(G, base); k.frustumCulled = false; k.position.copy(src.position); k.quaternion.copy(src.quaternion); k.scale.copy(src.scale); src.parent.add(k); k.updateMatrixWorld(true); k.bind(src.skeleton, src.bindMatrix); k.visible = false; GLV.parts.push(k);
+  return GLV;
+}
+/* ダイヤルの首ひも：胸の面に沿って左右から下りる */
+function cord(h, s) {
+  if (h.userData.cord) return; const m = new THREE.MeshStandardMaterial({ color: 0x1c2226, roughness: .6 }), g = new THREE.Group(), t = h.userData.t;
+  for (const x of [-1, 1]) { const c = new THREE.CatmullRomCurve3([[x * .052, .255, -.145], [x * .06, .2, -.075], [x * .045, .12, -.022], [x * .02, .07, -.004], [0, .047, 0]].map(a => new THREE.Vector3(...a))); const o = new THREE.Mesh(new THREE.TubeGeometry(c, 28, .0016, 6), m); o.frustumCulled = false; g.add(o); }
+  h.add(g); h.userData.cord = g;
+}
 function attach(k) {
   const vrm = vrmOf(), root = rootOf(), h = buildWorn(k); if (!vrm || !root || !h) return false;
-  const t = h.userData.t, bone = vrm.humanoid?.getRawBoneNode?.(t.b) || vrm.humanoid?.getBoneNode?.(t.b); if (!bone) return false;
-  root.updateWorldMatrix(true, true);
-  root.getWorldQuaternion(_q); bone.getWorldPosition(_v);
-  const rs = root.getWorldScale(new THREE.Vector3()).y || 1, off = new THREE.Vector3(...t.o).multiplyScalar(rs).applyQuaternion(_q); bone.getWorldScale(_s);
-  const wp = _v.clone().add(off);
-  bone.add(h); h.position.copy(bone.worldToLocal(wp.clone()));
-  bone.getWorldQuaternion(_q2); h.quaternion.copy(_q2.invert().multiply(_q));
-  h.scale.setScalar(rs / Math.max(1e-3, _s.y)); h.userData.bone = bone; h.userData.root = root; h.visible = true; S.wearT = 0;
+  const t = h.userData.t, bone = boneOf(vrm, t.b) || boneOf(vrm, 'chest'); if (!bone) return false;
+  root.updateWorldMatrix(true, true); const rs = root.getWorldScale(new THREE.Vector3()).y || 1; bone.getWorldScale(_s);
+  bone.add(h); h.scale.setScalar(rs / Math.max(1e-3, _s.y)); h.quaternion.identity();
+  h.position.set(...t.o).multiplyScalar(h.scale.x);
+  if (k === 'glasses') { const l = boneOf(vrm, 'leftEye'), r = boneOf(vrm, 'rightEye'); if (l && r) { l.getWorldPosition(_v).add(r.getWorldPosition(_w0)).multiplyScalar(.5); bone.worldToLocal(_v); h.position.set(0, _v.y - .002 * h.scale.x, _v.z + t.o[2] * h.scale.x); } }
+  if (k === 'dial') cord(h);
+  if (k === 'glove') { const g = gloveSkins(vrm); h.userData.inner.visible = !g.parts.length; for (const p of g.parts) p.visible = true; }
+  h.userData.bone = bone; h.userData.root = root; h.visible = true; S.wearT = 0;
+  if (t.up) hang(h);
   return true;
 }
-function detach(k) { const h = S.worn[k]; if (h) { h.visible = false; h.parent && h.parent.remove(h); } }
+const _w0 = new THREE.Vector3(), _w1 = new THREE.Vector3();
+/* ランタン：持ち手の木を、右手の指の付け根と中の関節のあいだに置き、いつもまっすぐ下げる */
+function hang(h) {
+  const { root, t } = h.userData, vrm = vrmOf(), a = vrm && boneOf(vrm, 'rightMiddleProximal'), b = vrm && boneOf(vrm, 'rightMiddleIntermediate'); if (!h.parent) return;
+  h.parent.getWorldQuaternion(_pq); root.getWorldQuaternion(_rq); h.quaternion.copy(_pq.invert().multiply(_rq));
+  if (!a || !b) return; const rs = root.getWorldScale(_s).y || 1;
+  a.getWorldPosition(_w0).lerp(b.getWorldPosition(_w1), .5).add(_w1.set(...t.o).multiplyScalar(rs).applyQuaternion(_rq)); h.position.copy(h.parent.worldToLocal(_w0));
+}
+function detach(k) { const h = S.worn[k]; if (k === 'glove' && GLV) for (const p of GLV.parts) p.visible = false; if (h) { h.visible = false; h.parent && h.parent.remove(h); } }
 
 /* ---------- 町での見え方 ---------- */
 const BEE = '0 .55 0 0 0  0 .2 .8 0 0  .26923076 .26923076 .46153846 0 0  0 0 0 1 0'; // 青の比率は保ち、飽和前に1/1.3へ。下の表で暗部と中間調を戻す。   /* lens-sight.js の比率を踏襲（qfunc/senses.json の honeybee・uv） */
@@ -292,8 +326,9 @@ function before(cam) {
   const now = performance.now(), dt = Math.min(.1, (now - last) / 1000); last = now; const q = QW(), k = S.cur;
   if(waitingForRig&&k&&k===S.cur&&!document.hidden&&vrmOf()&&rootOf())recoverWear(k);
   if (breathe && k && S.worn[k]?.visible) breathe(now / 1000);
+  if (!GLV && !glvQ && S.worn.glove && vrmOf()) { glvQ = 1; idle(() => { const g = gloveSkins(vrmOf()); if (g.parts[0]) q.renderer.compileAsync?.(g.parts[0], q.camera, q.scene)?.catch?.(() => { }); }, 1500); }   /* 手袋は押す前に用意する */
   const h = k && S.worn[k]; if (h && h.visible) { S.wearT = Math.min(1, S.wearT + dt / .28); const e = 1 - Math.pow(1 - S.wearT, 3); h.userData.inner.scale.setScalar(h.userData.s * (.4 + .6 * e)); h.userData.inner.position.y = (1 - e) * .06;
-    if (h.userData.t.up && h.parent) { h.parent.getWorldQuaternion(_pq); h.userData.root.getWorldQuaternion(_rq); h.quaternion.copy(_pq.invert().multiply(_rq)); } }
+    if (h.userData.t.up && h.parent) hang(h); }
   /* ダイヤル：太陽を動かす */
   const L = (k === 'dial' || S.sunBack) && findSun();
   if (L && sunDir) {

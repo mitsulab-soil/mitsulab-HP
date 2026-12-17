@@ -344,7 +344,7 @@ if (sec && stick && img) {
     function preloadTray(){
       if(building||models.length===6)return;
       building=true;
-      import('./tool-shapes.js?v=5c38be51ac').then(({makeTool,toolEnv})=>{
+      import('./tool-shapes.js?v=d3172e087d').then(({makeTool,toolEnv})=>{
         const ev=toolEnv(R);
         const mats=new Map();
         function one(){
@@ -391,7 +391,7 @@ if (sec && stick && img) {
         const cx=W*.5,cy=H*.51;
         for(const [i,g] of models.entries()){
           const side=i<3?-1:1,row=i%3;
-          const size=Math.min(small?W*.195:W*.14,H*.121);
+          const size=Math.min(small?W*.195:W*.14,H*.121)*[1.06,1.12,.88,1.14,1.16,1.04][i];
           const x=cx+side*(wide?W*.39:Math.min(W*(small?.352:.315),415)+[0,small?6:26,0][row]);
           const y=H*(wide?.30+row*.213:(small?.38:.365)+row*.155);
           const a=Math.max(0,Math.min(1,p*1.42-i*.08)),ease=1-(1-a)**3;

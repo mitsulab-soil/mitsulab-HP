@@ -5,7 +5,7 @@
    光：点の光を足さない（島の光の数が変わると、すべての材質を組み直して止まる）。壁と床は自分で淡く光る材質、道具は映り込みで見せる。
    日本の基準：天井高 2.7 m・扉幅 0.9 m・作業台の高さ 0.85 m（JIS の作業台の高さの目安 0.7〜0.9 m の内）。直線は数 mm ゆらす。 */
 import * as THREE from "three";
-import { makeTool, toolEnv } from "/js/tool-shapes.js?v=1212d";
+import { makeTool, toolEnv } from "/js/tool-shapes.js?v=d3172e087d";
 
 export function atelier(Q, W) {
   const S = Q.S, cam = Q.cam, R = Q.R;

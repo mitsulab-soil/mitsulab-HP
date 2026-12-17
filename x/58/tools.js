@@ -7,7 +7,7 @@
      なめらかな水面は声をよそへはね返す（Greif & Siemers 2010）／ハエは人の約 4 倍の細かさ・オサガメは毎秒 約 15 回（Healy ほか 2013、lens-time.js と同じ）
      地磁気＝近畿のあたりで 西へ約 8°・下へ約 48°（国土地理院 磁気図の概数）／太陽の弧＝北緯 34.4° */
 import * as THREE from "three";
-import { makeTool, toolEnv, breathe } from "/js/tool-shapes.js?v=a5ce134dbe";
+import { makeTool, toolEnv, breathe } from "/js/tool-shapes.js?v=d3172e087d";
 import { makeLight } from "/js/tool-light.js?v=1213a";
 const Q = window.__qw, R = Q.R, S = Q.S, cam = Q.cam, SEA = Q.SEA, W = window.__walk, Z2 = window.__Z2, RM = matchMedia("(prefers-reduced-motion:reduce)").matches;
 const MOB = innerWidth < 768 || matchMedia("(pointer:coarse)").matches, NAR = () => innerWidth / innerHeight < .8;
@@ -257,7 +257,7 @@ function stepTools(dt, now) {
    ・かけたあとは、HP と同じ光の空中ディスプレイ（tool-light.js）が目の前に浮かぶ。板は付けない。光だけ足す。 */
 const HUD = new THREE.Group(); HUD.frustumCulled = false; const HS = new THREE.Scene(); HS.add(HUD); { const d = new THREE.DirectionalLight(0xfff4e2, 2.6); d.position.set(-.6, 1, .8); HS.add(d, new THREE.HemisphereLight(0xdff2ff, 0x8a8274, 1.6)); }   /* 手元と空中の像は、見え方の処理のあとに重ねて描く（コウモリの耳でも像が出る） */
 const ME = { t: null, g: null, p: 0, on: 0, L: null, spin: 0, sel: 0 }, KINDM = { glasses: "lens", phones: "wave", hat: "level", dial: "ring", glove: "relief", lantern: "strata" };
-const HELD = { dial: .12, glove: .15, lantern: .17 }, WORN = { glasses: .17, phones: .2, hat: .26 }, P0 = { position: V3(0, 0, 0), quaternion: new THREE.Quaternion() };
+const HELD = { dial: .1, glove: .15, lantern: .19 }, WORN = { glasses: .138, phones: .2, hat: .25 }, P0 = { position: V3(0, 0, 0), quaternion: new THREE.Quaternion() };
 const mv = V3(0, 0, 0), mq = new THREE.Quaternion(), me1 = new THREE.Euler();
 function meClone(t) { if (t.me) return t.me; const g = new THREE.Group(); const src = t.g.children[0], ud = []; src.traverse(o => { ud.push([o, o.userData]); o.userData = {}; }); const c0 = src.clone(true); ud.forEach(([o, u]) => o.userData = u); g.add(c0);   /* userData は JSON で写されて警告が出るので外して写す */ g.traverse(o => { o.frustumCulled = false; o.renderOrder = 3; }); g.visible = false; HUD.add(g); return t.me = g; }
 function stepMe(dt, now) {
