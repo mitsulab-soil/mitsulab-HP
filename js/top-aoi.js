@@ -72,10 +72,10 @@ if (sec && stick && img) {
   function close17(){choose17(-1);rack17.hidden=true;start17.hidden=false;init17()}
   story17.children[3].onclick=()=>{close17();start17.focus({preventScroll:true})};
   dock17.onkeydown=e=>{if(e.key==='Escape'){close17();start17.focus({preventScroll:true})}};
-  story17.children[2].onclick=e=>{
+  story17.children[2].onclick=async e=>{
     const id=modes17[active17]?.[0],stage=document.getElementById('s8Stage');if(!stage)return;
     e.preventDefault();close17();stage.scrollIntoView({behavior:'instant',block:'center'});
-    const b=stage.querySelector('.ts-fl[data-id="'+id+'"]');if(b&&b.getAttribute('aria-pressed')!=='true')b.click()
+    await window.ensureTools9?.();const b=stage.querySelector('.ts-fl[data-id="'+id+'"]');if(b&&b.getAttribute('aria-pressed')!=='true')b.click()
   };
   new IntersectionObserver(([entry])=>{if(!entry.isIntersecting&&active17>=0)close17()}).observe(sec);
   const read=()=>{title();expose(next,true);dock17.hidden=false;init17()};
@@ -95,6 +95,35 @@ if (sec && stick && img) {
     const R = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, powerPreference: 'high-performance' });
     R.setPixelRatio(Math.min(devicePixelRatio || 1, SP() ? 1.55 : 1.4)); R.setClearColor(0, 0); R.autoClear = false; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
     const G0Z = -3.6, S = new THREE.Scene(), SB = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, 1, .1, 60); cam.position.set(0, 1.6, 0); S.add(cam);
+    // Qualiaverse: perspective sections, root paths and branching crowns in one draw call.
+    const paths=[], hues=[];
+    function trace9(x,y,z,X,Y,Z,c){
+      paths.push(x,y,z,X,Y,Z);
+      const rgb=new THREE.Color(c);
+      for(const depth of [z,Z]){const f=Math.min(1,13/Math.abs(depth));hues.push(rgb.r*f,rgb.g*f,rgb.b*f)}
+    }
+    for(let j=0;j<10;j++){
+      for(const side of [-1,1]){
+        const z=-6-j*2.9, x=side*(2.1+.18*Math.sin(j*3.4));
+        for(let k=0;k<4;k++){
+          const u=side*(.46+k*.48);
+          trace9(u,.012,z,u,.012,z-2.9,0x8bc8bc);
+          trace9(u-.08,.01,z,u+.08,.01,z,0xd3be89);
+        }
+        function fork9(ax,ay,az,len,ang,depth,root){
+          const bx=ax+len*Math.sin(ang),by=ay+len*Math.cos(ang)*(root?.06:1),bz=az+len*Math.sin(j+depth*1.3+ang);
+          trace9(ax,ay,az,bx,by,bz,root?0xf1cc8b:0xb8ebce);
+          if(depth){fork9(bx,by,bz,len*.69,ang+.49,depth-1,root);fork9(bx,by,bz,len*.74,ang-.43,depth-1,root)}
+        }
+        fork9(x,0,z,1.95,side*.08,4,false);
+        fork9(x,0,z,.74,-side*1.45,3,true);
+      }
+    }
+    const grid9=new THREE.BufferGeometry();
+    grid9.setAttribute('position',new THREE.Float32BufferAttribute(paths,3));
+    grid9.setAttribute('color',new THREE.Float32BufferAttribute(hues,3));
+    const relation9=new THREE.LineSegments(grid9,new THREE.LineBasicMaterial({transparent:true,vertexColors:true,depthWrite:false,opacity:0}));
+    relation9.renderOrder=-5; S.add(relation9);
 
     /* 光：日は左の奥（参道の影と同じ向き）。手前は空の青い照り返し */
     S.add(new THREE.HemisphereLight(0x9dbbd2, 0x2b241d, .83));
@@ -408,8 +437,10 @@ if (sec && stick && img) {
     }
     addEventListener('resize',()=>trayDirty=true,{passive:true});
 
+    const menu14=document.getElementById('tabDD');
+    new MutationObserver(()=>{if(menu14.hidden)run()}).observe(menu14,{attributes:true,attributeFilter:['hidden']});
     function step(now) {
-      raf = 0; if (!vis || document.hidden || travelling?.()) return; const dt = Math.min(.05, (now - (last || now)) / 1000); last = now; if (!Q.has('tafreeze')) t += dt; const a = AV.pos, d = Math.hypot(a.x - G.x, a.z - G.z);
+      raf = 0; if (!menu14.hidden || !vis || document.hidden || travelling?.()) return; const dt = Math.min(.05, (now - (last || now)) / 1000); last = now; if (!Q.has('tafreeze')) t += dt; const a = AV.pos, d = Math.hypot(a.x - G.x, a.z - G.z);
       op = Math.min(1, op + dt / .7); const sy = Math.min(1, Math.max(0, (scrollY - H * .12) / (H * .5))); cv.style.opacity = (op * (1 - sy)).toFixed(3);
       if (stage === 0) { stage = 1; AV.walkTo({ x: G.x, z: G.z }); look.position.set(.5, 2.1, G.z + .4); AV.lookAt(look); }
       if (stage === 1) { look.position.lerp(q.copy(bp), .04); if (d < .12 || RM) { stage = 2; perch = t; AV.faceTo(SP() ? -.12 : -.2); AV.express('curious', .8, 2.6); } }
@@ -437,6 +468,8 @@ if (sec && stick && img) {
       showTrace(active17>=0?-1:rip);
       if(stage===5&&rip<0&&next.style.visibility==='hidden'){clearTimeout(fallback);read()}
       sun.position.set(a.x - 2.6, 5.2, a.z - 4.2); sun.target.position.set(a.x, .7, a.z); dap.position.set(a.x - 1.3, 5.4, a.z + 2.2); dap.target.position.set(a.x, .8, a.z); can.position.x = .12 * Math.sin(t * .5); can.position.z = .08 * Math.sin(t * .37); key.position.set(a.x + 1.6, 2.4, a.z + 2.6); key.target.position.set(a.x, 1.2, a.z);
+      relation9.material.opacity=RM?.18:active17>=0?.07:rip>=0?.46:.32+.07*Math.sin(t*1.3);
+      grid9.setDrawRange(0,RM?paths.length/3:2*Math.floor(paths.length/6*Math.min(1,.5+t/2.6)));
       AV.update(dt, cam); contact280(); R.clear(); if (layers.visible) R.render(SB, cam); R.render(S, cam); orbit(now); window.__ta = { t, stage, rip, d, fr: (window.__ta ? window.__ta.fr : 0) + 1 };
       raf = requestAnimationFrame(step);
     }
