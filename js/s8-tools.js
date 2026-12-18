@@ -33,7 +33,7 @@ if (box) {
       { id: 'gecko', g: 'time', tw: 3, ja: 'ヤモリ', en: 'Gecko', s: 'トッケイヤモリは毎秒約 20 回。人より粗く刻むので、こまとこまのあいだが長く、落ち葉は速く過ぎていく（目安）。夜に暗い所で光を集める目。', se: 'A tokay gecko’s eye reaches about 20 times a second, coarser than ours, so leaves rush past (a rough guide): an eye that gathers light in the dark.' },
       { id: 'koyomi', g: 'koyomi', sk: -1, ja: '天体時間', en: 'Celestial time', s: '一日と一年の大きさで見る（模式）。太陽は南の空を東から西へ渡り、季節で道の高さが変わる。南中の高さは、さいたま（北緯 約 36°）で夏至 約 78°、春分と秋分 約 54°、冬至 約 31°。太陽が低いほど、影は長くのびる。', se: 'A view at the scale of a day and a year (a model). The sun crosses the southern sky from east to west, and its path shifts with the seasons: at noon in Saitama (about 36° N) it stands about 78° high at the June solstice, 54° at the equinoxes and 31° at the December solstice. The lower the sun, the longer the shadows.' }] },
     { ...equipment.find(item=>item.id==='record'), en: 'Time Lantern', m: [
-      { id: 'oldmap', g: 'oldmap', ja: '昔の地図', en: 'Old maps', s: '足もとに、昔の地図の道を重ねる（模式）。今の歩く向きと昔の道がずれて見える。曲がった道は、地形や水にそって通された名残のことがある。いつもの道の曲がり方には、どんな理由がある？', se: 'An old-map road laid at your feet (a model): today’s way and the old one part ways. A bending road may be a trace of one laid along the land and water. Why does your everyday street bend where it does?' },
+      { id: 'oldmap', g: 'oldmap', ja: '昔の地図', en: 'Old maps', s: '足もとに、水路と道、地割を時代ごとに重ねる（想像図）。今の歩く向きと昔の道がずれて見える。曲がった道は、地形や水にそって通された名残のことがある。いつもの道の曲がり方には、どんな理由がある？', se: 'An old-map road laid at your feet (a model): today’s way and the old one part ways. A bending road may be a trace of one laid along the land and water. Why does your everyday street bend where it does?' },
       { id: 'strata', g: 'strata', ja: '地層', en: 'Strata', s: '足もとの下の断面を取り出して見る（模式）。いちばん上の表土は落ち葉が分解して黒く、下の層は色が明るくなり、さらに下に石まじりの礫の層。上ほど新しく積もったもの。足もとの土は、いつごろ積もったのだろう。', se: 'The ground below as a cross-section (a model): dark topsoil from rotted leaves, paler subsoil, then gravel. The higher, the more recent. When was the soil under your feet laid down?' },
       { id: 'civil', g: 'civil', ja: '工学の目', en: 'Builder’s eye', s: '道や庭をつくる人の目で、5 cm ごとの等高線と水の向きを浮かびあがらせる。線の間がせまい所ほど急で、水は線に直角に、低い方へ流れる。雨の日、この空き地の水はどこへ集まる？', se: 'With a builder’s eye: contour lines every 5 cm and the way water runs. Closer lines mean steeper ground; water crosses the lines at right angles, downhill. On a rainy day, where will the water in this clearing gather?' }] },
     { ...equipment.find(item=>item.id==='words'), en: 'Be-Someone Hat', m: [
@@ -47,6 +47,13 @@ if (box) {
       { id: 'moss', g: 'touch', ja: '苔', en: 'Moss', s: '苔の細かい葉の重なりを、やわらかな起伏として示す（模式）。苔には根がなく、葉の表面から直接水を吸う。', se: 'Moss shown as soft fine relief (a model). Mosses have no true roots and take up water through their leaves.' },
       { id: 'magnet', g: 'magnet', ja: '磁力覚', en: 'Magnetoreception', s: '人は感じない地磁気を、線で重ねる。関東では、磁石の北は真北から西へ約 7.5° ずれ、線は地面へ約 49° の角度で沈む。渡り鳥はこの向きと傾きを感じるとされる。見えない線に沿って飛ぶとき、空はどう見えているのだろう。', se: 'The Earth’s magnetic field, which we cannot feel, drawn as lines. Around Tokyo magnetic north lies about 7.5° west of true north and the lines dip about 49°. Migrating birds are thought to sense this direction and dip. Flying along invisible lines, how does the sky look to them?' }] }
   ];
+  const add27=(tool,id,g,ja,en,s,se,opt={})=>T.find(t=>t.id===tool).m.push({id,g,ja,en,s,se,...opt});
+  add27('see','flight','time','飛翔','Flight','昆虫の速い視覚を想像し、落ち葉の移動をゆっくりと、過去の位置を軌跡で重ねます。模式表現です。','Slow motion and motion trails imagine insect vision.',{tw:.18});
+  add27('see','north','magnet','渡り鳥','Migration','渡りの手がかりの一つ、地磁気。磁力線が地面に入る角度を追ってみてください。実際の鳥の視界は未知です。','Follow the inclination of magnetic field lines. This is a model, not a bird’s actual view.');
+  add27('clock','history','oldmap','歴史','History','1868年から2025年までの時間を圧縮。水路沿いの小径に地割と街路が重なる様子を想像した模型です。史実の復元ではありません。','An imagined evolution from path to city grid since Meiji, not a historical reconstruction.');
+  add27('listen','subsonic','time','低周波','Infrasound','毎秒５回の揺れを、時間を縮めて４０倍の高さで聴く。合成した振動です。','A simulated 5 Hz vibration shifted up 40 times.',{tw:1});
+  add27('listen','leafsound','time','葉の動き','Leaf fall','一枚の葉の高さを音に。葉が地面に近づくほど低くなります。風景を耳でたどる実験です。','A falling leaf drives the pitch of a sound. Listen as it nears the ground.',{tw:.55});
+  add27('words','watershed','civil','水文学','Water','等高線と勾配をたどると、足もとのくぼみが雨を集める小さな流域として現れます。','Follow the gradient to see hollows as miniature drainage basins.');
   const css = document.createElement('style');
   css.textContent = `/* 12-11 本人「道具は枠でなく空間に浮遊」「文字の説明が多すぎます」：枠・段の札・図・＋をなくし、道具そのものを押す */
 #s8Stage{position:relative;margin:.6em 0 2em;width:100vw;left:calc(50% - 50vw)}#s8:has(#s8Stage){isolation:isolate}
@@ -124,7 +131,7 @@ if (box) {
   /* 機能ごとの一言（何が起きるかだけ） */
   /* 12-13 T125 終わりに外で確かめる問い（答えは出さない） */
   const OUT = { sight: ['外で：黄色い花の中心と花びらの先、同じ色に見える？', 'Outside: do the centre and tips of a yellow flower look the same colour?'], batsee: ['外で：暗い所で手をたたくと、壁の近さが分かる？', 'Outside: clap in the dark. Can you tell how near the wall is?'] };
-  const ONE = { sight: ['紫外の光が、色になる。', 'Ultraviolet light turns into colour.'], dog: ['赤と緑が、近い色になる。', 'Red and green draw close.'], pit: ['温かいものが、明るく浮かぶ。', 'Warm things glow.'], batsee: ['こだまで、かたちを知る。', 'Shapes, known by echo.'],
+  const ONE = {flight:['落ち葉の軌道が残る。','Leaves leave trails.'],north:['方角が、空を横切る。','Follow the field.'],history:['小径から街路へ。想像の地図。','A path becomes streets. Imagined map.'],leafsound:['葉の高さが、音の高さに。','Pitch follows height.'],subsonic:['5 Hz → 200 Hz ・ 合成音','5 Hz → 200 Hz · simulation'],watershed:['勾配をたどると、水の行方が見える。','Follow the slope to trace water.'], sight: ['紫外の光が、色になる。', 'Ultraviolet light turns into colour.'], dog: ['赤と緑が、近い色になる。', 'Red and green draw close.'], pit: ['温かいものが、明るく浮かぶ。', 'Warm things glow.'], batsee: ['こだまで、かたちを知る。', 'Shapes, known by echo.'],
     hear: ['耳に届かない声が、聴こえる。', 'A call beyond our ears.'], hear20: ['ひと声の中で、高さが下がっていく。', 'Within one call, the pitch falls.'],
     time: ['一瞬が、長くなる。', 'A moment grows long.'], human: ['いつもの速さは、人の速さ。', 'The usual speed is a human speed.'], pigeon: ['落ち葉が、少しゆっくりになる。', 'Leaves fall a little slower.'], gecko: ['落ち葉が、速く過ぎていく。', 'Leaves rush past.'], koyomi: ['影が動き、季節がめぐる。', 'Shadows move, seasons turn.'],
     oldmap: ['足もとに、昔の道が重なる。', 'An old road lies under today’s.'], strata: ['足もとの下の、土の重なり。', 'Layers of soil beneath you.'], civil: ['雨の水は、どこへ流れる？', 'Where will the rain run?'],
@@ -135,20 +142,20 @@ if (box) {
   const guide=el('details','ts-guide'), summary=el('summary','ts-summary'), explanation=el('div','ts-explanation');
   guide.hidden=true; guide.append(summary,explanation); side.append(guide);
   function caption() { wood();
-    guide.hidden=false; guide.dataset.mode=mode.id;
+    holdHint.textContent=mode.g==='touch'?(EN()?'Drag across the surface':'左右になぞって、起伏を感じる'):(EN()?'Hold to compare':'押したままで、人の見え方');guide.hidden=false; guide.dataset.mode=mode.id;
     summary.textContent=EN()?mode.en+' · How to read the scene':mode.ja+'の見方を読む';
     explanation.textContent=EN()?mode.se:mode.s;
     btns.forEach(b=>{b.firstChild._t=null}); const en = EN() ? 1 : 0; say.innerHTML = ''; const h = document.createElement('b'); h.textContent = en ? cur.en : cur.ja; const l1 = document.createElement('span'); l1.textContent = (ONE[mode.id] || ['', ''])[en]; say.append(h, l1); { const o = OUT[mode.id]; if (o) { const q = document.createElement('i'); q.className = 'ts-out'; q.textContent = o[en]; say.append(q); } } if (mode.cr) { const c = document.createElement('small'); c.textContent = mode.cr; say.append(c); } }
   function hint() { guide.hidden=true;guide.open=false;btns.forEach(b=>{b.firstChild._t=null}); if (!cur) say.textContent = EN() ? 'Touch a tool, and the view changes.' : '道具にふれると、景色が変わる。'; }
   function subRow() { sub.innerHTML = ''; if (!cur) return; const en = EN(); cur.m.forEach(m => { const b = document.createElement('button'); b.type = 'button'; { const sp = document.createElement('span'); sp.textContent = en ? m.en : m.ja; b.appendChild(sp); b.className = 'ts-s2'; } b.dataset.id = m.id; b.setAttribute('aria-pressed', m === mode ? 'true' : 'false'); b.onclick = () => setMode(m); sub.appendChild(b); b.style.opacity = 0; }); }
-  const lang = () => { const en = EN(); cmpTag.textContent = en ? 'Human view' : '人の見え方'; holdHint.textContent = en ? 'Press the scene: the human view' : '景色を押すあいだ、人の見え方'; btns.forEach((b, i) => { b.firstChild.textContent = NM[T[i].id][en ? 1 : 0]; b.setAttribute('aria-label', en ? T[i].en : T[i].ja); }); cv.setAttribute('aria-label', en ? 'Aoi in a forest clearing with six tools floating around her. Choose one and the view changes.' : '森の空き地に立つ碧のまわりに、六つの道具が浮かぶ 3D。道具を選ぶと、景色が変わる。'); row.setAttribute('aria-label', en ? 'Choose a tool' : '道具を選ぶ'); sub.setAttribute('aria-label', en ? 'Switch inside the tool' : '道具の中で切りかえる'); subRow(); if (cur) caption(); else hint(); };
+  const lang = () => { const en = EN(); cmpTag.textContent = en ? 'Human view' : '人の見え方'; holdHint.textContent = mode?.g==='touch'?(en?'Drag across the surface':'左右になぞって、起伏を感じる'):en ? 'Press the scene: the human view' : '景色を押すあいだ、人の見え方'; btns.forEach((b, i) => { b.firstChild.textContent = NM[T[i].id][en ? 1 : 0]; b.setAttribute('aria-label', en ? T[i].en : T[i].ja); }); cv.setAttribute('aria-label', en ? 'Aoi in a forest clearing with six tools floating around her. Choose one and the view changes.' : '森の空き地に立つ碧のまわりに、六つの道具が浮かぶ 3D。道具を選ぶと、景色が変わる。'); row.setAttribute('aria-label', en ? 'Choose a tool' : '道具を選ぶ'); sub.setAttribute('aria-label', en ? 'Switch inside the tool' : '道具の中で切りかえる'); subRow(); if (cur) caption(); else hint(); };
   new MutationObserver(lang).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] }); lang();
   if (document.fonts) { const rf = () => btns.forEach(b => { b.firstChild._t = null; }); document.fonts.ready.then(rf); document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', rf); } /* 書体が届いたら名前の幅を測り直す */
 
   /* ---- 森へ：いま着けている道具と切りかえのまま始める（x/02 の qtools.js の ?lens=・as=）。同じ窓で移り、戻ると同じ道具・同じ場所に戻る（2026-12-11 本人） ---- */
   const WOOD = { see: 'sight', listen: 'hear', clock: 'time', koyomi: 'koyomi', geshi: 'koyomi', toji: 'koyomi', oldmap: 'oldmap', strata: 'oldmap', civil: 'civil', language: 'language', words: 'role', magnet: 'magnet', feel: 'touch' };
   const woodA = box.parentElement && box.parentElement.querySelector('.s8-go a[href^="x/02/"]') || document.querySelector('.s8-go a[href^="x/02/"]');
-  function wood() { if (woodA) woodA.href = 'x/02/' + (cur && mode ? '?lens=' + (WOOD[mode.id] || WOOD[cur.id]) + '&as=' + mode.id + (EN() ? '&lang=en' : '') : ''); }
+  function wood() { if (woodA) woodA.href = 'x/02/' + (cur && mode ? '?lens=' + (({flight:'time',north:'magnet',history:'oldmap',leafsound:'time',subsonic:'time',watershed:'civil'}[mode.id]||WOOD[mode.id]||WOOD[cur.id]||mode.g)) + '&as=' + ({flight:'time',north:'magnet',history:'oldmap',leafsound:'time',subsonic:'time',watershed:'civil'}[mode.id]||mode.id) + (EN() ? '&lang=en' : '') : ''); }
   if (woodA) { woodA.removeAttribute('target'); woodA.addEventListener('click', () => { try { cur ? sessionStorage.setItem('s8wood', JSON.stringify([cur.id, mode.id])) : sessionStorage.removeItem('s8wood'); } catch (e) { } }); }
   function backFromWood() { let k = null; try { k = JSON.parse(sessionStorage.getItem('s8wood')); sessionStorage.removeItem('s8wood'); if (k && /^(geshi|toji)$/.test(k[1])) k[1] = 'koyomi'; } catch (e) { } const n = performance.getEntriesByType('navigation')[0]; if (!k || !n || n.type !== 'back_forward') return;
     const t = T.find(x => x.id === k[0]), m = t && t.m.find(x => x.id === k[1]); if (!m) return; pick(t.id); if (m !== mode) setMode(m);
@@ -289,7 +296,7 @@ if (box) {
    
    
     size(); new ResizeObserver(size).observe(cv);
-    /* 12-11 体験の深み：景色を押しているあいだは人の見え方に戻り、離すと道具の見え方へ。押したその場で比べられる（文字は一行の札だけ） */ { let hd = false; const dn = e => { if (!cur) return; hd = true; AMT = 0; cmpTag.classList.add('on'); }, up = () => { if (!hd) return; hd = false; AMT = 1; cmpTag.classList.remove('on'); }; wrap.addEventListener('pointerdown', e => { if (!e.target.closest('button')) dn(e); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(k => wrap.addEventListener(k, up)); }
+    /* 12-11 体験の深み：景色を押しているあいだは人の見え方に戻り、離すと道具の見え方へ。押したその場で比べられる（文字は一行の札だけ） */ { let hd = false; const dn = e => { if (!cur) return; if(mode?.g==='touch'){x27=e.clientX;v27=0;return}hd = true; AMT = 0; cmpTag.classList.add('on'); }, up = () => {x27=null;if (!hd) return; hd = false; AMT = 1; cmpTag.classList.remove('on'); }; wrap.addEventListener('pointerdown', e => { if (!e.target.closest('button')) dn(e); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(k => wrap.addEventListener(k, up)); }
   }
   /* 天体時間：南の空を正面から見た半球に、季節ごとの太陽の道（北緯 35.86°・左が東）。lam＝太陽の黄経、h＝時角 */
   const LAT = 35.86 * Math.PI / 180, SUNR = () => NAR() ? .78 : .98, SUNX = () => AX, SUNW = () => NAR() ? .5 : 1.62;
@@ -323,8 +330,8 @@ if (box) {
   /* 12-12 本人「グローブの手ざわりを細かく」：なでる指の位置（見た目の光の帯）・こすれる音・震えを、同じ一つの指の動きから出す。
      石＝ざらつきの粒を越えるたびに細かな粒の音と短い震え、樹皮＝縦の割れ目を越えるたびに低いこつ、苔＝音も震えもほとんどない柔らかなこすれ */
   const FEEL = { fp: 9, c: null, g: null, f: null, n: null, id: '', cell: 0, vt: 0 };
-  function feelStep(dt) { const on = !!(cur && cur.shape === 'glove' && SC && SC.g === 'touch' && AMT > .5 && vis && bgOn), k = fx.touch || 0, ph = wt * 1.5, sgn = Math.sin(ph); FEEL.fp = on ? sgn * .35 : 9;
-    const id = on ? SC.id : '', v = Math.abs(Math.cos(ph)); if (!TAP()) return; if (on && !FEEL.g) { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state !== 'running') actx.resume(); const b = actx.createBuffer(1, actx.sampleRate * 2 | 0, actx.sampleRate), d = b.getChannelData(0); let p = 0; for (let i = 0; i < d.length; i++) { p = p * .6 + (Math.random() * 2 - 1) * .4; d[i] = p; } const n = actx.createBufferSource(); n.buffer = b; n.loop = true; const f = actx.createBiquadFilter(), g = actx.createGain(); g.gain.value = 0; n.connect(f).connect(g).connect(actx.destination); n.start(); Object.assign(FEEL, { g, f, n }); } catch (e) { return; } }
+  function feelStep(dt) { const on = !!(cur && cur.shape === 'glove' && SC && SC.g === 'touch' && AMT > .5 && vis && bgOn), k = fx.touch || 0, ph = wt * 1.5, sgn = Math.sin(ph); FEEL.fp = on ? x27===null?sgn*.35:(x27/innerWidth-.5)*.7 : 9;
+    const id = on ? SC.id : '', v = x27===null?Math.abs(Math.cos(ph)):performance.now()-contact27<90?v27:0; if (!TAP()) return; if (on && !FEEL.g) { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state !== 'running') actx.resume(); const b = actx.createBuffer(1, actx.sampleRate * 2 | 0, actx.sampleRate), d = b.getChannelData(0); let p = 0; for (let i = 0; i < d.length; i++) { p = p * .6 + (Math.random() * 2 - 1) * .4; d[i] = p; } const n = actx.createBufferSource(); n.buffer = b; n.loop = true; const f = actx.createBiquadFilter(), g = actx.createGain(); g.gain.value = 0; n.connect(f).connect(g).connect(actx.destination); n.start(); Object.assign(FEEL, { g, f, n }); } catch (e) { return; } }
     if (!FEEL.g) return; const t = actx.currentTime; if (id !== FEEL.id) { FEEL.id = id; if (id) { const [ty, fr, q] = id === 'bark' ? ['bandpass', 900, .8] : id === 'moss' ? ['lowpass', 520, .5] : ['bandpass', 3200, .7]; FEEL.f.type = ty; FEEL.f.frequency.setValueAtTime(fr, t); FEEL.f.Q.setValueAtTime(q, t); } FEEL.cell = null; }
     const vol = !on ? 0 : (id === 'moss' ? .05 : id === 'bark' ? .045 : .06) * k * (.15 + .85 * v); FEEL.g.gain.setTargetAtTime(vol, t, .04);
     if (!on || id === 'moss') return; const cell = Math.floor(id === 'bark' ? FEEL.fp * 34 / Math.PI : FEEL.fp * 13); if (FEEL.cell !== null && cell !== FEEL.cell) { click(id === 'bark', id === 'bark' ? .9 : .35 + .4 * v); const now = performance.now(); if (navigator.vibrate && now - FEEL.vt > 70) { FEEL.vt = now; try { navigator.vibrate(id === 'bark' ? 22 : 7); } catch (e) { } } } FEEL.cell = cell; }
@@ -394,9 +401,9 @@ if (box) {
     return new Promise(res => { WQ.push(res); const go = () => { if (!WQ.length) return; if (HOLD || !vis || document.hidden) warmOne(); setTimeout(go, vis ? 8 : 0); }; go(); });
   }
   function warmOne() { const t0 = performance.now(); while (WQ.length && performance.now() - t0 < 6) { try { WQ.shift()(); } catch (e) { } } if (HOLD) R.clear(); }
-  function setMode(m) { if (m === mode) return; mode = m; caption(); [...sub.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.id === m.id ? 'true' : 'false')); if (!vrm || !tools[cur.id]) { show(true); return; } AC.look = false; if (RX) RX.stop(); act('sw', cur); gaze(); }
+  function setMode(m) { if (m === mode) {if(cur.id==='listen')fxStart();return;} mode = m; caption(); [...sub.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.id === m.id ? 'true' : 'false')); if (!vrm || !tools[cur.id]) { show(true); return; } AC.look = false; if (RX) RX.stop(); act('sw', cur); gaze(); }
   function takeOff() { const t = cur; const L0 = SC ? objs(SC) : []; AFT = L0[0] ? L0[0].p : null; PREm = mode; PREt = 2.6; AO2 = AO; cur = null; mode = null; clearInterval(beepTimer); btns.forEach(b => b.setAttribute('aria-pressed', 'false')); box.classList.remove('ts-picked'); cmpTag.classList.remove('on'); AMT = 1; sub.innerHTML = ''; hint(); wood(); if (!vrm) { AC.tool = null; AC.k = ''; show(false); AC.P = 1; } else if (AC.pend) AC.pend = null; else act('off', t); if (AV) { AV.lookAt(null); AV.express('smile', .3, 2); } }
-  function fxStart() { if (!mode) return; if (mode.g === 'hear' && TAP()) beep(); else clearInterval(beepTimer); if (mode.id === 'touch' && navigator.vibrate && TAP()) try { navigator.vibrate([12, 40, 12]); } catch (e) { } }
+  function fxStart() { if (!mode) return; if (['subsonic','leafsound'].includes(mode.id) && TAP()) listen27();else if (mode.g === 'hear' && TAP()) beep(); else clearInterval(beepTimer); if (mode.id === 'touch' && navigator.vibrate && TAP()) try { navigator.vibrate([12, 40, 12]); } catch (e) { } }
   function pick(id) { PKT = performance.now() / 1000; SKIP = 1; /* 12-15 押した直後のこまは 3D を描かず、字と押した印だけを先に出す（次のこまから 3D が動く。0.1 秒以内） */
     const t = T.find(x => x.id === id); if (!t) return; if (!started) boot(); if (cur === t) { takeOff(); return; }
     btns.forEach((b, i) => b.setAttribute('aria-pressed', T[i].id === id ? 'true' : 'false'));
@@ -407,7 +414,21 @@ if (box) {
   let beepTimer = 0;
   const TAP = () => !navigator.userActivation || navigator.userActivation.hasBeenActive;
   const ECH = { k: 0, p: 0, el: null }, BEV = { k: 0, el: null };
-  function beep() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) { return; } clearInterval(beepTimer); let n = 0; const one = () => { if (!mode || mode.g !== 'hear' || n++ > 24) { clearInterval(beepTimer); return; } const t0 = actx.currentTime, o = actx.createOscillator(), g = actx.createGain(); o.type = 'sine'; const rr = mode.r || 10, du = .004 * rr; o.frequency.setValueAtTime(80000 / rr, t0); o.frequency.exponentialRampToValueAtTime(45000 / rr, t0 + du); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.12, t0 + .004); g.gain.exponentialRampToValueAtTime(.001, t0 + du + .01); o.connect(g).connect(actx.destination); o.start(t0); o.stop(t0 + du + .02); ECH.p = performance.now(); const r = rings.find(r => r.userData.t < 0) || rings[0]; r.userData.t = 0; r.position.copy(bat.position); }; setTimeout(() => { one(); beepTimer = setInterval(one, 1000); }, 1500); }
+  function listen27(){
+    clearInterval(beepTimer);
+    try{actx ||= new (window.AudioContext || window.webkitAudioContext)();actx.resume()}catch{return}
+    const seq=listen27.seq=(listen27.seq||0)+1,target=mode, osc=actx.createOscillator(),gain=actx.createGain(),start=actx.currentTime;
+    osc.connect(gain).connect(actx.destination);gain.gain.value=0;osc.start();osc.stop(start+14.1);
+    const refresh=()=>{
+      const t=actx.currentTime;
+      if(seq!==listen27.seq||mode!==target||!vis||document.hidden||t-start>=14){gain.gain.setTargetAtTime(0,t,.012);osc.stop(t+.07);return}
+      const y=objs(target)[0]?.p?.().y||0;
+      osc.frequency.setTargetAtTime(target.id==='leafsound'?150+Math.min(2.5,Math.max(0,y))*260:200,t,.03);
+      gain.gain.setTargetAtTime(AMT*.032*(target.id==='subsonic'?.65+.35*Math.cos((t-start)*31.416):1),t,.012);
+      setTimeout(refresh,42);
+    };refresh();
+  }
+  function beep() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) { return; } clearInterval(beepTimer); let n = 0; const one = () => { if (!mode || mode.g !== 'hear' || n++ > 24) { clearInterval(beepTimer); return; } const t0 = actx.currentTime, o = actx.createOscillator(), g = actx.createGain(); o.type = 'sine'; const rr = mode.r || 10, du = .004 * rr; o.frequency.setValueAtTime(80000 / rr, t0); o.frequency.exponentialRampToValueAtTime(45000 / rr, t0 + du); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.12, t0 + .004); g.gain.exponentialRampToValueAtTime(.001, t0 + du + .01); o.connect(g).connect(actx.destination); o.start(t0); o.stop(t0 + du + .02); ECH.p = performance.now(); const r = rings.find(r => r.userData.t < 0) || rings[0]; r.userData.t = 0; r.position.copy(bat.position); }; one(); beepTimer = setInterval(one, 1000); }
   /* 右手で持つ形（正規化した骨）：上腕は下へ・少し前、前腕は前へ折る */
   const qU = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(-.18, -.9, .32).normalize());
   const qL = (() => { const w = new THREE.Vector3(-.16, -.62, .78).normalize(); return new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(-1, 0, 0), w.applyQuaternion(qU.clone().invert())); })();
@@ -609,10 +630,10 @@ if (box) {
   const trunk = bgPt(B => [B.b[0], B.b[1] - .028]), root = bgPt(B => [B.b[0], B.b[1] - .002]), bough = bgPt(B => [B.c[0] + .05, B.c[1] + .02]), under = bgPt(B => [B.c[0] + .03, B.c[1] + .055]), skyP = bgPt(B => B.sky), stoneP = bgPt(B => B.st);
   const at0 = (x, y, z) => () => V(AX + x, y, z), crP = (g, dy, f) => () => CR[g] && CR[g].g ? CR[g].g.position.clone().add(V(0, dy, 0)) : f(), leafP = i => () => (LV[i] || V(AX + .6, 1.4, 0)).clone();
   function objs(m) { const key = m.id; if (OBk === key && OBl) return OBl; const L = leafPick(3), lf = (k, ja, en) => L[k] === undefined ? null : { p: leafP(L[k]), ja, en, leaf: L[k] }, nx = NAR() ? .72 : 1.5;
-    const X = { sight: [{ p: crP('sight', 0, () => BEE.clone()), r: .05, ja: 'ミツバチ ×10', en: 'Honeybee ×10' }, lf(0, '赤は、暗い', 'Red goes dark'), NAR() ? null : { p: skyP, ja: '空の紫外', en: 'UV in the sky' }],
+    const X = {leafsound:[lf(0,'高さ → 音','Height → pitch')],flight:[lf(0,'飛跡','Trajectory')],subsonic:[{p:stoneP,ja:'5 Hz',en:'5 Hz'}],sight: [{ p: crP('sight', 0, () => BEE.clone()), r: .05, ja: 'ミツバチ ×10', en: 'Honeybee ×10' }, lf(0, '赤は、暗い', 'Red goes dark'), NAR() ? null : { p: skyP, ja: '空の紫外', en: 'UV in the sky' }],
       dog: [{ r: .27, p: crP('dog', .3, at0(.5, .4, .6)), ja: '犬', en: 'Dog' }, lf(0, '赤も緑も、近い色', 'Red and green, alike')],
       pit: [{ p: at0(-.1, 1.12, -.1), ja: '体の熱', en: 'Body heat' }, { p: crP('pit', .06, at0(.6, .1, -.6)), ja: 'マムシ', en: 'Pit viper' }],
-      hear: [{ r: .1, p: () => bat.position.clone().add(V(0, NAR() ? -.5 : 0, 0)), ja: m.id === 'batsee' ? 'はね返る、こだま' : 'コウモリの声', en: m.id === 'batsee' ? 'The echo returns' : 'A bat’s call' }],
+      hear: [{ r: .1, p: () => (bat.userData.real?.position || bat.position).clone(), ja: m.id === 'batsee' ? 'はね返る、こだま' : 'コウモリの声', en: m.id === 'batsee' ? 'The echo returns' : 'A bat’s call' }],
       time: [lf(0, m.id === 'time' ? '約 1/4 の速さ' : m.id === 'pigeon' ? '少しゆっくり' : m.id === 'human' ? 'いつもの速さ' : '速く過ぎる', m.id === 'time' ? 'About 1/4 speed' : m.id === 'pigeon' ? 'A little slower' : m.id === 'human' ? 'The usual speed' : 'Rushing past'), lf(1, '', ''), lf(2, '', '')],
       koyomi: [{ p: NAR() ? () => V(AX - .5, .74, .05) : () => V(AX + .42, 1.62, -1.7), ja: TOJI ? (NAR() ? '冬至まで ' : '今日 ── 冬至まで ') + TOJI + ' 日' : '今日は、冬至', en: TOJI ? (NAR() ? TOJI + (TOJI > 1 ? ' days' : ' day') + ' to solstice' : TOJI + (TOJI > 1 ? ' days' : ' day') + ' to December’s') : 'Today: the December solstice' }, { p: () => NAR() ? V(AX + .42, .5, .05) : (koy.userData.lab || V(AX, 0, .5)).clone(), get ja() { const U = koy.userData; return U.vis > .3 ? '太陽 ' + Math.round(U.alt * 180 / Math.PI) + '°・影は背の ' + U.L.toFixed(1) + ' 倍' : ''; }, get en() { const U = koy.userData; return U.vis > .3 ? 'Sun ' + Math.round(U.alt * 180 / Math.PI) + '°, shadow ' + U.L.toFixed(1) + '× height' : ''; } }, !NAR() && (Math.sin(LAM0 * Math.PI / 180) < .4 ? { p: () => V(AX + .42, 1.95, -1.7), ja: '夏至 約 78°', en: 'June solstice, about 78°' } : { p: () => V(AX + .42, 1.38, -1.7), ja: '冬至 約 31°', en: 'December solstice, about 31°' })],
       oldmap: [{ p: at0(NAR() ? -.24 : -.52, .03, NAR() ? .55 : .05), ja: '昔の道', en: 'The old road' }], strata: [{ p: at0(NAR() ? -nx : -.95, -.06, -.5), ja: '表土', en: 'Topsoil' }, { p: at0(NAR() ? -nx : -.95, -.4, -.5), ja: '下層土', en: 'Subsoil' }, { p: at0(NAR() ? -nx : -.95, -.75, -.5), ja: '礫', en: 'Gravel' }], civil: [{ p: () => civ.userData.ar[1].position.clone(), ja: '水は低い方へ', en: 'Water runs down' }, { p: at0(NAR() ? -.65 : -.95, .1, -.4), ja: '高さ 5 cm ごと', en: 'Every 5 cm of height' }],
@@ -624,7 +645,7 @@ if (box) {
   const STY = { sight: { lean: .05, side: .1 }, dog: { lean: .15 }, pit: { lean: -.06, side: .06 }, hear: { tilt: .16, hush: 1, pace: 1.3 }, time: { pace: 1.5, lean: -.02 }, gecko: { pace: .8 }, koyomi: { lean: -.05 }, oldmap: { lean: .12, side: .05 }, strata: { lean: .15, pace: 1.2 }, civil: { lean: .12 }, language: { pace: .9 }, gardener: { tilt: .1, pace: 1.3 }, entom: { lean: .12 }, child: { lean: -.06, pace: .65 }, touch: { lean: .06, pace: 1.3 }, magnet: { pace: 1.1 } };
   /* 手：落ち葉を手のひらに受ける／熱のある自分の手を見る／日ざしに手をかざす／高い葉へ手を伸ばす／枝ぶりを指でなぞる */
   const HAND = { time: () => null, gecko: () => null, dog: ({ at }) => ({ sd: 'right', t0: .2, t1: 2.1, T: { p: at(-.27, -.36, .2), Q: hq4(-1, V(-.6, -.55, .5), V(-.2, .5, .5)), f: HP0.read.right } }), entom: ({ at, e }) => ({ sd: 'right', t0: .2, t1: 1.9, T: { p: at(-.27, .02 + .02 * Math.sin(e * 3), .2), Q: hq4(-1, V(-.75, .55, .2), V(-.3, -.5, -.8)), f: HP0.pt.right } }), pit: ({ at }) => ({ sd: 'left', t0: .1, t1: 1.7, T: { p: at(.1, -.13, .27), Q: hq4(1, V(-.25, .95, .1), V(-.1, .1, -1)), f: HP0.read.left } }), koyomi: ({ hd, hr }) => ({ sd: 'right', t0: .1, t1: 2, T: { p: hd(-.15, .06, .1), Q: hq4(-1, hr(.95, .25, .12), hr(.1, -.9, -.2)), f: HP0.flat.right } }), child: ({ at, e }) => ({ sd: 'left', t0: .35, t1: 1.8, T: { p: at(.2, .2 + .03 * Math.sin(e * 5), .26), Q: hq4(1, V(.15, .95, .3), V(.1, -.2, 1)), f: HP0.open.left } }), gardener: ({ at, e }) => ({ sd: 'right', t0: .2, t1: 2, T: { p: at(-.3, .1 - .12 * ss(e, .7, 1.8), .24), Q: hq4(-1, V(-.7, .5, .4), V(.1, -.8, .3)), f: HP0.pt.right } }) };
-  const WEAR = { glasses: { b: 'head', o: [0, .065, .09], w: .17 }, phones: { b: 'head', o: [0, .085, -.005], w: .33 }, hat: { b: 'head', o: [0, .145, -.015], w: .44, r: qe(0, Math.PI, 0) }, dial: { b: 'rightHand', b2: 'rightLowerArm', t: .28, o: [0, .015, .045], w: .08, W: 1 }, glove: { b: 'rightHand', o: [0, 0, 0], w: .14, W: 1 }, lantern: { b: 'rightHand', o: [0, -.1, .03], w: .28, W: 1 }, scoop: { b: 'rightHand', o: [0, -.02, .03], w: .29, W: 1, r: qe(0, 0, 0) } };
+  const WEAR = { glasses: { b: 'head', o: [0, .065, .09], w: .17 }, phones: { b: 'head', o: [0, .085, -.005], w: .33 }, hat: { b: 'head', o: [0, .155, -.015], w: .46, r: qe(0, Math.PI, 0) }, dial: { b: 'rightHand', b2: 'rightLowerArm', t: .28, o: [0, .015, .045], w: .08, W: 1 }, glove: { b: 'rightHand', o: [0, 0, 0], w: .14, W: 1 }, lantern: { b: 'rightHand', o: [0, -.1, .03], w: .28, W: 1 }, scoop: { b: 'rightHand', o: [0, -.02, .03], w: .29, W: 1, r: qe(0, 0, 0) } };
   const wq = new THREE.Quaternion(), wq2 = new THREE.Quaternion();
   const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e3 = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1), sc3 = new THREE.Vector3(), pv = new THREE.Vector3();
   const LOOK = { dog: () => tmp2.set(1.2, .6, -.6).clone(), pit: () => stones[1], gardener: () => tmp2.set(1.4, .6, .1).clone(), entom: () => tmp2.set(1.4, 1.3, -.4).clone(), child: () => tmp2.set(-1.6, 1.3, 0).clone(), sight: () => BEE, hear: () => bat, time: () => tmp2.set(.6, 1.6, 0).clone(), koyomi: () => koy.userData.top, oldmap: () => tmp2.set(-1, 1.2, -1.5).clone(), strata: () => tmp2.set(.95, 1.2, .25).clone(), civil: () => tmp2.set(1.2, 1.2, .3).clone(), language: () => tmp2.set(.5, 1.36, 1.6).clone(), role: () => tmp2.set(1, 1.3, 1).clone(), touch: () => tmp2.set(-.75, 1.2, 1.2).clone(), magnet: () => tmp2.set(0, 1.2, -1.3).clone() };
@@ -760,6 +781,48 @@ if (box) {
   /* 12-10 本人「帽子をかぶると髪が透ける」：帽子をかぶっているあいだ、つばより上の髪を切って帽子の中に収める */
   function hairMats() { const a = []; vrm.scene.traverse(o => { if (!o.isMesh) return; const ms = Array.isArray(o.material) ? o.material : [o.material]; for (const m of ms) if (m && /hair|髪/i.test((m.name || '') + ' ' + o.name)) { if (!a.includes(m)) a.push(m); } }); return a; }
   let CVR = { left: 0, top: 0, width: 1, height: 1 }, SKIP = 0, CVD = 1, CVT = 0; addEventListener('scroll', () => { CVD = 1; }, { passive: true }); addEventListener('resize', () => { CVD = 1; });
+  let atlas27, last27, age27=0, trail27, x27=null, v27=0, contact27=0;
+  const dial27=el('canvas','ts-clock27');
+  dial27.width=dial27.height=300; dial27.style.cssText='position:absolute;top:2%;left:5%;width:clamp(85px,20vw,148px);pointer-events:none;filter:drop-shadow(0 1px 4px #001720)';hud.append(dial27);dial27.hidden=true;
+  function overlays27(dt){
+    if(SC!==last27){age27=0;last27=SC;if(trail27)trail27.geometry.setDrawRange(0,0)}
+    if(!RM)age27+=dt;
+    const history=SC?.id==='history', t=RM?1:Math.min(1,age27%14/12);
+    const visible=!!SC&&AMT>.5;
+    dial27.hidden=!(visible&&cur?.id==='clock');
+    if(!dial27.hidden){
+      const c=dial27.getContext('2d'),a=history?t:SC.g==='koyomi'?age27/12:age27*tw/10;
+      c.clearRect(0,0,300,300);c.save();c.translate(150,134);c.strokeStyle='#f5ead0';c.fillStyle='#06191b88';c.beginPath();c.arc(0,0,110,0,7);c.fill();c.stroke();
+      for(let i=0;i<60;i++){c.rotate(Math.PI/30);c.beginPath();c.moveTo(0,-108);c.lineTo(0,i%5?-101:-90);c.stroke()}
+      c.rotate(a*Math.PI*2);c.lineWidth=4;c.beginPath();c.moveTo(0,13);c.lineTo(0,-85);c.stroke();c.restore();
+      c.fillStyle='#fff8e6';c.textAlign='center';c.font='500 34px serif';c.fillText(history?Math.floor(1868+157*t):SC.g==='koyomi'?Math.floor(a*24%24)+' h':'× '+SC.tw,150,286)
+    }
+    if(atlas27)atlas27.visible=false;
+    if(visible&&SC.g==='oldmap'){
+      if(!atlas27){
+        atlas27=new THREE.Group();S.add(atlas27);
+        for(let k=0;k<3;k++){
+          const path=[],pt=(x,z)=>V(x,gy(x,z)+.045+k*.06,z);
+          for(let j=0;j<13;j++)for(let i=0;i<48;i++){
+            const f=u=>k===0?pt(-1.4+.28*Math.sin(u*1.4)+j*.011,u):k===1?pt(-1.13+.21*Math.sin(u*1.4)+j*.013,u):j<8?pt(-2+j*.43,u):pt(u,(j-10)*.54);
+            path.push(f(i/10-3),f((i+1)/10-3))
+          }
+          const line=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(path),new THREE.LineBasicMaterial({color:[0x84d7e6,0xffcb84,0xe7f2dc][k],opacity:k===2?.58:.28,transparent:true,depthWrite:false}));atlas27.add(line)
+        }
+      }
+      atlas27.visible=true;atlas27.children.forEach((l,i)=>l.geometry.setDrawRange(0,Math.floor(624*(history?Math.min(1,Math.max(0,t*4-i)):1))*2));
+    }
+    if(trail27)trail27.visible=false;
+    if(visible&&SC.id==='flight'){
+      if(!trail27){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(270),3));g.setDrawRange(0,0);trail27=new THREE.Line(g,new THREE.LineBasicMaterial({color:0xffd38c}));trail27.frustumCulled=false;S.add(trail27)}
+      const p=objs(SC)[0]?.p?.();if(p){const g=trail27.geometry,b=g.attributes.position,u=b.array;let n=g.drawRange.count;
+      if(n&&Math.hypot(u[0]-p.x,u[1]-p.y,u[2]-p.z)>.4)n=0;
+      u.copyWithin(3,0,267);p.toArray(u);b.needsUpdate=true;g.setDrawRange(0,Math.min(90,n+1));trail27.visible=true}
+    }
+  }
+  wrap.addEventListener('pointermove',e=>{
+    if(x27===null)return;const x=e.clientX;v27=Math.min(1,Math.abs(x-x27)/10);x27=x;contact27=performance.now()
+  });
   function frame() {
     if (!vis || document.hidden) { raf = 0; return; } raf = requestAnimationFrame(frame);
     { const tN = performance.now(); if (!cur && !mode && avDone && app0 >= 0 && clock.elapsedTime - app0 > 4 && tN - (frame.lt || 0) < 31) return; frame.lt = tN; } /* 何も選んでいないときは 30 回/秒に間引く（見た目は同じ） */
@@ -791,8 +854,8 @@ if (box) {
     /* 12-10 本人「手袋が手に付いていない」：手首→中指の付け根の向きと、親指の側から、手の向きを作ってその形に沿わせる */
     if (vrm) { if (!GLV && AVroot && AVroot.scale.x > .999) { gloveBuild('right'); gloveBuild('left'); }  gloveFrame(dt0);
       if (!HAIR) { HAIR = hairMats(); R.localClippingEnabled = true;  } const hw = AC.tool && AC.s === 'hat' && (AC.k === 'wear' ? AC.t > .6 : AC.k === 'off' ? AC.t < .2 : true); const hbn = hw && vrm.humanoid.getRawBoneNode('head');
-      if (hbn) { const hq2 = hbn.getWorldQuaternion(new THREE.Quaternion()), n = new THREE.Vector3(0, -1, 0).applyQuaternion(hq2), p = hbn.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, .145 + .016, -.015).applyQuaternion(hq2)); clipP.setFromNormalAndCoplanarPoint(n, p); }
-      const want = hbn ? [clipP] : null; for (const m of HAIR) if ((m.clippingPlanes || null) !== want) { m.clippingPlanes = want; m.clipping = !!want; m.needsUpdate = true; } }
+      if (hbn) { const hq2 = hbn.getWorldQuaternion(new THREE.Quaternion()), n = new THREE.Vector3(0, -1, 0).applyQuaternion(hq2), p = hbn.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, .129, -.015).applyQuaternion(hq2)); clipP.setFromNormalAndCoplanarPoint(n, p); }
+      const want = hbn ? (HAIR.clip ||= [clipP]) : null; for (const m of HAIR) if ((m.clippingPlanes || null) !== want) { m.clippingPlanes = want; m.clipping = !!want; m.needsUpdate = true; } }
     /* 選ぶと、碧の手もとに光がふくらみ、そこから道具が形をなす（0.8 秒） */
     if (puffTex && !RM) { if (!SPR) { SPR = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex, transparent: true, depthWrite: false, depthTest: true, opacity: 0, blending: THREE.AdditiveBlending, color: 0x8fb8c4 })); SPR.renderOrder = -1; S.add(SPR); } const on = AC.P < 1 && AC.P > 0 && SC; SPR.visible = !!on; if (on) { const p = AC.P; SPR.position.set(AX, AC.s === 'dial' || AC.s === 'glove' ? 1.1 : AC.s === 'scoop' ? .6 : 1.4, -.5 - p * 2.2); SPR.scale.setScalar(.6 + 7.5 * p * p * (2 - p)); SPR.material.opacity = .2 * Math.sin(Math.PI * Math.min(1, p * 1.15)) * (1 - .4 * p); } }
     if (cur && puffTex && !RM && cur.shape !== 'glove') { if (!glow) { glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex, transparent: true, depthWrite: false, opacity: 0, blending: THREE.AdditiveBlending, color: 0x9fe6dc })); S.add(glow); } const o = tools[cur.id]; glow.visible = since < 1.5 && !!o; if (glow.visible) { glow.position.copy(o.g.position); const a = ss(since, 0, .12) * (1 - ss(since, .35, 1.5)); glow.scale.setScalar(.3 + .12 * a); glow.material.opacity = .3 * a; } } else if (glow) glow.visible = false;
@@ -850,8 +913,8 @@ if (box) {
         P[i * 3] = x; P[i * 3 + 1] = y; P[i * 3 + 2] = z; const w = l * (e > .01 ? 1 : 1); C[i * 3] = w * (e > .01 ? 1 : .85); C[i * 3 + 1] = w * .95; C[i * 3 + 2] = w * (e > .01 ? .7 : .8); }
       U.pg.attributes.position.needsUpdate = true; U.pg.attributes.color.needsUpdate = true; airDraw(RG, RM ? 1 : Math.max(g, c) * 1.05); } }
     civ.userData.cm.opacity = (fx.civil || 0) * .75; civ.userData.am.opacity = fx.civil || 0; civ.visible = (fx.civil || 0) > .01; if (civ.visible) airDraw(civ, RM ? 1 : fx.civil * 1.05); for (const a of civ.userData.ar) { const s = (wt * .25 + a.userData.x0) % .3; a.position.x = a.userData.x0 + s; }
-    feelStep(dt0); { const k = fx.koyomi || 0; koy.visible = k > .01; koyStep(dt0, k); sunBg(k, dt0); { const pk = NAR() + ':' + AX + ':' + !!vrm; if (KPRE && pk !== PREK && k <= .01) { PREK = pk; (window.requestIdleCallback || setTimeout)(KPRE, { timeout: 600 }); } } const on = SC && TSC[SC.id] != null, u = SCR.material.uniforms, go = RM ? 1 : 1 - Math.exp(-dt0 * 4.2); u.uK.value += ((on ? 1 : 0) - u.uK.value) * go; if (on) u.uR.value += (TSC[SC.id] - u.uR.value) * go; SCR.visible = u.uK.value > .01; }
-    lanLight(dt0); road.material.opacity = 0; /* まん中の破線は今の車道に見えるので出さない */ road.children[0].material.opacity = (fx.oldmap || 0) * .85; road.visible = (fx.oldmap || 0) > .01; { const pp = road.children[1]; if (pp && road.visible) { pp.material.opacity = (fx.oldmap || 0) * .95; pp.userData.step(clock.getElapsedTime()); } }
+    overlays27(dt0);feelStep(dt0); { const k = fx.koyomi || 0; koy.visible = k > .01; koyStep(dt0, k); sunBg(k, dt0); { const pk = NAR() + ':' + AX + ':' + !!vrm; if (KPRE && pk !== PREK && k <= .01) { PREK = pk; (window.requestIdleCallback || setTimeout)(KPRE, { timeout: 600 }); } } const on = SC && TSC[SC.id] != null, u = SCR.material.uniforms, go = RM ? 1 : 1 - Math.exp(-dt0 * 4.2); u.uK.value += ((on ? 1 : 0) - u.uK.value) * go; if (on) u.uR.value += (TSC[SC.id] - u.uR.value) * go; SCR.visible = u.uK.value > .01; }
+    lanLight(dt0); road.material.opacity = 0; /* まん中の破線は今の車道に見えるので出さない */ road.children[0].material.opacity = (fx.oldmap || 0) * .85; road.visible = false; { const pp = road.children[1]; if (pp && road.visible) { pp.material.opacity = (fx.oldmap || 0) * .95; pp.userData.step(clock.getElapsedTime()); } }
     strata.children.forEach(m => m.material.opacity = (fx.strata || 0) * .92); strata.visible = (fx.strata || 0) > .01;
     { const m = cur && mode || (PREt > 0 ? PREm : null); if (!cur) PREt -= dt0; for (const g of ['sight', 'hear']) { const w = m && m.g === g && (cur ? AC.k !== 'wear' || AC.t > .1 : 1) ? 1 : 0; PRE[g] = (PRE[g] || 0) + (w - (PRE[g] || 0)) * Math.min(1, dt0 * 5); } }
     for (const g of ['sight', 'dog', 'pit', 'hear']) if ((fx[g] || 0) > .01 || (mode && mode.g === g && cur)) creature(g); umFrame();

@@ -50,12 +50,12 @@ if (sec && stick && img) {
 
     // 参道写真の画素を使った三つの道具の模式表現。UV・時刻・凹凸を測った値ではない。
     const tex=new THREE.Texture();tex.colorSpace=THREE.NoColorSpace;
-    const wu={uT:{value:tex},uM:{value:new THREE.Vector4(1,1,0,0)},uPx:{value:new THREE.Vector2()},uTm:{value:0}};
+    const wu={kind27:{value:-1},time27:{value:0},uT:{value:tex},uM:{value:new THREE.Vector4(1,1,0,0)},uPx:{value:new THREE.Vector2()},uTm:{value:0}};
     const layers=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({
       uniforms:wu,transparent:true,depthTest:false,depthWrite:false,
       vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
       fragmentShader:`precision highp float;
-      varying vec2 v;uniform sampler2D uT;uniform vec2 uPx;uniform vec4 uM;uniform float uTm;
+      varying vec2 v;uniform sampler2D uT;uniform vec2 uPx;uniform vec4 uM;uniform float uTm,kind27,time27;
       float gate(float t,float start,float end){return smoothstep(start,start+.78,t)*(1.-smoothstep(end-.86,end,t));}
       void main(){
         vec2 p=v*uM.xy+uM.zw;
@@ -64,6 +64,24 @@ if (sec && stick && img) {
         float y=dot(c,lum);
         float dx=dot(texture2D(uT,p+vec2(uPx.x,0.)).rgb,lum)-y;
         float dy=dot(texture2D(uT,p+vec2(0.,uPx.y)).rgb,lum)-y;
+
+        if(kind27>-.5){
+          vec3 scene27;
+          if(kind27<.5){
+            vec2 grid=p/(uPx*12.);
+            vec2 tile=vec2(1.,1.73205),a=mod(grid,tile)-tile*.5,b=mod(grid+tile*.5,tile)-tile*.5;
+            vec2 h=dot(a,a)<dot(b,b)?a:b;
+            vec3 cell=texture2D(uT,p-h*uPx*10.).rgb;
+            float rim=smoothstep(.418,.51,max(abs(h.x),dot(abs(h),vec2(.5,.866))));
+            vec3 signal=vec3(cell.b*.47+cell.g*.22,cell.g*.97,cell.b*1.44);
+            scene27=mix(signal,c,.26)+vec3(.65,.42,.03)*smoothstep(.035,.17,cell.g-cell.b)*(.8+.2*sin(time27*2.+p.y*20.))-rim*.07;
+          }else{
+            float wave=fract(length((p-.5)*vec2(uPx.y/uPx.x,1.))*2.5-time27*.61);
+            float nearEcho=exp(-wave*6.);
+            scene27=vec3(.035,.065,.102)+c*.16+vec3(.6,.92,1.)*(.17+1.65*nearEcho)*min(1.,length(vec2(dx,dy))*5.);
+          }
+          gl_FragColor=vec4(scene27,.97);return;
+        }
         float canopy=smoothstep(.36,.75,p.y)*smoothstep(-.02,.09,c.g-.5*(c.r+c.b));
         float path=(1.-smoothstep(.35,.54,p.y))*(1.-smoothstep(.04,.27,abs(p.x-.5)*(.75+p.y)));
         // メガネ：葉と空の境で、緑から紫と金への色差がほどける。
@@ -185,7 +203,7 @@ if (sec && stick && img) {
         uniforms:wu,side:THREE.DoubleSide,
         vertexShader:`varying vec2 st;varying vec2 screen;
         void main(){st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);screen=.5+.5*gl_Position.xy/gl_Position.w;}`,
-        fragmentShader:`varying vec2 st;varying vec2 screen;uniform float uTm;
+        fragmentShader:`varying vec2 st;varying vec2 screen;uniform float uTm,kind27,time27;
         void main(){
           if(st.x>1.5){gl_FragColor=vec4(.20,.31,.148,1.);return;}
           vec2 p=st*2.-1.;float r=length(p),a=atan(p.y,p.x);
@@ -234,7 +252,7 @@ if (sec && stick && img) {
               if(mode>1.5)c=mix(vec3(.21,.14,.23),vec3(1.,.58,.24),shadow);
               tint=vec4(c*(.44+.62*glint),(.08+.36*field+.19*pressure)*smoothstep(3.,6.,-hub.z)*(1.-smoothstep(.5,1.,abs(hub.x)/max(.1,10.*instanceMatrix[0].x/.88))));
             #else
-              p.x+=.052*pulse;if(mode>.5&&mode<1.5)p.y-=pow(fract(phase*.48+hub.z),5.)*1.9;
+              p.x+=.052*pulse;p.y+=.13*sin(phase*.76+hub.x*.87+hub.z*.47);p.z+=.19*cos(phase*.58+hub.y);
               p.y+=.033*sin(phase+hub.x)+.08*field;
               vec3 c=mix(vec3(.18,.58,.64),vec3(.64,1.,.84),pulse);
               c=mix(c,mix(vec3(.43,.33,.96),vec3(1.,.79,.33),pulse),field);
@@ -299,38 +317,69 @@ if (sec && stick && img) {
     const M = { x: 0, y: 0, on: 0 }; addEventListener('pointermove', e => { M.x = e.clientX / innerWidth * 2 - 1; M.y = e.clientY / innerHeight * 2 - 1; M.on = t; }, { passive: true });
     const reveal=()=>{if(!RM&&img.naturalWidth){if(tex.image!==img)ground();rip=0}};
     sec.addEventListener('click',e=>{if(stage===5&&rip<0&&!e.target.closest('a,button'))reveal()});
-    // A schematic reading of the photograph. Optical features, shade and paving are not sensor readings.
-    const trace=document.createElement('div');
-    trace.className='trailLight field22';trace.setAttribute('aria-hidden','true');
-    trace.innerHTML='<div class="can22"></div><div class="gate22"></div><div class="ground22"></div>';
-    sec.append(trace);
-    let prev22='';
-    const showTrace=(time,fade)=>{
-      const lang=document.documentElement.lang==='en',idx=RM?0:rip>=0?Math.min(2,Math.floor(rip/1.75))+3:Math.floor(time/6)%3;
-      mode24.value=idx%3;const key=idx+'-'+lang;
-      if(prev22!==key){
-        prev22=key;
-        const i=idx%3;
-        const rows=lang?[
-          [['CROWN','A leaf turns','in the breeze'],['RAIN','Drops gather','along a leaf'],['SUN','Light tilts','through a gap']][i],
-          [['LIGHT','A shadow stirs','on the path'],['STONE','Water follows','a hollow'],['SHADE','A long shadow','marks the hour']][i],
-          [['VISION','Leaf contrast','Illustration'],['TOUCH','Stone relief','Illustration'],['TIME','Evening light','Illustration']][i]
-        ]:[
-          [['樹冠','風にひるがえる葉',''],['雨','葉先に集まる滴',''],['陽','枝を抜ける光','']][i],
-          [['足元','揺れる木漏れ日',''],['石畳','くぼみを伝う水',''],['木陰','時を刻む影','']][i],
-          [['いきものメガネ','葉の明暗','模式表現'],['さわれるグローブ','石の凹凸','模式表現'],['じかんランタン','傾く日差し','模式表現']][i]
-        ];
-        [...trace.querySelectorAll('div')].forEach((d,j)=>{d.innerHTML='<small>'+rows[j][0]+'</small><span>'+rows[j][1]+'</span>'+rows[j][2]})
+
+    // Artistic approximations. No UV or acoustic measurements.
+    let species=-1;
+    const foam=new THREE.SphereGeometry(1,40,28);
+    const portals=[K.makeBee(),K.makeBat()].map((animal,i)=>{
+      const shell=new THREE.Mesh(foam,new THREE.ShaderMaterial({
+        transparent:true,depthWrite:false,uniforms:{clock27:{value:0},sel:{value:0}},
+        vertexShader:`uniform float clock27;varying vec3 n;varying vec3 view27;
+        void main(){
+          vec3 p=position;float t=clock27;
+          p*=1.+.056*sin(p.y*3.8+t)*cos(p.x*2.9-t*.68)+.027*sin(p.z*5.+p.x*4.+t*1.1);
+          p.xy+=.032*vec2(sin(t+p.y*3.),cos(p.x*3.-t));
+          vec4 eye=modelViewMatrix*vec4(p,1.);
+          n=normalMatrix*normal;view27=-eye.xyz;gl_Position=projectionMatrix*eye;
+        }`,
+        fragmentShader:`uniform float clock27,sel;varying vec3 n;varying vec3 view27;
+        void main(){
+          vec3 m=normalize(n);float f=1.-max(0.,dot(m,normalize(view27)));
+          float band=sin(12.*m.y+5.*m.x+clock27+f*14.);
+          vec3 film=.78+.21*cos(vec3(0.,2.,4.)+band*2.+f*8.+clock27*.34);
+          float gleam=pow(max(0.,dot(m,normalize(vec3(-.46,.65,.56)))),33.);
+          gl_FragColor=vec4(film+gleam*.55,.09+.87*pow(f,1.85)+.62*gleam+.07*band*band+sel*.12);
+        }`
+      }));
+      const pod=new THREE.Group();S.add(pod);pod.add(shell);
+      const box=new THREE.Box3().setFromObject(animal),unit=new THREE.Group();
+      animal.position.sub(box.getCenter(new THREE.Vector3()));unit.add(animal);pod.add(unit);
+      unit.scale.setScalar(1.58/Math.max(.0001,...box.getSize(new THREE.Vector3()).toArray()));
+      const button=document.createElement('button');button.type='button';
+      button.style.cssText='position:absolute;pointer-events:auto;cursor:pointer;z-index:9;background:none;border:0;border-radius:50%;padding:0;box-shadow:none;left:0;top:0';
+      button.setAttribute('aria-label',i?'コウモリの反響を体験・戻る':'ミツバチの複眼を体験・戻る');
+      button.dataset.portal27=i;
+      button.onclick=()=>{species=species===i?-1:i;rip=-1;wu.uTm.value=0;sec.dataset.world27=['bee','bat'][species]||'human'};
+      sec.append(button);
+      return time=>{
+        const r=Math.min(W*.117,H*.101),x=W*(i?.824:.176),y=H*(i?.62:.46)+r*.14*Math.cos(time+i);
+        const depth=1.25,scale=depth*r/G.f;
+        const pos=pod.position.set(x/W*2-1,1-y/H*2,.5).unproject(cam);
+        pos.sub(cam.position).multiplyScalar(-depth/pos.z).add(cam.position);
+        pod.scale.setScalar(scale);
+        unit.rotation.set(.33+.12*Math.cos(time),i?.38*Math.sin(time):1.15+.38*Math.sin(time),.13*Math.sin(time*2));
+        animal.userData.animate?.(time,true);
+        shell.material.uniforms.clock27.value=time+i*3;
+        shell.material.uniforms.sel.value=species===i?1:0;
+        button.setAttribute('aria-pressed',String(species===i));
+        button.style.width=button.style.height=2*r+'px';
+        button.style.transform='translate('+(x-r)+'px,'+(y-r)+'px)';
       }
-      const opacity=String(Math.max(0,1-fade));if(trace.style.opacity!==opacity)trace.style.opacity=opacity
-    };
+    });
+    if(img.naturalWidth)ground();
+    function showTrace(time,fade){
+      mode24.value=species===1?2:0;
+      portals.forEach(fn=>fn(RM?0:time));
+      wu.time27.value=RM?1:time;wu.kind27.value=species;
+      layers.visible=img.naturalWidth>0&&(species>=0||rip>=0);
+    }
     const side = () => SP() ? -1 : -1;
     function hand() { const s = side() < 0 ? 'right' : 'left', b = bone(s + 'IndexDistal') || bone(s + 'Hand'); P(b, tip); return tip; }
     let hasShown=false;
 
     const dot=new THREE.Vector3(),hit=document.createElement('button'),say=document.createElement('output');
     hit.type='button';hit.className='aoi18';say.className='voice18';say.setAttribute('aria-live','polite');
-    const prompts=[['光が揺れた。どの枝が動いた？','Light shifted. Which branch moved?'],['雨は、石畳のどこへ流れる？','Where does rain run between the stones?'],['木陰の形は、夕方どう変わる？','How will this shade change by dusk?']];
+    const prompts=[['光が揺れた。どの枝が動いた？','Light shifted. Which branch moved?'],['羽ばたきは、どこに響く？','Where does the wingbeat echo?'],['木陰の形は、夕方どう変わる？','How will this shade change by dusk?']];
     let until=-1,count=0,stop;
     hit.onclick=()=>{until=t+2.3;AV.express('smile',.85,2.1);say.textContent=prompts[count++%3][document.documentElement.dataset.lang==='en'?1:0];clearTimeout(stop);stop=setTimeout(()=>say.textContent='',4100);if(!RM)reveal()};
     sec.append(hit,say);
