@@ -141,12 +141,50 @@ if (box) {
   let AMT = 1, DIALSPIN = 0; const e4q = new THREE.Quaternion();
   const guide=el('details','ts-guide'), summary=el('summary','ts-summary'), explanation=el('div','ts-explanation');
   guide.hidden=true; guide.append(summary,explanation); side.append(guide);
-  function caption() { wood();
+  const pane28=el('div','formula28');
+pane28.hidden=true;wrap.after(pane28);
+css.textContent+=`
+#s8Stage .formula28{position:relative;isolation:isolate;width:min(94%,520px);margin:0 auto 14px;text-align:center;letter-spacing:.04em;color:#e1f6f6;font:14px/1.65 system-ui;perspective:650px}
+#s8Stage .formula28::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(95deg,transparent,#11323bd9 19%,#0c242ff2 50%,#11323bd9 81%,transparent),repeating-linear-gradient(transparent 0 3px,#c8ffff11 3px 4px);border-block:1px solid #96dfdb56;transform:rotateX(-6deg);mask-image:linear-gradient(90deg,transparent,#000 13% 87%,transparent)}
+#s8Stage .formula28 details{padding:4px 12px 10px}
+#s8Stage .formula28 summary{display:block!important;text-align:center!important;list-style:none;cursor:pointer;padding:6px 0;color:#edfafa;font:20px/1.65 Georgia,serif;text-shadow:0 0 9px #93e1dd66}
+#s8Stage .formula28 summary::-webkit-details-marker{display:none}
+#s8Stage .formula28 summary:after{content:'＋';font:14px system-ui;margin-left:10px}
+#s8Stage .formula28 details[open] summary:after{content:'−'}
+#s8Stage .formula28 em{display:inline!important;font:inherit!important;color:#ffd699}
+#s8Stage .formula28 dl{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;margin:8px auto;width:90%;text-align:left}
+#s8Stage .formula28 dd{margin:0}
+#s8Stage .formula28 dt{color:#98dedb}
+@media(prefers-reduced-motion:no-preference){#s8Stage .formula28 details{animation:rise28 .32s ease-out both}@keyframes rise28{from{opacity:0;transform:translateY(6px) rotateX(12deg)}}}
+`;
+const topics28={
+ see:['P','色や動きの違い','生きものが頼る手がかり','身体と見え方','Colour and motion','Cues for an animal','Body and vision'],
+ listen:['P','音の高さと間隔','音源の位置や動き','現象の変化と響き','Pitch and timing','Source and motion','Change and sound'],
+ clock:['R','動きの速さ','変化の節目','観測の時間幅と見える変化','Speed','Turning points','Timescale and change'],
+ record:['R','地形や道の重なり','土地に残る痕跡','過去と現在の地形','Layers of terrain','Traces in a place','Past and present terrain'],
+ words:['M','目に留まる形','立場による読み方','経験と注目する場所','Salient features','Role and interpretation','Experience and attention'],
+ feel:['P','指先に返る変化','素材や力の違い','指の移動と応答','Changes at the fingertip','Materials and forces','Gesture and response']
+};
+const cues28={"sight": ["花の色の境目", "蜜源を探す印", "光の波長と花の模様"], "dog": ["色の区別", "動くものの輪郭", "視覚の特性と背景"], "pit": ["温度差の分布", "暗がりの熱源", "表面温度と位置"], "batsee": ["反響の広がり", "進路上の障害", "音の往復時間と距離"], "flight": ["葉の軌跡", "飛翔中の手がかり", "時間の刻みと動き"], "north": ["磁場の傾き", "進む向きの手がかり", "地磁気と身体の向き"], "hear": ["低く移した超音波", "反響を生む物体", "周波数と可聴域"], "hear20": ["引き延ばした声", "一声の細かな変化", "時間と周波数"], "subsonic": ["低周波を移した音", "遅い振動の周期", "変換倍率と音の高さ"], "leafsound": ["音の高低", "葉が落ちる位置", "葉の高さと音程"], "time": ["落ち葉の細かな動き", "飛ぶ間の変化", "時間分解能と軌跡"], "pigeon": ["葉の移動", "方向の変化", "時間の刻みと速度"], "human": ["落葉の速さ", "人の時間を基準にする", "観察者と時間尺度"], "gecko": ["動きのまとまり", "見落とす変化", "時間の刻みと軌跡"], "koyomi": ["日差しの移動", "一日の移ろい", "太陽の位置と影"], "history": ["道の変遷", "土地に残る記憶", "年代と街路の重なり"], "oldmap": ["古い道の形", "今も残る道筋", "地割と現在の道"], "strata": ["地層の重なり", "堆積の順序", "深さと年代"], "civil": ["地面の傾き", "水の通り道", "地形と流れ"], "language": ["言葉が示す輪郭", "名づけられる対象", "呼び名と注意"], "gardener": ["枝の重なり", "手入れの余地", "枝ぶりと採光"], "entom": ["幹のすきま", "虫の隠れ場所", "樹皮と生息環境"], "child": ["低い目線の風景", "足もとの発見", "目の高さと視野"], "watershed": ["地表のくぼみ", "水が集まる場所", "勾配と流域"], "touch": ["細かな凹凸", "石の粗さ", "指の速さと振動"], "bark": ["溝の深さ", "樹皮の割れ目", "なぞる向きと起伏"], "moss": ["柔らかな起伏", "苔の厚み", "表面の形と手ざわり"], "magnet": ["磁場の向き", "方角の手がかり", "身体の向きと磁場"]};
+function formula28(){
+ const en=EN(),a=topics28[cur.id],sym=a[0],open=pane28.firstChild?.open;
+ const d=el('details',''),head=el('summary',''),dl=el('dl','');
+ d.open=!!open;
+ head.innerHTML='Qᵢ = f(Pᵢ, Mᵢ, Rᵢ, Eᵢ)'.replace(sym+'ᵢ','<em>'+sym+'ᵢ</em>');
+ const keys=en?['P · Perception','M · Meaning','R · Relation','Eᵢ · Environment','Qᵢ · Umwelt']:['P　知覚','M　意味','R　関係','Eᵢ　環境','Qᵢ　環世界'];
+ const items=[...(en?a.slice(4):cues28[mode.id]||a.slice(1,4)),en?'The scene accessible from here':'この位置から関われる環境',ONE[mode.id]?.[+en]||mode[en?'en':'ja']];
+ keys.forEach((key,i)=>{const t=el('dt',''),v=el('dd','');t.textContent=key;v.textContent=items[i];dl.append(t,v)});
+ const line=el('div','');line.textContent=mode[en?'en':'ja']+'　·　'+keys['PMR'.indexOf(sym)]+'　'+items['PMR'.indexOf(sym)];
+ const foot=el('div','');foot.textContent=en?'Conceptual model · highlighted term shows the focus':'概念モデル  ·  金色はこの道具が着目する要素';
+ d.append(head,dl,foot);pane28.replaceChildren(d,line);pane28.hidden=false
+}
+
+function caption() { wood();formula28();
     holdHint.textContent=mode.g==='touch'?(EN()?'Drag across the surface':'左右になぞって、起伏を感じる'):(EN()?'Hold to compare':'押したままで、人の見え方');guide.hidden=false; guide.dataset.mode=mode.id;
     summary.textContent=EN()?mode.en+' · How to read the scene':mode.ja+'の見方を読む';
     explanation.textContent=EN()?mode.se:mode.s;
     btns.forEach(b=>{b.firstChild._t=null}); const en = EN() ? 1 : 0; say.innerHTML = ''; const h = document.createElement('b'); h.textContent = en ? cur.en : cur.ja; const l1 = document.createElement('span'); l1.textContent = (ONE[mode.id] || ['', ''])[en]; say.append(h, l1); { const o = OUT[mode.id]; if (o) { const q = document.createElement('i'); q.className = 'ts-out'; q.textContent = o[en]; say.append(q); } } if (mode.cr) { const c = document.createElement('small'); c.textContent = mode.cr; say.append(c); } }
-  function hint() { guide.hidden=true;guide.open=false;btns.forEach(b=>{b.firstChild._t=null}); if (!cur) say.textContent = EN() ? 'Touch a tool, and the view changes.' : '道具にふれると、景色が変わる。'; }
+  function hint() { pane28.hidden=true;guide.hidden=true;guide.open=false;btns.forEach(b=>{b.firstChild._t=null}); if (!cur) say.textContent = EN() ? 'Touch a tool, and the view changes.' : '道具にふれると、景色が変わる。'; }
   function subRow() { sub.innerHTML = ''; if (!cur) return; const en = EN(); cur.m.forEach(m => { const b = document.createElement('button'); b.type = 'button'; { const sp = document.createElement('span'); sp.textContent = en ? m.en : m.ja; b.appendChild(sp); b.className = 'ts-s2'; } b.dataset.id = m.id; b.setAttribute('aria-pressed', m === mode ? 'true' : 'false'); b.onclick = () => setMode(m); sub.appendChild(b); b.style.opacity = 0; }); }
   const lang = () => { const en = EN(); cmpTag.textContent = en ? 'Human view' : '人の見え方'; holdHint.textContent = mode?.g==='touch'?(en?'Drag across the surface':'左右になぞって、起伏を感じる'):en ? 'Press the scene: the human view' : '景色を押すあいだ、人の見え方'; btns.forEach((b, i) => { b.firstChild.textContent = NM[T[i].id][en ? 1 : 0]; b.setAttribute('aria-label', en ? T[i].en : T[i].ja); }); cv.setAttribute('aria-label', en ? 'Aoi in a forest clearing with six tools floating around her. Choose one and the view changes.' : '森の空き地に立つ碧のまわりに、六つの道具が浮かぶ 3D。道具を選ぶと、景色が変わる。'); row.setAttribute('aria-label', en ? 'Choose a tool' : '道具を選ぶ'); sub.setAttribute('aria-label', en ? 'Switch inside the tool' : '道具の中で切りかえる'); subRow(); if (cur) caption(); else hint(); };
   new MutationObserver(lang).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] }); lang();
