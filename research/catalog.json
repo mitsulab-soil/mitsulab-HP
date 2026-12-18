@@ -1,0 +1,996 @@
+{
+ "item": [
+  {
+   "id": "research-d5fbb19a",
+   "kind": "研究",
+   "ja": "知覚の拡張",
+   "en": "Perception",
+   "summary": "葉を伝わる振動を音に変えると、衝撃の有無に加え、雨滴がどこに落ちたかまで聴き分けられるか。振幅と音の方向を手がかりに、感覚の変換と位置の識別を調べます。",
+   "summary_en": "Could a listener locate an impact from a leaf’s vibration? Compare loudness and directional cues.",
+   "url": "research/perception.html",
+   "source": "",
+   "guide": "葉先に注目してね。揺れを音にしたら、雨粒が落ちた場所までわかるかな。",
+   "guide_en": "Watch the leaf tip. If you heard the tremor, could you tell where the drop landed?"
+  },
+  {
+   "id": "research-479bbf5e",
+   "kind": "研究",
+   "ja": "意味の拡張",
+   "en": "Meaning",
+   "summary": "木陰の石を観察してから、旅人の手記を読む。石の平らな面が腰掛けに見えたとき、その解釈は何に由来するのか。見たものと読んだことの記憶を調べます。",
+   "summary_en": "Read a diary after observing a stone. How do visual features and text shape the idea of a seat?",
+   "url": "research/meaning.html",
+   "source": "",
+   "guide": "手記を読む前に、この石をよく見て。読み終えたら、どこに目がいくかな。",
+   "guide_en": "Look at the stone before reading the diary. Where does your gaze go afterwards?"
+  },
+  {
+   "id": "research-0611db04",
+   "kind": "研究",
+   "ja": "関係の拡張",
+   "en": "Relations",
+   "summary": "雨が地表に届いてから根元が湿るまでには時間差があります。地中に広がる湿りを追い、変化の順序が因果の理解や次の雨の予測にどう影響するかを探ります。",
+   "summary_en": "Follow the lag between rain and wet soil. How does the order of events influence interpretation and prediction?",
+   "url": "research/relations.html",
+   "source": "",
+   "guide": "雨が降り始めたよ。根のまわりの土が湿るまで、どれくらいかかるかな。",
+   "guide_en": "It’s starting to rain. How long until the soil around the roots gets wet?"
+  },
+  {
+   "id": "research-33c44e80",
+   "kind": "研究",
+   "ja": "開発倫理",
+   "en": "Ethics",
+   "summary": "同じ雨の記録でも、平均する時間を長くすると一瞬の強雨が見えにくくなります。記録の細かさを変え、判断の正確さと確信がどうずれるかを検討します。",
+   "summary_en": "Averaging can hide a brief downpour. Explore how aggregation affects accuracy and confidence.",
+   "url": "research/ethics.html",
+   "source": "",
+   "guide": "雨がいちばん強かったのはいつ？　平均を取ると、その瞬間を探しにくくなるよ。",
+   "guide_en": "When was the rain heaviest? Averaging can make that moment harder to find."
+  },
+  {
+   "id": "paper-2dd230a8",
+   "kind": "原著",
+   "ja": "Bach-y-Rita 1969",
+   "en": "Bach-y-Rita 1969",
+   "summary": "カメラの映像を背中の振動刺激に置き換える装置が報告された。光の分布を、皮膚のどこが刺激されるかという位置の関係に移した。",
+   "summary_en": "A camera image was mapped to a pattern of vibration on the back. Position in the image became position on the skin.",
+   "url": "https://www.nature.com/articles/221963a0",
+   "source": "Vision substitution by tactile image projection · Bach-y-Rita et al. · Nature, 1969",
+   "guide": "カメラの映像を、背中で感じる振動に変えたんだよ。葉の揺れを耳で探るのは、これからの試み。",
+   "guide_en": "Researchers turned camera images into vibrations on the back. Listening for a leaf’s tremor is our next question."
+  },
+  {
+   "id": "paper-a8d3e6c6",
+   "kind": "原著",
+   "ja": "Auvray 2005",
+   "en": "Auvray 2005",
+   "summary": "頭部カメラの映像を音に変える装置を、仕組みを知らない60人が使いました。参加者は自分の動きと音のつながりを感じ取りました。",
+   "summary_en": "Sixty people used a head camera that converted images into sound without being told how it worked. Participants reported a link between movement and sound.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/16385644/",
+   "source": "Auvray et al. · Journal of Integrative Neuroscience, 2005 · PMID 16385644",
+   "guide": "動くと音が変わるって、参加者は気づいたよ。音のもとまでわかるかは、別の問いだね。",
+   "guide_en": "People noticed a link between movement and sound. Could they also tell what made it?"
+  },
+  {
+   "id": "paper-4754d663",
+   "kind": "原著",
+   "ja": "Auvray 2007",
+   "en": "Auvray 2007",
+   "summary": "十分な訓練の後、目隠しをした参加者は手持ちカメラを動かし、映像から変換された音を頼りに、目標に向かって歩き、その位置を指すことができました。",
+   "summary_en": "After extensive training, blindfolded participants scanned with a handheld camera and used the resulting sound to approach and point to a target.",
+   "url": "https://doi.org/10.1068/p5631",
+   "source": "Auvray, Hanneton & O’Regan · Perception, 2007 · 10.1068/p5631",
+   "guide": "音を頼りに、目標まで歩けたんだよ。ここで大事なのは、何度も練習したこと。",
+   "guide_en": "People used sound to walk to a target. Remember, they had trained extensively."
+  },
+  {
+   "id": "paper-00f3808b",
+   "kind": "原著",
+   "ja": "Davenport 2004",
+   "en": "Davenport 2004",
+   "summary": "写真を80ミリ秒だけ見せた実験では、物と背景の組み合わせが自然なとき、両者をより正確に識別できた。短時間の識別に関する結果を、土地の歴史の理解にまで広げられるかは未検証だ。",
+   "summary_en": "In brief 80 ms presentations, consistent objects and settings aided recognition. The study did not test historical interpretation.",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/15271002/",
+   "source": "Scene consistency in object and background perception · Davenport & Potter · Psychological Science, 2004",
+   "guide": "物と背景がしっくり合うと、見分けやすくなったよ。写真を見たのは、ほんの一瞬。",
+   "guide_en": "A familiar pairing made objects and settings easier to identify. The photos flashed by in an instant."
+  },
+  {
+   "id": "paper-96de95b5",
+   "kind": "原著",
+   "ja": "Bransford 1972",
+   "en": "Bransford 1972",
+   "summary": "文章を聴く四つの研究では、内容を理解する手がかりを先に渡すと、理解度の自己評価も思い出せた内容の得点も高くなりました。",
+   "summary_en": "Across four studies, giving context before a spoken passage led to higher comprehension ratings and recall scores.",
+   "url": "https://doi.org/10.1016/S0022-5371(72)80006-9",
+   "source": "Bransford & Johnson · Journal of Verbal Learning and Verbal Behavior, 1972 · 11, 717–726",
+   "guide": "先に手がかりを聞くと、話をよく思い出せたよ。風景でも同じかな。",
+   "guide_en": "People recalled more when they heard a clue first. Would that work with a landscape too?"
+  },
+  {
+   "id": "paper-411ccf67",
+   "kind": "原著",
+   "ja": "Loftus 1974",
+   "en": "Loftus 1974",
+   "summary": "交通事故の映像を見た人への質問で、衝突を強く表す動詞を使うと、一週間後、映っていなかった割れたガラスを見たと答える人が増えました。",
+   "summary_en": "After a crash film, participants asked about it with a stronger verb were more likely a week later to report seeing broken glass that was absent.",
+   "url": "https://web.stanford.edu/class/psych205/papers/Loftus-Palmer-1974.pdf",
+   "source": "Loftus & Palmer · Journal of Verbal Learning and Verbal Behavior, 1974 · 13, 585–589",
+   "guide": "質問の言葉ひとつで、なかったガラスを見たと答える人が増えたよ。事故の映像を使った実験なんだ。",
+   "guide_en": "A change in wording led more people to report glass that wasn’t there. This was a crash film experiment."
+  },
+  {
+   "id": "paper-ec38b6d8",
+   "kind": "原著",
+   "ja": "Deodato 2022",
+   "en": "Deodato 2022",
+   "summary": "物体の運動を見て、一方がもう一方を動かしたと感じるかどうかは、それまでに見た動きにも左右された。因果を感じることと、原因を特定することには隔たりがある。",
+   "summary_en": "Prior motion sequences affected perceived causality. An impression of causation is distinct from causal evidence.",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9617506/",
+   "source": "The effect of perceptual history on the interpretation of causality · Deodato & Melcher · Journal of Vision, 2022",
+   "guide": "直前に見た動きで、何が何を動かしたように見えるかも変わったよ。原因を確かめるには、もう一歩。",
+   "guide_en": "Earlier motion changed what seemed to cause what. Establishing the cause takes more evidence."
+  },
+  {
+   "id": "paper-fd416826",
+   "kind": "原著",
+   "ja": "Howard 2022",
+   "en": "Howard 2022",
+   "summary": "米国南東部の都市に育つ3樹種で、枝葉を抜ける雨と幹を伝う雨を自動計測した。枝葉などに遮られる雨の割合は、ストローブマツでは季節差が小さく、アメリカハナノキでは大きかった。",
+   "summary_en": "Researchers recorded throughfall and stemflow under three urban tree species in the southeastern US. Interception varied less across seasons for eastern white pine than for red maple.",
+   "url": "https://doi.org/10.1016/j.ufug.2022.127741",
+   "source": "Howard et al. · Urban Forestry & Urban Greening 77, 127741 (2022)",
+   "guide": "枝を抜ける雨と、幹を伝う雨。木の種類で季節の影響が違ったよ。この参道でも測ってみたいね。",
+   "guide_en": "Rain falls through branches or runs down trunks. Seasonal effects varied by species. Let’s test this avenue too."
+  },
+  {
+   "id": "paper-cd2e947a",
+   "kind": "原著",
+   "ja": "Rahman 2021",
+   "en": "Rahman 2021",
+   "summary": "ドイツのフライジングで夏の芝地と舗装面を比較した。地表温度と気温の結びつきは、乾いた期間より湿った期間に、舗装面より芝地で強かった。",
+   "summary_en": "A summer experiment in Freising, Germany, compared turf and paving. Surface and air temperatures tracked one another more closely in wet periods and on turf.",
+   "url": "https://doi.org/10.1016/j.ufug.2021.127223",
+   "source": "Rahman et al. · Urban Forestry & Urban Greening (2021), 127223",
+   "guide": "この調査では、芝生の方が舗装より地面と空気の温度が連動したよ。肌で感じる涼しさはどうかな。",
+   "guide_en": "Here, ground and air temperatures tracked each other more closely over grass than paving. How cool did it feel?"
+  },
+  {
+   "id": "paper-e14155cb",
+   "kind": "原著",
+   "ja": "Buçinca 2021",
+   "en": "Buçinca 2021",
+   "summary": "199人が参加した意思決定実験では、自分で考える手順を設けると、説明だけを添えた場合より誤ったAIの提案を採用しにくくなった。一方、効果の大きい設計ほど好まれにくかった。",
+   "summary_en": "In a study with 199 participants, prompting deliberation reduced overreliance compared with simple explanations. The most effective designs received less favourable ratings.",
+   "url": "https://arxiv.org/abs/2102.09692",
+   "source": "To Trust or to Think · Buçinca et al. · PACM HCI, 2021",
+   "guide": "考えるひと手間で、AIの誤りにつられにくくなったよ。でも、効果の高い方法ほど不評だったんだ。",
+   "guide_en": "A pause to think helped people resist AI errors. Yet they liked the most effective designs least."
+  },
+  {
+   "id": "paper-1613dcb5",
+   "kind": "原著",
+   "ja": "Hullman 2015",
+   "en": "Hullman 2015",
+   "summary": "確率分布から取り出した例を順に見せる動画と、誤差棒やバイオリン図を比べた。複数の値の大小関係がどの程度保たれるかを見積もる課題で、動画の方が正確だった。",
+   "summary_en": "An experiment compared animated draws from distributions with error bars and violin plots. Participants judged the reliability of an ordering more accurately with the animation.",
+   "url": "https://doi.org/10.1371/journal.pone.0142444",
+   "source": "Hullman, Resnick & Adar · PLOS ONE 10, e0142444 (2015)",
+   "guide": "値の組み合わせを順に見ると、大小関係を見積もりやすくなったよ。短い雨を探す課題でも試したいね。",
+   "guide_en": "Seeing samples in sequence helped people judge relative values. Could that help us spot a brief shower?"
+  },
+  {
+   "id": "paper-753b0c5a",
+   "kind": "原著",
+   "ja": "Kay 2016",
+   "en": "Kay 2016",
+   "summary": "バスの到着予測をスマホで読む実験では、確率を等分して点で示すと、分布を曲線で示す場合よりも参加者の推定のばらつきが小さくなり、自信も高まった。",
+   "summary_en": "In a mobile bus arrival study, quantile dot plots reduced variability in probability estimates and raised confidence compared with density plots.",
+   "url": "https://doi.org/10.1145/2858036.2858558",
+   "source": "Kay et al. · CHI (2016)",
+   "guide": "バスの到着予測を点で示すと、答えがそろって自信も増したよ。正解に近づいたかは別に確かめよう。",
+   "guide_en": "Dots made bus arrival estimates more consistent and people more confident. Accuracy needs its own check."
+  },
+  {
+   "id": "development-bd66e451",
+   "kind": "開発",
+   "ja": "胡蝶島",
+   "en": "Island",
+   "summary": "身体を替えて同じ場所を観察する。",
+   "summary_en": "Explore one place at different bodily scales.",
+   "url": "x/58/?z2=1&at=beach",
+   "source": "",
+   "guide": "身体を替えて同じ場所を観察する。",
+   "guide_en": "Explore one place at different bodily scales."
+  },
+  {
+   "id": "development-cecd3cfb",
+   "kind": "開発",
+   "ja": "大宮",
+   "en": "Omiya",
+   "summary": "蜂の視覚を手がかりに鳥居の色を見直す。",
+   "summary_en": "Explore a model of bee vision.",
+   "url": "x/09/",
+   "source": "",
+   "guide": "蜂の視覚を手がかりに鳥居の色を見直す。",
+   "guide_en": "Explore a model of bee vision."
+  },
+  {
+   "id": "development-d9c124c9",
+   "kind": "開発",
+   "ja": "川越",
+   "en": "Kawagoe",
+   "summary": "時の鐘の広がりを街の色でたどる。",
+   "summary_en": "Follow a bell through colour.",
+   "url": "x/12/",
+   "source": "",
+   "guide": "時の鐘の広がりを街の色でたどる。",
+   "guide_en": "Follow a bell through colour."
+  },
+  {
+   "id": "development-69a93f1c",
+   "kind": "開発",
+   "ja": "渋谷",
+   "en": "Shibuya",
+   "summary": "今の地形に古い川筋を重ねる。",
+   "summary_en": "Trace a former river beneath the city.",
+   "url": "x/14/",
+   "source": "",
+   "guide": "今の地形に古い川筋を重ねる。",
+   "guide_en": "Trace a former river beneath the city."
+  },
+  {
+   "id": "writing-3384ec5c",
+   "kind": "執筆",
+   "ja": "リードタイム・ゼロ",
+   "en": "Lead Time Zero",
+   "summary": "蛍の消えた朝を六つの視点で読む。",
+   "summary_en": "Six views of a morning without fireflies.",
+   "url": "files/leadtime_zero_short.pdf",
+   "source": "",
+   "guide": "蛍の消えた朝を六つの視点で読む。",
+   "guide_en": "Six views of a morning without fireflies."
+  },
+  {
+   "id": "writing-97cb7910",
+   "kind": "執筆",
+   "ja": "論考",
+   "en": "Essay",
+   "summary": "環世界の違いをモデルから考える。",
+   "summary_en": "A conceptual account of different experiences.",
+   "url": "files/qualiaverse_short.pdf",
+   "source": "",
+   "guide": "環世界の違いをモデルから考える。",
+   "guide_en": "A conceptual account of different experiences."
+  },
+  {
+   "id": "writing-0a4f5317",
+   "kind": "執筆",
+   "ja": "胡蝶島ガイド",
+   "en": "Island guide",
+   "summary": "島の地形と生きものの関係を読む。",
+   "summary_en": "Explore habitat and terrain.",
+   "url": "x/69/",
+   "source": "",
+   "guide": "島の地形と生きものの関係を読む。",
+   "guide_en": "Explore habitat and terrain."
+  },
+  {
+   "id": "concept-1f42ed33",
+   "kind": "概念",
+   "ja": "Qualiaverse",
+   "en": "Qualiaverse",
+   "summary": "異なる環世界が交わる共有地。",
+   "summary_en": "A common ground for different Umwelten.",
+   "url": "#development",
+   "source": "",
+   "guide": "異なる環世界が交わる共有地。",
+   "guide_en": "A common ground for different Umwelten."
+  },
+  {
+   "id": "concept-39f3f31d",
+   "kind": "概念",
+   "ja": "感覚代行",
+   "en": "Substitution",
+   "summary": "ある感覚に届く情報を別の感覚で受け取る。",
+   "summary_en": "Receive information through a different sense.",
+   "url": "research/perception.html",
+   "source": "",
+   "guide": "ある感覚に届く情報を別の感覚で受け取る。",
+   "guide_en": "Receive information through a different sense."
+  },
+  {
+   "id": "concept-31f50b2b",
+   "kind": "概念",
+   "ja": "文脈",
+   "en": "Context",
+   "summary": "手がかりによって変わる解釈。",
+   "summary_en": "How cues shape interpretation.",
+   "url": "research/meaning.html",
+   "source": "",
+   "guide": "手がかりによって変わる解釈。",
+   "guide_en": "How cues shape interpretation."
+  },
+  {
+   "id": "concept-ab158f66",
+   "kind": "概念",
+   "ja": "時間差",
+   "en": "Time lag",
+   "summary": "二つの現象の間にある時間。",
+   "summary_en": "Time between events.",
+   "url": "research/relations.html",
+   "source": "",
+   "guide": "二つの現象の間にある時間。",
+   "guide_en": "Time between events."
+  },
+  {
+   "id": "concept-3b57cbcd",
+   "kind": "概念",
+   "ja": "不確かさ",
+   "en": "Uncertainty",
+   "summary": "判断の限界をどう伝えるか。",
+   "summary_en": "Communicating limits to judgment.",
+   "url": "research/ethics.html",
+   "source": "",
+   "guide": "判断の限界をどう伝えるか。",
+   "guide_en": "Communicating limits to judgment."
+  },
+  {
+   "id": "model-b5eead25",
+   "kind": "数式",
+   "ja": "Qᵢ",
+   "en": "Qᵢ",
+   "summary": "Qᵢ = f(Pᵢ, Mᵢ, Rᵢ, Eᵢ)　環世界",
+   "summary_en": "Qᵢ = f(Pᵢ, Mᵢ, Rᵢ, Eᵢ) · Umwelt",
+   "url": "#study10",
+   "source": "",
+   "guide": "Qᵢ = f(Pᵢ, Mᵢ, Rᵢ, Eᵢ)　環世界",
+   "guide_en": "Qᵢ = f(Pᵢ, Mᵢ, Rᵢ, Eᵢ) · Umwelt"
+  },
+  {
+   "id": "model-0e8b89bf",
+   "kind": "数式",
+   "ja": "Aᵢ",
+   "en": "Aᵢ",
+   "summary": "Aᵢ = g(Qᵢ, Eᵢ)　働きかけ",
+   "summary_en": "Aᵢ = g(Qᵢ, Eᵢ) · Action",
+   "url": "#study10",
+   "source": "",
+   "guide": "Aᵢ = g(Qᵢ, Eᵢ)　働きかけ",
+   "guide_en": "Aᵢ = g(Qᵢ, Eᵢ) · Action"
+  },
+  {
+   "id": "model-eabfa397",
+   "kind": "数式",
+   "ja": "E′",
+   "en": "E′",
+   "summary": "E′ = h(E, A₁, A₂, …, Aₙ, ξ)　共通環境の更新",
+   "summary_en": "E′ = h(E, A₁, A₂, …, Aₙ, ξ) · Environment",
+   "url": "#study10",
+   "source": "",
+   "guide": "E′ = h(E, A₁, A₂, …, Aₙ, ξ)　共通環境の更新",
+   "guide_en": "E′ = h(E, A₁, A₂, …, Aₙ, ξ) · Environment"
+  },
+  {
+   "id": "tools-aae78d2d",
+   "kind": "道具",
+   "ja": "いきものメガネ",
+   "en": "Creature Glasses",
+   "summary": "ミツバチなどの感覚を模式化した景色を見比べる。",
+   "summary_en": "Compare illustrative views of what bees and other animals detect.",
+   "url": "/x/02/",
+   "source": "",
+   "guide": "ミツバチなどの感覚を模式化した景色を見比べる。",
+   "guide_en": "Compare illustrative views of what bees and other animals detect."
+  },
+  {
+   "id": "tools-eb50a714",
+   "kind": "道具",
+   "ja": "ききみみヘッドホン",
+   "en": "Listening Headphones",
+   "summary": "コウモリの声をゆっくり低くした模式音で聴く。",
+   "summary_en": "Explore a slowed, lower-pitched model of a bat call.",
+   "url": "x/48/",
+   "source": "",
+   "guide": "コウモリの声をゆっくり低くした模式音で聴く。",
+   "guide_en": "Explore a slowed, lower-pitched model of a bat call."
+  },
+  {
+   "id": "tools-07e76b90",
+   "kind": "道具",
+   "ja": "さわれるグローブ",
+   "en": "Touch Glove",
+   "summary": "指でなぞった凹凸を音や振動に変える。",
+   "summary_en": "Trace a texture to hear and feel its relief.",
+   "url": "x/10/",
+   "source": "",
+   "guide": "指でなぞった凹凸を音や振動に変える。",
+   "guide_en": "Trace a texture to hear and feel its relief."
+  },
+  {
+   "id": "connect-973c5ea5",
+   "kind": "参加",
+   "ja": "五感マップ",
+   "en": "Senses map",
+   "summary": "歩いて見つけた街の音や匂いを地図に残す。",
+   "summary_en": "Map sounds and scents encountered on walks.",
+   "url": "x/39/",
+   "source": "",
+   "guide": "歩いて見つけた街の音や匂いを地図に残す。",
+   "guide_en": "Map sounds and scents encountered on walks."
+  },
+  {
+   "id": "works-a10d14ec",
+   "kind": "作品",
+   "ja": "森羅博物館",
+   "en": "Shinra Museum",
+   "summary": "時代や土地を越えて同じ生きものを描いた作品を見比べる。",
+   "summary_en": "Compare depictions of the same creature across cultures.",
+   "url": "https://mitsulab-soil.github.io/museum/",
+   "source": "",
+   "guide": "時代や土地を越えて同じ生きものを描いた作品を見比べる。",
+   "guide_en": "Compare depictions of the same creature across cultures."
+  },
+  {
+   "id": "works-984afb54",
+   "kind": "作品",
+   "ja": "寄席 胡蝶亭",
+   "en": "Kochō-tei Yose",
+   "summary": "碧が科学の話から江戸の噺へ誘う九席の寄席。",
+   "summary_en": "Aoi connects science with Edo tales in nine performances.",
+   "url": "https://mitsulab-soil.github.io/aoi-shizen-rakugo/",
+   "source": "",
+   "guide": "碧が科学の話から江戸の噺へ誘う九席の寄席。",
+   "guide_en": "Aoi connects science with Edo tales in nine performances."
+  },
+  {
+   "id": "works-c4166aeb",
+   "kind": "作品",
+   "ja": "音の間",
+   "en": "Hall of Sound",
+   "summary": "墨の筆跡に触れ、音の立ち上がりと余韻を聴く。",
+   "summary_en": "Touch brushstrokes to hear how sounds emerge and fade.",
+   "url": "x/28/",
+   "source": "",
+   "guide": "墨の筆跡に触れ、音の立ち上がりと余韻を聴く。",
+   "guide_en": "Touch brushstrokes to hear how sounds emerge and fade."
+  },
+  {
+   "id": "tools-170f1aac",
+   "kind": "道具",
+   "ja": "ときのダイヤル",
+   "en": "Time Dial",
+   "summary": "時間の尺度を変え、風景の移ろいをたどる。",
+   "summary_en": "Explore a landscape at different time scales.",
+   "url": "#development",
+   "source": "",
+   "guide": "時間の尺度を変え、風景の移ろいをたどる。",
+   "guide_en": "Explore a landscape at different time scales."
+  },
+  {
+   "id": "tools-7793923b",
+   "kind": "道具",
+   "ja": "じかんランタン",
+   "en": "Time Lantern",
+   "summary": "古い地図の川筋を今の通りに重ねる。",
+   "summary_en": "Overlay historic river courses on present streets.",
+   "url": "#development",
+   "source": "",
+   "guide": "古い地図の川筋を今の通りに重ねる。",
+   "guide_en": "Overlay historic river courses on present streets."
+  },
+  {
+   "id": "tools-26dee18a",
+   "kind": "道具",
+   "ja": "なりきりぼうし",
+   "en": "Perspective Hat",
+   "summary": "立場によって目に留まるものの違いを探る。",
+   "summary_en": "Explore what stands out from different perspectives.",
+   "url": "#development",
+   "source": "",
+   "guide": "立場によって目に留まるものの違いを探る。",
+   "guide_en": "Explore what stands out from different perspectives."
+  },
+  {
+   "id": "connect-ad90c812",
+   "kind": "参加",
+   "ja": "ワークショップ",
+   "en": "Workshops",
+   "summary": "街や森で視覚・音・手ざわりを確かめ合う。",
+   "summary_en": "Compare sights, sounds and textures on shared walks.",
+   "url": "workshop/",
+   "source": "",
+   "guide": "街や森で視覚・音・手ざわりを確かめ合う。",
+   "guide_en": "Compare sights, sounds and textures on shared walks."
+  },
+  {
+   "id": "connect-daaca2ac",
+   "kind": "参加",
+   "ja": "会員",
+   "en": "Membership",
+   "summary": "noteのメンバーシップの案内を読む。",
+   "summary_en": "Read about membership on note.",
+   "url": "https://note.com/mitsu32_lab/membership/join",
+   "source": "",
+   "guide": "noteのメンバーシップの案内を読む。",
+   "guide_en": "Read about membership on note."
+  },
+  {
+   "id": "connect-7c859a30",
+   "kind": "参加",
+   "ja": "参加・協働",
+   "en": "Connect",
+   "summary": "研究や展示について相談する。",
+   "summary_en": "Explore research and exhibition partnerships.",
+   "url": "#join",
+   "source": "",
+   "guide": "研究や展示について相談する。",
+   "guide_en": "Explore research and exhibition partnerships."
+  },
+  {
+   "id": "profile-3145aa0b",
+   "kind": "代表",
+   "ja": "上原 光瑛",
+   "en": "Mitsuaki Uehara",
+   "summary": "mitsulab代表の経歴と研究の原点、土と音。",
+   "summary_en": "Biography and research origins in soil and sound.",
+   "url": "#bio",
+   "source": "",
+   "guide": "mitsulab代表の経歴と研究の原点、土と音。",
+   "guide_en": "Biography and research origins in soil and sound."
+  },
+  {
+   "id": "profile-06957db7",
+   "kind": "代表",
+   "ja": "訪れた館の記録",
+   "en": "Museum records",
+   "summary": "博物館・美術館を訪ねた記録をたどる。",
+   "summary_en": "Explore records of museum and gallery visits.",
+   "url": "museum-log/",
+   "source": "",
+   "guide": "博物館・美術館を訪ねた記録をたどる。",
+   "guide_en": "Explore records of museum and gallery visits."
+  },
+  {
+   "id": "profile-aae679e7",
+   "kind": "代表",
+   "ja": "歩いた道の地図",
+   "en": "Routes",
+   "summary": "街道や札所をめぐった道を地図でたどる。",
+   "summary_en": "Trace historic roads and pilgrimage routes.",
+   "url": "tabibito/",
+   "source": "",
+   "guide": "街道や札所をめぐった道を地図でたどる。",
+   "guide_en": "Trace historic roads and pilgrimage routes."
+  }
+ ],
+ "link": [
+  {
+   "a": "research-d5fbb19a",
+   "b": "paper-2dd230a8",
+   "reason": "この研究領域の先行研究",
+   "reason_en": "Study discussed in this field"
+  },
+  {
+   "a": "research-d5fbb19a",
+   "b": "paper-a8d3e6c6",
+   "reason": "この研究領域の先行研究",
+   "reason_en": "Study discussed in this field"
+  },
+  {
+   "a": "research-d5fbb19a",
+   "b": "paper-4754d663",
+   "reason": "この研究領域の先行研究",
+   "reason_en": "Study discussed in this field"
+  },
+  {
+   "a": "research-479bbf5e",
+   "b": "paper-00f3808b",
+   "reason": "この研究領域の先行研究",
+   "reason_en": "Study discussed in this field"
+  },
+  {
+   "a": "research-479bbf5e",
+   "b": "paper-96de95b5",
+   "reason": "この研究領域の先行研究",
+   "reason_en": "Study discussed in this field"
+  },
+  {
+   "a": "research-479bbf5e",
+   "b": "paper-411ccf67",
+   "reason": "この研究領域の先行研究",
+   "reason_en": "Study discussed in this field"
+  },
+  {
+   "a": "research-0611db04",
+   "b": "paper-ec38b6d8",
+   "reason": "この研究領域の先行研究",
+   "reason_en": "Study discussed in this field"
+  },
+  {
+   "a": "research-0611db04",
+   "b": "paper-fd416826",
+   "reason": "この研究領域の先行研究",
+   "reason_en": "Study discussed in this field"
+  },
+  {
+   "a": "research-0611db04",
+   "b": "paper-cd2e947a",
+   "reason": "この研究領域の先行研究",
+   "reason_en": "Study discussed in this field"
+  },
+  {
+   "a": "research-33c44e80",
+   "b": "paper-e14155cb",
+   "reason": "この研究領域の先行研究",
+   "reason_en": "Study discussed in this field"
+  },
+  {
+   "a": "research-33c44e80",
+   "b": "paper-1613dcb5",
+   "reason": "この研究領域の先行研究",
+   "reason_en": "Study discussed in this field"
+  },
+  {
+   "a": "research-33c44e80",
+   "b": "paper-753b0c5a",
+   "reason": "この研究領域の先行研究",
+   "reason_en": "Study discussed in this field"
+  },
+  {
+   "a": "research-d5fbb19a",
+   "b": "concept-1f42ed33",
+   "reason": "共有地を探る研究の問い",
+   "reason_en": "Question about common ground"
+  },
+  {
+   "a": "research-d5fbb19a",
+   "b": "concept-39f3f31d",
+   "reason": "分野の中心概念",
+   "reason_en": "Core concept"
+  },
+  {
+   "a": "paper-2dd230a8",
+   "b": "concept-39f3f31d",
+   "reason": "研究が扱う論点",
+   "reason_en": "Related research topic"
+  },
+  {
+   "a": "paper-a8d3e6c6",
+   "b": "concept-39f3f31d",
+   "reason": "研究が扱う論点",
+   "reason_en": "Related research topic"
+  },
+  {
+   "a": "paper-4754d663",
+   "b": "concept-39f3f31d",
+   "reason": "研究が扱う論点",
+   "reason_en": "Related research topic"
+  },
+  {
+   "a": "research-479bbf5e",
+   "b": "concept-1f42ed33",
+   "reason": "共有地を探る研究の問い",
+   "reason_en": "Question about common ground"
+  },
+  {
+   "a": "research-479bbf5e",
+   "b": "concept-31f50b2b",
+   "reason": "分野の中心概念",
+   "reason_en": "Core concept"
+  },
+  {
+   "a": "paper-00f3808b",
+   "b": "concept-31f50b2b",
+   "reason": "研究が扱う論点",
+   "reason_en": "Related research topic"
+  },
+  {
+   "a": "paper-96de95b5",
+   "b": "concept-31f50b2b",
+   "reason": "研究が扱う論点",
+   "reason_en": "Related research topic"
+  },
+  {
+   "a": "paper-411ccf67",
+   "b": "concept-31f50b2b",
+   "reason": "研究が扱う論点",
+   "reason_en": "Related research topic"
+  },
+  {
+   "a": "research-0611db04",
+   "b": "concept-1f42ed33",
+   "reason": "共有地を探る研究の問い",
+   "reason_en": "Question about common ground"
+  },
+  {
+   "a": "research-0611db04",
+   "b": "concept-ab158f66",
+   "reason": "分野の中心概念",
+   "reason_en": "Core concept"
+  },
+  {
+   "a": "paper-ec38b6d8",
+   "b": "concept-ab158f66",
+   "reason": "前後関係と因果の知覚",
+   "reason_en": "Sequence and causality"
+  },
+  {
+   "a": "paper-fd416826",
+   "b": "concept-ab158f66",
+   "reason": "研究が扱う論点",
+   "reason_en": "Related research topic"
+  },
+  {
+   "a": "paper-cd2e947a",
+   "b": "concept-ab158f66",
+   "reason": "研究が扱う論点",
+   "reason_en": "Related research topic"
+  },
+  {
+   "a": "research-33c44e80",
+   "b": "concept-1f42ed33",
+   "reason": "共有地を探る研究の問い",
+   "reason_en": "Question about common ground"
+  },
+  {
+   "a": "research-33c44e80",
+   "b": "concept-3b57cbcd",
+   "reason": "分野の中心概念",
+   "reason_en": "Core concept"
+  },
+  {
+   "a": "paper-e14155cb",
+   "b": "concept-3b57cbcd",
+   "reason": "研究が扱う論点",
+   "reason_en": "Related research topic"
+  },
+  {
+   "a": "paper-1613dcb5",
+   "b": "concept-3b57cbcd",
+   "reason": "不確かさの可視化",
+   "reason_en": "Visualizing uncertainty"
+  },
+  {
+   "a": "paper-753b0c5a",
+   "b": "concept-3b57cbcd",
+   "reason": "研究が扱う論点",
+   "reason_en": "Related research topic"
+  },
+  {
+   "a": "research-d5fbb19a",
+   "b": "development-d9c124c9",
+   "reason": "音と色を対応させる",
+   "reason_en": "Mapping sound to colour"
+  },
+  {
+   "a": "research-d5fbb19a",
+   "b": "development-cecd3cfb",
+   "reason": "身体による色の違い",
+   "reason_en": "Colour and embodiment"
+  },
+  {
+   "a": "research-479bbf5e",
+   "b": "development-69a93f1c",
+   "reason": "歴史を重ねて地形を読む",
+   "reason_en": "Reading terrain through history"
+  },
+  {
+   "a": "research-479bbf5e",
+   "b": "writing-3384ec5c",
+   "reason": "語り手ごとの解釈",
+   "reason_en": "Viewpoint and narrative"
+  },
+  {
+   "a": "research-0611db04",
+   "b": "writing-0a4f5317",
+   "reason": "地形と生息環境",
+   "reason_en": "Terrain and habitat"
+  },
+  {
+   "a": "research-33c44e80",
+   "b": "writing-3384ec5c",
+   "reason": "記録に残らないもの",
+   "reason_en": "Gaps in records"
+  },
+  {
+   "a": "development-bd66e451",
+   "b": "writing-0a4f5317",
+   "reason": "物語の島を歩く",
+   "reason_en": "Walking the island"
+  },
+  {
+   "a": "development-bd66e451",
+   "b": "concept-1f42ed33",
+   "reason": "共有地の試作",
+   "reason_en": "Shared space prototype"
+  },
+  {
+   "a": "development-bd66e451",
+   "b": "writing-3384ec5c",
+   "reason": "小説の舞台",
+   "reason_en": "Setting of the novel"
+  },
+  {
+   "a": "writing-97cb7910",
+   "b": "concept-1f42ed33",
+   "reason": "構想の背景",
+   "reason_en": "Conceptual background"
+  },
+  {
+   "a": "writing-97cb7910",
+   "b": "model-b5eead25",
+   "reason": "環世界のモデル",
+   "reason_en": "Modelling Umwelt"
+  },
+  {
+   "a": "model-b5eead25",
+   "b": "model-0e8b89bf",
+   "reason": "認知から行為へ",
+   "reason_en": "Perception to action"
+  },
+  {
+   "a": "model-0e8b89bf",
+   "b": "model-eabfa397",
+   "reason": "行為による変化",
+   "reason_en": "Environmental effects"
+  },
+  {
+   "a": "model-eabfa397",
+   "b": "model-b5eead25",
+   "reason": "更新された環境を受け取る",
+   "reason_en": "Perceiving a changed environment"
+  },
+  {
+   "a": "research-33c44e80",
+   "b": "model-0e8b89bf",
+   "reason": "判断が行為に及ぼす影響",
+   "reason_en": "Judgment guides action"
+  },
+  {
+   "a": "concept-ab158f66",
+   "b": "model-eabfa397",
+   "reason": "変化の時間尺度",
+   "reason_en": "Timescale of change"
+  },
+  {
+   "a": "paper-4754d663",
+   "b": "development-d9c124c9",
+   "reason": "音による定位",
+   "reason_en": "Sound localization"
+  },
+  {
+   "a": "paper-96de95b5",
+   "b": "writing-3384ec5c",
+   "reason": "物語と文脈",
+   "reason_en": "Narrative context"
+  },
+  {
+   "a": "paper-fd416826",
+   "b": "writing-0a4f5317",
+   "reason": "水の経路と地形",
+   "reason_en": "Water pathways"
+  },
+  {
+   "a": "concept-39f3f31d",
+   "b": "development-cecd3cfb",
+   "reason": "感覚変換の応用",
+   "reason_en": "Translating cues"
+  },
+  {
+   "a": "research-d5fbb19a",
+   "b": "model-b5eead25",
+   "reason": "P · 知覚",
+   "reason_en": "P · Perception"
+  },
+  {
+   "a": "research-479bbf5e",
+   "b": "model-b5eead25",
+   "reason": "M · 意味",
+   "reason_en": "M · Meaning"
+  },
+  {
+   "a": "research-0611db04",
+   "b": "model-b5eead25",
+   "reason": "R · 関係",
+   "reason_en": "R · Relations"
+  },
+  {
+   "a": "development-cecd3cfb",
+   "b": "tools-aae78d2d",
+   "reason": "体験・制作との関係",
+   "reason_en": "Related experience or practice"
+  },
+  {
+   "a": "development-d9c124c9",
+   "b": "tools-eb50a714",
+   "reason": "体験・制作との関係",
+   "reason_en": "Related experience or practice"
+  },
+  {
+   "a": "research-d5fbb19a",
+   "b": "tools-07e76b90",
+   "reason": "体験・制作との関係",
+   "reason_en": "Related experience or practice"
+  },
+  {
+   "a": "research-0611db04",
+   "b": "connect-973c5ea5",
+   "reason": "体験・制作との関係",
+   "reason_en": "Related experience or practice"
+  },
+  {
+   "a": "research-479bbf5e",
+   "b": "works-a10d14ec",
+   "reason": "体験・制作との関係",
+   "reason_en": "Related experience or practice"
+  },
+  {
+   "a": "research-479bbf5e",
+   "b": "works-984afb54",
+   "reason": "体験・制作との関係",
+   "reason_en": "Related experience or practice"
+  },
+  {
+   "a": "research-d5fbb19a",
+   "b": "works-c4166aeb",
+   "reason": "体験・制作との関係",
+   "reason_en": "Related experience or practice"
+  },
+  {
+   "a": "research-0611db04",
+   "b": "tools-170f1aac",
+   "reason": "体験・制作との関係",
+   "reason_en": "Related experience or practice"
+  },
+  {
+   "a": "development-69a93f1c",
+   "b": "tools-7793923b",
+   "reason": "体験・制作との関係",
+   "reason_en": "Related experience or practice"
+  },
+  {
+   "a": "research-479bbf5e",
+   "b": "tools-26dee18a",
+   "reason": "体験・制作との関係",
+   "reason_en": "Related experience or practice"
+  },
+  {
+   "a": "research-0611db04",
+   "b": "connect-ad90c812",
+   "reason": "体験・制作との関係",
+   "reason_en": "Related experience or practice"
+  },
+  {
+   "a": "concept-1f42ed33",
+   "b": "connect-daaca2ac",
+   "reason": "体験・制作との関係",
+   "reason_en": "Related experience or practice"
+  },
+  {
+   "a": "concept-1f42ed33",
+   "b": "connect-7c859a30",
+   "reason": "体験・制作との関係",
+   "reason_en": "Related experience or practice"
+  },
+  {
+   "a": "concept-1f42ed33",
+   "b": "profile-3145aa0b",
+   "reason": "体験・制作との関係",
+   "reason_en": "Related experience or practice"
+  },
+  {
+   "a": "research-479bbf5e",
+   "b": "profile-06957db7",
+   "reason": "体験・制作との関係",
+   "reason_en": "Related experience or practice"
+  },
+  {
+   "a": "research-0611db04",
+   "b": "profile-aae679e7",
+   "reason": "体験・制作との関係",
+   "reason_en": "Related experience or practice"
+  }
+ ]
+}
