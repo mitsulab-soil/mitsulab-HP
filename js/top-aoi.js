@@ -12,73 +12,14 @@ if (sec && stick && img) {
   next.href='#fsQv';next.setAttribute('aria-label','続きを読む'); next.title='続きを読む';
   next.innerHTML='<svg aria-hidden="true" width="27" height="32" viewBox="0 0 27 32" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><path d="M13.5 2v24M5 18l8.5 9 8.5-9"/></svg>';
   next.style.cssText='display:grid;place-items:center;position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:48px;height:48px;z-index:4;color:#f2ffff;filter:drop-shadow(0 1px 3px #001622);pointer-events:auto';
-  sec.append(next);
+  
   const label=sec.querySelector('.ta-t');
   const reflow=()=>{verse.style.top=(label?label.offsetTop+label.offsetHeight:innerHeight*.27)+'px'};
   reflow();if(label&&window.ResizeObserver)new ResizeObserver(reflow).observe(label);
   addEventListener('resize',reflow,{passive:true});
   const expose=(node,on)=>{node.style.visibility=on?'visible':'hidden';node.style.opacity=on?'1':'0';if(!RM)node.style.transition='opacity .65s ease'};
   title();expose(next,false);
-  const dock17=document.createElement('div'),opt17=document.createElement('div');
-  let active17=-1;
-  const isEN=()=>document.documentElement.lang==='en';
-  const modes17=[
-    ['see','メガネ','いきものメガネ','蝶の翅と葉の明暗を見比べる。蝶が捉えうる紫外線を想像するための配色。','Vision','Compare wing and leaf contrast. The colours suggest ultraviolet sensitivity.','saturate(.55) hue-rotate(56deg) contrast(1.24)'],
-    ['listen','ヘッドホン','ききみみヘッドホン','枝からの反響は早く、遠い鳥居からは遅い。コウモリが音で探る距離を、弧の間隔に置き換える。','Echo','An echo returns sooner from a branch than from the distant gate. The arcs suggest distance.','saturate(.25) brightness(.72)'],
-    ['clock','ダイヤル','ときのダイヤル','参道を横切る木陰を、朝から夕方までひと息にたどる。葉が落ちたあとの光の道はどう変わるだろう。','Time','Follow the moving shade. How would the path of light change after the leaves fall?','sepia(.42) brightness(1.09)'],
-    ['record','ランタン','じかんランタン','石畳の下に、落ち葉が積もる表土と、その下の土を重ねる。雨はどこから根に届くだろう。','Layers','Look beneath the paving. Where can rain reach the roots through the layers of soil?','sepia(.55) contrast(1.12)'],
-    ['words','ぼうし','なりきりぼうし','庭師なら枝先と道の空き具合を、虫の研究者なら葉裏と蝶の行き先を追う。視線の二つの道筋を重ねる。','Roles','Trace the canopy clearance as a gardener and the path of a butterfly as an insect researcher.','brightness(.86)'],
-    ['feel','グローブ','さわれるグローブ','左の幹に走る縦の割れ目と、足元の石の継ぎ目。指でなぞったときの抵抗を、線の密度で見比べる。','Touch','Compare the vertical furrows of bark with the paving joints. Denser lines suggest texture.','grayscale(.55) contrast(1.35)']
-  ];
-  dock17.className='field17';dock17.hidden=true;
-  dock17.innerHTML='<button type="button" class="start17" aria-expanded="false"></button><div class="read17" hidden><span></span><div aria-live="polite"></div><a href="#s8Stage"></a><button type="button"></button></div><div class="rack17" hidden></div>';
-  const [start17,story17,rack17]=dock17.children;
-  opt17.className='optic17';opt17.setAttribute('aria-hidden','true');
-  stick.append(opt17);sec.append(dock17);
-  const draw17=i=>{
-    let s='',x=SP()?58:139;
-    const line=(d,c='#f2d28a',w=1.3)=>s+='<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" vector-effect="non-scaling-stroke"/>';
-    if(i===0)for(let j=0;j<12;j++){
-      const a=495+j*27,b=405-j*10+18*Math.sin(j);
-      line('M'+a+' '+b+'q-8 -26 38 -39 q3 27 -38 39 l26 -27 m-13 14 l-2 -11 m2 11 14 -2','#ffdf9b',.95);
-    }
-    if(i===1)for(let j=0;j<9;j++){let r=30+j*j*6;line('M'+(840-r)+' 340 q0 '+r+' '+r+' '+r,'#acf7fc',1)}
-    if(i===2)for(let j=0;j<7;j++)line('M'+x+' 565 L'+(110+j*146)+' 880','#ffdda0',1+j*.4);
-    if(i===3)for(let j=0;j<8;j++)line('M0 '+(610+j*28)+'q180 -34 390 0t610 -5',j<3?'#ffe6a4':'#dea376',1+j*.36);
-    if(i===4){line('M'+x+' 540 Q'+x+' 280 290 330 T790 296 L874 536');line('M65 324 C86 465 435 312 294 451 S620 534 810 398','#99f6e2',2)}
-    if(i===5)for(let j=0;j<14;j++){line('M'+(x+j*3-21)+' 532l-8 -45 9 -38 -6 -36 7 -54','#ffe3b8',.85);line('M80 '+(598+j*j*2)+'l810 0','#ccebe7',.8)}
-    opt17.innerHTML=i<0?'':'<svg viewBox="0 0 1000 1000" fill="none" preserveAspectRatio="none">'+s+'</svg>';
-    if(i===2&&!RM)opt17.firstChild?.animate([{opacity:.2,transform:'skewX(-10deg)'},{opacity:1,transform:'skewX(0deg)'}],{duration:2100});
-  };
-  let filter17;
-  function choose17(i){
-    const en=isEN(),m=modes17[i];
-    if(active17<0)filter17=img.style.filter;
-    active17=i;story17.hidden=!m;
-    if(m){
-      story17.children[0].textContent=en?'Hikawa · '+m[4]+' / illustration':'氷川参道　／　'+m[2]+'（模式）';
-      story17.children[1].textContent=en?m[5]:m[3];
-      story17.children[2].textContent=en?'Wear it with Aoi ↗':'碧と装着する ↗';
-      story17.children[3].textContent=en?'Close':'閉じる';
-    }
-    img.style.filter=m?m[6]:filter17||'';
-    draw17(i);
-    [...rack17.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
-  }
-  const init17=()=>{start17.textContent=isEN()?'Try six tools on the Hikawa path  ＋':'氷川参道で六つの道具を試す  ＋'};
-  init17();
-  modes17.forEach((m,i)=>{const b=document.createElement('button');b.type='button';b.textContent=m[1];b.onclick=()=>choose17(i);b.style.left=(i<3?'14%':'86%');b.style.top=(38+(i%3)*15)+'%';rack17.append(b)});
-  start17.onclick=()=>{start17.hidden=true;rack17.hidden=false;[...rack17.children].forEach((b,i)=>b.textContent=modes17[i][isEN()?4:1]);choose17(0);rack17.firstChild.focus({preventScroll:true})};
-  function close17(){choose17(-1);rack17.hidden=true;start17.hidden=false;init17()}
-  story17.children[3].onclick=()=>{close17();start17.focus({preventScroll:true})};
-  dock17.onkeydown=e=>{if(e.key==='Escape'){close17();start17.focus({preventScroll:true})}};
-  story17.children[2].onclick=async e=>{
-    const id=modes17[active17]?.[0],stage=document.getElementById('s8Stage');if(!stage)return;
-    e.preventDefault();close17();stage.scrollIntoView({behavior:'instant',block:'center'});
-    await window.ensureTools9?.();const b=stage.querySelector('.ts-fl[data-id="'+id+'"]');if(b&&b.getAttribute('aria-pressed')!=='true')b.click()
-  };
-  new IntersectionObserver(([entry])=>{if(!entry.isIntersecting&&active17>=0)close17()}).observe(sec);
-  const read=()=>{title();expose(next,true);dock17.hidden=false;init17()};
+  const read=()=>{title();expose(next,true);};
 
   const fallback=setTimeout(read,11000);
   if(RM)queueMicrotask(read);
@@ -100,31 +41,31 @@ if (sec && stick && img) {
     function trace9(x,y,z,X,Y,Z,c){
       paths.push(x,y,z,X,Y,Z);
       const rgb=new THREE.Color(c);
-      for(const depth of [z,Z]){const f=Math.min(1,13/Math.abs(depth));hues.push(rgb.r*f,rgb.g*f,rgb.b*f)}
-    }
-    for(let j=0;j<10;j++){
-      for(const side of [-1,1]){
-        const z=-6-j*2.9, x=side*(2.1+.18*Math.sin(j*3.4));
-        for(let k=0;k<4;k++){
-          const u=side*(.46+k*.48);
-          trace9(u,.012,z,u,.012,z-2.9,0x8bc8bc);
-          trace9(u-.08,.01,z,u+.08,.01,z,0xd3be89);
-        }
-        function fork9(ax,ay,az,len,ang,depth,root){
-          const bx=ax+len*Math.sin(ang),by=ay+len*Math.cos(ang)*(root?.06:1),bz=az+len*Math.sin(j+depth*1.3+ang);
-          trace9(ax,ay,az,bx,by,bz,root?0xf1cc8b:0xb8ebce);
-          if(depth){fork9(bx,by,bz,len*.69,ang+.49,depth-1,root);fork9(bx,by,bz,len*.74,ang-.43,depth-1,root)}
-        }
-        fork9(x,0,z,1.95,side*.08,4,false);
-        fork9(x,0,z,.74,-side*1.45,3,true);
-      }
+      for(const depth of [z,Z]){const f=Math.min(1,26/Math.abs(depth));hues.push(rgb.r*f,rgb.g*f,rgb.b*f)}
     }
     const grid9=new THREE.BufferGeometry();
-    grid9.setAttribute('position',new THREE.Float32BufferAttribute(paths,3));
-    grid9.setAttribute('color',new THREE.Float32BufferAttribute(hues,3));
     const relation9=new THREE.LineSegments(grid9,new THREE.LineBasicMaterial({transparent:true,vertexColors:true,depthWrite:false,opacity:0}));
-    relation9.renderOrder=-5; S.add(relation9);
-
+    relation9.renderOrder=-5;S.add(relation9);
+    function register18(sp){
+      paths.length=hues.length=0;
+      const bases=sp?[[26,312],[284,312],[74,308],[230,308],[106,306],[195,306]]:[[153,363],[687,330],[287,331],[603,323],[362,321],[409,318]];
+      const width=sp?300:960, focal=sp?588:637.5, horizon=sp?304.8:309;
+      const curve=(pts,color)=>{const c=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p))).getPoints(16);for(let i=1;i<c.length;i++)trace9(...c[i-1].toArray(),...c[i].toArray(),color)};
+      bases.forEach(([u,v],i)=>{
+        const z=-Math.min(48,1.6*focal/(v-horizon)),x=(u-width*.502)*-z/focal,sign=Math.sign(x);
+        for(let j=0;j<8;j++){
+          const k=j/7-.5, dx=k*4.6;
+          curve([[x,0,z],[x+.11*k,1.1,z+.04*j],[x+.6*dx,2.2+Math.abs(k),z+Math.sin(j)],[x+dx,3.4+Math.cos(j),z+1.7*Math.sin(j)]],0x98d5c6);
+          curve([[x,.1,z],[x-sign*.5,.01,z+dx*.35],[x-sign*1.45,-.1,z+dx],[x-sign*(2+.19*j),-.2,z+1.5*dx]],0xe4b775);
+        }
+      });
+      for(let j=0;j<8;j++){
+        const k=(j-3.5)/3.5, p=[];
+        for(let n=0;n<=13;n++){const z=-4-n*1.6;p.push([k*(sp?5.4:8.2)+Math.sin(n*.9+j)*.16,.02+.055*Math.cos(n+j),z])}
+        curve(p,0x63b7b6)
+      }
+      grid9.dispose();grid9.setAttribute('position',new THREE.Float32BufferAttribute(paths,3));grid9.setAttribute('color',new THREE.Float32BufferAttribute(hues,3));grid9.computeBoundingSphere();
+    }
     /* 光：日は左の奥（参道の影と同じ向き）。手前は空の青い照り返し */
     S.add(new THREE.HemisphereLight(0x9dbbd2, 0x2b241d, .83));
     const sun = new THREE.DirectionalLight(0xffdcae, 2.27); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 5; sun.shadow.bias = -.0006; sun.shadow.normalBias = .06;
@@ -292,7 +233,7 @@ if (sec && stick && img) {
     function fit() {
       W = innerWidth; H = innerHeight; meadow.scale.x=Math.min(2.3,W/H*1.45); R.setSize(W, H, false); const sp = SP(), b = img.getBoundingClientRect(), iw = img.naturalWidth || 1440, ih = img.naturalHeight || 900, k = Math.max(b.width / iw, b.height / ih);
       const dw = iw * k, dh = ih * k, x0 = b.left + (b.width - dw) / 2, y0 = b.top + (b.height - dh) / 2, hy = y0 + dh * (sp ? .508 : .515), hx = x0 + dw * .502, f = dh * (sp ? .98 : 1.0625);
-      cam.fov = 2 * Math.atan(H / 2 / f) * 180 / Math.PI; cam.aspect = W / H; cam.setViewOffset(W, H, W / 2 - hx, H / 2 - hy, W, H); cam.updateProjectionMatrix();
+      register18(img.currentSrc.includes("_sp_"));cam.fov = 2 * Math.atan(H / 2 / f) * 180 / Math.PI; cam.aspect = W / H; cam.setViewOffset(W, H, W / 2 - hx, H / 2 - hy, W, H); cam.updateProjectionMatrix();
       wu.uM.value.set(W / dw, H / dh, -x0 / dw, 1 - (H - y0) / dh); wu.uM.value.w = (y0 + dh - H) / dh;  wu.uPx.value.set(1.2 / iw, 1.2 / ih);
       G = sp ? { z: -2.5, x: .04, f } : { z: -2.35, x: .30, f };
     }
@@ -321,27 +262,6 @@ if (sec && stick && img) {
       path.setAttribute('vector-effect','non-scaling-stroke');branches[i].append(path)
     };
     function weave(){
-      branches.forEach(g=>g.replaceChildren());
-      // Locate the first trunk in the two existing poster crops. Use the same vanishing point as fit().
-      const x=SP()?54:139,base=SP()?516:610,y=SP()?392:350;
-      addTrace(0,'M'+x+' '+base+' Q'+(x+8)+' '+(base-90)+' '+x+' '+y+' L'+(x+105)+' '+(y-110)+' l48 -14',.76);
-      for(let j=0;j<7;j++){
-        const a=x+15*j,b=y-j*15;
-        addTrace(0,'M'+a+' '+b+' l'+(24+j*7)+' -4 20 -18 m-20 18 35 8',.66-j*.045,.85)
-      }
-      const rx=SP()?958:727;
-      for(let j=0;j<5;j++){
-        addTrace(1,'M'+rx+' '+(SP()?515:545)+' Q'+(rx-54-j*43)+' 606 '+(rx-135-j*104)+' '+(610+j*53),.57-j*.075,j===0?1.4:.7)
-      }
-      const hx=500,hy=515;
-      for(let k=-5;k<=5;k++){
-        let a=k*150;
-        addTrace(2,'M'+(hx+a*.12)+' '+(hy+60)+' L'+(hx+a)+' 1010',.28,.7)
-      }
-      for(let j=0;j<10;j++){
-        const z=1/(12-j),r=1550*z,Y=hy+1050*z;
-        addTrace(2,'M'+(hx-r)+' '+Y+' l'+r*2+' 0',.25,.72)
-      }
       addTrace(2,'M90 735 L185 698 L260 698 L335 642',.83,1.12)
     }
     weave();cv.before(trace);addEventListener('resize',weave,{passive:true});
@@ -357,86 +277,13 @@ if (sec && stick && img) {
     const side = () => SP() ? -1 : -1;
     function hand() { const s = side() < 0 ? 'right' : 'left', b = bone(s + 'IndexDistal') || bone(s + 'Hand'); P(b, tip); return tip; }
     let hasShown=false;
-    const pt = new THREE.Vector3();
-    // Reuse the hero GL context. Render the six models only during reveal or focus changes.
-    const tray=new THREE.Scene(),orth=new THREE.OrthographicCamera(0,1,1,0,.01,1600);
-    orth.position.z=600;
-    tray.add(new THREE.HemisphereLight(0xe8f4ff,0x8a7a66,.7));
-    for(const [x,y,z,col,p] of [[-3,5,3,0xffe9c7,2.6],[3,2,-2,0xcfe9ff,2.4],[1,1,4,0xe6f4ff,.9]]){
-      const l=new THREE.DirectionalLight(col,p);l.position.set(x,y,z);tray.add(l)
-    }
-    let target,plane,opened=0,trayDirty=true,building=false,lastTray=-1;
-    const still=new THREE.Scene(),flat=new THREE.OrthographicCamera(-1,1,1,-1,0,2);
-    flat.position.z=1;
-    const models=[],faces=['glasses','phones','dial','lantern','hat','glove'];
-    const scheduled=fn=>requestAnimationFrame(()=>setTimeout(fn,0));
-    function preloadTray(){
-      if(building||models.length===6)return;
-      building=true;
-      import('./tool-shapes.js?v=d3172e087d').then(({makeTool,toolEnv})=>{
-        const ev=toolEnv(R);
-        const mats=new Map();
-        function one(){
-          if(!vis||document.hidden){building=false;return}
-          const i=models.length,m=makeTool(faces[i]),g=new THREE.Group();
-          m.traverse(o=>{if(!o.isMesh)return;
-            o.castShadow=o.receiveShadow=false;
-            const simple=a=>{
-              if(!a?.isMeshStandardMaterial)return a;
-              if(!mats.has(a))mats.set(a,new THREE.MeshStandardMaterial({map:a.map,color:a.color,roughness:Math.max(.16,a.roughness),metalness:a.metalness,emissive:a.emissiveMap?0xffffff:0x000000,emissiveMap:a.emissiveMap,emissiveIntensity:1.25,envMap:ev,envMapIntensity:1.7,transparent:a.transparent,opacity:a.opacity,side:a.side,vertexColors:a.vertexColors,normalMap:a.normalMap}));
-              return mats.get(a)
-            };o.material=Array.isArray(o.material)?o.material.map(simple):simple(o.material)
-          });
-          const box=new THREE.Box3().setFromObject(m);
-          m.position.sub(box.getCenter(new THREE.Vector3()));
-          g.add(m);g.userData.d=Math.max(...box.getSize(new THREE.Vector3()).toArray());
-          models.push(g);tray.add(g);trayDirty=true;
-          if(models.length<6)scheduled(one);else building=false
-        }
-        scheduled(one)
-      }).catch(()=>{building=false})
-    }
-    const dot=new THREE.Vector3();
-    function orbit(now){
-      if(rack17.hidden){opened=0;
-        if(stage>=4&&models.length===6&&!tray.userData.prepped){
-          tray.userData.prepped=true;
-          const tmp=new THREE.WebGLRenderTarget(8,8);
-          orth.right=W;orth.top=H;orth.updateProjectionMatrix();
-          for(const g of models){g.position.set(W/2,H/2,0);g.scale.setScalar(50/g.userData.d)}
-          R.setRenderTarget(tmp);R.clear();R.render(tray,orth);R.setRenderTarget(null);tmp.dispose()
-        }
-        return}
-      if(!opened){opened=now;tray.userData.done=false;preloadTray();trayDirty=true}
-      const p=RM?1:Math.min(1,(now-opened)/620);
-      const scale18=Math.min(1,Math.sqrt(1200000/(W*H))),tw18=Math.round(W*scale18),th18=Math.round(H*scale18);if(!target||target.width!==tw18||target.height!==th18){
-        target?.dispose();target=new THREE.WebGLRenderTarget(tw18,th18,{samples:4});
-        if(!plane){plane=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({transparent:true,depthTest:false,depthWrite:false,map:target.texture}));still.add(plane)}
-        plane.material.map=target.texture;
-        orth.right=W;orth.top=H;orth.updateProjectionMatrix();trayDirty=true
-      }
-      if(trayDirty||p<1||lastTray!==active17||!tray.userData.done){
-        const small=W<761,wide=H<540;
-        const cx=W*.5,cy=H*.51;
-        for(const [i,g] of models.entries()){
-          const side=i<3?-1:1,row=i%3;
-          const size=Math.min(small?W*.195:W*.14,H*.121)*[1.06,1.12,.88,1.14,1.16,1.04][i];
-          const x=cx+side*(wide?W*.39:Math.min(W*(small?.352:.315),415)+[0,small?6:26,0][row]);
-          const y=H*(wide?.30+row*.213:(small?.38:.365)+row*.155);
-          const a=Math.max(0,Math.min(1,p*1.42-i*.08)),ease=1-(1-a)**3;
-          g.position.set(cx+(x-cx)*ease,H-(cy+(y-cy)*ease),0);
-          g.rotation.set(.30+(i===2?-.48:0),side*(-.36+(1-ease)*1.5),side*.07);
-          g.scale.setScalar(Math.max(.0001,ease*size*(i===active17?1.06:1)/g.userData.d));
-          const b=rack17.children[i];b.style.left=x+'px';b.style.top=y+'px';b.style.setProperty('--rad18',size*.50+'px');
-          b.style.opacity=String(ease);
-        }
-        R.setRenderTarget(target);R.clear();R.render(tray,orth);R.setRenderTarget(null);
-        trayDirty=false;tray.userData.done=p===1;lastTray=active17
-      }
-      R.render(still,flat)
-    }
-    addEventListener('resize',()=>trayDirty=true,{passive:true});
 
+    const dot=new THREE.Vector3(),hit=document.createElement('button'),say=document.createElement('output');
+    hit.type='button';hit.className='aoi18';say.className='voice18';say.setAttribute('aria-live','polite');
+    const prompts=[['光が揺れた。どの枝が動いた？','Light shifted. Which branch moved?'],['雨は、石畳のどこへ流れる？','Where does rain run between the stones?'],['木陰の形は、夕方どう変わる？','How will this shade change by dusk?']];
+    let until=-1,count=0,stop;
+    hit.onclick=()=>{until=t+2.3;AV.express('smile',.85,2.1);say.textContent=prompts[count++%3][document.documentElement.dataset.lang==='en'?1:0];clearTimeout(stop);stop=setTimeout(()=>say.textContent='',4100);if(!RM)reveal()};
+    sec.append(hit,say);
     const menu14=document.getElementById('tabDD');
     new MutationObserver(()=>{if(menu14.hidden)run()}).observe(menu14,{attributes:true,attributeFilter:['hidden']});
     function step(now) {
@@ -446,10 +293,16 @@ if (sec && stick && img) {
       if (stage === 1) { look.position.lerp(q.copy(bp), .04); if (d < .12 || RM) { stage = 2; perch = t; AV.faceTo(SP() ? -.12 : -.2); AV.express('curious', .8, 2.6); } }
       if (stage >= 2) { const u = t - perch;                              // 着いてから：見上げる → 指先をさし出す → とまる
         if (u < .45) look.position.lerp(q.set(a.x - .5, 2.5, a.z + 1.1), .06);
-        else if (stage === 2) { stage = 3; preloadTray(); AV.speak({ text: '', dur: 8, autoGesture: false, gesture: [{ t: .26, type: 'metaphoric', hand: side() < 0 ? 'right' : 'left', hold: 2.05, perch: 1 }] }); }
-        else if (stage === 3) { look.position.lerp(hand(), .09); if (u > 1.26 && (bp.distanceTo(tip) < .03 || u > 2.08)) { stage = 4; perch = t; dock17.hidden=false; bf.userData.state = 'rest'; AV.express('warm', .9, 1e9);  } }
+        else if (stage === 2) { stage = 3;  AV.speak({ text: '', dur: 8, autoGesture: false, gesture: [{ t: .26, type: 'metaphoric', hand: side() < 0 ? 'right' : 'left', hold: 2.05, perch: 1 }] }); }
+        else if (stage === 3) { look.position.lerp(hand(), .09); if (u > 1.26 && (bp.distanceTo(tip) < .03 || u > 2.08)) { stage = 4; perch = t;  bf.userData.state = 'rest'; AV.express('warm', .9, 1e9);  } }
         else if (stage === 4) { look.position.lerp(hand(), .1); if (u > 1.38) { stage = 5; bf.userData.state = null; AV.express('smile', .6, 3); } }
         else if (stage === 5) { if (t - M.on < 4 && M.on) look.position.lerp(q.set(M.x * 1.6, 1.55 - M.y * .8, .1), .05); else look.position.lerp(q.copy(bp), .03); } }
+      if(t<until)look.position.lerp(cam.position,.17);
+      const hp=dot.set(a.x,1.3,a.z).project(cam);
+      const hh=G.f/Math.max(1,-a.z);
+      hit.style.transform='translate('+((hp.x+1)*W*.5-hh*.225)+'px,'+((1-hp.y)*H*.5-hh*.36)+'px)';
+      hit.style.width=hh*.45+'px';hit.style.height=hh*1.47+'px';
+      hit.hidden=sy>.2;hit.setAttribute('aria-label',document.documentElement.dataset.lang==='en'?'Speak to Aoi':'碧に声をかける');
       /* 蝶 */
       if (stage === 4) { bp.copy(hand()); bp.y += .012; bf.position.copy(bp); bf.rotation.set(-.25, 2.4, 0); }
       else { const tw = stage === 3 ? q.copy(hand()) : q.set((stage < 2 ? .1 : a.x) + Math.sin(t * .7) * (stage===5?.09:(SP()?.42:.95)) - (stage === 5 ? (SP() ? .32 : .79) : 0), (stage===5?1.68:1.78) + (stage===5?.05:.2) * Math.sin(t * 1.3), (stage < 2 ? Math.min(a.z + 1.1, G.z + .5) : G.z + .35) + .3 * Math.cos(t * .9));
@@ -465,12 +318,12 @@ if (sec && stick && img) {
       bf.scale.setScalar(stage===4?.043:.063);bf.userData.animate && bf.userData.animate(t, true);
       if(!RM&&!hasShown&&t>.32&&img.naturalWidth){hasShown=true;reveal()}
       if(rip>=0){rip+=dt;wu.uTm.value=rip;layers.visible=rip<5.25;if(!layers.visible){rip=-1;wu.uTm.value=0}}
-      showTrace(active17>=0?-1:rip);
+      showTrace(t<until+2?-1:rip);
       if(stage===5&&rip<0&&next.style.visibility==='hidden'){clearTimeout(fallback);read()}
       sun.position.set(a.x - 2.6, 5.2, a.z - 4.2); sun.target.position.set(a.x, .7, a.z); dap.position.set(a.x - 1.3, 5.4, a.z + 2.2); dap.target.position.set(a.x, .8, a.z); can.position.x = .12 * Math.sin(t * .5); can.position.z = .08 * Math.sin(t * .37); key.position.set(a.x + 1.6, 2.4, a.z + 2.6); key.target.position.set(a.x, 1.2, a.z);
-      relation9.material.opacity=RM?.18:active17>=0?.07:rip>=0?.46:.32+.07*Math.sin(t*1.3);
+      relation9.material.opacity=RM?.18:rip>=0?.46:.32+.07*Math.sin(t*1.3);
       grid9.setDrawRange(0,RM?paths.length/3:2*Math.floor(paths.length/6*Math.min(1,.5+t/2.6)));
-      AV.update(dt, cam); contact280(); R.clear(); if (layers.visible) R.render(SB, cam); R.render(S, cam); orbit(now); window.__ta = { t, stage, rip, d, fr: (window.__ta ? window.__ta.fr : 0) + 1 };
+      AV.update(dt, cam); contact280(); R.clear(); if (layers.visible) R.render(SB, cam); R.render(S, cam);  window.__ta = { t, stage, rip, d, fr: (window.__ta ? window.__ta.fr : 0) + 1 };
       raf = requestAnimationFrame(step);
     }
     const run = () => { if (!raf && vis && !document.hidden) { last = 0; raf = requestAnimationFrame(step); } };
