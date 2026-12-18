@@ -36,36 +36,6 @@ if (sec && stick && img) {
     const R = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, powerPreference: 'high-performance' });
     R.setPixelRatio(Math.min(devicePixelRatio || 1, SP() ? 1.55 : 1.4)); R.setClearColor(0, 0); R.autoClear = false; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
     const G0Z = -3.6, S = new THREE.Scene(), SB = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, 1, .1, 60); cam.position.set(0, 1.6, 0); S.add(cam);
-    // Qualiaverse: perspective sections, root paths and branching crowns in one draw call.
-    const paths=[], hues=[];
-    function trace9(x,y,z,X,Y,Z,c){
-      paths.push(x,y,z,X,Y,Z);
-      const rgb=new THREE.Color(c);
-      for(const depth of [z,Z]){const f=Math.min(1,26/Math.abs(depth));hues.push(rgb.r*f,rgb.g*f,rgb.b*f)}
-    }
-    const grid9=new THREE.BufferGeometry();
-    const relation9=new THREE.LineSegments(grid9,new THREE.LineBasicMaterial({transparent:true,vertexColors:true,depthWrite:false,opacity:0}));
-    relation9.renderOrder=-5;S.add(relation9);
-    function register18(sp){
-      paths.length=hues.length=0;
-      const bases=sp?[[26,312],[284,312],[74,308],[230,308],[106,306],[195,306]]:[[153,363],[687,330],[287,331],[603,323],[362,321],[409,318]];
-      const width=sp?300:960, focal=sp?588:637.5, horizon=sp?304.8:309;
-      const curve=(pts,color)=>{const c=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p))).getPoints(16);for(let i=1;i<c.length;i++)trace9(...c[i-1].toArray(),...c[i].toArray(),color)};
-      bases.forEach(([u,v],i)=>{
-        const z=-Math.min(48,1.6*focal/(v-horizon)),x=(u-width*.502)*-z/focal,sign=Math.sign(x);
-        for(let j=0;j<8;j++){
-          const k=j/7-.5, dx=k*4.6;
-          curve([[x,0,z],[x+.11*k,1.1,z+.04*j],[x+.6*dx,2.2+Math.abs(k),z+Math.sin(j)],[x+dx,3.4+Math.cos(j),z+1.7*Math.sin(j)]],0x98d5c6);
-          curve([[x,.1,z],[x-sign*.5,.01,z+dx*.35],[x-sign*1.45,-.1,z+dx],[x-sign*(2+.19*j),-.2,z+1.5*dx]],0xe4b775);
-        }
-      });
-      for(let j=0;j<8;j++){
-        const k=(j-3.5)/3.5, p=[];
-        for(let n=0;n<=13;n++){const z=-4-n*1.6;p.push([k*(sp?5.4:8.2)+Math.sin(n*.9+j)*.16,.02+.055*Math.cos(n+j),z])}
-        curve(p,0x63b7b6)
-      }
-      grid9.dispose();grid9.setAttribute('position',new THREE.Float32BufferAttribute(paths,3));grid9.setAttribute('color',new THREE.Float32BufferAttribute(hues,3));grid9.computeBoundingSphere();
-    }
     /* 光：日は左の奥（参道の影と同じ向き）。手前は空の青い照り返し */
     S.add(new THREE.HemisphereLight(0x9dbbd2, 0x2b241d, .83));
     const sun = new THREE.DirectionalLight(0xffdcae, 2.27); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 5; sun.shadow.bias = -.0006; sun.shadow.normalBias = .06;
@@ -229,6 +199,85 @@ if (sec && stick && img) {
       })); S.add(mesh);return mesh;
     })();
     /* 目の位置：画の地平線・石畳の遠近に合わせる */
+    // One optical field: faceted foliage above, tactile microrelief below.
+    // These are spatial interpretations, not measured UV or surface height.
+    const mode24={value:0},phase24={value:0},field24={value:0};
+    function optical24(ground,count){
+      const geom=ground?new THREE.BoxGeometry(1,1,1):new THREE.OctahedronGeometry(1,0);
+      const mat=new THREE.ShaderMaterial({
+        transparent:true,depthWrite:false,
+        uniforms:{mode:mode24,phase:phase24,field:field24,base:wu.uT,mapRect:wu.uM},
+        defines:{PAVING:ground?1:0},
+        vertexShader:`
+          uniform float mode,phase,field;
+          uniform sampler2D base;
+          uniform vec4 mapRect;
+          varying vec4 tint;
+          void main(){
+            vec3 hub=instanceMatrix[3].xyz;
+            vec4 clip=projectionMatrix*modelViewMatrix*vec4(hub,1.);
+            vec2 uvp=(clip.xy/clip.w*.5+.5)*mapRect.xy+mapRect.zw;
+            vec3 sampleC=texture2D(base,uvp).rgb;
+            float l=dot(sampleC,vec3(.27,.62,.11));
+            vec3 n=normalize(mat3(instanceMatrix)*normal);
+            float glint=max(0.,dot(n,normalize(vec3(-.6,.9,.32))));
+            vec3 p=(instanceMatrix*vec4(position,1.)).xyz;
+            float pulse=.5+.5*sin(phase*1.32+hub.z*1.4+hub.x*2.);
+            #if PAVING
+              float shadow=.5+.5*sin(hub.x*6.+hub.z*.72+phase*.38);
+              float flow=pow(max(0.,cos(phase*3.5+hub.z*2.8+sin(hub.x*6.))),8.);
+              float pressure=mode<.5?pow(pulse,3.):mode<1.5?flow:shadow;
+              pressure*=.5+.5*field;
+              p.y+=(position.y+.5)*(.22*l+.12*pressure);
+              vec3 c=mix(vec3(.10,.37,.48),vec3(.63,1.,.93),l+pressure*.5);
+              if(mode<.5)c=mix(vec3(.5,.63,.38),vec3(1.,.95,.66),pressure);
+              if(mode>1.5)c=mix(vec3(.21,.14,.23),vec3(1.,.58,.24),shadow);
+              tint=vec4(c*(.44+.62*glint),(.08+.36*field+.19*pressure)*smoothstep(3.,6.,-hub.z)*(1.-smoothstep(.5,1.,abs(hub.x)/max(.1,10.*instanceMatrix[0].x/.88))));
+            #else
+              p.x+=.052*pulse;if(mode>.5&&mode<1.5)p.y-=pow(fract(phase*.48+hub.z),5.)*1.9;
+              p.y+=.033*sin(phase+hub.x)+.08*field;
+              vec3 c=mix(vec3(.18,.58,.64),vec3(.64,1.,.84),pulse);
+              c=mix(c,mix(vec3(.43,.33,.96),vec3(1.,.79,.33),pulse),field);
+              if(mode>1.5)c=vec3(1.,.58,.25);tint=vec4(mix(c,vec3(1.),pow(glint,6.))*(.58+.56*glint),(.24+.37*glint+.2*field)*(.82+.18*l));
+            #endif
+            gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+          }`,
+        fragmentShader:'varying vec4 tint;void main(){gl_FragColor=tint;}'
+      });
+      const obj=new THREE.InstancedMesh(geom,mat,count);
+      obj.frustumCulled=false;obj.renderOrder=-5;S.add(obj);return obj
+    }
+    const facets24=optical24(false,1728),relief24=optical24(true,1600);
+    function register18(sp){
+      let seed=8424,k=0;
+      const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+      const tmp=new THREE.Object3D();
+      const put=obj=>{tmp.updateMatrix();obj.setMatrixAt(k++,tmp.matrix)};
+      const ratio=W/H;
+      for(let row=0;row<6;row++){
+        const depth=5+row*2.7,sideWidth=depth*ratio*(sp?.34:.30);
+        for(const sign of [-1,1]){
+          for(let i=0;i<144;i++){
+            const arm=i%9,u=Math.sqrt(rand()),az=arm*2.4+row;
+            const r=(.52+.5*rand())*u;
+            const x=sideWidth*(1+.65*r*Math.sin(az))+.13*(rand()-.5);
+            tmp.position.set(x*sign,1.68+u*(.3+.29*depth)*(.65+.45*Math.cos(az))+.25*rand(),-depth+r*Math.cos(az)*1.8);
+            tmp.rotation.set(rand()*.9,az,sign*(.25+rand()*1.25));
+            const scale=(.018+.079*rand())*(sp?.6:1)*(1+row*.15);
+            tmp.scale.set(scale*.61,scale*2.6,scale*.47);put(facets24)
+          }
+        }
+      }
+      k=0;tmp.rotation.set(0,0,0);
+      const step=sp?.088:.18;
+      for(let j=0;j<80;j++)for(let i=-10;i<10;i++){
+        const x=(i+.5)*step,z=-3.1-j*.205;
+        if(rand()<.11)continue;
+        tmp.position.set(x,-.015,z);tmp.scale.set(step*.88,.03,.18);put(relief24)
+      }
+      relief24.count=k;
+      for(const obj of [relief24,facets24])obj.instanceMatrix.needsUpdate=true;
+    }
     let W = 0, H = 0, G = { z: 2.6, x: 0, f: 1 };
     function fit() {
       W = innerWidth; H = innerHeight; meadow.scale.x=Math.min(2.3,W/H*1.45); R.setSize(W, H, false); const sp = SP(), b = img.getBoundingClientRect(), iw = img.naturalWidth || 1440, ih = img.naturalHeight || 900, k = Math.max(b.width / iw, b.height / ih);
@@ -253,47 +302,25 @@ if (sec && stick && img) {
     // A schematic reading of the photograph. Optical features, shade and paving are not sensor readings.
     const trace=document.createElement('div');
     trace.className='trailLight field22';trace.setAttribute('aria-hidden','true');
-    trace.innerHTML='<svg viewBox="0 0 1000 1000" preserveAspectRatio="none" fill="none"></svg><div class="can22"></div><div class="gate22"></div><div class="ground22"></div>';
-    const marks=trace.querySelector('svg');
-    function weave(){
-      const narrow=innerWidth<=760;
-      let ink='';
-      const line=(d,color,alpha,w=1,dash='')=>ink+='<path d="'+d+'" stroke="'+color+'" opacity="'+alpha+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'" vector-effect="non-scaling-stroke"/>';
-      const mint='#a2f6dd',gold='#ffda91',blue='#8adced';
-      const [x,y]=narrow?[202,520]:[141,606];
-      for(let i=-4;i<=4;i++){
-        const u=x+i*29;
-        line('M'+x+' '+y+' Q'+(x-4)+' '+(y-83)+' '+u+' '+(y-134+Math.abs(i)*12),mint,.42,.85);
-        line('M'+x+' '+y+' C'+(x+i*5)+' '+(y+18)+' '+(x+45)+' '+(y+19+i*7)+' '+(x+92+i*11)+' '+(y+54+i*9),gold,.48,.9);
-      }
-      for(let i=0;i<6;i++){
-        const yy=(narrow?555:596)+i*i*7;
-        line('M'+(narrow?680:705)+' '+yy+' q64 -20 112 2 t146 -9',blue,.55-i*.05,1,'2 4');
-      }
-      const gy=narrow?410:365;
-      line(narrow?'M548 410 h84 l40 -74 H782':'M548 '+gy+' h118 l47 -48 H940',gold,.8,1);
-      line('M'+x+' '+(y-64)+' L'+(narrow?114:83)+' '+(narrow?420:383)+' H43',mint,.82);
-      line('M'+x+' '+y+' q-32 41 -74 53 H40',gold,.65);
-      for(const [u,v,col] of [[548,gy,gold],[x,y,mint],[x,y-64,mint],[790,narrow?578:623,blue]]){
-        for(const r of [3,10,17])ink+='<ellipse cx="'+u+'" cy="'+v+'" rx="'+r+'" ry="'+(r*innerWidth/innerHeight)+'" stroke="'+col+'" opacity="'+(r===17?.35:.85)+'" vector-effect="non-scaling-stroke"/>';
-      }
-      marks.innerHTML=ink
-    }
-    weave();sec.append(trace);addEventListener('resize',weave,{passive:true});
+    trace.innerHTML='<div class="can22"></div><div class="gate22"></div><div class="ground22"></div>';
+    sec.append(trace);
     let prev22='';
     const showTrace=(time,fade)=>{
-      const lang=document.documentElement.lang==='en',idx=RM?0:Math.floor(time/6)%3;
-      const key=idx+'-'+lang;
+      const lang=document.documentElement.lang==='en',idx=RM?0:rip>=0?Math.min(2,Math.floor(rip/1.75))+3:Math.floor(time/6)%3;
+      mode24.value=idx%3;const key=idx+'-'+lang;
       if(prev22!==key){
         prev22=key;
+        const i=idx%3;
         const rows=lang?[
-         ['OMIYA · TREES','≈650 trees','Mostly zelkova'],['HIKAWA','2 km avenue','Torii I to III'],
-         [['LIGHT','Leaves in wind','Shadows shift'],['RAIN','Paving joints','Where water goes'],['HISTORY','Distance stones','Count the chō']][idx]
+          [['CROWN','A leaf turns','in the breeze'],['RAIN','Drops gather','along a leaf'],['SUN','Light tilts','through a gap']][i],
+          [['LIGHT','A shadow stirs','on the path'],['STONE','Water follows','a hollow'],['SHADE','A long shadow','marks the hour']][i],
+          [['VISION','Leaf contrast','Illustration'],['TOUCH','Stone relief','Illustration'],['TIME','Evening light','Illustration']][i]
         ]:[
-         ['大宮　並木','約650本','ケヤキを中心に'],['氷川参道','南北 約2 km','一の鳥居から三の鳥居'],
-         [['光　樹冠','風に動く葉','足元に揺れる影'],['水　地表','石畳の継ぎ目','雨はどこへ流れる？'],['時　道標','十八丁の道','距離を刻む丁石']][idx]
+          [['樹冠','風にひるがえる葉',''],['雨','葉先に集まる滴',''],['陽','枝を抜ける光','']][i],
+          [['足元','揺れる木漏れ日',''],['石畳','くぼみを伝う水',''],['木陰','時を刻む影','']][i],
+          [['いきものメガネ','葉の明暗','模式表現'],['さわれるグローブ','石の凹凸','模式表現'],['じかんランタン','傾く日差し','模式表現']][i]
         ];
-        [...trace.querySelectorAll('div')].forEach((d,i)=>{if(idx!==0&&i<2&&d.dataset.lang===String(lang))return;d.dataset.lang=lang;d.innerHTML='<small>'+rows[i][0]+'</small><span>'+rows[i][1]+'</span>'+rows[i][2]})
+        [...trace.querySelectorAll('div')].forEach((d,j)=>{d.innerHTML='<small>'+rows[j][0]+'</small><span>'+rows[j][1]+'</span>'+rows[j][2]})
       }
       const opacity=String(Math.max(0,1-fade));if(trace.style.opacity!==opacity)trace.style.opacity=opacity
     };
@@ -344,8 +371,8 @@ if (sec && stick && img) {
       showTrace(t,sy);
       if(stage===5&&rip<0&&next.style.visibility==='hidden'){clearTimeout(fallback);read()}
       sun.position.set(a.x - 2.6, 5.2, a.z - 4.2); sun.target.position.set(a.x, .7, a.z); dap.position.set(a.x - 1.3, 5.4, a.z + 2.2); dap.target.position.set(a.x, .8, a.z); can.position.x = .12 * Math.sin(t * .5); can.position.z = .08 * Math.sin(t * .37); key.position.set(a.x + 1.6, 2.4, a.z + 2.6); key.target.position.set(a.x, 1.2, a.z);
-      relation9.material.opacity=RM?.18:rip>=0?.62:.48+.07*Math.sin(t*1.3);
-      grid9.setDrawRange(0,RM?paths.length/3:2*Math.floor(paths.length/6*Math.min(1,.5+t/2.6)));
+      phase24.value=RM?0:t;
+      field24.value=rip<0?0:Math.sin(Math.PI*rip/5.25);
       AV.update(dt, cam); contact280(); R.clear(); if (layers.visible) R.render(SB, cam); R.render(S, cam);  window.__ta = { t, stage, rip, d, fr: (window.__ta ? window.__ta.fr : 0) + 1 };
       raf = requestAnimationFrame(step);
     }
