@@ -3800,16 +3800,19 @@ function paper27(r,others=[]){
 }
 function guide27(){
  const r=chosenL;if(!r)return meta[active][2+en];
- return en?r.title+' Related by theme to '+r.links.map(l=>name(l[0])).join(', '):r.ja+'。近いテーマの文献に、'+records[r.other].ja.split('テーマは、').at(-1).slice(0,-2)+'があります。'+[...new Set(r.links.slice(1).map(l=>l[1]))].map(k=>axis26[k][0]+'に注目すると、'+r.links.slice(1).filter(l=>l[1]===k).map(l=>name(l[0])).join('や')+'にもつながります。').join('')
+ return en?r.title+' Related by theme to '+r.links.map(l=>name(l[0])).join(', '):r.finding+'　みつラボとの接点です。'+r.idea
 }
 function detail27(){
  const r=chosenL;
  box.querySelector('h3').textContent=r.title;
- box.querySelector('p').textContent=(en?'':r.ja+'。 ')+r.author+' · '+r.year+' · '+r.journal+' / '+txt(['日本語のテーマは原題から、関連候補は題名と抄録から抽出。つながりは主題の類似で、引用関係ではありません。','Automated topic guide. Similarity does not imply citation.']);
+ box.querySelector('p').textContent=(en?'':r.ja+'。 ')+r.author+' · '+r.year+' · '+r.journal+' / '+txt(['結果は抄録の要約。応用案はmitsulabの仮説。つながりは主題の類似で、引用関係ではありません。','Automated topic guide. Similarity does not imply citation.']);
  const a=box.querySelector('a');a.onclick=null;a.href=r.url;a.target='_blank';a.textContent='PubMed ↗';
  const panel=box.querySelector('.targets');panel.replaceChildren();
  function option(t,fn){const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=fn;panel.append(b)}
  for(const [i,k] of r.links)option(name(i)+' · '+txt(axis26[k]),()=>choose(i));
+ if(r.full){
+ const link=document.createElement('a');link.href=r.full;link.target='_blank';link.rel='noopener';link.textContent='PMC · '+txt(['公開本文','Full text'])+' ↗';panel.append(link)
+ }
  const other=records[r.other];option('↗ '+other.author+' · '+other.year+' '+other.title,()=>paper27(other));
  if(nearby27.length>1){
  const list=document.createElement('select');list.style.cssText='width:100%;max-width:100%;grid-column:1/-1';list.setAttribute('aria-label',txt(['重なる文献','Nearby papers']));
@@ -4099,7 +4102,7 @@ search.oninput=()=>{pageL=0;list26()};
 const studyObs=new IntersectionObserver(([e])=>{
  if(!e.isIntersecting)return;
  studyObs.disconnect();
- fetch('research/literature.json?v=27').then(r=>r.json()).then(data=>{
+ fetch('research/literature.json?v=29').then(r=>r.json()).then(data=>{
  records=data.records.map(r=>({...r,len:Math.hypot(...r.vector),key:clean25([r.title,r.year,r.author,r.journal,r.doi,r.pmid,...r.terms,...axis26.flatMap((a,j)=>r.vector[j]?a:[])].join(' '))}));refresh26();queue()
  }).catch(()=>total26.textContent=txt(['文献を取得できませんでした。','Could not load the index.']))
 });
@@ -4113,7 +4116,14 @@ function show26(){
  const part=(i)=>[...axis26.map((a,j)=>[txt(a),vec26[i][j]])].filter(v=>v[1]).sort((a,b)=>b[1]-a[1]);
  details.replaceChildren();
  if(chosenL){
-  add('h3',chosenL.title);const a=add('a','PubMed ↗');a.href=chosenL.url;a.target='_blank';a.rel='noopener';
+  add('h3',chosenL.title);
+ add('small',chosenL.checked?'01　/　抄録と本文の考察を参照':'01　/　研究内容と報告結果 · 抄録に基づく要約');
+ add('p',chosenL.finding);
+ if(chosenL.analysis?.length)add('p','本文で確認できる語（自動抽出）　'+chosenL.analysis.join(' · '));
+ add('small','02　/　mitsulabでの応用案 · 論文の結論とは別の仮説');
+ add('p',chosenL.idea);
+ add('small','03　/　関連候補 · 主題の類似');
+ const a=add('a','PubMed ↗');a.href=chosenL.url;a.target='_blank';a.rel='noopener';
   for(const [j,m,ks] of chosenL.near){const b=add('button',name(j)+'　'+m+'　·　'+ks.map(k=>txt(axis26[k])).join(' / '));b.type='button';b.onclick=()=>choose(j)}
   const clear=add('button',txt(['選択を解除','Clear selection']));clear.onclick=()=>{chosenL=null;render()}
  }
