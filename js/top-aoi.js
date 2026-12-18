@@ -252,27 +252,50 @@ if (sec && stick && img) {
     sec.addEventListener('click',e=>{if(stage===5&&rip<0&&!e.target.closest('a,button'))reveal()});
     // A schematic reading of the photograph. Optical features, shade and paving are not sensor readings.
     const trace=document.createElement('div');
-    trace.className='trailLight';trace.setAttribute('aria-hidden','true');
-    const en=document.documentElement.lang==='en';
-    trace.innerHTML='<svg viewBox="0 0 1000 1000" preserveAspectRatio="none" fill="none"><g stroke="#ffe2a4"></g><g stroke="#c8f7eb"></g><g stroke="#9fe7e6"></g></svg>'+ (en?['Canopy','Passage of time','Underfoot']:['氷川参道　欅の枝葉と光','木陰の長さと太陽の高さ','石畳の継ぎ目と雨の道']).map(x=>'<span class="sig">'+x+'</span>').join('');
-    const branches=[...trace.querySelectorAll('g')],words=[...trace.querySelectorAll('.sig')];
-    const addTrace=(i,d,opacity,width=1)=>{
-      const path=document.createElementNS('http://www.w3.org/2000/svg','path');
-      path.setAttribute('d',d);path.setAttribute('stroke-opacity',opacity);path.setAttribute('stroke-width',width);
-      path.setAttribute('vector-effect','non-scaling-stroke');branches[i].append(path)
-    };
+    trace.className='trailLight field22';trace.setAttribute('aria-hidden','true');
+    trace.innerHTML='<svg viewBox="0 0 1000 1000" preserveAspectRatio="none" fill="none"></svg><div class="can22"></div><div class="gate22"></div><div class="ground22"></div>';
+    const marks=trace.querySelector('svg');
     function weave(){
-      addTrace(2,'M90 735 L185 698 L260 698 L335 642',.83,1.12)
-    }
-    weave();cv.before(trace);addEventListener('resize',weave,{passive:true});
-    const showTrace=t=>{
-      trace.style.opacity=t<0?'0':'1';
-      if(t<0)return;
-      for(let i=0;i<3;i++){
-        const a=Math.max(0,Math.min(1,(t-.18-.78*i)*2.15,(4.55+.32*i-t)*1.8));
-        branches[i].style.opacity=a;
-        words[i].style.opacity=Math.min(1,a*1.2)
+      const narrow=innerWidth<=760;
+      let ink='';
+      const line=(d,color,alpha,w=1,dash='')=>ink+='<path d="'+d+'" stroke="'+color+'" opacity="'+alpha+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'" vector-effect="non-scaling-stroke"/>';
+      const mint='#a2f6dd',gold='#ffda91',blue='#8adced';
+      const [x,y]=narrow?[202,520]:[141,606];
+      for(let i=-4;i<=4;i++){
+        const u=x+i*29;
+        line('M'+x+' '+y+' Q'+(x-4)+' '+(y-83)+' '+u+' '+(y-134+Math.abs(i)*12),mint,.42,.85);
+        line('M'+x+' '+y+' C'+(x+i*5)+' '+(y+18)+' '+(x+45)+' '+(y+19+i*7)+' '+(x+92+i*11)+' '+(y+54+i*9),gold,.48,.9);
       }
+      for(let i=0;i<6;i++){
+        const yy=(narrow?555:596)+i*i*7;
+        line('M'+(narrow?680:705)+' '+yy+' q64 -20 112 2 t146 -9',blue,.55-i*.05,1,'2 4');
+      }
+      const gy=narrow?410:365;
+      line(narrow?'M548 410 h84 l40 -74 H782':'M548 '+gy+' h118 l47 -48 H940',gold,.8,1);
+      line('M'+x+' '+(y-64)+' L'+(narrow?114:83)+' '+(narrow?420:383)+' H43',mint,.82);
+      line('M'+x+' '+y+' q-32 41 -74 53 H40',gold,.65);
+      for(const [u,v,col] of [[548,gy,gold],[x,y,mint],[x,y-64,mint],[790,narrow?578:623,blue]]){
+        for(const r of [3,10,17])ink+='<ellipse cx="'+u+'" cy="'+v+'" rx="'+r+'" ry="'+(r*innerWidth/innerHeight)+'" stroke="'+col+'" opacity="'+(r===17?.35:.85)+'" vector-effect="non-scaling-stroke"/>';
+      }
+      marks.innerHTML=ink
+    }
+    weave();sec.append(trace);addEventListener('resize',weave,{passive:true});
+    let prev22='';
+    const showTrace=(time,fade)=>{
+      const lang=document.documentElement.lang==='en',idx=RM?0:Math.floor(time/6)%3;
+      const key=idx+'-'+lang;
+      if(prev22!==key){
+        prev22=key;
+        const rows=lang?[
+         ['OMIYA · TREES','≈650 trees','Mostly zelkova'],['HIKAWA','2 km avenue','Torii I to III'],
+         [['LIGHT','Leaves in wind','Shadows shift'],['RAIN','Paving joints','Where water goes'],['HISTORY','Distance stones','Count the chō']][idx]
+        ]:[
+         ['大宮　並木','約650本','ケヤキを中心に'],['氷川参道','南北 約2 km','一の鳥居から三の鳥居'],
+         [['光　樹冠','風に動く葉','足元に揺れる影'],['水　地表','石畳の継ぎ目','雨はどこへ流れる？'],['時　道標','十八丁の道','距離を刻む丁石']][idx]
+        ];
+        [...trace.querySelectorAll('div')].forEach((d,i)=>{if(idx!==0&&i<2&&d.dataset.lang===String(lang))return;d.dataset.lang=lang;d.innerHTML='<small>'+rows[i][0]+'</small><span>'+rows[i][1]+'</span>'+rows[i][2]})
+      }
+      const opacity=String(Math.max(0,1-fade));if(trace.style.opacity!==opacity)trace.style.opacity=opacity
     };
     const side = () => SP() ? -1 : -1;
     function hand() { const s = side() < 0 ? 'right' : 'left', b = bone(s + 'IndexDistal') || bone(s + 'Hand'); P(b, tip); return tip; }
@@ -318,10 +341,10 @@ if (sec && stick && img) {
       bf.scale.setScalar(stage===4?.043:.063);bf.userData.animate && bf.userData.animate(t, true);
       if(!RM&&!hasShown&&t>.32&&img.naturalWidth){hasShown=true;reveal()}
       if(rip>=0){rip+=dt;wu.uTm.value=rip;layers.visible=rip<5.25;if(!layers.visible){rip=-1;wu.uTm.value=0}}
-      showTrace(t<until+2?-1:rip);
+      showTrace(t,sy);
       if(stage===5&&rip<0&&next.style.visibility==='hidden'){clearTimeout(fallback);read()}
       sun.position.set(a.x - 2.6, 5.2, a.z - 4.2); sun.target.position.set(a.x, .7, a.z); dap.position.set(a.x - 1.3, 5.4, a.z + 2.2); dap.target.position.set(a.x, .8, a.z); can.position.x = .12 * Math.sin(t * .5); can.position.z = .08 * Math.sin(t * .37); key.position.set(a.x + 1.6, 2.4, a.z + 2.6); key.target.position.set(a.x, 1.2, a.z);
-      relation9.material.opacity=RM?.18:rip>=0?.46:.32+.07*Math.sin(t*1.3);
+      relation9.material.opacity=RM?.18:rip>=0?.62:.48+.07*Math.sin(t*1.3);
       grid9.setDrawRange(0,RM?paths.length/3:2*Math.floor(paths.length/6*Math.min(1,.5+t/2.6)));
       AV.update(dt, cam); contact280(); R.clear(); if (layers.visible) R.render(SB, cam); R.render(S, cam);  window.__ta = { t, stage, rip, d, fr: (window.__ta ? window.__ta.fr : 0) + 1 };
       raf = requestAnimationFrame(step);
