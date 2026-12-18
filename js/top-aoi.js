@@ -7,7 +7,7 @@ if (sec && stick && img) {
 
   // hero206：題の下に一行。ナビゲーションは演出後か、3Dが使えない場合に表示。
   const verse=sec.querySelector('[data-verse206]'), next=document.createElement('a');
-  verse.lang='ja'; verse.textContent='世界の感じ方が、織り変わる。';
+  
   verse.style.cssText='position:absolute;left:0;width:100%;text-align:center;color:#f2fcfa;font:400 clamp(13px,1.25vw,19px)/1.55 "Shippori Mincho",serif;letter-spacing:.15em;text-shadow:0 1px 4px #03151d,0 1px 14px #03151d;pointer-events:none';
   next.href='#fsQv';next.setAttribute('aria-label','続きを読む'); next.title='続きを読む';
   next.innerHTML='<svg aria-hidden="true" width="27" height="32" viewBox="0 0 27 32" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><path d="M13.5 2v24M5 18l8.5 9 8.5-9"/></svg>';
