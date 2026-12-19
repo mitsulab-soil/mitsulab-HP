@@ -280,6 +280,46 @@ css.textContent+=`#top #s8Stage .mode33{pointer-events:auto;box-sizing:border-bo
 #top #s8Stage .ts-air{display:none!important}
 @media(max-width:759px){#top #s8Stage .mode33{width:50%;top:21%;right:2%;padding:10px 9px}#top #s8Stage .mode33 .read34>span{font-size:14px}#top #s8Stage .mode33 .ts-sub button.ts-s2{font-size:12px!important}#top #s8Stage .mode33 .read34 p{font-size:12px!important}}
 `;
+const lead37=document.createElementNS(NS,'svg');
+lead37.setAttribute('aria-hidden','true');lead37.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:69';
+lead37.innerHTML='<path fill="none" stroke="#b9efe8" stroke-width=".85" stroke-opacity=".72" pathLength="1"/><circle r="2.2" fill="#e6ffff"/>';
+wrap.append(lead37);
+let last37=null;
+function connect37(src,index,w){
+ const b=sub.children[index];
+ if(!src||!b||!cur||!b.offsetWidth||AC.k==='off'){lead37.style.opacity=0;last37=null;return}
+ const [x,y]=prj(src,w),a=wrap.getBoundingClientRect(),r=b.getBoundingClientRect(),u=r.left-a.left+2,v=r.top-a.top+r.height/2;
+ if(!Number.isFinite(x+y+u+v))return;
+ const p=lead37.firstChild,dot=lead37.lastChild;
+ p.setAttribute('d','M'+x+' '+y+' L'+(x+(u-x)*.28)+' '+y+' L'+(u-10)+' '+v+' H'+u);
+ dot.setAttribute('cx',x);dot.setAttribute('cy',y);
+ lead37.style.opacity=String(Math.min(.85,AO));
+ if(last37!==cur&&!RM)p.animate([{strokeDasharray:'0 1'},{strokeDasharray:'1 0'}],{duration:370,easing:'ease-out'});
+ last37=cur
+}
+css.textContent+=`
+#top #s8Stage .mode33{background:none!important;border:0;clip-path:none;box-shadow:none;padding:0;top:17%;right:21%;width:29%;max-width:290px;text-shadow:0 1px 5px #020c14}
+#top #s8Stage .mode33:after{content:'';position:absolute;inset:-20px -22px;z-index:-1;background:radial-gradient(ellipse,#06151de6 4%,#07171ec9 46%,transparent 74%);pointer-events:none}
+#top #s8Stage .mode33 .read34{margin:0;text-shadow:0 1px 4px #000}
+#top #s8Stage .mode33 .read34>span,#top #s8Stage .mode33 .read34 p{text-shadow:0 1px 4px #00111b,0 0 8px #03101c}
+#top #s8Stage .mode33 .read34+.read34{border:none;padding:0;margin:8px 0 0}
+#top #s8Stage .mode33 .read34+.read34:before{content:'FUNCTION　' attr(data-count);letter-spacing:.14em}
+#top #s8Stage .mode33 .ts-sub{grid-template-columns:1fr;gap:0;max-width:100%;margin:0 0 3px;isolation:isolate}
+#top #s8Stage .mode33 .ts-sub:before{content:'';position:absolute;inset:22px auto 22px 2px;width:13px;background:repeating-linear-gradient(to bottom,#aff0eeb8 0 1px,transparent 1px 11px) left/8px 100% no-repeat,repeating-linear-gradient(to bottom,#9adeda96 0 1px,transparent 1px 5.5px) left/4px 100% no-repeat;border-left:1px solid #abdedc86}
+#top #s8Stage .mode33 .ts-sub button.ts-s2,#top #s8Stage .mode33 .ts-sub button.ts-s2[aria-pressed=true]{height:44px;box-shadow:none!important;border:none!important;border-radius:0;background:none!important;justify-content:flex-start;padding:0 0 0 36px!important;max-width:none;position:relative;text-align:left}
+#top #s8Stage .mode33 .ts-sub button.ts-s2:before{content:'';position:absolute;left:2px;top:50%;width:20px;height:1px;background:#b6dcda;transition:width .18s}
+#top #s8Stage .mode33 .ts-sub button.ts-s2[aria-pressed=true]:before{width:29px;background:#ffdf9f;box-shadow:0 0 5px #f7cd7a9c}
+#top #s8Stage .mode33 .ts-sub button.ts-s2[aria-pressed=true]:after{content:'';position:absolute;left:0;top:calc(50% - 2px);width:5px;height:5px;background:#fff0cb;transform:rotate(45deg)}
+#top #s8Stage .mode33 .ts-sub button.ts-s2>span{font:14px/1.35 system-ui!important;letter-spacing:.07em;text-shadow:0 1px 4px #000,0 0 6px #000!important;color:#cae1e3!important;-webkit-text-fill-color:currentColor!important}
+#top #s8Stage .mode33 .ts-sub button.ts-s2[aria-pressed=true]>span{color:#ffe1a6!important;-webkit-text-fill-color:currentColor!important;letter-spacing:.13em;font-size:16px!important}
+#top #s8Stage .mode33 .read34+.read34 p{color:#ffe1a6!important}
+@media(max-width:759px){#top #s8Stage .mode33{top:21%;right:2%;width:48%}#s8Stage.ts-picked .ts-wrap{min-height:640px}#top #s8Stage .mode33 .ts-sub button.ts-s2>span{font-size:13px!important}}
+`;
+sub.addEventListener('keydown',e=>{
+ const all=[...sub.children],i=all.indexOf(e.target);if(i<0||!['ArrowUp','ArrowDown'].includes(e.key))return;
+ e.preventDefault();const a=all[(i+(e.key==='ArrowUp'?-1:1)+all.length)%all.length];a.click();a.focus({preventScroll:true})
+});
+
 const topics28={
  see:['P','色や動きの違い','生きものが頼る手がかり','身体と見え方','Colour and motion','Cues for an animal','Body and vision'],
  listen:['P','音の高さと間隔','音源の位置や動き','現象の変化と響き','Pitch and timing','Source and motion','Change and sound'],
@@ -308,7 +348,7 @@ function formula28(){
  const title34=el('span','');title34.textContent=en?cur.en:cur.ja;
  const desc34=el('p','');desc34.textContent=desc[cur.id][+en];
  tool34.append(title34,desc34);
- const fn34=el('div','read34');fn34.append(sub,effect);sub.setAttribute('aria-label',en?cur.en+' functions':cur.ja+'の機能');effect.setAttribute('aria-live','polite');
+ const fn34=el('div','read34');fn34.dataset.count=String(cur.m.indexOf(mode)+1).padStart(2,'0')+' / '+String(cur.m.length).padStart(2,'0');fn34.append(sub,effect);sub.setAttribute('aria-label',en?cur.en+' functions':cur.ja+'の機能');effect.setAttribute('aria-live','polite');
  const focused36=sub.contains(document.activeElement)?document.activeElement:null;
  mode33.replaceChildren(tool34,fn34);if(focused36)focused36.focus({preventScroll:true});
 mode33.hidden=pane28.hidden=false
@@ -319,7 +359,7 @@ function caption() { wood();formula28();
     summary.textContent=EN()?mode.en+' · How to read the scene':mode.ja+'の見方を読む';
     explanation.textContent=EN()?mode.se:mode.s;
     btns.forEach(b=>{b.firstChild._t=null}); const en = EN() ? 1 : 0; say.innerHTML = ''; const h = document.createElement('b'); h.textContent = en ? cur.en : cur.ja; const l1 = document.createElement('span'); l1.textContent = (ONE[mode.id] || ['', ''])[en]; say.append(h, l1); { const o = OUT[mode.id]; if (o) { const q = document.createElement('i'); q.className = 'ts-out'; q.textContent = o[en]; say.append(q); } }  }
-  function hint() { pane28.hidden=mode33.hidden=true;guide.hidden=true;guide.open=false;btns.forEach(b=>{b.firstChild._t=null}); if (!cur) say.textContent = EN() ? 'Touch a tool, and the view changes.' : '道具にふれると、景色が変わる。'; }
+  function hint() { lead37.style.opacity=0;pane28.hidden=mode33.hidden=true;guide.hidden=true;guide.open=false;btns.forEach(b=>{b.firstChild._t=null}); if (!cur) say.textContent = EN() ? 'Touch a tool, and the view changes.' : '道具にふれると、景色が変わる。'; }
   function subRow() { sub.innerHTML = ''; if (!cur) return; const en = EN(); cur.m.forEach(m => { const b = document.createElement('button'); b.type = 'button'; { const sp = document.createElement('span'); sp.textContent = en ? m.en : m.id==='touch'?'手触り':m.ja; b.appendChild(sp); b.className = 'ts-s2'; } b.dataset.id = m.id; b.setAttribute('aria-pressed', m === mode ? 'true' : 'false'); b.onclick = () => setMode(m); sub.appendChild(b); b.style.opacity = 0; }); }
   const lang = () => { const en = EN(); cmpTag.textContent = en ? 'Human view' : '人の見え方'; holdHint.textContent = mode?.g==='touch'?(en?'Drag across the surface':'左右になぞって、起伏を感じる'):en ? 'Press the scene: the human view' : '景色を押すあいだ、人の見え方'; btns.forEach((b, i) => { b.firstChild.textContent = NM[T[i].id][en ? 1 : 0]; b.setAttribute('aria-label', en ? T[i].en : T[i].ja); }); cv.setAttribute('aria-label', en ? 'Aoi in a forest clearing with six tools floating around her. Choose one and the view changes.' : '森の空き地に立つ碧のまわりに、六つの道具が浮かぶ 3D。道具を選ぶと、景色が変わる。'); row.setAttribute('aria-label', en ? 'Choose a tool' : '道具を選ぶ'); sub.setAttribute('aria-label', en ? 'Switch inside the tool' : '道具の中で切りかえる'); subRow(); if (cur) caption(); else hint(); };
   new MutationObserver(lang).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] }); lang();
@@ -956,7 +996,7 @@ S.userData.deck33={scan33,gauge33}; cam = new THREE.PerspectiveCamera(30, 16 / 9
  const rect=b.getBoundingClientRect(),origin=wrap.getBoundingClientRect();c[0]=rect.left-origin.left+rect.width/2;c[1]=rect.top-origin.top+rect.height/2;a.set(2*c[0]/W-1,(1-2*c[1]/H)*H/VH,.5).unproject(cam);a.sub(cam.position).multiplyScalar((zP-cam.position.z)/a.z).add(cam.position)}
       b.classList.remove('l'); const bw = b._t === b.textContent && b._w ? b._w : (b._t = b.textContent, b._w = b.offsetWidth || 80); R.push({x:c[0]-bw/2,y:c[1]-22,w:bw,h:44});      lp.push({ p: a, side: s, x: NAR()?a.x:a.x + s * (bw / 2 + 5) * wpp }); if (on) sel = i; });
     /* 道具からの光：光源は道具に付いて動き、像の層がことばを抱く */
-    const sg = bs.length && sel >= 0 && two && sel >= rows ? -1 : 1, srcAt = sg => !o ? null : sh === 'lantern' ? (LT.s || o.g.position).clone() : sh === 'glove' ? nb('leftHand').localToWorld(V(.07, -.02, 0)) : (o.g.updateWorldMatrix(true, false), LS.copy(({ glasses: V(.088 * sg, .004, .03), phones: V(.1 * sg, -.05, .02), hat: V(.2 * sg, -.01, .03), dial: V(0, 0, .02), scoop: V(0, -.06, .01) })[sh] || V(0, 0, 0)).applyQuaternion(o.g.quaternion).add(o.g.position).clone()), SRC = srcAt(sg);
+    const sg = bs.length && sel >= 0 && two && sel >= rows ? -1 : 1, srcAt = sg => !o ? null : sh === 'lantern' ? (LT.s || o.g.position).clone() : sh === 'glove' ? nb('leftHand').localToWorld(V(.07, -.02, 0)) : (o.g.updateWorldMatrix(true, false), LS.copy(({ glasses: V(.088 * sg, .004, .03), phones: V(.1 * sg, -.05, .02), hat: V(.2 * sg, -.01, .03), dial: V(0, 0, .02), scoop: V(0, -.06, .01) })[sh] || V(0, 0, 0)).applyQuaternion(o.g.quaternion).add(o.g.position).clone()), SRC = srcAt(1);connect37(SRC,sel,W);
     const LK = { glasses: 'lens', phones: 'wave', dial: 'ring', hat: 'level', glove: 'relief', lantern: 'strata', scoop: 'strata' }[sh]; if (LK && SRC) LIT.setKind(LK); /* ランタンのときは、灯の色の光 */ LIT.color.lerp(LKC.set(sh === 'lantern' ? (SC && LC[SC.id]) || LC.oldmap : 0x9fdfe2), 1 - Math.exp(-dt * 7)); { const hx = '#' + LIT.color.getHexString(); if (box._air !== hx) { box._air = hx; box.style.setProperty('--air', hx); } }
     /* 対象：碧の視線が届いた順に、光が当たってふちが浮く。名前は、道具の並び・顔・ことばに重ならない所だけに（スマホは同時に 2 つまで） */
     for (const b of btns) if (b._r && b !== btns.find(x => x.dataset.id === (cur && cur.id))) R.push(b._r); R.push(face);if(cur)R.push(NAR()?{x:W*.47,y:H*.2,w:W*.53,h:H*.54}:{x:W*.53,y:H*.25,w:W*.35,h:H*.56});
