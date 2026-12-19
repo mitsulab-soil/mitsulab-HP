@@ -142,7 +142,8 @@ if (box) {
   const guide=el('details','ts-guide'), summary=el('summary','ts-summary'), explanation=el('div','ts-explanation');
   guide.hidden=true; guide.append(summary,explanation); side.append(guide);
   const pane28=el('div','formula28');
-pane28.hidden=true;wrap.append(pane28);
+pane28.hidden=true;wrap.after(pane28);
+const mode33=el('div','mode33');wrap.append(mode33);mode33.hidden=true;
 css.textContent+=`
 #s8Stage .formula28{position:relative;isolation:isolate;width:min(94%,520px);margin:0 auto 14px;text-align:center;letter-spacing:.04em;color:#e1f6f6;font:14px/1.65 system-ui;perspective:650px}
 #s8Stage .formula28::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(95deg,transparent,#11323bd9 19%,#0c242ff2 50%,#11323bd9 81%,transparent),repeating-linear-gradient(transparent 0 3px,#c8ffff11 3px 4px);border-block:1px solid #96dfdb56;transform:rotateX(-6deg);mask-image:linear-gradient(90deg,transparent,#000 13% 87%,transparent)}
@@ -184,6 +185,45 @@ css.textContent+=`
  #s8Stage .ts-sub button{max-width:31vw}
 }
 `;
+css.textContent+=`
+@media(max-width:759px){
+#s8Stage .ts-wrap,#s8Stage.ts-picked .ts-wrap{height:clamp(640px,82vh,740px);aspect-ratio:auto;width:100%}
+#s8Stage .ts-fl b,#s8Stage.ts-picked .ts-fl b{font-size:10px!important;letter-spacing:0!important;line-height:1.12!important;max-width:18vw}
+#s8Stage:not(.ts-picked) .ts-fl b{max-width:28vw;font-size:11px!important}
+#s8Stage .formula28{top:24%;text-shadow:0 1px 4px black}
+#s8Stage .formula28>div{font-size:13px;margin:0 0 5px;text-align:left}
+#s8Stage .formula28 details>div{font-size:10px}
+#s8Stage .formula28 dl{margin:6px 0}
+#s8Stage .formula28 dt{letter-spacing:.04em}
+#s8Stage .ts-sub button.ts-s2{font-size:13px}
+}
+`;
+css.textContent+=`
+@media(max-width:759px){
+ #s8Stage .formula28>div{font-size:13px;text-wrap:pretty}
+ #s8Stage .ts-wrap:has(.formula28[hidden])::after{content:'道具を選ぶと、見え方が変わります。';position:absolute;right:6%;width:39%;top:48%;font:14px/2 serif;color:#d9ecee;pointer-events:none}
+ html[data-lang=en] #s8Stage .ts-wrap:has(.formula28[hidden])::after{content:'Choose a tool to change your view.'}
+}
+`;
+css.textContent+=`
+#s8Stage .formula28{position:relative;inset:auto;margin:0 auto 18px;width:min(92%,520px);max-width:100%;text-align:center}
+#s8Stage .formula28 details[open]{max-width:none;padding:6px 0}
+#s8Stage .formula28 summary{font:23px/1.5 Georgia,serif!important;text-align:center!important}
+#s8Stage .formula28 dl{width:fit-content;max-width:98%;margin:10px auto;grid-template-columns:auto 1fr;gap:6px 16px;font-size:15px!important}
+#s8Stage .formula28 dd{margin:0}
+#s8Stage .formula28 details>div{text-align:center;font-size:11px;color:#bfcfd1}
+#s8Stage .mode33{position:absolute;top:40%;right:15%;width:28%;font:18px/1.8 serif;color:white;pointer-events:none;text-shadow:0 2px 4px #031419,0 0 10px #001915}
+#s8Stage .mode33 span{font-size:1.18em;letter-spacing:.1em;color:#ffdfad}
+#s8Stage .mode33 p{margin:.4em 0!important;font:inherit!important;text-align:left!important}
+#s8Stage .mode33 small{font:13px/1.6 system-ui;color:#c3e8e7}
+@media(max-width:759px){
+ #s8Stage .mode33{top:42%;width:42%;right:5%;font-size:15px}
+ #s8Stage .mode33 small{font-size:12px}
+ #s8Stage .formula28 summary{font-size:20px!important}
+ #s8Stage .formula28 dl{font-size:13px!important;gap:5px 12px}
+ #s8Stage .ts-wrap,#s8Stage.ts-picked .ts-wrap{height:clamp(560px,72vh,655px)}
+}
+`;
 const topics28={
  see:['P','色や動きの違い','生きものが頼る手がかり','身体と見え方','Colour and motion','Cues for an animal','Body and vision'],
  listen:['P','音の高さと間隔','音源の位置や動き','現象の変化と響き','Pitch and timing','Source and motion','Change and sound'],
@@ -199,11 +239,15 @@ function formula28(){
  d.open=true;head.tabIndex=-1;head.onclick=e=>e.preventDefault();
  head.innerHTML='Qᵢ = f(Pᵢ, Mᵢ, Rᵢ, Eᵢ)'.replace(sym+'ᵢ','<em>'+sym+'ᵢ</em>');
  const keys=en?['P · Perception','M · Meaning','R · Relation','Eᵢ · Environment','Qᵢ · Umwelt']:['P　知覚','M　意味','R　関係','Eᵢ　環境','Qᵢ　環世界'];
- const items=[...(en?a.slice(4):cues28[mode.id]||a.slice(1,4)),en?'The accessible surroundings':({see:'参道の光と動くもの',listen:'音や振動が伝わる場',clock:'時間とともに移ろう参道',record:'道と地層に残る痕跡',words:'立場を変えて見る森',feel:'指先の届く表面'})[cur.id],ONE[mode.id]?.[+en]||mode[en?'en':'ja']];
+ const items=[...(en?a.slice(4):cues28[mode.id]||a.slice(1,4)),en?'The accessible surroundings':({see:'参道の光と動くもの',listen:'音や振動が伝わる場',clock:'時間とともに移ろう参道',record:'道と地層に残る痕跡',words:'立場を変えて見る森',feel:'指先の届く表面'})[cur.id],NAR()?(en?'Your experience':({see:'光と動きで読む森',listen:'響きから探る空間',clock:'速さが変わる景色',words:'立場で変わる森',record:'異なる時代が重なる道',feel:'手で読む物の形'})[cur.id]):ONE[mode.id]?.[+en]||mode[en?'en':'ja']];
  keys.forEach((key,i)=>{const t=el('dt',''),v=el('dd','');t.textContent=key;v.textContent=items[i];dl.append(t,v)});
- const line=el('div','');line.textContent=mode[en?'en':'ja']+'　·　'+keys['PMR'.indexOf(sym)];
+ const line=el('div','');line.textContent=mode[en?'en':'ja']+(NAR()?'　'+(ONE[mode.id]?.[+en]||''):'　·　'+keys['PMR'.indexOf(sym)]);
  const foot=el('div','');foot.textContent=en?'Conceptual model · highlighted term shows the focus':'概念モデル  ·  金色はこの道具が着目する要素';
- d.append(head,dl,foot);pane28.replaceChildren(d,line);pane28.hidden=false
+ d.append(head,dl,foot);pane28.replaceChildren(d);
+ const name33=el('span','');name33.textContent=mode[en?'en':'ja'];
+ const effect=el('p','');effect.textContent=ONE[mode.id]?.[+en]||items[4];
+ const relation=el('small','');relation.textContent=items[2];
+ mode33.replaceChildren(name33,effect,relation);mode33.hidden=pane28.hidden=false
 }
 
 function caption() { wood();formula28();
@@ -211,7 +255,7 @@ function caption() { wood();formula28();
     summary.textContent=EN()?mode.en+' · How to read the scene':mode.ja+'の見方を読む';
     explanation.textContent=EN()?mode.se:mode.s;
     btns.forEach(b=>{b.firstChild._t=null}); const en = EN() ? 1 : 0; say.innerHTML = ''; const h = document.createElement('b'); h.textContent = en ? cur.en : cur.ja; const l1 = document.createElement('span'); l1.textContent = (ONE[mode.id] || ['', ''])[en]; say.append(h, l1); { const o = OUT[mode.id]; if (o) { const q = document.createElement('i'); q.className = 'ts-out'; q.textContent = o[en]; say.append(q); } } if (mode.cr) { const c = document.createElement('small'); c.textContent = mode.cr; say.append(c); } }
-  function hint() { pane28.hidden=true;guide.hidden=true;guide.open=false;btns.forEach(b=>{b.firstChild._t=null}); if (!cur) say.textContent = EN() ? 'Touch a tool, and the view changes.' : '道具にふれると、景色が変わる。'; }
+  function hint() { pane28.hidden=mode33.hidden=true;guide.hidden=true;guide.open=false;btns.forEach(b=>{b.firstChild._t=null}); if (!cur) say.textContent = EN() ? 'Touch a tool, and the view changes.' : '道具にふれると、景色が変わる。'; }
   function subRow() { sub.innerHTML = ''; if (!cur) return; const en = EN(); cur.m.forEach(m => { const b = document.createElement('button'); b.type = 'button'; { const sp = document.createElement('span'); sp.textContent = en ? m.en : m.ja; b.appendChild(sp); b.className = 'ts-s2'; } b.dataset.id = m.id; b.setAttribute('aria-pressed', m === mode ? 'true' : 'false'); b.onclick = () => setMode(m); sub.appendChild(b); b.style.opacity = 0; }); }
   const lang = () => { const en = EN(); cmpTag.textContent = en ? 'Human view' : '人の見え方'; holdHint.textContent = mode?.g==='touch'?(en?'Drag across the surface':'左右になぞって、起伏を感じる'):en ? 'Press the scene: the human view' : '景色を押すあいだ、人の見え方'; btns.forEach((b, i) => { b.firstChild.textContent = NM[T[i].id][en ? 1 : 0]; b.setAttribute('aria-label', en ? T[i].en : T[i].ja); }); cv.setAttribute('aria-label', en ? 'Aoi in a forest clearing with six tools floating around her. Choose one and the view changes.' : '森の空き地に立つ碧のまわりに、六つの道具が浮かぶ 3D。道具を選ぶと、景色が変わる。'); row.setAttribute('aria-label', en ? 'Choose a tool' : '道具を選ぶ'); sub.setAttribute('aria-label', en ? 'Switch inside the tool' : '道具の中で切りかえる'); subRow(); if (cur) caption(); else hint(); };
   new MutationObserver(lang).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] }); lang();
@@ -248,7 +292,25 @@ function caption() { wood();formula28();
   function build() {
     R = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, powerPreference: 'low-power' });
     R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5)); R.setClearColor(0, 0); R.outputColorSpace = THREE.SRGBColorSpace;
-    S = new THREE.Scene(); cam = new THREE.PerspectiveCamera(30, 16 / 9, .1, 60); clock = new THREE.Clock();
+    S = new THREE.Scene();const deck33=new THREE.Group();deck33.position.set(AX,.012,0);S.add(deck33);
+const v33=[];
+for(let i=0;i<144;i++){
+ const a=i*Math.PI/72,r=i%12===0?.49:i%3===0?.465:.452;
+ v33.push(.44*Math.cos(a),0,.44*Math.sin(a),r*Math.cos(a),0,r*Math.sin(a));
+ if(i%12<10)for(const radius of [.39,.51])v33.push(radius*Math.cos(a),0,radius*Math.sin(a),radius*Math.cos(a+.044),0,radius*Math.sin(a+.044))
+}
+const gauge33=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(v33,3)),new THREE.LineBasicMaterial({color:0xaddfdd,transparent:true,opacity:.62,depthWrite:false}));
+deck33.add(gauge33);
+const back33=[];
+for(let i=0;i<89;i++){
+ const y=i*.02,x=-.34;
+ back33.push(x,y,-.18,x+(i%10===0?.056:i%5===0?.036:.014),y,-.18);
+}
+back33.push(-.35,0,-.18,-.35,1.78,-.18);
+deck33.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(back33,3)),gauge33.material));
+const scan33=new THREE.Mesh(new THREE.RingGeometry(.35,.354,96),new THREE.MeshBasicMaterial({color:0xccefeb,transparent:true,opacity:.42,depthWrite:false,side:THREE.DoubleSide}));
+scan33.rotation.x=-Math.PI/2;deck33.add(scan33);
+S.userData.deck33={scan33,gauge33}; cam = new THREE.PerspectiveCamera(30, 16 / 9, .1, 60); clock = new THREE.Clock();
     S.add(new THREE.HemisphereLight(0xdcefff, 0x3a3020, 1.35)); const sun = new THREE.DirectionalLight(0xfff1dc, 1.9); sun.position.set(2.5, 4, 3); S.add(sun);
     const rim = new THREE.DirectionalLight(0x9fd8ee, .7); rim.position.set(-3, 2.5, -2.5); S.add(rim);
     /* 地面：ゆるい斜面（右へ下る 5%）。縁は透けて氷川の景色に溶ける */
@@ -406,14 +468,14 @@ function caption() { wood();formula28();
   /* 目の高さ・見上げ・横・寄り：子どもは約 1 m の高さから見上げる／庭師は枝を見上げる／虫の研究者は木肌へ寄る */
   const VIEW = { child: [-.34, .24, 0, 0], gardener: [0, .07, 0, .1], entom: [.07, .08, 0, -.3] }, BGV = { child: ['0 7vh', '1.3'], gardener: ['2vw 7vh', '1.18'], entom: ['3vw 0', '1.75'] };
   const CB = { p: new THREE.Vector3(), l: new THREE.Vector3(), f: new THREE.Vector3(), t: new THREE.Vector3(), k: 0 };
-  let EX = 0, VH = 1; function size() { const w = wrap.clientWidth, h = wrap.clientHeight; if (!w || !h) return; VH = cv.clientHeight; EX = (VH - h) / 2; R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(2.15e6 / (w * VH)))); R.setSize(w, VH, false); cam.aspect = w / h; cam.fov = NAR()?38:32; cam.setViewOffset(w, h, 0, -EX, w, VH); if (NAR()) { cam.position.set(AX, 1.08, 3.75); CB.l.set(AX, .86, .1); } else { cam.position.set(AX, 1.12, 3.2); CB.l.set(AX, .87, .1); } /* 12-14 本人「碧と道具をもっと大きく」：寄って撮る（舞台も少し高く） */ CB.p.copy(cam.position); cam.lookAt(CB.l); cam.updateProjectionMatrix(); T.forEach((t, i) => { const o = tools[t.id]; if (o) o.home.copy(slot(i)); }); }
+  let EX = 0, VH = 1; function size() { const w = wrap.clientWidth, h = wrap.clientHeight; if (!w || !h) return; VH = cv.clientHeight; EX = (VH - h) / 2; R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(2.15e6 / (w * VH)))); R.setSize(w, VH, false); cam.aspect = w / h; cam.fov = NAR()?44:32; cam.setViewOffset(w, h, 0, -EX, w, VH); if (NAR()) { cam.position.set(AX, 1.08, 3.75); CB.l.set(AX, .86, .1); } else { cam.position.set(AX, 1.12, 3.2); CB.l.set(AX, .87, .1); } /* 12-14 本人「碧と道具をもっと大きく」：寄って撮る（舞台も少し高く） */ CB.p.copy(cam.position); cam.lookAt(CB.l); cam.updateProjectionMatrix(); T.forEach((t, i) => { const o = tools[t.id]; if (o) o.home.copy(slot(i)); }); }
   /* 道具の置き場：碧の周りに輪になって浮かぶ（胸から腰の高さ・前寄り） */
   /* 12-11 本人「道具は枠でなく空間に浮遊」：碧（x＝AX）の左右に三つずつ、奥と手前・高さをずらして漂わせる（顔の前には来ない） */
   /* 手前に咲く黄色い花：道具を選ぶ前から見えていて、選ぶと見え方が変わる（近くにあるので大きく見える。実寸） */
   const AX = -.15, FZ = NAR() ? 1.75 : 1.8, FG = NAR() ? [[AX - .17, FZ, .59], [AX + .15, FZ + .1, .63], [AX - .06, FZ - .3, .5]] : [[AX - .2, FZ, .76], [AX + .19, FZ + .05, .79], [AX - .1, FZ - .28, .66]], BEE = new THREE.Vector3(AX - (NAR() ? .42 : .5), 1.3, .3);
   const SLOT_PC = [[-.82,1.46,0],[-.96,.93,-.12],[-.79,.37,0],[.79,.37,0],[.82,1.46,0],[.96,.93,-.12]];
   const SLOT_SP = [[-.55,1.48,0],[-.58,.94,0],[-.55,.39,0],[.55,.39,0],[.55,1.48,0],[.58,.94,0]];
-  function AWAY(i) { if (!cur || T[i] === cur) return null; let j = i; if (T.indexOf(cur) < i) j--; if (NAR()) return V((AX + (j - 2) * .4), 1.84 + .035 * Math.abs(j - 2) / 2, -1.1); const p = SLOT_PC[i]; return V(AX + p[0] + Math.sign(p[0]) * .42, p[1], p[2] - .3); }
+  function AWAY(i) { if(!cur&&NAR())return V(0,0,-.5);if (!cur || T[i] === cur) return null; let j = i; if (T.indexOf(cur) < i) j--; if (NAR()) return V((AX + (j - 2) * .4), 1.84 + .035 * Math.abs(j - 2) / 2, -1.1); const p = SLOT_PC[i]; return V(AX + p[0] + Math.sign(p[0]) * .42, p[1], p[2] - .3); }
   /* 12-14 道具の足もとの影：浮いている高さで薄く広がる（地面に触れた物らしさ）。板ではなく、ぼかした丸い陰だけ */
   let SHT = null, TL0 = -1, TT0 = -1; const tmp3 = new THREE.Vector3(), TAE0 = () => app0 >= 0 && TT0 >= 0 ? TT0 - app0 : .35;
   function toolShadow() { if (!SHT) { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(.4, 'rgba(0,0,0,.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); SHT = new THREE.CanvasTexture(c); }
@@ -904,8 +966,8 @@ function caption() { wood();formula28();
     if (AVroot) AVroot.scale.setScalar(Math.max(.001, ez((ae - .2) / .55)));
     const gid = SC && SC.g; for (const t of T) for (const m of t.m) { if (m !== t.m.find(x => x.g === m.g)) continue; const on = gid === m.g ? AMT : 0; fx[m.g] = AC.P < 1 ? (fxA[m.g] || 0) + (on - (fxA[m.g] || 0)) * ss(AC.P, on > (fxA[m.g] || 0) ? .3 : 0, on > (fxA[m.g] || 0) ? 1 : .6) : (fx[m.g] || 0) + (on - (fx[m.g] || 0)) * Math.min(1, dt0 * 9); }
     { if(cam.view){
- const shift=(cur?(NAR()?.235:.185):0)*wrap.clientWidth;
- cam.view.offsetX+=(shift-cam.view.offsetX)*(RM?1:Math.min(1,dt0*10));cam.updateProjectionMatrix()
+ const shift=(cur||NAR()?(NAR()?.25:.185):0)*wrap.clientWidth;
+ cam.view.offsetY=-EX-(NAR()&&!cur?48:0);cam.view.offsetX+=(shift-cam.view.offsetX)*(RM?1:Math.min(1,dt0*10));cam.updateProjectionMatrix()
 }
 const kz = cur ? 1 : 0, hz = Math.max(fx.sight || 0, fx.dog || 0, fx.pit || 0, fx.language || 0, fx.gardener || 0, fx.entom || 0, fx.child || 0, fx.hear || 0); CB.k += (kz - CB.k) * Math.min(1, dt0 * 1.5); const e = CB.k * CB.k * (3 - 2 * CB.k) * .12; cam.position.copy(CB.p).lerp(CB.f.set(AX, 1.25, 0), e); cam.lookAt(CB.t.copy(CB.l).lerp(CB.f.set(AX, .95, 0), e * 2.2));
       { const v = VIEW[SC && SC.id] || [0, 0, 0, 0], a = Math.min(1, dt0 * 3.2); CB.v ||= [0, 0, 0, 0]; for (let i = 0; i < 4; i++) CB.v[i] += (v[i] * AMT - CB.v[i]) * a; const [y, l, x, z] = CB.v; if (Math.abs(y) + Math.abs(l) + Math.abs(x) + Math.abs(z) > .001) { cam.position.x += x; cam.position.y += y; cam.position.z += z; CB.t.y += l; CB.t.x += x * .6; cam.lookAt(CB.t); } }
@@ -933,9 +995,9 @@ const kz = cur ? 1 : 0, hz = Math.max(fx.sight || 0, fx.dog || 0, fx.pit || 0, f
       /* 漂う：それぞれ違う周期でゆっくり上下・左右・前後へ。選ぶとその場から碧の体へ飛び、選びなおすと元の場所へ帰る */
       const ti = T.indexOf(t), dr = RM || cur ? 0 : 1; slot(ti, o.home); if (0) { /* スマホの犬の場面：右の道具を少し上へよけて、犬と重ねない */ o.up = (o.up || 0) + ((gid === 'dog' ? 1 : 0) - (o.up || 0)) * Math.min(1, dt0 * 4); o.home.y += o.up * (t.id === 'record' ? .28 : .13); } { const w = AWAY(ti); o.aw = (o.aw || 0) + ((w ? 1 : 0) - (o.aw || 0)) * Math.min(1, dt0 * 5); if(w){
         const mobile=NAR(),height=cam.view?.fullHeight||VH;
-        const ix=ti-(T.indexOf(cur)<ti?1:0);
-        const sx=mobile?[.09,.26,.405,.69,.90][ix]:(ti<3?.12:.88);
-        const sy=mobile?Math.max(.10,Math.min(.16,54/height)):[.19,.48,.76,.76,.19,.48][ti];
+        const ix=ti-(cur&&T.indexOf(cur)<ti?1:0);
+        const sx=mobile?(cur?(ix+.5)/5:(ix%3+.5)/3):(ti<3?.12:.88);
+        const sy=mobile?((cur?46:42+Math.floor(ix/3)*87)+3*Math.sin(now*1.3+ti))/height:[.19,.48,.76,.76,.19,.48][ti];
         const wp=tmp3.set(2*sx-1,(1-2*sy)*height/VH,.5).unproject(cam);
         const depth=(w.z-cam.position.z)/(wp.z-cam.position.z);
         w.copy(wp).sub(cam.position).multiplyScalar(depth).add(cam.position);
@@ -946,7 +1008,7 @@ const kz = cur ? 1 : 0, hz = Math.max(fx.sight || 0, fx.dog || 0, fx.pit || 0, f
       /* 12-14 本人「もっと３dの道具のような表現に」：手にとれる物のように、その場でゆっくり一回りする（約 30 秒で左右に大きく振れ、正面・横・奥行きが見える）。ふれると手前へ寄る */
       o.g.quaternion.setFromEuler(e3.set(dr * Math.sin(now * .4 + o.ph) * .12, RM ? .4 : FACE[t.shape] + Math.sin(now * .19 + o.ph) * .68, dr * Math.sin(now * .27 + o.ph * 2) * .08)).slerp(o.wq, k); if (o.hv > .002) { tmp3.copy(cam.position).sub(o.g.position).multiplyScalar(.075 * o.hv * (1 - k)); o.g.position.add(tmp3); }
       const ax = Math.min(1, Math.max(0, (tae - ti * .07) / .45)), ap = ax >= 1 ? 1 : 1 + 2.2 * Math.pow(ax - 1, 3) + 1.2 * Math.pow(ax - 1, 2), gl = t.shape === 'glove'; o.hv += ((hov === t.id && cur !== t ? 1 : 0) - o.hv) * Math.min(1, dt0 * 12);
-      o.g.visible = ax > 0; shadowFrame(o, k, ax); if (t.shape === 'dial') { const bz = o.g.children[0].userData.bez; if (bz) bz.rotation.z = BEZ || 0; } if (!sel && o.k <= 0) o.sx = 1; o.g.scale.setScalar(Math.max(.001, ap) * (1 + ((gl ? 1 : o.ws) - 1) * k) * (1 + .09 * o.hv) * (NAR() ? 1 - .45 * (o.aw || 0) * (1 - k) : 1 - .18 * (o.aw || 0) * (1 - k))); o.g.scale.x *= 1 + ((o.sx || 1) - 1) * k;
+      o.g.visible = ax > 0; shadowFrame(o, k, ax); if (t.shape === 'dial') { const bz = o.g.children[0].userData.bez; if (bz) bz.rotation.z = BEZ || 0; } if (!sel && o.k <= 0) o.sx = 1; o.g.scale.setScalar(Math.max(.001, ap) * (1 + ((gl ? 1 : o.ws) - 1) * k) * (1 + .09 * o.hv) * (NAR() ? 1 + ((cur?[.94,.76,.94,1.02,.78,1.02]:[1.10,.89,1.02,1.03,.95,1.10])[ti]*Math.min(1.05,wrap.clientWidth/375*665/wrap.clientHeight)-1)*(o.aw||0)*(1-k) : 1 - .18 * (o.aw || 0) * (1 - k))); o.g.scale.x *= 1 + ((o.sx || 1) - 1) * k;
       if (t.shape === 'dial' && vrm && CO.Np) { const on = AC.tool === t && !AC.free; if (!on && k > 0) { CO.H += (.36 - CO.H) * Math.min(1, dt0 * 14); CO.m *= Math.exp(-dt0 * 22); } cordFrame(o, CO.Np, CO.Qc, k, CO.H, CO.m); } else if (t.shape === 'dial' && vrm) cordFrame(o, V(0, 0, 0), Qx(), 0, 0, 0);
       /* ぼうしは髪より手前に描く（髪が透けて見えないように） */
       const front = false; if (o.front !== front) { o.front = front; o.g.traverse(m => { if (m.material && m.material.visible !== false) { m.material.depthTest = !front; m.renderOrder = front ? 20 : 0; m.material.needsUpdate = true; } }); } }
@@ -993,14 +1055,14 @@ const kz = cur ? 1 : 0, hz = Math.max(fx.sight || 0, fx.dog || 0, fx.pit || 0, f
     /* 押す所と名前を、漂う道具の位置に合わせる（平たい道具は名前を近くに） */
     { const th = Math.tan(cam.fov * Math.PI / 360); T.forEach((t, i) => { const o = tools[t.id], b = btns[i]; if (!o || !o.fp) return; pv.copy(o.fp); const d = cam.position.distanceTo(pv); pv.project(cam); const r = Math.max(30, (NAR() ? .17 : .23) / (d * th) * H * .5) /* 12-14 道具を大きくした分、押せる所と名前の位置（道具の下）も広げる */, w = r * 2, h = r * 2 + 14, lift = -Math.max(6,r*.18), x = Math.max(0, Math.min(W - w, (pv.x * .5 + .5) * W - r)), y = Math.max(0, Math.min(H - h, (-pv.y * .5 + .5) * VH - EX - r));
       if (o.bw !== (w | 0)) { o.bw = w | 0; b.style.width = w.toFixed(0) + 'px'; b.style.height = h.toFixed(0) + 'px'; b.firstChild.style.marginBottom = lift.toFixed(0) + 'px'; } b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; b.style.zIndex = Math.round(50 - d * 10); { const nm = b.firstChild; if (nm._t !== nm.textContent || nm._width!==W) { nm._width=W;nm._t = nm.textContent; nm._w = nm.offsetWidth; nm._h = nm.offsetHeight; } /* 測るのは字が変わったときだけ（毎こま測ると重い） */ const nw = Math.max(nm._w || 40, r * 1.1), cx = x + w / 2, hw = (nm._w || 40) / 2; nm._dx = cx - hw < 10 ? 10 - (cx - hw) : cx + hw > W - 10 ? W - 10 - (cx + hw) : 0; b._r = { x: cx + nm._dx - nw / 2, y, w: nw, h }; b._L = { cy:y+r,rad:r,l: cx + nm._dx - hw, r: cx + nm._dx + hw, b: y + h - lift }; /* 12-14 正式名は長いので、画面の端では名前だけ内側へ寄せる */ /* 並び替わるあいだは名前を薄く */ const q = Math.abs(2 * (o.aw || 0) - 1), op = o.aw > .02 && o.aw < .985 ? (q * q * q).toFixed(2) : ''; if (nm.style.opacity !== op) nm.style.opacity = op; } b.classList.toggle('on', tae > .2 + i * .07); });
-      const mobileRow=cur&&NAR();
+      const mobileRow=NAR();
       const labels=btns.filter(b=>b._L&&b.dataset.id!==cur?.id).sort((a,b)=>a._L.l-b._L.l);
       for(const [index,b] of labels.entries()){
         const nm=b.firstChild,L=b._L,hh=nm._h||18,hw=(nm._w||60)*.5;
         const x0=(L.l+L.r)*.5-nm._dx;
-        const mid=mobileRow?(index+.5)*W/5:x0;
+        const mid=mobileRow&&cur?(index+.5)*W/5:x0;
         const cx=Math.max(hw+4,Math.min(W-hw-4,mid));
-        const top=mobileRow?Math.max(1,L.cy-29-hh-3):Math.min(H-hh-2,L.cy+L.rad*((cur?.88:1.05)+.28*(tools[b.dataset.id].hv||0))+6);
+        const top=mobileRow?L.cy+(cur?32:36):Math.min(H-hh-2,L.cy+L.rad*((cur?.88:1.05)+.28*(tools[b.dataset.id].hv||0))+6);
         const tf=`translate(${(cx-x0).toFixed(1)}px,${(top+hh-L.b).toFixed(1)}px)`;
         if(nm.style.transform!==tf)nm.style.transform=tf;
         b._r={x:cx-hw,y:Math.min(top,L.cy-L.rad),w:2*hw,h:Math.max(top+hh,L.cy+L.rad)-Math.min(top,L.cy-L.rad)};
@@ -1009,6 +1071,8 @@ const kz = cur ? 1 : 0, hz = Math.max(fx.sight || 0, fx.dog || 0, fx.pit || 0, f
     for (const g of TAGS) { let on = (fx[g.modeId] || 0) > .5; if (on) { pv.copy(g.pos.isObject3D ? g.pos.getWorldPosition(pv) : g.pos).project(cam); on = Math.abs(pv.x) < 1 && Math.abs(pv.y) * VH < H; g.d.style.transform = `translate(${Math.max(8, Math.min((pv.x * .5 + .5) * W + 10, W - 44)).toFixed(1)}px,${Math.max(8, Math.min((-pv.y * .5 + .5) * VH - EX - 26, H - 26)).toFixed(1)}px)`; const tx = en ? g.en : g.ja; if (g.d.textContent !== tx) g.d.textContent = tx; } g.d.classList.toggle('on', on); }
     airFrame(dt0, W, H, en);
 
+    {const {scan33,gauge33}=S.userData.deck33,t=RM?0:clock.elapsedTime;
+ gauge33.rotation.y=.032*t;scan33.position.y=.18+1.45*(.5-.5*Math.cos(t*.69));scan33.visible=!!cur; }
     R.render(S, cam);
   }
   function run() { if (!raf && ready && vis) { last = clock.getElapsedTime(); raf = requestAnimationFrame(frame); } }
