@@ -129,30 +129,24 @@ async function load(v){
  const net=new T.BufferGeometry(),attr=new T.Float32BufferAttribute(rgb,3);
  net.setAttribute('position',new T.Float32BufferAttribute(pos,3));net.setAttribute('color',attr);
  scene.add(new T.LineSegments(net,new T.LineBasicMaterial({transparent:true,opacity:.52,vertexColors:true,depthWrite:false})));
- const circles=new T.InstancedMesh(new T.RingGeometry(.87,1,36),new T.MeshBasicMaterial({transparent:true,opacity:.64,depthWrite:false}),sites.length);
+ const hubs=adj.flatMap((edges,k)=>edges.length>=4&&!roots.includes(k)?[k]:[]);v.over.dataset.hubs=String(hubs.length);
+ const circles=new T.InstancedMesh(new T.RingGeometry(.67,1,16),new T.MeshBasicMaterial({transparent:true,opacity:.48,depthWrite:false}),hubs.length);
  const mat=new T.Matrix4(),col=new T.Color();circles.frustumCulled=false;scene.add(circles);
- const echoes=new T.InstancedMesh(new T.RingGeometry(.987,1,72),new T.MeshBasicMaterial({color:0xb3ede9,transparent:true,opacity:.33,side:T.DoubleSide,depthWrite:false}),roots.length*3);
- echoes.frustumCulled=false;scene.add(echoes);
- const degree=adj.map(a=>a.length);
  const step39=t=>{
  const epoch=t*.43,cycle=Math.floor(epoch),phase=epoch-cycle,d=routes[cycle%routes.length],wave=phase*Math.max(...d);
  const pulse=d.map(r=>Math.exp(-Math.pow((wave-r)/.21,2)));
- sites.forEach((p,k)=>{
- const r=(mobile?.007:.012)*(1+degree[k]*.26+pulse[k]*1.25);
- circles.setMatrixAt(k,mat.makeScale(r,r,r).setPosition(p));
- circles.setColorAt(k,col.setRGB(.35+pulse[k]*.64,.68+pulse[k]*.18,.74-pulse[k]*.27))
+ const scale=2*Math.tan(Math.PI/10)/(camera.zoom*Math.max(1,v.over.clientHeight));
+ hubs.forEach((k,slot)=>{const p=sites[k];
+ const r=(1.55+.55*pulse[k])*(3.08-p.z)*scale;
+ circles.setMatrixAt(slot,mat.makeScale(r,r,r).setPosition(p));
+ circles.setColorAt(slot,col.setRGB(.35+pulse[k]*.64,.68+pulse[k]*.18,.74-pulse[k]*.27))
  });
- roots.forEach((id,k)=>{for(let n=0;n<3;n++){
- const z=(t*.55+n/3+k*.17)%1,r=(mobile?.125:.22)*z;
- echoes.setMatrixAt(k*3+n,mat.makeScale(r,r*.24,r).setPosition(sites[id]));
- echoes.setColorAt(k*3+n,col.setScalar((1-z)*(.28+.72*pulse[id])))
- }});
  pairs.forEach(([a,b,type],k)=>{for(let j=0;j<2;j++){
  const v=pulse[j?b:a],a0=.17+.78*v;
  attr.setXYZ(k*2+j,a0*(type===2?.92:.61),a0,a0*(type===2?.68:1))
  }});
  attr.needsUpdate=true;
- for(const o of [circles,echoes])o.instanceMatrix.needsUpdate=o.instanceColor.needsUpdate=true;
+ circles.instanceMatrix.needsUpdate=circles.instanceColor.needsUpdate=true;
  v.over.dataset.network=String(cycle)
  };
 
