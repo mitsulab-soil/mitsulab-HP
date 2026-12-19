@@ -29,9 +29,9 @@ if (sec && stick && img) {
 
   async function go() {
     if (Math.abs(scrollY) > innerHeight * 1.2) { title(); await new Promise(r => new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); r(); } }).observe(sec)); }
-    const [THREE, { GLTFLoader }, { MeshoptDecoder }, V, { AoiMotion }, K, KA, buf] = await Promise.all([import('three'), import('three/addons/loaders/GLTFLoader.js'), import('three/addons/libs/meshopt_decoder.module.js'), import('@pixiv/three-vrm'),
-      import('../x/02/kit/aoi_motion82.js?v=20261215a'), import('./creatures_kochou.js'), import('./kocho_ageha.js'), fetch('x/02/assets/aoi/aoi.vrm').then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error('vrm ' + r.status)))]);
-    const bf = K.makeButterfly('ageha'); KA.upgradeAgeha(bf, { photo: true, lite: SP(), small: true });   // 翅の画は、碧を組み立てるあいだに取りに行く
+    const [THREE, { GLTFLoader }, { MeshoptDecoder }, V, { AoiMotion }, buf] = await Promise.all([import('three'), import('three/addons/loaders/GLTFLoader.js'), import('three/addons/libs/meshopt_decoder.module.js'), import('@pixiv/three-vrm'),
+      import('../x/02/kit/aoi_motion82.js?v=20261215a'), fetch('x/02/assets/aoi/aoi.vrm').then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error('vrm ' + r.status)))]);
+    const bf=new THREE.Group();
     const cv = document.createElement('canvas'); cv.className = 'ta-cv'; cv.setAttribute('aria-hidden', 'true');
     const R = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, powerPreference: 'high-performance' });
     R.setPixelRatio(Math.min(devicePixelRatio || 1, SP() ? 1.55 : 1.4)); R.setClearColor(0, 0); R.autoClear = false; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -180,7 +180,7 @@ if (sec && stick && img) {
     };
     gnd.material.customProgramCacheKey=()=>'sando-contact280';
     /* アゲハ（実物の標本の翅）。約 2 倍の大きさに見えないよう実寸 */
-    bf.userData.ready.then(() => bf.traverse(o => [].concat(o.material || []).forEach(m => { if (m.map) R.initTexture(m.map); }))).catch(() => { });   /* 蝶の出番は数秒あとなので、翅の画は待たない */ bf.scale.setScalar(.052); S.add(bf); bf.traverse(o => { if (o.isMesh) o.castShadow = false; });
+
 
     // A single draw call for the verge. Nectar markings appear only in the butterfly's wake.
     const meadow=(()=>{
@@ -319,67 +319,18 @@ if (sec && stick && img) {
     sec.addEventListener('click',e=>{if(stage===5&&rip<0&&!e.target.closest('a,button'))reveal()});
 
     // Artistic approximations. No UV or acoustic measurements.
-    let species=-1;
-    const foam=new THREE.SphereGeometry(1,40,28);
-    const portals=[K.makeBee(),K.makeBat()].map((animal,i)=>{
-      const shell=new THREE.Mesh(foam,new THREE.ShaderMaterial({
-        transparent:true,depthWrite:false,uniforms:{clock27:{value:0},sel:{value:0}},
-        vertexShader:`uniform float clock27;varying vec3 n;varying vec3 view27;
-        void main(){
-          vec3 p=position;float t=clock27;
-          p*=1.+.056*sin(p.y*3.8+t)*cos(p.x*2.9-t*.68)+.027*sin(p.z*5.+p.x*4.+t*1.1);
-          p.xy+=.032*vec2(sin(t+p.y*3.),cos(p.x*3.-t));
-          vec4 eye=modelViewMatrix*vec4(p,1.);
-          n=normalMatrix*normal;view27=-eye.xyz;gl_Position=projectionMatrix*eye;
-        }`,
-        fragmentShader:`uniform float clock27,sel;varying vec3 n;varying vec3 view27;
-        void main(){
-          vec3 m=normalize(n);float f=1.-max(0.,dot(m,normalize(view27)));
-          float band=sin(12.*m.y+5.*m.x+clock27+f*14.);
-          vec3 film=.78+.21*cos(vec3(0.,2.,4.)+band*2.+f*8.+clock27*.34);
-          float gleam=pow(max(0.,dot(m,normalize(vec3(-.46,.65,.56)))),33.);
-          gl_FragColor=vec4(film+gleam*.55,.09+.87*pow(f,1.85)+.62*gleam+.07*band*band+sel*.12);
-        }`
-      }));
-      const pod=new THREE.Group();S.add(pod);pod.add(shell);
-      const box=new THREE.Box3().setFromObject(animal),unit=new THREE.Group();
-      animal.position.sub(box.getCenter(new THREE.Vector3()));unit.add(animal);pod.add(unit);
-      unit.scale.setScalar(1.58/Math.max(.0001,...box.getSize(new THREE.Vector3()).toArray()));
-      const button=document.createElement('button');button.type='button';
-      button.style.cssText='position:absolute;pointer-events:auto;cursor:pointer;z-index:9;background:none;border:0;border-radius:50%;padding:0;box-shadow:none;left:0;top:0';
-      button.setAttribute('aria-label',i?'コウモリの反響を体験・戻る':'ミツバチの複眼を体験・戻る');
-      button.dataset.portal27=i;
-      button.onclick=()=>{species=species===i?-1:i;rip=-1;wu.uTm.value=0;sec.dataset.world27=['bee','bat'][species]||'human'};
-      sec.append(button);
-      return time=>{
-        const r=Math.min(W*.117,H*.101),x=W*(i?.824:.176),y=H*(i?.62:.46)+r*.14*Math.cos(time+i);
-        const depth=1.25,scale=depth*r/G.f;
-        const pos=pod.position.set(x/W*2-1,1-y/H*2,.5).unproject(cam);
-        pos.sub(cam.position).multiplyScalar(-depth/pos.z).add(cam.position);
-        pod.scale.setScalar(scale);
-        unit.rotation.set(.33+.12*Math.cos(time),i?.38*Math.sin(time):1.15+.38*Math.sin(time),.13*Math.sin(time*2));
-        animal.userData.animate?.(time,true);
-        shell.material.uniforms.clock27.value=time+i*3;
-        shell.material.uniforms.sel.value=species===i?1:0;
-        button.setAttribute('aria-pressed',String(species===i));
-        button.style.width=button.style.height=2*r+'px';
-        button.style.transform='translate('+(x-r)+'px,'+(y-r)+'px)';
-      }
-    });
-    if(img.naturalWidth)ground();
-    function showTrace(time,fade){
-      mode24.value=species===1?2:0;
-      portals.forEach(fn=>fn(RM?0:time));
-      wu.time27.value=RM?1:time;wu.kind27.value=species;
-      layers.visible=img.naturalWidth>0&&(species>=0||rip>=0);
-    }
+    function showTrace(){layers.visible=false}
+    const info=document.createElement('span');
+    info.style.cssText='position:absolute;bottom:9%;left:6%;color:#ebf0e9;font:13px/1.7 serif;letter-spacing:.13em;text-shadow:0 1px 5px #001015;pointer-events:none;transition:opacity .6s';
+    sec.append(info);
+    let lastLabel='';
     const side = () => SP() ? -1 : -1;
     function hand() { const s = side() < 0 ? 'right' : 'left', b = bone(s + 'IndexDistal') || bone(s + 'Hand'); P(b, tip); return tip; }
     let hasShown=false;
 
     const dot=new THREE.Vector3(),hit=document.createElement('button'),say=document.createElement('output');
     hit.type='button';hit.className='aoi18';say.className='voice18';say.setAttribute('aria-live','polite');
-    const prompts=[['光が揺れた。どの枝が動いた？','Light shifted. Which branch moved?'],['羽ばたきは、どこに響く？','Where does the wingbeat echo?'],['木陰の形は、夕方どう変わる？','How will this shade change by dusk?']];
+    const prompts=[['光が揺れた。どの枝が動いた？','Light shifted. Which branch moved?'],['葉ずれは、どこから聞こえる？','Where is the rustling coming from?'],['木陰の形は、夕方どう変わる？','How will this shade change by dusk?']];
     let until=-1,count=0,stop;
     hit.onclick=()=>{until=t+2.3;AV.express('smile',.85,2.1);say.textContent=prompts[count++%3][document.documentElement.dataset.lang==='en'?1:0];clearTimeout(stop);stop=setTimeout(()=>say.textContent='',4100);if(!RM)reveal()};
     sec.append(hit,say);
@@ -417,7 +368,10 @@ if (sec && stick && img) {
       bf.scale.setScalar(stage===4?.043:.063);bf.userData.animate && bf.userData.animate(t, true);
       if(!RM&&!hasShown&&t>.32&&img.naturalWidth){hasShown=true;reveal()}
       if(rip>=0){rip+=dt;wu.uTm.value=rip;layers.visible=rip<5.25;if(!layers.visible){rip=-1;wu.uTm.value=0}}
-      showTrace(t,sy);
+      showTrace();
+ const label=(document.documentElement.dataset.lang==='en'?['Hikawa Sando','Light · Canopy','Sound · Leaves','Touch · Stone']:['氷川参道','光　木漏れ日','音　葉ずれ','触　石の肌'])[Math.floor(t/5)%4];
+ if(lastLabel!==label){info.textContent=lastLabel=label}
+ info.style.opacity=Math.min(1,t%5,5-t%5)*(1-sy);
       if(stage===5&&rip<0&&next.style.visibility==='hidden'){clearTimeout(fallback);read()}
       sun.position.set(a.x - 2.6, 5.2, a.z - 4.2); sun.target.position.set(a.x, .7, a.z); dap.position.set(a.x - 1.3, 5.4, a.z + 2.2); dap.target.position.set(a.x, .8, a.z); can.position.x = .12 * Math.sin(t * .5); can.position.z = .08 * Math.sin(t * .37); key.position.set(a.x + 1.6, 2.4, a.z + 2.6); key.target.position.set(a.x, 1.2, a.z);
       phase24.value=RM?0:t;
