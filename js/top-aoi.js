@@ -265,7 +265,7 @@ if (sec && stick && img) {
       const obj=new THREE.InstancedMesh(geom,mat,count);
       obj.frustumCulled=false;obj.renderOrder=-5;S.add(obj);return obj
     }
-    const facets24=optical24(false,1728),relief24=optical24(true,1600);
+    const facets24=optical24(false,1728);
     function register18(sp){
       let seed=8424,k=0;
       const rand=()=>((seed=seed*16807%2147483647)/2147483647);
@@ -286,15 +286,8 @@ if (sec && stick && img) {
           }
         }
       }
-      k=0;tmp.rotation.set(0,0,0);
-      const step=sp?.088:.18;
-      for(let j=0;j<80;j++)for(let i=-10;i<10;i++){
-        const x=(i+.5)*step,z=-3.1-j*.205;
-        if(rand()<.11)continue;
-        tmp.position.set(x,-.015,z);tmp.scale.set(step*.88,.03,.18);put(relief24)
-      }
-      relief24.count=k;
-      for(const obj of [relief24,facets24])obj.instanceMatrix.needsUpdate=true;
+      facets24.instanceMatrix.needsUpdate=true;
+
     }
     let W = 0, H = 0, G = { z: 2.6, x: 0, f: 1 };
     function fit() {

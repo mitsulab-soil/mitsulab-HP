@@ -304,9 +304,9 @@ function calibrate38(){
 }
 css.textContent+=`
 #top #s8Stage .mode33 .read34+.read34{position:relative}
-#top #s8Stage .arc38{position:absolute;top:25px;left:0;overflow:visible;width:64px;pointer-events:none;transform:scaleX(.72);transform-origin:left}
+#top #s8Stage .arc38{position:absolute;top:25px;left:0;overflow:visible;width:64px;pointer-events:none;transform:scaleX(.56);transform-origin:left}
 #top #s8Stage .mode33 .ts-sub:before,#top #s8Stage .mode33 .ts-sub button.ts-s2:before,#top #s8Stage .mode33 .ts-sub button.ts-s2:after{display:none!important}
-#top #s8Stage .mode33 .ts-sub button.ts-s2{padding-left:41px!important}
+#top #s8Stage .mode33 .ts-sub button.ts-s2{padding-left:33px!important}
 #top #s8Stage .mode33 .ts-sub button.ts-s2>span{font:500 14px/1.3 ui-monospace,"Hiragino Kaku Gothic ProN",system-ui!important;letter-spacing:.09em}
 #top #s8Stage .mode33 .ts-sub button.ts-s2[aria-pressed=true]>span{color:#ffe1a4!important;text-shadow:0 0 7px #ffbb5055,0 1px 3px #001014!important}
 #top #s8Stage .mode33 .read34+.read34:before{height:25px;line-height:25px;color:#9ddadc;letter-spacing:.17em}
@@ -315,22 +315,22 @@ css.textContent+=`
 `;
 
 css.textContent+=`
-#top #s8Stage .mode33{background:none!important;border:0;clip-path:none;box-shadow:none;padding:0;top:17%;right:17%;width:27%;max-width:290px;text-shadow:0 1px 5px #020c14}
+#top #s8Stage .mode33{background:none!important;border:0;clip-path:none;box-shadow:none;padding:0;top:17%;right:17%;width:24%;max-width:290px;text-shadow:0 1px 5px #020c14}
 #top #s8Stage .mode33:after{content:'';position:absolute;inset:-20px -22px;z-index:-1;background:radial-gradient(ellipse,#06151de6 4%,#07171ec9 46%,transparent 74%);pointer-events:none}
 #top #s8Stage .mode33 .read34{margin:0;text-shadow:0 1px 4px #000}
 #top #s8Stage .mode33 .read34>span,#top #s8Stage .mode33 .read34 p{text-shadow:0 1px 4px #00111b,0 0 8px #03101c}
 #top #s8Stage .mode33 .read34+.read34{border:none;padding:0;margin:8px 0 0}
-#top #s8Stage .mode33 .read34+.read34:before{content:'FUNCTION　' attr(data-count);letter-spacing:.14em}
+#top #s8Stage .mode33 .read34+.read34:before{content:'FUNCTION　' attr(data-count);white-space:nowrap;font-size:10px;letter-spacing:.06em}
 #top #s8Stage .mode33 .ts-sub{grid-template-columns:1fr;gap:0;max-width:100%;margin:0 0 3px;isolation:isolate}
 #top #s8Stage .mode33 .ts-sub:before{content:'';position:absolute;inset:22px auto 22px 2px;width:13px;background:repeating-linear-gradient(to bottom,#aff0eeb8 0 1px,transparent 1px 11px) left/8px 100% no-repeat,repeating-linear-gradient(to bottom,#9adeda96 0 1px,transparent 1px 5.5px) left/4px 100% no-repeat;border-left:1px solid #abdedc86}
-#top #s8Stage .mode33 .ts-sub button.ts-s2,#top #s8Stage .mode33 .ts-sub button.ts-s2[aria-pressed=true]{height:44px;box-shadow:none!important;border:none!important;border-radius:0;background:none!important;justify-content:flex-start;padding:0 0 0 41px!important;max-width:none;position:relative;text-align:left}
+#top #s8Stage .mode33 .ts-sub button.ts-s2,#top #s8Stage .mode33 .ts-sub button.ts-s2[aria-pressed=true]{height:44px;box-shadow:none!important;border:none!important;border-radius:0;background:none!important;justify-content:flex-start;padding:0 0 0 33px!important;max-width:none;position:relative;text-align:left}
 #top #s8Stage .mode33 .ts-sub button.ts-s2:before{content:'';position:absolute;left:2px;top:50%;width:20px;height:1px;background:#b6dcda;transition:width .18s}
 #top #s8Stage .mode33 .ts-sub button.ts-s2[aria-pressed=true]:before{width:29px;background:#ffdf9f;box-shadow:0 0 5px #f7cd7a9c}
 #top #s8Stage .mode33 .ts-sub button.ts-s2[aria-pressed=true]:after{content:'';position:absolute;left:0;top:calc(50% - 2px);width:5px;height:5px;background:#fff0cb;transform:rotate(45deg)}
 #top #s8Stage .mode33 .ts-sub button.ts-s2>span{font:14px/1.35 system-ui!important;letter-spacing:.07em;text-shadow:0 1px 4px #000,0 0 6px #000!important;color:#cae1e3!important;-webkit-text-fill-color:currentColor!important}
 #top #s8Stage .mode33 .ts-sub button.ts-s2[aria-pressed=true]>span{color:#ffe1a6!important;-webkit-text-fill-color:currentColor!important;letter-spacing:.13em;font-size:16px!important}
 #top #s8Stage .mode33 .read34+.read34 p{color:#ffe1a6!important}
-@media(max-width:759px){#top #s8Stage .mode33{top:21%;right:1%;width:40%}#s8Stage.ts-picked .ts-wrap{min-height:640px}#top #s8Stage .mode33 .ts-sub button.ts-s2>span{font-size:13px!important}}
+@media(max-width:759px){#top #s8Stage .mode33{top:21%;right:1%;width:36%}#s8Stage.ts-picked .ts-wrap{min-height:640px}#top #s8Stage .mode33 .ts-sub button.ts-s2>span{font-size:13px!important}}
 `;
 sub.addEventListener('keydown',e=>{
  const all=[...sub.children],i=all.indexOf(e.target);if(i<0||!['ArrowUp','ArrowDown'].includes(e.key))return;
@@ -372,13 +372,13 @@ mode33.hidden=pane28.hidden=false
 }
 
 function caption() { wood();formula28();
-    holdHint.textContent=mode.g==='touch'?(EN()?'Drag across the surface':'左右になぞって、起伏を感じる'):(EN()?'Hold to compare':'押したままで、人の見え方');guide.hidden=false; guide.dataset.mode=mode.id;
+    holdHint.textContent=mode.g==='touch'?(EN()?'Drag across the surface':'左右になぞって、起伏を感じる'):'';guide.hidden=false; guide.dataset.mode=mode.id;
     summary.textContent=EN()?mode.en+' · How to read the scene':mode.ja+'の見方を読む';
     explanation.textContent=EN()?mode.se:mode.s;
     btns.forEach(b=>{b.firstChild._t=null}); const en = EN() ? 1 : 0; say.innerHTML = ''; const h = document.createElement('b'); h.textContent = en ? cur.en : cur.ja; const l1 = document.createElement('span'); l1.textContent = (ONE[mode.id] || ['', ''])[en]; say.append(h, l1); { const o = OUT[mode.id]; if (o) { const q = document.createElement('i'); q.className = 'ts-out'; q.textContent = o[en]; say.append(q); } }  }
   function hint() { pane28.hidden=mode33.hidden=true;guide.hidden=true;guide.open=false;btns.forEach(b=>{b.firstChild._t=null}); if (!cur) say.textContent = EN() ? 'Touch a tool, and the view changes.' : '道具にふれると、景色が変わる。'; }
   function subRow() { sub.innerHTML = ''; if (!cur) return; const en = EN(); cur.m.forEach(m => { const b = document.createElement('button'); b.type = 'button'; { const sp = document.createElement('span'); sp.textContent = en ? m.en : m.id==='touch'?'手触り':m.ja; b.appendChild(sp); b.className = 'ts-s2'; } b.dataset.id = m.id; b.setAttribute('aria-pressed', m === mode ? 'true' : 'false'); b.onclick = () => setMode(m); sub.appendChild(b); b.style.opacity = 0; }); }
-  const lang = () => { const en = EN(); cmpTag.textContent = en ? 'Human view' : '人の見え方'; holdHint.textContent = mode?.g==='touch'?(en?'Drag across the surface':'左右になぞって、起伏を感じる'):en ? 'Press the scene: the human view' : '景色を押すあいだ、人の見え方'; btns.forEach((b, i) => { b.firstChild.textContent = NM[T[i].id][en ? 1 : 0]; b.setAttribute('aria-label', en ? T[i].en : T[i].ja); }); cv.setAttribute('aria-label', en ? 'Aoi in a forest clearing with six tools floating around her. Choose one and the view changes.' : '森の空き地に立つ碧のまわりに、六つの道具が浮かぶ 3D。道具を選ぶと、景色が変わる。'); row.setAttribute('aria-label', en ? 'Choose a tool' : '道具を選ぶ'); sub.setAttribute('aria-label', en ? 'Switch inside the tool' : '道具の中で切りかえる'); subRow(); if (cur) caption(); else hint(); };
+  const lang = () => { const en = EN(); cmpTag.textContent = en ? 'Human view' : '人の見え方'; holdHint.textContent = mode?.g==='touch'?(en?'Drag across the surface':'左右になぞって、起伏を感じる'):''; btns.forEach((b, i) => { b.firstChild.textContent = NM[T[i].id][en ? 1 : 0]; b.setAttribute('aria-label', en ? T[i].en : T[i].ja); }); cv.setAttribute('aria-label', en ? 'Aoi in a forest clearing with six tools floating around her. Choose one and the view changes.' : '森の空き地に立つ碧のまわりに、六つの道具が浮かぶ 3D。道具を選ぶと、景色が変わる。'); row.setAttribute('aria-label', en ? 'Choose a tool' : '道具を選ぶ'); sub.setAttribute('aria-label', en ? 'Switch inside the tool' : '道具の中で切りかえる'); subRow(); if (cur) caption(); else hint(); };
   new MutationObserver(lang).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] }); lang();
   if (document.fonts) { const rf = () => btns.forEach(b => { b.firstChild._t = null; }); document.fonts.ready.then(rf); document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', rf); } /* 書体が届いたら名前の幅を測り直す */
 
@@ -544,7 +544,8 @@ S.userData.deck33={scan33,gauge33}; cam = new THREE.PerspectiveCamera(30, 16 / 9
    
    
     size(); new ResizeObserver(size).observe(cv);
-    /* 12-11 体験の深み：景色を押しているあいだは人の見え方に戻り、離すと道具の見え方へ。押したその場で比べられる（文字は一行の札だけ） */ { let hd = false; const dn = e => { if (!cur) return; if(mode?.g==='touch'){x27=e.clientX;v27=0;return}hd = true; AMT = 0; cmpTag.classList.add('on'); }, up = () => {x27=null;if (!hd) return; hd = false; AMT = 1; cmpTag.classList.remove('on'); }; wrap.addEventListener('pointerdown', e => { if (!e.target.closest('button')) dn(e); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(k => wrap.addEventListener(k, up)); }
+    wrap.addEventListener('pointerdown',e=>{if(cur&&mode?.g==='touch'&&!e.target.closest('button')){x27=e.clientX;v27=0}});
+    for(const ev of ['pointerup','pointerleave','pointercancel'])wrap.addEventListener(ev,()=>{x27=null});
   }
   /* 天体時間：南の空を正面から見た半球に、季節ごとの太陽の道（北緯 35.86°・左が東）。lam＝太陽の黄経、h＝時角 */
   const LAT = 35.86 * Math.PI / 180, SUNR = () => NAR() ? .78 : .98, SUNX = () => AX, SUNW = () => NAR() ? .5 : 1.62;
@@ -914,7 +915,7 @@ S.userData.deck33={scan33,gauge33}; cam = new THREE.PerspectiveCamera(30, 16 / 9
     (CRmod ||= import(U('../x/02/creatures.js'))).then(M => { const mk = { bee: M.makeBee, dog: M.makeDog, pit: M.makeMamushi, bat: M.makeBat }[d.k]; const c = mk(); const host = new THREE.Group(); host.add(c); host.visible = false;
       const fit = () => { c.scale.setScalar(1); c.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(c), sz = b.getSize(new THREE.Vector3()), L = Math.max(sz.x, sz.z, .0001); c.scale.setScalar(d.L / L); };
       if (d.k === 'dog') c.scale.setScalar(.95); else if (d.k === 'pit') c.scale.setScalar(.8); else fit(); /* 犬・マムシは取りこんだ 3D（メートルの実寸の器）。骨つきの形は箱で測れないので、森と同じ倍率で */ if (d.pos) host.position.set(d.pos[0], d.pos[1] || gy(d.pos[0], d.pos[2]), d.pos[2]);
-      if (d.k === 'dog') host.rotation.y = 2.3; if (d.k === 'pit') host.rotation.y = 1.9; if (d.k === 'bee') host.rotation.y = 1.2;
+      if (d.k === 'dog') host.rotation.y = 1.12; if (d.k === 'pit') host.rotation.y = 1.9; if (d.k === 'bee') host.rotation.y = 1.2;
       S.add(host); CR[g].g = host; CR[g].c = c; if (d.k === 'bat') { bat.visible = false; bat.userData.real = host; } }).catch(e => console.warn('生き物の 3D', e?.message ?? e)); return CR[g]; }
   /* 環世界の印（細い線。物理空間＝参道、情報空間＝数値と記録の札、認知空間＝その生き物の受けとり方の線） */
   let UM = null;
@@ -926,12 +927,22 @@ S.userData.deck33={scan33,gauge33}; cam = new THREE.PerspectiveCamera(30, 16 / 9
     
     if (CRW > 0) CRW--; for (const g in CR) { const o = CR[g]; if (!o.g) continue; const a = Math.max(fx[g] || 0, (PRE[g] || 0) * (g === 'sight' ? .1 : 1)); o.g.visible = a > .01 || CRW > 0; o.g.scale.setScalar(Math.max(.001, a)); /* CRW：押す前に 1 mm の大きさで数こま描き、初めて出すときの準備を済ませる（見えない） */
       if (o.g.visible) {
+        if(g==='dog'&&o.c.userData.ready&&!o.c.userData.finish42){
+          o.c.traverse(q=>{if(q.isMesh&&q.material?.map){q.material.map.anisotropy=Math.min(4,R.capabilities.getMaxAnisotropy());q.material.map.needsUpdate=true;q.material.roughness=.91;q.material.metalness=0}});
+          o.c.userData.finish42=true;
+        }
         if(g==='dog'||g==='pit'){
           o.g.position.x=o.d.pos[0];
           frameAnimal(o.g.position,g==='pit'?.93:.65);
-          if(cur?.id==='see')o.g.scale.multiplyScalar(Math.min(1,wrap.clientWidth/wrap.clientHeight*(g==='pit'?1.23:1.46)));
+          if(cur?.id==='see'){
+            const w=wrap.clientWidth,h=wrap.clientHeight, dog=g==='dog';
+            const room=Math.min(w*(NAR()?.34:.30),h*.43);
+            const perPixel=2*(cam.position.z-o.g.position.z)*Math.tan(cam.fov*Math.PI/360)/h;
+            o.g.position.x=AX+(room*.5+Math.max(7,w*.022)-w*.5+cam.view.offsetX)*perPixel;
+            o.g.scale.multiplyScalar(dog?Math.min(1.3,room*perPixel*1.08):Math.min(1.05,room*perPixel*.77));
+          };
         }
-        o.c.userData.animate?.(wt, o.d.k === 'bee' || o.d.k === 'bat'); if (o.d.k === 'bee') { o.g.position.set(BEE.x + Math.sin(wt * .7) * .03, BEE.y + Math.sin(wt * 1.3) * .015, BEE.z);frameAnimal(o.g.position,.16); } if (o.d.k === 'bat') { o.g.position.copy(bat.position); o.g.rotation.y = -wt * .7 + Math.PI / 2; } } } }
+        o.c.userData.animate?.(wt, o.d.k === 'bee' || o.d.k === 'bat'); if (o.d.k === 'bee') { o.g.position.set(BEE.x + Math.sin(wt * .7) * .03, BEE.y + Math.sin(wt * 1.3) * .015, BEE.z);frameAnimal(o.g.position,.25);o.g.scale.multiplyScalar(1.55); } if (o.d.k === 'bat') { o.g.position.copy(bat.position);o.g.scale.multiplyScalar(1.26); o.g.rotation.y = -wt * .7 + Math.PI / 2; } } } }
   /* 12-10 本人「グローブは手に持たず、指の骨に沿って手にはめる」：指の骨ごとに筒を付けて骨と一緒に曲げる。指の背に水色の線のライト */
   let GLV = null, HAIR = null, glow = null; const clipP = new THREE.Plane();
   function handSkin(sd, mat) { const want = new Set(); let src = null; const rx = []; vrm.scene.traverse(o => { if (o.isSkinnedMesh && /Body/.test([].concat(o.material)[0].name || '') && /SKIN/i.test([].concat(o.material)[0].name || '')) src = o; }); if (!src) return null;
@@ -1099,7 +1110,7 @@ S.userData.deck33={scan33,gauge33}; cam = new THREE.PerspectiveCamera(30, 16 / 9
     if (AVroot) AVroot.scale.setScalar(Math.max(.001, ez((ae - .2) / .55)));
     const gid = SC && SC.g; for (const t of T) for (const m of t.m) { if (m !== t.m.find(x => x.g === m.g)) continue; const on = gid === m.g ? AMT : 0; fx[m.g] = AC.P < 1 ? (fxA[m.g] || 0) + (on - (fxA[m.g] || 0)) * ss(AC.P, on > (fxA[m.g] || 0) ? .3 : 0, on > (fxA[m.g] || 0) ? 1 : .6) : (fx[m.g] || 0) + (on - (fx[m.g] || 0)) * Math.min(1, dt0 * 9); }
     { if(cam.view){
- const shift=(cur?.id==='see'?(NAR()?.165:.135):cur||NAR()?(NAR()?.25:.185):0)*wrap.clientWidth;
+ const shift=(cur?.id==='see'?(NAR()?.116:.092):cur||NAR()?(NAR()?.25:.185):0)*wrap.clientWidth;
  cam.view.offsetY=-EX-(NAR()&&!cur?48:0);cam.view.offsetX+=(shift-cam.view.offsetX)*(RM?1:Math.min(1,dt0*10));cam.updateProjectionMatrix()
 }
 const kz = cur ? 1 : 0, hz = Math.max(fx.sight || 0, fx.dog || 0, fx.pit || 0, fx.language || 0, fx.gardener || 0, fx.entom || 0, fx.child || 0, fx.hear || 0); CB.k += (kz - CB.k) * Math.min(1, dt0 * 1.5); const e = CB.k * CB.k * (3 - 2 * CB.k) * .12; cam.position.copy(CB.p).lerp(CB.f.set(AX, 1.25, 0), e); cam.lookAt(CB.t.copy(CB.l).lerp(CB.f.set(AX, .95, 0), e * 2.2));
@@ -1159,7 +1170,7 @@ const kz = cur ? 1 : 0, hz = Math.max(fx.sight || 0, fx.dog || 0, fx.pit || 0, f
     { const kt = fx.touch || 0; for (const s of stones) s.material.roughness = 1, s.material.flatShading = kt > .5, s.material.needsUpdate = (s.material.flatShading !== s.userData.f) && (s.userData.f = s.material.flatShading, true); }
     /* 色と方位：空と草を同じ「あお」に寄せる */
     /* 聴こえない音 */
-    { const a = fx.hear || 0; bat.userData.bm.opacity = a; bat.visible = a > .01 && !bat.userData.real; bat.position.set((NAR() ? -.56 : AX) + Math.cos(wt * .7) * (NAR() ? .14 : 1.05), (NAR() ? 1.34 : 1.62) + Math.sin(wt * 1.3) * .12, -.9 + Math.sin(wt * .7) * .5); frameAnimal(bat.position,.33); bat.rotation.y = -wt * .7; const f = Math.sin(wt * 18) * .6; bat.userData.wl.rotation.z = f; bat.userData.wr.rotation.z = -f;
+    { const a = fx.hear || 0; bat.userData.bm.opacity = a; bat.visible = a > .01 && !bat.userData.real; bat.position.set((NAR() ? -.56 : AX) + Math.cos(wt * .7) * (NAR() ? .14 : 1.05), (NAR() ? 1.34 : 1.62) + Math.sin(wt * 1.3) * .12, -.9 + Math.sin(wt * .7) * .5); frameAnimal(bat.position,.43); bat.rotation.y = -wt * .7; const f = Math.sin(wt * 18) * .6; bat.userData.wl.rotation.z = f; bat.userData.wr.rotation.z = -f;
       for (const r of rings) { if (r.userData.t < 0) { r.visible = false; continue; } r.userData.t += dt0; r.scale.setScalar(.05 + r.userData.t * 1.6); r.visible = false; if (r.userData.t > 1.2) r.userData.t = -1; } }
     /* 12-13 T125 ミツバチ：遠くの細かい形はぼやけて消える（複眼の解像度は人よりずっと粗い）。近い花だけがはっきり */
     { const on = mode && mode.g === 'sight' && bgOn && bdOK; BEV.k += ((on ? 1 : 0) - BEV.k) * (1 - Math.exp(-dt0 * (on ? 3 : 8)));

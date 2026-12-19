@@ -60,12 +60,7 @@ async function load(v){
  const link=(a,b,kind,phase)=>{edges.push([a,b,kind,phase]);vtx.push(...a.toArray(),...b.toArray());colors.push(0,0,0,0,0,0)};
  const trees=mobile?[[.087,.518,.14,.297,.24,.157],[.94,.52,.866,.295,.224,.175],[.765,.513,.755,.408,.138,.101],[.245,.51,.246,.42,.112,.088]]:[[.157,.603,.17,.202,.257,.245],[.299,.55,.30,.362,.094,.132],[.718,.552,.73,.201,.171,.232],[.628,.539,.623,.364,.087,.11],[.034,.55,.037,.385,.084,.094]];
  for(const [x0,y0,x,y,rx,ry] of trees){
- let prev=at(x0,y0);
- for(let n=1;n<=14;n++){
- const f=n/14,xx=x0+(x-x0)*f,yy=y0+(y-y0)*f;
- let best=xx;for(let k=-3;k<=3;k++)if(lum(xx+k*.003,yy)<lum(best,yy))best=xx+k*.003;
- const next=at(best,yy);link(prev,next,0,f);prev=next
- }
+ let prev=at(x,y);
  const pts=[prev],n=Math.round(3500*rx*ry)+19;
  for(let j=0;j<n*4&&pts.length<n;j++){
  const a=rand()*6.283,r=Math.sqrt(rand()),u=x+r*rx*Math.cos(a),v=y+r*ry*Math.sin(a);
@@ -76,18 +71,6 @@ async function load(v){
  const p=pts[j],ns=pts.slice(0,j).sort((a,b)=>p.distanceToSquared(a)-p.distanceToSquared(b)).slice(0,3);
  for(const q of ns)if(p.distanceTo(q)<(mobile?.134:.22))link(p,q,1,p.y*1.25+p.x*.43)
  }
- }
- for(let j=0;j<17;j++){
- let prev;
- for(let k=0;k<=48;k++){
- const x=k/48,y=.533+.44*Math.pow(j/17,1.9)+(.003+.018*j/17)*Math.sin(x*9+j*.31)+.008*Math.sin(x*19+j*.18);
- const p=at(x,y);if(prev&&(x<.42||x>.61)&&y>(mobile?.53:.578))link(prev,p,2,x*.6+j*.12);prev=p
- }}
- for(let j=0;j<4;j++){
- const a=trees[j],b=trees[(j+2)%trees.length];
- const arc=new T.CatmullRomCurve3([at(a[2],a[3]),at(a[2]*.67+b[2]*.33,a[3]-.06),at(a[2]*.35+b[2]*.65,b[3]+.036),at(b[2],b[3])]);
- const path=arc.getPoints(64);paths.push(path);
- for(let k=1;k<65;k++)link(path[k-1],path[k],3,k/64+j*.24)
  }
  const lines=new T.BufferGeometry();lines.setAttribute('position',new T.Float32BufferAttribute(vtx,3));
  const color=new T.Float32BufferAttribute(colors,3);lines.setAttribute('color',color);
@@ -102,24 +85,18 @@ async function load(v){
  }
  const roots=[];
  for(const [x,y,u,v,rx,ry] of trees){
- const root=add(x,y),fork=add(x,y-(y-v)*.38),crown=add(u,v);roots.push(root);
- join(root,fork,0);join(fork,crown,0);
- for(let n=-1;n<=1;n++){
- const tip=add(Math.max(.025,Math.min(.975,u+n*rx*.49)),v+ry*(n===0?-.46:.12));
- join(crown,tip,1);if(n!==0)join(fork,tip,1)
+ const group=leaves.filter(p=>Math.abs(p.x/(2*ratio*(1-p.z/3.08))+.5-u)<rx*.68&&Math.abs(.5-p.y/(2*(1-p.z/3.08))-v)<ry*.64);
+ if(group.length<2)continue;
+ const start=sites.length;
+ for(const p of group.slice(0,28)){
+ const k=sites.length;sites.push(p);adj.push([]);
+ if(k===start){roots.push(k);continue}
+ let best=start;
+ for(let b=start+1;b<k;b++)if(p.distanceToSquared(sites[b])<p.distanceToSquared(sites[best]))best=b;
+ join(best,k,1)
  }
- let last=root;
- for(let n=1;n<=4;n++){
- const q=add(x+(.5-x)*n*.048,y+.009*n*n);
- join(last,q,2);last=q
  }
- }
- const gate=mobile?[[.368,.513],[.64,.513]]:[[.438,.529],[.566,.529]];
- const gates=gate.map(a=>add(...a));join(...gates,2);
- for(const side of [0,1]){
- const seq=roots.filter(k=>(sites[k].x>0?1:0)===side).sort((a,b)=>Math.abs(sites[b].x)-Math.abs(sites[a].x));
- seq.push(gates[side]);for(let k=1;k<seq.length;k++)join(seq[k-1],seq[k],2)
- }
+ if(!roots.length)return ()=>{};
  function distances(start){
  const q=new Set(sites.keys()),d=sites.map(()=>Infinity);d[start]=0;
  while(q.size){let a;for(const n of q)if(a===undefined||d[n]<d[a])a=n;
@@ -130,12 +107,12 @@ async function load(v){
  for(const [a,b] of pairs)for(const k of [a,b]){pos.push(...sites[k].toArray());rgb.push(0,0,0)}
  const net=new T.BufferGeometry(),attr=new T.Float32BufferAttribute(rgb,3);
  net.setAttribute('position',new T.Float32BufferAttribute(pos,3));net.setAttribute('color',attr);
- scene.add(new T.LineSegments(net,new T.LineBasicMaterial({transparent:true,opacity:.52,vertexColors:true,depthWrite:false})));
- const hubs=adj.flatMap((edges,k)=>edges.length>=4&&!roots.includes(k)?[k]:[]);v.over.dataset.hubs=String(hubs.length);
- const circles=new T.InstancedMesh(new T.RingGeometry(.67,1,16),new T.MeshBasicMaterial({transparent:true,opacity:.48,depthWrite:false}),hubs.length);
+ scene.add(new T.LineSegments(net,new T.LineBasicMaterial({transparent:true,opacity:.29,vertexColors:true,depthWrite:false})));
+ const hubs=adj.flatMap((edges,k)=>edges.length>=5&&!roots.includes(k)?[k]:[]);hubs.splice(5);v.over.dataset.hubs=String(hubs.length);
+ const circles=new T.InstancedMesh(new T.RingGeometry(.67,1,16),new T.MeshBasicMaterial({transparent:true,opacity:.48,depthWrite:false}),Math.max(1,hubs.length));circles.count=hubs.length;
  const mat=new T.Matrix4(),col=new T.Color();circles.frustumCulled=false;scene.add(circles);
  const step39=t=>{
- const epoch=t*.43,cycle=Math.floor(epoch),phase=epoch-cycle,d=routes[cycle%routes.length],wave=phase*Math.max(...d);
+ const epoch=t*.43,cycle=Math.floor(epoch),phase=epoch-cycle,d=routes[cycle%routes.length],wave=phase*Math.max(...d.filter(Number.isFinite));
  const pulse=d.map(r=>Math.exp(-Math.pow((wave-r)/.21,2)));
  const scale=2*Math.tan(Math.PI/10)/(camera.zoom*Math.max(1,v.over.clientHeight));
  hubs.forEach((k,slot)=>{const p=sites[k];
@@ -148,7 +125,7 @@ async function load(v){
  attr.setXYZ(k*2+j,a0*(type===2?.92:.61),a0,a0*(type===2?.68:1))
  }});
  attr.needsUpdate=true;
- circles.instanceMatrix.needsUpdate=circles.instanceColor.needsUpdate=true;
+ if(hubs.length)circles.instanceMatrix.needsUpdate=circles.instanceColor.needsUpdate=true;
  v.over.dataset.network=String(cycle)
  };
 
