@@ -280,6 +280,40 @@ css.textContent+=`#top #s8Stage .mode33{pointer-events:auto;box-sizing:border-bo
 #top #s8Stage .ts-air{display:none!important}
 @media(max-width:759px){#top #s8Stage .mode33{width:50%;top:21%;right:2%;padding:10px 9px}#top #s8Stage .mode33 .read34>span{font-size:14px}#top #s8Stage .mode33 .ts-sub button.ts-s2{font-size:12px!important}#top #s8Stage .mode33 .read34 p{font-size:12px!important}}
 `;
+const arc38=document.createElementNS(NS,'svg');
+arc38.setAttribute('aria-hidden','true');arc38.setAttribute('class','arc38');
+function arcX38(y,n){return 3+Math.min(21,4*n)*Math.sin(Math.PI*(y+10)/((n-1)*44+20))}
+function calibrate38(){
+ const n=cur.m.length,idx=cur.m.indexOf(mode),height=n*44;
+ arc38.setAttribute('viewBox','0 0 64 '+height);
+ let marks='',rim='',inner='',sectors='';
+ for(let j=-3;j<=8*(n-1)+3;j++){
+ const y=44*j/8,x=arcX38(y,n),major=j%8===0;
+ rim+=(rim?'L':'M')+x+','+(22+y);
+ inner+=(inner?'L':'M')+(x-4)+','+(22+y);
+ if(!major)marks+='M'+x+','+(y+22)+'h'+(j%4===0?12:j%2===0?7:4);
+ else sectors+='<path d="M'+(x-1)+' '+(22+y)+'h19l4 -4" stroke="'+(idx===j/8?'#ffda96':'#98cacd')+'"/>';
+ }
+ arc38.innerHTML='<g stroke-width=".85" fill="none"><path d="'+inner+'" stroke="#9cdadd" stroke-opacity=".55" stroke-dasharray="17 3 1 3"/><path d="'+rim+'" stroke="#a3dada"/><path d="'+marks+'" stroke="#9cc6c7" stroke-opacity=".78"/>'+sectors+'</g>';
+ const y=idx*44+22,x=arcX38(idx*44,n);
+ const cursor=document.createElementNS(NS,'path');cursor.setAttribute('d','M-8 -5L0 0L-8 5Z M3 -1H22V1H3Z');cursor.setAttribute('fill','#ffda94');cursor.style.filter='drop-shadow(0 0 3px #ffb45599)';
+ cursor.setAttribute('transform','translate('+x+' '+y+')');arc38.append(cursor);
+ sub.before(arc38);
+ if(!RM&&arc38.lastTool===cur&&arc38.lastY!==y)cursor.animate([{transform:'translate('+arc38.lastX+'px,'+arc38.lastY+'px)'},{transform:'translate('+x+'px,'+y+'px)'}],{duration:180,easing:'ease-out'});
+ arc38.lastTool=cur;arc38.lastX=x;arc38.lastY=y
+}
+css.textContent+=`
+#top #s8Stage .mode33 .read34+.read34{position:relative}
+#top #s8Stage .arc38{position:absolute;top:25px;left:0;overflow:visible;width:64px;pointer-events:none}
+#top #s8Stage .mode33 .ts-sub:before,#top #s8Stage .mode33 .ts-sub button.ts-s2:before,#top #s8Stage .mode33 .ts-sub button.ts-s2:after{display:none!important}
+#top #s8Stage .mode33 .ts-sub button.ts-s2{padding-left:54px!important}
+#top #s8Stage .mode33 .ts-sub button.ts-s2>span{font:500 14px/1.3 ui-monospace,"Hiragino Kaku Gothic ProN",system-ui!important;letter-spacing:.09em}
+#top #s8Stage .mode33 .ts-sub button.ts-s2[aria-pressed=true]>span{color:#ffe1a4!important;text-shadow:0 0 7px #ffbb5055,0 1px 3px #001014!important}
+#top #s8Stage .mode33 .read34+.read34:before{height:25px;line-height:25px;color:#9ddadc;letter-spacing:.17em}
+#top #s8Stage .mode33 .ts-sub{margin-top:0}
+#top #s8Stage .mode33 .read34+.read34 p{padding-top:6px!important;background:linear-gradient(90deg,#e3b978,transparent 80%) no-repeat 0 0/100% 1px}
+`;
+
 const lead37=document.createElementNS(NS,'svg');
 lead37.setAttribute('aria-hidden','true');lead37.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:69';
 lead37.innerHTML='<path fill="none" stroke="#b9efe8" stroke-width=".85" stroke-opacity=".72" pathLength="1"/><circle r="2.2" fill="#e6ffff"/>';
@@ -288,7 +322,7 @@ let last37=null;
 function connect37(src,index,w){
  const b=sub.children[index];
  if(!src||!b||!cur||!b.offsetWidth||AC.k==='off'){lead37.style.opacity=0;last37=null;return}
- const [x,y]=prj(src,w),a=wrap.getBoundingClientRect(),r=b.getBoundingClientRect(),u=r.left-a.left+2,v=r.top-a.top+r.height/2;
+ const [x,y]=prj(src,w),a=wrap.getBoundingClientRect(),r=b.getBoundingClientRect(),u=r.left-a.left+arcX38(index*44,cur.m.length),v=r.top-a.top+r.height/2;
  if(!Number.isFinite(x+y+u+v))return;
  const p=lead37.firstChild,dot=lead37.lastChild;
  p.setAttribute('d','M'+x+' '+y+' L'+(x+(u-x)*.28)+' '+y+' L'+(u-10)+' '+v+' H'+u);
@@ -306,7 +340,7 @@ css.textContent+=`
 #top #s8Stage .mode33 .read34+.read34:before{content:'FUNCTION　' attr(data-count);letter-spacing:.14em}
 #top #s8Stage .mode33 .ts-sub{grid-template-columns:1fr;gap:0;max-width:100%;margin:0 0 3px;isolation:isolate}
 #top #s8Stage .mode33 .ts-sub:before{content:'';position:absolute;inset:22px auto 22px 2px;width:13px;background:repeating-linear-gradient(to bottom,#aff0eeb8 0 1px,transparent 1px 11px) left/8px 100% no-repeat,repeating-linear-gradient(to bottom,#9adeda96 0 1px,transparent 1px 5.5px) left/4px 100% no-repeat;border-left:1px solid #abdedc86}
-#top #s8Stage .mode33 .ts-sub button.ts-s2,#top #s8Stage .mode33 .ts-sub button.ts-s2[aria-pressed=true]{height:44px;box-shadow:none!important;border:none!important;border-radius:0;background:none!important;justify-content:flex-start;padding:0 0 0 36px!important;max-width:none;position:relative;text-align:left}
+#top #s8Stage .mode33 .ts-sub button.ts-s2,#top #s8Stage .mode33 .ts-sub button.ts-s2[aria-pressed=true]{height:44px;box-shadow:none!important;border:none!important;border-radius:0;background:none!important;justify-content:flex-start;padding:0 0 0 54px!important;max-width:none;position:relative;text-align:left}
 #top #s8Stage .mode33 .ts-sub button.ts-s2:before{content:'';position:absolute;left:2px;top:50%;width:20px;height:1px;background:#b6dcda;transition:width .18s}
 #top #s8Stage .mode33 .ts-sub button.ts-s2[aria-pressed=true]:before{width:29px;background:#ffdf9f;box-shadow:0 0 5px #f7cd7a9c}
 #top #s8Stage .mode33 .ts-sub button.ts-s2[aria-pressed=true]:after{content:'';position:absolute;left:0;top:calc(50% - 2px);width:5px;height:5px;background:#fff0cb;transform:rotate(45deg)}
@@ -350,7 +384,7 @@ function formula28(){
  tool34.append(title34,desc34);
  const fn34=el('div','read34');fn34.dataset.count=String(cur.m.indexOf(mode)+1).padStart(2,'0')+' / '+String(cur.m.length).padStart(2,'0');fn34.append(sub,effect);sub.setAttribute('aria-label',en?cur.en+' functions':cur.ja+'の機能');effect.setAttribute('aria-live','polite');
  const focused36=sub.contains(document.activeElement)?document.activeElement:null;
- mode33.replaceChildren(tool34,fn34);if(focused36)focused36.focus({preventScroll:true});
+ mode33.replaceChildren(tool34,fn34);calibrate38();if(focused36)focused36.focus({preventScroll:true});
 mode33.hidden=pane28.hidden=false
 }
 
