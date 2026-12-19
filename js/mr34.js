@@ -23,7 +23,7 @@ function init(img,i){
 const obs=new IntersectionObserver(es=>{for(const e of es){
  const v=models.get(e.target);
  if(!e.isIntersecting){live.delete(v);continue}
- live.add(v);load(v).catch(()=>{live.delete(v);v.over.hidden=true})
+ live.add(v);load(v).catch(error=>{console.error(String(error),error.stack);live.delete(v);v.over.hidden=true})
 }run()});
 async function load(v){
  if(v.scene||v.loading)return;
@@ -92,7 +92,71 @@ async function load(v){
  scene.add(new T.LineSegments(lines,new T.LineBasicMaterial({vertexColors:true,transparent:true,blending:T.AdditiveBlending,opacity:.28,depthWrite:false})));
  const dust=new T.BufferGeometry().setFromPoints([...leaves,...paths.map(p=>p[0])]);
  scene.add(new T.Points(dust,new T.PointsMaterial({color:0xccebe2,size:mobile?.007:.009,opacity:.48,transparent:true,depthWrite:false})));
- return t=>{
+ // Three sensory layers share vertices. Edge lengths are illustrative.
+ const sites=[],pairs=[],adj=[],add=(x,y)=>{adj.push([]);sites.push(at(x,y));return sites.length-1};
+ function join(a,b,layer){
+ const cost=sites[a].distanceTo(sites[b])+.025;
+ pairs.push([a,b,layer]);adj[a].push([b,cost]);adj[b].push([a,cost])
+ }
+ const roots=[];
+ for(const [x,y,u,v,rx,ry] of trees){
+ const root=add(x,y),fork=add(x,y-(y-v)*.38),crown=add(u,v);roots.push(root);
+ join(root,fork,0);join(fork,crown,0);
+ for(let n=-1;n<=1;n++){
+ const tip=add(Math.max(.025,Math.min(.975,u+n*rx*.49)),v+ry*(n===0?-.46:.12));
+ join(crown,tip,1);if(n!==0)join(fork,tip,1)
+ }
+ let last=root;
+ for(let n=1;n<=4;n++){
+ const q=add(x+(.5-x)*n*.048,y+.009*n*n);
+ join(last,q,2);last=q
+ }
+ }
+ const gate=mobile?[[.368,.513],[.64,.513]]:[[.438,.529],[.566,.529]];
+ const gates=gate.map(a=>add(...a));join(...gates,2);
+ for(const side of [0,1]){
+ const seq=roots.filter(k=>(sites[k].x>0?1:0)===side).sort((a,b)=>Math.abs(sites[b].x)-Math.abs(sites[a].x));
+ seq.push(gates[side]);for(let k=1;k<seq.length;k++)join(seq[k-1],seq[k],2)
+ }
+ function distances(start){
+ const q=new Set(sites.keys()),d=sites.map(()=>Infinity);d[start]=0;
+ while(q.size){let a;for(const n of q)if(a===undefined||d[n]<d[a])a=n;
+ q.delete(a);for(const [b,w] of adj[a])d[b]=Math.min(d[b],d[a]+w)}
+ return d
+ }
+ const routes=roots.map(distances),pos=[],rgb=[];
+ for(const [a,b] of pairs)for(const k of [a,b]){pos.push(...sites[k].toArray());rgb.push(0,0,0)}
+ const net=new T.BufferGeometry(),attr=new T.Float32BufferAttribute(rgb,3);
+ net.setAttribute('position',new T.Float32BufferAttribute(pos,3));net.setAttribute('color',attr);
+ scene.add(new T.LineSegments(net,new T.LineBasicMaterial({transparent:true,opacity:.52,vertexColors:true,depthWrite:false})));
+ const circles=new T.InstancedMesh(new T.RingGeometry(.87,1,36),new T.MeshBasicMaterial({transparent:true,opacity:.64,depthWrite:false}),sites.length);
+ const mat=new T.Matrix4(),col=new T.Color();circles.frustumCulled=false;scene.add(circles);
+ const echoes=new T.InstancedMesh(new T.RingGeometry(.987,1,72),new T.MeshBasicMaterial({color:0xb3ede9,transparent:true,opacity:.33,side:T.DoubleSide,depthWrite:false}),roots.length*3);
+ echoes.frustumCulled=false;scene.add(echoes);
+ const degree=adj.map(a=>a.length);
+ const step39=t=>{
+ const epoch=t*.43,cycle=Math.floor(epoch),phase=epoch-cycle,d=routes[cycle%routes.length],wave=phase*Math.max(...d);
+ const pulse=d.map(r=>Math.exp(-Math.pow((wave-r)/.21,2)));
+ sites.forEach((p,k)=>{
+ const r=(mobile?.007:.012)*(1+degree[k]*.26+pulse[k]*1.25);
+ circles.setMatrixAt(k,mat.makeScale(r,r,r).setPosition(p));
+ circles.setColorAt(k,col.setRGB(.35+pulse[k]*.64,.68+pulse[k]*.18,.74-pulse[k]*.27))
+ });
+ roots.forEach((id,k)=>{for(let n=0;n<3;n++){
+ const z=(t*.55+n/3+k*.17)%1,r=(mobile?.125:.22)*z;
+ echoes.setMatrixAt(k*3+n,mat.makeScale(r,r*.24,r).setPosition(sites[id]));
+ echoes.setColorAt(k*3+n,col.setScalar((1-z)*(.28+.72*pulse[id])))
+ }});
+ pairs.forEach(([a,b,type],k)=>{for(let j=0;j<2;j++){
+ const v=pulse[j?b:a],a0=.17+.78*v;
+ attr.setXYZ(k*2+j,a0*(type===2?.92:.61),a0,a0*(type===2?.68:1))
+ }});
+ attr.needsUpdate=true;
+ for(const o of [circles,echoes])o.instanceMatrix.needsUpdate=o.instanceColor.needsUpdate=true;
+ v.over.dataset.network=String(cycle)
+ };
+
+ return t=>{step39(t);
  edges.forEach((e,j)=>{
  const f=(t*.48-e[3]+5)%1,a=(e[2]===2?.038:e[2]===3?.016:.1)+(.44+.34*Math.sin(j*31+t*3))*Math.pow(Math.max(0,1-3*Math.abs(f-.5)),3);
  const k=e[2]===3?[1,.73,.36]:[.52,.88,.89];
@@ -152,7 +216,7 @@ function frame(ms){
  if(!reduced)run()
 }
 document.addEventListener('visibilitychange',run);window.addEventListener('resize',run);
-for(const img of document.querySelectorAll('#sdHero .sd-poster,.wi-im img,.portrait18 img,.ask34 img')){
+for(const img of document.querySelectorAll('#sdHero .sd-poster,.wi-im img,.portrait18 img')){
  const i=img.classList.contains('sd-poster')?(innerWidth<=760?2:1):photos.findIndex(p=>img.src.includes(p));
  if(i>=0)init(img,i)
 }
