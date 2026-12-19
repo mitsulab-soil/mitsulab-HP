@@ -245,6 +245,41 @@ css.textContent+=`
 #s8Stage .read34:after{width:42px}
 @media(max-width:759px){#s8Stage .mode33{top:23%;right:2%;width:47%}#s8Stage .read34:after{width:18px}#s8Stage .mode33 .read34 .photon35{font-size:clamp(14px,4vw,18px)}}
 `;
+css.textContent+=`
+#top #s8Stage .mode33{top:20%;right:15%;width:31%;max-width:400px;transform:none;z-index:68}
+#top #s8Stage .mode33 .read34{margin:0 0 8px}
+#top #s8Stage .read34+.read34{margin-left:13px;padding-left:12px;border-left:1px solid #a7e2e365}
+#top #s8Stage .read34+.read34:after{width:12px;transform:none;right:calc(100% - 12px);background:#a7e2e365;top:13px}
+#top #s8Stage .read34+.read34:before{border:none;letter-spacing:.17em}
+#top #s8Stage .mode33 .ts-sub{position:relative;display:grid;inset:auto;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;max-width:288px;gap:0 5px;perspective:none;padding:0;margin:0 0 6px;visibility:visible}
+#top #s8Stage .mode33 .ts-sub button.ts-s2{display:flex;position:relative!important;inset:auto!important;min-width:0;width:100%;max-width:none;min-height:44px;height:auto;align-items:center;justify-content:center;opacity:1!important;transform:none!important;pointer-events:auto!important;cursor:pointer;padding:2px!important;border:0;border-radius:0;background:linear-gradient(90deg,transparent,#05202668,transparent);color:#d9efef!important;font:14px/1.3 system-ui!important;letter-spacing:0;white-space:normal}
+#top #s8Stage .mode33 .ts-sub button.ts-s2>span{display:inline;transform:none!important;color:inherit!important;background:none!important;-webkit-text-fill-color:currentColor;animation:none!important;opacity:1}
+#top #s8Stage .mode33 .ts-sub button.ts-s2[aria-pressed=true]{background:linear-gradient(0deg,#55888c59,transparent);color:#ffdfa9!important;box-shadow:inset 0 -1px #ffda96}
+#top #s8Stage .mode33 .ts-sub button:focus-visible{outline:1px solid white}
+#top #s8Stage .mode33 .read34+.read34 .photon35{filter:sepia(.6) saturate(1.6)}
+#top #s8Stage .mode33 .read34+.read34 p{color:#ffe6c3!important}
+@media(max-width:759px){
+#top #s8Stage .mode33{right:2%;top:22%;width:48%}
+#top #s8Stage .mode33 .ts-sub button.ts-s2{font-size:12px!important}
+#top #s8Stage .read34+.read34{margin-left:4px;padding-left:7px}
+#top #s8Stage .mode33 .read34 p{font-size:12.5px!important}
+}
+`;
+css.textContent+=`#top #s8Stage .mode33{pointer-events:auto;box-sizing:border-box;padding:16px 18px 14px;right:22%;top:15%;width:30%;max-width:345px;background:linear-gradient(120deg,#122831fa,#07141dfa 68%)!important;border:1px solid #8aced664;border-top:2px solid #94dddf;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));font:14px/1.5 system-ui;transform:none;z-index:72}
+#top #s8Stage .mode33 .read34:after{content:none}
+#top #s8Stage .mode33 .read34:before{display:block;font:11px/1.7 ui-monospace,monospace;letter-spacing:.17em;color:#a3eceb;border:none}
+#top #s8Stage .mode33 .read34+.read34{padding:6px 0 0;margin:6px 0 0;border:0;border-top:1px solid #89bfc041}
+#top #s8Stage .mode33 .read34>span{color:#fff;font:500 16px/1.6 system-ui;letter-spacing:.045em;filter:none;text-shadow:none;background:none}
+#top #s8Stage .mode33 .read34 p{margin:3px 0!important;text-shadow:none;line-height:1.45!important}
+#top #s8Stage .mode33 .ts-sub{gap:4px;max-width:none;margin:5px 0 10px}
+#top #s8Stage .mode33 .ts-sub button.ts-s2{background:#19343d!important;box-shadow:inset 0 0 0 1px #759ca24a;border-radius:2px;outline-offset:1px}
+#top #s8Stage .mode33 .ts-sub button.ts-s2[aria-pressed=true]{background:#a9e6df!important;box-shadow:none}
+#top #s8Stage .mode33 .ts-sub button.ts-s2>span{color:#d8efef!important;-webkit-text-fill-color:#d8efef!important;filter:none!important;text-shadow:none!important;font-weight:500;white-space:normal;line-height:1.35}
+#top #s8Stage .mode33 .ts-sub button.ts-s2[aria-pressed=true]>span{color:#092532!important;-webkit-text-fill-color:#092532!important}
+#top #s8Stage .mode33 .read34+.read34 p{color:#bbefea!important;min-height:2.9em}
+#top #s8Stage .ts-air{display:none!important}
+@media(max-width:759px){#top #s8Stage .mode33{width:50%;top:21%;right:2%;padding:10px 9px}#top #s8Stage .mode33 .read34>span{font-size:14px}#top #s8Stage .mode33 .ts-sub button.ts-s2{font-size:12px!important}#top #s8Stage .mode33 .read34 p{font-size:12px!important}}
+`;
 const topics28={
  see:['P','色や動きの違い','生きものが頼る手がかり','身体と見え方','Colour and motion','Cues for an animal','Body and vision'],
  listen:['P','音の高さと間隔','音源の位置や動き','現象の変化と響き','Pitch and timing','Source and motion','Change and sound'],
@@ -273,19 +308,10 @@ function formula28(){
  const title34=el('span','');title34.textContent=en?cur.en:cur.ja;
  const desc34=el('p','');desc34.textContent=desc[cur.id][+en];
  tool34.append(title34,desc34);
- const fn34=el('div','read34');fn34.append(name33,effect);
- mode33.replaceChildren(tool34,fn34);
- for(const label of [title34,name33]){
- const plate=document.createElement('canvas'),g=plate.getContext('2d');
- plate.setAttribute('aria-hidden','true');const text=label.textContent;
- const font='600 50px "Hiragino Kaku Gothic ProN","Yu Gothic",system-ui';
- g.font=font;const width=Math.ceil(g.measureText(text).width)+10;
- plate.width=width;plate.height=68;g.font=font;g.fillStyle='#efffff';g.fillText(text,4,54);
- g.globalCompositeOperation='destination-out';g.fillStyle='rgba(0,0,0,.55)';
- for(let y=0;y<68;y+=4)g.fillRect(0,y,width,1);
- for(let x=0;x<width;x+=4)g.fillRect(x,0,1,68);
- label.classList.add('photon35');plate.style.width=width/50+'em';label.append(plate)
- }mode33.hidden=pane28.hidden=false
+ const fn34=el('div','read34');fn34.append(sub,effect);sub.setAttribute('aria-label',en?cur.en+' functions':cur.ja+'の機能');effect.setAttribute('aria-live','polite');
+ const focused36=sub.contains(document.activeElement)?document.activeElement:null;
+ mode33.replaceChildren(tool34,fn34);if(focused36)focused36.focus({preventScroll:true});
+mode33.hidden=pane28.hidden=false
 }
 
 function caption() { wood();formula28();
@@ -294,7 +320,7 @@ function caption() { wood();formula28();
     explanation.textContent=EN()?mode.se:mode.s;
     btns.forEach(b=>{b.firstChild._t=null}); const en = EN() ? 1 : 0; say.innerHTML = ''; const h = document.createElement('b'); h.textContent = en ? cur.en : cur.ja; const l1 = document.createElement('span'); l1.textContent = (ONE[mode.id] || ['', ''])[en]; say.append(h, l1); { const o = OUT[mode.id]; if (o) { const q = document.createElement('i'); q.className = 'ts-out'; q.textContent = o[en]; say.append(q); } }  }
   function hint() { pane28.hidden=mode33.hidden=true;guide.hidden=true;guide.open=false;btns.forEach(b=>{b.firstChild._t=null}); if (!cur) say.textContent = EN() ? 'Touch a tool, and the view changes.' : '道具にふれると、景色が変わる。'; }
-  function subRow() { sub.innerHTML = ''; if (!cur) return; const en = EN(); cur.m.forEach(m => { const b = document.createElement('button'); b.type = 'button'; { const sp = document.createElement('span'); sp.textContent = en ? m.en : m.ja; b.appendChild(sp); b.className = 'ts-s2'; } b.dataset.id = m.id; b.setAttribute('aria-pressed', m === mode ? 'true' : 'false'); b.onclick = () => setMode(m); sub.appendChild(b); b.style.opacity = 0; }); }
+  function subRow() { sub.innerHTML = ''; if (!cur) return; const en = EN(); cur.m.forEach(m => { const b = document.createElement('button'); b.type = 'button'; { const sp = document.createElement('span'); sp.textContent = en ? m.en : m.id==='touch'?'手触り':m.ja; b.appendChild(sp); b.className = 'ts-s2'; } b.dataset.id = m.id; b.setAttribute('aria-pressed', m === mode ? 'true' : 'false'); b.onclick = () => setMode(m); sub.appendChild(b); b.style.opacity = 0; }); }
   const lang = () => { const en = EN(); cmpTag.textContent = en ? 'Human view' : '人の見え方'; holdHint.textContent = mode?.g==='touch'?(en?'Drag across the surface':'左右になぞって、起伏を感じる'):en ? 'Press the scene: the human view' : '景色を押すあいだ、人の見え方'; btns.forEach((b, i) => { b.firstChild.textContent = NM[T[i].id][en ? 1 : 0]; b.setAttribute('aria-label', en ? T[i].en : T[i].ja); }); cv.setAttribute('aria-label', en ? 'Aoi in a forest clearing with six tools floating around her. Choose one and the view changes.' : '森の空き地に立つ碧のまわりに、六つの道具が浮かぶ 3D。道具を選ぶと、景色が変わる。'); row.setAttribute('aria-label', en ? 'Choose a tool' : '道具を選ぶ'); sub.setAttribute('aria-label', en ? 'Switch inside the tool' : '道具の中で切りかえる'); subRow(); if (cur) caption(); else hint(); };
   new MutationObserver(lang).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] }); lang();
   if (document.fonts) { const rf = () => btns.forEach(b => { b.firstChild._t = null; }); document.fonts.ready.then(rf); document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', rf); } /* 書体が届いたら名前の幅を測り直す */
@@ -402,7 +428,7 @@ S.userData.deck33={scan33,gauge33}; cam = new THREE.PerspectiveCamera(30, 16 / 9
     for (let i = 0; i < 4; i++) { const r = new THREE.Mesh(new THREE.RingGeometry(.985, 1, 64), new THREE.MeshBasicMaterial({ color: 0xbfe6f5, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide })); r.userData.t = -1; S.add(r); rings.push(r); }
     /* 磁力覚 */
     mag = new THREE.Group(); const lm = airM(); { /* 磁力の向きは、線でなく幅のある淡い光の帯で */ const c = document.createElement('canvas'); c.width = 64; c.height = 64; const x = c.getContext('2d'), d = x.createImageData(64, 64); for (let v = 0; v < 64; v++) for (let u = 0; u < 64; u++) { const a = Math.exp(-Math.pow((u - 31.5) / 13, 2)) * Math.pow(Math.sin(Math.PI * (v + .5) / 64), 1.4), i = (v * 64 + u) * 4; d.data[i] = d.data[i + 1] = d.data[i + 2] = 255; d.data[i + 3] = 255 * a; } x.putImageData(d, 0, 0); lm.map = new THREE.CanvasTexture(c); lm.side = THREE.DoubleSide; lm.color.set(0x9fdfe2); }
-    for (let i = -3; i <= 3; i++) for (const z0 of [-1.6, .4]) { const ze = z0 + (i % 2) * .35, pts = []; for (let k = 0; k <= 10; k++) { const d = k * .08; pts.push(new THREE.Vector3(i * .42, d * Math.tan(49 * Math.PI / 180) + .01, ze + d)); } mag.add(airBand(pts, lm)); }
+    for (let i = -3; i <= 3; i++) for (const z0 of [-1.6, .4]) { const ze = z0 + (i % 2) * .35, pts = []; for (let k = 0; k <= 10; k++) { const d = k * .08; pts.push(new THREE.Vector3(i * .42, d * Math.tan(49 * Math.PI / 180) + .01, ze + d)); } mag.add(airBand(pts, lm,.015)); }
     const ar = chev(airM(), 2); ar.userData.n = 0; ar.rotation.y = Math.PI / 2; ar.position.set(NAR() ? -.5 : -.95, .05, 1.3); mag.add(ar);
     mag.rotation.y = Math.PI + 7.5 * Math.PI / 180; /* 正面が南の空なので、北は手前 */ mag.userData = { lm, am: ar.material }; S.add(mag);
     /* 工学の目：等高線（5 cm ごとの高さを 10 cm の間で）と水の向き */
@@ -926,9 +952,9 @@ S.userData.deck33={scan33,gauge33}; cam = new THREE.PerspectiveCamera(30, 16 / 9
     let dl = '', sel = -1; const lp = [], mk = []; const R = [], e1 = x => ss(AO, x, x + .45), hc = prj(nb('head').getWorldPosition(V(0, .07, 0)), W), face = { x: hc[0] - .13 / wpp, y: hc[1] - .2 / wpp, w: .26 / wpp, h: .3 / wpp };
     PRS += dt; if (AC.k === 'sw' && AC.tool && AC.t >= SWT && PRS0 < SWT && sh !== 'dial') PRS = 0; PRS0 = AC.k === 'sw' ? AC.t : 9;
     bs.forEach((b, i) => { const L = two && i >= rows, j = L ? i - rows : i, s = L ? -1 : 1, bend = .035 * Math.cos((j / Math.max(1, rows - 1) - .5) * 2.2), a = (AN[i] ||= V(0, 0, 0)).set(AX + s * (.315 + bend) + lagx, top - j * gap + lagy, zP), c = prj(a, W), on = b.getAttribute('aria-pressed') === 'true', k = e1(i * .09), pr = on && PRS < .5 ? ss(PRS, 0, .03) * (1 - ss(PRS, .08, .5)) : 0, lit = on ? 1 : 0;
-      if(NAR()){c[0]=(i%3+.5)*W/3;c[1]=H-69+Math.floor(i/3)*45;a.set(2*c[0]/W-1,(1-2*c[1]/H)*H/VH,.5).unproject(cam);a.sub(cam.position).multiplyScalar((zP-cam.position.z)/a.z).add(cam.position)}
-      b.classList.toggle('l', L); const bw = b._t === b.textContent && b._w ? b._w : (b._t = b.textContent, b._w = b.offsetWidth || 80); b.style.opacity = (k * (on ? 1 : .86)).toFixed(3); b.style.transform = `translate(${(NAR()?c[0]-bw/2:L ? c[0] - bw : c[0]).toFixed(1)}px,${(c[1] - 22).toFixed(1)}px) translateX(${(s * (1 - k) * -14).toFixed(1)}px) rotateY(${-s * 13}deg) scale(${(1 - .1 * pr).toFixed(3)})`; b.style.transformOrigin = L ? '100% 50%' : '0 50%'; R.push({ x: NAR()?c[0]-bw/2:L ? c[0] - bw : c[0], y: c[1] - 20, w: bw, h: 40 });
-      lp.push({ p: a, side: s, x: NAR()?a.x:a.x + s * (bw / 2 + 5) * wpp }); if (on) sel = i; });
+      {
+ const rect=b.getBoundingClientRect(),origin=wrap.getBoundingClientRect();c[0]=rect.left-origin.left+rect.width/2;c[1]=rect.top-origin.top+rect.height/2;a.set(2*c[0]/W-1,(1-2*c[1]/H)*H/VH,.5).unproject(cam);a.sub(cam.position).multiplyScalar((zP-cam.position.z)/a.z).add(cam.position)}
+      b.classList.remove('l'); const bw = b._t === b.textContent && b._w ? b._w : (b._t = b.textContent, b._w = b.offsetWidth || 80); R.push({x:c[0]-bw/2,y:c[1]-22,w:bw,h:44});      lp.push({ p: a, side: s, x: NAR()?a.x:a.x + s * (bw / 2 + 5) * wpp }); if (on) sel = i; });
     /* 道具からの光：光源は道具に付いて動き、像の層がことばを抱く */
     const sg = bs.length && sel >= 0 && two && sel >= rows ? -1 : 1, srcAt = sg => !o ? null : sh === 'lantern' ? (LT.s || o.g.position).clone() : sh === 'glove' ? nb('leftHand').localToWorld(V(.07, -.02, 0)) : (o.g.updateWorldMatrix(true, false), LS.copy(({ glasses: V(.088 * sg, .004, .03), phones: V(.1 * sg, -.05, .02), hat: V(.2 * sg, -.01, .03), dial: V(0, 0, .02), scoop: V(0, -.06, .01) })[sh] || V(0, 0, 0)).applyQuaternion(o.g.quaternion).add(o.g.position).clone()), SRC = srcAt(sg);
     const LK = { glasses: 'lens', phones: 'wave', dial: 'ring', hat: 'level', glove: 'relief', lantern: 'strata', scoop: 'strata' }[sh]; if (LK && SRC) LIT.setKind(LK); /* ランタンのときは、灯の色の光 */ LIT.color.lerp(LKC.set(sh === 'lantern' ? (SC && LC[SC.id]) || LC.oldmap : 0x9fdfe2), 1 - Math.exp(-dt * 7)); { const hx = '#' + LIT.color.getHexString(); if (box._air !== hx) { box._air = hx; box.style.setProperty('--air', hx); } }
@@ -943,7 +969,7 @@ S.userData.deck33={scan33,gauge33}; cam = new THREE.PerspectiveCamera(30, 16 / 9
     });
     /* だれの目か */
     { const l = LB[3], who = !NAR() && cur && mode && (cur.id === 'words' || cur.id === 'see') ? (mode.id === 'language' ? (en ? 'Seeing with words' : 'ことばで見る') : en ? mode.en + '’s eyes' : mode.ja + 'の目') : ''; if (l.textContent !== who) l.textContent = who; if (AN[0] && who && bs.length) { const c = prj(AN[bs.length - 1], W), w = l._t === who && l._w ? l._w : (l._t = who, l._w = l.offsetWidth); l.style.transform = `translate(${Math.min(W - 8 - w, c[0] + 20).toFixed(1)}px,${(c[1] + 27).toFixed(1)}px) perspective(900px) rotateY(-13deg)`; l.style.transformOrigin = '0 50%'; } l.style.opacity = (who ? e1(.2) : 0).toFixed(3); }
-    airP.f.setAttribute('d', dl); airP.h.setAttribute('d', dl); if (SRC) LIT.update(dt, { src: SRC, pts: lp, sel, on: AO, press: Math.min(PRS, pickT0()), cam, px: H / (2 * Math.tan(cam.fov * Math.PI / 360)) , marks: mk, still: RM, spill: 0, near: sh === 'glasses' || sh === 'phones' ? .75 : .34, power: sh === 'glove' ? 1 : sh === 'lantern' ? .22 + .78 * LT.lit : .3 + .7 * ss(o ? o.k : 1, .75, 1) }); rings.forEach((r, i) => { const e = airR[i], t = r.userData.t; if (!(t >= 0) || !(fx.hear > .02)) { e.setAttribute('d', ''); return; } const c = prj(r.position, W), R0 = r.scale.x * H / (2 * Math.max(.5, cam.position.z - r.position.z) * Math.tan(cam.fov * Math.PI / 360)); let d = ''; for (let z = 0; z < 4; z++) { const a = z * Math.PI / 2 + .12 + i, b = a + 1.33; d += `M${(c[0] + Math.cos(a) * R0).toFixed(1)} ${(c[1] + Math.sin(a) * R0).toFixed(1)}A${R0.toFixed(1)} ${R0.toFixed(1)} 0 0 1 ${(c[0] + Math.cos(b) * R0).toFixed(1)} ${(c[1] + Math.sin(b) * R0).toFixed(1)}`; } e.setAttribute('d', d); e.style.opacity = (Math.pow(Math.max(0, 1 - t / 1.2), 1.7) * .8 * fx.hear).toFixed(3); }); air.style.opacity = Math.min(1, AO * 3); airP.f.style.opacity = .6; }
+    airP.f.setAttribute('d', dl); airP.h.setAttribute('d', dl); if (SRC) LIT.update(dt, { src: SRC, pts: lp, sel, on: 0, press: Math.min(PRS, pickT0()), cam, px: H / (2 * Math.tan(cam.fov * Math.PI / 360)) , marks: mk, still: RM, spill: 0, near: sh === 'glasses' || sh === 'phones' ? .75 : .34, power: sh === 'glove' ? 1 : sh === 'lantern' ? .22 + .78 * LT.lit : .3 + .7 * ss(o ? o.k : 1, .75, 1) }); rings.forEach((r, i) => { const e = airR[i], t = r.userData.t; if (!(t >= 0) || !(fx.hear > .02)) { e.setAttribute('d', ''); return; } const c = prj(r.position, W), R0 = r.scale.x * H / (2 * Math.max(.5, cam.position.z - r.position.z) * Math.tan(cam.fov * Math.PI / 360)); let d = ''; for (let z = 0; z < 4; z++) { const a = z * Math.PI / 2 + .12 + i, b = a + 1.33; d += `M${(c[0] + Math.cos(a) * R0).toFixed(1)} ${(c[1] + Math.sin(a) * R0).toFixed(1)}A${R0.toFixed(1)} ${R0.toFixed(1)} 0 0 1 ${(c[0] + Math.cos(b) * R0).toFixed(1)} ${(c[1] + Math.sin(b) * R0).toFixed(1)}`; } e.setAttribute('d', d); e.style.opacity = (Math.pow(Math.max(0, 1 - t / 1.2), 1.7) * .8 * fx.hear).toFixed(3); }); air.style.opacity = Math.min(1, AO * 3); airP.f.style.opacity = .025;airP.h.style.opacity=.025; }
   /* 12-10 本人「帽子をかぶると髪が透ける」：帽子をかぶっているあいだ、つばより上の髪を切って帽子の中に収める */
   function hairMats() { const a = []; vrm.scene.traverse(o => { if (!o.isMesh) return; const ms = Array.isArray(o.material) ? o.material : [o.material]; for (const m of ms) if (m && /hair|髪/i.test((m.name || '') + ' ' + o.name)) { if (!a.includes(m)) a.push(m); } }); return a; }
   let CVR = { left: 0, top: 0, width: 1, height: 1 }, SKIP = 0, CVD = 1, CVT = 0; addEventListener('scroll', () => { CVD = 1; }, { passive: true }); addEventListener('resize', () => { CVD = 1; });
@@ -1076,7 +1102,7 @@ const kz = cur ? 1 : 0, hz = Math.max(fx.sight || 0, fx.dog || 0, fx.pit || 0, f
         if (ECH.k <= .003) { ECH.el.style.display = 'none'; } else { ECH.el.style.display = ''; const now = performance.now(); if (now - ECH.p > 900) ECH.p = now; const age = (now - ECH.p) / 1000, v = bat.position.clone().project(cam), b = CVR, X = (v.x * .5 + .5) * b.width + b.left, Y = (-v.y * .5 + .5) * b.height + b.top, D = Math.hypot(innerWidth, innerHeight), R = age * D * 1.3, back = Math.min(.93, .25 + age * 1.1), dk = .93;
           const st = `rgba(0,0,0,${back.toFixed(3)}) 0px,rgba(0,0,0,${back.toFixed(3)}) ${Math.max(0, R - 160).toFixed(0)}px,rgba(0,0,0,.05) ${Math.max(1, R - 20).toFixed(0)}px,rgba(0,0,0,${dk}) ${(R + 30).toFixed(0)}px`;
           ECH.el.style.opacity = ECH.k.toFixed(3); ECH.el.style.webkitMaskImage = ECH.el.style.maskImage = `radial-gradient(circle at ${X.toFixed(0)}px ${Y.toFixed(0)}px,${st})`; } } }
-    mag.userData.lm.opacity = (fx.magnet || 0) * .7; mag.userData.am.opacity = fx.magnet || 0; mag.visible = (fx.magnet || 0) > .01; if (mag.visible) airDraw(mag, RM ? 1 : fx.magnet * 1.05);
+    mag.userData.lm.opacity = (fx.magnet || 0) * .21; mag.userData.am.opacity = fx.magnet || 0; mag.visible = (fx.magnet || 0) > .01; if (mag.visible) airDraw(mag, RM ? 1 : fx.magnet * 1.05);
     { const RG = civ.userData.role, U = RG.userData, g = fx.gardener || 0, e = fx.entom || 0, c = fx.child || 0; RG.visible = g + e + c > .01; if (RG.visible) { RG.children[0].material.opacity = g; RG.children[1].material.opacity = c; U.pm.opacity = Math.max(g, e, c ? 0 : 0); const tr = trunk(), bo = bough(), un = under(), P = U.P, C = U.C; for (let i = 0; i < U.N; i++) { const h = U.ph[i]; let x, y, z, l;
         if (e > .01) { if (i < 40) { const q = (wt * (.05 + h * .04) + h) % 1; x = tr.x + Math.sin(q * 40 + h * 9) * .018 + (h - .5) * .03; y = tr.y - .35 + q * .9; z = tr.z + .02; l = Math.sin(q * Math.PI) * (.55 + .45 * Math.sin(wt * 6 + h * 20)); } else { const a = h * 6.283 + wt * .4; x = un.x + Math.cos(a) * .07 * h; y = un.y - .02 + Math.sin(wt * 1.3 + h * 7) * .01; z = un.z + Math.sin(a) * .04; l = .5 + .5 * Math.sin(wt * 2 + h * 11); } }
         else { /* 庭師：伸びた枝を切る所（斜めの短い点線） */ const k = (i % 12) / 11 - .5; x = bo.x - .06 + k * .07 + Math.sin(i * 2.1) * .004; y = bo.y + .03 + k * .09 + k * k * .03; z = bo.z; l = i < 12 ? .9 : 0; }
