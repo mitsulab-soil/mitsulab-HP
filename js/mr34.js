@@ -30,10 +30,12 @@ async function load(v){
  v.loading=true;
  const {img,i,hero,portrait}=v;
  await img.decode();
- const depth=new Image();depth.src='img/space34/d'+i+'.png';await depth.decode();
+ const depth=new Image();depth.src='img/space34/d'+i+'.png?v=1219a';await depth.decode();
  const c=document.createElement('canvas');c.width=c.height=160;const ctx=c.getContext('2d');ctx.drawImage(depth,0,0);const pixels=ctx.getImageData(0,0,160,160).data;
  const ratio=img.naturalWidth/img.naturalHeight;
- const tex=new T.Texture(img);tex.colorSpace=T.SRGBColorSpace;tex.needsUpdate=true;
+ // srcset の画像は naturalWidth が実寸と違い、そのまま貼ると黒くなる。選ばれた一枚を読み直して貼る
+ const pic=new Image();pic.src=img.currentSrc||img.src;await pic.decode();
+ const tex=new T.Texture(pic);tex.colorSpace=T.SRGBColorSpace;tex.needsUpdate=true;
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(36,ratio,.08,20);
  const plane=new T.PlaneGeometry(2*ratio,2,159,159),p=plane.attributes.position;
  const height=(x,y)=>pixels[4*(Math.round(y*159)*160+Math.round(x*159))]/255*(portrait?.16:.41);
