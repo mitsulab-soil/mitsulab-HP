@@ -304,9 +304,9 @@ function calibrate38(){
 }
 css.textContent+=`
 #top #s8Stage .mode33 .read34+.read34{position:relative}
-#top #s8Stage .arc38{position:absolute;top:25px;left:0;overflow:visible;width:64px;pointer-events:none}
+#top #s8Stage .arc38{position:absolute;top:25px;left:0;overflow:visible;width:64px;pointer-events:none;transform:scaleX(.72);transform-origin:left}
 #top #s8Stage .mode33 .ts-sub:before,#top #s8Stage .mode33 .ts-sub button.ts-s2:before,#top #s8Stage .mode33 .ts-sub button.ts-s2:after{display:none!important}
-#top #s8Stage .mode33 .ts-sub button.ts-s2{padding-left:54px!important}
+#top #s8Stage .mode33 .ts-sub button.ts-s2{padding-left:41px!important}
 #top #s8Stage .mode33 .ts-sub button.ts-s2>span{font:500 14px/1.3 ui-monospace,"Hiragino Kaku Gothic ProN",system-ui!important;letter-spacing:.09em}
 #top #s8Stage .mode33 .ts-sub button.ts-s2[aria-pressed=true]>span{color:#ffe1a4!important;text-shadow:0 0 7px #ffbb5055,0 1px 3px #001014!important}
 #top #s8Stage .mode33 .read34+.read34:before{height:25px;line-height:25px;color:#9ddadc;letter-spacing:.17em}
@@ -315,7 +315,7 @@ css.textContent+=`
 `;
 
 css.textContent+=`
-#top #s8Stage .mode33{background:none!important;border:0;clip-path:none;box-shadow:none;padding:0;top:17%;right:21%;width:29%;max-width:290px;text-shadow:0 1px 5px #020c14}
+#top #s8Stage .mode33{background:none!important;border:0;clip-path:none;box-shadow:none;padding:0;top:17%;right:17%;width:27%;max-width:290px;text-shadow:0 1px 5px #020c14}
 #top #s8Stage .mode33:after{content:'';position:absolute;inset:-20px -22px;z-index:-1;background:radial-gradient(ellipse,#06151de6 4%,#07171ec9 46%,transparent 74%);pointer-events:none}
 #top #s8Stage .mode33 .read34{margin:0;text-shadow:0 1px 4px #000}
 #top #s8Stage .mode33 .read34>span,#top #s8Stage .mode33 .read34 p{text-shadow:0 1px 4px #00111b,0 0 8px #03101c}
@@ -323,14 +323,14 @@ css.textContent+=`
 #top #s8Stage .mode33 .read34+.read34:before{content:'FUNCTION　' attr(data-count);letter-spacing:.14em}
 #top #s8Stage .mode33 .ts-sub{grid-template-columns:1fr;gap:0;max-width:100%;margin:0 0 3px;isolation:isolate}
 #top #s8Stage .mode33 .ts-sub:before{content:'';position:absolute;inset:22px auto 22px 2px;width:13px;background:repeating-linear-gradient(to bottom,#aff0eeb8 0 1px,transparent 1px 11px) left/8px 100% no-repeat,repeating-linear-gradient(to bottom,#9adeda96 0 1px,transparent 1px 5.5px) left/4px 100% no-repeat;border-left:1px solid #abdedc86}
-#top #s8Stage .mode33 .ts-sub button.ts-s2,#top #s8Stage .mode33 .ts-sub button.ts-s2[aria-pressed=true]{height:44px;box-shadow:none!important;border:none!important;border-radius:0;background:none!important;justify-content:flex-start;padding:0 0 0 54px!important;max-width:none;position:relative;text-align:left}
+#top #s8Stage .mode33 .ts-sub button.ts-s2,#top #s8Stage .mode33 .ts-sub button.ts-s2[aria-pressed=true]{height:44px;box-shadow:none!important;border:none!important;border-radius:0;background:none!important;justify-content:flex-start;padding:0 0 0 41px!important;max-width:none;position:relative;text-align:left}
 #top #s8Stage .mode33 .ts-sub button.ts-s2:before{content:'';position:absolute;left:2px;top:50%;width:20px;height:1px;background:#b6dcda;transition:width .18s}
 #top #s8Stage .mode33 .ts-sub button.ts-s2[aria-pressed=true]:before{width:29px;background:#ffdf9f;box-shadow:0 0 5px #f7cd7a9c}
 #top #s8Stage .mode33 .ts-sub button.ts-s2[aria-pressed=true]:after{content:'';position:absolute;left:0;top:calc(50% - 2px);width:5px;height:5px;background:#fff0cb;transform:rotate(45deg)}
 #top #s8Stage .mode33 .ts-sub button.ts-s2>span{font:14px/1.35 system-ui!important;letter-spacing:.07em;text-shadow:0 1px 4px #000,0 0 6px #000!important;color:#cae1e3!important;-webkit-text-fill-color:currentColor!important}
 #top #s8Stage .mode33 .ts-sub button.ts-s2[aria-pressed=true]>span{color:#ffe1a6!important;-webkit-text-fill-color:currentColor!important;letter-spacing:.13em;font-size:16px!important}
 #top #s8Stage .mode33 .read34+.read34 p{color:#ffe1a6!important}
-@media(max-width:759px){#top #s8Stage .mode33{top:21%;right:2%;width:48%}#s8Stage.ts-picked .ts-wrap{min-height:640px}#top #s8Stage .mode33 .ts-sub button.ts-s2>span{font-size:13px!important}}
+@media(max-width:759px){#top #s8Stage .mode33{top:21%;right:1%;width:40%}#s8Stage.ts-picked .ts-wrap{min-height:640px}#top #s8Stage .mode33 .ts-sub button.ts-s2>span{font-size:13px!important}}
 `;
 sub.addEventListener('keydown',e=>{
  const all=[...sub.children],i=all.indexOf(e.target);if(i<0||!['ArrowUp','ArrowDown'].includes(e.key))return;
@@ -903,6 +903,12 @@ S.userData.deck33={scan33,gauge33}; cam = new THREE.PerspectiveCamera(30, 16 / 9
   function preAll() { const hid = []; try { S.traverse(o => { if (!o.visible) { hid.push(o); o.visible = true; } }); const p = R.compileAsync ? R.compileAsync(S, cam) : R.compile(S, cam); p && p.catch && p.catch(() => { }); } catch (e) { } finally { for (const o of hid) o.visible = false; } } /* 失敗しても見え方は必ず元に戻す */
   function preWarm() { (window.requestIdleCallback || (f => setTimeout(f, 400)))(() => { Object.keys(CRDEF).forEach(creature); (CRmod || Promise.resolve()).then(() => setTimeout(() => { preAll(); CRW = 4; }, 60), () => preAll()); }, { timeout: 1500 }); }
   /* 出典（12-10 確かめ）：ミツバチの受容体の山 344/436/544 nm＝Peitsch et al. 1992, J Comp Physiol A 170:23–40／花の紫外の的（中心が吸い先が返す）＝Koski & Ashman 2015, Nature Plants 1:14007（1 種の例）／サバンナ 80 種のうち約 3 割に紫外の模様＝Front Plant Sci 2021, 12:618028／偏光＝背側の縁の紫外受容体（Labhart & Meyer 1999, Microsc Res Tech 47:368）／犬 429/555 nm＝Neitz, Geist & Jacobs 1989, Vis Neurosci 3:119（いずれも 12-10 に要旨と引用で確かめ）*/
+  function frameAnimal(p,span){
+    if(cur?.id!=='see')return;
+    const width=2*(cam.position.z-p.z)*Math.tan(cam.fov*Math.PI/360)*cam.aspect;
+    const room=width*(.5-cam.view.offsetX/cam.view.fullWidth);
+    p.x=Math.max(p.x,AX-room+Math.min(room*.56,span*.55+width*.025));
+  }
   const CRDEF = { sight: { k: 'bee', L: .013 * 10, pos: [.62, 1.02, 1.55] }, dog: { k: 'dog', L: .62, pos: NAR() ? [-.78, 0, -.05] : [-1.25, 0, -.2] }, pit: { k: 'pit', L: .62, pos: NAR() ? [-.7, .01, -.1] : [-1.15, .01, -.1] }, hear: { k: 'bat', L: .25 } };
   function creature(g) { const d = CRDEF[g]; if (!d || CR[g]) return CR[g]; CR[g] = { g: null, d, k: 0 };
     (CRmod ||= import(U('../x/02/creatures.js'))).then(M => { const mk = { bee: M.makeBee, dog: M.makeDog, pit: M.makeMamushi, bat: M.makeBat }[d.k]; const c = mk(); const host = new THREE.Group(); host.add(c); host.visible = false;
@@ -919,7 +925,13 @@ S.userData.deck33={scan33,gauge33}; cam = new THREE.PerspectiveCamera(30, 16 / 9
   function umFrame() { if (!UM) umBuild(); const sh = (g, a) => { const u = UM[g]; u.visible = a > .01; u.userData.m.forEach(m => m.opacity = a * .75); };
     
     if (CRW > 0) CRW--; for (const g in CR) { const o = CR[g]; if (!o.g) continue; const a = Math.max(fx[g] || 0, (PRE[g] || 0) * (g === 'sight' ? .1 : 1)); o.g.visible = a > .01 || CRW > 0; o.g.scale.setScalar(Math.max(.001, a)); /* CRW：押す前に 1 mm の大きさで数こま描き、初めて出すときの準備を済ませる（見えない） */
-      if (o.g.visible) { o.c.userData.animate?.(wt, o.d.k === 'bee' || o.d.k === 'bat'); if (o.d.k === 'bee') { o.g.position.set(BEE.x + Math.sin(wt * .7) * .03, BEE.y + Math.sin(wt * 1.3) * .015, BEE.z); } if (o.d.k === 'bat') { o.g.position.copy(bat.position); o.g.rotation.y = -wt * .7 + Math.PI / 2; } } } }
+      if (o.g.visible) {
+        if(g==='dog'||g==='pit'){
+          o.g.position.x=o.d.pos[0];
+          frameAnimal(o.g.position,g==='pit'?.93:.65);
+          if(cur?.id==='see')o.g.scale.multiplyScalar(Math.min(1,wrap.clientWidth/wrap.clientHeight*(g==='pit'?1.23:1.46)));
+        }
+        o.c.userData.animate?.(wt, o.d.k === 'bee' || o.d.k === 'bat'); if (o.d.k === 'bee') { o.g.position.set(BEE.x + Math.sin(wt * .7) * .03, BEE.y + Math.sin(wt * 1.3) * .015, BEE.z);frameAnimal(o.g.position,.16); } if (o.d.k === 'bat') { o.g.position.copy(bat.position); o.g.rotation.y = -wt * .7 + Math.PI / 2; } } } }
   /* 12-10 本人「グローブは手に持たず、指の骨に沿って手にはめる」：指の骨ごとに筒を付けて骨と一緒に曲げる。指の背に水色の線のライト */
   let GLV = null, HAIR = null, glow = null; const clipP = new THREE.Plane();
   function handSkin(sd, mat) { const want = new Set(); let src = null; const rx = []; vrm.scene.traverse(o => { if (o.isSkinnedMesh && /Body/.test([].concat(o.material)[0].name || '') && /SKIN/i.test([].concat(o.material)[0].name || '')) src = o; }); if (!src) return null;
@@ -1087,7 +1099,7 @@ S.userData.deck33={scan33,gauge33}; cam = new THREE.PerspectiveCamera(30, 16 / 9
     if (AVroot) AVroot.scale.setScalar(Math.max(.001, ez((ae - .2) / .55)));
     const gid = SC && SC.g; for (const t of T) for (const m of t.m) { if (m !== t.m.find(x => x.g === m.g)) continue; const on = gid === m.g ? AMT : 0; fx[m.g] = AC.P < 1 ? (fxA[m.g] || 0) + (on - (fxA[m.g] || 0)) * ss(AC.P, on > (fxA[m.g] || 0) ? .3 : 0, on > (fxA[m.g] || 0) ? 1 : .6) : (fx[m.g] || 0) + (on - (fx[m.g] || 0)) * Math.min(1, dt0 * 9); }
     { if(cam.view){
- const shift=(cur||NAR()?(NAR()?.25:.185):0)*wrap.clientWidth;
+ const shift=(cur?.id==='see'?(NAR()?.165:.135):cur||NAR()?(NAR()?.25:.185):0)*wrap.clientWidth;
  cam.view.offsetY=-EX-(NAR()&&!cur?48:0);cam.view.offsetX+=(shift-cam.view.offsetX)*(RM?1:Math.min(1,dt0*10));cam.updateProjectionMatrix()
 }
 const kz = cur ? 1 : 0, hz = Math.max(fx.sight || 0, fx.dog || 0, fx.pit || 0, fx.language || 0, fx.gardener || 0, fx.entom || 0, fx.child || 0, fx.hear || 0); CB.k += (kz - CB.k) * Math.min(1, dt0 * 1.5); const e = CB.k * CB.k * (3 - 2 * CB.k) * .12; cam.position.copy(CB.p).lerp(CB.f.set(AX, 1.25, 0), e); cam.lookAt(CB.t.copy(CB.l).lerp(CB.f.set(AX, .95, 0), e * 2.2));
@@ -1147,7 +1159,7 @@ const kz = cur ? 1 : 0, hz = Math.max(fx.sight || 0, fx.dog || 0, fx.pit || 0, f
     { const kt = fx.touch || 0; for (const s of stones) s.material.roughness = 1, s.material.flatShading = kt > .5, s.material.needsUpdate = (s.material.flatShading !== s.userData.f) && (s.userData.f = s.material.flatShading, true); }
     /* 色と方位：空と草を同じ「あお」に寄せる */
     /* 聴こえない音 */
-    { const a = fx.hear || 0; bat.userData.bm.opacity = a; bat.visible = a > .01 && !bat.userData.real; bat.position.set((NAR() ? -.56 : AX) + Math.cos(wt * .7) * (NAR() ? .14 : 1.05), (NAR() ? 1.34 : 1.62) + Math.sin(wt * 1.3) * .12, -.9 + Math.sin(wt * .7) * .5); bat.rotation.y = -wt * .7; const f = Math.sin(wt * 18) * .6; bat.userData.wl.rotation.z = f; bat.userData.wr.rotation.z = -f;
+    { const a = fx.hear || 0; bat.userData.bm.opacity = a; bat.visible = a > .01 && !bat.userData.real; bat.position.set((NAR() ? -.56 : AX) + Math.cos(wt * .7) * (NAR() ? .14 : 1.05), (NAR() ? 1.34 : 1.62) + Math.sin(wt * 1.3) * .12, -.9 + Math.sin(wt * .7) * .5); frameAnimal(bat.position,.33); bat.rotation.y = -wt * .7; const f = Math.sin(wt * 18) * .6; bat.userData.wl.rotation.z = f; bat.userData.wr.rotation.z = -f;
       for (const r of rings) { if (r.userData.t < 0) { r.visible = false; continue; } r.userData.t += dt0; r.scale.setScalar(.05 + r.userData.t * 1.6); r.visible = false; if (r.userData.t > 1.2) r.userData.t = -1; } }
     /* 12-13 T125 ミツバチ：遠くの細かい形はぼやけて消える（複眼の解像度は人よりずっと粗い）。近い花だけがはっきり */
     { const on = mode && mode.g === 'sight' && bgOn && bdOK; BEV.k += ((on ? 1 : 0) - BEV.k) * (1 - Math.exp(-dt0 * (on ? 3 : 8)));
