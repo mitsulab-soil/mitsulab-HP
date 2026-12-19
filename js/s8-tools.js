@@ -224,6 +224,17 @@ css.textContent+=`
  #s8Stage .ts-wrap,#s8Stage.ts-picked .ts-wrap{height:clamp(560px,72vh,655px)}
 }
 `;
+css.textContent+=`
+#s8Stage .mode33{top:20%;right:14%;width:30%;font:16px/1.5 ui-monospace,system-ui;letter-spacing:.055em;transform:perspective(800px) rotateY(-6deg);transform-origin:left}
+#s8Stage .mode33:before{content:none}
+#s8Stage .read34{position:relative;margin-bottom:17px;text-align:left;text-shadow:0 1px 5px #00131f,0 0 10px #00131f}
+#s8Stage .read34:before{display:block;content:'TOOL';font:11px/2 monospace;color:#adf5f4;letter-spacing:.19em;border-bottom:1px solid #97e1e080;width:80%}
+#s8Stage .read34+div:before{content:'FUNCTION'}
+#s8Stage .read34:after{content:'';position:absolute;top:22px;right:100%;width:28px;height:1px;background:#97e1e08c;transform-origin:right;transform:rotate(-30deg)}
+#s8Stage .read34 span{display:block;font:500 1.15em/1.65 system-ui;letter-spacing:.06em;background:repeating-linear-gradient(#fff 0 2px,#abe2e4 2px 3px);text-shadow:0 0 7px #54dce955;background:none;color:#d7ffff;text-shadow:none;filter:drop-shadow(0 1px 3px #001921)}
+#top #s8Stage .read34 p{font:14px/1.65 system-ui!important;color:#e8f6fa;margin:0!important;letter-spacing:.04em}
+@media(max-width:759px){#s8Stage .mode33{top:24%;width:46%;right:3%;font-size:13px}#top #s8Stage .read34 p{font-size:12px!important}#s8Stage .read34:after{width:16px}}
+`;
 const topics28={
  see:['P','色や動きの違い','生きものが頼る手がかり','身体と見え方','Colour and motion','Cues for an animal','Body and vision'],
  listen:['P','音の高さと間隔','音源の位置や動き','現象の変化と響き','Pitch and timing','Source and motion','Change and sound'],
@@ -247,14 +258,20 @@ function formula28(){
  const name33=el('span','');name33.textContent=mode[en?'en':'ja'];
  const effect=el('p','');effect.textContent=ONE[mode.id]?.[+en]||items[4];
  const relation=el('small','');relation.textContent=items[2];
- mode33.replaceChildren(name33,effect,relation);mode33.hidden=pane28.hidden=false
+ const tool34=el('div','read34');
+ const desc={see:['光や動きを別の尺度で見る','Explore light and motion'],listen:['振動や動きを音に移す','Listen to motion and vibration'],clock:['時間の流れを変えて見る','Explore different timescales'],record:['地形に過去を重ねる','Trace past terrain'],words:['立場を変えて森を読む','Read the forest from another perspective'],feel:['指の動きで起伏を探る','Trace relief with a finger']};
+ const title34=el('span','');title34.textContent=en?cur.en:cur.ja;
+ const desc34=el('p','');desc34.textContent=desc[cur.id][+en];
+ tool34.append(title34,desc34);
+ const fn34=el('div','read34');fn34.append(name33,effect);
+ mode33.replaceChildren(tool34,fn34);mode33.hidden=pane28.hidden=false
 }
 
 function caption() { wood();formula28();
     holdHint.textContent=mode.g==='touch'?(EN()?'Drag across the surface':'左右になぞって、起伏を感じる'):(EN()?'Hold to compare':'押したままで、人の見え方');guide.hidden=false; guide.dataset.mode=mode.id;
     summary.textContent=EN()?mode.en+' · How to read the scene':mode.ja+'の見方を読む';
     explanation.textContent=EN()?mode.se:mode.s;
-    btns.forEach(b=>{b.firstChild._t=null}); const en = EN() ? 1 : 0; say.innerHTML = ''; const h = document.createElement('b'); h.textContent = en ? cur.en : cur.ja; const l1 = document.createElement('span'); l1.textContent = (ONE[mode.id] || ['', ''])[en]; say.append(h, l1); { const o = OUT[mode.id]; if (o) { const q = document.createElement('i'); q.className = 'ts-out'; q.textContent = o[en]; say.append(q); } } if (mode.cr) { const c = document.createElement('small'); c.textContent = mode.cr; say.append(c); } }
+    btns.forEach(b=>{b.firstChild._t=null}); const en = EN() ? 1 : 0; say.innerHTML = ''; const h = document.createElement('b'); h.textContent = en ? cur.en : cur.ja; const l1 = document.createElement('span'); l1.textContent = (ONE[mode.id] || ['', ''])[en]; say.append(h, l1); { const o = OUT[mode.id]; if (o) { const q = document.createElement('i'); q.className = 'ts-out'; q.textContent = o[en]; say.append(q); } }  }
   function hint() { pane28.hidden=mode33.hidden=true;guide.hidden=true;guide.open=false;btns.forEach(b=>{b.firstChild._t=null}); if (!cur) say.textContent = EN() ? 'Touch a tool, and the view changes.' : '道具にふれると、景色が変わる。'; }
   function subRow() { sub.innerHTML = ''; if (!cur) return; const en = EN(); cur.m.forEach(m => { const b = document.createElement('button'); b.type = 'button'; { const sp = document.createElement('span'); sp.textContent = en ? m.en : m.ja; b.appendChild(sp); b.className = 'ts-s2'; } b.dataset.id = m.id; b.setAttribute('aria-pressed', m === mode ? 'true' : 'false'); b.onclick = () => setMode(m); sub.appendChild(b); b.style.opacity = 0; }); }
   const lang = () => { const en = EN(); cmpTag.textContent = en ? 'Human view' : '人の見え方'; holdHint.textContent = mode?.g==='touch'?(en?'Drag across the surface':'左右になぞって、起伏を感じる'):en ? 'Press the scene: the human view' : '景色を押すあいだ、人の見え方'; btns.forEach((b, i) => { b.firstChild.textContent = NM[T[i].id][en ? 1 : 0]; b.setAttribute('aria-label', en ? T[i].en : T[i].ja); }); cv.setAttribute('aria-label', en ? 'Aoi in a forest clearing with six tools floating around her. Choose one and the view changes.' : '森の空き地に立つ碧のまわりに、六つの道具が浮かぶ 3D。道具を選ぶと、景色が変わる。'); row.setAttribute('aria-label', en ? 'Choose a tool' : '道具を選ぶ'); sub.setAttribute('aria-label', en ? 'Switch inside the tool' : '道具の中で切りかえる'); subRow(); if (cur) caption(); else hint(); };
@@ -292,25 +309,7 @@ function caption() { wood();formula28();
   function build() {
     R = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, powerPreference: 'low-power' });
     R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5)); R.setClearColor(0, 0); R.outputColorSpace = THREE.SRGBColorSpace;
-    S = new THREE.Scene();const deck33=new THREE.Group();deck33.position.set(AX,.012,0);S.add(deck33);
-const v33=[];
-for(let i=0;i<144;i++){
- const a=i*Math.PI/72,r=i%12===0?.49:i%3===0?.465:.452;
- v33.push(.44*Math.cos(a),0,.44*Math.sin(a),r*Math.cos(a),0,r*Math.sin(a));
- if(i%12<10)for(const radius of [.39,.51])v33.push(radius*Math.cos(a),0,radius*Math.sin(a),radius*Math.cos(a+.044),0,radius*Math.sin(a+.044))
-}
-const gauge33=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(v33,3)),new THREE.LineBasicMaterial({color:0xaddfdd,transparent:true,opacity:.62,depthWrite:false}));
-deck33.add(gauge33);
-const back33=[];
-for(let i=0;i<89;i++){
- const y=i*.02,x=-.34;
- back33.push(x,y,-.18,x+(i%10===0?.056:i%5===0?.036:.014),y,-.18);
-}
-back33.push(-.35,0,-.18,-.35,1.78,-.18);
-deck33.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(back33,3)),gauge33.material));
-const scan33=new THREE.Mesh(new THREE.RingGeometry(.35,.354,96),new THREE.MeshBasicMaterial({color:0xccefeb,transparent:true,opacity:.42,depthWrite:false,side:THREE.DoubleSide}));
-scan33.rotation.x=-Math.PI/2;deck33.add(scan33);
-S.userData.deck33={scan33,gauge33}; cam = new THREE.PerspectiveCamera(30, 16 / 9, .1, 60); clock = new THREE.Clock();
+    S = new THREE.Scene();cam = new THREE.PerspectiveCamera(30, 16 / 9, .1, 60); clock = new THREE.Clock();
     S.add(new THREE.HemisphereLight(0xdcefff, 0x3a3020, 1.35)); const sun = new THREE.DirectionalLight(0xfff1dc, 1.9); sun.position.set(2.5, 4, 3); S.add(sun);
     const rim = new THREE.DirectionalLight(0x9fd8ee, .7); rim.position.set(-3, 2.5, -2.5); S.add(rim);
     /* 地面：ゆるい斜面（右へ下る 5%）。縁は透けて氷川の景色に溶ける */
@@ -1071,8 +1070,6 @@ const kz = cur ? 1 : 0, hz = Math.max(fx.sight || 0, fx.dog || 0, fx.pit || 0, f
     for (const g of TAGS) { let on = (fx[g.modeId] || 0) > .5; if (on) { pv.copy(g.pos.isObject3D ? g.pos.getWorldPosition(pv) : g.pos).project(cam); on = Math.abs(pv.x) < 1 && Math.abs(pv.y) * VH < H; g.d.style.transform = `translate(${Math.max(8, Math.min((pv.x * .5 + .5) * W + 10, W - 44)).toFixed(1)}px,${Math.max(8, Math.min((-pv.y * .5 + .5) * VH - EX - 26, H - 26)).toFixed(1)}px)`; const tx = en ? g.en : g.ja; if (g.d.textContent !== tx) g.d.textContent = tx; } g.d.classList.toggle('on', on); }
     airFrame(dt0, W, H, en);
 
-    {const {scan33,gauge33}=S.userData.deck33,t=RM?0:clock.elapsedTime;
- gauge33.rotation.y=.032*t;scan33.position.y=.18+1.45*(.5-.5*Math.cos(t*.69));scan33.visible=!!cur; }
     R.render(S, cam);
   }
   function run() { if (!raf && ready && vis) { last = clock.getElapsedTime(); raf = requestAnimationFrame(frame); } }
