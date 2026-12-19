@@ -235,6 +235,16 @@ css.textContent+=`
 #top #s8Stage .read34 p{font:14px/1.65 system-ui!important;color:#e8f6fa;margin:0!important;letter-spacing:.04em}
 @media(max-width:759px){#s8Stage .mode33{top:24%;width:46%;right:3%;font-size:13px}#top #s8Stage .read34 p{font-size:12px!important}#s8Stage .read34:after{width:16px}}
 `;
+css.textContent+=`
+#top #s8Stage .ts-side .ts-say:not(:only-child){display:none!important}
+#s8Stage .mode33{top:24%;right:13%;width:32%;transform:perspective(620px) rotateY(-8deg);transform-origin:left center}
+#s8Stage .mode33 .read34 .photon35{position:relative;color:transparent!important;background:none!important;text-shadow:none!important;line-height:1.55;white-space:nowrap}
+#s8Stage .photon35 canvas{position:absolute;top:.06em;left:0;height:1.36em;max-width:100%;filter:drop-shadow(0 0 3px #68dce59c) drop-shadow(0 1px 2px #001015)}
+#s8Stage .read34:before{letter-spacing:.23em;color:#b3fafa;font:11px/2 monospace}
+#s8Stage .read34+div:before{color:#ffe4ac}
+#s8Stage .read34:after{width:42px}
+@media(max-width:759px){#s8Stage .mode33{top:23%;right:2%;width:47%}#s8Stage .read34:after{width:18px}#s8Stage .mode33 .read34 .photon35{font-size:clamp(14px,4vw,18px)}}
+`;
 const topics28={
  see:['P','色や動きの違い','生きものが頼る手がかり','身体と見え方','Colour and motion','Cues for an animal','Body and vision'],
  listen:['P','音の高さと間隔','音源の位置や動き','現象の変化と響き','Pitch and timing','Source and motion','Change and sound'],
@@ -255,7 +265,7 @@ function formula28(){
  const line=el('div','');line.textContent=mode[en?'en':'ja']+(NAR()?'　'+(ONE[mode.id]?.[+en]||''):'　·　'+keys['PMR'.indexOf(sym)]);
  const foot=el('div','');foot.textContent=en?'Conceptual model · highlighted term shows the focus':'概念モデル  ·  金色はこの道具が着目する要素';
  d.append(head,dl,foot);pane28.replaceChildren(d);
- const name33=el('span','');name33.textContent=mode[en?'en':'ja'];
+ const name33=el('span','');name33.textContent=!en&&mode.id==='touch'?'手触り':mode[en?'en':'ja'];
  const effect=el('p','');effect.textContent=ONE[mode.id]?.[+en]||items[4];
  const relation=el('small','');relation.textContent=items[2];
  const tool34=el('div','read34');
@@ -264,7 +274,18 @@ function formula28(){
  const desc34=el('p','');desc34.textContent=desc[cur.id][+en];
  tool34.append(title34,desc34);
  const fn34=el('div','read34');fn34.append(name33,effect);
- mode33.replaceChildren(tool34,fn34);mode33.hidden=pane28.hidden=false
+ mode33.replaceChildren(tool34,fn34);
+ for(const label of [title34,name33]){
+ const plate=document.createElement('canvas'),g=plate.getContext('2d');
+ plate.setAttribute('aria-hidden','true');const text=label.textContent;
+ const font='600 50px "Hiragino Kaku Gothic ProN","Yu Gothic",system-ui';
+ g.font=font;const width=Math.ceil(g.measureText(text).width)+10;
+ plate.width=width;plate.height=68;g.font=font;g.fillStyle='#efffff';g.fillText(text,4,54);
+ g.globalCompositeOperation='destination-out';g.fillStyle='rgba(0,0,0,.55)';
+ for(let y=0;y<68;y+=4)g.fillRect(0,y,width,1);
+ for(let x=0;x<width;x+=4)g.fillRect(x,0,1,68);
+ label.classList.add('photon35');plate.style.width=width/50+'em';label.append(plate)
+ }mode33.hidden=pane28.hidden=false
 }
 
 function caption() { wood();formula28();
@@ -309,7 +330,25 @@ function caption() { wood();formula28();
   function build() {
     R = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, powerPreference: 'low-power' });
     R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5)); R.setClearColor(0, 0); R.outputColorSpace = THREE.SRGBColorSpace;
-    S = new THREE.Scene();cam = new THREE.PerspectiveCamera(30, 16 / 9, .1, 60); clock = new THREE.Clock();
+    S = new THREE.Scene();const deck33=new THREE.Group();deck33.position.set(AX,.012,0);S.add(deck33);
+const v33=[];
+for(let i=0;i<144;i++){
+ const a=i*Math.PI/72,r=i%12===0?.49:i%3===0?.465:.452;
+ v33.push(.44*Math.cos(a),0,.44*Math.sin(a),r*Math.cos(a),0,r*Math.sin(a));
+ if(i%12<10)for(const radius of [.39,.51])v33.push(radius*Math.cos(a),0,radius*Math.sin(a),radius*Math.cos(a+.044),0,radius*Math.sin(a+.044))
+}
+const gauge33=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(v33,3)),new THREE.LineBasicMaterial({color:0xaddfdd,transparent:true,opacity:.62,depthWrite:false}));
+deck33.add(gauge33);
+const back33=[];
+for(let i=0;i<89;i++){
+ const y=i*.02,x=-.34;
+ back33.push(x,y,-.18,x+(i%10===0?.056:i%5===0?.036:.014),y,-.18);
+}
+back33.push(-.35,0,-.18,-.35,1.78,-.18);
+deck33.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(back33,3)),gauge33.material));
+const scan33=new THREE.Mesh(new THREE.RingGeometry(.35,.354,96),new THREE.MeshBasicMaterial({color:0xccefeb,transparent:true,opacity:.42,depthWrite:false,side:THREE.DoubleSide}));
+scan33.rotation.x=-Math.PI/2;deck33.add(scan33);
+S.userData.deck33={scan33,gauge33}; cam = new THREE.PerspectiveCamera(30, 16 / 9, .1, 60); clock = new THREE.Clock();
     S.add(new THREE.HemisphereLight(0xdcefff, 0x3a3020, 1.35)); const sun = new THREE.DirectionalLight(0xfff1dc, 1.9); sun.position.set(2.5, 4, 3); S.add(sun);
     const rim = new THREE.DirectionalLight(0x9fd8ee, .7); rim.position.set(-3, 2.5, -2.5); S.add(rim);
     /* 地面：ゆるい斜面（右へ下る 5%）。縁は透けて氷川の景色に溶ける */
@@ -1070,6 +1109,8 @@ const kz = cur ? 1 : 0, hz = Math.max(fx.sight || 0, fx.dog || 0, fx.pit || 0, f
     for (const g of TAGS) { let on = (fx[g.modeId] || 0) > .5; if (on) { pv.copy(g.pos.isObject3D ? g.pos.getWorldPosition(pv) : g.pos).project(cam); on = Math.abs(pv.x) < 1 && Math.abs(pv.y) * VH < H; g.d.style.transform = `translate(${Math.max(8, Math.min((pv.x * .5 + .5) * W + 10, W - 44)).toFixed(1)}px,${Math.max(8, Math.min((-pv.y * .5 + .5) * VH - EX - 26, H - 26)).toFixed(1)}px)`; const tx = en ? g.en : g.ja; if (g.d.textContent !== tx) g.d.textContent = tx; } g.d.classList.toggle('on', on); }
     airFrame(dt0, W, H, en);
 
+    {const {scan33,gauge33}=S.userData.deck33,t=RM?0:clock.elapsedTime;
+ gauge33.rotation.y=.032*t;scan33.position.y=.18+1.45*(.5-.5*Math.cos(t*.69));scan33.visible=!!cur; }
     R.render(S, cam);
   }
   function run() { if (!raf && ready && vis) { last = clock.getElapsedTime(); raf = requestAnimationFrame(frame); } }

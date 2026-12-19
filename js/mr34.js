@@ -10,7 +10,7 @@ function init(img,i){
  const over=document.createElement('span');over.className='mr34'+(hero?' avenue34':'');over.setAttribute('aria-hidden','true');
  const canvas=document.createElement('canvas');over.append(canvas);
  const labels=[];
- if(!portrait&&i){
+ if(!portrait&&i&&!hero){
   const a=document.createElement('span');a.className='note34';over.append(a);labels.push(a);
   if(hero){const b=a.cloneNode();over.append(b);labels.push(b)}
  }
@@ -47,7 +47,64 @@ async function load(v){
  return new T.Vector3((2*x-1)*ratio*(1-z/3.08),(1-2*y)*(1-z/3.08),z)
  }
  const seeds=hero?[[.19,.435],[.78,.51],[.15,.68]]:[[.26,.35],[.76,.42]];
- if(!portrait&&i)for(const [x,y] of seeds){
+  function forest35(){
+ const mobile=i===2,edges=[],leaves=[],paths=[],vtx=[],colors=[];
+ const c=document.createElement('canvas');c.width=400;c.height=400;
+ const g=c.getContext('2d');g.drawImage(img,0,0,400,400);
+ const data=g.getImageData(0,0,400,400).data;
+ const lum=(x,y)=>data[4*((y*400|0)*400+(x*400|0))+1];
+ let seed=314159;const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+ const at=(x,y)=>point(x,y,.017);
+ const link=(a,b,kind,phase)=>{edges.push([a,b,kind,phase]);vtx.push(...a.toArray(),...b.toArray());colors.push(0,0,0,0,0,0)};
+ const trees=mobile?[[.087,.518,.14,.297,.24,.157],[.94,.52,.866,.295,.224,.175],[.765,.513,.755,.408,.138,.101],[.245,.51,.246,.42,.112,.088]]:[[.157,.603,.17,.202,.257,.245],[.299,.55,.30,.362,.094,.132],[.718,.552,.73,.201,.171,.232],[.628,.539,.623,.364,.087,.11],[.034,.55,.037,.385,.084,.094]];
+ for(const [x0,y0,x,y,rx,ry] of trees){
+ let prev=at(x0,y0);
+ for(let n=1;n<=14;n++){
+ const f=n/14,xx=x0+(x-x0)*f,yy=y0+(y-y0)*f;
+ let best=xx;for(let k=-3;k<=3;k++)if(lum(xx+k*.003,yy)<lum(best,yy))best=xx+k*.003;
+ const next=at(best,yy);link(prev,next,0,f);prev=next
+ }
+ const pts=[prev],n=Math.round(3500*rx*ry)+19;
+ for(let j=0;j<n*4&&pts.length<n;j++){
+ const a=rand()*6.283,r=Math.sqrt(rand()),u=x+r*rx*Math.cos(a),v=y+r*ry*Math.sin(a);
+ if(u<.01||u>.99||v<.01||v>.98||lum(u,v)>130||Math.abs(lum(u+.008,v)-lum(u,v))<12)continue;
+ const p=at(u,v);pts.push(p);leaves.push(p)
+ }
+ for(let j=1;j<pts.length;j++){
+ const p=pts[j],ns=pts.slice(0,j).sort((a,b)=>p.distanceToSquared(a)-p.distanceToSquared(b)).slice(0,3);
+ for(const q of ns)if(p.distanceTo(q)<(mobile?.134:.22))link(p,q,1,p.y*1.25+p.x*.43)
+ }
+ }
+ for(let j=0;j<17;j++){
+ let prev;
+ for(let k=0;k<=48;k++){
+ const x=k/48,y=.533+.44*Math.pow(j/17,1.9)+(.003+.018*j/17)*Math.sin(x*9+j*.31)+.008*Math.sin(x*19+j*.18);
+ const p=at(x,y);if(prev&&(x<.42||x>.61)&&y>(mobile?.53:.578))link(prev,p,2,x*.6+j*.12);prev=p
+ }}
+ for(let j=0;j<4;j++){
+ const a=trees[j],b=trees[(j+2)%trees.length];
+ const arc=new T.CatmullRomCurve3([at(a[2],a[3]),at(a[2]*.67+b[2]*.33,a[3]-.06),at(a[2]*.35+b[2]*.65,b[3]+.036),at(b[2],b[3])]);
+ const path=arc.getPoints(64);paths.push(path);
+ for(let k=1;k<65;k++)link(path[k-1],path[k],3,k/64+j*.24)
+ }
+ const lines=new T.BufferGeometry();lines.setAttribute('position',new T.Float32BufferAttribute(vtx,3));
+ const color=new T.Float32BufferAttribute(colors,3);lines.setAttribute('color',color);
+ scene.add(new T.LineSegments(lines,new T.LineBasicMaterial({vertexColors:true,transparent:true,blending:T.AdditiveBlending,opacity:.28,depthWrite:false})));
+ const dust=new T.BufferGeometry().setFromPoints([...leaves,...paths.map(p=>p[0])]);
+ scene.add(new T.Points(dust,new T.PointsMaterial({color:0xccebe2,size:mobile?.007:.009,opacity:.48,transparent:true,depthWrite:false})));
+ return t=>{
+ edges.forEach((e,j)=>{
+ const f=(t*.48-e[3]+5)%1,a=(e[2]===2?.038:e[2]===3?.016:.1)+(.44+.34*Math.sin(j*31+t*3))*Math.pow(Math.max(0,1-3*Math.abs(f-.5)),3);
+ const k=e[2]===3?[1,.73,.36]:[.52,.88,.89];
+ for(let h=0;h<2;h++)color.setXYZ(j*2+h,k[0]*a*a,k[1]*a*a,k[2]*a*a)
+ });color.needsUpdate=true;
+ paths.forEach((p,k)=>{const a=(t*.48-k*.24+.5+4)%1;const n=Math.floor(a*64);dust.attributes.position.setXYZ(leaves.length+k,...p[n].clone().lerp(p[n+1],a*64-n).toArray())});
+ dust.attributes.position.needsUpdate=true
+ }
+ }
+ if(hero)v.af=forest35();
+
+ if(!portrait&&i&&!hero)for(const [x,y] of seeds){
  const k=nodes.length;
  for(let j=0;j<(hero?20:9);j++){
  const angle=j*2.399,r=Math.sqrt(j)*.037;
@@ -78,7 +135,7 @@ function frame(ms){
  v.dx+=((reduced?0:.07*Math.sin(t)+.36*v.x)-v.dx)*.17;
  v.dy+=((reduced?0:.033*Math.cos(t)+.18*v.y)-v.dy)*.17;
  camera.aspect=w/h;camera.zoom=1.035*Math.max(1,w/h/ratio);camera.position.set(v.dx,v.dy,3.08);camera.lookAt(0,0,0);camera.updateProjectionMatrix();
- light.position.set(-1+.9*Math.sin(t),1,2);
+ v.af?.(t);light.position.set(-1+.9*Math.sin(t),1,2);
  nodes.forEach((n,j)=>{n.copy(base[j]);n.z+=.024*Math.sin(2*t+j);n.x+=.01*Math.sin(t+j);geo.attributes.position.setXYZ(j,n.x,n.y,n.z)});
  if(nodes.length)geo.attributes.position.needsUpdate=true;
  renderer.render(scene,camera);canvas.getContext('2d').drawImage(renderer.domElement,0,0);

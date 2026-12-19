@@ -29,9 +29,9 @@ if (sec && stick && img) {
 
   async function go() {
     if (Math.abs(scrollY) > innerHeight * 1.2) { title(); await new Promise(r => new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); r(); } }).observe(sec)); }
-    const [THREE, { GLTFLoader }, { MeshoptDecoder }, V, { AoiMotion }, buf] = await Promise.all([import('three'), import('three/addons/loaders/GLTFLoader.js'), import('three/addons/libs/meshopt_decoder.module.js'), import('@pixiv/three-vrm'),
-      import('../x/02/kit/aoi_motion82.js?v=20261215a'), fetch('x/02/assets/aoi/aoi.vrm').then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error('vrm ' + r.status)))]);
-    const bf=new THREE.Group();
+    const [THREE, { GLTFLoader }, { MeshoptDecoder }, V, { AoiMotion }, K, KA, buf] = await Promise.all([import('three'), import('three/addons/loaders/GLTFLoader.js'), import('three/addons/libs/meshopt_decoder.module.js'), import('@pixiv/three-vrm'),
+      import('../x/02/kit/aoi_motion82.js?v=20261215a'), import('./creatures_kochou.js'), import('./kocho_ageha.js'), fetch('x/02/assets/aoi/aoi.vrm').then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error('vrm ' + r.status)))]);
+    const bf = K.makeButterfly('ageha'); KA.upgradeAgeha(bf, { photo: true, lite: SP(), small: true });   // 翅の画は、碧を組み立てるあいだに取りに行く
     const cv = document.createElement('canvas'); cv.className = 'ta-cv'; cv.setAttribute('aria-hidden', 'true');
     const R = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, powerPreference: 'high-performance' });
     R.setPixelRatio(Math.min(devicePixelRatio || 1, SP() ? 1.55 : 1.4)); R.setClearColor(0, 0); R.autoClear = false; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -180,7 +180,7 @@ if (sec && stick && img) {
     };
     gnd.material.customProgramCacheKey=()=>'sando-contact280';
     /* アゲハ（実物の標本の翅）。約 2 倍の大きさに見えないよう実寸 */
-
+    bf.userData.ready.then(() => bf.traverse(o => [].concat(o.material || []).forEach(m => { if (m.map) R.initTexture(m.map); }))).catch(() => { });   /* 蝶の出番は数秒あとなので、翅の画は待たない */ bf.scale.setScalar(.052); S.add(bf); bf.traverse(o => { if (o.isMesh) o.castShadow = false; });
 
     // A single draw call for the verge. Nectar markings appear only in the butterfly's wake.
     const meadow=(()=>{
@@ -310,7 +310,7 @@ if (sec && stick && img) {
 
     /* 先に影絵（シェーダー）を作っておく：動きだしで止まらないように */
     layers.visible = true; fit(); S.remove(bf); try { await R.compileAsync(S, cam); } catch (e) { } R.compileAsync(SB, cam).catch(() => { }); R.compileAsync(bf, cam, S).catch(() => { }).then(() => S.add(bf));   /* 碧だけ先に。参道の効果と蝶は出番（数秒あと）までに裏で作る */ if (R.initTexture) { S.traverse(o => { const m = o.material; [].concat(m || []).forEach(q => { if (q.map && q.map.image) try { R.initTexture(q.map); } catch (e) { } }); }); }
-    layers.visible = false; img.after(cv);
+    layers.visible = false; stick.append(cv);
 
     clearTimeout(fallback);
     let t = 0, last = 0, raf = 0, vis = true, perch = 0, rip = -1, stage = 0, op = 0; const tip = new THREE.Vector3(), bp = new THREE.Vector3(1.6, 2.1, G.z + .2), bv = new THREE.Vector3(), q = new THREE.Vector3(), look = new THREE.Object3D(); S.add(look);
@@ -322,7 +322,7 @@ if (sec && stick && img) {
     function showTrace(){layers.visible=false}
     const info=document.createElement('span');
     info.style.cssText='position:absolute;bottom:9%;left:6%;color:#ebf0e9;font:13px/1.7 serif;letter-spacing:.13em;text-shadow:0 1px 5px #001015;pointer-events:none;transition:opacity .6s';
-    sec.append(info);
+    info.hidden=true;
     let lastLabel='';
     const side = () => SP() ? -1 : -1;
     function hand() { const s = side() < 0 ? 'right' : 'left', b = bone(s + 'IndexDistal') || bone(s + 'Hand'); P(b, tip); return tip; }
@@ -338,7 +338,7 @@ if (sec && stick && img) {
     new MutationObserver(()=>{if(menu14.hidden)run()}).observe(menu14,{attributes:true,attributeFilter:['hidden']});
     function step(now) {
       raf = 0; if (!menu14.hidden || !vis || document.hidden || travelling?.()) return; const dt = Math.min(.05, (now - (last || now)) / 1000); last = now; if (!Q.has('tafreeze')) t += dt; const a = AV.pos, d = Math.hypot(a.x - G.x, a.z - G.z);
-      op = Math.min(1, op + dt / .7); const sy = Math.min(1, Math.max(0, (scrollY - H * .12) / (H * .5))); cv.style.opacity = (op * (1 - sy)).toFixed(3);
+      op = Math.min(1, op + dt / .22); const sy = Math.min(1, Math.max(0, (scrollY - H * .12) / (H * .5))); cv.style.opacity = (op * (1 - sy)).toFixed(3);
       if (stage === 0) { stage = 1; AV.walkTo({ x: G.x, z: G.z }); look.position.set(.5, 2.1, G.z + .4); AV.lookAt(look); }
       if (stage === 1) { look.position.lerp(q.copy(bp), .04); if (d < .12 || RM) { stage = 2; perch = t; AV.faceTo(SP() ? -.12 : -.2); AV.express('curious', .8, 2.6); } }
       if (stage >= 2) { const u = t - perch;                              // 着いてから：見上げる → 指先をさし出す → とまる
@@ -365,7 +365,7 @@ if (sec && stick && img) {
         bp.lerp(perchPoint,Math.min(1,dt*9));bv.multiplyScalar(.06);
         bf.position.copy(bp);bf.rotation.set(-.45,.55+.22*Math.sin(t),.24);
       }
-      bf.scale.setScalar(stage===4?.043:.063);bf.userData.animate && bf.userData.animate(t, true);
+      bf.scale.setScalar(stage===4?.062:.07);bf.userData.animate && bf.userData.animate(t, true);
       if(!RM&&!hasShown&&t>.32&&img.naturalWidth){hasShown=true;reveal()}
       if(rip>=0){rip+=dt;wu.uTm.value=rip;layers.visible=rip<5.25;if(!layers.visible){rip=-1;wu.uTm.value=0}}
       showTrace();
@@ -387,4 +387,3 @@ if (sec && stick && img) {
     run(); setTimeout(ground, 900);
   }
 }
-
