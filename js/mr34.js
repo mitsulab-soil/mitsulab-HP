@@ -186,16 +186,16 @@ async function load(v){
  const geo=new T.BufferGeometry();
  geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));geo.setAttribute('delay',new T.Float32BufferAttribute(delay,1));geo.setAttribute('tone',new T.Float32BufferAttribute(colors,1));
  if(!face)geo.setAttribute('socket',new T.Float32BufferAttribute(locks,3));
- const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{age:clock52},
+ const mat=new T.ShaderMaterial({transparent:true,depthTest:face,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{age:clock52},
  vertexShader:`attribute vec3 socket;attribute float delay,tone;uniform float age;varying float lightness,hue;
- void main(){float d=fract(age-delay+.5)-.5;lightness=.04+.96*exp(-d*d*155.);hue=clamp(tone,0.,1.);
+ void main(){float d=fract(age-delay+.5)-.5;lightness=.13+.87*exp(-d*d*155.);hue=clamp(tone,0.,1.);
  vec3 v=position;
  ${face?'v.z+=lightness*.002;':'vec4 foot=projectionMatrix*modelViewMatrix*vec4(socket,1.);lightness*=1.-smoothstep(.90,1.,abs(foot.x/foot.w));'}gl_Position=projectionMatrix*modelViewMatrix*vec4(v,1.);}`,
- fragmentShader:`varying float lightness,hue;void main(){gl_FragColor=vec4(mix(vec3(.43,.88,.87),vec3(1.,.8,.48),hue),lightness*${face?'0.17':'0.48'});}`});
+ fragmentShader:`varying float lightness,hue;void main(){gl_FragColor=vec4(mix(vec3(.43,.88,.87),vec3(1.,.8,.48),hue),lightness*${face?'0.14':'0.43'});}`});
  scene.add(face?new T.Mesh(geo,mat):new T.LineSegments(geo,mat))
  }
  layer52(coords,phases,tones,false);layer52(facets,timing,timing.map(()=>.19),true);
- return t=>{step39(t);clock52.value=reduced?.4:t*.14+.13;
+ return t=>{step39(t);clock52.value=reduced?.4:(t-v.i)*.18+.14;
  edges.forEach((e,j)=>{
  const f=(t*.48-e[3]+5)%1,a=(e[2]===2?.038:e[2]===3?.016:.1)+(.44+.34*Math.sin(j*31+t*3))*Math.pow(Math.max(0,1-3*Math.abs(f-.5)),3);
  const k=e[2]===3?[1,.73,.36]:[.52,.88,.89];
