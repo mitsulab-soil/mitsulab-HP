@@ -25,7 +25,7 @@ const v = setInterval(() => { if (window.__qw) { clearInterval(v); const l = doc
 {"imports": {"three": "./web/vendor/hikawa-runtime-170-355.js", "@pixiv/three-vrm": "./web/vendor/hikawa-runtime-170-355.js", "three/addons/loaders/GLTFLoader.js": "./web/vendor/hikawa-runtime-170-355.js", "three/addons/libs/meshopt_decoder.module.js": "./web/vendor/hikawa-runtime-170-355.js", "three/addons/utils/BufferGeometryUtils.js": "./web/kit/BufferGeometryUtils.js"}}
 </script>
 <!-- 2026-10-26 起動 5 秒：本体と部品・中身の表を HTML と同時に読みはじめる（回線の往復を 2 段へらす） -->
-<link rel="modulepreload" href="web/app/app.js?v=cbab702b5c">
+<link rel="modulepreload" href="web/app/app.js?v=dc2a132840">
 <!-- 2026-11-05 起動 2 秒（大宮と同じ）：本体が読む部品をすべて HTML と同時に・版は本体の import とそろえる -->
 <link rel="modulepreload" href="web/app/layers.js?v=k5qv">
 <link rel="modulepreload" href="web/app/qmarks.js?v=k19s7qv">
@@ -49,7 +49,7 @@ const v = setInterval(() => { if (window.__qw) { clearInterval(v); const l = doc
 <link rel="modulepreload" href="web/kit/fliers.js?v=6qv">
 <link rel="modulepreload" href="web/kit/creatures.js">
 <!-- 2026-11-20 起動：先読みの版の印を本体（app.js の VER）とそろえる。ずれていると同じ物を二度読み、地形の読み込みが本体のあとに回る -->
-<link rel="preload" href="web/app/content.json?v=20261122p1" as="fetch" crossorigin>
+<link rel="preload" href="web/app/content.json?v=20261221a" as="fetch" crossorigin>
 <style>
 :root{--lc:transparent;--sans:"Zen Kaku Gothic New",var(--ml-sans);--serif:"Shippori Mincho B1",var(--ml-serif);--g:max(16px,env(safe-area-inset-left))}
 *{box-sizing:border-box}
@@ -767,7 +767,7 @@ html:not(.qmap) #qEye{display:none}
 <script>if(!window.WebGLRenderingContext){document.body.insertAdjacentHTML("beforeend",'<p style="position:fixed;inset:auto 16px 40% 16px;text-align:center;line-height:1.8">この端末では 3D を表示できません。</p>');window.MLLoader&&MLLoader.done();}</script>
 <script type="module">
 const t = setInterval(() => { const q = window.__qw; if (q && q.ready) { clearInterval(t); window.MLLoader && MLLoader.done(); } }, 60);
-/* 12-14 夜（大宮 x/09 とそろえる）：本体の読み込みに失敗したら、2 回まで自動でやり直す。だめなら「もう一度ひらく」を出す */((U)=>{const go=n=>import(n?U+(U.includes("?")?"&":"?")+"r="+n+Date.now():U).catch(e=>{console.error(e);if(n<2)return new Promise(r=>setTimeout(r,400*(n+1))).then(()=>go(n+1));window.MLLoader&&MLLoader.done();if(window.__qw&&__qw.ready)return;const b=document.createElement("button");b.type="button";b.id="qRetry";b.textContent="読み込めませんでした。もう一度ひらく";b.style.cssText="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99999;min-height:48px;padding:0 22px;border-radius:24px;border:1px solid rgba(255,255,255,.55);background:transparent;color:#fff;font:600 15px/1 'Shippori Mincho',serif;text-shadow:0 1px 3px #000;touch-action:manipulation;cursor:pointer;white-space:nowrap;max-width:calc(100vw - 32px)";b.onclick=()=>location.reload();document.body.appendChild(b);const w=setInterval(()=>{if(window.__qw&&__qw.ready){b.remove();clearInterval(w)}},300);});go(0);addEventListener("online",()=>{if(document.getElementById("qRetry"))location.reload()});})("./web/app/app.js?v=cbab702b5c");
+/* 12-14 夜（大宮 x/09 とそろえる）：本体の読み込みに失敗したら、2 回まで自動でやり直す。だめなら「もう一度ひらく」を出す */((U)=>{const go=n=>import(n?U+(U.includes("?")?"&":"?")+"r="+n+Date.now():U).catch(e=>{console.error(e);if(n<2)return new Promise(r=>setTimeout(r,400*(n+1))).then(()=>go(n+1));window.MLLoader&&MLLoader.done();if(window.__qw&&__qw.ready)return;const b=document.createElement("button");b.type="button";b.id="qRetry";b.textContent="読み込めませんでした。もう一度ひらく";b.style.cssText="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99999;min-height:48px;padding:0 22px;border-radius:24px;border:1px solid rgba(255,255,255,.55);background:transparent;color:#fff;font:600 15px/1 'Shippori Mincho',serif;text-shadow:0 1px 3px #000;touch-action:manipulation;cursor:pointer;white-space:nowrap;max-width:calc(100vw - 32px)";b.onclick=()=>location.reload();document.body.appendChild(b);const w=setInterval(()=>{if(window.__qw&&__qw.ready){b.remove();clearInterval(w)}},300);});go(0);addEventListener("online",()=>{if(document.getElementById("qRetry"))location.reload()});})("./web/app/app.js?v=dc2a132840");
 /* 11-04 本人：環世界に入るのはリアルな生き物だけ（変身はやめた）＝右の 4 つを押すと、その生き物の目のまま歩ける（kit/ikimono.js・大宮と同じ） */
 { const h = setInterval(() => { const q = window.__qw; if (q && q.ready && q.camera) { clearInterval(h); import("./web/kit/ikimono.js?v=20261215b").then(m => m.attachIkimono(q, { speak: l => q.speak?.(l) })).then(() => import("./web/app/senses6.js?v=16")).then(s6 => { q.S6 = s6.mountSenses(q); }).catch(e => console.warn("ikimono", e)); } }, 300); }
 </script>
@@ -779,7 +779,7 @@ body:not(.q4used)[data-mode="walk"] #qS6 button:nth-child(2){animation:q4l 2.2s 
 <style id="q-1121a">/* 11-21 P2：①スマホの下の一列が窮屈＝「＋ 足もと」に縮め、写真の札をその右へ寄せる ②足もとの高さの板が碧の胴にかかる＝スマホは碧と反対の側に細く出す ③出典の行を … で切らない（折り返す） */@media (max-width:640px){html body .icm{left:calc(98px + env(safe-area-inset-left))!important}html body .qck{padding:0 11px!important}html body .qckp{max-width:min(212px,56vw)!important}html body[data-aoi="l"] .qckp{left:auto!important;right:calc(12px + env(safe-area-inset-right))!important}html body #caption #capTag{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.5!important;-webkit-line-clamp:none!important;line-clamp:none!important;max-height:none!important}html body[data-mode="walk"] #caption#caption{max-height:min(190px,30vh)!important}}/* ④現実へ向ける問いを見やすく＝問いのあいだは字幕・写真の板を消し、字を大きく、地を少し濃く */html body #qKao{background:rgba(3,6,12,.9)}html body #qKao div{font-size:19px;line-height:1.95;max-width:460px}html body:has(#qKao.on) #caption,html body:has(#qKao.on) .tsg,html body:has(#qKao.on) .qckp{opacity:0!important;transition:opacity .6s}</style>
 <script>addEventListener("DOMContentLoaded",()=>setTimeout(()=>{if(!matchMedia("(max-width:640px)").matches)return;const b=document.querySelector(".qck");if(b){b.textContent="＋ 足もと";b.setAttribute("aria-label","足もとの高さ");}},0));</script>
 <script>addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest("#qS6"))document.body.classList.add("q4used")},true);addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest("#qS6"))document.body.classList.add("q4used")},true);</script>
-<script src="kit/jidai.js?v=20261220a" data-box="-825.786,-1547.061,1628.056,2275.090" data-imgs="web/geo/photo_1936.webp?v=2|足もとの窓は、1936 年ごろの空から。／明治の地図では、すぐそばが渋谷川。|1936 年ごろ;web/geo/photo_1947.webp?v=2|窓は、1945〜50 年ごろの空から。|1945〜50 年ごろ;web/geo/photo_1960s.webp?v=2|窓は、1960 年代の空から。／上流は、このころ暗渠に。|1960 年代" data-hi="web/geo/photo_1936_river.webp?v=3|web/geo/photo_1947_river.webp?v=2|web/geo/photo_1960s_river.webp?v=2,-120,-120,680,540" data-snd="web/snd/ogawa.m4a" data-tex="web/tex/grass_ground_c.webp,web/tex/grass_ground_n.webp,web/tex/farm_soil_c.webp,web/tex/farm_soil_n.webp" defer></script>
+<script src="kit/jidai.js?v=20261220b" data-box="-825.786,-1547.061,1628.056,2275.090" data-imgs="web/geo/photo_1936.webp?v=2|足もとの窓は、1936 年ごろの空から。／明治の地図では、すぐそばが渋谷川。|1936 年ごろ;web/geo/photo_1947.webp?v=2|窓は、1945〜50 年ごろの空から。|1945〜50 年ごろ;web/geo/photo_1960s.webp?v=2|窓は、1960 年代の空から。／上流は、このころ暗渠に。|1960 年代" data-hi="web/geo/photo_1936_river.webp?v=3|web/geo/photo_1947_river.webp?v=2|web/geo/photo_1960s_river.webp?v=2,-120,-120,680,540" data-snd="web/snd/ogawa.m4a" data-tex="web/tex/grass_ground_c.webp,web/tex/grass_ground_n.webp,web/tex/farm_soil_c.webp,web/tex/farm_soil_n.webp" defer></script>
 <script src="kit/chikei.js?v=3" data-left="12" data-bottom="17" defer></script>
 <script src="kit/kaoage.js?v=7" data-pts="6,4,顔を上げて、まわりの人の流れを見てみて。どちらへ多く向かっている？;136,-58,足もとの坂を感じてみて。坂の上と下で、空の広さはどう違う？;208,150,顔を上げて、渋谷川の水面を見てみて。水はどちらへ流れている？;-381,152,足もとの坂を感じてみて。この道はどちらへ下っている？;520,150,近くの桜の木を探して、枝ぶりを見てみて。;161,-425,足もとは、坂の上？ 谷の底？ 低い音に耳をすませて、足で確かめてみて。" data-end="画面を閉じたら、いつもの道で一つだけ、さっきの受けとり方で見てみて。" defer></script>
 <script src="kit/tsugi.js" data-bottom="220" data-href="../09/" data-name="氷川参道（大宮）" data-line="氷川参道の杜を歩く" defer></script>
@@ -834,7 +834,7 @@ var __k14=0;document.addEventListener("click",function(e){if(__k14)return;var t=
 (function(){var hid=0;function f(){var d=document.getElementById("q3Drawer");if(!d)return;if(d.style.getPropertyValue("border")!=="0px")d.style.setProperty("border","0","important");var po=document.body.classList.contains("qu-popon");if(po&&!hid){d.dataset.k14=d.style.getPropertyValue("visibility");d.style.setProperty("opacity","0","important");d.style.setProperty("pointer-events","none","important");d.querySelectorAll("*").forEach(function(c){c.style.setProperty("pointer-events","none","important")});hid=1}else if(!po&&hid){d.style.removeProperty("opacity");d.style.removeProperty("pointer-events");d.querySelectorAll("*").forEach(function(c){c.style.removeProperty("pointer-events")});hid=0}}setInterval(f,150);new MutationObserver(f).observe(document.body,{attributes:true,attributeFilter:["class"]})})();</script>
 <script src="../02/kit/sizen.js?v=12" data-scene="#szNone" data-chrome="#caption,#qJidaiTag,#sndTag,#qHere,#hud,#qMini" data-dim="#qgBar" data-q-pc="画面から目を離して、ふだん歩く道が上りか下りか、思い出してみてください。" data-q="画面を下ろして、足もとの道が上りか下りか、体で確かめてください。"></script>
 <style id="snd1207m">/* 12-07 未明 採点「音の出典の字が小さく、明るいビルの上で読めない」→ 少し大きく太く、影を濃く（板は足さない） */html body #sndTag,html body #sndTag *{text-shadow:0 0 2px #000,0 0 5px #000,0 1px 3px #000,0 0 14px rgba(0,0,0,.95)!important}html body #sndTag{font-weight:600!important}html body #sndTag small,html body #sndTag .sfS small{font-size:11.5px!important;opacity:1!important;font-weight:600}@media(min-width:768px){html body #sndTag{font-size:13px!important}html body #sndTag small{font-size:12px!important}}</style><style>
-html body #dgInfo#dgInfo[data-valley]{background:linear-gradient(96deg,#041725d9 0%,#04172599 80%,transparent)!important;padding:6px 10px!important;box-sizing:border-box;max-width:min(415px,calc(100vw - 88px));text-shadow:0 1px 2px #001017}
+/* 12-20：板の背景を外し（決まり：板の背景なし）、字の縁と影で読ませる（大宮 x/09 の一行の字と同じ作り） */html body #dgInfo#dgInfo[data-valley]{background:none!important;padding:6px 10px!important;box-sizing:border-box;max-width:min(415px,calc(100vw - 88px));text-shadow:0 0 2px #000,0 0 4px #000,0 1px 7px #000,0 0 12px rgba(0,0,0,.92),0 0 24px rgba(0,0,0,.75)}
 html body #dgInfo[data-valley] .q{display:block!important;font:12px/1.6 system-ui!important;color:#ffdda8!important;margin-top:4px}
 #valley45{display:block;width:min(220px,100%);height:24px}
 #valley45[hidden]{display:none}
@@ -886,41 +886,54 @@ function tick(){
 setInterval(()=>{if(!document.hidden)tick()},450)
 })();
 </script>
-<style id="sb1220css">/* 2026-12-20 谷を数で読む・影の線・外で確かめる問い・重なりの直し（板は足さない） */
+<style id="sb1220css">@media (max-width:640px){html body.sbSig .tsg{display:none}}/* 2026-12-20 谷を数で読む・影の線・外で確かめる問い・重なりの直し（板は足さない）。二回目：信号の見比べ・谷を渡る・板を外して字の縁で読ませる */
+html body #dgInfo#dgInfo b{font-weight:700;-webkit-text-stroke:3.5px rgba(0,6,10,.92);paint-order:stroke fill}
+html body #dgInfo#dgInfo .ln,html body #dgInfo#dgInfo .q,html body #dgInfo#dgInfo .sb20,html body #dgInfo#dgInfo .sbq,html body #dgInfo#dgInfo .sbv,html body #dgInfo#dgInfo .hint{font-weight:700!important;-webkit-text-stroke:3px rgba(0,6,10,.9);paint-order:stroke fill}
+html body #dgInfo#dgInfo[data-valley],html body #dgInfo#dgInfo{text-shadow:0 0 2px #000,0 0 3px #000,0 0 5px #000,0 0 8px #000,0 1px 10px #000,0 0 16px rgba(0,0,0,.95),0 0 28px rgba(0,0,0,.8)!important}
+@media(min-width:641px){html body #dgInfo#dgInfo b{font-size:19px!important}html body #dgInfo#dgInfo .ln{font-size:15.5px!important;line-height:1.6!important}html body #dgInfo#dgInfo[data-valley] .q{font-size:15px!important}html body #dgInfo#dgInfo .sb20{font-size:15.5px}html body #dgInfo#dgInfo .sbq,html body #dgInfo#dgInfo .sbv{font-size:16.5px}html body #dgInfo#dgInfo .sbq small,html body #dgInfo#dgInfo .sbv small{font-size:14px}html body #dgInfo#dgInfo[data-valley]{max-width:min(470px,calc(100vw - 88px))!important}}
+@media(max-width:640px){html body #dgInfo#dgInfo .ln{font-size:13.5px!important}html body #dgInfo#dgInfo[data-valley] .q{font-size:13px!important}html body #dgInfo#dgInfo .sb20{font-size:13.5px}html body #dgInfo#dgInfo .sbq,html body #dgInfo#dgInfo .sbv{font-size:14.5px}html body #dgInfo#dgInfo .sbq small,html body #dgInfo#dgInfo .sbv small{font-size:12px}}
+html body.sbV #dgInfo .ln,html body.sbV #dgInfo .q,html body.sbV #dgInfo #valley45,html body.sbV #dgInfo .sb20{display:none!important}
+html body.sbTxt #qMini{opacity:0!important;visibility:hidden!important;transition:none!important}
+html body:has(#szAoi.on) #caption,html body:has(#qKao.on) #caption{opacity:0!important;transition:opacity .12s!important}   /* 問いが出ているあいだは字幕を引く（消えたら続きから） */
 #dgInfo .sb20{display:block;margin-top:3px;font-size:13px;line-height:1.6;color:#e4f4fb;letter-spacing:.02em}
-#dgInfo .sb20[hidden],#dgInfo .sbq[hidden]{display:none}
+#dgInfo .sb20[hidden],#dgInfo .sbq[hidden],#dgInfo .sbv[hidden]{display:none}
 #dgInfo .sb20 i{display:inline-block;font-style:normal;color:#ffce86;width:1.1em;text-align:center;transition:transform .25s}
 #dgInfo .sb20 em{font-style:normal;color:#ffdda8}
-#dgInfo .sbq{display:block;font-size:14px;line-height:1.7;color:#ffdda8;max-width:min(420px,calc(100vw - 96px))}
-#dgInfo .sbq small{display:block;font-size:11.5px;letter-spacing:.14em;color:#bfe9f4}
+#dgInfo .sbq,#dgInfo .sbv{display:block;font-size:14px;line-height:1.7;color:#ffdda8;max-width:min(420px,calc(100vw - 96px))}
+#dgInfo .sbv{margin-top:4px;color:#fff0cf}
+#dgInfo .sbq small,#dgInfo .sbv small{display:block;font-size:11.5px;letter-spacing:.14em;color:#bfe9f4}
 @media(max-width:640px){
  #dgInfo .sb20{font-size:12px}
- #dgInfo .sbq{font-size:13px;max-width:calc(100vw - 104px)}
+ #dgInfo .sbq,#dgInfo .sbv{font-size:13px;max-width:calc(100vw - 104px)}
  html body:has(#q3Drawer.on) #dgShelf{opacity:0!important;pointer-events:none!important}
- html body #qJidaiTag span{display:block!important;margin-left:0!important}
- html body.sbJd #dgInfo .ln{display:none!important}
+ html body.sbJd #dgInfo .ln,html body.sbJd #dgInfo .q,html body.sbJd #dgInfo #valley45{display:none!important}   /* 時代の窓が出ているあいだは、窓が地図の役をするので説明は名前と数だけに */
  html body[data-mode="walk"]:not(.dgHideAll) #caption#caption#caption#caption#caption#caption{padding-left:72px!important}   /* 長い字幕が、左の道具の列の名前に重なっていた */
 }
 @media(max-width:767px){html body[data-mode="sky"] #skyUI{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 84px)!important}}   /* 地図の下の三つのボタンが、ひと・歩く・≡ に重なっていた */
 </style>
 <script id="sb1220">
-/* 2026-12-20 渋谷を深める（本人「渋谷を深める」）。道具の本体（web/kit/dougu）と Codex の案内（valley45）はそのまま、その上に足す。
+/* 2026-12-20 渋谷を深める（本人「渋谷を深める」「さらに作り込んで」）。道具の本体（web/kit/dougu）と Codex の案内（valley45）はそのまま、その上に足す。
    ① じかんランタン：足もとの標高（国土地理院 DEM5A・kit/chikei.json）と、明治の地図の川（国土地理院「明治期の低湿地データ」）までの向きと距離を、歩くたびに。
    ② ときのダイヤル：影の向きと長さ（背丈 1.55 m・平らな地面として。NOAA の近似式＝web/kit/sunpos.js）を、碧の足もとの青い線と数で。
    ③ 道具を外したとき：外で確かめる問いを一つ（道具の本体の問いと同じ文）。
-   ④ 時代の窓と道具の説明が重ならないように（ランタンのあいだは説明を窓の下へ）。 */
+   ④ 時代の窓と道具の説明が重ならないように（ランタンのあいだは説明を窓の下へ）。
+   ⑤ いきものメガネ：歩行者信号の赤と青の模式（実在の信号の位置ではない・字も絵も入れない）を前に立て、メガネを掛け外しして見比べる。色の変わり方は道具の本体の色の行列のまま。
+   ⑥ 谷を渡る：坂の上から 10 m 以上下って平らな所（標高 17.5 m 以下）に着いたら一度だけ「ここが谷底。川はどこ？」、そこから 12 m 上ったら一度だけ下りと上りの数。
+   ⑦ むずかしい語（標高・迅速測図）に、短い言いかえを一度だけ。 */
 (()=>{
 const D=window.DOUGU||{},SP=matchMedia('(max-width:640px)').matches;
 const QS={glasses:'外の赤い花や看板は、ミツバチにはどう見えている？',phones:'夕方の空に、コウモリは飛んでいる？',dial:'いま、自分の影はどちらに伸びている？',lantern:'足もとの道は、昔の川へ向かって下っている？',hat:'子どもの目の高さでは、何が見えなくなる？',glove:'いちばんざらざらしていそうな壁に、本当に触れてみて。'};
 const W16=['北','北北東','北東','東北東','東','東南東','南東','南南東','南','南南西','南西','西南西','西','西北西','北西','北北西'];
-let line,ask,prev=null,askT=0,px=null,pw=0,ph=0,rv=null,rx=1e9,rz=1e9,sun=null,needle=null,shift=0;
+let line,ask,vmsg,prev=null,askT=0,px=null,pw=0,ph=0,rv=null,rx=1e9,rz=1e9,sun=null,needle=null,shift=0,shiftX=0,sig=null,glossT=0;
 import('./web/kit/sunpos.js?v=1qv').then(m=>{sun=m.sunAzEl}).catch(()=>{});
 function els(info){
  if(line&&line.isConnected)return;
  line=document.createElement('span');line.className='sb20';line.hidden=true;
  ask=document.createElement('span');ask.className='sbq';ask.hidden=true;
- info.insertBefore(line,info.querySelector('#dgCam'));info.appendChild(ask)
+ vmsg=document.createElement('span');vmsg.className='sbv';vmsg.hidden=true;
+ info.insertBefore(line,info.querySelector('#dgCam'));info.append(ask,vmsg)
 }
+const arrow=(q,p,dx,dz)=>{const f=q.camera.getWorldDirection(p.clone()),l=Math.hypot(f.x,f.z)||1,fx=f.x/l,fz=f.z/l,a=Math.atan2(dx*-fz+dz*fx,dx*fx+dz*fz);return '<i style="transform:rotate('+Math.round(a*180/Math.PI/5)*5+'deg)">↑</i>'};
 function river(q,x,z){   /* いちばん近い明治の川の画素（12 m きざみで 720 m まで探し、まわりを 3 m きざみで詰める） */
  const u=q.meiji?.GU,im=u?.tex?.value?.image;if(!im)return null;
  if(!px){const c=document.createElement('canvas');pw=c.width=im.width;ph=c.height=im.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);try{px=g.getImageData(0,0,pw,ph).data}catch(e){return null}}
@@ -933,13 +946,13 @@ function river(q,x,z){   /* いちばん近い明治の川の画素（12 m き�
  return rv=best<1e9?{d:Math.sqrt(best),x:bx,z:bz,e:window.__dg.elevAt?.(x+bx,z+bz)}:{d:1e9}
 }
 function lantern(q,p){
- const e=window.__dg.elevAt?.(p.x,p.z),r=river(q,p.x,p.z);
- let s=e==null?'':'標高 約 '+Math.round(e)+' m';
+ const e=window.__dg.elevAt?.(p.x,p.z),r=river(q,p.x,p.z),now=performance.now();
+ if(!glossT)glossT=now;   /* はじめの 15 秒だけ、標高の言いかえを添える */
+ let s=e==null?'':'標高'+(now-glossT<15000?'（海からの高さ）':' ')+'約 '+Math.round(e)+' m';
  if(r){s+=s?(SP?'<br>':'　'):'';
   if(r.d<6)s+='<em>いま、明治の川の上。水はどこへ行った？</em>';
   else if(r.d>720)s+='明治の川は、まだ遠い';
-  else{const f=q.camera.getWorldDirection(p.clone()),l=Math.hypot(f.x,f.z)||1,fx=f.x/l,fz=f.z/l,a=Math.atan2(r.x*-fz+r.z*fx,r.x*fx+r.z*fz);
-   s+='明治の川 <i style="transform:rotate('+Math.round(a*180/Math.PI/5)*5+'deg)">↑</i> 約 '+(r.d<20?Math.round(r.d):Math.round(r.d/10)*10)+' m';
+  else{s+='明治の川 '+arrow(q,p,r.x,r.z)+' 約 '+(r.d<20?Math.round(r.d):Math.round(r.d/10)*10)+' m';
    const dh=e!=null&&r.e!=null?Math.round(e-r.e):0;if(dh>=2)s+='・'+dh+' m 下'}}
  return s
 }
@@ -959,26 +972,102 @@ function put(q,v){   /* 碧の足もとの影の線（平らな地面として�
  const w=root.getWorldPosition(new T.Vector3()),a=(v.az+180)*Math.PI/180;
  needle.position.set(w.x,w.y+.05,w.z);needle.rotation.y=Math.atan2(Math.sin(a),-Math.cos(a));needle.scale.set(1,1,v.len);needle.visible=true
 }
+/* ⑤ 歩行者信号の模式：柱・箱・ひさし・赤と青の灯（どちらも点けたまま。見比べのため）。実寸（灯の中心 約 2.5〜2.8 m）、柱はわずかに傾け、箱もわずかに振る */
+function sigMake(q){
+ const T=q.THREE;if(sig||!T||!q.scene)return;
+ {const g=new T.Group(),dark=new T.MeshStandardMaterial({color:0x2b2f31,roughness:.78,metalness:.25}),pole=new T.MeshStandardMaterial({color:0x8b8f8c,roughness:.6,metalness:.5});
+  const c=new T.Mesh(new T.CylinderGeometry(.045,.06,3.05,10),pole);c.position.y=1.52;c.rotation.z=.012;c.rotation.x=-.007;g.add(c);
+  const box=new T.Mesh(new T.BoxGeometry(.34,.7,.17),dark);box.position.set(.24,2.62,0);box.rotation.z=-.008;box.rotation.y=.02;g.add(box);
+  const arm=new T.Mesh(new T.BoxGeometry(.2,.05,.05),pole);arm.position.set(.07,2.72,0);g.add(arm);
+  const lamp=(col,y)=>{const m=new T.Mesh(new T.PlaneGeometry(.25,.25),new T.MeshBasicMaterial({color:col,fog:false,toneMapped:false}));m.position.set(.24,y,.088);g.add(m);
+   const v=new T.Mesh(new T.BoxGeometry(.3,.02,.11),dark);v.position.set(.24,y+.145,.13);v.rotation.x=.12;g.add(v)};
+  lamp(0xe6331c,2.79);lamp(0x16c79c,2.46);
+  g.traverse(o=>{o.castShadow=false;o.frustumCulled=false});const c0=q.camera.position;g.position.set(c0.x,c0.y-300,c0.z);g.visible=true;q.scene.add(g);sig={g,x:1e9,z:1e9,warm:4,hit:0}}   /* 押す前に一度だけ地面のずっと下で描いて、材質の用意を済ませる */
+}
+/* 信号の灯りの箱が画面のどこに写るか */
+function sigRect(q,x,gy,z,ry){
+ const T=q.THREE,c=Math.cos(ry),sn=Math.sin(ry);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,ok=true;
+ for(const [lx,ly] of [[.05,2.25],[.43,2.25],[.05,3.0],[.43,3.0]]){const v=new T.Vector3(x+lx*c,gy+ly,z-lx*sn).project(q.camera);if(v.z>1)ok=false;const X=(v.x+1)/2*innerWidth,Y=(1-v.y)/2*innerHeight;x0=Math.min(x0,X);y0=Math.min(y0,Y);x1=Math.max(x1,X);y1=Math.max(y1,Y)}
+ return ok?[x0,y0,x1,y1]:null
+}
+function txtRects(){
+ const R=[];
+ for(const e of document.querySelectorAll('#dgInfo b,#dgInfo .ln,#dgInfo .q,#dgInfo .sb20,#dgInfo .sbq,#dgInfo .sbv,#dgInfo .hint,#dgInfo #dgCam,.tsg,#capText,#qJidaiTag,#dgShelf .dg,#q3Bar button')){
+  if(!e.getClientRects().length)continue;const cs=getComputedStyle(e);if(cs.visibility==='hidden'||+cs.opacity<.05)continue;
+  if(e.tagName==='BUTTON'||e.classList.contains('tsg')||e.classList.contains('dg')){R.push(e.getBoundingClientRect());continue}
+  const rg=document.createRange();rg.selectNodeContents(e);for(const r of rg.getClientRects())if(r.width>1&&r.height>1)R.push(r)}
+ const b=document.body.classList.contains('jdB');if(b)R.push(innerWidth>700?{left:24,top:124,right:372,bottom:280}:{left:14,top:116,right:146,bottom:176});
+ return R
+}
+function sigHit(r,R){if(!r)return true;if(r[0]<4||r[2]>innerWidth-4||r[1]<4)return true;for(const t of R)if(r[0]<t.right+8&&r[2]>t.left-8&&r[1]<t.bottom+8&&r[3]>t.top-8)return true;return false}
+function sigPlace(q,p){   /* 前に立てる（建物の中と、文字やボタンの上は避ける） */
+  const f=q.camera.getWorldDirection(p.clone()),l=Math.hypot(f.x,f.z)||1,fx=f.x/l,fz=f.z/l,R=txtRects(),E=window.__dg.elevAt,e0=E?.(p.x,p.z);let ok=null,any=null;
+  for(const d of [9,7,11,13,5])for(const s of SP?[2.3,1.2,1.8,-1.2,2.8,0,-2.3]:[2.6,-2.6,4.2,0,-4.2,6]){if(ok)break;const x=p.x+fx*d-fz*s,z=p.z+fz*d+fx*s;if(q.inBld&&q.inBld(x,z,.6))continue;
+   const e1=E?.(x,z),gy=p.y-(D.eye||1.55)+(e0!=null&&e1!=null?e1-e0:0),ry=Math.atan2(p.x-x,p.z-z);if(!any)any=[x,z,gy,ry];if(!sigHit(sigRect(q,x,gy,z,ry),R))ok=[x,z,gy,ry]}
+  if(!ok)ok=any;if(!ok){const x=p.x+fx*6,z=p.z+fz*6;ok=[x,z,p.y-(D.eye||1.55),Math.atan2(p.x-x,p.z-z)]}
+  sig.warm=0;sig.x=ok[0];sig.z=ok[1];sig.g.position.set(ok[0],ok[2],ok[1]);sig.g.rotation.y=ok[3];sig.g.visible=true
+}
+function signal(q,p){
+ sigMake(q);if(!sig)return'';
+ if(Math.hypot(sig.x-p.x,sig.z-p.z)>45||!sig.g.visible||sig.warm){sigPlace(q,p)}
+ return '歩行者信号（形も色の見え方も模式）'+arrow(q,p,sig.x-p.x,sig.z-p.z)+(SP?'<br>':'　')+'<em>暗く沈んだ赤は、だれの目のための色？</em>'
+}
+/* ⑥ 谷を渡る */
+const V={hi:-1e9,lo:1e9,x:null,z:0,w:0,S:[],bottom:0,cross:0,invite:0,t:0,down:0};
+function valley(q,p,k){
+ const e=window.__dg.elevAt?.(p.x,p.z);if(e==null)return;
+ const now=performance.now(),step=V.x==null?0:Math.hypot(p.x-V.x,p.z-V.z);
+ if(V.x==null||step>60){V.hi=e;V.lo=1e9;V.S=[];V.w=0}else V.w+=step;
+ V.x=p.x;V.z=p.z;
+ const show=(h,t)=>{vmsg.innerHTML='<small>'+h+'</small>';vmsg.append(t);vmsg.hidden=false;V.t=now};
+ if(!V.bottom){
+  if(e>V.hi)V.hi=e;
+  V.S.push([V.w,e]);while(V.S.length&&V.w-V.S[0][0]>30)V.S.shift();
+  if(!V.invite&&!k&&ask.hidden&&now-askT>3000&&e>=30){V.invite=1;show('谷を渡る','この坂を下って、いちばん低い所を探す。')}
+  if(V.hi-e>=10&&e<=17.5&&V.S.length>1&&V.w-V.S[0][0]>=20){let a=1e9,b=-1e9;for(const s of V.S){a=Math.min(a,s[1]);b=Math.max(b,s[1])}
+   if(b-a<.35){V.bottom=1;V.lo=e;V.down=Math.round(V.hi-e);show('坂の上から '+V.down+' m 下った','ここが谷底。川はどこ？')}}
+ }else if(!V.cross){
+  if(e<V.lo)V.lo=e;
+  if(e-V.lo>=12){V.cross=1;show('谷を渡った','下り '+Math.round(V.hi-V.lo)+' m、上り '+Math.round(e-V.lo)+' m。いつもの道のいちばん低い所は、どこ？')}
+ }
+ if(!vmsg.hidden&&now-V.t>20000)vmsg.hidden=true
+}
 function avoid(info,on){   /* 時代の窓（板と札）の下へ */
- const tag=document.getElementById('qJidaiTag'),vis=on&&document.body.classList.contains('jdB')&&tag&&tag.style.visibility==='visible';
- let want=0;
- if(vis){const base=info.getBoundingClientRect().top-shift,need=Math.max(tag.getBoundingClientRect().bottom,innerWidth>700?280:176)+8;want=Math.max(0,Math.round(need-base))}
- if(want!==shift){shift=want;info.style.translate=want?'0 '+want+'px':'';document.body.classList.toggle('sbJd',!!want)}
+ const tag=document.getElementById('qJidaiTag'),vis=on&&document.body.classList.contains('jdB')&&(!window.mitsuJidai||!mitsuJidai.k||mitsuJidai.k()>.04),tv=tag&&tag.style.visibility==='visible';   /* 窓が消えていくあいだ（札は先に消える）も、窓の下に置いたままにする */
+ let want=0,jd=0;
+ if(vis){jd=1;const base=info.getBoundingClientRect().top-shift,need=Math.max(tv?tag.getBoundingClientRect().bottom:0,innerWidth>700?280:176)+8;want=Math.max(0,Math.round(need-base))}
+ else if(innerWidth<=640){const g=document.querySelector('.tsg'),r=g&&g.getBoundingClientRect();   /* スマホ：上の左の「次へ」の札の下へ */
+  if(r&&r.width>0&&r.height>0&&getComputedStyle(g).opacity>0.05){const b=info.getBoundingClientRect();if(b.left<r.right&&b.top-shift<r.bottom+8)want=Math.max(0,Math.round(r.bottom+8-(b.top-shift)))}}
+ let wx=0;if(jd&&innerWidth>700){const base=info.getBoundingClientRect().top-shift;want=Math.max(0,Math.round(124-base));wx=372+18-Math.round(info.getBoundingClientRect().left-shiftX)}   /* PC：窓の右どなりへ（下は静けさの文が出る） */
+ if(want!==shift||wx!==shiftX){shift=want;shiftX=wx;info.style.translate=want||wx?wx+'px '+want+'px':''}
+ document.body.classList.toggle('sbJd',!!(jd&&want))
 }
 function tick(){
  const q=window.__qw,dg=window.__dg,info=document.querySelector('#dgInfo');if(!q||!dg||!info||!q.camera)return;
- els(info);const k=dg.S.cur,walk=q.mode==='walk'&&!dg.S.ar;
+ els(info);const k=dg.S.cur,walk=q.mode==='walk'&&!dg.S.ar,p=q.camera.position;
  if(prev&&!k&&walk&&QS[prev]){ask.innerHTML='<small>外で確かめる</small>';ask.append(QS[prev]);ask.hidden=false;askT=performance.now()}
  else if(k||(!ask.hidden&&performance.now()-askT>16000)||!walk)ask.hidden=true;
  prev=k;
  let s='';
- if(walk&&k==='lantern')s=lantern(q,q.camera.position);
+ if(walk&&k==='lantern')s=lantern(q,p);
  else if(walk&&k==='dial')s=dial(q,info);
+ else if(walk&&k==='glasses')s=signal(q,p);
  if(k!=='dial'||!walk)put(q,null);
+ if(!sig&&q.ready&&q.scene)sigMake(q);
+ if(sig&&sig.warm){if(--sig.warm<=0&&sig.x>1e8)sig.g.visible=false}
+ else if(sig&&sig.g.visible&&(!walk||Math.hypot(sig.x-p.x,sig.z-p.z)>60||(k&&k!=='glasses')))sig.g.visible=false;   /* 外したあとも見比べられるよう、ほかの道具を持つか離れるまで残す */
  if(line.dataset.s!==s){line.dataset.s=s;line.innerHTML=s;line.hidden=!s}
- avoid(info,walk&&k==='lantern')
+ if(walk)valley(q,p,k);else vmsg.hidden=true;
+ document.body.classList.toggle('sbSig',!!(sig&&sig.g.visible&&!sig.warm));
+ document.body.classList.toggle('sbV',!!(walk&&k&&!vmsg.hidden));   /* 谷の知らせが出ているあいだは、道具の説明を名前だけに */
+ document.body.classList.toggle('sbTxt',!!(walk&&(k||!ask.hidden||!vmsg.hidden)));   /* 字が出ているあいだは、同じ場所の小さな地図を引く */
+ avoid(info,walk&&(!k||k==='lantern'))   /* 「次へ」の札は avoid の中で道具によらず見る */
+ if(sig&&sig.g.visible&&!sig.warm&&walk){const g=sig.g,r=sigRect(q,g.position.x,g.position.y,g.position.z,g.rotation.y);if(r&&r[2]>0&&r[0]<innerWidth&&r[3]>0&&sigHit(r,txtRects())){if(++sig.hit>=2){sig.hit=0;sigPlace(q,p)}}else sig.hit=0}
 }
-setInterval(()=>{if(!document.hidden)try{tick()}catch(e){console.warn('sb1220',e)}},300)
+setInterval(()=>{if(!document.hidden)try{tick()}catch(e){console.warn('sb1220',e)}},300);document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#dgShelf'))requestAnimationFrame(()=>{try{tick()}catch(_){}})},true);
+/* ⑦ 字幕の「迅速測図」に言いかえを添える（声の文はそのまま・画面の字だけ） */
+(function gloss(){const c=document.getElementById('capText');if(!c){setTimeout(gloss,1500);return}
+ new MutationObserver(()=>{const t=c.textContent;if(t.includes('迅速測図')&&!t.includes('迅速測図（')){const w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(n.nodeValue.includes('迅速測図')){n.nodeValue=n.nodeValue.replace('迅速測図','迅速測図（明治の測量の地図）');break}}}).observe(c,{childList:true,characterData:true,subtree:true})})();
 })();
 </script>
 </body></html>

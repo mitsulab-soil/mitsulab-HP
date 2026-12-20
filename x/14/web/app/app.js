@@ -192,7 +192,7 @@ function buildFarGround() {
 
 async function buildBase() {
   status("地形を読み込んでいます");
-  const [g, c, dem] = await Promise.all([fetch("web/geo/geo.json?v=" + VER).then(r => r.json()), fetch("web/app/content.json?v=" + VER).then(r => r.json()), fetch("web/geo/dem.bin?v=" + VER).then(r => r.arrayBuffer()), loadNet()]);   // 歩ける道（30 KB）も一緒に
+  const [g, c, dem] = await Promise.all([fetch("web/geo/geo.json?v=" + VER).then(r => r.json()), fetch("web/app/content.json?v=20261221a").then(r => r.json()), fetch("web/geo/dem.bin?v=" + VER).then(r => r.arrayBuffer()), loadNet()]);   // 歩ける道（30 KB）も一緒に
   G = g; C = c; DEM = new Int16Array(dem); QW.G = G; QW.C = C; QW.tm.f = performance.now() - T0;
   const d = G.dem, st = MOBILE ? 2 : 1, nx = Math.floor((d.nx - 1) / st) + 1, nz = Math.floor((d.nz - 1) / st) + 1;
   const pos = new Float32Array(nx * nz * 3), uv = new Float32Array(nx * nz * 2), idx = [];
@@ -1548,7 +1548,7 @@ function descendTo(i, at, dur) {   // at＝現在地（GPS）の位置
   const s = C.starts[i], xz = !at && s.x != null, d = xz ? 0 : Math.min(at ? at.d : s.d, G.lineD[G.lineD.length - 1] - 3), a = at ? { x: at.x, z: at.z } : xz ? walkEntrance(s) : atD(d), y = groundY(a.x, a.z) + EYE;
   const wait = AREAS.ensureAt(a.x, a.z);   // 広げたエリアの中なら、そのエリアの道と建物を読みながら降りる
   hideSkyUI(); exitSight(true); hideFlyUI(); setMode("descend"); hidePanel(); stopVoice();   // 前の場所の語りを、降りた先へ持ちこまない
-  CAM.pos.set(a.x, y, a.z); CAM.yaw = xz ? stYaw(s) : /菓子屋/.test(s.name) ? yawAlong(d) + Math.PI : yawAlong(d); CAM.look = 0; CAM.pitch = innerWidth / innerHeight < .8 ? -.27 : -.15; CAM.fixYaw = false; if (!at && /ハチ公/.test(s.name)) { const c = atD(672); CAM.yaw = Math.atan2(-(c.x - a.x), -(c.z - a.z)); CAM.fixYaw = true; }   /* 11-26 採点：起動は渋谷の目印（スクランブル交差点）の見える向きで。開けた向きへ回す処理は通さない */   /* 11-26 採点：起動の直後に空とビルばかり → 目の高さのまま少し下を向け、道が見える */
+  CAM.pos.set(a.x, y, a.z); CAM.yaw = xz ? stYaw(s) : /菓子屋/.test(s.name) ? yawAlong(d) + Math.PI : yawAlong(d); CAM.look = 0; CAM.pitch = innerWidth / innerHeight < .8 ? -.27 : -.15; CAM.fixYaw = false; if (!at && /宮益坂上/.test(s.name)) CAM.fixYaw = true;   /* 12-20：道筋の端なので、開けた向き（道の外）へ回すと W で 14 m しか進めなかった。坂の下へ向いたまま始める */ if (!at && /ハチ公/.test(s.name)) { const c = atD(672); CAM.yaw = Math.atan2(-(c.x - a.x), -(c.z - a.z)); CAM.fixYaw = true; }   /* 11-26 採点：起動は渋谷の目印（スクランブル交差点）の見える向きで。開けた向きへ回す処理は通さない */   /* 11-26 採点：起動の直後に空とビルばかり → 目の高さのまま少し下を向け、道が見える */
   if (!at && /時の鐘/.test(s.name) && G.bell) { const b = atD(1196); CAM.pos.set(b.x, groundY(b.x, b.z) + EYE, b.z); CAM.yaw = Math.atan2(-(G.bell.x - b.x), -(G.bell.z - b.z)); CAM.pitch = .12; }   // 鐘つき通りの入口から、鐘を見上げる
   const yB = CAM.yaw; openYaw();
   if (!at && /稲荷橋/.test(s.name)) CAM.yaw = .26;   /* 11-26 採点「渋谷の目印が見えない」：駅（高架のホーム）と明治通りの横断歩道が見える北へ（PC・スマホとも壁でふさがれない） */   /* 11-22 本人「スマホでビルの壁が画面の上半分をふさぐ」：縦長の画面では、稲荷橋から空と通りの奥（約 300 m 開けた向き）が見える向きで始める（建物の読み込みを待たずに決める） */
