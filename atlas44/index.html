@@ -1,0 +1,34 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>図鑑シリーズ ｜ mitsulab</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;color:#f3ebdb;background:radial-gradient(ellipse at 62% 34%,#18373a,transparent 60%),#071215;min-height:100vh;font:16px/1.9 "Yu Mincho",serif}main,header{width:min(1120px,90vw);margin:auto}a,button{font:inherit;color:inherit;text-decoration:none;cursor:pointer;background:none;border:none;padding:0}button{min-height:44px}header,nav,.strip{display:flex;align-items:center;gap:1rem}header{height:70px;border-bottom:1px solid #bdd7ca44;justify-content:space-between}small,header,nav{font:12px/1.7 monospace;letter-spacing:.12em;color:#a9cdc9}a:hover,button:hover,[aria-pressed=true],#link{color:#ffda96}section{display:grid;grid-template-columns:42% 54%;gap:4%;align-items:center;padding:4vh 0}h1{font-size:clamp(26px,3vw,42px);line-height:1.4;font-weight:400;margin:.55em 0}p{max-width:26em;margin:1.2em 0}#link{display:inline-block;border-bottom:1px solid #c9af78;padding:.5em 0;font-size:15px}figure{margin:0;perspective:1250px;text-align:center}#page{height:min(55vh,56vw);max-width:100%;object-fit:contain;display:block;margin:auto;box-shadow:0 18px 43px #0007}nav{justify-content:center;margin-top:12px;gap:1.2em}nav button{border-bottom:1px solid transparent;min-width:44px}nav [aria-pressed=true]{border-color:currentColor}.strip{display:grid;grid-template-columns:repeat(9,1fr);border-top:1px solid #bdd7ca44;padding:22px 1px 34px}.strip img{width:100%;display:block;aspect-ratio:1/1.414;object-fit:contain}.strip button{opacity:.72;transition:.25s}.strip button:is(:hover,[aria-pressed=true]){opacity:1;transform:translateY(-7px);outline:1px solid #ffda96;outline-offset:4px}
+@media(max-width:760px){header{height:52px}section{display:flex;flex-direction:column;align-items:stretch;padding:20px 0}article{display:contents}figure{order:2}p{order:3;margin:.8em 0;font-size:15px}#link{order:4;align-self:start}#page{height:min(44svh,100vw)}nav{margin-top:5px}.strip{grid-template-columns:repeat(3,1fr);gap:22px 16px}h1{margin:6px 0 16px}}@media(prefers-reduced-motion:reduce){.strip button{transition:none}}
+</style>
+<header><a href="../#gallery">← mitsulab</a><button id="lang">English</button></header>
+<main><section><article><small id="number"></small><h1></h1><p id="story"></p><a id="link"></a></article><figure><a id="large" target="_blank" rel="noopener"><img id="page" alt=""></a><nav></nav></figure></section><small id="library"></small><div class="strip"></div></main>
+<script>
+const books=[
+['ことしは図鑑','A Year of Your Life','0歳から100歳まで、年齢ごとにひとつの島。子どもの目の高さに戻ると、鳥居の向こうに何が見えるだろう。','An island for each age from zero to a hundred. Look beyond the gate from a child’s height.','hat'],
+['きょうは図鑑','A Day at a Time','一日一島、366の遊び。日付の次は、木陰が道を横切る速さで一日を測ってみる。','366 islands, one for every date. Measure today by the movement of shadows.','dial'],
+['おしごと図鑑','At Work','夜明けの畑、パン屋の厨房。仕事の始まりを音で想像してから、参道で耳の届く範囲を広げる。','A field at dawn, a bakery before sunrise. Imagine the sounds of work, then listen beyond human hearing.','phones'],
+['はじめまして図鑑','First Encounters','散歩の途中で、犬が足を止めた。知らない人と出会うきっかけを、今度は別の生きものの目で探す。','A dog stops on a walk. Look for a meeting place through another creature’s eyes.','glasses'],
+['さよなら図鑑','Until We Meet Again','次に会うまで、一秒から七十五年。日が暮れるまでの時間も、誰を待つかで長さが変わる。','From one second to seventy-five years. Even the hours until dusk depend on whom you wait for.','dial'],
+['わすれもの図鑑','Lost Property','駅の棚で、持ち主を待つ傘。握り慣れた柄の感触から、忘れものの記憶をたどる。','An umbrella waits at the station. Trace a memory through the feel of a familiar handle.','glove'],
+['さいこく札所図鑑','Saikoku Pilgrimage','石段と山道を、手のひらに収まる箱庭へ。参道に戻り、足もとの高低差をたどる。','Stone steps and mountain paths in miniature. Trace changes of elevation on the avenue.','lantern'],
+['ちちぶ札所図鑑','Chichibu Pilgrimage','山に囲まれたお堂、大きなわらじ。見上げる高さを変えて、巡礼の道に残るものを見直す。','A hall surrounded by mountains, a giant straw sandal. Change your eye level and look again.','hat'],
+['ばんどう札所図鑑','Bando Pilgrimage','岩のくぼみから、海を望む高台へ。地形に沿って建つお堂をめぐり、身近な道の起伏を読む。','From a hollow in the rock to a hill above the sea. Follow the contours beneath a familiar path.','lantern']];
+const tools={hat:['なりきりぼうし','Hat'],glove:['さわれるグローブ','Glove'],glasses:['いきものメガネ','Glasses'],phones:['ききみみヘッドホン','Headphones'],dial:['ときのダイヤル','Time dial'],lantern:['じかんランタン','Lantern']};
+const $=s=>document.querySelector(s),strip=$('.strip'),nav=$('nav'),pic=$('#page');
+let b=Number(location.hash.slice(1))-1,j=0,en=+(new URLSearchParams(location.search).get('lang')==='en');
+if(!Number.isInteger(b)||!books[b])b=0;
+books.forEach((row,i)=>{let btn=document.createElement('button');btn.innerHTML='<img alt="" loading="lazy" src="'+i+'-0.webp">';btn.onclick=()=>{b=i;j=0;history.replaceState(null,'','#'+(b+1));show();window.scrollTo(0,0)};strip.append(btn)});
+for(let i=0;i<3;i++){let btn=document.createElement('button');btn.onclick=()=>{j=i;show()};nav.append(btn)}
+function show(){
+let t=books[b],k=t[4];document.documentElement.lang=en?'en':'ja';$('#lang').textContent=en?'日本語':'English';$('h1').textContent=t[en];$('#number').textContent='MITSULAB　/　'+(en?'FIELD GUIDES':'図鑑シリーズ')+'　0'+(b+1)+' / 09';
+$('#story').textContent=t[2+en];$('#link').href='../x/09/?start=4&tool='+k;$('#link').textContent=(en?'Omiya · ':'大宮で')+tools[k][en]+(en?' ↗':'を使う ↗');
+$('#library').textContent=en?'All nine previews · Japanese pages · Tap a page to enlarge':'全九冊の試し読み　／　紙面を押して拡大';
+[...strip.children].forEach((x,i)=>{x.setAttribute('aria-label',books[i][en]);x.setAttribute('aria-pressed',i===b)});
+[...nav.children].forEach((x,i)=>{x.textContent=[['表紙','見本 1','見本 2'],['Cover','Page 1','Page 2']][en][i];x.setAttribute('aria-pressed',i===j)});
+pic.alt=t[en]+' · '+nav.children[j].textContent;pic.src=b+'-'+j+'.webp';$('#large').href=pic.src;
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)pic.animate([{transform:'rotateY(-14deg)',opacity:.4},{transform:'rotateY(0)',opacity:1}],{duration:330})}
+$('#lang').onclick=()=>{en=1-en;show()};show()
+</script></html>

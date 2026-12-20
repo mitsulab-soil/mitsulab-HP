@@ -51,6 +51,37 @@
    shelf.dataset.eq=island?'island':'city';
    const active=()=>items.find(t=>t.b.getAttribute('aria-pressed')==='true')?.shape||null;
    api.active=active;
+   const rail=document.createElement('style');
+   rail.textContent=`
+   html body :is(#dgShelf,#iT)[data-eq] button{overflow:visible!important}
+   html body :is(#dgShelf,#iT)[data-eq] button[aria-pressed=true]::before{display:none!important}
+   html body :is(#dgShelf,#iT)[data-eq] button[aria-pressed=true] :is(span,.eq-name){color:#ffdda0!important}
+   .eq44{position:absolute;pointer-events:none;overflow:visible!important;left:0;top:0;z-index:4}
+   `;document.head.append(rail);
+   const gauge=document.createElementNS('http://www.w3.org/2000/svg','svg');
+   gauge.classList.add('eq44');gauge.setAttribute('aria-hidden','true');shelf.append(gauge);
+   function graduate(){
+    const s=shelf.getBoundingClientRect(),v=vertical(),wide=v?s.height:s.width;
+    if(!wide)return;
+    gauge.setAttribute('width',s.width);gauge.setAttribute('height',s.height);
+    const axis=u=> (v?s.width:s.height)+3+7*Math.sin(Math.PI*u/wide);
+    const pt=(a,b)=>v?[b,a]:[a,-b+s.height];
+    let d='',ticks='',hot='';
+    for(let i=0;i<=64;i++){const u=wide*i/64;d+=(i?'L':'M')+pt(u,axis(u))}
+    for(const {b} of items){
+     const r=b.getBoundingClientRect(),u=v?r.top-s.top+r.height/2:r.left-s.left+r.width/2;
+     const a=b.getAttribute('aria-pressed')==='true';
+     for(let j=-3;j<=3;j++){const t=u+j*(v?r.height:r.width)/8;
+      const m='M'+pt(t,axis(t))+'L'+pt(t,axis(t)+(j?j%2?2:4:a?12:8));
+      if(!j&&a)hot+=m;else ticks+=m
+     }
+    }
+    gauge.innerHTML='<g fill="none" stroke="#bce8e5" stroke-width=".85"><path opacity=".7" d="'+d+'"/><path stroke-dasharray="2 5" opacity=".48" transform="translate('+(v?'3 0':'0 -3')+')" d="'+d+'"/><path d="'+ticks+'"/><path stroke="#ffce7d" stroke-width="3" d="'+hot+'"/></g>';
+   }
+   new ResizeObserver(graduate).observe(shelf);
+   new MutationObserver(graduate).observe(shelf,{subtree:true,attributes:true,attributeFilter:['aria-pressed']});
+   requestAnimationFrame(graduate);
+
    // Only intercept navigation when focus is visibly inside this toolbar.
    // Mouse selection must not take movement keys away from walking.
    function vertical(){return getComputedStyle(shelf).flexDirection.startsWith('column')}

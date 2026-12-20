@@ -6,11 +6,18 @@
  const report={road:0,bark:0,wall:0,foliage:0};window.omiyaSurface=report;
  const solar330={value:{x:0,y:0,z:0}};
  const leafSun339={value:{x:0,y:1,z:0}};
+ // A single physical contact lens for bark and paving. No separate render pass.
+ const touch44={value:0};let clock44=0;
+ Object.defineProperty(report,'touch',{get:()=>touch44.value});
  let stamp330=-1;
  function followSun330(renderer){
    const frame=renderer?.info?.render?.frame;
    if(frame!==undefined&&frame===stamp330)return;
    stamp330=frame;
+   const now44=performance.now(),target44=window.__dg?.S?.cur==='glove'&&window.__qw?.mode==='walk'?1:0;
+   const dt44=Math.min(64,now44-clock44);clock44=now44;
+   touch44.value+=(target44-touch44.value)*(1-Math.exp(-dt44/88));
+   if(Math.abs(target44-touch44.value)<.001)touch44.value=target44;
    const q=window.__qw,L=q?.sun,dial=window.__dg?.S?.cur==='dial',v=solar330.value;
    if(!L?.position||!L.target?.position||L.visible===false||!(L.intensity>0)){v.z=0;return}
    const x=L.position.x-L.target.position.x,y=L.position.y-L.target.position.y,z=L.position.z-L.target.position.z;
@@ -68,6 +75,13 @@
   float omFissure=1.-smoothstep(.08,.38,omV);
   vec3 omTone=mix(vec3(.84,.82,.78),vec3(1.33,1.28,1.21),omPatch);
   omTone*=(1.-.40*omFissure-.22*omRoot)*mix(.88,1.10,omSeed);
+  // Raking light: the bright lip follows the actual fissure, not a texture overlay.
+  if(omTouch44>0.){
+   float h44=.34*omPatch+.66*omV-.25*omFissure;
+   float edge44=clamp(dot(vec2(dFdx(h44),dFdy(h44)),vec2(-1.4,1.1)),-.24,.24);
+   float close44=(1.-smoothstep(3.,12.,length(vViewPosition)))*(1.-smoothstep(.009,.038,length(fwidth(omP))));
+   omTone*=1.+omTouch44*close44*(edge44+.27*(omV-.45)-.09*omFissure);
+  }
   float omFoot=1.-smoothstep(.015,.31+.14*omPatch,omLocal.y);
   omTone*=1.-omFoot*(.21+.10*omFissure);
   diffuseColor.rgb*=mix(vec3(1.),omTone,omD);
@@ -95,20 +109,34 @@
   float shade327=omHash(vec2(floor(line327),floor(omLocal.x*.24)));
   float variation327=.94+.13*shade327+bevel327-.48*joint327;
   diffuseColor.rgb*=mix(1.,variation327,close327*(1.-smoothstep(.095,.21,grad327)));
+  if(omTouch44>0.){
+   float rim44=clamp(1.1*bevel327-.07*joint327,-.21,.21);
+   diffuseColor.rgb*=1.+omTouch44*close327*(1.-smoothstep(.06,.18,grad327))*rim44;
+  }
   #endif
-  float omChip=(omNoise(omLocal.xz*38.)-.5)*(1.-smoothstep(.008,.04,length(fwidth(omLocal.xz))));
+  float rawChip44=omNoise(omLocal.xz*38.)-.5;
+  float omChip=rawChip44*(1.-smoothstep(.008,.04,length(fwidth(omLocal.xz))));
+  if(omTouch44>0.){
+   float grain44=clamp(-1.4*dFdx(rawChip44)+1.1*dFdy(rawChip44),-.22,.22);
+   float fade44=1.-smoothstep(.009,.03,length(fwidth(omLocal.xz)));
+   diffuseColor.rgb*=1.+omTouch44*omDetail*fade44*(grain44+.37*omChip);
+  }
   vec3 omTone=mix(vec3(.83,.865,.925),vec3(1.28,1.20,1.06),omGap);
   diffuseColor.rgb*=mix(vec3(1.),omTone,omSun330.z*(1.-smoothstep(14.,54.,omDistance)))*(1.+.39*omDetail*omChip);
  }`;
  function treat(mat,kind){
   if(!mat||once.has(mat))return;
   once.add(mat);report[kind]++;
-  if(kind==='road')watch330(mat);
+  if(kind!=='wall')watch330(mat);
   const hook=mat.onBeforeCompile,signature=mat.customProgramCacheKey();
   if(signature.includes('|omiya1215-'))return;
   mat.onBeforeCompile=function(sh,r){
    hook.call(this,sh,r);
    if(kind==='road')link330(sh);
+   if(kind!=='wall'){
+    sh.uniforms.omTouch44=touch44;
+    sh.fragmentShader='uniform float omTouch44;\n'+sh.fragmentShader;
+   }
    if(mat.userData.omRetain)sh.fragmentShader='#define OM_RETAIN327 1\n'+sh.fragmentShader;
    if(mat.userData.omRootBed)sh.fragmentShader='#define OM_ROOT_BED 1\n'+sh.fragmentShader;
    if(kind==='bark'&&sh.vertexShader.includes('vBp = position;')&&sh.vertexShader.includes('vec2 bu = vec2(')){
@@ -147,7 +175,7 @@ float omY343=position.y;
   };
   // Share only the known barkUV3 hook. Three independently keys maps and shader defines.
   const barkKey346=kind==='bark'&&signature==='barkUV3'+mat.uuid&&String(hook).includes('vBp = position;')&&String(hook).includes('bTri(')?'barkUV3-shared346':signature;
-  mat.customProgramCacheKey=()=>barkKey346+'|omiya1215-'+kind+(kind==='bark'?'-phase343':mat.userData.omRootBed?'-roots315-solar330':mat.userData.omRetain?'-joint327-solar330':'-solar330');mat.needsUpdate=true
+  mat.customProgramCacheKey=()=>barkKey346+'|omiya1215-touch44-'+kind+(kind==='bark'?'-phase343':mat.userData.omRootBed?'-roots315-solar330':mat.userData.omRetain?'-joint327-solar330':'-solar330');mat.needsUpdate=true
  }
  function foliage316(m){
   if(once.has(m)||!m.map||!m.isMeshStandardMaterial)return;
@@ -301,4 +329,43 @@ float omY343=position.y;
   n=0;setTimeout(cleanup,1100)
  }
  install()
+})();
+/* walk44 */
+;(()=>{
+const lessons={
+glasses:['鳥居の柱と空の境目を見比べる。','並木の外と内で、葉の明るさを比べる。','葉の影と石の継ぎ目を見分ける。','空の切れ目から葉先へ視線を戻す。','柱の色と、葉のすき間の空を比べる。','鳥居の輪郭を、奥の緑の中から探す。','門の朱と、屋根の影を見比べる。'],
+phones:['入口の開けた空へ耳を向ける。','交差点で振り向き、声の向きを探す。','並木を歩きながら短い声を追う。','空を見上げ、響きの間隔を聴く。','鳥居の下から、こずえに耳を澄ます。','森の奥を向き、音の切れ目を聴く。','門の手前で足を止め、声を聴く。'],
+dial:['柱の影が道を横切る時刻を探す。','横道から差す光の向きを追う。','石の継ぎ目を木漏れ日が横切る。','ひなたと木陰の境を追う。','鳥居の影の先を目で追う。','木の影と柱の影が重なる時を探す。','屋根の下と広場の明るさを比べる。'],
+lantern:['参道の始まりで坂の向きを読む。','横道へ曲がる線をたどる。','石の道を横切る線の間隔を比べる。','ひろばの縁で低い側を探す。','並木の左右で線の曲がりを比べる。','神社へ向かう道の起伏を読む。','水辺と広場をつなぐ低地をたどる。'],
+hat:['柱の根元から鳥居を見上げる。','道を挟んだ向こう側の見え方を比べる。','足元の石の大きさを見直す。','目の高さを戻し、見通しを比べる。','二本の柱の間から参道の奥を見る。','幹の陰に隠れる景色を探す。','屋根を見上げる角度を比べる。'],
+glove:['柱と足元に順に触れる。','道の端と中央を指でたどる。','石の継ぎ目から幹へ指を移す。','木の根元から広場へなぞる。','鳥居の柱と木肌に交互に触れる。','道の両側の幹をなぞる。','広場の砂利と門の表面に触れる。']
+};
+const request=new URLSearchParams(location.search).get('tool');
+let pending=Object.hasOwn(lessons,request),last='',at=-1;
+const css=document.createElement('style');
+css.textContent='#dgInfo .q[data-field]{display:block!important;font:13px/1.65 system-ui!important;color:#ffebc8!important;text-shadow:0 1px 4px #001016,0 0 8px #001016}#dgShelf .dg[data-invite]{outline:1px solid #eed39e;outline-offset:2px}';
+document.head.append(css);
+document.addEventListener('pointerdown',e=>{if(e.target.closest('#dgShelf'))pending=false},true);
+function step(){
+ if(document.hidden)return;
+ const q=window.__qw,s=window.__dg?.S,el=document.querySelector('#dgInfo .q');
+ if(!q?.ready||!s||!el||q.mode!=='walk'||s.ar)return;
+ const p=q.CAM.pos,stops=q.D().starts;
+ if(pending){
+ const b=document.querySelector('#dgShelf [data-k="'+request+'"]');
+ if(!b)return;
+ pending=false;
+ if(request==='phones'){b.dataset.invite='';b.addEventListener('click',()=>delete b.dataset.invite,{once:true})}
+ else if(!s.cur)b.click()
+ }
+ if(!s.cur||!lessons[s.cur]){delete el.dataset.field;last='';return}
+ const dist=o=>Math.hypot(o.x-p.x,o.z-p.z);
+ let i=0;stops.forEach((o,j)=>{if(dist(o)<dist(stops[i]))i=j});
+ if(at>=0&&dist(stops[at])-dist(stops[i])<5)i=at;
+ at=i;
+ const title=stops[i].name.replace('中区間（石の道）','石の道').replace('氷川神社（楼門）','楼門');
+ const line=title+'　'+lessons[s.cur][i];
+ if(last!==line||el.textContent!==line){el.textContent=line;el.dataset.field=i;last=line}
+}
+setInterval(step,360);
 })();
