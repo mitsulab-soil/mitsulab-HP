@@ -340,6 +340,7 @@ lantern:['参道の始まりで坂の向きを読む。','横道へ曲がる線�
 hat:['柱の根元から鳥居を見上げる。','道を挟んだ向こう側の見え方を比べる。','足元の石の大きさを見直す。','目の高さを戻し、見通しを比べる。','二本の柱の間から参道の奥を見る。','幹の陰に隠れる景色を探す。','屋根を見上げる角度を比べる。'],
 glove:['柱と足元に順に触れる。','道の端と中央を指でたどる。','石の継ぎ目から幹へ指を移す。','木の根元から広場へなぞる。','鳥居の柱と木肌に交互に触れる。','道の両側の幹をなぞる。','広場の砂利と門の表面に触れる。']
 };
+window.omiyaLessons=lessons;
 const request=new URLSearchParams(location.search).get('tool');
 let pending=Object.hasOwn(lessons,request),last='',at=-1;
 const css=document.createElement('style');
@@ -550,16 +551,28 @@ setInterval(wake,200);document.addEventListener('click',wake);document.addEventL
 })();
 
 // Interpretive field specimens, not a plant survey. Fixed world coordinates along the approach.
+// 2026-12-20 実寸に（強調しない）：花の径は 9 cm ほど、ミツバチの体長は 1.4 cm ほど、翼果の羽は 1 枚 4 cm ほど。
 ;(()=>{
 const rm=matchMedia('(prefers-reduced-motion: reduce)');
 let pending=false,mesh,tmp,color,group=[],origin,frame,last=0,prev;
+let lead=[],worn=null,markT=0,markEl,markI=-1;const marked={};
 function key(){const s=window.__dg?.S;return !document.hidden&&window.__qw?.mode==='walk'&&!s?.ar&&['glasses','hat'].includes(s?.cur)?s.cur:null}
 function tick(ms){
  frame=0;
  const mode=key(),q=window.__qw;
- if(!mode){if(mesh)mesh.visible=false;prev=null;return}
+ if(!mode){if(mesh)mesh.visible=false;prev=null;worn=null;if(markEl)markEl.style.opacity=0;return}
  frame=requestAnimationFrame(tick);if(ms-last<48)return;last=ms;
  const p=q.CAM.pos;
+ if(mode!==worn){
+   // 2026-12-20 実寸のまま気づけるように：身につけた時の視線の先 2.6〜6 m の足もとに、道の左右へ置く（強調はしない）
+   worn=mode;lead=[];
+   const f=q.camera.getWorldDirection(tmp.position),l=Math.hypot(f.x,f.z)||1,fx=f.x/l,fz=f.z/l;
+   [[2.6,-.62],[3.3,.74],[4.4,-1.05],[5.2,1.18],[6.1,-.5]].forEach(([a,b],i)=>{
+     const x=p.x+fx*a-fz*b,z=p.z+fz*a+fx*b,y=q.groundAt(x,z);
+     if(Number.isFinite(y))lead.push([x,y,z,i*1.7+.4])
+   });
+   if(mode==='glasses'&&!marked[mode]&&lead.length){marked[mode]=1;markT=ms+2600;markI=-1}
+ }
  if(!origin||origin.distanceToSquared(p)>16||mode!==prev){
    origin=p.clone();prev=mode;group=[];
    const cl=q.D().cl;
@@ -578,39 +591,50 @@ function tick(ms){
    tmp.position.set(x,y,z);tmp.rotation.set(ax,ay,az,'YXZ');tmp.scale.set(u,v,w);tmp.updateMatrix();
    mesh.setMatrixAt(j,tmp.matrix);mesh.setColorAt(j++,color.setHex(hex))
  }
- for(const [x,y,z,d] of group){
+ for(const [x,y,z,d] of lead.concat(group)){
   if(j>1730)break;
   if(mode==='glasses'){
-   for(let m=0;m<3;m++){
+   for(let m=0;m<5;m++){
     const a=x+.18*Math.sin(m*2+d),b=z+.28*Math.cos(m*2+d),h=.43+.17*Math.sin(m*2+d),f=y+h;
     put(a,y+h*.5,b,.011,h*.53,.011,0x4a874d);
-    put(a+.04,y+h*.5,b,.12,.033,.04,0x8aae55,0,d,.51);
+    put(a+.02,y+h*.5,b,.06,.017,.02,0x8aae55,0,d,.51);
     const theta=(d%4>0?.4:-.4)+(m===1?Math.PI:0);
     for(let k=0;k<7;k++){
      const ang=k*6.283185/7,s=Math.sin(ang),c=Math.cos(ang);
-     put(a+.112*c*Math.cos(theta),f+.112*s,b-.112*c*Math.sin(theta),.096,.045,.018,0xe4ff7f,0,theta,ang);
-     put(a+.067*c*Math.cos(theta)+.016*Math.sin(theta),f+.067*s,b-.067*c*Math.sin(theta)+.016*Math.cos(theta),.047,.02,.012,0x4a2384,0,theta,ang)
+     put(a+.047*c*Math.cos(theta),f+.047*s,b-.047*c*Math.sin(theta),.04,.019,.008,0xe4ff7f,0,theta,ang);
+     put(a+.028*c*Math.cos(theta)+.007*Math.sin(theta),f+.028*s,b-.028*c*Math.sin(theta)+.007*Math.cos(theta),.02,.008,.005,0x4a2384,0,theta,ang)
     }
-    put(a,f,b,.038,.038,.04,0xff910e)
+    put(a,f,b,.016,.016,.017,0xff910e)
    }
    const phase=t*1.34+d,ex=x+.23*Math.cos(phase),ez=z+.25*Math.sin(phase),ey=y+.59+.105*Math.sin(t*3+d);
-   put(ex,ey,ez,.036,.033,.062,0xe7a51b,0,-phase);
-   put(ex,ey,ez,.037,.035,.014,0x201a09,0,-phase);
-   for(const s of [-1,1])put(ex+s*.042,ey+.04,ez,.056,.009,.026,0xe7f6fa,0,0,s*(.7+.48*Math.sin(31*t)))
+   put(ex,ey,ez,.004,.0036,.0068,0xe7a51b,0,-phase);
+   put(ex,ey,ez,.0041,.0039,.0015,0x201a09,0,-phase);
+   for(const s of [-1,1])put(ex+s*.0046,ey+.0044,ez,.0062,.001,.0029,0xe7f6fa,0,0,s*(.7+.48*Math.sin(31*t)))
   }else{
    // A child-height sight line through paired, falling winged seeds.
-   for(let m=0;m<6;m++){
-    const age=(t*.18+m/6+(d%1)+1)%1,ang=d+t*5+m;
+   for(let m=0;m<9;m++){
+    const age=(t*.18+m/9+(d%1)+1)%1,ang=d+t*5+m;
     const a=x+Math.sin(ang*.41)*1.07,b=z+.32*Math.cos(ang*.55),h=y+1.96*(1-age);
-    const scale=1.27*Math.min(1,age*8,(1-age)*9);
+    const scale=.2*Math.min(1,age*8,(1-age)*9);
     for(const s of [-1,1]){
-     put(a+s*.062*Math.cos(ang),h+.04,b-s*.062*Math.sin(ang),.093*scale,.03*scale,.01*scale,0xffcc69,0,ang,s*.55);
-     put(a+s*.012*Math.cos(ang),h,b-s*.012*Math.sin(ang),.021*scale,.022*scale,.019*scale,0x885c24)
+     put(a+s*.062*scale*Math.cos(ang),h+.04*scale,b-s*.062*scale*Math.sin(ang),.093*scale,.03*scale,.01*scale,0xffcc69,0,ang,s*.55);
+     put(a+s*.012*scale*Math.cos(ang),h,b-s*.012*scale*Math.sin(ang),.021*scale,.022*scale,.019*scale,0x885c24)
     }
    }
   }
  }
- mesh.count=j;mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true
+ mesh.count=j;mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
+ // 視線を誘う細い印（道具ごとに一度だけ・2.6 秒）
+ if(ms<markT&&lead[0]){
+   const head=o=>tmp.position.set(o[0]+.18*Math.sin(o[3]),o[1]+.43+.17*Math.sin(o[3]),o[2]+.28*Math.cos(o[3]));
+   if(markI<0){let best=9;lead.forEach((o,i)=>{const u=head(o).project(q.camera),c=u.z<1&&Math.abs(u.x)<.82&&u.y>-.55&&u.y<.8?Math.abs(u.x)*1.4+Math.abs(u.y+.15):9;if(c<best){best=c;markI=i}});if(markI<0){markT=0;if(markEl)markEl.style.opacity=0;return}}
+   const L=lead[markI];
+   if(!markEl){markEl=document.createElement('i');markEl.id='om20Mark';markEl.setAttribute('aria-hidden','true');document.body.append(markEl)}
+   const v=head(L).project(q.camera),k=1-(markT-ms)/2600;
+   const ok=v.z<1&&Math.abs(v.x)<1&&Math.abs(v.y)<1;
+   markEl.style.transform='translate('+((v.x+1)*innerWidth*.5-23)+'px,'+((1-v.y)*innerHeight*.5-23)+'px) scale('+(rm.matches?1:2.1-1.1*Math.min(1,k*2.4))+')';
+   markEl.style.opacity=ok?Math.min(1,k*8,(1-k)*4):0
+ }else if(markEl)markEl.style.opacity=0
 }
 async function start(){
  if(!key()||frame||pending||!window.__qw?.ready)return;
@@ -707,4 +731,114 @@ function sync(){
  button.textContent=open?'×':'ⓘ';button.setAttribute('aria-expanded',String(open));button.setAttribute('aria-label',open?'説明を閉じる':'道具の説明と現地モードを開く')
 }
 setInterval(sync,220);document.addEventListener('click',sync);
+})();
+
+/* 2026-12-20 体験して直した所（Claude Code）。
+   1 道具を身につけた瞬間、いまいる地点で「どこを見るか」を一行だけ出す（8 秒で引く。別の地点に着いたらその地点の一行）。
+   2 同じ道具を 24 秒ほど使うと（または外したとき）、画面の外で確かめる問いを一つと、つぎに合う道具を一つ（道具ごとに一度だけ）。
+   3 道具の名の札の暗い板を外し、字の影で読ませる。スマホで札が鳥居の上へ下がるのを止める。 */
+;(()=>{
+const ASK={
+ glasses:'外の赤い花や看板は、ミツバチにはどう見えている？',
+ phones:'夕方の空に、コウモリは飛んでいる？',
+ dial:'いま、自分の影はどちらに伸びている？',
+ lantern:'この道は、どちらへ下っている？ 足の裏で確かめて。',
+ hat:'子どもの目の高さでは、何が見えなくなる？',
+ glove:'いちばんざらざらしていそうな壁に、本当に触れてみて。'
+};
+const NEXT={
+ glasses:['glove','つぎは さわれるグローブ。色のつぎは、手ざわりで木肌を。'],
+ glove:['phones','つぎは ききみみヘッドホン。手のつぎは、耳をこずえへ。'],
+ phones:['dial','つぎは ときのダイヤル。コウモリが飛びはじめる、日の入りのころの影を。'],
+ dial:['lantern','つぎは じかんランタン。影の落ちる地面の、高い低いを。'],
+ lantern:['hat','つぎは なりきりぼうし。低い目で、坂の向きを見直す。'],
+ hat:['glasses','つぎは いきものメガネ。低い目のつぎは、ミツバチの色で。']
+};
+const SHADOW='0 0 2px #000,0 0 4px #000,0 1px 7px #000,0 0 12px rgba(0,0,0,.92),0 0 24px rgba(0,0,0,.75)';
+const css=document.createElement('style');css.id='om1220';
+css.textContent=`
+html body[data-mode="walk"]:not(.dgAR) #dgInfo#dgInfo:has(.q[data-field]){background:none!important;text-shadow:${SHADOW}!important}
+html body[data-mode="walk"]:not(.dgAR) #dgInfo#dgInfo:has(.q[data-field]) b{font-weight:700;font-size:16.5px;-webkit-text-stroke:3px rgba(0,8,12,.78);paint-order:stroke fill}
+html body[data-mode="walk"]:not(.dgAR) #dgInfo#dgInfo:has(.q[data-field]) .ln,html body[data-mode="walk"]:not(.dgAR) #dgInfo#dgInfo:has(.q[data-field]) .q{font-weight:600!important;-webkit-text-stroke:2.5px rgba(0,8,12,.74);paint-order:stroke fill}
+html body[data-mode="walk"]:not(.dgAR) #dgInfo#dgInfo[data-compact]:has(.q[data-field]){top:calc(12px + env(safe-area-inset-top))!important;left:calc(12px + env(safe-area-inset-left))!important}
+html body[data-mode="walk"]:not(.dgAR):has(#dgInfo[data-compact]) #hud .brand{opacity:0!important}
+#om20Cue{position:fixed;z-index:62;margin:0;pointer-events:none;left:50%;transform:translateX(-50%);width:max-content;max-width:min(700px,calc(100vw - 48px));text-align:center;bottom:calc(116px + env(safe-area-inset-bottom));
+ color:#fff4dc;font:700 18px/1.65 "Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;-webkit-text-stroke:3px rgba(0,8,12,.8);paint-order:stroke fill;text-shadow:${SHADOW};text-wrap:balance;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+#om20Cue.on{opacity:1;visibility:visible;transition:opacity .06s}
+#om20Cue .w{display:block;font-size:13.5px;letter-spacing:.14em;color:#c9f0f8}
+#om20Cue .n{display:block;margin-top:3px;font-size:14.5px;font-weight:600;color:#def3f7}
+body.dgAR #om20Cue,body.dgHideAll #om20Cue,body:not([data-mode="walk"]) #om20Cue{display:none}
+/* 一行・問いが出ている間は、同じ場所の字幕と、待つと出る全体の問いを引く（重ねない） */
+html body:has(#om20Cue.on) #caption,html body:has(#om20Cue.on) #szAoi{opacity:0!important;transition:opacity .12s!important}
+html body #qMini#qMini{opacity:1!important}html body #qMini#qMini canvas{display:block!important}html body #qMini#qMini :not(canvas){font-weight:600!important;color:#f2f8fb!important;-webkit-text-stroke:2.5px rgba(0,8,12,.78);paint-order:stroke fill;text-shadow:${SHADOW}!important}
+html body:has(#sndTag:not([hidden]):not(:empty)) #toast{translate:0 -12px!important}
+#om20Mark{position:fixed;left:0;top:0;z-index:25;width:46px;height:46px;box-sizing:border-box;border:1px solid #fff4dc;border-radius:50%;box-shadow:0 0 0 1px rgba(0,8,12,.55),inset 0 0 0 1px rgba(0,8,12,.4);pointer-events:none;opacity:0;will-change:transform,opacity}
+@media(max-width:640px){html body:has(#om20Cue.on) .tsg{opacity:0!important;pointer-events:none!important;transition:opacity .12s!important}#om20Cue{left:calc(72px + env(safe-area-inset-left));right:calc(14px + env(safe-area-inset-right));transform:none;width:auto;max-width:none;bottom:calc(112px + env(safe-area-inset-bottom));font-size:16px;line-height:1.6;-webkit-text-stroke-width:2.6px}#om20Cue .w{font-size:12.5px}#om20Cue .n{font-size:13.5px}
+ html body[data-mode="walk"]:not(.dgAR) #dgInfo#dgInfo:has(.q[data-field]) b{font-size:15.5px}}
+@media(prefers-reduced-motion:reduce){#om20Cue,#om20Cue.on{transition:none}}
+@media print{#om20Cue,#om20Mark{display:none}}`;
+document.head.append(css);
+let cue,cur=null,wornAt=0,until=0,stop=-1,invited=null;const asked={};
+function box(){
+ if(!cue){cue=document.createElement('p');cue.id='om20Cue';cue.setAttribute('aria-live','polite');document.body.append(cue)}
+ return cue
+}
+// 一行・問いを置く高さ：字幕の位置を基準に、時刻の知らせ・音の札・「次へ」の札・道具の列と重なるなら、その上へ
+const vis=e=>{if(!e||e.hidden)return null;const c=getComputedStyle(e);if(c.display==='none'||c.visibility==='hidden'||+c.opacity<.05)return null;const r=e.getBoundingClientRect();return r.width>1&&r.height>1?r:null};
+function place(){
+ const el=cue;if(!el)return;
+ const H=innerHeight,mob=innerWidth<=640,c=document.getElementById('caption')?.getBoundingClientRect();
+ let B=c&&c.height&&c.top>H*.5?H-c.bottom:mob?112:116;B=Math.min(Math.max(B,64),H*.4);
+ const me=el.getBoundingClientRect(),h=me.height;
+ const obs=['#toast','#sndTag','.tsg','#dgShelf','#qS6'].map(s=>vis(document.querySelector(s))).filter(r=>r&&r.right>me.left-4&&r.left<me.right+4&&r.top>H*.3);
+ for(let n=0;n<5;n++){
+  const top=H-B-h,bot=H-B,o=obs.find(r=>r.bottom>top-6&&r.top<bot+6);
+  if(!o)break;B=H-o.top+8
+ }
+ const v=(B<H*.62?B:mob?112:116)+'px';if(el.style.bottom!==v)el.style.bottom=v
+}
+function put(parts,ms){
+ const el=box();el.textContent='';
+ for(const [cls,text] of parts){const s=document.createElement('span');if(cls)s.className=cls;s.textContent=text;el.append(s)}
+ place();
+ until=performance.now()+ms;el.classList.add('on')
+}
+function near(){
+ const q=window.__qw,p=q.CAM.pos,stops=q.D().starts,d=o=>Math.hypot(o.x-p.x,o.z-p.z);
+ let i=0;stops.forEach((o,j)=>{if(d(o)<d(stops[i]))i=j});
+ if(stop>=0&&stops[stop]&&d(stops[stop])-d(stops[i])<5)i=stop;
+ return i
+}
+function look(k,i){
+ const L=window.omiyaLessons?.[k]?.[i];if(!L)return;
+ const name=window.__qw.D().starts[i].name.replace('中区間（石の道）','石の道').replace('氷川神社（楼門）','楼門');
+ put([['w',name],['',L]],8000)
+}
+function uninvite(){if(invited){delete invited.dataset.invite;invited=null}}
+function ask(k){
+ asked[k]=1;put([['w','画面の外で'],['',ASK[k]],['n',NEXT[k][1]]],12000);
+ uninvite();invited=document.querySelector('#dgShelf [data-k="'+NEXT[k][0]+'"]');if(invited)invited.dataset.invite=''
+}
+function sync(){
+ const q=window.__qw,s=window.__dg?.S;if(!q?.ready||!s||!q.CAM||!q.D)return;
+ const now=performance.now(),k=q.mode==='walk'&&!s.ar&&ASK[s.cur]?s.cur:null;
+ if(k!==cur){
+  const prev=cur,worn=now-wornAt;cur=k;
+  if(k){wornAt=now;stop=near();look(k,stop)}
+  else if(prev&&!asked[prev]&&worn>4000&&q.mode==='walk'&&!s.ar)ask(prev);
+  else until=0
+ }else if(k){
+  const i=near();
+  if(i!==stop){stop=i;look(k,i)}
+  else if(!asked[k]&&now-wornAt>24000&&now>until&&!document.querySelector('#szAoi.on'))ask(k)
+ }
+ if(cue){
+  const open=document.getElementById('learn46')?.getAttribute('aria-expanded')==='true';
+  cue.classList.toggle('on',now<until&&!(cur&&open));if(now<until)place()
+ }
+}
+document.addEventListener('pointerdown',e=>{if(e.target.closest?.('#dgShelf'))uninvite()},true);
+document.addEventListener('click',e=>{if(e.target.closest?.('#dgShelf,#learn46')){sync();requestAnimationFrame(sync);setTimeout(sync,70)}});
+setInterval(sync,200);
+new MutationObserver(()=>{if(cue?.classList.contains('on'))requestAnimationFrame(place)}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden','class'],childList:true});
 })();
