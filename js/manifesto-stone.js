@@ -3,7 +3,7 @@
    PC・スマホとも石と全文が一緒に移動する。
    形と法線は大きさが決まったときに一度だけ焼き、毎こまは光だけを計算する（軽い）。見えている間だけ描く。文字は動かさない */
 (() => {
-  const host = document.getElementById('mfPanel'); if (!host || !window.IntersectionObserver) return;
+  function carve(host){ if (!host || !window.IntersectionObserver) return;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let gl, cv, stage, rd = 0, on = false, raf = 0, W, H, w = 0, h = 0, sp, OX, OY, ML, MT, dpr, PB, PL, fb, tA, tB, tG, vao, ok = 0, mx = 0, tx = 0, t0 = 0;
   const VS = '#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}';
@@ -84,7 +84,7 @@ void main(){vec2 uv=gl_FragCoord.xy/(S*R);vec4 a=texture(A,uv);if(a.a<.004){o=ve
     tex(tG, 1, 1);gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tG, 0); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, null, 0); gl.drawBuffers([gl.COLOR_ATTACHMENT0]); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.clearColor(0, 0, 0, 0); tex(tA, cv.width, cv.height); tex(tB, cv.width, cv.height);
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tA, 0); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, tB, 0); gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
     gl.viewport(0, 0, cv.width, cv.height); gl.disable(gl.BLEND); gl.useProgram(PB); const l = uB; gl.uniform2f(l('S'), W, H); gl.uniform2fv(l('P'), new Float32Array(P.flat())); gl.uniform3f(l('O'), OX, OY, T); gl.uniform1f(l('U'), sp ? 1.7 : 1); gl.uniform1f(l('R'), dpr); gl.uniform1i(l('G'), 0); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tG); gl.drawArrays(gl.TRIANGLES, 0, 3);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); const tp = document.querySelector('#s8 p.jt.mf'), b = stage.getBoundingClientRect(), q = tp && tp.getBoundingClientRect(); col = q ? [q.left - b.left + ML, q.right - b.left + ML] : [ML + 60, ML + w - 60]; ok = 1;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); const tp = host.id==='mfPanel'?document.querySelector('#s8 p.jt.mf'):host, b = stage.getBoundingClientRect(), q = tp && tp.getBoundingClientRect(); col = q ? [q.left - b.left + ML, q.right - b.left + ML] : [ML + 60, ML + w - 60]; ok = 1;
   }
   let pulseTimer;
   function draw(now) {
@@ -112,4 +112,7 @@ void main(){vec2 uv=gl_FragCoord.xy/(S*R);vec4 a=texture(A,uv);if(a.a<.004){o=ve
   }
   let made = null; const go = () => { if (made === null) { try { made = init(); } catch (x) { made = false; console.warn('manifesto-stone', x); } } kick(); };
   new IntersectionObserver(e => { on = e[e.length - 1].isIntersecting; if (on) go(); }, { rootMargin: '320px' }).observe(host);
+  }
+  function initStones(){document.querySelectorAll('#mfPanel,#atlasStone50').forEach(carve)}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initStones,{once:true});else initStones();
 })();
