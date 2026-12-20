@@ -107,7 +107,7 @@ if (sec && stick && img) {
     v.scene.traverse(o => { o.frustumCulled = false; if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); v.humanoid.resetNormalizedPose(); v.update(0); v.scene.updateMatrixWorld(true);
     const bx = new THREE.Box3().setFromObject(v.scene), hh = bx.max.y - bx.min.y, sc = hh > .5 ? 1.6 / hh : 1; v.scene.scale.setScalar(sc); v.scene.position.y = -bx.min.y * sc;
     const root = new THREE.Group(); root.add(v.scene); S.add(root);
-    const AV = new AoiMotion(v, { root, reducedMotion: RM, wind: .28, startCalm: 1, posture: 'natural', uprightWeight: .3, faceLight: .32 });
+    const AV = new AoiMotion(v, { root, reducedMotion: RM, wind: .28, startCalm: 1, posture: 'upright', uprightWeight: .36, faceLight: .32 });
     // light279: preserve source pigments and facial geometry. Only soften light transitions.
     const touched279=new Set();
     v.scene.traverse(o=>{
@@ -329,18 +329,25 @@ if (sec && stick && img) {
     sec.append(hit,say);
     const menu14=document.getElementById('tabDD');
     new MutationObserver(()=>{if(menu14.hidden)run()}).observe(menu14,{attributes:true,attributeFilter:['hidden']});
+    // Keep the model's IK target intact while the eyes follow the butterfly.
+    const gaze45 = new THREE.Vector3();
+    function follow45(target,dt,rate) {
+      gaze45.copy(target);
+      gaze45.y=THREE.MathUtils.clamp(gaze45.y,1.26,2.12);
+      look.position.lerp(gaze45,1-Math.exp(-rate*dt));
+    }
     function step(now) {
       raf = 0; if (!menu14.hidden || !vis || document.hidden || travelling?.()) return; const dt = Math.min(.05, (now - (last || now)) / 1000); last = now; if (!Q.has('tafreeze')) t += dt; const a = AV.pos, d = Math.hypot(a.x - G.x, a.z - G.z);
       op = Math.min(1, op + dt / .22); const sy = Math.min(1, Math.max(0, (scrollY - H * .12) / (H * .5))); cv.style.opacity = (op * (1 - sy)).toFixed(3);
       if (stage === 0) { stage = 1; AV.walkTo({ x: G.x, z: G.z }); look.position.set(.5, 2.1, G.z + .4); AV.lookAt(look); }
-      if (stage === 1) { look.position.lerp(q.copy(bp), .04); if (d < .12 || RM) { stage = 2; perch = t; AV.faceTo(SP() ? -.12 : -.2); AV.express('curious', .8, 2.6); } }
+      if (stage === 1) { follow45(bp,dt,3.6); if (d < .12 || RM) { stage = 2; perch = t; AV.faceTo(SP() ? -.12 : -.2); AV.express('curious', .8, 2.6); } }
       if (stage >= 2) { const u = t - perch;                              // 着いてから：見上げる → 指先をさし出す → とまる
-        if (u < .45) look.position.lerp(q.set(a.x - .5, 2.5, a.z + 1.1), .06);
+        if (u < .45) follow45(q.set(a.x - .5, 2.06, a.z + 1.1),dt,4.4);
         else if (stage === 2) { stage = 3;  AV.speak({ text: '', dur: 8, autoGesture: false, gesture: [{ t: .26, type: 'metaphoric', hand: side() < 0 ? 'right' : 'left', hold: 2.05, perch: 1 }] }); }
-        else if (stage === 3) { look.position.lerp(hand(), .09); if (u > 1.26 && (bp.distanceTo(tip) < .03 || u > 2.08)) { stage = 4; perch = t;  bf.userData.state = 'rest'; AV.express('warm', .9, 1e9);  } }
-        else if (stage === 4) { look.position.lerp(hand(), .1); if (u > 1.38) { stage = 5; bf.userData.state = null; AV.express('smile', .6, 3); } }
-        else if (stage === 5) { if (t - M.on < 4 && M.on) look.position.lerp(q.set(M.x * 1.6, 1.55 - M.y * .8, .1), .05); else look.position.lerp(q.copy(bp), .03); } }
-      if(t<until)look.position.lerp(cam.position,.17);
+        else if (stage === 3) { follow45(hand(),dt,6.0); if (u > 1.26 && (bp.distanceTo(tip) < .03 || u > 2.08)) { stage = 4; perch = t;  bf.userData.state = 'rest'; AV.express('warm', .9, 1e9);  } }
+        else if (stage === 4) { follow45(hand(),dt,6.5); if (u > 1.38) { stage = 5; bf.userData.state = null; AV.express('smile', .6, 3); } }
+        else if (stage === 5) { if (t - M.on < 4 && M.on) follow45(q.set(M.x * 1.25, 1.55 - M.y * .42, .1),dt,4.2); else follow45(bp,dt,3.2); } }
+      if(t<until)follow45(cam.position,dt,9);
       const hp=dot.set(a.x,1.3,a.z).project(cam);
       const hh=G.f/Math.max(1,-a.z);
       hit.style.transform='translate('+((hp.x+1)*W*.5-hh*.225)+'px,'+((1-hp.y)*H*.5-hh*.36)+'px)';

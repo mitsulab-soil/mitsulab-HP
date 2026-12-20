@@ -315,7 +315,7 @@ css.textContent+=`
 `;
 
 css.textContent+=`
-#top #s8Stage .mode33{background:none!important;border:0;clip-path:none;box-shadow:none;padding:0;top:17%;right:17%;width:24%;max-width:290px;text-shadow:0 1px 5px #020c14}
+#top #s8Stage .mode33{background:none!important;border:0;clip-path:none;box-shadow:none;padding:0;top:14%;right:17%;width:19%;max-width:290px;text-shadow:0 1px 5px #020c14}
 #top #s8Stage .mode33:after{content:'';position:absolute;inset:-20px -22px;z-index:-1;background:radial-gradient(ellipse,#06151de6 4%,#07171ec9 46%,transparent 74%);pointer-events:none}
 #top #s8Stage .mode33 .read34{margin:0;text-shadow:0 1px 4px #000}
 #top #s8Stage .mode33 .read34>span,#top #s8Stage .mode33 .read34 p{text-shadow:0 1px 4px #00111b,0 0 8px #03101c}
@@ -330,7 +330,7 @@ css.textContent+=`
 #top #s8Stage .mode33 .ts-sub button.ts-s2>span{font:14px/1.35 system-ui!important;letter-spacing:.07em;text-shadow:0 1px 4px #000,0 0 6px #000!important;color:#cae1e3!important;-webkit-text-fill-color:currentColor!important}
 #top #s8Stage .mode33 .ts-sub button.ts-s2[aria-pressed=true]>span{color:#ffe1a6!important;-webkit-text-fill-color:currentColor!important;letter-spacing:.13em;font-size:16px!important}
 #top #s8Stage .mode33 .read34+.read34 p{color:#ffe1a6!important}
-@media(max-width:759px){#top #s8Stage .mode33{top:21%;right:1%;width:36%}#s8Stage.ts-picked .ts-wrap{min-height:640px}#top #s8Stage .mode33 .ts-sub button.ts-s2>span{font-size:13px!important}}
+@media(max-width:759px){#top #s8Stage .mode33{top:17%;right:1%;width:34%}#s8Stage.ts-picked .ts-wrap{min-height:730px}#top #s8Stage .mode33 .ts-sub button.ts-s2>span{font-size:13px!important}}
 `;
 sub.addEventListener('keydown',e=>{
  const all=[...sub.children],i=all.indexOf(e.target);if(i<0||!['ArrowUp','ArrowDown'].includes(e.key))return;
@@ -628,7 +628,7 @@ S.userData.deck33={scan33,gauge33}; cam = new THREE.PerspectiveCamera(30, 16 / 9
       const bx = new THREE.Box3().setFromObject(vrm.scene), hh = bx.max.y - bx.min.y, sc = hh > .5 ? 1.6 / hh : 1; vrm.scene.scale.setScalar(sc); vrm.scene.position.y = -bx.min.y * sc;
       AVroot = new THREE.Group(); AVroot.add(vrm.scene); AVroot.visible = false; S.add(AVroot);
       /* しゃきっと：まっすぐ立つ・揺れものの風は弱く・見る人を見る */
-      AV = new AoiMotion(vrm, { root: AVroot, reducedMotion: RM, wind: .12, startCalm: 1, posture: 'upright', uprightWeight: .5, faceLight: .55, groundAt: gy });
+      AV = new AoiMotion(vrm, { root: AVroot, reducedMotion: RM, wind: .12, startCalm: 1, posture: 'upright', uprightWeight: .34, faceLight: .55, groundAt: gy });
       AV.place(-.15, -.35, 0); AV.express('smile', .55, 1e9); try { const kv = koy.visible; koy.visible = true; while (RSH.length < 7) RSH.push(mkR()); const sv = SCR && SCR.visible; if (SCR) SCR.visible = true; R.compileAsync && await R.compileAsync(S, cam); koy.traverse(o => { const t = o.material && o.material.map; if (t && R.initTexture) R.initTexture(t); }); koy.visible = kv; if (SCR) SCR.visible = sv; for (const m of RSH) m.visible = false; } catch (e) { }
       { KPRE = () => { if (fx.koyomi > .01) return; sunPre(); try { koyArc(); /* 天体時間の面をほぼ透明のまま実際に 1 こま描き、初回の準備をここで済ませる */ const kv = koy.visible, sv = SCR && SCR.visible; koy.visible = true; if (SCR) SCR.visible = true; koyStep(0, .02); R.render(S, cam); koy.visible = kv; if (SCR) SCR.visible = sv; koyStep(0, 0); } catch (e) { } }; } /* 天体時間の面も先に組んでおき、押したときに待たせない */
     } catch (e) { console.warn('碧の姿を読み込めませんでした', e?.message ?? e); }
@@ -905,17 +905,22 @@ S.userData.deck33={scan33,gauge33}; cam = new THREE.PerspectiveCamera(30, 16 / 9
   function preWarm() { (window.requestIdleCallback || (f => setTimeout(f, 400)))(() => { Object.keys(CRDEF).forEach(creature); (CRmod || Promise.resolve()).then(() => setTimeout(() => { preAll(); CRW = 4; }, 60), () => preAll()); }, { timeout: 1500 }); }
   /* 出典（12-10 確かめ）：ミツバチの受容体の山 344/436/544 nm＝Peitsch et al. 1992, J Comp Physiol A 170:23–40／花の紫外の的（中心が吸い先が返す）＝Koski & Ashman 2015, Nature Plants 1:14007（1 種の例）／サバンナ 80 種のうち約 3 割に紫外の模様＝Front Plant Sci 2021, 12:618028／偏光＝背側の縁の紫外受容体（Labhart & Meyer 1999, Microsc Res Tech 47:368）／犬 429/555 nm＝Neitz, Geist & Jacobs 1989, Vis Neurosci 3:119（いずれも 12-10 に要旨と引用で確かめ）*/
   function frameAnimal(p,span){
-    if(cur?.id!=='see')return;
-    const width=2*(cam.position.z-p.z)*Math.tan(cam.fov*Math.PI/360)*cam.aspect;
-    const room=width*(.5-cam.view.offsetX/cam.view.fullWidth);
-    p.x=Math.max(p.x,AX-room+Math.min(room*.56,span*.55+width*.025));
+    if(cur?.id==='see'){
+      const w=wrap.clientWidth,h=wrap.clientHeight;
+      const step=2*(cam.position.z-p.z)*Math.tan(cam.fov*Math.PI/360)/h;
+      const x=NAR()?.821:.742;
+      p.x=AX+((x-.5)*w+cam.view.offsetX)*step;
+      if(span<.5)p.y=.14+.04*Math.sin(wt*1.4);
+      return;
+    }
+
   }
   const CRDEF = { sight: { k: 'bee', L: .013 * 10, pos: [.62, 1.02, 1.55] }, dog: { k: 'dog', L: .62, pos: NAR() ? [-.78, 0, -.05] : [-1.25, 0, -.2] }, pit: { k: 'pit', L: .62, pos: NAR() ? [-.7, .01, -.1] : [-1.15, .01, -.1] }, hear: { k: 'bat', L: .25 } };
   function creature(g) { const d = CRDEF[g]; if (!d || CR[g]) return CR[g]; CR[g] = { g: null, d, k: 0 };
     (CRmod ||= import(U('../x/02/creatures.js'))).then(M => { const mk = { bee: M.makeBee, dog: M.makeDog, pit: M.makeMamushi, bat: M.makeBat }[d.k]; const c = mk(); const host = new THREE.Group(); host.add(c); host.visible = false;
       const fit = () => { c.scale.setScalar(1); c.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(c), sz = b.getSize(new THREE.Vector3()), L = Math.max(sz.x, sz.z, .0001); c.scale.setScalar(d.L / L); };
       if (d.k === 'dog') c.scale.setScalar(.95); else if (d.k === 'pit') c.scale.setScalar(.8); else fit(); /* 犬・マムシは取りこんだ 3D（メートルの実寸の器）。骨つきの形は箱で測れないので、森と同じ倍率で */ if (d.pos) host.position.set(d.pos[0], d.pos[1] || gy(d.pos[0], d.pos[2]), d.pos[2]);
-      if (d.k === 'dog') host.rotation.y = 1.12; if (d.k === 'pit') host.rotation.y = 1.9; if (d.k === 'bee') host.rotation.y = 1.2;
+      if (d.k === 'dog') host.rotation.y = -1.12; if (d.k === 'pit') host.rotation.y = 1.9; if (d.k === 'bee') host.rotation.y = 1.2;
       S.add(host); CR[g].g = host; CR[g].c = c; if (d.k === 'bat') { bat.visible = false; bat.userData.real = host; } }).catch(e => console.warn('生き物の 3D', e?.message ?? e)); return CR[g]; }
   /* 環世界の印（細い線。物理空間＝参道、情報空間＝数値と記録の札、認知空間＝その生き物の受けとり方の線） */
   let UM = null;
@@ -936,13 +941,13 @@ S.userData.deck33={scan33,gauge33}; cam = new THREE.PerspectiveCamera(30, 16 / 9
           frameAnimal(o.g.position,g==='pit'?.93:.65);
           if(cur?.id==='see'){
             const w=wrap.clientWidth,h=wrap.clientHeight, dog=g==='dog';
-            const room=Math.min(w*(NAR()?.34:.30),h*.43);
+            const room=Math.min(w*(NAR()?.285:.155),h*.235);
             const perPixel=2*(cam.position.z-o.g.position.z)*Math.tan(cam.fov*Math.PI/360)/h;
-            o.g.position.x=AX+(room*.5+Math.max(7,w*.022)-w*.5+cam.view.offsetX)*perPixel;
+            o.g.position.x=AX+((NAR()?.321:.242)*w+cam.view.offsetX)*perPixel;
             o.g.scale.multiplyScalar(dog?Math.min(1.3,room*perPixel*1.08):Math.min(1.05,room*perPixel*.77));
           };
         }
-        o.c.userData.animate?.(wt, o.d.k === 'bee' || o.d.k === 'bat'); if (o.d.k === 'bee') { o.g.position.set(BEE.x + Math.sin(wt * .7) * .03, BEE.y + Math.sin(wt * 1.3) * .015, BEE.z);frameAnimal(o.g.position,.25);o.g.scale.multiplyScalar(1.55); } if (o.d.k === 'bat') { o.g.position.copy(bat.position);o.g.scale.multiplyScalar(1.26); o.g.rotation.y = -wt * .7 + Math.PI / 2; } } } }
+        o.c.userData.animate?.(wt, o.d.k === 'bee' || o.d.k === 'bat'); if (o.d.k === 'bee') { o.g.position.set(BEE.x + Math.sin(wt * .7) * .03, BEE.y + Math.sin(wt * 1.3) * .015, BEE.z);frameAnimal(o.g.position,.25);o.g.scale.multiplyScalar(1.55); } if (o.d.k === 'bat') { o.g.position.copy(bat.position);o.g.scale.multiplyScalar(NAR()?1.15:1.26); o.g.rotation.y = -wt * .7 + Math.PI / 2; } } } }
   /* 12-10 本人「グローブは手に持たず、指の骨に沿って手にはめる」：指の骨ごとに筒を付けて骨と一緒に曲げる。指の背に水色の線のライト */
   let GLV = null, HAIR = null, glow = null; const clipP = new THREE.Plane();
   function handSkin(sd, mat) { const want = new Set(); let src = null; const rx = []; vrm.scene.traverse(o => { if (o.isSkinnedMesh && /Body/.test([].concat(o.material)[0].name || '') && /SKIN/i.test([].concat(o.material)[0].name || '')) src = o; }); if (!src) return null;
@@ -1110,8 +1115,8 @@ S.userData.deck33={scan33,gauge33}; cam = new THREE.PerspectiveCamera(30, 16 / 9
     if (AVroot) AVroot.scale.setScalar(Math.max(.001, ez((ae - .2) / .55)));
     const gid = SC && SC.g; for (const t of T) for (const m of t.m) { if (m !== t.m.find(x => x.g === m.g)) continue; const on = gid === m.g ? AMT : 0; fx[m.g] = AC.P < 1 ? (fxA[m.g] || 0) + (on - (fxA[m.g] || 0)) * ss(AC.P, on > (fxA[m.g] || 0) ? .3 : 0, on > (fxA[m.g] || 0) ? 1 : .6) : (fx[m.g] || 0) + (on - (fx[m.g] || 0)) * Math.min(1, dt0 * 9); }
     { if(cam.view){
- const shift=(cur?.id==='see'?(NAR()?.116:.092):cur||NAR()?(NAR()?.25:.185):0)*wrap.clientWidth;
- cam.view.offsetY=-EX-(NAR()&&!cur?48:0);cam.view.offsetX+=(shift-cam.view.offsetX)*(RM?1:Math.min(1,dt0*10));cam.updateProjectionMatrix()
+ const shift=(cur&&NAR()?.028:0)*wrap.clientWidth;
+ cam.view.offsetY=-EX-(NAR()&&!cur?48:cur?.id==='see'?24:0);cam.view.offsetX+=(shift-cam.view.offsetX)*(RM?1:Math.min(1,dt0*10));cam.updateProjectionMatrix()
 }
 const kz = cur ? 1 : 0, hz = Math.max(fx.sight || 0, fx.dog || 0, fx.pit || 0, fx.language || 0, fx.gardener || 0, fx.entom || 0, fx.child || 0, fx.hear || 0); CB.k += (kz - CB.k) * Math.min(1, dt0 * 1.5); const e = CB.k * CB.k * (3 - 2 * CB.k) * .12; cam.position.copy(CB.p).lerp(CB.f.set(AX, 1.25, 0), e); cam.lookAt(CB.t.copy(CB.l).lerp(CB.f.set(AX, .95, 0), e * 2.2));
       { const v = VIEW[SC && SC.id] || [0, 0, 0, 0], a = Math.min(1, dt0 * 3.2); CB.v ||= [0, 0, 0, 0]; for (let i = 0; i < 4; i++) CB.v[i] += (v[i] * AMT - CB.v[i]) * a; const [y, l, x, z] = CB.v; if (Math.abs(y) + Math.abs(l) + Math.abs(x) + Math.abs(z) > .001) { cam.position.x += x; cam.position.y += y; cam.position.z += z; CB.t.y += l; CB.t.x += x * .6; cam.lookAt(CB.t); } }

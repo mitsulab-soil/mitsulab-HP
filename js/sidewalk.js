@@ -2,6 +2,13 @@
 ;(()=>{
  if(window.mitsuSidewalk)return
  const followers=new WeakSet(),states=new WeakMap(),clamp=(x,a,b)=>Math.max(a,Math.min(x,b))
+ const balanced=new WeakSet()
+ function balance(m){
+  if(!m?.pz||balanced.has(m))return
+  balanced.add(m)
+  m.posture='upright';m.uprightW=.34
+  Object.assign(m.pz,{ws:.38,sway:.54,lat:.22,mT:.23,mN:.24,mA:.56,mH:.25,tilt:.55,gest:.76,away:.6,chestUp:.016,shBack:.026})
+ }
  function lane(owner,viewer,yaw,cam,dt,side,free,island){
   if(!viewer||!Number.isFinite(yaw))return null
   let t=states.get(owner)
@@ -39,6 +46,7 @@
   return null
  }
  function city(a,cam,c,walk,out,dt,side){
+  balance(a.m)
   if(!a.F?.free||!a.m)return
   // Near a stable shoulder position, avoid starting a second short walk after braking.
   const F=a.F
@@ -64,10 +72,11 @@
   a.side=t.side
   // Seed the existing gait with a forward heading, turn slightly inward at rest.
   const fw=t.yaw+Math.PI
-  t.face=fw+t.side*(walk.moving?.05:.52)
+  t.face=fw+t.side*(walk.moving?.045:.33)
   a.sidewalk=t
  }
  function island(w,cam,dt,free){
+  balance(w.av3?.())
   if(w.room||w.crossing||w.nearAv){w.sidewalk=null;return null}
   const t=lane(w,w,w.yaw,cam,dt,1,free,true)
   w.sidewalk=t

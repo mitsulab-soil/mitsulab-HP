@@ -364,8 +364,164 @@ function step(){
  if(at>=0&&dist(stops[at])-dist(stops[i])<5)i=at;
  at=i;
  const title=stops[i].name.replace('中区間（石の道）','石の道').replace('氷川神社（楼門）','楼門');
- const line=title+'　'+lessons[s.cur][i];
+ const line=title+'　'+({lantern:'矢印は低い方へ（標高からの推定）',dial:'金の針は影の向きと長さ',hat:'白は大人、金は子どもの目線'}[s.cur]||lessons[s.cur][i]);
  if(last!==line||el.textContent!==line){el.textContent=line;el.dataset.field=i;last=line}
 }
 setInterval(step,360);
+})();
+
+;(()=>{
+const css=document.createElement('style');
+css.textContent=`
+body[data-mode="walk"]:not(.dgAR) #dgInfo:has(.q[data-field]){
+ padding:7px 13px 9px!important;box-sizing:border-box;line-height:1.55!important;
+ background:linear-gradient(100deg,#05121de6,#07191eb5 78%,transparent)!important;
+ border-left:1px solid #98c7be99;text-shadow:0 1px 3px #000!important}
+#dgInfo .q[data-field]{text-wrap:pretty}
+@media(max-width:660px){body[data-mode="walk"]:not(.dgAR) #dgInfo:has(.q[data-field]){
+ left:12px!important;max-width:calc(100vw - 20px)!important;top:calc(34px + env(safe-area-inset-top))!important;font-size:12px!important}
+ #dgInfo .q[data-field]{font-size:12px!important}}
+#track45{position:fixed;inset:0;pointer-events:none;z-index:24;width:100%;height:100%}`;
+document.head.append(css);
+const cv=document.createElement('canvas');cv.id='track45';cv.setAttribute('aria-hidden','true');cv.hidden=true;document.body.append(cv);
+const g=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)');
+let prior='',last=0,pts=[],ref=null,frame=0,point,dir,right;
+function sample(q,pos){
+ const D=window.__dg.elevAt;
+ pts=[];ref=pos.clone();
+ const step=3;
+ for(let x=Math.floor(pos.x/step)-10;x<=Math.floor(pos.x/step)+10;x++)for(let z=Math.floor(pos.z/step)-10;z<=Math.floor(pos.z/step)+10;z++){
+ const a=x*step,b=z*step;
+ if(Math.hypot(a-pos.x,b-pos.z)>30)continue;
+ const h=[D(a-5,b),D(a+5,b),D(a,b-5),D(a,b+5)];if(!h.every(Number.isFinite))continue;
+ const dx=h[0]-h[1],dz=h[2]-h[3],m=Math.hypot(dx,dz);
+ if(m<.018)continue;
+ pts.push([a,b,dx/m,dz/m,Math.min(1,m*2.5)])
+ }
+}
+function draw(t){
+ frame=0;
+ const q=window.__qw,k=window.__dg?.S.cur;
+ if(!q?.ready||document.hidden||q.mode!=='walk'||window.__dg.S.ar||!['lantern','dial','hat'].includes(k)){cv.hidden=true;prior='';return}
+ frame=requestAnimationFrame(draw);
+ if(t-last<45)return;last=t;
+ const w=innerWidth,h=innerHeight,d=Math.min(devicePixelRatio,1.4),cam=q.camera,p=q.CAM.pos;
+ if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
+ cv.hidden=false;g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
+ point??=p.clone();dir??=p.clone();right??=p.clone();
+ cam.getWorldDirection(dir);dir.y=0;dir.normalize();right.set(-dir.z,0,dir.x);
+ const ground=p.y-1.55;
+ function project(x,y,z){point.set(x,y,z).project(cam);return [(point.x+1)*w/2,(1-point.y)*h/2,point.z]}
+ function path(points,ink,width){
+ if(points.some(v=>v[2]>1||v[2]<-1))return;
+ g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));
+ g.strokeStyle='#04171c99';g.lineWidth=width+1.75;g.stroke();g.strokeStyle=ink;g.lineWidth=width;g.stroke()
+ }
+ if(k==='lantern'){
+ if(prior!==k||!ref||ref.distanceTo(p)>3||!pts.length)sample(q,p);
+ const home=__dg.elevAt(p.x,p.z);
+ const body=q.AOI?.m?.pos;
+ const center=body&&project(body.x,body.y+.82,body.z);
+ const crown=body&&project(body.x,body.y+1.85,body.z);
+ const feet=body&&project(body.x,body.y,body.z);
+ let count=0;
+ for(const [a,b,x,z,m] of pts){
+ const r=Math.hypot(a-p.x,b-p.z);if(r<2||r>24||Math.abs((a-p.x)*right.x+(b-p.z)*right.z)>6.5)continue;
+ const e=__dg.elevAt(a,b);if(e==null||home==null)continue;
+ const y=ground+.06+e-home;
+ const phase=still.matches?.5:(t*.00044+a*.21+b*.14)%1;
+ const l=(phase<0?phase+1:phase)-.5;
+ const P=(u,v)=>project(a+x*(u+l)-z*v,y,b+z*(u+l)+x*v);
+ const end=P(.43,0);if(end[2]>1||end[1]<h*.45||end[1]>h*.87||end[0]<w*.12||end[0]>w*.91)continue;
+ if(center&&center[2]<1&&end[1]>crown[1]-18&&end[1]<feet[1]+20&&Math.abs(end[0]-center[0])<Math.max(52,(feet[1]-crown[1])*.31))continue;
+ if(end[0]<90)continue;
+ g.globalAlpha=Math.min(.93,(1-r/27)*(.8+m));
+ path([P(-.62,0),end],'#a4e3ed',1.4);path([P(.18,-.19),end,P(.18,.19)],'#dcfaff',1.5);count++
+ }
+ cv.dataset.arrows=count;g.globalAlpha=1;
+ }else if(k==='dial'&&q.sun){
+ const u=q.sun.position.clone().sub(q.sun.target.position),m=Math.hypot(u.x,u.z)||1;
+ const a=p.x+dir.x*4.6,b=p.z+dir.z*4.6;
+ const P=(x,z)=>project(a+x,ground+.08,b+z);
+ const ring=[];for(let i=0;i<=60;i++){let f=i*Math.PI/30;ring.push(P(Math.cos(f)*.81,Math.sin(f)*.81))}
+ path(ring,'#ffdea17a',1);
+ const len=Math.min(1.45,m/Math.max(.1,u.y)*.53);
+ path([P(0,0),P(-u.x/m*len,-u.z/m*len)],'#ffd587',2.6);
+ }else if(k==='hat'){
+ const a=p.x+dir.x*5.5-right.x*1.04,b=p.z+dir.z*5.5-right.z*1.04;
+ const P=(y,r)=>project(a+right.x*r,ground+y+.55*__dg.S.hatK,b+right.z*r);
+ path([P(1,0),P(1.55,0)],'#ace8dc',1);
+ for(const y of [1,1.55])path([P(y,-.08),P(y,.15)],y===1?'#ffcb83':'#def7ff',2)
+ }
+ prior=k
+}
+function start(){if(!frame&&!document.hidden&&window.__dg?.S.cur)frame=requestAnimationFrame(draw)}
+setInterval(start,230);
+})();
+
+;(()=>{
+ const enabled=k=>!document.hidden&&window.__qw?.mode==='walk'&&!window.__dg?.S?.ar&&window.__dg?.S?.cur===k;
+ let overlay,timer;
+ function paint(tool,x,y,path,color){
+  if(!enabled(tool))return;
+  if(!overlay){
+   overlay=document.createElement('div');overlay.id='sense45';overlay.setAttribute('aria-hidden','true');
+   overlay.style.cssText='position:fixed;pointer-events:none;z-index:50;filter:drop-shadow(0 1px 2px #001821);width:94px;height:64px;';
+   document.body.append(overlay)
+  }
+  overlay.style.left=Math.max(0,Math.min(innerWidth-94,x-47))+'px';
+  overlay.style.top=Math.max(0,Math.min(innerHeight-64,y-32))+'px';
+  overlay.innerHTML='<svg width="94" height="64" viewBox="0 0 94 64" fill="none" stroke="'+color+'" stroke-width="1.25">'+path+'</svg>';
+  overlay.hidden=false;overlay.dataset.tool=tool;
+  clearTimeout(timer);
+  for(const a of overlay.getAnimations())a.cancel();
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)overlay.animate([{opacity:.95},{opacity:.85,offset:.56},{opacity:0}],1150);
+  timer=setTimeout(()=>overlay.hidden=true,1150)
+ }
+ function bind(){
+  const Q=window.QLens;if(!Q?.buzz||Q.devin45)return;
+  const old=Q.buzz;Q.devin45=true;
+  Q.buzz=function(p){
+   if(enabled('phones')&&Array.isArray(p)&&(p.length===1||p.length===3&&p[1]===60)){
+    const left=p.length===3;let path='';
+    for(let i=0;i<3;i++){
+     const x=18+i*15;
+     path+='<path opacity="'+(.96-i*.23)+'" d="M'+x+' 13 Q'+(x-17)+' 32 '+x+' 51"/>'
+    }
+    paint('phones',left?99:innerWidth-58,innerHeight*.28,'<g transform="'+(left?'translate(8 0)':'translate(86 0) scale(-1 1)')+'">'+path+'</g>','#ffdc9c')
+   }
+   return old.apply(this,arguments)
+  }
+ }
+ bind();addEventListener('DOMContentLoaded',bind);
+ addEventListener('pointerdown',e=>{
+  bind();
+  if(overlay)overlay.hidden=true;
+  if(!enabled('glove')||e.target!==window.__qw.renderer.domElement)return;
+  const x=e.clientX,y=e.clientY,cv=e.target;
+  // Read a small patch only on touch, immediately after the next scene draw.
+  const scene=window.__qw.scene,after=scene.onAfterRender;
+  const probe=function(...args){
+   scene.onAfterRender=after;clearTimeout(expiry);after.apply(this,args);
+   if(!enabled('glove')||args[0].getRenderTarget())return;
+   const c=document.createElement('canvas');c.width=42;c.height=6;
+   const ctx=c.getContext('2d'),box=cv.getBoundingClientRect(),sx=cv.width/box.width,sy=cv.height/box.height;
+   try{
+    ctx.drawImage(cv,(x-box.left-28)*sx,(y-box.top-9)*sy,56*sx,18*sy,0,0,42,6);
+    const data=ctx.getImageData(0,0,42,6).data;
+    let d='';
+    for(let j=0;j<6;j++){
+     let prev;
+     for(let i=0;i<42;i++){
+      const l=data[(j*42+i)*4+1];
+      const a=Math.max(-5,Math.min(5,(l-(prev??l))*.23));prev=l;
+      d+=(i?'L':'M')+(6+i*2)+' '+(12+7*j-a).toFixed(1)
+     }
+    }
+    paint('glove',x,y-54,'<path d="'+d+'"/>','#a8f2e9')
+   }catch{}
+  };
+  const expiry=setTimeout(()=>{if(scene.onAfterRender===probe)scene.onAfterRender=after},400);
+  scene.onAfterRender=probe
+ },{capture:true,passive:true})
 })();
