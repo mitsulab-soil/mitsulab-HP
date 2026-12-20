@@ -2811,7 +2811,7 @@ html body #studies #net24 .lens26 button[aria-pressed=true]{color:#ffdd9f!import
 html body #top .ask34 p.s8-ask{margin:0!important;text-align:center;line-height:1.85;font-size:clamp(15px,1.5vw,19px)}
 .ft2 .credit34{font:11px/1.8 system-ui;color:#abc1c6;margin:1rem auto;max-width:960px}
 .ft2 .credit34 a{color:inherit}.ft2 .credit34 .credits20{font-size:11px;display:inline;color:inherit}.avenue34 .note34{transition:opacity .35s}#s8Stage.ts-picked .ts-say{display:none!important}
-</style><script type="module" src="js/mr34.js?v=1c1d8d39c464"></script><style>#top #sdHero .sd-stick .ta-cv{z-index:2!important;mix-blend-mode:normal!important}#top #sdHero .avenue34{z-index:0!important}#sdHero .note34{display:none}</style><style>
+</style><script type="module" src="js/mr34.js?v=19f4bb5dfb38"></script><style>#top #sdHero .sd-stick .ta-cv{z-index:2!important;mix-blend-mode:normal!important}#top #sdHero .avenue34{z-index:0!important}#sdHero .note34{display:none}</style><style>
 #sandoDay23 svg,#sharedDay24 svg{display:none}
 html body #clock23,html body #sharedClock24{bottom:calc(12px + env(safe-area-inset-bottom))!important;left:12px;top:auto;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;white-space:nowrap;padding:5px 9px;line-height:1.55;font-size:clamp(10px,2.8vw,12px);letter-spacing:.02em}
 html body #clock23 span,html body #sharedClock24 span{position:static!important;background:none!important;padding:0 0 0 1em!important}
@@ -3364,8 +3364,22 @@ function draw(t){
  g.strokeStyle=hit||j<0?'#ffd091':'#9ce3df';g.globalAlpha=alpha*(h?.37:1);g.lineWidth=h?1:hit?3:1.8;g.stroke()
  }
  if(active<0||hit){
- let n=reduce.matches?22:Math.floor((t*.007+k*7)%45);
- g.globalAlpha=alpha;g.strokeStyle='#fff4cc';g.lineWidth=3;g.beginPath();g.moveTo(...p[n]);g.lineTo(...p[n+3]);g.stroke()
+ const reverse=active>=0?active===j:k%2===0;
+ if(reverse)p.reverse();
+ const phase=reduce.matches?.65:((t*.00039+(active<0?1-(i%3)*.19:j<0?0:.65))%1);
+ const head=phase*68;
+ g.save();g.globalCompositeOperation='lighter';
+ for(let a=1;a<p.length;a++){
+ const tail=head-a;if(tail<0||tail>16)continue;
+ const power=(1-tail/16)**3;
+ g.beginPath();g.moveTo(...p[a-1]);g.lineTo(...p[a]);
+ g.strokeStyle=j<0?'#ffbf69':'#6cdcee';g.globalAlpha=.21*power;g.lineWidth=10;g.stroke();
+ g.globalAlpha=.95*power;g.lineWidth=hit?4:2.8;g.strokeStyle='#fffbe7';g.stroke();
+ if(a===23||a===32){
+ g.beginPath();g.moveTo(...p[a]);g.lineTo(p[a][0]+8,p[a][1]-9);g.lineTo(p[a][0]+17,p[a][1]-10);g.lineWidth=1.5;g.stroke()
+ }
+ }
+ g.restore()
  }
  })
  }
@@ -3380,7 +3394,7 @@ function draw(t){
  strands(true);
  g.globalCompositeOperation='destination-out';g.globalAlpha=1;
  for(const [x,y] of nodes){
- const gradient=g.createRadialGradient(x,y,70,x,y,116);gradient.addColorStop(0,'#000');gradient.addColorStop(1,'transparent');g.fillStyle=gradient;g.fillRect(x-116,y-116,232,232);
+ const gradient=g.createRadialGradient(x,y,46,x,y,97);gradient.addColorStop(0,'#000');gradient.addColorStop(1,'transparent');g.fillStyle=gradient;g.fillRect(x-116,y-116,232,232);
  g.fillStyle='black';g.fillRect(x-146,y+80,292,99)
  }
  g.fillStyle='black';for(let y of [473,693,1020])g.fillRect(373,y-25,154,33);
