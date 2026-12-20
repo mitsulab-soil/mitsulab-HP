@@ -12,7 +12,7 @@
   const st = document.createElement("style");
   st.textContent = `#gBtn{position:fixed;z-index:32;right:16px;top:calc(env(safe-area-inset-top,0px) + 56px);display:none;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid rgba(170,226,236,.6);border-radius:999px;background:none;color:#fff8ea;font:600 14px/1 "Shippori Mincho","Hiragino Mincho ProN",serif;letter-spacing:.08em;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;${K}}
 body.walk:not(.gOpen) #gBtn{display:inline-flex}#gBtn:active{transform:scale(.96)}#gBtn i{font-style:normal;color:#a9eef2}
-@media (max-width:767px){#gBtn{right:68px;top:calc(env(safe-area-inset-top,0px) + 52px);font-size:13px;padding:0 12px;gap:6px;letter-spacing:.04em}}
+@media (max-width:767px){#gBtn{right:78px;top:calc(env(safe-area-inset-top,0px) + 52px);font-size:13px;padding:0 12px;gap:6px;letter-spacing:.04em}}
 #gBox{position:fixed;inset:0;z-index:90;display:none;flex-direction:column;background:#0b1316}body.gOpen #gBox{display:flex}
 #gTop{flex:none;display:flex;justify-content:space-between;gap:12px;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 6px) 16px 6px;border-bottom:1px solid rgba(233,230,221,.14)}
 #gTop span{color:#8d918f;font:400 12px/1.4 "Shippori Mincho","Hiragino Mincho ProN",serif;letter-spacing:.3em;white-space:nowrap}#gTop button{min-height:44px;padding:0 18px;border:1px solid rgba(143,227,234,.55);border-radius:999px;background:none;color:#8fe3ea;font:500 14.5px/1 "Shippori Mincho","Hiragino Mincho ProN",serif;letter-spacing:.08em;cursor:pointer;-webkit-tap-highlight-color:transparent}#gTop button:active{transform:scale(.96)}

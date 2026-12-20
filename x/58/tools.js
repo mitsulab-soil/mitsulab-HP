@@ -25,7 +25,7 @@ const T = [
 const OF = {}; T.forEach(t => t.m.forEach(m => OF[m[0]] = t));
 /* 一言：場所ごと（なければ _）。見えたものを言い切らず、一つだけ気づきを置く */
 const LINE = {
-  "sight-bee": { forest: "花の中央に浮かぶ蜜標は模式表現。誰に届く模様だろう。", beach: "空の縞は、太陽を囲む輪。雲が隠しても、向きはわかる。", port: "空に、太陽を囲む縞。ミツバチの羅針盤。", town: "庭の花だけが、的になる。", lake: "赤は暗く、空には縞。水辺の花を探して。", _: "赤は暗く沈み、空に、太陽を囲む縞が浮かぶ。" },
+  "sight-bee": { peek: "まん中だけ、色が違う。誰に届く模様だろう。", forest: "道ばたの白い花を押して、のぞいてみて。", beach: "空の縞は、太陽を囲む輪。雲が隠しても、向きはわかる。", port: "空に、太陽を囲む縞。ミツバチの羅針盤。", town: "庭の花だけが、的になる。", lake: "赤は暗く、空には縞。水辺の花は、どう見える？", _: "赤は暗く沈み、空に、太陽を囲む縞が浮かぶ。" },
   "sight-papilio": { forest: "赤も、紫外も。人より色の幅が広い。", town: "赤い花が、ミツバチの目より先に飛びこむ。", _: "紫外から赤まで。空の青に、もう一色まじる。" },
   "sight-dog": { forest: "緑と赤が、同じ色に寄る。花は、どこへ行った？", beach: "海の青は残り、砂と草が近づく。", _: "青と黄の二色。赤い物が、草にまぎれる。" },
   "hear-bat": { beach: "水は、声をよそへはね返す。海は黙って暗い。", port: "水は黒い。桟橋だけが、声を返す。", lake: "なめらかな水は、声を返さない。だから黒い所が、水。", forest: "葉の一枚ずつが、こだまを返す。", town: "壁が、くっきり返事をする。路地は、黙る。", iwaya: "岩が四方から返す。形は、声でできている。", room: "壁が近い。返事が、すぐ来る。", _: "声が届いた所だけ、形になる。" },
@@ -62,7 +62,7 @@ body.walk #iT{display:flex;position:fixed;left:50%;transform:translateX(-50%);bo
 #iT button{width:104px;height:104px;padding:0 0 4px;border:0;background:none;color:inherit;font:600 14px/1 inherit;font-family:inherit;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #iT span{${K};font-weight:600;letter-spacing:.04em;white-space:nowrap;text-align:center;line-height:1.15}#iT span i{display:block;font-style:normal;font-size:.82em;letter-spacing:.06em;margin-bottom:2px}#iT button[aria-pressed=true] span{color:#a9eef2}#iT button:focus-visible{outline:2px solid #a9eef2;outline-offset:-6px;border-radius:12px}
 body.walk #iS.on{display:flex;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 116px);z-index:31;width:min(640px,calc(100vw - 32px));flex-direction:column;align-items:center;gap:2px;pointer-events:none;text-align:center}
-#iS b{font-weight:700;font-size:15px;letter-spacing:.1em;color:#a9eef2;${K}}#iS p{margin:0;font-size:19px;line-height:1.55;font-weight:600;text-wrap:balance;${K}}#iS div{display:flex;gap:4px;pointer-events:auto;justify-content:center}
+#iS b{font-weight:700;font-size:15px;letter-spacing:.1em;color:#a9eef2;${K}}#iS p{margin:0;font-size:19px;line-height:1.55;font-weight:600;text-wrap:balance;word-break:auto-phrase;${K}}#iS b{white-space:pre-line}#iS div{display:flex;gap:4px;pointer-events:auto;justify-content:center}
 #iS button{min-height:44px;min-width:44px;padding:0 14px;border:0;background:none;color:#fff8ea;font:600 16px/1 "Shippori Mincho",serif;cursor:pointer;${K};touch-action:manipulation}#iS button[aria-pressed=true]{color:#a9eef2;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:7px}#iS button.off{opacity:.85;margin-left:10px}
 #iF{position:fixed;z-index:30;left:0;top:0;pointer-events:none;opacity:0;color:#fff8ea;font:700 24px/1 "Shippori Mincho",serif;letter-spacing:.12em;${K}}
 body.walk #wCard{bottom:calc(env(safe-area-inset-bottom,0px) + 124px)!important}body.walk.iTon #wCard{display:none!important}body.walk.iTon #wSub{display:none!important}body.cs #iT,body.qs #iT,body.cs #iS,body.qs #iS,body:has(#bag.show) #iT,body:has(#bag.show) #iS{display:none!important}body.walk .qlm{bottom:calc(env(safe-area-inset-bottom,0px) + 214px)!important}
@@ -92,7 +92,7 @@ function apply(id) {   /* walk.js の useTool から呼ばれる */
   }
   if (t) { const compact356=t.shape==='glasses';
     const label356=t.m.find(m=>m[0]===id)?.[1];
-    say.children[0].textContent=compact356&&label356?[t.ja,label356+'の目',ZURE[id]].filter(Boolean).join(' · '):t.ja;
+    say.children[0].textContent=compact356&&label356?(innerWidth<520?t.ja+' · '+label356+'の目（模式）'+(ZURE[id]?'\n'+ZURE[id]:''):[t.ja,label356+'の目（模式）',ZURE[id]].filter(Boolean).join(' · ')):t.ja;   /* 12-20 採点 P1：色の写しは模式と、道具の名の行で短く示す。スマホは二行に分ける */
     say.classList.toggle('lens356',compact356); plc = ""; line(); const d = say.children[2]; d.textContent = ""; if (t.m.length > 1) t.m.forEach(m => { const b = document.createElement("button"); b.type = "button"; b.textContent = m[1]; b.setAttribute("aria-pressed", String(m[0] === id)); fast(b, () => W.useTool(m[0])); d.appendChild(b); }); const x = document.createElement("button"); x.type = "button"; x.className = "off"; x.textContent = "はずす"; fast(x, () => W.useTool("none")); d.appendChild(x); }
   if(FL){
     FL.visible=false;
@@ -102,7 +102,7 @@ function apply(id) {   /* walk.js の useTool から呼ばれる */
   LENS.set(mode); U.uAD.value = mode === "hear-bat" ? .6 : 1; U.uKA.value = { "role-painter": 1, "time-turtle": 1 }[mode] || 0; if (mode === "hear-bat") { U.t0.value = vt(); batN = 0; } if (mode === "time-turtle") accN = 0; if (mode === "dig-strata") seat(1); if (mode === "dig-water") rain(1);
   if (t && W.av3 && W.av3()) { const A = W.av3(), E = { see: "curious", listen: "thinking", clock: "surprise", record: "thinking", words: "curious", feel: "curious" }[t.id]; try { A.express(E, .5, 3); } catch (e) { } W.faceT = performance.now() + 2600; }
 }
-function line() { const p = place(); if (p === plc) return; plc = p; const L = LINE[mode]; say.children[1].textContent = L ? L[p] || L._ : ""; }
+function line() { let p = place(); if (W.cr > .5 && LINE[mode] && LINE[mode].peek) p = "peek";   /* 12-20 花をのぞきこんでいるあいだの一言 */ if (p === plc) return; plc = p; const L = LINE[mode]; say.children[1].textContent = L ? L[p] || L._ : ""; }
 const vt = () => performance.now() / 1000 % 4096;
 
 /* ---- 受けとり直す面：島を一度テクスチャへ描き（材質の組み直しが起きないよう、画面と同じ出し方のまま）、色と奥行きから描き直す */
@@ -440,19 +440,19 @@ function flowers(){
   m.xyz*=1.-min(.002,.0015/d);
   float close365=1.-smoothstep(1.,3.,d);
   opacity313*=1.-.19*close365;
-  gl_Position=projectionMatrix*m;gl_PointSize=clamp(px*(1.-.14*close365),1.,64.);size366=gl_PointSize;
+  gl_Position=projectionMatrix*m;gl_PointSize=clamp(px*(1.-.14*close365),1.,160.);size366=gl_PointSize;
  }`,
  fragmentShader:`varying float opacity313;varying vec3 guide314;varying float size366;
  void main(){
   vec2 p=gl_PointCoord*2.-1.;
   p+=guide314.xy*dot(p,guide314.xy)*(1./guide314.z-1.);
   float r=length(p);
-  float bloom=.5+.5*cos(5.*atan(p.y,p.x+1e-6));
-  float alpha=(1.-smoothstep(.60+.18*bloom,.72+.18*bloom,r))*opacity313;
+  /* 12-20 採点：まん中の丸と星が小さな顔に見えた＝放射状の蜜標に（花びらの付け根ほど暗く、外へ向かって花びらの色に戻る。紫外を吸う所が暗い・模式） */
+  /* 花の向きは一輪ずつ違うので、角度で形を付けない（すじが花びらのあいだに落ちて星の影に見えた）。付け根から外へ、なだらかに薄れる */
+  float base=1.-smoothstep(.08,.66,r);
+  float alpha=base*.88*opacity313;
   if(alpha<.02)discard;
-  vec3 c=mix(vec3(.10,.035,.19),vec3(.77,.73,1.),smoothstep(.32,.49,r+.14*bloom));
-  c=mix(c,vec3(.94,.78,.34),1.-smoothstep(.05,.19,r));
-  gl_FragColor=vec4(c,.9*alpha);
+  gl_FragColor=vec4(mix(vec3(.17,.08,.28),vec3(.06,.02,.13),base),alpha);
  }`
  })));
  find313();update313();
@@ -586,6 +586,9 @@ const idle = () => new Promise(r => (window.requestIdleCallback || (f => setTime
       if (mode === "none") ME.L.update(.016, { on: 0 }); } }
   /* 描く面を一度だけ通しておく（はじめての一こまの引っかかりをなくす） */
   for (const k in MAT) { await idle(); if (mode !== "none") break; LENS.m = MAT[k]; const K = U.uK.value; U.uK.value = 0; LENS.draw(S, cam); U.uK.value = K; LENS.m = null; R.autoClear = false; R.state.buffers.depth.setMask(true); R.clearDepth(); R.render(DS, DC); R.autoClear = true; }
+  /* 12-20 はじめての一こまで組まれて反応が遅れていたもの（ミツバチの蜜標の点・オサガメの重ね描きの面）を、画面に出ない面へ先に一度通す */
+  if (mode === "none" && rt && acc) { await idle(); try { copyM.uniforms.tC.value = rt.texture; copyM.uniforms.uA.value = 1; quad(copyM, acc); accN = 0; } catch (e) { } }
+  if (mode === "none" && FL && rt) { await idle(); try { const g = FL.geometry, n0 = g.drawRange.count, v0 = FL.visible, a = R.getRenderTarget(); g.setDrawRange(0, Math.max(1, n0)); FL.visible = true; R.setRenderTarget(rt); R.render(S, cam); R.setRenderTarget(a); FL.visible = v0; g.setDrawRange(0, n0); } catch (e) { } }
   /* 島の点の光の数は、館や碧が読み込まれるあいだに変わる。そろってからもう一度、同じ物をいまの光の数で組む（はじめて押したときに組み直して止まっていた） */
   for (const o of [...T.map(t => t.g), FL, LF, LF.gh, SUN, SKY, RN, MG]) { await idle(); const v = o.visible; o.visible = true; try { R.compile(o, cam, S); } catch (e) { } o.visible = v; } await idle();
   mk("終"); ready = true; dispatchEvent(new Event("itool-ready"));

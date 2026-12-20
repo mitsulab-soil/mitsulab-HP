@@ -160,7 +160,7 @@ const QS = [
 let qs = { s: 0, f: {}, cargo: [], col: 0 }; try { qs = Object.assign(qs, JSON.parse(localStorage.getItem("qw-quest2") || "{}")) } catch (e) { }
 const qsave = () => { try { localStorage.setItem("qw-quest2", JSON.stringify(qs)) } catch (e) { } };
 const marks = [];
-const FLM = { sg: new THREE.CylinderGeometry(.004, .006, 1, 4).translate(0, 0, 0), pg: (() => { const g = new THREE.SphereGeometry(.03, 7, 4); g.scale(1.25, .18, .6); g.translate(.03, 0, 0); return g })(), cg: new THREE.SphereGeometry(.014, 7, 5).scale(1, .6, 1), st: new THREE.MeshStandardMaterial({ color: 0x55703c, roughness: .9 }), pe: new THREE.MeshStandardMaterial({ color: 0xf3f1ea, roughness: .75, side: THREE.DoubleSide }), ce: new THREE.MeshStandardMaterial({ color: 0xd9b23a, roughness: .8 }) };
+const FLM = { sg: new THREE.CylinderGeometry(.004, .006, 1, 4).translate(0, 0, 0), pg: (() => { const g = new THREE.SphereGeometry(.03, 7, 4); g.scale(1.25, .18, .6); g.translate(.03, 0, 0); return g })(), cg: new THREE.IcosahedronGeometry(.0125, 0).scale(1, .4, 1) /* 12-20 丸い玉が目鼻に見えた＝低く角のある葯のかたまりに */, st: new THREE.MeshStandardMaterial({ color: 0x55703c, roughness: .9 }), pe: new THREE.MeshStandardMaterial({ color: 0xf3f1ea, roughness: .75, side: THREE.DoubleSide }), ce: new THREE.MeshStandardMaterial({ color: 0xd9b23a, roughness: .8 }) };
 // meadow362: one unmarked, physical flower clump by the path.
 if(window.__Z2){
  const bunch=new THREE.Group(),stem=new THREE.InstancedMesh(FLM.sg,FLM.st,12),
@@ -249,7 +249,7 @@ const aoi = me.clone(true); aoi.traverse(o => { if (o.isMesh) { o.material = o.m
 aoi.children[3] && aoi.children[3].material.color.set(0x37b8b0);
 const sub = Object.assign(document.createElement("p"), { id: "wSub" }); sub.setAttribute("aria-live", "polite"); document.body.appendChild(sub); const subPos = () => { const h = document.getElementById("wHud"); if (!h || !document.body.classList.contains("walk")) return; const r = h.getBoundingClientRect(); if (r.height) sub.style.setProperty("top", Math.round(r.bottom + 12) + "px", "important"); }; setInterval(subPos, 100); new MutationObserver(subPos).observe(sub, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["class"] }); addEventListener("resize", subPos);   /* 12-07 仕上げ：字幕が出る瞬間にも「次：…」の下へ（言葉は変えない） */   /* 2026-12-07 P1：碧の字幕はいつも上の「次：…」の下に置く（PC で重なった） */
 css.textContent += `#wSub{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 58px);z-index:29;margin:0;width:min(520px,calc(100vw - 32px));text-align:center;color:#f4f0e6;font:600 13px/1.6 "Shippori Mincho",serif;text-shadow:0 1px 3px #000,0 0 12px rgba(0,10,14,.95);opacity:0;transition:opacity .5s;pointer-events:none}#wSub.on{opacity:1}body.walk #wSub{display:block}@media (max-width:767px){#wSub{top:calc(env(safe-area-inset-top,0px) + 114px);font-size:12.5px}}`;
-let subT = 0, subHold = 0; function aoiSay(t, ms = 6000, hold) { if (/[？?]|か。/.test(t) && card.classList.contains("on") && card.querySelector("small")) return; const now = performance.now(); if (!hold && now < subHold) return; if (hold) subHold = now + ms; sub.textContent = "碧：" + t; sub.classList.add("on"); if (HF && AV) HF.say(AV, W, t); clearTimeout(subT); subT = setTimeout(() => sub.classList.remove("on"), Math.max(ms, 9000)); }
+let subT = 0, subHold = 0; function aoiSay(t, ms = 6000, hold) { if (/[？?]|か。/.test(t) && card.classList.contains("on") && card.querySelector("small")) return; const now = performance.now(); if (!hold && now < subHold) return; if (hold) subHold = now + ms; sub.innerHTML = ("碧：" + t).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])).replace(/「[^」]{1,14}」/g, m => `<span style="white-space:nowrap">${m}</span>`);   /* 12-20 道具の名を途中で折らない */ sub.classList.add("on"); if (HF && AV) HF.say(AV, W, t); clearTimeout(subT); subT = setTimeout(() => sub.classList.remove("on"), Math.max(ms, 9000)); }
 /* 場所ごとの問い（2026-11-30）：近づくと碧が一つだけ置く。一度の訪れで一回まで。目と耳と体を、画面の外の景色へ */
 const ASK = {
   forest: "画面から目を上げてみてください。いちばん近い木の幹に、触れられますか。",
@@ -360,8 +360,11 @@ css.textContent += `#wProg{position:fixed;left:16px;top:calc(env(safe-area-inset
 const BORROW = ["sight-bee", "sight-papilio", "sight-dog", "hear-bat", "time-fly", "time-turtle", "sun-arc", "dig-strata", "dig-water", "role-child", "role-painter", "m-frame", "touch-ground", "magnet-field"];   /* 12-11 六つの道具の切りかえ */ let borrowed = []; try { borrowed = JSON.parse(localStorage.getItem("qw-borrow") || "[]").filter(v => BORROW.includes(v)); } catch (e) { }
 css.textContent += `body.walk #wHud,body.walk #wExit,body.walk #wProg,body.walk #wSub,#wxl{-webkit-text-stroke:3px rgba(0,10,14,.78);paint-order:stroke fill;text-shadow:0 0 2px #000,0 1px 4px rgba(0,0,0,.95),0 0 12px rgba(0,8,12,.95),0 0 22px rgba(0,8,12,.7)!important}#wTools button.sn{min-height:48px}`;   /* 12-02 r41：明るい葉の上でも上の段の字が読めるように（板は使わず縁と影で） */
 function progUp() { PROG.innerHTML = `借りた受けとり方 <b>${borrowed.length}</b> / ${BORROW.length}`; } progUp();   /* 12-02 r40 UX：進み具合をいつも見える所に */
+const OUTQ = { sight: "画面を閉じたら、外の花のまん中をのぞいてみて。花びらと同じ色ですか。", hear: "耳をすませて。いま聞こえるいちばん高い音は、何の音ですか。", time: "今日の正午、あなたの影は、背たけより長いですか。短いですか。", dig: "いま立っている場所の下には、何が重なっていると思いますか。", role: "いつもの道の名前は、何からついたと思いますか。", touch: "いま、北はどちらですか。指をさしてから、確かめてみて。" }, outAsked = new Set();
+const OUTG = id => /^sight-/.test(id) ? "sight" : id === "hear-bat" ? "hear" : /^(time-|sun-)/.test(id) ? "time" : /^dig-/.test(id) ? "dig" : /^(role-|m-frame)/.test(id) ? "role" : /^(touch-|magnet-)/.test(id) ? "touch" : "";
 function useTool(id) {
   if (BORROW.includes(id) && !borrowed.includes(id)) { borrowed.push(id); progUp(); try { localStorage.setItem("qw-borrow", JSON.stringify(borrowed)); } catch (e) { } }
+  { const g = OUTG(toolNow); if (id === "none" && g && !outAsked.has(g)) { outAsked.add(g); setTimeout(() => { if (W.on && toolNow === "none") aoiSay(OUTQ[g], 9000); }, 500); } }   /* 12-20 道具を外したら、外で確かめる問いを一つ（道具ごとに一度） */
   toolNow = id; const IT = window.__itool; if (IT) IT.apply(id); document.body.classList.toggle("wmf", !IT && id === "m-frame");   /* 12-01 周 12：切り分けの下の欄と字幕が重なった＝字幕を上へ */
   strip.querySelectorAll("button").forEach(x => { const on = (x.dataset.ids || "").split(",").includes(id); x.setAttribute("aria-pressed", String(on)); const it = (x._it || []).find(v => v[0] === id); const sm = x.querySelector("small"); if (sm) sm.innerHTML = (x._it || []).map((v, j) => v[0] === id ? `<em>${v[1]}</em>` : `<span class="${on || j ? "o" : ""}">${v[1]}</span>`).join("<span class=o>・</span>");   /* スマホは、選んでいない生き物の名を畳む（いま借りている名、なければ最初の名を出す） */ });
   recSet(id === "record");
@@ -604,8 +607,8 @@ function enter(at) {
   asked.clear(); W.x = s.x; W.z = s.z; W.yaw = s.yaw ?? Math.PI; W.keepYaw = s.yaw != null && !!s.back; W.y = HN(W.x, W.z); W.dest = null; W.path = null; W.turnTo = null; W.armed = !at || !at.back;
   cam.near = .65; cam.fov = innerWidth / innerHeight < .8 ? 62 : 50; cam.updateProjectionMatrix();
   S.fog.near = 60; S.fog.far = MOB ? 260 : 320;/* 12-02 島を広げたので、遠くの山が霧で白い板に見えないよう霧を遠くへ */ W.fogN = W.fogF = undefined;
-  requestAnimationFrame(() => setTimeout(loadAoi, 60)); if (!W._it) W._it = import("./tools.js?v=513903294b").catch(e => console.warn("道具", e?.message ?? e));
-  const greetingEpoch=W._spawnEpoch;hudUpdate(); if (at && at.x === window.__walkSpawn.forest.x && at.z === window.__walkSpawn.forest.z) setTimeout(() => W.on && greetingEpoch===W._spawnEpoch && aoiSay("森です。道の先の白い花を、ミツバチの目で見てみましょう。下の「いきものメガネ」を押すとかけられます。", 7000), 900); if (!at) say(`<h3>森</h3><p>目を覚ます森。行きたい所を押すと歩く。ドラッグで見回す。</p><small>まず、足もとの土の感じを自分の足で。</small>`, 6000);
+  requestAnimationFrame(() => setTimeout(loadAoi, 60)); if (!W._it) W._it = import("./tools.js?v=20261220i").catch(e => console.warn("道具", e?.message ?? e));
+  const greetingEpoch=W._spawnEpoch;hudUpdate(); if (at && at.x === window.__walkSpawn.forest.x && at.z === window.__walkSpawn.forest.z) setTimeout(() => W.on && greetingEpoch===W._spawnEpoch && aoiSay("森です。道の先の白い花を押すと、そばでのぞけます。下の「いきものメガネ」をミツバチに合わせてみて。", 7000), 900); if (!at) say(`<h3>森</h3><p>目を覚ます森。行きたい所を押すと歩く。ドラッグで見回す。</p><small>まず、足もとの土の感じを自分の足で。</small>`, 6000);
 }
 function endWalkInput(){for(const key of Object.keys(W.keys))W.keys[key]=0}
 addEventListener('blur',endWalkInput)
@@ -622,7 +625,7 @@ window.__walkEnter = id => { W.pitch = 0; W.lockYaw = performance.now() + 4000; 
 setInterval(() => { if (W.on) hudUpdate(); }, 2000);   /* 12-02 歩いて景色が変わったら、案内の問いもその場所に合わせる */
 let sayT = 0;
 /* r38：カードが出るとき、目の前 6 m に壁・屋根があれば、いちばん開けた向きへ向き直る（光線で確かめる） */
-function faceOpen() { try { const L = camSolids(); if (!L.length) return; const free = y => { const fx = -Math.sin(y), fz = -Math.cos(y); let m = 9; for (const h of [1.0, 1.7]) { _cr.set(_o2.set(W.x, (W.y || groundY(W.x, W.z)) + h, W.z), _fw.set(fx, 0, fz)); _cr.far = 9; const hit = rayHit(_cr, L); if (hit) m = Math.min(m, hit.distance); } const ey = (W.y || groundY(W.x, W.z)) + 1.4; for (let d = .5; d < m; d += .5) if (HN(W.x + fx * d, W.z + fz * d) > ey) { m = d; break; } return m; };   /* r38：斜面・地面が目の前をふさぐ向きも避ける */
+function faceOpen() { try { if (W.fpk) return; const L = camSolids(); if (!L.length) return; const free = y => { const fx = -Math.sin(y), fz = -Math.cos(y); let m = 9; for (const h of [1.0, 1.7]) { _cr.set(_o2.set(W.x, (W.y || groundY(W.x, W.z)) + h, W.z), _fw.set(fx, 0, fz)); _cr.far = 9; const hit = rayHit(_cr, L); if (hit) m = Math.min(m, hit.distance); } const ey = (W.y || groundY(W.x, W.z)) + 1.4; for (let d = .5; d < m; d += .5) if (HN(W.x + fx * d, W.z + fz * d) > ey) { m = d; break; } return m; };   /* r38：斜面・地面が目の前をふさぐ向きも避ける */
   if (free(W.yaw) >= 6) return; let by = W.yaw, bd = -1; for (let k = 1; k <= 16; k++) { const y = W.yaw + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * .39, d = free(y); if (d > bd + .3) { bd = d; by = y; } if (d >= 9) break; } W.dest = null; W.path = []; W.turnTo = by; W.pitch = 0; } catch (e) { } }
 function say(html, ms) { if (/data-ok/.test(html)) { setTimeout(faceOpen, 0); setTimeout(() => { if (!W.dest) faceOpen(); }, 600); } if (/<small>/.test(html) && /[？?]|か。/.test(sub.textContent)) { sub.classList.remove("on"); subHold = 0; }   /* r37：問いは一度に一つ（カードの問いが出たら碧の問いを下げる） */ card.innerHTML = html; card.classList.add("on"); document.body.classList.add("wcard"); clearTimeout(sayT); if (ms) sayT = setTimeout(hush, ms); }
 function hush() { clearTimeout(sayT); card.classList.remove("on"); document.body.classList.remove("wcard"); }
@@ -632,7 +635,7 @@ const V = $("v"); let dn = null;
 const inV = e => V.contains(e.target);
 addEventListener("pointerdown", e => { if (!W.on || !inV(e)) return; e.stopPropagation(); dn = { pointerId:e.pointerId, x: e.clientX, y: e.clientY, yaw: W.yaw, pitch: W.pitch, mv: 0, t: performance.now() }; }, true);
 addEventListener("pointermove", e => { if (!W.on || !dn || dn.pointerId !== e.pointerId) return; e.stopPropagation(); const dx = e.clientX - dn.x, dy = e.clientY - dn.y; dn.mv = Math.max(dn.mv, Math.abs(dx) + Math.abs(dy)); if (dn.mv > 6) { W.yaw = dn.yaw + dx * .005; W.pitch = Math.max(-.7, Math.min(.5, dn.pitch + dy * .004)); } }, true);
-addEventListener("pointerup", e => { if (!W.on || !dn || dn.pointerId !== e.pointerId) return; e.stopPropagation(); if (inV(e) && dn.mv < 7 && !W.crossing && !(window.__itool && window.__itool.tap(e.clientX, e.clientY)) && !(window.__hibariHit && window.__hibariHit(e.clientX, e.clientY))) tapGo(e.clientX, e.clientY); dn = null; }, true);
+addEventListener("pointerup", e => { if (!W.on || !dn || dn.pointerId !== e.pointerId) return; e.stopPropagation(); if (inV(e) && dn.mv < 7 && !W.crossing && !(window.__itool && window.__itool.tap(e.clientX, e.clientY)) && !(window.__hibariHit && window.__hibariHit(e.clientX, e.clientY)) && !flowerTap(e.clientX, e.clientY)) tapGo(e.clientX, e.clientY); dn = null; }, true);
 ["pointercancel", "wheel", "click"].forEach(t => addEventListener(t, e => { if (W.on && inV(e)) e.stopPropagation(); }, true));
 function clearWalkPointer(){dn=null}
 for(const name of ["resize","orientationchange","pagehide","blur"])addEventListener(name,clearWalkPointer);
@@ -640,7 +643,19 @@ addEventListener("pointercancel",e=>{if(dn?.pointerId===e.pointerId)clearWalkPoi
 addEventListener("keydown", e => { if (!W.on) return; W.keys[e.key.toLowerCase()] = 1; if (e.key === "Escape") leave(); });
 addEventListener("keyup", e => { W.keys[e.key.toLowerCase()] = 0; });
 const rc = new THREE.Raycaster(), mp = new THREE.Vector2();
+/* 12-20 花を押すと、そばまで歩いてしゃがみ、のぞきこむ（HP の案内「道ばたに花を見つけたら」。これまでは押した先へ 8 m 歩いて花を通りすぎた）。大きさは変えず、視点だけ寄せる */
+let _buds = null; const _bv = new THREE.Vector3(), _bn = new THREE.Vector3();
+function flowerTap(cx, cy) {
+  if (!_buds || !_buds.length) { _buds = []; S.traverse(o => { if (o.userData && o.userData.corolla313) _buds.push(o); }); }
+  let f = null, bd = matchMedia("(pointer:coarse)").matches ? 44 : 34;
+  for (const b of _buds) { if (!b.parent) continue; b.getWorldPosition(_bv); const wx = _bv.x, wy = _bv.y, wz = _bv.z; if (Math.hypot(wx - W.x, wz - W.z) > 30) continue; _bv.project(cam); if (_bv.z > 1 || _bv.z < -1) continue; const d = Math.hypot((_bv.x + 1) / 2 * innerWidth - cx, (1 - _bv.y) / 2 * innerHeight - cy); if (d < bd) { bd = d; f = { b, x: wx, y: wy, z: wz }; } }
+  if (!f) return false;
+  _bn.set(0, 1, 0).transformDirection(f.b.matrixWorld); const ax = W.x - f.x, az = W.z - f.z, al = Math.hypot(ax, az) || 1;
+  for (const [dx, dz] of [[_bn.x + ax / al * .6, _bn.z + az / al * .6], [ax / al, az / al], [_bn.x, _bn.z]]) { const l = Math.hypot(dx, dz); if (l < .05) continue; const sx = f.x + dx / l * .9, sz = f.z + dz / l * .9; if (walkable(sx, sz) && !hitCol(sx, sz, .2)) { W.go(sx, sz); W.fpk = { x: f.x, y: f.y, z: f.z, sx, sz, on: 0, t: 0 }; return true; } }
+  return false;
+}
 function tapGo(cx, cy) {
+  W.fpk = null;
   mp.set(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1); rc.setFromCamera(mp, cam);
   const h = rc.intersectObject(TERR, false)[0]; let p = h && h.point;
   if (!p) { const pl = new THREE.Plane(new THREE.Vector3(0, 1, 0), -(SEA + .8)), v = new THREE.Vector3(); if (rc.ray.intersectPlane(pl, v)) p = v; }
@@ -851,7 +866,7 @@ function doneCh(qi) { const q = QS[qi]; if (q.cargo && !qs.cargo.includes(q.carg
 /* 碧の一言（字幕）：次の章の行き先 */
 function nextAoi() { const q = QS[qs.s]; if (!q) return; if (q.id === "real") { realStep(); return; } say(`<p class="aoi">${q.aoi}</p>`, 6500); }
 /* 記録館に荷を届ける：一つ届くと写しの色が一つ戻る */
-function deliver() { if (qs.col >= 3) return; if (qs.cargo.length) qs.cargo.shift(); qs.col++; qsave(); cargoUI(); const U = window.__utsutsu; if (U) { U._restoreN = qs.col - 1; U.restore && U.restore(qs.col - 1); W.peek = { t: RM ? 3 : 5 }; setTimeout(() => { U._restoreN = qs.col; U.restore && U.restore(qs.col); }, 1400); } }
+function deliver() { if (qs.col >= 3) return; if (qs.cargo.length) qs.cargo.shift(); qs.col++; qsave(); cargoUI(); const U = window.__utsutsu; if (U) { U._restoreN = qs.col - 1; U.restore && U.restore(qs.col - 1); W.fpk = { t: RM ? 3 : 5 }; setTimeout(() => { U._restoreN = qs.col; U.restore && U.restore(qs.col); }, 1400); } }
 /* 積み荷の欄（≡ の中・この端末の中だけ） */
 function cargoUI() { const bg = document.getElementById("bag"); if (!bg) return; let el = document.getElementById("cargo"); if (!el) { el = document.createElement("div"); el.id = "cargo"; el.style.cssText = "margin:14px 0 0;font-size:13px;line-height:1.7"; bg.appendChild(el); }
   el.innerHTML = `<b>集めた荷</b><br>${qs.cargo.length ? qs.cargo.map(c => "・" + c).join("<br>") : "まだ何も積んでいない"}<br><small>${I2.n}の記録に戻った色 ${qs.col} / 3</small>`; }
@@ -983,12 +998,15 @@ W.step = function (dt, t) {
   const zn = 1;   /* 2026-11-30 本人：歩くときはどこでも目の高さ。引いた目線は上からの地図だけ */
   W.zn = (W.zn ?? zn) + (zn - (W.zn ?? zn)) * Math.min(1, dt * 1.6);   /* 森と町は目の高さ、広い所と移るときは少し引く */
   /* 12-02 P1：立ち止まって 0.7 秒たっても目の前を壁・屋根がふさいでいたら、いちばん開けた向きへ向き直る（光線で確かめる faceOpen を使う・止まるたびに一度） */
-  if (W.dest || W.crossing) W._open = 0; else if (!W._open) { W._open = 1; setTimeout(() => { if (!W.dest && W.turnTo == null && !W.crossing) faceOpen(); }, 300); }
-  W.eu = (W.eu || 0) + ((W.eyeUp || 0) - (W.eu || 0)) * Math.min(1, dt * 9);   /* なりきりぼうし（子ども）：目の高さ 約 1 m */ const back = -.15, up = 1.55 - .55 * W.eu, fx2 = -Math.sin(W.yaw), fz2 = -Math.cos(W.yaw); me.visible = false;
+  if (W.fpk) { const P = W.fpk; if (Object.values(W.keys).some(Boolean) || W.crossing) W.fpk = null; else if (!W.dest) { if (Math.hypot(P.sx - W.x, P.sz - W.z) > 1.3) W.fpk = null; else { P.on = 1; P.t += dt; W.turnTo = null; if (P.t < 2.2) { const hd = Math.hypot(P.x - cam.position.x, P.z - cam.position.z) || .5; W.yaw += dA(Math.atan2(-(P.x - W.x), -(P.z - W.z)), W.yaw) * Math.min(1, dt * 5); W.pitch += (Math.max(-.7, Math.min(.2, (P.y - .08 - cam.position.y) / hd - (W.sl || 0) * .55)) - W.pitch) * Math.min(1, dt * 5); } } } }
+  W.cr = (W.cr || 0) + ((W.fpk && W.fpk.on ? 1 : 0) - (W.cr || 0)) * Math.min(1, dt * 4); if (W.cr < .002) W.cr = 0;   /* しゃがむ（目の高さ 約 0.6 m） */
+  if (W.cr > 0 || W._crN) { const nr = .65 - .47 * W.cr; if (Math.abs(cam.near - nr) > .004) { cam.near = nr; cam.updateProjectionMatrix(); } W._crN = W.cr > 0; }   /* しゃがむと足もとの地面が手前で切れて空が見えた＝近い所まで描く */
+  if (W.dest || W.crossing) W._open = 0; else if (!W._open) { W._open = 1; setTimeout(() => { if (!W.dest && W.turnTo == null && !W.crossing && !W.fpk) faceOpen(); }, 300); }
+  W.eu = (W.eu || 0) + ((W.eyeUp || 0) - (W.eu || 0)) * Math.min(1, dt * 9);   /* なりきりぼうし（子ども）：目の高さ 約 1 m */ const back = -.15, up = (1.55 - .55 * W.eu) * (1 - W.cr) + .6 * W.cr, fx2 = -Math.sin(W.yaw), fz2 = -Math.cos(W.yaw); me.visible = false;
   if (!W.crossing) { const q = W.room ? { x: W.x, z: W.z } : pushOut(W.x, W.z, BODY); if (walkable(q.x, q.z)) { W.x = q.x; W.z = q.z; } else if (W._px !== undefined && walkable(W._px, W._pz)) { W.x = W._px; W.z = W._pz; W.dest = null; } }   /* r31 P1：押し出しで海へ出さない */
-  let cx = W.x - fx2 * (W.crossing ? -2.9 : back), cz = W.z - fz2 * (W.crossing ? -2.9 : back), cy = W.y + up; cy = Math.max(cy, (HN(cx, cz) || 0) + 1.2, SEA + 1.2);
+  let cx = W.x - fx2 * (W.crossing ? -2.9 : back), cz = W.z - fz2 * (W.crossing ? -2.9 : back), cy = W.y + up; cy = Math.max(cy, (HN(cx, cz) || 0) + 1.2 - .65 * W.cr, SEA + 1.2 - .65 * W.cr);
   /* 目が地形や形の中に入らない：目のまわり 0.7 m の地面より 0.6 m 上に保ち、目の所がふさがっていれば頭の真上へ寄せる */
-  for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; cy = Math.max(cy, HN(cx + Math.cos(a) * .7, cz + Math.sin(a) * .7) + .6); }
+  for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; cy = Math.max(cy, HN(cx + Math.cos(a) * .7, cz + Math.sin(a) * .7) + .6 - .25 * W.cr); }
   if (!W.crossing && occupied(cx, cz)) { cx = W.x; cz = W.z; }
   /* r30 P1：目の前 1.8 m に館・塔などの形があれば、カメラを後ろへ寄せる（壁や鉄骨にめり込まない） */
   { let want = 0; if (!W.crossing) { const L = camSolids(); if (L.length) { for (const da of [-.6, -.3, 0, .3, .6]) { const c = Math.cos(da), sn = Math.sin(da); for (const yy of [cy, cy - 1.2]) { _cr.set(_o2.set(W.x, yy, W.z), _fw.set(fx2 * c - fz2 * sn, 0, fx2 * sn + fz2 * c)); _cr.far = 3.5; const h = rayHit(_cr, L); if (h) want = Math.max(want, (3.5 - h.distance) * (da ? .8 : 1)); } } } }
@@ -996,7 +1014,7 @@ W.step = function (dt, t) {
   /* 坂：見る高さを坂の向きへ少しだけ寄せる（目の高さを保つ。下を向きすぎて碧の頭が切れない） */
   const slope = Math.max(-.8, Math.min(.8, ((HN(W.x + fx2 * 5, W.z + fz2 * 5) || W.y) - W.y) / 5)); W.sl = (W.sl ?? slope) + (slope - (W.sl ?? slope)) * Math.min(1, dt * 1.2);
   const lookY = (W.y + up + W.pitch * 12) + W.sl * 12 * .55 + (cy - (W.y + up));
-  cam.position.set(cx, cy, cz); cam.lookAt(W.x + fx2 * 12, lookY + (W.fo || 0), W.z + fz2 * 12);
+  cam.position.set(cx, cy, cz); cam.lookAt(W.x + fx2 * 12, lookY + (W.fo || 0) * (1 - W.cr) /* 花をのぞくあいだは、碧を画面に入れるための見上げを止める */, W.z + fz2 * 12);
   if (W.crossing) { /* 船の上：船尾寄りの右舷から、舳先と手すり越しに向こうの島を見る（少し斜め） */
     ferry.updateMatrixWorld(); const ph = innerWidth / innerHeight < .8; pv.set(ph ? .55 : .7, ph ? 2.25 : 1.72, ph ? -.6 : -.3).applyMatrix4(ferry.matrixWorld); cam.position.copy(pv);   /* 12-01 周 2：スマホは甲板と土手が下半分をふさいだ＝目を上げ、遠くを見る */
     pv.set(-.9, ph ? 1.6 : .35, 16).applyMatrix4(ferry.matrixWorld); cam.lookAt(pv); }
@@ -1035,7 +1053,7 @@ window.__walkAt = (x, z) => { { const S_ = Object.values(window.__walkSpawn || {
 /* 2026-12-01 r28 P1：PC で帯・字幕・上の行・札の字が小さく空に溶けた＝PC だけ字を大きく、濃い縁取り（板は使わない） */
 { const st = document.createElement("style"); const K = "-webkit-text-stroke:3.5px rgba(0,8,12,.85);paint-order:stroke fill;text-shadow:0 0 2px #000,0 1px 4px rgba(0,0,0,.95),0 0 14px rgba(0,8,12,.9)";
   st.textContent = `@media (min-width:768px){#wTools button{font-size:17px!important;${K}}#wTools .g{font-size:14.5px!important;${K}}body.walk #wSub{font-size:17px!important;font-weight:700;width:min(640px,calc(100vw - 48px));color:#fff8ea;${K}}#wHud{font-size:14.5px!important;font-weight:700;color:#fff8ea;${K}}#wTags span{font-size:15px!important;font-weight:700;${K}}#wTags span small{font-size:12.5px!important}#wCard{font-size:15.5px;${K}}#wExit{font-size:15px;font-weight:700;${K}}}`;
-  st.textContent += `body.walk #wSub,#wCard{${K}}#wTags span small{font-size:12px}`;   /* r31 P2：字幕と札の小さい字 */ document.head.appendChild(st); }
+  st.textContent += `body.walk #wSub,#wCard{${K}}#wTags span small{font-size:12px}body.walk #wSub{color:#fff!important;font-weight:700!important;text-wrap:balance;word-break:auto-phrase}@media (max-width:767px){body.walk #wSub{font-size:13.5px!important}}`;   /* 12-20 採点：碧の一言は白・太め・影つき、不自然な所で折り返さない */   /* r31 P2：字幕と札の小さい字 */ document.head.appendChild(st); }
 /* r30 P2：スマホの道具の帯＝横スクロールで 3 つしか見えなかった。2 段に並べて全部見せる（群れの名は畳む） */
 { const st = document.createElement("style"); st.textContent = `@media (max-width:767px){body.walk #wTools{left:6px!important;right:68px!important;flex-wrap:nowrap!important;justify-content:flex-start!important;overflow-x:auto!important;overflow-y:hidden!important;-webkit-mask-image:none!important;mask-image:none!important;padding:0!important}body.walk #wCard p,body.walk #wCard small,body.walk #wCard h3{-webkit-text-stroke:3px rgba(0,10,14,.75);paint-order:stroke fill}/* r38：帯は端で切れて続きが見える・磁力覚の線が字に重ならないよう字に縁 */#wTools .r{display:contents!important}#wTools .g{display:none!important}#wTools button{min-height:44px!important;font-size:13.5px!important;padding:0 7px!important;white-space:nowrap}@media (max-width:767px){#wTools button.sn{font-size:12px!important;padding:0!important;letter-spacing:-.01em}}body.walk #wTL,body.walk #wTR{display:none!important}body.walk #wCard{bottom:calc(env(safe-area-inset-bottom,0px) + 70px)!important;padding-left:18px!important;padding-right:18px!important}body.walk #wCard p,body.walk #wCard small{text-align:justify;text-justify:inter-character}body.walk .qlm{bottom:calc(env(safe-area-inset-bottom,0px) + 66px)!important}/* r37 P2：帯は一段（横に送る） */}`; document.head.appendChild(st); }
 

@@ -5,7 +5,7 @@
    ・歩いて島に入ってから、最初に触れたときに鳴りはじめる（ブラウザの決まり）。地図の宙に浮かぶ島・画面を隠したときは鳴らさない。
    ・小鳥のさえずりは種を名指さない模式（2〜4 音の上がり下がり・3〜6 kHz）。 */
 const Z = () => window.__Z2, Wk = () => window.__walk;
-let ac = null, master = null, L = null, started = false;
+let ac = null, master = null, L = null, started = false, built = false; const SRC = [];
 const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 
 /* 12-15 はじめて触れた瞬間に、音のもと（約 50 万点）を作って画面が止まっていた＝手の空いたときに少しずつ先に作り、組み立ては触れた反応を画面に出したあとにする */
@@ -17,7 +17,7 @@ function noiseData(sec, brown) {
 { const J = [PRE.w = noiseData(4, false), PRE.b = noiseData(6, true)], idle = f => (window.requestIdleCallback || (g => setTimeout(g, 40)))(f, { timeout: 500 }), run = () => { if (!J.length) return; if (J[0].step(24000)) J.shift(); idle(run); }; setTimeout(run, 1500); }
 function noiseBuf(ac, sec, brown) { const q = brown ? PRE.b : PRE.w; q.step(1e9); const b = ac.createBuffer(1, q.d.length, SR); b.copyToChannel(q.d, 0); return b; }
 function layer(buf, filt) {
-  const s = ac.createBufferSource(); s.buffer = buf; s.loop = true; s.start(0, Math.random() * buf.duration);
+  const s = ac.createBufferSource(); s.buffer = buf; s.loop = true; SRC.push(s);   /* 鳴らしはじめるのは、はじめて触れたとき（go） */
   let n = s; for (const f of filt) { const q = ac.createBiquadFilter(); Object.assign(q, { type: f[0] }); q.frequency.value = f[1]; q.Q.value = f[2] ?? .7; n.connect(q); n = q; }
   const mod = ac.createGain(); mod.gain.value = 0; const lv = ac.createGain(); lv.gain.value = 0; n.connect(mod); mod.connect(lv); lv.connect(master);
   return { s, mod, lv, f: n };
@@ -89,8 +89,13 @@ function chirp(t0, k) {
 function start() {
   if (started) { if (ac && ac.state === "suspended") ac.resume(); return; }
   const W = Wk(); if (!W || !W.on || window.__FLOAT) return;
-  started = true; setTimeout(() => { try { build(); } catch (e) { started = false; return; } if (ac.state === "suspended") ac.resume(); setInterval(update, 250); update(); }, 140);
+  started = true;
+  if (built) { try { if (ac.state === "suspended") ac.resume(); } catch (e) { } setTimeout(go, 200); return; }
+  setTimeout(() => { try { build(); built = true; } catch (e) { started = false; return; } if (ac.state === "suspended") ac.resume(); go(); }, 140);
 }
+function go() { for (const s of SRC.splice(0)) { try { s.start(0, Math.random() * s.buffer.duration); } catch (e) { } } setInterval(update, 250); update(); }
+/* 12-20 はじめて道具を押したとき、音の土台の組み立て（約 0.3 秒）が反応に重なって画面が止まっていた＝景色がそろう前、最初の画が出ているあいだに組んでおく（鳴らすのは、はじめて触れたとき） */
+if (!/[?&]embed=1/.test(location.search)) setTimeout(function pre() { if (built || started || window.__FLOAT) return; if (!(window.__yume && window.__yume.visible) && !pre.n) { pre.n = 1; addEventListener("yume-town", () => setTimeout(pre, 60), { once: true }); setTimeout(pre, 6000); return; } if (built || started) return; try { build(); built = true; } catch (e) { ac = null; SRC.length = 0; } }, 1200);
 for (const ev of ["pointerdown", "keydown", "touchend"]) addEventListener(ev, start, { capture: true, passive: true });
 document.addEventListener("visibilitychange", () => { if (ac && master) master.gain.setTargetAtTime(document.hidden ? 0 : .55, ac.currentTime, .2); });
-window.__amb = { get w() { return W0; }, get on() { return started; } };
+window.__amb = { get w() { return W0; }, get on() { return started; }, get state() { return ac ? ac.state : "-"; }, get built() { return built; } };
