@@ -14,6 +14,7 @@
   st.textContent = "#qKao{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top) + 13vh) 16px 24px;background:none;opacity:0;pointer-events:none;transition:opacity 1.2s ease}" +
     "#qKao.on{opacity:1;pointer-events:auto}#qKao div{max-width:420px;text-align:center;background:rgba(3,6,12,.86);padding:14px 18px;border-radius:10px;color:#eef4f6;font:500 17px/1.9 'Shippori Mincho B1','Hiragino Mincho ProN',serif;letter-spacing:.05em}" +
     "#qKao{text-shadow:0 0 3px #000,0 0 12px rgba(0,0,0,.9),0 0 26px rgba(0,0,0,.7)}#qKao small{display:block;margin-top:14px;font:400 12px/1.6 'Hiragino Sans',sans-serif;color:rgba(220,232,238,.62);letter-spacing:.04em}" +
+    "#qKao.end{align-items:center;pointer-events:none!important}" +   /* 12-20：地図へ戻るときの一言は、見出し（どこから歩きはじめますか）に重ねず中央へ。印はそのまま押せる */
     "#qKao i{display:block;height:1px;margin:18px auto 0;background:rgba(127,227,247,.5);width:0;transition:width 12s linear}#qKao.on i{width:60%}";
   document.head.appendChild(st);
   var el = document.createElement("div"); el.id = "qKao"; el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite");
@@ -29,7 +30,7 @@
   el.addEventListener("click", hide);
   function walking() { return document.body.dataset.mode === "walk" && !document.hidden; }
   function ask(p) {
-    p.done = 1;
+    p.done = 1; el.classList.remove("end");
     show("碧：" + p.q, safe++ ? "見たら、画面に触れて戻る。" : "立ち止まってから、顔を上げて。画面に触れると戻ります。");
   }
   function check() {
@@ -48,11 +49,12 @@
     if (best && check.still >= 2) ask(best);
   }
   function onMode() {
-    if (walked && END && !endShown && document.body.dataset.mode === "sky") { endShown = 1; show("碧：" + END, "画面に触れると戻ります。"); }
+    if (walked && END && !endShown && document.body.dataset.mode === "sky") { endShown = 1; el.classList.add("end"); show("碧：" + END, ""); }
   }
   function init() {
     new MutationObserver(onMode).observe(document.body, { attributes: true, attributeFilter: ["data-mode"] });
     setInterval(check, 1000);
+    addEventListener("pointerdown", function () { if (el.classList.contains("end")) hide(); }, true);
     window.mitsuKaoage = { check: check, near: function (i) { last = -1e9; ask(P[i || 0]); } };
   }
   if (document.body) init(); else document.addEventListener("DOMContentLoaded", init);

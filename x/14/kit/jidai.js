@@ -102,7 +102,8 @@
     tag.style.cssText = "position:fixed;left:0;top:0;z-index:20;pointer-events:none;white-space:nowrap;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s;padding:3px 8px;border-radius:2px;background:rgba(6,12,18,.72);color:#eaf3f6;font:500 12px/1.5 'Shippori Mincho B1','Hiragino Mincho ProN',serif;letter-spacing:.04em";
     tag.innerHTML = "<b style='font-weight:500;color:#9be0f0'></b><span style='margin-left:8px;font:400 10px/1.5 \"Hiragino Sans\",sans-serif;color:rgba(225,236,241,.78)'>写真＝国土地理院の空中写真を加工</span><div style='font:400 10px/1.6 \"Hiragino Sans\",sans-serif;color:rgba(225,236,241,.86)'>別の資料：水と草・線＝明治期の川と低地（国土地理院「明治期の低湿地データ」）の模式・点＝現在地</div>";   // v8：模式の断りと凡例をいつも画面に
     document.body.appendChild(tag); var tagE = -1, _t = new T.Vector3();
-    function tagFit() { if (mob()) { var onM = k > .5 && q.mode === "walk"; tag.style.opacity = onM ? 1 : 0; tag.style.visibility = onM ? "visible" : "hidden"; if (!onM) return; var eM = Math.round(U.e.value); if (eM !== tagE) { tagE = eM; tag.firstChild.textContent = "じかんランタン　" + (ERA[eM] || ERA[0]).src + (eM < ERA.length - 1 ? "　→ 止まると次の時代" : ""); } tag.style.transform = "translate(" + BX + "px," + (BY - 43) + "px)"; return; }
+    function other() { var d = window.__dg; return !!(d && d.S && d.S.cur && d.S.cur !== "lantern"); }   /* 12-20：ほかの道具を手にしているあいだは、時代の窓をしまう（道具の説明と重なっていた） */
+    function tagFit() { if (mob()) { var onM = k > .5 && q.mode === "walk" && !other(); tag.style.opacity = onM ? 1 : 0; tag.style.visibility = onM ? "visible" : "hidden"; if (!onM) return; var eM = Math.round(U.e.value); if (eM !== tagE) { tagE = eM; tag.firstChild.textContent = "じかんランタン　" + (ERA[eM] || ERA[0]).src + (eM < ERA.length - 1 ? "　→ 止まると次の時代" : ""); } tag.style.transform = "translate(" + BX + "px," + (BY - 43) + "px)"; return; }
       var e0 = U.eye.value, f = U.fw.value, hh = U.wh.value, wxv = U.wx.value;
       _t.set(e0.x + f.x * (U.wd.value + hh) - f.y * wxv, e0.y - 1.1, e0.z + f.y * (U.wd.value + hh) + f.x * wxv).project(cam);
       var on = k > .5 && _t.z < 1 && q.mode === "walk"; tag.style.opacity = on ? 1 : 0; tag.style.visibility = on ? "visible" : "hidden"; if (!on) return;
@@ -119,11 +120,11 @@
     function ready() { return ["gc", "gn", "sc", "sn", "o0", "o1", "o2", "h0", "h1", "h2"].every(function (k) { return U[k].value; }); }
     function loop() {
       var now = performance.now(), rdt = Math.min(.25, (now - last) / 1000), dt = Math.min(.05, rdt); last = now; U.t.value += dt;   // 判定と移りかわりは実際の時間で（コマが少ない端末でも遅れない）
-      var walking = q.mode === "walk" && !document.hidden && ready() && ((q.AOI && q.AOI.greeted) || now - t00 > 25000);   // v7：碧の名乗りが済んでからひらく（名乗りを切らない）
+      var oth = other(); var walking = !oth && q.mode === "walk" && !document.hidden && ready() && ((q.AOI && q.AOI.greeted) || now - t00 > 25000);   // v7：碧の名乗りが済んでからひらく（名乗りを切らない）
       cam.getWorldPosition(U.eye.value);
       { var ar = q.AOI && q.AOI.root; if (ar && ar.visible && q.mode === "walk") { var ap = new T.Vector3(); ar.getWorldPosition(ap); U.aoi.value.set(ap.x, ap.y, ap.z, 1); } else U.aoi.value.w = 0; }   // v10 2026-11-22：碧のまわりは水面を碧の足もとの高さまで下げる（碧の裾が水に沈んで透けて見えた）
       var mb = mob(); U.wh.value = mb ? 0 : .95; U.wx.value = 1; U.wd.value = 3.3; U.wz.value = 44;   // 足もとの窓は広い画面だけ（スマホは大きさ 0＝描かない）
-      board.visible = mb && k > .003 && q.mode === "walk"; if (board.visible !== jdB) { jdB = board.visible; document.body.classList.toggle("jdB", jdB); } if (board.visible) U.br.value.set((BX + BW / 2) / innerWidth * 2 - 1, 1 - (BY + BH / 2) / innerHeight * 2, BW / innerWidth, BH / innerHeight);
+      board.visible = mb && k > .003 && q.mode === "walk" && !oth; if (board.visible !== jdB) { jdB = board.visible; document.body.classList.toggle("jdB", jdB); } if (board.visible) U.br.value.set((BX + BW / 2) / innerWidth * 2 - 1, 1 - (BY + BH / 2) / innerHeight * 2, BW / innerWidth, BH / innerHeight);
       cam.getWorldDirection(_f); if (Math.hypot(_f.x, _f.z) > .05) U.fw.value.set(_f.x, _f.z).normalize();
       { if (!mvP.x && !mvP.y) mvP.set(U.eye.value.x, U.eye.value.z); var ex = U.eye.value.x - mvP.x, ez = U.eye.value.z - mvP.y, ml = Math.hypot(ex, ez); if (ml > .6) { mvD.set(ex / ml, ez / ml); mvP.set(U.eye.value.x, U.eye.value.z); }   /* 11-26 採点：ふり返った（進んできた向きと逆を見る）ときは川の層を淡く */
         var bt = mvD.lengthSq() > .5 && U.fw.value.dot(mvD) < -.3 ? 1 : 0; U.bk.value += (bt - U.bk.value) * Math.min(1, rdt / .8); }
