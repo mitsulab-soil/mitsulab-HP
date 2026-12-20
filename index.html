@@ -2811,7 +2811,7 @@ html body #studies #net24 .lens26 button[aria-pressed=true]{color:#ffdd9f!import
 html body #top .ask34 p.s8-ask{margin:0!important;text-align:center;line-height:1.85;font-size:clamp(15px,1.5vw,19px)}
 .ft2 .credit34{font:11px/1.8 system-ui;color:#abc1c6;margin:1rem auto;max-width:960px}
 .ft2 .credit34 a{color:inherit}.ft2 .credit34 .credits20{font-size:11px;display:inline;color:inherit}.avenue34 .note34{transition:opacity .35s}#s8Stage.ts-picked .ts-say{display:none!important}
-</style><script type="module" src="js/mr34.js?v=e8f40f1be436"></script><style>#top #sdHero .sd-stick .ta-cv{z-index:2!important;mix-blend-mode:normal!important}#top #sdHero .avenue34{z-index:0!important}#sdHero .note34{display:none}</style><style>
+</style><script type="module" src="js/mr34.js?v=dc2b33234da8"></script><style>#top #sdHero .sd-stick .ta-cv{z-index:2!important;mix-blend-mode:normal!important}#top #sdHero .avenue34{z-index:0!important}#sdHero .note34{display:none}</style><style>
 #sandoDay23 svg,#sharedDay24 svg{display:none}
 html body #clock23,html body #sharedClock24{bottom:calc(12px + env(safe-area-inset-bottom))!important;left:12px;top:auto;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;white-space:nowrap;padding:5px 9px;line-height:1.55;font-size:clamp(10px,2.8vw,12px);letter-spacing:.02em}
 html body #clock23 span,html body #sharedClock24 span{position:static!important;background:none!important;padding:0 0 0 1em!important}
@@ -3331,13 +3331,13 @@ function limb(a,b,r,d,root){
  segs.push({a,b,r,z:(a[2]+b[2])/2,root});
  if(!d)return;
  for(let i=0;i<3;i++){
- let phi=i*2.094+rnd()*1.7,L=(root?14:16)*d*(.55+rnd()*.6),x=b[0]+(b[0]-a[0])*.35+Math.sin(phi)*L,z=b[2]*1.05+Math.cos(phi)*L;
- limb(b,[450+143*Math.tanh((x-450)/144),b[1]+(root?1:-1)*L*(.24+rnd()*.72),z],r*.58,d-1,root)
+ let phi=i*2.094+rnd()*1.7,L=(root?15:19)*d*(.55+rnd()*.6),x=b[0]+(b[0]-a[0])*.35+Math.sin(phi)*L,z=b[2]*1.05+Math.cos(phi)*L;
+ limb(b,[450+143*Math.tanh((x-450)/144),b[1]+(root?1:-1)*L*(.24+rnd()*.72),z],r*.61,d-1,root)
  }}
-for(let i=0;i<10;i++){
- let a=i*.628;
- limb([450,758,0],[450+Math.sin(a)*37,665+rnd()*42,Math.cos(a)*35],6,4,false);
- limb([450,758,0],[450+Math.sin(a)*62,798+rnd()*33,Math.cos(a)*57],4,4,true)
+for(let i=0;i<8;i++){
+ let a=i*.785;
+ limb([450,758,0],[450+Math.sin(a)*19,646+rnd()*37,Math.cos(a)*35],6,4,false);
+ limb([450,758,0],[450+Math.sin(a)*45,796+rnd()*25,Math.cos(a)*57],4,4,true)
 }
 segs.sort((a,b)=>a.z-b.z);
 const routes=[];
@@ -3384,12 +3384,28 @@ function draw(t){
  })
  }
  strands(false);
+ const cycle=reduce.matches?.45:(t*.0002)%1;
+ g.lineCap='round';
  for(const {a,b,r,z,root} of segs){
- let [x,y]=point(a),[u,v]=point(b);
- g.globalAlpha=Math.max(.16,Math.min(.95,.57+z/315));
- g.strokeStyle=root?'#ddbf8b':z>0?'#c4f5df':'#65bcb6';g.lineWidth=Math.max(1,r);
+ const [x,y]=point(a),[u,v]=point(b),depth=Math.max(0,Math.min(1,.5+z/300));
+ const l=Math.hypot(u-x,v-y)||1,dx=(v-y)/l,dy=(x-u)/l;
+ const pulse=Math.exp(-Math.pow(((v-466)/540-cycle)*12,2));
+ const width=r*(.65+depth*.5);
+ g.globalAlpha=.24+.48*depth;
+ if(r>1.6){
+ g.beginPath();g.moveTo(x+dx*width,y+dy*width);g.lineTo(u+dx*width*.52,v+dy*width*.52);g.lineTo(u-dx*width*.52,v-dy*width*.52);g.lineTo(x-dx*width,y-dy*width);g.closePath();g.fillStyle='#0a191d';g.fill()
+ }
+ g.strokeStyle=root?'#c49e65':depth>.48?'#93cdb9':'#417e78';g.lineWidth=Math.max(.7,width);
  g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke();
- if(r<.8&&!root){g.fillStyle=z>0?'#b8e9cf':'#6cbeb6';g.beginPath();g.ellipse(u,v,4.5,1.9,(x+y)%6,0,6.29);g.fill()}
+ if(r>1.6||pulse>.35){
+ g.strokeStyle=root?'#ffe2aa':'#dcfff0';g.globalAlpha=.22+.62*pulse;g.lineWidth=.8+pulse;
+ g.beginPath();g.moveTo(x-dx*width*.48,y-dy*width*.48);g.lineTo(u-dx*width*.24,v-dy*width*.24);g.stroke()
+ }
+ if(!root&&r<.9&&depth>.3){
+ g.save();g.translate(u,v);g.rotate(Math.atan2(v-y,u-x));g.scale(.7+depth*.7,.55+depth*.52);
+ g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(4,-4,9,0);g.quadraticCurveTo(4,3,0,0);
+ g.fillStyle=pulse>.55?'#ffe4ae':'#a5e4c8';g.globalAlpha=.18+.39*depth+.3*pulse;g.fill();g.restore()
+ }
  }
  strands(true);
  g.globalCompositeOperation='destination-out';g.globalAlpha=1;
