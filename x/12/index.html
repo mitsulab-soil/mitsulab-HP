@@ -731,22 +731,44 @@ r.addEventListener('pointerenter',o);r.addEventListener('pointerdown',o);r.addEv
 html body #dgInfo#dgInfo{color:#fffcef!important;text-shadow:0 1px 3px #06131b,0 0 4px #00121e!important;isolation:isolate}
 #dgInfo[data-view45]::before{content:'';position:absolute;inset:-18px -10px -15px -16px;background:linear-gradient(100deg,#03131cdc,#0a2029b0 72%,transparent);z-index:-1;pointer-events:none;mask-image:linear-gradient(transparent,#000 13%,#000 81%,transparent)}
 html body #dgInfo[data-view45] .q{display:block!important;color:#ffe3aa!important;font:13px/1.6 system-ui!important;letter-spacing:.03em}
-#bearing45{width:142px;height:24px;display:block;pointer-events:none}#bearing45[hidden]{display:none}
+#bearing45{width:264px;max-width:100%;height:24px;display:block;pointer-events:none}#bearing45[hidden]{display:none}
 #contact45{position:fixed;z-index:58;width:60px;height:60px;pointer-events:none;transform:translate(-50%,-50%);border-radius:50%;background:repeating-radial-gradient(transparent 0 6px,#c4fffacc 7px,transparent 8px);mask-image:radial-gradient(#000,transparent 73%)}
+/* 2026-12-20 川越を深める：太陽の道すじ（ダイヤル）・触れた面の名（グローブ）・しばらく置いたあとの問いの位置 */
+#sunpath1220{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:23}#sunpath1220[hidden]{display:none}
+#contact45[data-s=tile]{background:repeating-linear-gradient(0deg,transparent 0 7px,#c4fffacc 8px,transparent 9px)}
+#contact45[data-s=wood]{background:repeating-linear-gradient(90deg,transparent 0 3px,#c4fffacc 4px,transparent 5px)}
+#contact45[data-s=road]{background:radial-gradient(#c4fffacc 1px,transparent 1.6px) 0 0/7px 7px}
+#contact45[data-s=wall]{background:radial-gradient(transparent 55%,#c4fffacc 60%,transparent 66%)}
+#touch1220{position:fixed;z-index:58;pointer-events:none;transform:translate(-50%,-100%);margin-top:-36px;white-space:nowrap;color:#eafffb;font:500 13px/1.4 "Shippori Mincho","Hiragino Mincho ProN",serif;letter-spacing:.06em;text-shadow:0 0 2px #000,0 0 5px rgba(0,0,0,.95),0 1px 10px rgba(0,0,0,.85);opacity:0;transition:opacity .25s}
+#touch1220.on{opacity:1}
+/* しばらく置いたあとの問いが碧の体に重なって読みにくかった → 空の側へ。そのあいだ道具の説明は引く */
+html body #szAoi#szAoi#szAoi{top:calc(env(safe-area-inset-top,0px) + 21vh)!important;bottom:auto!important}
+@media (max-width:640px){html body #szAoi#szAoi#szAoi{top:calc(env(safe-area-inset-top,0px) + 112px)!important}}
+body:has(#szAoi.on) #dgInfo{opacity:0;transition:opacity .4s}
+/* 地図へ戻ったときの終わりの一言が、見出しと地点の名札に重なって読めなかった → 一言が出ているあいだは引く */
+body:has(#qKao.on) .spTitle,body:has(#qKao.on) .spTag{opacity:0!important;transition:opacity .3s!important}
 </style>
 <script>
 (()=>{
+/* 地点ごとの一言（名の頭で引く・_ はそのほかの所）。見比べる手がかりだけを置き、答えは言わない。店・看板・人は出さない */
 const cues={
-glasses:['柱や看板の赤と空を見比べる。','蔵の黒と看板の赤を見比べる。'],
-phones:['塔の方へ向き直り、色が戻る瞬間を待つ。'],
-hat:['足元の段差から屋根へ目を上げる。','軒下から見上げ、空の幅を比べる。'],
-dial:['建物の影が道を横切る時刻を探す。'],
-glove:['路面と壁を順に触れる。','蔵の壁と路面の手ざわりを比べる。'],
-lantern:['線の間隔から、雨水の行方をたどる。']
+glasses:{_:'木の格子と空を見比べる。先に沈むのは？','仲町':'黒い蔵と木の格子。暗く沈むのはどちら？','時の鐘':'塔の板の色と空を見比べる。','札の辻':'通りを振り返り、明るく残る面を探す。','菓子屋横丁':'軒先の木の色が、どこまで沈むか見る。'},
+phones:{_:'塔の方へ向き直り、色が戻る瞬間を待つ。','JR':'鐘は遠い。音が届くまでの秒を数える。','本川越駅':'鐘は遠い。音が届くまでの秒を数える。','大正浪漫':'音はどちらから来る？　矢印で確かめる。','時の鐘':'塔の下で鳴らし、離れてもう一度鳴らす。','札の辻':'塔を背に歩く。遅れは何秒に延びる？','菓子屋横丁':'路地の奥まで、色が戻るのを見届ける。'},
+dial:{_:'建物の影が道を横切る時刻を探す。','仲町':'通りはほぼ南北。日がまっすぐ差す時刻は？','時の鐘':'太陽の道すじの印が、鐘の鳴る時刻。','札の辻':'東西の道と南北の道。先に陰るのは？','菓子屋横丁':'細い路地に、日が届く時刻を探す。'},
+lantern:{_:'線が少なければ平ら。足もとの数字を見る。','本川越駅':'台地の上。線は何本、見つかる？','大正浪漫':'台地の上。線は何本、見つかる？','仲町':'台地の上。線は何本、見つかる？','時の鐘':'台地の上。線は何本、見つかる？','札の辻':'東へ向くと、低い方の矢印はどう動く？','菓子屋横丁':'路地の先へ、低い方の矢印を追う。','本丸御殿':'一番街より低い？　足もとの数字で比べる。'},
+hat:{_:'足元の段差から屋根へ目を上げる。','仲町':'軒下から見上げ、空の幅を比べる。','時の鐘':'子どもの高さで塔を見上げる。首の角度は？','札の辻':'軒下から見上げ、空の幅を比べる。','菓子屋横丁':'低い目で、路地の幅を見直す。'},
+glove:{_:'路面と壁を順に触れる。','仲町':'黒い壁・木の格子・瓦に、順に触れる。','時の鐘':'塔の板の重なりに触れる。段はいくつ？','札の辻':'黒い壁・木の格子・瓦に、順に触れる。'}
 };
-const meter=document.createElement('canvas');meter.id='bearing45';meter.width=284;meter.height=48;meter.setAttribute('aria-hidden','true');
+const cueOf=(k,name)=>{const c=cues[k];for(const key in c)if(key!=='_'&&name.startsWith(key))return c[key];return c._};
+/* 時の鐘が鳴るのは一日 4 回（午前 6 時・正午・午後 3 時・午後 6 時。川越市 文化財保護課「時の鐘」） */
+const BELLS=[[6,'午前 6 時'],[12,'正午'],[15,'午後 3 時'],[18,'午後 6 時']];
+const sweepHour=w=>{const p=Math.min(1,(performance.now()-w.t0)/w.dur);return [w.a+(w.b-w.a)*(p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2),p]};
+const daySummary=w=>{const day=BELLS.filter(b=>b[0]>w.a&&b[0]<w.b).map(b=>b[1]);
+ return day.length===4?'今日の鐘は 4 回とも、日のあるうちに鳴る。':day.length?'今日の鐘 4 回のうち、日のあるうちは '+day.join('と')+'だけ。':'今日の鐘は 4 回とも、暗いなかで鳴る。'};
+const meter=document.createElement('canvas');meter.id='bearing45';meter.width=528;meter.height=48;meter.setAttribute('aria-hidden','true');
 const c=meter.getContext('2d');c.scale(2,2);
 let prev=-1;
+function arrow(x,a){c.save();c.translate(x,12);c.rotate(a);c.beginPath();c.moveTo(0,-10);c.lineTo(-4,6);c.lineTo(0,3);c.lineTo(4,6);c.closePath();c.fillStyle='#ffd58a';c.fill();c.restore()}
 function tick(){
  const q=window.__qw,k=window.__dg?.S.cur,el=document.querySelector('#dgInfo .q');
  if(document.hidden||!q?.ready||!el)return;
@@ -758,25 +780,144 @@ function tick(){
  let i=sites.reduce((b,t,j)=>dist(t)<dist(sites[b])?j:b,0);
  if(sites[prev]&&dist(sites[prev])<dist(sites[i])+6)i=prev;
  prev=i;
- const title=sites[i].name.split('（')[0],msg=cues[k][+(i>=4&&i<=7)]||cues[k][0];
- const note=title+'　'+msg;
+ const title=sites[i].name.split('（')[0],w=window.__dg.S.sweep;
+ const note=k==='dial'&&w&&sweepHour(w)[1]>=1?daySummary(w):title+'　'+cueOf(k,sites[i].name);
  if(el.textContent!==note)el.textContent=note;
  if(box.dataset.view45!==k)box.dataset.view45=k;
  if(!meter.isConnected)box.append(meter);
- meter.hidden=k!=='phones'&&k!=='dial';if(meter.hidden)return;
+ meter.hidden=k!=='phones'&&k!=='dial'&&k!=='lantern';if(meter.hidden)return;
+ const f=q.camera.getWorldDirection(p.clone()),head=Math.atan2(f.x,-f.z);
+ c.clearRect(0,0,264,24);c.fillStyle='#d6ece9';c.font='11px system-ui';
+ if(k==='lantern'){
+  /* 足もとの標高（国土地理院 DEM5A の 25 m 格子を補間）と、30 m 先までの低い方 */
+  const e=window.__dg.elevAt,here=e?.(p.x,p.z);
+  if(here==null){meter.hidden=true;return}
+  let lo=here,hi=here,ang=0;
+  for(let n=0;n<16;n++){const a=n*Math.PI/8,v=e(p.x+Math.sin(a)*30,p.z-Math.cos(a)*30);if(v==null)continue;if(v<lo){lo=v;ang=a}if(v>hi)hi=v}
+  const label='足もと 標高 '+here.toFixed(1)+' m';c.fillText(label,0,16);
+  const x=c.measureText(label).width+16,diff=hi-lo;
+  if(here-lo>=.15){arrow(x,ang-head);c.fillText('低い方（30 m で差 '+diff.toFixed(1)+' m）',x+12,16)}
+  else c.fillText('ほぼ平ら（30 m で差 '+diff.toFixed(1)+' m）',x-6,16);
+  return
+ }
  let x,z;
- if(k==='phones'){const center=q.WAVE?.rings[0]?.position;x=(center?.x??-.011)-p.x;z=(center?.z??.173)-p.z}
+ if(k==='phones'){const center=q.KURA?.tower?.position??q.WAVE?.rings[0]?.position;x=(center?.x??-.011)-p.x;z=(center?.z??.173)-p.z}
  else{const sun=q.scene.children.find(l=>l.isDirectionalLight);if(!sun){meter.hidden=true;return}x=sun.target.position.x-sun.position.x;z=sun.target.position.z-sun.position.z}
- const f=q.camera.getWorldDirection(p.clone()),a=Math.atan2(x,-z)-Math.atan2(f.x,-f.z);
- c.clearRect(0,0,142,24);c.fillStyle='#bddedb';c.font='11px system-ui';c.fillText(k==='phones'?'時の鐘':'影の向き',0,16);
- c.save();c.translate(68,12);c.rotate(a);c.beginPath();c.moveTo(0,-10);c.lineTo(-4,6);c.lineTo(0,3);c.lineTo(4,6);c.closePath();c.fillStyle='#ffd58a';c.fill();c.restore();
- if(k==='phones'){const ring=q.WAVE?.rings.filter(r=>r.scale.x<660).at(-1);if(ring){const reached=ring.scale.x>=Math.hypot(x,z);c.fillText(reached?'到達':'伝わる途中',82,16)}}
+ c.fillText(k==='phones'?'時の鐘':'影の向き',0,16);
+ arrow(k==='phones'?46:58,Math.atan2(x,-z)-head);
+ if(k==='phones'){
+  /* 鐘までの距離と、音が届くまでの時間（音の速さ およそ秒速 340 m） */
+  const d=Math.hypot(x,z),m=d<100?Math.round(d/5)*5:Math.round(d/10)*10;
+  let t=m.toLocaleString('ja-JP')+' m　音が届くまで 約 '+(d/340).toFixed(1)+' 秒';
+  const ring=q.WAVE?.rings.filter(r=>r.scale.x<660).at(-1);if(ring)t+=ring.scale.x>=d?'　到達':'';
+  c.fillText(t,60,16)
+ }
 }
 setInterval(tick,200);
+
+/* ---- ときのダイヤル：今日の太陽の道すじを空に点で置き、鐘の鳴る時刻に印（太陽の位置は kit/sunpos.js の NOAA の近似式） ---- */
+let cv,g,sunDir,raf=0,bell,rung={},flash={},occ=new Map(),occQ=[],occP=null,occRay=null;
+const D=window.DOUGU||{};
+function dialActive(){const s=window.__dg?.S,q=window.__qw;return !document.hidden&&q?.ready&&q.mode==='walk'&&s?.cur==='dial'&&!s.ar&&s.sweep}
+function wake(){
+ if(raf||!dialActive())return;
+ if(!sunDir){import('./web/kit/sunpos.js?v=1qv').then(m=>{sunDir=m.sunDir;wake()}).catch(()=>{});return}
+ if(!cv){cv=document.createElement('canvas');cv.id='sunpath1220';cv.setAttribute('aria-hidden','true');document.body.append(cv);g=cv.getContext('2d')}
+ if(!bell&&document.getElementById('sndBtn')?.getAttribute('aria-pressed')!=='false')import('./web/app/bell.js?v=k1').then(m=>{bell=bell||new m.BellSynth();bell.resume()}).catch(()=>{});
+ raf=requestAnimationFrame(draw)
+}
+let lastSweep=null;
+function draw(){
+ raf=0;if(!dialActive()){if(cv)cv.hidden=true;return}
+ raf=requestAnimationFrame(draw);
+ const q=window.__qw,w=window.__dg.S.sweep,cam=q.camera,T=q.THREE,W=innerWidth,H=innerHeight,r=Math.min(devicePixelRatio||1,2);
+ if(cv.width!==Math.round(W*r)||cv.height!==Math.round(H*r)){cv.width=Math.round(W*r);cv.height=Math.round(H*r)}
+ cv.hidden=false;g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,W,H);
+ if(lastSweep!==w){lastSweep=w;rung={};flash={};occ.clear();occP=null}
+ const v=new T.Vector3(),at=h=>{const d=sunDir(D.lat,D.lon,new Date(w.base.getTime()+h*36e5),-90);
+  v.set(d.x,d.y,d.z).multiplyScalar(600).add(cam.position).project(cam);
+  return v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05?[(v.x+1)/2*W,(1-v.y)/2*H,occ.get(Math.round(h*6))===true]:null};
+ /* 建物のむこうの点は描かない：立つ位置が変わったら、点ごとに建物との当たりを数コマに分けて確かめる（向きを変えるだけでは変わらない） */
+ if(!occP||occP.distanceToSquared(cam.position)>.16){occP=(occP||new T.Vector3()).copy(cam.position);occQ=[];for(let i=Math.ceil(w.a*6);i<=w.b*6;i++)occQ.push(i)}
+ if(occQ.length){const list=candidates(),ray=occRay||(occRay=new T.Raycaster()),t0=performance.now();ray.far=600;ray.camera=cam;
+  while(occQ.length&&performance.now()-t0<4){const i=occQ.shift(),d=sunDir(D.lat,D.lon,new Date(w.base.getTime()+i/6*36e5),-90);ray.set(cam.position,v.set(d.x,d.y,d.z).normalize());
+   occ.set(i,ray.intersectObjects(list,false).some(h=>{for(let o=h.object;o;o=o.parent)if(!o.visible)return false;return true}))}}
+ const [hr,prog]=sweepHour(w),now=performance.now();
+ let seen=0,shown=0;
+ g.fillStyle='rgba(255,226,160,.85)';g.shadowColor='rgba(0,0,0,.7)';g.shadowBlur=3;
+ let last=null;g.strokeStyle='rgba(255,226,160,.4)';g.lineWidth=1;
+ for(let h=Math.ceil(w.a*6)/6;h<=w.b;h+=1/6){const s=at(h);if(!s){last=null;continue}seen++;if(s[2]){last=null;continue}shown++;if(last){g.globalAlpha=1;g.beginPath();g.moveTo(last[0],last[1]);g.lineTo(s[0],s[1]);g.stroke()}last=s;g.globalAlpha=h<=hr?1:.6;g.beginPath();g.arc(s[0],s[1],h<=hr?2.5:1.7,0,7);g.fill()}
+ g.globalAlpha=1;g.font='500 12px "Shippori Mincho","Hiragino Mincho ProN",serif';g.textAlign='center';
+ for(const [h,name] of BELLS){
+  if(h<=w.a||h>=w.b)continue;
+  if(hr>=h&&!rung[h]){rung[h]=1;flash[h]=now;if(prog<1&&document.getElementById('sndBtn')?.getAttribute('aria-pressed')!=='false'){try{const tw=q.KURA?.tower?.position,cp=cam.position;bell?.resume();bell?.strike(0,{gain:.42,dist:tw?Math.hypot(tw.x-cp.x,tw.z-cp.z):0})}catch(e){}}}
+  const s=at(h);if(!s||s[2])continue;
+  g.strokeStyle='#ffe9b8';g.lineWidth=1.3;g.beginPath();g.arc(s[0],s[1],5.5,0,7);g.stroke();
+  const age=(now-(flash[h]||-1e9))/1400;if(age<1){g.globalAlpha=1-age;g.beginPath();g.arc(s[0],s[1],5.5+age*26,0,7);g.stroke();g.globalAlpha=1}
+  g.save();g.strokeStyle='rgba(2,8,14,.75)';g.lineWidth=3;g.lineJoin='round';g.strokeText(name+'の鐘',s[0],s[1]-12);g.restore();g.fillStyle='#fff3d6';g.fillText(name+'の鐘',s[0],s[1]-12);g.fillStyle='rgba(255,226,160,.85)'
+ }
+ const sun=at(hr);
+ if(sun&&!sun[2]){g.shadowBlur=12;g.shadowColor='rgba(255,214,130,.95)';g.fillStyle='#fff6dc';g.beginPath();g.arc(sun[0],sun[1],6.5,0,7);g.fill()}
+ g.shadowBlur=3;g.shadowColor='rgba(0,0,0,.8)';
+ window.__sun1220={seen,shown,wait:occQ.length};
+ if(!seen){
+  /* 道すじが画面の外：どちらへ向けば見えるか（真昼の太陽の向き） */
+  const d=sunDir(D.lat,D.lon,new Date(w.base.getTime()+(w.a+w.b)/2*36e5),-90);
+  v.set(d.x,d.y,d.z).transformDirection(cam.matrixWorldInverse);
+  const up=Math.abs(v.x)<.35&&v.z<0,right=v.x>0;
+  g.fillStyle='#fff3d6';g.font='600 14px "Shippori Mincho","Hiragino Mincho ProN",serif';g.strokeStyle='rgba(2,8,14,.8)';g.lineWidth=3.5;g.lineJoin='round';
+  /* スマホは上の説明の欄の下へ（欄に重なって読めなかった） */
+  const narrow=W<641,put=(t,x,y)=>{g.strokeText(t,x,y);g.fillText(t,x,y)};
+  if(up){g.textAlign='center';put('↑ 見上げると、今日の太陽の道すじ',W/2,narrow?Math.max(H*.2,344):H*.2)}
+  else{g.textAlign=right?'right':'left';put(right?'今日の太陽の道すじ ›':'‹ 今日の太陽の道すじ',right?W-18:narrow?74:18,narrow?Math.max(H*.3,344):H*.3)}
+ }
+ else if(!shown&&!occQ.length){const narrow=W<641;g.fillStyle='#fff3d6';g.font='600 14px "Shippori Mincho","Hiragino Mincho ProN",serif';g.strokeStyle='rgba(2,8,14,.8)';g.lineWidth=3.5;g.lineJoin='round';g.textAlign='center';const y=narrow?Math.max(H*.2,344):H*.2,t='今日の太陽の道すじは、建物のむこう';g.strokeText(t,W/2,y);g.fillText(t,W/2,y)}
+}
+setInterval(wake,200);document.addEventListener('click',wake);
+
+/* 地図から降りた直後：前の場所で押した「歩く先」が残っていると、降りた先でそこへ歩きだして壁に寄ってしまう。着いてすぐの歩く先は消す（右下の「止まる」と同じ出口を使う） */
+{let prev='',until=0;setInterval(()=>{const q=window.__qw;if(!q?.ready)return;const m=q.mode,now=performance.now();if(m==='walk'&&prev&&prev!=='walk')until=now+1500;prev=m;
+ if(m==='walk'&&now<until&&!q.HERE?.on){const ab=document.getElementById('autoBtn');if(ab?.dataset.qstop)ab.click()}},40)}
+
+/* 音の注記（#sndTag）：問いが出ているあいだは引く。道具を替えたら、前の道具のときの注記は引く（新しい音の注記が出たら戻す） */
+{const st=document.createElement('style');st.textContent='html:has(#szAoi.on,.qlook.on,#qKao.on) body #sndTag#sndTag#sndTag,html body.ntag1220 #sndTag#sndTag#sndTag{visibility:hidden!important}html:has(#szAoi.on,.qlook.on,#qKao.on) body #dgInfo#dgInfo{opacity:0!important;transition:opacity .15s!important}@media (max-width:640px){html:has(.qlook.on) body #dgShelf{opacity:0!important;pointer-events:none!important;transition:opacity .15s!important}}';document.head.append(st);
+ let cur0=null,old='';setInterval(()=>{const c=window.__dg?.S.cur??null;if(c!==cur0){cur0=c;if(c!=='phones'){old=document.getElementById('sndTag')?.textContent||'';document.body.classList.add('ntag1220')}}},100);
+ const hook=()=>{const e=document.getElementById('sndTag');if(!e){setTimeout(hook,300);return}new MutationObserver(()=>{if(e.textContent!==old)document.body.classList.remove('ntag1220')}).observe(e,{childList:true,characterData:true,subtree:true})};hook()}
+
+/* 3 回触れたあとの問い：共通部品の語（樹皮・落ち葉・石・土）を、この町の画面にある面の語に（共通部品は変えない） */
+(function swap(n){const L=window.QLens;if(!L||!L.look){if(n<80)setTimeout(swap,250,n+1);return}if(L.look.k1220)return;const f=L.look,K=['壁','木の格子','石','木の戸'];
+ const w=function(t,o){if(typeof t==='string')t=t.replace(/近くの(樹皮|落ち葉|石|土)に/,()=>'近くの'+K[Math.floor(Math.random()*K.length)]+'に');return f.call(this,t,o)};w.k1220=1;L.look=w})(0);
+
+/* ---- さわれるグローブ：触れた面を見分け、名と模様と振動の刻みを変える（模式。面の見分けは 3D の向きと材質から） ---- */
 const ring=document.createElement('div');ring.id='contact45';ring.hidden=true;document.body.append(ring);
+const tag=document.createElement('div');tag.id='touch1220';tag.setAttribute('aria-hidden','true');document.body.append(tag);
+const WOODV=[5,9,5,9,5,9,5],SURF={shikkui:['黒漆喰の壁','wall',[26]],plaster:['漆喰の壁','wall',[22]],namako:['なまこ壁','tile',[8,20,8,20,8]],tile:['瓦','tile',[8,26,8,26,8]],koshi:['木の格子','wood',WOODV],wood:['木の板','wood',[7,12,7,12,7]],cedar:['木の板','wood',[7,12,7,12,7]],nokiura:['木の板','wood',[7,12,7,12,7]],stone:['石','road',[9,13,6,17,11]],tower:['時の鐘','',null]};
+let tagT=0,cand=null,candT=-1e9;
+/* 見分けるのは蔵の型（材質の名がある面）と時の鐘だけ。地面やそのほかの建物には名を出さない（まちがった名を出さないため）。押す前に候補を集めておき、押したときは軽い当たり判定だけ */
+function candidates(){
+ const q=window.__qw,now=performance.now();if(cand&&now-candT<6000)return cand;candT=now;const list=[];
+ q.scene.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh)return;const m=Array.isArray(o.material)?o.material[0]:o.material;let key='';try{key=String(m?.customProgramCacheKey?.()||'')}catch(x){}
+  const k=/^kura-([a-z]+?)g?-ao/.exec(key);if(k||/^kura-/.test(key)){o.userData.surf1220=k&&SURF[k[1]]?k[1]:'';list.push(o)}});   /* 名のない面も、うしろの面を隠すものとして数える */
+ q.KURA?.tower?.traverse(o=>{if(o.isMesh){o.userData.surf1220='tower';list.push(o)}});
+ return cand=list
+}
+setInterval(()=>{if(window.__dg?.S.cur==='glove'&&window.__qw?.ready&&!document.hidden)candidates()},1500);
+function surface(e){
+ const q=window.__qw,T=q.THREE,cvs=e.target.getBoundingClientRect(),ray=new T.Raycaster();
+ ray.setFromCamera(new T.Vector2((e.clientX-cvs.left)*2/cvs.width-1,1-(e.clientY-cvs.top)*2/cvs.height),q.camera);ray.far=25;ray.camera=q.camera;
+ const t0=performance.now(),hit=ray.intersectObjects(candidates(),false).find(h=>{for(let o=h.object;o;o=o.parent)if(!o.visible)return false;return true});
+ window.__touch1220={ms:+(performance.now()-t0).toFixed(1),s:hit?.object.userData.surf1220||null,d:hit?+hit.distance.toFixed(1):null};
+ return hit?hit.object.userData.surf1220||null:null
+}
 addEventListener('pointerdown',e=>{if(window.__dg?.S.cur!=='glove'||window.__qw?.mode!=='walk'||e.target.closest('button,a,#dgInfo,#dgShelf')||!e.target.matches('canvas'))return;
- ring.style.left=e.clientX+'px';ring.style.top=e.clientY+'px';ring.hidden=false;
- ring.getAnimations().forEach(a=>a.cancel());ring.animate([{opacity:.9,scale:.4},{opacity:0,scale:1.6}],{duration:490}).onfinish=()=>ring.hidden=true
+ ring.style.left=e.clientX+'px';ring.style.top=e.clientY+'px';ring.hidden=false;delete ring.dataset.s;
+ ring.getAnimations().forEach(a=>a.cancel());ring.animate([{opacity:.9,scale:.4},{opacity:0,scale:1.6}],{duration:490}).onfinish=()=>ring.hidden=true;
+ const x=e.clientX,y=e.clientY;
+ requestAnimationFrame(()=>{let s=null;try{s=surface(e)}catch(err){}
+  if(!s){tag.classList.remove('on');return}
+  if(SURF[s][1])ring.dataset.s=SURF[s][1];tag.textContent=SURF[s][0];tag.style.left=Math.min(innerWidth-60,Math.max(60,x))+'px';tag.style.top=Math.max(70,y)+'px';tag.classList.add('on');
+  clearTimeout(tagT);tagT=setTimeout(()=>tag.classList.remove('on'),1500);
+  try{SURF[s][2]&&navigator.vibrate&&navigator.vibrate(SURF[s][2])}catch(err){}})
 },true)
 })();
 </script>
