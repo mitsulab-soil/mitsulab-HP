@@ -30,7 +30,7 @@ async function load(v){
  v.loading=true;
  const {img,i,hero,portrait}=v;
  await img.decode();
- const depth=new Image();depth.src='img/space34/d'+i+'.png?v=1219a';await depth.decode();
+ const depth=new Image();depth.src='img/space34/d'+(hero?(img.naturalWidth<img.naturalHeight?2:1):i)+'.png?v=1219a';await depth.decode();
  const c=document.createElement('canvas');c.width=c.height=160;const ctx=c.getContext('2d');ctx.drawImage(depth,0,0);const pixels=ctx.getImageData(0,0,160,160).data;
  const ratio=img.naturalWidth/img.naturalHeight;
  // srcset の画像は naturalWidth が実寸と違い、そのまま貼ると黒くなる。選ばれた一枚を読み直して貼る
@@ -50,7 +50,7 @@ async function load(v){
  }
  const seeds=hero?[[.19,.435],[.78,.51],[.15,.68]]:[[.26,.35],[.76,.42]];
   function forest35(){
- const mobile=i===2,edges=[],leaves=[],paths=[],vtx=[],colors=[];
+ const mobile=ratio<1,edges=[],leaves=[],paths=[],vtx=[],colors=[];
  const c=document.createElement('canvas');c.width=400;c.height=400;
  const g=c.getContext('2d');g.drawImage(img,0,0,400,400);
  const data=g.getImageData(0,0,400,400).data;
@@ -58,7 +58,7 @@ async function load(v){
  let seed=314159;const rand=()=>((seed=seed*16807%2147483647)/2147483647);
  const at=(x,y)=>point(x,y,.017);
  const link=(a,b,kind,phase)=>{edges.push([a,b,kind,phase]);vtx.push(...a.toArray(),...b.toArray());colors.push(0,0,0,0,0,0)};
- const trees=mobile?[[.087,.518,.14,.297,.24,.157],[.94,.52,.866,.295,.224,.175],[.765,.513,.755,.408,.138,.101],[.245,.51,.246,.42,.112,.088]]:[[.157,.603,.17,.202,.257,.245],[.299,.55,.30,.362,.094,.132],[.718,.552,.73,.201,.171,.232],[.628,.539,.623,.364,.087,.11],[.034,.55,.037,.385,.084,.094]];
+ const trees=mobile?[[.086,.522,.14,.297,.24,.157],[.946,.522,.866,.295,.224,.175],[.764,.516,.755,.408,.138,.101],[.244,.515,.246,.42,.112,.088]]:[[.158,.602,.17,.202,.257,.245],[.299,.55,.30,.362,.094,.132],[.716,.549,.73,.201,.171,.232],[.629,.54,.623,.364,.087,.11],[.034,.55,.037,.385,.084,.094]];
  for(const [x0,y0,x,y,rx,ry] of trees){
  let prev=at(x,y);
  const pts=[prev],n=Math.round(3500*rx*ry)+19;
@@ -130,12 +130,22 @@ async function load(v){
  };
 
  // A single pulse moves through sampled foliage, trunk and imagined soil.
- const coords=[],phases=[],tones=[],facets=[],timing=[];
- function vertex(v,s,f){coords.push(v.x,v.y,v.z);phases.push(s);tones.push(f)}
+ const sockets=[];
+ const locks=[];let lock;const coords=[],phases=[],tones=[],facets=[],timing=[];
+ function vertex(v,s,f){locks.push(...lock.toArray());coords.push(v.x,v.y,v.z);phases.push(s);tones.push(f)}
  function strand(a,b,s,e,f){vertex(a,s,f);vertex(b,e,f)}
  trees.forEach(([x,y,u,vv,rx,ry],idx)=>{
- const phase=idx*.125,side=x<.5?-1:1;
+ const phase=idx*.107,side=x<.5?-1:1;
  const pin=(a,b,h)=>point(Math.max(.002,Math.min(.998,a)),Math.max(.002,Math.min(.998,b)),h);
+ // Sample the actual displaced photo mesh at the surveyed foot of the trunk.
+ const anchor=point(x,y,.001);
+ const sample=new T.Vector3();
+ anchor.set(0,0,0);
+ const ax=x*159,ay=y*159,ix=Math.floor(ax),iy=Math.floor(ay),fx=ax-ix,fy=ay-iy;
+ for(const [off,weight] of (fx+fy<=1?[[0,1-fx-fy],[1,fx],[160,fy]]:[[161,fx+fy-1],[1,1-fy],[160,1-fx]])){
+ anchor.addScaledVector(sample.fromBufferAttribute(p,iy*160+ix+off),weight)
+ }
+ sockets.push(anchor);lock=anchor;
  const tips=leaves.filter(p=>Math.abs(.5+p.x/(2*ratio*(1-p.z/3.08))-u)<rx*.9&&Math.abs(.5-p.y/(2*(1-p.z/3.08))-vv)<ry*.85);
  for(let i=0;i<tips.length;i++){
  const p=tips[i],near=tips.filter(q=>q!==p).sort((a,b)=>a.distanceToSquared(p)-b.distanceToSquared(p));
@@ -146,41 +156,45 @@ async function load(v){
  for(let k=0;k<16;k++){
  const a=tips[k%tips.length];if(!a)continue;
  const dx=(rand()-.5)*rx*.18;
- const curve=new T.CatmullRomCurve3([a,pin(u+dx,vv+.045,.049),pin(x+dx*.4,y-(y-vv)*.41,.046),pin(x+dx*.3,y,.04)]);
+ const curve=new T.CatmullRomCurve3([a,pin(u+dx,vv+.045,.049),pin(x+dx*.15,y-(y-vv)*.35,.014),anchor]);
  let prev=a;
  for(let n=1;n<=23;n++){let now=curve.getPoint(n/23);strand(prev,now,phase+.09+.22*(n-1)/23,phase+.09+.22*n/23,.25);prev=now}
  }
- for(let k=0;k<22;k++){
- const dir=(rand()-.57)*rx*1.15,spread=.018+rand()*.105;
- let prev=pin(x,y,.043);
- for(let n=1;n<=19;n++){
- const h=n/19,xx=x+dir*h+.007*h*Math.sin(9*h+k),yy=y+h*spread+.003*Math.sin(8*h+k);
- let now=pin(xx,yy,.04+.03*Math.sin(h*3));
- strand(prev,now,phase+.31+.19*(n-1)/19,phase+.31+.19*h,1);
- if(n%4===0)strand(now,pin(xx+dir*.18,yy+.014*rand(),.047),phase+.31+.19*h,phase+.36+.19*h,.85);
- prev=now
+ // Shallow, branching fans in ground perspective. No root projects from an off-frame trunk.
+ const limits=[0,1];
+ if(x<limits[0]||x>limits[1])return;
+ const spread=mobile?.09:(rx>.15?.114:.062);
+ function fork(start,theta,len,level,delay){
+ let prev=start;
+ const bend=(rand()-.5)*.7;
+ for(let n=1;n<=9;n++){
+ const h=n/9,angle=theta+bend*h+.065*Math.sin(n+idx);
+ const xx=start.x+Math.cos(angle)*len*h*ratio;
+ const yy=start.y-Math.sin(angle)*len*h*(mobile?.42:.77)-h*.005;
+ const next=new T.Vector3(xx,yy,start.z+.005*h);
+ strand(prev,next,delay+(n-1)*.006,delay+n*.006,.87);
+ if(level>0&&n===6)fork(next,angle+(rand()<.5?-1:1)*.64,len*.44,level-1,delay+.036);
+ prev=next
  }
+ if(level>0)fork(prev,theta+bend,len*.58,level-1,delay+.054)
  }
- const next=trees.filter(b=>Math.sign(b[0]-.5)===side&&Math.abs(b[0]-.5)<Math.abs(x-.5)).sort((a,b)=>Math.abs(a[0]-x)-Math.abs(b[0]-x))[0];
- if(next)for(let k=0;k<6;k++){
- let prev=pin(x,y,.045);
- for(let n=1;n<=34;n++){
- const h=n/34,now=pin(x+(next[0]-x)*h,y+(next[1]-y)*h+Math.sin(Math.PI*h)*(.02+k*.005),.05);
- strand(prev,now,phase+.32+.15*(n-1)/34,phase+.32+.15*h,.66);prev=now
- }}
+ for(let k=0;k<10;k++)fork(anchor,.09+k*.315,spread*(.5+rand()*.52),2,phase+.31)
  });
+ v.sockets=sockets;
  const clock52={value:0};
  function layer52(vertices,delay,colors,face){
  const geo=new T.BufferGeometry();
  geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));geo.setAttribute('delay',new T.Float32BufferAttribute(delay,1));geo.setAttribute('tone',new T.Float32BufferAttribute(colors,1));
+ if(!face)geo.setAttribute('socket',new T.Float32BufferAttribute(locks,3));
  const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{age:clock52},
- vertexShader:`attribute float delay,tone;uniform float age;varying float lightness,hue;
- void main(){float d=fract(age-delay+.5)-.5;lightness=.04+.96*exp(-d*d*155.);hue=tone;
- vec3 v=position;v.z+=lightness*.014;gl_Position=projectionMatrix*modelViewMatrix*vec4(v,1.);}`,
- fragmentShader:`varying float lightness,hue;void main(){gl_FragColor=vec4(mix(vec3(.43,.88,.87),vec3(1.,.8,.48),hue),lightness*${face?'0.27':'0.59'});}`});
+ vertexShader:`attribute vec3 socket;attribute float delay,tone;uniform float age;varying float lightness,hue;
+ void main(){float d=fract(age-delay+.5)-.5;lightness=.04+.96*exp(-d*d*155.);hue=clamp(tone,0.,1.);
+ vec3 v=position;
+ ${face?'v.z+=lightness*.002;':'vec4 foot=projectionMatrix*modelViewMatrix*vec4(socket,1.);lightness*=1.-smoothstep(.90,1.,abs(foot.x/foot.w));'}gl_Position=projectionMatrix*modelViewMatrix*vec4(v,1.);}`,
+ fragmentShader:`varying float lightness,hue;void main(){gl_FragColor=vec4(mix(vec3(.43,.88,.87),vec3(1.,.8,.48),hue),lightness*${face?'0.17':'0.48'});}`});
  scene.add(face?new T.Mesh(geo,mat):new T.LineSegments(geo,mat))
  }
- layer52(coords,phases,tones,false);layer52(facets,timing,timing.map(()=>.12),true);
+ layer52(coords,phases,tones,false);layer52(facets,timing,timing.map(()=>.19),true);
  return t=>{step39(t);clock52.value=reduced?.4:t*.14+.13;
  edges.forEach((e,j)=>{
  const f=(t*.48-e[3]+5)%1,a=(e[2]===2?.038:e[2]===3?.016:.1)+(.44+.34*Math.sin(j*31+t*3))*Math.pow(Math.max(0,1-3*Math.abs(f-.5)),3);
@@ -191,7 +205,13 @@ async function load(v){
  dust.attributes.position.needsUpdate=true
  }
  }
- if(hero)v.af=forest35();
+ if(hero){
+ v.af=forest35();
+ const reset=()=>{if((img.naturalWidth<img.naturalHeight)!==(ratio<1)){
+ img.removeEventListener('load',reset);scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});tex.dispose();v.scene=null;v.loading=false;v.af=null;load(v).then(run)
+ }};
+ img.addEventListener('load',reset)
+ }
 
  if(!portrait&&i&&!hero)for(const [x,y] of seeds){
  const k=nodes.length;
@@ -227,6 +247,11 @@ function frame(ms){
  v.af?.(t);light.position.set(-1+.9*Math.sin(t),1,2);
  nodes.forEach((n,j)=>{n.copy(base[j]);n.z+=.024*Math.sin(2*t+j);n.x+=.01*Math.sin(t+j);geo.attributes.position.setXYZ(j,n.x,n.y,n.z)});
  if(nodes.length)geo.attributes.position.needsUpdate=true;
+ if(hero&&v.sockets&&!v.checked){
+ camera.updateMatrixWorld();
+ const cut=v.sockets.map(p=>p.clone().project(camera));
+ if(!v.checked){v.checked=1;over.dataset.feet=cut.map(p=>[Math.round((1+p.x)*w/2),Math.round((1-p.y)*h/2)].join(',')).join(';')}
+ }
  renderer.render(scene,camera);canvas.getContext('2d').drawImage(renderer.domElement,0,0);
  const en=document.documentElement.dataset.lang==='en';
  labels.forEach((l,k)=>{
