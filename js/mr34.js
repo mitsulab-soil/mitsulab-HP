@@ -129,7 +129,59 @@ async function load(v){
  v.over.dataset.network=String(cycle)
  };
 
- return t=>{step39(t);
+ // A single pulse moves through sampled foliage, trunk and imagined soil.
+ const coords=[],phases=[],tones=[],facets=[],timing=[];
+ function vertex(v,s,f){coords.push(v.x,v.y,v.z);phases.push(s);tones.push(f)}
+ function strand(a,b,s,e,f){vertex(a,s,f);vertex(b,e,f)}
+ trees.forEach(([x,y,u,vv,rx,ry],idx)=>{
+ const phase=idx*.125,side=x<.5?-1:1;
+ const pin=(a,b,h)=>point(Math.max(.002,Math.min(.998,a)),Math.max(.002,Math.min(.998,b)),h);
+ const tips=leaves.filter(p=>Math.abs(.5+p.x/(2*ratio*(1-p.z/3.08))-u)<rx*.9&&Math.abs(.5-p.y/(2*(1-p.z/3.08))-vv)<ry*.85);
+ for(let i=0;i<tips.length;i++){
+ const p=tips[i],near=tips.filter(q=>q!==p).sort((a,b)=>a.distanceToSquared(p)-b.distanceToSquared(p));
+ if(near.length<2||near[1].distanceTo(p)>.106)continue;
+ let h=p.clone();h.z+=.032;
+ for(const pt of [h,near[0],near[1]]){facets.push(...pt.toArray());timing.push(phase+.13*(1-pt.y)+.04*rand())}
+ }
+ for(let k=0;k<16;k++){
+ const a=tips[k%tips.length];if(!a)continue;
+ const dx=(rand()-.5)*rx*.18;
+ const curve=new T.CatmullRomCurve3([a,pin(u+dx,vv+.045,.049),pin(x+dx*.4,y-(y-vv)*.41,.046),pin(x+dx*.3,y,.04)]);
+ let prev=a;
+ for(let n=1;n<=23;n++){let now=curve.getPoint(n/23);strand(prev,now,phase+.09+.22*(n-1)/23,phase+.09+.22*n/23,.25);prev=now}
+ }
+ for(let k=0;k<22;k++){
+ const dir=(rand()-.57)*rx*1.15,spread=.018+rand()*.105;
+ let prev=pin(x,y,.043);
+ for(let n=1;n<=19;n++){
+ const h=n/19,xx=x+dir*h+.007*h*Math.sin(9*h+k),yy=y+h*spread+.003*Math.sin(8*h+k);
+ let now=pin(xx,yy,.04+.03*Math.sin(h*3));
+ strand(prev,now,phase+.31+.19*(n-1)/19,phase+.31+.19*h,1);
+ if(n%4===0)strand(now,pin(xx+dir*.18,yy+.014*rand(),.047),phase+.31+.19*h,phase+.36+.19*h,.85);
+ prev=now
+ }
+ }
+ const next=trees.filter(b=>Math.sign(b[0]-.5)===side&&Math.abs(b[0]-.5)<Math.abs(x-.5)).sort((a,b)=>Math.abs(a[0]-x)-Math.abs(b[0]-x))[0];
+ if(next)for(let k=0;k<6;k++){
+ let prev=pin(x,y,.045);
+ for(let n=1;n<=34;n++){
+ const h=n/34,now=pin(x+(next[0]-x)*h,y+(next[1]-y)*h+Math.sin(Math.PI*h)*(.02+k*.005),.05);
+ strand(prev,now,phase+.32+.15*(n-1)/34,phase+.32+.15*h,.66);prev=now
+ }}
+ });
+ const clock52={value:0};
+ function layer52(vertices,delay,colors,face){
+ const geo=new T.BufferGeometry();
+ geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));geo.setAttribute('delay',new T.Float32BufferAttribute(delay,1));geo.setAttribute('tone',new T.Float32BufferAttribute(colors,1));
+ const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{age:clock52},
+ vertexShader:`attribute float delay,tone;uniform float age;varying float lightness,hue;
+ void main(){float d=fract(age-delay+.5)-.5;lightness=.04+.96*exp(-d*d*155.);hue=tone;
+ vec3 v=position;v.z+=lightness*.014;gl_Position=projectionMatrix*modelViewMatrix*vec4(v,1.);}`,
+ fragmentShader:`varying float lightness,hue;void main(){gl_FragColor=vec4(mix(vec3(.43,.88,.87),vec3(1.,.8,.48),hue),lightness*${face?'0.27':'0.59'});}`});
+ scene.add(face?new T.Mesh(geo,mat):new T.LineSegments(geo,mat))
+ }
+ layer52(coords,phases,tones,false);layer52(facets,timing,timing.map(()=>.12),true);
+ return t=>{step39(t);clock52.value=reduced?.4:t*.14+.13;
  edges.forEach((e,j)=>{
  const f=(t*.48-e[3]+5)%1,a=(e[2]===2?.038:e[2]===3?.016:.1)+(.44+.34*Math.sin(j*31+t*3))*Math.pow(Math.max(0,1-3*Math.abs(f-.5)),3);
  const k=e[2]===3?[1,.73,.36]:[.52,.88,.89];
