@@ -1,0 +1,8 @@
+.loom77,#walk77{max-width:660px;margin:2rem auto 3rem;position:relative;text-align:center;letter-spacing:.06em}
+.loom77 canvas{display:block!important;position:static!important;width:100%!important;height:auto!important;aspect-ratio:1.65;touch-action:pan-y;cursor:grab}
+.loom77:not([data-loom="4"]){background:#ebebda;color:#173b39;text-shadow:none;padding-bottom:1rem}
+.loom77 output,#walk77 output{display:block;font:normal 15px/1.9 serif;padding:1rem;min-height:4em;color:inherit;text-shadow:inherit}
+.loom77 button,#walk77 button{appearance:none;border:0;background:none;font:inherit;font-size:14px;min-height:44px;padding:6px 10px;color:inherit;cursor:pointer;border-bottom:1px solid transparent}
+.loom77 button[aria-pressed=true],#walk77 button[aria-pressed=true]{border-color:currentColor;font-weight:600}
+#walk77 a{display:inline-block;color:#ffdfa7;padding:12px;text-decoration:none}
+#walk77{border-block:1px solid #ccdedb55;padding:1rem 0}
