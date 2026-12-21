@@ -11,7 +11,7 @@ const studies=[
 ['石|Stone','手記を重ねる|Journal','ひとつの輪郭を、ただの石として眺める。|A stone by the road.','「ここで待つ」。同じ輪郭が待ち合わせの目印になる。|“Wait here.” The same stone becomes a meeting place.'],
 ['雨|Rain','土の応答|Soil','雨の強まりを、輪を走る濃い線で追う。|Follow a rain pulse.','土の湿りは雨より遅れて変わる。二本の線のずれに注目。|Soil moisture follows rainfall with a delay.'],
 ['個々の記録|Readings','平均|Mean','一方の輪に、短い強雨の尖った山がある。|A short rainfall peak on one loop.','平均をとると山が消える。どちらの記録で判断するか。|Averaging hides the peak. Which record informs a decision?'],
-['知覚 P|Perception','意味 M|Meaning','関係 R|Relations','葉の揺れを、光の明滅として受け取る。|Flickering light reveals motion.','その明滅が、風の合図になる。|The flicker signals wind.','風と葉と足元の光が、ひとつの動きとしてつながる。|Wind, leaves and light move together.']];
+['知覚 P|Perception','意味 M|Meaning','関係 R|Relations','物理空間　風に揺れる葉の音を聴く。|Flickering light reveals motion.','情報空間　揺れの記録から、風の通り道を読む。|The flicker signals wind.','認知空間　葉音と木漏れ日が、同じ風の動きになる。|Wind, leaves and light move together.']];
 let audio;
 document.querySelectorAll('[data-loom]').forEach(host=>{
  const k=+host.dataset.loom,labels=studies[k],n=labels.length/2,c=document.createElement('canvas'),g=c.getContext('2d'),out=document.createElement('output');
@@ -22,7 +22,30 @@ document.querySelectorAll('[data-loom]').forEach(host=>{
  c.onpointermove=e=>{if(x0!=null){angle+=(e.clientX-x0)*.012;x0=e.clientX;draw()}};
  c.onlostpointercapture=c.onpointerup=()=>x0=null;
  const {sin:S,cos:C,PI}=Math,tau=PI*2;
+ function volume(t){
+ const {sin,cos,PI}=Math;
+ g.clearRect(0,0,990,600);
+ const colors=['236,197,136','134,229,218','189,177,248'];
+ const project=(x,y,z)=>{let a=angle+.28*sin(t*.51),u=x*cos(a)-z*sin(a),w=z*cos(a)+x*sin(a),q=1050/(1050-w);return [495+u*q,308+(y+w*.21)*q]};
+ g.globalCompositeOperation='lighter';
+ for(let k=0;k<3;k++){
+ let col=colors[k],f=k===mode?1:.56,phi=k*2*PI/3+.08*sin(t*.55),cx=89*sin(phi),cy=84*cos(phi);
+ const halo=g.createRadialGradient(495+cx,308+cy,0,495+cx,308+cy,230);
+ halo.addColorStop(0,'rgba('+col+','+(.16*f)+')');halo.addColorStop(1,'rgba('+col+',0)');g.fillStyle=halo;g.fillRect(0,0,990,600);
+ for(let j=0;j<64;j++){
+ const v=j/64*2*PI;g.beginPath();
+ for(let h=0;h<=140;h++){
+ const u=h/140*2*PI,r=143+52*cos(v)+18*sin(3*u+v+t*.65),x=r*cos(u),y=r*sin(u)*.72+15*sin(2*u-t*.65),z=60*sin(v)+68*cos(u*2+phi+t*.35);
+ const [a,b]=project(cx+x*cos(phi)-y*sin(phi),cy+y*cos(phi)+x*sin(phi),z);
+ if(k===1){if(h%2===0&&j%2===0){g.fillStyle='rgba('+col+','+(.72*f)+')';g.fillRect(a,b,2.2,2.2)}}else g.lineTo(a,b)
+ }
+ if(k!==1){g.strokeStyle='rgba('+col+','+(.035+f*(.05+.055*cos(v+t)))+')';g.lineWidth=k===2?2.5:1.25;g.stroke()}
+ }
+ }
+ const core=g.createRadialGradient(495,308,0,495,308,72+9*sin(t*1.6));core.addColorStop(0,'#fff6cc88');core.addColorStop(1,'#fff6cc00');g.fillStyle=core;g.fillRect(390,205,210,210);g.globalCompositeOperation='source-over'
+ }
  function draw(){
+ if(k===4)return volume(time*.001);
  const t=time*.001,rot=angle+.48*S(t*.55),phase=(t*.55)%1;
  g.clearRect(0,0,990,600);g.save();g.translate(495,305);g.scale(.74,.74);g.rotate(-.324);
  if(!k&&mode&&audio&&seen&&!document.hidden&&last!==Math.floor(t*.55)){

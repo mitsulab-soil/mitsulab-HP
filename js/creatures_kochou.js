@@ -382,7 +382,7 @@ export function makeButterfly(kind = 'ageha', mat = stdMat, o = {}) {
   // 羽ばたき：下ろす（約 -25°）〜上げる（約 +85°。上で左右の翅が近づく）。後翅は前翅に少し遅れ、翅は打ち下ろしで前縁を下げる（ねじれ）。
   //   体は打ち下ろしで持ち上がり、打ち上げで沈む。腹も上下にゆれる（Sunada ら 1993）。進む道は小さく不規則にぶれる（Chai & Srygley 1990）。
   //   アゲハは時おり翅を少し上げたまま滑空する。はばたきの速さは見やすく実物より少し遅い。
-  g.userData.flap = (t, k = 1) => { const ph = g.userData.ph, f = ag ? 5 : moth ? 9 : 7, glide = ag ? sstep(.55, .8, Math.sin(t * .9 + ph)) : 0, P = t * f * TAU + ph * 3;
+  g.userData.flap = (t, k = 1) => { const ph = g.userData.ph, f = ag ? 5 : moth ? 9 : 7, glide = ag ? (g.userData.continuousFlight ? .28 : 1) * sstep(.55, .8, Math.sin(t * .9 + ph)) : 0, P = t * f * TAU + ph * 3;
     const a = (1 - glide) * (Math.sin(P) * .5 + .5), a2 = (1 - glide) * (Math.sin(P - .45) * .5 + .5), up = Math.cos(P);   // up>0＝打ち上げ中
     const ang = lerp(-.42, 1.48, a) * k + glide * .22, ang2 = lerp(-.38, 1.4, a2) * k + glide * .2, tw = (1 - glide) * .22 * up;
     for (const w of wings) { w.piv.rotation.set(-tw, 0, w.s * ang); w.hp.rotation.set(-tw * .7, 0, w.s * ang2); }

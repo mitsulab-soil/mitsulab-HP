@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>音のありか｜mitsulab</title><meta name="description" content="秋の夜の森に立ち、音のするほうを向く。ヘッドホンで聴く立体音響の空間。"><meta name="tdm-reservation" content="1"><meta name="theme-color" content="#03060f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2303060f'/%3E%3Cg fill='none' stroke='%239bdcf0' stroke-width='1.6'%3E%3Ccircle cx='16' cy='16' r='4'/%3E%3Ccircle cx='16' cy='16' r='9' opacity='.6'/%3E%3Ccircle cx='16' cy='16' r='13.5' opacity='.3'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preload" as="font" type="font/woff2" href="tex/mincho.woff2" crossorigin><link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}</script></head>
+<body>
+<canvas id="c" tabindex="0" aria-label="夜の森。ドラッグか矢印キーで向きを変える"></canvas>
+<section id="intro"><h1>音のありか</h1><p>秋の夜の森。<br>音のするほうを、向いてみる。</p><button id="go" class="b main">ヘッドホンで入る</button></section>
+<header hidden><span class="t">音のありか</span><button id="info" class="q" aria-haspopup="dialog">音の出どころ</button></header>
+<div id="say" role="status" aria-live="polite"></div>
+<footer hidden>
+  <div id="dialw"><svg id="dial" viewBox="-60 -60 120 120" role="img" aria-label="見つけた音の方向"><circle r="44" class="o"/><path d="M-5 -13 L0 -20 L5 -13" class="n"/><circle r="11" class="n"/><path d="M-11 -4 q-5 4 0 8 M11 -4 q5 4 0 8" class="n"/><g id="dots"></g></svg><span id="cnt"></span></div>
+  <nav id="body" aria-label="だれの場所で聴くか"><button class="b" data-b="hito" aria-pressed="true">ひと</button><button class="b" data-b="fukurou" aria-pressed="false">フクロウ</button><button class="b" data-b="koi" aria-pressed="false">コイ</button></nav>
+  <div id="sub"><button id="gyro" class="q" aria-pressed="false" hidden>からだで向く</button><button id="dark" class="q">画面を消して聴く</button></div>
+</footer>
+<button id="black" hidden aria-label="画面を戻す"><span>目を閉じて、向きを変える。<br>触れると戻る。</span></button>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt">音の出どころ</h2>
+<p>秋の森は複数の土地の録音を重ねた創作です。反射音と生きものの聴こえ方は演出です。音は、画面の中の位置と同じ所に置いています。向きの計算はブラウザの HRTF（頭と耳による音の変わり方）です。耳の形は人それぞれなので、前とうしろ、上と下は感じ方に差があります。</p>
+<p>「フクロウ」は、枝の上から人の耳で聴き、小さな音を大きくした模式です。フクロウの仲間には左右の耳の高さや形が違う種がいて、音の上下の位置を知る手がかりになります。</p>
+<p>「コイ」は、水の中に人の頭を置いた模式です。水は音を空気の約 4 倍の速さで伝えるため、左右の耳に届く時間の差が縮みます。空気の中の音は、ほとんど水面ではね返ります。コイは 300〜1000 Hz ほどの音をよく聞くとされます。</p>
+<p>別々の場所の録音を、この森に置きました。配置は創作です。森・川・動物の形は mitsulab の 3D です。</p>
+<ul>
+<li>スズムシ　Cory　<a href="https://commons.wikimedia.org/wiki/File:Suzumushi_06z3286.ogg">Wikimedia Commons</a>　<a href="https://creativecommons.org/licenses/by/2.1/jp/">CC BY 2.1 JP</a></li>
+<li>雄ジカ　British Library（録音 Lawrence Shove）　<a href="https://commons.wikimedia.org/wiki/File:Sika_Deer_(Cervus_nippon)_(W1CDR0001426_BD2).ogg">Wikimedia Commons</a>　<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>（編集した音も同じ条件）</li>
+<li>梵鐘（滋賀県 長命寺）　Jnn　<a href="https://commons.wikimedia.org/wiki/File:Bonsyou5599.ogg">Wikimedia Commons</a>　<a href="https://creativecommons.org/licenses/by/2.1/jp/">CC BY 2.1 JP</a></li>
+<li>小川（トルコ）　TwoWings　<a href="https://commons.wikimedia.org/wiki/File:Brook_sound.ogg">Wikimedia Commons</a>　<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></li>
+<li>風の葉　Gravity Sound　<a href="https://commons.wikimedia.org/wiki/File:Leaves_in_the_wind_(Gravity_Sound).wav">Wikimedia Commons</a>　<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></li>
+<li>ネズミの足音は草と苔にさわる音　Oldome　<a href="https://freesound.org/people/Oldome/sounds/853612/">Freesound</a>　CC0</li>
+<li>コイのはね　kylecutsfilms　<a href="https://freesound.org/people/kylecutsfilms/sounds/443380/">Freesound</a>　CC0</li>
+<li>どんぐりは小さな物音　Nightflame　<a href="https://freesound.org/people/Nightflame/sounds/397601/">Freesound</a>　CC0</li>
+<li>蚊の羽音と森の響きは合成</li></ul>
+<p>録音は切り出し、雑音と音量を整えました。地面・岩の写真は Poly Haven、葉・樹皮は ambientCG ほか（CC0）。書体は Shippori Mincho（<a href="tex/OFL.txt">OFL</a>）。3D は three.js（MIT）。</p>
+<p>© mitsulab. All rights reserved.</p><form method="dialog"><button class="b">閉じる</button></form></dialog>
+<script type="module" src="app.js"></script></body></html>

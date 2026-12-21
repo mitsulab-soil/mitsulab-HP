@@ -30,8 +30,8 @@ if (sec && stick && img) {
   async function go() {
     if (Math.abs(scrollY) > innerHeight * 1.2) { title(); await new Promise(r => new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); r(); } }).observe(sec)); }
     const [THREE, { GLTFLoader }, { MeshoptDecoder }, V, { AoiMotion }, K, KA, buf] = await Promise.all([import('three'), import('three/addons/loaders/GLTFLoader.js'), import('three/addons/libs/meshopt_decoder.module.js'), import('@pixiv/three-vrm'),
-      import('../x/02/kit/aoi_motion82.js?v=20261215a'), import('./creatures_kochou.js'), import('./kocho_ageha.js'), fetch('x/02/assets/aoi/aoi.vrm').then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error('vrm ' + r.status)))]);
-    const bf = K.makeButterfly('ageha'); KA.upgradeAgeha(bf, { photo: true, lite: SP(), small: true });   // 翅の画は、碧を組み立てるあいだに取りに行く
+      import('../x/02/kit/aoi_motion82.js?v=20261215a'), import('./creatures_kochou.js?v=78'), import('./kocho_ageha.js'), fetch('x/02/assets/aoi/aoi.vrm').then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error('vrm ' + r.status)))]);
+    const bf = K.makeButterfly('ageha'); bf.userData.continuousFlight=true; KA.upgradeAgeha(bf, { photo: true, lite: SP(), small: true });   // 翅の画は、碧を組み立てるあいだに取りに行く
     const cv = document.createElement('canvas'); cv.className = 'ta-cv'; cv.setAttribute('aria-hidden', 'true');
     const R = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, powerPreference: 'high-performance' });
     R.setPixelRatio(Math.min(devicePixelRatio || 1, SP() ? 1.55 : 1.4)); R.setClearColor(0, 0); R.autoClear = false; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -359,11 +359,11 @@ if (sec && stick && img) {
         const k = stage === 3 ? 2.6 : 1.5; bv.addScaledVector(tw.sub(bp), dt * k * 2.2).multiplyScalar(1 - Math.min(.9, dt * (stage === 3 ? 3.4 : 1.6))); bp.addScaledVector(bv, dt * 1.6); if (stage === 3 && t - perch > 1.1) bp.lerp(tip, Math.min(1, dt * 8));
         bf.position.copy(bp); bf.position.y += .018 * Math.sin(t * 21); const yaw = Math.atan2(-bv.x, -bv.z); bf.rotation.set(.18, yaw, -bv.x * .5); }
       if(stage===5){
-        const perchPoint=dot.set(SP()?-.43:-.29,.13+.025*Math.sin(t*1.6),.5).unproject(cam);
+        const perchPoint=dot.set((SP()?-.43:-.29)+.115*Math.sin(1.41*t)+.033*Math.sin(3.1*t),.14+.087*Math.sin(t*1.9)+.025*Math.sin(t*4.3),.5).unproject(cam);
         const f=(G.z+.28-cam.position.z)/(perchPoint.z-cam.position.z);
         perchPoint.sub(cam.position).multiplyScalar(f).add(cam.position);
-        bp.lerp(perchPoint,Math.min(1,dt*9));bv.multiplyScalar(.06);
-        bf.position.copy(bp);bf.rotation.set(-.45,.55+.22*Math.sin(t),.24);
+        bp.lerp(perchPoint,1-Math.exp(-dt*4.7));bv.multiplyScalar(.06);
+        bf.position.copy(bp);bf.position.y+=.009*Math.sin(t*31.416);bf.rotation.set(-.38+.1*Math.cos(1.9*t),.55+.63*Math.cos(t*1.41),.21*Math.sin(1.41*t));
       }
       bf.scale.setScalar(stage===4?.062:.07);bf.userData.animate && bf.userData.animate(t, true);
       if(!RM&&!hasShown&&t>.32&&img.naturalWidth){hasShown=true;reveal()}
