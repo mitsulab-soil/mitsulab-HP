@@ -166,7 +166,8 @@ export function buildShore({ M, tx, canvasTex, group, pick, sonic, mobile }) {
     // 浜の草（コウボウムギのような、海辺の砂地の草の株。林のはしに）
     const bg = new THREE.PlaneGeometry(.011, .42, 1, 3); bg.translate(0, .22, 0); { const p = bg.attributes.position; for (let i = 0; i < p.count; i++) { const t = p.getY(i) / .45; p.setZ(i, .08 * t * t); if (t > .99) p.setX(i, 0); } }
     const bm = M(0x8a9560, { side: THREE.DoubleSide, uv: .05, temp: .2, echo: .3, wind: .06, windH: .5 }), nb = mobile ? 900 : 1800, bim = new THREE.InstancedMesh(bg, bm, nb);
-    for (let i = 0; i < nb; i++) { const cz = -28 + Math.floor(i / 30) * 1.1 + R() * .5, cl = edgeX(cz) + .2 + Math.pow(R(), 1.8) * 3.5, x = cl + (R() - .5) * .35, z = cz + (R() - .5) * .35; e.set((R() - .5) * .5, R() * TAU, (R() - .5) * .5); q.setFromEuler(e); const sc = .6 + R() * .8; m4.compose(new THREE.Vector3(x, .03 + Math.min(.25, (shoreX(z) - x) * .025), z), q, new THREE.Vector3(sc, sc, sc)); bim.setMatrixAt(i, m4); bim.setColorAt(i, col.setHSL(.14 + R() * .07, .3, .45 + R() * .15)); }
+    let cz = 0, cl = 0, cw = .3; const NB = mobile ? 26 : 34;   /* 2026-12-21 葉を一本ずつ散らさず、株ごとにまとめて生やす */
+    for (let i = 0; i < nb; i++) { if (i % NB === 0) { cz = -22 + R() * 40; cl = edgeX(cz) - .3 + Math.pow(R(), 1.5) * 4.6; cw = .16 + R() * .3; } const ca = R() * TAU, cr = Math.sqrt(R()) * cw, x = cl + Math.cos(ca) * cr, z = cz + Math.sin(ca) * cr; e.set((R() - .5) * .5, R() * TAU, (R() - .5) * .5); q.setFromEuler(e); const sc = .6 + R() * .8; m4.compose(new THREE.Vector3(x, .03 + Math.min(.25, (shoreX(z) - x) * .025), z), q, new THREE.Vector3(sc, sc, sc)); bim.setMatrixAt(i, m4); bim.setColorAt(i, col.setHSL(.14 + R() * .07, .3, .45 + R() * .15)); }
     root.add(bim); grass = bim;
   }
   // ---------------------------------------------------------------- ウミネコ（2 羽。沖の上をゆっくり旋回し、ときどき羽ばたく）

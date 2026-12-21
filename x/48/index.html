@@ -8,7 +8,7 @@
 <title>ききみみヘッドホン ── 聞こえない音を聞く ／ mitsulab</title>
 <meta name="description" content="聞こえない音を聞く。マイクで拾った高い音を、聴こえる高さへ移して聴く。コウモリの声のように録れない高さは、聴こえる高さに移した模式で。スマホではカメラとマイクで、いまの景色と音に重ねて使えます（記録はしません）。">
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js?v=m1","three/addons/":"./vendor/three/examples/jsm/","@pixiv/three-vrm":"./vendor/three-vrm/three-vrm.module.min.js"}}</script>
-<link rel="modulepreload" href="vendor/three/build/three.module.js?v=m1"><link rel="modulepreload" href="hear.js?v=h16"><link rel="modulepreload" href="forest.js?v=20261126b">
+<link rel="modulepreload" href="vendor/three/build/three.module.js?v=m1"><link rel="modulepreload" href="hear.js?v=h17"><link rel="modulepreload" href="forest.js?v=20261126b">
 <link rel="stylesheet" href="kit/qui.css?v=1">
 <style>
 .spec{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 58px);width:min(460px,calc(100% - 32px));height:76px;pointer-events:none;background:radial-gradient(ellipse 70% 90% at 50% 50%,rgba(240,244,242,.7),rgba(240,244,242,.15) 80%);border-radius:2px;padding:4px 8px}
@@ -66,7 +66,8 @@ function draw() { requestAnimationFrame(draw); const lis = !!(S && (S.micOn || b
   if (S.micOn) { quiet.peak = Math.max(quiet.peak, hn ? hi / hn : 0); if (!quiet.done && performance.now() - quiet.t0 > 6000) { quiet.done = true; if (quiet.peak < 4) $('cap').textContent = 'この端末のマイクは、15 kHz より高い音をほとんど拾っていない（端末が切っていることがある）。「コウモリ（模式）」で聴ける。'; } } }
 const quiet = { t0: 0, peak: 0, done: false };
 requestAnimationFrame(draw);
-function ensure() { if (!S) { S = mod.audio(); $('nq').textContent = Math.round(S.nyq / 1000) + 'k'; S.ambient(V ? V.place : 'forest'); } if (S.AC.state === 'suspended') S.AC.resume(); }
+let pre = null;   // 音のつなぎは押す前に組んでおく（鳴らすのは触れてから）
+function ensure() { if (!S) { S = pre || mod.audio(); $('nq').textContent = Math.round(S.nyq / 1000) + 'k'; S.ambient(V ? V.place : 'forest'); } if (S.AC.state === 'suspended') S.AC.resume(); }
 $('bMic').onclick = async () => { if (!mod) return; ensure(); if (S.micOn) return;
   try { await S.openMic(f0); quiet.t0 = performance.now(); $('bMic').setAttribute('aria-pressed', true); $('bMic').textContent = '聴いている';
     document.querySelectorAll('.tune button').forEach(b => b.disabled = false); document.querySelector('.tune').style.visibility = 'visible';
@@ -81,7 +82,11 @@ document.querySelectorAll('#place button').forEach(b => b.onclick = async () => 
   document.querySelectorAll('#place button').forEach(c => c.setAttribute('aria-pressed', c === b));
   if (!S || (!S.micOn && !batT)) $('cap').textContent = b.dataset.place === 'city' ? '街灯のまわりを飛ぶコウモリも、ずっと声を出している。人の耳には届かない高さで。' : '浜の上を飛ぶコウモリは、ずっと声を出している。人の耳には届かない高さで。'; });
 $('bGo').onclick = () => { $('away').classList.add('on'); navigator.vibrate && navigator.vibrate([12, 80, 12]); }; $('bBack').onclick = () => $('away').classList.remove('on');
-import('./hear.js?v=h16').then(m => { mod = m; V = m.start($('c')); window.__hear = window.__sonic = V; }).catch(e => console.warn(e));
+document.body.classList.add('notap'); let tapT = 0, askT = 0; $('cap').textContent = 'コウモリに触れると、声が聞こえる。'; $('cap').classList.add('force');
+function onBat(pan) { document.body.classList.remove('notap'); ensure(); S.batCall(pan); navigator.vibrate && navigator.vibrate(8); $('cap').classList.add('force');
+  if (++tapT > 3) return; $('cap').textContent = 'いま、こう鳴いた。高さを\u00a010\u00a0分の\u00a01、長さを\u00a010\u00a0倍にした模式。';
+  clearTimeout(askT); document.body.classList.add('ask'); askT = setTimeout(() => { askT = setTimeout(() => document.body.classList.remove('ask'), 14000); $('cap').textContent = '夕方、街灯のまわりを見上げる。その影は、いま鳴いているだろうか。'; }, 4500); }
+import('./hear.js?v=h17').then(m => { mod = m; V = m.start($('c')); V.onBat = onBat; (window.requestIdleCallback || setTimeout)(() => { if (!S) pre = mod.audio(); }, { timeout: 2500 }); window.__hear = window.__sonic = V; }).catch(e => console.warn(e));
 </script>
 <link rel="stylesheet" href="kit/qgui.css?v=20261125q">
 <style id="quiet-gui-20261125">/* 2026-11-25 本人「風景がメイン・字幕が多い・GUI を洗練」：字幕を下の端に小さく薄く（中央 6 割を空ける）、ボタンを共通の線と透ける地に */
@@ -128,6 +133,10 @@ html body .spec,html body.ar .spec{background:none!important}.spec canvas{filter
 @media (max-width:767px){html body #cap.cap{bottom:calc(var(--qg-safe-b) + var(--qg-edge) + 4px)!important;left:var(--qg-edge)!important;transform:none!important;max-width:calc(100vw - 100px)!important;text-align:left}}
 @media (min-width:768px){html body #cap.cap{bottom:calc(var(--qg-safe-b) + var(--qg-edge) + 8px)!important}}
 </style>
+<style id="tap-20261221">/* 2026-12-21 触れて聴く：一行の案内は、ボタンの上・画面の中央に */
+html body #cap.cap.force{left:50%!important;transform:translateX(-50%)!important;bottom:calc(var(--qg-safe-b) + var(--qg-edge) + 62px)!important;width:max-content;max-width:calc(100vw - 40px)!important;text-align:center!important;text-wrap:balance;font-size:15px!important;color:#f4fbfa!important}
+html body.notap #cap.cap.force,html body.ask #cap.cap.force{opacity:1!important;visibility:visible!important}
+@media(min-width:768px){html body #cap.cap.force{bottom:calc(var(--qg-safe-b) + var(--qg-edge) + 10px)!important;font-size:18px!important}}</style>
 <script src="kit/qgui.js?v=20261126a"></script>
 <script src="kit/trace.js?v=20261126c"></script><script src="kit/kizuki.js?v=20261126d"></script>
 <script>/* 2026-11-26 痕跡（スティグマジー）：「気づいた」で見ている先に痕跡。重なると濃く、数日で薄れる。この端末の中だけ */
