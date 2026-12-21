@@ -78,6 +78,8 @@
     "#nzC .r[hidden],#nzC .a[hidden],#nzC .go[hidden]{display:none}" +
     "@media (max-width:767px){#nzC{top:calc(env(safe-area-inset-top,0px) + 66px);width:calc(100vw - 120px);font-size:15px}#nzC .v{font-size:17px}#nzC.found .v{display:none}#nzC.found{line-height:1.35}#nzC.found .a{margin-top:2px}#nzC.found .go{align-items:flex-start;padding-top:4px}#nzC .x{right:-4px;top:-8px}}" +
     "@media (min-width:768px){#nzC{top:calc(env(safe-area-inset-top,0px) + 14px);width:560px;font-size:17px}#nzC .k{font-size:14px}#nzC .v{font-size:20px}#nzC .go{font-size:17px}}" +
+    /* スマホ：札が出ているあいだ、題のボタンは印だけに畳む（字が重ならない） */
+    "@media (max-width:767px){body:has(#nzC.on) #kbOpen{font-size:0;gap:0;padding:0 11px;min-width:44px}}" +
     "body.kes-ar #nzC,body.kur #nzC{display:none}";
   document.head.appendChild(css);
 

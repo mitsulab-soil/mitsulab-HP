@@ -114,7 +114,7 @@
   function model(id) {
     if (models[id]) return models[id];
     var sk = SHAPE[id];   /* 2026-12-09 本人「道具のビジュアルの質」：HP と同じ石と光の線の意匠（tool-shapes.js）で組む */
-    if (sk) return models[id] = three().then(function () { return import(new URL((O.base || 'qlens/') + 'tool-shapes.js?v=d3172e087d', location.href).href); }).then(function (m) { if (!envT) { envT = m.toolEnv(stage().r); stage().sc.environment = envT; } var o = m.makeTool(sk), ln = o.userData.lan || (o.children[0] && o.children[0].userData.lan); if (ln) { ln.flame.emissiveIntensity = 2.6; ln.gl.emissive.set(0xffc27a); ln.gl.emissiveIntensity = .4; } o.rotation.x = sk === 'dial' ? 0 : .18; return fit(o); });
+    if (sk) return models[id] = three().then(function () { return import(new URL((O.base || 'qlens/') + 'tool-shapes.js?v=1221a', location.href).href); }).then(function (m) { if (!envT) { envT = m.toolEnv(stage().r); stage().sc.environment = envT; } var o = m.makeTool(sk), ln = o.userData.lan || (o.children[0] && o.children[0].userData.lan); if (ln) { ln.flame.emissiveIntensity = 2.6; ln.gl.emissive.set(0xffc27a); ln.gl.emissiveIntensity = .4; } o.rotation.x = sk === 'dial' ? 0 : .18; return fit(o); });
     return models[id] = three().then(function () {
       var u = (O.models || {})[id];   // 置き場は呼ぶ側の表で決める（本番の 3D が届いたら、表の道のりを差し替えるだけ）
       if (!u) return fit(fallback(id));
