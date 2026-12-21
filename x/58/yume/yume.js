@@ -9,7 +9,7 @@
 import * as THREE from "three";
 import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { rockGeo } from "/x/02/nature.js?v=20261105s";
-import * as TOWN from "./town.js?v=26";
+import * as TOWN from "./town.js?v=27";
 import * as GROUND from "./ground.js?v=20261221a";
 
 const TAU = Math.PI * 2, V3 = THREE.Vector3, lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -28,7 +28,7 @@ function bakeWood(BK, forest, bark, CO) { for (const c of BK.h.co) CO.push(c);
     g.setAttribute("position", new THREE.BufferAttribute(P, 3)); g.setAttribute("uv", new THREE.BufferAttribute(UV, 2)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeVertexNormals(); g.computeBoundingSphere();
     const m = new THREE.Mesh(g, bark[k]); m.castShadow = true; m.receiveShadow = true; forest.add(m); } }
 /* 12-15 本人「空に葉の切れ端が浮いて見える」：房から離れた一枚の葉の札（地面から 1.5 m より上で、半径 2.5 m に同じ種の札が 2 枚以下）を見つける。枝先から外れて宙に浮いて見えるので描かない */
-function loneMask(n, P, hn) { const G = new Map(), key = (a, b, c) => a + "," + b + "," + c, cl = i => [Math.floor(P[i * 3] / 2), Math.floor(P[i * 3 + 1] / 2), Math.floor(P[i * 3 + 2] / 2)], L = new Uint8Array(n);
+function loneMask(n, P, hn) { const G = new Map(), key = (a, b, c) => ((a + 2048) * 4096 + b + 2048) * 4096 + c + 2048 /* 12-21 字をつなげず数で引く（同じ結果で速く） */, cl = i => [Math.floor(P[i * 3] / 2), Math.floor(P[i * 3 + 1] / 2), Math.floor(P[i * 3 + 2] / 2)], L = new Uint8Array(n);
   for (let i = 0; i < n; i++) { const k = key(...cl(i)); let g = G.get(k); if (!g) G.set(k, g = []); g.push(i); }
   for (let i = 0; i < n; i++) { const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2]; if (y - hn(x, z) <= 1.5) continue; const [gx, gy, gz] = cl(i); let m = 0;
     out: for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let c = -1; c <= 1; c++) { const g = G.get(key(gx + a, gy + b, gz + c)); if (g) for (const j of g) if (j !== i && (P[j * 3] - x) ** 2 + (P[j * 3 + 1] - y) ** 2 + (P[j * 3 + 2] - z) ** 2 < 6.25 && ++m > 2) break out; }
@@ -96,7 +96,7 @@ function leafMat(map, tint = 0xffffff) {
 window.__yume = window.__yume || { keepClear: TOWN.KEEP, colliders: [], collidersReady: false };
 export async function buildYume(Q) {
   const { S, HN, SEA, MOB, cam, TERR } = Q;
-  const BAKEP = bakeFetch(MOB, !!Q.Z2);   /* 12-21 直接ひらいた島（?z2 なし）は印が合わず、毎回その場で組み直していた（約 1 秒）＝専用の保存版を読む */
+  const PLANP = TOWN.planFetch(Q.Z2), BAKEP = bakeFetch(MOB, !!Q.Z2);   /* 12-21 直接ひらいた島（?z2 なし）は印が合わず、毎回その場で組み直していた（約 1 秒）＝専用の保存版を読む */
   /* 着く場所（森）とその後ろのカメラの所には木を立てない＝手前の幹が画面をふさがない（2026-11-30） */
   const SPC = Q.Z2 ? [...Object.values(Q.Z2.SPAWN).flatMap(p => [[p.x, p.z, 3], [p.x + Math.sin(p.yaw) * 3, p.z + Math.cos(p.yaw) * 3, 3], ...[4, 8, 12].map(d => [p.x - Math.sin(p.yaw) * d, p.z - Math.cos(p.yaw) * d, 3.5])]) /* 12-07 降りる所の前 12 m と後ろのカメラの所は木を立てない */, ...["museum", "yose", "lab", "town", "tower", "lh", "port"].map(k => [...Q.Z2.P[k], 7])] : [[9, 4, 7], [-10, 31.5, 2.5], [-30, 2, 3], [-2, 8, 3], [17, -.5, 3], [-32, -5, 2.5], [-30, -1, 2.5], [-35.5, 2.5, 2.5], [-13, 11, 2.5], [-4.2, 12.6, 2.5], [-1, -1, 2.5], [-0.6, -16.4, 2], [0.6, -15.8, 2], [1.2, -17.6, 2], [-8, 31, 3.2], [-8, 35, 3.6], [-2, -13, 6], [2, -17, 4], [7, -15.5, 5.2], [-7.5, -15.5, 4.8], [-.5, -11, 5.5]], ok = (x, z, k) => Q.ok(x, z, k) && (k !== "tree" || SPC.every(([a, b, r]) => Math.hypot(x - a, z - b) > r));
   const forest = new THREE.Group(); forest.name = "yume"; S.add(forest);
@@ -128,7 +128,7 @@ export async function buildYume(Q) {
   const inForest = Q.Z2 ? Q.Z2.inForest : (x, z) => Math.hypot((x + 48) / 1.2, z + 3) < 13 || Math.hypot((x + 150) / 1.3, (z - 50) / 1.6) < 26 + (Math.sin(x * .11) + Math.sin(z * .13)) * 4 + Math.sin(x * .37 + z * .29) * 3 + ((Math.sin(x * 12.99 + z * 78.23) * 43758.5) % 1 + 1) % 1 * 12;/* 12-02 本人：森のゾーン（南西の広げた陸にまとまった樹林） */   /* 12-02 本人「森が大きすぎ」：森を小さく */
   const cop = (x, z) => Math.sin(x * .093 + Math.sin(z * .061) * 2.1) + Math.sin(z * .081 + Math.cos(x * .057) * 1.7) * .9 + Math.sin((x + z) * .17) * .35;   /* 森の外は木立をまばらに（草地・丘・山肌を見せる） */
   /* 2026-11-30 夜：sight（x/02/forest.js）の森の込み具合に近づける＝森の中は約 2.6 m（スマホ 3.3 m）おき。奥は霞に消える */
-  const TP = TOWN.plan(Q), CO = []; { const W0 = (x, z) => x < Q.sepX(z) + Q.DX / 2; TP.lots = TP.lots.filter(l => W0(l.x, l.z)); TP.trees = TP.trees.filter(([x, z]) => W0(x, z)); }   /* r38 本人：島は胡蝶島一つ（東の家並み・街路樹は作らない） */
+  const TP = TOWN.plan(Q, await PLANP), CO = []; { const W0 = (x, z) => x < Q.sepX(z) + Q.DX / 2; TP.lots = TP.lots.filter(l => W0(l.x, l.z)); TP.trees = TP.trees.filter(([x, z]) => W0(x, z)); }   /* r38 本人：島は胡蝶島一つ（東の家並み・街路樹は作らない） */
   window.__yume.colliders = CO; /* 2026-11-30：組みながら当たりを足す（スマホで組み上がる前に数えると 42 しかなかった） */
   const inLot = (x, z, pad) => TP.lots.some(l => Math.abs(l.x - x) < l.hx + pad && Math.abs(l.z - z) < l.hz + pad);
   /* 記録の地区の草と低木：家・記録の装置の場所（keepClear）・目印をよけ、浜より上だけ */
@@ -512,7 +512,7 @@ function branch248(lake,shore){
  }
 }
   /* water248 */
-  const mainShore=Q.Z2&&Q.LK&&Q.LKC&&(!Q.LKS||Q.LKS.some(item=>item[0]===Q.LKC))?Q.Z2.T.lakeShore(72):null;
+  const mainShore=Q.Z2&&Q.LK&&Q.LKC&&(!Q.LKS||Q.LKS.some(item=>item[0]===Q.LKC))?TOWN.shore(Q.Z2):null;
   const riverOpacity=mainShore?branch248(Q.Z2.LAKE,mainShore):null;
   let river = null; const inTownW = (x, z) => 1 - Math.min(1, Math.max(0, Math.max(-22 - x, x - 12, -6 - z, z - 17) / 5));
   if (Q.RV) {
