@@ -203,16 +203,19 @@ async function load(v){
  float t56=mod(uWalk,12.);
  float wind56=exp(-pow(abs(t56-2.35)/.97,2.));
  float day=sin(uWalk*.39), gust=sin(uWalk*1.8-p55.x*7.);
- float floor55=smoothstep(.54,.67,p55.y);
+ float floor55=smoothstep(.515,.61,p55.y);
  float sun=p55.x+.32*p55.y-.53-.16*day;
  float rays=exp(-sun*sun*31.);
  vec2 ground=vec2((p55.x-.50)/max(.16,p55.y-.39),.31/max(.16,p55.y-.39));
- vec2 shift=vec2(.014*day,.007*gust)+wind56*vec2(.031*sin(5.*t56),.014*cos(t56*7.));
+ vec2 shift=vec2(.014*day,.007*gust)+wind56*vec2(.021*sin(5.1*t56-3.*p55.x+1.25*ground.y),.011*cos(t56*7.+ground.x*2.));
  vec2 uv56=vec2(.21,.91)+vec2(.17,-.145)*ground+shift;
  float leafLight56=texture2D(map,uv56).g*.52+texture2D(map,uv56+vec2(.003,.004)).g*.24+texture2D(map,uv56-vec2(.003,.004)).g*.24;
- float dappling=smoothstep(.036,.43,leafLight56);
+ float secondary=texture2D(map,uv56*.69+vec2(.083,.24)-shift*.58).g;
+ float dappling=smoothstep(.037,.37,leafLight56*.78+secondary*.42);
+ float penumbra=exp(-pow(abs(p55.x-.24-.07*wind56)*4.8,2.));
+ rays=max(rays,.68*penumbra);
  diffuseColor.rgb*=mix(vec3(.79,.91,1.04),vec3(1.25,1.05,.82),.5+.5*day);
- diffuseColor.rgb+=vec3(1.,.84,.52)*(.022*rays+.22*floor55*dappling*(.19+.81*rays));
+ diffuseColor.rgb+=vec3(1.,.84,.52)*(.022*rays+.285*floor55*dappling*(.19+.81*rays));
  float canopy=(1.-smoothstep(.38,.51,p55.y))*smoothstep(.09,.27,abs(p55.x-.5));
  float uv55=canopy*pow(max(0.,cos(uWalk*.39-1.4-p55.x*2.)),4.);
  float veins=length(dFdx(diffuseColor.rgb))+length(dFdy(diffuseColor.rgb));
@@ -258,16 +261,24 @@ async function load(v){
  wings.push([shoulder,wrist]);
  for(let k=0;k<3;k++){const tail=part(bird,-.65,.027,side*(.031+.041*k),.398,.025,.055,k===2?0x99947d:0x42413f,feather);tail.rotation.y=side*(k+1)*.058}
  }
- const perch=point(mobile?.326:.40,mobile?.454:.45,.23),twig=point(mobile?.236:.297,mobile?.46:.473,.09);
- const tip=perch.clone();tip.y-=.023;
+ const perch=point(mobile?.30:.37,mobile?.478:.485,.94),twig=point(mobile?.236:.297,mobile?.46:.473,.09);
+ const tip=perch.clone();const bodySize=mobile?.084:.111;tip.y-=bodySize*.428;
  const branch=new T.CatmullRomCurve3([twig,twig.clone().lerp(tip,.48).add(new T.Vector3(0,.016,0)),tip,tip.clone().add(new T.Vector3(.038,.01,-.012))]);
- part(scene,0,0,0,1,1,1,0x40382b,new T.TubeGeometry(branch,14,.004,6));
- const blades=new T.InstancedMesh(new T.SphereGeometry(1,8,4),new T.MeshStandardMaterial({roughness:.92}),92);
+ const stem=part(scene,0,0,0,1,1,1,0x544534,new T.TubeGeometry(branch,14,.004,6));
+ const stemPos=stem.geometry.attributes.position,rest=stemPos.array.slice();
+ const leaf=new T.PlaneGeometry(1,1,4,8),lp=leaf.attributes.position,leafTones57=[];
+ for(let i=0;i<lp.count;i++){
+ const x=lp.getY(i)*2,z=lp.getX(i)*2,edge=Math.pow(Math.max(0,1-x*x),.78);
+ lp.setXYZ(i,x,.15*z*z+.095*x*x+.06*x*z,z*.44*edge);
+ const v=z===0?1.37:z>0?.81:1.03;leafTones57.push(v,v,.86*v)
+ }
+ leaf.computeVertexNormals();leaf.setAttribute('color',new T.Float32BufferAttribute(leafTones57,3));
+ const blades=new T.InstancedMesh(leaf,new T.MeshStandardMaterial({roughness:.86,vertexColors:true,side:T.DoubleSide}),92);
  const pose=new T.Object3D(),buds=[];
  for(let n=0;n<92;n++){
  let site=n<32?branch.getPoint(rand()*.62):tips56(n);
  function tips56(i){return leaves[(i*17)%leaves.length]||twig}
- buds.push([site.clone().add(new T.Vector3((rand()-.5)*.055,(rand()-.5)*.038,rand()*.032)),rand()*6.28,.009+rand()*.014]);
+ buds.push([site.clone().add(new T.Vector3((rand()-.5)*.055,(rand()-.5)*.038,rand()*.032)),rand()*6.28,(n<32?.018:.011)+rand()*.017]);
  blades.setColorAt(n,new T.Color().setHSL(.19+.09*rand(),.33,.12+.23*rand()))
  }
  blades.frustumCulled=false;scene.add(blades);
@@ -281,25 +292,30 @@ async function load(v){
  camera.position.y-=.21*low;camera.lookAt(0,.026*low,0);
  positions.length=tints.length=0;
  const phase=time%12,launch=phase-2.7;
- const gust56=Math.exp(-Math.pow((phase-2.35)/.97,2)),flight=smooth56(launch/.36),fold=1-flight;
+ const gust56=Math.exp(-Math.pow((phase-2.35)/.97,2)),flight=smooth56(launch/.21),fold=1-flight;
  const sway=Math.sin(phase*7)*gust56;
+ const bend=.012*sway+.016*Math.exp(-Math.abs(launch)*5)*Math.sin(Math.max(0,launch)*19);
+ for(let i=0;i<stemPos.count;i++)stemPos.setY(i,rest[i*3+1]+bend*clamp56((rest[i*3+2]-twig.z)/(tip.z-twig.z)));
+ stemPos.needsUpdate=true;
  buds.forEach(([b,a,s],n)=>{
- const force=.12+.82*gust56;
- pose.position.copy(b);pose.position.x+=force*.014*Math.sin(time*6+a*.33);pose.position.y+=.008*force*Math.sin(time*9+a);
+ const force=.09+.78*gust56;
+ const wave=Math.sin(5.1*phase-3*b.x)*gust56;
+ const hang=n<32?clamp56((b.z-twig.z)/(tip.z-twig.z)):0;
+ pose.position.copy(b);pose.position.x+=.019*wave+.005*force*Math.sin(time*6+a);pose.position.y+=bend*hang+.009*force*Math.sin(time*9+a);
  pose.rotation.set(.33+force*Math.sin(time*7+a),a,a*.31+.35*force*Math.cos(time*8+a));
- pose.scale.set(s,.0018,.38*s);pose.updateMatrix();blades.setMatrixAt(n,pose.matrix)
+ pose.scale.setScalar(s);pose.updateMatrix();blades.setMatrixAt(n,pose.matrix)
  });blades.instanceMatrix.needsUpdate=true;
- const travel=clamp56(launch/3.85),reach=Math.sin(Math.PI*travel),flap=Math.sin(launch*34)*(.84-.5*smooth56((launch-1)/1.1));
- bird.visible=phase<6.6;
+ const travel=clamp56(launch/2.65),reach=Math.sin(Math.PI*travel),beat57=launch*31-3.2*launch*launch, power=1-.42*smooth56((launch-.65)/1.3),flap=power*(Math.sin(beat57)+.11*Math.sin(2*beat57));
+ bird.visible=phase<5.35;
  bird.position.copy(perch);
- bird.position.x+=(mobile?1.05:2.63)*(travel*.68+travel*travel*.32);
- bird.position.y+=.115*flight+.067*reach+.012*flap*flight-.013*Math.exp(-Math.pow((launch+.12)/.09,2));
- bird.position.z+=.76*reach;
- bird.scale.setScalar((mobile?.056:.075)*(.89+.17*reach)*smooth56(phase/.45));
- bird.rotation.set(.08*flap,flight*(-.64+.97*travel),.2*fold+.52*flight*(1-smooth56(launch/.72))-.055*flap*flight);
+ bird.position.x+=(mobile? .79:2.22)*(travel*.68+travel*travel*.32);
+ bird.position.y+=.077*flight+.10*smooth56(launch/1.08)+.064*reach-.008*flap*flight+bend*fold-.013*Math.exp(-Math.pow((launch+.12)/.09,2));
+ bird.position.z+=.33*reach-.43*travel*travel;
+ bird.scale.setScalar(bodySize*(1-.24*travel)*smooth56(phase/.45));
+ bird.rotation.set(.08*flap,flight*(-.56+1.05*travel),.2*fold+.52*flight*(1-smooth56(launch/.72))-.055*flap*flight);
  head.rotation.y=fold*(.33*Math.sin(time*3)+.54*smooth56((phase-1.9)/.35));head.rotation.z=fold*(.05+.14*sway);
  for(const [shoulder,wrist] of wings){
- shoulder.rotation.order='YXZ';shoulder.rotation.y=-1.18*fold;shoulder.rotation.x=-flight*flap;wrist.rotation.y=-1.34*fold-.28;wrist.rotation.x=flight*(.13+.46*Math.cos(launch*34));
+ shoulder.rotation.order='YXZ';shoulder.rotation.y=-1.18*fold;shoulder.rotation.x=-shoulder.scale.z*flight*flap;wrist.rotation.y=-1.34*fold-.28;wrist.rotation.x=shoulder.scale.z*flight*(.10+.55*power*Math.cos(beat57));wrist.rotation.y-=flight*.53*Math.max(0,Math.cos(beat57));
  wrist.scale.z=1-.51*fold;
  }
  feet.forEach(f=>f.rotation.z=.38-1.6*flight);
@@ -316,7 +332,7 @@ async function load(v){
  for(let n=0;n<=24;n++){
  const u=d-n*.005,vv=.398+.036*Math.sin(u*9-time*.87)+.012*Math.sin(u*22+k*.45)+k*.004;
  const now=point(Math.max(.001,Math.min(.998,u)),vv,.108+.06*Math.sin(u*8));
- if(prev)stroke(prev,now,k%4?pale:amber,u<0?0:.14+.49*gust56*(1-n/24)**2);
+ if(prev)stroke(prev,now,k%4?pale:amber,u<0?0:(.045+.34*gust56)*(1-n/24)**2);
  prev=now
  }}
  sockets.forEach((o,k)=>{
