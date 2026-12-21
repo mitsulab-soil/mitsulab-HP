@@ -27,16 +27,88 @@ let clouds=new T.BufferGeometry().setFromPoints(sample(1700,()=>V((Math.random()
 scene.add(new T.Points(clouds,new T.PointsMaterial({size:.019,color:0x60938f,transparent:true,opacity:.65})));
 const scores=[[9,9,11,9,9,11,9,11,12,11,9,11],[0,2,4,0,0,2,4,0,4,5,7,4],[0,2,4,7,7,9,7,4,0,2,4,4],[9,16,16,11,13,14,13,11,13,14,16,14]],beats=[[2,2,4,2,2,4,2,2,2,2,2,2],[2,2,2,2,2,2,2,2,2,2,4,2],[1,1,2,2,2,2,2,2,1,1,2,2],[1,2,3,1,1,1,3,2,1,1,1,1]];
 const sites=[['日本',139,36,'さくらさくら'],['フランス',2,47,'フレール・ジャック'],['米国',-82,38,'おおスザンナ'],['トルコ',28,38,'セイキロス']];
-let choice=0,pair=[0,1],events=[],waves=[],cycle=8,t0=0,playing=false,ctx,clips=[],bus,sources=new Set(),panners=new Map(),scheduled=0;
+let choice=0,pair=[0,1],events=[],waves=[],cycle=8,t0=0,playing=false,ctx,scoreBus,clips=[],bus,sources=new Set(),panners=new Map(),scheduled=0;
 let yaw=0,pitch=.17,near=false,land=[],phase=0,rate=1;
 function resize(){let w=innerWidth,h=innerHeight;r.setPixelRatio(Math.min(devicePixelRatio,1.7));r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 onresize=resize;resize();
+const rooms=['small_harbour_sunset','evening_meadow','bellapais_abbey_ruins','music_hall_01'];
+const fieldNames={aomori:'青森出航',hakodate:'函館入港',kashiwa:'柏の野鳥',rennes:'レンヌのアオガラ',york:'米国のササゴイ類',tanbur:'イスタンブールのタンブール',rhodes:'ロドス島の夜'};
+const fieldIDs=[['aomori','hakodate'],['kashiwa','rennes','york','tanbur'],['rhodes','tanbur'],['kashiwa','rennes','york','tanbur']][mode];
+const fieldBuffers={},channels=[],eye=V(),goal=V(),inv=new T.Quaternion(),vec=V(),orient=new T.Euler(0,0,0,'YXZ');
+let turn=0,look=0,mix=0,skyReady=false;
+const sky=new T.TextureLoader().load(rooms[mode]+'.jpg',tex=>{
+ tex.mapping=T.EquirectangularReflectionMapping;tex.colorSpace=T.SRGBColorSpace;
+ scene.background=tex;scene.backgroundIntensity=.57;scene.environment=tex;scene.environmentIntensity=.52;skyReady=true
+});
+scene.backgroundRotation.y=mode===0?Math.PI/2:mode===3?Math.PI/2:0;
+scene.fog.density=.012;
+const fieldLayer=new T.Group();scene.add(fieldLayer);
+function selection(){
+ if(mode===1)return pair.map(i=>fieldIDs[i]);
+ if(mode===0&&choice)return [fieldIDs[choice-1]];
+ if(mode===3)return [...new Set([fieldIDs[0],fieldIDs[choice]])];
+ return fieldIDs
+}
+function arrange(){
+ const ids=selection();$('#place').textContent=ids.map(id=>fieldNames[id]).join('　／　');
+ fieldLayer.clear();
+ ids.forEach((id,i)=>{
+ const node=new T.Group(),sign=(mode===0?fieldIDs.indexOf(id):i)?1:-1;
+ node.position.set(sign*(innerWidth<650?.39:1.3),mode===1?.78:-.53,-2.45);
+ node.userData.id=id;fieldLayer.add(node);
+ const bead=mesh(new T.IcosahedronGeometry(.066,2),sign>0?gold:sea,V(),node);
+ bead.material.emissive.set(sign>0?gold:sea);
+ for(let k=0;k<3;k++){
+ let ring=new T.Mesh(new T.RingGeometry(.118,.124,48),new T.MeshBasicMaterial({color:sign>0?gold:sea,transparent:true,side:T.DoubleSide,depthWrite:false}));
+ node.add(ring)
+ }
+ })
+}
+function adjust(){
+ $('#mix').textContent=['現地音 ＋ 音型','現地音のみ','音型のみ'][mix];
+ if(!ctx)return;
+ scoreBus.gain.setTargetAtTime(mix===1?0:1,ctx.currentTime,.04);
+ for(let ch of channels)ch.g.gain.setTargetAtTime(mix===2?0:mix===1?.84:.43,ctx.currentTime,.05)
+}
+$('#mix').onclick=()=>{mix=(mix+1)%3;adjust()};
+function fields(){
+ channels.length=0;
+ for(let node of fieldLayer.children){
+ const a=ctx.createBufferSource(),g=ctx.createGain(),p=ctx.createPanner();
+ p.panningModel='HRTF';p.refDistance=1.9;p.rolloffFactor=.88;p.connect(bus);
+ a.buffer=fieldBuffers[node.userData.id];a.loop=true;
+ g.gain.value=0;a.connect(g).connect(p);a.start();sources.add(a);
+ channels.push({node,p,g});
+ }
+ adjust()
+}
+function locate(o,p){
+ vec.setFromMatrixPosition(o.matrixWorld).sub(cam.position).applyQuaternion(inv);
+ p.positionX.value=vec.x;p.positionY.value=vec.y;p.positionZ.value=vec.z
+}
+function walk(dir){
+ goal.x=T.MathUtils.clamp(goal.x+.62*Math.sin(turn)*dir,-3,3);
+ goal.z=T.MathUtils.clamp(goal.z-.62*Math.cos(turn)*dir,-5,3)
+}
+$('#ahead').onclick=()=>walk(1);$('#back').onclick=()=>walk(-1);
 function updateView(){
- let h=innerHeight,top=$('header').getBoundingClientRect().bottom,bottom=$('footer').getBoundingClientRect().top;
- let d=Math.max(7.3,(mode===1?7.55:6.6)/cam.aspect,mode===1?5.35*h/Math.max(140,bottom-top):3.5*h/Math.max(140,bottom-top))*(near?.46:1);
- cam.position.set(0,0,d);cam.setViewOffset(innerWidth,h,0,(h-top-bottom)/2,innerWidth,h);
+ const h=innerHeight,top=$('header').offsetHeight,bottom=h-$('footer').offsetHeight;
+ const d=Math.max(7.3,(mode===1?7.55:6.6)/cam.aspect,mode===1?5.35*h/Math.max(140,bottom-top):3.5*h/Math.max(140,bottom-top));
+ const ratio=8/d;
+ world.scale.setScalar(ratio);world.position.z=-8;
  world.rotation.order='YXZ';world.rotation.set(pitch,yaw,0);world.updateMatrixWorld();
- for(let [o,p] of panners){let v=o.getWorldPosition(V()).sub(cam.position);p.positionX.value=v.x;p.positionY.value=v.y;p.positionZ.value=v.z}
+ eye.lerp(goal,.16);cam.position.copy(eye);cam.rotation.copy(orient.set(look,-turn,0,'YXZ'));
+ cam.setViewOffset(innerWidth,h,0,(h-top-bottom)/2,innerWidth,h);
+ inv.copy(cam.quaternion).invert();
+ for(let [o,p] of panners)locate(o,p);
+ fieldLayer.updateMatrixWorld();
+ for(let ch of channels)locate(ch.node,ch.p);
+ for(let o of fieldLayer.children){
+ o.lookAt(eye);
+ for(let j=1;j<=3;j++){
+ let u=((ctx?.currentTime||0)*.56+j/3)%1,ring=o.children[j];
+ ring.visible=playing&&mix!==2;ring.scale.setScalar(1+u*2.3);ring.material.opacity=(1-u)*.65
+ }}
 }
 function tone(p,time,note,dur,instrument,color,side,tag){
  const o=mesh(new T.IcosahedronGeometry(.066,2),color,p);
@@ -78,7 +150,7 @@ function build(){
  out.textContent=pair.map(i=>sites[i][3]).join('　×　')
  }else if(mode===2){
  cycle=6;pitch=.12;
- const slab=mesh(new T.CylinderGeometry(1.08,1.23,3.55,64,18),0x756657,V());const pos=slab.geometry.attributes.position;
+ const slab=mesh(new T.CylinderGeometry(1.08,1.23,3.55,64,18),0xb9a288,V());const pos=slab.geometry.attributes.position;
  for(let i=0;i<pos.count;i++){let a=pos.getX(i),b=pos.getY(i),c=pos.getZ(i);pos.setX(i,a+.024*Math.sin(46*a+19*b+c))}slab.geometry.computeVertexNormals();
  for(let i=0;i<24;i++)line(sample(64,t=>V(1.24*Math.sin(t*2.8-1.4),1.3-i*.113+.016*Math.sin(t*88+i),1.24*Math.cos(t*2.8-1.4))),gold,.2);
  let t=0;
@@ -97,11 +169,11 @@ function build(){
  for(let i=1;i<12;i++){let same=scores[0][i]-scores[0][i-1]===scores[id][i]-scores[id][i-1];if(same)cnt++;if(beats[0][i-1]===beats[id][i-1])rt++;line([paths[0][i],paths[1][i]],same?gold:sea,same?.95:.12)}
  out.textContent='高低差の一致 '+cnt+'/11　発音間隔の一致 '+rt+'/11';
  }
- events.sort((a,b)=>a.time-b.time);scheduled=0;updateView()
+ events.sort((a,b)=>a.time-b.time);scheduled=0;arrange();updateView()
 }
 function emit(e,t){
  let a=ctx.createBufferSource(),g=ctx.createGain(),p=panners.get(e.o);
- if(!p){p=ctx.createPanner();p.panningModel='HRTF';p.distanceModel='inverse';p.refDistance=3.6;p.rolloffFactor=.62;p.connect(bus);panners.set(e.o,p);updateView()}
+ if(!p){p=ctx.createPanner();p.panningModel='HRTF';p.distanceModel='inverse';p.refDistance=3.6;p.rolloffFactor=.62;p.connect(scoreBus);panners.set(e.o,p);updateView()}
  a.buffer=clips[e.instrument];a.playbackRate.value=2**(e.note/12);
  let amp=[2.25,2.8,.78][e.instrument];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(amp,t+.014);g.gain.setTargetAtTime(.0001,t+e.dur*.68,.055);
  a.connect(g).connect(p);a.start(t);a.stop(t+e.dur+.25);sources.add(a);a.onended=()=>{sources.delete(a);a.disconnect();g.disconnect()}
@@ -116,13 +188,13 @@ function tick(){
  scheduled++
  }
 }
-function stop(){playing=false;for(const a of sources)a.stop();sources.clear();play.textContent='▷ 聴く';phase=0;scheduled=0}
-function start(){playing=true;scheduled=0;play.textContent='Ⅱ 停止';t0=ctx.currentTime+.08;tick()}
+function stop(){for(let ch of channels)ch.p.disconnect();channels.length=0;playing=false;for(const a of sources)a.stop();sources.clear();play.textContent='▷ 聴く';phase=0;scheduled=0}
+function start(){fields();playing=true;scheduled=0;play.textContent='Ⅱ 停止';t0=ctx.currentTime+.08;tick()}
 setInterval(tick,40);
 play.onclick=async()=>{if(playing)return stop();play.disabled=true;try{
- if(!ctx){ctx=new AudioContext();bus=ctx.createDynamicsCompressor();bus.connect(ctx.destination)}
+ if(!ctx){ctx=new AudioContext();bus=ctx.createDynamicsCompressor();bus.connect(ctx.destination);scoreBus=ctx.createGain();scoreBus.connect(bus)}
  await ctx.resume();if(!clips.length)clips=await Promise.all(files.map(f=>ctx.decodeAudioData(f.slice(0))));
- status.textContent='';start()
+ await Promise.all(fieldIDs.map(async id=>{if(!fieldBuffers[id])fieldBuffers[id]=await ctx.decodeAudioData((await recordings[id]).slice(0))}));status.textContent='';start()
  }catch{status.textContent='音声を開始できません。再度お試しください。'}finally{play.disabled=false}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 const options=[['両港','青森','函館'],sites.map(p=>p[0]),['譜面','空白','補作'],['移調','フランス','米国','古代曲']][mode];
@@ -131,11 +203,11 @@ options.forEach((name,i)=>{let b=document.createElement('button');b.textContent=
  let on=playing;stop();if(mode===1)pair=pair.includes(i)?pair.reverse():[pair[1],i];else choice=i;mark();build();if(on)start()};$('#opts').append(b)});
 mark();let drag;
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=e};
-canvas.onpointermove=e=>{if(!drag)return;yaw+=(e.clientX-drag.clientX)*.009;pitch=T.MathUtils.clamp(pitch+(e.clientY-drag.clientY)*.008,-1.45,1.45);drag=e};
+canvas.onpointermove=e=>{if(!drag)return;turn-=(e.clientX-drag.clientX)*.006;look=T.MathUtils.clamp(look+(e.clientY-drag.clientY)*.004,-1.18,1.18);drag=e};
 canvas.onlostpointercapture=()=>drag=null;
-document.onkeydown=e=>{if(e.target===menu||$('dialog').open)return;if(e.key==='ArrowLeft')yaw-=.22;if(e.key==='ArrowRight')yaw+=.22;if(e.key==='ArrowUp')pitch-=.15;if(e.key==='ArrowDown')pitch+=.15};
-$('#zoom').onclick=()=>{near=!near;$('#zoom').textContent=near?'離れる':'近づく'};
-$('#reset').onclick=()=>{near=false;$('#zoom').textContent='近づく';yaw=0;pitch=.17;let on=playing;stop();build();if(on)start()};
+document.onkeydown=e=>{if(e.target===menu||$('dialog').open)return;if(e.key==='ArrowLeft')turn-=.22;if(e.key==='ArrowRight')turn+=.22;if(e.key==='ArrowUp')walk(1);if(e.key==='ArrowDown')walk(-1)};
+$('#zoom').onclick=()=>{near=!near;goal.set(0,0,near?-4.2:0);$('#zoom').textContent=near?'離れる':'近づく'};
+$('#reset').onclick=()=>{near=false;turn=look=0;goal.set(0,0,0);$('#zoom').textContent='近づく';yaw=0;pitch=.17;let on=playing;stop();build();if(on)start()};
 let last=0;
 function frame(t){requestAnimationFrame(frame);if(t-last<30)return;last=t;updateView();
  waves.forEach((o,i)=>o.position.y=.035*Math.sin(t*.001+i*.32));
@@ -146,9 +218,9 @@ function frame(t){requestAnimationFrame(frame);if(t-last<30)return;last=t;update
  if(halo.visible){halo.lookAt(cam.position);halo.scale.setScalar(.45+dt*2.2);halo.material.opacity=.68*(1-dt/.82)}
  e.o.scale.setScalar((mode===1?1.7:1)+f*1.7);e.o.material.emissiveIntensity=.36+f*3
  }
- r.render(scene,cam)
+ world.visible=mix!==1; r.render(scene,cam)
 }
-let files;
+let files;const recordings=Object.fromEntries(fieldIDs.map(id=>[id,fetch(id+'.mp3').then(a=>a.arrayBuffer())]));
 try{
  if(mode===1)land=await (await fetch('land.json')).json();
  build();requestAnimationFrame(frame);
