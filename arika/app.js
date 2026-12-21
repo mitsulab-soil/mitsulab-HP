@@ -36,15 +36,20 @@ function say(b, i, s, ms = 5200) { const e = $("#say"); e.innerHTML = ""; for (c
 const dist = d => d > 100 ? `およそ ${Math.round(d / 50) * 50} m` : d < 1 ? "耳のそば" : d < 10 ? `${d.toFixed(1)} m` : `${Math.round(d)} m`;
 
 // 音の出口は開くのに時間がかかる端末があるので、先に用意しておき、押したときに鳴らし始める
-let actx; const mk = () => actx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "interactive" }); ready.then(() => { if (!started) mk(); }).catch(() => {});
+let actx; const mk = () => actx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "interactive" }); ready.then(() => { if (!started) { mk(); (window.requestIdleCallback || setTimeout)(() => { if (!started) pre = graph(actx); }); } }).catch(() => {});
+// 音のつなぎは押す前に組んでおく。押したら、時計を動かして音量を上げるだけ
+let pre; function graph(ctx) {
+  const g = new Sound(ctx); g.buf = bufs; for (const i of IDS) { g.add(i, S[i].a); g.place(i, ...S[i].p); }
+  g.add("suzu2", { gain: .8, ref: 1, send: .5 }); g.place("suzu2", 13, .2, 9); g.add("suzu3", { gain: .7, ref: 1, send: .5 }); g.place("suzu3", -13, .2, -12); g.add("ogawa2", { gain: .8, ref: 1.2, send: .3, inWater: 1 }); g.place("ogawa2", streamX(9), WATER_Y, 9);
+  g.loop("suzumushi", "suzumushi"); g.loop("suzu2", "suzumushi", 5, .97); g.loop("suzu3", "suzumushi", 9, 1.02); g.loop("ogawa", "ogawa"); g.loop("ogawa2", "ogawa", 7, .93); g.loop("kaze", "konoha"); g.loop("ka", "ka");
+  if (!motion78.matches) trace = resonance(W.scene, g, S); return g;
+}
 async function start() {
   if (started) return; started = true; const t0 = performance.now(), ctx = actx || mk(); const st = window.__steps = {}; const lap = n => st[n] = Math.round(performance.now() - t0); lap("ctx"); ctx.resume();
   $("#intro").classList.add("off"); $("header").hidden = $("footer").hidden = false; $("#cnt").textContent = `0 / ${IDS.length}`;
   try { await ready; } catch { started = false; $("#intro").classList.remove("off"); $("#go").textContent = "もう一度"; return; }
-  snd = window.__snd = new Sound(ctx); lap("graph"); snd.buf = bufs; for (const i of IDS) { snd.add(i, S[i].a); snd.place(i, ...S[i].p); }
-  snd.add("suzu2", { gain: .8, ref: 1, send: .5 }); snd.place("suzu2", 13, .2, 9); snd.add("suzu3", { gain: .7, ref: 1, send: .5 }); snd.place("suzu3", -13, .2, -12); snd.add("ogawa2", { gain: .8, ref: 1.2, send: .3, inWater: 1 }); snd.place("ogawa2", streamX(9), WATER_Y, 9);
-  lap("nodes"); snd.loop("suzumushi", "suzumushi"); snd.loop("suzu2", "suzumushi", 5, .97); snd.loop("suzu3", "suzumushi", 9, 1.02); snd.loop("ogawa", "ogawa"); snd.loop("ogawa2", "ogawa", 7, .93); snd.loop("kaze", "konoha"); snd.loop("ka", "ka");
-  snd.volume(0, .001); setTimeout(() => snd.volume(.8, .45), 20); window.__press = performance.now() - t0; t0ev = t; nextEv = { nezumi: t + 7, shika: t + 13, kane: t + 20, koi: t + 10, donguri: t + 16, ka: t + 27 };
+  snd = window.__snd = pre || graph(ctx); lap("graph");
+  snd.volume(.22, .02); setTimeout(() => snd.volume(.8, .5), 140); /* 小さな音はすぐ届け、そこからゆっくり大きく */ window.__press = performance.now() - t0; t0ev = t; nextEv = { nezumi: t + 7, shika: t + 13, kane: t + 20, koi: t + 10, donguri: t + 16, ka: t + 27 };
   setTimeout(() => { if (!found.size) say("", "", touch ? "なぞって、音のするほうを向く" : "ドラッグで、音のするほうを向く", 6500); }, 900); $("#c").focus({ preventScroll: true });
 }
 let nextEv = {}, t0ev = 0, kaT = -1, kaDur = 9, mouseHop = 0, drop = null; const rand = (a, b) => a + Math.random() * (b - a);
@@ -124,7 +129,7 @@ function frame(now) {
     const wv = Math.sin(t * 90) * .05; W.wings[0].rotation.y = -.42 + wv; W.wings[1].rotation.y = .42 - wv; W.deer.rotation.x = t < (hold.shika || 0) ? -.03 : 0;
     { const P = W.trailP, on = kaT >= 0 && body === "hito"; W.trail.visible = on; if (on) { if (kaT < .05) for (let i = 0; i < W.trailN; i++) P.set(S.ka.p, i * 3); P.copyWithin(0, 3); P.set(S.ka.p, (W.trailN - 1) * 3); W.trailG.attributes.position.needsUpdate = true; } }
   }
-  if(started && snd && !dark && !motion78.matches){trace??=resonance(W.scene,snd,S);trace(cur,t,dt)}
+  if(started && snd && !dark && !motion78.matches){trace?.(cur,t,dt)}
   if (!dark || first) W.frame(t, dt, ms, started ? .06 + .94 * found.size / IDS.length : .3, zoomNow());
   if (first) { first = false; $("#c").classList.add("on"); window.__ready = performance.now(); window.__build = window.__ready - T0; }
 }
