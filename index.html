@@ -3866,13 +3866,15 @@ section.tab-panel.dt>.sub-sw{display:none!important}.dt .dt-ab-b .card{border:0!
 <div id="walk44">
 <div class="k44">UMWELT WALK　/　01</div>
 <div class="h44" data-i18n-en="Walk Hikawa Approach with a tool">環世界歩き　大宮・氷川参道</div>
-<p class="jt" data-i18n-en="A letter from Kochojima. Six sketches, one missing line. Try the tools in 3D before the field kit is released.">胡蝶島の研究所から届いた六枚の観察図。姿を見せずに並木を鳴らし、地面の光を動かしたのは誰だろう。現地用の謎解き冊子『木が見ていた千年』は準備中。まずは3Dの参道で、道具を選んでみよう。</p><div class="pair44">
+<p class="jt" data-i18n-en="Six sketches from Kochojima, one missing line. At the first torii, choose a branch. Can you find it again by its outline, its sound or its shadow?">胡蝶島から届いた六枚の観察図。消えた一行を探しに、一の鳥居へ。枝を一本、選んでください。形、音、影。どれを頼りに、帰り道でも同じ枝を見つけられるでしょう。</p>
+<p class="jt" data-i18n-en="Choose a tool here, then select the same tool in the 3D scene. The field puzzle booklet is in preparation.">3Dの参道で、ここで選んだ道具と同じものを手に取ってください。現地用の謎解き冊子『木が見ていた千年』は準備中です。</p>
+<div class="pair44">
 <label><span data-i18n-en="01　Tool">01　道具</span><select id="tool44"></select></label>
 <label><span data-i18n-en="02　Starting point">02　歩きはじめる場所</span><select id="place44"></select></label>
 </div>
 <div class="cue44" aria-live="polite"></div>
-<a class="go44" href="x/09/?start=4&amp;tool=glasses" data-i18n-en="Enter the 3D walk　→">大宮を3Dで歩く　→</a>
-<details class="field69"><summary data-i18n-en="Field notes · Try it on the avenue">環世界歩き　｜　現地で試す</summary><p aria-live="polite"></p></details>
+<a class="go44" href="x/09/?start=0&amp;tool=glasses" data-i18n-en="Enter the 3D walk　→">大宮を3Dで歩く　→</a>
+<details class="field69" open><summary data-i18n-en="Stop somewhere safe to observe">現地で試す　｜　立ち止まって観察</summary><p aria-live="polite"></p></details>
 <div class="links44"><a></a><a></a><a></a></div>
 </div>
 <script>
@@ -3882,18 +3884,18 @@ section.tab-panel.dt>.sub-sw{display:none!important}.dt .dt-ab-b .card{border:0!
  const tools=[
  ['glasses','いきものメガネ','Creature glasses','ミツバチの色覚を模した景色へ。赤が暗く沈むと、木々の間で何が目に留まるでしょう。','In a model of bee vision, reds grow dark. See what stands out among the trees.',0,0,0],
  ['phones','ききみみヘッドホン','Listening headphones','コウモリの声を模した音を、時間を十倍に引きのばして聴きます。音の切れ目にも耳を澄ませて。','Listen for the gaps in a model bat call stretched to ten times its length.',0,1,1],
- ['dial','ときのダイヤル','Time dial','足を止めたまま、朝から夕方へ。足元を横切る枝の影を追ってみてください。','Stay in one spot from dawn to dusk. Follow a branch’s shadow across the ground.',2,1,2],
- ['lantern','じかんランタン','Time lantern','道に標高の線を重ねます。雨粒が落ちたら、どちらへ流れるでしょう。','Trace the contours beneath your feet. Which way might a raindrop travel?',2,0,2],
  ['hat','なりきりぼうし','Child’s viewpoint','目の高さを約1メートルに。遠くを見通していた道に、何が立ちはだかるでしょう。','Look down the avenue from one metre above ground. What now blocks your view?',1,1,2],
- ['glove','さわれるグローブ','Tactile glove','幹と地面を順に触れて、手ざわりを表す音を聴き比べます。対応端末では振動も伝わります。','Touch a trunk, then the ground. Compare the sounds of texture, with vibration on supported devices.',0,0,1]
+ ['glove','さわれるグローブ','Tactile glove','幹と地面を順に触れて、手ざわりを表す音を聴き比べます。対応端末では振動も伝わります。','Touch a trunk, then the ground. Compare the sounds of texture, with vibration on supported devices.',0,0,1],
+ ['lantern','じかんランタン','Time lantern','道に標高の線を重ねます。雨粒が落ちたら、どちらへ流れるでしょう。','Trace the contours beneath your feet. Which way might a raindrop travel?',2,0,2],
+ ['dial','ときのダイヤル','Time dial','足を止めたまま、朝から夕方へ。足元を横切る枝の影を追ってみてください。','Stay in one spot from dawn to dusk. Follow a branch’s shadow across the ground.',2,1,2]
  ];
  const field=[
- ['花を一つ選び、色を頼りに探す。次は輪郭だけを頼りに、同じ花を探してみよう。','Find a flower by colour. Then try finding it again by shape alone.'],
- ['安全な場所に立ち止まり、足音が途切れた瞬間に聞こえてくる音を探そう。','Stop somewhere safe. When footsteps fade, what sounds emerge?'],
- ['枝の影が石の継ぎ目と交わる場所を覚えておこう。帰り道には、どこに移っているだろう。','Note where a shadow crosses a paving joint. Find it again on the way back.'],
- ['雨のあと、乾いたところと濡れたところの境目をたどろう。地面の傾きと重なるだろうか。','After rain, trace the edge of a damp patch. Does it follow the slope?'],
- ['道の端で安全を確かめてから、少し目線を下げよう。さっきまで見えていたもののうち、何が隠れるだろう。','From a safe spot, lower your viewpoint. What disappears?'],
- ['木肌と石の凹凸を、指で触れる前に光と影だけで見比べよう。どちらがざらざらして見えるだろう。','Compare light and shadow on bark and stone. Which looks rougher?']
+ ['枝分かれを一つ選び、指で空に描こう。色を使わず、形だけでその枝を伝えられる？','Trace a fork in a branch in the air. Can you describe it by shape alone?'],
+ ['十秒だけ葉音に耳を澄まそう。音と音の間は、長くなる？　短くなる？','Listen to the leaves for ten seconds. Do the pauses grow longer or shorter?'],
+ ['目線を少し下げ、枝の間の空を見よう。動きにくければ、手で視野の下半分を隠してみよう。','Lower your gaze and watch the sky between branches. Or cover the lower half of your view with one hand.'],
+ ['幹の溝を目で横切り、溝のたびに指で手のひらを軽くたたこう。どんなリズムになる？','Follow the grooves across the bark with your eyes. Tap your palm for each groove. What rhythm emerges?'],
+ ['幹の根元から道の縁まで、雨粒の行き先を予想しよう。落ち葉がたまる場所と重なる？','Imagine a drop flowing from the trunk toward the path. Would it settle where leaves collect?'],
+ ['帰り道、同じ枝と足元の影を見比べよう。曇りなら、葉のすき間の空に注目。','On your return, compare the branch with its shadow. On a cloudy day, watch the gaps between leaves.']
  ];
  const paths=[
  [['research/perception.html','知覚の拡張','Perception'],['research/meaning.html','意味の拡張','Meaning'],['research/relations.html','関係の拡張','Relations']],
