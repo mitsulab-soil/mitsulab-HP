@@ -38,10 +38,20 @@ const fieldBuffers={},channels=[],eye=V(),goal=V(),inv=new T.Quaternion(),vec=V(
 let turn=0,look=0,mix=0,skyReady=false;
 const sky=new T.TextureLoader().load(rooms[mode]+'.jpg',tex=>{
  tex.mapping=T.EquirectangularReflectionMapping;tex.colorSpace=T.SRGBColorSpace;
- scene.background=tex;scene.backgroundIntensity=.57;scene.environment=tex;scene.environmentIntensity=.52;skyReady=true
+ scene.background=tex;scene.backgroundIntensity=[.43,.47,.43,.34][mode];scene.environment=tex;scene.environmentIntensity=.52;skyReady=true
 });
 scene.backgroundRotation.y=mode===0?Math.PI/2:mode===3?Math.PI/2:0;
-scene.fog.density=.012;
+scene.fog.density=.019;
+
+const haloMap=(()=>{
+ const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),f=g.createRadialGradient(64,64,0,64,64,64);
+ for(const [x,a] of [[0,1],[.07,.9],[.19,.42],[.52,.09],[1,0]])f.addColorStop(x,'rgba(255,255,255,'+a+')');
+ g.fillStyle=f;g.fillRect(0,0,128,128);return new T.CanvasTexture(c)
+})();
+const mist=new T.Points(new T.BufferGeometry().setFromPoints(sample(420,(_,i)=>V(Math.sin(i*456.3)*8,Math.sin(i*9.67)*3,Math.cos(i*545.2)*7-4))),new T.PointsMaterial({size:.052,map:haloMap,color:0xffdc9e,transparent:true,opacity:.61,depthWrite:false,blending:T.AdditiveBlending}));scene.add(mist);
+function shine(parent,p,size,color){
+ let b=new T.Sprite(new T.SpriteMaterial({map:haloMap,color,blending:T.AdditiveBlending,depthWrite:false,opacity:.8}));b.scale.set(size,size,1);b.position.copy(p);parent.add(b);return b
+}
 const fieldLayer=new T.Group();scene.add(fieldLayer);
 function selection(){
  if(mode===1)return pair.map(i=>fieldIDs[i]);
@@ -51,17 +61,17 @@ function selection(){
 }
 function arrange(){
  const ids=selection();$('#place').textContent=ids.map(id=>fieldNames[id]).join('　／　');
- fieldLayer.clear();
+ fieldLayer.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}if(o.isSprite)o.material.dispose()});fieldLayer.clear();
  ids.forEach((id,i)=>{
  const node=new T.Group(),sign=(mode===0?fieldIDs.indexOf(id):i)?1:-1;
- node.position.set(sign*(innerWidth<650?.39:1.3),mode===1?.78:-.53,-2.45);
+ node.position.set(sign*(innerWidth<650?.39:1.3),mode===1?.53:-.49,-2.45);
  node.userData.id=id;fieldLayer.add(node);
- const bead=mesh(new T.IcosahedronGeometry(.066,2),sign>0?gold:sea,V(),node);
+ const bead=mesh(new T.IcosahedronGeometry(.012,2),sign>0?gold:sea,V(),node);
  bead.material.emissive.set(sign>0?gold:sea);
  for(let k=0;k<3;k++){
  let ring=new T.Mesh(new T.RingGeometry(.118,.124,48),new T.MeshBasicMaterial({color:sign>0?gold:sea,transparent:true,side:T.DoubleSide,depthWrite:false}));
  node.add(ring)
- }
+ }shine(node,V(),.105,sign>0?gold:sea)
  })
 }
 function adjust(){
@@ -107,36 +117,55 @@ function updateView(){
  o.lookAt(eye);
  for(let j=1;j<=3;j++){
  let u=((ctx?.currentTime||0)*.56+j/3)%1,ring=o.children[j];
- ring.visible=playing&&mix!==2;ring.scale.setScalar(1+u*2.3);ring.material.opacity=(1-u)*.65
+ ring.visible=playing&&mix!==2;ring.scale.setScalar(.15+u*.47);ring.material.opacity=(1-u)*.33
  }}
 }
 function tone(p,time,note,dur,instrument,color,side,tag){
  const o=mesh(new T.IcosahedronGeometry(.066,2),color,p);
- const halo=new T.Mesh(new T.RingGeometry(.24,.25,48),new T.MeshBasicMaterial({color,transparent:true,opacity:0,side:T.DoubleSide,depthWrite:false}));o.add(halo);o.material.emissive.set(color);o.material.emissiveIntensity=.32;
+ const halo=new T.Mesh(new T.RingGeometry(.24,.25,48),new T.MeshBasicMaterial({color,transparent:true,opacity:0,side:T.DoubleSide,depthWrite:false}));o.add(halo);shine(o,V(),.34,color);o.material.emissive.set(color);o.material.emissiveIntensity=.32;
  events.push({o,time,note,dur,instrument,side,tag});return o
 }
 const globe=(lon,lat,r=2)=>{let a=lon*Math.PI/180,b=lat*Math.PI/180;return V(r*Math.cos(b)*Math.sin(a),r*Math.sin(b),r*Math.cos(b)*Math.cos(a))};
 function build(){
  for(let p of panners.values())p.disconnect();panners.clear();
- world.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose()});world.clear();events=[];waves=[];
+ world.traverse(o=>{o.geometry?.dispose();if(o.material?.map!==haloMap)o.material?.map?.dispose();o.material?.dispose()});world.clear();events=[];waves=[];
  if(mode===0){
  cycle=24;pitch=.41;
  for(let i=0;i<68;i++){
- const o=line(sample(100,t=>V(t*14-7,-.77+.06*Math.sin(29*t+i*.34)+.046*Math.cos(11*t-i*.18),i*.14-4.8)),i%5?0x488d97:sea,.37);waves.push(o)
+ const o=line(sample(100,t=>V(t*14-7,-.77+.06*Math.sin(29*t+i*.34)+.046*Math.cos(11*t-i*.18),i*.14-4.8)),i%5?0x488d97:sea,.14);waves.push(o)
  }
  const ports=[V(-1.75,-.38,1.1),V(1.75,-.38,-1.1)];
  ports.forEach((p,k)=>{
- for(let n=0;n<7;n++)mesh(new T.CylinderGeometry(.04,.08,.32+.5*Math.sin(n*.55),6),colors[k],p.clone().add(V((n-3)*.15,0,.14*Math.cos(n))));
- label(k?'函館':'青森',p.clone().add(V(0,.89,0)));
+ const sign=k?1:-1;
+ const pier=(x,y,z)=>p.clone().add(V(sign*x,y,z));
+ mesh(new T.BoxGeometry(1.94,.09,.39),0x443532,pier(.87,-.14,0));
+ for(let j=0;j<8;j++){
+ const x=j*.24;
+ mesh(new T.BoxGeometry(.231,.035,.42),j%2?0x8b7160:0x705949,pier(x,-.08,0));
+ for(let z of [-.17,.17])mesh(new T.CylinderGeometry(.024,.035,.65,8),0x352c23,pier(x,-.286,z))
+ }
+ mesh(new T.CylinderGeometry(.061,.11,.52,12),0xede4d2,pier(.14,.19,-.06));
+ mesh(new T.CylinderGeometry(.09,.09,.09,12),0x412d29,pier(.14,.46,-.06));
+ mesh(new T.ConeGeometry(.12,.09,12),0x633727,pier(.14,.63,-.06));
+ shine(world,pier(.14,.54,-.06),.88,0xffc383);
+ for(let j=0;j<25;j++){
+ const x=.14+.05*Math.sin(j*42),z=.25+j*.037;
+ line([pier(x-.023-j*.002,-.38,z),pier(x+.03,-.38,z)],0xffc276,.75-j*.026)
+ }
+ 
+ label(k?'函館':'青森',p.clone().add(V(0,1.04,0)));
  const mins=k?[200,460,750,1050,1215,1325]:[150,385,615,860,1035,1345];
  mins.forEach((m,i)=>{
  let path=sample(65,t=>p.clone().lerp(ports[1-k],t).add(V(0,Math.sin(Math.PI*t)*(.58+i*.15),Math.sin(Math.PI*t)*(k?-.42:.42))));
- line(path,colors[k],.25);let o=tone(p.clone(),m/60,k?7:0,1.3,k?0:1,colors[k],k,(k?'函館 ':'青森 ')+String(Math.floor(m/60)).padStart(2,'0')+'時'+String(m%60).padStart(2,'0')+'分 発');
- events.at(-1).path=path
+ line(path,colors[k],.155);let o=tone(p.clone(),m/60,k?7:0,1.3,k?0:1,colors[k],k,(k?'函館 ':'青森 ')+String(Math.floor(m/60)).padStart(2,'0')+'時'+String(m%60).padStart(2,'0')+'分 発');
+ events.at(-1).path=path;
+ let wake=new T.Mesh(new T.RingGeometry(.96,1,80),new T.MeshBasicMaterial({color:colors[k],transparent:true,side:T.DoubleSide,depthWrite:false}));wake.rotation.x=-Math.PI/2;wake.position.copy(p);wake.position.y=-.74;world.add(wake);events.at(-1).wake=wake
  })
  });
  }else if(mode===1){
- mesh(new T.SphereGeometry(1.98,60,40),0x083946,V());
+ const orb=mesh(new T.SphereGeometry(1.98,80,60),0x092535,V());
+ orb.material.metalness=.52;orb.material.roughness=.33;
+ const air=new T.Mesh(new T.SphereGeometry(2.015,64,40),new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,vertexShader:'varying float rim;void main(){vec4 p=modelViewMatrix*vec4(position,1.);rim=pow(1.-max(0.,dot(normalMatrix*normal,normalize(-p.xyz))),3.);gl_Position=projectionMatrix*p;}',fragmentShader:'varying float rim;void main(){gl_FragColor=vec4(.52,.91,1.,rim*.68);}'}));world.add(air);
  let pts=[];for(const ring of land)for(let i=1;i<ring.length;i++)pts.push(globe(...ring[i-1]),globe(...ring[i]));
  world.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color:0x88cdc5})));
  for(let i=-60;i<=60;i+=20)line(sample(100,t=>globe(t*360,i)),sea,.16);
@@ -150,10 +179,13 @@ function build(){
  out.textContent=pair.map(i=>sites[i][3]).join('　×　')
  }else if(mode===2){
  cycle=6;pitch=.12;
- const slab=mesh(new T.CylinderGeometry(1.08,1.23,3.55,64,18),0xb9a288,V());const pos=slab.geometry.attributes.position;
- for(let i=0;i<pos.count;i++){let a=pos.getX(i),b=pos.getY(i),c=pos.getZ(i);pos.setX(i,a+.024*Math.sin(46*a+19*b+c))}slab.geometry.computeVertexNormals();
- for(let i=0;i<24;i++)line(sample(64,t=>V(1.24*Math.sin(t*2.8-1.4),1.3-i*.113+.016*Math.sin(t*88+i),1.24*Math.cos(t*2.8-1.4))),gold,.2);
- let t=0;
+ const slab=mesh(new T.CylinderGeometry(.91,1.09,3.12,96,86),0xb59b77,V());
+ const pos=slab.geometry.attributes.position,cs=[];
+ for(let i=0;i<pos.count;i++){const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),vein=Math.sin(14*y+4*x+Math.sin(z*14)),grit=Math.sin(734*x+z*142+y*874),cut=.08*Math.abs(Math.sin(7*x+4*z))*Math.pow(Math.max(0,y/1.56),8);
+ let v=.68+.07*vein+.14*grit+.14*Math.sin(y*4+z*7);cs.push(v,v*.96,v*.9);pos.setXYZ(i,x*(1+.003*grit),y-cut,z*(1+.005*vein+.002*grit))}
+ slab.geometry.setAttribute('color',new T.Float32BufferAttribute(cs,3));slab.material.vertexColors=true;slab.material.roughness=.98;slab.material.metalness=0;slab.geometry.computeVertexNormals();
+ for(let i=0;i<12;i++){let a=(i-5.5)*.208;const p=V(1.11*Math.sin(a),.015*(scores[3][i]-12),1.11*Math.cos(a));line([p.clone().add(V(0,-.25,0)),p.clone().add(V(0,.045*beats[3][i],0))],gold,.75)}
+  let t=0;
  scores[3].forEach((n,i)=>{let gap=i===3||i===7,missing=gap&&choice===1;let a=(i-5.5)*.245;if(gap&&choice===2)n=i===3?16:7;
  const p=V(2.15*Math.sin(a),(n-12)*.2,2.15*Math.cos(a));
  line([p.clone().add(V(0,-.33,0)),p.clone().add(V(0,.33,0))],gap?gold:sea,missing?.1:.65);
@@ -164,7 +196,7 @@ function build(){
  [0,id].forEach((j,k)=>{let t=0;let pts=scores[j].map((n,i)=>{
  let p=V((i-5.5)*.4,(n-8)*.1+(k?-.71:.71),t*.32-1.1);
  tone(p,t,n-6+(choice===0&&k?5:0),.42,1,colors[k],k);t+=beats[j][i]*.234;return p});
- paths.push(pts);line(new T.CatmullRomCurve3(pts).getPoints(110),colors[k],.98)
+ paths.push(pts);for(let q=-3;q<=3;q++)line(new T.CatmullRomCurve3(pts).getPoints(110).map((p,i)=>p.add(V(0,.038*q*Math.sin(i*.16),.028*q))),colors[k],q?.26:.94)
  });
  for(let i=1;i<12;i++){let same=scores[0][i]-scores[0][i-1]===scores[id][i]-scores[id][i-1];if(same)cnt++;if(beats[0][i-1]===beats[id][i-1])rt++;line([paths[0][i],paths[1][i]],same?gold:sea,same?.95:.12)}
  out.textContent='高低差の一致 '+cnt+'/11　発音間隔の一致 '+rt+'/11';
@@ -208,16 +240,18 @@ canvas.onlostpointercapture=()=>drag=null;
 document.onkeydown=e=>{if(e.target===menu||$('dialog').open)return;if(e.key==='ArrowLeft')turn-=.22;if(e.key==='ArrowRight')turn+=.22;if(e.key==='ArrowUp')walk(1);if(e.key==='ArrowDown')walk(-1)};
 $('#zoom').onclick=()=>{near=!near;goal.set(0,0,near?-4.2:0);$('#zoom').textContent=near?'離れる':'近づく'};
 $('#reset').onclick=()=>{near=false;turn=look=0;goal.set(0,0,0);$('#zoom').textContent='近づく';yaw=0;pitch=.17;let on=playing;stop();build();if(on)start()};
+function haloWater(e,u){e.wake.visible=e.o.visible&&u<2;e.wake.scale.setScalar(.08+u*.62);e.wake.material.opacity=.72*Math.max(0,1-u/2)}
 let last=0;
 function frame(t){requestAnimationFrame(frame);if(t-last<30)return;last=t;updateView();
  waves.forEach((o,i)=>o.position.y=.035*Math.sin(t*.001+i*.32));
  if(!mode){let list=events.filter(e=>(!choice||choice===e.side+1)&&e.time<=phase);out.textContent=playing?String(Math.floor(phase)).padStart(2,'0')+':'+String(Math.floor(phase%1*60)).padStart(2,'0')+'　'+(list.at(-1)?.tag||'出航前'):'青森 ⇄ 函館　｜　通常ダイヤ 12便'}
  for(let e of events){let dt=phase-e.time,f=playing&&dt>=0?Math.exp(-dt*4):0;
- if(e.path){let u=(dt+24)%24;e.o.visible=(!choice||choice===e.side+1)&&playing&&u<3.67;let q=Math.min(63.999,u*64/3.67),j=Math.floor(q);e.o.position.copy(e.path[j]).lerp(e.path[j+1],q-j)}
+ if(e.path){let u=(dt+24)%24;e.o.visible=(!choice||choice===e.side+1)&&playing&&u<3.67;let q=Math.min(63.999,u*64/3.67),j=Math.floor(q);haloWater(e,u);e.o.position.copy(e.path[j]).lerp(e.path[j+1],q-j)}
  const halo=e.o.children[0];halo.visible=playing&&dt>=0&&dt<.82;
  if(halo.visible){halo.lookAt(cam.position);halo.scale.setScalar(.45+dt*2.2);halo.material.opacity=.68*(1-dt/.82)}
  e.o.scale.setScalar((mode===1?1.7:1)+f*1.7);e.o.material.emissiveIntensity=.36+f*3
  }
+ mist.position.y=.23*Math.sin(t*.00031);mist.rotation.y=t*.000018;
  world.visible=mix!==1; r.render(scene,cam)
 }
 let files;const recordings=Object.fromEntries(fieldIDs.map(id=>[id,fetch(id+'.mp3').then(a=>a.arrayBuffer())]));
