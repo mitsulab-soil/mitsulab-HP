@@ -3271,7 +3271,7 @@ html body #top #s8 p.s8-fmc,html body #top #s8 p.s8-fmc[class]{text-align:center
 #trail70 em{font:normal 14px/1.8 serif}
 #trail70 p{font:16px/1.9 serif;max-width:42em;margin:1.4em 0}
 @media(prefers-reduced-motion:no-preference){#trail70 a:hover img{transform:scale(1.04)}}
-@media(max-width:760px){#trail70 .trip70{grid-template-columns:1fr}#trail70 a{min-height:154px;padding:16px}#trail70 a:first-child{min-height:222px}}
+@media(max-width:760px){#trail70 .trip70{grid-template-columns:1fr}#top #s8 #trail70 .trip70 a{min-height:154px;padding:16px}#top #s8 #trail70 .trip70 a:first-child{min-height:222px}}
 </style><div id="trail70"><div class="trip70"><a href="x/09/?start=0"><img src="img/apps/play-20261120/omiya_640.webp" loading="lazy" alt=""><small>01　OMIYA　↗</small><span data-i18n-en="Walk">歩く。</span><em data-i18n-en="Walk the Hikawa Approach">環世界歩き｜大宮・氷川参道</em></a><a href="x/28/"><img src="img/writing/art_oto_640.webp" loading="lazy" alt=""><small>02　SOUND　↗</small><span data-i18n-en="Listen">聴く。</span><em data-i18n-en="Hall of Sound">音の間｜書と響き</em></a><a href="x/58/?z2=1&amp;at=lab"><img src="img/qv/island_640.webp" loading="lazy" alt=""><small>03　KOCHOJIMA　↗</small><span data-i18n-en="Dream">夢みる。</span><em data-i18n-en="Kochojima · The laboratory">胡蝶島｜碧の研究所</em></a></div><p data-i18n-en="Start at the first gate in Omiya. Rediscover the same avenue with six tools.">いつもの道に、まだ知らない世界がある。大宮の一の鳥居から、六つの道具で同じ並木を歩き直す。</p></div>
 <section class="s8-sec mf-sec" aria-label="mitsulab" data-i18n-aria="mitsulab">
 <style id="manifesto-panel">/* 2026-12-15 本人「環世界宣言は、宣言のように背景をつけて、近未来的に。半透明のタブレット状でフォトンが流れるイメージ」「もっと洗練・3D グラフィックに・背景はもっと透過」＝HP の「背景なし」の例外（この段だけ）。同日 本人「未来のロゼッタストーンのような 3D ビジュアルに。厚みのあるデザインで」＝描くのは js/manifesto-stone.js（角の欠けた分厚い石板。印は付けない。全文と石の座標を共有する）。文字は動かさない */
@@ -6690,7 +6690,7 @@ function paint(){
  stick.style.setProperty('opacity',String(.56+.4*Math.max(0,1-scrollY/(innerHeight*.7))+.16*light-.09*night),'important');
  labels.forEach((q,i)=>{const d=Math.abs(t*5-i);clock.children[i+1].classList.toggle('active42',i===Math.round(t*5));clock.children[i+1].style.opacity=Math.min(1,Math.max(0,(.5-d)*9));sky.firstChild.children[i].style.opacity=.51*Math.max(0,1-d)});
 }
-const buttons=Array.from(top.querySelectorAll('button.path18[data-chapter],.s8-hd,h2,h3,#inscription49,#walk44,.s8-go,.jt'));
+const buttons=Array.from(top.querySelectorAll('button.path18[data-chapter],.s8-hd,h2,h3,#inscription49,#walk44,#trail70,.s8-go,.jt'));
 function queue(){if(!raf)raf=requestAnimationFrame(paint)}
 addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue);new ResizeObserver(queue).observe(top);new MutationObserver(queue).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});paint()
 })();
