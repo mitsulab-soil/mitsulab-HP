@@ -10,14 +10,14 @@ import * as THREE from "three";
 import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { rockGeo } from "/x/02/nature.js?v=20261105s";
 import * as TOWN from "./town.js?v=26";
-import * as GROUND from "./ground.js?v=12c450155d";
+import * as GROUND from "./ground.js?v=20261221a";
 
 const TAU = Math.PI * 2, V3 = THREE.Vector3, lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const R0 = rng(20261130); let RN = 0; const R = () => (RN++, R0()), rr = (a, b) => a + (b - a) * R(), Radv = n => { for (let i = 0; i < n; i++) R0(); RN += n; };
 /* 12-10 島を保存しておいて読むだけに：木の置き場所・幹の形・葉の札（乱数の結果）を _dev/bake.py で yume/bake_pc.bin・bake_sp.bin に書き出し、開いたら読む。島が変わると印（sig）が合わず、その場で組む */
 const BAKE_V = 7;
-function bakeFetch(MOB) { if (/[?&](bake|nobake)=1/.test(location.search)) return null; return fetch(new URL("bake_" + (MOB ? "sp" : "pc") + ".gz?v=" + BAKE_V, import.meta.url)).then(r => r.ok && window.DecompressionStream ? new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer() : null).then(b => { if (!b) return null; const n = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))); return { h, b: b.slice(4 + n) }; }).catch(() => null); }
+function bakeFetch(MOB, Z2) { if (/[?&](bake|nobake)=1/.test(location.search)) return null; return fetch(new URL((Z2 ? "bake_" : "bake1_") + (MOB ? "sp" : "pc") + ".gz?v=" + BAKE_V, import.meta.url)).then(r => r.ok && window.DecompressionStream ? new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer() : null).then(b => { if (!b) return null; const n = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))); return { h, b: b.slice(4 + n) }; }).catch(() => null); }
 function bakeSig(Q, HN, TP, RN) { let s = 0; for (let x = -220; x <= 20; x += 24) for (let z = -170; z <= 150; z += 32) s += HN(x, z) * (1 + (x * 7 + z) % 5); const cr = window.__CRAG ? window.__CRAG(-90, 20) + window.__CRAG(-130, -40) : 0;
   return [BAKE_V, RN, TP.trees.length, TP.lots.length, (window.__ROADS || []).length, (window.__OPEN || []).length, s.toFixed(3), cr.toFixed(3), Q.MOB ? 1 : 0].join("|"); }
 function bakeArr(BK, d) { const C = { f: Float32Array, u: Uint32Array, s: Uint16Array, i: Int16Array, I: Int32Array }[d[0]]; return new C(BK.b, d[1], d[2]); }
@@ -96,13 +96,13 @@ function leafMat(map, tint = 0xffffff) {
 window.__yume = window.__yume || { keepClear: TOWN.KEEP, colliders: [], collidersReady: false };
 export async function buildYume(Q) {
   const { S, HN, SEA, MOB, cam, TERR } = Q;
-  const BAKEP = bakeFetch(MOB);
+  const BAKEP = bakeFetch(MOB, !!Q.Z2);   /* 12-21 直接ひらいた島（?z2 なし）は印が合わず、毎回その場で組み直していた（約 1 秒）＝専用の保存版を読む */
   /* 着く場所（森）とその後ろのカメラの所には木を立てない＝手前の幹が画面をふさがない（2026-11-30） */
   const SPC = Q.Z2 ? [...Object.values(Q.Z2.SPAWN).flatMap(p => [[p.x, p.z, 3], [p.x + Math.sin(p.yaw) * 3, p.z + Math.cos(p.yaw) * 3, 3], ...[4, 8, 12].map(d => [p.x - Math.sin(p.yaw) * d, p.z - Math.cos(p.yaw) * d, 3.5])]) /* 12-07 降りる所の前 12 m と後ろのカメラの所は木を立てない */, ...["museum", "yose", "lab", "town", "tower", "lh", "port"].map(k => [...Q.Z2.P[k], 7])] : [[9, 4, 7], [-10, 31.5, 2.5], [-30, 2, 3], [-2, 8, 3], [17, -.5, 3], [-32, -5, 2.5], [-30, -1, 2.5], [-35.5, 2.5, 2.5], [-13, 11, 2.5], [-4.2, 12.6, 2.5], [-1, -1, 2.5], [-0.6, -16.4, 2], [0.6, -15.8, 2], [1.2, -17.6, 2], [-8, 31, 3.2], [-8, 35, 3.6], [-2, -13, 6], [2, -17, 4], [7, -15.5, 5.2], [-7.5, -15.5, 4.8], [-.5, -11, 5.5]], ok = (x, z, k) => Q.ok(x, z, k) && (k !== "tree" || SPC.every(([a, b, r]) => Math.hypot(x - a, z - b) > r));
   const forest = new THREE.Group(); forest.name = "yume"; S.add(forest);
   const t0 = performance.now(); let tS = t0;
   const SB = /[?&]sb=(\d+)/.exec(location.search); const BUD = SB ? +SB[1] : (MOB ? 10 : 12); let nW = 0, wT = 0; const PH = {}; let pT = performance.now(); const mk = n => { const t = performance.now(); PH[n] = Math.round(t - pT); pT = t; }; window.__ysl = () => ({ nW, wT, PH });
-  const slice = async () => { if (performance.now() - tS > (window.__yume && window.__yume.visible && !window.__FLOAT ? BUD : 40)) { /* 見えるまでは霞の下なので、こまを譲る回数を減らして早く組む */ const w0 = performance.now(); nW++; await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); wT += performance.now() - w0; tS = performance.now(); } };
+  const slice = async () => { if (performance.now() - tS > (window.__yume && window.__yume.visible && !window.__FLOAT ? BUD : 40)) { /* 見えるまでは霞の下なので、こまを譲る回数を減らして早く組む */ const w0 = performance.now(); nW++; await (window.__hid && window.__hid() ? new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); }) : new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)))); wT += performance.now() - w0; tS = performance.now(); } };
   const K = MOB ? .55 : 1.4;   /* 12-10 樹冠がまばらな葉の札に見えた＝葉の札を増やし、房を枝先に寄せて塊にする */
   const m4 = new THREE.Matrix4(), col = new THREE.Color(), quat = new THREE.Quaternion(), eul = new THREE.Euler();
 
@@ -191,6 +191,9 @@ export async function buildYume(Q) {
   if(!window.__FLOAT&&!navigator.connection?.saveData){
     GROUND.prefetchTerr(T58).catch(()=>{});
   }else setTimeout(()=>GROUND.prefetchTerr(T58).catch(()=>{}),MOB?900:500);
+  /* 12-21 地面の塗り分けと材質は、木を組むより先に始め、木を組むあいだに裏で組み立てる（前は木のあとに約 1.5 秒待っていた） */
+  let terrP = null, GMe = null;
+  try { GMe = await GROUND.makeMask(Q, placed.map(([x, z]) => [x, z, 1]).concat(TP.trees.map(([x, z]) => [x, z, .8])), TP.lots); window.__yume.gm = GMe; mk('mask'); terrP = GROUND.applyTerrain(Q, GMe, T58).catch(e => console.error(e)); } catch (e) { console.error(e); }
   /* ---- 木を組む */
   const wood = { keyaki: [], konara: [] }, cards = { keyaki: [], konara: [] };
   const near = (x, z) => inForest(x, z);
@@ -489,8 +492,7 @@ function path350(world,traces){
   let gstat = null, GM0 = null;
   try {
     mk('trees');
-    const GM = await GROUND.makeMask(Q, placed.map(([x, z]) => [x, z, 1]).concat(TP.trees.map(([x, z]) => [x, z, .8])), TP.lots); window.__yume.gm = GM; await slice();
-    mk('mask'); await GROUND.applyTerrain(Q, GM, T58); mk('terr'); GM0 = GM;
+    await terrP; mk('terr'); GM0 = GMe;
   } catch (e) { console.error(e); }
 
   /* ---- 川：x/02 の川と同じ考え（流れの向きに動く細かな波・斜めから見ると空を映す・浅い所は底が透ける） */

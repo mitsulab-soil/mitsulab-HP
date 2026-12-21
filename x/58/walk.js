@@ -277,10 +277,11 @@ function askStep() {
 /* 本物の碧（x/02 と同じ VRM と動きの部品）を、歩きはじめた最初のこまのあとに読む。読めるまでは仮の姿 */
 let AV = null, AVroot = null, avP = null, mapAoi = null;
 const _avlp = new THREE.Vector3(); function avLightSync() { const L = AV && AV.faceLight; if (!L || !AVroot) return; if (L.parent !== S) { L.userData.lp = L.position.clone(); L.userData.i0 = L.intensity; S.add(L); } let vis = AVroot.visible && !!AVroot.parent; for (let o = AVroot.parent; vis && o; o = o.parent) if (!o.visible) vis = false; L.intensity = vis ? L.userData.i0 : 0; if (vis) { AVroot.updateMatrixWorld(); L.position.copy(_avlp.copy(L.userData.lp).applyMatrix4(AVroot.matrixWorld)); } }
+let _vrm = null; const vrmGet = () => _vrm || (_vrm = fetch("/x/02/assets/aoi/aoi.vrm").then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)));
 function loadAoi() {
   if (avP) return avP;
   return avP = (async () => {
-    const [{ GLTFLoader }, { MeshoptDecoder }, V, { AoiMotion }, buf] = await Promise.all([import("three/addons/loaders/GLTFLoader.js"), import("three/addons/libs/meshopt_decoder.module.js"), import("@pixiv/three-vrm"), import("/x/02/kit/aoi_motion90.js?v=1216r"), fetch("/x/02/assets/aoi/aoi.vrm").then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))]);
+    const [{ GLTFLoader }, { MeshoptDecoder }, V, { AoiMotion }, buf] = await Promise.all([import("three/addons/loaders/GLTFLoader.js"), import("three/addons/libs/meshopt_decoder.module.js"), import("@pixiv/three-vrm"), import("/x/02/kit/aoi_motion90.js?v=1216r"), vrmGet()]);
     const l = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder); l.register(p => new V.VRMLoaderPlugin(p)); const g = await l.parseAsync(buf, ""), v = g.userData.vrm;
     V.VRMUtils.removeUnnecessaryVertices(g.scene); (V.VRMUtils.combineSkeletons ?? V.VRMUtils.removeUnnecessaryJoints)?.(g.scene); V.VRMUtils.rotateVRM0(v);
     v.scene.traverse(o => { o.frustumCulled = false; if (o.isMesh) o.castShadow = true }); v.humanoid.resetNormalizedPose(); v.update(0); v.scene.updateMatrixWorld(true);
@@ -607,7 +608,8 @@ function enter(at) {
   asked.clear(); W.x = s.x; W.z = s.z; W.yaw = s.yaw ?? Math.PI; W.keepYaw = s.yaw != null && !!s.back; W.y = HN(W.x, W.z); W.dest = null; W.path = null; W.turnTo = null; W.armed = !at || !at.back;
   cam.near = .65; cam.fov = innerWidth / innerHeight < .8 ? 62 : 50; cam.updateProjectionMatrix();
   S.fog.near = 60; S.fog.far = MOB ? 260 : 320;/* 12-02 島を広げたので、遠くの山が霧で白い板に見えないよう霧を遠くへ */ W.fogN = W.fogF = undefined;
-  requestAnimationFrame(() => setTimeout(loadAoi, 60)); if (!W._it) W._it = import("./tools.js?v=20261220i").catch(e => console.warn("道具", e?.message ?? e));
+  { const after = f => { if (window.__hid && window.__hid()) setTimeout(() => after(f), 50); else f(); }; if (window.__hid && window.__hid()) { vrmGet(); import("@pixiv/three-vrm"); import("/x/02/kit/aoi_motion90.js?v=1216r"); }   /* 12-21 森と町を組むのと取り合わない：碧と道具は、景色が見えてから組む（読み込みだけ先に） */
+    after(() => { requestAnimationFrame(() => setTimeout(loadAoi, 60)); if (!W._it) W._it = import("./tools.js?v=20261220i").catch(e => console.warn("道具", e?.message ?? e)); }); }
   const greetingEpoch=W._spawnEpoch;hudUpdate(); if (at && at.x === window.__walkSpawn.forest.x && at.z === window.__walkSpawn.forest.z) setTimeout(() => W.on && greetingEpoch===W._spawnEpoch && aoiSay("森です。道の先の白い花を押すと、そばでのぞけます。下の「いきものメガネ」をミツバチに合わせてみて。", 7000), 900); if (!at) say(`<h3>森</h3><p>目を覚ます森。行きたい所を押すと歩く。ドラッグで見回す。</p><small>まず、足もとの土の感じを自分の足で。</small>`, 6000);
 }
 function endWalkInput(){for(const key of Object.keys(W.keys))W.keys[key]=0}
