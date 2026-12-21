@@ -1,3 +1,4 @@
+import {soundSpace} from './space79.js';
 import * as T from '../vendor/three/build/three.module.js';
 const $=s=>document.querySelector(s),canvas=$('canvas'),play=$('#play'),out=$('output'),menu=$('select'),status=$('#status');
 const n=Number(new URLSearchParams(location.search).get('s')),mode=[0,1,2,3].includes(n)?n:0;
@@ -20,7 +21,7 @@ function line(pts,color=sea,opacity=.5,parent=world){let o=new T.Line(new T.Buff
 function mesh(g,c,p,parent=world){let o=new T.Mesh(g,new T.MeshStandardMaterial({color:c,roughness:.52,metalness:.24}));o.position.copy(p);parent.add(o);return o}
 function label(text,p,color='#d6fff7'){
  let c=document.createElement('canvas');c.width=512;c.height=96;let x=c.getContext('2d');x.font='42px serif';x.fillStyle=color;x.textAlign='center';x.shadowColor='#000';x.shadowBlur=8;x.fillText(text,256,62);
- let tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;let o=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));o.scale.set(2.6,.49,1);o.position.copy(p);world.add(o);return o
+ let tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;let o=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));o.scale.set(2.6,.49,1);o.position.copy(p);o.userData.anchor=p.clone();world.add(o);return o
 }
 const sample=(n,f)=>Array.from({length:n},(_,i)=>f(i/(n-1),i));
 let clouds=new T.BufferGeometry().setFromPoints(sample(1700,()=>V((Math.random()-.5)*36,(Math.random()-.5)*24,(Math.random()-.5)*36)));
@@ -38,7 +39,7 @@ const fieldBuffers={},channels=[],eye=V(),goal=V(),inv=new T.Quaternion(),vec=V(
 let turn=0,look=0,mix=0,skyReady=false;
 const sky=new T.TextureLoader().load(rooms[mode]+'.jpg',tex=>{
  tex.mapping=T.EquirectangularReflectionMapping;tex.colorSpace=T.SRGBColorSpace;
- scene.background=tex;scene.backgroundIntensity=[.43,.47,.43,.34][mode];scene.environment=tex;scene.environmentIntensity=.52;skyReady=true
+ scene.background=tex;scene.backgroundIntensity=[.32,.30,.28,.22][mode];scene.environment=tex;scene.environmentIntensity=.52;skyReady=true
 });
 scene.backgroundRotation.y=mode===0?Math.PI/2:mode===3?Math.PI/2:0;
 scene.fog.density=.019;
@@ -52,6 +53,7 @@ const mist=new T.Points(new T.BufferGeometry().setFromPoints(sample(420,(_,i)=>V
 function shine(parent,p,size,color){
  let b=new T.Sprite(new T.SpriteMaterial({map:haloMap,color,blending:T.AdditiveBlending,depthWrite:false,opacity:.8}));b.scale.set(size,size,1);b.position.copy(p);parent.add(b);return b
 }
+const volume79=soundSpace(scene,mode);let hall79;
 const fieldLayer=new T.Group();scene.add(fieldLayer);
 function selection(){
  if(mode===1)return pair.map(i=>fieldIDs[i]);
@@ -64,7 +66,7 @@ function arrange(){
  fieldLayer.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}if(o.isSprite)o.material.dispose()});fieldLayer.clear();
  ids.forEach((id,i)=>{
  const node=new T.Group(),sign=(mode===0?fieldIDs.indexOf(id):i)?1:-1;
- node.position.set(sign*(innerWidth<650?.39:1.3),mode===1?.53:-.49,-2.45);
+ node.position.set(sign*(innerWidth<650?.56:1.32),mode===1?.68*sign:-.35, -2.85+sign*.52);
  node.userData.id=id;fieldLayer.add(node);
  const bead=mesh(new T.IcosahedronGeometry(.012,2),sign>0?gold:sea,V(),node);
  bead.material.emissive.set(sign>0?gold:sea);
@@ -85,7 +87,7 @@ function fields(){
  channels.length=0;
  for(let node of fieldLayer.children){
  const a=ctx.createBufferSource(),g=ctx.createGain(),p=ctx.createPanner();
- p.panningModel='HRTF';p.refDistance=1.9;p.rolloffFactor=.88;p.connect(bus);
+ p.panningModel='HRTF';p.refDistance=1.9;p.rolloffFactor=.88;p.connect(bus);p.connect(hall79);
  a.buffer=fieldBuffers[node.userData.id];a.loop=true;
  g.gain.value=0;a.connect(g).connect(p);a.start();sources.add(a);
  channels.push({node,p,g});
@@ -107,8 +109,20 @@ function updateView(){
  const ratio=8/d;
  world.scale.setScalar(ratio);world.position.z=-8;
  world.rotation.order='YXZ';world.rotation.set(pitch,yaw,0);world.updateMatrixWorld();
+ if(travel79&&!drag&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ const sec=performance.now()*.001;
+ goal.x=Math.sin(sec*.29)*(innerWidth<650?.09:.36);goal.y=.09*Math.sin(sec*.39);
+ }
  eye.lerp(goal,.16);cam.position.copy(eye);cam.rotation.copy(orient.set(look,-turn,0,'YXZ'));
  cam.setViewOffset(innerWidth,h,0,(h-top-bottom)/2,innerWidth,h);
+ cam.updateMatrixWorld();
+ for(const o of world.children)if(o.userData.anchor){
+ const pt=o.userData.anchor.clone().applyMatrix4(world.matrixWorld).project(cam);
+ if(pt.z<1 && pt.z>0 && Math.abs(pt.x)<1.22){
+ pt.x=T.MathUtils.clamp(pt.x,-.79,.79);pt.y+=.045;
+ o.position.copy(world.worldToLocal(pt.unproject(cam)))
+ }else o.position.copy(o.userData.anchor)
+ }
  inv.copy(cam.quaternion).invert();
  for(let [o,p] of panners)locate(o,p);
  fieldLayer.updateMatrixWorld();
@@ -128,7 +142,7 @@ function tone(p,time,note,dur,instrument,color,side,tag){
 const globe=(lon,lat,r=2)=>{let a=lon*Math.PI/180,b=lat*Math.PI/180;return V(r*Math.cos(b)*Math.sin(a),r*Math.sin(b),r*Math.cos(b)*Math.cos(a))};
 function build(){
  for(let p of panners.values())p.disconnect();panners.clear();
- world.traverse(o=>{o.geometry?.dispose();if(o.material?.map!==haloMap)o.material?.map?.dispose();o.material?.dispose()});world.clear();events=[];waves=[];
+ world.traverse(o=>{o.geometry?.dispose();if(o.material?.map!==haloMap)o.material?.map?.dispose();o.material?.bumpMap?.dispose();o.material?.dispose()});world.clear();events=[];waves=[];
  if(mode===0){
  cycle=24;pitch=.41;
  for(let i=0;i<68;i++){
@@ -183,7 +197,13 @@ function build(){
  const pos=slab.geometry.attributes.position,cs=[];
  for(let i=0;i<pos.count;i++){const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),vein=Math.sin(14*y+4*x+Math.sin(z*14)),grit=Math.sin(734*x+z*142+y*874),cut=.08*Math.abs(Math.sin(7*x+4*z))*Math.pow(Math.max(0,y/1.56),8);
  let v=.68+.07*vein+.14*grit+.14*Math.sin(y*4+z*7);cs.push(v,v*.96,v*.9);pos.setXYZ(i,x*(1+.003*grit),y-cut,z*(1+.005*vein+.002*grit))}
- slab.geometry.setAttribute('color',new T.Float32BufferAttribute(cs,3));slab.material.vertexColors=true;slab.material.roughness=.98;slab.material.metalness=0;slab.geometry.computeVertexNormals();
+ slab.geometry.setAttribute('color',new T.Float32BufferAttribute(cs,3));const grain=new Uint8Array(512*512);
+ for(let y=0;y<512;y++)for(let x=0;x<512;x++){
+ const vein=Math.sin(y*.13+Math.sin(x*.042)*2+Math.cos(y*.019)*4);
+ grain[y*512+x]=100+Math.random()*83+vein*20+Math.sin(x*.09+y*.12)*12}
+ const relief=new T.DataTexture(grain,512,512,T.RedFormat);
+ relief.wrapS=relief.wrapT=T.RepeatWrapping;relief.repeat.set(3,2);relief.magFilter=T.LinearFilter;relief.minFilter=T.LinearMipMapLinearFilter;relief.generateMipmaps=true;relief.needsUpdate=true;
+ slab.material.bumpMap=relief;slab.material.bumpScale=.042;slab.material.vertexColors=true;slab.material.roughness=.98;slab.material.metalness=0;slab.geometry.computeVertexNormals();
  for(let i=0;i<12;i++){let a=(i-5.5)*.208;const p=V(1.11*Math.sin(a),.015*(scores[3][i]-12),1.11*Math.cos(a));line([p.clone().add(V(0,-.25,0)),p.clone().add(V(0,.045*beats[3][i],0))],gold,.75)}
   let t=0;
  scores[3].forEach((n,i)=>{let gap=i===3||i===7,missing=gap&&choice===1;let a=(i-5.5)*.245;if(gap&&choice===2)n=i===3?16:7;
@@ -224,22 +244,28 @@ function stop(){for(let ch of channels)ch.p.disconnect();channels.length=0;playi
 function start(){fields();playing=true;scheduled=0;play.textContent='Ⅱ 停止';t0=ctx.currentTime+.08;tick()}
 setInterval(tick,40);
 play.onclick=async()=>{if(playing)return stop();play.disabled=true;try{
- if(!ctx){ctx=new AudioContext();bus=ctx.createDynamicsCompressor();bus.connect(ctx.destination);scoreBus=ctx.createGain();scoreBus.connect(bus)}
+ if(!ctx){ctx=new AudioContext();bus=ctx.createDynamicsCompressor();bus.connect(ctx.destination);volume79.attach(ctx,bus);
+ const impulse=ctx.createBuffer(2,Math.floor(ctx.sampleRate*[.76,1.15,2.45,1.65][mode]),ctx.sampleRate);
+ for(let k=0;k<2;k++){let a=impulse.getChannelData(k);for(let i=0;i<a.length;i++){let s=i/ctx.sampleRate;if(s>.027)a[i]=(Math.random()-.5)*Math.pow(1-i/a.length,3)}}
+ hall79=ctx.createConvolver();hall79.buffer=impulse;let wet=ctx.createGain();wet.gain.value=[.11,.13,.26,.18][mode];hall79.connect(wet).connect(bus);scoreBus=ctx.createGain();scoreBus.connect(hall79);scoreBus.connect(bus)}
  await ctx.resume();if(!clips.length)clips=await Promise.all(files.map(f=>ctx.decodeAudioData(f.slice(0))));
  await Promise.all(fieldIDs.map(async id=>{if(!fieldBuffers[id])fieldBuffers[id]=await ctx.decodeAudioData((await recordings[id]).slice(0))}));status.textContent='';start()
- }catch{status.textContent='音声を開始できません。再度お試しください。'}finally{play.disabled=false}};
+ }catch(e){console.error(String(e));status.textContent='音声を開始できません。再度お試しください。'}finally{play.disabled=false}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 const options=[['両港','青森','函館'],sites.map(p=>p[0]),['譜面','空白','補作'],['移調','フランス','米国','古代曲']][mode];
 function mark(){[...$('#opts').children].forEach((b,i)=>b.setAttribute('aria-pressed',mode===1?pair.includes(i):choice===i))}
 options.forEach((name,i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>{
  let on=playing;stop();if(mode===1)pair=pair.includes(i)?pair.reverse():[pair[1],i];else choice=i;mark();build();if(on)start()};$('#opts').append(b)});
-mark();let drag;
+mark();let drag,travel79=false;
+const enter79=$('#zoom');
+function enterSpace(){travel79=!travel79;near=travel79;goal.set(0,0,near?(innerWidth<650?[-1.65,-1.1,-1.65,-1.85][mode]:[-3.2,-2.3,-3.1,-3.1][mode]):0);enter79.textContent=near?'俯瞰へ':'音の中へ'}
+
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=e};
 canvas.onpointermove=e=>{if(!drag)return;turn-=(e.clientX-drag.clientX)*.006;look=T.MathUtils.clamp(look+(e.clientY-drag.clientY)*.004,-1.18,1.18);drag=e};
 canvas.onlostpointercapture=()=>drag=null;
 document.onkeydown=e=>{if(e.target===menu||$('dialog').open)return;if(e.key==='ArrowLeft')turn-=.22;if(e.key==='ArrowRight')turn+=.22;if(e.key==='ArrowUp')walk(1);if(e.key==='ArrowDown')walk(-1)};
-$('#zoom').onclick=()=>{near=!near;goal.set(0,0,near?-4.2:0);$('#zoom').textContent=near?'離れる':'近づく'};
-$('#reset').onclick=()=>{near=false;turn=look=0;goal.set(0,0,0);$('#zoom').textContent='近づく';yaw=0;pitch=.17;let on=playing;stop();build();if(on)start()};
+$('#zoom').onclick=enterSpace;
+$('#reset').onclick=()=>{travel79=false;near=false;turn=look=0;goal.set(0,0,0);$('#zoom').textContent='音の中へ';yaw=0;pitch=.17;let on=playing;stop();build();if(on)start()};
 function haloWater(e,u){e.wake.visible=e.o.visible&&u<2;e.wake.scale.setScalar(.08+u*.62);e.wake.material.opacity=.72*Math.max(0,1-u/2)}
 let last=0;
 function frame(t){requestAnimationFrame(frame);if(t-last<30)return;last=t;updateView();
@@ -252,7 +278,7 @@ function frame(t){requestAnimationFrame(frame);if(t-last<30)return;last=t;update
  e.o.scale.setScalar((mode===1?1.7:1)+f*1.7);e.o.material.emissiveIntensity=.36+f*3
  }
  mist.position.y=.23*Math.sin(t*.00031);mist.rotation.y=t*.000018;
- world.visible=mix!==1; r.render(scene,cam)
+ volume79.update(t,playing,choice);world.visible=mix!==1; r.render(scene,cam)
 }
 let files;const recordings=Object.fromEntries(fieldIDs.map(id=>[id,fetch(id+'.mp3').then(a=>a.arrayBuffer())]));
 try{
