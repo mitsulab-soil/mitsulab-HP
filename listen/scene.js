@@ -1,3 +1,4 @@
+import {habitat} from './habitat.js';
 import {soundSpace} from './space79.js';
 import * as T from '../vendor/three/build/three.module.js';
 const $=s=>document.querySelector(s),canvas=$('canvas'),play=$('#play'),out=$('output'),menu=$('select'),status=$('#status');
@@ -32,18 +33,25 @@ let choice=0,pair=[0,1],events=[],waves=[],cycle=8,t0=0,playing=false,ctx,scoreB
 let yaw=0,pitch=.17,near=false,land=[],phase=0,rate=1;
 function resize(){let w=innerWidth,h=innerHeight;r.setPixelRatio(Math.min(devicePixelRatio,1.7));r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 onresize=resize;resize();
-const rooms=['small_harbour_sunset','evening_meadow','bellapais_abbey_ruins','music_hall_01'];
+
 const fieldNames={aomori:'青森出航',hakodate:'函館入港',kashiwa:'柏の野鳥',rennes:'レンヌのアオガラ',york:'米国のササゴイ類',tanbur:'イスタンブールのタンブール',rhodes:'ロドス島の夜'};
 const fieldIDs=[['aomori','hakodate'],['kashiwa','rennes','york','tanbur'],['rhodes','tanbur'],['kashiwa','rennes','york','tanbur']][mode];
 const fieldBuffers={},channels=[],eye=V(),goal=V(),inv=new T.Quaternion(),vec=V(),orient=new T.Euler(0,0,0,'YXZ');
 let turn=0,look=0,mix=0,skyReady=false;
-const sky=new T.TextureLoader().load(rooms[mode]+'.jpg',tex=>{
- tex.mapping=T.EquirectangularReflectionMapping;tex.colorSpace=T.SRGBColorSpace;
- scene.background=tex;scene.backgroundIntensity=[.32,.30,.28,.22][mode];scene.environment=tex;scene.environmentIntensity=.52;skyReady=true
-});
-scene.backgroundRotation.y=mode===0?Math.PI/2:mode===3?Math.PI/2:0;
-scene.fog.density=.019;
-
+const landscape=habitat(scene,r,mode,sun);
+const keys=new Set(),pad=$('#pad');
+let dx=0,dz=0,stamp=0;
+function move(x,z){
+ const a=goal.x+x*Math.cos(turn)+z*Math.sin(turn),b=goal.z+x*Math.sin(turn)-z*Math.cos(turn);
+ const radius=[.36,Math.min(2.3,2.2*world.scale.x),1.16*world.scale.x,.3][mode];
+ if(Math.hypot(a,b+8)>radius){goal.x=T.MathUtils.clamp(a,-5.65,5.65);goal.z=T.MathUtils.clamp(b,-16.9,6.9)}
+}
+function steer(e){let rect=pad.getBoundingClientRect();dx=(e.clientX-rect.left)/rect.width*2-1;dz=1-2*(e.clientY-rect.top)/rect.height;let len=Math.max(1,Math.hypot(dx,dz));dx/=len;dz/=len;pad.style.setProperty('--x',dx*24+'px');pad.style.setProperty('--y',-dz*24+'px')}
+pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);steer(e)};
+pad.onpointermove=e=>{if(pad.hasPointerCapture(e.pointerId))steer(e)};
+pad.onlostpointercapture=()=>{dx=dz=0;pad.style.cssText=''};
+window.addEventListener('keydown',e=>{if(!$('dialog').open&&e.target!==menu)keys.add(e.code)});
+window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>keys.clear());
 const haloMap=(()=>{
  const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),f=g.createRadialGradient(64,64,0,64,64,64);
  for(const [x,a] of [[0,1],[.07,.9],[.19,.42],[.52,.09],[1,0]])f.addColorStop(x,'rgba(255,255,255,'+a+')');
@@ -66,7 +74,7 @@ function arrange(){
  fieldLayer.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}if(o.isSprite)o.material.dispose()});fieldLayer.clear();
  ids.forEach((id,i)=>{
  const node=new T.Group(),sign=(mode===0?fieldIDs.indexOf(id):i)?1:-1;
- node.position.set(sign*(innerWidth<650?.56:1.32),mode===1?.68*sign:-.35, -2.85+sign*.52);
+ node.position.set(sign*3.7,mode===1?.68*sign:-.35, -5.2+sign*2.65);
  node.userData.id=id;fieldLayer.add(node);
  const bead=mesh(new T.IcosahedronGeometry(.012,2),sign>0?gold:sea,V(),node);
  bead.material.emissive.set(sign>0?gold:sea);
@@ -87,10 +95,10 @@ function fields(){
  channels.length=0;
  for(let node of fieldLayer.children){
  const a=ctx.createBufferSource(),g=ctx.createGain(),p=ctx.createPanner();
- p.panningModel='HRTF';p.refDistance=1.9;p.rolloffFactor=.88;p.connect(bus);p.connect(hall79);
+ p.panningModel='HRTF';p.refDistance=1.9;p.rolloffFactor=.88;const filter=ctx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=18000;p.connect(filter);filter.connect(bus);filter.connect(hall79);
  a.buffer=fieldBuffers[node.userData.id];a.loop=true;
  g.gain.value=0;a.connect(g).connect(p);a.start();sources.add(a);
- channels.push({node,p,g});
+ channels.push({node,p,g,filter});
  }
  adjust()
 }
@@ -98,10 +106,7 @@ function locate(o,p){
  vec.setFromMatrixPosition(o.matrixWorld).sub(cam.position).applyQuaternion(inv);
  p.positionX.value=vec.x;p.positionY.value=vec.y;p.positionZ.value=vec.z
 }
-function walk(dir){
- goal.x=T.MathUtils.clamp(goal.x+.62*Math.sin(turn)*dir,-3,3);
- goal.z=T.MathUtils.clamp(goal.z-.62*Math.cos(turn)*dir,-5,3)
-}
+function walk(dir){move(0,dir*.62)}
 $('#ahead').onclick=()=>walk(1);$('#back').onclick=()=>walk(-1);
 function updateView(){
  const h=innerHeight,top=$('header').offsetHeight,bottom=h-$('footer').offsetHeight;
@@ -109,10 +114,6 @@ function updateView(){
  const ratio=8/d;
  world.scale.setScalar(ratio);world.position.z=-8;
  world.rotation.order='YXZ';world.rotation.set(pitch,yaw,0);world.updateMatrixWorld();
- if(travel79&&!drag&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
- const sec=performance.now()*.001;
- goal.x=Math.sin(sec*.29)*(innerWidth<650?.09:.36);goal.y=.09*Math.sin(sec*.39);
- }
  eye.lerp(goal,.16);cam.position.copy(eye);cam.rotation.copy(orient.set(look,-turn,0,'YXZ'));
  cam.setViewOffset(innerWidth,h,0,(h-top-bottom)/2,innerWidth,h);
  cam.updateMatrixWorld();
@@ -126,7 +127,7 @@ function updateView(){
  inv.copy(cam.quaternion).invert();
  for(let [o,p] of panners)locate(o,p);
  fieldLayer.updateMatrixWorld();
- for(let ch of channels)locate(ch.node,ch.p);
+ for(let ch of channels){locate(ch.node,ch.p);ch.filter.frequency.setTargetAtTime(18500/(1+.085*vec.length()**1.65),ctx.currentTime,.08)}
  for(let o of fieldLayer.children){
  o.lookAt(eye);
  for(let j=1;j<=3;j++){
@@ -240,7 +241,7 @@ function tick(){
  scheduled++
  }
 }
-function stop(){for(let ch of channels)ch.p.disconnect();channels.length=0;playing=false;for(const a of sources)a.stop();sources.clear();play.textContent='▷ 聴く';phase=0;scheduled=0}
+function stop(){for(let ch of channels){ch.p.disconnect();ch.filter.disconnect()}channels.length=0;playing=false;for(const a of sources)a.stop();sources.clear();play.textContent='▷ 聴く';phase=0;scheduled=0}
 function start(){fields();playing=true;scheduled=0;play.textContent='Ⅱ 停止';t0=ctx.currentTime+.08;tick()}
 setInterval(tick,40);
 play.onclick=async()=>{if(playing)return stop();play.disabled=true;try{
@@ -268,7 +269,9 @@ $('#zoom').onclick=enterSpace;
 $('#reset').onclick=()=>{travel79=false;near=false;turn=look=0;goal.set(0,0,0);$('#zoom').textContent='音の中へ';yaw=0;pitch=.17;let on=playing;stop();build();if(on)start()};
 function haloWater(e,u){e.wake.visible=e.o.visible&&u<2;e.wake.scale.setScalar(.08+u*.62);e.wake.material.opacity=.72*Math.max(0,1-u/2)}
 let last=0;
-function frame(t){requestAnimationFrame(frame);if(t-last<30)return;last=t;updateView();
+function frame(t){requestAnimationFrame(frame);if(t-last<30)return;last=t;const step=Math.min(.085,(t-stamp)*.001)*2.3;stamp=t;
+ if(!$('dialog').open)move(step*(dx+keys.has('KeyD')-keys.has('KeyA')),step*(dz+keys.has('KeyW')-keys.has('KeyS')));
+ landscape(t);updateView();
  waves.forEach((o,i)=>o.position.y=.035*Math.sin(t*.001+i*.32));
  if(!mode){let list=events.filter(e=>(!choice||choice===e.side+1)&&e.time<=phase);out.textContent=playing?String(Math.floor(phase)).padStart(2,'0')+':'+String(Math.floor(phase%1*60)).padStart(2,'0')+'　'+(list.at(-1)?.tag||'出航前'):'青森 ⇄ 函館　｜　通常ダイヤ 12便'}
  for(let e of events){let dt=phase-e.time,f=playing&&dt>=0?Math.exp(-dt*4):0;

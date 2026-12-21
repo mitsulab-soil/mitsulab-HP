@@ -7,10 +7,10 @@ header{background:linear-gradient(#010d18ee,#03132198 66%,transparent)}footer{ba
 canvas{cursor:grab}canvas:active{cursor:grabbing}
 footer .row{row-gap:4px}header h1{letter-spacing:.14em}
 @media(max-width:500px){footer button,footer select{font-size:12px;padding:5px 7px}footer small{font-size:10px}}
-</style><body><canvas aria-label="立体音響の空間。ドラッグか矢印キーで回転"></canvas>
+</style><style>#pad{position:fixed;left:16px;bottom:clamp(185px,27vh,340px);width:78px;height:78px;touch-action:none;border:1px solid #fff7;border-radius:50%;background:#001b2544;z-index:3;display:grid;place-items:center}#pad:after{content:"";display:block;border:1px solid #fff9;width:28px;height:28px;border-radius:50%;background:#baded970;transform:translate(var(--x,0),var(--y,0))}@media(max-height:600px){#pad{bottom:155px;width:60px;height:60px}}</style><body><div id="pad" aria-label="ドラッグで歩く"></div><canvas aria-label="立体音響の空間。ドラッグか矢印キーで回転"></canvas>
 <header><nav><a href="../#gallery">mitsulab　/　世界を聴く。</a><button id="sources">出典と聴き方</button></nav><h1></h1><p id="desc"></p></header>
 <div id="status">音の空間を準備しています</div>
-<footer><div class="row"><button id="mix"></button><span id="place"></span></div><output></output><div id="opts" class="row"></div><div class="row"><button id="play" disabled>▷ 聴く</button><button id="back">後退</button><button id="ahead">前進</button><button id="zoom">音の中へ</button><button id="reset">正面</button><button id="full">全画面</button><select aria-label="作品を選ぶ"></select></div><small>ドラッグで見回す　·　ヘッドホン推奨　·　音量は小さめから</small></footer>
+<footer><div class="row"><button id="mix"></button><span id="place"></span></div><output></output><div id="opts" class="row"></div><div class="row"><button id="play" disabled>▷ 聴く</button><button id="back">後退</button><button id="ahead">前進</button><button id="zoom">音の中へ</button><button id="reset">正面</button><button id="full">全画面</button><select aria-label="作品を選ぶ"></select></div><small>左の円で歩く・画面で見回す・WASD　·　ヘッドホン推奨　·　音量は小さめから</small></footer>
 <dialog><form method="dialog"><button>閉じる ×</button></form>
 <h2>音の位置をたどる</h2>
 <p>ドラッグで見回し、前進・後退または矢印キーで移動し、近づくと音の方向と強さも変化します。再生中に「正面」で最初の眺めへ。Web Audio の HRTF によるバイノーラル表現です。方向の感じ方には個人差があります。</p>
@@ -24,10 +24,10 @@ footer .row{row-gap:4px}header h1{letter-spacing:.14em}
 <li>RutgerMuller　<a href="https://freesound.org/people/RutgerMuller/sounds/361918/">千葉県柏市の鳥</a>　CC0</li>
 <li>Dan Stowell　<a href="https://commons.wikimedia.org/wiki/File:Cyanistes_caeruleus_-_Eurasian_Blue_Tit_XC125793.ogg">レンヌのアオガラ XC125793</a> ／ Ozanyarman　<a href="https://commons.wikimedia.org/wiki/File:CumbusTanbur_recording_Dr._Ozan_Yarman.ogg">イスタンブール Cümbüş Tanbur 演奏</a>　各 <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></li>
 <li>Audrey Plassio　<a href="https://commons.wikimedia.org/wiki/File:Butorides_virescens_-_Green_Heron_XC469642.mp3">米国ヨーク郡のアメリカササゴイ XC469642</a> ／ Nikolaos Sarikakis　<a href="https://commons.wikimedia.org/wiki/File:Athene_noctua_-_Little_Owl_XC309481.mp3">ロドス島コキンメフクロウ XC309481</a>　各 <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li></ul>
-<p>背景は録音地と異なる場所で撮影された全天球写真を使った仮想空間。Poly Haven（CC0） <a href="https://polyhaven.com/a/small_harbour_sunset">港</a> Greg Zaal・Jarod Guest ／ <a href="https://polyhaven.com/a/evening_meadow">草原</a> Alexander Scholten ／ <a href="https://polyhaven.com/a/bellapais_abbey_ruins">修道院跡</a> Dimitrios Savva・Jarod Guest ／ <a href="https://polyhaven.com/a/music_hall_01">音楽堂</a> Sergej Majboroda。</p>
+<p>録音を再構成した架空の3D空間です。床・壁は Poly Haven（CC0）の wood_planks_grey、leafy_grass、concrete_floor_worn_001、plastered_wall_04 を使用。</p>
 <h3>01　海峡の音</h3><p><a href="https://www.tsugarukaikyo.co.jp/cms/wp-content/uploads/Tsugarukaikyoferry_timetable_20261001.pdf">津軽海峡フェリー通常ダイヤ</a>（2026年10月〜2027年3月）の青森発6便・函館発6便を使用。1時間を1秒に圧縮。出航のたびに港が響きます。航跡は模式図。運航案内には使えません。</p>
 <h3>02　世界音楽地図</h3><p><a href="https://www.naturalearthdata.com/">Natural Earth 1:110m 陸地</a>（パブリックドメイン）。地点は曲にゆかりのある地域の代表点。発祥地や収録地の特定ではありません。二地点を選び、同じテンポで聴き比べます。</p>
 <p>冒頭の音型を移調・簡略化した音例　<a href="https://s9.imslp.org/files/imglnks/usimg/4/4b/IMSLP480023-PMLP389946-Sakura_Sakura.pdf">さくらさくら</a> ／ <a href="https://commons.wikimedia.org/wiki/File:Fr%C3%A8re_Jacques.png">フレール・ジャック</a> ／ <a href="https://tile.loc.gov/storage-services/public/music/mussm2-sm1848-440920/mussm2-sm1848-440920.pdf">おおスザンナ</a> ／ セイキロス。</p>
 <h3>03　音楽考古学</h3><p><a href="https://commons.wikimedia.org/wiki/File:Seikilos_score.png">Chinasaur による現代譜</a>（PD）冒頭の音列を使用。四音目と八音目の欠落は聴き比べのための演出。補作は創作です。石柱と音色は史実の復元ではありません。</p>
 <h3>04　音楽の遺伝子解析</h3><p>二つの線は音高、奥行きは発音時刻。上記の音例の隣接音の半音差と発音間隔を先頭から比較します。同じ音程を金色の橋で示します。一致数は系譜や伝播の証明ではありません。</p></dialog>
-<script type="module" src="scene.js?v=79"></script></body></html>
+<script type="module" src="scene.js?v=80"></script></body></html>
