@@ -88,13 +88,10 @@ diffuseColor.rgb *= mix(vec3(1.), clamp(k_, 0., 2.2), .35 + .55 * near_);`)
   m.needsUpdate = true;
 }
 
-export async function apply(Q) {
-  const { S, R, MAT, MOB } = Q; const t0 = performance.now();
-  /* 1) 空の光（HDRI → PMREM） */
-  const pm = new THREE.PMREMGenerator(R);
-  new RGBELoader().load(base + "pbr_sky_1k.hdr", hdr => {
-    hdr.mapping = THREE.EquirectangularReflectionMapping;
-    const env = pm.fromEquirectangular(hdr).texture; pm.dispose();
+/* 12-21 空の光だけを先に読んでおく（島の画が前にあるあいだ）。景色がそろった瞬間に付けるので、暗いこまが挟まらない */
+let SKY = null, skySet = 0;
+export function preSky(Q) { return SKY || (SKY = new Promise(res => { const pm = new THREE.PMREMGenerator(Q.R); new RGBELoader().load(base + "pbr_sky_1k.hdr", hdr => { hdr.mapping = THREE.EquirectangularReflectionMapping; const env = pm.fromEquirectangular(hdr).texture; pm.dispose(); try { Q.R.initTexture(hdr); } catch (e) {} SKY.got = { hdr, env }; res(SKY.got); }, undefined, () => {}); })); }
+export function setSky(Q) { if (skySet || !SKY || !SKY.got) return; skySet = 1; const { S, R } = Q, { hdr, env } = SKY.got, t0 = performance.now(); {
     S.environment = env; requestAnimationFrame(() => { window.__skyOk = 1; dispatchEvent(new Event("yume-sky")); }); if ("environmentIntensity" in S) S.environmentIntensity = .55;
     /* 2026-11-30 r11：空を平らな色でなく HDRI のまま背景に。霞の色は地平の HDRI の色（トーンマップ後）にそろえ、両島で同じ空・同じ霞 */
     S.background = hdr; S.backgroundIntensity = BGK; if ("backgroundRotation" in S) S.backgroundRotation.set(0, 0, 0);
@@ -102,7 +99,12 @@ export async function apply(Q) {
     if (Q.WU) { Q.WU.envT.value = hdr; Q.WU.envK.value = BGK; }
     S.traverse(o => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; ms.forEach(m => { if (m.isMeshStandardMaterial && m.envMapIntensity !== undefined && !m.userData.envSet) { m.userData.envSet = 1; m.envMapIntensity = m.metalness > .5 ? 1 : .6; } }); });
     window.__pbr = Object.assign(window.__pbr || {}, { env: performance.now() - t0 });
-  });
+  } }
+
+export async function apply(Q) {
+  const { S, R, MAT, MOB } = Q; const t0 = performance.now();
+  /* 1) 空の光（HDRI → PMREM） */
+  preSky(Q).then(() => setSky(Q));
   /* 2) 質感（PBR・三方向投影） */
   const [pA, pN, pR, cA, cN, cR, sA, sN, sR, rA, rN, rR, tA, tN] = await Promise.all([
     load("pbr_plaster", 1, MOB), load("pbr_plaster_n", 0, MOB), load("pbr_plaster_r", 0, MOB),
