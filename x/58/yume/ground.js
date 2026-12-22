@@ -255,7 +255,7 @@ void lay_(float L, float sc, vec2 q, float w){ if (w < .004) return; vec2 u = q 
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
 { vec2 gq_ = mix(gN_.xy, rdNv_ * 1.25, rdN_); vec3 nw = normalize(vGN + vec3(gq_.x, 0., -gq_.y) * .85 * gNf_); normal = normalize((viewMatrix * vec4(nw, 0.)).xyz); }`);
   };
-  mt.needsUpdate = true; mt.userData.warmTex = [gCol, gNr, M.tx];
+  mt.needsUpdate = true; Object.defineProperty(mt.userData, "warmTex", { value: [gCol, gNr, M.tx], writable: true, configurable: true, enumerable: false });
   /* blend336 */
   const preview336=[];
   const hideRing = () => { if (Q.S) Q.S.traverse(o => { if (o.name === "ringPath" || o.name === "plaza" || (o.userData.road && o.geometry && (o.geometry.computeBoundingBox(), o.geometry.boundingBox.min.x < sepX(0)))) {
@@ -384,7 +384,7 @@ function shore320(Q,group,all,M){
 
 export async function scatter(Q, M, C) {
   const { HN, SEA, MOB, cam } = Q, { group, slice, okL, okR, T02 } = C, okT = C.okT || okR;
-  let tq = performance.now(); const tick = async () => { if (performance.now() - tq > 24) { await new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); }); tq = performance.now(); } };   /* 12-16 回数でなく時間で区切る（一度に 0.1 秒ほど止まっていた） */
+  let tq = performance.now(); const tick = async () => { if (performance.now() - tq > 10) { await new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); }); tq = performance.now(); } };   /* 12-16 回数でなく時間で区切る（一度に 0.1 秒ほど止まっていた） */
   const K = MOB ? .45 : 1, CELL = 24, chunks = new Map(), m4 = new THREE.Matrix4(), quat = new THREE.Quaternion(), eul = new THREE.Euler(), col = new THREE.Color();
   const bucket = (kind, x, z) => { const k = kind + ":" + Math.floor(x / CELL) + "," + Math.floor(z / CELL); let b = chunks.get(k); if (!b) chunks.set(k, b = { kind, cx: (Math.floor(x / CELL) + .5) * CELL, cz: (Math.floor(z / CELL) + .5) * CELL, list: [] }); return b.list; };
   const pave = (x, z) => x < Q.sepX(z) && Math.hypot(x + 6, z - 6) < 16 && Math.min(Math.abs(z - 6), Math.abs(x + 5)) < 3.35; /* 舗装の通り（石も草も置かない） */

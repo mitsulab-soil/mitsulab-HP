@@ -62,10 +62,12 @@ function scatter(o) {
   }
   o.instanceMatrix.needsUpdate = true;
 }
-function run() {
-  if (OFF) return; let nb = 0, ni = 0;
-  S.traverse(o => { if (!o.isMesh || skip(o)) return; if (o.isInstancedMesh) { scatter(o); ni++; } else { bend(o); nb++; } });
-  window.__wobble = { meshes: nb, instanced: ni };
+let busy = 0;
+function run() {   /* 12-22 一度に全部動かすと 0.2 秒ほど止まり、押した見え方がおくれた＝8 ms ずつ区切る */
+  if (OFF || busy) return; busy = 1; const L = []; S.traverse(o => { if (o.isMesh && !skip(o)) L.push(o); }); let i = 0, nb = 0, ni = 0;
+  const step = () => { const t0 = performance.now(); while (i < L.length && performance.now() - t0 < 8) { const o = L[i++]; if (o.isInstancedMesh) { scatter(o); ni++; } else { bend(o); nb++; } }
+    if (i < L.length) setTimeout(step, 0); else { busy = 0; window.__wobble = { meshes: nb, instanced: ni }; } };
+  step();
 }
 /* 質感の差しかえ（pbr）と記録の地区の町ができたあとに一度、遅れて足された物のためにもう一度 */
 setTimeout(run, 3500); setTimeout(run, 9000);
