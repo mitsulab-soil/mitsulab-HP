@@ -68,6 +68,13 @@
   }
   // Recess the existing glass bays. Preserve entrance, shutters and floor.
   float shop341=length(cameraPosition-vPw);
+  vec2 stone83=vec2(hz,vPw.y);
+  float grain83=texture2D(tP,stone83*.53).r;
+  float age83=texture2D(tG,stone83*vec2(.38,.072)).r;
+  float rain83=exp(-max(hb0,0.)*1.65);
+  float facing83=1.-smoothstep(12.,54.,shop341);
+  col*=1.+facing83*(1.-clamp(isW,0.,1.))*clamp(.20*(grain83-.5)+.16*(age83-.35)-.21*rain83,-.25,.1);
+
   // Use true geometric slope, prior shader flattens vertex normals for wall lighting.
   vec3 surface369=cross(dFdx(vPw),dFdy(vPw));
   if(gl_FrontFacing&&surface369.y*surface369.y<.04*dot(surface369,surface369)&&hb0>.31&&hb0<2.995&&br>0.&&isW>.85&&shop341<57.){

@@ -304,7 +304,12 @@ function markMat(kind) {   // 路面標示（白・実寸の模式）：0＝実�
       float chipRoad=fract((aRoad.x+aRoad.y)*aRoad.z);
       float detailRoad=1.-smoothstep(.005,.024,footprintRoad);
       diffuseColor.rgb*=mix(.86,.63+.36*chipRoad,detailRoad)*mix(.48,1.,coverageRoad)*(.48+.52*paintRoad);
-      if(paintRoad<.5)discard;
+      if(paintRoad<.12)discard;
+      float dist83=length(vViewPosition);
+      float fade83=1.-smoothstep(8.,33.,dist83);
+      diffuseColor.rgb=mix(vec3(.085,.081,.078),diffuseColor.rgb,fade83);
+      totalEmissiveRadiance*=fade83;
+      if(dist83>40.)discard;
     }`);
   };
   m.defines = { USE_UV: "" }; m.customProgramCacheKey = () => "mark1318" + kind; return m;
