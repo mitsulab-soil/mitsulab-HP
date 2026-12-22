@@ -6,7 +6,7 @@
  function detail(o,m){
   if(!m?.isMeshStandardMaterial||seen.has(m)||o.isSkinnedMesh||m.map?.isVideoTexture)return;
   const tag=[o.name,m.name,m.map?.image?.src?.split('/').pop()].join(' ').toLowerCase();
-  const kind=/bark|trunk|cedar|wood|plank/.test(tag)?'bark':/leaf|leaves/.test(tag)?'leaf':/asphalt|pave|roads|walkway|granite|cobble|concrete|gravel|ground0|sidewalk/.test(tag)?'road':/stone|plaster|brick|tile|wall|rock_surface/.test(tag)?'wall':null;
+  const kind=/bark|trunk|cedar|wood|plank/.test(tag)?'bark':/leaf|leaves/.test(tag)?'leaf':/asphalt|pave|roads|walkway|granite|cobble|concrete|gravel|sand_|ground0|soil_|earth_|dirt_|sidewalk/.test(tag)?'road':/stone|plaster|brick|tile|wall|rock_surface|rock_face|masonry|facade|stucco/.test(tag)?'wall':null;
   if(!kind)return;
   if(!m.map||m.transparent){
     if(!/_(bark|leaf)$/.test(tag.trim()))return;
@@ -42,24 +42,32 @@
     {
      vec3 nw83=abs((vec4(normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition))),0.)*viewMatrix).xyz);
      vec2 p83=nw83.y>.68?walkPos83.xz:vec2(nw83.x>nw83.z?walkPos83.z:walkPos83.x,walkPos83.y);
-     vec2 scale83=${wood?'vec2(3.6,.69)':road?'vec2(1.38)':'vec2(.94)'};
-     vec2 uv83=mat2(.986,.166,-.166,.986)*p83*scale83;
-     float reach83=1.-smoothstep(4.,${road?'23.':'34.'},length(vViewPosition));
-     float h83=dot(textureGrad(map,fract(uv83),dFdx(uv83),dFdy(uv83)).rgb,vec3(.25,.6,.15));
-     float grain83=dot(textureGrad(map,fract(p83*.113),dFdx(p83*.113),dFdy(p83*.113)).rgb,vec3(.25,.6,.15));
-     float patina83=clamp((grain83-h83)*.64,-.20,.22);
-     diffuseColor.rgb*=1.+patina83*(.35+.65*reach83);
-     ${road&&location.pathname.includes('/09/')?`float cover83=smoothstep(.13,.42,grain83+.32*h83);
-     diffuseColor.rgb*=mix(vec3(.73,.77,.83),vec3(1.37,1.30,1.16),cover83);`:''}
-     float relief83=clamp(h83-.3,-.24,.33);
-     float slope83=clamp(relief83*${wood?'0.56':'0.37'},-.12,.12);
-     diffuseColor.rgb*=1.+reach83*slope83;
-     roughnessFactor=clamp(roughnessFactor-reach83*(.085+relief83*.18),.36,1.);
+     vec2 scale83=${wood?'vec2(2.6,.45)':road?'vec2(.85)':'vec2(.72)'};
+     vec2 uv83=mat2(.998,.065,-.065,.998)*p83*scale83;
+     vec2 ux=dFdx(uv83),uy=dFdy(uv83);
+     float footprint=max(length(ux),length(uy));
+     float reach83=1.-smoothstep(5.,${road?'26.':'40.'},length(vViewPosition));
+     vec3 luma83=vec3(.23,.65,.12);
+     vec2 macroUV=mat2(.82,.57,-.57,.82)*p83*.091;
+     vec3 field=textureGrad(map,fract(macroUV),dFdx(macroUV),dFdy(macroUV)).rgb;
+     vec2 shift=field.rg*.055;
+     float grain=dot(textureGrad(map,fract(uv83+shift),ux,uy).rgb,luma83);
+     float mean=mix(dot(diffuseColor.rgb,luma83),grain,.38);
+     float contrast=clamp((grain-mean)/(.08+mean),-.62,.62);
+     float fine=1.-smoothstep(.012,.065,footprint);
+     float h83=contrast*fine;
+     float wear=dot(field,luma83);
+     float cavity=smoothstep(.08,.5,-h83);
+     float tone=clamp((wear-mean)/(.17+mean),-.55,.55);
+     vec3 light83=vec3(1.)+tone*vec3(.32,.27,.21);
+     ${road&&location.pathname.includes('/09/')?`light83*=mix(vec3(.75,.81,.9),vec3(1.36,1.29,1.13),smoothstep(-.18,.38,tone));`:''}
+     diffuseColor.rgb*=mix(vec3(1.),light83*(1.+h83*.56-cavity*.13),reach83);
+     roughnessFactor=mix(roughnessFactor,clamp(roughnessFactor-.115+.18*cavity-.11*tone,.42,1.),reach83);
      vec3 dx83=dFdx(-vViewPosition),dy83=dFdy(-vViewPosition);
      vec3 a83=cross(dy83,normal),b83=cross(normal,dx83);
      float det83=dot(dx83,a83);
      vec3 grad83=(a83*dFdx(h83)+b83*dFdy(h83))*sign(det83)/max(abs(det83),.000001);
-     normal=normalize(normal-reach83*grad83*${wood?'.005':'.003'}/(1.+.022*length(grad83)));
+     normal=normalize(normal-reach83*grad83*${wood?'.009':'.006'}/(1.+.021*length(grad83)));
     }
     #endif
    `);
@@ -74,4 +82,19 @@
   if(++n===4)clearInterval(timer)
  }
  const timer=setInterval(update,1200);
+})();
+// Give the six controls a stable ground over bright stone and dark foliage.
+(()=>{
+ const style=document.createElement('style');
+ style.textContent=`
+ html body :is(#dgShelf,#iT):not([hidden]){
+ background:linear-gradient(0deg,rgba(5,16,20,.84),rgba(9,24,27,.64) 73%,rgba(9,24,27,.26))!important;
+ border-radius:14px;box-shadow:0 3px 14px #00151b33;
+ }
+ html body :is(#dgShelf,#iT) button:is([data-k],[data-t]){
+ color:#faf6e9!important;text-shadow:0 1px 3px #000;
+ }
+ html body :is(#dgShelf,#iT) button canvas{filter:drop-shadow(0 0 2px #bfded588)}
+ `;
+ document.head.append(style)
 })();

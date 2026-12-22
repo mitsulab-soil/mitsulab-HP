@@ -71,9 +71,12 @@
   vec2 stone83=vec2(hz,vPw.y);
   float grain83=texture2D(tP,stone83*.53).r;
   float age83=texture2D(tG,stone83*vec2(.38,.072)).r;
+  float pores84=texture2D(tP,stone83*1.71).r-texture2D(tP,stone83*1.71,3.).r;
+  float seam84=abs(fract(hz*.54+.05)-.5);
+  float joint84=1.-smoothstep(.002,.005+fwidth(hz),seam84);
   float rain83=exp(-max(hb0,0.)*1.65);
   float facing83=1.-smoothstep(12.,54.,shop341);
-  col*=1.+facing83*(1.-clamp(isW,0.,1.))*clamp(.20*(grain83-.5)+.16*(age83-.35)-.21*rain83,-.25,.1);
+  col*=1.+facing83*(1.-clamp(isW,0.,1.))*clamp(1.05*pores84-.21*joint84+.37*(grain83-.5)+.23*(age83-.35)-.24*rain83,-.25,.1);
 
   // Use true geometric slope, prior shader flattens vertex normals for wall lighting.
   vec3 surface369=cross(dFdx(vPw),dFdy(vPw));
