@@ -51,7 +51,7 @@ button.p:disabled{visibility:hidden}
 <div id="pin" style="position:fixed;z-index:3;transform:translate(-50%,-100%);color:#f6f1e4;font-size:13px;font-weight:600;text-shadow:0 1px 3px #000,0 0 10px #000;pointer-events:none;text-align:center;line-height:1.3">氷川神社<br>↓</div><div id="pin2" aria-hidden="true">参道の並木 →</div><div id="veil"></div>
 <header><h1>じかんランタン<small>環境の時間の層 ── 氷川参道を上から</small></h1></header>
 <button id="info" type="button">仕組みと出典</button>
-<div id="eq" aria-live="polite"><div class="f">Q<sub>i</sub> = f( p<sub>i</sub>, m<sub>i</sub>, e<sub>i</sub> )</div><div>e<sub>i</sub>＝<i id="eE"></i></div><div id="clim" style="font-size:12px;opacity:.92;white-space:nowrap"></div></div>
+<div id="eq" aria-live="polite"><div class="f">Q<sub>i</sub> = f( P<sub>i</sub>, M<sub>i</sub>, R<sub>i</sub>, E<sub>i</sub> )</div><div>E<sub>i</sub>＝<i id="eE"></i></div><div id="clim" style="font-size:12px;opacity:.92;white-space:nowrap"></div></div>
 <div id="yr" aria-live="polite"></div>
 <div id="sub" aria-live="polite"></div>
 <nav id="scale" aria-label="年代の目盛り"></nav><nav id="bar" aria-label="年代"></nav><div id="wipe" role="slider" aria-label="見くらべの境目" tabindex="0"><b>↔</b></div><div id="wl"></div><div id="wr"></div>
@@ -96,7 +96,7 @@ $('map').addEventListener('pointermove',function(e){if(!dn)return;off.x=dn.ox+(e
 addEventListener('pointerup',function(){dn=null});
 var rt;addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){fill(cur)},120)});
 $('info').onclick=function(){
- $('credIn').innerHTML='<h2>仕組みと出典</h2><p>Q<sub>i</sub> = f( p<sub>i</sub>, m<sub>i</sub>, e<sub>i</sub> )。この道具は e（受けとり手にとっての環境）の側の道具です。同じ場所でも、年代の層を変えると、そこに立つ人が受けとれる並木・森・町の形が変わります。いまの環境の上に、前の層が重なっていることを確かめます。</p><p>空中写真も、だれかがその時代に空から受けとった記録（Q<sub>j</sub>）です。それがいま、あなたの環境 e<sub>i</sub> の層として届きます。</p><h3>出典</h3><ol><li>空中写真：国土地理院「地理院タイル」（空中写真 1945〜1950年／1961〜1969年／1974〜1978年／全国最新写真〔シームレス〕）。出典：国土地理院。撮影期間は地理院タイル一覧の記載。</li><li>気温：気象庁ホームページ「過去の気象データ検索」さいたま（アメダス）年の値から、1978〜1987年と2016〜2025年の年平均気温の10年平均（mitsulab が計算）。</li><li>鳥の観察の記録：GBIF.org occurrence search（2026年12月取得、eBird ほか、CC0／CC BY 4.0）、2004〜2025年。</li></ol><p>位置は取りません。写真は国土地理院のサーバーから直接表示しています。プログラムとデザインは © mitsulab。</p><h3>ほかの道具へ</h3><p><a href="../63/?t=oldmap">昔の地図</a>　<a href="../02/?lens=sight">いきものメガネ</a></p>';
+ $('credIn').innerHTML='<h2>仕組みと出典</h2><p>Q<sub>i</sub> = f( P<sub>i</sub>, M<sub>i</sub>, R<sub>i</sub>, E<sub>i</sub> )。この道具は、環境 E（受けとり手にとっての環境）の層を重ねて、昔といまの関係 R を見いだす道具です。同じ場所でも、年代の層を変えると、そこに立つ人が受けとれる並木・森・町の形が変わります。いまの環境の上に、前の層が重なっていることを確かめます。</p><p>空中写真も、だれかがその時代に空から受けとった記録（Q<sub>j</sub>）です。それがいま、あなたの環境 E<sub>i</sub> の層として届きます。</p><h3>出典</h3><ol><li>空中写真：国土地理院「地理院タイル」（空中写真 1945〜1950年／1961〜1969年／1974〜1978年／全国最新写真〔シームレス〕）。出典：国土地理院。撮影期間は地理院タイル一覧の記載。</li><li>気温：気象庁ホームページ「過去の気象データ検索」さいたま（アメダス）年の値から、1978〜1987年と2016〜2025年の年平均気温の10年平均（mitsulab が計算）。</li><li>鳥の観察の記録：GBIF.org occurrence search（2026年12月取得、eBird ほか、CC0／CC BY 4.0）、2004〜2025年。</li></ol><p>位置は取りません。写真は国土地理院のサーバーから直接表示しています。プログラムとデザインは © mitsulab。</p><h3>ほかの道具へ</h3><p><a href="../63/?t=oldmap">昔の地図</a>　<a href="../02/?lens=sight">いきものメガネ</a></p>';
  $('cred').classList.add('on')};
 $('x').onclick=function(){$('cred').classList.remove('on')};
 /* 見くらべ（12-06）：境目を左右に動かし、一つ前の年代といまの年代を同じ場所で見くらべる */
