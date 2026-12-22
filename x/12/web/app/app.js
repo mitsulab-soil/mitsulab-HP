@@ -41,7 +41,7 @@ const status = t => { const e = $("#bootStatus"); if (e) e.textContent = t; };
 /* ---------- 描画 ---------- */
 const canvas = $("#gl");
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: !/[?&]aa=0/.test(location.search),   /* 2026-11-02 スマホの輪郭のギザギザ：375・CPU 4 倍の前後比較で fps の差は測れる幅に出なかった（無 11〜34／有 26〜33）ので、スマホも有りに。重い端末は画素の比を自動で下げる */ powerPreference: "high-performance" });
-const PR_MAX = MOBILE ? Math.min(devicePixelRatio, 1.6) : Math.min(devicePixelRatio, 1.5);
+const PR_MAX = MOBILE ? Math.min(devicePixelRatio,1.85) : Math.min(devicePixelRatio,1.85);
 let pr = PR_MAX; renderer.setPixelRatio(pr);
 renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.0;   /* 11-03 sight と同じ色の出し方 */
 QW.renderer = renderer; renderer.debug.checkShaderErrors = /[?&]dbg/.test(location.search);   /* 11-03 起動 2 秒：影の検査（シェーダの都度の同期待ち）を本番では外す */
@@ -2118,7 +2118,7 @@ function frame() {
     else if (avg < lim * .62 && pr < PR_MAX) { pr = Math.min(PR_MAX, pr + .1); renderer.setPixelRatio(pr); resize(); resizePost(); } }
   if (SIGHT.post && QW.mode === "sight") { renderer.setRenderTarget(SIGHT.post.rt); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(SIGHT.post.ps, SIGHT.post.cam); renderBody(); }
   else { const _r0 = performance.now(); renderer.render(scene, camera); if ((QW.tm?.fr?.length ?? 9) < 4) QW.tm.fr.push(Math.round(performance.now() - _r0)); }
-  if (QW.mode === "sky" || QW.mode === "descend" || QW.mode === "walk" || QW.mode === "fly") renderer.toneMappingExposure += ((QW.mode === "sky" ? .55 : 1) - renderer.toneMappingExposure) * Math.min(1, dt * 3);   // 3D 地図は暗めに（白すぎないように）
+  if (QW.mode === "sky" || QW.mode === "descend" || QW.mode === "walk" || QW.mode === "fly") renderer.toneMappingExposure += ((QW.mode === "sky" ? .55 : 1.12) - renderer.toneMappingExposure) * Math.min(1, dt * 3);   // 3D 地図は暗めに（白すぎないように）
   QW.fps = 1 / dt; if ((QW.tm?.ff?.length ?? 9) < 4) QW.tm.ff.push(Math.round(performance.now() - _f0));
 }
 addEventListener("resize", resizePost);

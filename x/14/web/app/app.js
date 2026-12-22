@@ -43,7 +43,7 @@ const status = t => { const e = $("#bootStatus"); if (e) e.textContent = t; };
 /* ---------- 描画 ---------- */
 const canvas = $("#gl");
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: !MOBILE, powerPreference: "high-performance" });
-const PR_MAX = MOBILE ? Math.min(devicePixelRatio, 1.6) : Math.min(devicePixelRatio, 1.5);
+const PR_MAX = MOBILE ? Math.min(devicePixelRatio,1.85) : Math.min(devicePixelRatio,1.85);
 let pr = PR_MAX; renderer.setPixelRatio(pr);
 renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.0;   /* 11-03 sight と同じ色の出し方 */
 QW.renderer = renderer;
@@ -2161,7 +2161,7 @@ function frame0() {
   if (QW.mode === "sight") stepBody(dt);
   if (SIGHT.post && QW.mode === "sight") { renderer.setRenderTarget(SIGHT.post.rt); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(SIGHT.post.ps, SIGHT.post.cam); renderBody(); }
   else { const hA = MOBILE && AOI.root?.visible && document.querySelector("#q3Drawer.on"); if (hA) AOI.root.visible = false; renderer.render(scene, camera); if (hA) AOI.root.visible = true; }   /* 12-01 採点：スマホで ≡ を開いているあいだは碧を描かない（パネルの字と重ならない） */
-  if (QW.mode === "sky" || QW.mode === "descend" || QW.mode === "walk" || QW.mode === "fly") renderer.toneMappingExposure += ((QW.mode === "sky" ? .55 : 1) - renderer.toneMappingExposure) * Math.min(1, dt * 3);   // 3D 地図は暗めに（白すぎないように）
+  if (QW.mode === "sky" || QW.mode === "descend" || QW.mode === "walk" || QW.mode === "fly") renderer.toneMappingExposure += ((QW.mode === "sky" ? .55 : 1.12) - renderer.toneMappingExposure) * Math.min(1, dt * 3);   // 3D 地図は暗めに（白すぎないように）
   fpsAcc += dt; fpsN++; prT += dt;
   if (prT > 1.5) { const avg = fpsAcc / fpsN; fpsAcc = 0; fpsN = 0; prT = 0; const lim = MOBILE ? 1 / 32 : 1 / 52;
     if (avg > lim && pr > (MOBILE ? 1.25 : .9)) { pr = Math.max(MOBILE ? 1.25 : .9, pr - .15); renderer.setPixelRatio(pr); resize(); resizePost(); if (QW.mode !== "sight") renderer.render(scene, camera); }

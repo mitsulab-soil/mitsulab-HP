@@ -6,3 +6,48 @@
 .loom77 button[aria-pressed=true],#walk77 button[aria-pressed=true]{border-color:currentColor;font-weight:600}
 #walk77 a{display:inline-block;color:#ffdfa7;padding:12px;text-decoration:none}
 #walk77{border-block:1px solid #ccdedb55;padding:1rem 0}
+#inscription49 .q82{width:100%;max-width:680px;margin:auto;text-align:center;color:#e7f4ee}
+.q82 figcaption{letter-spacing:.16em;font-size:15px}
+.qbody{position:relative;padding:0 0 5px}
+.qbody .loom77{margin:0 auto}
+.qbody .loom77 output{display:none}
+#inscription49 .qnode{position:absolute;left:1%;top:9%;background:none;border:none;color:#e3f9f7;font:15px/1.4 serif;padding:8px 0;min-height:44px;text-shadow:0 1px 5px #000,0 0 9px #081925;cursor:pointer}
+#inscription49 .qnode:nth-of-type(even){left:auto;right:1%}
+#inscription49 .qnode:nth-of-type(n+3){top:35%}
+#inscription49 .qnode:nth-of-type(n+5){top:61%}
+#inscription49 .qnode:is(:hover,[aria-pressed=true]),.eq82{color:#ffdfa7}
+.q82 .eq82{font:italic clamp(18px,3vw,23px)/1.6 Georgia,serif}
+#story82{display:block;max-width:32em;margin:.6em auto;font:15px/1.85 serif;text-wrap:balance}
+.q82 summary{font-size:13px;cursor:pointer;padding:9px;color:#c6dbd7}
+#top #s8 :is(.roads82,.arika78,.scene74,.wg){width:100%!important;max-width:760px!important;margin-inline:auto!important}
+.roads82{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.roads82 a,#walk77 .view82{position:relative;display:block;isolation:isolate;overflow:hidden;aspect-ratio:1.9;background:#142126;text-decoration:none;color:white}
+.roads82 img,#walk77 .view82 img{display:block;width:100%;height:100%;object-fit:cover}
+.roads82 a:after,#walk77 .view82:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 34%,#05141ee8);pointer-events:none}
+.roads82 span,.roads82 small,#walk77 .view82 span{position:absolute;z-index:1;bottom:9%;left:7%;letter-spacing:.12em;font:20px serif}
+.roads82 small{bottom:calc(9% + 29px);font:10px monospace}
+#walk77{border:0;max-width:760px;padding:0;margin:1rem auto}
+#walk77 .view82{margin:12px auto;aspect-ratio:2.35}
+#walk77>div:not(.view82){display:flex;flex-wrap:wrap;justify-content:center}
+#walk77 button[aria-pressed=true]{color:#ffdfa7}
+#walk77 output{padding:10px;min-height:0}
+#walk77 a{font-size:16px;border-bottom:1px solid #efd19466}
+#walk77 textarea{display:block;width:95%;box-sizing:border-box;margin:12px auto;background:#061e24aa;border:1px solid #b8dedb55;color:#fff;font:16px/1.6 serif;padding:10px}
+@media(max-width:560px){.roads82{gap:8px}.roads82 a{aspect-ratio:1.28}#walk77 .view82{aspect-ratio:1.65}#inscription49 .qnode{font-size:12px}#walk77 button,.q82 button{padding-inline:7px;font-size:13px}.qbody .loom77 canvas{height:235px!important;object-fit:contain}.qbody .loom77>div{margin-top:-12px}}
+@media(min-width:1024px){
+html body #top#top #s8#s8 :is(.arika78,.scene74,.roads82,.wg){width:calc(59*var(--fs))!important;max-width:none!important;margin-left:calc(50% - 29.5*var(--fs))!important;margin-right:auto!important}
+html body #top#top #s8#s8 .roads82{column-gap:calc(3*var(--fs))}
+}
+html body #top #s8 .arika78 img,html body #top #s8 .scene74 img{display:block;width:100%!important;max-width:none!important;height:auto!important;aspect-ratio:2.1;object-fit:cover}
+@media(max-width:1023px){html body #top#top #s8#s8 :is(.arika78,.scene74,.roads82,.wg){max-width:var(--tw)!important;width:var(--tw)!important;margin-inline:auto!important}}
+#top #s8 .q82 .qbody .loom77 canvas{filter:drop-shadow(0 2px 10px #102c31)}
+#top #s8 .q82 .qnode:focus-visible,#walk77 button:focus-visible{outline:1px solid #ffdfa7;outline-offset:2px}
+html body #fieldwork #walk77 button:not(#z){border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#dbe9e8!important;font:400 14px/1.5 serif!important;padding:8px 12px!important;min-height:44px!important}
+html body #fieldwork #walk77 button[aria-pressed=true]:not(#z){color:#ffe0a7!important;box-shadow:inset 0 -1px #efcd92!important}
+html body #fieldwork #walk77 .view82 span{font:400 clamp(15px,3vw,22px)/1.5 serif;letter-spacing:.08em;text-shadow:0 2px 9px #001}
+#walk77 details{margin:1rem auto;text-align:center}
+#walk77 summary{list-style:none}
+#walk77 summary:after{content:' ＋'}
+#walk77 details[open] summary:after{content:' −'}
+#walk77 details div{display:flex;justify-content:center;gap:8px}
+#walk77 details p{font-size:15px;line-height:1.8}

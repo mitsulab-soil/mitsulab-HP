@@ -71,6 +71,15 @@ document.querySelectorAll('[data-loom]').forEach(host=>{
  function tick(ts){if(!seen)return;if(ts-prev>40){time+=Math.min(70,ts-prev);prev=ts;draw()}frame=requestAnimationFrame(tick)}
  new IntersectionObserver(([e])=>{seen=e.isIntersecting;cancelAnimationFrame(frame);if(seen){draw();if(!reduced)frame=requestAnimationFrame(tick)}}).observe(host)
 });
+const story=document.querySelector('#story82');
+if(story){
+const nodes=[...document.querySelectorAll('.qnode')],tabs=[...document.querySelectorAll('.qbody .loom77 button')];
+let active=-1;
+function focus(i){active=i;nodes.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+story.textContent=i<0?document.querySelector('.qbody .loom77 output').textContent:nodes[i].dataset[en()?'e':'j']}
+nodes.forEach((b,i)=>b.onclick=()=>{let next=active===i?-1:i;tabs[[0,2,0,1,1,2][i]].click();focus(next)});
+tabs.forEach(b=>b.addEventListener('click',()=>focus(-1)));focus(-1);
+}
 const walk=document.querySelector('#walk77');if(!walk)return;
 const data=[
 ['大宮|Omiya','09/?start=4','二の鳥居で立ち止まり、柱のすぐ奥にある一本の木を覚える。次は道具を選び、同じ木に戻ろう。|Stop at the second gate. Pick a tree behind a pillar, then revisit it with a tool.','柱と葉のすき間に空を探す。メガネを外すと、先に目に入る色は？|Find the sky between leaves and pillar. Remove the glasses. Which colour stands out?','鳥居の下で、木の上から届く声に合わせて振り向く。|Under the gate, turn toward a call in the canopy.','時刻を動かし、柱の影が木陰に重なる瞬間を探す。|Turn the dial until the pillar’s shadow meets the shade.','木の根元を通る地形の線を追う。雨は道のどちら側へ流れそう？|Follow the contours at the roots. Which way might rain run?','目の高さを変え、柱の陰に木が隠れる位置を探す。|Change eye height. Where does the tree slip behind the pillar?','柱から木肌へ、指を滑らせる。どこで手ざわりが変わる？|Trace the pillar, then bark. Where does the texture change?'],
@@ -78,25 +87,35 @@ const data=[
 ['渋谷|Shibuya','14/','坂の途中から、見えない谷底の向きを探す。|Locate the hidden valley from a slope.','建物の水平線と歩道の傾きを比べる。|Compare the pavement to a level roof.','坂の上下で、車の音が届く方向を想像する。|Imagine how traffic travels up the slope.','雨が降り始めたら、最初の一滴はどこへ流れる？|Where would rain flow?']];
 data[1].push('新旧の屋根が接する境目を探す。|Find adjoining roofs of different ages.','荷を運ぶ人の目で、曲がりやすい角を選ぶ。|Choose a corner for a loaded cart.','瓦と漆喰の境目を目でなぞる。|Trace where tile meets plaster.')
 data[2].push('ビルを取り去っても残る起伏を探す。|Trace the terrain beneath the city.','低い目線で横断歩道の先を想像する。|Picture the crossing from below.','雨上がりに滑りそうな舗装の切り替わりを探す。|Find a change in pavement texture.')
+data.push(['胡蝶島|Kochojima','58/?z2=1&at=beach','浜から森の端を探す。海と陸の境目は、どこまで続く？|Find the edge of the forest from the beach.','波打ち際の白と花の白。草むらから先に浮かぶのは？|Compare white surf and white flowers.','波を背にしてから振り向く。目を閉じて海の方角を探す。|Turn away and listen for the sea.','砂の上の影をたどり、夕暮れの岸を思い描く。|Read the shadows on the shore.','浜の曲線をたどる。潮が引けば、今の道はどこまで広がる？|Imagine this beach at low tide.','足元の草の高さから、塔を見上げる道を思い描く。|Imagine the tower from grass height.','砂、石、草の順にたどり、足裏に返る感触を想像する。|Imagine sand, stone and grass underfoot.']);
 const routes=['','glasses','phones','dial','lantern','hat','glove'];
 const tools=['自分の目|Unaided','いきものメガネ|Creature glasses','ききみみヘッドホン|Listening headphones','ときのダイヤル|Time dial','じかんランタン|Time lantern','なりきりぼうし|Transformation hat','さわれるグローブ|Touch gloves'];
 let city=0,step=0;const out=document.createElement('output'),link=document.createElement('a');
-row(walk,data.map(d=>d[0]),i=>{city=i;after.open=false;update()});
-row(walk,['自分の目|Unaided','色と形|Colour & form','響き|Sound','時間|Time','地形と記憶|Land & memory','視点|View','質感|Texture'],i=>{step=i;update()});
+const selectCity=row(walk,data.map(d=>d[0]),i=>{city=i;after.open=false;update()});
+const view=document.createElement('div');view.className='view82';view.innerHTML='<img alt=""><span></span>';walk.append(view);const chooseTool=row(walk,['自分の目|Unaided','色と形|Colour & form','響き|Sound','時間|Time','地形と記憶|Land & memory','視点|View','質感|Texture'],i=>{step=i;update()});
 out.setAttribute('aria-live','polite');
 const quiz=document.createElement('div'),hint=document.createElement('output');
 const riddles=[
 ['葉が落ち、影が消えた。枝を探す手がかりは？|The leaves are gone. How do you find the branch?', '昨日の影|Yesterday’s shadow','幹の分かれ方|Forks in the trunk',1,'影は動いても、幹の分かれ方は一晩では変わりにくい。|The fork outlasts the shadow.'],
 ['軒下に続く影が途切れた。路地かどうか確かめるには？|How can you check for an alley?', '壁の奥行きを見る|Look past the wall','影の濃さを見る|Compare shade',0,'瓦の奥にもう一つの壁が続けば、通りの向きを推測できる。|Walls reveal the direction of a lane.'],
 ['谷の向きを確かめるには？|Which reveals the valley?', 'ビルの高さ|Tower height','道の傾きと排水の向き|Slope and drainage',1,'目線を足元に戻すと、雨の通り道が地形の手がかりになる。|Drainage gives clues to the terrain.']];
-function update(){quiz.replaceChildren();hint.textContent='';let r=riddles[city];let title=document.createElement('p');title.textContent=pick(r[0]);quiz.append(title);let set=row(quiz,r.slice(1,3),i=>hint.textContent=i===r[3]?pick(r[4]):pick('別の時刻でも同じ手がかりが使えるだろうか。|Would it hold at another time?'));set(-1);let d=data[city];const lead=document.createElement('strong');
+riddles.push(['潮が満ちても同じ場所を探すには？|What stays in place as the tide rises?','波の先端|Edge of a wave','岬と塔が重なる方向|Alignment of tower and cape',1,'海面が動いても、二つの目印が重なる向きは岸をたどる手がかりになる。|Two fixed landmarks give a bearing.']);
+const photos=[...document.querySelectorAll('.roads82 img')];
+const note=document.createElement('textarea');note.maxLength=300;note.rows=2;note.placeholder=pick('見え方が変わったものをひとつ記す（この端末のみ）|One detail you noticed · this device only');note.setAttribute('aria-label',note.placeholder);
+let key;note.oninput=()=>{try{localStorage.setItem(key,note.value)}catch{note.title='保存できません'}};
+function update(){
+key='ml.walk.82.'+city+'.'+step;note.value='';try{note.value=localStorage.getItem(key)||''}catch{}
+view.firstChild.src=photos[city].src;
+view.lastChild.textContent=pick(['実在のまち　大宮｜氷川参道|Omiya · Hikawa','実在のまち　川越｜蔵造り|Kawagoe · Kurazukuri','実在のまち　渋谷｜谷の街|Shibuya · Valley','バーチャルな世界｜胡蝶島|Virtual · Kochojima'][city]);
+quiz.replaceChildren();hint.textContent='';let r=riddles[city];let title=document.createElement('p');title.textContent=pick(r[0]);quiz.append(title);let set=row(quiz,r.slice(1,3),i=>hint.textContent=i===r[3]?pick(r[4]):pick('別の時刻でも同じ手がかりが使えるだろうか。|Would it hold at another time?'));set(-1);let d=data[city];const lead=document.createElement('strong');
 lead.style.cssText='display:block;color:#ffdfa7;font-weight:500';
-lead.textContent=city?pick(d[0]):pick('二の鳥居　／　|Second gate · ')+pick(tools[step]);
+lead.textContent=city?pick(tools[step]):pick('二の鳥居　／　|Second gate · ')+pick(tools[step]);
 out.replaceChildren(lead,pick(d[2+step]));
-link.href='x/'+d[1]+(!city&&step?'&tool='+routes[step]:'');
-link.textContent=(city?pick(d[0])+pick('の3D空間へ| in 3D'):step?pick('この道具で大宮を歩く|Walk Omiya with this tool'):pick('大宮を歩く|Walk Omiya'))+'　↗'}
+link.href='x/'+d[1]+(step?(city===1||city===2?'?':'&')+'tool='+routes[step]:'');
+if(step===2)out.append(document.createElement('br'),pick('到着したらヘッドホンに触れて音を開く。|Tap the headphones on arrival to enable sound.'));link.textContent=(city?pick(d[0])+pick('の3D空間へ| in 3D'):step?pick('この道具で大宮を歩く|Walk Omiya with this tool'):pick('大宮を歩く|Walk Omiya'))+'　↗'}
 link.target="_blank";link.rel="noopener";const after=document.createElement('details'),summary=document.createElement('summary');
 summary.textContent=pick('歩いたあとに、一問|After your walk · one question');
 summary.style.cssText='cursor:pointer;padding:12px;font-size:14px';
-after.append(summary,quiz,hint);walk.append(out,link,after);update()
+after.append(summary,quiz,hint);after.append(note);walk.append(out,link,after);update();
+photos.forEach((img,i)=>img.parentNode.onclick=e=>{if(e.metaKey||e.ctrlKey)return;e.preventDefault();city=i;step=0;selectCity(i);chooseTool(0);after.open=false;update();document.querySelector('button.path18[data-tab="fieldwork"]').click();requestAnimationFrame(()=>walk.scrollIntoView({block:'center'}))})
 })();
