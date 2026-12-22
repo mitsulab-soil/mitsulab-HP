@@ -34,8 +34,14 @@ const tri = (w, h, T) => { const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.l
 /* 記録の地区の岩（右の島の決まり。index.html の RM2R と同じ） */
 const RR = (x, z) => { const v = Math.max(0, Math.min(1, (x - 48) / 7)) * Math.max(0, Math.min(1, (-z + 8) / 14)); return v * v * (3 - 2 * v); };
 export { keepD, landD, RR };
-export function plan(Q) {
-  if (Q.Z2) return Q.Z2.townPlan(Q, RND);   /* 胡蝶島 z2：町は扇状地の等高線に沿って（座標は z2/world.js） */
+/* 12-21 町の並び（z2）と湖の岸線の計算（約 0.8 秒）を書き出して読む：地形・敷地・計算の中身が変わると印が合わず、その場で計算する。書き出し＝?planbake=1 の window.__planOut を yume/plan_z2.json へ */
+export const planFetch = Z2 => !Z2 || /[?&](planbake|nobake)=1/.test(location.search) ? Promise.resolve(null) : fetch(new URL("plan_z2.json?v=1", import.meta.url)).then(r => r.ok ? r.json() : null).catch(() => null);
+function planSig(Z) { let h = 7; const s = Z.townPlan.toString() + Z.T.lakeShore.toString() + JSON.stringify([Z.P, Z.SPAWN, Z.LAKE || 0, Z.SEA || 0]); for (let i = 0; i < s.length; i++) h = Math.imul(h, 31) + s.charCodeAt(i) | 0; for (let i = 0; i < 160; i++) { const x = -32 + (i * 37 % 83), z = -20 + (i * 23 % 59); h = Math.imul(h, 31) + Math.round(Z.T.H(x, z) * 1000) | 0; } return h; }
+let SHORE = null; export const shore = Z => SHORE || Z.T.lakeShore(72);
+export function plan(Q, B) {
+  if (Q.Z2) { const Z = Q.Z2, sg = planSig(Z);
+    if (B && B.sig === sg) { for (let i = 0; i < B.n; i++) RND(); Z.STREETS.length = 0; Z.STREETS.push(...B.streets); SHORE = B.shore; window.__planUsed = 1; return { lots: B.lots, trees: B.trees }; }
+    let n = 0; const o = Z.townPlan(Q, () => { n++; return RND(); }); if (/[?&]planbake=1/.test(location.search)) window.__planOut = JSON.stringify({ sig: sg, n, streets: Z.STREETS, shore: Z.T.lakeShore(72), lots: o.lots, trees: o.trees }); else if (B) console.warn("plan: 島が変わった＝その場で計算"); return o; }   /* 胡蝶島 z2：町は扇状地の等高線に沿って（座標は z2/world.js） */
   const { HN, SEA, sepX, DX, riverD, RM2 } = Q;
   const lots = [], trees = [];
   const flat = (x, z, r) => { const ys = [HN(x - r, z - r), HN(x + r, z - r), HN(x - r, z + r), HN(x + r, z + r), HN(x, z)]; return Math.max(...ys) - Math.min(...ys); };

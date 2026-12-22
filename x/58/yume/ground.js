@@ -26,7 +26,7 @@ const segD = (x, z, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, t = c
 
 /* ---- 1 m 目の地図：R＝樹冠・G＝踏み跡（道の真ん中ほど 1）・B＝町の路地と砂利・A＝湿り */
 export async function makeMask(Q, trees, lots) {
-  let tq = performance.now(); const yq = async () => { if (performance.now() - tq > (window.__yume && window.__yume.visible && !window.__FLOAT ? 8 : 40)) { await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); tq = performance.now(); } };
+  let tq = performance.now(); const yq = async () => { if (performance.now() - tq > (window.__yume && window.__yume.visible && !window.__FLOAT ? 8 : 40)) { await (window.__hid && window.__hid() ? new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); }) : new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)))); tq = performance.now(); } };
   const { HN, SEA, sepX, DX, riverD } = Q, N = MW * MH, can = new Float32Array(N), pth = new Float32Array(N), urb = new Float32Array(N), wet = new Float32Array(N);
   for (const [x, z, s] of trees) { const r = 3.2 * (s || 1), ri = Math.ceil(r * 1.6), ci = Math.round(x - X0), cj = Math.round(z - Z0);
     for (let j = cj - ri; j <= cj + ri; j++) for (let i = ci - ri; i <= ci + ri; i++) { if (i < 0 || j < 0 || i >= MW || j >= MH) continue; const d = Math.hypot(i + X0 - x, j + Z0 - z) / r; if (d < 1.6) can[j * MW + i] += Math.exp(-d * d * 1.3) * .75; } }
@@ -255,16 +255,16 @@ void lay_(float L, float sc, vec2 q, float w){ if (w < .004) return; vec2 u = q 
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
 { vec2 gq_ = mix(gN_.xy, rdNv_ * 1.25, rdN_); vec3 nw = normalize(vGN + vec3(gq_.x, 0., -gq_.y) * .85 * gNf_); normal = normalize((viewMatrix * vec4(nw, 0.)).xyz); }`);
   };
-  mt.needsUpdate = true; mt.userData.warmTex = [gCol, gNr, M.tx];
+  mt.needsUpdate = true; Object.defineProperty(mt.userData, "warmTex", { value: [gCol, gNr, M.tx], writable: true, configurable: true, enumerable: false });
   /* blend336 */
   const preview336=[];
   const hideRing = () => { if (Q.S) Q.S.traverse(o => { if (o.name === "ringPath" || o.name === "plaza" || (o.userData.road && o.geometry && (o.geometry.computeBoundingBox(), o.geometry.boundingBox.min.x < sepX(0)))) {
       if(o.visible&&o.userData.blend336&&o.material?.transparent)preview336.push(o);
       else o.visible=false;
     } /* 胡蝶島の道は地面の材質で描く（舗装の上に土の帯が重なった） */ }); };
-  if (TERR.userData.dm) { mt.map = TERR.userData.dm; }
+  if (TERR.userData.dm) { mt.map = TERR.userData.dm; } else { /* 12-21 地面のきめが後から来ても材質を組み直さない（同じ形の白い一枚を先に置く） */ const t = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; mt.map = t; }
   if (window.__warm) { await window.__warm.swap([[TERR, mt]]); } else TERR.material = mt;
-  if (TERR.userData.dm && TERR.material.map !== TERR.userData.dm) { TERR.material.map = TERR.userData.dm; TERR.material.needsUpdate = true; }
+  if (TERR.userData.dm && TERR.material.map !== TERR.userData.dm) { { const had = !!TERR.material.map; TERR.material.map = TERR.userData.dm; if (!had) TERR.material.needsUpdate = true; } }
   hideRing();
   // 材質切替直後、同じフレームで仮道を外す。traverseの外で破棄。
   for(const o of preview336){
@@ -384,7 +384,7 @@ function shore320(Q,group,all,M){
 
 export async function scatter(Q, M, C) {
   const { HN, SEA, MOB, cam } = Q, { group, slice, okL, okR, T02 } = C, okT = C.okT || okR;
-  let tq = performance.now(); const tick = async () => { if (performance.now() - tq > 24) { await new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); }); tq = performance.now(); } };   /* 12-16 回数でなく時間で区切る（一度に 0.1 秒ほど止まっていた） */
+  let tq = performance.now(); const tick = async () => { if (performance.now() - tq > 10) { await new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); }); tq = performance.now(); } };   /* 12-16 回数でなく時間で区切る（一度に 0.1 秒ほど止まっていた） */
   const K = MOB ? .45 : 1, CELL = 24, chunks = new Map(), m4 = new THREE.Matrix4(), quat = new THREE.Quaternion(), eul = new THREE.Euler(), col = new THREE.Color();
   const bucket = (kind, x, z) => { const k = kind + ":" + Math.floor(x / CELL) + "," + Math.floor(z / CELL); let b = chunks.get(k); if (!b) chunks.set(k, b = { kind, cx: (Math.floor(x / CELL) + .5) * CELL, cz: (Math.floor(z / CELL) + .5) * CELL, list: [] }); return b.list; };
   const pave = (x, z) => x < Q.sepX(z) && Math.hypot(x + 6, z - 6) < 16 && Math.min(Math.abs(z - 6), Math.abs(x + 5)) < 3.35; /* 舗装の通り（石も草も置かない） */
