@@ -32,7 +32,7 @@ lay();
 /* 道具ごとの受けとり方の色。景色にも碧にも同じ式をかける */
 const COLOR = `uniform int mode;uniform vec3 wv;uniform vec4 lamp;uniform vec2 res;uniform float xk;
 vec3 look(vec3 c,float dist,vec2 fc){vec2 v=fc/res*2.-1.;
- if(mode==4){vec2 q=(v-lamp.xy)*vec2(res.x/res.y,1.);float l=length(q),w=max(.62,1.-smoothstep(lamp.z*.8,lamp.z,l));c=mix(c*mix(1.,.34,xk),c*vec3(1.16,.98,.76),w*xk);}
+ if(mode==4){vec2 q=(v-lamp.xy)*vec2(res.x/res.y,1.);float l=length(q),w=max(.62,1.-smoothstep(lamp.z*.8,lamp.z,l));c=mix(mix(c,pow(max(c,vec3(0.)),vec3(.62))*.46,xk),c*vec3(1.16,.98,.76),w*xk);}
  if(mode==1){vec3 b=vec3(.55*c.g,.2*c.g+.8*c.b,.35*c.r+.35*c.g+.6*c.b);c=mix(c,b*1.06,wv.y);}
  if(mode==2){float m=.42*c.r+.58*c.g;c=mix(c,vec3(m*1.04,m*.98,mix(m,c.b,.92)),wv.y);}
  if(mode==3){float l=dot(c,vec3(.3,.59,.11));vec3 n=vec3(.03,.045,.055)+l*vec3(.27,.33,.36);float s=dist-wv.x;float ring=exp(-s*s/.20)*1.2+(s<0.?exp(s*.17)*.62:0.)+(s<0.?.06/(1.+dist*.05):0.);c=mix(c,n+vec3(1.,.83,.55)*ring*clamp(l*1.5+.05,0.,1.),wv.y);}
@@ -108,7 +108,7 @@ void main(){vec3 r=normalize(R*vec3(v.x*tn.x,1.,v.y*tn.y));
   if(sm.w>0.&&mode==4){float z=walk<.5?dOf(DX,ua).x:zOf(texture(DX,fc));comp(x,z,r,YX,DYX,fc,DX,ua,1);}
 #endif
   if(mode==4){vec2 q=(v-lamp.xy)*vec2(res.x/res.y,1.);float a=atan(q.y,q.x);float l=length(q)*(1.+.018*sin(a*3.+time*1.7)+.012*sin(a*5.-time*2.3));float w=1.-smoothstep(lamp.z*.80,lamp.z,l);float g=1.-smoothstep(0.,lamp.z*1.5,l);
-   c*=mix(1.,.34,xk);vec3 old=x*vec3(1.22,1.03,.80)*(1.15-.35*smoothstep(0.,lamp.z,l));c=mix(c,old,w*xk);c+=vec3(1.,.62,.24)*(.16*exp(-pow((l-lamp.z*.93)/(lamp.z*.05),2.))+.05*g)*xk;}
+   c=mix(c,pow(max(c,vec3(0.)),vec3(.62))*.46,xk);vec3 old=x*vec3(1.22,1.03,.80)*(1.15-.35*smoothstep(0.,lamp.z,l));c=mix(c,old,w*xk);c+=vec3(1.,.62,.24)*(.16*exp(-pow((l-lamp.z*.93)/(lamp.z*.05),2.))+.05*g)*xk;}
   else c=mix(c,x,xk);}
 #ifdef SEAM
  if(sm.w>0.&&mode==5)fw=comp(c,dist,r,YA,DY,fc,DA,ua,0);
