@@ -1,6 +1,6 @@
 /* © mitsulab. トップ：朝の氷川参道に、碧が立っている。鳥居のほうを見て、こちらに気づき、ほほえむ。髪と裾に、枝と同じ風。
    はじめの一枚（img/aoi/asa.webp）は頁に置いてあり、読めしだい、同じ形のまま動きだす */
-import { Eizo, waku, SP, AV } from './aoi-eizo.js?v=1223n';
+import { Eizo, waku, SP, AV } from './aoi-eizo.js?v=1224m';
 const sec = document.getElementById('topAoi'), stick = document.querySelector('#sdHero .sd-stick'), RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (sec && stick) {
   const en = () => (document.documentElement.dataset.lang || document.documentElement.lang).startsWith('en'), im = stick.querySelector('.ta-im'), kg = stick.querySelector('.ta-kg'), cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ss = (a, b, v) => { v = cl((v - a) / (b - a)); return v * v * (3 - 2 * v); };

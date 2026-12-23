@@ -340,3 +340,15 @@ html body #top #kan23 .tk-e{-webkit-mask-image:linear-gradient(90deg,transparent
 html body #top#top#top #s8 #kan23 .tk-n.tk-4{position:relative;margin-top:calc(var(--w)*-.122)!important}
 html body #top#top#top #s8 #kan23 .tk-n li::before{content:""!important;display:block!important;position:static!important;width:1.25px!important;height:32px!important;margin:0 auto 8px!important;background:#fffaf0!important;box-shadow:0 0 2px #010b13,0 0 5px #010b13!important}}
 @media(prefers-reduced-motion:reduce){html body #top :is(#kan23,#hon23,#san23) .tk-a{transition:none}}
+/* 一式9（12/24） 研究の机：見出しの下の小さな字。字を少し明るくし、机の画の下のはしを、もう少し夜に沈める（字の後ろに板は敷かない） */
+html body #top#top#top #s8 #kan23 .tk-n .wi-m:not(#z):not(#y):not(#x){color:#eef8f5!important}
+html body #top#top#top #s8 #kan23 .tk-n .go23 a:not(#z){color:#cdf6ee}
+html body #top#top#top #s8 #kan23 .tk-n li.sasu .go23 a:not(#z){color:#fffbef}
+@media(min-width:761px){html body #top#top#top#top #s8 #kan23.tomoru .tk-a:not(#z){background:linear-gradient(0deg,#02070ce0,#02070cb0 20%,#02070c00 42%),linear-gradient(#02070cd9 4%,#02070c8c 14%,#02070c00 32%),radial-gradient(ellipse 60% 74% at 43% 50%,#02070c40,#02070c70 56%,#02070ca8 100%)!important}}
+/* 道具の章：日なたの幹の上に来る小さな字（機能の名）を、影で支える */
+html body #top .dg-me button:not(#z){text-shadow:var(--kt),0 0 9px #010b13,0 0 16px #010b13,0 0 16px #010b13,0 0 22px #010b13}
+html body #top .dg-ma .dg-fu span:not(#z){text-shadow:var(--kt),0 0 5px #010b13,0 0 7px #010b13,0 0 7px #010b13,0 0 11px #010b13,0 0 11px #010b13,0 0 17px #010b13,0 0 17px #010b13}
+/* 英語の名札は、字のすきまをつめて短く（うしろの白い幹に掛からないように） */
+html[data-lang=en] body #top .dg-ma .dg-fu span:not(#z){letter-spacing:.01em;text-shadow:var(--kt),0 0 5px #010b13,0 0 5px #010b13,0 0 7px #010b13,0 0 7px #010b13,0 0 9px #010b13,0 0 9px #010b13,0 0 11px #010b13,0 0 13px #010b13,0 0 13px #010b13,0 0 15px #010b13,0 0 17px #010b13,0 0 17px #010b13,0 0 22px #010b13,0 0 22px #010b13}
+@media(min-width:761px){html[data-lang=en] body #top .dg-ma .dg-fu span:not(#z){font-size:clamp(14px,1.14vw,17px)}}
+html[data-lang=en] body #top .dg-na small:not(#z){letter-spacing:.04em;text-shadow:var(--kt),0 0 7px #010b13,0 0 9px #010b13,0 0 11px #010b13,0 0 14px #010b13,0 0 14px #010b13,0 0 18px #010b13}

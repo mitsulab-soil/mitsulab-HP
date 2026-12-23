@@ -1,6 +1,6 @@
 /* © mitsulab. 開発の章「道具」：白い石の台に、六つの道具が置いてある。ひとつ手に取ると、台が下がって昼の参道が開け、碧が身につける。
    受けとり方は、道具の所から景色へ広がって、画面の半分で止まる。もう半分は人の目のまま＝並べて比べられる。見え方はどれも模式 */
-import { Eizo, waku, SP } from './aoi-eizo.js?v=1223n';
+import { Eizo, waku, SP } from './aoi-eizo.js?v=1224m';
 import { T } from './dougu-kotoba.js?v=1224b58';
 /* ── 道具の見え方（背景の描き手に、あとから足す） */
 const GL = `uniform sampler2D sC;
@@ -13,7 +13,8 @@ vec3 jiba(vec2 u,vec3 P){const vec3 J=vec3(-.0856,-.7547,.6504);vec3 c=hito(u,P)
  float Y=dot(c,LW);return c+mix(vec3(.50,.88,.90),vec3(1.,.95,.82),smoothstep(.05,.4,Y))*a*(.36+.6*Y)*gQ;}
 /* 名前・立場：目の向く所だけに色が残り、縁が立つ。uP＝0 ことば、1 庭師、2 虫の研究者 */
 vec3 tachiba(vec2 u,vec3 P){vec3 c=hito(u,P),b=look(u,3.2);sen(u);float h=P.y+ME,Y=dot(c,LW);gE*=1.-smoothstep(.10,.30,(b.b-b.r)/(dot(b,LW)+.02))*smoothstep(1.7,3.4,h);   /* 空に抜けた枝先には、線を起こさない */
- float k=uP<.5?smoothstep(.02,.4,gE)*.7+.3:uP<1.5?max(smoothstep(2.0,3.4,h),smoothstep(.34,.10,h)*smoothstep(3.2,4.2,abs(P.x))):smoothstep(.02,.25,h)*smoothstep(3.0,2.0,h)*(1.-smoothstep(16.,30.,P.z));return mix(vec3(Y)*vec3(.92,.98,1.02)*.62,c,k)+mix(vec3(.44,.84,.82),vec3(1.,.94,.80),smoothstep(.04,.42,Y))*gE*k*(.08+.55*Y)*gQ;}
+ float k=uP<.5?smoothstep(.02,.4,gE)*.7+.3:uP<1.5?max(smoothstep(2.0,3.4,h),smoothstep(.34,.10,h)*smoothstep(3.2,4.2,abs(P.x))):smoothstep(.02,.25,h)*smoothstep(3.0,2.0,h)*(1.-smoothstep(16.,30.,P.z));float so=uP<.5?sora(look(u,0.),h):0.;   /* 名前だけの世界では、空も、もう少し沈む（名札が読める） */
+ k*=1.-.6*so;return mix(vec3(Y)*vec3(.92,.98,1.02)*(.62-.27*so),c,k)+mix(vec3(.44,.84,.82),vec3(1.,.94,.80),smoothstep(.04,.42,Y))*gE*k*(.08+.55*Y)*gQ;}
 /* 手ざわり：画の明るさのこまかな起伏を、低い光で照らしたレリーフに。uP＝0 石、1 樹皮、2 苔 */
 vec3 tezawari(vec2 u,vec3 P){vec3 c0=hito(u,P);vec2 e=vec2(1.25)/uR.zw;float a=dot(look(u,2.4),LW)+.010,h=P.y+ME;vec2 g=vec2(dot(look(u+vec2(e.x,0.),0.)-look(u-vec2(e.x,0.),0.),LW),dot(look(u+vec2(0.,e.y),0.)-look(u-vec2(0.,e.y),0.),LW))/a;float w=uT*.45,s=clamp(.55+dot(g,vec2(cos(w),.55+.45*sin(w)))*1.05,.04,1.5),K=textureLod(sK,mi(u),0.).r,
  m=uP<.5?smoothstep(.30,.05,h):uP<1.5?smoothstep(.06,.30,h)*(1.-smoothstep(18.,34.,P.z)):smoothstep(.02,.10,h)*smoothstep(.75,.35,h);m*=1.-gS;vec3 t=uP<.5?vec3(.40,.43,.44):uP<1.5?vec3(.46,.41,.35):vec3(.33,.42,.27);return mix(c0*.62,t*s*(.50+.50*K)*mix(.75,1.15,smoothstep(.02,.5,a)),m*.92);}
@@ -30,7 +31,7 @@ vec3 dogu(int v,vec2 u,vec3 P){if(v==1)return hachi(u,P);if(v==2)return koumori(
 /* g 背景の見え方、a 碧の見え方、ps 予備の値、ha 落ち葉の速さ、ato 軌跡、oto 音、mv 目のずれ（右・上・前 m） */
 const V = { sight: { g: 1, a: 1 }, dog: { g: 4, a: 4 }, pit: { g: 5, a: 5 }, batsee: { g: 2, a: 2, oto: 10 }, flight: { g: 6, ha: .18, ato: 1 }, north: { g: 7 }, hear: { g: 2, a: 2, oto: 10 }, hear20: { g: 2, a: 2, oto: 20 }, subsonic: { g: 2, a: 2, oto: 'hz' }, leafsound: { g: 6, ha: .55, oto: 'ha' }, time: { g: 6, ha: .25 }, pigeon: { g: 6, ha: .6 }, human: { g: 6, ha: 1 }, gecko: { g: 6, ha: 3 }, koyomi: { g: 0, hi: 1 }, history: { g: 10, nobi: 1 }, oldmap: { g: 10, ps: 1 }, strata: { g: 12, ana: 1 }, civil: { g: 3, ps: 0 }, language: { g: 8, ps: 0, fu: 0 }, gardener: { g: 8, ps: 1, fu: 1 }, entom: { g: 8, ps: 2, fu: 2 }, child: { g: 6, ha: 1, mv: [0, -.24, .5] }, watershed: { g: 3, ps: 1 }, touch: { g: 9, ps: 0 }, bark: { g: 9, ps: 1 }, moss: { g: 9, ps: 2 }, magnet: { g: 7 } };
 /* 道具のある所（碧の動画の中の割合） */
-const TE = { glasses: [.50, .17], phones: [.50, .16], hat: [.50, .11], dial: [.42, .55], lantern: [.40, .80], glove: [.478, .50] };
+const TE = { glasses: [.52, .26], phones: [.49, .26], hat: [.48, .18], dial: [.56, .75], lantern: [.46, .83], glove: [.478, .50] };
 /* 名札：景色の画の中の場所（割合。PC、スマホ。r＝右の物へ短い線を引く。このときは、札の右の端の場所）。0 ことば、1 庭師、2 虫の研究者 */
 const FU = [[[['鳥居', 'Gate'], [.498, .352], [.5, .385]], [['けやき', 'Zelkova'], [.892, .438, 'r'], [.90, .386]], [['灯籠', 'Lantern'], [.736, .345, 'r'], [.787, .456, 'r']], [['石', 'Stone'], [.60, .80], [.24, .64]]], [[['込みあった枝', 'Crowded branches'], [.70, .13], [.84, .36]], [['落ち葉', 'Fallen leaves'], [.93, .70], [.90, .62]]], [[['樹皮の\nすきま', 'Cracks in\nthe bark'], [.884, .385, 'r'], [.84, .375]], [['根もとの落ち葉', 'Leaves at the roots'], [.93, .703], [.195, .525]]]];
 /* ぼうしをかぶった碧の幅（動画の中の割合）：ここまでの高さ、左、右 */
@@ -60,9 +61,9 @@ if (st) {
   let hidari = -.50; const shift = () => { if (cur < 0) { shift.c = -1; return SP() ? hidari : 0; } const J = E && E.J; if (T[cur].k !== 'glove') { hidari = -.50; shift.c = cur; } else if (SP() && J && J.na === 'glove' && shift.c !== cur) { shift.c = cur;   /* スマホのグローブ：いちばん伸ばした指先（画の左から 96）が、画面の左から 18px に来る所に立つ */
     const w = waku(), z = J.D, q = 1 / (1 - w.mv[2] / z); hidari = Math.max(-.50, Math.min(-.30, z * ((18 - w.cx - (J.x + 96) * w.f / J.f * q) / (w.f * q) + w.mv[0] / z - w.mv[0] / w.piv))); } return SP() ? hidari : 0; }, tePos = () => { const r = E && E.J && E.rect(), w = waku(), p = TE[T[cur].k]; return r ? [r[0] + r[2] * p[0], r[1] + r[3] * p[1]] : [w.W * (SP() ? .6 : .7), w.H * .55]; };
   function hirogeru(now) { const u = uv(); if (!u || !u.dogu || !mode) return; const v = V[mode.id], [x, y] = tePos(), w = waku(), sp = SP(); u.dogu({ g: v.g || 0, x, y, R: v.g ? (sp ? w.W * .60 : Math.min(w.W * .335, w.H * .62)) : 0, r0: 30, b: sp ? 46 : 84, tw: 1, mv: v.mv || null, lk: v.hi ? hikari() : null, ps: v.nobi ? 0 : v.ana ? (sp ? -.12 : .12) : v.ps || 0, ji, al, now }); }
-  /* じかんランタン：灯りの本体が、画面の下に切れない所まで碧を上げる。スマホは、下の道具の絵より上に。言葉に当たるときは、少し小さく */
-  const hakaru = () => { if (cur < 0 || T[cur].k !== 'lantern' || !SP()) return; const k = [en(), innerWidth, innerHeight] + ''; if (taka.k === k) return; taka.k = k; taka.r = sh.offsetTop; taka.t = ji.offsetTop + ba.offsetTop + ba.offsetHeight; };
-  const taka = () => { const J = E && E.J, la = J && J.na === 'lantern', sp = SP(); if (E) E.yk = la && sp ? .035 : 0; if (!la) return; const w = waku(), q = 1 / (1 - w.mv[2] / J.D), h = ma.clientHeight, o = J._ || (J._ = [J.f, J.y]), t0 = w.f / o[0] * q; let t, y; if (sp) { const b = (taka.r || h - 78) - 8; t = Math.min(t0, Math.max(t0 * .78, (b - (taka.t || 260) - 6) / (J.h * .814))); y = b - .957 * J.h * t; } else { t = Math.min(t0, (h - 82) / (J.h * .857)); y = h + 2 - J.h * t; } J.f = w.f * q / t; J.y = (y - w.cy - (w.mv[1] / J.D - w.mv[1] / w.piv) * w.f * q) / t; };
+  /* じかんランタンと、ときのダイヤル：手に持った道具が、画面の下に切れない所まで碧を上げる。スマホは、下の道具の絵より上に。言葉に当たるときは、少し小さく */
+  const hakaru = () => { if (cur < 0 || !/^(lantern|dial)$/.test(T[cur].k) || !SP()) return; const k = [cur, en(), innerWidth, innerHeight] + ''; if (taka.k === k) return; taka.k = k; taka.r = sh.offsetTop; taka.t = ji.offsetTop + ba.offsetTop + ba.offsetHeight; };
+  const taka = () => { const J = E && E.J, n = J && J.na, la = n === 'lantern', di = n === 'dial', sp = SP(); if (E) E.yk = (la || di) && sp ? .035 : 0; if (!la && !di) return; const w = waku(), q = 1 / (1 - w.mv[2] / J.D), h = ma.clientHeight, o = J._ || (J._ = [J.f, J.y]), t0 = w.f / o[0] * q, yz = (w.mv[1] / J.D - w.mv[1] / w.piv) * w.f * q, c = di ? .835 : .957; let t, y; if (sp) { const b = (taka.r || h - 78) - (di ? 14 : 8); t = Math.min(t0, Math.max(t0 * .78, (b - (taka.t || 260) - 6) / (J.h * (c - .143)))); y = b - c * J.h * t; } else if (di) { t = t0; y = h - 58 - c * J.h * t; } else { t = Math.min(t0, (h - 82) / (J.h * .857)); y = h + 2 - J.h * t; } if (di) y = Math.min(y, w.cy + o[1] * t + yz); J.f = w.f * q / t; J.y = (y - w.cy - yz) / t; };
   /* 一日の光：朝 → 昼 → 夕方の灯り → 朝。26 秒でひとめぐり */
   const hikari = () => { const q = (tl % 26) / 26, a = ss(0, .16, q) - ss(.86, 1, q) * 0, h = ss(.10, .28, q) * (1 - ss(.42, .60, q)), y = ss(.42, .60, q) * (1 - ss(.84, .98, q)); return [cl(1 - h - y), h, y]; };
   const atama = () => { if (E) return E; E = new Eizo(stick, 'aoi-cv'); const { oku, yomu } = Eizo.prototype;   /* 一枚と動画で、立つ所を一つにそろえる */
