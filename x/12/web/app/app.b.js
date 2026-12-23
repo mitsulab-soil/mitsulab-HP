@@ -6,8 +6,7 @@ import*as w from"three";var Pn={amp:.025,freq:9,still:.18};function Ia(t,e){retu
   float ln(float d, float w){ float f=fwidth(d)*1.2+1e-4; return 1.-smoothstep(w*.5, w*.5+f, abs(d)); }
   float emb(vec2 p, float k, float t){
     float r=length(p), m=1.-smoothstep(.66,.74,r);
-    if(k<.5){ vec2 q=p*4.2; vec2 h=vec2(1.,1.732); vec2 a=mod(q,h)-h*.5, b=mod(q-h*.5,h)-h*.5; vec2 g=dot(a,a)<dot(b,b)?a:b; g=abs(g);
-      float d=max(dot(g,vec2(.866,.5)),g.x); return ln(d-.46,.07)*m; }                                            // sight\uFF1A\u8907\u773C\u306E\u516D\u89D2
+    if(k<.5){ float a=atan(p.y,p.x), s=a*1.1140846+.09*sin(a*2.+1.3), d=abs(fract(s)-.5)/1.114*r; return ln(d,.055)*smoothstep(.1,.22,r)*(1.-smoothstep(.42+.1*sin(a*3.+.7),.62,r))*m; }                                            // sight\uFF1A\u8907\u773C\u306E\u516D\u89D2
     if(k<1.5){ float d=fract(p.y*5.5+.18*sin(p.x*6.+1.3))-.5; float bump=fract(p.x*5.5+.5*step(.5,fract(p.y*2.75)))-.5;
       return max(ln(d,.11), ln(bump,.08)*ln(d-.5,.35)*.0)*m; }                                                     // touch\uFF1A\u51F9\u51F8\u306E\u7B4B
     if(k<2.5){ float d=fract(r*4.2-t*.35)-.5; return ln(d,.09)*m*(1.15-r); }                                     // sound\uFF1A\u5E83\u304C\u308B\u6CE2\u306E\u8F2A

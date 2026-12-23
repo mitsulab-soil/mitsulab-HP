@@ -12,13 +12,13 @@ const NAME = id => (S.lens.find(l => l.id === id) || {}).name || "";
 const CAP = {   /* 12-15 本人「写りませんなどの断り書きを出さない」＝できることだけを短く */
   hito: "カメラが写した、今の景色。下の並びで生き物を選ぶと、その目の模式に変わる。",
   inu: "犬の目の模式。色を受ける細胞は二種類で、赤と緑が近い色に。細かい所はぼやける。",
-  hachi: "ミツバチの目の模式（緑→赤・青→緑・紫外→青に置きかえ）。赤い物は暗く沈む。粒は複眼の粗さ。",
+  hachi: "ミツバチの目の模式（緑→赤・青→緑・紫外→青に置きかえ）。赤い物は暗く沈む。細かい形は、やわらかくぼける。",
   chou: "アゲハの目の模式。紫外から赤まで受けとるとされる。紫外は紫がかった光に置きかえ。",
   tori: "小鳥の目の模式。色を受ける細胞は四種類。紫外は紫がかった光に置きかえ。",
   hebi: "マムシの目の像は、暗くぼんやり。獲物は、ピットで温かさとしてとらえる。",
   koumori: "コウモリは、声のはね返りで形をとらえる。光る輪＝声のとどいた所（模式）。押すと、そこから声。",
   mimizu: "ミミズに目はない。体で、明るさだけを感じる。",
-  camera: "カメラの模式。一画素が受けるのは、赤・緑・青のどれか一色（格子は大きくして見せている）。",
+  camera: "カメラの模式。一画素が受けるのは、赤・緑・青のどれか一色。残りはとなりから補うので、細かな所に、ない色がにじむ。",
   netsu: "熱カメラは、赤外線の量を温度の値にする。",
   kikai: "機械の目の模式。景色を数にする：草木らしい色と空らしい色の割合、明るさの分布（色からの推定）。",
 };
@@ -118,9 +118,9 @@ body.kur #kesDock,body.kur #kesWin{display:none}
 #kesNum{right:auto;left:50%;top:252px;transform:translateX(-50%);width:200px}
 #kesBody #kesNum{transform:none;left:10px;top:8px;width:170px}
 body.kes-calc #kesTile{height:44px;width:auto;padding:0 14px}body.kes-calc #kesTile svg,body.kes-calc #kesTile small{display:none}body.kes-calc #kesTile b{font-size:14px}
-body.kes-open #bodyControls,body.kes-open .icm,body.kes-open .tsg,body.kes-open #moveNote,body.kes-open #kesDock,body.kes-open #legend,body.kes-open #aoiWin,body.kes-open #worm{display:none!important}
+body.kes-open #bodyControls,body.kes-open .icm,body.kes-open .tsg,body.kes-open #moveNote,body.kes-open #kesDock,body.kes-open #legend,body.kes-open #aoiWin,body.kes-open #worm,body.kes-open:not(.kes-ar) .qs-pv{display:none!important}
 }
-@media (min-width:700px){body.kes-open #kesDock,body.kes-open #moveNote{display:none!important}}
+@media (min-width:700px){body.kes-open #kesDock,body.kes-open #moveNote,body.kes-open:not(.kes-ar) .qs-pv{display:none!important}}
 @media (prefers-reduced-motion:reduce){#kesWin{animation:none}#kesBody>canvas,#kesRest{transition:none}}
 #kesInfo,#kesArX{display:none}
 body.kes-ar #kesWin:before,body.kes-ar #kesWin:after{display:none}
@@ -178,18 +178,18 @@ gl_FragColor=vec4(mix(s.rgb,c,max(alpha,first)),max(s.a-decay,m)*(1.-first));}`,
   fin: HEAD + `uniform sampler2D cl,st;uniform int mode;uniform mat3 M;uniform vec3 UVw;uniform vec4 R[6];uniform float blurR,cells,cell,gain;
 vec3 lin(vec3 c){return pow(c,vec3(2.2));}vec3 enc(vec3 c){return pow(clamp(c,0.,1.),vec3(.4545));}
 vec3 blur(vec2 q,float r){vec3 c=vec3(0.);for(int i=-2;i<=2;i++)for(int j=-2;j<=2;j++)c+=S(q+vec2(float(i),float(j))*r/dres);return c/25.;}
+/* 2026-12-23 本人「蜂の目で風景を同じ図形の並びにしない」＝粗さは、升や粒でなく、なめらかなぼけで */
+vec3 soft(vec2 q,float r){vec3 c=vec3(0.);float w=0.;for(int i=-3;i<=3;i++)for(int j=-3;j<=3;j++){vec2 o=vec2(float(i),float(j));float k=exp(-dot(o,o)*.2);c+=texture2D(cl,q+o*r/dres).rgb*k;w+=k;}return c/w;}
 void main(){vec3 c=S(u);float l=dot(c,vec3(.299,.587,.114));
-if(mode==1){vec2 q=u,n=vec2(cells*dres.x/dres.y,cells);if(cells>0.)q=(floor(u*n)+.5)/n;c=blurR>0.?blur(q,blurR):S(q);
+if(mode==1){c=cells>0.?soft(u,dres.y/cells*.4):blurR>0.?blur(u,blurR):S(u);
  /* 12-15 紫外は模式の置きかえ（森と同じ写し先）：葉や土はほとんど返さず、青く明るい空はよく返す、とした目安 */
  float lq=dot(c,vec3(.299,.587,.114)),uvE=smoothstep(.3,.75,lq)*smoothstep(.0,.1,c.b-max(c.r,c.g)*.92)*.8+.03*lq;
- c=enc(M*lin(c)+UVw*uvE);
- if(cells>0.){vec2 f=fract(u*n)-.5;c*=1.-smoothstep(.36,.5,length(f))*.35;}}
+ c=enc(M*lin(c)+UVw*uvE);}
 else if(mode==8){vec2 a=vec2(dres.x/dres.y,1.);float k=0.;for(int i=0;i<6;i++){vec4 r=R[i];if(r.w<=0.)continue;float d=distance(u*a,r.xy*a);k=max(k,exp(-pow((d-r.z)/.045,2.))*r.w+(d<r.z?exp(-(r.z-d)*3.)*.28*r.w:0.));}
  c=vec3(.55,.82,1.)*(l*.9+.1)*k*1.25+vec3(l)*.035;}
 else if(mode==2){vec3 a=vec3(0.);for(int i=0;i<5;i++)for(int j=0;j<5;j++)a+=texture2D(st,(vec2(float(i),float(j))+.5)/5.).rgb;c=vec3(dot(a/25.,vec3(.299,.587,.114)))*vec3(1.,.97,.9);}
 else if(mode==3){c=mix(vec3(l),c,.25)*.32;}
-else if(mode==4){vec2 bc=mod(floor(gl_FragCoord.xy/cell),2.);vec3 bf=bc.x<.5?(bc.y<.5?vec3(0.,1.,0.):vec3(2.,0.,0.)):(bc.y<.5?vec3(0.,0.,2.):vec3(0.,1.,0.));
- vec2 bi=fract(gl_FragCoord.xy/cell);float e=smoothstep(0.,.18,bi.x)*smoothstep(0.,.18,bi.y);c=c*mix(vec3(1.),bf*1.9,.72)*mix(.8,1.,e);}
+else if(mode==4){vec2 o=vec2(cell*.55)/dres;vec3 d=vec3(S(u+o).r,c.g,S(u-o).b)-c;c=clamp(c+d*1.5,0.,1.);}
 else if(mode==5){float t=texture2D(st,u).a;vec3 k=mix(vec3(.08,.36,.40),vec3(.31,.70,.66),smoothstep(.05,.55,t));k=mix(k,vec3(.84,.96,.93),smoothstep(.6,1.,t));
  c=vec3(l)*vec3(.17,.2,.19)+k*smoothstep(.02,.22,t)*(.26+.56*t);}
 else if(mode==6){float v=veg(c),s=sky(c)*(1.-v);c=vec3(l)*.5;c=mix(c,vec3(.36,.86,.47)*(.3+l*.95),v);c=mix(c,vec3(.62,.86,.95)*(.35+l*.65),s);}

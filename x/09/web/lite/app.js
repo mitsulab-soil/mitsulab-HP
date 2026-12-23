@@ -8,7 +8,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { QLAYERS, makeMarker, makeLabel, glowTex } from "./layers.js?v=8qv";
-import { makeQMarks, placeLabels } from "./qmarks.js?v=k25qv";
+import { makeQMarks, placeLabels } from "./qmarks.js?v=k84";
 import { makeSession } from "./session.js?v=s2qv";   // 10-29 本人「Qualiaverse に音を実装」：自然とのセッション（kit/session.js）
 import { makeWorldLayers } from "./worldlayers.js?v=w21qv";   // 10-28 晩：層は世界の中に（関係の線・見下ろす／見上げるでミクロ⇄マクロ）
 import { groundFarMat } from "../kit/ground_far.js?v=7qv";
@@ -2535,7 +2535,7 @@ const EXP_FIG = {
     <figcaption>錐体の数と、感じる光の帯のならび方の模式。山の位置は種や環境で違います（Hart 2001）。画面の色は、人の目への置きかえです。</figcaption>`,
   eye15: `<svg viewBox="0 0 320 70" role="img" aria-label="アオスジアゲハの15種類の光受容細胞が6群に分かれる模式"><defs><linearGradient id="spg2" x1="0" x2="1"><stop offset="0" stop-color="#6b4bd8"/><stop offset=".3" stop-color="#3fb4e0"/><stop offset=".55" stop-color="#7fe08a"/><stop offset=".78" stop-color="#f2cf5c"/><stop offset="1" stop-color="#ef6a4a"/></linearGradient></defs>
     <rect x="20" y="50" width="280" height="4" fill="url(#spg2)" opacity=".85"/>${[[0, 2], [1, 2], [2, 3], [3, 4], [4, 2], [5, 2]].map(([g, n]) => Array.from({ length: n }, (_, k) => `<circle cx="${34 + g * 50 + k * 8}" cy="${32 - (k % 2) * 8}" r="3" class="dt"/>`).join("") + `<text x="${34 + g * 50}" y="66" class="t">${["紫外", "紫", "青", "緑", "橙", "赤"][g]}</text>`).join("")}</svg>
-    <figcaption>15 種類の細胞を 6 つの群に分けた、という報告の模式（Chen ほか 2016）。15 の色を見分けるという意味ではありません。複眼の六角の目の並びも模式です。</figcaption>`,
+    <figcaption>15 種類の細胞を 6 つの群に分けた、という報告の模式（Chen ほか 2016）。15 の色を見分けるという意味ではありません。</figcaption>`,
 };
 const SIGHT = { sp: null, t: 0, pulse: 0, echo: [], post: null, kusu: null, prevExp: 1.02, flap: 0, v: 0, vy: 0, fwd: false, body: null };
 function openSightChooser() {
@@ -2638,11 +2638,9 @@ function setupSightLook(sp) {
         if(mode==1){   // 鳥：四種類の錐体と油球で色の帯が細くしぼられる、の模式＝色どうしの差を広げる（人の目への置きかえ）
           vec2 q=uv-.5; uv=.5+q*(1.-.14*dot(q,q)); c=texture2D(tDiffuse,uv).rgb; float l=dot(c,vec3(.2126,.7152,.0722)); c=max(vec3(0.),mix(vec3(l),c,1.45));   // 横に広い視野（目が頭の横）＝ふちをゆがめて寄せる
           float sk=smoothstep(.45,.9,uv.y)*smoothstep(.0,.18,c.b-c.r)*smoothstep(.25,.75,l); c+=vec3(.42,.1,.62)*sk*.45;   // 紫外の手がかり（模式）：空の散乱光は紫外を多くふくむ、を紫で重ねる。紫外は測っていない
-        } else if(mode==3){   // 蝶：複眼の六角の並び（模式）と、人よりあらい像
+        } else if(mode==3){   // 蝶：人よりあらい像（模式）
           vec2 q0=uv-.5; float rq=length(q0*vec2(res.x/res.y,1.)); uv=.5+q0*(1.-.10*dot(q0,q0));   // 2026-10-25 画面のモザイクに見せない：真ん中は像がやわらかく、ふちほど小さな目（個眼）の並びが見える。広い視野＝ふちを少し寄せる
-          float cs=res.y/130.; vec2 p=uv*res/cs; vec2 r=vec2(1.,1.732), h=r*.5; vec2 a=mod(p,r)-h, b=mod(p-h,r)-h; vec2 g=dot(a,a)<dot(b,b)?a:b; vec2 cell=(p-g)*cs/res;
-          float edge=smoothstep(.3,.75,rq); c=mix(blur(uv, 2.2), blur(cell, 2.6), .55*edge);   // 真ん中には網をかけない（ふちだけ）
-          float lr=length(g); c*=1.+.06*edge*(1.-smoothstep(0.,.4,lr))-.16*edge*smoothstep(.36,.5,lr);   // 一つひとつの個眼のレンズ：真ん中が少し明るく、ふちが細く暗い（模式）
+          c=blur(uv, 2.6);   // 2026-12-23
           c=mix(vec3(dot(c,vec3(.333))),c,1.2);
           float l3=dot(c,vec3(.333)); float uk=smoothstep(.5,1.,uv.y)*smoothstep(0.,.16,c.b-c.r)*.7+smoothstep(.62,.95,l3)*.35; c=mix(c,c+vec3(.32,.04,.5),uk*.55);   // 紫外の手がかり（模式）を紫で重ねる。紫外は測っていない
           c+=vec3(.06,.1,.02)*smoothstep(.2,.6,c.g-c.r)*.8;   // 緑の葉（クスノキの若葉ほか）の手がかり
@@ -2789,7 +2787,7 @@ function chirp() {   // 9〜11 ミリ秒の、高さがゆるやかに変わる�
 function showSightUI(sp) {
   $("#sightUI").hidden = false; $("#sName").textContent = sp.name; $("#sEn").textContent = sp.en; $("#sLead").innerHTML = esc(sp.lead).replace(/（[^）]*）/, m => `<span style="white-space:nowrap">${m}</span>`);   // かっこの中は折らない
   if (sp.id === "koumori") $("#sLead").insertAdjacentHTML("beforeend", '<br><span style="opacity:.8">遠くを飛ぶほかのコウモリは、5 倍の大きさで見せています。「超音波」を押すと声が出て、反響がレーダーと点に返ります。</span>');
-  const MODEL = { hiyo: "紫は紫外の手がかりの模式（紫外は測っていません）", aosuji: "六角の並びと紫は、複眼と紫外の手がかりの模式（紫外は測っていません）", mimizu: "目はなく、明るさと地面の振動の模式", koumori: "反響の点とレーダーは模式（この参道で録った反響ではありません）", inu: "二色型の色の模式" }[sp.id];
+  const MODEL = { hiyo: "紫は紫外の手がかりの模式（紫外は測っていません）", aosuji: "紫は、紫外の手がかりの模式（紫外は測っていません）", mimizu: "目はなく、明るさと地面の振動の模式", koumori: "反響の点とレーダーは模式（この参道で録った反響ではありません）", inu: "二色型の色の模式" }[sp.id];
   if (MODEL) $("#sLead").insertAdjacentHTML("beforeend", `<br><span class="smodel">${MODEL}</span>`);
   /* 「歩きつづける」（自動で進む）は生きものの身体では出さず、「前へ」にそろえる */ $("#walkUI").hidden = true; $("#flyUI").hidden = true; $("#sUpDn").hidden = false; $("#sEcho").hidden = sp.move !== "echo"; $("#sUp").hidden = $("#sDown").hidden = sp.move === "trot" || sp.move === "crawl";   // 歩く身体にも「前へ」を置き、操作の形をそろえる
   $("#sUp").textContent = sp.move === "swim" ? "水面へ" : "上へ"; $("#sDown").textContent = sp.move === "swim" ? "もぐる" : "下へ";

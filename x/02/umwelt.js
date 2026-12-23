@@ -150,11 +150,10 @@ if (uMode == 1) {            // マムシ：目の像を暗く、温かいもの
   gl_FragColor.rgb = gl_FragColor.rgb * .02 + vec3(.55, .82, 1.0) * k;
 } else if (uMode == 4) {     // ミミズ：明るさだけ
   gl_FragColor.rgb = vec3(uWorm);
-} else if (uMode == 5) {     // カメラ：一画素に一色（赤・緑・青の格子＝ベイヤー配列。緑が半分）を、大きくして見せる模式
-  vec2 bc = mod(floor(gl_FragCoord.xy / uCell), 2.0);
-  vec3 bf = bc.x < .5 ? (bc.y < .5 ? vec3(0., 1., 0.) : vec3(2., 0., 0.)) : (bc.y < .5 ? vec3(0., 0., 2.) : vec3(0., 1., 0.));   // 赤と青は四つに一つ、緑は二つ（平均の色が元と同じになるよう、赤と青を二倍に）
-  vec2 bi = fract(gl_FragCoord.xy / uCell); float edge = smoothstep(0., .18, bi.x) * smoothstep(0., .18, bi.y);
-  gl_FragColor.rgb = gl_FragColor.rgb * mix(vec3(1.), bf * 1.9, .72) * mix(.8, 1., edge);
+} else if (uMode == 5) {     // カメラ：一画素が受けるのは一色だけ（ベイヤー配列）。残りはとなりから補うので、赤・緑・青は少しずつ違う場所の値になり、細かな所に、ない色がにじむ（模式）
+  /* 2026-12-23 本人「連続的な図形として表現しないで」＝景色に格子をかけるのをやめ、起きること（にじみ）で見せる */
+  vec3 c0 = gl_FragColor.rgb, gx = dFdx(c0), gy = dFdy(c0); float sh = uCell * .8;
+  gl_FragColor.rgb = max(c0 + vec3(clamp((gx.r + gy.r) * sh, -.2, .2), 0., clamp(-(gx.b + gy.b) * sh, -.2, .2)), 0.);
 } else if (uMode == 6) {     // 熱カメラ：温かいほど明るい（白が熱い）。値は模式（面の「温かさ」と日なたの明るさから）
   float lum = dot(gl_FragColor.rgb, vec3(.3, .55, .15));
   float tk = clamp(.12 + uTemp * .9 + lum * .16, 0., 1.);
@@ -388,7 +387,7 @@ const LENS = {
   koumori: { eye: 2.0, mode: 2, spot: [.5, 6.5, 1, 1.6, -1], m: I3, uvw: [0, 0, 0], night: true, sub: "反響で形をとらえる（エコーロケーション）", legend: "<b>光る輪</b>＝声のとどいたところ<br>（ゆっくりにして見せている）<br>近いほど明るい＝はね返りが強い<br>音＝人に聞こえる高さに下げた作り音" },
   mimizu: { under: "light", mode: 4, m: I3, uvw: [0, 0, 0], sub: "目はない・体で光の明るさを感じる", legend: "<b>画面の明るさ</b>＝光の明るさだけ<br>▲▼で上へ・下へ" },
   // 2026-11-20 機械（別の画面だったものを、同じ森の中の受けとり方に）。カメラ＝ベイヤー配列（Bayer 1976）、熱カメラ＝8〜14 µm の赤外を温度の値に（値は模式）
-  camera: { eye: 1.35, mode: 5, machine: true, m: I3, uvw: [0, 0, 0], sub: "一画素に一色・のこりは計算でうめる", legend: "<b>格子</b>＝一画素が受ける一色（赤・緑・青）<br>大きくして見せている模式" },
+  camera: { eye: 1.35, mode: 5, machine: true, m: I3, uvw: [0, 0, 0], sub: "一画素に一色・のこりは計算でうめる", legend: "<b>細かな所のにじみ</b>＝となりから補った色<br>大きくして見せている模式" },
   netsu: { eye: 1.35, mode: 6, machine: true, m: I3, uvw: [0, 0, 0], sub: "赤外線の量を、温度の値に", legend: "<b>明るい</b>＝温かい　<b>暗い</b>＝冷たい<br>値は模式" },
   // 2026-12-15 機械の目（kit/kikai.js）：AI とセンサーが受けとるもの＝名前と確からしさ・温度・音の波。名前のない小さな生き物・におい・かすかな光はこぼれる
   kikai: { eye: 1.35, machine: true, m: sat(.82), uvw: [0, 0, 0], sub: "名前と確からしさ・温度・音の波を受けとる", legend: "<b>札</b>＝物の名前と確からしさ（0〜1・模式）<br><b>°C</b>＝温度の値（模式）　<b>波</b>＝いま鳴っている音<br>名前のない小さな生き物・におい・かすかな光は、こぼれる" },

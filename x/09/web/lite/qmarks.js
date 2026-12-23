@@ -4,7 +4,7 @@
 /* Qualia の印（2026-10-23 夜 本人「Qualia をもっと目立つように・美しいグラフィックで・かさねっこの形に似たデザインに」）
    2026-10-26 本人「Qualia がメインで、風景はそのオーバーレイ。目印の 3D をより洗練されたデザインに」→ v4：
    ・結晶＝かさねっこの形の滑らかな滴。中は透け、縁に薄膜のような虹の色ずれ（屈折風）、細かな切子のきらめき、芯がほのかに灯る。
-   ・紋の円盤＝結晶の後ろに、層の色の細い輪と層ごとの小さな紋（sight＝複眼の六角・touch＝凹凸の筋・sound＝波の輪・nature＝等高線と葉脈・culture＝札と古い道）。見る人へ向く。
+   ・紋の円盤＝結晶の後ろに、層の色の細い輪と層ごとの小さな紋（sight＝花の中心へ向かう筋・touch＝凹凸の筋・sound＝波の輪・nature＝等高線と葉脈・culture＝札と古い道）。見る人へ向く。
    ・まわる輪＝結晶を斜めに巡る層の色の細い輪。
    ・足もとの輪にも同じ紋。近づくと（約 10 m→4 m）輪と紋がひらき、触れると層の中身へ広がる。
    ・遠くは柱と輪だけを強め、紋は描かない（見つけやすさ）。描くのは 5 回だけ（すべて InstancedMesh）。
@@ -41,8 +41,7 @@ const EMB = /* glsl */`
   float ln(float d, float w){ float f=fwidth(d)*1.2+1e-4; return 1.-smoothstep(w*.5, w*.5+f, abs(d)); }
   float emb(vec2 p, float k, float t){
     float r=length(p), m=1.-smoothstep(.66,.74,r);
-    if(k<.5){ vec2 q=p*4.2; vec2 h=vec2(1.,1.732); vec2 a=mod(q,h)-h*.5, b=mod(q-h*.5,h)-h*.5; vec2 g=dot(a,a)<dot(b,b)?a:b; g=abs(g);
-      float d=max(dot(g,vec2(.866,.5)),g.x); return ln(d-.46,.07)*m; }                                            // sight：複眼の六角
+    if(k<.5){ float a=atan(p.y,p.x), s=a*1.1140846+.09*sin(a*2.+1.3), d=abs(fract(s)-.5)/1.114*r; return ln(d,.055)*smoothstep(.1,.22,r)*(1.-smoothstep(.42+.1*sin(a*3.+.7),.62,r))*m; }                                            // sight：花の、中心へ向かう筋
     if(k<1.5){ float d=fract(p.y*5.5+.18*sin(p.x*6.+1.3))-.5; float bump=fract(p.x*5.5+.5*step(.5,fract(p.y*2.75)))-.5;
       return max(ln(d,.11), ln(bump,.08)*ln(d-.5,.35)*.0)*m; }                                                     // touch：凹凸の筋
     if(k<2.5){ float d=fract(r*4.2-t*.35)-.5; return ln(d,.09)*m*(1.15-r); }                                     // sound：広がる波の輪

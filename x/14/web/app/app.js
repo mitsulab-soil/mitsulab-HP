@@ -12,7 +12,7 @@ import { sightBob } from "../kit/sight_look.js?v=2qv";   // 11-05 本人「い�
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { QLAYERS, makeMarker, makeLabel, glowTex } from "./layers.js?v=k5qv";
-import { makeQMarks, placeLabels } from "./qmarks.js?v=k19s7qv";
+import { makeQMarks, placeLabels } from "./qmarks.js?v=k84";
 import { makeWorldLayers } from "./worldlayers.js?v=w16zqv";   // 10-28 晩：層は世界の中に（関係の線・見下ろす／見上げるでミクロ⇄マクロ）
 import { groundFarMat } from "../kit/ground_far.js?v=7qv";
 const QM_OPT = { overWalls: true };   // 2026-10-27 夜：Qualiaverse 共通の基準（大宮・川越・渋谷で同じ）

@@ -240,7 +240,7 @@ body{word-break:auto-phrase;line-break:strict}
 <!-- 12-16 押すボタンの小さな部品を、碧の大きなデータの後ろに並ばせない（開いてから押せるまでを短く） -->
 <link rel="preload" as="script" href="/x/_qgui/qgui-unify.js?v=20261127v7" fetchpriority="high">
 <link rel="preload" as="style" href="/x/_qgui/qgui-unify.css?v=20261127v7">
-<link rel="modulepreload" href="umwelt.js?v=20261216u">
+<link rel="modulepreload" href="umwelt.js?v=20261223a">
 <link rel="modulepreload" href="vendor/three/build/three.module.js?v=m1" fetchpriority="high">
 <link rel="modulepreload" href="bodies.js?v=20261215a">
 <link rel="modulepreload" href="forest.js?v=20261202b">
@@ -414,7 +414,7 @@ const L=[...document.querySelectorAll('link[rel=modulepreload][href^="umwelt"],l
 /* 2026-10-14 テストプレー：広告よけの機能などで読みこみが止まると、森が黒いままになった → 止まったら知らせて、もう一度読みこめるようにする */
 window.__bootFail=function(){if(window.__muBoot||window.__bootFailed)return;window.__bootFailed=true;var m=document.getElementById('bootMsg');if(m)m.textContent='森の読みこみが止まりました。通信が切れたか、ブラウザの広告よけの機能が読みこみを止めたのかもしれません。';var b=document.getElementById('start');b.hidden=false;b.id='bootFail';b.textContent='もう一度読みこむ';b.onclick=function(){location.reload();};};
 addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='SCRIPT'&&!/voice\.js/.test(t.src))window.__bootFail();},true);
-if(location.protocol!=='file:'){if(!window.SCRIPT)window.__bootFail();var s=document.createElement('script');s.type='module';s.src='umwelt.js?v=20261216u';s.onerror=window.__bootFail;document.body.appendChild(s);
+if(location.protocol!=='file:'){if(!window.SCRIPT)window.__bootFail();var s=document.createElement('script');s.type='module';s.src='umwelt.js?v=20261223a';s.onerror=window.__bootFail;document.body.appendChild(s);
   setTimeout(function(){if(!window.__muBoot){var m=document.getElementById('bootMsg');if(m&&!window.__bootFailed)m.textContent='まだ組み立てています。止まって見えるときは、下のボタンでもう一度読みこめます。';var b=document.getElementById('start');if(b&&!window.__bootFailed){b.hidden=false;b.textContent='もう一度読みこむ';b.onclick=function(){location.reload();};}}},45000);}
 </script>
 <noscript><p style="padding:20px">この体験は JavaScript で動きます。</p></noscript>
@@ -570,7 +570,7 @@ var ar=false,tag=$('arTag'),b=$('qgAr');
 function lensName(){var o=document.querySelector('#ring .rg-it.on span');return o?o.textContent.trim():''}
 function tagUp(){if(!ar)return;var n=lensName();tag.textContent='AR ── '+(n&&!/^(人|ひと)$/.test(n)?n+'の見え方の模式':'カメラの景色')+'・記録しません'}
 function off(){ar=false;document.body.classList.remove('kes-ar');tag.hidden=true;b.setAttribute('aria-pressed','false');window.__kes&&window.__kes.closeWin()}
-b.onclick=async function(){if(!window.__kes&&!ar){b.setAttribute('aria-busy','true');try{await import('./keshiki.js?v=20261215b');for(var i=0;i<20&&!window.__kes;i++)await new Promise(function(r){setTimeout(r,25)})}catch(e){console.warn(e)}b.removeAttribute('aria-busy')}var k=window.__kes;if(ar){off();return}if(!k||!k.state.ok){(window.__muToast||console.info)('この端末では、この森で同じ目を。');return}
+b.onclick=async function(){if(!window.__kes&&!ar){b.setAttribute('aria-busy','true');try{await import('./keshiki.js?v=20261223a');for(var i=0;i<20&&!window.__kes;i++)await new Promise(function(r){setTimeout(r,25)})}catch(e){console.warn(e)}b.removeAttribute('aria-busy')}var k=window.__kes;if(ar){off();return}if(!k||!k.state.ok){(window.__muToast||console.info)('この端末では、この森で同じ目を。');return}
   ar=true;document.body.classList.add('kes-ar');b.setAttribute('aria-pressed','true');b.setAttribute('aria-busy','true');await k.openWin();b.removeAttribute('aria-busy');
   var s=k.state;if(!s.live&&!s.photo){off();var t=$('toast');if(t){t.textContent='カメラを使わないときは、この森で同じ目を。';t.classList.add('on');setTimeout(function(){t.classList.remove('on')},3500)}return}
   tag.hidden=false;tagUp()};
@@ -602,7 +602,7 @@ html body.kes-ar #bodyForward,html body.kes-ar #qgMenu,html body.kes-ar #qwMapB,
 if(!b||!T||!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia))return;
 function up(){var u=window.__um;b.hidden=!(u&&u.chapter==='umwelt'&&document.getElementById('boot').hidden)}
 setInterval(up,500);up();
-setTimeout(function(){var l=document.createElement('link');l.rel='prefetch';l.href='keshiki.js?v=20261215b';document.head.appendChild(l)},3500);   /* 押してすぐ開くように、部品だけ先に（組むのは押したとき） */
+setTimeout(function(){var l=document.createElement('link');l.rel='prefetch';l.href='keshiki.js?v=20261223a';document.head.appendChild(l)},3500);   /* 押してすぐ開くように、部品だけ先に（組むのは押したとき） */
 b.addEventListener('click',function(){var a=document.getElementById('qgAr');if(a&&a.getAttribute('aria-pressed')!=='true')a.click()});})();</script>
 <script>(function(){var t=document.getElementById("takeaway");if(!t)return;new MutationObserver(function(){if(!t.hidden&&window.qYokei)setTimeout(qYokei.show,1500)}).observe(t,{attributes:true,attributeFilter:["hidden"]})})();</script>
 <!--qlens--><script fetchpriority="high" src="qlens/qlens.js?v=108" defer></script><script fetchpriority="high" src="qlens/qtools.js?v=39b8ff759c" defer></script><script>/* 森＝全道具の入口（2026-11-27 本人）：≡ の中に、道具ごとに 3D の姿・名前・説明のカード。使っているあいだは左上に名前と小さな 3D。?lens=sight など 10 の入口。素材は選んだとき・≡ を開いたときだけ読む */
