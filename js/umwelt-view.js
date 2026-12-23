@@ -27,8 +27,10 @@ void sen(vec2 u){gE=textureLod(sE,mi(u),uLe).r*(1.-smoothstep(.985,1.,textureLod
 /* 雲の影：場所の上をゆっくり通る。1＝日なた */
 float kumo(vec3 P){vec2 q=vec2(P.x+P.y*.45,P.z)*.062+vec2(uT*.019,uT*-.008);return smoothstep(.34,.60,fb(q));}
 float kumoB(){float z=min(zof(gB),15.);return kumo(vec3(rayOf(gU)*z,z));}   /* ぼけた景色の雲の影：ならした奥行きで、遠くは同じ距離に（物のふちに、細い線や輪を出さない） */
+/* 空：青さで見分ける（枝のすきまの小さな空まで、なめらかに） */
+float sora(vec3 c,float h){return smoothstep(.12,.42,(c.b-c.r)/(dot(c,LW)+.02))*smoothstep(1.7,3.4,h);}
 /* 人 */
-vec3 hito(vec2 u,vec3 P){vec3 c=uBk>.3?boke(mix(u,gU,smoothstep(.3,5.,uBk)),uBk):look(u,0.);float Y=dot(c,LW),hi=smoothstep(.07,.32,Y)*(1.-gS),k=mix(1.,uBk>.3?mix(kumo(P),kumoB(),smoothstep(.3,2.,uBk)):kumo(P),(uLk.x+uLk.y)*uKz*.6);return c*mix(vec3(mix(.93,1.,k)),mix(vec3(.47,.56,.70),vec3(1.),k),hi)*uEx;}
+vec3 hito(vec2 u,vec3 P){vec3 c=uBk>.3?boke(mix(u,gU,smoothstep(.3,5.,uBk)),uBk):look(u,0.);float Y=dot(c,LW),hi=smoothstep(.07,.32,Y)*(1.-gS)*(1.-sora(c,P.y+ME)),k=mix(1.,uBk>.3?mix(kumo(P),kumoB(),smoothstep(.3,2.,uBk)):kumo(P),(uLk.x+uLk.y)*uKz*.6);return c*mix(vec3(mix(.93,1.,k)),mix(vec3(.47,.56,.70),vec3(1.),k),hi)*uEx;}
 /* ミツバチ：緑・青・紫外の三つの受け口を、黄緑・青緑・深い青に置きかえた模式。赤は受けとれないので沈む。混ざった色も、混ざったまま移る（足し算だけの置きかえ） */
 vec3 hachi(vec2 u,vec3 P){float f=uCam.x*uR.w;vec2 q=rayOf(u);vec3 c=boke(gU,f*(.0060+.0040*dot(q,q)));c=min(c,vec3(1.));vec3 k=vec3(.40*c.g+.02*c.r,.60*c.g+.14*c.b,.10*c.g+.98*c.b);float l=dot(k,LW);k=mix(vec3(l),k,1.22);return max(k,0.)*mix(.78,1.,kumoB())*uEx*1.30;}
 /* コウモリ：自分の声が返ってきた所から、物の縁がうかぶ。深い青緑のままで、黒くつぶさない */
