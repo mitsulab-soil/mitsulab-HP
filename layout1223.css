@@ -195,7 +195,7 @@ html body #top .dg-t b::after{content:"";position:absolute;left:14%;right:14%;bo
 html body #top .dg-t:is(:hover,:focus-visible) b::after{scale:1 1}html body #top .dg-t:active b{translate:0 1px}html body #top .dg-t:focus-visible{outline:0}
 .dg-ma{position:sticky;top:0;height:100vh;height:100svh;align-self:start;width:100%;overflow:hidden;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .2s}
 .dg-stage.on .dg-ma{visibility:visible;opacity:1;transition-duration:.08s}.dg-stage.on .dg-ma :is(button,a){pointer-events:auto}
-html body #top .dg-ji{position:absolute;left:max(6.4vw,calc(50vw - 640px));top:50%;width:min(39vw,540px);transform:translateY(-60%);text-align:left;color:#fbfdfb;font-family:var(--fc);text-shadow:var(--ks)}
+html body #top .dg-ji{position:absolute;left:max(6.4vw,calc(50vw - 640px));top:50%;width:min(39vw,540px);transform:translateY(-43%);text-align:left;color:#fbfdfb;font-family:var(--fc);text-shadow:var(--ks)}
 .dg-na{font:500 clamp(17px,1.36vw,20px)/1.6 var(--fc);letter-spacing:.14em;margin:0 0 .5em}
 html[data-lang=ja] .dg-hi{white-space:nowrap}.dg-hi{font:500 clamp(23px,2.35vw,36px)/1.62 var(--fc);letter-spacing:.06em;margin:0;text-wrap:balance}
 html[data-lang=en] .dg-hi{letter-spacing:.01em;line-height:1.4}
@@ -239,4 +239,46 @@ html body #top #s8 .shita23{width:fit-content;max-width:calc(100vw - 48px);margi
 .kz-n{position:absolute;inset:0;display:block;overflow:hidden}.kz-n::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,#050d14ad,#050d148c 26%,#050d1452 42%,#050d1400 64%)}html body #top .kasane23 a.kz picture{position:absolute;inset:0;display:block}html body #top .kasane23 a.kz img{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;margin:0!important;object-fit:cover;border-radius:0!important;transition:scale 1.2s cubic-bezier(.2,.7,.2,1)}@media(hover:hover){html body #top .kasane23 a.kz:hover img{scale:1.018}}html body #top .kasane23 a.kz:active img{scale:1.03;transition-duration:.1s}
 @media(min-width:761px){.kz-iri .kz-t{left:55%;right:max(6.4vw,calc(50vw - 640px))}.kz-iri .kz-n::after{background:radial-gradient(74% 92% at 84% 88%,#050d14cc,#050d1499 34%,#050d1447 64%,#050d1400)}}@media(max-width:760px){.kasane23{--kh:122vw;--kt:calc(50vh - 57vw)}.kasane23.ugoku{height:calc(var(--kh) + var(--kn,3)*55vh)}}
 .kz-t{position:absolute;z-index:1;left:max(6.4vw,calc(50vw - 640px));right:max(6.4vw,calc(50vw - 640px));bottom:16%;display:block;font-family:"Shippori Mincho","Hiragino Mincho ProN",serif;text-shadow:0 0 1px #010b13,0 1px 2px #010b13,0 0 4px #010b13,0 0 8px #010b13,0 0 16px #010b13,0 0 30px #010b13cc}.kz-t b{display:block;font-weight:500;font-size:clamp(30px,3.6vw,58px);line-height:1.4;letter-spacing:.12em}.kz-t b::after{content:"→";font-size:.62em;margin-left:.7em;letter-spacing:0;display:inline-block;transition:translate .16s ease-out}.kz:hover .kz-t b::after{translate:7px 0}.kz-t em{display:block;font-style:normal;font-weight:500;font-size:clamp(16px,1.35vw,20px);line-height:1.9;letter-spacing:.06em;margin-top:.3em}.kz-t cite{display:block;font-style:normal;font-size:.86em;letter-spacing:.08em;line-height:1.7}
+/* 開発の頁：選び口は js が作る。できるまでの場所を先に空けておく（下の段が動かない） */
+html body #walk77:empty{min-height:90vh}
+/* ── 執筆の机・研究の台：一枚の写実の画。ふちは参道へとけこむ。物ごとに押せて、指した物へ灯りが寄る */
+html body #top .tsukue23{--w:min(100vw,200vh);--fu:min(13%,calc((100vw - var(--w))*2));position:relative;width:var(--w);margin:.6rem 0 2.2rem calc(50% - var(--w)/2)}
+html body #top .tk-e{position:relative;aspect-ratio:var(--pw)/var(--ph);-webkit-mask:linear-gradient(90deg,transparent,#000 var(--fu),#000 calc(100% - var(--fu)),transparent),linear-gradient(transparent,#000 15%,#000 84%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 var(--fu),#000 calc(100% - var(--fu)),transparent),linear-gradient(transparent,#000 15%,#000 84%,transparent);mask-composite:intersect}
+html body #top .tk-e picture,html body #top .tk-e img{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;border-radius:0!important;box-shadow:none!important;object-fit:cover}
+html body #top#top#top :is(.tk-e,.oki23) img:not(.deta){opacity:0}html body #top#top#top .tk-e img{transition:opacity .7s ease}
+html body #top .tk-a{position:absolute;inset:0;pointer-events:none;opacity:.62;background:linear-gradient(#02070c,#02070c);transition:opacity 1.6s ease}
+html body #top .tomoru .tk-a{opacity:0}
+html body #top .tomoru .tk-e.sasu .tk-a{opacity:1;background:radial-gradient(ellipse 25% 46% at var(--cx,50%) var(--cy,50%),transparent 42%,#02070c8c 100%);transition:opacity .22s}
+html body #top .tk-m{position:absolute;display:block;cursor:pointer}
+html body #top#top#top #s8 .tk-n{list-style:none;display:grid;gap:0;margin:-1.1rem 6% 0!important;padding:0!important;grid-template-columns:repeat(3,minmax(0,1fr))}
+html body #top#top#top #s8 .tk-n.tk-4{grid-template-columns:repeat(4,minmax(0,1fr));margin-inline:3%!important}
+html body #top#top#top #s8 .tk-n li{margin:0!important;padding:0 6%!important;border:0!important;background:none!important;text-align:center}
+html body #top#top#top #s8 .tk-n :is(.wi-k,.wi-t,.wi-m,.go23):not(#z):not(#y):not(#x){text-align:center!important;text-align-last:center!important;width:auto!important;max-width:none!important;margin-inline:auto!important}
+html body #top#top#top #s8 .tk-n .wi-k:not(#z):not(#y):not(#x){font:500 10.5px/2 system-ui,sans-serif!important;letter-spacing:.18em!important;color:#a9dedb!important;margin-block:0!important}
+html body #top#top#top #s8 .tk-n .wi-t:not(#z):not(#y):not(#x){font:500 clamp(18px,1.5vw,22px)/1.5 "Shippori Mincho","Hiragino Mincho ProN",serif!important;letter-spacing:.06em!important;margin-block:0 .5em!important;color:#fffbef!important}
+html:not([data-lang=en]) body #top#top#top #s8 .tk-n .wi-t,html:not([data-lang=en]) body #top#top#top #s8 .tk-n .wi-t span:not(#z){font-style:normal!important}
+html body #top#top#top #s8 .tk-n .wi-t .nw{white-space:nowrap;letter-spacing:.02em}
+html body #top#top#top #s8 .tk-n .wi-m:not(#z):not(#y):not(#x){font-size:15px!important;line-height:1.75!important;color:#d8ebe8!important;margin-block:0!important;word-break:auto-phrase;text-wrap:balance!important}
+html body #top#top#top #s8 .tk-n .go23 a{display:inline-flex;align-items:center;min-height:44px;color:#a9e6dc;font-size:14.5px;transition:color .15s}
+html body #top#top#top #s8 .tk-n li.sasu .go23 a{color:#fffbef}
+@media(min-width:761px){html body #top#top#top #s8 .tk-n .wi-t:not(#z):not(#y):not(#x){min-height:3em!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center}html body #top#top#top #s8 .tk-n.tk-4 .wi-t:not(#z):not(#y):not(#x){min-height:0!important}}
+@media(max-width:760px){html body #top .tsukue23{--w:100vw}html body #top .tk-e{aspect-ratio:var(--sw)/var(--sh);-webkit-mask:linear-gradient(transparent,#000 11%,#000 90%,transparent);mask:linear-gradient(transparent,#000 11%,#000 90%,transparent)}
+html body #top#top#top #s8 :is(.tk-n,.tk-n.tk-4){grid-template-columns:minmax(0,1fr);gap:1.5rem;margin:-.4rem 24px 0!important}html body #top#top#top #s8 .tk-n li{padding:0!important}html body #top .tomoru .tk-e.sasu .tk-a{opacity:0}}
+@media(prefers-reduced-motion:reduce){html body #top .tk-a{opacity:0;transition:none}}
+/* ── 作品：先頭の一つを、横いっぱいに。上下のふちは参道へとけこむ */
+html body #top#top#top #s8 a.oki23{position:relative;display:block!important;width:100vw!important;max-width:none!important;left:calc(50% - 50vw);height:min(100vh,58vw);margin:1.4rem 0 0!important;padding:0!important;overflow:hidden;color:#fbfdfb;text-decoration:none!important;background:none!important;border:0!important;-webkit-tap-highlight-color:transparent}
+html body #top#top#top #s8 a.oki23 picture{-webkit-mask-image:linear-gradient(transparent,#000 17%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 17%,#000 86%,transparent)}
+html body #top#top#top #s8 a.oki23 picture{position:absolute;inset:0;display:block}
+html body #top#top#top #s8 a.oki23 img{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;object-fit:cover;border-radius:0!important;box-shadow:none!important;transition:scale 1.2s cubic-bezier(.2,.7,.2,1),opacity .7s ease}
+html body #top#top#top #s8 a.oki23 picture::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,#050d14c7,#050d14a3 24%,#050d1452 42%,#050d1400 62%)}
+html body #top#top#top #s8 a.oki23 .kz-t{bottom:9%}html body #top#top#top #s8 a.oki23 .kz-t small{display:block;font:500 11px/2 system-ui,sans-serif;letter-spacing:.2em;color:#cfeeeb}html body #top#top#top #s8 a.oki23 .kz-t em{max-width:34em;word-break:auto-phrase}
+@media(hover:hover){html body #top#top#top #s8 a.oki23:hover img{scale:1.018}html body #top a.oki23:hover .kz-t b::after{translate:7px 0}}html body #top#top#top #s8 a.oki23:active img{scale:1.03;transition-duration:.1s}
+@media(max-width:760px){html body #top#top#top #s8 a.oki23{height:178vw}html body #top#top#top #s8 a.oki23 picture{-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 84%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 84%,transparent)}html body #top#top#top #s8 a.oki23 .kz-t{bottom:.6rem}}
+/* ── 代表：写真の下のふちを参道へとけこませ、歩みは二列に */
+@media(min-width:761px){html body #top#top #s8 .dai23{grid-template-columns:minmax(0,340px) minmax(0,1fr)!important;gap:64px!important;width:min(100%,960px)!important;max-width:960px!important;align-items:center!important}html body #top#top #s8 .dai23 figure{width:100%!important;max-width:none!important}
+html body #top#top #s8 .dai23+.career23{max-width:960px!important;display:grid;grid-template-rows:repeat(4,auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0 56px}}
+html body #top#top #s8 .dai23 figure{background:none!important;border-radius:0!important;box-shadow:none!important;-webkit-mask-image:linear-gradient(#000 74%,transparent);mask-image:linear-gradient(#000 74%,transparent)}
+html body #top#top #s8 .dai23 .author18{font-size:22px!important;letter-spacing:.16em!important;margin-top:-.4em!important;position:relative}
+@media(max-width:760px){html body #top#top #s8 .dai23 figure{width:64vw!important;max-width:260px!important}}
+html body #top#top#top #s8 .dai23 p.prose18:not(#z):not(#y){word-break:normal!important;line-break:strict;text-align:justify!important;text-justify:inter-character}html[data-lang=en] body #top#top#top #s8 .dai23 p.prose18:not(#z):not(#y){text-align:left!important}
 /* ▲ 背景：四つの見え方 */

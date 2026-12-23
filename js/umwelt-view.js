@@ -93,7 +93,7 @@ window.UmweltView = Umwelt;
    回線が遅い・動きを減らす設定・WebGL が使えないときは、写実の一枚だけで成り立つ */
 (() => {
   const top = document.getElementById('top'), stick = top && top.querySelector('#sdHero .sd-stick'), img = stick && stick.querySelector('.sd-poster'); if (!img) return;
-  const V = window.UmweltView, B = 'img/view/', K = '?v=2', en = () => document.documentElement.lang.startsWith('en');
+  const V = window.UmweltView, B = 'img/view/', K = '?v=2', en = () => (document.documentElement.dataset.lang || document.documentElement.lang).startsWith('en');
   const SP = matchMedia('(max-width:760px)'), RM = matchMedia('(prefers-reduced-motion: reduce)').matches, net = navigator.connection || {}, slow = net.saveData || /2g/.test(net.effectiveType || '') || (net.effectiveType === '3g' && net.downlink < 1);
   const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ss = (a, b, v) => { v = cl((v - a) / (b - a)); return v * v * (3 - 2 * v); }, mix = (a, b, t) => a + (b - a) * t;
   const NAME = [['人の目', 'Human eyes'], ['ミツバチの目（模式）', 'Honeybee eyes (model)'], ['コウモリの耳（模式）', 'Bat ears (model)'], ['計算機（模式）', 'Computer (model)']];
@@ -112,7 +112,7 @@ window.UmweltView = Umwelt;
   const idle = f => (window.requestIdleCallback || (g => setTimeout(g, 60)))(f, { timeout: 500 });
   /* 文字のある所の地図：ページ全体を小さな升に分け、文字のまわりを広くぼかしておく。景色は、ここだけ静かになる */
   let MJ = null, mt = 0, sig = '';
-  function moji() { mt = 0; if (!top.offsetHeight) return; const dg = top.querySelector('.dg-stage'), dgo = dg && dg.classList.contains('on'), sg = [W, pageH, document.documentElement.lang, document.fonts && document.fonts.status, dgo].join(); if (MJ && sg === sig) return; sig = sg; const s = SP.matches ? 8 : 14, w = Math.ceil(W / s), h = Math.min(4096, Math.ceil(pageH / s)), sy = pageH / h, P = SP.matches ? 15 : 34, Q = SP.matches ? 34 : 46, y0 = scrollY, g = document.createRange(), wk = document.createTreeWalker(top, NodeFilter.SHOW_TEXT); let a = new Float32Array(w * h), b = new Float32Array(w * h), n;
+  function moji() { mt = 0; if (!top.offsetHeight) return; const dg = top.querySelector('.dg-stage'), dgo = dg && dg.classList.contains('on'), sg = [W, pageH, document.documentElement.dataset.lang, document.fonts && document.fonts.status, dgo].join(); if (MJ && sg === sig) return; sig = sg; const s = SP.matches ? 8 : 14, w = Math.ceil(W / s), h = Math.min(4096, Math.ceil(pageH / s)), sy = pageH / h, P = SP.matches ? 15 : 34, Q = SP.matches ? 34 : 46, y0 = scrollY, g = document.createRange(), wk = document.createTreeWalker(top, NodeFilter.SHOW_TEXT); let a = new Float32Array(w * h), b = new Float32Array(w * h), n;
     while ((n = wk.nextNode())) { if (!n.data.trim()) continue; const e = n.parentElement; if (e.closest('style,script,#sdHero,.mf-sec,.uv-ma,.dg-dai,.dg-ma')) continue; g.selectNodeContents(n); for (const r of g.getClientRects()) { if (r.width < 4 || r.height < 4) continue; const x0 = Math.max(0, Math.round((r.left - Q) / s)), x1 = Math.min(w, Math.round((r.right + Q) / s)), ya = Math.max(0, Math.round((r.top + y0 - P) / sy)), yb = Math.min(h, Math.round((r.bottom + y0 + P) / sy)); for (let y = ya; y < yb; y++) a.fill(1, y * w + x0, y * w + x1); } }
     const box = (p, q, N, M, st, dn, R) => { for (let j = 0; j < M; j++) { const o = j * dn; let v = 0; for (let i = -R; i <= R; i++) v += p[o + cl(i, 0, N - 1) * st]; for (let i = 0; i < N; i++) { q[o + i * st] = v / (2 * R + 1); v += p[o + Math.min(N - 1, i + R + 1) * st] - p[o + Math.max(0, i - R) * st]; } } };
     for (let k = 0; k < 2; k++) { box(a, b, w, h, 1, w, 3); box(b, a, h, w, w, 1, 3); } const m = new Uint8Array(w * h); for (let i = 0; i < m.length; i++) m[i] = a[i] * 255; MJ = { w, h, m, s, sy }; if (view) { view.map(w, h, m); kick(); } }
@@ -128,7 +128,7 @@ window.UmweltView = Umwelt;
     const y = scrollY + H - 62, hit = y + 58 > pageH || KO.some(r => r[1] > y - 6 && r[0] < y + 58), op = hit || !top.offsetHeight ? 0 : cl((scrollY / H - .3) * 5); if (clock._o !== op) { clock._o = op; clock.style.opacity = op; clock.style.visibility = op ? 'visible' : 'hidden'; } }
   /* 一枚だけのとき：文字の来る所で、画を少し落とす */
   const still = () => { for (const q of CH) if (q.p && q.p._o !== 1) { q.p._o = 1; q.p.style.opacity = 1; } paintClock(0, 7.3); stick.style.setProperty('--uv', (1 - .58 * ss(.3, .85, scrollY / H)).toFixed(3)); };
-  const watch = f => { const m = () => { measure(); mojiLater(); f(); }; addEventListener('scroll', f, { passive: true }); addEventListener('resize', m); new ResizeObserver(m).observe(top); new MutationObserver(() => { f(); setTimeout(m, 80); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] }); document.addEventListener('visibilitychange', f); document.fonts && document.fonts.ready.then(mojiLater); m(); };
+  const watch = f => { const m = () => { measure(); mojiLater(); f(); }; addEventListener('scroll', f, { passive: true }); addEventListener('resize', m); new ResizeObserver(m).observe(top); new MutationObserver(() => { f(); setTimeout(m, 80); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] }); document.addEventListener('visibilitychange', f); document.fonts && document.fonts.ready.then(mojiLater); m(); };
   window.__uv = { ji: chizu, mojiLater };
   if (!V || slow) return watch(still);
 
