@@ -47,9 +47,9 @@ export class Sound {
     this.pos = [0, 0, 0]; this.fwd = [0, 0, -1]; this.up = [0, 1, 0];
   }
 
-  // 音源を置く。gain＝1 m での大きさ、ref＝減衰の始まる距離、inWater＝水の中で生まれる音
-  add(id, { gain = 1, ref = 1, roll = 1, send = .25, inWater = 0 } = {}) {
-    const c = this.ctx, s = { id, gain, inWater, send, pos: [0, 0, -1], level: 1, focus: 1 };
+  // 音源を置く。gain＝1 m での大きさ（近づいても頭打ちにならない大きさに）、ref＝減衰の始まる距離、inWater＝水の中で生まれる音、sea＝水の中で聴くときの強さの直し
+  add(id, { gain = 1, ref = 1, roll = 1, send = .25, inWater = 0, sea = 1 } = {}) {
+    const c = this.ctx, s = { id, gain, inWater, sea, send, pos: [0, 0, -1], level: 1, focus: 1 };
     s.in = c.createGain(); s.vol = c.createGain(); s.vol.gain.value = gain; s.abs = c.createBiquadFilter(); s.abs.type = "lowpass"; s.abs.frequency.value = 18000; s.abs.Q.value = .5;
     s.pan = c.createPanner(); s.pan.panningModel = "HRTF"; s.pan.distanceModel = "inverse"; s.pan.refDistance = ref; s.pan.rolloffFactor = roll; s.pan.maxDistance = 400;
     s.snd = c.createGain(); s.snd.gain.value = 0;
@@ -97,7 +97,7 @@ export class Sound {
         this.set(s.refGain.gain,.23*s.send/(1+r.d*.32),.065);
       }
       const itd = HEAD * 2 * r.side / C_WATER; this.set(s.dl.delayTime, .002 + itd / 2, .02); this.set(s.dr.delayTime, .002 - itd / 2, .02);
-      this.set(s.wg.gain, (s.inWater ? 1 : db(-30)) * 1 / Math.max(1, r.d * .55), .1);   // 空気 → 水は、およそ 30 dB 弱まる
+      this.set(s.wg.gain, (s.inWater ? 1 : db(-30)) * s.sea / Math.max(1, r.d * .55), .1);   // 空気 → 水は、およそ 30 dB 弱まる
     }
   }
   setWater(on) { this.water = on ? 1 : 0; this.set(this.air.gain, on ? 0 : 1, .09); this.set(this.under.gain, on ? 1.5 : 0, .09); }
