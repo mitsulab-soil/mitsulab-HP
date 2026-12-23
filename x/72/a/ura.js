@@ -1,5 +1,5 @@
 /* © mitsulab. 計算の裏方。形を読み、計算を毎秒 30 回すすめ、値と線の形を描く側へ渡す。別の糸（Worker）で動かし、画面を止めない */
-import { yomu, kuwashii, keisan, hakka, HZ, LAG } from './keisan.js';
+import { yomu, kuwashii, keisan, hakka, HZ, LAG } from './keisan.js?v=2';
 /* 同じ二つの場所をつなぐ束を、輪につなぐ（一つの信号を、となりの束でも描くため）。向きが逆なら負の数 */
 function kumi(A, B, n) { const g = new Map(), o = new Int32Array(n); for (let i = 0; i < n; i++) { const r = A[i] > B[i], k = r ? B[i] * 256 + A[i] : A[i] * 256 + B[i], e = r ? -i - 1 : i; if (A[i] === 255 || B[i] === 255) { o[i] = i; continue; } if (!g.has(k)) g.set(k, []); g.get(k).push(e); } for (const v of g.values()) v.forEach((e, j) => { const x = v[(j + 1) % v.length], a = e < 0 ? -e - 1 : e, b = x < 0 ? -x - 1 : x; o[a] = (e < 0) === (x < 0) ? b : -b - 1; }); return o; }
 export function ura(post) {

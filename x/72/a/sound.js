@@ -43,7 +43,7 @@ export const Sound = {
   get ctx() { if (!ac) this.wake(); return ac; }, get bus() { return out; },
   want: [0, 0, 0, 0, 0, 0],
   fn(i, v, f, quiet) { this.want[i] = v ? 1 : 0; if (!ac) return; V[i].on = v; V[i].pos = at(f.p[1].map(x => x / 50)); put(V[i].p, V[i].pos); ramp(V[i].g.gain, v ? .085 : 0, v ? 1.2 : .5); if (!quiet) grain(HZ[i] * (v ? 2 : 1), V[i].pos, .16, v ? 1.4 : .7, 'sine', v ? undefined : HZ[i] * .5); this.hear(); },
-  sync() { import('./app.js').then(m => m.FN.forEach((f, i) => { const v = !!this.want[i] || !!window.__in.t[i]; this.fn(i, v, f, true); })); },
+  sync() { import('./app.js?v=2').then(m => m.FN.forEach((f, i) => { const v = !!this.want[i] || !!window.__in.t[i]; this.fn(i, v, f, true); })); },
   hear() { if (!ac) return; const v = this.want[5] || window.__in?.t[5]; ramp(L.clear.gain, v ? .95 : 0, .5); ramp(L.blur.gain, v ? 0 : 1, .5); },
   listen(c) { if (!ac || !on) return; const l = ac.listener, f = c.f, E = c.E.map(x => Math.max(-4, Math.min(4, x))); if (l.positionX) { const t = now() + .03; [['positionX', E[0]], ['positionY', E[1]], ['positionZ', E[2]], ['forwardX', f[0]], ['forwardY', f[1]], ['forwardZ', f[2]], ['upX', 0], ['upY', 0], ['upZ', 1]].forEach(([k, v]) => l[k].linearRampToValueAtTime(v, t)); } else { l.setPosition(...E); l.setOrientation(...f, 0, 0, 1); } },
   duck(v) { if (!ac) return; for (const g of [L.brain, L.low]) ramp(g.gain, v ? 0 : g === L.low ? .035 : .8, .4); if (v) { ramp(L.clear.gain, 0, .4); ramp(L.blur.gain, 0, .4); } else this.hear(); }
