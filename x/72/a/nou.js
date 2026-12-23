@@ -1,6 +1,6 @@
 /* © mitsulab. 計算する脳を描く（WebGL2）。脳は丸ごと。表面はやわらかく透ける膜で、中の神経の束と神経細胞、走る信号が、外から見える。
    奥の内壁 → 中の神経 → 手前の膜、の順に重ねる。発火の模型（keisan.js の hakka）が光らせた所は、膜の内側から明るむ */
-import { HZ, ROWS, MICHI } from './keisan.js?v=2';
+import { HZ, ROWS, MICHI } from './keisan.js?v=3';
 const HEAD = `#version 300 es
 precision highp float;precision highp int;precision highp sampler2D;precision highp usampler2D;
 const vec3 AQUA=vec3(.16,.66,.84),ICE=vec3(.72,.95,1.),WARM=vec3(1.,.90,.74);
@@ -44,11 +44,11 @@ void main(){vec3 d=p-E;float dep=dot(d,F),melt=smoothstep(.45,1.25,dep);if(melt<
 const WIDE = `vec4 wide(vec4 a,vec4 b,bool e,float s,float w){vec2 d=normalize((b.xy/b.w-a.xy/a.w)*res+1e-5),n=vec2(-d.y,d.x)/res;vec4 q=e?b:a;q.xy+=n*s*w*q.w;return q;}
 `;
 const VT = HEAD + `layout(location=0) in vec3 P;layout(location=1) in vec4 I;layout(location=2) in vec3 Q;layout(location=3) in vec4 K; /* P→Q。I, K：進み, 種類, 乱数 */
-uniform mat4 M;uniform vec2 res;uniform float dp,cw,show,mt,back,wire,fk,deep,yw;uniform int fl;uniform sampler2D LF;uniform vec4 rg[8];out vec3 c;out float s; /* LF：束ごとの、光の先・残り・向き。通った道すじが、しばらく淡く残る */
+uniform mat4 M;uniform vec2 res;uniform float dp,cw,show,mt,back,wire,fk,deep,yw,yl;uniform int fl;uniform sampler2D LF;uniform vec4 rg[8];out vec3 c;out float s; /* LF：束ごとの、光の先・残り・向き。通った道すじが、しばらく淡く残る */
 ${WIDE}void main(){bool e=gl_VertexID>1;s=float(gl_VertexID&1)*2.-1.;c=vec3(0.);gl_Position=vec4(2.,2.,2.,1.);if(K.x<=I.x)return;vec4 a=M*vec4(P*3.2,1.),b=M*vec4(Q*3.2,1.);if(min(a.w,b.w)<.15)return;
  vec3 d=normalize(Q-P+1e-6);d*=d;float w=e?b.w:a.w,u=e?K.x:I.x,fr=far01(w);bool in_=(int(I.y*255.+.5)&15)==15;float pf=mix(1.,mix(.50,3.,texelFetch(LF,ivec2(gl_InstanceID/fl,1),0).r),fk);vec3 h=in_?vec3(1.,.84,.58):d.x*vec3(1.,.74,.42)+d.y*vec3(.30,.80,.76)+d.z*vec3(.70,.90,1.);
  vec4 g=texelFetch(LF,ivec2(gl_InstanceID/fl,0),0);float y=g.r*3.-(g.b>.5?1.-u:u),lt=g.g*step(0.,y)*exp(-y*g.a*5.8)*yw,op=0.;for(int i=0;i<8;i++){vec3 q=(e?Q:P)*3.2-rg[i].xyz;float r=1.-dot(q,q)*2.6;if(rg[i].w>0.&&r>0.)op+=rg[i].w*r*r;}h=mix(h,vec3(1.,.95,.84),lt*.6);if(back>.5&&!in_)return;
- c=tone(h*h*((.25+1.3*I.z*I.z)*.108*(1.+1.1*deep)*pf*(1.+2.2*min(op,1.))+lt*.82)*mix(1.5,.10,fr)*smoothstep(0.,in_?.30:.05,u)*smoothstep(1.,.95,u)*mix(1.,.30,wire)*smoothstep(.15,.7,w),cw)*show*mt;gl_Position=wide(a,b,e,s,dp*max(1.05,mix(1.5,.75,fr)));}`;
+ c=tone(h*h*((.25+1.3*I.z*I.z)*.108*(1.+1.1*deep)*pf*(1.+2.2*min(op,1.))*yl+lt*.82)*mix(1.5,.10,fr)*smoothstep(0.,in_?.30:.05,u)*smoothstep(1.,.95,u)*mix(1.,.30,wire)*smoothstep(.15,.7,w),cw)*show*mt;gl_Position=wide(a,b,e,s,dp*max(1.05,mix(1.5,.75,fr)));}`;
 const FT = `#version 300 es
 precision highp float;in vec3 c;in float s;layout(location=0) out vec4 o;void main(){o=vec4(c*exp(-s*s*3.),0.);}`;
 /* ---------- 動く線：走る光と、景色から入る線。形は毎こま作る ---------- */
@@ -87,13 +87,14 @@ const FP = HEAD + `in float s,u;uniform float t,cw,show;layout(location=0) out v
 const VG = HEAD + `uniform vec3 pt;uniform mat4 M;uniform float pxs,cw,t,show;out vec3 c;void main(){gl_Position=M*vec4(pt,1.);gl_PointSize=clamp(3.4/50.*pxs/gl_Position.w,2.,64.);c=tone(vec3(1.,.94,.82)*smoothstep(0.,.10,t)*exp(-max(t-5.2,0.)*1.6),cw)*show;}`;
 
 /* 裏方は、描く準備と同時に動かしはじめる（形を読む時間をかせぐ） */
-let early = null; export function pre(url) { try { early = new Worker(new URL('./ura.js?v=2', import.meta.url), { type: 'module' }); early.onerror = e => { e.preventDefault?.(); early.bad = e; }; early.postMessage({ k: 'pre', url }); } catch (e) { early = null; } }
+let early = null; export function pre(s) { try { early = s?.w || new Worker(new URL('./ura.js?v=3', import.meta.url), { type: 'module' }); early.onerror = e => { e.preventDefault?.(); early.bad = e; }; if (s?.bad) early.bad = s.bad; } catch (e) { early = null; } }
 const LIGHT = [-.52, .62, .58]; /* 日の向き（右・上・手前）。景色の光とそろえる */
 /* 描く側。計算は裏（ura.js）で進み、値だけが届く */
 export function nou(gl, url, FN, o) {
-  const { program, base } = o, pc = program(VC, FC), pz = program(VC, FZ), pb = program(VC, FB), pl = program(VL, FL), pn = program(VN, FN_), pp = program(VP, FP), pg = program(VG, FN_), all = [pc, pz, pb], pf = program(VT, FT), ps = program(VS2, FS2), pm = program(VM, FT), kuwa = [pf, ps, pm]; let made = false, go_ = 0, pf0 = -2, det = null, dv = null, mt = 0, told = null;
+  const { program, base } = o, pc = program(VC, FC), pz = program(VC, FZ), pb = program(VC, FB), all = [pc, pz, pb], pf = program(VT, FT), ps = program(VS2, FS2), pm = program(VM, FT), kuwa = [pf, ps, pm]; let pl, pn, pp, pg; const ato = () => { pl ||= program(VL, FL); pn ||= program(VN, FN_); pp ||= program(VP, FP); pg ||= program(VG, FN_); }; /* 配線と、触れたときの式は、あとから */ let made = false, go_ = 0, pf0 = -2, det = null, dv = null, mt = 0, told = null;
   const pv = gl.getExtension('WEBGL_provoking_vertex'); pv?.provokingVertexWEBGL(pv.FIRST_VERTEX_CONVENTION_WEBGL);
   let W = null, n = 0, m = 0, th = 128, S0, S1, SC, HI, TR = null, cc, mask, cen, nor, cells, nIx = 0, lines = null, nodes = null, path = null, spot = null, sel0 = -1, clock = 0, acc = 0, hold = 0, f = 1, pt_ = 99, busy = false, tt = 0, back = null, seen = 0;
+  const CF = [[4, gl.SHORT, true, 0], [3, gl.BYTE, true, 8], [4, gl.UNSIGNED_BYTE, true, 12]], FF = [[3, gl.SHORT, true, 0], [4, gl.UNSIGNED_BYTE, true, 6], [3, gl.SHORT, true, 12], [4, gl.UNSIGNED_BYTE, true, 18]], SF = [[3, gl.SHORT, true, 0], [3, gl.SHORT, true, 6], [4, gl.UNSIGNED_BYTE, true, 12], [2, gl.UNSIGNED_SHORT, true, 16]], GF = [[3, gl.FLOAT, false, 0], [3, gl.FLOAT, false, 12], [3, gl.FLOAT, false, 24], [4, gl.FLOAT, false, 36]], unit = { BG: 0, S0: 1, S1: 2, SC: 3, HI: 4, TR: 5, LF: 6 };
   const cueq = []; let live = [], LT = null, LF = null, no = 0, M_ = 0, past_ = null, spk = null, nv0 = null, fires = []; const NC = 104, nv = new Float32Array(NC * 2).fill(99), nq = new Float32Array(NC * 2), HI_ = new Float32Array(96), RG_ = new Float32Array(32), SEG = new Float32Array(13 * 5400); let segA = null, segB = null;
   const tex = (w, h, F) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE9); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, F, w, h); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); return t; }, up = (t, y, w, h, ty, d) => { gl.activeTexture(gl.TEXTURE9); gl.bindTexture(gl.TEXTURE_2D, t); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, w, h, gl.RGBA, ty, d); };
   const mark = s => { sel0 = s; if (!n) return; for (let i = 0; i < n; i++) cc[i * 4 + 3] = s >= 0 ? mask[i * 6 + s] : 0; up(SC, 0, 256, th, gl.UNSIGNED_BYTE, cc); };
@@ -101,10 +102,12 @@ export function nou(gl, url, FN, o) {
   const strip = q => { const [a, v] = vao(q.F, 56, [[3, F4, false, 0], [3, F4, false, 12], [4, F4, false, 24], [4, F4, false, 40]]); const x = buf(gl.ELEMENT_ARRAY_BUFFER, q.I); gl.bindVertexArray(null); return { a, v, x, n: q.I.byteLength / 4 }; };
   const got = {
     geo(q) {
-      n = q.n; m = q.m; th = n / 256; cen = new Float32Array(q.cen); nor = new Float32Array(q.nor); mask = new Uint8Array(q.mask); const h = new Float32Array(q.hue); cc = new Uint8Array(n * 4); for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) cc[i * 4 + k] = Math.min(255, h[i * 3 + k] * 255);
-      cells = vao(q.B, 16, [[4, I16, true, 0], [3, gl.BYTE, true, 8], [4, U8, true, 12]])[0]; buf(gl.ELEMENT_ARRAY_BUFFER, q.ix); gl.bindVertexArray(null);
-      nIx = q.ix.byteLength / 4; S0 = tex(256, th, gl.RGBA32F); S1 = tex(256, th, gl.RGBA32F); SC = tex(256, th, gl.RGBA8); HI = tex(m, ROWS, gl.RGBA8); A.n = n; A.m = m; { const h = Math.ceil(q.tri.byteLength / 4096), u = new Uint16Array(2048 * h); u.set(new Uint16Array(q.tri)); TR = tex(512, h, gl.RGBA16UI); gl.activeTexture(gl.TEXTURE9); gl.bindTexture(gl.TEXTURE_2D, TR); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 512, h, gl.RGBA_INTEGER, gl.UNSIGNED_SHORT, u); gl.bindTexture(gl.TEXTURE_2D, null); } mark(sel0); [segA, segB] = vao(SEG, 52, [[3, F4, false, 0], [3, F4, false, 12], [3, F4, false, 24], [4, F4, false, 36]], true, gl.DYNAMIC_DRAW); gl.bindVertexArray(null);
+      n = q.n; m = q.m; th = n / 256; cen = new Float32Array(q.cen); nor = new Float32Array(q.nor); mask = new Uint8Array(n * 6); cc = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { cc[i * 4] = 92; cc[i * 4 + 1] = 189; cc[i * 4 + 2] = 214; }
+      cells = vao(q.B, 16, CF)[0]; buf(gl.ELEMENT_ARRAY_BUFFER, q.ix); gl.bindVertexArray(null);
+      nIx = q.ix.byteLength / 4; S0 = tex(256, th, gl.RGBA32F); S1 = tex(256, th, gl.RGBA32F); SC = tex(256, th, gl.RGBA8); HI = tex(m, ROWS, gl.RGBA8); A.n = n; A.m = m; { const h = Math.ceil(q.tri.byteLength / 4096), u = new Uint16Array(2048 * h); u.set(new Uint16Array(q.tri)); TR = tex(512, h, gl.RGBA16UI); gl.activeTexture(gl.TEXTURE9); gl.bindTexture(gl.TEXTURE_2D, TR); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 512, h, gl.RGBA_INTEGER, gl.UNSIGNED_SHORT, u); gl.bindTexture(gl.TEXTURE_2D, null); } mark(sel0); [segA, segB] = vao(SEG, 52, GF, true, gl.DYNAMIC_DRAW); gl.bindVertexArray(null);
     },
+    /* 升ごとの色と、六つの働きへの属し方（形のあとから届く） */
+    iro(q) { mask = new Uint8Array(q.mask); const h = new Float32Array(q.hue); for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) cc[i * 4 + k] = Math.min(255, h[i * 3 + k] * 255); mark(sel0); },
     s(q) {
       [S0, S1] = [S1, S0]; const X = new Float32Array(q.X); up(S1, 0, 256, th, gl.FLOAT, X); if (!seen++) up(S0, 0, 256, th, gl.FLOAT, X); up(HI, q.t & (ROWS - 1), m, 1, gl.UNSIGNED_BYTE, new Uint8Array(q.row)); tt = q.t; back = q.X; f = q.still ? 1 : 0; if (q.hold) hold = .16; busy = false; A.t = q.t;
       /* 発火の模型から：電位、いま出た信号、発火した細胞 */
@@ -116,8 +119,8 @@ export function nou(gl, url, FN, o) {
     /* 束・神経細胞・断面のもと：あとから届いて、窓がひらくように現れる */
     more(q) {
       const H = q.H, fn = H.fn * H.fl - 1; H.nc = Math.min(H.nc, H.cell.length); grow(q); det = { H, P: q.P, L: q.L, G: q.G, nx: q.nx, fn, sn: H.sn }; A.nd = H.nd; A.cell = H.cell;
-      LT = new Uint8Array(H.fn * 4); LF = tex(H.fn, 2, gl.RGBA8); det.EA = q.EA; det.EB = q.EB; det.fib = vao(q.FB, 12, [[3, I16, true, 0], [4, U8, true, 6], [3, I16, true, 12], [4, U8, true, 18]], true)[0]; det.sai = vao(q.SB, 20, [[3, I16, true, 0], [3, I16, true, 6], [4, U8, true, 12], [2, gl.UNSIGNED_SHORT, true, 16]], true)[0]; dv = vao(new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), 0, [[2, F4, false, 0]])[0]; gl.bindVertexArray(null);
-      A.more = true; told?.();
+      LT = new Uint8Array(H.fn * 4); LF = tex(H.fn, 2, gl.RGBA8); det.EA = q.EA; det.EB = q.EB; det.fib = vao(q.FB, 12, FF, true)[0]; det.sai = vao(q.SB, 20, SF, true)[0]; dv = vao(new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), 0, [[2, F4, false, 0]])[0]; gl.bindVertexArray(null);
+      A.more = true; ato(); told?.();
     },
     state(q) { A.info = q; }, err(q) { console.error(q.e); fail?.(Error(q.e)); }
   };
@@ -131,7 +134,7 @@ export function nou(gl, url, FN, o) {
   }
   const nin = k => (det.G[k] & 15) === 15; /* 目と耳から入る束 */
   let ready, fail; const on = q => got[q.k]?.(q); let post = null;
-  const local = async () => { const { ura } = await import('./ura.js?v=2'), g = ura(q => on(q)); post = (q) => g(q); };
+  const local = async () => { const { ura } = await import('./ura.js?v=3'), g = ura(q => on(q)); post = (q) => g(q); };
   /* 走る光の形：束の上の、いまいる所から後ろへ 11〜18 mm。先は丸く、後ろへ細く淡く消える。曲がる所では、道すじに沿って曲がる */
   const NS = 12, HEAD_ = Array.from({ length: 13 }, (_, j) => { const r = j / 12, k = Math.min(1, r / .17), h = Math.sin(k * 1.5708); return [h * Math.pow(1 - r, 1.7) * 1.35, (.30 + .70 * h) * (1 - .66 * r)]; }), ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
   function light(o, w, soto, cap, calm) {
@@ -142,12 +145,19 @@ export function nou(gl, url, FN, o) {
       for (let j = 0; j <= NS; j++) { const r = j / NS, x = s - len * r, y = Math.max(0, Math.min(Lk, x)), en = Lk * .03 + (out ? 0 : 1.5), i0 = HEAD_[j][0] * ease(x / en) * ease((Lk - x) / en), wd = W0 * HEAD_[j][1]; const z = q.d > 0 ? y : Lk - y; let a = 0, e = N - 1; while (e - a > 1) { const h = (a + e) >> 1; if (LL[b + h] <= z) a = h; else e = h; } const u = (z - LL[b + a]) / Math.max(1e-6, LL[b + a + 1] - LL[b + a]), v = (b + a) * 3, i1 = out ? i0 * (soto.K[b + a] * (1 - u) + soto.K[b + a + 1] * u) : i0, v0 = a ? v - 3 : v, v3 = a < N - 2 ? v + 6 : v + 3, u2 = u * u, u3 = u2 * u, w0 = (2 * u2 - u - u3) / 2, w1 = (2 - 5 * u2 + 3 * u3) / 2, w2 = (u + 4 * u2 - 3 * u3) / 2, w3 = (u3 - u2) / 2, p = [0, 1, 2].map(d => (PP[v0 + d] * w0 + PP[v + d] * w1 + PP[v + 3 + d] * w2 + PP[v3 + d] * w3) / sc); if (pr && (i1 > 0 || pi > 0)) { put(pr, p, c || [3.2 - 2.5 * r, 2.7 - 1.0 * r, 1.8 + .4 * r], pi, i1, pw, wd); } pr = p; pi = i1; pw = wd; } } }
     return w;
   }
-  /* 脳が画面の上をどれだけ速く動いているか。速いあいだは、細い光の線を淡くする（カメラのぶれのように。細い線が速く流れて、ちらつかないように） */
-  const HK = [[.9, 0, 0], [-.9, 0, 0], [0, 1.2, 0], [0, -1.2, 0], [0, 0, .8], [0, 0, -.8]]; let hk = null, vs = 0; const yure = c => { const M = c.M, q = HK.map(p => { const w = M[3] * p[0] + M[7] * p[1] + M[11] * p[2] + M[15]; return [(M[0] * p[0] + M[4] * p[1] + M[8] * p[2] + M[12]) / w * c.W / c.dp / 2, (M[1] * p[0] + M[5] * p[1] + M[9] * p[2] + M[13]) / w * c.H / c.dp / 2]; }), dt = c.dt || .016; if (hk) vs += (Math.sqrt(q.reduce((s, a, i) => s + (a[0] - hk[i][0]) ** 2 + (a[1] - hk[i][1]) ** 2, 0) / 6) / dt - vs) * (1 - Math.exp(-dt * 12)); hk = q; if (c.te) vs = 0; A.vs = vs; return Math.max(.3, 1 / (1 + (vs / 30) ** 2)); };
+  /* 脳が画面の上をどれだけ速く動いているか。カメラが動いているあいだは、束の細い線を淡くする（細い線が速く横切って、明滅しないように）。指で回しているときは、そのまま */
+  const HK = [[.9, 0, 0], [-.9, 0, 0], [0, 1.2, 0], [0, -1.2, 0], [0, 0, .8], [0, 0, -.8]]; let hk = null, vs = 0; const yure = c => { const M = c.M, q = HK.map(p => { const w = M[3] * p[0] + M[7] * p[1] + M[11] * p[2] + M[15]; return [(M[0] * p[0] + M[4] * p[1] + M[8] * p[2] + M[12]) / w * c.W / c.dp / 2, (M[1] * p[0] + M[5] * p[1] + M[9] * p[2] + M[13]) / w * c.H / c.dp / 2]; }), dt = c.dt || .016; if (hk) vs += (Math.sqrt(q.reduce((s, a, i) => s + (a[0] - hk[i][0]) ** 2 + (a[1] - hk[i][1]) ** 2, 0) / 6) / dt - vs) * (1 - Math.exp(-dt * 12)); hk = q; A.vs = vs; return Math.max(.25, 1 / (1 + (vs / 8) ** 2)); };
+  /* 描く式を、本番と同じ組み合わせで一度ずつ空描きしておく（はじめて脳を描くとき、画面が止まらないように）。一こまに一つ */
+  let ka = null, ki = 0; function warm() {
+    if (ki > 8 || !all.every(p => p.ok)) return; if (!ka) { const B = new ArrayBuffer(64), c = vao(B, 16, CF)[0]; buf(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(3)); ka = { c, a: vao(B, 12, FF, true)[0], b: vao(B, 20, SF, true)[0], s: vao(B, 52, GF, true, gl.DYNAMIC_DRAW)[0], t: tex(1, 1, gl.RGBA8), u: tex(1, 1, gl.RGBA16UI) }; gl.bindVertexArray(null); }
+    const add = () => gl.blendFunc(gl.ONE, gl.ONE), over = () => gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA), z = (p, v) => { gl.useProgram(p.p); const u = p.u; for (const k in unit) if (u[k]) gl.uniform1i(u[k], unit[k]); gl.bindVertexArray(v); if (v === ka.c) gl.drawElements(gl.TRIANGLES, 3, gl.UNSIGNED_INT, 0); else gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 1); };
+    const L = [[pb, () => { over(); z(pb, ka.c); }], [pc, () => { add(); z(pc, ka.c); }], [pz, () => { gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND); gl.colorMask(false, false, false, false); z(pz, ka.c); gl.colorMask(true, true, true, true); }], [pc, () => { gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); over(); z(pc, ka.c); }], [pf, () => { gl.blendFunc(gl.DST_ALPHA, gl.ONE); z(pf, ka.a); }], [pm, () => { gl.blendFunc(gl.DST_ALPHA, gl.ONE); z(pm, ka.b); }], [ps, () => { gl.blendFunc(gl.DST_ALPHA, gl.ONE); z(ps, ka.s); }], [pf, () => { gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); add(); z(pf, ka.a); }], [ps, () => { gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); over(); z(ps, ka.s); }]][ki];
+    if (!L[0].ok) return; ki++; for (let i = 0; i < 7; i++) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, i === 5 ? ka.u : ka.t); } gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.enable(gl.BLEND); L[1](); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.depthMask(true); gl.bindVertexArray(null);
+  }
   const A = {
-    n: 0, m: 0, t: 0, more: false, lines: false, last: -1, info: null, nd: null, get live() { return live.length; }, get cen() { return cen; }, get nor() { return nor; }, get fires() { return fires; }, get f() { return f; }, get on() { return seen > 0 && (made ||= all.every(p => p.ok)); }, /* 形・最初の値・描く式がそろったか */
-    async load(init) { const p = new Promise((r, j) => { ready = r; fail = j; }); try { W = early || new Worker(new URL('./ura.js?v=2', import.meta.url), { type: 'module' }); if (W.bad) throw W.bad; W.onmessage = e => on(e.data); await new Promise((r, j) => { post = (q, t) => W.postMessage(q, t || []); W.onerror = e => { e.preventDefault?.(); j(e); }; post({ k: 'init', url: new URL(url, base).href, FN, first: !!pv, ...init }); p.then(r, j); }); } catch (e) { W?.terminate(); W = null; seen = 0; await local(); post({ k: 'init', url: new URL(url, base).href, FN, first: !!pv, ...init }); await p; } },
-    detail(u, cap) { return new Promise(r => { told = r; post({ k: 'more', url: u, cap }); }); },
+    warm, n: 0, m: 0, t: 0, more: false, lines: false, last: -1, info: null, nd: null, get live() { return live.length; }, get cen() { return cen; }, get nor() { return nor; }, get fires() { return fires; }, get f() { return f; }, get on() { return seen > 0 && (made ||= all.every(p => p.ok)); }, /* 形・最初の値・描く式がそろったか */
+    async load(init) { const p = new Promise((r, j) => { ready = r; fail = j; }), b = o.form ? await o.form.catch(() => null) : null, I = { k: 'init', url: new URL(url, base).href, FN, first: !!pv, ...init }; try { W = early || new Worker(new URL('./ura.js?v=3', import.meta.url), { type: 'module' }); if (W.bad) throw W.bad; W.onmessage = e => on(e.data); await new Promise((r, j) => { post = (q, t) => W.postMessage(q, t || []); W.onerror = e => { e.preventDefault?.(); j(e); }; post({ ...I, buf: b }, b ? [b] : []); p.then(r, j); }); } catch (e) { W?.terminate(); W = null; seen = 0; await local(); post(I); await p; } },
+    async detail(u, cap, b) { const buf = b ? await b.catch(() => null) : null; return new Promise(r => { told = r; post({ k: 'more', url: u, buf, cap }, buf ? [buf] : []); }); },
     /* 場所ごとの電位と、直前の値（back 刻み前）、発火してからの秒 */
     hist(j, b) { if (!past_) return 0; const x = Math.max(0, tt - b), i = Math.floor(x), u = x - i; return past_[(i & 127) * M_ + j] * (1 - u) + past_[((i + 1) & 127) * M_ + j] * u; }, val(j) { return past_ ? past_[(tt & 127) * M_ + j] : 0; }, since(j) { return spk ? spk[j] : 99; },
     go() { go_ = 1; }, /* 働きを押した合図：次の一こまで、信号が走りだす */
@@ -157,9 +167,9 @@ export function nou(gl, url, FN, o) {
     touch(p) { post?.({ k: 'touch', p }); }, skin(s) { post?.({ k: 'skin', s }); }, ask() { post?.({ k: 'state' }); },
     hit(E, r) { let b = null; for (let i = 0; i < n; i++) { const j = i * 3; if (nor[j] * r[0] + nor[j + 1] * r[1] + nor[j + 2] * r[2] > 0) continue; const a = cen[j], c = cen[j + 1], e = cen[j + 2]; const x = a / 50 - E[0], y = c / 50 - E[1], z = e / 50 - E[2], t = x * r[0] + y * r[1] + z * r[2]; if (t < 0 || b && t > b.t) continue; if (Math.hypot(x - r[0] * t, y - r[1] * t, z - r[2] * t) < .055) b = { t, i, p: [a, c, e] }; } return b; },
     draw(c) {
-      if (!seen) return; const fine = !!det && mt > 0 && !c.far && kuwa.every(p => p.ok), R = c.R, li = LIGHT, dc = c.dc ?? Math.hypot(...c.E), one = { f, wire: c.wire, cw: c.cw, pxs: c.pxs, show: c.show, tt: tt - 1 + f, t: pt_, dp: c.dp, back: 0, cover: 0, fk: c.fk || 0, wf: c.wf ?? 1, yw: c.yw ?? 1, deep: c.small ? 1 : 0, yo: c.yo || 0, lod: c.lod || 0, mt: ease(mt), dc, dr: Math.max(1.5, Math.min(3.8, dc * 1.5)) }, unit = { BG: 0, S0: 1, S1: 2, SC: 3, HI: 4, TR: 5, LF: 6 }, v3 = { sun: [0, 1, 2].map(i => R[i] * li[0] + R[6 + i] * li[1] - R[3 + i] * li[2]), F: R.slice(3, 6), pt: spot, fcol: c.fcol || [.7, .95, 1] };
+      if (!seen) return; const fine = !!det && mt > 0 && !c.far && kuwa.every(p => p.ok), R = c.R, li = LIGHT, dc = c.dc ?? Math.hypot(...c.E), one = { f, wire: c.wire, cw: c.cw, pxs: c.pxs, show: c.show, tt: tt - 1 + f, t: pt_, dp: c.dp, back: 0, cover: 0, fk: c.fk || 0, wf: c.wf ?? 1, yw: c.yw ?? 1, yl: yure(c), deep: c.small ? 1 : 0, yo: c.yo || 0, lod: c.lod || 0, mt: ease(mt), dc, dr: Math.max(1.5, Math.min(3.8, dc * 1.5)) }, v3 = { sun: [0, 1, 2].map(i => R[i] * li[0] + R[6 + i] * li[1] - R[3 + i] * li[2]), F: R.slice(3, 6), pt: spot, fcol: c.fcol || [.7, .95, 1] };
       /* 内からの灯り：いま発火している神経細胞。ふっと明るみ、0.4 秒ほどで静まる */
-      const yl = yure(c), sl = 1, am_ = (c.calm ? .45 : 1) * (c.yw ?? 1); /* yw：続けて押したときの弱め */ for (let i = 0; i < NC; i++) { nq[i * 2] = nv[i * 2]; nq[i * 2 + 1] = nv[i * 2 + 1] * sl; } HI_.fill(0); if (fine) { const o = []; for (let i = 0; i < det.H.nc; i++) { const a = nq[i * 2 + 1]; if (a < 2) { const k = (1 - Math.exp(-a / .06)) * Math.exp(-a / .30); if (k > .01) o.push([k, i]); } } o.sort((a, b) => b[0] - a[0]).slice(0, 24).forEach(([k, i], j) => { const c = det.H.cell[i]; HI_.set([c[0] / 50, c[1] / 50, c[2] / 50, k * 8.0 * am_], j * 4); }); }
+      const sl = 1, am_ = (c.calm ? .45 : 1) * (c.yw ?? 1); /* yw：続けて押したときの弱め */ for (let i = 0; i < NC; i++) { nq[i * 2] = nv[i * 2]; nq[i * 2 + 1] = nv[i * 2 + 1] * sl; } HI_.fill(0); if (fine) { const o = []; for (let i = 0; i < det.H.nc; i++) { const a = nq[i * 2 + 1]; if (a < 2) { const k = (1 - Math.exp(-a / .06)) * Math.exp(-a / .30); if (k > .01) o.push([k, i]); } } o.sort((a, b) => b[0] - a[0]).slice(0, 24).forEach(([k, i], j) => { const c = det.H.cell[i]; HI_.set([c[0] / 50, c[1] / 50, c[2] / 50, k * 8.0 * am_], j * 4); }); }
       RG_.fill(0); if (fine) fires.map(q => [(1 - Math.exp(-q.t * sl / .09)) * Math.exp(-q.t * sl / .40) * 1.7, q]).sort((a, b) => b[0] - a[0]).slice(0, 8).forEach(([k, q], j) => RG_.set([...q.p, k * am_], j * 4));
       let sg = 0; if (fine) { sg = light(c, 0, c.soto, c.small ? 60 : 240, c.calm) / 13; gl.bindBuffer(gl.ARRAY_BUFFER, segB); gl.bufferData(gl.ARRAY_BUFFER, SEG.subarray(0, Math.max(13, sg * 13)), gl.DYNAMIC_DRAW); up(LF, 0, det.H.fn, 1, gl.UNSIGNED_BYTE, LT); }
       [c.A, S0, S1, SC, HI, TR, LF].forEach((x, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); });
@@ -168,13 +178,13 @@ export function nou(gl, url, FN, o) {
       /* 奥の内壁 */
       gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.enable(gl.BLEND); gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT); if (!c.far) { gl.colorMask(false, false, false, true); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.colorMask(true, true, true, true); over(); use(pb); tri(cells, nIx); } add(); one.back = 1; use(pc); tri(cells, nIx); one.back = 0; gl.disable(gl.CULL_FACE);
       /* 中の神経：束、神経細胞、走る光 */
-      gl.blendFunc(gl.DST_ALPHA, gl.ONE); one.show = c.show * yl; if (fine) { use(pf); inst(det.fib, det.fn); use(pm); inst(det.sai, det.sn); if (sg > no) { use(ps); inst(segA, sg); } }
-      one.show = c.show; if (!c.far && lines && c.wire > .02) { use(pl); tri(lines.a, lines.n); use(pn); gl.bindVertexArray(nodes); gl.drawArrays(gl.POINTS, 0, m); }
+      gl.blendFunc(gl.DST_ALPHA, gl.ONE); if (fine) { use(pf); inst(det.fib, det.fn); use(pm); inst(det.sai, det.sn); if (sg > no) { use(ps); inst(segA, sg); } }
+      if (!c.far && lines && c.wire > .02 && pl?.ok && pn?.ok) { use(pl); tri(lines.a, lines.n); use(pn); gl.bindVertexArray(nodes); gl.drawArrays(gl.POINTS, 0, m); }
       /* 手前の膜：いちばん手前の一枚だけ */
       gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.depthMask(true); gl.disable(gl.BLEND); gl.colorMask(false, false, false, false); use(pz); tri(cells, nIx); gl.colorMask(true, true, true, true); gl.depthMask(false); gl.enable(gl.BLEND); over(); gl.depthFunc(gl.LEQUAL); use(pc); tri(cells, nIx);
       /* 脳の外を通る線：景色から目と耳へ */
-      if (fine) { add(); one.show = c.show * yl; one.back = 1; use(pf); inst(det.fib, det.fn); one.back = 0; if (no) { one.cover = 1.7; over(); use(ps); inst(segA, no); one.cover = 0; add(); } one.show = c.show; }
-      if (!c.far) { gl.disable(gl.DEPTH_TEST); if (path && pt_ < 3) { use(pp); tri(path.a, path.n); } if (spot && pt_ < 8) { gl.enable(gl.DEPTH_TEST); use(pg); gl.bindVertexArray(dv || cells); gl.drawArrays(gl.POINTS, 0, 1); } }
+      if (fine) { add(); one.back = 1; use(pf); inst(det.fib, det.fn); one.back = 0; if (no) { one.cover = 1.7; over(); use(ps); inst(segA, no); one.cover = 0; add(); } }
+      if (!c.far) { gl.disable(gl.DEPTH_TEST); if (path && pt_ < 3 && pp?.ok) { use(pp); tri(path.a, path.n); } if (spot && pt_ < 8 && pg?.ok) { gl.enable(gl.DEPTH_TEST); use(pg); gl.bindVertexArray(dv || cells); gl.drawArrays(gl.POINTS, 0, 1); } }
       gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.depthMask(true); if (c.clear) gl.clear(gl.DEPTH_BUFFER_BIT);
     }
   };

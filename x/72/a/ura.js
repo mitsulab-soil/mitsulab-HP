@@ -1,9 +1,9 @@
 /* © mitsulab. 計算の裏方。形を読み、計算を毎秒 30 回すすめ、値と線の形を描く側へ渡す。別の糸（Worker）で動かし、画面を止めない */
-import { yomu, kuwashii, keisan, hakka, HZ, LAG } from './keisan.js?v=2';
+import { yomu, kuwashii, keisan, hakka, HZ, LAG } from './keisan.js?v=3';
 /* 同じ二つの場所をつなぐ束を、輪につなぐ（一つの信号を、となりの束でも描くため）。向きが逆なら負の数 */
 function kumi(A, B, n) { const g = new Map(), o = new Int32Array(n); for (let i = 0; i < n; i++) { const r = A[i] > B[i], k = r ? B[i] * 256 + A[i] : A[i] * 256 + B[i], e = r ? -i - 1 : i; if (A[i] === 255 || B[i] === 255) { o[i] = i; continue; } if (!g.has(k)) g.set(k, []); g.get(k).push(e); } for (const v of g.values()) v.forEach((e, j) => { const x = v[(j + 1) % v.length], a = e < 0 ? -e - 1 : e, b = x < 0 ? -x - 1 : x; o[a] = (e < 0) === (x < 0) ? b : -b - 1; }); return o; }
 export function ura(post) {
-  let D, pre = null, K, FN, h = null, regs = null, charge = [.7, .45, .2, .6], turn = 0, t0 = 0; const ev = { sp: [], pu: [], cs: [] }, sg = [-1, 1], SZ = 16, LIFE = 216, v3 = (A, i) => [A[i * 3], A[i * 3 + 1], A[i * 3 + 2]], rnd = i => Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1;
+  let D, K, FN, h = null, regs = null, charge = [.7, .45, .2, .6], turn = 0, t0 = 0; const ev = { sp: [], pu: [], cs: [] }, sg = [-1, 1], SZ = 16, LIFE = 216, v3 = (A, i) => [A[i * 3], A[i * 3 + 1], A[i * 3 + 2]], rnd = i => Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1;
   /* ---------- 升の形：中心の点と、三つの升が分けあう角の点。一つの三角は（中心・角・次の角） ---------- */
   function cells(first) {
     const { n, cen, nor, st, ring, tri, cor, H, cz } = D, r = ring.length, C = H.c, B = new ArrayBuffer((n + C) * SZ), s16 = new Int16Array(B), s8 = new Int8Array(B), u8 = new Uint8Array(B), ix = new Uint32Array(r * 3), q16 = 32767 / H.scale; let w = 0;
@@ -34,15 +34,16 @@ export function ura(post) {
   function advance(d, w) { drive(d, w); K.step(); if (K.t - t0 >= LIFE) { K.several(); t0 = K.t; } } /* 候補は、七秒ほどで入れかわる */
   const state = (X, more) => { X = X && X.byteLength ? new Float32Array(X) : new Float32Array(D.n * 4); const a = K.t - t0; K.fill(X, more?.still ? 1 : Math.min(1, (a + 2) / 14, (LIFE - a) / 16)); const row = K.row.slice(); post({ k: 's', X: X.buffer, row: row.buffer, t: K.t, ...(h ? { v: h.V.slice(), cv: h.cv.slice(), sp: ev.sp.splice(0), pu: Float32Array.from(ev.pu.splice(0)), cs: Float32Array.from(ev.cs.splice(0)) } : null), ...more }, [X.buffer, row.buffer]); };
   return async m => {
-    if (m.k === 'pre') { pre = yomu(m.url); pre.catch(() => {}); return; }
     if (m.k === 'init') {
-      FN = m.FN; D = await (pre || yomu(m.url)); K = keisan(D, FN);
-      const g = cells(m.first), cen = D.cen.slice(), nor = D.nor.slice(), tri = new Uint16Array(D.H.c * 4), hue = K.hue.slice(), mask = K.mask.slice(); for (let i = 0; i < D.H.c; i++) for (let k = 0; k < 3; k++) tri[i * 4 + k] = D.tri[i * 3 + k]; post({ k: 'geo', tri: tri.buffer, n: D.n, m: D.m, r: D.ring.length, size: D.H.size, ...g, cen: cen.buffer, nor: nor.buffer, hue: hue.buffer, mask: mask.buffer }, [tri.buffer, g.B, g.ix, cen.buffer, nor.buffer, hue.buffer, mask.buffer]); K.gate(m.w); if (m.all) K.born.fill(1); for (let i = 0; i < (m.skip || 0); i++) advance({ eye: [0, 0], ear: 0 }, m.w); state(null); const l = lines(); post({ k: 'lines', ...l }, [l.F, l.I, l.N]); return;
+      FN = m.FN; D = await yomu(m.buf || m.url); /* まず形だけを渡して、脳を見せる。計算の用意は、そのあと */
+      const g = cells(m.first), cen = D.cen.slice(), nor = D.nor.slice(), tri = new Uint16Array(D.H.c * 4); for (let i = 0; i < D.H.c; i++) for (let k = 0; k < 3; k++) tri[i * 4 + k] = D.tri[i * 3 + k]; post({ k: 'geo', tri: tri.buffer, n: D.n, m: D.m, r: D.ring.length, size: D.H.size, ...g, cen: cen.buffer, nor: nor.buffer }, [tri.buffer, g.B, g.ix, cen.buffer, nor.buffer]);
+      { const X = new Float32Array(D.n * 4), row = new Uint8Array(D.m * 4); for (let i = 0; i < D.n; i++) { X[i * 4] = 64.2496; X[i * 4 + 1] = 255; } post({ k: 's', X: X.buffer, row: row.buffer, t: 0, wait: 1 }, [X.buffer, row.buffer]); } /* しずかな膜 */
+      K = keisan(D, FN); { const hue = K.hue.slice(), mask = K.mask.slice(); post({ k: 'iro', hue: hue.buffer, mask: mask.buffer }, [hue.buffer, mask.buffer]); } K.gate(m.w); if (m.all) K.born.fill(1); for (let i = 0; i < (m.skip || 0); i++) advance({ eye: [0, 0], ear: 0 }, m.w); state(null); return;
     }
     if (m.k === 'step') { K.gate(m.w); for (let i = 0; i < (m.n || 1); i++) advance(m, m.w); state(m.X, m.n ? { still: 1 } : null); }
     else if (m.k === 'touch') { const c = K.decide(m.p); if (c < 0) return; if (h && K.rid[c] < 255) h.kick(K.rid[c], 1.5); t0 = K.t - 14; const q = K.path(c), L = []; let a = v3(D.cen, c), ta = v3(D.nor, c).map(x => -x); q.forEach((j, i) => { const b = NP(j), tb = NT(j); L.push([her(a, ta, b, tb, 14), 0, 0, 1, 0, 0, 0, i / q.length, (i + 1) / q.length]); a = b; ta = tb; }); const p = strip(L); post({ k: 'path', c, ...p }, [p.F, p.I]); state(null, { hold: 1 }); }
     else if (m.k === 'skin') h?.kick(32 + m.s, .9); /* 指の触れた合図は、反対側の一次体性感覚野へ */
-    else if (m.k === 'more') { const q = await kuwashii(m.url), { A, B, ...z } = q; z.nx = kumi(A, B, q.H.fn); z.EA = A.slice(); z.EB = B.slice(); regs = K.regions(q.H.nd); const x = hakka({ H: q.H, A, B, L: q.L.slice() }, { cap: m.cap }); for (let i = 0; i < (m.skip || 0); i++) { h = x; advance({ eye: [0, 0], ear: 0 }, m.w || [1, 1, 1, 1, 1, 1]); } h = x; post({ k: 'more', ...z }, [q.FB, q.SB, q.P.buffer, q.L.buffer]); }
+    else if (m.k === 'more') { const q = await kuwashii(m.buf || m.url), { A, B, ...z } = q; z.nx = kumi(A, B, q.H.fn); z.EA = A.slice(); z.EB = B.slice(); regs = K.regions(q.H.nd); const x = hakka({ H: q.H, A, B, L: q.L.slice() }, { cap: m.cap }); for (let i = 0; i < (m.skip || 0); i++) { h = x; advance({ eye: [0, 0], ear: 0 }, m.w || [1, 1, 1, 1, 1, 1]); } h = x; post({ k: 'more', ...z }, [q.FB, q.SB, q.P.buffer, q.L.buffer]); const l = lines(); post({ k: 'lines', ...l }, [l.F, l.I, l.N]); }
     else if (m.k === 'skin') { if (h) h.kick(32 + m.s, 1.1); } /* 触れた手の信号は、反対側の一次体性感覚野へ */
     else if (m.k === 'state') post({ k: 'state', ...K.state() });
   };

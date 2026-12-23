@@ -6,7 +6,7 @@
 export const HZ = 30, LAG = 8, ROWS = 64;                            // 一段すすむのにかかる刻み、線の上に残す過去の長さ
 /* 配られた形を読みもどす */
 export async function hodoku(u) {
-  const s = (await fetch(u)).body.pipeThrough(new DecompressionStream('gzip')), ab = await new Response(s).arrayBuffer(), hl = new DataView(ab).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(ab, 4, hl))), U = new Uint8Array(ab); let o = 4 + hl;
+  const s = (u instanceof ArrayBuffer ? new Response(u) : await fetch(u)).body.pipeThrough(new DecompressionStream('gzip')), ab = await new Response(s).arrayBuffer(), hl = new DataView(ab).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(ab, 4, hl))), U = new Uint8Array(ab); let o = 4 + hl;
   const get = (rows, cols, T) => { const b = T.BYTES_PER_ELEMENT, n = rows * cols, q = U.subarray(o, o + n * b), out = new Uint8Array(n * b); o += n * b; for (let k = 0; k < b; k++) for (let c = 0, a = k * n; c < cols; c++) for (let r = 0, d = c * b + k; r < rows; r++, d += cols * b) out[d] = q[a++]; return new T(out.buffer); }, raw = n => U.slice(o, o += n); return { H, get, raw };
 }
 /* 線の点（16 バイト）：位置・向き・重み・つながりの印・いちばん近い升 */
@@ -57,10 +57,10 @@ export async function yomu(u) {
   for (let i = 0, k = 0; i < n; i++) { st[i] = k; for (const e = k + deg[i]; k < e; k++) { const t = back[k] ? id - back[k] : id++; ring[k] = t; tri[t * 3 + fill[t]++] = i; for (let d = 0; d < 3; d++) cor[t * 3 + d] += cen[i * 3 + d]; } } st[n] = r;
   for (let t = 0; t < c; t++) { for (let q = fill[t]; q < 3; q++) tri[t * 3 + q] = tri[t * 3]; for (let d = 0; d < 3; d++) cor[t * 3 + d] = cor[t * 3 + d] / fill[t] + e8[t * 3 + d] * H.rs / 127; }
   /* となり：二つの角を分けあう升 */
-  const nb = new Uint16Array(r); for (let i = 0; i < n; i++) for (let k = st[i]; k < st[i + 1]; k++) { const a = ring[k] * 3, b = ring[k + 1 < st[i + 1] ? k + 1 : st[i]] * 3; let j = i; for (let p = 0; p < 3; p++) { const x = tri[a + p]; if (x !== i && (x === tri[b] || x === tri[b + 1] || x === tri[b + 2])) j = x; } nb[k] = j; }
+  let nb_ = null; const tonari = () => { const nb = new Uint16Array(r); for (let i = 0; i < n; i++) for (let k = st[i]; k < st[i + 1]; k++) { const a = ring[k] * 3, b = ring[k + 1 < st[i + 1] ? k + 1 : st[i]] * 3; let j = i; for (let p = 0; p < 3; p++) { const x = tri[a + p]; if (x !== i && (x === tri[b] || x === tri[b + 1] || x === tri[b + 2])) j = x; } nb[k] = j; }
   /* 片方からしか見えていないつながりは外す（行きと帰りの重みをそろえる） */
-  for (let i = 0; i < n; i++) for (let k = st[i]; k < st[i + 1]; k++) { const j = nb[k]; if (j === i) continue; let a = 0, b = 0; for (let q = st[i]; q <= k; q++) a += nb[q] === j; for (let q = st[j]; q < st[j + 1]; q++) b += nb[q] === i; if (a > b) nb[k] = i; }
-  return { H, n, c, m, cen, nor, at, cz, ca, st, ring, tri, cor, nb, home, NP: Float32Array.from(NP, x => x * mm), NT: Float32Array.from(NT, x => x / 127), NL, LK, LW: Float32Array.from(LW, x => x / 65535), fib, fk, mm, KB, kp };
+  for (let i = 0; i < n; i++) for (let k = st[i]; k < st[i + 1]; k++) { const j = nb[k]; if (j === i) continue; let a = 0, b = 0; for (let q = st[i]; q <= k; q++) a += nb[q] === j; for (let q = st[j]; q < st[j + 1]; q++) b += nb[q] === i; if (a > b) nb[k] = i; } return nb; };
+  return { H, n, c, m, cen, nor, at, cz, ca, st, ring, tri, cor, get nb() { return nb_ ||= tonari(); }, home, NP: Float32Array.from(NP, x => x * mm), NT: Float32Array.from(NT, x => x / 127), NL, LK, LW: Float32Array.from(LW, x => x / 65535), fib, fk, mm, KB, kp };
 }
 /* 計算の本体。FN＝六つの働き（場所と色） */
 export function keisan(D, FN, P = {}) {
