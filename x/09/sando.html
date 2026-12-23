@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="ja" data-theme="dark"><head><meta charset="utf-8">
+<script>/* 11-10 第5周：地図から・別の地点から始めるときの印 */if(/[?&](map|start)(=|&|$)/.test(location.search))document.documentElement.classList.add("qmap")</script><script>/* 11-10 第5周：夜は最初の静止画も同じ暗さに（3D の夜の暗さ〔kit/yoru.js〕が後から重なって暗転して見えないように。太陽の高さは kit/sunpos.js と同じ近似式） */(()=>{try{const d=new Date(),R=Math.PI/180,n=d.getTime()/864e5+2440587.5-2451545,L=(280.46+.9856474*n)%360,g=((357.528+.9856003*n)%360)*R,l=(L+1.915*Math.sin(g)+.02*Math.sin(2*g))*R,e=(23.439-4e-7*n)*R,ra=Math.atan2(Math.cos(e)*Math.sin(l),Math.cos(l)),dc=Math.asin(Math.sin(e)*Math.sin(l)),gm=(18.697374558+24.06570982441908*n)%24,H=(gm*15+139.63)*R-ra,f=35.916*R,el=Math.asin(Math.sin(f)*Math.sin(dc)+Math.cos(f)*Math.cos(dc)*Math.cos(H))/R,t=Math.min(1,Math.max(0,-el/12)),k=Math.min(.3,t*t*(3-2*t));/* 11-10 第6周：最初の画は参道が見える明るさで止める */if(k>.02&&/[?&]toki=1/.test(location.search))document.documentElement.style.setProperty("--qnight",(1-.62*k).toFixed(3))}catch(_){}})()</script><style>#qposter{filter:brightness(var(--qnight,1))}</style><script data-embed>/* 2026-11-09：?embed=1 は集約アプリ（Qualia/yose・Qualiaverse x/31）の中で、自分の見出しを隠す。引数なしは今までどおり */if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add("embed")</script><style>.embed .brand,.embed .mu-logo{display:none!important}</style><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>氷川参道（大宮）</title>
+<meta name="description" content="氷川参道と境内を碧と歩き、土地の記録・音・生き物の手がかりを重ねる。互いの受けとり方に触れ、現実の町へ問いを持ち帰るQualiaverse。">
+<meta property="og:title" content="氷川参道（大宮）"><meta property="og:description" content="氷川参道と境内を碧と歩き、土地の記録・音・生き物の手がかりを重ねる。互いの受けとり方に触れ、現実の町へ問いを持ち帰るQualiaverse。">
+<meta property="og:image" content="https://mitsulab-soil.github.io/aoi-walk-hikawa/web/poster_1600.webp">
+<meta name="theme-color" content="#03060f"><meta name="tdm-reservation" content="1">
+<meta name="aoiwalk-build" content="lite-20261022">
+<link rel="icon" href="favicon/favicon.ico" sizes="any"><link rel="icon" href="favicon/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="favicon/apple-touch-icon.png"><link rel="manifest" href="favicon/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 2026-11-05 起動 2 秒：書体（約 120 KB の CSS と書体のファイル）は、操作できるようになってから読む（起動の回線を地形と本体に回す） -->
+<script>{ const f = () => { if (f.d) return; f.d = 1; const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400&family=Shippori+Mincho+B1:wght@500;600&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap"; document.head.appendChild(l); }; const h = setInterval(() => { if (window.__qw?.ready) { clearInterval(h); setTimeout(f, 200); } }, 100); setTimeout(f, 6000); }</script>
+<link rel="stylesheet" href="web/lite/tokens.css">
+<link rel="stylesheet" href="web/kit/ui.css?v=1qv">
+<!-- 2026-10-23：対応表（importmap）は modulepreload より前に置く（CPU が遅いと、先に読んだ本体が "three" を解けずに止まっていた） -->
+<script type="importmap">
+{"imports": {"three": "./web/vendor/hikawa-runtime-170-355.js", "@pixiv/three-vrm": "./web/vendor/hikawa-runtime-170-355.js", "three/addons/loaders/GLTFLoader.js": "./web/vendor/hikawa-runtime-170-355.js", "three/addons/libs/meshopt_decoder.module.js": "./web/vendor/hikawa-runtime-170-355.js", "three/addons/utils/BufferGeometryUtils.js": "./web/vendor/BufferGeometryUtils.js"}}
+</script>
+<link rel="modulepreload" href="web/vendor/hikawa-runtime-170-355.js">
+<!-- 歩行と碧の待ちを直列にしない。モデルは既存と同じURLで一度だけ先読み。 -->
+<link rel="preload" href="web/lite/data.json?v=20261110r5" as="fetch" crossorigin>
+<!-- 11-11 起動：本体と起動に要る部品 17 本を一つに束ねた（_dev/bundle.mjs）。部品ごとの往復と版の印の食い違いによる二度読みをなくす -->
+<link rel="modulepreload" href="web/lite/app.b.js?v=walk84">
+<link rel="modulepreload" href="web/vendor/BufferGeometryUtils.js">
+<link rel="preload" href="web/lite/terrain.glb" as="fetch" crossorigin>
+<!-- 2026-10-23 起動 5 秒：起動に要る残り（本体・地形の高さ・空・写真）も HTML と同時に読みはじめる（回線の往復を一段へらす） -->
+<!-- 2026-11-05 起動 2 秒：本体が読む部品も HTML と同時に（app.js → 部品 → creatures → BufferGeometryUtils の三段の待ちをなくす。layers は本体と同じ v=8 に） -->
+<link rel="preload" href="web/lite/dem.bin" as="fetch" crossorigin>
+<link rel="preload" href="web/lite/tex/sky.webp" as="image" crossorigin="anonymous">
+<style>
+:root{--lc:transparent;--sans:"Zen Kaku Gothic New",var(--ml-sans);--serif:"Shippori Mincho B1",var(--ml-serif);--g:max(16px,env(safe-area-inset-left))}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--ml-bg);color:var(--ml-ink);font-family:var(--sans);overflow:hidden;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+button{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.ib{appearance:none;min-width:44px;min-height:44px;display:inline-grid;place-items:center;background:var(--ml-panel);border:1px solid var(--ml-line-2);border-radius:var(--ml-radius);color:var(--ml-ink);cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.ib:focus-visible,.seg button:focus-visible,.stBtn:focus-visible,.lyBtn:focus-visible,.spBtn:focus-visible{outline:1px solid var(--ml-aoi-2);outline-offset:2px}
+/* 上の帯 */
+#hud{position:fixed;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:max(12px,env(safe-area-inset-top)) var(--g) 0;pointer-events:none;z-index:5}
+#hud>*{pointer-events:auto}
+#hud .brand{font-family:var(--serif);font-weight:600;letter-spacing:.12em;font-size:15px;padding:0 4px;text-shadow:0 1px 8px rgba(3,6,15,.7);white-space:nowrap}
+#hud .brand small{display:block;font:400 9.5px/1.2 var(--ml-mono);letter-spacing:.32em;color:var(--ml-aoi-2);opacity:.85}
+.seg{margin-left:auto;display:flex;background:var(--ml-panel);border:1px solid var(--ml-line-2);border-radius:var(--ml-radius);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.seg button{appearance:none;background:none;border:0;min-height:44px;padding:0 14px;white-space:nowrap;cursor:pointer;color:var(--ml-ink-3);font-size:13px;letter-spacing:.14em;position:relative}
+.seg button[aria-pressed="true"]{color:var(--ml-ink)}
+.seg button[aria-pressed="true"]::after{content:"";position:absolute;left:12px;right:12px;bottom:8px;height:1px;background:var(--ml-aoi)}
+/* 上空：始める場所 */
+#skyUI{position:fixed;left:0;right:0;bottom:0;z-index:4;padding:0 var(--g) max(16px,env(safe-area-inset-bottom));pointer-events:none}
+#skyUI .card{pointer-events:auto;max-width:560px;margin:0 auto;padding:16px 18px 14px}
+#skySight{width:100%;margin-top:8px}
+#skyUI .row.r2{margin-top:8px;gap:8px}#skyUI .row.r2 .ml-btn{flex:1 1 0;min-width:0;margin-top:0;white-space:normal;line-height:1.3;letter-spacing:.02em}@media (max-width:640px){#skyUI .row.r2 .ml-btn{font-size:.82rem;padding:0 4px}}#skyHere[aria-pressed="true"],#hereBtn[aria-pressed="true"]{border-color:#ffb648;color:#ffd58a}
+#skyUI h2{font-family:var(--serif);font-weight:600;font-size:clamp(17px,4.6vw,21px);letter-spacing:.14em;margin:0 0 4px}
+#skyUI .sub{margin:0 0 12px;color:var(--ml-ink-2);font-size:12.5px;letter-spacing:.06em;line-height:1.6}
+#starts{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;scroll-snap-type:x proximity;-webkit-mask:linear-gradient(90deg,#000 88%,transparent);mask:linear-gradient(90deg,#000 88%,transparent);padding-right:28px}
+#starts::-webkit-scrollbar{display:none}
+@media (max-width:640px){#starts{flex-wrap:wrap;overflow:visible;-webkit-mask:none;mask:none;padding-right:0}#starts>*{flex:1 1 calc(33% - 6px);min-width:0}}   /* 2026-10-23 375px：出発地を折り返して全部見せる（右が切れていた） */
+.stBtn{appearance:none;flex:0 0 auto;scroll-snap-align:start;min-height:52px;display:grid;grid-template-rows:auto auto;align-content:center;gap:2px;text-align:left;padding:6px 12px;background:rgba(3,6,15,.35);border:1px solid var(--ml-line-2);border-radius:var(--ml-radius);cursor:pointer}
+.stBtn .no{font:400 10px/1 var(--ml-mono);letter-spacing:.2em;color:var(--ml-ink-3)}
+.stBtn .nm{font-family:var(--serif);font-size:14px;letter-spacing:.08em;white-space:nowrap}
+.stBtn[aria-pressed="true"]{border-color:var(--ml-aoi);background:rgba(13,135,163,.16)}
+.stBtn[aria-pressed="true"] .no{color:var(--ml-aoi-2)}
+.row{display:flex;gap:8px;margin-top:12px}
+.row .ml-btn{flex:1}
+.ml-btn:disabled{opacity:.45;cursor:default}
+#pinLabels{position:fixed;inset:0;pointer-events:none;z-index:3}
+.pinLabel{position:absolute;left:0;top:0;margin:-34px 0 0 10px;pointer-events:auto;cursor:pointer;font-family:var(--serif);font-size:13px;letter-spacing:.1em;color:var(--ml-ink);padding:3px 7px;background:rgba(3,6,15,.55);border-left:1px solid var(--ml-aoi);white-space:nowrap}
+.pinLabel.on{background:rgba(13,135,163,.5);color:#fff}
+/* 碧の話（左下） */
+#talkBtn{position:fixed;left:var(--g);bottom:max(16px,env(safe-area-inset-bottom));z-index:6;min-height:44px;padding:0 12px;display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.1em;color:var(--ml-ink-2)}
+#talkBtn i{width:7px;height:7px;background:var(--ml-aoi);box-shadow:0 0 0 3px rgba(92,200,224,.16),0 0 10px rgba(92,200,224,.6)}
+#talkBtn[aria-pressed="false"] i{background:transparent;border:1px solid var(--ml-ink-3);box-shadow:none}
+body[data-mode="sky"] #talkBtn,body[data-mode="descend"] #talkBtn,body[data-mode="boot"] #talkBtn{display:none}
+/* 右下：歩きつづける・向きで見回す・上へ下へ（三角の印は使わない） */
+#walkUI,#flyUI{position:fixed;right:var(--g);bottom:max(16px,env(safe-area-inset-bottom));z-index:5;display:flex;gap:8px;flex-direction:column;align-items:flex-end}
+#autoBtn,#gyroBtn{min-height:44px;padding:0 16px;font-size:12.5px;letter-spacing:.14em;white-space:nowrap}
+#autoBtn[aria-pressed="true"],#gyroBtn[aria-pressed="true"]{border-color:var(--ml-aoi);color:var(--ml-ink);box-shadow:inset 0 0 0 1px rgba(92,200,224,.25)}
+.ib.ud{min-width:72px;height:46px;font-size:12.5px;letter-spacing:.2em;touch-action:none}
+#land{width:auto!important;min-width:auto;padding:0 14px;font-size:13px;letter-spacing:.12em;white-space:nowrap}
+/* ---- Qualia Layer：視野の左の端に、層の目盛り（HP の Qualia Layer の図と同じ：細い縦の線・層の色の目盛り・番号）。下が風景、上へ重なる。触れると表示・非表示 ---- */
+#lstack{position:fixed;left:calc(var(--g) - 6px);top:calc(max(12px,env(safe-area-inset-top)) + 60px);z-index:6;width:206px;max-height:calc(100% - 140px);display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;pointer-events:none}
+#lstack::-webkit-scrollbar{display:none}
+#lstack>*{pointer-events:auto}
+#lstack::before{content:"";position:fixed;left:0;top:calc(max(12px,env(safe-area-inset-top)) + 56px);width:250px;height:min(520px,calc(100% - 150px));background:linear-gradient(90deg,rgba(3,6,15,.42),rgba(3,6,15,.2) 55%,transparent);-webkit-mask:linear-gradient(transparent,#000 8%,#000 88%,transparent);mask:linear-gradient(transparent,#000 8%,#000 88%,transparent);pointer-events:none;z-index:-1}
+#lstack.closed::before{width:90px}
+body[data-mode="boot"] #lstack{display:none}
+#lsHead{appearance:none;align-self:flex-start;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 10px 0 4px;background:none;border:0;color:var(--hud);cursor:pointer;text-align:left;text-shadow:var(--hud-sh)}
+#lsHead .lt{font:400 9.5px/1 var(--ml-mono);letter-spacing:.3em;color:var(--ml-aoi-2)}
+#lsHead .lc{font:400 9.5px/1 var(--ml-mono);letter-spacing:.08em;color:var(--hud-2)}
+#lsHead i{width:6px;height:6px;border-right:1px solid var(--hud-2);border-bottom:1px solid var(--hud-2);transform:rotate(45deg) translate(-1px,-1px);transition:transform .3s}
+#lstack.closed #lsHead i{transform:rotate(-45deg)}
+#lsBody{position:relative;padding-bottom:2px}
+#lsBody::before{content:"";position:absolute;left:10px;top:4px;bottom:57px;width:1px;background:linear-gradient(transparent,rgba(200,232,244,.62) 5%,rgba(200,232,244,.62) 95%,rgba(200,232,244,.3));box-shadow:0 0 3px rgba(3,6,15,.7)}
+#layersAll{list-style:none;margin:0;padding:0;display:flex;flex-direction:column-reverse}
+.ly{position:relative;display:flex;align-items:center}
+.lySep{height:16px;padding-left:34px;font:400 8px/16px var(--ml-mono);letter-spacing:.32em;color:var(--hud-2);text-shadow:var(--hud-sh);opacity:.85}
+.lyBtn{appearance:none;flex:1;min-width:0;display:grid;grid-template-columns:30px 22px minmax(0,1fr) auto;align-items:center;min-height:44px;padding:0 4px 0 0;background:none;border:0;cursor:pointer;color:var(--hud);text-align:left;text-shadow:var(--hud-sh)}
+.lyBtn .tk{position:relative;align-self:stretch}
+.lyBtn .tk::before{content:"";position:absolute;left:11px;top:50%;width:10px;border-top:1px dashed color-mix(in srgb,var(--gc) 60%,#8f9bb4);opacity:.75}
+.lyBtn .tk::after{content:"";position:absolute;left:8px;top:50%;width:5px;height:5px;margin-top:-3px;border:1px solid color-mix(in srgb,var(--gc) 60%,#8f9bb4);border-radius:50%;background:rgba(3,6,15,.55)}
+.lyBtn .no{font:400 10px/1 var(--ml-mono);letter-spacing:.04em;color:color-mix(in srgb,var(--gc) 45%,#9aa6bb)}
+.lyBtn .nm{display:grid;gap:3px;min-width:0;opacity:.48;transition:opacity .3s}
+.lyBtn .nm b{font:600 13px/1.15 var(--serif);letter-spacing:.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lyBtn .nm small{font:500 8.5px/1 var(--ml-mono);letter-spacing:.24em;color:#dbe6f2;white-space:nowrap}
+.lyBtn .ct{font:500 10px/1 var(--ml-mono);color:#dbe6f2;opacity:.9;padding-left:6px}
+.lyBtn[aria-pressed="true"] .tk::before{border-top:2px solid var(--gc);width:13px;margin-top:-1px;opacity:1;box-shadow:0 0 6px var(--gc)}
+.lyBtn[aria-pressed="true"] .tk::after{background:var(--gc);border-color:var(--gc);box-shadow:0 0 8px var(--gc),0 0 1px #fff}
+.lyBtn[aria-pressed="true"] .no{color:var(--gc)}
+.lyBtn[aria-pressed="true"] .nm{opacity:1}
+.lyBtn[aria-pressed="true"] .nm b{text-shadow:var(--hud-sh),0 0 14px color-mix(in srgb,var(--gc) 50%,transparent)}
+.lyBtn.q .nm b{font-family:var(--ml-latin);font-style:italic;font-weight:500;font-size:14.5px;letter-spacing:.03em}
+.lyBtn:hover .nm{opacity:1}
+.lyGo{flex:0 0 auto;min-height:44px;min-width:44px;padding:0 8px;font:500 11px/1 var(--sans);letter-spacing:.12em;color:var(--hud);cursor:pointer;text-shadow:var(--hud-sh);border:0;--bc:color-mix(in srgb,var(--gc) 75%,transparent)}
+.lsBase{display:grid;grid-template-columns:30px 22px 1fr;align-items:center;height:26px;color:var(--hud-2);text-shadow:var(--hud-sh);pointer-events:none}
+.lsBase .tk{position:relative;height:26px}.lsBase .tk::before{content:"";position:absolute;left:4px;top:50%;width:16px;border-top:1px solid rgba(200,232,244,.62)}
+.lsBase .no{font:400 10px/1 var(--ml-mono)}.lsBase .nm{font:500 11px/1 var(--serif);letter-spacing:.16em}
+.lsFoot{display:flex;gap:2px;padding:0 0 0 18px}
+.lsFoot button{white-space:nowrap;min-height:44px;padding:0 8px;font:500 11.5px/1 var(--sans);letter-spacing:.1em;background:none;border:0;color:var(--hud);cursor:pointer;text-shadow:var(--hud-sh);text-decoration:underline;text-decoration-style:dotted;text-decoration-color:rgba(200,232,244,.45);text-underline-offset:6px}
+.lsFoot button:hover{color:var(--hud)}
+#lstack ol li:focus-visible,.lyBtn:focus-visible,.lsFoot button:focus-visible,#lsHead:focus-visible{outline:1px solid var(--ml-aoi-2);outline-offset:-2px}
+#lstack.closed{width:70px}
+#lstack.closed .lyBtn .nm,#lstack.closed .lyBtn .ct,#lstack.closed .lyGo,#lstack.closed .lsFoot,#lstack.closed .lsBase .nm,#lstack.closed .lySep{display:none}
+#lstack.closed #lsHead{flex-wrap:wrap;gap:3px 6px;max-width:64px;padding:6px 4px}#lstack.closed #lsHead .lt{letter-spacing:.14em;font-size:8px;line-height:1.35}
+#lstack.closed #lsBody::before{bottom:13px}
+/* スマホ：目盛りは細く（英字と数は省く）。字幕と知らせは、目盛りの右に */
+@media (max-width:640px){
+  #skyUI{padding-left:var(--g)}#skyUI .row .ml-btn{padding:0 8px;font-size:.86rem;letter-spacing:.02em;white-space:nowrap}
+  #lstack{width:172px;left:calc(var(--g) - 8px)}
+  #lsHead .lt{letter-spacing:.18em;font-size:8.5px}
+  .lyBtn{grid-template-columns:27px 18px minmax(0,1fr)}
+  .lsBase{grid-template-columns:27px 18px 1fr}
+  .lyBtn .nm small,.lyBtn .ct{display:none}
+  .lyBtn .nm b{font-size:11.5px;letter-spacing:.04em}.lyBtn.q .nm b{font-size:12.5px;letter-spacing:0}
+  .lyGo{min-width:40px;padding:0 4px;font-size:10px;letter-spacing:.04em}
+  .lsSepT{display:none}
+  body[data-mode="walk"] #caption{top:calc(max(12px,env(safe-area-inset-top)) + 62px);bottom:auto;left:66px;right:var(--g);width:auto;transform:none;text-align:left}
+  body[data-mode="walk"] #capText{font-size:12.8px;letter-spacing:0;line-height:1.75}
+  body[data-mode="walk"] #capTag{margin-left:0}
+  #sightUI{left:66px;right:var(--g);max-width:none;padding:8px 10px}#sightUI .sl{white-space:normal;font-size:12px}
+  #lstack.closed{width:58px}
+  .lsFoot{flex-direction:column;align-items:flex-start;padding-left:14px}
+  body[data-mode="fly"] #toast{left:66px;right:var(--g);transform:none;max-width:none}
+  /* 2026-10-23 深夜：スマホの歩くときの操作の説明は、左下（碧の話のボタンの上・端末の向きのボタンの左）へ。上の碧の語りと左の層の一覧に重ねない */
+  body[data-mode="walk"] #toast{top:auto;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 64px);left:var(--g);right:auto;width:min(178px,calc(100% - 196px));max-width:none;transform:none;font-size:12px;line-height:1.65;letter-spacing:.03em}
+}
+#sightBox{position:fixed;z-index:8;left:50%;transform:translateX(-50%);top:calc(max(12px,env(safe-area-inset-top)) + 62px);width:min(520px,calc(100% - 32px));max-height:calc(100% - 140px);overflow:auto}
+#sightBox .hd{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+#sightBox h2{font-family:var(--ml-latin);font-style:italic;font-weight:500;font-size:19px;margin:0;color:#c9abe0;display:grid;gap:2px}
+#sightBox h2 small{font:500 12px/1.3 var(--serif);font-style:normal;color:var(--ml-ink-2);letter-spacing:.1em}
+#sightX{margin-left:auto;min-width:44px;min-height:44px}
+#sightList{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.spBtn{appearance:none;text-align:left;display:grid;gap:2px;padding:9px 12px;min-height:64px;background:rgba(196,178,255,.06);border:1px solid rgba(196,178,255,.32);border-radius:var(--ml-radius);cursor:pointer;color:var(--ml-ink)}
+.spBtn .sk{font:400 9.5px/1.2 var(--ml-mono);letter-spacing:.2em;color:#c9abe0}
+.spBtn .sn{font-family:var(--serif);font-size:15px;letter-spacing:.1em}
+.spBtn .sl{font-size:12px;line-height:1.45;color:var(--ml-ink-2)}
+@media (max-width:560px){#sightList{grid-template-columns:1fr}}
+/* さわれるグローブの触れる面 */
+.tpad{position:relative;height:150px;margin:2px 0 8px;background-size:cover;background-position:center;border:1px solid rgba(194,199,204,.5);touch-action:none;cursor:crosshair;overflow:hidden}
+.tpad span{position:absolute;left:8px;bottom:6px;font:400 10px/1 var(--ml-mono);letter-spacing:.16em;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none}
+.tpad i{position:absolute;left:50%;top:50%;width:46px;height:46px;border:1.5px solid #fff;border-radius:50%;opacity:0;transform:translate(-50%,-50%);pointer-events:none;transition:opacity .15s;box-shadow:0 0 14px rgba(255,255,255,.6)}
+/* 鳴っている音の札（その場で録った音／ほかの場所で録った同じ種類の音／再現音／詩の音） */
+#sndTag{position:fixed;right:var(--g);top:calc(max(12px,env(safe-area-inset-top)) + 62px);z-index:5;max-width:min(360px,calc(100% - 100px));padding:7px 10px 7px 12px;font:500 11.5px/1.55 var(--serif);letter-spacing:.06em;color:var(--ml-ink);background:rgba(3,6,15,.6);border-right:2px solid #8fb6dc;text-align:right;pointer-events:none}
+#sndTag::before{display:block;font:400 8.5px/1.4 var(--ml-mono);letter-spacing:.3em;color:#8fb6dc}
+#sndTag[data-k="poem"]{border-color:#e6d3ff}#sndTag[data-k="poem"]::before{content:"LISTENING HEADPHONES　POEM";color:#e6d3ff}
+#sndTag[data-k="re"]::before{content:"LISTENING HEADPHONES　RE-CREATION"}#sndTag[data-k="rec"]::before{content:"LISTENING HEADPHONES　RECORDING"}
+body[data-mode="sight"] #sndTag{top:calc(max(12px,env(safe-area-inset-top)) + 190px)}
+@media (min-width:641px){body[data-mode="walk"] #toast{top:auto;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 172px)}}   /* 2026-10-26 16：PC の操作説明は字幕の上へ（上の札をふさがない） */
+@media (max-width:640px){body[data-mode="walk"]:has(#caption:not([hidden])) #sndTag{top:auto;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 128px);left:var(--g);right:auto;max-width:calc(100% - 210px);text-align:left;border-right:0;border-left:2px solid #8fb6dc}}   /* 2026-10-26 15：スマホで字幕と音の札が重なっていた → 字幕があるときは左下へ */
+/* 3D 地図の名前 */
+#mapLabels{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+.mapLabel{position:absolute;left:0;top:0;transform-origin:0 0;white-space:nowrap;font:500 11.5px/1 var(--serif);letter-spacing:.1em;color:#f3f6fa;text-shadow:0 1px 3px rgba(3,6,15,.95),0 0 10px rgba(3,6,15,.7);margin:-6px 0 0 -6px;padding-left:10px}
+.mapLabel::before{content:"";position:absolute;left:0;top:4px;width:4px;height:4px;background:currentColor;opacity:.8}
+.mapLabel.k-road{color:#ffe7b8}.mapLabel.k-park{color:#c9f0d4}.mapLabel.k-water{color:#9fe0f5}.mapLabel.k-shrine{color:#f6c9b8}.mapLabel.k-station{color:#e2e8ff}
+.mapLabel.k-torii{font-size:13px;font-weight:600;color:#fff;padding:3px 8px 3px 10px;background:rgba(150,40,30,.55);border-left:2px solid #ff8a6e;margin:-12px 0 0 6px}.mapLabel.k-torii::before{display:none}
+.mapLabel.k-here{font-size:13px;font-weight:600;color:#03060f;background:#fff;padding:4px 9px;margin:-14px 0 0 8px}.mapLabel.k-here::before{display:none}
+/* いきものメガネ：生きものの身体 */
+#sightUI{position:fixed;right:var(--g);top:calc(max(12px,env(safe-area-inset-top)) + 58px);z-index:5;max-width:min(420px,calc(100% - 32px));padding:12px 14px;background:rgba(3,6,15,.5);border-right:2px solid #c9abe0;text-align:right}
+#sightUI .sRow{justify-content:flex-end}
+#sightUI .sTop{display:grid;gap:3px}
+#sightUI .sk{font:400 9.5px/1.2 var(--ml-mono);letter-spacing:.22em;color:#c9abe0}
+#sightUI .sk b{font-weight:400;color:var(--ml-ink-3)}
+#sightUI .sn{font-family:var(--serif);font-weight:600;font-size:clamp(18px,5vw,22px);letter-spacing:.14em;color:var(--ml-ink)}
+#sightUI .sl{font-size:12.5px;line-height:1.55;color:var(--ml-ink-2)}
+#sightUI .sRow{display:flex;gap:8px;margin-top:10px}#sightUI .sRow .ib{padding:0 12px;font-size:12.5px;letter-spacing:.1em}
+#sUpDn{position:fixed;right:var(--g);bottom:max(16px,env(safe-area-inset-bottom));z-index:5;display:flex;flex-direction:column;gap:8px}
+#sEcho{color:#e6ddff!important;--bc0:rgba(196,178,255,.75)}
+@media (max-width:640px){body[data-mode="sight"] #caption{left:var(--g);right:92px;width:auto;transform:none;text-align:left;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 12px)}body[data-mode="sight"] #caption::before{inset:-6px -8px}#sightUI .sl{display:none}#sightUI{padding:8px 10px}}
+@media (max-width:640px){#sightUI .sl:has(.smodel){display:block;font-size:0;line-height:0;margin-top:2px}#sightUI .sl .smodel{display:block;font-size:10px;line-height:1.45;opacity:.85}}   /* 2026-10-25 375 でも「模式」の断りだけは出す */
+body[data-mode="sight"] #dock #talkBtn{display:flex}
+
+
+/* 開いた物 */
+#panel{background:rgba(5,8,15,.86);position:fixed;z-index:8;right:var(--g);top:calc(max(12px,env(safe-area-inset-top)) + 58px);max-height:calc(100% - 150px);width:min(400px,calc(100% - 32px));overflow:auto;padding:18px 20px 16px;--pc:var(--ml-aoi)}
+#panel.ml-panel--corner::before,#panel.ml-panel--corner::after{border-color:var(--pc)}
+#panel .hd{display:flex;align-items:center;gap:8px;margin:0 0 6px}
+#pLayer{font:400 10.5px/1.2 var(--ml-mono);letter-spacing:.24em;color:var(--pc);display:flex;align-items:center;gap:7px}
+#pLayer::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--pc)}
+#pClose{margin-left:auto;min-height:44px;min-width:44px}
+#pTitle{font-family:var(--serif);font-weight:600;font-size:clamp(19px,5vw,23px);letter-spacing:.1em;line-height:1.45;margin:2px 0 12px;color:var(--ml-ink)}
+#pBody p{margin:0 0 .8em;line-height:1.85;font-size:14.5px;letter-spacing:.04em;color:var(--ml-ink-2)}
+#pBody p.line{font-family:var(--serif);font-size:15.5px;color:var(--ml-ink);transition:color .3s}
+#pBody p.line.now{color:#fff;text-shadow:0 0 14px rgba(155,220,240,.25)}
+#pBody p.line.now::before{content:"";display:inline-block;width:14px;height:1px;background:var(--pc);vertical-align:middle;margin-right:8px}
+#pExp{margin:10px 0 6px;display:grid;gap:8px}
+.fig{margin:0 0 4px;padding:10px 0 2px;border-top:1px solid var(--ml-line-weak)}
+.fig svg{width:100%;height:auto;display:block}
+.fig .t{font:400 10px var(--sans);fill:var(--ml-ink-3);letter-spacing:.08em}
+.fig .cu{fill:none;stroke-width:1.4}.fig .cu.h{stroke:#c3cce0}.fig .cu.b{stroke:#b4a2ff}.fig .dt{fill:#b4a2ff}
+.fig figcaption{font-size:13px;color:var(--ml-ink-3);line-height:1.6;margin-top:6px}
+@media (max-width:640px){body:has(#lstack:not(.closed)) #caption{opacity:0;pointer-events:none;transition:opacity .2s}}
+@media (max-width:640px){body.pOpen #lstack,body[data-mode="sky"] #lstack{visibility:hidden}body #panel{max-height:46vh!important;background:rgb(5,8,16)!important;backdrop-filter:none}}   /* 2026-10-23 スマホ：札を開くあいだは層の目盛りを隠し、札は下の 46vh まで（上に碧が見える） */   /* スマホ：層の一覧を開いているあいだは、字幕を重ねない */
+.fig video.rkV{width:100%;max-height:52vh;display:block;background:#05070a;border:1px solid var(--ml-line-weak);aspect-ratio:16/9;object-fit:contain}@media (max-width:640px){.fig video.rkV{aspect-ratio:9/16;max-height:46vh}}
+#pFold{margin-top:8px}
+#pFold .in{padding:0 0 10px;font-size:13px;line-height:1.75;color:var(--ml-ink-2)}
+#pFold li{margin:2px 0}
+#pFold li a{display:inline-block;padding:9px 0;min-height:44px;box-sizing:border-box}
+#pFold ul{margin:6px 0;padding-left:1.1em}
+#pFold a{color:var(--ml-aoi-2);text-decoration:none;border-bottom:1px solid var(--ml-line)}
+@media (max-width:640px){#panel{left:var(--g);right:var(--g);width:auto;top:auto;max-height:62vh;bottom:max(12px,env(safe-area-inset-bottom))}}
+/* 碧の字幕・知らせ（字幕に触れると、いま話している記録の出典が開く） */
+#caption{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 120px);z-index:4;width:min(640px,calc(100% - 32px));text-align:center;cursor:pointer}
+#capText{display:inline;white-space:pre-line;font-family:var(--serif);font-size:clamp(14px,3.9vw,16.5px);line-height:1.85;letter-spacing:.06em;color:#fff;background:rgba(3,6,15,.58);padding:3px 10px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+#capTag{display:block;width:max-content;margin:0 auto 6px;font:400 10px/1 var(--ml-mono);letter-spacing:.2em;color:var(--c,#9bdcf0);padding:5px 8px;background:rgba(3,6,15,.6);border:1px solid rgba(155,220,240,.22)}
+@media (max-width:420px){#capText{font-size:14px;letter-spacing:.02em;line-height:1.8}#caption{width:calc(100% - 20px)}
+  body:not([data-mode="walk"]) #toast{left:76px;right:var(--g);transform:none;max-width:none;top:calc(max(12px,env(safe-area-inset-top)) + 62px);text-align:left}}
+@media (min-width:900px){#caption{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 40px)}}
+@media (max-width:899px){body[data-mode="fly"] #caption,body[data-mode="sight"] #caption{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 168px)}}
+@media (max-width:899px){body[data-mode="sky"] #caption{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 8px)}}
+#toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(12px,env(safe-area-inset-top)) + 112px);z-index:9;max-width:min(460px,calc(100% - 32px));padding:10px 14px;font-size:12.5px;line-height:1.7;letter-spacing:.05em;color:var(--ml-ink-2);background:var(--ml-panel);border:1px solid var(--ml-line-2);border-radius:var(--ml-radius);text-align:center;pointer-events:none}
+/* メニュー */
+#menu{position:fixed;z-index:10;left:var(--g);top:calc(max(12px,env(safe-area-inset-top)) + 58px);width:min(420px,calc(100% - 32px));max-height:calc(100% - 90px);overflow:auto}
+#menu h3{font-family:var(--serif);font-weight:600;font-size:15px;letter-spacing:.14em;margin:0 0 8px;color:var(--ml-ink)}
+#menu p{font-size:12.5px;line-height:1.8;margin:0 0 10px;color:var(--ml-ink-2)}
+#menu .small{font-size:12.5px;color:var(--ml-ink-3);line-height:1.75}
+#menu .small a{display:inline-block;padding:8px 0}
+#menu a{color:var(--ml-aoi-2)}
+#menu .mrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+#menuX{float:right;min-height:44px;min-width:44px}
+body[data-mode="boot"] #hud,body[data-mode="boot"] #skyUI{opacity:0}
+@media (max-width:420px){.seg button{padding:0 10px;letter-spacing:.06em;font-size:12.5px}#hud .brand{font-size:12.5px;letter-spacing:.06em}#hud .brand small{display:none}#hud{gap:8px}}
+/* ===== 2026-10-22 本人「カードではなく、実際の視野にオーバーレイされるようなデザイン。AR グラスで、視野の端に」 =====
+   箱の札をやめ、視野に重なる HUD に：枠は角だけ・細い線・半透明はごく薄く・字は影で読ませる。押せる所は 44px 以上 */
+:root{--hud:#f6f9fc;--hud-2:#c9d6e6;--hud-sh:0 0 1px rgba(0,0,0,.95),0 1px 2px rgba(0,0,0,.9),0 0 8px rgba(3,6,15,.7),0 0 18px rgba(3,6,15,.35);--bc:rgba(200,232,244,.62)}
+.hb,.ib,.ml-btn,.stBtn,.spBtn{--bc0:var(--bc);background:
+  linear-gradient(var(--bc0),var(--bc0)) 0 0/8px 1px,linear-gradient(var(--bc0),var(--bc0)) 0 0/1px 8px,
+  linear-gradient(var(--bc0),var(--bc0)) 100% 0/8px 1px,linear-gradient(var(--bc0),var(--bc0)) 100% 0/1px 8px,
+  linear-gradient(var(--bc0),var(--bc0)) 0 100%/8px 1px,linear-gradient(var(--bc0),var(--bc0)) 0 100%/1px 8px,
+  linear-gradient(var(--bc0),var(--bc0)) 100% 100%/8px 1px,linear-gradient(var(--bc0),var(--bc0)) 100% 100%/1px 8px,
+  radial-gradient(closest-side,rgba(3,6,15,.34),rgba(3,6,15,.14) 70%,rgba(3,6,15,0));background-repeat:no-repeat;border:0!important;border-radius:0;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  color:var(--hud);text-shadow:var(--hud-sh);box-shadow:none}
+.ib:hover,.ml-btn:hover,.stBtn:hover,.spBtn:hover,.ib:focus-visible,.ml-btn:focus-visible{--bc0:var(--ml-aoi-2)}
+.ml-btn::after{display:none}
+.ml-btn--primary,.ib[aria-pressed="true"],.ml-btn[aria-pressed="true"],.stBtn[aria-pressed="true"]{--bc0:var(--ml-aoi);color:#fff}
+.ml-btn--primary{box-shadow:inset 0 -1px 0 var(--ml-aoi)}
+.ml-btn--quiet{background:none;--bc0:transparent;text-decoration:underline;text-decoration-color:rgba(200,232,244,.4);text-underline-offset:6px}
+.ib[aria-pressed="true"],.stBtn[aria-pressed="true"]{box-shadow:inset 0 -2px 0 -1px var(--ml-aoi)}
+/* 上の帯：見方の切りかえは、線で区切った字だけ */
+.seg{background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;gap:0}
+.seg button{color:var(--hud-2);text-shadow:var(--hud-sh)}
+.seg button+button::before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:1px;background:rgba(200,232,244,.4)}
+.seg button[aria-pressed="true"]{color:#fff}
+.seg button[aria-pressed="true"]::after{height:2px;bottom:9px;box-shadow:0 0 8px var(--ml-aoi)}
+#hud .brand{text-shadow:var(--hud-sh)}
+#hud .brand small{text-shadow:var(--hud-sh)}
+#menuBtn{font-size:18px}
+/* 上空：始める場所。箱をやめ、下の端からうすく暗くした上に、角の枠と線 */
+#skyUI{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+#skyUI::before{content:"";position:fixed;left:0;right:0;bottom:0;height:min(330px,52vh);background:linear-gradient(to top,rgba(3,6,15,.62),rgba(3,6,15,.34) 55%,transparent);pointer-events:none;z-index:-1}
+#skyUI .card{background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;padding:14px 16px 10px;position:relative}
+#skyUI .card::before,#skyUI .card::after{border-color:var(--ml-aoi-2);opacity:.75;width:12px;height:12px}
+#skyUI h2,#skyUI .sub{text-shadow:var(--hud-sh)}
+#skyUI h2{color:var(--hud)}#skyUI .sub{color:var(--hud-2)}
+.stBtn{min-height:52px}
+.stBtn .no{color:var(--hud-2)}
+.stBtn .nm{text-shadow:var(--hud-sh)}
+/* 地図の札：箱をやめ、点と細い線と字 */
+.pinLabel{background:none;border-left:1px solid var(--ml-aoi);text-shadow:var(--hud-sh);padding:2px 6px 2px 8px}
+.pinLabel::after{content:"";position:absolute;left:-1px;bottom:-1px;width:14px;height:1px;background:var(--ml-aoi)}
+.pinLabel.on{background:none;color:#fff;border-left-width:2px;border-left-color:var(--ml-aoi-2);box-shadow:-6px 0 12px -6px var(--ml-aoi)}
+.mapLabel.k-torii{background:none;border-left:2px solid #ff8a6e;text-shadow:var(--hud-sh);box-shadow:-6px 0 12px -8px #ff8a6e}
+.mapLabel.k-here{background:none;color:#fff;text-shadow:var(--hud-sh);border-left:2px solid #fff;padding:3px 8px;box-shadow:-6px 0 14px -6px #fff}
+/* 碧の字幕：一行ずつの黒い帯をやめ、字の影と、横にうすくにじむ帯だけ */
+#caption{padding:6px 0}
+#caption::before{content:"";position:absolute;inset:-6px -8%;background:radial-gradient(50% 60% at 50% 55%,rgba(3,6,15,.42),rgba(3,6,15,.16) 65%,transparent);pointer-events:none;z-index:-1}
+#capText{background:none;padding:0;text-shadow:var(--hud-sh)}
+#capTag{background:none;border:0;padding:0 0 0 22px;position:relative;text-shadow:var(--hud-sh);margin-bottom:5px}
+#capTag::before{content:"";position:absolute;left:0;top:50%;width:16px;height:1px;background:var(--c,#9bdcf0);box-shadow:0 0 6px var(--c,#9bdcf0)}
+@media (max-width:640px){body[data-mode="walk"] #capText{text-shadow:0 0 2px rgba(3,6,15,.9),0 1px 6px rgba(3,6,15,.75),0 0 14px rgba(3,6,15,.5)}}   /* 11-10 採点 P2：375 で字幕が碧の白い衣に重なると読みにくい（背景の板は使わず、字の影だけ） */
+@media (max-width:640px){body[data-mode="walk"] #caption::before{inset:-8px -10px;background:radial-gradient(60% 70% at 40% 50%,rgba(3,6,15,.4),rgba(3,6,15,.12) 70%,transparent)}}
+/* 案内の札：箱をやめ、左の細い線と字 */
+#toast{background:none;border:0;border-radius:0;color:var(--hud);text-shadow:var(--hud-sh);padding:6px 12px 6px 14px;text-align:left}
+#toast::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:1px;background:var(--ml-aoi-2);box-shadow:0 0 6px var(--ml-aoi)}
+#toast::after{content:"";position:absolute;inset:-4px -24px;background:linear-gradient(90deg,transparent,rgba(3,6,15,.46) 14%,rgba(3,6,15,.4) 86%,transparent);-webkit-mask:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(transparent,#000 22%,#000 78%,transparent);z-index:-1}
+.seg,#hud .brand{background:radial-gradient(closest-side,rgba(3,6,15,.3),rgba(3,6,15,.1) 70%,transparent)!important}
+/* 開いた物・メニュー・生きものの選び：板をやめ、層の色の角の枠と左の細い線。字の下だけ、ごくうすく暗く */
+#panel,#menu,#sightBox{background:linear-gradient(90deg,rgba(3,6,15,.5),rgba(3,6,15,.3) 70%,rgba(3,6,15,.16))!important;border:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:0;text-shadow:var(--hud-sh)}
+#panel{box-shadow:inset 1px 0 0 color-mix(in srgb,var(--pc) 70%,transparent)}
+#panel.ml-panel--corner::before,#panel.ml-panel--corner::after{opacity:.95;width:12px;height:12px}
+#menu,#sightBox{box-shadow:inset 1px 0 0 rgba(200,232,244,.4)}
+#pBody p{color:var(--hud-2)}#pBody p.line{color:var(--hud)}
+#pTitle{color:#fff}
+.fig{border-top-color:rgba(200,232,244,.22)}
+#pFold summary,#menu summary{text-shadow:var(--hud-sh)}
+#sightBox h2 small{color:var(--hud-2)}
+.spBtn{--bc0:rgba(196,178,255,.6)}.spBtn .sl{color:var(--hud-2)}
+/* 鳴っている音の札・生きものの札：右の細い線と字だけ */
+#sndTag,#sightUI{background:linear-gradient(270deg,rgba(3,6,15,.45),rgba(3,6,15,.22) 70%,rgba(3,6,15,0))!important;text-shadow:var(--hud-sh)}
+#sightUI .sl{color:var(--hud-2)}
+@media (max-width:640px){body.pOpen #talkBtn,body.pOpen #walkUI,body.pOpen #flyUI,body.pOpen #sUpDn{visibility:hidden}
+  #panel{background:linear-gradient(180deg,rgba(3,6,15,.78),rgba(3,6,15,.9) 18%,rgba(3,6,15,.9))!important}
+  #lstack.closed::before{background:linear-gradient(90deg,rgba(3,6,15,.5),rgba(3,6,15,.26) 60%,transparent)}}
+/* 碧の話（左下）・歩く・飛ぶのボタン */
+#talkBtn{color:var(--hud)}
+#talkBtn i{border-radius:50%}
+.ib.ud{min-width:72px}
+/* ===== 2026-10-22 夜 本人「層の文字は白でなく、攻殻機動隊感のあるデザインがいい」→ mitsulab 独自の電脳の HUD：
+   字は白一色をやめ、層の色を帯びて光る（にじむ光）。番号と英字は細いモノスペース、名前は明朝。わきに小さな記号・目盛り・座標。
+   視野の端に走査線とかすかなちらつき（動きを減らす設定では止める）。明るい空でも読めるよう、字の下に暗い影を残す。押せる所は 44px 以上のまま ===== */
+:root{--hud:#e2f5fb;--hud-2:#9fc6d4;--cy:#7fe3f7;--mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --hud-sh:0 0 1px rgba(0,6,14,.95),0 1px 2px rgba(0,6,14,.85),0 0 9px rgba(2,10,22,.62),0 0 18px rgba(2,10,22,.3);
+  --glow:0 0 6px rgba(127,227,247,.45),0 0 14px rgba(127,227,247,.18)}
+#lsHead .lt,#lsHead .lc,.lySep,.lyBtn .no,.lyBtn .nm small,.lyBtn .ct,.lsBase .no,#capTag,#pLayer,#sightUI .sk,.spBtn .sk,#sndTag::before,#hud .brand small,.tpad span,#lsGeo{font-family:var(--mono)!important;font-weight:300!important}
+/* 見出し：QUALIA LAYER と、いまいる所の座標の行 */
+#lsHead .lt{color:var(--cy);letter-spacing:.34em;text-shadow:var(--hud-sh),var(--glow)}
+#lsHead .lt::before{content:"◢ ";font-size:7px;letter-spacing:0;opacity:.8}
+#lsHead .lc{color:var(--hud-2)}
+#lsGeo{display:block;margin:-8px 0 6px 6px;font-size:8.5px;line-height:1.5;letter-spacing:.14em;color:rgba(159,198,212,.9);text-shadow:var(--hud-sh);white-space:pre;pointer-events:none}
+#lsGeo b{font-weight:300;color:var(--cy)}
+#lstack.closed #lsGeo{display:none}
+/* 目盛りの縦線：細い光の線と、5 px ごとの小さな刻み */
+#lsBody::before{background:linear-gradient(transparent,rgba(127,227,247,.75) 5%,rgba(127,227,247,.6) 95%,rgba(127,227,247,.25));box-shadow:0 0 4px rgba(127,227,247,.5),0 0 2px rgba(3,6,15,.8)}
+#lsBody::after{content:"";position:absolute;left:12px;top:6px;bottom:59px;width:3px;background:repeating-linear-gradient(180deg,rgba(127,227,247,.45) 0 1px,transparent 1px 6px);pointer-events:none}
+#lstack.closed #lsBody::after{bottom:15px}
+/* 一段ずつ：番号＝層の色で光る L01、名前＝層の色を帯びた明朝、英字＝細いモノスペースの符号 */
+.lyBtn{grid-template-columns:30px 30px minmax(0,1fr) auto}
+#lstack{width:224px}#lstack::before{width:270px}
+.lyBtn .no{font-size:10px;letter-spacing:.06em;color:color-mix(in srgb,var(--gc) 60%,#7c8aa0);text-shadow:var(--hud-sh)}
+.lyBtn .nm b{color:color-mix(in srgb,var(--gc) 26%,#eef9fd)}
+.lyBtn .nm small{font-size:8px;letter-spacing:.28em;color:color-mix(in srgb,var(--gc) 62%,#a8b8c8)}
+.lyBtn .nm small i{font-style:normal;opacity:.7;letter-spacing:.1em}
+.lyBtn .ct{font-size:9.5px;letter-spacing:.08em;color:color-mix(in srgb,var(--gc) 45%,#c8d6e2)}
+.lyBtn .ct::before{content:"×";opacity:.55;margin-right:1px}
+.lyBtn[aria-pressed="true"] .no{color:var(--gc);text-shadow:var(--hud-sh),0 0 6px var(--gc),0 0 14px color-mix(in srgb,var(--gc) 45%,transparent)}
+.lyBtn[aria-pressed="true"] .nm b{color:color-mix(in srgb,var(--gc) 32%,#f4fcff);text-shadow:var(--hud-sh),0 0 7px color-mix(in srgb,var(--gc) 70%,transparent),0 0 18px color-mix(in srgb,var(--gc) 35%,transparent)}
+.lyBtn[aria-pressed="true"] .nm small{color:var(--gc);text-shadow:var(--hud-sh),0 0 6px color-mix(in srgb,var(--gc) 55%,transparent)}
+.lyBtn[aria-pressed="true"] .nm{animation:hudOn .42s steps(1,end)}
+.lyBtn[aria-pressed="true"] .tk::after{border-radius:0;transform:rotate(45deg)}
+.lySep{color:var(--cy);opacity:.7;letter-spacing:.4em}
+.lySep::before{content:"―― ";letter-spacing:0;opacity:.6}
+.lsBase .no{color:var(--hud-2)}.lsBase .nm{color:color-mix(in srgb,var(--cy) 25%,#dfeef4)}
+.lyGo{color:color-mix(in srgb,var(--gc) 40%,#eef9fd);text-shadow:var(--hud-sh),0 0 8px color-mix(in srgb,var(--gc) 55%,transparent)}
+.lsFoot button{color:var(--hud-2);text-decoration-color:rgba(127,227,247,.45)}
+.lsFoot button:hover{color:var(--cy)}
+/* 走査線（細い横線が並び、光の帯がゆっくり下へ）と、かすかなちらつき */
+#lsBody{isolation:isolate}
+#lstack .scan{position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;z-index:3;mix-blend-mode:screen;
+  background:linear-gradient(180deg,transparent 0,rgba(127,227,247,.10) 46%,rgba(127,227,247,.18) 50%,rgba(127,227,247,.10) 54%,transparent 100%) 0 -120px/100% 120px no-repeat,
+  repeating-linear-gradient(180deg,rgba(127,227,247,.06) 0 1px,transparent 1px 3px);animation:hudScan 6.5s linear infinite}
+#lstack{animation:hudFlick 9s steps(1,end) infinite}
+@keyframes hudScan{to{background-position:0 calc(100% + 120px),0 0}}
+@keyframes hudFlick{0%,100%{opacity:1}61%{opacity:.86}61.6%{opacity:1}88%{opacity:.93}88.4%{opacity:1}}
+@keyframes hudOn{0%{opacity:.25}20%{opacity:1}35%{opacity:.4}55%{opacity:1}}
+/* 上の帯・字幕・知らせ・札：同じ光の字に */
+#hud .brand{color:#eaf8fc}
+#hud .brand small{color:var(--cy);letter-spacing:.32em;text-shadow:var(--hud-sh),var(--glow)}
+.seg button{font-feature-settings:"palt"}
+.seg button[aria-pressed="true"]{color:#eafaff;text-shadow:var(--hud-sh),var(--glow)}
+#capText{color:#eef9fc;text-shadow:var(--hud-sh),0 0 14px rgba(127,227,247,.16)}
+@media (max-width:640px){#capTag{max-width:100%;width:auto!important;white-space:normal;line-height:1.5!important;letter-spacing:.08em!important}}   /* 2026-10-26 15：スマホで見出しの右端「出典」が切れていた → 折り返す */
+#capTag{font-size:9.5px;letter-spacing:.24em;text-shadow:var(--hud-sh),0 0 7px color-mix(in srgb,var(--c,#9bdcf0) 60%,transparent)}
+/* 2026-10-28 午後 本人「下に小さくナレーションで文字を」：碧の語りの字幕は画面の下に小さく 1〜2 行。押しても何も開かない（歩く・見回すの邪魔をしない）。出典は字幕の端に小さく */
+body[data-mode="walk"] #caption,body[data-mode="sight"] #caption{top:auto!important;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 58px)!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(560px,calc(100% - 32px))!important;text-align:center!important;pointer-events:none!important;cursor:default;display:flex!important;flex-direction:column-reverse;align-items:center}
+body[data-mode="walk"] #caption[hidden],body[data-mode="sight"] #caption[hidden]{display:none!important}
+body[data-mode="walk"] #capText,body[data-mode="sight"] #capText{font-size:13px!important;line-height:1.7!important;letter-spacing:.03em!important;background:rgba(3,6,15,.38)!important;padding:2px 8px}
+#caption #capTag{margin:3px auto 0!important;padding:0!important;opacity:.66;font-size:9px!important;max-width:100%;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;letter-spacing:.04em!important;font-family:var(--serif)!important}
+#caption #capTag::before{display:none}
+@media (max-width:640px){body:has(#lstack:not(.closed)) #caption{opacity:1!important}}
+#toast{color:#e6f7fc}
+#toast::before{background:var(--cy)}
+#pLayer{text-shadow:var(--hud-sh),0 0 7px color-mix(in srgb,var(--pc) 60%,transparent)}
+#pTitle{color:#effafd;text-shadow:var(--hud-sh),0 0 16px rgba(127,227,247,.18)}
+#sightUI .sk,.spBtn .sk{text-shadow:var(--hud-sh),0 0 7px rgba(196,178,255,.55)}
+#sndTag::before{text-shadow:0 0 7px rgba(120,184,236,.6)}
+#talkBtn span,#autoBtn,#gyroBtn,#land,.ib.ud{color:var(--hud)}
+.mapLabel{text-shadow:0 1px 3px rgba(3,6,15,.95),0 0 10px rgba(3,6,15,.7),0 0 8px color-mix(in srgb,currentColor 35%,transparent)}
+/* 2 回目の採点：明るい空や幹の上で、小さい字が消えた → 小さい字は太さ 400・一段大きく、字の下に暗い縁を足し、目盛りの帯を一段濃く */
+#lsHead .lt,#lsHead .lc,.lyBtn .no,.lyBtn .nm small,.lyBtn .ct,.lsBase .no,#lsGeo{font-weight:400!important}
+#lsGeo{font-size:9.5px;color:#bfe0ea;text-shadow:0 0 1px #000,0 0 2px rgba(0,6,14,1),0 1px 3px rgba(0,6,14,.95),0 0 10px rgba(2,10,22,.75)}
+.lyBtn .nm small{font-size:9px;letter-spacing:.22em;text-shadow:0 0 1px #000,0 0 2px rgba(0,6,14,1),0 1px 3px rgba(0,6,14,.9)}
+.lyBtn .ct{font-size:11px;color:color-mix(in srgb,var(--gc) 30%,#f0f6fa);text-shadow:0 0 1px #000,0 0 2px rgba(0,6,14,1),0 1px 3px rgba(0,6,14,.9)}
+.lyBtn .no{font-size:11px;color:color-mix(in srgb,var(--gc) 50%,#dde6ee);text-shadow:0 0 1px #000,0 0 2px rgba(0,6,14,1),0 1px 3px rgba(0,6,14,.9)}
+.lyBtn .nm{opacity:.72}
+.lyBtn .nm b{text-shadow:0 0 1px #000,0 0 2px rgba(0,6,14,1),0 1px 3px rgba(0,6,14,.9),0 0 10px rgba(2,10,22,.6)}
+#lstack::before{background:linear-gradient(90deg,rgba(3,6,15,.6),rgba(3,6,15,.34) 60%,transparent)}
+/* 11-09 神橋・鳥居の札の暗い帯をやめる（影の文字だけ） */
+/* 6 回目の採点（P2「小さな数・英字の符号・英字が明るい所で薄い」）：数と符号は不透明に・一段明るく、縁を濃く */
+.lyBtn .ct{opacity:1;font-size:11.5px;color:color-mix(in srgb,var(--gc) 22%,#f7fbfd);text-shadow:0 0 1px #000,0 0 2px #000,0 1px 3px rgba(0,6,14,1),0 0 8px rgba(2,10,22,.8)}
+.lyBtn .ct::before{opacity:.8}
+.lyBtn .nm small{color:color-mix(in srgb,var(--gc) 45%,#d8e4ee);text-shadow:0 0 1px #000,0 0 2px #000,0 1px 3px rgba(0,6,14,1)}
+.lyBtn .nm{opacity:.84}
+#hud .brand small{font-size:9.5px;font-weight:400!important;color:#a9ecfa;text-shadow:0 0 1px #000,0 0 2px #000,0 1px 3px rgba(0,6,14,1),0 0 8px rgba(127,227,247,.35)}
+#lsGeo{color:#d4edf4}
+@media (max-width:640px){.lyBtn{grid-template-columns:27px 24px minmax(0,1fr)}.lyBtn .no{font-size:9px;letter-spacing:0}#lsGeo{display:none}#lstack{width:176px}#lstack::before{width:250px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}#lstack .scan{display:none}}
+/* 2026-10-23 本人「3D 地図が白すぎる・選ぶ場所を濃く、ほかは薄く・場所のボタンが背景に溶ける」→ 地図は暗めに、選んでいる所は琥珀（地図のしるしと同じ色）、ボタンは暗い板に明るい字 */
+:root{--pick:#ffb648}
+#starts .stBtn{background-color:rgba(6,12,22,.8);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.45)}
+#starts .stBtn .no{color:#c9d6e6}
+#starts .stBtn[aria-pressed="true"]{--bc0:var(--pick);background-color:rgba(64,40,8,.9);box-shadow:inset 0 -2px 0 var(--pick),0 2px 12px rgba(0,0,0,.5)}
+#starts .stBtn[aria-pressed="true"] .no{color:var(--pick)}
+.pinLabel{background:rgba(6,12,22,.72);color:#e6edf5}
+.pinLabel.on{background:rgba(64,40,8,.9);color:#fff;border-left-color:var(--pick);box-shadow:-6px 0 12px -6px var(--pick)}
+.pinLabel.on::after{background:var(--pick)}
+
+/* 2026-10-23 夕 本人「レイヤーの文字デザインを、もっとデジタル感のあるものに（電脳の HUD のイメージ）」「場所の選択画面が 3D 地図と重なって見えにくい」
+   → 層の一覧は等幅の細い字・英数字の層コード・細い罫線と目盛り・走査線・組み上がる出方・かすかな発光（独自のデザイン。特定の作品のロゴ・書体・画面は使わない）。明朝は解説の本文だけ。層の色は COLOR5 のまま */
+:root{--hudmono:"JetBrains Mono","SFMono-Regular",ui-monospace,Menlo,Consolas,monospace}
+#lstack .lyBtn .nm b,#lstack .lyBtn.q .nm b{font:400 11px/1.1 var(--hudmono)!important;font-style:normal!important;letter-spacing:0!important;text-transform:none;color:color-mix(in srgb,var(--gc) 35%,#e8f6ff)}
+#lstack .lyBtn[aria-pressed="true"] .nm b{color:#f2fbff;text-shadow:0 0 6px color-mix(in srgb,var(--gc) 70%,transparent),0 0 1px #fff!important}
+#lstack .lyBtn .nm small{font:300 8px/1 var(--hudmono)!important;letter-spacing:.28em;color:color-mix(in srgb,var(--gc) 70%,#9fb2c8)}
+#lstack .lyBtn .no{font:300 10px/1 var(--hudmono)!important;letter-spacing:.08em}
+#lstack .lyBtn .no::before{content:"▸";margin-right:2px;opacity:.0;transition:opacity .2s}
+#lstack .lyBtn[aria-pressed="true"] .no::before{opacity:.9}
+#lstack .lyBtn .ct{font:300 10px/1 var(--hudmono)!important;padding:2px 4px;border:1px solid color-mix(in srgb,var(--gc) 45%,transparent);border-radius:1px;color:color-mix(in srgb,var(--gc) 60%,#dbe6f2)}
+#lstack .ly{border-bottom:1px solid rgba(143,182,220,.10)}
+#lstack .ly::after{content:"";position:absolute;left:30px;right:2px;bottom:-1px;height:1px;background:linear-gradient(90deg,color-mix(in srgb,var(--gc,#8fb6dc) 0%,transparent),transparent);pointer-events:none}
+#lstack .lySep{font:300 8px/16px var(--hudmono)!important;letter-spacing:.42em;color:#8fb6dc;opacity:.7}
+#lstack #lsHead .lt,#lstack #lsHead .lc,#lsGeo{font-family:var(--hudmono)!important;font-weight:300!important}
+#lstack::after{content:"";position:fixed;left:0;top:calc(max(12px,env(safe-area-inset-top)) + 56px);width:250px;height:min(520px,calc(100% - 150px));pointer-events:none;
+  background:repeating-linear-gradient(to bottom,rgba(143,182,220,.045) 0 1px,transparent 1px 3px);-webkit-mask:linear-gradient(90deg,#000 55%,transparent);mask:linear-gradient(90deg,#000 55%,transparent);z-index:-1}
+@keyframes lyBuild{0%{clip-path:inset(0 100% 0 0);opacity:.2}60%{clip-path:inset(0 0 0 0);opacity:1}70%{opacity:.6}100%{opacity:1}}
+body.ready #lstack .ly{animation:lyBuild .7s steps(14,end) both}
+body.ready #lstack .ly:nth-child(2){animation-delay:.08s}body.ready #lstack .ly:nth-child(3){animation-delay:.16s}body.ready #lstack .ly:nth-child(4){animation-delay:.24s}body.ready #lstack .ly:nth-child(5){animation-delay:.32s}body.ready #lstack .ly:nth-child(6){animation-delay:.4s}
+@media (prefers-reduced-motion:reduce){body.ready #lstack .ly{animation:none}}
+/* 場所を選ぶ欄：地図にかからないよう、下に暗い帯を敷き、その中に並べる（地図の 3D は帯の上に見える） */
+#skyUI::before{display:none}
+#skyUI{background:linear-gradient(to top,rgba(2,6,13,.95) 0,rgba(2,6,13,.92) calc(100% - 22px),rgba(2,6,13,0) 100%);padding-top:22px}
+#skyUI .card{border-top:1px solid rgba(127,227,247,.28)}
+#skyUI h2{font-family:var(--hudmono)!important;font-weight:400;font-size:13px;letter-spacing:.24em}
+#starts .stBtn .nm{font-family:var(--serif)}
+#starts .stBtn .no{font-family:var(--hudmono)!important;font-weight:300}
+/* 2026-10-24 本人「Qualia に触れたときを、もっと直感的・感覚的に」＝カードをやめ、碧の字幕のような透過の表示（層の色の線・光・音・振動）。くわしい文と典拠は小さく畳む。写真は要るときだけ、写真だけを重ねる */
+body.pOpen #caption{display:none!important}
+body #panel{--pc:var(--lc,var(--pc0,#9bdcf0));background:none!important;box-shadow:none!important;border:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;left:50%!important;right:auto!important;top:auto!important;transform:translateX(-50%);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 34px)!important;width:min(640px,calc(100% - 24px))!important;max-height:none!important;overflow:visible!important;padding:18px 10px 6px!important;text-align:center;pointer-events:none;isolation:isolate}
+#panel>*{pointer-events:auto}
+#panel.ml-panel--corner::before{content:"";display:block;position:absolute;inset:-8px -10% -14px;width:auto;height:auto;border:0!important;opacity:1;background:radial-gradient(50% 58% at 50% 62%,rgba(3,6,15,.56),rgba(3,6,15,.22) 62%,transparent 100%);z-index:-1;pointer-events:none}
+#panel.ml-panel--corner::after{content:"";display:block;position:absolute;left:50%;top:6px;width:min(560px,92%);height:120px;transform:translateX(-50%);border:0!important;opacity:0;background:radial-gradient(50% 40% at 50% 0,color-mix(in srgb,var(--pc) 60%,transparent),transparent 70%);z-index:-1;pointer-events:none}
+#panel.pulse::after{animation:qpulse 1.6s ease-out forwards}
+@keyframes qpulse{0%{opacity:0;transform:translateX(-50%) scaleX(.2)}22%{opacity:.95;transform:translateX(-50%) scaleX(1)}100%{opacity:.28;transform:translateX(-50%) scaleX(1)}}
+#panel .hd{justify-content:center;position:relative;margin:0 0 4px!important;gap:10px}
+#panel .hd::before,#panel .hd::after{content:"";flex:1 1 0;max-width:180px;height:1px;background:linear-gradient(90deg,transparent,var(--pc));box-shadow:0 0 8px var(--pc)}
+#panel .hd::after{background:linear-gradient(270deg,transparent,var(--pc))}
+#panel.pulse .hd::before,#panel.pulse .hd::after{animation:qline 1.1s cubic-bezier(.2,.7,.2,1) both}
+@keyframes qline{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
+#panel .hd::before{transform-origin:right}#panel .hd::after{transform-origin:left}
+#pLayer{font-size:9.5px!important;letter-spacing:.26em!important;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62%}
+#pLayer::before{display:none!important}
+#pClose{position:absolute!important;right:-4px;top:50%;transform:translateY(-50%);width:44px;height:44px;background:none!important;border:0!important;color:rgba(230,246,250,.7)!important;font-size:18px;text-shadow:var(--hud-sh,0 1px 3px #000)}
+#pTitle{font-size:clamp(17px,4.6vw,21px)!important;letter-spacing:.14em!important;margin:2px 0 6px!important;color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 18px color-mix(in srgb,var(--pc) 45%,transparent)!important}
+#pBody p{display:none;margin:0!important}
+#pBody p.line.now,#pBody:not(:has(.now)) p.line:first-child{display:block;font-family:var(--serif);font-size:clamp(14px,3.9vw,16px)!important;line-height:1.85!important;letter-spacing:.05em;color:#eef9fc!important;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 12px rgba(0,0,0,.5)!important;animation:qin .5s ease-out}
+#pBody p.line.now::before{display:none!important}
+@keyframes qin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+#pExp{justify-items:center;margin:8px 0 2px!important}
+#pExp .expBtn,#pExp>.ml-btn{min-height:44px}
+#pExp .fig{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(100% + 14px);width:min(420px,86vw);margin:0;padding:0;border:1px solid color-mix(in srgb,var(--pc) 60%,transparent);box-shadow:0 0 22px color-mix(in srgb,var(--pc) 30%,transparent),0 8px 30px rgba(0,0,0,.5);background:rgba(3,6,15,.4);animation:qin .6s ease-out}
+#pExp .fig img,#pExp .fig video{display:block;width:100%;max-height:34vh;object-fit:cover}
+#pExp .fig figcaption{font-size:10.5px;line-height:1.5;padding:4px 8px;color:rgba(230,246,250,.75);text-align:left;background:rgba(3,6,15,.55)}
+#pFold{margin:4px auto 0!important;display:inline-block;text-align:left;max-width:100%}
+#pFold>summary{font:300 10px/1 var(--mono,ui-monospace,monospace)!important;letter-spacing:.2em;color:rgba(220,240,246,.66)!important;padding:14px 10px!important;min-height:44px;box-sizing:border-box;list-style:none;text-align:center;cursor:pointer}
+#pFold>summary::-webkit-details-marker{display:none}
+#pFold>summary::after{display:none}
+#pFold[open]>.in{background:rgba(3,6,15,.82);padding:10px 14px!important;max-height:38vh;overflow:auto;border-top:1px solid color-mix(in srgb,var(--pc) 50%,transparent)}
+#pFold .in p.more{display:block;margin:0 0 .7em;font-size:13px;line-height:1.8;color:rgba(230,246,250,.86)}
+@media (max-width:640px){body #panel{bottom:max(10px,env(safe-area-inset-bottom))!important;width:calc(100% - 16px)!important;max-height:none!important}#panel .hd::before,#panel .hd::after{max-width:70px}#pExp .fig{width:min(340px,88vw)}#pExp .fig img,#pExp .fig video{max-height:28vh}}
+
+/* 2026-10-24 本人「レイヤーの層について、閉じているときも、sound、touch など省略した形で表示」＝閉じても短い名前・層の色・入切が分かり、押せば入切 */
+.lyBtn .sh{display:none}
+#lstack.closed{width:84px!important}
+#lstack.closed .lyBtn{grid-template-columns:26px minmax(0,1fr)!important;padding-right:2px}
+#lstack.closed .lyBtn .no{display:none}
+#lstack.closed .lyBtn .sh{display:block;font:300 10px/1 var(--mono,ui-monospace,monospace);letter-spacing:.04em;white-space:nowrap;color:color-mix(in srgb,var(--gc) 40%,#8d99ad);opacity:.6;text-shadow:var(--hud-sh,0 1px 2px #000);transition:opacity .25s,color .25s}
+#lstack.closed .lyBtn[aria-pressed="true"] .sh{color:var(--gc);opacity:1;text-shadow:var(--hud-sh,0 1px 2px #000),0 0 8px color-mix(in srgb,var(--gc) 60%,transparent)}
+#lstack.closed .lyBtn[aria-pressed="false"] .sh{text-decoration:line-through;text-decoration-color:rgba(160,175,195,.5)}
+#lstack.closed::before{width:104px!important}
+@media (max-width:640px){#lstack.closed{width:76px!important}#lstack.closed .lyBtn{grid-template-columns:22px minmax(0,1fr)!important}#lstack.closed .lyBtn .sh{font-size:9.5px;letter-spacing:.02em}}
+
+/* 2026-10-24 コウモリのレーダー（模式）と、見え方の模式の注記 */
+#radar{position:fixed;right:var(--g);top:calc(50% - 80px);z-index:5;border-radius:50%;box-shadow:0 0 0 1px rgba(169,156,255,.35),0 0 18px rgba(120,100,255,.25);pointer-events:none}
+@media (max-width:640px){#radar{top:calc(max(12px,env(safe-area-inset-top)) + 196px)}}
+#radarCap{position:fixed;z-index:5;right:var(--g);top:calc(50% + 100px);width:180px;margin:0;font:400 11px/1.6 var(--serif,serif);letter-spacing:.04em;color:#e6e0ff;text-align:center;text-shadow:0 1px 3px #000,0 0 8px #000;pointer-events:none}@media (max-width:640px){#radarCap{top:calc(max(12px,env(safe-area-inset-top)) + 336px);width:140px;font-size:10.5px}}
+#sightUI .smodel{font-size:10.5px;opacity:.72;letter-spacing:.02em}
+
+@media (max-width:640px){body[data-mode="walk"] #caption{left:86px!important}}   /* 2026-10-24 閉じた層の一覧（短い名前つき）と碧の語りを重ねない */
+@media (max-width:640px){body[data-mode="walk"] #caption{padding:8px 10px;border-radius:4px;background:rgba(4,8,16,.66);-webkit-backdrop-filter:blur(8px) saturate(.7);backdrop-filter:blur(8px) saturate(.7);border:1px solid rgba(127,227,247,.18)}body[data-mode="walk"] #caption::before{display:none}}   /* 2026-10-26 2 スマホで碧の字幕が木の葉と重なって読みにくい → 曇りガラスの板にのせる */
+@media (max-width:640px){#capText{display:block;white-space:normal;text-wrap:pretty;line-break:strict;word-break:normal;overflow-wrap:anywhere}}   /* 2026-10-26 3 スマホの字幕の改行で一字だけ次の行へ落ちる → 行の長さをそろえて折る */
+/* 2026-10-25 触れたときの札のボタン（鳴らす・止める ほか）は、縦の枠に積まず、字幕の下の一行の透過の文字に（カードに見せない） */
+#pExp{display:flex!important;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 6px!important}
+#pExp>.ml-btn{flex:0 0 auto!important;width:auto!important;min-width:0!important;margin:0!important;padding:0 14px!important;min-height:44px;background:none!important;box-shadow:none!important;font-family:var(--serif);font-size:14px!important;letter-spacing:.18em!important;color:rgba(236,248,251,.88)!important;text-shadow:0 1px 3px rgba(0,0,0,.9)!important;position:relative}
+#pExp>.ml-btn::before{content:"";position:absolute;left:14px;right:14px;bottom:9px;height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--pc) 75%,transparent),transparent);display:block!important;border:0!important;width:auto!important;opacity:.8}
+#pExp>.ml-btn--primary{color:#fff!important}#pExp>.ml-btn--primary::before{opacity:1;box-shadow:0 0 6px var(--pc)}
+#pExp>.ml-btn+.ml-btn{margin-left:0!important}
+#pExp>.ml-btn:hover::before,#pExp>.ml-btn:focus-visible::before{opacity:1;box-shadow:0 0 8px var(--pc)}
+@media (max-width:640px){#panel.ml-panel--corner::before{background:radial-gradient(60% 62% at 50% 58%,rgba(3,6,15,.74),rgba(3,6,15,.42) 64%,transparent 100%)!important}}   /* 2026-10-25 375：札の字が碧の体に重なっても読めるよう、字の後ろの暗がりを少し濃く */
+/* 2026-10-26 いまいる場所の重なり・画面の外の Qualia の方角 */
+#qHere{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(12px,env(safe-area-inset-top)) + 58px);z-index:5;display:flex;align-items:center;gap:8px;padding:5px 12px 5px 10px;border-radius:999px;background:rgba(8,12,20,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.10);color:#e9ecf2;font:500 11.5px/1.2 var(--mincho,"Shippori Mincho",serif);letter-spacing:.06em;pointer-events:none;white-space:nowrap;max-width:calc(100% - 24px)}
+#qHere b{font:600 17px/1 var(--mono,ui-monospace,monospace);color:#fff}
+#qHere .t{opacity:.82}
+#qHere i{font:600 9.5px/1 var(--mono,ui-monospace,monospace);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:#fff;padding:3px 6px;border-radius:3px;background:color-mix(in srgb,var(--c) 70%,transparent);border:1px solid color-mix(in srgb,var(--c) 90%,#fff 10%)}
+#qHere i em{font-style:normal;margin-left:3px;opacity:.85}
+#qDir{position:fixed;left:0;top:0;z-index:4;width:36px;height:36px;pointer-events:none;transition:opacity .3s}
+#qDir span{position:absolute;inset:0;border-radius:50%;border:1px solid var(--c);background:radial-gradient(circle,color-mix(in srgb,var(--c) 45%,transparent) 0,transparent 70%)}
+#qDir span::after{content:"";position:absolute;left:50%;top:3px;width:0;height:0;margin-left:-5px;border:5px solid transparent;border-bottom:8px solid #fff;border-top:0}
+#qDir small{position:absolute;top:38px;left:50%;transform:translateX(-50%);font:600 10px/1 var(--mono,ui-monospace,monospace);color:#fff;text-shadow:0 1px 3px #000}
+@media (max-width:820px){#qHere{left:10px;right:auto;transform:none;top:calc(max(12px,env(safe-area-inset-top)) + 372px);padding:4px 9px;gap:4px}#qHere .t{display:none}#qHere b{font-size:14px}#qHere i{font-size:0;padding:0;width:7px;height:7px;border-radius:50%;background:var(--c)}}
+/* 2026-10-27 夜（採点 P1）：層の一覧の下に暗い板を敷き、名前・副題・件数を読める濃さと大きさに／スマホの字幕は下へ（鳥居や札に重ねない） */
+@media (min-width:641px){#lstack::before{width:222px!important;background:rgba(4,8,16,.74)!important;-webkit-mask:none!important;mask:none!important;border-radius:0 6px 6px 0}.lyBtn .nm small{font-size:12px!important}.lyBtn .ct{font-size:12px!important}}
+.lyBtn .nm{opacity:.82}.lyBtn .nm b{font-size:13.5px}.lyBtn .nm small{font-size:11px;color:#f0f5fa;opacity:1}.lyBtn .ct{font-size:11.5px;color:#f0f5fa;opacity:1}
+@media (max-width:640px){.lyBtn .nm b{font-size:12.5px!important;letter-spacing:.03em!important}.lyBtn.q .nm b{font-size:13px!important}
+  body[data-mode="walk"] #caption{top:auto!important;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 60px)!important;left:var(--g)!important;right:auto!important;width:calc(100% - 196px)!important;font-size:12.5px!important;text-align:left!important;background:rgba(6,10,18,.62);border-radius:6px;padding:8px 10px}
+  body[data-mode="walk"]:has(#caption:not([hidden])) #sndTag{top:calc(max(12px,env(safe-area-inset-top)) + 62px)!important;bottom:auto!important;right:var(--g)!important;left:auto!important}}
+@media (max-width:640px){body[data-mode="walk"]:has(#caption:not([hidden])) #toast{display:none!important}#lstack::before{width:96px!important;background:linear-gradient(90deg,rgba(3,6,15,.5),rgba(3,6,15,0))!important;-webkit-mask:none!important;mask:none!important}#lstack{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}   /* 2026-10-27 夜：スマホの層の一覧の左を白く濁らせない（暗く細い帯だけ） */   /* 字幕の間は操作説明を出さない（碧と札の重なりを避けて字幕を左下へ） */
+#skyUI .card{display:none!important}   /* 2026-10-27 本人：始める場所は地図の上の 3D の印と名札に（startpins.js）。鳥になって飛ぶ・生きものの身体は、歩く中の「飛ぶ」と層の一覧の いきものメガネ から */
+</style>
+<style id="qualium-375">/* 2026-10-28 Qualiaverse 共通の基準：375px で右下のボタンを小さく 2 列に、字幕と重ねない（風景と印を広く） */@media (max-width:640px){body[data-mode="walk"] #walkUI{display:grid;grid-template-columns:repeat(2,auto);gap:6px;align-items:end;justify-items:end;direction:rtl}body[data-mode="walk"] #walkUI .ib{direction:ltr;min-height:44px;padding:0 10px;font-size:12.5px;letter-spacing:.06em}body[data-mode="walk"] #walkUI #autoBtn{grid-row:2;grid-column:1}body[data-mode="walk"] #walkUI #hereBtn{grid-row:2;grid-column:2}body[data-mode="walk"] #walkUI #earBtn,body[data-mode="walk"] #walkUI #gyroBtn{grid-row:1;grid-column:1}body[data-mode="walk"] #walkUI #myBtn{grid-row:1;grid-column:2}body[data-mode="walk"] #walkUI .ib{min-width:96px}html body[data-mode="walk"] #caption{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 112px)!important;right:var(--g)!important}}</style>
+<style id="qualium-narr">/* 2026-10-28 午後 本人「下に小さくナレーションで文字を」：375px でも字幕は画面の下の中央に 1〜2 行（ボタンの上）・押しても何も開かない */
+@media (max-width:640px){html body[data-mode="walk"] #caption,html body[data-mode="sight"] #caption{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:calc(100% - 24px)!important;text-align:center!important;background:none!important;padding:0!important;border-radius:0;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 118px)!important}
+html body[data-mode="walk"] #capText,html body[data-mode="sight"] #capText{font-size:12.5px!important;line-height:1.65!important}}</style>
+<style id="qualium-past">/* 10-28 午後：昔の姿を語るあいだ、景色の色だけを古い写真の色へ（ゆっくり） */canvas{transition:filter 2.4s ease}body.pastOn canvas{filter:sepia(.26) saturate(.86) brightness(.98)}@media (prefers-reduced-motion:reduce){canvas{transition:none}}</style>
+<style id="qualium-walk2">/* 10-28 晩：「歩きつづける」は文字が変わっても幅を変えない（押し間違え）・方角の丸の距離を 1 行に・歩いたまま触れる板 */#autoBtn{min-width:132px!important;justify-content:center;text-align:center}@media (max-width:640px){#autoBtn{min-width:112px!important}}#qDir small{white-space:nowrap}#tfloat{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:calc(max(16px,env(safe-area-inset-bottom)) + 64px);width:150px;height:104px;z-index:5;border:1px solid rgba(155,220,240,.35);border-radius:6px;overflow:hidden;touch-action:none;box-shadow:0 4px 18px rgba(0,0,0,.4)}#tfloat[hidden]{display:none}#tfloat .tpad{width:100%;height:100%;background-size:cover}#tfloat .tpad span{font-size:11px!important}@media (max-width:640px){#tfloat{width:124px;height:88px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 170px)}}</style>
+<style id="qualium-senses">/* 11-02 夜：五感＋X 感の灯り（app.js の senseDraw）。選ぶ札ではなく、近くにある層が灯るだけ。押せない・風景を隠さない */
+#qSense{position:fixed;z-index:4;pointer-events:none;font:500 11px/1 var(--mincho,"Shippori Mincho",serif);color:#eef2f6;letter-spacing:.04em}#qSense[hidden],body:not([data-mode="walk"]) #qSense{display:none}
+#qSense i{font-style:normal;display:block;transition:opacity .8s,transform .5s linear,background .8s,box-shadow .8s}#qSense b{font-weight:500}#qSense em{font-style:normal;font-size:10px;opacity:.75;position:absolute;white-space:nowrap}
+#qSense.sv-ring{left:96px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 34px);width:0;height:0}
+#qSense.sv-ring::before{content:"";position:absolute;left:-66px;top:-30px;width:132px;height:60px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:radial-gradient(closest-side,rgba(8,12,20,.42),rgba(8,12,20,.12) 80%,transparent)}
+#qSense.sv-ring i{position:absolute;left:-9px;top:-9px;width:18px;height:18px;line-height:18px;text-align:center;border-radius:50%;color:rgba(238,242,246,.42);font-size:12px;text-shadow:0 0 3px #000,0 0 6px #000}
+#qSense.sv-ring i.on{color:color-mix(in srgb,var(--c) 55%,#fff);text-shadow:0 0 3px #000,0 0 10px var(--c)}#qSense.sv-ring i.cur{color:#0b0f18;background:color-mix(in srgb,var(--c) 75%,#fff);text-shadow:none;font-weight:600;box-shadow:0 0 10px 2px color-mix(in srgb,var(--c) 60%,transparent)}
+#qSense.sv-ring em{left:-60px;top:34px;width:120px;text-align:center;font-size:10.5px;opacity:.85;text-shadow:0 0 4px #000,0 0 8px #000}
+#qSense.sv-edge{left:0;top:38%;display:flex;flex-direction:column;gap:7px}#qSense.sv-edge i{width:3px;height:16px;border-radius:0 2px 2px 0;background:rgba(255,255,255,.14);position:relative}#qSense.sv-edge i b{position:absolute;left:9px;top:2px;opacity:0;text-shadow:0 0 4px #000}
+#qSense.sv-edge i.on{background:var(--c);box-shadow:0 0 10px 1px color-mix(in srgb,var(--c) 60%,transparent)}#qSense.sv-edge i.cur{width:4px;height:26px}#qSense.sv-edge i.cur b{opacity:1;top:7px}#qSense.sv-edge em{left:9px;top:100%;margin-top:6px;text-shadow:0 0 4px #000}
+#qSense.sv-dot{left:50%;transform:translateX(-50%);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 92px);display:flex;gap:9px;align-items:center}#qSense.sv-dot i{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.22);position:relative}#qSense.sv-dot i b{display:none}
+#qSense.sv-dot i.on{background:var(--c);box-shadow:0 0 6px color-mix(in srgb,var(--c) 70%,transparent)}#qSense.sv-dot i.cur{width:auto;height:auto;background:none;box-shadow:none}#qSense.sv-dot i.cur b{display:block;color:color-mix(in srgb,var(--c) 60%,#fff);text-shadow:0 0 4px #000}#qSense.sv-dot em{position:static;margin-left:2px;text-shadow:0 0 4px #000}
+@media (max-width:640px){#qSense.sv-ring{left:84px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 40px)}#qSense.sv-dot{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 74px)}#qSense.sv-edge{top:44%}}
+</style>
+<style id="qualium-map-quiet">/* 11-02 夜 本人「ボタンの並びと地図の案内を作り直す（少なく・静かに）」：地図の名札は箱をやめ、明朝の字と小さな点だけに（押せる大きさ 44px は保つ）。選んだ札だけ淡い地をしく。町の名は一段淡く */
+html body .spTag{background:none!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;font-weight:500!important;font-size:13px!important;letter-spacing:.12em!important;padding:6px 10px!important;text-shadow:0 0 6px rgba(6,12,22,.95),0 0 14px rgba(6,12,22,.8),0 1px 2px #000;gap:6px!important}
+html body .spTag::before{content:"";width:5px;height:5px;border-radius:50%;background:#9bdcf0;box-shadow:0 0 6px #9bdcf0;flex:none}
+html body .spTag.k-area::before{background:#e8c98f;box-shadow:0 0 6px #e8c98f}html body .spTag.k-here::before{background:#fff;box-shadow:0 0 6px #fff}
+html body .spTag.on{background:rgba(6,12,22,.55)!important;border-radius:22px!important;box-shadow:none!important}html body .spTag.on::before{background:#ffb648;box-shadow:0 0 8px #ffb648}
+html body .spTag:not([style]){visibility:hidden}html body .spLead{opacity:.45}
+html body .mapLabel:not(.k-here){opacity:.62}html body .spTitle{font-size:14.5px!important;font-weight:500!important}html body .spTitle small{opacity:.75!important}
+#hud nav button,#hud [role=tablist] button,#modeSky,#modeWalk,#modeAR,#modeFly{min-width:44px!important}
+</style>
+<style id="qualium-legible">/* 11-02 夜 採点 P2：リングの字と出典の行を、植え込みや空の上でも読める濃さに */
+html body #qSense.sv-ring::before{background:radial-gradient(closest-side,rgba(6,10,18,.62),rgba(6,10,18,.38) 75%,transparent)!important;border-color:rgba(255,255,255,.26)!important}
+html body #qSense.sv-ring::before{border:0!important}html body #qSense.sv-ring i{font-size:13.5px;font-weight:600;color:rgba(238,242,246,.8);text-shadow:0 0 2px #000,0 0 5px #000,0 0 9px rgba(0,0,0,.8)!important;width:20px;height:20px;line-height:20px;left:-10px;top:-10px}
+html body #capTag{color:color-mix(in srgb,var(--c,#9bdcf0) 30%,#fff)!important;font-weight:400!important;font-size:10.5px!important;background:rgba(3,6,15,.66)!important;letter-spacing:.1em!important}
+</style>
+<style id="qualium-senses-pts">/* 比べる案：色の点だけ（字はいまの層だけ） */
+#qSense.sv-pts{left:96px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 34px);width:0;height:0}
+#qSense.sv-pts i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.35);box-shadow:0 0 3px #000}#qSense.sv-pts i b{display:none}
+#qSense.sv-pts i.on{background:var(--c);box-shadow:0 0 8px 1px var(--c)}#qSense.sv-pts i.cur{width:10px;height:10px;left:-5px;top:-5px}#qSense.sv-pts i.cur b{display:block;position:absolute;left:14px;top:-3px;font-size:14px;font-weight:600;color:#fff;text-shadow:0 0 3px #000,0 0 8px #000}
+#qSense.sv-pts em{left:-50px;top:28px;width:100px;text-align:center;font-size:11px;text-shadow:0 0 3px #000,0 0 8px #000}
+</style>
+<style id="qualium-senses-ground">/* 足もとの灯りの名：層が変わったときだけ 3 秒、字幕の上に小さく */
+#qSense.sv-ground{left:50%;transform:translateX(-50%);top:calc(max(12px,env(safe-area-inset-top)) + 66px);opacity:0;transition:opacity .8s}#qSense.sv-ground.flash{opacity:1}#qSense.sv-ground i{display:none}
+#qSense.sv-ground em{position:static;font-size:13px;opacity:1;letter-spacing:.14em;color:#f2f6f8;text-shadow:0 0 4px #000,0 0 12px rgba(0,0,0,.9)}
+@media (min-width:900px){html body[data-mode="walk"] #caption{left:41%!important}}
+html body #modeSky,html body #modeWalk,html body #modeAR,html body #modeFly{font-size:14px!important;color:rgba(240,245,248,.9)!important}html body #modeSky[aria-pressed="true"],html body #modeWalk[aria-pressed="true"],html body #modeAR[aria-pressed="true"]{color:#fff!important}
+</style>
+<style id="qualium-senses-fine">/* 11-02 夜 本人「楕円 GUI をもっとスタイリッシュに」：髪の毛ほどの線の楕円と、外の淡い楕円・6 つの目盛り。層の色は霞の低い彩度。いまの層は細い円で囲み、ゆっくり息づく（transform を使わず opacity だけ＝軽い）。押せない・風景を隠さない */
+html body #qSense.sv-ring{--hz:#dfe6ec;font-family:var(--mincho,"Shippori Mincho","Yu Mincho",serif)}
+html body #qSense.sv-ring::before{left:-50px!important;top:-19px!important;width:100px!important;height:38px!important;border:1px solid rgba(223,230,236,.2)!important;background:none!important;box-shadow:0 0 0 .5px rgba(0,0,0,.18)}
+html body #qSense.sv-ring::after{content:"";position:absolute;left:-66px;top:-30px;width:132px;height:60px;border-radius:50%;border:1px solid rgba(223,230,236,.07);background:radial-gradient(closest-side,rgba(5,9,16,.22),rgba(5,9,16,.08) 70%,transparent);z-index:-1;pointer-events:none}
+html body #qSense.sv-ring i{width:20px;height:20px;left:-10px;top:-10px;line-height:20px;border-radius:50%;background:none!important;box-shadow:none!important;font-size:12.5px;font-weight:400!important;letter-spacing:0;color:rgba(223,230,236,.52);text-shadow:0 0 2px rgba(0,0,0,.95),0 0 7px rgba(0,0,0,.8)!important;transition:color 1.2s ease,opacity 1.2s ease}
+html body #qSense.sv-ring i b{font-weight:400}
+html body #qSense.sv-ring i.on{color:color-mix(in oklab,var(--c) 38%,var(--hz))}
+html body #qSense.sv-ring i.cur{color:color-mix(in oklab,var(--c) 30%,#fff)!important;font-weight:500!important}
+html body #qSense.sv-ring i::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:1px solid color-mix(in oklab,var(--c) 45%,var(--hz));opacity:0;transition:opacity 1.2s ease}
+html body #qSense.sv-ring i.cur::after{opacity:.75;animation:qsBreath 4.2s ease-in-out infinite}
+html body #qSense.sv-ring em{top:31px!important;left:-70px!important;width:140px!important;font-size:10px!important;letter-spacing:.12em;opacity:.8!important;color:var(--hz);font-weight:400}
+html body #qSense.sv-ring em{text-indent:.12em}
+@keyframes qsBreath{0%,100%{opacity:.75}50%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){html body #qSense.sv-ring i.cur::after{animation:none}}
+</style>
+<style id="qualium-quiet-gui">/* 11-02 本人「GUI は洗練＝少なく・小さく・静かに。風景が主」：歩くあいだは画面の部品を一段静かに（触れると戻る） */html body[data-mode="walk"] #hud,html body[data-mode="walk"] #walkUI,html body[data-mode="walk"] #qHere,html body[data-mode="walk"] #qDir{opacity:.66;transition:opacity .3s}html body[data-mode="walk"] #hud:hover,html body[data-mode="walk"] #hud:focus-within,html body[data-mode="walk"] #walkUI:hover,html body[data-mode="walk"] #walkUI:focus-within{opacity:1}/* 11-02 GUI の洗練：飾りの角の枠を外し、薄い丸い札に（押せる大きさ 44px は保つ）・層の数の札を小さく */html body #walkUI .ib,html body #menuBtn,html body #sndQuick,html body #talkBtn{background-image:none!important;background-color:rgba(8,12,20,.30)!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:22px!important;box-shadow:none!important;outline-offset:2px}html body #walkUI .ib::before,html body #walkUI .ib::after,html body #menuBtn::before,html body #menuBtn::after{display:none!important}#qHere{padding:3px 10px 3px 8px!important;font-size:10.5px!important;background:rgba(8,12,20,.55)!important;-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important;border-color:rgba(255,255,255,.1)!important;z-index:6!important}#qHere b{font-size:14px!important}#qHere{gap:6px!important;padding:4px 8px!important}#qHere .sn{display:flex;gap:3px}#qHere .sn i{border:0!important;padding:0!important;margin:0!important;font:500 11px/20px var(--mincho,"Shippori Mincho",serif);font-style:normal;width:20px;height:20px;text-align:center;border-radius:50%;color:rgba(233,236,242,.5);background:none!important;transition:color .6s,box-shadow .6s}#qHere .sn i.on{color:color-mix(in srgb,var(--c) 70%,#fff)}#qHere .sn i.cur{color:#0b0f18!important;background:color-mix(in srgb,var(--c) 80%,#fff)!important;font-weight:600}#qHere .xn{font-size:10px;opacity:.7;letter-spacing:.04em}#qHere i em,#qHere .t{display:none}</style>
+<style id="qualium-cap-1118">/* 11-18：375px で字幕が碧の白い衣に重なる→字幕を上（見出しの下）へ。帯は敷かず字の縁取りで */@media (max-width:640px){html body[data-mode="walk"] #caption,html body[data-mode="walk"] #caption *{text-shadow:0 0 2px rgba(4,10,16,.95),0 0 4px rgba(4,10,16,.85),0 1px 8px rgba(4,10,16,.6)!important}}</style><style id="qualium-ik-1118">/* 11-18：右の生き物・機械の列を細く短く（一手で届くまま・押せる大きさ 44px は保つ） */@media (max-width:640px){html body #qIK{gap:3px;top:47%}html body #qIK button{width:46px!important;min-height:46px!important;border-radius:23px}html body #qIK button svg{width:19px;height:19px}html body #qIK button span{font-size:11.5px;font-weight:600}}</style><style id="qualium-modes-1118">/* 11-18：375px で「地図｜歩く｜AR」が明るい空・樹冠に溶けて読みにくい→帯は敷かず、字を太く・字の縁に細い影で風景から離す */@media (max-width:640px){html body #modeSky,html body #modeWalk,html body #modeAR,html body #modeFly{font-weight:600!important;color:#fff!important;text-shadow:0 0 1px rgba(4,10,16,.95),0 0 3px rgba(4,10,16,.85),0 1px 6px rgba(4,10,16,.6)!important;letter-spacing:.08em}html body #modeSky[aria-pressed="false"],html body #modeWalk[aria-pressed="false"],html body #modeAR[aria-pressed="false"]{color:rgba(255,255,255,.88)!important}}</style><style id="qualium-worldlayers">/* 10-28 晩 本人「Qualia のレイヤーを画面左に配置するのではなく、世界自体にレイヤーとして重ね合わせて」：歩くときは左の層の一覧を出さない */#lstack{display:none!important}   /* 10-29 本人「画面左のレイヤーの層は表示しない」＝3D 地図を含むどの場面でも出さない */</style>
+<style id="qualium-sndtag">@media (max-width:640px){html body[data-mode="walk"]:has(#caption:not([hidden])) #sndTag{top:calc(max(12px,env(safe-area-inset-top)) + 62px)!important;bottom:auto!important}}</style>
+<style id="qualium-sess">/* 10-29：自然とのセッションの音を消す小さなボタン（44px・さりげなく・歩くときだけ） */#sessBtn{display:none;position:fixed;right:max(16px,env(safe-area-inset-right));top:calc(max(12px,env(safe-area-inset-top)) + 54px);z-index:6;width:44px;height:44px;border-radius:50%;border:1px solid rgba(155,220,240,.28);background:rgba(3,6,15,.32);color:#d6eef6;font:400 16px/1 var(--serif);cursor:pointer;opacity:.72}body[data-mode="walk"] #sessBtn{display:block}#sessBtn[aria-pressed="false"]{opacity:.4;text-decoration:line-through}</style>
+<style id="qualium-hapt">/* 10-29：振動のない端末で、触覚の刻みを画面の下の小さな輪で代える（さりげなく） */#hapt{position:fixed;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 30px);width:10px;height:10px;margin-left:-5px;border-radius:50%;border:1px solid rgba(214,238,246,.55);opacity:0;pointer-events:none;z-index:4}#hapt.on{animation:hapt .5s ease-out}#hapt.on[data-k="water"]{animation:hapt 1.2s ease-out;border-color:rgba(140,200,230,.6)}#hapt.on[data-k="bird"]{border-color:rgba(230,220,160,.6)}@keyframes hapt{0%{opacity:.7;transform:scale(.6)}100%{opacity:0;transform:scale(2.6)}}@media (prefers-reduced-motion:reduce){#hapt{display:none}}</style>
+<style id="qualium-cap-quiet">/* 11-02 採点 P2：字幕の外の淡い横長の枠を外す（字幕の帯だけを残す） */html body #caption{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;outline:0!important}html body #caption::before,html body #caption::after{display:none!important}</style>
+<style id="no-plates">/* 2026-11-02 本人「灰色の背景の文字や説明書きは無くしてください」：文字の下の暗い板をすべて外し、細い影で読ませる。説明の一文は出さない（中身は碧の声と下の小さな字幕） */
+html body #capText,html body[data-mode] #capText,html body #capTag,#capText,#capTag,#caption,#caption::before,#toast::after,#toast,#panel,#panel::before,#panel.ml-panel--corner::before,#sndTag,#sightUI,#qHere,#pFold[open]>.in,#pExp .fig figcaption,#menu,#sightBox,#lstack::before,#lstack.closed::before,#skyUI,#skyUI::before,#skyUI .card,#hud .brand{background:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-color:transparent!important}
+#capText,#capTag,#caption,#toast,#skyUI,#sndTag,#sightUI,#qHere,#hud .brand,#lstack{text-shadow:0 0 2px #000,0 0 5px rgba(0,0,0,.95),0 1px 12px rgba(0,0,0,.8),0 0 22px rgba(0,0,0,.55)!important}
+body[data-mode="walk"] #caption{margin-bottom:22px}
+html body.hen #caption #capTag,html body.hen #capTag[id]{display:none!important;visibility:hidden!important}
+html body.hen #caption{margin-bottom:96px!important}
+html body.hen #hud .brand,html body.hen #hud .seg button{text-shadow:0 0 2px rgba(0,0,0,.95),0 0 9px rgba(0,0,0,.8),0 0 18px rgba(0,0,0,.5)}
+@media (max-width:640px){html body.hen #caption{margin-bottom:8px!important}html body.hen #capText{text-shadow:0 0 3px rgba(0,0,0,.9),0 0 12px rgba(0,0,0,.6)}}
+html body.hen #capText{font-size:13.5px!important}
+html body #hud .brand,html body header .brand,html body #menuBtn{text-shadow:0 0 3px #000,0 0 8px rgba(0,0,0,.9),0 0 18px rgba(0,0,0,.6)!important}
+#skyUI .sub,#spNote,.spNote{display:none!important}
+#capText{font-size:12.5px!important}
+</style>
+<style id="hud-veil">/* 11-02：上の札が枝に溶ける＝上の端だけ、ごく淡く暗くする（板ではなく、空気の陰り） */html body #hud::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(max(12px,env(safe-area-inset-top)) + 96px);background:linear-gradient(rgba(3,6,15,.46),rgba(3,6,15,.18) 55%,rgba(3,6,15,0));pointer-events:none;z-index:-1}</style>
+<style id="qualium-p2-1103">#qHere{display:none!important}</style>
+<style id="qualium-375-1104">/* 11-04：スマホの地図では、録音の札を上の案内（どこから歩きはじめますか）の下へ＝字が重ならない */@media (max-width:640px){body:is([data-mode="sky"],[data-mode="descend"],[data-mode="boot"]) #sndTag{top:calc(max(12px,env(safe-area-inset-top)) + 140px)!important;bottom:auto!important}body[data-mode="walk"]:has(#qS6) #toast{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 134px)!important;top:auto!important}}</style>
+<style id="qualium-sndtag-small">/* 11-04 採点 P2：右上の音の札を小さく控えめに（375px で空をふさがない） */html body #sndTag{font-size:10px!important;line-height:1.45!important;max-width:min(240px,calc(100% - 120px))!important;padding:3px 8px!important;opacity:.8}html body #sndTag::before{font-size:7px!important;letter-spacing:.2em!important}@media (max-width:640px){html body #sndTag{max-width:148px!important;font-size:9.5px!important}}/* 11-05 本人の決まり：右上の音の札（背景つき・英字）をやめ、画面下の小さな一行に。碧の字幕が出ているあいだは字幕を優先 */
+#sndTag{top:auto!important;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 74px)!important;left:50%!important;right:auto!important;transform:translateX(-50%);background:none!important;border:0!important;padding:0!important;font-size:10.5px!important;line-height:1.5!important;opacity:.82;text-align:center!important;max-width:calc(100% - 150px)!important;text-shadow:var(--hud-sh,0 1px 6px rgba(0,0,0,.8))}
+#sndTag::before{display:none!important;content:none!important}
+body:has(#caption:not([hidden])) #sndTag{visibility:hidden!important}
+</style>
+<style id="q7lab">/* 11-10 第7周：戻る先と音の札に名前を出す */html:not(.embed) .qhome{width:auto!important;padding:0 10px 0 8px!important;gap:4px;display:inline-flex!important;align-items:center;font-size:18px!important}.qhome .qhl{font:400 12px/1 var(--ml-serif,"Shippori Mincho","Hiragino Mincho ProN",serif);letter-spacing:.04em}#walkUI #qSnd{width:auto!important;max-width:none!important;padding:0 12px!important;gap:6px}.q7t{font:400 12px/1 var(--ml-serif,"Shippori Mincho","Hiragino Mincho ProN",serif);letter-spacing:.04em}@media (min-width:641px){#menuBtn{width:auto!important;padding:0 12px!important;gap:6px;display:inline-flex!important;align-items:center}}@media (max-width:640px){#menuBtn .q7t{display:none}}@media (max-width:400px){html:not(.embed) .brand{display:none!important}}</style><script>/* 11-10 第7周 */(()=>{const iv=setInterval(()=>{const s=document.getElementById("qSnd"),m=document.getElementById("menuBtn");if(m&&!m.querySelector(".q7t")){const t=document.createElement("span");t.className="q7t";t.textContent="メニュー";t.setAttribute("aria-hidden","true");m.append(t)}if(s&&!s.querySelector(".q7t")){const t=document.createElement("span");t.className="q7t";t.textContent="音";t.setAttribute("aria-hidden","true");s.append(t);clearInterval(iv)}},300);setTimeout(()=>clearInterval(iv),20000)})()</script><style id="r9-capsrc">html body #caption #capTag .capSrc{pointer-events:auto;cursor:pointer;opacity:.75;padding:6px 2px;margin:-6px 0}html body #caption #capTag{pointer-events:auto}</style>
+<style id="q-cap-phrase-1122">#caption,#caption *{word-break:auto-phrase;text-wrap:pretty}</style>
+<style id="loc1122b">/* 2026-11-22 場所の 3 本：スマホの字幕に地を付けて五感の列のすぐ上に一段で・生き物の列を開いたら重なる札と字幕をしまう・左上の戻るを読みやすく */@media (max-width:767px){#caption{background:rgba(3,6,15,.62)!important;border-radius:10px!important;padding:5px 12px!important;max-width:calc(100% - 32px)!important;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}body.ikOpen #caption,body.ikOpen .qck{opacity:0!important;pointer-events:none!important}}.qhome{background:rgba(3,6,15,.5);border-radius:22px;text-shadow:0 0 2px #03060f,0 0 6px rgba(3,6,15,.9)}</style>
+<style id="loc1122c">@media (min-width:768px){#qIK>button{background:rgba(3,6,15,.26)!important;border-color:rgba(220,232,238,.22)!important;box-shadow:none!important}#qIK>button:not([aria-pressed="true"]){opacity:.78}}/* 2026-11-22 右の生き物の札 6 つを軽く *//* 2026-11-22 「生き物 ＋」「たたむ」が縦に折れた・左上の地が薄かった */#ikTog{width:max-content!important;align-self:flex-end;white-space:nowrap!important}@media (max-width:767px){#ikTog{font-size:11px!important;padding:4px 7px!important;min-width:0!important;margin-right:4px}}.qhome{background:rgba(3,6,15,.72)!important}</style>
+<style id="nopanel">/* 2026-11-30 本人：字幕の下の板をなくし、文字の影と太さで読む */html body #caption,html body div#caption span#capText#capText,html body #capText,html body #caption span,html body #toast{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 14px rgba(0,8,14,.9)!important;font-weight:600}</style>
+<style id="cc4tap">button,a,[role=button],input,label,summary{touch-action:manipulation}</style>
+<script defer data-shared src="../../js/sidewalk.js?v=22955bd95764"></script><script defer data-shared src="../../js/equipment.js?v=fb5f20cdc95e"></script><script defer data-shared src="../../js/keyaki.js?v=40bd29a523"></script></head>
+<body data-mode="boot" class="ml-root"><!--qgu--><style>#qgBar{position:fixed;right:24px;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);z-index:60;display:flex;gap:10px}@media(max-width:767px){#qgBar{right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);gap:8px}}#qgBar .qu-pre{min-width:48px;height:48px;padding:0 16px;border:1px solid rgba(170,226,236,.55);border-radius:999px;background:rgba(6,34,38,.38);color:#e9f6f5;font:500 13px/1 "Shippori Mincho","Hiragino Mincho ProN",serif;letter-spacing:.08em;opacity:.75}#qgBar .qu-menu{width:48px;padding:0;font-size:20px}</style><div id="qgBar" role="toolbar" aria-label="操作"><button type="button" class="qg-u qu-pre qu-grp" data-k="grp" aria-busy="true" onclick="(window.__quPend=window.__quPend||{}).grp=1;this.classList.add('qu-wait')">ひと ▾</button><button type="button" class="qg-u qu-pre qu-main" data-k="main" aria-busy="true" onclick="(window.__quPend=window.__quPend||{}).main=1;this.classList.add('qu-wait')">歩く</button><button type="button" class="qg-u qu-pre qu-menu" data-k="menu" aria-busy="true" onclick="(window.__quPend=window.__quPend||{}).menu=1;this.classList.add('qu-wait')">≡</button></div><script>(function(c,b,v){var l=document.createElement("link");l.rel="stylesheet";document.head.appendChild(l);function L(i){l.href=b[i]+"qgui-unify.css?v="+v;var s=document.createElement("script");s.src=b[i]+"qgui-unify.js?v="+v;s.onload=function(){qgUnify(c)};s.onerror=function(){if(i+1<b.length)L(i+1)};document.head.appendChild(s)}L(0)})({"menu": "#q3Menu", "main": "#q3Main", "group": "#qRing", "item": ".rg-it", "groupName": "生き物", "pre": {"menu": "≡", "main": "歩く", "grp": "ひと ▾"}, "drawerEl": "#q3Drawer"},["../_qgui/"],"20261127v7")</script><!--/qgu-->
+<script src="loader/loader.js" data-title="氷川参道（大宮）" data-en="Hikawa Approach (Omiya)" data-icon="favicon/icon.svg" data-max="500"></script>
+<canvas id="gl" aria-label="氷川参道の 3D（実寸。地形は国土地理院、建物は PLATEAU）" tabindex="-1"></canvas>
+<div id="mapLabels" hidden></div>
+<div id="pinLabels" hidden></div>
+
+<div id="qposter" aria-hidden="true"></div><script>(()=>{const t0=Date.now(),iv=setInterval(()=>{const q=window.__qw;if((q&&q.roadReady&&q.mode!=="boot"&&q.mode!=="descend")||Date.now()-t0>12000){clearInterval(iv);document.documentElement.classList.add("q3d")}},100)})()</script>
+<!-- 11-10 第3周：俯瞰の地図の上に、一歩目の目の高さの画（実際のプレイ画）を重ねる。地点名を 3D より先に出す -->
+<button id="qEye" type="button" aria-label="二の鳥居から、目の高さで歩きはじめる"><img src="web/qeye.webp?v=r3" alt="" width="640" height="360" decoding="async"><span class="t"><b>二の鳥居</b><br>から、目の高さで歩く</span><span class="s">ほかの場所は、地図の印から</span></button>
+<style>
+#qEye{position:fixed;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 10px);transform:translateX(-50%);z-index:8;width:min(300px,calc(100vw - 32px));padding:0;border:1px solid rgba(214,232,238,.45);border-radius:4px;overflow:hidden;background:#0b1a30;color:#f2f7f9;cursor:pointer;text-align:left;box-shadow:0 10px 36px rgba(0,0,0,.45);font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;-webkit-user-select:none;user-select:none}
+#qEye img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+#qEye .t{position:absolute;left:0;right:0;bottom:22px;padding:18px 12px 0;font-size:14px;font-weight:500;line-height:1.5;letter-spacing:.06em;text-shadow:0 0 8px rgba(3,6,15,.95),0 1px 2px #000;background:linear-gradient(transparent,rgba(6,12,22,.55))}
+#qEye .t b{font-weight:700;color:#ffcf86}
+#qEye .s{display:block;height:22px;padding:3px 12px 0;font-size:11px;font-weight:400;line-height:1.5;letter-spacing:.08em;color:rgba(221,231,236,.8);background:#0b1a30}
+#qEye:hover,#qEye:focus-visible{border-color:#ffcf86;outline:none}
+body[data-mode]:not([data-mode="sky"]):not([data-mode="boot"]) #qEye,body.qEyeOff #qEye{display:none}
+@media (max-width:640px){#qEye{width:min(236px,calc(100vw - 32px))}#qEye .t{font-size:13px;bottom:22px}}
+</style>
+<script>(()=>{const N='二の鳥居',b=document.getElementById("qEye");let want=0;const go=()=>{const S=window.__qw&&__qw.START&&__qw.START.sp;if(!S){if(!want){want=1;const iv=setInterval(()=>{const T=window.__qw&&__qw.START&&__qw.START.sp;if(T){clearInterval(iv);T.select(T.pins.findIndex(p=>p.it.name===N));}},120);}return;}const i=S.pins.findIndex(p=>p.it.name===N);if(i>=0)S.select(i);};b.addEventListener("click",e=>{e.stopPropagation();go();});["pointerdown","touchstart"].forEach(k=>b.addEventListener(k,e=>e.stopPropagation(),{passive:true}));})();</script>
+<style>/* 2026-11-09 起動：読み込み画面は最長 1.2 秒・その後は 3D が整うまで最初の眺めの静止画（ポスター）を GUI の下に置く。左上に mitsulab.jp へ戻る印。Tab は操作ボタンから。地点の字は 375 で 15px・白 */
+#qposter{position:fixed;inset:0;z-index:2;pointer-events:none;background:#c3c7cd url(web/qposter_sp.webp?v=n2) center/cover no-repeat;transition:opacity .6s,visibility 0s .6s}
+@media (min-width:641px){#qposter{background-image:url(web/qposter_pc.webp?v=n2)}}
+body.ready #qposter{opacity:0;visibility:hidden}
+/* 11-10 第5周：最初は目の高さの静止画（実際のプレイ画）を、歩きはじめるまで敷く＝町の道と建物が組み上がる前に、空と平らな面だけが見えないように。?map=1・?start= は従来の紺の画 */
+html:not(.qmap) #qposter{background-image:url(web/qwalk_sp.webp?v=1)}
+@media (min-width:641px){html:not(.qmap) #qposter{background-image:url(web/qwalk_pc.webp?v=1)}}
+html:not(.qmap) body.ready:is([data-mode="boot"],[data-mode="descend"]) #qposter{opacity:1;visibility:visible}
+/* 11-10 第7周：3D の道が描けるまで最初の静止画を消さない（通信が遅い回に黒い画を見せない） */
+html:not(.qmap):not(.q3d) body.ready #qposter{opacity:1;visibility:visible}
+html:not(.qmap) #qEye{display:none}
+/* 11-10 第6周：375 の右の札を 2 つ（ミツバチ・小鳥）に */@media (max-width:640px){#qIK button[data-id="chou"]{display:none!important}}/* 11-10 第5周：右の生き物の札の字を読める大きさに（9.5→12px） */html body #qIK button span{font-size:12px!important;letter-spacing:0!important;max-width:none!important}html body #qIK button{min-width:56px!important;width:auto!important;padding-left:6px!important;padding-right:6px!important}
+.qhome{pointer-events:auto;flex:none;width:44px;height:44px;margin:0 -6px 0 -8px;display:grid;place-items:center;color:#eef5f8;text-decoration:none;font:400 20px/1 "Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;text-shadow:0 0 6px rgba(3,6,15,.9);border-radius:22px}
+.qhome:hover{color:#9bdcf0}.embed .qhome{display:none}
+:focus-visible{outline:2px solid #9bdcf0;outline-offset:2px}
+@media (max-width:640px){body .spTag{font-size:15px!important;color:#fff!important;font-weight:600!important;text-shadow:0 0 2px #03060f,0 0 6px #03060f,0 0 14px rgba(3,6,15,.9)!important}body .spTag .no{color:#d6eef5!important}body .spTag.k-area{color:#ffe2a8!important}}
+@media (prefers-reduced-motion:reduce){#qposter{transition:none}}
+</style>
+<header id="hud">
+  <a class="qhome" href="https://mitsulab.jp/" aria-label="mitsulab.jp へ戻る" title="mitsulab.jp">← <span class="qhl">mitsulab</span></a>
+  <button class="ib" id="menuBtn" aria-label="メニュー（声・出典・この作品について）" aria-expanded="false" aria-controls="menu">≡</button>
+  <div class="brand mu-logo">大宮</div>
+  <nav class="seg" aria-label="見方">
+    <button id="modeSky" aria-pressed="true">3D 地図</button><button id="modeWalk" aria-pressed="false">歩く</button><button id="modeFly" aria-pressed="false">飛ぶ</button>
+  </nav>
+</header>
+
+<section id="skyUI" hidden aria-label="歩きはじめる場所を選ぶ">
+  <div class="card ml-panel ml-panel--corner">
+    <h2>どこから歩きはじめますか</h2>
+    <p class="sub">氷川参道は、一の鳥居から神社まで、およそ 2 km。地図の光る点か、下の名前を選んでください。</p>
+    <div id="starts" role="group" aria-label="始める場所"></div>
+    <div class="row"><button class="mu-btn ml-btn ml-btn--primary" id="goDown" disabled>ここから歩く</button><button class="mu-btn ml-btn" id="skyFly">鳥になって飛ぶ</button></div>
+    <div class="row r2"><button class="mu-btn ml-btn ml-btn--quiet" id="skyHere" aria-pressed="false">現在地から歩く</button><button class="mu-btn ml-btn ml-btn--quiet" id="skySight">生きものの身体に入る<br>（いきものメガネ）</button></div>
+  </div>
+</section>
+
+<button class="ib" id="talkBtn" aria-pressed="true"><i aria-hidden="true"></i><span>碧の話：止める</span></button>
+<aside id="lstack" aria-label="Qualia Layer：風景に重ねている層（触れると表示・非表示）">
+  <button id="lsHead" aria-expanded="true" aria-controls="lsBody"><span class="lt">QUALIA LAYER</span><span class="lc" id="lsCount">5 / 5</span><i aria-hidden="true"></i></button>
+  <span id="lsGeo" aria-hidden="true"></span>
+  <div id="lsBody"><span class="scan" aria-hidden="true"></span>
+    <ol id="layersAll"></ol>
+    <div class="lsBase" aria-hidden="true"><span class="tk"></span><span class="no">00</span><span class="nm">風景</span></div>
+    <div class="lsFoot"><button id="lsAll">すべて重ねる</button><button id="lsNone">すべて外す</button></div>
+  </div>
+</aside>
+<div id="qHere" hidden aria-hidden="true"></div><div id="qDir" hidden aria-hidden="true"><span></span><small></small></div>
+<section id="sightBox" class="ml-panel ml-panel--corner" hidden aria-label="いきものメガネの生きもの"><div class="hd"><h2>いきものメガネ<small>どの生きものの身体に入りますか</small></h2><button class="ib" id="sightX" aria-label="閉じる">×</button></div><div id="sightList"></div></section>
+
+
+<div id="walkUI" hidden><button class="ib" id="hereBtn" aria-pressed="false">現在地で歩く</button><button class="ib" id="gyroBtn" aria-pressed="false" title="端末の向きで見回す">見回す</button><button class="ib" id="autoBtn" aria-pressed="false"><span>歩きつづける</span></button></div>
+<section id="sightUI" hidden aria-label="いきものメガネ"><div class="sTop"><span class="sk">CREATURE GLASSES　<b id="sEn"></b></span><span class="sn" id="sName"></span><span class="sl" id="sLead"></span></div><div class="sRow"><button class="ib" id="sWhy">手がかりと出典</button><button class="ib" id="sBack">人にもどる</button></div></section>
+<div id="sUpDn" hidden><button class="ib ud" id="sEcho" aria-label="超音波を出す（スペースキーでも）" hidden>超音波</button><button class="ib ud" id="sUp" aria-label="押しているあいだ、上がる（R キー）">上へ</button><button class="ib ud" id="sDown" aria-label="押しているあいだ、下がる（F キー）">下へ</button><button class="ib ud" id="sFwd" aria-label="押しているあいだ、前へ進む（W キー）">前へ</button></div>
+<div id="flyUI" hidden><button class="ib ud" id="flyUp" aria-label="押しているあいだ、上がる">上へ</button><button class="ib ud" id="flyDown" aria-label="押しているあいだ、下がる">下へ</button><button class="ib" id="land">地上へ降りる</button></div>
+
+<article id="panel" class="ml-panel ml-panel--corner" hidden aria-live="polite">
+  <div class="hd"><span id="pLayer"></span><button class="ib" id="pClose" aria-label="閉じる">×</button></div>
+  <h2 id="pTitle"></h2>
+  <div id="pBody"></div>
+  <div id="pExp" hidden></div>
+  <details class="ml-fold" id="pFold"><summary>くわしく・出典</summary><div class="in"><div id="pMore"></div><div id="pHow"></div><p id="pNote"></p><ul id="pSrc"></ul><div id="pPos"></div></div></details>
+</article>
+
+<div id="hapt" aria-hidden="true"></div>
+<button id="sessBtn" type="button" aria-pressed="true" aria-label="自然とのセッションの音"><span aria-hidden="true">♪</span></button>
+<div id="caption" hidden><span id="capTag" hidden></span><span id="capText"></span></div>
+<div id="toast" hidden role="status"></div>
+<div id="sndTag" hidden aria-live="polite"></div>
+
+<nav id="menu" class="ml-panel ml-panel--corner" hidden aria-label="メニュー">
+  <button class="ib" id="menuX" aria-label="閉じる">×</button>
+  <h3>氷川参道（大宮）</h3>
+  <div class="mrow"><button class="mu-btn ml-btn" id="sndBtn" aria-pressed="true">声 オン</button><button class="mu-btn ml-btn" id="earBtn" aria-pressed="false">鳥の声を聞く</button><a class="mu-btn ml-btn" href="field-ar.html">実景AR</a></div>
+  <p id="about"></p>
+  <p class="small" id="aoiNote"></p>
+  <details class="ml-fold"><summary>出典・クレジット</summary>
+  <p class="small" id="credit"></p>
+  <p class="small">3D の表示：three.js（MIT）／碧の 3D の表示：@pixiv/three-vrm（MIT）／碧の 3D：© mitsulab（VRoid Studio。アバターとして使えるのは作者のみ・再配布不可・改変不可）／声：VOICEVOX:冥鳴ひまり／並木と社叢の木は、樹種の割合にならった模式の配置（一本ずつの位置と樹種ではない）。<span id="music"></span></p></details>
+  <p class="small">© 2026 mitsulab. All rights reserved. 無断の複製・転載・改変と、AI の学習・生成への利用はお断りします。他者の素材は、それぞれの条件に従います。<a href="https://mitsulab.jp/terms/#ai">利用規約</a>／<a href="https://mitsulab.jp/">mitsulab.jp</a></p>
+</nav>
+<audio id="voice" preload="none" playsinline></audio>
+<script>/* 3D を描けない端末では、ここで止める */
+if(!window.WebGLRenderingContext){document.body.insertAdjacentHTML("beforeend",'<p style="position:fixed;inset:auto 16px 40% 16px;text-align:center;line-height:1.8">この端末では 3D を表示できません。</p>');window.MLLoader&&MLLoader.done();}</script>
+<script type="module">
+const t = setInterval(() => { const q = window.__qw; if (q && q.ready) { clearInterval(t); window.MLLoader && MLLoader.done(); } }, 60);
+/* 12-14 CC4：本体の読み込みに失敗したら、2 回まで自動でやり直す。だめなら「もう一度ひらく」を出す */((U)=>{const go=n=>import(n?U+(U.includes("?")?"&":"?")+"r="+n+Date.now():U).catch(e=>{console.error(e);if(n<2)return new Promise(r=>setTimeout(r,400*(n+1))).then(()=>go(n+1));window.MLLoader&&MLLoader.done();if(window.__qw&&__qw.ready)return;const b=document.createElement("button");b.type="button";b.id="qRetry";b.textContent="読み込めませんでした。もう一度ひらく";b.style.cssText="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99999;min-height:48px;padding:0 22px;border-radius:24px;border:1px solid rgba(255,255,255,.55);background:transparent;color:#fff;font:600 15px/1 'Shippori Mincho',serif;text-shadow:0 1px 3px #000;touch-action:manipulation;cursor:pointer;white-space:nowrap;max-width:calc(100vw - 32px)";b.onclick=()=>location.reload();document.body.appendChild(b);const w=setInterval(()=>{if(window.__qw&&__qw.ready){b.remove();clearInterval(w)}},300);});go(0);addEventListener("online",()=>{if(document.getElementById("qRetry"))location.reload()});})(new URLSearchParams(location.search).get("bundle")==="0"?"./web/lite/app.js?v=walk84":"./web/lite/app.b.js?v=walk84");
+/* 11-04 本人：環世界に入るのはリアルな生き物だけ（木・石の環世界と依代への変身はやめた）＝右の 4 つを押すと、その生き物の目のまま歩ける（kit/ikimono.js） */
+{ const h = setInterval(() => { const q = window.__qw; if (q && q.ready && q.camera) { clearInterval(h); new Promise(r => setTimeout(r, 1200)).then(() => import("./web/kit/ikimono.js?v=20261223a")).then(m => m.attachIkimono(q, { speak: l => q.speak?.(l) })).then(() => import("./web/lite/senses6.js?v=21")).then(s6 => { q.S6 = s6.mountSenses(q, { can: id => /^(hachi|suzume|tanuki)$/.test(id) }); }).then(() => import("./web/kit/kikai.js?v=4").then(m => { m.attachKikai(q, { speak: l => q.speak?.(l) }); }).catch(e => console.warn("kikai", e))).then(() => Promise.all([import("./web/kit/mado.js?v=5").then(m => { q.MADO = m.attachMado(q, { speak: l => q.speak?.(l) }); }), import("./web/kit/tokimusubi.js?v=6").then(m => { q.TOKI = m.attachTokimusubi(q, { speak: l => q.speak?.(l) }); }), import("./web/kit/yoru.js?v=20261110d1").then(m => { q.YORU = m.attachYoru(q); }), import("./web/kit/walk4.js?v=19").then(m => { q.W4 = m.attachWalk4(q); }), import("./web/lite/actors.js?v=ac48801de9").then(m => { q.ACT = m.attachActors(q); }), import("./web/lite/kasane.js?v=5qv").then(m => { q.KASANE = m.attachKasane(q, { spots: [{ k: "literature", x: 9, z: 52 }, { k: "trace", x: -4, z: -80 }, { k: "sound", x: 33, z: 765 }, { k: "keyaki", x: -29, z: -503 }, { k: "leaf", x: -22, z: -575 }, { k: "jikan", x: -25, z: -682 }, { k: "chikei", x: 37, z: 905, h: .25 }, { k: "touch", x: -14.5, z: -300, h: 1.2 }, { k: "scale", x: -9, z: -220 }, { k: "time", x: -21.5, z: -430 }] }); })])).catch(e => console.warn("ikimono", e)); } }, 300); }
+</script>
+<style id="q4lure">/* 11-10 第4周：下の五つの札は、はじめ「聴く」だけを光らせて誘う（一度押したら消える） */
+@keyframes q4l{0%,100%{box-shadow:0 0 0 0 rgba(255,207,134,0)}50%{box-shadow:0 0 0 2px rgba(255,207,134,.75),0 0 18px rgba(255,207,134,.45)}}
+body:not(.q4used):not(.iki)[data-mode="walk"] #qS6 button:nth-child(2){animation:q4l 2.2s ease-in-out 2;color:#fff}
+@media (prefers-reduced-motion:reduce){body:not(.q4used):not(.iki)[data-mode="walk"] #qS6 button:nth-child(2){animation:none;box-shadow:0 0 0 2px rgba(255,207,134,.75)}}</style>
+<script>addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest("#qS6"))document.body.classList.add("q4used")},true);addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest("#qS6"))document.body.classList.add("q4used")},true);</script>
+<style id="qualium-r8">/* 11-10 第8周：字幕に影・375 の下の札を濃く大きく・着いた町の名・模式の明記 */
+html body #capText{text-shadow:0 1px 2px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.7),0 0 2px rgba(0,0,0,.9)!important;color:#fff!important}
+@media (min-width:641px){html body[data-mode="walk"] #toast{left:24px!important;right:auto!important;max-width:min(440px,36vw)!important;transform:none!important;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 150px)!important;top:auto!important}}
+@media (min-width:641px){html body[data-mode="walk"] #caption{left:24px!important;right:auto!important;width:min(440px,36vw)!important;transform:none!important;text-align:left!important;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 96px)!important}}   /* 11-11 採点 P2「字幕が碧や路面に重なる」：PC の歩くときは、字幕を画面下部の左へ寄せる（碧は右に立つ・参道の中央から外す） */
+html body #capTag{text-shadow:0 1px 2px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.7)!important}
+@media (max-width:640px){html body #capTag{display:block;margin-top:8px!important;font-size:11px;opacity:.85}
+ html body #walkUI .ib,html body #sndBtn{min-height:46px;font-size:14px;color:#fff;background:rgba(8,13,22,.62)!important;border-color:rgba(225,235,242,.35)!important}}
+#qTown{position:fixed;left:0;right:0;top:15%;z-index:8;text-align:center;pointer-events:none;color:#fff;font-family:var(--serif,"Shippori Mincho",serif);opacity:0;transition:opacity .7s;text-shadow:0 2px 14px rgba(0,0,0,.75),0 0 3px rgba(0,0,0,.8)}
+#qTown.on{opacity:1}#qTown b{display:inline;font-size:clamp(20px,5.4vw,26px);letter-spacing:.14em;font-weight:600}#qTown small{display:inline;margin:0 0 0 .7em;font-size:clamp(12.5px,3.4vw,15px);letter-spacing:.06em}#qTown i{display:block;margin-top:6px;font-style:normal;font-size:clamp(11.5px,3vw,13px);opacity:.9;letter-spacing:.03em}
+@media (prefers-reduced-motion:reduce){#qTown{transition:none}#qTown{padding:16px 0 18px;background:radial-gradient(ellipse 46% 60% at 50% 50%,rgba(3,6,15,.5),rgba(3,6,15,0) 100%);text-shadow:0 0 2px #03060f,0 0 6px rgba(3,6,15,.95),0 2px 14px rgba(0,0,0,.8)!important}#qTown i{opacity:1}/* 2026-11-22 明るい空に沈んで読めなかった */}</style>
+<div id="qTown" aria-hidden="true"><b>大宮</b><small>氷川参道</small><i>記録をもとにつくった風景です</i></div>
+<script>/* 11-10 第8周：歩きはじめたとき一度だけ、着いた町の名を大きく */(()=>{const t=document.getElementById("qTown");let done=0;const go=()=>{if(done||document.body.dataset.mode!=="walk")return;done=1;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),1800)};new MutationObserver(go).observe(document.body,{attributes:true,attributeFilter:["data-mode"]});go()})()</script>
+<style id="qhajime">/* 11-19：スマホの最初の画面は鳥居と道だけ。触れて歩きはじめると（または 7 秒で）操作が現れる */html.qfirst #qIK,html.qfirst #qfBtn,html.qfirst .qck,html.qfirst .icm,html.qfirst #qS6,html.qfirst #autoBtn{opacity:0!important;pointer-events:none!important}#qIK,#qfBtn,.qck,.icm,#qS6,#autoBtn{transition:opacity .7s ease}</style>
+<script>(()=>{if(innerWidth>480||/[?&](map|start)(=|&|$)/.test(location.search))return;const h=document.documentElement;h.classList.add("qfirst");let t=0;const off=()=>{h.classList.remove("qfirst");removeEventListener("pointerdown",dn,true);clearTimeout(t)},dn=e=>{if(e.target.closest&&e.target.closest("canvas"))setTimeout(off,400)};addEventListener("pointerdown",dn,true);const iv=setInterval(()=>{if(document.body.classList.contains("ready")){clearInterval(iv);t=setTimeout(off,7000)}},300)})()</script>
+<script defer src="kit/kaoage.js?v=6" data-pts="51.2,1030,顔を上げて、実際の一の鳥居を見てみて。画面の色と、どこが違う？;48.33,936.3,いちばん近いケヤキの幹を見てみて。木肌はどんな模様？;6.51,46.39,頭の上を見上げてみて。枝はどこで重なっている？;-13.41,-425.9,実際の二の鳥居を見上げてみて。柱の肌はどんな手ざわりに見える？;-31.51,-507.82,天然記念物のケヤキを探して見上げてみて。幹の太さはどれくらい？;-41.02,-862.65,三の鳥居の前で、耳だけで聴いてみて。鳥の声はどちらから？;-90,-960,足もとは、坂の上？ 谷の底？ 低い音に耳をすませて、足で確かめてみて。" data-end="画面を閉じたら、いつもの道で一つだけ、さっきの受けとり方で見てみて。" defer></script>
+<script src="kit/chikei.js" data-left="12" data-bottom="272" defer></script>
+<script src="kit/tsugi.js" data-bottom="220" data-href="../12/" data-name="蔵造りの町（川越）" data-line="小江戸の町を、同じ碧と歩く" defer></script>
+<script src="kit/ichimai.js" data-name="氷川参道（大宮）" data-left="12" data-bottom="220" defer></script>
+<script src="kit/futari.js?v=20261112F1qv" defer></script>
+<style id="r23-col">/* 11-18：375 の右の列を窮屈にしない（間を広げ、飛ぶ高さの字は畳んで矢印だけ・札を少し小さく） */@media (max-width:640px){html body #qIK{gap:10px}html body #qIK button{min-height:46px!important;height:46px!important}html body #qIK .ik-flight{gap:6px;padding-top:8px}html body #qIK .ik-flight-label{display:none}html body #qIK .ik-flight button{width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important;font-size:19px!important;border-radius:50%}}</style>
+<style id="q1122cap">/* 11-22：字幕は画面の中央に、左右の余白をそろえて置く。暗い帯を敷き、碧の体の上でも字幕と分かるように */html body[data-mode="walk"] #caption{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:max-content!important;max-width:min(560px,calc(100% - 32px))!important;text-align:center!important;background:rgba(4,8,16,.62)!important;padding:6px 14px!important;border-radius:16px!important}@media (max-width:640px){html body[data-mode="walk"] #caption#caption{padding:4px 12px!important;border-radius:10px!important}html body[data-mode="walk"] #caption#caption #capText{font-size:12px!important;letter-spacing:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;display:block!important;max-width:100%!important;-webkit-line-clamp:1!important}html body[data-mode="walk"] #caption#caption #capText br{display:none}html body[data-mode="walk"] #caption#caption #capTag{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.3!important}html body #qIK#qIK{gap:4px!important}html body #qIK#qIK button{width:44px!important;min-height:44px!important;height:44px!important;border-radius:22px!important;gap:1px!important}html body #qIK#qIK button svg{width:17px!important;height:17px!important}html body #qIK#qIK button span{font-size:9px!important;letter-spacing:0!important}}</style>
+<style id="ik1122">/* 2026-11-22 スマホの下半分が込み入っていた → 生き物の列を畳める（選んでいる一つだけ残す） */@media (max-width:767px){body:not(.ikOpen) #qIK>button:not([aria-pressed="true"]):not(#ikTog){display:none!important}#ikTog{min-height:44px;min-width:52px;border-radius:22px;border:1px solid #dce8ee66;background:rgba(3,6,15,.55);color:#edf5f7;font:500 12px/1.2 var(--serif,"Shippori Mincho",serif);letter-spacing:.04em;padding:4px 10px;white-space:nowrap}}@media (min-width:768px){#ikTog{display:none!important}}</style>
+<script>(function(){if(innerWidth>=768)return;function ensure(){var n=document.getElementById('qIK');if(!n)return;var t=document.getElementById('ikTog');if(!t||t.parentElement!==n){t=t||document.createElement('button');t.id='ikTog';t.type='button';n.insertBefore(t,n.firstChild);t.onclick=function(e){e.stopPropagation();document.body.classList.toggle('ikOpen');lab()};}lab()}function lab(){var t=document.getElementById('ikTog');if(t)t.textContent=document.body.classList.contains('ikOpen')?'たたむ':'生き物 ＋'}setInterval(ensure,700);document.addEventListener('click',function(e){if(document.body.classList.contains('ikOpen')&&e.target.closest&&e.target.closest('#qIK>button')&&e.target.id!=='ikTog')setTimeout(function(){document.body.classList.remove('ikOpen');lab()},300)},true)})();</script>
+<style id="om1122b">@media (min-width:768px){#w4src{font-size:10.5px!important;line-height:1.5!important;max-width:220px!important;opacity:.82}}/* 2026-11-22 PC の光の説明が本文に近い大きさで文字が多く見えた */@media (max-width:767px){#w4src{left:auto!important;right:12px!important;top:calc(max(12px,env(safe-area-inset-top)) + 64px)!important;bottom:auto!important}}/* 2026-11-22 「＋ 光の出典」がミツバチに重なった → 右上へ */</style>
+<style id="om1122">/* 2026-11-22 下の二段（五感の列と「音／歩きつづける」）が詰まって見えた → 五感の列を少し上げて間をあけ、下の段は地を薄く */@media (max-width:767px){#qS6{translate:0 -10px}#walkUI .ib{background:rgba(3,6,15,.38)!important}}</style>
+<style id="sndvis1122">/* 2026-11-22 出典の札は権利の表示なので、字幕が出ているあいだも隠さない（字幕と重ならない右上へ） */html body:has(#caption:not([hidden])) #sndTag#sndTag:not([hidden]),html body[data-mode] #sndTag#sndTag:not([hidden]){visibility:visible!important;top:calc(max(12px,env(safe-area-inset-top)) + 64px)!important;bottom:auto!important;left:auto!important;right:12px!important;transform:none!important;max-width:min(46vw,420px)!important;text-align:right!important;z-index:9!important;background:rgba(3,6,15,.62)!important;padding:4px 10px!important;border-radius:8px!important;text-shadow:none!important;word-break:auto-phrase!important;line-break:strict!important}@media (max-width:767px){html body:has(#caption:not([hidden])) #sndTag#sndTag:not([hidden]),html body[data-mode] #sndTag#sndTag:not([hidden]){top:calc(max(12px,env(safe-area-inset-top)) + 156px)!important}}</style>
+<style id="cap1122">/* 2026-11-22 字幕の区切りを作り直した：スマホは 2 行まで（「…」で切らない） */@media (max-width:767px){html body[data-mode][data-mode][data-mode] #caption#caption#caption#caption#caption #capText#capText,html body #capText,html body[data-mode] #caption #capText,html body[data-mode][data-aoi] #caption #capText,html body[data-mode="walk"][data-aoi] #caption:not(.full) #capText{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;-webkit-line-clamp:3!important;word-break:auto-phrase!important;text-wrap:balance!important;line-break:strict!important;display:block!important;text-align:center!important;line-height:1.5!important}}</style>
+<script>/* 2026-11-22 出典の「CC BY 4.0」を途中で折り返さない */(function(){var t=document.getElementById("sndTag");if(!t||!window.MutationObserver)return;var busy=0;new MutationObserver(function(){if(busy)return;busy=1;var w=document.createTreeWalker(t,NodeFilter.SHOW_TEXT),n;while(n=w.nextNode()){var v=n.nodeValue.replace(/CC BY(-SA)? (\d)/g,"CC\u00a0BY$1\u00a0$2").replace(/CC0 /g,"CC0\u00a0");if(v!==n.nodeValue)n.nodeValue=v}busy=0}).observe(t,{childList:true,subtree:true,characterData:true})})();</script>
+<style id="sndtop1122">/* 2026-11-22 深夜 P2「スマホで右上の典拠の札が鳥居にかかる」：札を上の端へ寄せ、字を少し小さく */@media (max-width:640px){html body #sndTag#sndTag#sndTag:not([hidden]){top:calc(max(12px,env(safe-area-inset-top)) + 58px)!important;bottom:auto!important;font-size:10px!important;line-height:1.45!important;max-width:58%!important;padding:4px 8px!important}}</style>
+<style id="tone1122">/* 2026-11-22 夜 P2「画面が全体にくすむ」：時刻どおりの光はそのまま、仕上げの色の調子だけ（コントラストと彩度を少し） */body[data-mode="walk"] #gl{filter:contrast(1.05) saturate(1.1) brightness(1.07)}</style>
+<style id="src1123">/* 2026-11-23 採点 P2「典拠の札と光の出典の札が交互に出て、位置が定まらない」：歩くあいだ、音の典拠の札はいつも右上の同じ所、光などの出典（＋ 出典）はスマホでは左上の同じ所に固定する */html body[data-mode="walk"][data-mode="walk"] #sndTag#sndTag#sndTag#sndTag:not([hidden]){top:calc(max(12px,env(safe-area-inset-top)) + 62px)!important;bottom:auto!important;right:12px!important;left:auto!important;transform:none!important;text-align:right!important;transition:none!important}@media (max-width:767px){html body[data-mode="walk"][data-mode="walk"] #w4src#w4src#w4src{left:max(12px,env(safe-area-inset-left))!important;right:auto!important;top:calc(max(12px,env(safe-area-inset-top)) + 62px)!important;bottom:auto!important;max-width:40vw!important;transition:none!important}html body[data-mode="walk"][data-mode="walk"] #sndTag#sndTag#sndTag#sndTag:not([hidden]){max-width:54%!important}}/* 11-23 2 周目 PC の右上がタブと詰まる→タブから離して小さく */@media (min-width:768px){html body[data-mode="walk"][data-mode="walk"] #sndTag#sndTag#sndTag#sndTag:not([hidden]){top:calc(max(12px,env(safe-area-inset-top)) + 96px)!important;max-width:300px!important;font-size:10px!important}}</style>
+<style id="cap1123o">/* 2026-11-23 5 周目 P2「スマホで字幕が碧の腰に重なる」：碧は近いまま、字幕を空の側（上の札の下・碧の頭の上）へ。細い帯で */@media (max-width:640px){html body[data-mode="walk"][data-mode="walk"] #caption#caption#caption#caption#caption{top:calc(max(12px,env(safe-area-inset-top)) + 150px)!important;bottom:auto!important;background:rgba(4,8,16,.5)!important;padding:3px 12px!important}}/* 「五感」の帯を暗い画面でも沈ませない */body.w4up #qS6{opacity:.6!important}/* PC の出典の札：字を少し大きく、地を濃く（読みやすく） */@media (min-width:768px){html body[data-mode="walk"][data-mode="walk"] #sndTag#sndTag#sndTag#sndTag:not([hidden]){font-size:11px!important;line-height:1.5!important;background:rgba(3,6,15,.72)!important;max-width:340px!important}}</style>
+<style id="up1123">/* 6 周目：暗い画面の「触れると戻ります」を鳥居の柱から外し、下の帯の上へ */html body #w4up p{top:calc(max(12px,env(safe-area-inset-top)) + 112px)!important;bottom:auto!important}@media (max-width:640px){html body #w4up p{top:calc(max(12px,env(safe-area-inset-top)) + 236px)!important;font-size:12px!important;opacity:.8}}html body[data-mode="walk"][data-mode="walk"] #caption#caption#caption#caption#caption{background:rgba(4,8,16,.72)!important}</style>
+
+<style id="src1124">/* 2026-11-24 採点 P1「スマホで ＋ 光の出典 の札が上の生きものの並びの ‹ に重なる」：左の「重ね」の右へ */@media (max-width:767px){html body[data-mode="walk"][data-mode="walk"] #w4src#w4src#w4src#w4src{top:calc(max(12px,env(safe-area-inset-top)) + 320px)!important;left:calc(max(12px,env(safe-area-inset-left)) + 54px)!important}}</style>
+<style id="cap1124">/* 2026-11-24 採点 P1「PC の字幕が碧の胴に重なる」：PC は字幕を上の生きものの並びの下（空の側）へ／「スマホの光の一文が碧のすそにかかる」：左の端で幅を狭く */@media (min-width:768px){html body[data-mode="walk"][data-mode="walk"] #caption#caption#caption#caption#caption{top:calc(max(12px,env(safe-area-inset-top)) + 158px)!important;bottom:auto!important}}@media (max-width:767px){html body[data-mode="walk"] #toast#toast{max-width:138px!important;font-size:11px!important;line-height:1.5!important}}</style>
+<script type="module">/* 2026-11-23 生き物の選び方を いきものメガネの並びに（上に 3D の体の並び・はじめは「ひと」） */import("./web/kit/sight/qring.js?v=20261124a").then(m=>{const iv=setInterval(()=>{const q=window.__qw;if(q&&q.ikimono&&document.getElementById("qIK")){clearInterval(iv);m.mountRing(q,[{id:"hito",name:"ひと",sight:"hito"},{id:"hachi",name:"ミツバチ",key:"hachi"},{id:"suzume",name:"スズメ",key:"suzume"},{id:"tanuki",name:"タヌキ",key:"tanuki"},{id:"hebi",name:"マムシ",key:"pit",sight:"hebi"},{id:"kikai",name:"機械",key:"kikai",sight:"camera"}])}},300)}).catch(e=>console.warn("qring",e));</script>
+<style id="p2om1123">/* 2026-11-23 採点 P2：PC の字幕が碧と五感の帯に近い→少し上へ・幅を絞る／スマホで碧が五感の帯に重なる→帯を小さく・地を薄く（碧が透けて見える）／スマホの「足もとの高さ」がキツネと重なる→左の三つを上へ */@media (min-width:641px){html body[data-mode="walk"] #caption{transform:translate(-50%,-22px)!important;max-width:520px}}@media (max-width:640px){html body #qS6#qS6{scale:.86;transform-origin:50% 100%;background:rgba(3,6,15,.24)!important;-webkit-backdrop-filter:blur(2px)!important;backdrop-filter:blur(2px)!important}html body #qfBtn,html body .qck,html body .icm{translate:0 -120px}}/* 11-24 375：音の札が鳥居の横木と碧の頭にかかっていた。前の規則（src1123 ほか、id を重ねた強い指定）が勝っていたので、同じ強さで上書きする＝上の生きものの札の下・字幕の上の右に、一行で小さく */
+@media (max-width:640px){html body[data-mode="walk"][data-mode="walk"] #sndTag#sndTag#sndTag#sndTag#sndTag:not([hidden]){top:calc(max(12px,env(safe-area-inset-top)) + 172px)!important;bottom:auto!important;right:12px!important;left:auto!important;max-width:60%!important;font-size:10px!important;line-height:1.4!important;padding:2px 8px!important;white-space:nowrap!important;transform:none!important}}
+</style>
+<link rel="stylesheet" href="web/kit/qsite.css?v=1"><script src="web/kit/qsite.js?v=1" defer></script><script src="web/kit/qmini.js?v=1" defer></script><style id="q1124sp">/* 11-24 夕 本人：スマホの下のボタンの並びを kawagoe・shibuya にそろえる＝足もとの高さ・写真・音・歩きつづけるを最下段の一列に、五感の帯はその上、「重ね」は帯の左の上（前の -120px の持ち上げは外す） */@media (max-width:640px){html body #qfBtn,html body .qck,html body .icm{translate:none!important}html body #qS6#qS6{scale:.9!important;translate:none!important;transform-origin:50% 100%}html body #qfBtn{bottom:calc(70px + env(safe-area-inset-bottom))!important}}</style><link rel="stylesheet" href="web/kit/qgui.css?v=20261125q"><link rel="stylesheet" href="web/kit/qsite-quiet.css?v=20261126b"><script defer src="web/kit/qsite-quiet.js?v=20261126a"></script><link rel="stylesheet" href="web/kit/qsite-min.css?v=2"><script defer src="web/kit/qsite-min.js?v=1"></script>
+<script>(function(){var r=document.getElementById('qRing');if(!r)return;var t=0;function o(){clearTimeout(t);r.classList.add('open')}function c(d){clearTimeout(t);t=setTimeout(function(){if(!r.matches(':hover')&&!r.contains(document.activeElement))r.classList.remove('open')},d)}
+r.addEventListener('pointerenter',o);r.addEventListener('pointerdown',o);r.addEventListener('focusin',o);r.addEventListener('pointerleave',function(){c(600)});r.addEventListener('click',function(){c(1600)});addEventListener('pointerup',function(){if(r.classList.contains('open'))c(1800)});})();</script>
+<script src="web/kit/yokei.js?v=20261126a" data-tool="omiya" data-next-url="https://note.com/mitsu32_lab/n/n3fb0979705c2" data-next-label="この続きを、氷川参道で"></script>
+<style id="omiya-375-quiet">/* 2026-11-26 採点 P2「375 で参道が狭く見える」：足もとの地図をしまう（「地図」のタブで見られる） */@media (max-width:767px){html body #qMini{display:none!important}}</style>
+<style id="qmini-legible">/* 2026-11-26 採点：小さな地図の注記が景色に溶けて読めない → 暗い下地 */html body #qMini{background:rgba(6,12,18,.66)!important;padding:4px 4px 3px!important;border-radius:3px}</style>
+<script src="web/kit/trace.js?v=1" defer></script><script src="web/kit/qtrace.js?v=8" defer></script>
+<script src="web/kit/qmin3.js?v=12" defer></script>
+<!--qlens--><script src="web/qlens/qlens.js?v=19" defer></script><script>addEventListener("DOMContentLoaded",function(){QLens.mountE({base:"web/qlens/",drawer:"#q3Drawer",ctx:function(){var q=window.__qw||{};return{renderer:q.renderer,scene:q.scene,camera:q.camera,say:function(t){q.speak&&q.speak([{t:t,tc:t}])}}}})})</script><!--/qlens--><style id="hud1201">/* 2026-12-01 設計 §6-5・§8：灰色の板をなくし、字は影で読ませる */html body #qMini,html body #caption,html body #capText,html body #capTag,html body #sndTag,html body .pinLabel{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.85),0 0 14px rgba(0,0,0,.55)!important}@media (min-width:768px){html body #capText{font-size:16px!important;font-weight:600!important}}html body #hud::before{background:none!important}html body #hud{text-shadow:0 1px 2px #000,0 0 8px rgba(0,0,0,.8)}html body #qMini *{text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.85)!important}</style>
+<!--dougu--><script>window.DOUGU={town:"omiya",main:"glasses",lat:35.9165,lon:139.6297,lat0:35.90725,lon0:139.631,eye:1.55}</script><script type="module">if(!/nodg/.test(location.search))import("./web/kit/dougu/dougu.js?v=dba5060288").catch(e=>console.warn("dougu",e))</script>
+<style id="hud-ring-1201">/* 12-01：上の生き物の並びに板を敷かない。線と目盛りの HUD に */html body #qRing#qRing{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:0!important;box-shadow:none!important}html body #qRing#qRing::after{content:"";position:absolute;left:56px;right:56px;bottom:0;height:6px;border-bottom:1px solid rgba(200,236,236,.45);background:repeating-linear-gradient(90deg,rgba(200,236,236,.45) 0 1px,transparent 1px 24px);-webkit-mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent);mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent);pointer-events:none}html body #qRing#qRing .rg-arrow{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:1px solid rgba(200,236,236,.5)!important;text-shadow:0 0 4px #000}</style><style id="toast1218">/* 2026-12-18 スマホで左に縦に並ぶ道具の列に、時刻の知らせが重なった → 列の右へ */@media (max-width:640px){body[data-mode="walk"]:has(#dgShelf) #toast{left:calc(env(safe-area-inset-left) + 76px)!important}body:has(#szAoi.on) #toast{opacity:0!important}}</style><script src="../02/kit/sizen.js?v=12" data-scene="canvas" data-q-pc="画面から目を離して、窓の外の地面が、どこまで続いているか目で追ってみてください。" data-q="画面を下ろして、足もとの土や石畳が、どこまで続いているか目で追ってみてください。"></script>
+<script defer src="scenery.js?v=c338f717bc87"></script>
+<script defer src="../walk82.js"></script><script defer src="../surface83.js"></script></body></html>
