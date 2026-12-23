@@ -46,7 +46,6 @@ export function habitat(scene,r,m,sun){
  if(m===3){
  for(let z of [-14,-6,2]){
  const light=new T.PointLight(0xffbc72,52,12,1.6);light.position.set(0,3,z);scene.add(light)
- const band=new T.Mesh(new T.TorusGeometry(1.55,.036,8,60),lamp);band.rotation.x=Math.PI/2;band.position.copy(light.position);scene.add(band)
  }
  box(wall,0,5.25,-5,14,.25,26);
  for(let z of [-17.6,7.65]){
