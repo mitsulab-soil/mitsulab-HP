@@ -139,7 +139,7 @@ link.target="_blank";link.rel="noopener";const after=document.createElement('det
 summary.textContent=pick('歩いたあとに、一問|After your walk · one question');
 summary.style.cssText='cursor:pointer;padding:12px;font-size:14px';
 after.append(summary,quiz,hint);after.append(note);after.append(status,again);walk.append(previous,out,link,after);update();
-document.querySelectorAll('#qMap a[data-city]').forEach(a=>a.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey)return;const i=+a.dataset.city;e.preventDefault();city=i;step=[1,2,3,1][i];selectCity(i);chooseTool(step);after.open=false;update();document.querySelector('button.path18[data-tab="fieldwork"]').click();requestAnimationFrame(()=>walk.scrollIntoView({block:'center'}))}));
+document.querySelectorAll('#qMap a[data-city]').forEach(a=>a.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey)return;const i=+a.dataset.city;e.preventDefault();city=i;step=[1,2,3,1][i];selectCity(i);chooseTool(step);after.open=false;update();document.querySelector('button.path18[data-tab="development"]').click();requestAnimationFrame(()=>walk.scrollIntoView({block:'center'}))}));
 })();
 (()=>{
  const root=document.querySelector('.qbody'),ns='http://www.w3.org/2000/svg';

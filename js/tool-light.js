@@ -11,9 +11,9 @@ void main(){vec2 p=v;float r=length(p),a=atan(p.y,p.x);if(r>1.)discard;
  float edge=smoothstep(1.,.55,r),I=0.,A=0.;float g=smoothstep(.35,1.,uK),fr=smoothstep(0.,.7,uK);
  if(uM==0){ /* レンズ：ふちへ向かって明るむ厚み。なかに、その目の細かさ */
   float R=.86,d=r-R;float rim=smoothstep(R-.5,R,r)*(1.-smoothstep(R,R+.05+uB*.1,r));I=rim*rim*.62+ln(d,.012)*.5*smoothstep(-.1,.0,fr-.5+.5*sin(a*.5+2.2));I+=.085*(1.-smoothstep(.2,R,r));
-  if(uI<.5){vec2 q=p*13.;q.x*=1.1547;q.y+=mod(floor(q.x),2.)*.5;vec2 f=abs(fract(q)-.5);float e=abs(max(f.x*1.5+f.y,f.y*2.)-1.);A=smoothstep(.16,.0,e)*.34;}
+  if(uI<.5){A=(.35+.65*vn(mat2(.8,.6,-.6,.8)*p*5.+uT*.08))*.13;}
   else if(uI<1.5){A=(.5+.5*sin(p.y*34.))*.12+smoothstep(.5,.0,abs(p.x+.32))*.1+smoothstep(.5,.0,abs(p.x-.32))*.1;}
-  else if(uI<2.5){vec2 q=floor(p*9.)/9.;A=smoothstep(.75,.0,length(q-vec2(.18,-.05)))*.5*(.65+.35*h1(q*7.));}
+  else if(uI<2.5){A=smoothstep(.75,.0,length(p-vec2(.18,-.05)))*.5*(.8+.2*vn(mat2(.8,.6,-.6,.8)*p*4.+uT*.1));}
   else{float w=fract(r*4.2-uT*.35);A=smoothstep(.12,.0,abs(w-.5))*.4;}
   A*=1.-smoothstep(R-.1,R,r);}
  else if(uM==1){ /* 音の面：奥へ重なる波 */
@@ -25,10 +25,10 @@ void main(){vec2 p=v;float r=length(p),a=atan(p.y,p.x);if(r>1.)discard;
  else if(uM==4){ /* 手ざわり：起伏の等しい高さの線 */
   float w=uI<.5?vn(p*vec2(5.,5.)):uI<1.5?vn(p*vec2(9.,2.2)):vn(p*13.);w=w*.7+.3*vn(p*9.+3.);float c=abs(fract(w*7.+.02*uT)-.5);I=.16*edge+w*w*.4*edge;A=smoothstep(.36,.5,c)*1.05*edge;}
  else if(uM==5){ /* 地面の断面 */
-  for(int i=0;i<5;i++){float y=-.62+float(i)*.3+.1*(vn(vec2(p.x*2.2+float(i)*7.,uI))-.5);I+=ln(p.y-y,.014)*.6+smoothstep(.22,.0,y-p.y)*step(p.y,y)*(.05+.03*float(i));}I*=edge*2.1;A=step(.93,h1(floor(p*34.)))*.7*edge;}
+  for(int i=0;i<5;i++){float y=-.62+float(i)*.3+.1*(vn(vec2(p.x*2.2+float(i)*7.,uI))-.5);I+=ln(p.y-y,.014)*.6+smoothstep(.22,.0,y-p.y)*step(p.y,y)*(.05+.03*float(i));}I*=edge*2.1;vec2 g=p*20.,i=floor(g),c=i+.2+.6*vec2(h1(i),h1(i+7.));A=step(.8,h1(i+3.))*smoothstep(.17,.05,length(g-c))*.7*edge;}
  else if(uM==7){ /* 対象の手ざわり：横から光が当たって、起伏だけが浮く */
   vec2 f=uI<.5?vec2(9.,13.):uI<1.5?vec2(13.,2.):vec2(24.,24.);
-  #define H7(q) (vn((q)*f)*.65+vn((q)*f*2.3+4.)*.35)
+  #define H7(q) (vn(mat2(.8,.6,-.6,.8)*((q)*f))*.5+vn(mat2(.28,.96,-.96,.28)*((q)*f)*1.9+4.)*.3+vn(mat2(-.6,.8,-.8,-.6)*((q)*f)*3.7+9.)*.2)
   vec2 e=vec2(.02,0.);float gx=H7(p+e)-H7(p-e),gy=H7(p+e.yx)-H7(p-e.yx);float l=max(0.,gx*.8+gy*.6);float show=smoothstep(0.,.35,uK*1.35-r);I=(pow(l*3.2,1.5)*.9+.05)*smoothstep(1.,.35,r)*show;if(uP<5.){float fq=(uI>.5&&uI<1.5)?p.y:p.x,fz=exp(-(fq-uP)*(fq-uP)*16.);I*=.45+1.1*fz;}}
  else{ /* 対象のしるし：うしろから当たった光。ふちが片側から明るむ */
   float d=r-.62;float side=.45+.55*cos(a-2.2);I=exp(-d*d*46.)*.5*side+exp(-d*d*700.)*.55*side*side+.1*smoothstep(1.,.3,r);I*=smoothstep(1.,.8,r);}
