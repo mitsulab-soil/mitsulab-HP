@@ -114,12 +114,12 @@ html body #top #topAoi a.ent1222:not(#z):is(:hover,:active){border-color:#ffe9bd
 html body #clock23:not(#z){position:fixed;left:18px;top:auto;bottom:calc(15px + env(safe-area-inset-bottom));z-index:5;pointer-events:none;white-space:nowrap;font:500 12px/1.7 "Shippori Mincho","Hiragino Mincho ProN",serif;letter-spacing:.06em;font-variant-numeric:tabular-nums;color:#e8f4f2;text-shadow:0 0 1px #02101a,0 0 2px #02101a,0 0 3px #02101a,0 0 4px #02101a,0 0 6px #02101a,0 0 9px #02101a;opacity:0;transition:opacity .25s}
 html body #clock23:not(#z) :is(time,span){display:block;font-size:12px}
 /* 章のあいだの間。ここで見え方が移る */
-html body #top #s8 .uv-ma{height:40vh;display:flex;align-items:center;justify-content:center;pointer-events:none}
-html body #top #s8 .uv-ma:not([data-uv="0"]){height:118vh}html body #top #s8 .uv-ma-l:not(#z){height:138vh}
+html body #top #s8 .uv-ma{height:22vh;display:flex;align-items:center;justify-content:center;pointer-events:none}
+html body #top #s8 .uv-ma:not([data-uv="0"]){height:62vh}html body #top #s8 .uv-ma-l:not(#z){height:78vh}
 html body #top#top#top #s8 .uv-ma p.uv-kotoba:not(#z):not(#y):not(#x){width:auto!important;max-width:calc(100vw - 40px)!important;margin:0 auto!important;font:500 clamp(24px,2.9vw,42px)/1.7 "Shippori Mincho","Hiragino Mincho ProN",serif!important;letter-spacing:.16em!important;text-indent:.16em;text-align:center!important;text-align-last:center!important;color:#f7fbfa!important;text-shadow:0 0 26px #02101acc,0 0 9px #02101acc,0 1px 3px #02101a!important;word-break:auto-phrase;text-wrap:balance}
 html body #top#top #s8 .uv-ma+.s8-sec:not(#z){padding-top:0!important;margin-top:0!important}
-@media(max-width:760px){html body #top #s8 .uv-ma{height:32vh}html body #top #s8 .uv-ma:not([data-uv="0"]){height:112vh}html body #top #s8 .uv-ma-l:not(#z){height:128vh}html body #clock23:not(#z){left:14px;bottom:calc(11px + env(safe-area-inset-bottom));font-size:11.5px}html body #clock23:not(#z) :is(time,span){font-size:11.5px}}
-@media(prefers-reduced-motion:reduce){html body #top #s8 .uv-ma:not(#z){height:22vh}html body #top #s8 .uv-ma-l:not(#z){height:48vh}}
+@media(max-width:760px){html body #top #s8 .uv-ma{height:18vh}html body #top #s8 .uv-ma:not([data-uv="0"]){height:60vh}html body #top #s8 .uv-ma-l:not(#z){height:72vh}html body #clock23:not(#z){left:14px;bottom:calc(11px + env(safe-area-inset-bottom));font-size:11.5px}html body #clock23:not(#z) :is(time,span){font-size:11.5px}}
+@media(prefers-reduced-motion:reduce){html body #top #s8 .uv-ma:not(#z){height:14vh}html body #top #s8 .uv-ma-l:not(#z){height:38vh}}
 /* 宣言：行の端をそろえる（日本語）。署名は、スマホでも一行に */
 html:not([data-lang=en]) body #top#top#top#top #s8 .mf23 p.jt.mf:not(.mf-q):not(#z):not(#y):not(#x):not(#w){text-align:justify!important;text-justify:inter-character}
 @media(max-width:900px){html body #top#top#top#top#top #s8 p.jt.mf.mf-s:not(#z):not(#y):not(#x):not(#w){position:relative;left:50%;transform:translateX(-50%);width:calc(100vw - 40px)!important;max-width:none!important}html:not([data-lang=en]) body #top #s8 .mf-s span{white-space:nowrap}}
@@ -296,3 +296,47 @@ html body #top#top#top #s8 .dai23 p.prose18:not(#z):not(#y){max-width:none!impor
 html body #top#top #s8 .dai23+.career23{margin-top:2.6rem!important;margin-bottom:1.4rem!important}html body #top#top #s8 .dai23+.career23 li{grid-template-columns:minmax(0,1fr);align-content:start;gap:0;padding:13px 0 15px;font:500 15px/1.85 "Shippori Mincho","Hiragino Mincho ProN",serif;letter-spacing:.03em;border-top-color:#95cabc4d}html body #top#top #s8 .dai23+.career23 .cv-d{font:italic 500 16px/1.7 "Cormorant Garamond",Georgia,serif;letter-spacing:.06em;color:#bfe6e0}
 @supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){html body #top#top #s8 .dai23 figure img{animation:dai23 linear both;animation-timeline:view();animation-range:entry 0% entry 100%}@keyframes dai23{from{scale:1.07}to{scale:1}}}}
 /* ▲ 背景：四つの見え方 */
+/* ══ 12/24 HP 全体の仕上げ */
+/* 四つの世界：字は一度に出る。終わりは、画をその場に置いたまま、参道が下から重なってくる */
+.kasane23.ugoku :is(.kz-t,.kz-fuda){transition:opacity .2s ease-out}
+html body #top .kasane23.ugoku a.kz:last-child :is(picture,.kz-v){translate:0 var(--ok,0px);will-change:translate}
+/* 胡蝶島：桟橋の先へ歩み寄りながら、足もとの板が参道の石へかわる。字の後ろだけ、画のほうを暗く */
+html body #top .kasane23.ugoku a.kz-kochojima picture{scale:calc(1 + var(--os,0)*.16);transform-origin:76% 53%;will-change:translate,scale}
+#kasane23{--ma:20}#kasane23.ugoku{height:calc(var(--kh) + var(--kn)*70vh + var(--ma)*1vh)}
+.kz-kochojima .kz-n::after{background:linear-gradient(to top,#0b1d2c80,#0b1d2c40 12%,#0b1d2c00 26%);opacity:calc(1 - clamp(0,(var(--os,0) - .06)*4,1))}
+.kasane23.ugoku .kz-kochojima .kz-n::before{background:linear-gradient(#0f3050 0,#0f305000 46%);opacity:.34}
+html body #top .kasane23.ugoku a.kz-kochojima picture{opacity:calc(1 - clamp(0,(var(--os,0) - .56)*2.8,1))}
+@media(max-width:760px){#kasane23{--ma:16}#kasane23.ugoku{height:calc(var(--kh) + var(--kn)*55vh + var(--ma)*1vh)}html body #top .kasane23.ugoku a.kz-kochojima picture{transform-origin:65% 51%}
+}
+@media(max-width:760px){html[data-lang=en] body #top .kasane23 a.kz-kochojima .kz-t b:not(#z){font-size:min(7vw,27px)!important;letter-spacing:.01em!important;white-space:nowrap!important}}
+html body #top .kasane23 a.kz-kochojima .kz-t :is(b,em):not(#z){text-shadow:0 0 2px #06141f,0 0 5px #06141f,0 0 11px #06141fd9,0 0 24px #0b1d2cb3,0 0 46px #0b1d2c99!important}
+@media(max-width:760px){.kz-oki .kz-t{bottom:calc(100lvh - 91svh)}}
+@media(min-width:761px){.kz-oki .kz-t{bottom:10%}}
+@media(max-width:760px){.kz-oki .kz-n::after{background:linear-gradient(to top,#050d14e0,#050d14b8 17%,#050d1485 33%,#050d1457 46%,#050d1400 60%)}html[data-lang=en] .kz-oki .kz-n::after{background:linear-gradient(to top,#050d14d9,#050d14b8 22%,#050d1485 44%,#050d1452 57%,#050d1400 71%)}}
+html body #top .kasane23 a.kz-oki .kz-t small:not(#z){text-shadow:0 0 1px #010b13,0 0 2px #010b13,0 0 2px #010b13,0 0 3px #010b13,0 0 4px #010b13,0 0 5px #010b13,0 0 4px #010b13,0 0 6px #010b13,0 0 9px #010b13,0 0 14px #010b13!important}
+/* 受けとり方が替わった所の一言 */
+html body #hito23{position:absolute;left:0;top:0;z-index:2;display:flex;align-items:center;gap:11px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .32s ease-out;color:#fffaf0;font:500 clamp(16px,1.3vw,20px)/1.5 "Shippori Mincho","Hiragino Mincho ProN",serif;letter-spacing:.12em;text-shadow:0 0 1px #010b13,0 0 2px #010b13,0 0 3px #010b13,0 0 4px #010b13,0 0 6px #010b13,0 0 9px #010b13,0 0 14px #010b13,0 0 22px #010b13}
+html body #top#top#top #hito23 span:not(#z),html body #hito23#hito23#hito23 span:not(#z){text-shadow:0 0 1px #010b13,0 0 2px #010b13,0 0 3px #010b13,0 0 5px #010b13,0 0 8px #010b13,0 0 12px #010b13,0 0 18px #010b13,0 0 26px #010b13!important}
+html body #hito23 i{flex:none;display:block;width:clamp(26px,2.9vw,46px);height:1.25px;background:#fffaf0;box-shadow:0 0 2px #010b13,0 0 5px #010b13}
+html body #hito23.yoko{translate:0 -50%}
+html body #hito23:is(.shita,.ue){flex-direction:column;gap:8px;font-size:16px;letter-spacing:.1em}
+html body #hito23:is(.shita,.ue) i{width:1.25px;height:26px}
+html body #hito23.shita{translate:-50% 0}html body #hito23.ue{flex-direction:column-reverse;translate:-50% -100%}
+/* 式のすぐ下の一行 */
+html body #top#top#top#top #s8 p.shiki23:not(#z):not(#y):not(#x){width:fit-content!important;max-width:calc(100vw - 48px)!important;margin:.7em auto .35em!important;padding:0!important;text-align:center!important;text-align-last:auto!important;color:#fbfdfb!important;font:500 clamp(16px,1.32vw,19.5px)/1.9 "Shippori Mincho","Hiragino Mincho ProN",serif!important;letter-spacing:.06em!important;text-shadow:0 0 1px #010b13,0 0 2px #010b13,0 0 4px #010b13,0 0 7px #010b13,0 0 11px #010b13,0 0 16px #010b13!important}
+.shiki23 span{display:inline-block}
+/* 章の頁への行き先：本文より小さくしない。押す所は 48px */
+html body #top#top#top #s8 .s8-sec button.path18[data-chapter][class]:not(#z){min-height:48px!important;padding:0 20px!important;font:500 clamp(16px,1.3vw,19px)/1.5 "Shippori Mincho","Hiragino Mincho ProN",serif!important;letter-spacing:.1em!important;color:#eef8f4!important}
+/* 机の画：夕方の灯りくらいに。灯りのとどく所だけを明るく、上は夜の参道の暗さから始める */
+html body #top#top#top#top #s8 #kan23.tomoru .tk-a:not(#z){opacity:1;background:linear-gradient(#02070cd9 4%,#02070c8c 14%,#02070c00 32%),radial-gradient(ellipse 60% 74% at 43% 50%,#02070c40,#02070c70 56%,#02070ca8 100%)!important}
+html body #top#top#top#top #s8 :is(#hon23,#san23).tomoru .tk-a:not(#z){opacity:1;background:linear-gradient(#02070cad 4%,#02070c66 13%,#02070c00 28%),radial-gradient(ellipse 66% 80% at 46% 50%,#02070c24 24%,#02070c80 100%)!important}
+@media(max-width:760px){html body #top#top#top#top #s8 #kan23.tomoru .tk-a:not(#z){background:linear-gradient(#02070cb3 2%,#02070c4d 10%,#02070c00 19%),radial-gradient(ellipse 86% 62% at 42% 46%,#02070c38,#02070c61 60%,#02070c99 100%)!important}
+html body #top#top#top#top #s8 :is(#hon23,#san23).tomoru .tk-a:not(#z){background:linear-gradient(#02070c99 2%,#02070c3d 9%,#02070c00 17%),radial-gradient(ellipse 88% 66% at 46% 46%,#02070c1f 24%,#02070c70 100%)!important}}
+@media(min-width:761px){html body #top#top#top#top #s8 #kan23.tomoru .tk-e.sasu .tk-a:not(#z){background:radial-gradient(ellipse 25% 46% at var(--cx,50%) var(--cy,50%),#02070c14 42%,#02070cb8 100%)!important}
+html body #top#top#top#top #s8 :is(#hon23,#san23).tomoru .tk-e.sasu .tk-a:not(#z){background:radial-gradient(ellipse 25% 46% at var(--cx,50%) var(--cy,50%),transparent 42%,#02070c9e 100%)!important}
+html body #top#top#top #s8 #kan23 .tk-n :is(.wi-m,.go23,.go23 a):not(#z):not(#y):not(#x){text-shadow:0 0 1px #010b13,0 0 2px #010b13,0 0 4px #010b13,0 0 7px #010b13,0 0 11px #010b13,0 0 16px #010b13!important}
+/* 研究の机：物のすぐ下に、その説明を、名札と同じ細い線で */
+html body #top #kan23 .tk-e{-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--fu),#000 calc(100% - var(--fu)),transparent),linear-gradient(transparent,#000 15%,#000 73%,transparent 95%);mask-image:linear-gradient(90deg,transparent,#000 var(--fu),#000 calc(100% - var(--fu)),transparent),linear-gradient(transparent,#000 15%,#000 73%,transparent 95%)}
+html body #top#top#top #s8 #kan23 .tk-n.tk-4{position:relative;margin-top:calc(var(--w)*-.122)!important}
+html body #top#top#top #s8 #kan23 .tk-n li::before{content:""!important;display:block!important;position:static!important;width:1.25px!important;height:32px!important;margin:0 auto 8px!important;background:#fffaf0!important;box-shadow:0 0 2px #010b13,0 0 5px #010b13!important}}
+@media(prefers-reduced-motion:reduce){html body #top :is(#kan23,#hon23,#san23) .tk-a{transition:none}}
