@@ -100,7 +100,7 @@ const riddles=[
 ['軒下に続く影が途切れた。路地かどうか確かめるには？|How can you check for an alley?', '壁の奥行きを見る|Look past the wall','影の濃さを見る|Compare shade',0,'瓦の奥にもう一つの壁が続けば、通りの向きを推測できる。|Walls reveal the direction of a lane.'],
 ['谷の向きを確かめるには？|Which reveals the valley?', 'ビルの高さ|Tower height','道の傾きと排水の向き|Slope and drainage',1,'目線を足元に戻すと、雨の通り道が地形の手がかりになる。|Drainage gives clues to the terrain.']];
 riddles.push(['潮が満ちても同じ場所を探すには？|What stays in place as the tide rises?','波の先端|Edge of a wave','岬と塔が重なる方向|Alignment of tower and cape',1,'海面が動いても、二つの目印が重なる向きは岸をたどる手がかりになる。|Two fixed landmarks give a bearing.']);
-const photos=[...document.querySelectorAll('.roads82 img')];
+const photos=['omiya','kawagoe','shibuya'].map(k=>({src:'img/apps/play-20261120/'+k+'_aoi_1280.webp'}));
 const note=document.createElement('textarea');note.maxLength=300;note.rows=2;note.placeholder=pick('見え方が変わったものをひとつ記す（この端末のみ）|One detail you noticed · this device only');note.setAttribute('aria-label',note.placeholder);
 const drafts=new Map(),previous=document.createElement('p'),again=document.createElement('button'),status=document.createElement('small');
 status.setAttribute('role','status');
@@ -139,7 +139,7 @@ link.target="_blank";link.rel="noopener";const after=document.createElement('det
 summary.textContent=pick('歩いたあとに、一問|After your walk · one question');
 summary.style.cssText='cursor:pointer;padding:12px;font-size:14px';
 after.append(summary,quiz,hint);after.append(note);after.append(status,again);walk.append(previous,out,link,after);update();
-photos.forEach((img,i)=>img.closest("a").onclick=e=>{if(e.metaKey||e.ctrlKey)return;e.preventDefault();city=i;step=[1,2,3,1][i];selectCity(i);chooseTool(step);after.open=false;update();document.querySelector('button.path18[data-tab="fieldwork"]').click();requestAnimationFrame(()=>walk.scrollIntoView({block:'center'}))})
+document.querySelectorAll('#qMap a[data-city]').forEach(a=>a.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey)return;const i=+a.dataset.city;e.preventDefault();city=i;step=[1,2,3,1][i];selectCity(i);chooseTool(step);after.open=false;update();document.querySelector('button.path18[data-tab="fieldwork"]').click();requestAnimationFrame(()=>walk.scrollIntoView({block:'center'}))}));
 })();
 (()=>{
  const root=document.querySelector('.qbody'),ns='http://www.w3.org/2000/svg';

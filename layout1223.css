@@ -1,0 +1,138 @@
+/* © mitsulab. HP の共通の配置（2026-12-23 本人「レイアウトは共通のものは同じように実装して」）
+   決まり：写真（題を重ねる）→ 小さな区分 → 題（中央）→ 問い → 説明。作品・執筆・研究・開いた先の頁で同じ部品を使う。 */
+/* ── 札（作品＝横の写真に題を重ねる） */
+html body #top#top#top #s8 .wk23,html body .nav18 .wk23{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:44px 36px;margin:2.2rem auto 1.6rem!important;width:min(970px,calc(100vw - 40px))!important;max-width:none!important;position:relative;left:50%;transform:translateX(-50%)}
+.wk23>.wi{display:block!important;margin:0!important;padding:0!important;max-width:none!important;width:auto!important;grid-column:auto!important}
+html body .wk23 a.im23{position:relative;display:block!important;overflow:hidden;aspect-ratio:1.6;border-radius:4px;background:#0b1a1f;color:#fffbef;text-decoration:none;cursor:pointer!important}
+html body .wk23 a.im23 img{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover;aspect-ratio:auto!important;margin:0!important;transition:transform .6s;box-shadow:none!important;border-radius:0!important}
+html body .wk23 a.im23:is(:hover,:focus-visible) img{transform:scale(1.03)}
+.wk23 a.im23::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 46%,rgba(2,12,18,.86));pointer-events:none}
+html body .wk23 a.im23>span{position:absolute;z-index:1;inset:auto 0 0;padding:0 16px 15px;display:block;text-align:center;font:500 clamp(20px,2vw,26px)/1.45 "Shippori Mincho","Hiragino Mincho ProN",serif;letter-spacing:.1em;text-shadow:0 1px 4px #000,0 0 12px #000a}
+html body .wk23 a.im23 small{display:block;font:500 10.5px/2 system-ui,sans-serif;letter-spacing:.2em;color:#a9dedb}
+html body #top#top#top #s8 .wk23 p:not(#z):not(#y):not(#x),html body .nav18 .wk23 p:not(#z):not(#y):not(#x),html body #top#top#top #s8 .bk23 p.caption24:not(#z):not(#y):not(#x),html body #top#top#top #s8 #study18+.wg p.caption24:not(#z):not(#y):not(#x){margin:14px auto 0!important;width:auto!important;max-width:30em!important;font-size:15px!important;line-height:1.9!important;text-align:left!important;text-align-last:left!important;letter-spacing:.02em;word-break:normal!important;word-break:auto-phrase!important;text-wrap:pretty!important;line-break:strict}
+html body .nav18 .wk23 details{margin:6px auto 0;max-width:30em}
+html body .nav18 .wk23 summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:#c5e8df;font-size:14px;list-style:none}
+html body .nav18 .wk23 summary::-webkit-details-marker{display:none}
+html body .nav18 .wk23 summary::after{content:"＋";margin-left:.6em}html body .nav18 .wk23 details[open] summary::after{content:"−"}
+.wk23 .ln23{display:flex;flex-wrap:wrap;gap:0 1.4em;max-width:30em;margin:4px auto 0}
+.wk23 .ln23 a{display:inline-flex;align-items:center;min-height:44px;color:#c5e8df;text-underline-offset:.32em;font-size:14px}
+/* ── 執筆＝研究と同じ札（表紙 → 区分 → 題 → 問い → 説明、題は中央） */
+html body #top#top#top #s8 .bk23,html body #books .bk23{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 34px;margin:2rem auto 1.6rem!important}
+html body #top#top#top #s8 .bk23>.wi,html body #books .bk23>.wi{display:block!important;margin:0!important;padding:0!important;width:auto!important;max-width:none!important;grid-column:auto!important;border:0!important}
+html body #top#top#top #s8 .bk23 .wi-im,html body #books .bk23 .wi-im{display:block!important;width:auto!important;height:auto!important;aspect-ratio:auto!important;background:none!important;overflow:visible!important;margin:0!important}
+html body #top#top#top #s8 .bk23 .wi-im img,html body #books .bk23 .wi-im img{display:block!important;width:min(74%,238px)!important;height:auto!important;max-height:none!important;aspect-ratio:5/8!important;object-fit:cover;margin:0 auto 1rem!important;box-shadow:0 12px 24px #0005}
+html body #top#top#top #s8 .bk23 :is(.wi-k,.wi-t,.wi-m,.go23):not(#z):not(#y):not(#x),html body #books .bk23 :is(.wi-k,.wi-t,.wi-m,.go23):not(#z):not(#y):not(#x){text-align:center!important;text-align-last:center!important;width:auto!important;max-width:none!important;margin-inline:auto!important}
+html body #top#top#top #s8 .bk23 .wi-k:not(#z):not(#y):not(#x),html body #books .bk23 .wi-k:not(#z):not(#y):not(#x){font:500 10.5px/2 system-ui,sans-serif!important;letter-spacing:.18em!important;color:#a9dedb!important;margin-block:0!important}
+html body #top#top#top #s8 .bk23 .wi-t:not(#z):not(#y):not(#x),html body #books .bk23 .wi-t:not(#z):not(#y):not(#x){font-size:clamp(19px,1.55vw,23px)!important;line-height:1.5!important;letter-spacing:.06em!important;margin-block:0 .5em!important;min-height:0!important}
+html body #top#top#top #s8 .bk23 .wi-m:not(#z):not(#y):not(#x),html body #books .bk23 .wi-m:not(#z):not(#y):not(#x){font-size:15px!important;line-height:1.75!important;color:#d8ebe8!important;margin-block:0!important;word-break:auto-phrase;text-wrap:balance!important}
+html body #top#top#top #s8 .bk23 p.go23 a,html body #books .bk23 p.go23 a{display:inline-flex;align-items:center;min-height:44px;color:#a9e6dc;font-size:14.5px}
+html body #books .bk23{width:min(970px,calc(100vw - 40px));position:relative;left:50%;transform:translateX(-50%)}
+html body #books .bk23 p.jt:not(#z):not(#y){font-size:15px!important;line-height:1.9!important;margin:12px auto 0!important;width:auto!important;max-width:30em!important;text-align:left!important;word-break:normal!important;word-break:auto-phrase!important}
+html body #top#top#top #s8 #study18+.wg .wi-m:not(#z):not(#y):not(#x){text-align:center!important;text-align-last:center!important;word-break:auto-phrase!important;text-wrap:balance!important}
+@media(max-width:900px){html body #top#top#top #s8 .bk23,html body #books .bk23{grid-template-columns:1fr;gap:54px}}
+@media(max-width:700px){html body #top#top#top #s8 .wk23,html body .nav18 .wk23{grid-template-columns:1fr;gap:38px}}
+/* ── 宣言（第 1 章。全文のまま、PC は二段・スマホは詰めて一段） */
+html body #top#top #s8 .s8-sec.mf-sec{padding:44px 0 46px!important;margin-top:8vh!important;margin-bottom:5vh!important}
+html body #top#top #s8 #mfPanel#mfPanel{width:min(1160px,calc(100vw - 48px));margin-left:calc(min(1160px,100vw - 48px) / -2)}
+html body #top#top #s8 #fsQv#fsQv{margin-bottom:16px!important;padding-top:18px!important}
+.mf23{position:relative;left:50%;transform:translateX(-50%);width:min(960px,calc(100vw - 150px));columns:2;column-gap:56px}
+html body #top#top#top#top #s8 .mf23 p.jt.mf:not(#z):not(#y):not(#x):not(#w){font-size:14.5px!important;line-height:1.75!important;width:auto!important;margin:0 0 .95em!important;break-inside:avoid;letter-spacing:.02em!important}
+html body #top#top#top#top #s8 .mf23 p.jt.mf.mf-q:not(#z):not(#y):not(#x):not(#w){font:italic 19px/1.5 Georgia,serif!important;color:#ffe3ae;text-align:center!important;text-align-last:center!important}
+html body #top#top#top#top #s8 p.jt.mf.mf-s:not(#z):not(#y):not(#x):not(#w){margin:.6em auto 0!important}
+@media(max-width:900px){html body #top#top #s8 .s8-sec.mf-sec{padding:22px 0 30px!important}html body #top#top #s8 #mfPanel#mfPanel{width:calc(100vw - 16px);margin-left:calc((100vw - 16px) / -2)}.mf23{columns:1;width:calc(100vw - 66px)}html body #top#top#top#top #s8 .mf23 p.jt.mf:not(#z):not(#y):not(#x):not(#w){font-size:13.5px!important;line-height:1.66!important;margin:0 0 .72em!important;letter-spacing:0!important;width:100%!important}}
+/* ── 環世界歩き：島の 3D と、街を歩いた写真を一枚に。丸い窓＝歩いた写真、その手前に街の 3D */
+html body #top#top #qMap .qm-hit .qm-ph{opacity:1!important;filter:none!important;mask-image:none!important;-webkit-mask-image:none!important;object-fit:cover;object-position:var(--op,50% 40%)}
+html body #top#top #qMap .qm-hit{overflow:visible;background:#081719!important;box-shadow:0 0 0 1px #d9f3ef66,0 14px 40px #000a!important}
+html body #top#top #qMap .qm-hit::after{content:""!important;position:absolute;inset:0;border-radius:50%;background:linear-gradient(transparent 38%,rgba(3,14,20,.9) 74%);pointer-events:none}
+html body #top#top #qMap .qm-t .qm-hit .qm-m{left:9%!important;top:19%!important;width:54%!important;height:54%!important;z-index:3!important;filter:drop-shadow(0 6px 10px #000b)!important}
+html body #top#top #qMap .qm-t .qm-hit .legend19{top:59%!important;z-index:4!important;line-height:1.3!important}
+html body #top#top #qMap .legend19 span+span{line-height:1.42!important}
+#top #qMap .qm-hit:is(:hover,:focus-visible){box-shadow:0 0 0 2px #ffdf9d,0 14px 40px #000a!important}
+#top #qMap .qm-isle{--lw:calc(var(--mw) * .066)!important}
+#top #qMap .qm-isle .legend19{font-size:clamp(11px,12cqw,17px)!important;top:62%!important}
+#top #qMap .region18{opacity:.42!important}
+@media(max-width:760px){#top #qMap .qm-isle{--lw:calc(var(--mw) * .125)!important}}
+/* ── Qualiaverse の図 */
+#qv23{position:relative;width:min(900px,calc(100vw - 32px));left:50%;transform:translateX(-50%);aspect-ratio:1.42;margin:.4rem 0 0}
+#qv23 canvas{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;touch-action:pan-y;cursor:grab}
+html body #qv23 button{position:absolute;transform:translate(-50%,-50%);appearance:none;border:0!important;background:none!important;box-shadow:none!important;padding:0!important;margin:0!important;cursor:pointer;color:#f2faf8!important;font:500 17px/1.4 "Shippori Mincho","Hiragino Mincho ProN",serif!important;letter-spacing:.1em;text-shadow:0 1px 3px #000,0 0 10px #000c}
+html body #qv23 .qa23{left:var(--x);top:var(--y);width:104px;height:104px;border-radius:50%!important}
+#qv23 .qa23 img{display:block;width:100%!important;height:100%!important;border-radius:50%;object-fit:cover;max-width:none!important;box-shadow:0 0 0 1px #d6f2ee80,0 8px 24px #000a;transition:box-shadow .08s,transform .3s}
+#qv23 .qa23 span{position:absolute;left:50%;top:calc(100% + 7px);transform:translateX(-50%);white-space:nowrap}
+#qv23 .qa23:is(:hover,[aria-pressed=true]) img{box-shadow:0 0 0 2px #ffdfa7,0 0 26px #ffdfa766;transform:scale(1.04)}
+#qv23 .qa23[aria-pressed=true] span{color:#ffdfa7}
+html body #qv23 .qr23{min-width:54px;min-height:48px;font-size:16px!important;letter-spacing:.12em}
+#qv23 .qr23 i{display:block;font:italic 24px/1 Georgia,serif;letter-spacing:0;color:var(--c)}
+#qv23 .qr23[aria-pressed=true]{text-decoration:underline;text-underline-offset:.4em}
+html body #top#top #qv23c :is(output,.eq23){display:block;text-align:center}
+#qv23c .eq23{font:italic clamp(20px,2.4vw,26px)/1.5 Georgia,serif;color:#ffdfa7;margin:44px 0 0;text-shadow:0 1px 4px #000}
+#qv23c output{max-width:32em;min-height:3.7em;margin:.5em auto 0;font:16px/1.85 "Shippori Mincho",serif;color:#eef6f4;text-shadow:0 1px 4px #000;text-wrap:balance;word-break:auto-phrase}
+@media(max-width:700px){#qv23{aspect-ratio:.74;width:calc(100vw - 24px)}html body #qv23 .qa23{left:var(--xs);top:var(--ys);width:74px;height:74px}html body #qv23 button{font-size:14.5px!important;letter-spacing:.04em}html body #qv23 .qr23{font-size:14px!important}#qv23 .qr23 i{font-size:20px}#qv23c .eq23{margin-top:34px}#qv23c output{padding:0 20px;font-size:15px}}
+html body #top#top#top #s8 .wk23 a.im23 small,html body .nav18 .wk23 a.im23 small{font:500 10.5px/2 system-ui,sans-serif!important;letter-spacing:.2em!important;color:#a9dedb!important}
+#qv23c details{text-align:center}#qv23c summary{display:flex!important;justify-content:center;align-items:center;min-height:44px;font-size:14px!important;text-align:center!important}
+html body .nav18 .wk23 p.caption24:not(#z):not(#y):not(#x){border:0!important;padding:0!important}
+#qv23{width:min(840px,calc(100vw - 32px))}
+#top #qMap .qm-i::after{content:"";position:absolute;inset:-5px;border-radius:50%}
+/* 説明の文は両端をそろえる（右の余白が空いて見えないように） */
+html body #top#top#top #s8 .wk23 p:not(#z):not(#y):not(#x),html body .nav18 .wk23 p:not(#z):not(#y):not(#x),html body #top#top#top #s8 .bk23 p.caption24:not(#z):not(#y):not(#x),html body #top#top#top #s8 #study18+.wg p.caption24:not(#z):not(#y):not(#x),html body #books .bk23 p.jt:not(#z):not(#y){word-break:normal!important;text-align:justify!important;text-justify:inter-character;text-wrap:wrap!important}
+html[lang^=en] body :is(.wk23,.bk23,#study18+.wg) p{text-align:left!important}
+html body .nav18 .wk23 :is(details,.ln23){font-size:15px}
+html body #books .bk23 .routeEcho47{display:flex!important;justify-content:center}
+/* 三冊の題の段をそろえる（PC）・先へ進む釦と章の頭の文は中央 */
+@media(min-width:901px){html body #top#top#top #s8 .bk23 .wi-t:not(#z):not(#y):not(#x),html body #books .bk23 .wi-t:not(#z):not(#y):not(#x){min-height:3em!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center}}
+html body #top#top#top #s8 .path18[data-chapter]{display:flex!important;width:fit-content!important;margin-inline:auto!important}
+html body #top#top#top #s8 #fs4~h3.qm-h:not(#z):not(#y):not(#x),html body #top#top#top #s8 #fs4~p.prose18:not(#z):not(#y):not(#x){text-align:center!important;text-align-last:center!important;width:auto!important;max-width:32em!important;margin-inline:auto!important;text-wrap:balance!important;word-break:auto-phrase!important}
+/* ▼ 背景：四つの見え方 */
+/* 描くのは js/umwelt-view.js。写実の参道が、章ごとに 人・ミツバチ・コウモリ・計算機 の見え方へ移る */
+html body main#main #top section#sdHero.sd-hero .sd-stick:not(#z):not(#y),html body main #top section#sdHero.sd-hero .sd-stick:not(#z):not(#y){height:100vh!important;height:100lvh!important;opacity:1!important;filter:none!important;-webkit-mask-image:none!important;mask-image:none!important;background:#050b12!important}
+html body main #top section#sdHero.sd-hero .sd-stick:not(#z):not(#y) .sd-poster{filter:brightness(var(--uv,1))!important;-webkit-mask-image:none!important;mask-image:none!important;transform:none!important}
+html body main #top section#sdHero.sd-hero .sd-stick:not(#z):not(#y) picture{transform:none!important}
+html body main #top section#sdHero.sd-hero .sd-stick:not(#z):not(#y)::after{content:none!important}
+html body main #top section#sdHero.sd-hero:not(#z)::before{content:none!important}
+html body main #top #topAoi:not(#z)::before{background:linear-gradient(rgba(3,9,15,.48),rgba(3,9,15,.36) 20%,rgba(3,9,15,.47) 31%,rgba(3,9,15,.45) 37%,rgba(3,9,15,0) 54%)!important}
+html body main #top #sdHero .sd-stick .ta-cv:not(#z){height:100svh!important}
+/* 題字と二行を少し上げ、案内の一行を鳥居の真上に置く（鳥居の頂き＝高さの 4 割） */
+@media(min-width:761px){html body #top #topAoi{--tf:clamp(58px,11.4vw,200px);--th:max(62px,min(15svh,calc(min(40svh,50svh - 6.25vw) - 86px - var(--tf)*1.22)))}html body #top #topAoi p.ta-t:not(#z):not(#y):not(#x):not(#w):not(#v){top:var(--th)}html body #top #topAoi [data-verse206]{top:calc(var(--th) + var(--tf)*1.22)}html body #top #topAoi a.ent1222:not(#z){top:calc(var(--th) + var(--tf)*1.22 + 34px);min-height:44px}}
+.sd-stick>:is(.sd-cv,.avenue34,#qbg,#qbgLens,#qlight,#qlightW){display:none!important}
+.uv-cv{position:absolute;inset:0;width:100%;height:100%;z-index:0;opacity:0;transition:opacity .9s ease-out;pointer-events:none}
+.sd-stick #qbf{transition:opacity 1s}.sd-stick[data-v="2"] #qbf,.sd-stick[data-v="3"] #qbf{opacity:0}
+/* 計算機の見え方の、奥行きから計算した距離 */
+.uv-n{position:absolute;left:0;top:0;z-index:1;opacity:0;pointer-events:none;white-space:nowrap;color:#e6f8f4;font:500 12px/1.4 "Shippori Mincho","Hiragino Mincho ProN",serif;letter-spacing:.06em;font-variant-numeric:tabular-nums;text-shadow:0 0 1px #02101a,0 0 2px #02101a,0 0 2px #02101a,0 0 3px #02101a,0 0 3px #02101a,0 0 3px #02101a,0 0 4px #02101a,0 0 4px #02101a,0 0 4px #02101a,0 0 6px #02101a,0 0 6px #02101a,0 0 6px #02101a,0 0 8px #02101a,0 0 8px #02101a,0 0 12px #02101a,0 0 12px #02101a,0 0 18px #02101a}
+.uv-n i{position:absolute;left:-2px;top:-2px;width:4px;height:4px;border-radius:50%;background:#dcf3ef}
+.uv-n::before{content:"";position:absolute;left:0;top:0;width:26px;height:.7px;background:#dcf3efb0;transform-origin:0 0;transform:rotate(-46deg)}
+.uv-n b{position:absolute;left:22px;top:-29px;font-weight:500}.uv-n.r b{left:auto;right:22px}.uv-n.r::before{transform:rotate(-134deg)}
+/* 左下の札：想定の時刻と、いまの受けとり手 */
+html body #clock23:not(#z){position:fixed;left:18px;top:auto;bottom:calc(15px + env(safe-area-inset-bottom));z-index:5;pointer-events:none;white-space:nowrap;font:500 12px/1.7 "Shippori Mincho","Hiragino Mincho ProN",serif;letter-spacing:.06em;font-variant-numeric:tabular-nums;color:#e8f4f2;text-shadow:0 0 1px #02101a,0 0 2px #02101a,0 0 3px #02101a,0 0 4px #02101a,0 0 6px #02101a,0 0 9px #02101a;opacity:0;transition:opacity .25s}
+html body #clock23:not(#z) :is(time,span){display:block;font-size:12px}
+/* 章のあいだの間。ここで見え方が移る */
+html body #top #s8 .uv-ma{height:62vh;display:flex;align-items:center;justify-content:center;pointer-events:none}
+html body #top #s8 .uv-ma-l{height:92vh}
+html body #top#top#top #s8 .uv-ma p.uv-kotoba:not(#z):not(#y):not(#x){width:auto!important;max-width:calc(100vw - 40px)!important;margin:0 auto!important;font:500 clamp(24px,2.9vw,42px)/1.7 "Shippori Mincho","Hiragino Mincho ProN",serif!important;letter-spacing:.16em!important;text-indent:.16em;text-align:center!important;text-align-last:center!important;color:#f7fbfa!important;text-shadow:0 0 26px #02101acc,0 0 9px #02101acc,0 1px 3px #02101a!important;word-break:auto-phrase;text-wrap:balance}
+html body #top#top #s8 .uv-ma+.s8-sec:not(#z){padding-top:0!important;margin-top:0!important}
+@media(max-width:760px){html body #top #s8 .uv-ma{height:50vh}html body #top #s8 .uv-ma-l{height:76vh}html body #clock23:not(#z){left:14px;bottom:calc(11px + env(safe-area-inset-bottom));font-size:11.5px}html body #clock23:not(#z) :is(time,span){font-size:11.5px}.uv-n{font-size:11.5px}}
+@media(prefers-reduced-motion:reduce){html body #top #s8 .uv-ma{height:22vh}html body #top #s8 .uv-ma-l{height:48vh}}
+/* 宣言：行の端をそろえる（日本語）。署名は、スマホでも一行に */
+html:not([lang^=en]) body #top#top#top#top #s8 .mf23 p.jt.mf:not(.mf-q):not(#z):not(#y):not(#x):not(#w){text-align:justify!important;text-justify:inter-character}
+@media(max-width:900px){html body #top#top#top#top#top #s8 p.jt.mf.mf-s:not(#z):not(#y):not(#x):not(#w){position:relative;left:50%;transform:translateX(-50%);width:calc(100vw - 40px)!important;max-width:none!important}html:not([lang^=en]) body #top #s8 .mf-s span{white-space:nowrap}}
+/* 石の光る筋が字の後ろを通る時も読めるように、字の影を締める */
+html body #top#top#top#top #s8 p.jt.mf:not(#z):not(#y):not(#x):not(#w){text-shadow:0 0 2px #04080b,0 0 3px #04080b,0 0 6px #04080b,0 0 11px #04080bcc,0 1px 2px #04080b!important}
+/* 明るい画の上に載る小さな字は、影で支える */
+html body #top .qmap .qm-pz span,html body #top #qv23 .qr23 :is(i,span),html body #top#top #s8 a.im23 small,html body #top#top #s8 button.path18{text-shadow:0 0 1px #00121a,0 0 2px #00121a,0 0 2px #00121a,0 0 3px #00121a,0 0 3px #00121a,0 0 3px #00121a,0 0 4px #00121a,0 0 4px #00121a,0 0 4px #00121a,0 0 6px #00121a,0 0 6px #00121a,0 0 6px #00121a,0 0 8px #00121a,0 0 8px #00121a,0 0 8px #00121a,0 0 12px #00121a,0 0 12px #00121a,0 0 18px #00121a!important}
+html body #top#top#top#top #s8 .wk23 a.im23 small{color:#cfeeeb!important}
+html body section.nav18 .wk23 a.im23 small{color:#cfeeeb!important;text-shadow:0 0 1px #00121a,0 0 2px #00121a,0 0 2px #00121a,0 0 3px #00121a,0 0 3px #00121a,0 0 4px #00121a,0 0 4px #00121a,0 0 6px #00121a,0 0 6px #00121a}
+html body #top#top#top#top #s8 #s8Stage .ts-fl b{text-shadow:0 0 1px #01110f,0 0 2px #01110f,0 0 2px #01110f,0 0 3px #01110f,0 0 3px #01110f,0 0 5px #01110f,0 0 5px #01110f,0 0 5px #01110f,0 0 8px #01110f,0 0 8px #01110f,0 0 13px #01110f!important}
+html body #top #ctForm label>span{color:#f3f8f7}
+/* 道具の名前（375px）：並んでいるとき 13.5px、選んだあとの五つは 12px。影を濃く */
+@media(max-width:759px){html body #top#top#top#top #s8 #s8Stage .ts-fl b{font-size:13.5px!important;letter-spacing:.02em!important;line-height:1.22!important;max-width:34vw!important;text-shadow:0 0 1px #010e0d,0 0 2px #010e0d,0 0 2px #010e0d,0 0 3px #010e0d,0 0 3px #010e0d,0 0 4px #010e0d,0 0 5px #010e0d,0 0 5px #010e0d,0 0 7px #010e0d,0 0 7px #010e0d,0 0 10px #010e0d,0 0 10px #010e0d,0 0 14px #010e0d!important}
+html body #top#top#top#top #s8 #s8Stage.ts-picked .ts-fl b{font-size:12px!important;letter-spacing:0!important;line-height:1.18!important;max-width:19vw!important}}
+/* 道具を選んだあと、「〜の目」の札が説明の行に重なっていたので出さない（同じことは目盛りの金の字で分かる） */
+html body #top#top#top #s8Stage .ts-lb.hd{display:none!important}
+/* 作品の札が奇数のとき、最後の一枚をまん中に置く（左右のつり合い） */
+@media(min-width:760px){html body #top#top#top #s8 .wk23>.wi:last-child:nth-child(odd),html body .nav18 .wk23>.wi:last-child:nth-child(odd){grid-column:1/-1!important;width:calc(50% - 18px)!important;margin:0 auto!important}}
+/* ほかの頁：景色を画面に固定する（頁の長さに引きのばさない） */
+html body section.tab-panel.dt.active{transform:none!important;animation:none!important;will-change:auto!important;filter:none!important}
+/* 執筆：三冊の並びが右へ 105px ずれていたので、上の文と同じ幅で、まん中にそろえる */
+@media(min-width:1024px){html body #top#top#top#top #s8 .bk23{width:calc(59*var(--fs))!important;margin-left:calc(50% - 29.5*var(--fs))!important;margin-right:0!important}}
+/* 代表の頁：スマホで写真が箱より広く、右へずれていたので、まん中にそろえる */
+@media(max-width:760px){html body #profile .dt-fd-l{max-width:none}}
+/* ▲ 背景：四つの見え方 */
