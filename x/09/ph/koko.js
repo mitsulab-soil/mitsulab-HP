@@ -22,10 +22,12 @@ export function make(o) {
   let moved = 0, moves = 0;
   function move(first) { const h = hits, now = performance.now(); if (!h) return; K.met = true; moves = now - moved < 9000 ? moves + 1 : 1; moved = now;
     if (h.f.d >= NEAR) { if (K.near) leave(); const a = Math.atan2(h.f.x - h.x, h.f.y - h.y); o.say(`この景色は、${EIGHT[(Math.round(a / (Math.PI / 4)) + 8) % 8]}へ ${far(h.f.d)}。`); if (h.g.all) o.link('参道のほかの所を歩く', new URL('../' + h.g.all, h.p.ph).href); return; }
+    if (K.near && !S.koko) { S.koko = true; B.add('koko'); K.j = -9; }   /* また届いたら、いまいる所へ合わせ直す */
     const L = h.p.L, j = Math.round(h.f.i); if (!K.near) { K.near = true; S.koko = true; K.w = h.p.w; K.j = j; o.link(); document.body.classList.add('koko'); dip(() => o.at(L[j].n)); o.say('歩くと画面は休み、止まるとひらく。'); buzz([30, 60, 30]); return; }
     /* となりの地点へ：位置のゆらぎでは行き来しない（立ち止まっているあいだは、なおさら） */
     const gap = Math.abs(h.f.i - K.j); if (h.p.w === K.w && gap < (K.go ? .7 : 1)) { if (Math.abs(h.f.over) > 6 && !end) { end = 1; o.say('ここから先は、外の景色だけで。'); buzz([40, 80, 40]); } return; }
     end = 0; const d = j - K.j, same = h.p.w === K.w; K.w = h.p.w; K.j = j; if (same && Math.abs(d) === 1 && !K.dark && o.step(d)) return; o.at(L[j].n); if (K.dark) buzz(18); }
+  function free() { if (!K.near) return; open(); S.koko = false; B.remove('koko'); }
   function leave() { K.near = false; S.koko = false; open(); document.body.classList.remove('koko'); last = null; }
   function buzz(p) { if (!navigator.vibrate?.(p)) o.tick(); }
   /* 画を休ませる・ひらく */
@@ -49,7 +51,8 @@ export function make(o) {
     S.aim = null; if (last != null) { off += wrap(S.yaw - last); offP += S.pitch - lp; } let P = Math.asin(clamp(d[2], -1, 1)); if (P < -.3) P = -.3 + (P + .3) * .6;   /* 手もとに下げて持っても、足もとばかりにならない */
     offP = clamp(offP, -.5, .5); const T = r + k + (hits?.p.th || 0) + off, Q = clamp(P + offP, -1.35, 1.35), f = last == null ? 1 : 1 - Math.exp(-dt / .12); if (last == null) { last = S.yaw; lp = S.pitch; } S.yaw = last = last + wrap(T - last) * f; S.pitch = lp = lp + (Q - lp) * f; K.yaw = wrap(T); }
   const wake = async () => { try { if (K.on && !document.hidden) lock = await navigator.wakeLock?.request('screen'); } catch { } };
-  const H = makeHereWalk({ name: '', toXZ, place, first: () => move(true), move: () => move(), toast(t) { if (K.met && /取れません/.test(t)) return;   /* 一度つかめたあとの、しばらく届かない間は黙って待つ */
+  const H = makeHereWalk({ name: '', toXZ, place, first: () => move(true), move: () => move(), toast(t) { if (K.met && /取れません/.test(t)) return free();   /* 一度つかめたあとの、しばらく届かない間は黙って待つ。そのあいだは、道を押しても歩ける */
+    if (K.met && /許可/.test(t)) setTimeout(() => H.stop());   /* 途中で許可を外されたら、ここで終える */
     o.say(/^位置を探/.test(t) ? '位置を探しています。位置は送らず、残しません。' : /^いまの位置/.test(t) ? `ここから${K.name}まで、${far(K.dist)}。` : /許可/.test(t) ? '位置の使用が許可されていません。端末の設定で、許可にしてください。' : t); }, sync(v) { v ? begin() : finish(); } });
   function begin() { K.on = true; end = 0; moves = 0; addEventListener('deviceorientationabsolute', onOri); addEventListener('deviceorientation', onOri); addEventListener('devicemotion', onMotion); addEventListener('pointerdown', touch, true); document.addEventListener('visibilitychange', wake); clearInterval(tick); tick = setInterval(sense, 200); wake(); o.sync(true); }
   function finish() { K.on = K.go = K.met = false; removeEventListener('deviceorientationabsolute', onOri); removeEventListener('deviceorientation', onOri); removeEventListener('devicemotion', onMotion); removeEventListener('pointerdown', touch, true); document.removeEventListener('visibilitychange', wake); clearInterval(tick); if (K.near) leave(); lock?.release?.().catch(() => { }); lock = null; k = null; off = offP = 0; o.sync(false); }
