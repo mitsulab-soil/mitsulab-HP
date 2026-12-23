@@ -1,6 +1,6 @@
 import {habitat} from './habitat.js?v=1223';
 import {soundSpace} from './space79.js';
-import {earth} from './earth.js?v=7';
+import {earth} from './earth.js?v=8';
 import * as T from '../vendor/three/build/three.module.js';
 const $=s=>document.querySelector(s),canvas=$('canvas'),play=$('#play'),out=$('output'),menu=$('select'),status=$('#status');
 const n=Number(new URLSearchParams(location.search).get('s')),mode=[0,1,2,3].includes(n)?n:0;
@@ -8,9 +8,9 @@ const titles=['海峡の音','世界音楽地図','音楽考古学','音楽の�
 titles.forEach((n,i)=>menu.add(new Option('0'+(i+1)+'　'+n,i)));menu.value=mode;
 menu.onchange=()=>location.search='?s='+menu.value;
 $('h1').textContent=titles[mode];document.title=titles[mode]+'｜mitsulab';
-$('#desc').textContent=['青森と函館。港を発つ船の時刻を、24秒の音に。','二つの土地の旋律が、計算する地球に波を起こす。10,242\u00a0の升の動きは内側へまとめられ、中心の一点に届く。','古代の旋律「セイキロスの墓碑銘」。石に残る音と想像で補う音を聴き比べる。','さくらさくらの音型と比べる。金の橋は、隣り合う音の高低差が同じところ。'][mode];
+$('#desc').textContent=['青森と函館。港を発つ船の時刻を、24秒の音に。','二つの土地の旋律が、地球をつくる 10,242\u00a0の六角形を、となりからとなりへ伝わる。','古代の旋律「セイキロスの墓碑銘」。石に残る音と想像で補う音を聴き比べる。','さくらさくらの音型と比べる。金の橋は、隣り合う音の高低差が同じところ。'][mode];
 $('#sources').onclick=()=>$('dialog').showModal();
-const guide=on=>{if(mode!==1)return;document.body.classList.toggle('in',on);$('#how').textContent=(on?'引いて見回す':'地球を引いて回す')+'・押すと一つの升に決まる・左の円で歩く'};if(mode===1){document.body.classList.add('m1');guide(false)}
+const guide=on=>{if(mode!==1)return;document.body.classList.toggle('in',on);$('#how').textContent=(on?'引いて見回す':'地球を引いて回す')+'・押すと一つの六角形に決まる・左の円で歩く'};if(mode===1){document.body.classList.add('m1');guide(false)}
 if(!document.fullscreenEnabled)$('#full').hidden=true;
 $('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
 document.onfullscreenchange=()=>$('#full').textContent=document.fullscreenElement?'戻る':'全画面';
@@ -42,7 +42,7 @@ const channels=[],eye=V(),goal=V(),inv=new T.Quaternion(),vec=V(),orient=new T.E
 let turn=0,look=0,mix=0,skyReady=false;
 const ball23=mode===1?earth(scene,colors):null,landscape=ball23?()=>{}:habitat(scene,r,mode,sun),RM23=matchMedia('(prefers-reduced-motion:reduce)').matches;let yawNow=null,pitchNow=0,fired=new Map();
 const clock=id=>sites[id][0]+'　'+new Intl.DateTimeFormat('ja-JP',{timeZone:sites[id][4],hour:'numeric',minute:'2-digit'}).format(new Date);
-// 土地の名と時刻は地球の外へ逃がし、細い線で結ぶ。決まった升の場所は、下の行だけに出す（地球の上に字を重ねない）
+// 土地の名と時刻は地球の外へ逃がし、細い線で結ぶ。決まった六角形の場所は、下の行だけに出す（地球の上に字を重ねない）
 const tags=ball23&&(()=>{
  const box=document.createElement('div');box.id='tags';box.innerHTML='<svg aria-hidden="true"><path/><path/></svg><b></b><b></b>';document.body.append(box);
  const b=[...box.querySelectorAll('b')],way=[...box.querySelectorAll('path')],st=b.map(()=>({w:0,h:0})),at=[],ids=[],n=V(),q=V(),px=v=>[(v.x*.5+.5)*innerWidth,(.5-v.y*.5)*innerHeight];let rho=200;
@@ -177,7 +177,7 @@ function tone(p,time,note,dur,instrument,color,side,tag){
 }
 const globe=(lon,lat,r=2)=>{let a=lon*Math.PI/180,b=lat*Math.PI/180;return V(r*Math.cos(b)*Math.sin(a),r*Math.sin(b),r*Math.cos(b)*Math.cos(a))};
 const songs=()=>out.textContent=pair.map(i=>sites[i][3]).join('　×　');let home=null;
-function build(){home=null;hudAt=-1e9;
+function build(){home=null;hudAt=-1e9;asked=false;$('#place').hidden=false;
  for(let p of panners.values())p.disconnect();panners.clear();
  world.traverse(o=>{o.geometry?.dispose();if(o.material?.map!==haloMap)o.material?.map?.dispose();o.material?.bumpMap?.dispose();o.material?.dispose()});world.clear();events=[];waves=[];
  if(mode===0){
@@ -276,7 +276,10 @@ setInterval(tick,40);
 // 音の装置は、指がはじめて触れたときに起こしておく（押してから音までの待ちをなくす）
 for(const n of ['pointerdown','pointerup'])addEventListener(n,e=>{if(ctx?.state==='suspended'&&(n==='pointerup'||e.pointerType==='mouse'))ctx.resume().catch(()=>{})},{capture:true,passive:true});
 const failed=e=>{console.error(String(e));if(playing)stop();status.textContent='音声を開始できません。再度お試しください。'};
-play.onclick=()=>{if(playing)return stop();try{graph();const on=ctx.resume();status.textContent='';start();on?.catch?.(failed)}catch(e){failed(e)}};
+// 止めたら、外で確かめる問いを一つだけ残す。もう一度聴くと、元の案内に戻る
+const ASK=['いま聞こえる音の中に、時刻を知らせているものはありますか。','いま聞こえるいちばん遠い音は、どこから届いていますか。','途切れた音の続きを、頭の中で鳴らしていませんか。','鳥の声や足音に、知っている節と似た所はありますか。'];let asked=false,plain='';
+function ask(on){if(asked===on)return;asked=on;if(on)plain=out.textContent;out.textContent=on?'外へ出たら。'+ASK[mode]:plain;$('#place').hidden=on}
+play.onclick=()=>{if(playing){stop();return ask(true)}ask(false);try{graph();const on=ctx.resume();status.textContent='';start();on?.catch?.(failed)}catch(e){failed(e)}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 const options=[['両港','青森','函館'],sites.map(p=>p[0]),['譜面','空白','補作'],['移調','フランス','米国','古代曲']][mode];
 function mark(){[...$('#opts').children].forEach((b,i)=>b.setAttribute('aria-pressed',mode===1?pair.includes(i):choice===i))}
@@ -292,7 +295,7 @@ canvas.onpointermove=e=>{if(ball23&&!drag)canvas.classList.toggle('on',onBall(e)
  if(grab){const k=1/Math.max(90,tags.rho);yaw+=mx*k;yawNow+=mx*k;pitch=pitchNow=T.MathUtils.clamp(pitch+my*k,-1.2,1.2);spin=spin*.6+mx*k*.4;if(tap23?.way>8)home=null}
  else{turn-=mx*.006;look=T.MathUtils.clamp(look+my*.004,-1.18,1.18)}drag=e};
 canvas.onlostpointercapture=()=>{if(grab&&tap23?.way>8)yaw+=T.MathUtils.clamp(spin*9,-1.2,1.2);drag=null;grab=false};
-// 決まった升がこちらから見えない所なら、地球のほうが回って見せる
+// 決まった六角形がこちらから見えない所なら、地球のほうが回って見せる
 function face(p){const lat=Math.asin(p.y/p.length()),lon=Math.atan2(p.x,p.z);home??={yaw,pitch};
  if(inside23){yaw=Math.atan2(Math.sin(turn),-Math.cos(turn))-lon-Math.PI;pitch=T.MathUtils.clamp((lat-look)/.55,-1.6,1.6);return}
  const e=vec.copy(cam.position).sub(world.position).normalize().clone();if(p.clone().normalize().applyQuaternion(world.quaternion).dot(e)>.62)return;yaw=Math.atan2(e.x,e.z)-lon;pitch=T.MathUtils.clamp(lat-Math.asin(e.y),-1.1,1.1)}
@@ -308,7 +311,7 @@ function frame(t){requestAnimationFrame(frame);if(ball23&&every<30)pace(t);if(t-
  if(!$('dialog').open)move(step*(dx+keys.has('KeyD')-keys.has('KeyA')),step*(dz+keys.has('KeyW')-keys.has('KeyS')));
  landscape(t);updateView(gone);ball23?.update(world,t,step/2.3,playing,cam.position,r.getPixelRatio());
  waves.forEach((o,i)=>o.position.y=.035*Math.sin(t*.001+i*.32));
- if(!mode){let list=events.filter(e=>(!choice||choice===e.side+1)&&e.time<=phase);out.textContent=playing?String(Math.floor(phase)).padStart(2,'0')+':'+String(Math.floor(phase%1*60)).padStart(2,'0')+'　'+(list.at(-1)?.tag||'出航前'):'青森 ⇄ 函館　｜　通常ダイヤ 12便'}
+ if(!mode){let list=events.filter(e=>(!choice||choice===e.side+1)&&e.time<=phase);out.textContent=playing?String(Math.floor(phase)).padStart(2,'0')+':'+String(Math.floor(phase%1*60)).padStart(2,'0')+'　'+(list.at(-1)?.tag||'出航前'):asked?out.textContent:'青森 ⇄ 函館　｜　通常ダイヤ 12便'}
  if(ball23&&playing)for(const e of events){const d=phase-e.time,k=Math.floor((ctx.currentTime-t0)/cycle);if(d>=0&&d<.2&&fired.get(e)!==k){fired.set(e,k);if(e.time===0&&e.side===0){ball23.again();songs();if(home){({yaw,pitch}=home);home=null}}ball23.strike(e.o.position,e.side)}}
  for(let e of events){let dt=phase-e.time,f=playing&&dt>=0?Math.exp(-dt*4):0;
  if(e.path){let u=(dt+24)%24;e.o.visible=(!choice||choice===e.side+1)&&playing&&u<3.67;let q=Math.min(63.999,u*64/3.67),j=Math.floor(q);haloWater(e,u);e.o.position.copy(e.path[j]).lerp(e.path[j+1],q-j)}

@@ -1,8 +1,8 @@
 /* © mitsulab. 世界音楽地図：実写の夕暮れの草地と、計算する地球（2026-12-23）
    景色＝草地の全天球写真（Poly Haven「evening_meadow」CC0）を地面と空に投影し、歩くと奥行きどおりにずれる。
-   地球＝../js/keisan-earth.js（升の波・量子ウォーク・内側へまとめる結び目）。ここでは二つの旋律を波として与える。 */
+   地球＝../js/keisan-earth.js（六角形の波・量子ウォーク・内側へまとめる殻）。ここでは二つの旋律を波として与える。 */
 import * as T from '../vendor/three/build/three.module.js';
-import { computeEarth } from '../js/keisan-earth.js?v=2';
+import { computeEarth } from '../js/keisan-earth.js?v=3';
 const H = 2.55, R = 1.98, SUN = new T.Vector3(.36, .17, -.92).normalize();
 const common = `
 precision highp float;
@@ -42,6 +42,6 @@ varying vec3 w; void main(){ gl_FragColor = vec4(film(env(cameraPosition, normal
     ...E, loaded: () => ready && E.loaded(),
     pair(a, b, pts) { ends = [a.clone(), b.clone()]; E.sites(a, b); arc.geometry.dispose(); arc.geometry = new T.TubeGeometry(new T.CatmullRomCurve3(pts), 90, .0085, 6); },
     again() { E.prepare(ends); },
-    update(world, t, dt, playing, eye, ratio = 1) { E.root.position.copy(world.position); E.root.quaternion.copy(world.quaternion); E.root.scale.copy(world.scale); if (this.loaded()) shown = Math.min(1, shown + dt * 3.4); G.dusk.value = shown; if (fine.image) U.sharp.value = Math.min(1, U.sharp.value + dt * 1.6); G.lamp.value += ((playing ? 1 : 0) - G.lamp.value) * Math.min(1, dt * 5); E.update(t, dt, eye, innerHeight, ratio); }
+    update(world, t, dt, playing, eye) { E.root.position.copy(world.position); E.root.quaternion.copy(world.quaternion); E.root.scale.copy(world.scale); if (this.loaded()) shown = Math.min(1, shown + dt * 3.4); G.dusk.value = shown; if (fine.image) U.sharp.value = Math.min(1, U.sharp.value + dt * 1.6); G.lamp.value += ((playing ? 1 : 0) - G.lamp.value) * Math.min(1, dt * 5); E.update(t, dt, eye); }
   };
 }
