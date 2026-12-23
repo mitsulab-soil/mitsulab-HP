@@ -37,7 +37,7 @@ vec3 look(vec3 c,float dist,vec2 fc){vec2 v=fc/res*2.-1.;
  if(mode==2){float m=.42*c.r+.58*c.g;c=mix(c,vec3(m*1.04,m*.98,mix(m,c.b,.92)),wv.y);}
  if(mode==3){float l=dot(c,vec3(.3,.59,.11));vec3 n=vec3(.03,.045,.055)+l*vec3(.27,.33,.36);float s=dist-wv.x;float ring=exp(-s*s/.20)*1.2+(s<0.?exp(s*.17)*.62:0.)+(s<0.?.06/(1.+dist*.05):0.);c=mix(c,n+vec3(1.,.83,.55)*ring*clamp(l*1.5+.05,0.,1.),wv.y);}
  return c;}`;
-import { make, hikari } from './aoi.js?v=12240106';
+import { make, hikari } from './aoi.js?v=12240158';
 let AO = null, aP = null, aSp = 0, aY = 0, aW = 0;
 /* ---------- 描く ---------- */
 /* 二つの地点から描いた面を合わせる：近い面・近くから撮った面を優先し、穴は、もう一方で埋める */
