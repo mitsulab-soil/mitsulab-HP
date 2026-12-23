@@ -83,7 +83,10 @@ export const MATERIALS = {   // v1.4：色は全部墨（粒も墨の濃淡）
 };
 
 /* ───────── 墨の彫刻と粒 ───────── */
+// 部屋の光（全部の書で同じものを見る）：行灯の位置と火のゆれ（room.js）、鳴っている音の光（app.js の mirror）。app.js が値を差しかえる
+export const INK = { uLp: { value: null }, uFl: { value: new Float32Array(8) }, uGp: { value: null }, uGc: { value: null }, uG1: { value: null }, uG2: { value: null }, uG3: { value: null } };
 export function createSho(THREE, map, opts = {}) {
+  if (!INK.uLp.value) { const v = n => Array.from({ length: n }, () => new THREE.Vector4(0, -99, 0, 1)); INK.uLp.value = v(8); INK.uGp.value = v(4); INK.uGc.value = Array.from({ length: 4 }, () => new THREE.Vector3()); INK.uG1.value = new THREE.Vector4(1, .45, .5, 1); INK.uG2.value = new THREE.Vector4(1.4, .04, 3.4, .15); INK.uG3.value = new THREE.Vector4(5.2, 34, .85, .08); }
   const mobile = opts.mobile ?? matchMedia('(max-width:700px), (pointer:coarse)').matches;
   const width = opts.width ?? 2.4;
   const height = width * map.h / map.w;
@@ -102,7 +105,7 @@ export function createSho(THREE, map, opts = {}) {
   const toLight = opts.toLight ?? MK.toLight ?? (pMode === 'ink' ? 0.5 : 0);
 
   const tex = new THREE.DataTexture(map.data, map.w, map.h, THREE.RGBAFormat);
-  tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false;
+  tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.generateMipmaps = true;   /* 2026-12-23 なめらかな肩（墨の照り）は、ぼかした段から読む */
   tex.colorSpace = THREE.NoColorSpace; tex.needsUpdate = true;
 
   const group = new THREE.Group(); group.name = 'sho';
@@ -148,7 +151,7 @@ export function createSho(THREE, map, opts = {}) {
     if (!mobile && seg > 120) { farGeo = new THREE.BufferGeometry(); for (const k in relGeo.attributes) farGeo.setAttribute(k, relGeo.attributes[k]); farGeo.setIndex(cells(2)); relGeo.computeBoundingSphere(); farGeo.boundingSphere = relGeo.boundingSphere; }   // 遠い書は網の目を半分に（画面では 2〜3 画素に一ます）
   }
   const relief = side => new THREE.ShaderMaterial({
-    uniforms: { ...U, uSide: { value: side } },
+    uniforms: { ...U, ...INK, uSide: { value: side } },
     side: THREE.DoubleSide,   // ふちで面が向こうへ回りこむ所も描く（裂け目を作らない）
     alphaToCoverage: !TRANS,   // v1.7 スマホも（描き先を MSAA にしたので、縁が画素の段にならない）
     transparent: TRANS, depthWrite: MID !== 4,
@@ -178,7 +181,7 @@ export function createSho(THREE, map, opts = {}) {
         float sway = sin(p.x * 5.0 + uTime * 7.0) * sin(p.y * 4.0 - uTime * 5.0);
         p.z = zAt(uv) + uLevel * 0.02 * sway * m.r;
         // 横へのうねり（墨が流れる）と、音・触れた強さでの細かな振動
-        float thin = 1.0 - vGg;
+        float thin = 1.0 - clamp((textureLod(uMap, uv, 4.0 - log2(uTexel.x * 2048.0)).g - 0.06) / 0.94, 0.0, 1.0);   /* 2026-12-23 流れる縁の量は、ぼかした厚みから（となりの網の目と急に変わらず、縁が階段に切れない） */
         { vec2 dq = (uv - uTouch) * uWH; float tl = length(dq); p.xy += (tl > 1e-4 ? dq / tl : vec2(0.)) * uPull * -0.16 * exp(-tl * tl * 5.0) * (0.4 + thin); }   // 引かれて伸びる（指から外へ糸を引く）
         p.xy += vec2(sin(p.y * 2.1 + uTime * 0.9 + sin(p.x * 1.3 + uTime * 0.4)), cos(p.x * 1.7 - uTime * 0.7 + sin(p.y * 1.1 + uTime * 0.3))) * uFlow * 0.45 * thin * thin;
         { float th2 = thin * thin * thin; vec2 sw = vec2(sin(uTime * 1.15 + p.y * 1.7 + 2.0 * sin(p.x * 0.9 + uTime * 0.31)), cos(uTime * 0.93 + p.x * 1.9 + 2.0 * sin(p.y * 0.8 - uTime * 0.27)));   /* v3.0 LIVE：芯は動かさず、薄い縁・かすれ・ほどけた糸だけが水の中の絹のように大きく揺らぐ（字の骨組みは読めるまま） */
@@ -224,15 +227,20 @@ export function createSho(THREE, map, opts = {}) {
     fragmentShader: /* glsl */`
       uniform sampler2D uMap, uEnv; uniform vec2 uTexel; uniform float uThick, uSide, uU, uHasEnv, uEnvGain, uFiber, uMat, uTime, uSeed, uHasDet; uniform sampler2D uDet; uniform vec2 uDetTexel;
       #define uSeed2 uSeed
-      uniform vec3 uInk, uGlow, uTint, uLight; uniform float uEdge, uDeep, uRim, uInkCap, uPanelLight, uLux; uniform vec3 uBack;
+      uniform vec3 uInk, uGlow, uTint, uLight; uniform float uEdge, uDeep, uRim, uInkCap, uPanelLight, uLux; uniform vec3 uBack; uniform vec4 uLp[8], uGp[4], uG1, uG2, uG3; uniform vec3 uGc[4]; uniform float uFl[8];
       // 広間の障子の明かり（北・東・南の面。桟の影が細く入る）：濡れた墨だけが映す
       float shojiEnv(vec3 r){ float az = atan(r.x, -r.z); float side = .62 * exp(-az * az * 1.5) + 1.0 * exp(-pow(abs(az) - 1.5708, 2.0) * 1.7) * step(0.0, az) + .5 * exp(-pow(abs(az) - 3.1416, 2.0) * 1.5);
         float v = smoothstep(-.42, -.06, r.y) * (1.0 - smoothstep(.12, .78, r.y)); float g = abs(fract(az * 5.4) - .5) * 2.0; return side * v * mix(.5, 1.0, smoothstep(.04, .34, g)); }
       varying vec2 vUv; varying vec3 vView; varying float vG, vGg; varying vec3 vNX, vNY, vNZ, vNg; varying vec2 vDs; varying vec3 vPm; varying float vPl; varying float vBk; varying vec2 vCr; uniform float uBurstA;
       uniform float uKeep, uDepth; uniform vec2 uWH;
+      // 部屋の写り：壁の地図（room.js の bakeAtlas）を、書のある所から見た向きに直して読む
+      vec2 envUv(vec3 r){ return vec2(atan(r.x, -r.z) * .15915494 + .5, 1.0 - acos(clamp(r.y, -1.0, 1.0)) * .31830989); }
+      vec3 roomEnv(vec3 r, float lod){ vec3 p = cameraPosition - (vec4(vView, 0.0) * viewMatrix).xyz, e = r + vec3(lessThan(abs(r), vec3(1e-4))) * 1e-4, a = (vec3(12.5, 7.8, 12.5) - p) / e, b = (vec3(-12.5, 0.0, -12.5) - p) / e, m = max(a, b); vec3 h = p + r * min(m.x, min(m.y, m.z)) - vec3(0.0, 2.7, 0.0); return textureLod(uEnv, envUv(normalize(h)), lod).rgb; }
+      vec3 litE(vec3 c){ return c * mix(uG2.w, 1.0 + uG2.x * smoothstep(.16, .6, max(c.r, max(c.g, c.b))), smoothstep(.45, .95, c.b / max(c.r, 1e-3))); }   // 障子の紙は、墨に映るとき明るい窓として効く。行灯に照らされた壁の茶色は弱く（墨を金色にしない）
       // 面の向きは画素ごとに求める（頂点の網の段が、ふちで縞にならないように）
       float dF(vec2 q){ return uDepth * (0.45 * sin(q.x * 4.3 + uSeed2) * cos(q.y * 3.7 + uSeed2 * 1.7) + 0.35 * sin((q.x * 0.62 + (1.0 - q.y) * 0.38) * 6.2 + uSeed2 * 2.3) + 0.2 * sin(q.y * 7.1 - q.x * 2.0 + uSeed2 * 3.1)); }
       float hF(vec2 q){ float g = clamp((texture2D(uMap, q).g - 0.1) / 0.9, 0.0, 1.0); return sqrt(g * (2.0 - g) + 0.0004) * uThick * 0.5 * (0.15 + 0.85 * smoothstep(0.0, 0.3, g)); }   /* v3.0 網の高さ（zAt）と同じ断面で陰影を（縁の壁の明暗が形と合う） */
+      float hQ(vec2 q){ float g = clamp((textureLod(uMap, q, uG3.x - log2(uTexel.x * 2048.0)).g - 0.05) / 0.95, 0.0, 1.0); return sqrt(g * (2.0 - g) + 0.03) * uThick * 0.5; }   // 墨の大きな肩（毛の筋を映さない）
       float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
       float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
         return mix(mix(h21(i), h21(i + vec2(1,0)), f.x), mix(h21(i + vec2(0,1)), h21(i + vec2(1,1)), f.x), f.y); }
@@ -242,10 +250,10 @@ export function createSho(THREE, map, opts = {}) {
       float hy(vec2 g){ vec2 cl = floor(g), f = fract(g) - 0.5; float a = h21(cl) * 6.2832; vec2 dr = vec2(cos(a), sin(a));
         float dl = abs(dot(f, vec2(-dr.y, dr.x))); float al = abs(dot(f, dr)); float ln = 0.15 + 0.45 * h21(cl + 3.3); return (1.0 - smoothstep(0.02, 0.07, dl)) * (1.0 - smoothstep(ln, ln + 0.12, al)) * step(0.45, h21(cl + 9.1)) * (0.5 + 0.5 * h21(cl + 5.5)); }
       void main(){
-        vec4 m = texture2D(uMap, vUv);
+        vec4 m = textureLod(uMap, vUv, 0.0);
         /* v1.6：切り口は画素ごとに原本の形（R）で切る。網の目より細い角・払いの抜け・かすれの隙間（糸の束）まで残る */
         float aw = clamp(fwidth(m.r) * 0.75, 0.004, 0.08);   /* 真横（かすめる角度）でも透けない */
-        float cov = smoothstep(0.5 - aw, 0.5 + aw, m.r);
+        float cov; { vec2 qx = dFdx(vUv), qy = dFdy(vUv); vec4 r4 = vec4(textureLod(uMap, vUv + qx * .125 + qy * .375, 0.0).r, textureLod(uMap, vUv - qx * .125 - qy * .375, 0.0).r, textureLod(uMap, vUv + qx * .375 - qy * .125, 0.0).r, textureLod(uMap, vUv - qx * .375 + qy * .125, 0.0).r); cov = dot(smoothstep(vec4(.5 - aw), vec4(.5 + aw), r4), vec4(.25)); }   /* 2026-12-23 縁の階段をなくす */
         { vec2 ux = dFdx(vUv) * uWH, uy = dFdy(vUv) * uWH; float sx = length(dFdx(vPm.xy)) / max(length(ux), 1e-6), sy = length(dFdy(vPm.xy)) / max(length(uy), 1e-6);
           if (max(sx, sy) > (uBurstA < 4.0 ? 1.7 : 3.0)) discard; }   /* v3.3b 崩れているあいだは、少し伸びた三角形（棒・糸の線）も描かない */
         if (fwidth(vBk) > 0.0004) discard;
@@ -327,8 +335,7 @@ export function createSho(THREE, map, opts = {}) {
         vec3 rv = reflect(-v, n); vec3 rw = normalize((vec4(rv, 0.0) * viewMatrix).xyz);
         vec3 env;
         if (uHasEnv > 0.5) {
-          vec2 eu = vec2(atan(rw.z, rw.x) * 0.15915 + 0.5, acos(clamp(rw.y, -1.0, 1.0)) * 0.31831);
-          env = texture2D(uEnv, vec2(eu.x, 1.0 - eu.y), rough * 7.0).rgb * uEnvGain;
+          env = roomEnv(rw, 2.0 + rough * 4.0) * uEnvGain;
         } else env = mix(vec3(0.05), vec3(0.75, 0.8, 0.84), smoothstep(-0.2, 0.6, rw.y));
         // 窓を背にした書のふちに光が回りこむ（逆光のふち）と、部屋の照り返しのやわらかい明るさ
         float rimK = pow(1.0 - nv, 2.4) * clamp(dot(l, -v) * 0.6 + 0.4, 0.0, 1.0);
@@ -462,16 +469,19 @@ export function createSho(THREE, map, opts = {}) {
         if (uHasEnv > 0.5 && uRim > 0.0) { float fr = pow(1.0 - nv, 3.0) * (1.0 - 0.7 * smoothstep(0.55, 0.95, dd)); c += vec3(dot(env, vec3(0.3333))) * fr * uRim * 0.5; }   /* v3.2 縁の湿った光沢：かすれ（乾き）には出さない */   /* v3.1 濃い所ほど深く沈める（淡墨との差は残す） */
         if (uLux > 0.0) {   /* 2026-12-15 本人「3D の書をもっとブラッシュアップ」：濡れた墨は障子の明かりを細く映し、かすれは乾いて映さない。縁は薄くにじみ、後ろの音の光が回りこむ。字の形は変えない */
           c *= .36 + .34 * smoothstep(.25, .8, dd);   /* 墨の芯は黒く沈める。明るさは映りこみと縁だけが持つ */
-          float wetQ = clamp(wet * 1.15 + .12, 0.0, 1.0) * (1.0 - smoothstep(.06, .42, dd));
-          float F5 = pow(1.0 - nv, 5.0), Fw = .05 + .95 * F5;
-          vec3 nb = normalize(n + (viewMatrix * vec4(vn(px * .05) - .5, vn(px * .05 + 9.0) - .5, 0.0, 0.0)).xyz * .22); vec3 rl = reflect(-v, nb); rl = normalize((vec4(rl, 0.0) * viewMatrix).xyz);
-          float pn = shojiEnv(rl) * .55 + shojiEnv(rw) * .45;
-          float dryM = (M > 1.5 && M < 2.5) ? .45 : 1.0;
-          c += vec3(.86, .93, 1.0) * pn * Fw * uLux * dryM * (wetQ * 1.0 + .05) * (1.0 - .7 * wallC);
-          float ed = pow(1.0 - nv, 2.2);
-          c += vec3(.72, .84, .95) * ed * .018 * uLux * (.35 + .65 * wetQ);
-          float bleed = 1.0 - smoothstep(.5, .86, m.r); c += vec3(.05, .052, .055) * bleed * (.5 + .7 * f0);   /* 縁のにじみ（淡墨） */
-          c += uBack * (pow(1.0 - nv, 3.0) * .5 + bleed * .12 + .002) * (1.0 - .4 * dd);
+          float wetD = 1.0 - smoothstep(.10, .50, dd), wetQ = wetD * (.30 + .70 * smoothstep(.05, .34, m.g)), dryM = (M > 1.5 && M < 2.5) ? .45 : 1.0;
+          /* 2026-12-23 濡れた面：毛の筋より大きな形のなめらかな面に、障子の明かりがそのまま映る。いちばん外の縁は墨のまま暗く残し、その内側の肩が光る（字の形は変えない） */
+          vec2 e4 = uTexel * uG3.y / (uTexel.x * 2048.0), sS = clamp(vDs + uSide * uG3.z * vec2(hQ(vUv + vec2(e4.x, 0.)) - hQ(vUv - vec2(e4.x, 0.)), hQ(vUv + vec2(0., e4.y)) - hQ(vUv - vec2(0., e4.y))) / (2.0 * e4 * uWH), -4.0, 4.0);
+          vec3 nq = normalize(vec3(-sS, 1.0) * uSide); if ((uSide > 0.0) != gl_FrontFacing) nq = -nq;
+          vec3 wob = (viewMatrix * vec4(vn(px * .021) - .5, vn(px * .021 + 9.0) - .5, 0.0, 0.0)).xyz, nW = normalize(mix(n, normalize(vNX * nq.x + vNY * nq.y + vNZ * nq.z), uG1.x) + wob * uG3.w);
+          float eW = 1.0 - max(dot(nW, v), 0.0), Fw = uG2.y + uG1.y * eW * eW * eW * smoothstep(.02, .30, nv);
+          vec3 Nw = normalize((vec4(nW, 0.0) * viewMatrix).xyz), Pw = cameraPosition - (vec4(vView, 0.0) * viewMatrix).xyz, Vw = normalize(cameraPosition - Pw), rl = reflect(-Vw, Nw); rl.y = mix(rl.y, min(rl.y, .26), smoothstep(.35, .8, eW)); rl = normalize(rl);   /* 斜めの縁は、天井でなく障子の帯を拾う */
+          float cvW = length(fwidth(nW));   /* 面が画素より細かく曲がる所は、映りをぼかす（ちらちらした白い点にしない） */
+          vec3 pn = uHasEnv > .5 ? litE(roomEnv(rl, mix(4.4, uG2.z, wetQ) + min(cvW * 5.0, 2.0))) / (1.0 + cvW * 1.6) : vec3(.86, .93, 1.0) * shojiEnv(rl); float glsK = uLux * dryM * wetQ * (1.0 - .7 * wallC);
+          c += pn * Fw * glsK;
+          for (int i = 0; i < 8; i++) { vec3 d_ = uLp[i].xyz - Pw; float r2 = dot(d_, d_), h_ = max(dot(Nw, normalize(d_ * inversesqrt(r2) + Vw)), 0.0); c += vec3(1.0, .56, .235) * uFl[i] * uG1.z * glsK * (pow(h_, 420.0) * 2.8 + pow(h_, 90.0) * .055) * smoothstep(.02, .2, nv) / (3.0 + r2 * .10); }   /* 行灯の火が、濡れた肩に小さく照る */
+          for (int i = 0; i < 4; i++) { vec3 d_ = uGp[i].xyz - Pw; float r2 = dot(d_, d_) + .03; vec3 L_ = d_ * inversesqrt(r2), H_ = normalize(L_ + Vw); float h_ = max(dot(Nw, H_), 0.0), F_ = .05 + .95 * pow(1.0 - max(dot(Vw, H_), 0.0), 5.0); c += uGc[i] * uG1.w * (max(dot(Nw, L_), 0.0) * .004 + glsK * F_ * (pow(h_, 220.0) * 5.0 + pow(h_, 34.0) * .14)) / (.30 + r2); }   /* 鳴っている音の光（糸の明かり）が、近い墨の肩に照る */
+          float bleed = 1.0 - smoothstep(.5, .86, m.r); c += vec3(.010, .0105, .011) * bleed * (.5 + .7 * f0);   /* 縁のにじみ（淡墨） */
         }
         al *= cov;   /* ふちは原本の形の 1 画素ぶんだけ柔らかく（MSAA の alphaToCoverage で段を消す） */
         gl_FragColor = vec4(c, al);

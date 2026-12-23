@@ -8,14 +8,15 @@ import './gain.js';
 import { QSynth, seedOf, readingOf } from './synth.js?v=20261214';
 import { WORLDS } from './world.js?v=20261215o';
 import { PERFORMANCE_DEFAULTS, filterHz, rhythmHz } from './performance-fx.js';
-import { createForms, createHalo } from './forms.js?v=20261215o';
+import { createForms, createHalo, TAP } from './forms.js?v=1224a';
 
 const DIMW = /不可視|結晶|自体|破壊|死|滅|虚|無|意識|輪廻|AI|俯瞰|点群|データ|毛並み|アルゴリズム|ピクセル|デジタル|ノイズ|波形|周波数/;
 const DARK = /悪魔|髑髏|恐|墓|痛|傷|邪|戦|崩壊|畜産|痩せ|免疫|細胞/;
 const clean = t => String(t).replace(/(?:の音){2,}$/, 'の音');
 const EN = /[?&]lang=en\b/.test(location.search);
 
-export function initWords({ scene, cam, P, works, mobile, RM, soundOk, cap, onWord, keepOut, HALF, START, warm }) {
+export function initWords({ scene, cam, P, works, mobile, RM, soundOk, cap, onWord, keepOut, HALF, START, warm, sing }) {
+  TAP.f = sing || null;
   const $ = id => document.getElementById(id), D = window.QS_SOUNDS, TAG = Object.fromEntries(D.tags.map(t => [t.id, t.ja]));
   const seen = new Set(), items = D.items.filter(i => /の音$/.test(i.t) && !(window.QS_HIDDEN || []).includes(i.n)).map(i => ({ ...i, t: clean(i.t) })).filter(i => !seen.has(i.t) && seen.add(i.t));
   const syn = new QSynth(), sec = new QSynth(), forms = createForms({ scene, mobile, RM }), halo = createHalo({ scene, mobile });
@@ -45,11 +46,10 @@ export function initWords({ scene, cam, P, works, mobile, RM, soundOk, cap, onWo
   const lg = new THREE.BufferGeometry(), lpos = new Float32Array(8 * 12 * 6); lg.setAttribute('position', new THREE.BufferAttribute(lpos, 3));
   const lm = new THREE.LineBasicMaterial({ color: 0xd9c49a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }), lines = new THREE.LineSegments(lg, lm); lines.frustumCulled = false; scene.add(lines); let lineT = 0;
   // 近くの光には、その言葉を小さく浮かべる
-  const mkLabel = () => { const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 96; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthWrite: false, depthTest: false, opacity: 0, fog: false })); s.renderOrder = 6; s.userData = { cv, tx, q: null }; scene.add(s); return s; };
+  const ji = scene.userData.ji, mkLabel = () => { const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 128; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; const m = new THREE.SpriteMaterial({ map: tx, transparent: true, depthWrite: false, depthTest: false, opacity: 0, fog: false, toneMapped: false }), s = new THREE.Sprite(m); m.onBeforeCompile = z => { z.fragmentShader = z.fragmentShader.replace('#include <map_fragment>', 'diffuseColor *= texture2D(map, vMapUv, -.8);'); }; s.renderOrder = 6; s.userData = { cv, tx, q: null }; ji.scene.add(s); return s; };
   const labels = Array.from({ length: mobile ? 2 : 4 }, mkLabel);
-  const draw = (s, q) => { const { cv, tx } = s.userData, x = cv.getContext('2d'); x.clearRect(0, 0, 1024, 96); x.font = '600 44px "Shippori Mincho","Hiragino Mincho ProN",serif'; x.textBaseline = 'middle'; const labelWidth=Math.min(1024,x.measureText(q.name).width+28);
-  const ink=x.createLinearGradient(0,0,0,96);ink.addColorStop(0,'rgba(9,14,16,0)');ink.addColorStop(.28,'rgba(9,14,16,.86)');ink.addColorStop(.75,'rgba(9,14,16,.86)');ink.addColorStop(1,'rgba(9,14,16,0)');
-  x.fillStyle=ink;x.fillRect(0,0,labelWidth,96);x.shadowColor = 'rgba(0,0,0,.95)'; x.shadowBlur = 12; x.fillStyle = q.onWork ? '#f3dcae' : '#eaf2f6'; x.fillText(q.name, 10, 50); x.fillText(q.name, 10, 50); s.userData.tw = Math.min(1, (x.measureText(q.name).width + 20) / 1024); tx.needsUpdate = true; s.userData.q = q; };
+  const draw = (s, q) => { const { cv, tx } = s.userData, x = cv.getContext('2d'); x.clearRect(0, 0, 1024, 128); const F = k => x.font = `600 ${k}px "Shippori Mincho","Hiragino Mincho ProN",serif`; F(44); x.textBaseline = 'middle'; { const w = x.measureText(q.name).width; if (w > 950) F(Math.floor(44 * 950 / w)); }
+  x.save(); x.shadowColor = '#05080e'; x.strokeStyle = '#000'; x.lineJoin = 'round'; x.shadowOffsetX = 2048; for (const [b, w, n] of [[30, 6, 2], [10, 3, 1]]) for (let i = 0; i < n; i++) { x.shadowBlur = b; x.lineWidth = w; x.strokeText(q.name, 34 - 2048, 66); } x.restore(); x.fillStyle = q.onWork ? '#f3dcae' : '#eef4f7'; x.fillText(q.name, 34, 66);   /* 文字の後ろに板を敷かない：明るい障子の前でも読めるように、字の影だけを濃く重ねる（影だけを描くため、字そのものは画の外に置く） */ s.userData.tw = Math.min(1, (x.measureText(q.name).width + 40) / 1024); tx.needsUpdate = true; s.userData.q = q; };
   document.fonts?.load?.('600 44px "Shippori Mincho"', '音').then(() => labels.forEach(s => s.userData.q && draw(s, s.userData.q))).catch(() => { });
 
   /* ── 鳴らす ── */
@@ -95,7 +95,7 @@ export function initWords({ scene, cam, P, works, mobile, RM, soundOk, cap, onWo
     try { history.replaceState(null, '', q.it.n > 0 ? '#' + q.it.n : location.pathname + location.search); } catch (e) { /* 何もしない */ }
     if (++nPick >= 3 && !outDone) { outDone = true; setTimeout(() => ask(), 9000); }
   }
-  const VIEWTX = { flow: '輪をまわる向きが音の高さ、外ほど前に鳴った音。', wave: '一すじが、その瞬間の音の波。手前が鳴りはじめ、奥が終わり。', sculpt: '低い音・中ほどの音・高い音の強さが流れになって、枝が伸びる。' };
+  const VIEWTX = { flow: '琥珀の糸ほど低い音、青白い糸ほど高い音。先ほど、前に鳴った音。', wave: '一すじが、その瞬間の音の波。手前が鳴りはじめ、奥が終わり。', sculpt: '低い音・中ほどの音・高い音の強さが流れになって、枝が伸びる。' };
   function ask() { const a = $('away'); a.hidden = false; forms.hush = true; clearTimeout(ask.t); ask.t = setTimeout(askOff, 14000); }
   function askOff() { $('away').hidden = true; forms.hush = mobile && !el.knobs.hidden; }   // 三つ聴いたら、耳を外へ
   $('away').onclick = askOff;
@@ -109,7 +109,7 @@ export function initWords({ scene, cam, P, works, mobile, RM, soundOk, cap, onWo
     if (queued) { const q = queued; queued = null; choose(q); return { kind: 'word', q }; }
     return null;
   }
-  function touchWork(it) {   // 書に触れた：その音が書の後ろで輪になって広がり、同じ字を持つ言葉の光へ線がのびる
+  function touchWork(it) {   // 書に触れた：触れた所から音が光の糸になって流れ出し、同じ字を持つ言葉の光へ線がのびる
     const tp = it.snd && it.snd.tap(); if (tp) halo.on(it, tp.an, tp.sr);
     const k = kanji(titleOf(it) || ''), rel = k.size ? pts.map(q => ({ q, n: [...q.k].filter(ch => k.has(ch)).length })).filter(o => o.n > 0).sort((a, b) => b.n - a.n).slice(0, 8) : [];
     const fr = new THREE.Vector3(it.x, it.form === 'floor' ? .3 : (it.sho ? it.sho.group.position.y : 2.2), it.z); lpos.fill(0);
@@ -164,11 +164,11 @@ export function initWords({ scene, cam, P, works, mobile, RM, soundOk, cap, onWo
       c.copy(q.onWork ? warmC : q.own ? ownC : base).multiplyScalar((.55 + q.glow * 1.3 + pulse) * (1 - .6 * e) * (armed ? 1.5 : 1)); col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; sz[i] = (q.onWork ? 2.2 : q.front ? 3.0 : q.own ? 2.6 : 1.25) * (1 + q.glow * .7 + pulse); }
     g.attributes.position.needsUpdate = g.attributes.color.needsUpdate = g.attributes.size.needsUpdate = true;
     forms.tick(dt, syn.analyser, syn.ctx ? syn.ctx.sampleRate : 48000, cam); halo.tick(dt);
-    prewT += dt; if (prewT > .35 && nBuilt < forms.N && t > 1.2) { prewT = 0; nBuilt++; const f = forms.build(); if (nBuilt === 1 && warm) { f.grp.visible = true; f.fT.visible = f.wT.visible = f.sc.ls.visible = true; warm([f.grp, halo.grp]).then(() => { f.show(); if (!f.used) f.grp.visible = false; if (!halo.it) halo.grp.visible = false; window.__formsReady = true; }); } }
+    prewT += dt; if (prewT > .35 && nBuilt < forms.N && t > 1.2) { prewT = 0; nBuilt++; const f = forms.build(); if (nBuilt === 1) ji.warm(cam); if (nBuilt === 1 && warm) { f.grp.visible = true; f.fT.visible = f.wT.visible = f.sc.ls.visible = true; warm([f.grp, halo.grp]).then(() => { f.show(); if (!f.used) f.grp.visible = false; if (!halo.it) halo.grp.visible = false; window.__formsReady = true; }); } }
     lblT -= dt; if (lblT <= 0) { lblT = .4; cam.getWorldDirection(fv); const near = []; for (const q of pts) { if (q.dim || q.at > 0) continue; tv.copy(q.p).sub(cam.position); const d = tv.length(), dot = tv.dot(fv) / d; if (d < (q.front ? 7.2 : 3.4) && dot > (mobile ? .93 : .84)) near.push({ q, d }); } near.sort((a, b) => (b.q.front ? 1 : 0) - (a.q.front ? 1 : 0) || a.d - b.d);
       const use = [], max = forms.cur && forms.cur.on ? (mobile ? 0 : 1) : labels.length; for (const o of near) { if (use.length >= max) break; tv.copy(o.q.p).project(cam); const X = (tv.x + 1) / 2 * innerWidth, Y = (1 - tv.y) / 2 * innerHeight; if (use.some(u => Math.abs(u.Y - Y) < (mobile ? 40 : 34) && Math.abs(u.X - X) < 300)) continue; use.push({ q: o.q, X, Y }); }
       labels.forEach(s => { if (s.userData.q && !use.some(u => u.q === s.userData.q)) s.userData.gone = true; }); for (const u of use) { const h = labels.find(s => s.userData.q === u.q); if (h) { h.userData.gone = false; continue; } const s = labels.find(s => !s.userData.q); if (s) { draw(s, u.q); s.userData.gone = false; } } }
-    labels.forEach(s => { const q = s.userData.q; if (!q) { s.visible = false; return; } if (q.at > 0) s.userData.gone = true; tv.copy(q.p).project(cam); const low = tv.y < (mobile ? -.42 : -.72), o = s.material; o.opacity += ((s.userData.gone || low ? 0 : .92) - o.opacity) * Math.min(1, dt * (s.userData.gone ? 8 : 3)); if (s.userData.gone && o.opacity < .03) { s.userData.q = null; o.opacity = 0; s.visible = false; return; } s.visible = o.opacity > .01; const d = q.p.distanceTo(cam.position), w = (mobile ? .05 : .034) * d; s.scale.set(w * 10.67, w, 1); s.position.copy(q.p); const tw = s.userData.tw || 1; s.center.set(tv.x > .15 ? tw : 0, -.72); });
+    labels.forEach(s => { const q = s.userData.q; if (!q) { s.visible = false; return; } if (q.at > 0) s.userData.gone = true; tv.copy(q.p).project(cam); const low = tv.y < (mobile ? -.42 : -.72), o = s.material; o.opacity += ((s.userData.gone || low ? 0 : 1) - o.opacity) * Math.min(1, dt * (s.userData.gone ? 8 : 3)); if (s.userData.gone && o.opacity < .03) { s.userData.q = null; o.opacity = 0; s.visible = false; return; } s.visible = o.opacity > .01; const d = q.p.distanceTo(cam.position), w = (mobile ? .05 : .034) * d; s.scale.set(w * 10.67, w * 1.3333, 1); s.position.copy(q.p); const tw = s.userData.tw || 1; s.center.set(tv.x > .15 ? tw : .0195, -.415); });
     lineT = Math.max(0, lineT - dt); lm.opacity = Math.min(1, lineT / 1.5) * .2; lines.visible = lm.opacity > .01;
   }
   // 床と墨が映す光（広間に立っている形と、書の光背）

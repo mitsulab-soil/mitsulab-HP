@@ -6,11 +6,11 @@
 // v9（10-23 本人「音に触れてもバラバラにならないで、振動と音だけ発生させてください。また、それぞれの作品で、３d立体と合わせて、紙の作品を壁に飾ってください。また、碧も登場させてください。」）
 // 古寺の板の間の広間に、墨の立体の書が浮かぶ。床を押すとその向きへ歩き（一度に進むのは数歩まで）、書に触れるとその音が鳴って題が出て、墨が揺れる。動いたあとは字の形に戻る。
 import * as THREE from 'three';
-import { loadShoMap, createSho, createShoSound } from './kit/sho3d.js?v=20261216b';
-import { buildRoom, loadRoomTextures, setRoomHalf, setHallNiches, FLOOR_U } from './room.js?v=20261216b';
+import { loadShoMap, createSho, createShoSound, INK } from './kit/sho3d.js?v=1224a';
+import { buildRoom, loadRoomTextures, FLOOR_U, MOON_DIR } from './room.js?v=1224a';
 import { createLive } from './live.js?v=20261023e';
-import { createDOF } from './dof.js?v=20261215a';
-import { PLACE, PAPER_ID, sid, metaP, listP, takePending } from './boot.js?v=20261216b';   /* 12-15 最初の画面と押せる物は boot.js が three を待たずに出す。3D はその上に重なる */
+import { createDOF } from './dof.js?v=1224a';
+import { PLACE, PAPER_ID, sid, metaP, listP, takePending } from './boot.js?v=1224a';   /* 12-15 最初の画面と押せる物は boot.js が three を待たずに出す。3D はその上に重なる */
 
 const q = new URLSearchParams(location.search);
 const SHOT = q.has('shot');                                    // 静止画（?shot=1&x=&z=&yaw=&pitch=&hit=027）
@@ -22,52 +22,52 @@ try { soundOn = localStorage.getItem('qsho-sound') !== 'off'; } catch (e) { /* �
 
 /* ── 描く ── */
 const cv = $('cv');
-const R = new THREE.WebGLRenderer({ canvas: cv, antialias: !mobile, preserveDrawingBuffer: SHOT, powerPreference: 'high-performance' });
+const R = new THREE.WebGLRenderer({ canvas: cv, antialias: !mobile && q.has('nodof'), preserveDrawingBuffer: SHOT, powerPreference: 'high-performance' });
 R.debug.checkShaderErrors = false;   // 2026-11-05 夕：はじめて使う材質ごとに組み上がりを同期で待って確かめていた（HP の three-fast.js と同じ）
 R.setPixelRatio(Math.min(devicePixelRatio, SHOT ? 2 : mobile ? 1.5 : 1.6));
-R.toneMapping = THREE.NeutralToneMapping; R.toneMappingExposure = 1.0;
-const dof = createDOF(R, { mobile }); if (q.has('nodof')) dof.on = false;   // 奥を自然に弱くぼかして、見ている書を読みやすく
+R.toneMapping = THREE.AgXToneMapping; R.toneMappingExposure = 1.0;
+const dof = createDOF(R, { mobile }); if (q.has('nodof')) dof.on = false; dof.still = SHOT || RM;   // 奥を自然に弱くぼかして、見ている書を読みやすく
 const scene = new THREE.Scene();
 const aoiFaceStub = new THREE.PointLight(0xffffff, 0, 2.4, 2); scene.add(aoiFaceStub);   /* 2026-11-03：碧の顔の補助光の代わり（はじめから光の数をそろえる。碧が入った一こまで場面じゅうの材質を組み直して 0.5〜0.7 秒止まっていた） */
 const FOG = new THREE.Color(0x07090b);   /* 2026-12-15 夜の板の間：奥は暗さに沈む */
 scene.background = FOG.clone();
 scene.fog = new THREE.FogExp2(FOG, 0.03);
 if (dof.on) scene.fog.color.copy(FOG).convertSRGBToLinear();
+scene.userData.ji = dof.ji;   // 字だけの場面（dof.js）
 const cam = new THREE.PerspectiveCamera(mobile ? 66 : 52, 1, 0.05, 90);
 
 /* ── 広間と書の置き場 ── */
 const HALF = 12.5;                                             // v11 広間は 25 m 四方（書を十に増やした）
-setRoomHalf(HALF);
 const EYE = 1.62;                                              // 目の高さ
 const Y_C = 2.75;                                              // 書の中心の高さ
 const HMAX = mobile ? 2.4 : 3.0;   /* 11-10 第7周 採点「墨の塊が重くこわい」：一つずつを小さく、まわりに余白 */                               // 書の大きいほうの辺（m）
-const START = { x: mobile ? -0.15 : 0.9, z: mobile ? 7.2 : 6.9, yaw: mobile ? 0.03 : 0.04, pitch: mobile ? 0.07 : 0.085 };   /* 2026-12-15 はじまり：「音」の一字の前。光の言葉の道が、足もとから書へ続く */
+const START = { x: mobile ? -0.15 : 0.9, z: mobile ? 7.8 : 8.3, yaw: mobile ? 0.03 : 0.04, pitch: mobile ? 0.045 : 0.065 };   /* 2026-12-15 はじまり：「音」の一字の前。光の言葉の道が、足もとから書へ続く */
 const SPAWN = { x: 0, z: mobile ? 9.6 : 8.6, yaw: 0, pitch: 0.1 };   /* v11b 入口から近く大きく */   // 入口（南）から北を見る
 // v11（10-26 本人「3D の種類を増やす」）：十の書を、書ごとに合う形で置く
 //  relief＝墨の厚みの浮き彫りで浮かぶ／ribbon＝筆の幅の平たい帯（丸い管に見せない）／layers＝一画ずつが離れて宙に浮く（正面で一つの書になる）
 //  scroll＝紙ごと掛け軸の形で浮かぶ／hang＝細い糸で天井から吊る（クモの巣の水滴）／floor＝床にひらく墨だまり（のぞきこむ）
 /* PLACE（書の置き場の表）は boot.js に移した（three を待たずに目録を作るため） */
-const PAPER = { id: PAPER_ID, x: -HALF + 0.05, z: -9.2, y: 2.25, w: 3.1 };   // 紙の原本だけ：西の漆喰の壁に掛ける（3D にしない）
+const PAPER = { id: PAPER_ID, x: -HALF + 0.05, z: -9.92, y: 1.98, w: 3.1 };   // 紙の原本だけ：西の漆喰の壁に掛ける（3D にしない）
 // v9 立体の書の近くの壁に、同じ書の紙の原本を一枚ずつ（北・東・南は障子なので、漆喰の壁を一間ぶん入れて掛ける＝room.js の niches）
 const PAPERS = [
   { id: '034', wall: 'w', z: PAPER.z, y: PAPER.y, w: PAPER.w, only: true },
-  { id: '012', wall: 'w', z: 6.6, y: 2.35, w: 2.2 },
-  { id: '001', wall: 'w', z: -6.0, y: 2.35, w: 2.1 },
-  { id: 'oto', wall: 'n', x: -2.6, y: 2.45, w: 2.2 },
-  { id: '027', wall: 'n', x: 5.4, y: 2.45, w: 2.1 },
-  { id: '035', wall: 'n', x: -7.6, y: 2.45, w: 2.1 },
-  { id: '038', wall: 'n', x: 9.6, y: 2.45, w: 1.8 },
-  { id: '025', wall: 'e', z: 0.6, y: 2.45, w: 1.75 },
-  { id: '008', wall: 'e', z: 9.8, y: 2.45, w: 2.0 },
-  { id: '007', wall: 's', x: -7.8, y: 2.45, w: 2.0 },
-  { id: '020', wall: 's', x: 6.6, y: 2.45, w: 2.0 },
+  { id: '012', wall: 'w', z: 6.25, y: 1.95, w: 2.05 },
+  { id: '001', wall: 'w', z: -5.76, y: 1.95, w: 2.0 },
+  { id: 'oto', wall: 'n', x: -2.083, y: 1.98, w: 2.05 },
+  { id: '027', wall: 'n', x: 6.25, y: 1.98, w: 2.05 },
+  { id: '035', wall: 'n', x: -6.25, y: 1.98, w: 2.05 },
+  { id: '038', wall: 'n', x: 10.36, y: 1.98, w: 1.8 },
+  { id: '025', wall: 'e', z: 2.083, y: 1.98, w: 1.75 },
+  { id: '008', wall: 'e', z: 10.36, y: 1.98, w: 2.0 },
+  { id: '007', wall: 's', x: -6.25, y: 1.98, w: 2.0 },
+  { id: '020', wall: 's', x: 6.25, y: 1.98, w: 2.0 },
 ];
 
 const LAYERS_P = fetch('data/layers.json').then(r => r.json()).catch(() => ({}));   /* 12-15 起動を 1 秒以内に：書の一覧と重ねの表を同時に読む（前は一つずつ待っていた） */
 const meta = await metaP;   /* boot.js で読みはじめ、020 の題の置きかえも済んでいる */
 // 2026-11-10 第4周：本人 10-27「宇宙の話も削除」→ 書 020 の題は画面に出さず番号で呼ぶ（works.json の元の題は残す・戻すときはこの表から消す）
 let layersMeta = {}; try { layersMeta = await LAYERS_P; } catch (e) { /* 無ければ浮き彫りで */ }
-const works = PLACE.map((p, i) => ({ ...p, i, w: meta.works.find(w => w.id === p.id), sho: null, snd: null, live: null, shadow: null, face: 0, base: 0, hold: 0, pressed: false, near: 0 })).filter(it => it.w);
+const works = PLACE.map((p, i) => ({ ...p, i, w: meta.works.find(w => w.id === p.id), sho: null, snd: null, live: null, shadow: null, face: 0, base: 0, hold: 0, pressed: false, near: 0 })).filter(it => it.w && (!SHOT || !q.get('only') || q.get('only').split(',').includes(it.w.id)));
 const paperW = meta.works.find(w => w.id === PAPER.id);
 PAPERS.forEach(p => { p.w8 = meta.works.find(w => w.id === p.id); });
 const paperOf = it => PAPERS.find(p => p.id === it.w.id && !p.only);
@@ -83,7 +83,7 @@ function shoOpts(it, width, x = {}) {
     width, mobile, material: it.form === 'scroll' ? 'ink' : it.w.material, particleMode: 'ink', edgeGlow: 0, envGain: 0.4,   /* v11b 墨のつや消し・掛け軸はにじみの粒を出さない */ ink: 0x060708,
     particleSize: 0.0085, spread: width * 0.14, particles: mobile ? 600 : 1500, segments: Math.round((+(q.get('seg') || 0) || (mobile ? 170 : 240)) * Math.min(1, Math.sqrt(width / HMAX))),
     keep: true, deep: +(q.get('deep') || 0.8), rim: +(q.get('rim') ?? 0.24), inkCap: +(q.get('cap') || 0.07),   /* v8 縁は濡れた暗い墨の明るさまで（025 が金属の管に見えた）・縁の光沢は 027 だけ */
-    lux: +(q.get('lux') || 2.1), panelLight: 0.052, toLight: 0, depth: full * F.dp, thickness: full * F.th, seed: it.i * 1.7 + 0.4 + (x.j || 0) * 0.37, flow: 0.1,
+    lux: +(q.get('lux') || 1.25), panelLight: 0.03, toLight: 0, depth: full * F.dp, thickness: full * F.th, seed: it.i * 1.7 + 0.4 + (x.j || 0) * 0.37, flow: 0.1,
   };
 }
 // 筆の厚み（G）の分かれ目：書ごとに、薄い 3 割＝はらい・かすれ、厚い 2 割＝とめ・墨だまり
@@ -102,8 +102,6 @@ async function prepare(it) {
     const g = it.sho.group; if (it.form === 'floor') g.rotation.order = 'YXZ';
     g.position.set(it.x, it.y, it.z); g.rotation.y = it.face; if (it.form === 'floor') g.rotation.x = -Math.PI / 2;
     if (it.form === 'scroll') addScroll(it); else if (it.form === 'hang') addThreads(it);
-    if (it.form !== 'floor') { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), gr = x.createRadialGradient(64, 64, 4, 64, 64, 63); for (let k = 0; k <= 10; k++) gr.addColorStop(k / 10, `rgba(188,210,226,${(.5 * Math.pow(1 - k / 10, 2.2)).toFixed(3)})`); x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
-      const bl = new THREE.Mesh(new THREE.PlaneGeometry(width * 2.3, width * 2.3), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, opacity: it.form === 'scroll' ? .1 : .26 })); bl.position.z = -0.35; bl.renderOrder = -2; g.add(bl); }   /* 2026-11-22 PC で書の 3D が暗い壁に沈み、黒い塊に見えた → 書の後ろに淡い光（墨の形が影絵のように浮かぶ） */
     g.updateMatrixWorld(true);
     it.snd = createShoSound(it.w.preset, { pitch: it.w.pitch ?? 1, volume: 0.6, reverb: REVERB[it.w.preset] ?? 0.55 });
     if (soundOn && audioWoken) it.snd.start(); else if (soundOn && prewarmSnd.on) prewarmSnd(it);   // 後から組めた書も、触れる前の空き時間に
@@ -161,6 +159,7 @@ function addScroll(it) {
   const yT = H / 2 + m * 2.5, cx = (W + m) * 0.32;
   const cord = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([-cx, yT, z0 - 0.012, 0, yT + 0.42, z0 - 0.012, cx, yT, z0 - 0.012, 0, yT + 0.42, z0 - 0.012, 0, yT + 0.42, z0 - 0.012, 0, yT + 8, z0 - 0.012], 3)), new THREE.LineBasicMaterial({ color: 0x3b3128, transparent: true, opacity: 0.8 }));   /* 吊り紐 */
   g.add(cloth, sheet, hasso, jiku, cord); s.group.add(g);
+  it.props = [[cloth, [.105, .094, .078], null, 1.25], [sheet, [.86, .84, .79], { washi: [(W + m * 0.5) / 1.55, (H + m * 0.9) / 1.55] }, 1.2], [hasso, [.034, .025, .018], null, 1], [jiku, [.034, .025, .018], null, 1]];   /* 部屋に届いている光で照らす（room.js の propMat） */
 }
 // v11 吊り：字のいちばん上の墨から、細い糸で天井へ。糸と、その間に張った横の糸に小さな水の粒
 function addThreads(it) {
@@ -209,28 +208,36 @@ function inkLight(dx, dz) {
   return litV.set(dx * 0.72 + dz * 0.69, 0, dz * 0.72 - dx * 0.69)
     .normalize().multiplyScalar(0.85).add(room.sun).normalize();
 }
+let shTex = null;
+function softShadow(it) {   // 2026-12-23 四方の障子が明るい部屋では、浮く書の影は輪郭を持たず、真下がうっすら暗くなるだけ
+  if (!shTex) { const n = 64, d = new Uint8Array(n * n * 4); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const r = Math.min(1, Math.hypot(x - 31.5, y - 31.5) / 31), a = (1 - r * r) ** 2; d[(y * n + x) * 4 + 3] = 255 * a; } shTex = new THREE.DataTexture(d, n, n); shTex.magFilter = shTex.minFilter = THREE.LinearFilter; shTex.needsUpdate = true; }
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false, fog: false, opacity: .34 })), w = it.sho.width; m.rotation.x = -Math.PI / 2; m.scale.set(w * 1.5, w * 1.2, 1); m.position.set(it.x, .01, it.z); return m;
+}
 function placeInRoom(it) {
+  (it.props || []).forEach(([m, c, t, k]) => { m.material = room.propMat(it.x, it.z, c, t, k); }); it.props = null;
   scene.add(it.sho.group);
   if (it.shadow) scene.remove(it.shadow);
   it.shadow = null;
-  if (it.form !== 'floor' && it.form !== 'scroll') { it.shadow = it.sho.makeShadow(room.sun.clone().setY(room.sun.y * 1.3).normalize(), { strength: 1.25 * it.sho.shadowK, blur: 3.2 }   /* v8 床に墨の影（やわらかく濃く） */); scene.add(it.shadow); }
+  if (it.form !== 'floor' && it.form !== 'scroll') { it.shadow = softShadow(it); scene.add(it.shadow); }
   if (ENV) it.sho.setEnv(ENV, ENVG);
   it.sho.setLight(room.sun);
   it.sho.setScale(innerHeight * R.getPixelRatio() * 0.9);
   if (!it.live && it.form !== 'layers' && it.form !== 'floor') { it.live = createLive(scene, it.sho, { mobile, RM, drops: false }); it.live.grid.position.x = it.x; it.live.grid.position.z = it.z; it.live.grid.visible = it.live.group.visible = false;   /* 2026-12-15 床の格子と輪の線は出さない。音の形は書の後ろの光（oto/forms.js）で見せる */ }
-}async function buildHall(tex, warm = false) {
-  const nr = buildRoom('hall', { mobile, tex });
-  if (warm) try { const W = await WARM; await W.warmScene(R, scene, cam, { root: nr.group, batch: 2, offscreen: dof.on }); } catch { }   // 2026-11-05：新しい部屋は、組み終えてから古い部屋と入れかえる（見た目は同じ）
-  if (room) { scene.remove(room.group); room.dispose(); }
-  room = nr;
-  scene.add(room.group);
-  scene.fog.density = room.fog * (dof.on ? 0.55 : 1); R.toneMappingExposure = room.expo * (+(q.get('ex') || 1.32));
+}
+// 壁の明るさの地図（床が映す）と、墨が映す全景を、部屋そのものから描く
+function reflect() { if (!room) return; ENV = room.bakeAtlas(R, scene); works.forEach(it => it.sho && it.sho.setEnv(ENV, ENVG)); }
+async function buildHall(tex, warm = false) {
+  room = buildRoom('hall', { mobile, tex }); if (room.U) { INK.uLp.value = room.U.uLp.value; INK.uFl.value = room.U.uFl.value; } INK.uGp.value = FLOOR_U.uGp.value; INK.uGc.value = FLOOR_U.uGc.value;   // 2026-12-23：部屋は一度だけ組み、質感と計算した光は届きしだい入れる
+  if (!room.group.parent) { scene.add(room.group);
+    paperG.children.forEach(g => { const s = { w: 0, n: 1, e: 2, s: 3 }[g.userData.paper.wall], [edge, back, sheet] = g.children, im = sheet.material.map; edge.material = room.wallMat(s, [.030, .022, .016], null, 1); back.material = room.wallMat(s, [.16, .145, .12]); sheet.material = room.wallMat(s, [.86, .84, .80], im); g.traverse(o => o.layers.enable(1)); }); }
+  if (tex) { room.dressed = true; reflect(); }
+  scene.fog.density = room.fog * (dof.on ? 0.55 : 1); R.toneMappingExposure = room.expo * (+(q.get('ex') || 1.55));
 }
 // 紙の原本：紙一枚を表具の地と細い木の縁で壁に（紙の色に墨をかける＝白地が紙の色になる）
 const paperG = new THREE.Group(); paperG.name = 'papers';
 function makePaper(p) {
   const big = p.id === '034', url = big ? (mobile ? 'data/orig/034_p1200.webp' : 'data/orig/034_p2000.webp') : p.w8.orig;
-  const im = new THREE.TextureLoader().load(url, t => { t.anisotropy = 8; });
+  const im = new THREE.TextureLoader().load(url, t => { t.anisotropy = 8; clearTimeout(reflect.t); reflect.t = setTimeout(() => { if (room?.dressed) reflect(); }, 400); });   /* 紙が届いたら、床と墨に映る壁の地図も描き直す */
   im.colorSpace = THREE.SRGBColorSpace;
   const asp = big ? 2000 / 1239 : p.w8.ow / p.w8.oh, w = asp >= 1 ? p.w : p.w * asp, h = asp >= 1 ? p.w / asp : p.w, m = 0.16;
   const g = new THREE.Group();
@@ -249,7 +256,6 @@ function makePaper(p) {
 }
 PAPERS.forEach(makePaper);
 // v11 障子の面（北・東・南）に、紙を掛ける漆喰の壁を一間ぶんずつ（壁の中の横の位置：北＝x・東＝z・南＝−x）
-setHallNiches(PAPERS.filter(p => p.wall !== 'w').map(p => ({ side: { n: 1, e: 2, s: 3 }[p.wall], x: p.wall === 'n' ? p.x : p.wall === 'e' ? p.z : -p.x, w: p.g.userData.w + 0.7 })));
 
 /* ── 歩く：押した所からは向きだけを読み、一度に進むのは数歩まで（walk 氷川と同じ） ── */
 const STEP_MAX = 3.2, SPEED = 1.45, KEEP = 1.4;   /* 2026-11-10 第5周：書からとる間合いを 1.0→1.4 m（押して歩くときは walkToward で書の手前に止まる） */               // 一度に進む上限（m）・歩く速さ（m/秒）・書からとる間合い（m）
@@ -400,16 +406,10 @@ sBtn.onclick = () => {
   if (soundOn) { audioWoken = true; works.forEach(it => it.snd && it.snd.start()); } else works.forEach(it => it.snd && it.snd.stop());
 };
 const canVibe = 'vibrate' in navigator;
-let lastPulse = 0, ringAt = [innerWidth / 2, innerHeight * 0.45];
-function ring(x, y, small) {
-  if (RM && small) return;
-  const r = document.createElement('div'); r.className = 'ring' + (small ? ' s' : ''); r.style.left = x + 'px'; r.style.top = y + 'px';
-  $('rings').appendChild(r); setTimeout(() => r.remove(), 950);
-}
-function pulse(now, amp, held) {                               // 押しているあいだ：振動できる端末は細かく震え、できない端末（iPhone など）は光の輪
+let lastPulse = 0;
+function pulse(now, amp, held) {                               // 押しているあいだ：振動できる端末は細かく震える（できない端末は、触れた所から流れ出る光の糸だけ。2026-12-23 光の輪はやめた）
   if (amp < 0.08 || !held || now - lastPulse < (canVibe ? 55 : 160)) return;
   if (canVibe) { if (now < vibUntil) return; lastPulse = now; try { navigator.vibrate(Math.round(6 + 18 * Math.min(1, amp))); } catch (e) { /* 止められた端末 */ } }
-  else if (mobile) { lastPulse = now; ring(ringAt[0] + (Math.random() - .5) * 60, ringAt[1] + (Math.random() - .5) * 60, true); }
 }
 // v11 触れた所の手ざわり：音と同じ形で震える（起筆＝置いて押す・送筆＝一つ・はらい＝細かく減っていく・とめ＝押して「コツッ」）。書ごとの尾（滴・ひび・拍…）
 const KIND_JA = { kihitsu: '起筆', mid: '送筆', harai: 'はらい', tome: 'とめ' };
@@ -420,12 +420,6 @@ function vibeOf(kind, preset, f) {
   const tail = { dew: [150, 6, 190, 4], shell: [24, 8, 14, 6, 22, 9], pulse: [170, 26, 120, 14], spore: [40, 4, 30, 4, 30, 3], eyes: [170, 7, 90, 7], void: [70, 60], mist: [90, 5, 150, 3], water: [70, 10, 90, 8], bloom: [90, 12, 60, 6], oto: [120, 10] }[preset] || [];
   return p.concat(tail);
 }
-function ringsOf(kind, x, y) {
-  if (kind === 'tome') { ring(x, y, false); setTimeout(() => ring(x, y, true), 110); }
-  else if (kind === 'harai') { for (let i = 0; i < 4; i++) setTimeout(() => ring(x + i * 20, y + i * 13, true), i * 110); }
-  else if (kind === 'kihitsu') { ring(x, y, true); setTimeout(() => ring(x, y, false), 80); }
-  else ring(x, y, false);
-}
 function kindLabel(kind, x, y, chord) {
   const el = document.createElement('div'); el.className = 'kd'; el.textContent = KIND_JA[kind] + (chord ? '　和音' : '');
   el.style.left = '50%'; el.style.top = (mobile ? 104 : 92) + 'px';   /* v11b 書に重ねず、上の帯に大きく */
@@ -433,7 +427,6 @@ function kindLabel(kind, x, y, chord) {
 }
 function feel(kind, preset, f, x, y, chord) {
   if (canVibe) { const pat = vibeOf(kind, preset, f); try { navigator.vibrate(pat); } catch (e) { /* 何もしない */ } vibUntil = performance.now() + pat.reduce((s, v) => s + v, 0); }
-  else if (mobile) ringsOf(kind, x, y);   /* 振動のない端末（iPhone など）は光の輪（Qualia/touch と同じ） */
   shake = { t: 0, kind, a: (kind === 'tome' ? 0.016 : kind === 'harai' ? 0.012 : 0.008) * (0.6 + 0.6 * f) * (RM ? 0.2 : 1) };   /* 画面も、同じ形で震える */
   kindLabel(kind, x, y, chord);
 }
@@ -474,8 +467,8 @@ function pick(x, y) {                                          // 押した所�
   return best;
 }
 function touchWork(h, holdSec, force = 0.7, x = innerWidth / 2, y = innerHeight / 2) {
-  const it = h.it; ringAt = [x, y];
-  const kind = strokeKind(it, h.u, h.v); it.kind = kind;
+  const it = h.it;
+  const kind = strokeKind(it, h.u, h.v); it.kind = kind; it.tapU = h.u; it.tapV = h.v;
   const r = it.snd ? it.snd.touch(THREE.MathUtils.clamp(h.u, 0, 1), THREE.MathUtils.clamp(h.v, 0, 1), force, kind) : null;
   feel(kind, it.w.preset, force, x, y, r && r.chord);
   /* v9（10-23 本人「音に触れてもバラバラにならないで、振動と音だけ」）：崩れない・散らない・かけらを動かさない。字の形のまま細かく震え、空間がかすかに震え、音が鳴る */
@@ -557,8 +550,9 @@ if (!SHOT) { P.x = START.x; P.z = START.z; P.yaw = START.yaw; P.pitch = START.pi
 $('hint').classList.add('off');
 const WARM = import('./kit/warm.js');   // 2026-11-05：あとから足す物は、隠したまま材質を組んでから見せる（起動直後の止まりを分ける）
 const warmIn = async (objs) => { try { const W = await WARM; const vs = objs.map(o => o.visible); objs.forEach(o => o.visible = false); for (const o of objs) await W.warmScene(R, scene, cam, { root: o, batch: 2, offscreen: dof.on }); objs.forEach((o, i) => o.visible = vs[i]); } catch (e) { console.warn('warm', e); } };
-const later = () => loadRoomTextures(R, mobile).then(async t => {
-  ENV = t.env; await buildHall(t, true);
+const texP = loadRoomTextures(R, mobile);   /* 2026-12-23 質感と計算した光は、最初のこまを待たずに読みはじめる */
+const later = () => texP.then(async t => {
+  await buildHall(t, true);
   works.forEach(it => { if (!it.sho) return; if (ENV) it.sho.setEnv(ENV, ENVG); it.sho.setLight(room.sun); });
 }).catch(e => console.warn('tex', e));
 const prepRest = async () => { for (const it of byNear) if (!it.sho) { try { await prepare(it); const n0 = scene.children.length; placeInRoom(it); await warmIn(scene.children.slice(n0)); HUBQ = null; } catch (e) { console.warn('prep', e); } await new Promise(r => setTimeout(r, 40)); } };
@@ -602,12 +596,13 @@ function loadAoi() {
         const sh = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.62), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.y = 0.012; sh.userData.noFade = true; sh.renderOrder = -1; root.add(sh); AO.shadow = sh; }   /* 足もとのやわらかい影 */
       root.position.copy(AO.pos); root.updateMatrixWorld(true);   /* 11-03：場面に入れるのは組み立てのあと */
       AO.M = new AoiMotion(v, { root, reducedMotion: RM, wind: .3, startCalm: 2.2, posture: 'upright', uprightWeight: .5, faceLight: .5 });   /* v11b 片足に少し重心をのせて自然に立つ */   /* まっすぐ立つ（反り腰にしない）・自然な息とまばたき */
+      const seen = new Set(); v.scene.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m.isMToonMaterial && /CLOTH|HAIR|Headpiece/.test(m.name) && !seen.has(m)) { seen.add(m); const hair = /HAIR/.test(m.name); if (!/light/.test(m.name)) m.emissive.setScalar(0); m.shadingToonyFactor = .375; m.shadingShiftFactor = -.375; m.giEqualizationFactor = 0; m.rimLightingMixFactor = 1; m.parametricRimColorFactor?.multiplyScalar(.06); m.shadeColorFactor.multiplyScalar(hair ? .32 : .22); if (!hair) m.color.multiplyScalar(.86); } });   /* 2026-12-23 写実の部屋に合わせて、服と髪が自分で光るのをやめ、障子と行灯の光だけで陰がつくようにした（形・柄・顔はそのまま） */
       AO.M.place(AO.pos.x, AO.pos.z, Math.atan2(P.x - AO.pos.x, P.z - AO.pos.z));
       AO.root = root; AO.vrm = v; AO.fade = 0; aoiOpacity(0);
       try { aoiOpacity(1); const W = await WARM; await W.keepVariant(R, root, cam, scene, () => { }, { offscreen: dof.on }); } catch { }   /* 2026-11-05 夕：現れ終わって透けない材質に戻るこまで 6〜10 個組み直して 0.15〜0.28 秒止まっていた → 透けない形を写しで先に組んで持っておく（kit/warm.js keepVariant） */
       try { const W = await WARM; for (const op of [1, 0]) { aoiOpacity(op); await W.warmAoi(R, root, cam, scene, { offscreen: dof.on }); } } catch { }   /* 2026-11-05 夕：kit/warm.js の warmAoi（ぼかしの描き先で組む形）に。aoi_motion.js の warmAoi は画面へ描く形で組み、ぼかしへ描く本番の形は碧が出たこまで組み直していた */   /* 11-03：見せる前に、テクスチャ・シェーダー・影を少しずつ（出る瞬間に止まらない） */
       if (mobile) { const f0 = fwd(P.yaw); AO.pos.set(P.x + f0.x * 5.2 - f0.z * 1.02, 0, P.z + f0.z * 5.2 + f0.x * 1.02);   /* 2026-11-22 スマホで碧が書と光の点にかぶった → もう少し右・手前に */ AO.M.place(AO.pos.x, AO.pos.z, Math.atan2(P.x - AO.pos.x, P.z - AO.pos.z)); }   /* 2026-11-22 スマホは見る人の前、少し右に立つ */
-      if (!RM) { if (!mobile) { const f0 = fwd(P.yaw), rx = -f0.z, rz = f0.x, sd = Math.sign((AO.pos.x - P.x) * rx + (AO.pos.z - P.z) * rz) || 1; AO.pos.x = P.x + f0.x * 4.5 + rx * 1.95; AO.pos.z = P.z + f0.z * 4.5 + rz * 1.95; void sd; }   /* 2026-11-22 PC で碧が右端に寄りすぎ → 見る人の前、少し右に */ const gx = AO.pos.x, gz = AO.pos.z, ax = gx - P.x, az = gz - P.z, al = Math.hypot(ax, az) || 1; AO.goal = AO.goal || { x: gx, z: gz }; { const f1 = fwd(P.yaw), out = mobile ? [f1.x, f1.z] : [ax / al, az / al]; [AO.pos.x, AO.pos.z] = keepOut(gx + out[0] * 2.2, gz + out[1] * 2.2); }   /* スマホはまっすぐ奥から（右端を通らない） */ AO.M.place(AO.pos.x, AO.pos.z, Math.atan2(P.x - AO.pos.x, P.z - AO.pos.z)); AO.fade = 1; }   /* 2026-11-22 はじめも、奥から不透明のまま歩いて入ってくる */
+      if (!RM) { if (!mobile) { const f0 = fwd(P.yaw), rx = -f0.z, rz = f0.x, sd = Math.sign((AO.pos.x - P.x) * rx + (AO.pos.z - P.z) * rz) || 1; const Fc = window.__oto && window.__oto.forms.cur, sg = Fc && Fc.used && (Fc.grp.position.x - P.x) * rx + (Fc.grp.position.z - P.z) * rz > -.2 ? -1 : 1; AO.pos.x = P.x + f0.x * 4.5 + rx * 1.95 * sg; AO.pos.z = P.z + f0.z * 4.5 + rz * 1.95 * sg; void sd; }   /* 2026-12-23 右で音の糸が流れているあいだは、左から入る（顔に糸を重ねない） */   /* 2026-11-22 PC で碧が右端に寄りすぎ → 見る人の前、少し右に */ const gx = AO.pos.x, gz = AO.pos.z, ax = gx - P.x, az = gz - P.z, al = Math.hypot(ax, az) || 1; AO.goal = AO.goal || { x: gx, z: gz }; { const f1 = fwd(P.yaw), out = mobile ? [f1.x, f1.z] : [ax / al, az / al]; [AO.pos.x, AO.pos.z] = keepOut(gx + out[0] * 2.2, gz + out[1] * 2.2); }   /* スマホはまっすぐ奥から（右端を通らない） */ AO.M.place(AO.pos.x, AO.pos.z, Math.atan2(P.x - AO.pos.x, P.z - AO.pos.z)); AO.fade = 1; }   /* 2026-11-22 はじめも、奥から不透明のまま歩いて入ってくる */
       STARTUP.warmed = performance.now(); scene.remove(aoiFaceStub); scene.add(root); AO.ready = true;
       window.__aoi = AO;
     } catch (e) { console.warn('碧の姿を読み込めませんでした：', e?.message ?? e); }
@@ -710,9 +705,17 @@ function stepWalk(dt) {
   /* 2026-11-22 書の前に着いたら、その書が小さく身じろぎして「触れられる」と知らせる（震え・音・端末の振動は出さない） */
   const going = !!P.goal; if (P.wasGoing && !going && focus && focus.sho && !focus.paper) { focus.sho.kickT = Math.max(focus.sho.kickT || 0, RM ? 0.25 : 0.8); } P.wasGoing = going;
 }
+/* 2026-12-23 こまが遅れつづける端末では、部屋を描く細かさだけを少し下げる（字と画面の大きさはそのまま）。下げても速くならないときは、元に戻してそれきりにする */
+const PACE = { sum: 0, n: 0, was: 0, end: SHOT };
+function pace(d) {
+  if (PACE.end || !STARTUP.all || document.hidden || d > .25) { PACE.sum = PACE.n = 0; return; }
+  PACE.sum += d; if (++PACE.n < 100) return; const m = PACE.sum / PACE.n; PACE.sum = PACE.n = 0;
+  if (PACE.was && m > PACE.was * .93) { dof.setQ(dof.q / .82); PACE.end = true; return; }
+  if (m > 1 / 48 && dof.q > .6) { PACE.was = m; dof.setQ(dof.q * .82); } else PACE.was = 0;
+}
 function frame() {
   requestAnimationFrame(frame);
-  const d0 = clock.getDelta(); acc += d0; if (acc < minDt) return; const dt = Math.min(acc, 0.1); acc = 0;
+  const d0 = clock.getDelta(); pace(d0); acc += d0; if (acc < minDt) return; const dt = Math.min(acc, 0.1); acc = 0;
   const t = clock.elapsedTime, now = performance.now();
   stepWalk(dt); placeCam(t); window.__oto?.tick(dt, t);
   if (stepT > 0) { stepT -= dt; stepMark.material.opacity = Math.max(0, Math.min(1, stepT)) * 0.5; }
@@ -760,10 +763,10 @@ function frame() {
     const near = it === closest || (it.kickAt && now - it.kickAt < 4000);
     const amp = it.live.update(t, dt, it.snd ? it.snd.level : 0, Math.min(1, Math.max(it.sho.kickT || 0, it.vib || 0)), near && it.snd && it.snd.running ? it.snd.wave() : null, near ? room && room.group : null, cam);
     if (near) shakeAmp = Math.max(shakeAmp, amp);
-    if (it.snd && it.vib > 0.15) pulse(now, it.vib * 0.7, it.pressed);   /* 震えているあいだ、端末も細かく震える（無い端末は光の輪） */
+    if (it.snd && it.vib > 0.15) pulse(now, it.vib * 0.7, it.pressed);   /* 震えているあいだ、端末も細かく震える */
   }
   if (room) room.update(t);
-  aoiTick(dt);
+  aoiTick(dt); if (room && AO.ready) room.lightFor(AO.pos.x, AO.pos.z);
   if (shake) {   /* v11 触れた所の形で、画面が震える（とめ＝縦に一度・はらい＝横へ流れて静まる・起筆／送筆＝小さく） */
     shake.t += dt; const T = shake.t, A = shake.a; let ox = 0, oy = 0;
     if (shake.kind === 'tome') oy = -A * Math.exp(-T * 22) * Math.sin(T * 95);
@@ -773,7 +776,7 @@ function frame() {
   }
   if (shakeAmp > 0) cam.position.add(tmpV.set(Math.sin(t * 71) * shakeAmp * 0.4, Math.cos(t * 67) * shakeAmp * 0.4, 0));
   mirror(dt); dof.render(scene, cam, focusDist());
-  if (!started) { started = true; window.MLLoader?.done(); POST.live = true; requestAnimationFrame(posterOff); for (const [a, k] of takePending()) { if (a === 'stop') goStop(k); else $(a).click(); } window.__shoReady = performance.now(); setTimeout(() => prewarmSnd(), 1200); Promise.all([later(), hiRes(works.find(it => it.sho)).then(() => 0, () => 0)]).then(() => { STARTUP.room = performance.now(); requestAnimationFrame(() => requestAnimationFrame(posterOff)); return loadAoi(); }).then(prepRest).then(hiAll); }
+  if (!started) { started = true; window.MLLoader?.done(); POST.live = true; for (const [a, k] of takePending()) { if (a === 'stop') goStop(k); else $(a).click(); } window.__shoReady = performance.now(); setTimeout(() => prewarmSnd(), 1200); Promise.all([later(), hiRes(works.find(it => it.sho)).then(() => 0, () => 0)]).then(() => { STARTUP.room = performance.now(); requestAnimationFrame(() => requestAnimationFrame(posterOff)); return loadAoi(); }).then(prepRest).then(hiAll).then(() => { STARTUP.all = performance.now(); }); }
 }
 const POST = { live: false }; addEventListener('pointerdown', e => { if (POST.live && e.target === cv) posterOff(); }, true);   /* 2026-12-15 最初の画（写真）は、質感のそろった同じ広間が描けてから静かに入れかえる。先に触れられたらすぐ 3D に */
 // 床と墨に、近い書の形と、鳴っている音の光を映す（room.js の床・kit/sho3d.js の墨）
@@ -785,9 +788,10 @@ function mirror(dt) {
     const it = MW[i]; if (!it) { w[k] = 0; return; } const s = it.sho; s.group.updateMatrixWorld();
     FLOOR_U.uWk.value[i].copy(mirM.copy(s.group.matrixWorld).invert().premultiply(mirS.set(1 / s.width, 0, 0, .5, 0, 1 / s.height, 0, .5, 0, 0, 1, 0, 0, 0, 0, 1)));
     const t = s.map2 || (s.subs && it.flatTex) || null; if (t) { FLOOR_U['uW' + i].value = t; FLOOR_U.uWl.value[k] = Math.max(0, Math.log2(t.image.width / 420)); } else if (it.map && !it.flatTex) { const n = new THREE.DataTexture(it.map.data, it.map.w, it.map.h, THREE.RGBAFormat); n.magFilter = THREE.LinearFilter; n.minFilter = THREE.LinearFilter; n.needsUpdate = true; it.flatTex = n; } });
+  { const u = FLOOR_U.uAo.value, on = AO.ready && AO.root?.visible ? 1 : 0; if (on) { u.x = AO.root.position.x; u.y = AO.root.position.z; } u.z += (on - u.z) * Math.min(1, dt * 6); u.w = AOI_H; }   /* 碧の足もとの陰と、板への映り */
   const O = window.__oto; O ? O.lights(LT) : (LT.length = 0);
   for (let i = 0; i < 4; i++) { const l = LT[i], c = FLOOR_U.uGc.value[i]; if (!l) { c.multiplyScalar(.9); continue; } FLOOR_U.uGp.value[i].set(l.p.x, l.p.y, l.p.z, l.r); const m = (l.c.r + l.c.g + l.c.b) / 3; c.set((l.c.r + m) * .5 * l.k, (l.c.g + m) * .5 * l.k, (l.c.b + m) * .5 * l.k); }
-  for (const it of works) { if (!it.sho || !it.sho.setBack) continue; it.sho.far(Math.hypot(cam.position.x - it.x, cam.position.z - it.z)); let r = 0, g = 0, b = 0; for (const l of LT) { const d = Math.hypot(l.p.x - it.x, l.p.y - it.y, l.p.z - it.z), k = l.k * (d < .9 ? 1.5 : .9 / (1 + d * d * .35)); r += l.c.r * k; g += l.c.g * k; b += l.c.b * k; } const m = (r + g + b) / 3, q = it.form === 'floor' ? .04 : .26; it.sho.setBack((r * .5 + m * .5) * q, (g * .5 + m * .5) * q, (b * .5 + m * .5) * q); }
+  for (const it of works) { if (!it.sho || !it.sho.setBack) continue; it.sho.far(Math.hypot(cam.position.x - it.x, cam.position.z - it.z)); }
 }
 function posterOff() { const p = $('poster'); if (!p || !POST.live || p.classList.contains('off')) return; p.classList.add('off'); setTimeout(() => p.remove(), 600); }   /* 12-15 最初のこまが描けたら、同じ画の写真（boot の間に出していた）を消す */
 function focusDist() {
@@ -823,6 +827,6 @@ if (SHOT) {                                                    // 静止画：?s
   const still = () => { dof.render(scene, cam, focusDist()); requestAnimationFrame(still); }; still();
   window.MLLoader?.done(); window.__shotReady = true;
 } else { try { await Promise.race([dof.warm(scene, cam), new Promise(r => setTimeout(r, 700))]); } catch (e) { } frame(); }   /* 12-15 描き方を並べて組んでから最初のこまを描く（組み終わらなくても 0.7 秒で描きはじめる） */
-window.__sho = { works, P, scene, R, dof, FLOOR_U, goStop, pick, focusDist }; window.__cam = cam;
+window.__sho = { works, P, scene, R, dof, FLOOR_U, INK, PACE, goStop, pick, focusDist }; window.__cam = cam;
 window.__closeSheets = closeSheets;
-import('./oto/words.js?v=2c53653d08').then(m => { window.__oto = m.initWords({ scene, cam, P, works, mobile, RM, HALF, START, keepOut, soundOk: () => soundOn, warm: warmIn, cap: setCap, onWord: f => { focus = null; stopK = -1; AO.for = null; lastUser = performance.now(); stops.forEach(s => s.btn.setAttribute('aria-current', 'false')); if (AO.M) { AO.M.lookAt(f.grp.position.clone()); clearTimeout(AO.lk); AO.lk = setTimeout(() => AO.M.lookAt(null), 9000); } } }); for (const a of POST.q || []) a(); }).catch(e => console.warn('oto', e));
+import('./oto/words.js?v=1224a').then(m => { const O = window.__oto = m.initWords({ scene, cam, P, works, mobile, RM, HALF, START, keepOut, soundOk: () => soundOn, warm: warmIn, cap: setCap, sing: (b, p, k) => room && room.sing(b, p, k, cam), onWord: f => { focus = null; stopK = -1; AO.for = null; lastUser = performance.now(); stops.forEach(s => s.btn.setAttribute('aria-current', 'false')); if (AO.M) { AO.M.lookAt(f.grp.position.clone()); clearTimeout(AO.lk); AO.lk = setTimeout(() => AO.M.lookAt(null), 9000); } } }); O.forms.avoid = () => AO.ready && AO.root ? AO.pos : null; for (const a of POST.q || []) a(); }).catch(e => console.warn('oto', e));

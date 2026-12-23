@@ -3,7 +3,7 @@
 // 3D が要る操作（次の書へ歩く・元の書）は、3D が来たらすぐその順に行う（app.js の takePending）。
 // © mitsulab. All rights reserved.
 export const PLACE = [
-  { id: 'oto', x: -0.4, z: 0.6, y: 3.05, form: 'relief', s: 1.0 },
+  { id: 'oto', x: -0.4, z: 0.6, y: 2.45, form: 'relief', s: 1.08 },
   { id: '020', x: 4.2, z: 6.4, y: 0.07, form: 'floor', s: 1.2 },
   { id: '027', x: 3.0, z: -6.0, y: 3.0, form: 'relief', s: 1.0 },
   { id: '012', x: -7.4, z: 3.6, y: 2.55, form: 'relief', s: 0.95 },

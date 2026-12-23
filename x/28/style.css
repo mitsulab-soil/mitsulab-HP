@@ -12,7 +12,7 @@ button{font:inherit}
 .bottom{bottom:0;padding-bottom:max(14px,env(safe-area-inset-bottom));padding-top:46px;display:flex;align-items:flex-end;justify-content:space-between;gap:14px;
   background:linear-gradient(rgba(3,6,15,0),rgba(3,6,15,.74) 55%)}
 
-.brand{display:flex;flex-direction:column;gap:3px;color:var(--ml-ink);text-decoration:none;min-height:44px;justify-content:center}
+.brand{display:flex;flex-direction:column;gap:3px;color:var(--ml-ink);text-decoration:none;min-width:44px;min-height:44px;justify-content:center}
 .brand .name{font-family:var(--ml-serif);font-weight:600;font-size:1.12rem;letter-spacing:.12em}
 .tools{display:flex;gap:6px;flex-wrap:nowrap;justify-content:flex-end}
 .tb{min-height:44px;min-width:44px;padding:0 12px;font-family:var(--ml-serif);font-size:.86rem;letter-spacing:.1em;background:rgba(3,6,15,.5)}
@@ -76,15 +76,11 @@ body.is-all .count{font-family:var(--ml-serif);letter-spacing:.14em;color:var(--
 .rights{font-size:.78rem;color:var(--ml-ink-3);border-top:1px solid var(--ml-line-weak);padding-top:12px}
 .back a{text-decoration:none}
 
-/* 触れた所の光の輪（振動のない端末では、ほどける粒に合わせて輪が広がる） */
+/* 触れた所の筆の名を置く所 */
 #rings{position:fixed;inset:0;pointer-events:none;z-index:4}
 /* 部屋から部屋へ：墨がにじむように暗くなる */
 #veil{position:fixed;inset:0;z-index:6;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 55%,rgba(6,7,8,.92),#030405 70%);transition:opacity .5s var(--ml-ease)}
 #veil.on{opacity:1}
-.ring{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border:1.5px solid rgba(238,245,251,.9);border-radius:50%;
-  box-shadow:0 0 14px rgba(155,220,240,.55);animation:ring .9s var(--ml-ease) forwards}
-.ring.s{width:30px;height:30px;margin:-15px 0 0 -15px;border-color:rgba(155,220,240,.8);animation-duration:.6s}
-@keyframes ring{from{transform:scale(.35);opacity:1}to{transform:scale(2.3);opacity:0}}
 /* v11 触れた所の筆の名（起筆・送筆・はらい・とめ）。見立てを小さく添える */
 .kd{position:absolute;transform:translate(-50%,-150%);font-family:var(--ml-serif);font-weight:600;font-size:1.3rem;letter-spacing:.24em;color:var(--ml-ink);white-space:nowrap;
   text-shadow:0 1px 8px rgba(3,6,15,.9),0 0 2px rgba(3,6,15,.9);animation:kd 1.7s var(--ml-ease) forwards}
@@ -103,7 +99,7 @@ body.is-all .count{font-family:var(--ml-serif);letter-spacing:.14em;color:var(--
   .bottom{flex-direction:column;align-items:stretch;gap:8px}
   .nav{justify-content:space-between}
 }
-@media (prefers-reduced-motion:reduce){.ring{animation-duration:.01s}}
+
 
 /* v5.4 読み込み画面が消えるとき、アイコンと題を先に消す（最初のこまに透けて残らない） */
 #ml-loader.ml-out > *{opacity:0!important;transition:opacity .2s ease!important}
@@ -184,3 +180,8 @@ html body #play .row button.ml-btn{background:rgba(10,19,22,.62);border:1px soli
 html body #play .row button.ml-btn:is([aria-pressed=true],[aria-expanded=true],:focus-visible){color:#ffe4ae;border-color:#dbc391bb;background:rgba(46,39,29,.86)}
 @media(max-width:767px){html body .bottom .cap{padding-inline-start:10px;gap:2px}html body .bottom .cap .ti{font-size:18px}html body .bottom{gap:6px}}
 @media(prefers-reduced-motion:reduce){html body #poster{transition:none}}
+
+/* 2026-12-23 写実版：文字の後ろに帯や板を敷かない（読みやすさは字の影だけで） */
+html body .bottom,html body .top,.bottom,.top{background:none}
+@media (max-width:600px){html body .cap::before{content:none}}
+html body .cap,html body .cap p,html body .cap h1,html body .cap h2,html body .top .ti{text-shadow:0 0 2px rgba(0,0,0,.95),0 1px 5px rgba(0,0,0,.9),0 0 18px rgba(0,2,6,.85),0 0 34px rgba(0,2,6,.6)}
