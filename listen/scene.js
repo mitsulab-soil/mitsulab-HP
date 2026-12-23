@@ -29,7 +29,7 @@ function label(text,p,color='#d6fff7'){
 const sample=(n,f)=>Array.from({length:n},(_,i)=>f(i/(n-1),i));
 let clouds=new T.BufferGeometry().setFromPoints(sample(1700,()=>V((Math.random()-.5)*36,(Math.random()-.5)*24,(Math.random()-.5)*36)));
 if(mode!==1)scene.add(new T.Points(clouds,new T.PointsMaterial({size:.019,color:0x60938f,transparent:true,opacity:.65})));
-const scores=[[9,9,11,9,9,11,9,11,12,11,9,11],[0,2,4,0,0,2,4,0,4,5,7,4],[0,2,4,7,7,9,7,4,0,2,4,4],[9,16,16,11,13,14,13,11,13,14,16,14]],beats=[[2,2,4,2,2,4,2,2,2,2,2,2],[2,2,2,2,2,2,2,2,2,2,4,2],[1,1,2,2,2,2,2,2,1,1,2,2],[1,2,3,1,1,1,3,2,1,1,1,1]];
+const scores=[[9,9,11,9,9,11,9,11,12,11,9,11],[0,2,4,0,0,2,4,0,4,5,7,4],[0,2,4,7,7,9,7,4,0,2,4,4],[9,16,16,13,14,16,14,13,14,16,14,13]],beats=[[2,2,4,2,2,4,2,2,2,2,2,1],[2,2,2,2,2,2,2,2,2,2,4,2],[1,1,2,2,3,1,1,3,2,2,1,3],[1,2,3,1,1,1,3,2,1,1,1,1]];
 const sites=[['日本',139,36,'さくらさくら','Asia/Tokyo'],['フランス',2,47,'フレール・ジャック','Europe/Paris'],['米国',-82,38,'おおスザンナ','America/New_York'],['トルコ',28,38,'セイキロス','Europe/Istanbul']];
 let choice=0,pair=[0,1],events=[],waves=[],cycle=8,t0=0,playing=false,ctx,scoreBus,clips=[],bus,sources=new Set(),panners=new Map(),scheduled=0;
 const IN23=mode===1?'地球の中へ':'音の中へ';let inside23=false,last=0,yaw=0,pitch=.17,near=false,land=[],phase=0,rate=1;
