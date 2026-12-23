@@ -31,15 +31,15 @@ html body #books .bk23 p.jt:not(#z):not(#y){font-size:15px!important;line-height
 html body #top#top#top #s8 #study18+.wg .wi-m:not(#z):not(#y):not(#x){text-align:center!important;text-align-last:center!important;word-break:auto-phrase!important;text-wrap:balance!important}
 @media(max-width:900px){html body #top#top#top #s8 .bk23,html body #books .bk23{grid-template-columns:1fr;gap:54px}}
 @media(max-width:700px){html body #top#top#top #s8 .wk23,html body .nav18 .wk23{grid-template-columns:1fr;gap:38px}}
-/* ── 宣言（第 1 章。全文のまま、PC は二段・スマホは詰めて一段） */
+/* ── 宣言（第 1 章。全文のまま、PC は二段・スマホは一段。2026-12-24 本人「改行が小さくて一連に見えます」＝段落のあいだを一行ぶん空ける） */
 html body #top#top #s8 .s8-sec.mf-sec{padding:44px 0 46px!important;margin-top:8vh!important;margin-bottom:5vh!important}
 html body #top#top #s8 #mfPanel#mfPanel{width:min(1160px,calc(100vw - 48px));margin-left:calc(min(1160px,100vw - 48px) / -2)}
 html body #top#top #s8 #fsQv#fsQv{margin-bottom:16px!important;padding-top:18px!important}
 .mf23{position:relative;left:50%;transform:translateX(-50%);width:min(960px,calc(100vw - 150px));columns:2;column-gap:56px}
-html body #top#top#top#top #s8 .mf23 p.jt.mf:not(#z):not(#y):not(#x):not(#w){font-size:14.5px!important;line-height:1.75!important;width:auto!important;margin:0 0 .95em!important;break-inside:avoid;letter-spacing:.02em!important}
+html body #top#top#top#top #s8 .mf23 p.jt.mf:not(#z):not(#y):not(#x):not(#w){font-size:14.5px!important;line-height:1.75!important;width:auto!important;margin:0 0 2.05em!important;break-inside:avoid;letter-spacing:.02em!important}
 html body #top#top#top#top #s8 .mf23 p.jt.mf.mf-q:not(#z):not(#y):not(#x):not(#w){font:italic 19px/1.5 Georgia,serif!important;color:#ffe3ae;text-align:center!important;text-align-last:center!important}
-html body #top#top#top#top #s8 p.jt.mf.mf-s:not(#z):not(#y):not(#x):not(#w){margin:.6em auto 0!important}
-@media(max-width:900px){html body #top#top #s8 .s8-sec.mf-sec{padding:22px 0 30px!important}html body #top#top #s8 #mfPanel#mfPanel{width:calc(100vw - 16px);margin-left:calc((100vw - 16px) / -2)}.mf23{columns:1;width:calc(100vw - 66px)}html body #top#top#top#top #s8 .mf23 p.jt.mf:not(#z):not(#y):not(#x):not(#w){font-size:13.5px!important;line-height:1.66!important;margin:0 0 .72em!important;letter-spacing:0!important;width:100%!important}}
+html body #top#top#top#top #s8 p.jt.mf.mf-s:not(#z):not(#y):not(#x):not(#w){margin:1.5em auto 0!important}
+@media(max-width:900px){html body #top#top #s8 .s8-sec.mf-sec{padding:22px 0 30px!important}html body #top#top #s8 #mfPanel#mfPanel{width:calc(100vw - 16px);margin-left:calc((100vw - 16px) / -2)}.mf23{columns:1;width:calc(100vw - 66px)}html body #top#top#top#top #s8 .mf23 p.jt.mf:not(#z):not(#y):not(#x):not(#w){font-size:13.5px!important;line-height:1.7!important;margin:0 0 1.8em!important;letter-spacing:0!important;width:100%!important}}
 /* ── 環世界歩き：島の 3D と、街を歩いた写真を一枚に。丸い窓＝歩いた写真、その手前に街の 3D */
 html body #top#top #qMap .qm-hit .qm-ph{opacity:1!important;filter:none!important;mask-image:none!important;-webkit-mask-image:none!important;object-fit:cover;object-position:var(--op,50% 40%)}
 html body #top#top #qMap .qm-hit{overflow:visible;background:#081719!important;box-shadow:0 0 0 1px #d9f3ef66,0 14px 40px #000a!important}
@@ -120,6 +120,8 @@ html body #top#top#top #s8 .uv-ma p.uv-kotoba:not(#z):not(#y):not(#x){width:auto
 html body #top#top #s8 .uv-ma+.s8-sec:not(#z){padding-top:0!important;margin-top:0!important}
 @media(max-width:760px){html body #top #s8 .uv-ma{height:18vh}html body #top #s8 .uv-ma:not([data-uv="0"]){height:60vh}html body #top #s8 .uv-ma-l:not(#z){height:72vh}html body #clock23:not(#z){left:14px;bottom:calc(11px + env(safe-area-inset-bottom));font-size:11.5px}html body #clock23:not(#z) :is(time,span){font-size:11.5px}}
 @media(prefers-reduced-motion:reduce){html body #top #s8 .uv-ma:not(#z){height:14vh}html body #top #s8 .uv-ma-l:not(#z){height:38vh}}
+/* 宣言の結びの λ☉（太陽黄経）は、欧文の字幅で詰めて */
+html body #top #s8 .mf-s .lam{font-family:Georgia,"Times New Roman","Apple Symbols","Segoe UI Symbol","Noto Sans Symbols 2",serif!important;font-style:normal!important;letter-spacing:0!important;white-space:nowrap}
 /* 宣言：行の端をそろえる（日本語）。署名は、スマホでも一行に */
 html:not([data-lang=en]) body #top#top#top#top #s8 .mf23 p.jt.mf:not(.mf-q):not(#z):not(#y):not(#x):not(#w){text-align:justify!important;text-justify:inter-character}
 @media(max-width:900px){html body #top#top#top#top#top #s8 p.jt.mf.mf-s:not(#z):not(#y):not(#x):not(#w){position:relative;left:50%;transform:translateX(-50%);width:calc(100vw - 40px)!important;max-width:none!important}html:not([data-lang=en]) body #top #s8 .mf-s span{white-space:nowrap}}
