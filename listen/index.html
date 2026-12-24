@@ -1,12 +1,12 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="tdm-reservation" content="1"><meta name="description" content="海峡を隔てた港、古い楽器、遠い地域の旋律。四つの入口から、音を頼りに場所と時代を行き来します。"><title>世界を聴く。｜mitsulab</title>
 <script>
 /* どの作品を開くか。写実の三作は殻（kara.js）で、世界音楽地図は scene.js で開く */
-const S=(n=>[0,1,2,3].includes(n)?n:0)(Number(new URLSearchParams(location.search).get('s'))),N=['kaikyo','','koko','iden'][S],NEW=!!(window.__NEW||{0:1,2:1})[S];
+const S=(n=>[0,1,2,3].includes(n)?n:0)(Number(new URLSearchParams(location.search).get('s'))),N=['kaikyo','','koko','iden'][S],NEW=!!(window.__NEW||{0:1,2:1,3:1})[S];
 const saki=(rel,href,o)=>document.head.append(Object.assign(document.createElement('link'),{rel,href},o));
 for(const h of NEW?['kara.js',N+'/'+N+'.js']:['scene.js?v=96','habitat.js?v=1223','space79.js','earth.js?v=8','../js/keisan-earth.js?v=3'])saki('modulepreload',h);saki('modulepreload','../vendor/three/build/three.module.js');
 if(NEW)saki('preload',N+(innerWidth<621||innerWidth<innerHeight*.8?'/e_sp.webp':'/e_pc.webp'),{as:'image',fetchPriority:'high'});
 /* 最初の一枚に要る物を、頁の頭でいっぺんに取り始める（一覧は hajime.py が、測った結果から書く） */
-const HAJIME={"kaikyo":["hikari.js","s_dusk_2.bin","h_hako.bin","s_dusk_2.webp","s_dusk_2_f.webp","hako_mae_c.webp","hako_mae_p.webp","y_n.webp","y_c.webp","sabi.webp"],"koko":["hikari.js","ishi.js","heya.js","utsushi.js","koto.js","kodogu.js","oto.js","fue.js","zairyo.js","sen.json","mid.webp","clod.webp","lum.webp","alb.webp","dai.webp","heya.webp","nuno.webp"]}[NEW?N:'']||[];
+const HAJIME={"kaikyo":["hikari.js","s_dusk_2.bin","h_hako.bin","s_dusk_2.webp","s_dusk_2_f.webp","hako_mae_c.webp","hako_mae_p.webp","y_n.webp","y_c.webp","sabi.webp"],"koko":["hikari.js","ishi.js","heya.js","utsushi.js","koto.js","kodogu.js","oto.js","fue.js","zairyo.js","sen.json","mid.webp","clod.webp","lum.webp","alb.webp","dai.webp","heya.webp","nuno.webp"],"iden":["uta.js","narabi.js","oto.js","hikari.js","yuka.webp","ita.webp","kage.webp","niwa.webp","sora.webp"]}[NEW?N:'']||[];
 for(const f of HAJIME){const h=N+'/'+f;if(f.endsWith('.js'))saki('modulepreload',h);else if(f.endsWith('.webp'))saki('preload',h,{as:'image',crossOrigin:'anonymous'});else{const u=new URL(h,location.href).href;((window.__saki??={})[u]=fetch(u)).catch(()=>{})}}
 if(S===1)for(const[h,c]of[['meadow_s.webp'],['land_sdf.png?v=1',1]])saki('preload',h,c?{as:'image',crossOrigin:'anonymous'}:{as:'image'});
 </script>
