@@ -23,6 +23,8 @@ export function nuno3(o) {
     if (e.dv) for (let i = pin * NC * 3; i < N * 3; i += 3) { Q[i] -= e.dv[0] * HS; Q[i + 2] -= e.dv[1] * HS; }
     /* 体が向きを変えたとき：腰から下の布も、足と、まわりの空気に連れられて、いくらか一緒に回る（e.rot＝[まん中 x, z, 角]・o.rt＝段ごとの割合）。のこりが、おくれてついてくる */
     if (e.rot && o.rt && abs(e.rot[2]) > 1e-6) for (let r = pin; r < NR; r++) { const a = e.rot[2] * o.rt(r), c_ = cos(a), s_ = Math.sin(a), x0 = e.rot[0], z0 = e.rot[1]; for (let i = r * NC * 3, k = i + NC * 3; i < k; i += 3) for (const V of [X, Q]) { const p = V[i] - x0, q = V[i + 2] - z0; V[i] = x0 + p * c_ + q * s_; V[i + 2] = z0 - p * s_ + q * c_; } }
+    /* ねじれのこわさ：厚い布地は、輪のままねじれ続けない。体の向きからのずれが o.nj[0] を越えた分だけ、段ごとに、ゆっくり戻る（時定数 o.nj[1] 秒） */
+    if (o.nj && U1) { const g = 1 - Math.exp(-n * HS / o.nj[1]); for (let r = pin; r < NR; r++) { const i0 = r * NC * 3; let x0 = 0, z0 = 0, A = 0, B = 0; for (let c = 0, j = i0; c < NC; c++, j += 3) { x0 += X[j]; z0 += X[j + 2]; } x0 /= NC; z0 /= NC; for (let c = 0, j = i0; c < NC; c++, j += 3) { const p = X[j] - x0, q = X[j + 2] - z0, u = U1[c * 2], w = U1[c * 2 + 1]; A += p * w - q * u; B += p * u + q * w; } const h = Math.atan2(A, B), a = -Math.sign(h) * max(0, abs(h) - o.nj[0]) * g; if (abs(a) < 1e-5) continue; const c_ = cos(a), s_ = Math.sin(a); for (let j = i0, k = i0 + NC * 3; j < k; j += 3) for (const V of [X, Q]) { const p = V[j] - x0, q = V[j + 2] - z0; V[j] = x0 + p * c_ + q * s_; V[j + 2] = z0 - p * s_ + q * c_; } } }
     const hh = HS * HS, dm = 1 - (e.damp ?? o.damp ?? 1.0) * HS, VM = (6 * HS) ** 2, rmin = o.legRow ?? pin, mu = o.mu ?? .10;
     for (let q = 0; q < n; q++) { const f = (q + 1) / n; flip ^= 1;
       for (let i = 0; i < pin * NC * 3; i++) { Q[i] = X[i]; X[i] = P0[i] + (P1[i] - P0[i]) * f; }

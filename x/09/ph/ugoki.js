@@ -2698,79 +2698,80 @@ if (S._tlHold != null) { S._tlHold -= dt; if (S._tlHold <= 0) { S.tilt.t = ls > 
 if (ls > .5 && this.rand() < dt * .25) S.nod.d += 2.2;
 return S.tilt.step(dt);
 }
+_ay(v) { const S = .30 + .31 * (1 - Math.exp(-Math.max(0, v - .25) / .55)); return clamp(v / S, 1.86, 3.6); }
+_okiba(f, out, tl, lead) {
+const W = this._go || {}, yv = this._yv || 0, dir = W.on ? W.h : this.yaw, v0 = W.on ? W.v : 0, v1 = W.on ? ((W.a || 0) > 0 ? Math.min(v0 + W.a * Math.min(tl, .45), Math.max(v0, W.w ?? v0)) : Math.max(0, v0 + (W.a || 0) * Math.min(tl, .45))) : 0; let l = (v0 + v1) / 2 * tl + v1 * lead; if (W.d1 != null) l = Math.min(l, Math.max(0, W.d1)); if (W.on && !W.turn) { const o = this.feet[f === this.feet.L ? 'R' : 'L'], m = .315 + .30 * (1 - Math.exp(-Math.max(0, v1 - .25) / .55)) + .30 * Math.max(0, v1 - 1.3); l = Math.min(l, Math.max(.02, (o.p.x - this.pos.x) * Math.sin(dir) + (o.p.z - this.pos.z) * Math.cos(dir) + m)); }
+let ty = yv * (tl + .10); if (W.on && W.goal != null) { const e = wrapA(W.goal - this.yaw); ty = e >= 0 ? clamp(ty, 0, e) : clamp(ty, e, 0); if (Math.abs(e) > .5 && Math.abs(ty) < .35) ty = Math.sign(e) * Math.min(.9, Math.abs(e)); }
+const y = this.yaw + ty, h = dir + (W.turn ? ty * .5 : 0), sx = f.side * this.halfW * this.sc * 1.05 * (1 - .30 * clamp(this.k, 0, 1)), c = Math.cos(y), s = Math.sin(y), x = this.pos.x + Math.sin(h) * l + sx * c, z = this.pos.z + Math.cos(h) * l - sx * s;
+out.set(x, (this.groundAt ? this.groundAt(x, z) : this.pos.y) + this.ankleH * this.sc, z); f.ty = y + f.side * .1; return out;
+}
+_kurubushi(out, p, yaw, a) {
+const fl = this.footLen * this.sc, dy = this.toeDy * this.sc, ah = this.ankleH * this.sc, hd = .22 * fl, cy = Math.cos(yaw), sy = Math.sin(yaw), c = Math.cos(a), s = Math.sin(a), b = a >= 0 ? fl * (1 - c) + dy * s : hd * (c - 1) + ah * s, u = a >= 0 ? fl * s + dy * (c - 1) : ah * (c - 1) - hd * s;
+return out.set(p.x + sy * b, p.y + u, p.z + cy * b);
+}
 _legs(dt) {
-const F = this.feet, k = this.k, moving = this.speed > .15;
-const home = _v[0];
-{ let g = 0; if (this.groundAt && moving) { const d = .5 * this.sc, sx = Math.sin(this.yaw) * d, sz = Math.cos(this.yaw) * d; g = Math.min(1.2, Math.abs(this.groundAt(this.pos.x + sx, this.pos.z + sz) - this.groundAt(this.pos.x - sx * .4, this.pos.z - sz * .4)) / (1.4 * d)); } this._steep = (this._steep || 0) + (g - (this._steep || 0)) * (1 - Math.exp(-8 * dt)); }
-const steep = clamp((this._steep - .2) / .35, 0, 1.2), vr = this.speed / Math.max(.5, this.sc), cad = clamp((1.03 * (1.65 + .42 * vr) + .3 * Math.max(0, vr - 1.2) + .35 * Math.max(0, vr - 1.8)) * (1 + 1 * steep), 1.8, 3.2 + 1.4 * Math.min(1, steep))        , Tst = 1 / cad;
-const swingT = moving ? .8 * Tst : .5, ds = moving ? .2 * Tst * (1 - .7 * clamp(vr - 1.6, 0, 1)) : .07, landLead = moving ? .45 * Tst : 0;
-const swinging = F.L.swing || F.R.swing; this._ds = (this._ds || 0) - dt;
-if (moving && this._ds > 0 && (this._def || 0) > .012 * this.sc) this._ds = 0;
-const tr = this._turn;
-if (tr) { if (!swinging && tr.i < tr.n && tr.t >= tr.lead * .7 + tr.i * tr.T / tr.n) this._turnStep(tr); }
-else if (!swinging && this._ds <= 0) {
+const F = this.feet, k = this.k, sc = this.sc, V = this.speed, W = this._go || {}, turn = !!(W.on && W.turn), moving = V > .15 || turn, KEY = ['L', 'R'], home = _v[0];
+const vr = V / Math.max(.5, sc), Tst = 1 / (turn && V < .5 ? 2.0 : this._ay(vr)), swingT = moving ? .8 * Tst : .5, ds = moving ? .2 * Tst : .07, lead = moving ? .47 * Tst : 0;
+const sw0 = F.L.swing || F.R.swing, tr = this._turn; this._ds = (this._ds || 0) - dt;
+if (tr) { if (!sw0 && tr.i < tr.n && tr.t >= tr.lead * .7 + tr.i * tr.T / tr.n) this._turnStep(tr); }
+else if (!sw0 && this._ds <= 0) {
 let best = null, bestE = 0; const eo = {};
-for (const key of ["L", "R"]) { const f = F[key]; this._home(f, home, moving ? swingT + landLead : 0); const e = Math.hypot(home.x - f.p.x, home.z - f.p.z), ye = Math.abs(wrapA(this.yaw + f.side * .1 - f.yaw)); eo[key] = e; const sc = e + ye * .25 + (key === this.lastStep ? -.04 : 0); if (sc > bestE) { bestE = sc; best = key; } }
-if (moving && best === this.lastStep) { const o = best === "L" ? "R" : "L"; if (eo[o] > .04 * this.sc) { best = o; bestE = Math.max(bestE, eo[o] + .2); } }
-const th = moving ? .1 : .16;
-if (best && bestE > th) { const f = F[best]; f.swing = { from: f.p.clone(), fy: f.yaw, u: 0, T: swingT }; this.lastStep = best; }
+for (const key of KEY) { const f = F[key]; if (moving) this._okiba(f, home, swingT, lead); else { this._home(f, home, 0); f.ty = this.yaw + f.side * .1; } const e = Math.hypot(home.x - f.p.x, home.z - f.p.z), ye = Math.abs(wrapA(f.ty - f.yaw)); eo[key] = e + ye * .25; const q = eo[key] + (key === this.lastStep ? -.04 : 0) + (turn && this.k < .3 && f.side === Math.sign(this._yv || 0) ? .08 : 0); if (q > bestE) { bestE = q; best = key; } }
+if (moving && best === this.lastStep && !(this.k < .12)) { const o = best === 'L' ? 'R' : 'L'; if (eo[o] > .035 * sc) { best = o; bestE = Math.max(bestE, eo[o] + .2); } }
+if (best && bestE > (moving ? .09 : .16)) { const f = F[best]; f.swing = { from: f.p.clone(), fy: f.yaw, u: 0, T: swingT, a: moving && f.a ? { p: f.a.clone(), v: f.av.clone(), t: f.pt || 0, w: f.pw || 0 } : null }; if (f.swing.a) { const m = f.swing.a.v.length(); if (m > 2.2) f.swing.a.v.multiplyScalar(2.2 / m); } this.lastStep = best; }
 else if (!moving && this.live && !this._turn) { const cp = this._cpr || 0, sd = cp > .5 ? 1 : cp < -.5 ? -1 : 0;
 if (sd && sd !== this._cpSet) { this._cpSet = sd; const f = sd > 0 ? F.R : F.L, wt = sd > 0 ? F.L : F.R, fw = _v[1].set(Math.sin(this.yaw), 0, Math.cos(this.yaw));
-const wf = ((wt.p.x - this.pos.x) * fw.x + (wt.p.z - this.pos.z) * fw.z) / this.sc; this._cpFz = wf > .025 ? -.005 - .015 * this.rand() : .03 + .04 * this.rand();
-if (this.rand() < .75) { this._home(f, home, 0); if (Math.hypot(home.x - f.p.x, home.z - f.p.z) > .015 * this.sc) { f.swing = { from: f.p.clone(), fy: f.yaw, u: 0, T: .5, to: home.clone(), fix: true, ty: this.yaw + f.side * (.12 + .1 * this.rand()) }; this.lastStep = sd > 0 ? "R" : "L"; } } } }
+const wf = ((wt.p.x - this.pos.x) * fw.x + (wt.p.z - this.pos.z) * fw.z) / sc; this._cpFz = wf > .025 ? -.005 - .015 * this.rand() : .03 + .04 * this.rand();
+if (this.rand() < .75) { this._home(f, home, 0); if (Math.hypot(home.x - f.p.x, home.z - f.p.z) > .015 * sc) { f.swing = { from: f.p.clone(), fy: f.yaw, u: 0, T: .5, to: home.clone(), fix: true, ty: this.yaw + f.side * (.12 + .1 * this.rand()) }; this.lastStep = sd > 0 ? 'R' : 'L'; } } } }
 }
+const tg = this._tg ||= { L: new THREE.Vector3(), R: new THREE.Vector3() }, pit = this._pit ||= {}, tb = this._tb ||= { L: 0, R: 0 };
 let gait = { u: 0, side: 0, ph: 0 };
-for (const key of ["L", "R"]) {
-const f = F[key], sw = f.swing; if (!sw) continue;
-if (moving && !sw.fix && sw.T > swingT) sw.T -= (sw.T - swingT) * Math.min(1, 12 * dt);
-{ const st = F[key === "L" ? "R" : "L"]; let hurry = 0; if (moving && !sw.fix && !st.swing) { const bh = Math.hypot(st.p.x - this.pos.x, st.p.z - this.pos.z) / this.sc; hurry = clamp((bh - Math.max(.24, .62 * this.speed / Math.max(.5, this.sc) / cad)) / .12, 0, .9);         }
-if (!sw.fix) hurry = Math.max(hurry, clamp(((this._def || 0) / this.sc - .012) / .03, 0, 2));
-sw.hu = hurry; sw.u += dt / sw.T * (1 + hurry); this._hurry = hurry > .2; }
+for (const key of KEY) {
+const f = F[key], sw = f.swing; if (!sw) continue; const st = F[key === 'L' ? 'R' : 'L'];
+if (!sw.fix && moving) sw.T += (swingT - sw.T) * Math.min(1, 6 * dt);
+{ const bh = Math.hypot(st.p.x - this.pos.x, st.p.z - this.pos.z) / sc, h = moving && !sw.fix ? clamp((bh - Math.max(.34, .80 * V * Tst)) / .12, 0, .8) : 0; sw.hu = (sw.hu || 0) + (h - (sw.hu || 0)) * (1 - Math.exp(-14 * dt)); sw.u += dt / sw.T * (1 + sw.hu); }
 const u = clamp(sw.u, 0, 1);
-this._home(f, home, moving ? (1 - u) * sw.T / (1 + (sw.hu || 0)) + landLead : 0);
-if (!sw.fix && (u < .7 || !sw.to)) sw.to = (sw.to || new THREE.Vector3()).copy(home);
-const e = sstep(u / .85), to = sw.to; f.p.x = sw.from.x + (to.x - sw.from.x) * e; f.p.z = sw.from.z + (to.z - sw.from.z) * e;
-const lift = (moving ? .05 : sw.fix ? .022 : .03) * this.sc * Math.pow(Math.sin(Math.PI * u), .7);
-{ const y0 = sw.from.y, y1 = (sw.to || home).y, up = y1 > y0, uy = up ? sstep(u / .45) : sstep((u - .4) / .6); f.p.y = y0 + (y1 - y0) * uy + lift; }
-f.yaw = sw.fy + wrapA((sw.fix ? sw.ty : this.yaw + f.side * .1) - sw.fy) * e;
-f.pitch = moving ? (.22 * Math.sin(Math.PI * clamp(u / .45, 0, 1)) * (1 - u) - .17 * sstep((u - .55) / .4)) : .12 * Math.sin(Math.PI * u);
+if (!sw.fix && (u < .78 || !sw.to)) { if (moving) this._okiba(f, home, (1 - u) * sw.T / (1 + sw.hu), lead); else { this._home(f, home, 0); f.ty = this.yaw + f.side * .1; } if (!sw.to) sw.to = home.clone(); else sw.to.lerp(home, 1 - Math.exp(-(u < .1 ? 60 : 16) * dt)); sw.ty = sw.yy == null ? (sw.yy = f.ty) : (sw.yy += wrapA(f.ty - sw.yy) * (1 - Math.exp(-16 * dt))); }
+const to = sw.to;
+if (sw.a) {
+const a = sw.a, T = sw.T, u2 = u * u, u3 = u2 * u, h0 = 2 * u3 - 3 * u2 + 1, h1 = u3 - 2 * u2 + u, h2 = 3 * u2 - 2 * u3, q = clamp(V / 1.05, 0, 1), th = -.21 * q, yw = sw.fy + wrapA(sw.ty - sw.fy) * sstep(u / .92), A1 = this._kurubushi(_v[1], to, sw.ty, th);
+const g = tg[key], lb = sc * (.012 + .030 * (1 - clamp(a.t / .7, 0, 1))) * Math.sin(Math.PI * Math.pow(u, .85)) ** 2;
+const h3 = (u3 - u2) * T * .30 * q, hh = W.on ? W.h : this.yaw; g.set(a.p.x * h0 + a.v.x * T * h1 + A1.x * h2 + Math.sin(hh) * h3, a.p.y * h0 + clamp(a.v.y, 0, .55) * T * h1 + A1.y * h2 + lb, a.p.z * h0 + a.v.z * T * h1 + A1.z * h2 + Math.cos(hh) * h3);
+const um = .60, m0 = clamp(a.w, 0, 7) * T * um, m1 = -(.55 * a.t + .16 * q) * 1.25; let p;
+if (u < um) { const x = u / um, x2 = x * x, x3 = x2 * x; p = a.t * (2 * x3 - 3 * x2 + 1) + m0 * (x3 - 2 * x2 + x) + .02 * (3 * x2 - 2 * x3) + m1 * um * (x3 - x2); } else { const x = (u - um) / (1 - um), x2 = x * x, x3 = x2 * x; p = .02 * (2 * x3 - 3 * x2 + 1) + m1 * (1 - um) * (x3 - 2 * x2 + x) + th * (3 * x2 - 2 * x3); }
+f.p.x = sw.from.x + (to.x - sw.from.x) * h2; f.p.z = sw.from.z + (to.z - sw.from.z) * h2; f.p.y = sw.from.y + (to.y - sw.from.y) * h2; f.yaw = yw; f.pitch = p; f.heel = 0;
+} else {
+const e = sstep(u / .92); f.p.x = sw.from.x + (to.x - sw.from.x) * e; f.p.z = sw.from.z + (to.z - sw.from.z) * e; f.p.y = sw.from.y + (to.y - sw.from.y) * e + (sw.fix ? .022 : .03) * sc * Math.sin(Math.PI * u) ** 1.4; f.yaw = sw.fy + wrapA(sw.ty - sw.fy) * e; f.pitch = .12 * Math.sin(Math.PI * u);
+}
 gait = { u, side: f.side, ph: f.side * (2 * u - 1) };
-if (sw.u >= 1) { f.swing = null; f.p.x = sw.to.x; f.p.z = sw.to.z; f.p.y = sw.to.y; f.roll = moving ? f.pitch : 0; f.rollT = 0; f.pitch = 0; this._ds = moving ? ds * (this._hurry ? .3 : 1) : .15; }
+if (sw.u >= 1) { f.swing = null; f.p.copy(to); f.yaw = sw.ty; f.roll = sw.a ? f.pitch : 0; f.rollT = 0; f.pitch = 0; f.heel = 0; this._ds = moving ? ds * (sw.hu > .25 ? .4 : 1) : .15; }
 }
 this._gait = gait;
-if (this.groundAt) for (const key of ["L", "R"]) { const f = F[key]; if (f.swing) continue; const gy = this.groundAt(f.p.x, f.p.z) + this.ankleH * this.sc, e = gy - f.p.y; if (Math.abs(e) > .004) f.p.y += e * (1 - Math.exp(-14 * dt)); }
-{ const dS = .08; let want;
-if (gait.side > 0) want = .5 + dS + (.5 - dS) * gait.u; else if (gait.side < 0) want = dS + (.5 - dS) * gait.u; else want = this._phi + dt * .35;
-const d = ((want - this._phi + 1.5) % 1) - .5; this._phi = (this._phi + d * (1 - Math.exp(-25 * dt)) + 1) % 1; }
-const tg = this._tg ||= { L: new THREE.Vector3(), R: new THREE.Vector3() }, pit = this._pit ||= {};
-for (const key of ["L", "R"]) {
-const f = F[key];
-let heel = 0; if (!f.swing && moving) { const fw = _v[1].set(Math.sin(this.yaw), 0, Math.cos(this.yaw)); const behind = -((f.p.x - this.pos.x) * fw.x + (f.p.z - this.pos.z) * fw.z); heel = clamp((behind - .12 * this.sc) * 1.2 / this.sc, 0, .15) * k;       }
-else if (!f.swing) { const fr = Math.max(0, -(this._cpc || 0) * f.side); if (fr > .01) { const fw = _v[1].set(Math.sin(this.yaw), 0, Math.cos(this.yaw)), bh = -((f.p.x - this.pos.x) * fw.x + (f.p.z - this.pos.z) * fw.z); heel = fr * (.05 + .12 * clamp(bh / (.05 * this.sc), 0, 1)); } }
-f.heel += (heel - f.heel) * (1 - Math.exp(-14 * dt));
-if (!f.swing && f.roll) { f.rollT += dt; f.rollV = f.roll * (1 - sstep(f.rollT / .12)); if (f.rollT >= .12) { f.roll = 0; f.rollV = 0; } } else if (!f.swing) f.rollV = 0;
-const tgt = tg[key].copy(f.p), toeUp = f.swing ? Math.min(0, f.pitch) : (f.rollV || 0), pitch = (f.swing ? f.pitch : toeUp) + f.heel;
-const fl = this.footLen * this.sc, cy = Math.cos(f.yaw), sy = Math.sin(f.yaw);
-if (f.heel > 1e-3) { const h = f.heel, dy = this.toeDy * this.sc, fz = fl * (1 - Math.cos(h)) + dy * Math.sin(h); tgt.x += sy * fz; tgt.z += cy * fz; tgt.y += fl * Math.sin(h) + dy * (Math.cos(h) - 1); }
-if (toeUp < -1e-3) { const a = -toeUp, hd = .22 * fl, ah = this.ankleH * this.sc;
-tgt.y += ah * (Math.cos(a) - 1) + hd * Math.sin(a); const dz = hd * (Math.cos(a) - 1) - ah * Math.sin(a); tgt.x += sy * dz; tgt.z += cy * dz; }
-pit[key] = pitch;
+if (W.on) for (const key of KEY) { const f = F[key]; if (f.swing) continue; const r = wrapA(this.yaw + f.side * .1 - f.yaw), x = Math.abs(r) - .50; if (x > 0) { const fl = this.footLen * sc, a = Math.sign(r) * x * (1 - Math.exp(-16 * dt)), bx = f.p.x + Math.sin(f.yaw) * fl, bz = f.p.z + Math.cos(f.yaw) * fl; f.yaw += a; f.p.x = bx - Math.sin(f.yaw) * fl; f.p.z = bz - Math.cos(f.yaw) * fl; } }
+this._phi = k > .04 && this._fai != null ? ((this._fai / (2 * Math.PI) + .1) % 1 + 1) % 1 : this._phi;
+const hx = W.on ? W.h : this.yaw, fw = _v[1].set(Math.sin(hx), 0, Math.cos(hx)), S = V * Tst;
+for (const key of KEY) {
+const f = F[key], g = tg[key];
+if (f.swing?.a) { pit[key] = f.pitch; tb[key] += (Math.max(0, f.pitch) * .45 - tb[key]) * (1 - Math.exp(-16 * dt)); }
+else {
+const bh = -((f.p.x - this.pos.x) * fw.x + (f.p.z - this.pos.z) * fw.z); let heel = 0;
+if (!f.swing && moving) { const x = clamp((bh - .05 * sc) / Math.max(.33 * sc, .70 * S - .05 * sc), 0, 1.06); heel = .86 * Math.pow(clamp(V / 1.05, 0, 1), .8) * x * x; }
+else if (!f.swing) { const fr = Math.max(0, -(this._cpc || 0) * f.side); if (fr > .01) heel = fr * (.05 + .12 * clamp(bh / (.05 * sc), 0, 1)); }
+f.heel += (heel - f.heel) * (1 - Math.exp(-(moving ? 40 : 9) * dt));
+if (!f.swing && f.roll) { f.rollT += dt; f.rollV = f.roll * (1 - sstep(f.rollT / .13)); if (f.rollT >= .13) { f.roll = 0; f.rollV = 0; } } else if (!f.swing) f.rollV = 0;
+const a = (f.swing ? f.pitch : f.rollV || 0) + f.heel; this._kurubushi(g, f.p, f.yaw, a); pit[key] = a; tb[key] = .72 * Math.tanh(Math.max(0, a) / .72);
+}
 }
 { const B = this.bones, hips = B.hips; let drop = 0;
-for (const key of ["L", "R"]) { const s = key === "L" ? "left" : "right", up = B[s + "UpperLeg"], lo = B[s + "LowerLeg"], ft = B[s + "Foot"]; if (!up || !lo || !ft) continue;
-const A = up.getWorldPosition(_v[3]), T = tg[key], Lm = (lo.position.length() + ft.position.length()) * this.vs * .985, h2 = (A.x - T.x) ** 2 + (A.z - T.z) ** 2;
-const vy = A.y - T.y, need = h2 < Lm * Lm ? Math.sqrt(Lm * Lm - h2) : 0; if (vy > need) drop = Math.max(drop, vy - need); }
-{ const d0 = this._drop || 0, fast = clamp((vr - 1.1) / 1.1, 0, 1), stepH = Math.min(.16 * this.sc, Math.abs(this.feet.L.p.y - this.feet.R.p.y) + Math.max(0, ...["L", "R"].map(q => this.feet[q].swing ? this.feet[q].swing.from.y - (this.feet[q].swing.to || this.feet[q].p).y : 0))), stopF = this.wasMoving9 && vr < .7 ? 1 : 0, fs = Math.max(fast, stopF), target = Math.min(drop, (.025 + .045 * fs + .05 * clamp(((this._def || 0) / this.sc - .03) / .04, 0, 1)) * this.sc + stepH); this._drop = d0 + clamp(target - d0, -(.10 + .25 * fast) * this.sc * dt, (.10 + .35 * fs + 2.5 * stepH / this.sc) * this.sc * dt); }
-this.wasMoving9 = vr >= .7 || (this.wasMoving9 && (F.L.swing || F.R.swing || drop > .01 * this.sc));
-this._def = Math.max(0, drop - this._drop - .04 * this.sc);
-if (hips && this._drop > 1e-5) hips.position.y -= this._drop / this.vs; }
-for (const key of ["L", "R"]) { const f = F[key]; if (f.swing || f.roll) continue; const s = key === "L" ? "left" : "right", up = this.bones[s + "UpperLeg"], lo = this.bones[s + "LowerLeg"], ft = this.bones[s + "Foot"]; if (!up || !lo || !ft) continue;
-const A = up.getWorldPosition(_v[3]), T = tg[key], Lm = (lo.position.length() + ft.position.length()) * this.vs * .998; let dd = A.distanceTo(T); if (dd <= Lm) continue;
-const fl = this.footLen * this.sc, dy = this.toeDy * this.sc, cy = Math.cos(f.yaw), sy = Math.sin(f.yaw); let h = Math.max(0, f.heel);
-for (let i = 0; i < 18 && dd > Lm && h < .8; i++) { const h1 = h + .05, fz = fl * (1 - Math.cos(h1)) + dy * Math.sin(h1), P = _v[4].set(f.p.x + sy * fz, f.p.y + fl * Math.sin(h1) + dy * (Math.cos(h1) - 1), f.p.z + cy * fz), d1 = A.distanceTo(P);
-if (d1 >= dd) break; const t = d1 < Lm ? (dd - Lm) / (dd - d1) : 1; T.lerp(P, t); h += .05 * t; dd += (d1 - dd) * t; if (t < 1) break; }
-f.heel = h; pit[key] = h; }
-for (const key of ["L", "R"]) this._ik(key === "L" ? "left" : "right", tg[key], F[key].yaw, pit[key]);
+for (const key of KEY) { const s = key === 'L' ? 'left' : 'right', up = B[s + 'UpperLeg'], lo = B[s + 'LowerLeg'], ft = B[s + 'Foot'], A = up.getWorldPosition(_v[3]), T = tg[key], Lm = (lo.position.length() + ft.position.length()) * this.vs * .985, h2 = (A.x - T.x) ** 2 + (A.z - T.z) ** 2, vy = A.y - T.y, need = h2 < Lm * Lm ? Math.sqrt(Lm * Lm - h2) : 0; if (vy > need) drop = Math.max(drop, vy - need); }
+{ const d0 = this._drop || 0, fast = clamp((vr - 1.1) / 1.1, 0, 1), target = Math.min(drop, (.045 + .045 * fast) * sc); this._drop = d0 + clamp(target - d0, -(.10 + .25 * fast) * sc * dt, (.12 + .35 * fast) * sc * dt); }
+const o = this._dS ||= [0, 0, 0], x = o[0] - this._drop, c = o[1] + 14 * x, e = Math.exp(-14 * dt); o[0] = this._drop + (x + c * dt) * e; o[1] = (o[1] - c * 14 * dt) * e; o[2] += (S / sc - o[2]) * (1 - Math.exp(-6 * dt));
+const kk = sstep(k), L = .812, r = Math.max(0, .5 * o[2] - .035), lo = L - Math.sqrt(L * L - r * r) + .006, hi = .012 * Math.min(1.3, o[2] / .55); this._need = drop; this._hdrop = o[0] * (1 - kk) + kk * sc * ((lo + hi) / 2 + (lo - hi) / 2 * Math.cos(2 * (this._fai || 0) + .75)); this._vr = vr; this._def = Math.max(0, drop - Math.max(this._drop, this._hdrop) - .04 * sc);
+if (Math.abs(this._hdrop) > 1e-5) hips.position.y -= this._hdrop / this.vs; }
+for (const key of KEY) { const f = F[key]; if (f.swing || f.roll) continue; const s = key === 'L' ? 'left' : 'right', up = this.bones[s + 'UpperLeg'], lo = this.bones[s + 'LowerLeg'], ft = this.bones[s + 'Foot'], A = up.getWorldPosition(_v[3]), T = tg[key], Lm = (lo.position.length() + ft.position.length()) * this.vs * .998; let dd = A.distanceTo(T); if (dd <= Lm) continue; let h = Math.max(0, f.heel);
+for (let i = 0; i < 18 && dd > Lm && h < .95; i++) { const P = this._kurubushi(_v[4], f.p, f.yaw, h + .05), d1 = A.distanceTo(P); if (d1 >= dd) break; const t = d1 < Lm ? (dd - Lm) / (dd - d1) : 1; T.lerp(P, t); h += .05 * t; dd += (d1 - dd) * t; if (t < 1) break; } f.heel = h; pit[key] = h; tb[key] = .72 * Math.tanh(h / .72); }
+for (const key of KEY) { const f = F[key], g = tg[key], a = f.a ||= g.clone(), v = f.av ||= new THREE.Vector3(), q = 1 - Math.exp(-50 * dt), i = 1 / Math.max(dt, 1e-3); if (Math.hypot(g.x - a.x, g.z - a.z) > .5) v.set(0, 0, 0); else { v.x += ((g.x - a.x) * i - v.x) * q; v.y += ((g.y - a.y) * i - v.y) * q; v.z += ((g.z - a.z) * i - v.z) * q; } a.copy(g); f.pw = (f.pw || 0) + ((pit[key] - (f.pt || 0)) * i - (f.pw || 0)) * q; f.pt = pit[key]; }
+for (const key of KEY) this._ik(key === 'L' ? 'left' : 'right', tg[key], F[key].yaw, pit[key]);
 }
 _ik(s, T, footYaw, footPitch) {
 const up = this.bones[s + "UpperLeg"], lo = this.bones[s + "LowerLeg"], ft = this.bones[s + "Foot"]; if (!up || !lo || !ft) return;
@@ -2796,7 +2797,7 @@ lo.quaternion.setFromUnitVectors(_v[9].copy(ft.position).normalize(), w2); lo.up
 const lq = lo.getWorldQuaternion(_q[0]).invert();
 const fq = _q[4].setFromEuler(_e.set(footPitch, footYaw, 0, "YXZ"));
 ft.quaternion.copy(lq.multiply(fq));
-if (this.bones[s + "Toes"]) this.bones[s + "Toes"].quaternion.setFromEuler(_e.set(-Math.min(.5, footPitch > .15 ? footPitch * .8 : 0), 0, 0));
+if (this.bones[s + "Toes"]) this.bones[s + "Toes"].quaternion.setFromEuler(_e.set(-(this._tb?.[s === "left" ? "L" : "R"] || 0), 0, 0));
 }
 _arms(dt) {
 const S = this.s, B = this.bones, k = this.k, t = this.t, L = this.live, ws = this._ws, br = this._br;
@@ -2832,7 +2833,7 @@ const wk = 1 - .85 * clamp(k * 1.4, 0, 1); S.point.t = pw * wk; S.point.step(dt)
 const pe = S.point.v, peL = S.pointL.v, peH = S.pointH.v;
 const bA = this._bowA || 0, bw = this._bw;
 const rest = (sd, swing, swingZ) => { const sg = sd === "left" ? 1 : -1;
-return { ua: [-.06 + (swing < 0 ? (.8 + .12 * k) * swing : (1 + .2 * k) * swing) - bA * .3, sg * (.06 - .62 * bw), sg * (-1.3 + .02 * br + swingZ * sg) - sg * .02 * bw], la: [0, sg * -(.3 - .08 * k + .5 * Math.max(0, -swing / .6) * k + .38 * bw), 0], h: [.04 - .35 * bw, sg * (.05 + .25 * bw), sg * .1] }; };
+return { ua: [-.06 + ((.8 + .12 * k) + (.2 + .08 * k) * sstep(clamp(swing / .30 + .5, 0, 1))) * swing - bA * .3, sg * (.06 - .62 * bw), sg * (-1.3 + .02 * br + swingZ * sg) - sg * .02 * bw], la: [0, sg * -(.3 - .08 * k + .5 * (-swing / .6 + Math.sqrt(swing * swing / .36 + .07)) / 2 * k + .38 * bw), 0], h: [.04 - .35 * bw, sg * (.05 + .25 * bw), sg * .1] }; };
 const sides = { left: rest("left", S.armL.v, S.armLz.v), right: rest("right", S.armR.v, S.armRz.v) };
 const rests = { left: rest("left", S.armL.v, S.armLz.v), right: rest("right", S.armR.v, S.armRz.v) };
 if (k > .02) for (const [sd, sw] of [["left", S.armL.v], ["right", S.armR.v]]) { const shB = B[sd + "Shoulder"], sg = sd === "left" ? 1 : -1; if (shB) shB.quaternion.multiply(_q[0].setFromEuler(_e.set(0, sg * .12 * sw * k, 0))); }
@@ -2872,7 +2873,7 @@ if (S2.claspHold <= 0 || (S2.claspFirst !== true && (S2.claspHold0 -= dt) <= 0 &
 if (S2.claspOn && (S2.cvT = (S2.cvT ?? 5) - dt) <= 0) { S2.cvT = 3 + 3 * this.rand();  S2.cvt = [(this.rand() - .5) * .05, (this.rand() - .5) * .06 + .012 * (this.rand() < .5 ? 1 : -1), (this.rand() - .5) * .04];     }
 S2.cv ||= [0, 0, 0]; if (S2.cvt) for (let i = 0; i < 3; i++) S2.cv[i] += (S2.cvt[i] - S2.cv[i]) * (1 - Math.exp(-1.8 * dt));
 S2.clasp.t = S2.claspOn && free ? 1 : 0; S2.clasp.step(dt, S2.clasp.t < S2.clasp.v ? 1.05 : 1.5);     const cw = S2.clasp.v;
-if (cw > .01 && this.armRest.left && this.armRest.right) { const cv = this._cv ||= { p: new THREE.Vector3(), f: new THREE.Vector3(), n: new THREE.Vector3() };
+if (cw > .0002 && this.armRest.left && this.armRest.right) { const cv = this._cv ||= { p: new THREE.Vector3(), f: new THREE.Vector3(), n: new THREE.Vector3() };
 for (const sd of ["left", "right"]) { const sg = sd === "left" ? 1 : -1, R = this.armRest[sd], top = sd === S2.claspTop;
 const o2 = S2.cv; cv.p.set(sg * .026 + .010 + o2[0], R.sh.y - .354 + o2[1] + .005 * br + .003 * wob(t * .45, this.seedPh + 23), R.sh.z + .192 + o2[2] + (top ? .022 : -.002) + .003 * br + .002 * wob(t * .33, this.seedPh + 29));     cv.f.set(-sg * .27, -.95, .13); cv.n.set(-sg * .30, .02, -1);
 this._armIK(sd, cv.p, cv.f, cv.n, cw * .9); } } }
@@ -3100,41 +3101,34 @@ _gauss() { let u = 0, v = 0; while (!u) u = this.rand(); while (!v) v = this.ran
 
 return{AoiMotion,EMOTIONS,Spr,relaxPose,FING};})();
 const {AoiFollow}=(()=>{
-const wrapA = a => { a = (a + Math.PI) % (2 * Math.PI); if (a < 0) a += 2 * Math.PI; return a - Math.PI; };
+const wrapA = a => { a = (a + Math.PI) % (2 * Math.PI); if (a < 0) a += 2 * Math.PI; return a - Math.PI; }, cl_ = (x, a, b) => Math.max(a, Math.min(b, x));
 class AoiFollow {
-constructor(THREE, m, { free = () => true, max = 2.6, r = .3 } = {}) { this.T = THREE; this.m = m; this.free = free; this.max = max; this.r = r; this.v = 0; this.out = 0; this.on = false; this._a = new THREE.Vector3(); this._b = new THREE.Vector3(); }
-reset() { this.v = 0; this.out = 0; this.on = false; return this; }
-step(dt, tx, tz, { moving = false, speed = 0, stop = false, near = .2, viewer = null, far = 1.3, faceYaw = null, hurry = false } = {}) {
-const m = this.m, P = m.pos, dx = tx - P.x, dz = tz - P.z, dist = Math.hypot(dx, dz); dt = Math.min(dt, .05); if (!(dt > 0)) return "stand";
-let vx = 0, vz = 0, dv = 9;
-if (viewer) { const L = this._vl || (this._vl = { x: viewer.x, z: viewer.z, vx: 0, vz: 0 }), ux = (viewer.x - L.x) / dt, uz = (viewer.z - L.z) / dt, ok = Math.hypot(ux, uz) < 12, k = 1 - Math.exp(-10 * dt); L.x = viewer.x; L.z = viewer.z; L.vx += ((ok ? ux : 0) - L.vx) * k; L.vz += ((ok ? uz : 0) - L.vz) * k;
-speed = Math.hypot(L.vx, L.vz); if (speed < .25) moving = false; else if (moving) { vx = L.vx; vz = L.vz; } dv = Math.hypot(P.x - viewer.x, P.z - viewer.z); }
-this._st = moving ? 0 : (this._st ?? 9) + dt; if (this._st < 2.2) far = Math.max(far, 1.1);
-if (stop) this.on = false; else if (moving) this.on = dist > .06 || speed > .3; else if (this._mv && dist < far) this.on = false;
-else if (dist > far) this.on = true; else if (dist < near) this.on = false;
-this._mv = moving;
-const hot = moving ? Math.max(0, Math.min(1, (2.5 - dv) / .8)) : 0, hs = this.hs = Math.max(0, (this.hs || 0) - dt), max = this.max + Math.max(.35 * Math.max(hot, hurry ? 1 : 0), hs > 0 ? .35 : 0), wx = vx + dx * (moving ? 1.5 : 1), wz = vz + dz * (moving ? 1.5 : 1), w = Math.hypot(wx, wz),
-wall = this.v > .9 && this.free(P.x, P.z, this.r) && !this.free(P.x + Math.sin(m.yaw) * .35 * this.v, P.z + Math.cos(m.yaw) * .35 * this.v, this.r) ? 1 : 9,
-want = this.on ? Math.min(max, wall, moving ? w : Math.min(1.5, Math.sqrt(2 * .9 * Math.max(0, dist - near * .5)))) : 0, ahead = moving && speed > .3;
-const up = moving ? 2.5 + .9 * hot : 1.4, dn = wall < 9 ? 5 : moving ? 3 : 1.9; this.v += Math.max(-dn * dt, Math.min(up * dt, Math.max(0, want) - this.v));
-if (this.v < .04 && !this.on) { m.pivot = false; if (m.driven) m.walkTo(null); this.v = 0; if (faceYaw != null) m.faceTo(faceYaw); return "stand"; }
-if (!this.on && !moving && faceYaw != null && this.v < 1.5) { m.pivot = true; m._turn = null; m.faceTo(faceYaw); const h = this._h ?? m.yaw, nx = P.x + Math.sin(h) * this.v * dt, nz = P.z + Math.cos(h) * this.v * dt; if (this.free(nx, nz, this.r)) m.drive(nx, nz); else { this.v = 0; m.drive(P.x, P.z); } return "walk"; }
-m.pivot = false;
-const go = moving ? w > .4 : dist > .3, dir = go ? Math.atan2(wx, wz) : m.yaw, e = wrapA(dir - m.yaw), A = Math.abs(e);
-if (go) m.faceTo(dir);
-const rate = moving ? 4.2 : 2.8; if (A > .35) { m._turn = null; m.yaw += Math.max(-rate * dt, Math.min(rate * dt, e * 6 * dt)); }
-const slow = A < .5 ? 1 : Math.max(.1, Math.cos(Math.min(1.5, A - .35))) * (dist < .9 && !moving ? .6 : 1), lim = dist < .9 && !moving ? 1.6 : .42, h = m.yaw + Math.max(-lim, Math.min(lim, e)), st = this.v * slow * dt; this._h = h;
-let nx = P.x + Math.sin(h) * st, nz = P.z + Math.cos(h) * st; if (dist <= .3 && !ahead && st > dist) { nx = tx; nz = tz; }
-if (!this.free(nx, nz, this.r) && this.free(P.x, P.z, this.r)) { if (this.free(nx, P.z, this.r)) nz = P.z; else if (this.free(P.x, nz, this.r)) nx = P.x; else { this.v = 0; m.drive(P.x, P.z); this.blk = (this.blk || 0) + dt; return "blocked"; } }
-if (viewer && dv < 1.3) { const ax = (P.x - viewer.x) / (dv || 1), az = (P.z - viewer.z) / (dv || 1), sd = speed > .3 ? Math.sign(ax * vz - az * vx) || 1 : 1, ox = speed > .3 ? ax * .5 + sd * vz / speed : ax, oz = speed > .3 ? az * .5 - sd * vx / speed : az, q = Math.min(1.6 * dt, 1.3 - dv); if (this.free(nx + ox * q, nz + oz * q, this.r)) { nx += ox * q; nz += oz * q; } }
-this.blk = 0; m.drive(nx, nz); return "walk";
+constructor(THREE, m, { free = () => true } = {}) { this.m = m; this.free = free; m._go = this.g = { on: false, v: 0, a: 0, h: 0, goal: null, d1: null, turn: false }; this.reset(); }
+reset() { this.v = 0; this.a = 0; this.on = false; this._vl = null; this.piv = false; Object.assign(this.g, { on: false, v: 0, a: 0, goal: null, d1: null, turn: false }); return this; }
+step(dt, tx, tz, { moving = false, viewer = null, far = 1.3, faceYaw = null, fin = null } = {}) {
+const m = this.m, P = m.pos, g = this.g; dt = Math.min(dt, .05); if (!(dt > 0)) return 'stand';
+let vx = 0, vz = 0, sp = 0;
+if (viewer) { const L = this._vl || (this._vl = { x: viewer.x, z: viewer.z, vx: 0, vz: 0 }), ux = (viewer.x - L.x) / dt, uz = (viewer.z - L.z) / dt, ok = Math.hypot(ux, uz) < 12, k = 1 - Math.exp(-7 * dt); L.x = viewer.x; L.z = viewer.z; L.vx += ((ok ? ux : 0) - L.vx) * k; L.vz += ((ok ? uz : 0) - L.vz) * k; vx = L.vx; vz = L.vz; sp = Math.hypot(vx, vz); }
+const near = viewer ? cl_((2.3 - Math.hypot(P.x - viewer.x, P.z - viewer.z)) / .7, 0, 1) : 0, E = fin || (moving ? null : [tx, tz]), dx = tx - P.x, dz = tz - P.z;
+if (moving && (!E || sp > .12 || Math.hypot(E[0] - P.x, E[1] - P.z) > .5)) this.on = true; else if (!moving && !this.on && Math.hypot(dx, dz) > far) this.on = true;
+let wx, wz, d1 = null, go = true; if (moving) { wx = vx + dx * .75; wz = vz + dz * .75; } else { wx = dx * 2; wz = dz * 2; }
+let w = Math.min(Math.hypot(wx, wz), Math.max(1.10, sp * 1.06 + .01) + .5 * near, 2.4); if (!moving) w = Math.min(w, 1.10);
+if (E) { const ex = E[0] - P.x, ez = E[1] - P.z, de = Math.hypot(ex, ez), al = this.v > .05 || this.piv ? ex * Math.sin(g.h) + ez * Math.cos(g.h) : de; d1 = Math.max(0, al); const vb = Math.min(Math.sqrt(2 * 1.0 * d1), 3.2 * d1); if (!moving || vb < w + .02) { w = Math.min(w, vb); if (de < .55) go = false; } }
+if (!this.on) w = 0;
+const dir = go && w > .05 ? Math.atan2(wx, wz) : moving && E && d1 > .6 ? Math.atan2(E[0] - P.x, E[1] - P.z) : g.h, e0 = wrapA(dir - m.yaw), A = Math.abs(e0);
+if (this.on && !this.piv) w *= A < .5 ? 1 : cl_(1.12 - .62 * (A - .3), 0, 1);
+const up = 1.12 + 1.4 * near, dn = 1.45, ad = cl_((w - this.v) * 5.5, -dn, up); this.a += cl_(ad - this.a, -11 * dt, 11 * dt); this.v = Math.max(0, this.v + this.a * dt); if (w < .02 && this.v < .02) { this.v = 0; this.a = 0; }
+const last = E && this.on && (!moving || fin) && d1 != null && d1 < .20 && this.v < .62; if (last) this.piv = true; else if (moving && !fin) this.piv = false; if (this.piv && moving && fin && d1 > .6) this.piv = false;
+if (this.piv && (this.v <= .06 || !this.on)) { this.on = false; }
+const face = faceYaw != null ? faceYaw : m.yaw, turnTo = this.piv ? face : this.on ? dir : face;
+if (this.on || this.piv || this.v > .02) {
+const e = wrapA(turnTo - m.yaw), lim = .55; if (!this.piv) g.h = m.yaw + cl_(e0, -lim, lim); const st = this.v * dt; let nx = P.x + Math.sin(g.h) * st, nz = P.z + Math.cos(g.h) * st;
+if (!this.free(nx, nz, .3) && this.free(P.x, P.z, .3)) { this.v = 0; this.a = 0; nx = P.x; nz = P.z; }
+Object.assign(g, { on: true, v: this.v, a: this.a, w, goal: turnTo, d1, turn: this.piv ? Math.abs(e) > .12 || Math.abs(m._yv || 0) > .4 : A > .45 }); m._turn = null; m.pivot = this.piv; m.faceTo(turnTo); m.drive(nx, nz);
+if (this.piv && !this.on && !g.turn) { this.piv = false; }
+return this.piv ? 'pivot' : 'walk';
 }
-offscreen(dt, cam, margin = 1.1) { const P = this.m.pos, f = cam.getWorldDirection(this._b), yf = Math.atan2(f.x, f.z); if (dt > 0) { this.wr = (this.wr || 0) + (wrapA(yf - (this._yf ?? yf)) / dt - (this.wr || 0)) * (1 - Math.exp(-12 * dt)); this._yf = yf; }
-const q = this._a.set(P.x, P.y + 1, P.z).project(cam); this.out = q.z > 1 || Math.abs(q.x) > margin ? this.out + dt : Math.min(0, this.out + dt); return this.out; }
-reenter(cam, d, tx, tz) {
-const T = this.T, m = this.m, f = cam.getWorldDirection(this._b), yf = Math.atan2(f.x, f.z), c = cam.getWorldPosition(this._a), P = m.pos, hf = Math.atan(Math.tan((cam.fov || 50) * Math.PI / 360) * (cam.aspect || 1) / (cam.zoom || 1)), s0 = Math.abs(this.wr || 0) > .35 ? Math.sign(this.wr) : Math.sign(wrapA(Math.atan2(P.x - c.x, P.z - c.z) - yf)) || 1;
-for (const s of [s0, -s0]) for (const k of [1, .8, 1.25]) { const a = yf + s * (hf + .48 / (d * k)), x = c.x + Math.sin(a) * d * k, z = c.z + Math.cos(a) * d * k; if (this.free(x, z, .35)) { m.teleport(x, z, Math.atan2(tx - x, tz - z)); this.v = 2.9; this.hs = 1.2; this.out = -.8;     this.on = true; return true; } }
-return false;
+Object.assign(g, { on: false, v: 0, a: 0, goal: null, d1: null, turn: false }); m.pivot = false; if (m.driven) m.walkTo(null); if (faceYaw != null) m.faceTo(faceYaw); return 'stand';
 }
 }
 
