@@ -1,0 +1,46 @@
+/* さわれるグローブ ── 地磁気。手ざわりの頁の css（../10/te/app.css）のあとに読む。同じ木の前に、生成りの細い線だけ。© 2026 mitsulab */
+body{background:#4b4334 url(ki_pc.webp?v=1225a) center/cover no-repeat}
+#field{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+main{position:fixed;left:0;right:0;top:calc(max(10px,env(safe-area-inset-top)) + 92px);bottom:calc(var(--b) + 14px);display:grid;grid-template-rows:auto 1fr;justify-items:center;align-items:center;text-align:center;text-shadow:var(--sh);z-index:1}
+/* 方位 */
+#dial,#trail{width:min(84vw,460px,52vh);aspect-ratio:1}
+#dial svg{display:block;width:100%;height:100%;overflow:visible}
+#dial svg,#trail{filter:drop-shadow(0 0 1.5px rgba(9,7,4,.9)) drop-shadow(0 0 7px rgba(9,7,4,.55))}
+#dial circle.sen{fill:none;stroke:var(--sen);stroke-width:.7;stroke-opacity:.75}
+#dial circle.ten{fill:none;stroke:var(--sen);stroke-width:.6;stroke-opacity:.5;stroke-dasharray:1 3}
+#ticks text{font-family:var(--mi);font-weight:600}
+#needle{transition:opacity .5s}#needle.off{opacity:.25}#needle.none{opacity:0}
+#trail text{font-family:var(--mi)}
+/* 言葉 */
+#kotoba{display:grid;justify-items:center;gap:8px;width:min(620px,calc(100vw - 40px))}
+#deg{font-size:34px;line-height:1.2;letter-spacing:.04em;transition:color .4s}#deg{min-height:41px}#deg.hit{color:#ffe3ad;font-weight:700}
+#uT{display:none;font-size:14px;letter-spacing:.04em}#uT.yon{display:block}
+#note{margin:0;min-height:3.4em;font-size:20px;line-height:1.7;letter-spacing:.06em;text-wrap:balance;word-break:auto-phrase}
+body.nonote #note{display:none}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 22px}
+.row button{padding:2px 10px;font-size:18px;font-weight:600;letter-spacing:.06em;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:8px}
+#pk:disabled,#camB{display:none}
+@media(pointer:coarse){#camB{display:block}}
+/* PC から、スマホへ */
+#qr{display:none}
+@media(pointer:fine) and (min-width:900px){#qr{position:fixed;right:var(--g);bottom:calc(var(--b) + 4px);display:grid;justify-items:center;gap:6px;font-size:14px;letter-spacing:.06em;text-shadow:var(--sh);z-index:2}#qr svg{display:block;width:104px;height:104px;border-radius:4px}}
+/* 画面を消して歩く */
+#pocket{position:fixed;inset:0;z-index:70;display:none;place-items:center;background:#000}#pocket.show{display:grid}
+#pocket span{color:#8d8570;font-size:16px;line-height:2;text-align:center}
+/* 景色に重ねる（カメラ） */
+#cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;display:none;pointer-events:none;z-index:0}
+#arlab{display:none;position:fixed;left:0;right:0;top:calc(max(10px,env(safe-area-inset-top)) + 84px);text-align:center;font-size:14px;letter-spacing:.08em;text-shadow:var(--sh);z-index:2}
+body.cam{background:#000}body.cam #cam{display:block}body.cam #field{z-index:1}body.cam #trail{display:none!important}
+body.cam main{align-items:end;z-index:2}body.cam #deg{min-height:0}
+body.cam #dial{position:fixed;left:var(--g);top:calc(max(10px,env(safe-area-inset-top)) + 92px);width:92px}
+body.cam #note{min-height:0;font-size:16px}
+body.cam.nonote #arlab{display:block}
+#noteB{display:block;margin:0 auto 20px;font-size:16px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:7px}
+/* 終わりの一問も、同じ見え方に */
+body #atsk{background:#17170f;border-top:0;color:var(--ji);font-family:var(--mi)}
+body #atsk p{font-size:18px}
+body #atsk button,body #atsk button.go,body #atsk button[aria-pressed=true]{border:0;border-radius:0;background:none;color:var(--ji);font-size:16px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:7px}
+body #atsk button[aria-pressed=true]{font-weight:700;text-decoration-thickness:2px}
+body #atsk small{color:var(--ji);font-family:var(--mi);font-size:13px}
+@media(max-width:760px){body{background-image:url(ki_sp.webp?v=1225a)}#note{font-size:18px}.row button{font-size:17px}}
+@media(max-height:520px){#dial,#trail{width:min(40vw,56vh)}main{grid-template:1fr/auto auto;justify-content:center;gap:28px}#kotoba{width:min(46vw,460px)}}

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noai, noimageai">
+<meta name="tdm-reservation" content="1">
+<title>さわれるグローブ ── まちの面に触れる ／ mitsulab</title>
+<meta name="description" content="歩道を歩き、点字ブロック・敷石・アスファルト・錆びた鉄・ガラスに近づいて、指でなぞる。振動と触れた音で、表面の手ざわりを受けとる。">
+<link rel="icon" href="favicon/icon.svg" type="image/svg+xml">
+<script>if (/[?&](ws|plate)=/.test(location.search)) location.replace("studio.html" + location.search);</script>
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/","@pixiv/three-vrm":"./vendor/three-vrm/three-vrm.module.min.js"}}</script>
+<link rel="modulepreload" href="vendor/three/build/three.module.js"><link rel="modulepreload" href="touch.js?v=t18"><link rel="modulepreload" href="forest.js?v=20261207n"><link rel="modulepreload" href="nature.js?v=20261105s"><link rel="modulepreload" href="creatures.js?v=20261120r"><link rel="modulepreload" href="zen.js"><link rel="modulepreload" href="kit/warm.js"><link rel="modulepreload" href="haptics.js?v=20261105f"><link rel="modulepreload" href="sounds.js?v=20261021"><link rel="modulepreload" href="objects.js?v=20261207a"><link rel="modulepreload" href="kit/shore.js?v=20261124d"><link rel="modulepreload" href="kit/surface.js?v=1"><link rel="modulepreload" href="vendor/three/examples/jsm/utils/BufferGeometryUtils.js">
+<link rel="stylesheet" href="kit/qui.css?v=1">
+<style>
+.pick{position:fixed;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom));display:flex;gap:6px;justify-content:center;padding:0 16px;flex-wrap:nowrap}
+.pick button,.bar button{min-height:44px}
+.pick button{appearance:none;flex:0 1 auto;padding:0 14px;font:15px "Shippori Mincho","Hiragino Mincho ProN",serif;letter-spacing:.04em;color:var(--t1);text-shadow:var(--halo);background:rgba(240,244,242,.3);border:1px solid rgba(47,143,168,.55);border-radius:2px;cursor:pointer;white-space:nowrap}
+.pick button[aria-pressed=true]{background:rgba(47,143,168,.22);border-color:var(--aoi)}
+.cap{bottom:calc(124px + env(safe-area-inset-bottom))}
+.feel{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 54px);font:12px/1.6 "Hiragino Kaku Gothic ProN",sans-serif;color:var(--t1);text-shadow:var(--halo);pointer-events:none;opacity:0;transition:opacity .4s;white-space:nowrap}
+.feel.on{opacity:1}
+#place{position:fixed;left:16px;top:42%;z-index:6;display:flex;flex-direction:column}
+#place button{min-width:64px;min-height:44px;padding:0 14px;font:600 14px/1 "Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;letter-spacing:.24em;background:rgba(250,252,251,.72);color:var(--t1);text-shadow:var(--halo);border:1px solid rgba(47,143,168,.45);cursor:pointer}
+#place button+button{border-top:0}#place button[aria-pressed=true]{border-color:var(--aoi);background:rgba(47,143,168,.24)}
+#place button[aria-busy=true]{animation:plB 1s ease-in-out infinite}@keyframes plB{50%{opacity:.55}}
+@media(max-width:700px){#place{left:8px;top:38%}#place button{min-width:48px;font-size:13px;letter-spacing:.12em;padding:0 8px}}
+body.near #place button{background:rgba(250,252,251,.85)}
+#bLeave,#bStl{display:none}
+body.near #bLeave,body.near #bStl{display:inline-block}
+@media (min-width:900px){.cap{font-size:17px}.bar button{font-size:15px}}
+@media (max-width:420px){.top{gap:8px}h1{font-size:15px}.fold summary{padding:0 10px;font-size:12px}}
+@media (max-width:420px){.pick{gap:4px;padding:0 10px}.pick button{padding:0 8px;font-size:13px}.cap{bottom:calc(124px + env(safe-area-inset-bottom))}}
+/* 2026-11-23 札を読みやすく：字を大きく、地を濃く */
+.pick button,.bar button{font-size:16px!important;background:rgba(250,252,251,.82)!important;border-color:rgba(47,143,168,.7)!important;text-shadow:none!important}
+.pick button[aria-pressed=true]{background:rgba(214,236,242,.92)!important}
+#place{top:calc(50% - 50px)}#place button{min-width:76px;font-size:16px;background:rgba(250,252,251,.82);text-shadow:none}
+#place button[aria-pressed=true]{background:rgba(214,236,242,.92)}
+@media (max-width:420px){.pick button,.bar button{font-size:14px!important}#place button{min-width:52px;font-size:14px}}
+</style>
+<style>/* 2026-11-24 本人：sight と同じ切りかえ（自然／都市）の見た目 */
+#place button{background:rgba(6,10,18,.62)!important;border:1px solid rgba(195,204,224,.22)!important;color:#dfe6ee!important;text-shadow:none!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#place button+button{border-top:0!important}
+@media(max-width:700px){#pick{flex-wrap:wrap!important;justify-content:center!important;overflow:visible!important;max-width:calc(100vw - 16px);margin:0 auto}#pick button{min-width:0!important;padding:0 10px!important}.cap.two{bottom:calc(222px + env(safe-area-inset-bottom))!important}}
+#place button[aria-pressed=true]{background:rgba(6,10,18,.82)!important;border-color:var(--aoi,#5ec8c8)!important;color:#fffdf4!important}
+/* 2026-11-25 夜：風景が主。面は「‹ 名前 ›」の小さな札一つで選ぶ（前の並びの札は画面の下を広くふさいでいた）。字幕は一行 */
+.step{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(66px + env(safe-area-inset-bottom));display:flex;z-index:6}
+.step button{min-width:44px;min-height:44px;padding:0 10px;font:600 15px/1 "Shippori Mincho","Hiragino Mincho ProN",serif;letter-spacing:.08em;color:#dfe6ee;background:rgba(6,10,18,.55);border:1px solid rgba(195,204,224,.22);cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);white-space:nowrap}
+.step button+button{border-left:0}#bName{min-width:9em}#bPrev,#bNext{font-size:20px;font-weight:400}
+.cap{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100vw - 32px);left:50%!important;right:auto!important;transform:translateX(-50%);bottom:calc(120px + env(safe-area-inset-bottom))!important}
+.mosiki{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));font:11px/1.4 "Hiragino Kaku Gothic ProN",sans-serif;color:#eef3f2;text-shadow:0 0 4px rgba(0,0,0,.6);opacity:0;transition:opacity .5s;pointer-events:none}
+body.near .mosiki{opacity:.8}
+@media(max-width:700px){.step button{font-size:14px}#bName{min-width:8em}.mosiki{right:auto;left:50%;transform:translateX(-50%);bottom:calc(118px + env(safe-area-inset-bottom))}body.near .cap{bottom:calc(136px + env(safe-area-inset-bottom))!important}.cap{font-size:14px!important;white-space:normal;text-overflow:clip;text-align:center;text-wrap:balance;width:calc(100vw - 32px)}}
+.fold summary{min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;font-size:20px!important;padding:0!important}
+#bCap{position:fixed;right:16px;top:calc(64px + env(safe-area-inset-top));z-index:6;min-width:44px;min-height:44px;border-radius:22px;border:1px solid rgba(195,204,224,.22);background:rgba(6,10,18,.55);color:#dfe6ee;font:13px/1 "Shippori Mincho",serif;cursor:pointer}
+.away:not(.on){visibility:hidden}
+body.nocap .cap,body.nocap .mosiki,body.nocap .feel{display:none!important}
+@media(max-width:700px){#place{top:auto!important;left:12px!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;flex-direction:row}#place button+button{border-top:1px solid rgba(195,204,224,.22)!important;border-left:0!important}}
+</style>
+<style id="pc1207t">/* 12-07 深夜 採点「PC の字が小さい」 */@media(min-width:1024px){html body #cap{font-size:20px!important}html body .top{font-size:18px!important}html body .top small{font-size:14.5px!important;opacity:.95!important}html body #place button,html body .qu-fit{font-size:15px!important}html body #bName{font-size:17px!important}html body #feel{font-size:14.5px!important}html body #bCap,html body .tm-back{font-size:14.5px!important}}</style>
+<script src="/x/_qgui/qtool.js?v=3" defer></script>
+<link rel="stylesheet" href="../../js/field44.css"></head>
+<body><!--qgu--><script>(function(c,b,v){var l=document.createElement("link");l.rel="stylesheet";document.head.appendChild(l);function L(i){l.href=b[i]+"qgui-unify.css?v="+v;var s=document.createElement("script");s.src=b[i]+"qgui-unify.js?v=1210"+v;s.onload=function(){qgUnify(c)};s.onerror=function(){if(i+1<b.length)L(i+1)};document.head.appendChild(s)}L(0)})({"menu": "text:≡", "fit": ["#place button", ".top .back"], "main": "#bGo", "group": ".step", "item": "#bName", "labelFrom": "#bName", "cycle": "#bNext", "drawerEl": "details.fold .in", "foldText": ".in > p:not(:first-of-type)", "lift": [".bar"], "skin": [".bar button:not(.qg-u)"], "groupName": "触れる面"},["../_qgui/"],"20261127v7")</script><!--/qgu-->
+<canvas id="c" aria-label="森（いきものメガネと同じ森）の3Dの風景。手前にケヤキの幹・石・苔むした倒木・土・落ち葉・杭に結んだ麻縄があり、近づいて指でなぞれます。"></canvas>
+<div class="top"><a class="back" href="./">← 木と石と水ぎわ</a><h1>さわれるグローブ<small>近づいて、触れる</small></h1></div>
+<details class="fold"><summary aria-label="説明と出典をひらく">≡</summary><div class="in">
+<p><b>触れ方</b>　下の名前か、森の中のものを押すと近づきます。近づいたら、表面を指（マウス）でなぞる。凹凸の縁を越えるたびに、端末が短く震え、その物に実際に触れた録音から切り出した音が鳴ります。押したままにすると、やわらかい物ほど深く沈みます。何もない所を押すか「はなれる」で戻ります。</p>
+<p><b>ほかの生き物の「ふれる」</b>　サメ・エイは、生き物の出す電場の変化に約 5 nV/cm の小ささまで反応する（Josberger ほか 2016, <i>Sci. Adv.</i> 2:e1600112）。ミツバチは体のまわりの電場で触角が動き、それを感じとる（Greggers ほか 2013, <i>Proc. R. Soc. B</i> 280:20130528）。</p><p><b>手ごたえは模式</b>　かたさ・ざらつき・ひんやり感などの値は、写真の凹凸から組み立てた模式で、測った値ではありません。振動は、振動できる端末だけ（iPhone の Safari は震えないので、音と指の下の光で）。</p>
+<p><b>表面</b>　Poly Haven（Japanese Zelkova Bark・Rock Surface・Moss Wood・Farm Soil・Dry Decay Leaves・Rough Linen・Japanese Cedar Planks）の CC0 の写真を、実寸 10 cm で貼っています。近づくと、10 cm 四方がほぼ画面いっぱいになります。</p>
+<p><b>触れた音</b>　Freesound の CC0 の録音（指でなでる・たたく）。<b>形の保存</b>　「形を保存」で、いま触れている表面の凹凸を STL（3D プリント用・一辺 10 cm）にして、この端末に保存します。送信はしません。</p>
+<p><b>まち（模式）</b>　駅前の大通りの模式で、特定の店や建物を写したものではありません。歩道を北へ、点字ブロック・敷石・結び目・アスファルト・植え込みの土・街路樹・錆びた鉄・ガラス・木の手すり・苔むした石垣の順に「›」で歩いて移れます。面は Poly Haven の CC0 の写真（Asphalt 04・Japanese Stone Wall・Rough Wood・Rusty Metal 02 ほか）を実寸 10 cm で。点字ブロックは JIS T 9251 の寸法（点の上の径 12 mm・高さ 5 mm）で描いた形、ガラスのほこりとくもりは描いた模式です。</p>
+<p><b>触覚の層</b>　近づくと重なる線は凹凸の等高線、点は細かな凹凸のざらつき、指の跡の光はなぞった所。色は温もりの手がかり（青み＝ひんやり・琥珀＝温かい）、点のまたたきは湿りの手がかり。触覚そのものの再現ではなく、手がかりを見える形と振動に移した模式です。</p>
+<p>場所は「いきものメガネ」と同じ森（関東の雑木林のつもりの創作空間）。写真から自分の触覚をつくる前の道具は <a href="studio.html">こちら</a>。three.js（MIT）。© mitsulab.</p>
+</div></details>
+<button id="bCap" aria-pressed="true" aria-label="字幕の表示を切りかえる">字</button>
+<div class="feel" id="feel" aria-live="off"></div>
+<div class="cap" id="cap">木の幹、石、苔、土。近づいて、指でなぞってみる。</div>
+<div id="place" role="group" aria-label="場所を切りかえる"><button data-place="forest" aria-pressed="true">自然</button><button data-place="city" aria-pressed="false">都市</button></div>
+<div class="step" role="group" aria-label="触れる面"><button id="bPrev" aria-label="前の面">‹</button><button id="bName"></button><button id="bNext" aria-label="次の面">›</button></div><div id="pick" hidden></div>
+<div class="mosiki" id="mosiki">手がかりを、線と振動に移した模式</div>
+<div class="bar" role="group" aria-label="操作"><button id="bLeave">はなれる</button><button id="bStl">形を保存</button><button id="bGo">外へ</button></div>
+<div class="away" id="away" role="dialog" aria-label="外へ"><p>画面を閉じて、近くの木の幹に、手のひらを当ててみてください。<br>それから、石にも。<br>どちらが、ひんやりしますか。</p><button id="bBack">画面にもどる</button></div>
+<script type="module">
+const $ = id => document.getElementById(id);
+let V = null, THINGS = [], walkCap = '木の幹、石、苔、土。近づいて、指でなぞってみる。';
+const cap = $('cap'), feel = $('feel'); let list = [], idx = 0; const setName = th => { const i = list.indexOf(th); if (i >= 0) idx = i; $('bName').textContent = list[idx] ? list[idx].name : ''; };
+const ui = {
+  mode(m, th) { document.body.classList.toggle('near', m === 'near'); 
+    if (m === 'going' && th) { cap.textContent = innerWidth < 700 ? (th.s || th.name) : th.name + '　' + (th.s || ''); setName(th); } if (m === 'near') feel.textContent = 'なぞる・押したまま待つ'; if (m === 'walk') { cap.textContent = walkCap; feel.classList.remove('on'); } if (m === 'near') feel.classList.add('on'); },
+  touch(on) { if (on) navigator.vibrate; },
+  feel(r) { if (!r.held) return; feel.textContent = r.moving ? (r.amp > .3 ? 'ざらつく' : 'なぞっている') : r.dent > .4 ? '指が沈む' : 'じっと押している'; },
+};
+$('bLeave').onclick = () => V && V.leave();
+$('bStl').onclick = () => { const r = V && V.stl(); if (!r) return; const d = new Date(), z = n => String(n).padStart(2, '0'), a = document.createElement('a'), u = URL.createObjectURL(new Blob([r.buf], { type: 'model/stl' }));
+  a.href = u; a.download = `qualia-touch_${r.id}_${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}.stl`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+  cap.textContent = 'この表面の 10 cm 四方の凹凸を、STL で保存した（この端末の中だけ）。'; };
+$('bGo').onclick = () => { $('away').classList.add('on'); navigator.vibrate && navigator.vibrate([12, 80, 12]); }; $('bBack').onclick = () => $('away').classList.remove('on');
+import('./touch.js?v=t18').then(m => { THINGS = m.THINGS; V = m.start($('c'), ui); window.__touchApp = V;
+  const AWAY = { forest: '画面を閉じて、近くの木の幹に、手のひらを当ててみてください。<br>それから、石にも。<br>どちらが、ひんやりしますか。', shore: '海や川の近くに行ったら、乾いた砂と、濡れた砂を、指で押してみてください。<br>どちらが、指を押し返しますか。', city: '画面を閉じて、歩道の敷石と、植えこみの土を、手のひらで比べてみてください。<br>日の当たる所と、影の所では、どう違いますか。' };
+  const CAP = { forest: '森と浜のものに、近づいて指でなぞる。', shore: '海辺のものに、近づいて触れる。', city: '歩道を歩きながら、まちの面に触れる。' };
+  const pick = p => { list = THINGS.filter(t => p === 'city' ? t.place === 'city' : t.place !== 'city'); idx = 0; setName(list[0]); cap.textContent = CAP[p]; walkCap = CAP[p]; $('away').querySelector('p').innerHTML = AWAY[p]; };
+  const goI = d => { idx = (idx + d + list.length) % list.length; setName(list[idx]); V.approach(list[idx].id); };
+  $('bPrev').onclick = () => goI(-1); $('bNext').onclick = () => goI(1); $('bName').onclick = () => goI(0);
+  pick('city'); document.querySelectorAll('#place button').forEach(c => c.setAttribute('aria-pressed', c.dataset.place === 'city')); V.setPlace('city').catch(e => console.warn(e));
+  document.querySelectorAll('#place button').forEach(b => b.onclick = async () => { if (b.getAttribute('aria-pressed') === 'true' && V.place === b.dataset.place) return; b.setAttribute('aria-busy', 'true');
+    try { await V.setPlace(b.dataset.place); } catch (e) { console.warn(e); } finally { b.removeAttribute('aria-busy'); }
+    document.querySelectorAll('#place button').forEach(c => c.setAttribute('aria-pressed', c === b)); pick(b.dataset.place); });
+}).catch(e => console.warn(e));
+</script>
+<link rel="stylesheet" href="kit/qgui.css?v=20261126a"><script src="kit/yokei.js?v=20261126a" data-tool="touch"></script>
+<style id="touch-top-gap">/* 2026-11-26 採点 P2「← mitsulab と題が重なって見える」：あいだを空け、題を一段小さく */html body .top{gap:20px!important;display:flex;align-items:center}html body .top .back{margin-right:12px!important;white-space:nowrap}html body .top h1 small{margin-left:10px!important}</style>
+<script>(()=>{const b=document.getElementById('bCap');let off=false;try{off=localStorage.getItem('qtouch.nocap')==='1'}catch(e){}
+const set=v=>{off=v;document.body.classList.toggle('nocap',v);b.setAttribute('aria-pressed',String(!v));b.style.opacity=v?.55:1;try{localStorage.setItem('qtouch.nocap',v?'1':'0')}catch(e){}};set(off);b.onclick=()=>set(!off)})();</script>
+<style id="touch-min-20261126">/* 2026-11-26 本人「ボタンがおおすぎ」：常に出すのは ≡・外へ と触れる面の列だけ。mitsulab へ戻る・字幕・自然／都市は ≡ の中 */
+.fold .in .tm-row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.fold .in .tm-row>*,.fold .in .tm-row #place button{position:static!important;transform:none!important;min-height:44px;min-width:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0 14px!important;border-radius:999px!important;font-size:13px!important;opacity:1!important}
+.fold .in .tm-row #place{position:static!important;display:flex!important;gap:8px;transform:none!important}
+html body .top .back{display:none!important}
+@media (max-width:767px){html body .fold{top:auto!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;right:12px!important;display:flex;flex-direction:column-reverse;align-items:flex-end}
+html body .fold[open]{left:12px!important;z-index:30!important}html body .fold summary{float:none;border:1px solid rgba(190,220,235,.35);border-radius:24px;background:rgba(18,26,32,.55);color:#eef3f6;width:48px;height:48px}
+html body .fold .in{margin:0 0 8px!important;max-height:64vh;width:100%;box-sizing:border-box}}
+</style>
+<script>(function(){var f=document.querySelector('.fold .in');if(!f)return;var r=document.createElement('div');r.className='tm-row';
+var a=document.querySelector('.top .back').cloneNode(true);a.style.display='inline-flex';a.className='tm-back';
+r.append(a,document.getElementById('bCap'),document.getElementById('place'));f.prepend(r);
+document.getElementById('bCap').textContent='字幕';
+r.querySelectorAll('#place button').forEach(function(b){b.addEventListener('click',function(){var d=document.querySelector('.fold');if(d)d.open=false})})})();</script>
+<script src="../02/kit/sizen_b.js?v=2" data-scene="#c" data-chrome="#cap,.tm-row,.top" data-dim="#qgBar" data-q-pc="画面から目を離して、手もとにある木の机や紙に、指先でそっと触れてみてください。" data-q="画面を下ろして、いちばん近くの木の幹に、指先でそっと触れてみてください。"></script>
+</body>
+</html>

@@ -3,93 +3,65 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="スマホが受けとる地磁気の方位（磁北）を、音のうなりで感じる。">
+<meta name="robots" content="noai, noimageai">
 <meta name="tdm-reservation" content="1">
-<title>磁力覚 ── mitsulab</title>
-<style>
-:root{--bg:#070b0d;--ink:#e9efeb;--sub:#8ea39c;--line:rgba(160,205,192,.16);--acc:#86d3c1;--acc2:#d9b77a}
-*{box-sizing:border-box;margin:0}
-html,body{height:100%;background:var(--bg);color:var(--ink);font-family:"Hiragino Mincho ProN","Yu Mincho",serif;-webkit-user-select:none;user-select:none}
-body{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:max(18px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));overflow:hidden;
-background:radial-gradient(120% 80% at 50% 38%,#12201f 0%,#0a1113 45%,#050809 100%)}
-#field{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.8}
-body>*:not(#field):not(#pocket){position:relative;z-index:1}
-body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
-header{width:100%;max-width:520px;display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--sub);letter-spacing:.14em;padding-bottom:10px;border-bottom:1px solid var(--line)}
-header b{font-weight:400;color:var(--ink);letter-spacing:.06em;font-family:"Helvetica Neue",Arial,sans-serif;font-size:14px}
-header b i{font-style:normal;color:var(--acc)}
-#dial{width:min(78vw,400px,46vh);aspect-ratio:1;position:relative}
-#dial svg{width:100%;height:100%;overflow:visible}
-#read{text-align:center;min-height:64px}
-#deg{font-size:40px;letter-spacing:.02em;font-family:"Helvetica Neue",Arial,sans-serif;font-weight:200;transition:color .4s,text-shadow .4s}
-#deg.hit{color:var(--acc);text-shadow:0 0 18px rgba(134,211,193,.55)}
-#uT{font-size:13px;color:var(--sub);margin-top:2px;letter-spacing:.12em}
-#note{font-size:15px;color:#c3d1cb;text-align:center;max-width:360px;line-height:1.85;min-height:54px}
-.row{display:flex;gap:12px;width:100%;max-width:520px}
-button{flex:1;min-height:54px;background:rgba(14,24,25,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:var(--ink);border:1px solid rgba(160,205,192,.28);border-radius:28px;font:inherit;font-size:15px;letter-spacing:.18em;cursor:pointer;transition:border-color .3s,color .3s,box-shadow .3s}
-button:hover:not(:disabled){border-color:var(--acc)}
-button.on{border-color:var(--acc);color:var(--acc);box-shadow:0 0 0 1px rgba(134,211,193,.25),0 0 22px rgba(134,211,193,.18)}
-button:disabled{opacity:.55}#pk:disabled{position:relative}#pk:disabled::after{content:'「はじめる」のあとで';position:absolute;left:0;right:0;bottom:100%;margin-bottom:8px;font-size:15px;font-weight:500;letter-spacing:.04em;color:#e2ece9;text-align:center}   /* 2026-11-22 押せない理由を添える */
-@media (min-width:900px){#note{font-size:17px!important}}@media (pointer:fine) and (hover:hover){#pk:disabled::after{content:'スマホで使えます'}}
-#needle{transition:opacity .5s}#needle.off{opacity:.2}#needle.none{opacity:0}
-#more{font-size:13px;color:var(--sub);max-width:360px;text-align:center;line-height:1.75}
-#more summary{list-style:none;cursor:pointer;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;letter-spacing:.14em;color:var(--sub)}
-#more summary::-webkit-details-marker{display:none}
-#more[open] summary{color:var(--acc)}
-#more p{text-align:left}
-#pocket{position:fixed;inset:0;z-index:5;background:#000;display:none;align-items:center;justify-content:center;color:#333;font-size:13px;letter-spacing:.1em}
-#pocket.show{display:flex}#pocket span{max-width:300px;text-align:center;line-height:1.9;color:#6f817b;font-size:14px}
-@media (prefers-reduced-motion:reduce){#field{opacity:.4}}
-#uT{font-size:14px!important;color:#b9cbc4!important}#dec{font-size:14px;color:#b9cbc4;margin-top:4px;letter-spacing:.06em}
-</style>
-<style id="g1122">/* 2026-11-22 スマホで 2 つのボタンが同じ強さに見えた → 「はじめる」をはっきり先に */#start:not(.on){border-color:#7fc4b4!important;background:rgba(127,196,180,.16)!important;color:#f2fbf8!important;font-weight:600}#pk:disabled{border-color:rgba(159,179,173,.22)!important;color:rgba(200,215,210,.55)!important;background:transparent!important}</style>
-<style id="g1123a">/* 2026-11-23 スマホで「『はじめる』のあとで」がボタンの上に浮いて見え、方位の円の下が大きく空いた → 添えはボタンの中の二行目に・縦の並びを均等に */@media (max-width:767px),(pointer:coarse){body{justify-content:space-evenly}#dial{width:min(88vw,420px,52vh)}#read:has(#deg:empty){min-height:0}#pk:disabled::after{position:static;display:block;margin:4px 0 0;font-size:12px;letter-spacing:.02em;line-height:1.2;color:rgba(214,228,223,.75)}#pk:disabled{flex-direction:column;line-height:1.2;padding-top:6px;padding-bottom:6px}}</style>
-<style id="g1122w">/* 2026-11-22 PC で真ん中の一列に寄り、左右が大きく空いていた → 広い画面は二段組（左に方位の円、右に文と操作） */@media (min-width:1100px) and (pointer:fine){body{display:grid;grid-template-columns:minmax(0,560px) minmax(0,420px);grid-template-rows:auto 1fr auto auto auto auto 1fr;column-gap:80px;justify-content:center;align-items:center}header{grid-column:1/-1;grid-row:1;justify-self:center;max-width:1060px}#dial{grid-column:1;grid-row:2/8;width:min(40vw,520px,70vh);justify-self:center}#trail{grid-column:1;grid-row:2/8;justify-self:center}#read{grid-column:2;grid-row:3}#note{grid-column:2;grid-row:4;justify-self:center;max-width:420px}#more{grid-column:2;grid-row:5;justify-self:center;margin:6px 0 14px}.row{grid-column:2;grid-row:6;justify-self:center;max-width:420px}}</style>
-<style id="g1122r">/* 2026-11-22 押せない「画面を消して歩く」の字が暗すぎて読めない → 明るく（押せないことは枠の薄さで示す）／PC は「スマホで使えます」が「＋ 鳥と地磁気」と重なりぎみ → QR があるので出さない */button#pk:disabled{opacity:1!important;color:rgba(214,228,223,.8)!important;border-style:dashed!important}@media (pointer:fine) and (hover:hover){#pk:disabled::after{content:none!important;display:none}}</style>
-<style id="g1122q">#note .qr{display:flex;flex-direction:column;align-items:center;gap:6px;margin:14px auto 0}#note .qr svg{border-radius:6px}#note .qr small{font-size:13px;opacity:.85}</style>
-<script>/* 2026-11-22 PC では体験できなかった → スマホへ渡す QR を添える */window.__pcNote='スマホで開くと、北の向きが音になります。<br>イヤホン推奨。<span class="qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" width="112" height="112" shape-rendering="crispEdges" aria-label="スマホで開く QR コード" role="img"><rect width="29" height="29" fill="#f2f4f2"/><path d="M2,2h1v1h-1zM3,2h1v1h-1zM4,2h1v1h-1zM5,2h1v1h-1zM6,2h1v1h-1zM7,2h1v1h-1zM8,2h1v1h-1zM13,2h1v1h-1zM14,2h1v1h-1zM16,2h1v1h-1zM20,2h1v1h-1zM21,2h1v1h-1zM22,2h1v1h-1zM23,2h1v1h-1zM24,2h1v1h-1zM25,2h1v1h-1zM26,2h1v1h-1zM2,3h1v1h-1zM8,3h1v1h-1zM10,3h1v1h-1zM11,3h1v1h-1zM12,3h1v1h-1zM14,3h1v1h-1zM15,3h1v1h-1zM20,3h1v1h-1zM26,3h1v1h-1zM2,4h1v1h-1zM4,4h1v1h-1zM5,4h1v1h-1zM6,4h1v1h-1zM8,4h1v1h-1zM10,4h1v1h-1zM11,4h1v1h-1zM18,4h1v1h-1zM20,4h1v1h-1zM22,4h1v1h-1zM23,4h1v1h-1zM24,4h1v1h-1zM26,4h1v1h-1zM2,5h1v1h-1zM4,5h1v1h-1zM5,5h1v1h-1zM6,5h1v1h-1zM8,5h1v1h-1zM10,5h1v1h-1zM12,5h1v1h-1zM15,5h1v1h-1zM17,5h1v1h-1zM18,5h1v1h-1zM20,5h1v1h-1zM22,5h1v1h-1zM23,5h1v1h-1zM24,5h1v1h-1zM26,5h1v1h-1zM2,6h1v1h-1zM4,6h1v1h-1zM5,6h1v1h-1zM6,6h1v1h-1zM8,6h1v1h-1zM11,6h1v1h-1zM12,6h1v1h-1zM16,6h1v1h-1zM20,6h1v1h-1zM22,6h1v1h-1zM23,6h1v1h-1zM24,6h1v1h-1zM26,6h1v1h-1zM2,7h1v1h-1zM8,7h1v1h-1zM11,7h1v1h-1zM13,7h1v1h-1zM14,7h1v1h-1zM20,7h1v1h-1zM26,7h1v1h-1zM2,8h1v1h-1zM3,8h1v1h-1zM4,8h1v1h-1zM5,8h1v1h-1zM6,8h1v1h-1zM7,8h1v1h-1zM8,8h1v1h-1zM10,8h1v1h-1zM12,8h1v1h-1zM14,8h1v1h-1zM16,8h1v1h-1zM18,8h1v1h-1zM20,8h1v1h-1zM21,8h1v1h-1zM22,8h1v1h-1zM23,8h1v1h-1zM24,8h1v1h-1zM25,8h1v1h-1zM26,8h1v1h-1zM10,9h1v1h-1zM11,9h1v1h-1zM12,9h1v1h-1zM13,9h1v1h-1zM14,9h1v1h-1zM17,9h1v1h-1zM2,10h1v1h-1zM8,10h1v1h-1zM10,10h1v1h-1zM11,10h1v1h-1zM12,10h1v1h-1zM15,10h1v1h-1zM17,10h1v1h-1zM19,10h1v1h-1zM20,10h1v1h-1zM23,10h1v1h-1zM24,10h1v1h-1zM25,10h1v1h-1zM2,11h1v1h-1zM3,11h1v1h-1zM4,11h1v1h-1zM6,11h1v1h-1zM7,11h1v1h-1zM10,11h1v1h-1zM11,11h1v1h-1zM12,11h1v1h-1zM15,11h1v1h-1zM16,11h1v1h-1zM17,11h1v1h-1zM21,11h1v1h-1zM22,11h1v1h-1zM23,11h1v1h-1zM24,11h1v1h-1zM25,11h1v1h-1zM2,12h1v1h-1zM6,12h1v1h-1zM7,12h1v1h-1zM8,12h1v1h-1zM12,12h1v1h-1zM13,12h1v1h-1zM14,12h1v1h-1zM15,12h1v1h-1zM16,12h1v1h-1zM17,12h1v1h-1zM18,12h1v1h-1zM21,12h1v1h-1zM23,12h1v1h-1zM25,12h1v1h-1zM26,12h1v1h-1zM4,13h1v1h-1zM7,13h1v1h-1zM13,13h1v1h-1zM16,13h1v1h-1zM19,13h1v1h-1zM20,13h1v1h-1zM21,13h1v1h-1zM22,13h1v1h-1zM23,13h1v1h-1zM26,13h1v1h-1zM3,14h1v1h-1zM8,14h1v1h-1zM14,14h1v1h-1zM17,14h1v1h-1zM18,14h1v1h-1zM20,14h1v1h-1zM21,14h1v1h-1zM26,14h1v1h-1zM2,15h1v1h-1zM4,15h1v1h-1zM7,15h1v1h-1zM12,15h1v1h-1zM15,15h1v1h-1zM16,15h1v1h-1zM17,15h1v1h-1zM18,15h1v1h-1zM19,15h1v1h-1zM21,15h1v1h-1zM25,15h1v1h-1zM2,16h1v1h-1zM5,16h1v1h-1zM6,16h1v1h-1zM7,16h1v1h-1zM8,16h1v1h-1zM11,16h1v1h-1zM12,16h1v1h-1zM13,16h1v1h-1zM14,16h1v1h-1zM17,16h1v1h-1zM19,16h1v1h-1zM20,16h1v1h-1zM21,16h1v1h-1zM22,16h1v1h-1zM23,16h1v1h-1zM25,16h1v1h-1zM26,16h1v1h-1zM2,17h1v1h-1zM4,17h1v1h-1zM6,17h1v1h-1zM11,17h1v1h-1zM13,17h1v1h-1zM16,17h1v1h-1zM20,17h1v1h-1zM21,17h1v1h-1zM23,17h1v1h-1zM24,17h1v1h-1zM26,17h1v1h-1zM2,18h1v1h-1zM4,18h1v1h-1zM6,18h1v1h-1zM7,18h1v1h-1zM8,18h1v1h-1zM10,18h1v1h-1zM13,18h1v1h-1zM14,18h1v1h-1zM15,18h1v1h-1zM18,18h1v1h-1zM19,18h1v1h-1zM20,18h1v1h-1zM21,18h1v1h-1zM22,18h1v1h-1zM24,18h1v1h-1zM10,19h1v1h-1zM11,19h1v1h-1zM12,19h1v1h-1zM14,19h1v1h-1zM15,19h1v1h-1zM18,19h1v1h-1zM22,19h1v1h-1zM2,20h1v1h-1zM3,20h1v1h-1zM4,20h1v1h-1zM5,20h1v1h-1zM6,20h1v1h-1zM7,20h1v1h-1zM8,20h1v1h-1zM11,20h1v1h-1zM12,20h1v1h-1zM13,20h1v1h-1zM18,20h1v1h-1zM20,20h1v1h-1zM22,20h1v1h-1zM26,20h1v1h-1zM2,21h1v1h-1zM8,21h1v1h-1zM11,21h1v1h-1zM13,21h1v1h-1zM16,21h1v1h-1zM17,21h1v1h-1zM18,21h1v1h-1zM22,21h1v1h-1zM25,21h1v1h-1zM26,21h1v1h-1zM2,22h1v1h-1zM4,22h1v1h-1zM5,22h1v1h-1zM6,22h1v1h-1zM8,22h1v1h-1zM11,22h1v1h-1zM13,22h1v1h-1zM14,22h1v1h-1zM15,22h1v1h-1zM17,22h1v1h-1zM18,22h1v1h-1zM19,22h1v1h-1zM20,22h1v1h-1zM21,22h1v1h-1zM22,22h1v1h-1zM24,22h1v1h-1zM2,23h1v1h-1zM4,23h1v1h-1zM5,23h1v1h-1zM6,23h1v1h-1zM8,23h1v1h-1zM12,23h1v1h-1zM13,23h1v1h-1zM14,23h1v1h-1zM17,23h1v1h-1zM18,23h1v1h-1zM19,23h1v1h-1zM20,23h1v1h-1zM25,23h1v1h-1zM26,23h1v1h-1zM2,24h1v1h-1zM4,24h1v1h-1zM5,24h1v1h-1zM6,24h1v1h-1zM8,24h1v1h-1zM11,24h1v1h-1zM14,24h1v1h-1zM16,24h1v1h-1zM19,24h1v1h-1zM23,24h1v1h-1zM24,24h1v1h-1zM26,24h1v1h-1zM2,25h1v1h-1zM8,25h1v1h-1zM11,25h1v1h-1zM17,25h1v1h-1zM18,25h1v1h-1zM20,25h1v1h-1zM21,25h1v1h-1zM22,25h1v1h-1zM26,25h1v1h-1zM2,26h1v1h-1zM3,26h1v1h-1zM4,26h1v1h-1zM5,26h1v1h-1zM6,26h1v1h-1zM7,26h1v1h-1zM8,26h1v1h-1zM10,26h1v1h-1zM13,26h1v1h-1zM16,26h1v1h-1zM18,26h1v1h-1zM23,26h1v1h-1zM26,26h1v1h-1z" fill="#0a1410"/></svg><small>スマホのカメラで読むと開きます</small></span>';</script>
-<style id="g1123n">/* 2026-11-23 PC の右の段の字が小さい → 一回り大きく */@media (min-width:1100px) and (pointer:fine){#read{font-size:1.4em}#deg{font-size:1.2em}#note{font-size:18px!important;line-height:1.9}#more summary,#more{font-size:17px}.row button{font-size:17px;min-height:54px}}</style><style id="g1123t">/* 2026-11-23 文字盤の地に質感がない → 金属をすり上げたような細かい粒と、中心から外へのわずかな艶（意匠。磁場の値ではない）／二つのボタンに順番の番号 */#dial{isolation:isolate}#dial::before{content:"";position:absolute;inset:2%;border-radius:50%;z-index:-1;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .8  0 0 0 0 .9  0 0 0 0 .88  0 0 0 .16 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),radial-gradient(circle at 38% 30%,rgba(190,230,220,.10),rgba(20,40,38,.0) 45%),conic-gradient(from 20deg,rgba(255,255,255,.035),rgba(255,255,255,0) 12%,rgba(255,255,255,.07) 25%,rgba(255,255,255,0) 40%,rgba(255,255,255,.035) 60%,rgba(255,255,255,0) 75%,rgba(255,255,255,.07));box-shadow:inset 0 0 40px rgba(0,0,0,.5),0 0 60px rgba(127,196,180,.06)}@media (max-width:767px),(pointer:coarse){#pk{letter-spacing:.02em;font-size:15px}}</style><style id="g1123p">/* 2026-11-23 PC の QR の添えと「＋ 鳥と地磁気」が小さく薄い */@media (pointer:fine) and (hover:hover){#note .qr small{font-size:15px;opacity:1;color:#d6e4df}#more summary{color:#cfdcd7;font-size:17px}}</style><style id="g1123c">/* 2026-11-23 PC：開いた「鳥と地磁気」の欄が左に寄って見えた → 欄の箱を列の真ん中に（行の中は左ぞろえ）。中くらいの PC 幅で欄が QR に重なった → 高さを中身に合わせて伸ばす */@media (pointer:fine) and (hover:hover){#more{justify-self:center;width:min(420px,100%)}#more p{text-align:left;margin-left:auto;margin-right:auto;max-width:400px}}@media (min-width:768px) and (max-width:1099px) and (pointer:fine){html,body{height:auto!important;min-height:100%}body{padding-bottom:32px}}</style>
-<script src="/x/_qgui/qtool.js?v=3"></script>
-<link rel="stylesheet" href="../../js/field44.css"></head>
-<body><!--qgu--><script>(function(c,b,v){var l=document.createElement("link");l.rel="stylesheet";document.head.appendChild(l);function L(i){l.href=b[i]+"qgui-unify.css?v="+v;var s=document.createElement("script");s.src=b[i]+"qgui-unify.js?v="+v;s.onload=function(){qgUnify(c)};s.onerror=function(){if(i+1<b.length)L(i+1)};document.head.appendChild(s)}L(0)})({"menu": "#menuB", "main": "#start", "steps": ["#start", "#pk"], "toDrawer": ["#camB"], "drawer": "#sheet", "drawerEl": "#sheet", "foldText": "#sheet p, #sheet small", "foldLabel": "説明と出典", "menuHide": ["#note"]},["../_qgui/"],"20261127v7")</script><!--/qgu-->
+<title>さわれるグローブ ── 地磁気 ／ mitsulab</title>
+<meta name="description" content="スマホが受けとる地磁気の方位（磁北）を、音のうなりで感じる。">
+<meta name="theme-color" content="#1d211b">
+<link rel="icon" href="../10/favicon/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../10/te/app.css?v=1225a"><link rel="stylesheet" href="te44.css?v=1225a">
+</head>
+<body>
+<video id="cam" playsinline muted aria-hidden="true"></video>
 <canvas id="field" aria-hidden="true"></canvas>
-<header><span>mitsulab</span><b style="font-family:inherit;letter-spacing:.14em">磁力覚</b></header>
-<div id="dial" aria-label="北の向き">
-<svg viewBox="-100 -100 200 200">
- <defs>
-  <radialGradient id="glass" r="1"><stop offset="0" stop-color="#16292a" stop-opacity=".55"/><stop offset=".75" stop-color="#0b1415" stop-opacity=".35"/><stop offset="1" stop-color="#060a0b" stop-opacity=".1"/></radialGradient>
-  <linearGradient id="ndl" x1="0" y1="-1" x2="0" y2="0" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#bff0e3"/><stop offset="1" stop-color="#86d3c1" stop-opacity=".2"/></linearGradient>
-  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
- </defs>
- <circle r="94" fill="url(#glass)"/>
- <circle r="94" fill="none" stroke="rgba(160,205,192,.35)" stroke-width=".6"/>
- <circle r="70" fill="none" stroke="rgba(160,205,192,.12)" stroke-width=".5" stroke-dasharray="1 3"/>
- <circle r="22" fill="none" stroke="rgba(160,205,192,.14)" stroke-width=".5"/>
+<header>
+  <a id="home" href="https://mitsulab.jp/">mitsulab</a>
+  <div id="dai"><h1>さわれるグローブ</h1><nav aria-label="さわれるグローブの切りかえ"><a href="../10/">手ざわり</a><a href="./" aria-current="page">地磁気</a></nav></div>
+  <button id="menuB" aria-label="しくみと出典をひらく" aria-expanded="false" aria-controls="about"><i></i></button>
+</header>
+<main>
+<div id="dial" role="img" aria-label="北の向き">
+<svg viewBox="-100 -100 200 200" aria-hidden="true">
+ <circle class="sen" r="94"/><circle class="ten" r="70"/><circle class="sen" r="22"/>
  <g id="ticks"></g>
- <path id="arc" d="" fill="none" stroke="#d9b77a" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>
- <g id="needle" class="off" filter="url(#glow)"><path d="M0 -84 L3.2 -14 L0 -8 L-3.2 -14 Z" fill="#86d3c1"/><path d="M0 8 L2 30 L0 34 L-2 30 Z" fill="rgba(200,215,210,.35)"/><circle r="3.2" fill="#0a1213" stroke="#86d3c1" stroke-width="1"/></g>
- <path d="M0 -99 L3.5 -92 L-3.5 -92 Z" fill="#e9efeb"/>
+ <path id="arc" d="" fill="none" stroke="#ffe3ad" stroke-width="2.4" stroke-linecap="round"/>
+ <g id="needle" class="off"><path d="M0 -84 L3.2 -14 L0 -8 L-3.2 -14 Z" fill="#ffe3ad"/><path d="M0 8 L2 30 L0 34 L-2 30 Z" fill="rgba(255,243,216,.6)"/><circle r="3.2" fill="#4b3a20" stroke="#ffe3ad"/></g>
+ <path d="M0 -99 L3.5 -92 L-3.5 -92 Z" fill="#fffdf4"/>
 </svg>
 </div>
-<svg id="trail" viewBox="-60 -60 120 120" style="display:none;width:min(60vw,240px);height:min(60vw,240px)" aria-label="歩いたあいだに北がどう回ったか"></svg>
-<div id="read"><div id="deg"></div><div id="uT">強さ 約 25〜65 µT（地球の磁場・場所による）</div><div id="dec">関東では、磁石の北は真北から西へ約 7.5°</div></div>
-<p id="note">「はじめる」で、北の向きが音に。<br>外では、近くの木のどちら側が北？</p>
-<details id="more"><summary aria-label="生き物の磁気の感覚について">＋ 鳥と地磁気</summary><p>ヨーロッパコマドリは、渡りの向きを決めるときに地磁気を手がかりにしていると考えられています（Wiltschko &amp; Wiltschko 1972, <i>Science</i> 176:62–64）。どのように感じているかは、まだ分かっていないことが多くあります。この音は、スマホの磁気センサーの方位を人の耳に移した模式です。</p><p><b>ほかの生き物</b>　サバクアリは巣のまわりを覚える歩きで地磁気を向きの手がかりにする（Fleischmann ほか 2018, <i>Curr. Biol.</i> 28:1440）。オオクビワコウモリは地磁気をずらすと帰る向きが変わった（Holland ほか 2006, <i>Nature</i> 444:702）。ウチワシュモクザメは、別の場所の磁場をつくると、捕まえた場所の方角へ向かった（Keller ほか 2021, <i>Curr. Biol.</i> 31:2881）。</p><p>Qualiaverse 式 環世界の定義式 Qᵢ = f( Pᵢ, Mᵢ, Rᵢ, Eᵢ ) でいえば、人の知覚 P に、地磁気という環境 E の手がかりを音で一つ足す試みです（mitsulab の模式）。地球の磁場の強さは場所によりおよそ 25〜65 µT で、冷蔵庫の磁石のおよそ百分の一です。東京では磁石の北が真北から西へ約 7°40′ ずれています（国土地理院 磁気図 2020.0年値）。</p></details>
-<div class="row"><button id="start">① はじめる</button><button id="pk" disabled>② 画面を消して歩く</button></div>
+<svg id="trail" viewBox="-60 -60 120 120" style="display:none" aria-label="歩いたあいだに北がどう回ったか"></svg>
+<div id="kotoba">
+ <div id="read"><div id="deg"></div><div id="uT"></div></div>
+ <p id="note" aria-live="polite">「はじめる」で、北の向きが音に。<br>外では、近くの木のどちら側が北？</p>
+ <div class="row"><button id="start">はじめる</button><button id="pk" disabled>画面を消して歩く</button><button id="camB" aria-pressed="false">景色に重ねる</button></div>
+</div>
+</main>
+<div id="qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" width="112" height="112" shape-rendering="crispEdges" aria-label="スマホで開く QR コード" role="img"><rect width="29" height="29" fill="#f2f4f2"/><path d="M2,2h1v1h-1zM3,2h1v1h-1zM4,2h1v1h-1zM5,2h1v1h-1zM6,2h1v1h-1zM7,2h1v1h-1zM8,2h1v1h-1zM13,2h1v1h-1zM14,2h1v1h-1zM16,2h1v1h-1zM20,2h1v1h-1zM21,2h1v1h-1zM22,2h1v1h-1zM23,2h1v1h-1zM24,2h1v1h-1zM25,2h1v1h-1zM26,2h1v1h-1zM2,3h1v1h-1zM8,3h1v1h-1zM10,3h1v1h-1zM11,3h1v1h-1zM12,3h1v1h-1zM14,3h1v1h-1zM15,3h1v1h-1zM20,3h1v1h-1zM26,3h1v1h-1zM2,4h1v1h-1zM4,4h1v1h-1zM5,4h1v1h-1zM6,4h1v1h-1zM8,4h1v1h-1zM10,4h1v1h-1zM11,4h1v1h-1zM18,4h1v1h-1zM20,4h1v1h-1zM22,4h1v1h-1zM23,4h1v1h-1zM24,4h1v1h-1zM26,4h1v1h-1zM2,5h1v1h-1zM4,5h1v1h-1zM5,5h1v1h-1zM6,5h1v1h-1zM8,5h1v1h-1zM10,5h1v1h-1zM12,5h1v1h-1zM15,5h1v1h-1zM17,5h1v1h-1zM18,5h1v1h-1zM20,5h1v1h-1zM22,5h1v1h-1zM23,5h1v1h-1zM24,5h1v1h-1zM26,5h1v1h-1zM2,6h1v1h-1zM4,6h1v1h-1zM5,6h1v1h-1zM6,6h1v1h-1zM8,6h1v1h-1zM11,6h1v1h-1zM12,6h1v1h-1zM16,6h1v1h-1zM20,6h1v1h-1zM22,6h1v1h-1zM23,6h1v1h-1zM24,6h1v1h-1zM26,6h1v1h-1zM2,7h1v1h-1zM8,7h1v1h-1zM11,7h1v1h-1zM13,7h1v1h-1zM14,7h1v1h-1zM20,7h1v1h-1zM26,7h1v1h-1zM2,8h1v1h-1zM3,8h1v1h-1zM4,8h1v1h-1zM5,8h1v1h-1zM6,8h1v1h-1zM7,8h1v1h-1zM8,8h1v1h-1zM10,8h1v1h-1zM12,8h1v1h-1zM14,8h1v1h-1zM16,8h1v1h-1zM18,8h1v1h-1zM20,8h1v1h-1zM21,8h1v1h-1zM22,8h1v1h-1zM23,8h1v1h-1zM24,8h1v1h-1zM25,8h1v1h-1zM26,8h1v1h-1zM10,9h1v1h-1zM11,9h1v1h-1zM12,9h1v1h-1zM13,9h1v1h-1zM14,9h1v1h-1zM17,9h1v1h-1zM2,10h1v1h-1zM8,10h1v1h-1zM10,10h1v1h-1zM11,10h1v1h-1zM12,10h1v1h-1zM15,10h1v1h-1zM17,10h1v1h-1zM19,10h1v1h-1zM20,10h1v1h-1zM23,10h1v1h-1zM24,10h1v1h-1zM25,10h1v1h-1zM2,11h1v1h-1zM3,11h1v1h-1zM4,11h1v1h-1zM6,11h1v1h-1zM7,11h1v1h-1zM10,11h1v1h-1zM11,11h1v1h-1zM12,11h1v1h-1zM15,11h1v1h-1zM16,11h1v1h-1zM17,11h1v1h-1zM21,11h1v1h-1zM22,11h1v1h-1zM23,11h1v1h-1zM24,11h1v1h-1zM25,11h1v1h-1zM2,12h1v1h-1zM6,12h1v1h-1zM7,12h1v1h-1zM8,12h1v1h-1zM12,12h1v1h-1zM13,12h1v1h-1zM14,12h1v1h-1zM15,12h1v1h-1zM16,12h1v1h-1zM17,12h1v1h-1zM18,12h1v1h-1zM21,12h1v1h-1zM23,12h1v1h-1zM25,12h1v1h-1zM26,12h1v1h-1zM4,13h1v1h-1zM7,13h1v1h-1zM13,13h1v1h-1zM16,13h1v1h-1zM19,13h1v1h-1zM20,13h1v1h-1zM21,13h1v1h-1zM22,13h1v1h-1zM23,13h1v1h-1zM26,13h1v1h-1zM3,14h1v1h-1zM8,14h1v1h-1zM14,14h1v1h-1zM17,14h1v1h-1zM18,14h1v1h-1zM20,14h1v1h-1zM21,14h1v1h-1zM26,14h1v1h-1zM2,15h1v1h-1zM4,15h1v1h-1zM7,15h1v1h-1zM12,15h1v1h-1zM15,15h1v1h-1zM16,15h1v1h-1zM17,15h1v1h-1zM18,15h1v1h-1zM19,15h1v1h-1zM21,15h1v1h-1zM25,15h1v1h-1zM2,16h1v1h-1zM5,16h1v1h-1zM6,16h1v1h-1zM7,16h1v1h-1zM8,16h1v1h-1zM11,16h1v1h-1zM12,16h1v1h-1zM13,16h1v1h-1zM14,16h1v1h-1zM17,16h1v1h-1zM19,16h1v1h-1zM20,16h1v1h-1zM21,16h1v1h-1zM22,16h1v1h-1zM23,16h1v1h-1zM25,16h1v1h-1zM26,16h1v1h-1zM2,17h1v1h-1zM4,17h1v1h-1zM6,17h1v1h-1zM11,17h1v1h-1zM13,17h1v1h-1zM16,17h1v1h-1zM20,17h1v1h-1zM21,17h1v1h-1zM23,17h1v1h-1zM24,17h1v1h-1zM26,17h1v1h-1zM2,18h1v1h-1zM4,18h1v1h-1zM6,18h1v1h-1zM7,18h1v1h-1zM8,18h1v1h-1zM10,18h1v1h-1zM13,18h1v1h-1zM14,18h1v1h-1zM15,18h1v1h-1zM18,18h1v1h-1zM19,18h1v1h-1zM20,18h1v1h-1zM21,18h1v1h-1zM22,18h1v1h-1zM24,18h1v1h-1zM10,19h1v1h-1zM11,19h1v1h-1zM12,19h1v1h-1zM14,19h1v1h-1zM15,19h1v1h-1zM18,19h1v1h-1zM22,19h1v1h-1zM2,20h1v1h-1zM3,20h1v1h-1zM4,20h1v1h-1zM5,20h1v1h-1zM6,20h1v1h-1zM7,20h1v1h-1zM8,20h1v1h-1zM11,20h1v1h-1zM12,20h1v1h-1zM13,20h1v1h-1zM18,20h1v1h-1zM20,20h1v1h-1zM22,20h1v1h-1zM26,20h1v1h-1zM2,21h1v1h-1zM8,21h1v1h-1zM11,21h1v1h-1zM13,21h1v1h-1zM16,21h1v1h-1zM17,21h1v1h-1zM18,21h1v1h-1zM22,21h1v1h-1zM25,21h1v1h-1zM26,21h1v1h-1zM2,22h1v1h-1zM4,22h1v1h-1zM5,22h1v1h-1zM6,22h1v1h-1zM8,22h1v1h-1zM11,22h1v1h-1zM13,22h1v1h-1zM14,22h1v1h-1zM15,22h1v1h-1zM17,22h1v1h-1zM18,22h1v1h-1zM19,22h1v1h-1zM20,22h1v1h-1zM21,22h1v1h-1zM22,22h1v1h-1zM24,22h1v1h-1zM2,23h1v1h-1zM4,23h1v1h-1zM5,23h1v1h-1zM6,23h1v1h-1zM8,23h1v1h-1zM12,23h1v1h-1zM13,23h1v1h-1zM14,23h1v1h-1zM17,23h1v1h-1zM18,23h1v1h-1zM19,23h1v1h-1zM20,23h1v1h-1zM25,23h1v1h-1zM26,23h1v1h-1zM2,24h1v1h-1zM4,24h1v1h-1zM5,24h1v1h-1zM6,24h1v1h-1zM8,24h1v1h-1zM11,24h1v1h-1zM14,24h1v1h-1zM16,24h1v1h-1zM19,24h1v1h-1zM23,24h1v1h-1zM24,24h1v1h-1zM26,24h1v1h-1zM2,25h1v1h-1zM8,25h1v1h-1zM11,25h1v1h-1zM17,25h1v1h-1zM18,25h1v1h-1zM20,25h1v1h-1zM21,25h1v1h-1zM22,25h1v1h-1zM26,25h1v1h-1zM2,26h1v1h-1zM3,26h1v1h-1zM4,26h1v1h-1zM5,26h1v1h-1zM6,26h1v1h-1zM7,26h1v1h-1zM8,26h1v1h-1zM10,26h1v1h-1zM13,26h1v1h-1zM16,26h1v1h-1zM18,26h1v1h-1zM23,26h1v1h-1zM26,26h1v1h-1z" fill="#0a1410"/></svg><span>スマホで開く</span></div>
+<div id="arlab">地磁気の向き（模式）</div>
 <div id="pocket"><span>画面を暗くしました。<br>顔を上げて、耳と体で北を探して。<br>触れると戻る</span></div>
+<div id="about" role="dialog" aria-label="しくみと出典" hidden><div>
+  <button id="tojiru" aria-label="とじる">とじる</button>
+  <h2>しくみと出典</h2>
+  <button id="noteB" aria-pressed="true">画面の言葉を消す</button>
+  <p>スマホでは「景色に重ねる」で、カメラの景色に地磁気の向きを重ねます。流れる線は、いまここで磁場が向かう向き（北へ、そして地面の下へ）。</p>
+  <p>さいたま付近の地磁気は、偏角 約 7.5° 西（磁北は真北より少し西）・伏角 約 49°（斜め下へ潜る）・全磁力 約 46 µT。</p>
+  <p>値は国土地理院「磁気図 2020.0」による概数。線は端末の向きのセンサーとこの概数から描いた模式で、実際の磁場を測って描いたものではありません。近くの鉄や電線で方位はずれます。カメラの映像は画面に映すだけで、録画・保存・送信はしません。</p>
+  <h3>生き物と地磁気</h3>
+  <p>ヨーロッパコマドリは、渡りの向きを決めるときに地磁気を手がかりにしていると考えられています（Wiltschko &amp; Wiltschko 1972, <i>Science</i> 176:62–64）。どのように感じているかは、まだ分かっていないことが多くあります。この音は、スマホの磁気センサーの方位を人の耳に移した模式です。</p><p><b>ほかの生き物</b>　サバクアリは巣のまわりを覚える歩きで地磁気を向きの手がかりにする（Fleischmann ほか 2018, <i>Curr. Biol.</i> 28:1440）。オオクビワコウモリは地磁気をずらすと帰る向きが変わった（Holland ほか 2006, <i>Nature</i> 444:702）。ウチワシュモクザメは、別の場所の磁場をつくると、捕まえた場所の方角へ向かった（Keller ほか 2021, <i>Curr. Biol.</i> 31:2881）。</p><p>Qualiaverse 式 環世界の定義式 Qᵢ = f( Pᵢ, Mᵢ, Rᵢ, Eᵢ ) でいえば、人の知覚 P に、地磁気という環境 E の手がかりを音で一つ足す試みです（mitsulab の模式）。地球の磁場の強さは場所によりおよそ 25〜65 µT で、冷蔵庫の磁石のおよそ百分の一です。東京では磁石の北が真北から西へ約 7°40′ ずれています（国土地理院 磁気図 2020.0年値）。</p>
+</div></div>
 <script>
 (()=>{
 const $=id=>document.getElementById(id)||document.createElement('div');/* 12-09 スマホで札が置きかわったあと null になるのを防ぐ */
-const NS='http://www.w3.org/2000/svg',ticks=$('ticks');for(let i=0;i<72;i++){const a=i*5*Math.PI/180,big=i%18==0,mid=i%6==0,r1=big?80:mid?85:88;const l=document.createElementNS(NS,'line');l.setAttribute('x1',Math.sin(a)*r1);l.setAttribute('y1',-Math.cos(a)*r1);l.setAttribute('x2',Math.sin(a)*92);l.setAttribute('y2',-Math.cos(a)*92);l.setAttribute('stroke',big?'rgba(233,239,235,.7)':mid?'rgba(160,205,192,.45)':'rgba(160,205,192,.2)');l.setAttribute('stroke-width',big?1.1:.6);ticks.appendChild(l)}
-[['北',0],['東',90],['南',180],['西',270]].forEach(([c,d])=>{const a=d*Math.PI/180,t=document.createElementNS(NS,'text');t.setAttribute('x',Math.sin(a)*72);t.setAttribute('y',-Math.cos(a)*72+3.5);t.setAttribute('fill',d?'rgba(200,215,210,.55)':'#e9efeb');t.setAttribute('font-size','11');t.setAttribute('text-anchor','middle');t.textContent=c;ticks.appendChild(t)});
+const NS='http://www.w3.org/2000/svg',ticks=$('ticks');for(let i=0;i<72;i++){const a=i*5*Math.PI/180,big=i%18==0,mid=i%6==0,r1=big?80:mid?85:88;const l=document.createElementNS(NS,'line');l.setAttribute('x1',Math.sin(a)*r1);l.setAttribute('y1',-Math.cos(a)*r1);l.setAttribute('x2',Math.sin(a)*92);l.setAttribute('y2',-Math.cos(a)*92);l.setAttribute('stroke',big?'rgba(255,243,216,.95)':mid?'rgba(255,243,216,.8)':'rgba(255,243,216,.5)');l.setAttribute('stroke-width',big?1.1:.6);ticks.appendChild(l)}
+[['北',0],['東',90],['南',180],['西',270]].forEach(([c,d])=>{const a=d*Math.PI/180,t=document.createElementNS(NS,'text');t.setAttribute('x',Math.sin(a)*72);t.setAttribute('y',-Math.cos(a)*72+3.5);t.setAttribute('fill','#fffdf4');t.setAttribute('font-size','11');t.setAttribute('text-anchor','middle');t.textContent=c;ticks.appendChild(t)});
 // 背景：地球の磁場を棒磁石（双極子）で近似したときの力線 r = L·sin²θ を、ゆっくり流れる線で描く（模式）
 const cv=$('field'),cx=cv.getContext('2d');let fw,fh,dpr=Math.min(2,devicePixelRatio||1),ft=0,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function fsize(){fw=innerWidth;fh=innerHeight;cv.width=fw*dpr;cv.height=fh*dpr;cx.setTransform(dpr,0,0,dpr,0,0)}fsize();addEventListener('resize',fsize);
 function fdraw(){if(window.__ar&&document.body.classList.contains('cam')){window.__ar(cx,fw,fh,ft);ft+=.016;requestAnimationFrame(fdraw);return}const db=$('dial').getBoundingClientRect(),R=db.width*.11||Math.min(fw,fh)*.1,ox=db.left+db.width/2||fw/2,oy=db.top+db.height/2||fh*.4;cx.clearRect(0,0,fw,fh);
  const rot=(window.__h||0)*Math.PI/180;cx.save();cx.translate(ox,oy);cx.rotate(-rot);
  for(let k=1;k<=9;k++){const L=R*(1.25+k*k*.32);for(const sd of[1,-1]){cx.beginPath();for(let j=0;j<=120;j++){const th=.02+j/120*(Math.PI-.04),r=L*Math.sin(th)**2;if(r<R*.98)continue;const x=sd*r*Math.sin(th),y=-r*Math.cos(th);cx.lineTo(x,y)}
-  const g=.10+.05*Math.sin(ft*.6+k);cx.strokeStyle='rgba(134,211,193,'+(g*2.2).toFixed(3)+')';cx.lineWidth=1;cx.setLineDash([3,9]);cx.lineDashOffset=-ft*14*(k%2?1:-1);cx.stroke()}}
- cx.setLineDash([]);cx.beginPath();cx.arc(0,0,R*.98,0,7);cx.strokeStyle='rgba(160,205,192,.10)';cx.stroke();cx.restore();
+  const g=.10+.05*Math.sin(ft*.6+k);cx.strokeStyle='rgba(255,243,216,'+(g*2.2).toFixed(3)+')';cx.lineWidth=1;cx.setLineDash([3,9]);cx.lineDashOffset=-ft*14*(k%2?1:-1);cx.stroke()}}
+ cx.setLineDash([]);cx.beginPath();cx.arc(0,0,R*.98,0,7);cx.strokeStyle='rgba(255,243,216,.14)';cx.stroke();cx.restore();
  ft+=.016;if(!still)requestAnimationFrame(fdraw)}
 requestAnimationFrame(fdraw);
 let log=[],t0s=0,finds=0,W=40,ctx,pan,gain,filt,toneG,oA,oB,running=false,heading=null,sm=null,field=null,lastVib=0,inN=false,hasVib='vibrate' in navigator;
@@ -139,22 +111,22 @@ function onOri(e){
 }
 function mag(){
  if(!('Magnetometer' in window)){return}
- try{const m=new Magnetometer({frequency:10});m.onreading=()=>{field=Math.hypot(m.x,m.y,m.z);$('uT').textContent='強さ '+field.toFixed(0)+' µT（この場所・地球の磁場は約 25〜65 µT）'};m.onerror=()=>{};m.start()}catch(_){}
+ try{const m=new Magnetometer({frequency:10});m.onreading=()=>{field=Math.hypot(m.x,m.y,m.z);$('uT').textContent='強さ '+field.toFixed(0)+' µT（この場所）';$('uT').classList.add('yon')};m.onerror=()=>{};m.start()}catch(_){}
 }
 $('start').onclick=async()=>{
- if(running){running=false;$('needle').classList.add('off');showTrail();gain&&gain.gain.setTargetAtTime(0,ctx.currentTime,.1);toneG&&toneG.gain.setTargetAtTime(0,ctx.currentTime,.1);$('start').textContent='① はじめる';$('start').classList.remove('on');$('pk').disabled=true;return}
- if(!('ontouchstart' in window)&&matchMedia('(pointer:fine)').matches){/* 2026-11-22 PC では見本：向きがゆっくり回り、北で音が澄む（測った値ではない） */if(window.__demo)return;window.__demo=1;finds=0;W=40;if(!ctx)audio();await ctx.resume();running=true;sm=null;$('needle').classList.remove('none','off');const D='見本の動き（測った向きではありません）。<br>北に近づくとうなりが止まり、鈴が鳴ります。スマホでは、体の向きでこれが起きます。';$('note').innerHTML=D;const t0=performance.now();const tick=()=>{const u=(performance.now()-t0)/1000;if(u>16){running=false;window.__demo=0;heading=null;gain&&gain.gain.setTargetAtTime(0,ctx.currentTime,.2);toneG&&toneG.gain.setTargetAtTime(0,ctx.currentTime,.2);$('note').innerHTML=window.__pcNote;return}heading=(360+70*Math.cos(u*0.55))%360;update();if($('note').innerHTML!==D)$('note').innerHTML=D;requestAnimationFrame(tick)};requestAnimationFrame(tick);return}
+ if(running){running=false;$('needle').classList.add('off');showTrail();gain&&gain.gain.setTargetAtTime(0,ctx.currentTime,.1);toneG&&toneG.gain.setTargetAtTime(0,ctx.currentTime,.1);$('start').textContent='はじめる';$('start').classList.remove('on');$('pk').disabled=true;return}
+ if(!('ontouchstart' in window)&&matchMedia('(pointer:fine)').matches){/* 2026-11-22 PC では見本：向きがゆっくり回り、北で音が澄む（測った値ではない） */if(window.__demo)return;window.__demo=1;$('start').style.visibility='hidden';finds=0;W=40;if(!ctx)audio();await ctx.resume();running=true;sm=null;$('needle').classList.remove('none','off');const D='見本の動き（測った向きではありません）。<br>北に近づくと、うなりが止まり、鈴が鳴ります。';$('note').innerHTML=D;const t0=performance.now();const tick=()=>{const u=(performance.now()-t0)/1000;if(u>16){running=false;window.__demo=0;heading=null;$('start').style.visibility='';$('deg').textContent='';$('needle').classList.add('off');gain&&gain.gain.setTargetAtTime(0,ctx.currentTime,.2);toneG&&toneG.gain.setTargetAtTime(0,ctx.currentTime,.2);$('note').innerHTML='スマホで開くと、北の向きが音になります。';return}heading=(360+70*Math.cos(u*0.55))%360;update();if($('note').innerHTML!==D)$('note').innerHTML=D;requestAnimationFrame(tick)};requestAnimationFrame(tick);return}
  if(!ctx)audio();await ctx.resume();
  if(ios){try{if(await DeviceOrientationEvent.requestPermission()!=='granted'){$('note').innerHTML='向きの許可が要ります。<br>もう一度「はじめる」を押し、出てきた確認で「許可」を。<br>出ないときは、このページを閉じて開き直してください（iPhone は 設定 › Safari › 「モーションと画面の向きのアクセス」をオン）。';return}}catch(_){ $('note').innerHTML='向きの許可が要ります。<br>もう一度「はじめる」を押し、出てきた確認で「許可」を。<br>出ないときは、このページを閉じて開き直してください（iPhone は 設定 › Safari › 「モーションと画面の向きのアクセス」をオン）。';return}}
  window.addEventListener('deviceorientationabsolute',onOri);window.addEventListener('deviceorientation',onOri);
  mag();running=true;clearTimeout(window.__pkT);window.__pkT=setTimeout(()=>{if(running&&heading!=null)$('pk').onclick()},25000);log=[];finds=0;W=40;t0s=Date.now();$('trail').style.display='none';$('dial').style.display='';$('start').textContent='とめる';$('start').classList.add('on');$('pk').disabled=false;
  $('note').innerHTML='画面はしまって、景色を見ながら。北のある側の耳から聴こえます。<br>うなりが止まり、鈴が鳴ったら、<span style="white-space:nowrap">そこが北（磁北）。</span>';
- setTimeout(()=>{if(heading==null){running=false;$('start').textContent='① はじめる';$('start').classList.remove('on');$('pk').disabled=true;$('needle').classList.add('none');$('note').innerHTML='この端末では方位が取れません。<br>スマホを手に持って開くと、<br>北が音で鳴ります。'}},2500);
+ setTimeout(()=>{if(heading==null){running=false;$('start').textContent='はじめる';$('start').classList.remove('on');$('pk').disabled=true;$('needle').classList.add('none');$('note').innerHTML='この端末では方位が取れません。<br>スマホを手に持って開くと、<br>北が音で鳴ります。'}},2500);
 };
 function showTrail(){
  if(log.length<5){$('note').textContent='短すぎて、北の回り方を描けませんでした。少し歩きながら聴いてみてください。';return}const sv=$('trail'),n=log.length;let p='';
  log.forEach(([,h],i)=>{const r=12+40*i/(n-1),a=-h*Math.PI/180;p+=(i?'L':'M')+(Math.sin(a)*r).toFixed(1)+' '+(-Math.cos(a)*r).toFixed(1)});
- sv.innerHTML='<circle r="58" fill="none" stroke="#2c3a37"/><path d="'+p+'" fill="none" stroke="#7fc4b4" stroke-width="1.4" stroke-linecap="round"/><text y="4" fill="#8fa39c" font-size="9" text-anchor="middle">はじめ</text>';
+ sv.innerHTML='<circle r="58" fill="none" stroke="rgba(255,243,216,.5)"/><path d="'+p+'" fill="none" stroke="#ffe3ad" stroke-width="1.4" stroke-linecap="round"/><text y="4" fill="#fffdf4" font-size="7" text-anchor="middle">はじめ</text>';
  $('dial').style.display='none';sv.style.display='';
  const m=Math.round((Date.now()-t0s)/60000);
  $('note').innerHTML='北の回り方（中心がはじめ、外ほどあと'+(m?'・'+m+' 分':'')+'）。北を見つけたのは '+finds+' 回。<br>碧：閉じたあと、いつもの道で北がどちらか、思い出してみて。<br>この線は、閉じると消えます。';
@@ -164,57 +136,12 @@ let wl=null;
 $('pk').onclick=()=>{$('pocket').classList.add('show');navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>{wl=l}).catch(()=>{})};
 $('pocket').onclick=()=>{$('pocket').classList.remove('show');if(wl){wl.release().catch(()=>{});wl=null}};
 // 向きのセンサーのない PC では、押す前に伝える
-if(!('ontouchstart' in window)&&matchMedia('(pointer:fine)').matches)$('note').innerHTML=window.__pcNote;
+if(!('ontouchstart' in window)&&matchMedia('(pointer:fine)').matches)$('note').innerHTML='スマホで開くと、北の向きが音になります。';
 })();
 </script>
-<script src="../39/atosaki.js" defer></script>
-<link rel="stylesheet" href="qgui.css?v=20261126a">
-<style id="qgui-buttons-20261126">/* 2026-11-26 本人「GUI を洗練・ボタンも調整」：どの道具でもボタンを同じ形に（細い線・透ける地・押した所だけ光る・44px）。置き場と働きはそのまま */
-html body button:not([class*="leaflet"]):not(.qyk button){border:1px solid var(--qg-line)!important;background-color:var(--qg-ground)!important;background-image:none!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--qg-ink)!important;min-height:44px;min-width:44px;font-family:var(--qg-font);box-shadow:none;transition:box-shadow 80ms,transform 80ms,border-color 80ms}
-html body button[aria-pressed="true"],html body button.on,html body button.is-on,html body button[aria-selected="true"]{border-width:1.5px!important;border-color:var(--qg-line-hi)!important;box-shadow:var(--qg-glow)!important}
-html body button:active{transform:scale(.95);border-color:var(--qg-line-hi)!important;box-shadow:var(--qg-glow)!important}
-html body button:disabled{opacity:.35}
-</style>
-<!-- 2026-11-26 本人「現実空間で使用できるイメージに」：スマホはカメラの景色に地磁気の向き（模式）を重ねる。説明は ≡ に畳み、表示は on/off -->
-<style id="ar1126">
-#cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;display:none;pointer-events:none}
-body.cam{background:#000}body.cam #cam{display:block}body.cam>#field{opacity:1;z-index:1!important}#birds{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}#birds p{font-size:13px}body.cam::after{display:none}
-body.cam #dial{position:fixed;left:var(--qg-edge);bottom:calc(84px + var(--qg-safe-b));width:84px;z-index:2}
-body.cam #read{position:fixed;left:calc(var(--qg-edge) + 96px);bottom:calc(104px + var(--qg-safe-b));text-align:left;min-height:0;z-index:2;text-shadow:0 1px 6px #000}
-body.cam #deg{font-size:26px}body.cam header{border-bottom-color:transparent;text-shadow:0 1px 6px #000}
-body.cam #more,body.cam #trail{display:none!important}
-body.cam #note{position:fixed;left:16px;right:16px;top:calc(56px + env(safe-area-inset-top));margin:auto;font-size:13px;line-height:1.7;min-height:0;background:rgba(4,14,16,.45);border-radius:12px;padding:8px 12px;max-width:360px;z-index:2}
-body.cam .row{position:fixed;left:var(--qg-edge);right:calc(var(--qg-edge) + 112px);bottom:calc(16px + var(--qg-safe-b));width:auto;z-index:2}
-body.cam .row button{min-height:48px;font-size:13px;letter-spacing:.06em}
-body.nonote #note{display:none}
-#qtools{position:fixed;right:var(--qg-edge);bottom:calc(16px + var(--qg-safe-b));display:flex;gap:8px;z-index:5}
-#qtools .qg-btn{width:48px;height:48px;padding:0;font-size:17px}
-#qtools #camB{display:none}@media (pointer:coarse){#qtools #camB{display:inline-grid}}
-@media (pointer:coarse),(max-width:767px){body:not(.cam){padding-bottom:calc(76px + var(--qg-safe-b))}}
-body>#qtools,body>#sheet,body>#arlab,body>#cam{position:fixed!important}body>#cam{z-index:0!important}body>#sheet{z-index:4!important}body>#qtools{z-index:5!important}body>#arlab{z-index:2!important}
-body.cam>header{position:fixed!important;top:max(14px,env(safe-area-inset-top));left:16px;right:16px;width:auto;z-index:2}body.cam>#dial,body.cam>#read,body.cam>#note,body.cam>.row{position:fixed!important;z-index:2}body.cam #pk{display:none}
-#sheet .sw button{flex:0 0 auto;min-width:64px}
-#sheet{position:fixed;right:var(--qg-edge);bottom:calc(76px + var(--qg-safe-b));width:min(360px,calc(100vw - 32px));max-height:62vh;overflow:auto;z-index:4;display:none;
- background:rgba(5,20,22,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--qg-line);border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.8;color:#dbe8e4;text-align:left}
-#sheet.show{display:block}#sheet p{margin:0 0 10px}#sheet small{display:block;font-size:12px;color:var(--sub);line-height:1.7}
-#sheet .sw{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;min-height:44px}
-#arlab{position:fixed;left:0;right:0;top:calc(40px + env(safe-area-inset-top));text-align:center;font-size:11px;letter-spacing:.12em;color:rgba(220,240,236,.75);z-index:2;display:none;text-shadow:0 1px 4px #000}
-body.cam #arlab{display:block}body.cam:not(.nonote) #arlab{display:none}
-</style>
-<video id="cam" playsinline muted aria-hidden="true"></video>
-<div id="arlab">地磁気の向き（模式）</div>
-<div id="qtools"><button class="qg-btn" id="camB" aria-pressed="false" aria-label="カメラの景色に重ねる" title="景色に重ねる">景</button><button class="qg-btn" id="menuB" aria-expanded="false" aria-label="説明をひらく" title="説明">≡</button></div>
-<div id="sheet" role="dialog" aria-label="説明">
- <div class="sw"><span>画面の説明を出す</span><button class="qg-btn" id="noteB" aria-pressed="true">on</button></div>
- <p>スマホでは「景」で、カメラの景色に地磁気の向きを重ねます。流れる線は、いまここで磁場が向かう向き（北へ、そして地面の下へ）。</p>
- <p>さいたま付近の地磁気は、偏角 約 7.5° 西（磁北は真北より少し西）・伏角 約 49°（斜め下へ潜る）・全磁力 約 46 µT。</p>
- <small>値は国土地理院「磁気図 2020.0」による概数。線は端末の向きのセンサーとこの概数から描いた模式で、実際の磁場を測って描いたものではありません。近くの鉄や電線で方位はずれます。カメラの映像は画面に映すだけで、録画・保存・送信はしません。</small>
-</div>
 <script>
 (()=>{
 const $=id=>document.getElementById(id)||document.createElement('div');/* 12-09 スマホで札が置きかわったあと null になるのを防ぐ */let bt=null,gm=null,stream=null;
-// 鳥と地磁気の欄は ≡ の中へ
-const mo=$('more');if(mo){const dv=document.createElement('div');dv.id='birds';mo.querySelectorAll('p').forEach(p=>dv.appendChild(p));mo.remove();$('sheet').appendChild(dv)}
 addEventListener('deviceorientation',e=>{if(e.beta!=null){bt=e.beta;gm=e.gamma}});
 const I=49*Math.PI/180,D2R=Math.PI/180;
 function devVec(v){ // 世界（東・磁北・上）→ 端末（右・上・手前）。W3C の Z-X'-Y'' の向き
@@ -224,31 +151,32 @@ function devVec(v){ // 世界（東・磁北・上）→ 端末（右・上・�
  return [0,1,2].map(i=>R[0][i]*v[0]+R[1][i]*v[1]+R[2][i]*v[2]);
 }
 window.__ar=(cx,w,h,t)=>{cx.clearRect(0,0,w,h);const d=devVec([0,Math.cos(I),-Math.sin(I)]);
- if(!d){cx.fillStyle='rgba(220,240,236,.8)';cx.font='13px serif';cx.textAlign='center';cx.fillText('「はじめる」で向きを読みます',w/2,h*.45);return}
+ if(!d){cx.fillStyle='#fffdf4';cx.font='600 16px "Hiragino Mincho ProN",serif';cx.textAlign='center';cx.fillText('「はじめる」で向きを読みます',w/2,h*.45);return}
  const m=Math.hypot(d[0],d[1]),ux=d[0]/(m||1),uy=-d[1]/(m||1),px=-uy,py=ux,cxm=w/2,cym=h/2,L=Math.hypot(w,h);
  cx.lineCap='round';
  if(m>.18){const a=Math.min(1,m*1.3);for(let k=-9;k<=9;k++){const o=k*Math.max(34,L/22),sx=cxm+px*o,sy=cym+py*o;
   cx.beginPath();cx.moveTo(sx-ux*L,sy-uy*L);cx.lineTo(sx+ux*L,sy+uy*L);cx.setLineDash([10,22]);cx.lineDashOffset=-(t*40+k*7)%32;
-  cx.strokeStyle='rgba(150,235,220,'+(.55*a*(1-Math.abs(k)/12)).toFixed(3)+')';cx.lineWidth=1.6;cx.stroke()}
+  cx.strokeStyle='rgba(255,243,216,'+(.55*a*(1-Math.abs(k)/12)).toFixed(3)+')';cx.lineWidth=1.6;cx.stroke()}
   cx.setLineDash([]);}
- if(m<.6){const a=1-m/.6,into=d[2]<0;for(let i=0;i<5;i++)for(let j=0;j<8;j++){const x=w*(i+.5)/5,y=h*(j+.5)/8;cx.strokeStyle='rgba(150,235,220,'+(.5*a).toFixed(3)+')';cx.lineWidth=1.2;cx.beginPath();cx.arc(x,y,7,0,7);cx.stroke();if(into){cx.beginPath();cx.moveTo(x-4,y-4);cx.lineTo(x+4,y+4);cx.moveTo(x+4,y-4);cx.lineTo(x-4,y+4);cx.stroke()}else{cx.beginPath();cx.arc(x,y,1.8,0,7);cx.fillStyle=cx.strokeStyle;cx.fill()}}}
+ if(m<.6){const a=1-m/.6,into=d[2]<0;for(let i=0;i<5;i++)for(let j=0;j<8;j++){const x=w*(i+.5)/5,y=h*(j+.5)/8;cx.strokeStyle='rgba(255,243,216,'+(.5*a).toFixed(3)+')';cx.lineWidth=1.2;cx.beginPath();cx.arc(x,y,7,0,7);cx.stroke();if(into){cx.beginPath();cx.moveTo(x-4,y-4);cx.lineTo(x+4,y+4);cx.moveTo(x+4,y-4);cx.lineTo(x-4,y+4);cx.stroke()}else{cx.beginPath();cx.arc(x,y,1.8,0,7);cx.fillStyle=cx.strokeStyle;cx.fill()}}}
  // 磁北（水平）の向きを画面の縁に小さく
  const n=devVec([0,1,0]);if(n){const nm=Math.hypot(n[0],n[1]);if(nm>.15){const nx=n[0]/nm,ny=-n[1]/nm,s=Math.min((w/2-30)/Math.abs(nx||1e-6),(h/2-90)/Math.abs(ny||1e-6)),x=cxm+nx*s,y=cym+ny*s;
-  cx.save();cx.translate(x,y);cx.rotate(Math.atan2(ny,nx));cx.fillStyle='rgba(233,247,243,.9)';cx.beginPath();cx.moveTo(10,0);cx.lineTo(-6,-6);cx.lineTo(-6,6);cx.fill();cx.restore();
-  cx.font='12px serif';cx.textAlign='center';cx.fillStyle='rgba(233,247,243,.9)';cx.fillText('磁北',x-nx*22,y-ny*22+4)}}
+  cx.save();cx.translate(x,y);cx.rotate(Math.atan2(ny,nx));cx.fillStyle='rgba(255,253,244,.95)';cx.beginPath();cx.moveTo(10,0);cx.lineTo(-6,-6);cx.lineTo(-6,6);cx.fill();cx.restore();
+  cx.font='600 14px "Hiragino Mincho ProN",serif';cx.textAlign='center';cx.fillStyle='rgba(255,253,244,.95)';cx.fillText('磁北',x-nx*22,y-ny*22+4)}}
 };
 async function camOn(){
- try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});const v=$('cam');v.srcObject=stream;await v.play();document.body.classList.add('cam');$('camB').setAttribute('aria-pressed','true');
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});const v=$('cam');v.srcObject=stream;await v.play();document.body.classList.add('cam');$('camB').setAttribute('aria-pressed','true');$('camB').textContent='カメラをとじる';
   if(!$('start').classList.contains('on'))$('start').click();}
  catch(_){$('note').innerHTML='カメラが使えませんでした。<br>カメラなしでも、音と方位盤で使えます。'}
 }
-function camOff(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('cam').srcObject=null;document.body.classList.remove('cam');$('camB').setAttribute('aria-pressed','false')}
+function camOff(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('cam').srcObject=null;document.body.classList.remove('cam');$('camB').setAttribute('aria-pressed','false');$('camB').textContent='景色に重ねる'}
 $('camB').onclick=()=>stream?camOff():camOn();
 addEventListener('pagehide',camOff);document.addEventListener('visibilitychange',()=>{if(document.hidden)camOff()});
-$('menuB').onclick=()=>{const s=$('sheet').classList.toggle('show');$('menuB').setAttribute('aria-expanded',s)};
-$('noteB').onclick=()=>{const off=document.body.classList.toggle('nonote');$('noteB').setAttribute('aria-pressed',!off);$('noteB').textContent=off?'off':'on'};
+const ake=v=>{$('about').hidden=!v;$('menuB').setAttribute('aria-expanded',v);(v?$('tojiru'):$('menuB')).focus({preventScroll:true})};$('menuB').onclick=()=>ake(true);$('tojiru').onclick=()=>ake(false);addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('about').hidden)ake(false)});
+$('noteB').onclick=()=>{const off=document.body.classList.toggle('nonote');$('noteB').setAttribute('aria-pressed',!off);$('noteB').textContent=off?'画面の言葉を出す':'画面の言葉を消す'};
 })();
 </script>
+<script src="../39/atosaki.js" defer></script>
 <script src="../02/kit/sizen.js?v=10" data-scene="canvas" data-q-pc="画面から目を離して、この部屋の北がどちらか、窓の光から当ててみてください。" data-q="画面を下ろして、北がどちらか、景色の中の手がかりだけで当ててみてください。"></script>
 </body>
 </html>
