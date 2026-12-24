@@ -10,8 +10,9 @@
 <meta name="theme-color" content="#1d211b">
 <link rel="icon" href="favicon/icon.svg" type="image/svg+xml">
 <script>if (/[?&](ws|plate)=/.test(location.search)) location.replace("studio.html" + location.search);</script>
-<link rel="modulepreload" href="te/app.js?v=1225a"><link rel="modulepreload" href="te/kaku.js"><link rel="modulepreload" href="te/te.js"><link rel="modulepreload" href="te/bamen.js"><link rel="modulepreload" href="haptics.js?v=20261105f"><link rel="modulepreload" href="sounds.js?v=20261021">
-<link rel="preload" as="fetch" crossorigin href="te/p/ki_d_s.avif?v=1225a"><link rel="preload" as="fetch" crossorigin href="te/p/ki_n_s.avif?v=1225a"><link rel="preload" as="fetch" crossorigin href="te/p/ki_m_s.avif?v=1225a"><link rel="preload" as="fetch" crossorigin href="te/p/mori_bg.webp?v=1225a"><link rel="preload" as="fetch" crossorigin href="te/p/mori_env.webp?v=1225a"><link rel="preload" as="fetch" crossorigin href="te/p/te.bin?v=1225a">
+<link rel="modulepreload" href="te/app.js?v=1225a2"><link rel="modulepreload" href="te/kaku.js"><link rel="modulepreload" href="te/te.js"><link rel="modulepreload" href="te/bamen.js"><link rel="modulepreload" href="haptics.js?v=20261105f"><link rel="modulepreload" href="sounds.js?v=20261021">
+<script>/* はじめの画と手の形を、先に取りに行く */
+{const m=new URLSearchParams(location.search).get("m"),f={ishi:"ishi",ochiba:"ha",mizu:"kawa",suna:"suna"}[m]||"ki";window.__saki={};for(const u of[f+"_d_s.avif",f+"_n_s.avif",f+"_m_s.avif","mori_bg.webp","mori_env.webp","te.bin"]){const p=fetch("te/p/"+u+"?v=1225a").then(r=>{if(!r.ok)throw r.status;return r.blob()});p.catch(()=>{});window.__saki["te/p/"+u]=p}}</script>
 <link rel="stylesheet" href="te/app.css?v=1225a">
 </head>
 <body>
@@ -41,7 +42,7 @@
   <div id="tenkyo"></div>
 </div></div>
 <script type="module">
-import { hajimeru } from "./te/app.js?v=1225a"; import { ui } from "./te/ui.js?v=1225a"; ui(hajimeru);
+import { hajimeru } from "./te/app.js?v=1225a2"; import { ui } from "./te/ui.js?v=1225a2"; ui(hajimeru);
 </script>
 <script src="kit/yokei.js?v=20261126a" data-tool="touch"></script>
 <script src="../02/kit/sizen_b.js?v=2" data-scene="#c" data-chrome="header,#say" data-dim="#shita" data-q-pc="画面から目を離して、手もとの木や紙に、そっと触れてみてください。" data-q="画面を下ろして、いちばん近くの木の幹に、指先でそっと触れてみてください。"></script>

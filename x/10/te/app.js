@@ -9,7 +9,12 @@ import { SOUNDS } from "../sounds.js?v=20261021";
 
 const V = "?v=1225a", ease = t => t * t * (3 - 2 * t), smooth = (a, b, x) => ease(clamp((x - a) / (b - a)));
 const SND = { ...SOUNDS, mizu: { stroke: [0, 2.0], taps: [[2.03, .26], [2.32, .24], [2.59, .24]], rms_db: -28.4, tone: { gain: 1.15, cut: 9000 }, credit: [86225, 443380] } };
-const gazo = async u => { const r = await fetch(u + V); if (!r.ok) throw new Error(u); return createImageBitmap(await r.blob(), { colorSpaceConversion: "none", premultiplyAlpha: "none" }); };
+// 中身を最後まで受けとる。途中で切れたら、少し待って読み直す（はじめの分は、頁の頭で先に取りに行っている）
+const toru = async u => {
+  const s = window.__saki?.[u]; if (s) { delete window.__saki[u]; try { return await s; } catch (_) { /* 下で、もう一度 */ } }
+  for (let i = 0; ; i++) { try { const r = await fetch(u + V, i ? { cache: "reload" } : {}); if (!r.ok) throw new Error(u + " " + r.status); return await r.blob(); } catch (e) { if (i > 3) { e.tsushin = 1; throw e; } await new Promise(r => setTimeout(r, 200 * 2 ** i)); } }
+};
+const gazo = async u => createImageBitmap(await toru(u), { colorSpaceConversion: "none", premultiplyAlpha: "none" });
 const yomu = async (f, k) => { const g = {}; await Promise.all(["d", "n", "m"].map(async x => { g[x] = await gazo(`te/p/${f}_${x}${k}.avif`); })); return g; };
 const koma = () => new Promise(r => requestAnimationFrame(r));
 const hima = () => new Promise(r => (window.requestIdleCallback || (f => setTimeout(f, 60)))(r, { timeout: 900 }));
@@ -20,7 +25,7 @@ export function hajimeru(cv, ui) {
   const S = { u: 120, v: 94, k: 0, haba: 236, D: 400, L: [-.8, .42, .45], Lc: [1, .84, .62], Li: 2.7, sora: .19, ex: 1, boke: 5, W: [0, 0, 1, 1], hazushi: 1, yami: 0, ox: 0, oy: 0, tilt: 0 };
   // 手：on＝触れている、uku＝面からの浮き、osu＝押す強さ、z＝指の腹の高さ、fe＝手ごたえ（0〜1）
   const Y = { nx: .3, ny: -.2, u: 120, v: 94, z: 0, on: false, uku: 46, osu: 0, fe: 0, mi: mouse ? 1 : 0, yubi: false, down: false, pu: null, pv: 0, still: 0, mx: .55, my: -.84, otehon: true, soto: false, t0: 0 };
-  let mono = MONO[0], men = MEN[mono.men], utsuri = null, zentai = 0, fureta = 0, okuri = 0, last = 0, n = 0, hayasa = 16, osoi = 0, hajimeTa = false, dirty = null, dentT = 0, yamiTo = 0, sono = null, nemu = 0, oboe = [];
+  let mono = MONO[0], mieru = mono, men = MEN[mono.men], utsuri = null, zentai = 0, fureta = 0, okuri = 0, last = 0, n = 0, hayasa = 16, osoi = 0, hajimeTa = false, dirty = null, dentT = 0, yamiTo = 0, sono = null, nemu = 0, oboe = [];
   const chiisai = {}; if (sp) for (const k in MEN) for (const w of MEN[k].view) if (w.us) w.u = w.us;
 
   /* ── 高さの地図（CPU の写し） ── */
@@ -128,9 +133,9 @@ export function hajimeru(cv, ui) {
   }
   async function erabu(id) {
     const m = MONO.find(x => x.id === id); if (!m || (m === mono && hajimeTa)) return; const M = MEN[m.men]; Y.pu = null;
-    if (M === men && hajimeTa) { const u0 = S.u, v0 = S.v, w = M.view[m.k]; utsuri = { k: "mawaru", p: 0, t: performance.now(), d: shizuka ? 1 : 1500, f: p => { S.u = mix(u0, w.u, p); S.v = mix(v0, w.v, p); } }; kaeru(m); return; }
+    if (M === men && hajimeTa) { const u0 = S.u, v0 = S.v, w = M.view[m.k]; utsuri = { k: "mawaru", p: 0, t: performance.now(), d: shizuka ? 1 : 1500, f: p => { S.u = mix(u0, w.u, p); S.v = mix(v0, w.v, p); } }; mieru = m; kaeru(m); return; }
     kaeru(m); const ban = ++okuri; utsuri = { k: "pin", p: 0, t: performance.now(), d: 1e9, f() { } }; const h0 = S.hazushi, t0 = performance.now(), mae = motsu(M); while (performance.now() - t0 < (shizuka ? 0 : 150)) { S.hazushi = mix(h0, 1, ease(clamp((performance.now() - t0) / 150))); await koma(); if (ban !== okuri) return; } S.hazushi = 1;
-    try { await mae; } catch (e) { console.warn(e); } if (ban !== okuri || !M.T) return; if (men !== M && men.dent && dirty) { men.dent.fill(0); } dirty = null; men = M; const w = M.view[m.k]; S.u = w.u; S.v = w.v; for (const q of ["Li", "sora", "tilt"]) S[q] = m[q]; K.erabu(M); K.dentUp(0, 0, M.gw, M.gh); Y.pu = null; Y.uku = Math.max(Y.uku, 12); if (Y.otehon) Y.t0 = performance.now();
+    try { await mae; } catch (e) { console.warn(e); } if (ban !== okuri) return; if (!M.T) { kaeru(mieru); utsuri = { k: "pin", p: 0, t: performance.now(), d: 300, f: p => { S.hazushi = 1 - p; } }; ui.dame?.(); return; } mieru = m; if (men !== M && men.dent && dirty) { men.dent.fill(0); } dirty = null; men = M; const w = M.view[m.k]; S.u = w.u; S.v = w.v; for (const q of ["Li", "sora", "tilt"]) S[q] = m[q]; K.erabu(M); K.dentUp(0, 0, M.gw, M.gh); Y.pu = null; Y.uku = Math.max(Y.uku, 12); if (Y.otehon) Y.t0 = performance.now();
     kuwashiku(M).catch(e => console.warn(e)); utsuri = { k: "pin", p: 0, t: performance.now(), d: shizuka ? 1 : 460, f: p => { S.hazushi = 1 - p; } }; hajimeTa = true;
   }
 
@@ -154,11 +159,11 @@ export function hajimeru(cv, ui) {
 
   /* ── はじめる ── */
   const hayaku = async id => {
-    const bin = fetch("te/p/te.bin" + V).then(r => r.arrayBuffer()), bg = gazo("te/p/mori_bg.webp"), env = gazo("te/p/mori_env.webp"); const m = MONO.find(x => x.id === id) || MONO[0]; mono = m; men = MEN[m.men]; const w = men.view[m.k]; S.u = w.u; S.v = w.v; for (const q of ["Li", "sora", "tilt"]) S[q] = m[q]; S.Lc = m.Lc.slice(); kaeru(m); chiisai[men.f] = yomu(men.f, "_s");
+    const bin = toru("te/p/te.bin").then(b => b.arrayBuffer()), bg = gazo("te/p/mori_bg.webp"), env = gazo("te/p/mori_env.webp"); const m = MONO.find(x => x.id === id) || MONO[0]; mono = mieru = m; men = MEN[m.men]; const w = men.view[m.k]; S.u = w.u; S.v = w.v; for (const q of ["Li", "sora", "tilt"]) S[q] = m[q]; S.Lc = m.Lc.slice(); kaeru(m); chiisai[men.f] = yomu(men.f, "_s");
     const [a, b, c] = await Promise.all([chiisai[men.f], bg, env]); while (!K.jun()) await koma(); K.resize(); K.haikei(b, c, SH); await motsu(men); K.erabu(men); Y.t0 = performance.now(); hajimeTa = true; const M = men; requestAnimationFrame(t => { last = t - 16; mawari(t); }); utsuri = { k: "pin", p: 0, t: performance.now(), d: shizuka ? 1 : 620, f: p => { S.hazushi = 1 - p; } };
-    bin.then(async x => { await koma(); K.teIre(x); }); kuwashiku(M).catch(e => console.warn(e)).then(async () => { for (const x of MONO) { await hima(); const N = MEN[x.men]; if (!chiisai[N.f]) { chiisai[N.f] = yomu(N.f, "_s"); await chiisai[N.f].catch(() => { delete chiisai[N.f]; }); } } snd.prefetch(); });
+    bin.then(async x => { await koma(); K.teIre(x); }).catch(e => console.warn(e)); kuwashiku(M).catch(e => console.warn(e)).then(async () => { for (const x of MONO) { await hima(); const N = MEN[x.men]; if (!chiisai[N.f]) { chiisai[N.f] = yomu(N.f, "_s"); await chiisai[N.f].catch(() => { delete chiisai[N.f]; }); } } snd.prefetch(); });
   };
-  return { hajime: id => hayaku(id).catch(e => { console.warn(e); location.replace("machi.html"); }), erabu, get mono() { return mono; }, get yami() { return yamiTo > .5; }, tojiru(on) { yamiTo = on ? 1 : 0; nemu = 0; }, oto(on) { snd.setOn(on); if (on) { narasu(); vibe.arm(); setTimeout(() => snd.tap(), 60); } return snd.on; }, get otoOn() { return snd.on; }, get otoOk() { return snd.ok; },
+  return { hajime: id => hayaku(id).catch(e => { console.warn(e); if (e?.tsushin) throw e; location.replace("machi.html"); }), erabu, get mono() { return mono; }, get yami() { return yamiTo > .5; }, tojiru(on) { yamiTo = on ? 1 : 0; nemu = 0; }, oto(on) { snd.setOn(on); if (on) { narasu(); vibe.arm(); setTimeout(() => snd.tap(), 60); } return snd.on; }, get otoOn() { return snd.on; }, get otoOk() { return snd.ok; },
     katachi() { const m = men, u0 = S.u - 50, v0 = 43.75; let lo = 99, hi = -99; for (let j = 0; j <= 100; j += 2) for (let i = 0; i <= 100; i += 2) { const h = moto(m, u0 + i, v0 + j); lo = Math.min(lo, h); hi = Math.max(hi, h); } const d = Math.max(.5, hi - lo); return { id: mono.id, ...buildSTL((x, y) => (moto(m, u0 + x, v0 + y) - lo) / d, { depth: d }) }; },
     _: { K, S, Y, model, vibe, snd, MEN, atari, noru, taka, kihon, get men() { return men; }, get hayasa() { return hayasa; }, get n() { return n; } } };
 }

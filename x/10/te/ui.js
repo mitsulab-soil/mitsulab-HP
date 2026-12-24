@@ -10,10 +10,11 @@ export function ui(hajimeru) {
     deta() { $("c").classList.add("on"); dasu(yobi, mouse ? "うごかして、なぞる。押すと、深く。" : "指で、なぞる。"); },
     fureta() { fureta = true; clearTimeout(kesu); kesu = setTimeout(() => yobi.classList.remove("on"), 1500); },
     mono(m) { ima = m; saigo = false; document.querySelectorAll("#retsu button").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === m.id)); if (A) { if (fureta) dasu(yobi, m.yobi, 3200); const u = new URL(location.href); m.id === MONO[0].id ? u.searchParams.delete("m") : u.searchParams.set("m", m.id); history.replaceState(null, "", u); } },
+    dame() { dasu(yobi, "読みこめなかった。もう一度、えらんでください。", 4200); },
     toi(m) { if (m === ima && !saigo && !kotae.classList.contains("on")) dasu(toi, m.toi); },
   };
   let app; try { app = hajimeru($("c"), H); } catch (e) { console.warn(e); location.replace("machi.html"); return; }   // この描き方が使えない端末は、まちの面の頁へ
-  A = window.__glove = app; app.hajime(saisho).catch(e => console.warn(e));
+  A = window.__glove = app; app.hajime(saisho).catch(() => { dasu(toi, "もう一度、ひらく"); toi.onclick = () => location.reload(); });   // 電波が切れていたとき
   toi.onclick = () => { if (saigo) return soto(); if (ima.tsugi) return app.erabu(ima.tsugi); dasu(kotae, ima.kotae); saigo = true; kesu = setTimeout(() => dasu(toi, "外で、触れてみる"), 6500); };
   $("retsu").onclick = e => { const b = e.target.closest("button"); if (b) app.erabu(b.dataset.id); };
   const oto = $("oto"), okaku = () => oto.setAttribute("aria-pressed", String(app.otoOn)); if (!app.otoOk) oto.style.visibility = "hidden"; okaku(); oto.onclick = () => { app.oto(!app.otoOn); okaku(); };
