@@ -387,3 +387,16 @@ html body #studies #list26#list26 small{color:#f0dfb8!important}
 html body #rain10#rain10 svg text{fill:#f3fbfa!important;paint-order:stroke;stroke:#010b13;stroke-width:3.5px;stroke-linejoin:round}
 html body #studies#studies :is(.ref20,.ref20 *,.atlas25,.atlas25 *){text-shadow:0 0 1px #010b13,0 0 3px #010b13,0 0 6px #010b13,0 0 11px #010b13,0 0 18px #010b13!important}
 html body #join .ws3-n:not(#z):not(#y){color:#eef2ee!important}
+/* 選んだボタンと背景の板（2026-12-24 夜）：明るい水色の塗りを生成りに。図と札は、景色の上にそのまま置く */
+html body .tab-panel.tab-panel:not(#top):not(#z):not(#y) :is(div,nav,ul):has(>button+button)>button:not(#net24 *):is(.active,[aria-pressed=true],[aria-selected=true]),html body #walk77#walk77 button[aria-pressed=true]:not(#z):not(#y),html body #study10#study10 button[aria-pressed=true]:not(#z):not(#y),html body #rain10#rain10 button[aria-pressed=true]:not(#z):not(#y){background:#f6efe0!important;border-color:#f6efe0!important;color:#17262c!important;-webkit-text-fill-color:#17262c!important;text-shadow:none!important;box-shadow:none!important}
+html body #rain10#rain10{background:none!important;border-color:transparent!important;padding-inline:0!important;box-shadow:none!important}
+html body .tab-panel.tab-panel:not(#z):not(#y) :is(select,input,button.switch45),html body #rain10#rain10 button:not([aria-pressed=true]):not(#z):not(#y){border-color:rgba(246,239,224,.5)!important}
+/* 雨の図の見出し：字は白、色は小さな四角の目印だけに */
+#rain10 .rain10charts .rain10row span{-webkit-text-fill-color:#fbfdfb}
+#rain10 .rain10charts .rain10row span:first-child::before{content:"";display:inline-block;width:.72em;height:.72em;margin-right:.55em;background:currentColor}
+html body #gallery a.books44.books44.books44:not(#z){background:none!important}
+html body .tab-panel.tab-panel:not(#top):not(#z):not(#y) :is(div,nav,ul):has(>button+button)>button:not(#net24 *):not(.active,[aria-pressed=true],[aria-selected=true]){color:#fbfdfb!important;border-color:rgba(246,239,224,.55)!important}
+/* 三つの街：三枚を横に一列で見くらべる（左＝いつもの見え方、右＝道具を着けた見え方） */
+@media(min-width:680px){html body #development .routes10.mitsu24{position:relative;left:50%;transform:translateX(-50%);width:min(1140px,calc(100vw - 56px));grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,28px)}}
+html body #development .routes10.mitsu24 img{border-radius:3px;margin-bottom:.9em}
+html body #development .routes10.mitsu24 span{display:block;word-break:auto-phrase;text-wrap:balance}
