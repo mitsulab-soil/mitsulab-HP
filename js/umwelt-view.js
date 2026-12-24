@@ -39,7 +39,7 @@ vec3 koumori(vec2 u,vec3 P){sen(u);float d=length(P),e=koe(d),K=textureLod(sK,mi
  float b=(.16+.84*K)*(.78+.22*clamp(t,.4,1.6))*exp(-d*.030)*(1.-smoothstep(.90,1.,textureLod(sD,mi(u),2.4).r));vec3 c=vec3(.0060,.0225,.0290)+vec3(.075,.220,.226)*b*(.34+.62*e);return c+vec3(.50,.90,.86)*gE*(.07+.80*e)*exp(-d*.012)*gQ;}
 /* 計算機：写実の上で、物の稜線だけが、その場の光をうけて細く光る。明るさは足もとから枝先へ伝わっていく */
 vec3 keisanki(vec2 u,vec3 P){vec3 c=hito(u,P);sen(u);float Y=dot(c,LW),s=(P.y+ME)*.070+length(P.xz)*.011+.10*vn(P.xz*.8),a=0.;for(int i=0;i<2;i++){float x=fract(uT*.055+float(i)*.5)*1.7-.15-s;a+=smoothstep(0.,.05,x)*exp(-max(x,0.)*6.);}
- vec3 k=mix(vec3(.44,.84,.82),vec3(1.,.94,.80),smoothstep(.04,.42,Y));return c*mix(1.,.72,1.-max(gS,sora(c,P.y+ME)))+k*gE*(.09+.62*Y+.34*uLk.z)*(.55+1.9*a)*mix(.4,1.,gQ);}
+ vec3 k=mix(vec3(.44,.84,.82),vec3(1.,.94,.80),smoothstep(.04,.42,Y));return c*mix(1.,.72,1.-max(gS,sora(c,P.y+ME)))+k*gE*(.09+.62*Y+.08*uLk.z)*(.55+1.9*a)*mix(.4,1.,gQ);}
 /*T*/
 /* 景色の露出を下げる：一面はわずかに、文字のそばだけは深く。章のあいだの間（uGap）では元の明るさに戻す */
 vec3 yomu(vec2 px){float b=.17*uRes.y;
@@ -61,7 +61,7 @@ void main(){vec2 px=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y),u0=(px-uR.xy)/uR.
  c*=mix(1.,uYo.x,y.x)*mix(vec3(1.),uYo.y*mix(vec3(1.),vec3(.66,.95,1.26),max(gS,sora(c,P.y+ME))),y.y);c*=mix(1.,1./(1.+dot(c,LW)*uYo.z),y.y);float kt=kotoba(px);c*=mix(1.,.54,kt);c*=mix(1.,1./(1.+dot(c,LW)*2.9),kt);
  c=oetf(c);o=vec4(c+(h21(px+fract(uT)*61.)-.5)/255.,1.);}`;
 
-const KEY = 'DEKMAHYC';   /* D＝距離、E＝稜線、K＝面の向き、M＝文字の地図、A・H・Y＝朝・昼・夜の色、C＝地形と昔の道（道具の章だけ） */
+const KEY = 'DEKMAHYC';   /* D＝距離、E＝稜線、K＝面の向き、M＝文字の地図、A・H・Y＝朝・昼・夕の色、C＝地形と昔の道（道具の章だけ） */
 class Umwelt {
   constructor(cv, meta) {
     this.cv = cv; this.m = meta; const gl = this.gl = cv.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!meta.keep });
@@ -78,7 +78,7 @@ class Umwelt {
   put(k, bmp) { const gl = this.gl, t = this.tex[k] || (this.tex[k] = gl.createTexture()), d = 'DEK'.includes(k), mip = k !== 'K'; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
     if (d) gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, bmp); else if (k === 'C') gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, bmp); else { gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE, bmp); this.tw = bmp.width; } if (k === 'E') this.ew = bmp.width;
     if (mip) gl.generateMipmap(gl.TEXTURE_2D); this.wrap(mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR, gl.LINEAR, d ? gl.CLAMP_TO_EDGE : gl.MIRRORED_REPEAT); }
-  /* s = {a,b,w（0〜1）,lk:[朝,昼,夜],ex,mv:[x,y,z],t,kz 風の強さ,rect:[x,y,w,h],col:文字を読ませる強さ,pg:[画面の上端のページでの位置,ページの高さ],gap:[上,下,上,下]（css px）,g 道具の見え方,dg:[x,y,半径,ふち],W,H,dpr} */
+  /* s = {a,b,w（0〜1）,lk:[朝,昼,夕],ex,mv:[x,y,z],t,kz 風の強さ,rect:[x,y,w,h],col:文字を読ませる強さ,pg:[画面の上端のページでの位置,ページの高さ],gap:[上,下,上,下]（css px）,g 道具の見え方,dg:[x,y,半径,ふち],W,H,dpr} */
   draw(s) {
     const gl = this.gl, c = this.cv, W = Math.round(s.W * s.dpr), H = Math.round(s.H * s.dpr); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
     gl.viewport(0, 0, W, H); const m = this.m, u = this.u, sc = v => v * s.dpr, r = s.rect.map(sc), pg = s.pg || [0, 1], gp = s.gap || [-9, -8, -9, -8], ko = s.ko || [0, 0, 1, 0], f = (k, ...v) => u[k] !== undefined && gl['uniform' + v.length + 'f'](u[k], ...v);
@@ -114,18 +114,18 @@ window.UmweltView = Umwelt;
     { const t = on && koto._k ? .46 : 0, o = koto._w || 0; koto._w = Math.abs(t - o) < .004 ? t : o + (t - o) * (1 - Math.exp(-7 * dt)); D.hk = koto._w && koto._k ? [...koto._k, koto._w, .11] : 0; }   /* 明るい幹の上の字は、景色のほうを少しだけ暗く */
     if (koto._o !== on) { koto._o = on; koto.style.opacity = on ? 1 : 0; } }
   const marks = [...top.querySelectorAll('.uv-ma')];
-  let CH = [], KO = [], YK = [], DAI = null, H = innerHeight, W = innerWidth, pageH = 1, label = '';
-  function measure() { if (!top.offsetHeight) { if (!CH.length) CH = [{ v: 0, l: 'a', h: [7.3, 7.6], t: -9e4, b: H * .97, c: [1, .1] }]; return; } H = innerHeight; W = innerWidth; pageH = top.offsetHeight; const y0 = scrollY, box = e => { const r = e.getBoundingClientRect(); return [r.top + y0, r.bottom + y0, r.left, r.width]; };
+  const ft = document.querySelector('footer.ft2'); let CH = [], KO = [], YK = [], DAI = null, H = innerHeight, W = innerWidth, pageH = 1, label = '';
+  function measure() { if (!top.offsetHeight) { if (!CH.length) CH = [{ v: 0, l: 'a', h: [7.3, 7.6], t: -9e4, b: H * .97, c: [1, .1] }]; return; } H = innerHeight; W = innerWidth; pageH = ft ? ft.getBoundingClientRect().bottom + scrollY : top.offsetHeight; const y0 = scrollY, box = e => { const r = e.getBoundingClientRect(); return [r.top + y0, r.bottom + y0, r.left, r.width]; };
     CH = [{ v: 0, l: 'a', h: [7.3, 7.6], t: -9e4, b: H * .97, c: [1, .1] }]; for (const e of marks) { const r = box(e), p = e.querySelector('.uv-kotoba'), k = p && box(p), v = +e.dataset.uv, q = CH[CH.length - 1], z = { l: e.dataset.l, h: e.dataset.h.split(',').map(Number), t: r[0], b: r[1] };
       if (v) { CH.push({ v, l: q.l, h: [q.h[1], q.h[1]], t: r[0], b: r[1], p, k, c: p ? [1.04, .36] : [1.0, .30] }, { ...z, v: 0, c: p ? [.38, .32] : [.38, .30] }); } else CH.push({ ...z, v: 0, p, k, c: [1.02, .84] }); }
     const dd = top.querySelector('.dg-dai'); DAI = dd && box(dd);
     YK = [...top.querySelectorAll('#topAoi :is(.ta-t,[data-verse206],a.ent1222)')].map(box);
-    KO = [...top.querySelectorAll('button.path18[data-chapter],.s8-hd,.qmap,.kasane23,.dg-stage,#mfPanel,#qv23,#qv23c,#ctForm,.ft2,#s8 :is(h3,p,li,dt,dd,td,th,time,img,figure,canvas,a,label):not(.uv-kotoba)')].map(box).filter(r => r[1] > r[0] && r[2] < (SP.matches ? 999 : 215)); }
+    KO = [...top.querySelectorAll('button.path18[data-chapter],.s8-hd,.qmap,.machi23,.su-m,.dg-stage,#mfPanel,#qv23,#qv23c,#ctForm,.ft2,#s8 :is(h3,p,li,dt,dd,td,th,time,img,figure,canvas,a,label):not(.uv-kotoba)')].concat(ft || []).map(box).filter(r => r[1] > r[0] && r[2] < (SP.matches ? 999 : 215)); }
   const idle = f => (window.requestIdleCallback || (g => setTimeout(g, 60)))(f, { timeout: 500 });
   /* 文字のある所の地図：ページ全体を小さな升に分け、文字のまわりを広くぼかしておく。景色は、ここだけ静かになる */
   let MJ = null, mt = 0, sig = '';
-  function moji() { mt = 0; if (!top.offsetHeight) return; const dg = top.querySelector('.dg-stage'), dgo = dg && dg.classList.contains('on'), sg = [W, pageH, document.documentElement.dataset.lang, document.fonts && document.fonts.status, dgo].join(); if (MJ && sg === sig) return; sig = sg; const s = SP.matches ? 8 : 14, w = Math.ceil(W / s), h = Math.min(4096, Math.ceil(pageH / s)), sy = pageH / h, P = SP.matches ? 50 : 34, Q = SP.matches ? 34 : 46, y0 = scrollY, g = document.createRange(), wk = document.createTreeWalker(top, NodeFilter.SHOW_TEXT); let a = new Float32Array(w * h), b = new Float32Array(w * h), n;
-    while ((n = wk.nextNode())) { if (!n.data.trim()) continue; const e = n.parentElement; if (e.closest('style,script,#sdHero,.mf-sec,.uv-ma,.dg-dai,.dg-ma')) continue; g.selectNodeContents(n); for (const r of g.getClientRects()) { if (r.width < 4 || r.height < 4) continue; const x0 = SP.matches ? 0 : Math.max(0, Math.round((r.left - Q) / s)), x1 = SP.matches ? w : Math.min(w, Math.round((r.right + Q) / s)), ya = Math.max(0, Math.round((r.top + y0 - P) / sy)), yb = Math.min(h, Math.round((r.bottom + y0 + P) / sy)); for (let y = ya; y < yb; y++) a.fill(1, y * w + x0, y * w + x1); } }
+  function moji() { mt = 0; if (!top.offsetHeight) return; const dg = top.querySelector('.dg-stage'), dgo = dg && dg.classList.contains('on'), sg = [W, pageH, document.documentElement.dataset.lang, document.fonts && document.fonts.status, dgo].join(); if (MJ && sg === sig) return; sig = sg; const s = SP.matches ? 8 : 14, w = Math.ceil(W / s), h = Math.min(4096, Math.ceil(pageH / s)), sy = pageH / h, P = SP.matches ? 50 : 34, Q = SP.matches ? 34 : 46, y0 = scrollY, g = document.createRange(), wks = [top, ft].filter(Boolean).map(e => document.createTreeWalker(e, NodeFilter.SHOW_TEXT)), tsugi = () => { let q = null; while (wks.length && !(q = wks[0].nextNode())) wks.shift(); return q; }; let a = new Float32Array(w * h), b = new Float32Array(w * h), n;
+    while ((n = tsugi())) { if (!n.data.trim()) continue; const e = n.parentElement; if (e.closest('style,script,#sdHero,.mf-sec,.uv-ma,.dg-dai,.dg-ma')) continue; g.selectNodeContents(n); for (const r of g.getClientRects()) { if (r.width < 4 || r.height < 4) continue; const x0 = SP.matches ? 0 : Math.max(0, Math.round((r.left - Q) / s)), x1 = SP.matches ? w : Math.min(w, Math.round((r.right + Q) / s)), ya = Math.max(0, Math.round((r.top + y0 - P) / sy)), yb = Math.min(h, Math.round((r.bottom + y0 + P) / sy)); for (let y = ya; y < yb; y++) a.fill(1, y * w + x0, y * w + x1); } }
     const box = (p, q, N, M, st, dn, R) => { for (let j = 0; j < M; j++) { const o = j * dn; let v = 0; for (let i = -R; i <= R; i++) v += p[o + cl(i, 0, N - 1) * st]; for (let i = 0; i < N; i++) { q[o + i * st] = v / (2 * R + 1); v += p[o + Math.min(N - 1, i + R + 1) * st] - p[o + Math.max(0, i - R) * st]; } } };
     for (let k = 0; k < 2; k++) { box(a, b, w, h, 1, w, 3); box(b, a, h, w, w, 1, SP.matches ? 9 : 3); } const m = new Uint8Array(w * h); for (let i = 0; i < m.length; i++) m[i] = a[i] * 255; MJ = { w, h, m, s, sy }; if (view) { view.map(w, h, m); kick(); } }
   const chizu = (x, y) => MJ ? MJ.m[cl(Math.floor((y + scrollY) / MJ.sy), 0, MJ.h - 1) * MJ.w + cl(Math.floor(x / MJ.s), 0, MJ.w - 1)] / 255 : 0, mojiLater = () => { clearTimeout(mt); mt = setTimeout(() => idle(moji), 220); };
@@ -154,7 +154,7 @@ window.UmweltView = Umwelt;
     if (!img.complete || !img.naturalWidth) await img.decode(); const asa = await bmp(img.currentSrc);
     const tc = performance.now(); await new Promise(r => { const f = () => u.ready() ? r() : setTimeout(f, 30); f(); }); u.link(); D.T0 = [Math.round(tc), Math.round(performance.now())]; const m3 = await dat; for (let i = 0; i < 3; i++) { u.put('DEK'[i], m3[i]); await new Promise(idle); } u.put('A', asa); if (k !== D.k) return;
     cv.addEventListener('webglcontextlost', ev => { ev.preventDefault(); cv.remove(); view = null; still(); }); img.parentNode.after(cv); view = u; if (MJ) u.map(MJ.w, MJ.h, MJ.m); else moji(); if (!RM) stick.style.removeProperty('--uv'); draw(performance.now()); D.T0.push(Math.round(performance.now())); if (RM) { cv.style.transition = 'none'; cv.style.opacity = D.T.on ? 1 : 0; } else requestAnimationFrame(() => { cv.style.opacity = 1; }); D.act = performance.now(); kick();
-    for (const [t, n] of [['H', 'hare'], ['Y', 'yoru']]) { const m = await look(n); await new Promise(idle); if (view !== u) return; u.put(t, m); m.close && m.close(); D.has[t] = 1; kick(); }
+    for (const [t, n] of [['H', 'hare'], ['Y', 'yuu']]) { const m = await look(n); await new Promise(idle); if (view !== u) return; u.put(t, m); m.close && m.close(); D.has[t] = 1; kick(); }
     window.dispatchEvent(new Event('uv-ready'));
   }
   /* 表に出ている見え方（cur）を、目標（T）へ途切れずに近づける。速く動かしたときは、いまの波を終えてから次へ */
@@ -163,15 +163,15 @@ window.UmweltView = Umwelt;
     else if (st) { if (T.a === T.b) { if (v === T.a) { c.a = c.b = v; c.w = 0; } else { c.a = v; c.b = T.a; c.w = .001; goal = 1; } } else if (v === T.a) { c.a = T.a; c.b = T.b; c.w = 0; goal = T.w; } else if (v === T.b) { c.a = T.a; c.b = T.b; c.w = 1; goal = T.w; } else { c.a = v; c.b = dom; c.w = .001; goal = 1; } }
     else goal = dom === c.a ? 0 : dom === c.b ? 1 : c.w < .5 ? 0 : 1;
     const d = goal - c.w, s = Math.min(Math.abs(d), Math.max(Math.abs(d) * (1 - Math.exp(-dt * 8)), dt * .04), dt * 1.5); c.w += Math.sign(d) * s; if (Math.abs(goal - c.w) < .0008) c.w = goal; return Math.abs(goal - c.w) > 0; }
-  const YO = { a: [.80, .42, 3.8], h: [.94, .34, 5.2], hs: [.94, .34, 5.2], y: [1, .36, 4.2], 1: [1, .42, 4.4], 2: [1, .50, 2.6], 3: [1, .36, 4.4] };
-  /* 露出：一面・文字のそば・そのそばの明るい所のおさえ（人の目は朝・昼・夜で変える） */
+  const YO = { a: [.80, .42, 3.8], h: [.94, .34, 5.2], hs: [.94, .34, 5.2], y: [.86, .36, 5.0], 1: [1, .42, 4.4], 2: [1, .50, 2.6], 3: [1, .36, 4.4] };
+  /* 露出：一面・文字のそば・そのそばの明るい所のおさえ（人の目は朝・昼・夕で変える） */
   const yo = v => v === 1 || v === 2 ? YO[v] : [0, 1, 2].map(n => YO.a[n] * D.L[0] + YO[D.k === 'sp' ? 'hs' : 'h'][n] * D.L[1] + YO.y[n] * D.L[2]);
   /* 言葉のある所（まん中・半幅・出ている濃さ） */
   const ko = () => { const X = D.T; if (X.on && X.ji) { const r = X.ji.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width * .74 - H * .16, X.al ?? 1, r.height / 2 / H * 1.5]; } const q = CH.find(c => c.k && c.p._o > 0); return q ? [q.k[2] + q.k[3] / 2, (q.k[0] + q.k[1]) / 2 - scrollY, q.k[3] / 2, q.p._o] : D.hk; };
   function draw(now) { const dt = Math.min(.1, (now - (D.last || now - 16)) / 1000), X = D.T; D.last = now; const T = at(scrollY); let mv = follow(T, dt); const e = r => RM ? 1 : 1 - Math.exp(-dt * r), c = D.cur, near = (a, b, z) => Math.abs(b - a) < z ? b : (mv = true, a);
     /* 風と雲：さわっているあいだだけ流し、20 秒さわらなければ、しずかに凪ぐ */
     const live = !RM && now - D.act < 2e4; D.kz = near(mix(D.kz, live ? 1 : 0, e(live ? 1.6 : .9)), live ? 1 : 0, .004); D.t += dt * (X.on ? X.tw : 1); D.tl += dt * X.tw;
-    D.h = near(mix(D.h, T.h, e(7)), T.h, .006); const tl_ = X.on && X.lk ? X.lk : T.l; for (let i = 0; i < 3; i++) D.L[i] = near(mix(D.L[i], tl_[i], e(X.lk ? 2.2 : 5)), tl_[i], .004); { const x = X.on ? 0 : D.L[2]; D.ex = near(mix(D.ex, x, e(4)), x, .004); } for (const k in D.got) if (D.has[k] && D.got[k] < 1) { D.got[k] = RM ? 1 : Math.min(1, D.got[k] + dt * 1.6); mv = true; }
+    D.h = near(mix(D.h, T.h, e(7)), T.h, .006); const tl_ = X.on && X.lk ? X.lk : T.l; for (let i = 0; i < 3; i++) D.L[i] = near(mix(D.L[i], tl_[i], e(X.lk ? 2.2 : 5)), tl_[i], .004); { const x = 0; D.ex = near(mix(D.ex, x, e(4)), x, .004); } for (const k in D.got) if (D.has[k] && D.got[k] < 1) { D.got[k] = RM ? 1 : Math.min(1, D.got[k] + dt * 1.6); mv = true; }
     const ph = scrollY / H, k0 = ss(.3, .95, ph), xm = X.on && X.mv || [0, 0, 0], g = RM ? xm : [D.ms[0] * .055 + Math.sin(ph * 1.15) * .055 * k0 + xm[0], D.ms[1] * -.020 + Math.sin(ph * .83 + 1) * .020 * k0 + xm[1], Math.min(ph, 1) * .22 + k0 * (.04 + .06 * Math.sin(ph * .71)) + xm[2]]; for (let i = 0; i < 3; i++) D.mv[i] = near(mix(D.mv[i], g[i], e(X.on ? 3 : 7)), g[i], .0005);
     /* 石の台が手前に来ているあいだは、手もとにピントが合い、参道はやわらかくぼける。道具を手に取ると、ピントは参道へ */
     const bk = DAI && !X.on ? ss(H * .98, H * .40, DAI[0] - scrollY) * ss(0, H * .5, DAI[1] - scrollY) : 0; D.bk = near(mix(D.bk, bk, e(5)), bk, .004);
