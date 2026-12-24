@@ -172,6 +172,7 @@ html body:not(.edit18) #play#play{display:none!important}
 html body .bottom #studio18#studio18{align-self:center;cursor:pointer;pointer-events:auto;min-height:44px;padding:0 14px;border:0!important;border-left:1px solid #bea270!important;border-radius:0!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:#f1dfb7!important;box-shadow:none!important;text-shadow:0 0 2px #000,0 0 4px rgba(0,0,0,.95),0 1px 7px rgba(0,0,0,.95),0 0 16px rgba(0,2,6,.95),0 0 26px rgba(0,2,6,.8)!important;letter-spacing:.13em;font:clamp(15px,1.3vw,18px) "Yu Mincho",serif}
 html body.edit18 .bottom #studio18#studio18{min-height:44px}
 @media(max-width:767px){html body .bottom #studio18#studio18{align-self:flex-start}}   /* 題の縦の線と、書き出しをそろえる */
+@media(orientation:landscape) and (min-width:768px) and (max-height:480px){html body:not(.edit18) .bottom #studio18#studio18{position:relative;top:-20px}}   /* スマホを横にしたとき：下の釦と押す所が重ならない */
 html body.edit18 #play .row button.ml-btn{border:0!important;border-bottom:1px solid #b89f6d80!important;border-radius:1px!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;text-shadow:0 0 2px #000,0 1px 5px rgba(0,0,0,.95),0 0 14px rgba(0,2,6,.95),0 0 26px rgba(0,2,6,.8)!important}
 html body.edit18 #play .row button.ml-btn[aria-pressed=true]{border-color:#ead498!important;color:#ffe8b9!important}
 html body #qgBar button#snd,html body #qgBar button#next{box-shadow:none!important;border-color:#cfbb8c66!important}
