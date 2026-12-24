@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="ja" data-theme="dark"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>環世界の内側｜mitsulab</title>
+<title>環世界の脳｜mitsulab</title>
 <meta name="description" content="脳に届くのは、光や音から生まれた信号。それを世界に組み立てる脳を、手で回し、働きを一つずつ外して確かめる。">
 <meta name="theme-color" content="#03070b"><meta name="tdm-reservation" content="1"><link rel="canonical" href="https://mitsulab.jp/x/72/">
-<meta property="og:type" content="website"><meta property="og:url" content="https://mitsulab.jp/x/72/"><meta property="og:site_name" content="mitsulab"><meta property="og:locale" content="ja_JP"><meta property="og:title" content="環世界の内側"><meta property="og:description" content="脳に届くのは、光や音から生まれた信号。それを世界に組み立てる脳を、手で確かめる。">
+<meta property="og:type" content="website"><meta property="og:url" content="https://mitsulab.jp/x/72/"><meta property="og:site_name" content="mitsulab"><meta property="og:locale" content="ja_JP"><meta property="og:title" content="環世界の脳"><meta property="og:description" content="脳に届くのは、光や音から生まれた信号。それを世界に組み立てる脳を、手で確かめる。">
 <meta property="og:image" content="https://mitsulab.jp/x/72/a/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="冬の参道に浮かぶ、半透明の脳。内側を、信号の光が走る"><meta name="twitter:card" content="summary_large_image">
 <script>/* 計算の裏方と、脳の形、景色の写真を、ほかの準備を待たずに取りに行く */
 (() => { const k = Math.min(innerWidth, innerHeight) < 600 ? 's' : 'l', g = (f, o) => { const q = fetch('a/' + f, o).then(r => { if (!r.ok) throw Error(f); return r.arrayBuffer(); }); q.catch(() => {}); return q; }, m = window.__saki = { k }; try { m.w = new Worker('a/ura.js?v=3', { type: 'module' }); m.w.onerror = e => { e.preventDefault?.(); m.bad = 1; }; } catch (e) { } m.sando = g('sando_1024.webp'); m.masu = g('masu_' + k + '.bin.gz'); m.kumi = g('kumi_' + k + '.bin.gz', { priority: 'low' }); })();</script>
@@ -13,7 +13,7 @@
 </head><body>
 <canvas id="gl" tabindex="0" aria-label="脳と、その脳が組み立てる世界。ドラッグで回し、脳を押すとその場所へ寄る"></canvas>
 <div id="na" aria-hidden="true" hidden></div>
-<header><a href="https://mitsulab.jp/">mitsulab</a><h1>環世界の内側</h1><button type="button" id="aboutB">この脳について</button></header>
+<header><a href="https://mitsulab.jp/">mitsulab</a><h1>環世界の脳</h1><button type="button" id="aboutB">この脳について</button></header>
 <div id="say" aria-live="polite"><b id="sayT"></b><p id="sayL"></p><p id="sayQ"></p><div id="sayA"></div></div>
 <p id="mo">束・神経細胞・電位は模式。<br>速さは、実際の約 40 分の 1。</p>
 <div id="fn" role="toolbar" aria-label="脳の働き。押すと外れ、もう一度押すと戻る"></div>

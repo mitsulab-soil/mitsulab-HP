@@ -1,4 +1,4 @@
-/* © mitsulab. 計算する地球（仮）
+/* © mitsulab. 環世界の地球
    いつも二つが一緒に見える：六角形で計算する地球と、いま立っている草原。地球で出た答えが、足もとの景色に届く。 */
 import { koushi, taiyou, muki, miage } from './keisan.js';
 import { chikyu } from './chikyu.js';
@@ -102,7 +102,7 @@ const toPx = P => { const Z = -P[2]; return [(cxp + cam[2] * P[0] / Z) / D, (cam
 
 /* ---------- はたらき ---------- */
 const EN = Q.get('lang') === 'en' || (!Q.has('lang') && !/^ja/.test(navigator.language || 'ja')), W2 = (ja, en) => EN ? en : ja;
-if (EN) { document.documentElement.lang = 'en'; for (const e of document.querySelectorAll('[data-i18n-en]')) e.innerHTML = e.dataset.i18nEn; document.title = 'The Computing Earth | mitsulab'; $('#lang').textContent = '日本語'; $('#lang').lang = 'ja'; $('#fn').setAttribute('aria-label', 'Workings of the Earth. Press to add, press again to remove'); $('#aboutX').setAttribute('aria-label', 'Close'); $('#gl').setAttribute('aria-label', 'The Earth computed in hexagons, and the meadow where you stand. Drag to turn the globe'); }
+if (EN) { document.documentElement.lang = 'en'; for (const e of document.querySelectorAll('[data-i18n-en]')) e.innerHTML = e.dataset.i18nEn; document.title = 'The Umwelt Earth | mitsulab'; $('#lang').textContent = '日本語'; $('#lang').lang = 'ja'; $('#fn').setAttribute('aria-label', 'Workings of the Earth. Press to add, press again to remove'); $('#aboutX').setAttribute('aria-label', 'Close'); $('#gl').setAttribute('aria-label', 'The Earth computed in hexagons, and the meadow where you stand. Drag to turn the globe'); }
 $('#lang').onclick = () => { const u = new URL(location); u.searchParams.set('lang', EN ? 'ja' : 'en'); location.href = u; };
 { const a = $('#about'), op = x => { a.hidden = !x; for (const e of document.querySelectorAll('header,#fn,#snd,#soto,#gl')) e.inert = !!x; (x ? $('#aboutX') : $('#aboutB')).focus(); }; $('#aboutB').onclick = () => op(1); $('#aboutX').onclick = () => op(0); addEventListener('keydown', e => { if (e.key === 'Escape' && !a.hidden) { op(0); e.stopImmediatePropagation(); } }); if (Q.has('about')) a.hidden = false; }
 const HATA = [['hikari', W2('光', 'Light'), '#ffd79a'], ['tsuki', W2('月', 'Moon'), '#cfdcff'], ['kaze', W2('風', 'Wind'), '#c9f0ea'], ['mizu', W2('水', 'Water'), '#a9d2ff'], ['kisetsu', W2('季節', 'Season'), '#ffb98a'], ['uta', W2('歌', 'Song'), '#f7b9a2']], on = {}, lv = {};
