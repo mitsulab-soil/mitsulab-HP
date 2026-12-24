@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="tdm-reservation" content="1">
+<meta name="color-scheme" content="dark">
+<script>/* 地図がそろうまでは静かな表紙（題と一文）。最初の画面に入る地図の札と部品を、先に取りに行く */
+(function(){var d=document.documentElement;d.classList.add('machi');function p(u,a){var l=document.createElement('link');l.rel='preload';l.as=a;l.href=u;document.head.appendChild(l)}
+p('vendor/leaflet/leaflet.js','script');p('trace.js','script');p('seeds.js?v=20261206a','script');p('../_qgui/qgui-unify.js?v=20261127v8','script');
+/* 下の fitBounds・maxBounds と同じ求め方（四分の一きざみ）で、札の番号を出す */
+var W=innerWidth,H=innerHeight,s=W<768,b=s?[24.2,123.7,45.5,145.8]:[26,127.5,45.6,146.2],a=s?[28,130,28,150]:[20,100,20,100];
+function X(o){return(o+180)/360*256}function Y(l){var q=Math.sin(l*Math.PI/180);return(.5-Math.log((1+q)/(1-q))/(4*Math.PI))*256}
+function R(l,r){return l+r>0?Math.round(l-r)/2:Math.max(0,Math.ceil(l))-Math.max(0,Math.floor(r))}
+var z=Math.log2(Math.min((W-a[0]-a[2])/(X(b[3])-X(b[1])),(H-a[1]-a[3])/(Y(b[0])-Y(b[2]))));z=Math.max(3.5,Math.floor(Math.round(z/.0025)*.0025/.25)*.25);if(!isFinite(z))return;
+var k=Math.pow(2,z),t=Math.round(z),f=Math.pow(2,t-z)/256,cx=(X(b[1])+X(b[3]))/2*k+(a[2]-a[0])/2,cy=(Y(b[0])+Y(b[2]))/2*k+(a[3]-a[1])/2;
+cx+=R(X(118)*k-cx+W/2,cx+W/2-X(160)*k);cy+=R(Y(50)*k-cy+H/2,cy+H/2-Y(18)*k);
+for(var x=Math.floor((cx-W/2)*f);x<Math.ceil((cx+W/2)*f);x++)for(var y=Math.floor((cy-H/2)*f);y<Math.ceil((cy+H/2)*f);y++)p('https://cyberjapandata.gsi.go.jp/xyz/pale/'+t+'/'+x+'/'+y+'.png','image')})()</script>
+<style>/* 表紙は海の色。そろったら、陸と印と釦が一度に現れる */
+#map{transition:opacity .5s}html.machi #map{opacity:0}html:is(.machi,.umi) body{background:#2b3042!important}
+html.machi #qLegend,html:not(.dekita) :is(.bar,.senses,#qgBar,#bJapan){opacity:0!important;pointer-events:none!important}#qLegend{transition:opacity .5s}html.dekita #qgBar{animation:deru .4s both}@keyframes deru{from{opacity:0}}</style>
 <meta name="robots" content="noai, noimageai">
 <meta name="referrer" content="no-referrer">
 <title>五感マップ ／ mitsulab</title>
@@ -114,8 +129,9 @@ html body #bPut#bPut[aria-disabled="true"]{color:#e6ebe6!important;opacity:.85!i
 @media(min-width:768px){html body.placing #bJapan#bJapan{display:none!important}}   /* PC で置いているあいだ「日本全体」が「ここに置く」に重なっていた */
 html body .sheet :is(.opt,.row button){color:#fbfdfb!important}
 </style>
-<link rel="stylesheet" href="../../js/field44.css"></head>
-<body class="ml-root"><!--qgu--><script>(function(c,b,v){var l=document.createElement("link");l.rel="stylesheet";document.head.appendChild(l);function L(i){l.href=b[i]+"qgui-unify.css?v="+v;var s=document.createElement("script");s.src=b[i]+"qgui-unify.js?v="+v;s.onload=function(){qgUnify(c)};s.onerror=function(){if(i+1<b.length)L(i+1)};document.head.appendChild(s)}L(0)})({"main": "#bPut", "sw": "#bHere", "group": "#senses", "item": ".chip", "groupName": "感覚", "itemHtml": true},["../_qgui/"],"20261127v8")</script><!--/qgu-->
+<style>/* 表紙の題と一文は、あとで動かないように、はじめから決まった幅と折れ方で */@media(min-width:768px){.hd{left:24px}}@media(max-width:767px){html body .hd{max-width:calc(100% - 92px)}}html body .hd p{word-break:auto-phrase}</style>
+<link rel="stylesheet" href="../../js/field44.css"><link rel="stylesheet" href="../_qgui/qgui-unify.css?v=20261127v8"></head>
+<body class="ml-root">
 <div id="map" role="application" aria-label="日本の地図"></div>
 <header class="hd">
   <a href="/" translate="no">mitsulab</a>
@@ -204,11 +220,13 @@ var map=L.map('map',{renderer:L.canvas({tolerance:14}),preferCanvas:true,zoomCon
 map.fitBounds(innerWidth<768?[[24.2,123.7],[45.5,145.8]]:[[26.0,127.5],[45.6,146.2]],{paddingTopLeft:innerWidth<768?[28,130]:[20,100],paddingBottomRight:innerWidth<768?[28,150]:[20,100],animate:false});
 
 /* 2026-12-01 地の図を写真に（国土地理院の全国最新写真〔シームレス〕。sight と同じ写実へ）。地名は淡色地図から文字だけ重ねず、写真のみ */
+/* 最初の画面の札がそろったら、陸と印を一度に出す（釦は、並びしだい先に出る） */
+function hirake(){var d=document.documentElement;if(!d.classList.contains('machi'))return;d.classList.add('umi');d.classList.remove('machi');setTimeout(function(){d.classList.remove('umi')},900)}
 /* 引いた縮尺（9 未満）の写真は撮影の帯の継ぎ目と欠けが出るので、淡色地図に。寄ると写真に替わる */
-L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',{minZoom:2,maxZoom:18,className:'pale'}).addTo(map);   /* 写真の読み込み中・欠けの下地として全縮尺に敷く */
+L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',{minZoom:2,maxZoom:18,className:'pale'}).once('load',hirake).addTo(map);setTimeout(hirake,7000);   /* 写真の読み込み中・欠けの下地として全縮尺に敷く */
 L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg',{minZoom:9,maxZoom:18,maxNativeZoom:18,className:'photo',attribution:'地図・写真：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>・ <a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>'}).addTo(map);
 map.on('zoomend',function(){document.body.classList.toggle('zin',map.getZoom()>6.2)});map.on('popupopen',function(){document.body.classList.add('dimmap')});map.on('popupclose',function(){document.body.classList.remove('dimmap')});
-new MutationObserver(function(){var o=getComputedStyle(document.getElementById('sheet')).display!=='none';document.body.classList.toggle('dimsheet',o)}).observe(document.getElementById('sheet'),{attributes:true,attributeFilter:['class','style']});
+new MutationObserver(function(){var o=getComputedStyle(document.getElementById('sheet')).display!=='none';if(document.body.classList.contains('dimsheet')!==o)document.body.classList.toggle('dimsheet',o)}).observe(document.body,{attributes:true,attributeFilter:['class']});
 map.attributionControl.setPrefix(false);window.QMAP=map;
 
 var on={};S.forEach(function(s){on[s.k]=true});
@@ -371,10 +389,6 @@ var tt;function toast(m,ms){var e=document.getElementById('toast');e.textContent
 if(!body.classList.contains('placing')){var first=true;try{first=localStorage.getItem('qmap.first')!=='1';localStorage.setItem('qmap.first','1')}catch(e){}if(first)setTimeout(function(){if(!body.classList.contains('placing'))toast('印に触れると、そこで感じられたことが読めます',4200)},900)}
 })();
 </script>
-<style>/* 2026-11-22 横に流せると分かる手がかり：右端に小さな矢印 */@media (max-width:767px){#sensesMore{position:fixed;right:0;z-index:501;width:34px;height:44px;display:flex;align-items:center;justify-content:center;color:#fbfdfb;font:600 30px/1 var(--ml-sans);background:linear-gradient(90deg,transparent,rgba(3,6,15,.75) 55%);pointer-events:none;text-shadow:0 0 6px #03060f;transition:opacity .3s}}@media (min-width:768px){#sensesMore{display:none}}</style>
-<div id="sensesMore" aria-hidden="true">›</div>
-<script>(function(){var sv=document.getElementById('senses'),mo=document.getElementById('sensesMore');if(!sv||!mo)return;function pos(){var r=sv.getBoundingClientRect();mo.style.top=(r.top+(r.height-44)/2)+'px';var more=sv.scrollWidth-sv.clientWidth-sv.scrollLeft>4;mo.style.opacity=(more&&getComputedStyle(sv).display!=='none')?1:0}sv.addEventListener('scroll',pos,{passive:true});addEventListener('resize',pos);setTimeout(pos,300);setInterval(pos,1000);
-if(innerWidth<768&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setTimeout(function(){if(sv.scrollWidth<=sv.clientWidth)return;sv.scrollTo({left:70,behavior:'smooth'});setTimeout(function(){sv.scrollTo({left:0,behavior:'smooth'})},900)},1600);})();</script>
 <link rel="stylesheet" href="qgui.css?v=1224">
 <style id="qgui-buttons-20261126">/* 2026-11-26 本人「GUI を洗練・ボタンも調整」：どの道具でもボタンを同じ形に（細い線・透ける地・押した所だけ光る・44px）。置き場と働きはそのまま */
 html body button:not([class*="leaflet"]):not(.qyk button){border:1px solid var(--qg-line)!important;background-color:var(--qg-ground)!important;background-image:none!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--qg-ink)!important;min-height:44px;min-width:44px;font-family:var(--qg-font);box-shadow:none;transition:box-shadow 80ms,transform 80ms,border-color 80ms}
@@ -410,8 +424,8 @@ h1,.lead,header p{text-shadow:0 0 3px #000,0 1px 10px rgba(0,0,0,.95)}
 body.placing .qu-grp{visibility:hidden!important}
 /* 置く欄・絞り込みを開いたら、下だけをなだらかに暗くして字を読めるように（板は置かない） */
 body.dimsheet .leaflet-tile-pane{filter:brightness(.7)!important}
-body.dimsheet::after,body:has(#qgPop.on)::after{content:"";position:fixed;left:0;right:0;bottom:0;height:72vh;z-index:59;pointer-events:none;background:linear-gradient(rgba(2,7,12,0),rgba(2,7,12,.78) 38%,rgba(2,7,12,.9))}
-body:has(#qgPop.on)::after{height:46vh}
+body.dimsheet #map::after,body:has(#qgPop.on) #map::after{content:"";position:absolute;left:0;right:0;bottom:0;height:72vh;z-index:750;pointer-events:none;background:linear-gradient(rgba(2,7,12,0),rgba(2,7,12,.78) 38%,rgba(2,7,12,.9))}
+body:has(#qgPop.on) #map::after{height:46vh}
 @media(max-width:767px){html body #qgPop .chip small{display:none}}
 #qLegend{position:fixed;left:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:500;font-size:12px;color:#fbfdfb;text-shadow:0 0 3px #000,0 1px 8px #000;pointer-events:none}@media(max-width:767px){#qLegend{bottom:calc(122px + env(safe-area-inset-bottom));left:16px;right:16px;text-align:center}}body.placing #qLegend,body.zin #qLegend{display:none}
 </style>
@@ -430,7 +444,7 @@ body.placing #q0{display:none!important}
 html body .toast{white-space:normal!important;width:min(420px,calc(100% - 32px));text-align:center;text-wrap:balance}@media(min-width:768px){html body .toast{text-align:right}}
 html body .sheet .opt[aria-checked="true"]{border-width:2px!important;border-color:var(--c,#bff3fb)!important;color:#fff!important;background:color-mix(in srgb,var(--c,#7fd8e8) 30%,transparent)!important}
 html body .sheet .opt[aria-checked="false"]{opacity:.78}
-body.placing .leaflet-tile-pane,body.placing.dimsheet .leaflet-tile-pane{filter:brightness(1.25)!important}body.placing::after{height:58vh!important}
+body.placing .leaflet-tile-pane,body.placing.dimsheet .leaflet-tile-pane{filter:brightness(1.25)!important}body.placing #map::after{height:58vh!important}
 .err .hint0{color:#fbfdfb;font-weight:600;font-size:14px}
 body:has(.toast.on) #qLegend{opacity:0}
 html body .bar{flex-wrap:nowrap;max-width:calc(100% - 32px)}
@@ -440,7 +454,10 @@ html body .leaflet-layer.pale{filter:invert(1) hue-rotate(185deg) brightness(.78
 html body .leaflet-layer.photo{filter:brightness(.9) saturate(.95)!important}
 body.dimmap .leaflet-tile-pane{filter:brightness(.78) saturate(.9)!important}
 #sheet:not(:has(#pSense [aria-checked="true"])) :is(#pLevel,.txt,.thumb,.note){display:none!important}
-html body .sheet .note{font-size:11.5px;line-height:1.5;opacity:.8;margin-top:6px}
+html body .sheet .note{font-size:12px;line-height:1.5;opacity:.9;margin-top:6px}
+/* 置く欄の後ろ：PC は右下の隅だけをなだらかに暗く（地図は明るいまま） */
+@media(max-width:899px){body.dimsheet.placing:has(#pSense [aria-checked="true"]) #map::after{background:linear-gradient(rgba(2,7,12,0),rgba(2,7,12,.74) 13%,rgba(2,7,12,.88) 40%,rgba(2,7,12,.92))}}
+@media(min-width:900px){body.dimsheet.placing #map::after{left:auto;width:900px;height:620px!important;background:radial-gradient(ellipse 100% 100% at 100% 100%,rgba(2,7,12,.92),rgba(2,7,12,.84) 45%,rgba(2,7,12,0) 100%)}body.dimsheet.placing:has(#pSense [aria-checked="true"]) #map::after{height:800px!important}}
 
 /* 12-06：写真の上でも読めるよう、字にだけ濃い影（板は置かない）。置く画面の照準に「ここ」 */
 html body .leaflet-popup-content,html body #sheet,html body #sheet button,html body #sheet .sk,html body .hd p{text-shadow:0 0 2px #000,0 1px 4px #000,0 0 14px rgba(0,8,10,.9),0 0 26px rgba(0,8,10,.7)!important}
@@ -461,6 +478,8 @@ map.on('popupopen',function(e){if(ring)map.removeLayer(ring);ring=L.circleMarker
 map.on('popupclose',function(){if(ring){map.removeLayer(ring);ring=null}});
 var h=document.getElementById('bHere');if(h){var b=document.createElement('button');b.type='button';b.id='bJapan';b.className=h.className;b.textContent='日本全体';b.classList.add('qg-u');function put(){var h=document.getElementById('bHere');if(!h)return;if(innerWidth<768){if(b.parentNode!==document.body)document.body.appendChild(b)}else if(h.parentNode&&b.nextSibling!==h)h.parentNode.insertBefore(b,h)}put();var mo=new MutationObserver(put);mo.observe(document.body,{childList:true,subtree:true});setTimeout(function(){mo.disconnect();put()},12000);
 b.onclick=function(){map.closePopup();map.flyToBounds(innerWidth<768?[[24.2,123.7],[45.5,145.8]]:[[26.0,127.5],[45.6,146.2]],{paddingTopLeft:innerWidth<768?[28,130]:[20,100],paddingBottomRight:innerWidth<768?[28,150]:[20,100],duration:.8})}}})();</script>
+<script src="../_qgui/qgui-unify.js?v=20261127v8"></script><script>qgUnify({"main": "#bPut", "sw": "#bHere", "group": "#senses", "item": ".chip", "groupName": "感覚", "itemHtml": true});
+(function f(){if(document.querySelector('#qgBar .qu-grp')||performance.now()>4000)document.documentElement.classList.add('dekita');else requestAnimationFrame(f)})()</script>
 <script src="../02/kit/sizen_b.js?v=2" data-scene="canvas" data-q-pc="画面から目を離して、いまこの部屋で、耳に届いている音をひとつ数えてみてください。" data-q="画面を下ろして、いまいる場所で、耳に届いている音をひとつ数えてみてください。"></script>
 </body>
 </html>
