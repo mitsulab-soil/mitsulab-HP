@@ -22,7 +22,7 @@ html body #top#top#top #s8 .bk23>.wi,html body #books .bk23>.wi{display:block!im
 html body #top#top#top #s8 .bk23 .wi-im,html body #books .bk23 .wi-im{display:block!important;width:auto!important;height:auto!important;aspect-ratio:auto!important;background:none!important;overflow:visible!important;margin:0!important}
 html body #top#top#top #s8 .bk23 .wi-im img,html body #books .bk23 .wi-im img{display:block!important;width:min(74%,238px)!important;height:auto!important;max-height:none!important;aspect-ratio:5/8!important;object-fit:cover;margin:0 auto 1rem!important;box-shadow:0 12px 24px #0005}
 html body #top#top#top #s8 .bk23 :is(.wi-k,.wi-t,.wi-m,.go23):not(#z):not(#y):not(#x),html body #books .bk23 :is(.wi-k,.wi-t,.wi-m,.go23):not(#z):not(#y):not(#x){text-align:center!important;text-align-last:center!important;width:auto!important;max-width:none!important;margin-inline:auto!important}
-html body #top#top#top #s8 .bk23 .wi-k:not(#z):not(#y):not(#x),html body #books .bk23 .wi-k:not(#z):not(#y):not(#x){font:500 10.5px/2 system-ui,sans-serif!important;letter-spacing:.18em!important;color:#a9dedb!important;margin-block:0!important}
+html body #top#top#top #s8 .bk23 .wi-k:not(#z):not(#y):not(#x),html body #books .bk23 .wi-k:not(#z):not(#y):not(#x){font:500 12px/1.9 system-ui,sans-serif!important;letter-spacing:.15em!important;color:#c2ebe8!important;margin-block:0!important}
 html body #top#top#top #s8 .bk23 .wi-t:not(#z):not(#y):not(#x),html body #books .bk23 .wi-t:not(#z):not(#y):not(#x){font-size:clamp(19px,1.55vw,23px)!important;line-height:1.5!important;letter-spacing:.06em!important;margin-block:0 .5em!important;min-height:0!important}
 html body #top#top#top #s8 .bk23 .wi-m:not(#z):not(#y):not(#x),html body #books .bk23 .wi-m:not(#z):not(#y):not(#x){font-size:15px!important;line-height:1.75!important;color:#d8ebe8!important;margin-block:0!important;word-break:auto-phrase;text-wrap:balance!important}
 html body #top#top#top #s8 .bk23 p.go23 a,html body #books .bk23 p.go23 a{display:inline-flex;align-items:center;min-height:44px;color:#a9e6dc;font-size:14.5px}
@@ -257,7 +257,7 @@ html body #top#top#top #s8 .tk-n{list-style:none;display:grid;gap:0;margin:-1.1r
 html body #top#top#top #s8 .tk-n.tk-4{grid-template-columns:repeat(4,minmax(0,1fr));margin-inline:3%!important}
 html body #top#top#top #s8 .tk-n li{margin:0!important;padding:0 6%!important;border:0!important;background:none!important;text-align:center}
 html body #top#top#top #s8 .tk-n :is(.wi-k,.wi-t,.wi-m,.go23):not(#z):not(#y):not(#x){text-align:center!important;text-align-last:center!important;width:auto!important;max-width:none!important;margin-inline:auto!important}
-html body #top#top#top #s8 .tk-n .wi-k:not(#z):not(#y):not(#x){font:500 10.5px/2 system-ui,sans-serif!important;letter-spacing:.18em!important;color:#a9dedb!important;margin-block:0!important}
+html body #top#top#top #s8 .tk-n .wi-k:not(#z):not(#y):not(#x){font:500 12px/1.9 system-ui,sans-serif!important;letter-spacing:.15em!important;color:#c2ebe8!important;margin-block:0!important}
 html body #top#top#top #s8 .tk-n .wi-t:not(#z):not(#y):not(#x){font:500 clamp(18px,1.5vw,22px)/1.5 "Shippori Mincho","Hiragino Mincho ProN",serif!important;letter-spacing:.06em!important;margin-block:0 .5em!important;color:#fffbef!important}
 html:not([data-lang=en]) body #top#top#top #s8 .tk-n .wi-t,html:not([data-lang=en]) body #top#top#top #s8 .tk-n .wi-t span:not(#z){font-style:normal!important}
 html body #top#top#top #s8 .tk-n .wi-t .nw{white-space:nowrap;letter-spacing:.02em}
@@ -356,3 +356,11 @@ html body #top#top #s8 .author18:not(#z){text-shadow:0 0 1px #010b13,0 0 3px #01
 /* 章のあいだの間は、少し短く */
 html body #top #s8 .uv-ma:not([data-uv="0"]):not(#z){height:46vh}html body #top #s8 .uv-ma-l:not(#z):not(#y){height:62vh}
 @media(max-width:760px){html body #top #s8 .uv-ma:not([data-uv="0"]):not(#z){height:44vh}html body #top #s8 .uv-ma-l:not(#z):not(#y){height:56vh}#qv-sekai .qv-ma{-webkit-mask-image:linear-gradient(transparent,#000 34px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(transparent,#000 34px,#000 calc(100% - 26px),transparent)}}
+/* 読みやすさ・二つ目（12/24 夜。残っていた小さな字） */
+html body #clock23#clock23 :not(#z){text-shadow:0 0 1px #010b13,0 0 3px #010b13,0 0 6px #010b13,0 0 11px #010b13,0 0 18px #010b13!important}
+html body #top#top #s8 .author18.author18:not(#z){color:#fff!important;text-shadow:0 0 1px #010b13,0 0 3px #010b13,0 0 6px #010b13,0 0 11px #010b13,0 0 18px #010b13,0 0 26px #010b13!important}
+html body #top#top #s8 form label>span:not(#z):not(#y){text-shadow:0 0 1px #010b13,0 0 3px #010b13,0 0 6px #010b13,0 0 11px #010b13,0 0 18px #010b13!important}
+html body #studies #count25#count25{color:#fff3d6!important;text-shadow:0 0 1px #010b13,0 0 3px #010b13,0 0 6px #010b13,0 0 11px #010b13,0 0 18px #010b13!important}
+html body #studies #list26#list26 small{color:#f0dfb8!important}
+html body #rain10#rain10 svg text{fill:#f3fbfa!important;paint-order:stroke;stroke:#010b13;stroke-width:3.5px;stroke-linejoin:round}
+html body #studies#studies :is(.ref20,.ref20 *,.atlas25,.atlas25 *){text-shadow:0 0 1px #010b13,0 0 3px #010b13,0 0 6px #010b13,0 0 11px #010b13,0 0 18px #010b13!important}
