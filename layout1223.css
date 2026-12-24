@@ -404,3 +404,10 @@ html body #development .routes10.mitsu24 span{display:block;word-break:auto-phra
 html body #top#top #qv23c :is(.eq23,div) sub,html body .formula18 sub{font-size:.64em!important;line-height:0;vertical-align:-.3em;margin-left:.05em;letter-spacing:0}
 html:not([data-lang=en]) body #top#top#top#top #s8 .hako23 p:not(#z):not(#y):not(#x){word-break:normal!important;line-break:strict;text-align:justify!important;text-justify:inter-character;text-wrap:pretty!important}
 html body #top#top#top#top #s8 #qv23c details p:not(#z):not(#y):not(#x){text-align:center!important;text-wrap:balance!important;margin-inline:auto!important}
+/* ほかの頁の本文も、左右の端をそろえる（文節で折ると右だけ空いて見えるため。題と問いは中央のまま） */
+html:not([data-lang=en]) body :is(#development,#gallery,#books,#studies,#bio,#join) .essay18 :is(p.jt,p.nkey,p.prose18,p.ws3-d,.routes10 p,.ninfo p,.wg:not(.bk23) .wi>p,details p,.sk23 dd):not(.wi-m):not(.s8-go):not(#z):not(#y):not(#x):not(#w),html:not([data-lang=en]) body :is(#development,#studies) .essay18>p:not([class]):not(#z):not(#y):not(#x):not(#w){word-break:normal!important;line-break:strict;text-align:justify!important;text-justify:inter-character;text-wrap:pretty!important}
+/* 写真の出典：黒い帯をやめ、TOP と同じく字の影で読ませる */
+html body #join a.cr2 :is(.cr-n,.cr-l):not(#z){background:none!important;padding-inline:0!important;letter-spacing:.04em!important;text-shadow:0 1px 3px #000,0 0 10px rgba(0,0,0,.95)!important}
+@media(max-width:560px){html body #join a.cr2 .cr-l:not(#z){margin-left:.6em}}
+/* プロフィールの「胡蝶島」：一字ずつのふりがなで、途中で折れるように（前の行の字の間が広がらない） */
+html body #bio .essay18 ruby rt{font-size:.4em;letter-spacing:0}
