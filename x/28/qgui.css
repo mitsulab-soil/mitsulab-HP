@@ -3,7 +3,7 @@
    状態：押せる＝細い線 1px・地 .38／押している（:active）＝線を明るく＋内側の光／選んでいる（.on・[aria-pressed=true]）＝線 1.5px・水色／押せない（:disabled）＝線と字を .35 */
 :root{
   --qg-line:rgba(170,226,236,.55); --qg-line-hi:#bff3fb; --qg-ground:rgba(6,34,38,.38); --qg-ground-hi:rgba(10,52,58,.55);
-  --qg-ink:#e9f6f5; --qg-ink-dim:rgba(233,246,245,.62); --qg-glow:0 0 0 1px rgba(191,243,251,.35),0 0 14px rgba(120,220,235,.35);
+  --qg-ink:#fbfdfb; --qg-ink-dim:rgba(251,253,251,.72); --qg-glow:0 0 0 1px rgba(191,243,251,.35),0 0 14px rgba(120,220,235,.35);
   --qg-edge:24px; --qg-safe-b:env(safe-area-inset-bottom,0px); --qg-r:999px; --qg-r-sq:12px;
   --qg-font:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
 }

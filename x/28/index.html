@@ -14,8 +14,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600&family=Inter:wght@400;500&family=JetBrains+Mono&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="preload" href="../_qgui/qgui-unify.js?v=20261127v7" as="script"><link rel="preload" href="../_qgui/qgui-unify.css?v=20261127v7" as="style"><!-- 12-15 操作の列の部品を先に読みはじめる（前は字の形の読み込みを待ってから読みはじめていた） -->
-<link rel="stylesheet" href="tokens.css">
-<link rel="stylesheet" href="style.css?v=1224a">
+<link rel="stylesheet" href="tokens.css?v=1224b">
+<link rel="stylesheet" href="style.css?v=1224b">
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"../../vendor/three/examples/jsm/","@pixiv/three-vrm":"../../vendor/three-vrm/three-vrm.module.min.js"}}</script>
 <link rel="modulepreload" href="vendor/three/build/three.module.min.js"><!-- 12-15 three を縮めた版に（中身は同じ r170・送る量 267→172 KB） -->
 <link rel="preload" href="data/poster_sp.webp?v=p" as="image" media="(max-width:700px), (pointer:coarse)" fetchpriority="high"><link rel="preload" href="data/poster_pc.webp?v=p" as="image" media="(min-width:701px) and (pointer:fine)" fetchpriority="high"><!-- 12-15 最初の画（3D の最初のこまと同じ画の写真）を先に出す -->
@@ -30,7 +30,7 @@
 <!-- 2026-11-26 碧の道具（GLTFLoader・vrm・aoi_motion）の先読みもやめ、最初の画面のあとで読む -->
 <!-- 2026-11-10 第5周：碧の VRM（2MB）は最初の画面のあとで読む（先読みしない） -->
 
-<link rel="stylesheet" href="kit/ui.css?v=20261103qv">
+<link rel="stylesheet" href="kit/ui.css?v=1224b">
 <style id="mu-align">/* 共通 GUI（kit/ui.css）に合わせる＝左上の名前・押せる大きさを全アプリでそろえる（2026-11-03） */
 .brand .ml-kicker{display:none}.brand .name{font:600 16px/1 var(--mu-serif);letter-spacing:.12em;color:#fff;text-shadow:var(--mu-shadow)}
 .ml-btn{border-radius:var(--mu-r);font:600 13.5px/1 var(--mu-serif);letter-spacing:.1em;min-height:var(--mu-hit);background:var(--mu-panel);border:1px solid var(--mu-line);color:var(--mu-ink);backdrop-filter:var(--mu-blur);-webkit-backdrop-filter:var(--mu-blur);transition:border-color var(--mu-t) var(--mu-ease),color var(--mu-t) var(--mu-ease)}.ml-btn:hover{border-color:var(--mu-line-on)}.ml-btn.close{width:var(--mu-hit);height:var(--mu-hit);min-width:var(--mu-hit);padding:0;border-radius:var(--mu-r-round)!important;display:inline-grid;place-items:center}
@@ -57,7 +57,7 @@
     <button class="ml-btn tb" id="snd" type="button" aria-pressed="true" aria-label="音を鳴らす（押すと止める）">♪ 音あり</button>
     <button class="ml-btn tb" id="origBtn" type="button" aria-expanded="false" aria-controls="orig">元の書</button>
     <button class="ml-btn tb" id="listBtn" type="button" aria-expanded="false" aria-controls="list">目録</button>
-    <button class="ml-btn tb" id="infoBtn" type="button" aria-expanded="false" aria-controls="info" aria-label="解説">＋</button>
+    <button class="ml-btn tb" id="infoBtn" type="button" aria-expanded="false" aria-controls="info">解説</button>
   </nav>
 </header>
 
@@ -143,7 +143,7 @@
 <noscript><p class="nojs">この作品は JavaScript と WebGL で動きます。</p></noscript>
 <script type="module" src="boot.js?v=1224a"></script>
 <script type="module" src="app.js?v=1224a"></script>
-<link rel="stylesheet" href="qgui.css?v=20261126a">
+<link rel="stylesheet" href="qgui.css?v=1224b">
 <style id="qgui-buttons-20261126">/* 2026-11-26 本人「GUI を洗練・ボタンも調整」：どの道具でもボタンを同じ形に（細い線・透ける地・押した所だけ光る・44px）。置き場と働きはそのまま */
 html body button:not([class*="leaflet"]):not(.qyk button){border:1px solid var(--qg-line)!important;background-color:var(--qg-ground)!important;background-image:none!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--qg-ink)!important;min-height:44px;min-width:44px;font-family:var(--qg-font);box-shadow:none;transition:box-shadow 80ms,transform 80ms,border-color 80ms}
 html body button[aria-pressed="true"],html body button.on,html body button.is-on,html body button[aria-selected="true"]{border-width:1.5px!important;border-color:var(--qg-line-hi)!important;box-shadow:var(--qg-glow)!important}
@@ -160,16 +160,17 @@ body:not(.qg-open) header nav.tools>#snd{display:inline-flex!important}
 </style>
 <script>(function(){var K="qg-help-oto",n=document.querySelector("header nav.tools");if(!n)return;var on=false;try{on=localStorage.getItem(K)==="1"}catch(e){}
 document.body.classList.toggle("qg-help",on);
-var h=document.createElement("button");h.type="button";h.className="ml-btn ml-btn--quiet";h.setAttribute("aria-pressed",on);h.textContent="説明";
+var h=document.createElement("button");h.type="button";h.className="ml-btn ml-btn--quiet";h.setAttribute("aria-pressed",on);h.textContent="字幕";
 h.onclick=function(){on=!on;document.body.classList.toggle("qg-help",on);h.setAttribute("aria-pressed",on);try{localStorage.setItem(K,on?"1":"0")}catch(e){}};
 n.appendChild(h);var m=document.createElement("button");m.type="button";m.className="ml-btn ml-btn--quiet qg-menu";m.setAttribute("aria-label","メニュー");m.setAttribute("aria-expanded","false");m.textContent="≡";
 m.onclick=function(){var o=document.body.classList.toggle("qg-open");m.setAttribute("aria-expanded",o);m.textContent=o?"×":"≡"};n.appendChild(m);
-n.addEventListener("click",function(e){if(e.target!==m&&e.target!==h&&e.target.closest("button,a")){document.body.classList.remove("qg-open");m.textContent="≡";m.setAttribute("aria-expanded","false")}});})();</script>
+n.addEventListener("click",function(e){if(e.target!==m&&e.target!==h&&e.target.closest("button,a")){document.body.classList.remove("qg-open","qu-menuon");m.textContent="≡";m.setAttribute("aria-expanded","false")}});})();</script>
 <!--sound18-->
 <style>
 html body:not(.edit18) #play#play{display:none!important}
 html body .bottom #studio18#studio18{align-self:center;cursor:pointer;pointer-events:auto;min-height:44px;padding:0 14px;border:0!important;border-left:1px solid #bea270!important;border-radius:0!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:#f1dfb7!important;box-shadow:none!important;text-shadow:0 0 2px #000,0 0 4px rgba(0,0,0,.95),0 1px 7px rgba(0,0,0,.95),0 0 16px rgba(0,2,6,.95),0 0 26px rgba(0,2,6,.8)!important;letter-spacing:.13em;font:clamp(15px,1.3vw,18px) "Yu Mincho",serif}
 html body.edit18 .bottom #studio18#studio18{min-height:44px}
+@media(max-width:767px){html body .bottom #studio18#studio18{align-self:flex-start}}   /* 題の縦の線と、書き出しをそろえる */
 html body.edit18 #play .row button.ml-btn{border:0!important;border-bottom:1px solid #b89f6d80!important;border-radius:1px!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;text-shadow:0 0 2px #000,0 1px 5px rgba(0,0,0,.95),0 0 14px rgba(0,2,6,.95),0 0 26px rgba(0,2,6,.8)!important}
 html body.edit18 #play .row button.ml-btn[aria-pressed=true]{border-color:#ead498!important;color:#ffe8b9!important}
 html body #qgBar button#snd,html body #qgBar button#next{box-shadow:none!important;border-color:#cfbb8c66!important}

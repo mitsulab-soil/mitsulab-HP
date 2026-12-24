@@ -21,7 +21,7 @@ button{font:inherit}
 /* 札：明朝の題と番号 */
 .cap{display:flex;flex-direction:column;gap:6px;min-width:0;max-width:min(780px,100%)}
 .cap .ti.long{font-size:clamp(1.02rem,4.1vw,1.4rem)}
-.cap .no{font:400 .74rem/1.55 var(--ml-mono);letter-spacing:.22em;color:var(--ml-aoi-2)}
+.cap .no{font:400 .76rem/1.55 var(--ml-mono);letter-spacing:.22em;color:var(--ml-ink-2)}
 .cap .ti{font-family:var(--ml-serif);font-weight:600;font-size:clamp(1.12rem,4.6vw,1.6rem);letter-spacing:.1em;line-height:1.5;text-wrap:balance;text-shadow:0 1px 14px rgba(3,6,15,.8);word-break:normal;overflow-wrap:anywhere}
 .cap .hint{text-wrap:pretty;font-size:.8rem;color:var(--ml-ink-2);letter-spacing:.04em;line-height:1.6;transition:opacity 1.2s}
 .cap .hint{max-height:4em;overflow:hidden;transition:opacity .6s,max-height 1.2s}   /* v5.4 消える途中で次の行と重ならない */
@@ -33,7 +33,7 @@ button{font:inherit}
 .tag{position:absolute;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .5s;appearance:none;border:0;background:none;padding:6px 8px 10px;min-height:44px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ml-ink);cursor:pointer;max-width:12em}
 .tag.on{pointer-events:auto}
 .tag:not(.on){opacity:0!important}
-.tag .tn{font:400 .66rem var(--ml-mono);letter-spacing:.16em;color:var(--ml-aoi-2);text-shadow:0 1px 6px rgba(3,6,15,.95)}
+.tag .tn{font:400 .76rem var(--ml-mono);letter-spacing:.12em;color:var(--ml-ink-2);text-shadow:0 1px 6px rgba(3,6,15,.95)}
 .tag .tt{font-family:var(--ml-serif);font-weight:600;font-size:.82rem;letter-spacing:.06em;line-height:1.45;text-align:center;text-shadow:0 1px 8px rgba(3,6,15,.9),0 0 2px rgba(3,6,15,.9)}
 .tag::after{content:"";width:1px;height:var(--lead,14px);background:rgba(238,245,251,.55);margin-top:4px}
 .tag:focus-visible{outline:1px solid var(--ml-aoi-2)}
@@ -56,12 +56,12 @@ body.is-all .count{font-family:var(--ml-serif);letter-spacing:.14em;color:var(--
 .works button{appearance:none;width:100%;display:grid;grid-template-columns:90px 1fr;gap:14px;align-items:center;text-align:left;background:none;border:0;border-bottom:1px solid var(--ml-line-weak);
   color:var(--ml-ink);padding:12px 4px;min-height:48px;cursor:pointer}
 .works button:hover,.works button:focus-visible{background:rgba(92,200,224,.07)}
-.works button[aria-current="true"]{color:var(--ml-aoi-2)}
+.works button[aria-current="true"]{color:#fff}.works button[aria-current="true"] .wt{font-weight:700;text-decoration:underline;text-decoration-color:var(--ml-aoi-2);text-decoration-thickness:1px;text-underline-offset:6px}
 .works .wi{width:90px;height:60px;object-fit:cover;background:#ecebe6;border:1px solid var(--ml-line-weak);filter:grayscale(1) contrast(1.05);opacity:.86;transition:opacity .3s}
 .works button:hover .wi,.works button[aria-current="true"] .wi{opacity:1}
 .works button[aria-current="true"] .wi{border-color:var(--ml-aoi-2)}
 .works .wx{display:flex;flex-direction:column;gap:4px;min-width:0}
-.works .wn{font:400 .7rem var(--ml-mono);letter-spacing:.14em;color:var(--ml-ink-3)}
+.works .wn{font:400 .76rem var(--ml-mono);letter-spacing:.14em;color:var(--ml-ink-3)}
 .works .wt{font-family:var(--ml-serif);letter-spacing:.06em;line-height:1.55}
 .credit{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:16px 0;font-size:.84rem}
 .credit dt{color:var(--ml-ink-3)}
@@ -104,7 +104,7 @@ body.is-all .count{font-family:var(--ml-serif);letter-spacing:.14em;color:var(--
 /* v5.4 読み込み画面が消えるとき、アイコンと題を先に消す（最初のこまに透けて残らない） */
 #ml-loader.ml-out > *{opacity:0!important;transition:opacity .2s ease!important}
 /* v9 碧のことば（字幕） */
-.cap .rd.aoi{color:var(--ml-aoi-2)}
+.cap .rd.aoi{color:var(--ml-ink)}
 .cap .rd.aoi{text-shadow:0 1px 3px rgba(3,6,15,.95),0 0 12px rgba(3,6,15,.9)}
 
 /* 2026-11-09 キーボードの印 */
@@ -113,8 +113,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #b9
 #capTi .tik{font-size:.62em;opacity:.8;margin-left:.5em;letter-spacing:.04em;white-space:nowrap}
 
 /* 2026-11-22 光の点の札が小さく薄かった → ひと回り大きく、明るく */
-.tag .tt{font-size:.92rem;color:#f4f8fc}
-.tag .tn{font-size:.72rem}
+.tag .tt{font-size:.92rem;color:#fbfdfb}
+.tag .tn{font-size:.76rem}
 @media (max-width:600px){.tag .tt{font-size:.86rem}}
 /* 2026-11-23 スマホで見出し「上原光瑛の書と言葉」に光の印が重なって読みにくい → 見出しの段の後ろに下から暗くなる地 */
 @media (max-width:600px){.cap{position:relative;z-index:1}.cap::before{content:"";position:absolute;left:-16px;right:-16px;top:-34px;bottom:-14px;background:linear-gradient(180deg,rgba(3,6,15,0),rgba(3,6,15,.8) 38%);z-index:-1;pointer-events:none}}
@@ -124,7 +124,7 @@ html,body{background:#07090b}
 .top{background:none}
 .bottom{background:linear-gradient(rgba(4,6,8,0),rgba(4,6,8,.62) 70%);padding-left:max(24px,env(safe-area-inset-left))}
 @media (min-width:900px){.cap{margin-left:0!important}}
-.cap .no{letter-spacing:.12em;font-family:var(--ml-serif);font-size:.82rem;color:#a9c3cd}
+.cap .no{letter-spacing:.12em;font-family:var(--ml-serif);font-size:.82rem;color:var(--ml-ink-2)}
 .cap .ti{font-size:clamp(1.2rem,4.8vw,1.7rem);text-shadow:0 0 3px #000,0 1px 16px rgba(0,0,0,.9)}
 .cap .ti>span{display:inline-block}
 .cap .ti.long{font-size:clamp(1.05rem,4.2vw,1.45rem)}
@@ -137,7 +137,7 @@ html,body{background:#07090b}
 body.is-layer #bLayer{animation:lay 1.6s ease-in-out infinite}@keyframes lay{50%{box-shadow:0 0 18px rgba(190,236,246,.7)}}
 #ask{display:flex;align-items:center;gap:8px;font:600 16px/1 var(--ml-serif);color:var(--ml-ink);text-shadow:0 0 3px #000,0 1px 8px #000}
 #ask input,#wq{flex:1 1 0;min-width:0;min-height:44px;box-sizing:border-box;font:600 17px/1.2 var(--ml-serif);letter-spacing:.06em;color:#fff;background:none;border:0;border-bottom:1.5px solid rgba(190,226,236,.7);border-radius:0;padding:0 4px;outline:none;text-align:right}
-#ask input::placeholder,#wq::placeholder{color:rgba(220,236,240,.5)}
+#ask input::placeholder,#wq::placeholder{color:rgba(251,253,251,.66)}
 #ask input:focus,#wq:focus{border-color:#d9fbff;box-shadow:0 8px 14px -12px #bff}
 #ask .ml-btn{padding:0 16px}
 .knobs{display:grid;gap:2px}
@@ -156,7 +156,7 @@ body.is-layer #bLayer{animation:lay 1.6s ease-in-out infinite}@keyframes lay{50%
 #wq{width:100%;text-align:left}#wcount{margin:10px 2px 4px;font-size:.82rem;color:var(--ml-ink-3)}
 .words{list-style:none;margin:0;padding:0}.words li[hidden]{display:none}
 html body .words button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;border:0!important;border-bottom:1px solid var(--ml-line-weak)!important;background:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;min-height:48px;padding:8px 4px;color:var(--ml-ink);cursor:pointer}
-.words .wt{font-family:var(--ml-serif);font-weight:600;letter-spacing:.05em;line-height:1.5}.words .wn{flex:none;font-size:.75rem;color:var(--ml-ink-3)}.words button[aria-current=true] .wt{color:var(--ml-aoi-2)}
+.words .wt{font-family:var(--ml-serif);font-weight:600;letter-spacing:.05em;line-height:1.5}.words .wn{flex:none;font-size:.75rem;color:var(--ml-ink-3)}.words button[aria-current=true] .wt{color:#fff;text-decoration:underline;text-decoration-color:var(--ml-aoi-2);text-decoration-thickness:1px;text-underline-offset:6px}
 .sheet h3{font-family:var(--ml-serif);color:var(--ml-ink);font-size:1rem;letter-spacing:.08em;margin:22px 0 4px}
 @media (min-width:768px){.play{position:absolute;right:24px;bottom:88px;width:372px}.bottom{min-height:128px;align-items:flex-end;padding-bottom:26px}.cap{max-width:min(620px,calc(100vw - 460px))}.play .acts{order:5}}
 @media (max-width:767px){.bottom{flex-direction:column;align-items:stretch;gap:10px;padding-left:16px;padding-right:16px}.row .ml-btn{font-size:13px;letter-spacing:.03em;padding:0 2px}.cap::before{display:none}.nav{min-height:48px}body.is-tune .cap .rd{display:none!important}}

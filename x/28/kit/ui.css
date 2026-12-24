@@ -2,9 +2,9 @@
    土台＝../tokens.css（先に読む）。見た目の基準＝Qualiaverse 大宮の GUI（.ib・.brand・字幕）。
    クラスは .mu- だけ。読み込み画面は kit/loader_qualium.js を使う（ここでは作らない）。 */
 :root{
-  --mu-ink:var(--ml-ink,#eef5fb);
-  --mu-ink-2:var(--ml-ink-2,#c3cce0);
-  --mu-ink-3:var(--ml-ink-3,#8f9bb4);
+  --mu-ink:var(--ml-ink,#fbfdfb);
+  --mu-ink-2:var(--ml-ink-2,#e6ebe6);
+  --mu-ink-3:var(--ml-ink-3,#cfd5d0);
   --mu-aoi:var(--ml-aoi,#5cc8e0);
   --mu-aoi-2:var(--ml-aoi-2,#9bdcf0);
   --mu-panel:var(--ml-panel,rgba(6,10,18,.72));
@@ -38,7 +38,7 @@
 .mu-btn--round{border-radius:var(--mu-r-round);padding:0 20px}
 .mu-btn:hover{border-color:var(--mu-line-on)}
 .mu-btn:active{transform:scale(.97)}
-.mu-btn[aria-pressed="true"],.mu-btn.is-on{border-color:var(--mu-aoi);color:var(--mu-aoi-2)}
+.mu-btn[aria-pressed="true"],.mu-btn.is-on{border-color:var(--mu-aoi);color:#fff}
 .mu-btn:focus-visible,.mu-icon:focus-visible,.mu-chip:focus-visible{outline:1px solid var(--mu-aoi);outline-offset:2px}
 .mu-btn:disabled{opacity:.45;cursor:default}
 
@@ -56,7 +56,7 @@
   display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
 .mu-top > *{pointer-events:auto}
 .mu-logo{display:inline-flex;align-items:center;min-height:var(--mu-hit);padding:0 4px;
-  font:600 15px/1 var(--mu-serif);letter-spacing:.12em;color:#eaf8fc;text-decoration:none;
+  font:600 15px/1 var(--mu-serif);letter-spacing:.12em;color:#fbfdfb;text-decoration:none;
   text-shadow:var(--mu-shadow);white-space:nowrap}
 .mu-top-r{display:flex;gap:8px;margin-left:auto}
 
@@ -69,7 +69,7 @@
   word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere;text-wrap:balance;
   opacity:0;transition:opacity var(--mu-t) var(--mu-ease)}
 .mu-cap.is-on{opacity:1}
-.mu-cap .mu-cap-who{color:var(--mu-aoi-2);margin-right:.6em;font-size:.86em;letter-spacing:.12em}
+.mu-cap .mu-cap-who{color:var(--mu-ink-2);margin-right:.6em;font-size:.86em;letter-spacing:.12em}
 /* 予備の区切り：auto-phrase の効かない端末向けに、文節ごとに <span class="mu-p"> で包むと塊で折れる */
 .mu-cap .mu-p{display:inline-block}
 @supports (word-break:auto-phrase){.mu-cap .mu-p{display:inline}}
