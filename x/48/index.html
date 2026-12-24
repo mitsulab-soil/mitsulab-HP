@@ -5,166 +5,61 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noai,noimageai">
 <meta name="tdm-reservation" content="1">
-<title>ききみみヘッドホン ── 聞こえない音を聞く ／ mitsulab</title>
-<meta name="description" content="聞こえない音を聞く。マイクで拾った高い音を、聴こえる高さへ移して聴く。コウモリの声のように録れない高さは、聴こえる高さに移した模式で。スマホではカメラとマイクで、いまの景色と音に重ねて使えます（記録はしません）。">
-<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js?v=m1","three/addons/":"./vendor/three/examples/jsm/","@pixiv/three-vrm":"./vendor/three-vrm/three-vrm.module.min.js"}}</script>
-<link rel="modulepreload" href="vendor/three/build/three.module.js?v=m1"><link rel="modulepreload" href="hear.js?v=h18"><link rel="modulepreload" href="forest.js?v=20261126b">
-<link rel="stylesheet" href="kit/qui.css?v=1">
+<title>ききみみヘッドホン（聴こえない音）｜mitsulab</title>
+<meta name="description" content="夕暮れの浜を飛ぶコウモリに触れると、人の耳に届かない声が聞こえる。ひと・イヌ・ネコ・コウモリの耳で、同じ浜を聴きくらべる。マイクで、いまいる場所の高い音も聴けます（記録はしません）。">
+<meta property="og:title" content="ききみみヘッドホン｜mitsulab">
+<meta property="og:description" content="夕暮れの浜を飛ぶコウモリの、人の耳に届かない声を聴く。ひと・イヌ・ネコ・コウモリの耳で、同じ浜を聴きくらべる。">
+<meta property="og:image" content="https://mitsulab.jp/x/48/n/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#3a2c28">
+<link rel="preload" as="image" type="image/webp" href="n/hi_pc.webp?v=7a280929" media="(min-aspect-ratio:1/1)" fetchpriority="high"><link rel="preload" as="image" type="image/webp" href="n/hi_sp.webp?v=7a280929" media="(max-aspect-ratio:1/1)" fetchpriority="high">
+<link rel="modulepreload" href="keshiki.js?v=7a280929"><link rel="modulepreload" href="mimi.js?v=7a280929"><link rel="modulepreload" href="komori.js?v=7a280929">
+<script>document.documentElement.className='mada'</script>
 <style>
-.spec{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 58px);width:min(460px,calc(100% - 32px));height:76px;pointer-events:none;background:radial-gradient(ellipse 70% 90% at 50% 50%,rgba(240,244,242,.7),rgba(240,244,242,.15) 80%);border-radius:2px;padding:4px 8px}
-.spec canvas{width:100%;height:calc(100% - 18px);display:block}
-.spec .ax{display:flex;justify-content:space-between;font:11px/1.4 "Hiragino Kaku Gothic ProN",sans-serif;color:var(--t1);text-shadow:var(--halo)}
-.cap{bottom:calc(122px + env(safe-area-inset-bottom))}
-.tune{visibility:hidden;position:fixed;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom));display:flex;gap:6px;justify-content:center;padding:0 16px;align-items:center;font:12px "Hiragino Kaku Gothic ProN",sans-serif;text-shadow:var(--halo)}
-.tune button{min-height:44px;padding:0 10px;font:13px "Hiragino Kaku Gothic ProN",sans-serif;color:var(--t1);text-shadow:var(--halo);background:rgba(240,244,242,.25);border:1px solid rgba(47,143,168,.35);border-radius:2px;cursor:pointer}
-.tune button[aria-pressed=true]{border-color:var(--aoi);background:rgba(47,143,168,.18)}
-.tune button:disabled{opacity:.45}
-@media (max-width:420px){#mid{font-size:10px;white-space:nowrap}.spec{height:62px}.cap{bottom:calc(124px + env(safe-area-inset-bottom))}.tune{bottom:calc(66px + env(safe-area-inset-bottom))}.tune span{display:none}}
-/* 2026-11-23 hear：夕方の森（暗い地）に合わせて札を明るい字・暗い地に */
-:root{--t1:#eef2ef;--t2:#d4ddd8;--t3:#b9c4bf;--aoi:#7cc6d8;--line:rgba(238,243,241,.3);--halo:0 0 2px rgba(6,10,9,.9),0 0 6px rgba(6,10,9,.75),0 0 14px rgba(6,10,9,.55)}
-html,body{background:#2a2624}
-.top{background:radial-gradient(ellipse 60% 90% at 30% 50%,rgba(8,12,11,.55),rgba(8,12,11,0) 75%)}
-.spec{background:radial-gradient(ellipse 70% 90% at 50% 50%,rgba(8,12,11,.62),rgba(8,12,11,.18) 80%)!important}
-.fold summary,.bar button,.tune button,.away button{background:rgba(8,12,11,.5)!important;color:var(--t1)!important;border-color:rgba(124,198,216,.45)!important}
-.fold .in,.away{background:rgba(10,14,13,.94)!important;color:var(--t1)!important}
-.cap{color:var(--t1)}
-#place{position:fixed;left:24px;top:42%;z-index:6;display:flex;flex-direction:column}
-#place button{min-width:64px;min-height:44px;padding:0 14px;font:600 14px/1 "Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;letter-spacing:.24em;background:rgba(8,12,11,.5);color:var(--t1);border:1px solid rgba(124,198,216,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);cursor:pointer}
-#place button+button{border-top:0}#place button[aria-pressed=true]{border-color:var(--aoi);background:rgba(8,12,11,.78);color:#cfeef2}
-#place button[aria-busy=true]{animation:plB 1s ease-in-out infinite}@keyframes plB{50%{opacity:.55}}
-@media(max-width:700px){#place{left:8px;top:40%}#place button{min-width:52px;font-size:13px;letter-spacing:.12em;padding:0 8px}}
+:root{--qg-line:rgba(255,234,204,.5);--qg-ground:rgba(34,24,20,.56);--qg-ink:#fff7ea;--qg-font:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;--qg-glow:0 0 12px rgba(255,206,140,.4);--iv:#fff7ea;--iv2:rgba(255,247,234,.8);--sen:rgba(255,234,204,.5);--sen2:#ffe9c8;--ji:rgba(34,24,20,.42);--mincho:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--hasi:16px;--kage:0 0 2px rgba(24,14,10,.9),0 0 9px rgba(24,14,10,.75),0 0 24px rgba(24,14,10,.55)}
+@media(min-width:768px){:root{--hasi:24px}}
+*{box-sizing:border-box}html{background:#6b5348 url(data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUEAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAA8gAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAASAAAAC0AAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBIAAAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAA+m1kYXQSAAoJOBlj2NoCGg0gMuIBFAExgmHAIGGkAAAACOJY4qoY6kF5tBl7jqbSsAkpO+2ryn/vvpqKHD2HDtUUUFLPAZAhCJx8f8w2/Ql0S+0//KzpahfZyiVuW+UkYP71WKItz8oTJKkijGak2BluEa+Ntl91SKfAK2zaLAods6YIDAwXAy6iAdfY16bgOIg4/pCMM07j7OmVQbioahtDS5i90i6axlD7Yz2g4Z8IaeNhrjwbjB67cyx0J33FNvqTP1aLgMeopCO6lv492EeM29PVDPrSyxCQfDW6431jeEx7alrehfE/EdKuipgucSPIzowPqQ==) center/cover no-repeat}@media(max-aspect-ratio:1/1){html{background:#6b5348 url(data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUEAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAABGQAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAAJAAAAE4AAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBIAAAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAABIW1kYXQSAAoJOBWjmtoCGg0gMokCFAExgmIHIIGkAAAACNmUzkCfSHdHTOuJRuJ3akcOQj4xkY+OmoMVewumZumiJQC9A4GMISjft9GbhildrWVsJxDt/3nyndXC3cjxY9M4BpIcIcDiNSNcrbwM2lFAtHu08OPmoEIUo0k10pSfHPabd3bikL8RlE28m5LxRJznY0Zk2KMdDWtMfbSjNS5ozY413eltaujRGIbXemWB4PGaNCe9vBwLLmXLA8hSb5NkoyZiitkNaew6upGOjxGPHq4uj+T2jJz5riDjoCkm5z0+SQv3qPMIDVoxgyHOeP9v1hRJXKi9uMeYAeC2R5JTHdRNBKDZXoDMzEsQitQ5J/HUQJHmU9uqpG/yLg==) center/cover no-repeat}}html.mada body>*{visibility:hidden}html,body{margin:0;height:100%;overflow:hidden;color:var(--iv);font-family:var(--mincho);-webkit-text-size-adjust:100%}
+#hi,#hi img,#hib img,#hi2,#c,#arv{position:fixed;inset:0;width:100%;height:100%}#hi img,#hib img,#hi2,#arv{object-fit:cover;display:block}#hi2{opacity:0;transition:opacity .25s}#hi2.on{opacity:1}#c{opacity:0;transition:opacity .25s;touch-action:none;outline:0;cursor:grab}#c.on{opacity:1}#c.nigiri{cursor:grabbing}#c.ate{cursor:pointer}#arv{display:none;background:#000}body.ar #arv{display:block}#sumi{position:fixed;inset:0;z-index:5;pointer-events:none;background:radial-gradient(ellipse max(44vw,300px) 33vh at 50% 91%,rgba(32,21,15,.36),rgba(32,21,15,.27) 35%,rgba(32,21,15,.11) 68%,rgba(32,21,15,0)),linear-gradient(to top,rgba(32,21,15,.18),rgba(32,21,15,0) 24%),radial-gradient(ellipse 460px 140px at 50% 0,rgba(32,21,15,.17),rgba(32,21,15,.125) 30%,rgba(32,21,15,.05) 62%,rgba(32,21,15,.013) 82%,rgba(32,21,15,0)),linear-gradient(to bottom,rgba(32,21,15,.05),rgba(32,21,15,0) 14%)}body.ar #c,body.ar #hi,body.ar #hib,body.ar #hi2,body.ar #bBasho{visibility:hidden}
+button{font:500 14px/1 var(--mincho);letter-spacing:.08em;color:var(--iv);-webkit-tap-highlight-color:transparent;cursor:pointer}
+.fuda{min-width:48px;height:48px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--sen);border-radius:999px;background:var(--ji);-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);transition:border-color 80ms,background 80ms,transform 80ms,box-shadow 80ms;white-space:nowrap}
+.fuda:active{transform:scale(.96)}.fuda[aria-checked=true],.fuda[aria-pressed=true],.fuda[aria-expanded=true]{border:1.5px solid var(--sen2);background:rgba(92,58,36,.62);color:#fff;box-shadow:0 0 0 1px rgba(255,233,200,.25),0 0 16px rgba(255,206,140,.32)}
+.fuda:focus-visible,#qtb a:focus-visible,#soto button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#qtb{position:fixed;z-index:20;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 8px);display:flex;flex-direction:column;align-items:center;pointer-events:none;font-family:var(--mincho);color:var(--iv);text-shadow:var(--kage)}
+#qtb .n{margin:0;font-size:15px;font-weight:600;letter-spacing:.12em;line-height:1.2;padding:2px 12px;position:relative}#qtb nav{display:flex;gap:2px;margin-top:2px;pointer-events:auto}#qtb a{min-height:44px;min-width:44px;display:flex;align-items:center;padding:0 8px;color:var(--iv);text-decoration:none;font-size:13px;letter-spacing:.08em;border-bottom:1px solid transparent;text-shadow:0 0 2px rgba(24,14,10,.9),0 0 6px rgba(24,14,10,.75),0 0 14px rgba(24,14,10,.5)}#qtb a[aria-current=page]{color:#fff;border-bottom-color:var(--sen2)}
+@media(min-width:768px){#qtb .n{font-size:17px}#qtb a{font-size:14px;padding:0 10px}}
+#mimi{position:fixed;z-index:20;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + var(--hasi) + 60px);display:flex;justify-content:center;gap:8px;pointer-events:none}#mimi button{pointer-events:auto;opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .3s,transform .3s,visibility 0s .3s,border-color 80ms,background 80ms}body.kiita #mimi button{opacity:1;visibility:visible;transform:none;transition:opacity .3s,transform .3s,border-color 80ms,background 80ms}
+#kiku{position:absolute;left:50%;bottom:0;height:52px;padding:0 30px;font-size:17px;letter-spacing:.14em;border:1.5px solid var(--sen2);box-shadow:0 0 0 1px rgba(255,233,200,.25),0 0 22px rgba(255,206,140,.4)}#mimi #kiku{opacity:1;visibility:visible;transform:translateX(-50%)}#mimi #kiku:active{transform:translateX(-50%) scale(.96)}body.kiita #mimi #kiku{opacity:0;visibility:hidden}.sasou{animation:sasou 2.6s ease-in-out infinite}@keyframes sasou{50%{border-color:var(--sen2);box-shadow:0 0 0 1px rgba(255,233,200,.25),0 0 20px rgba(255,206,140,.5)}}
+#qgBar{position:fixed;z-index:31;right:var(--hasi);bottom:calc(env(safe-area-inset-bottom,0px) + var(--hasi));display:flex;gap:8px}#bBasho{position:fixed;z-index:20;left:var(--hasi);bottom:calc(env(safe-area-inset-bottom,0px) + var(--hasi));opacity:0;visibility:hidden;transition:opacity .5s,border-color 80ms,background 80ms,transform 80ms}#bBasho.on{opacity:1;visibility:visible}#qgMenu{width:48px;padding:0;font-size:20px;letter-spacing:0}body.menyu #qgAr,body.menyu #bMic{visibility:hidden}
+#cap{position:fixed;z-index:19;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + var(--hasi) + 122px);margin:0;width:max-content;max-width:calc(100vw - 40px);text-align:center;text-wrap:balance;font-size:15px;line-height:1.75;letter-spacing:.05em;color:var(--iv);text-shadow:var(--kage);pointer-events:none;transition:opacity .35s}#cap.kie{opacity:0}.ku{display:inline-block}.bu{display:block}
+@media(max-width:345px){#mimi{gap:6px}#mimi [data-m]{padding:0 12px}}@media(min-width:768px){#cap{font-size:18px}#qgBar{gap:10px}}@media(min-width:900px),(min-width:768px) and (max-height:599px){#mimi{bottom:calc(env(safe-area-inset-bottom,0px) + var(--hasi))}#cap{bottom:calc(env(safe-area-inset-bottom,0px) + var(--hasi) + 66px)}}
+#nani{position:fixed;z-index:18;left:0;top:0;margin:0;font-size:15px;line-height:1.5;text-align:center;white-space:nowrap;color:#fff;text-shadow:var(--kage);pointer-events:none;opacity:0;transition:opacity .25s}#nani.on{opacity:1}#nani small{display:block;font-size:13px;color:var(--iv)}
+#taka{position:fixed;z-index:17;right:calc(var(--hasi) + 4px);top:calc(env(safe-area-inset-top,0px) + 17vh);height:clamp(150px,27vh,340px);width:2px;pointer-events:none;font-size:13px;line-height:1.4;letter-spacing:.06em;text-align:right;text-shadow:0 0 2px rgba(24,14,10,.95),0 0 5px rgba(24,14,10,.9),0 0 14px rgba(24,14,10,.7);transition:opacity .8s}#taka .h{position:absolute;left:0;bottom:0;width:2px;height:65%;background:linear-gradient(to top,rgba(255,247,234,0),var(--iv) 40%);filter:drop-shadow(0 0 2px rgba(24,14,10,.8))}#taka .h:before{content:'';position:absolute;top:0;left:-5px;width:12px;height:2px;background:var(--iv)}#taka .v{position:absolute;left:-3px;width:8px;bottom:80.1%;height:17.6%;border-radius:4px;background:rgba(38,24,16,.5);box-shadow:0 0 0 1.5px #ffcb82,0 0 7px rgba(24,14,10,.8);transition:transform .7s cubic-bezier(.4,0,.15,1)}#taka .v i{position:absolute;left:0;right:0;bottom:0;height:0;border-radius:4px;background:#ffc874;box-shadow:0 0 12px rgba(255,190,100,.75);transition:height .5s}body.osoi #taka .v{transform:translateY(284%)}@keyframes de{0%{opacity:1}10%,68%{opacity:0}to{opacity:1}}@keyframes de2{0%{opacity:1}10%,68%{opacity:0}to{opacity:1}}body.kiita #taka .h b{animation:de .85s}body.osoi #taka .h b{animation:de2 .85s}#taka b{position:absolute;right:16px;top:0;transform:translateY(-50%);white-space:nowrap;font-weight:500}#taka .v b{top:50%;right:15px}#taka small{display:block;font-size:13px;line-height:1.3;letter-spacing:.03em;font-weight:500;font-feature-settings:"lnum"}@media(min-width:768px){#taka{right:5vw;top:calc(env(safe-area-inset-top,0px) + 6.5vh);font-size:16px;height:clamp(190px,27vh,340px)}#taka small{font-size:14.5px}}body.mike #taka,body.ar #taka,body.menyu #taka,body.sotoe #taka,body.shizuka #taka{opacity:0}
+#obi{position:fixed;z-index:18;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 96px);width:min(440px,calc(100vw - 40px));height:84px;opacity:0;transition:opacity .4s;pointer-events:none}#obi.on{opacity:1}#obi canvas{width:100%;height:60px;display:block}#obi div{display:flex;justify-content:space-between;font:12px/1.6 "Hiragino Kaku Gothic ProN",sans-serif;text-shadow:var(--kage)}
+#qgDrawer{position:fixed;z-index:30;right:0;top:0;bottom:0;width:min(400px,100vw);padding:calc(env(safe-area-inset-top,0px) + 20px) 24px calc(env(safe-area-inset-bottom,0px) + 90px);overflow:auto;background:rgba(38,28,24,.95);transform:translateX(100%);visibility:hidden;transition:transform .22s,visibility 0s .22s;font-size:14px;line-height:1.85}#qgDrawer.on{transform:none;visibility:visible;transition:transform .22s}#qgDrawer h2{font-size:15px;font-weight:600;letter-spacing:.12em;margin:26px 0 6px}#qgDrawer h2:first-child{margin-top:4px}#qgDrawer p{margin:0 0 10px;font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;font-size:13px;color:var(--iv2)}#qgDrawer a{color:var(--iv);text-underline-offset:3px}#qgDrawer .r{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}#qgDrawer i{font-style:italic}#haba{display:block;width:100%;height:auto;margin:4px 0 2px}
+#soto{position:fixed;z-index:40;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;text-align:center;background:radial-gradient(ellipse 90% 70% at 50% 50%,rgba(38,26,22,.64),rgba(38,26,22,.28));opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}#soto.on{opacity:1;visibility:visible;transition:opacity .5s}#soto p{margin:0;padding:0 28px;font-size:20px;line-height:2.1;letter-spacing:.06em;text-wrap:balance;text-shadow:var(--kage)}@media(min-width:768px){#soto p{font-size:26px}}
+body.shizuka #qtb,body.shizuka #cap,body.shizuka #nani{opacity:0}body.shizuka #mimi,body.shizuka #qgBar,body.shizuka #bBasho.on{opacity:.45}#qtb,#mimi,#qgBar{transition:opacity .8s}body.sotoe #qtb,body.sotoe #cap,body.sotoe #nani,body.sotoe #mimi,body.sotoe #qgBar,body.sotoe #bBasho.on{opacity:0;transition:opacity .3s}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}
 </style>
-<style id="ears-20261127">.qg-ears{display:block;width:100%;height:auto;margin:2px 0 4px}.qg-ears .t{font:600 11.5px var(--mu-serif,serif);fill:#e8f2f4}.qg-ears .v{font:400 10.5px Inter,sans-serif;fill:#9fb4bb}.qg-ears .a{font:9px Inter,sans-serif;fill:#7f949b}.qg-ears .k{stroke:#ffffff;stroke-opacity:.08}</style><script src="/x/_qgui/qtool.js?v=3"></script>
-<link rel="stylesheet" href="../../js/field44.css"></head>
-<body><!--qgu--><script>(function(c,b,v){var l=document.createElement("link");l.rel="stylesheet";document.head.appendChild(l);function L(i){l.href=b[i]+"qgui-unify.css?v="+v;var s=document.createElement("script");s.src=b[i]+"qgui-unify.js?v="+v;s.onload=function(){qgUnify(c)};s.onerror=function(){if(i+1<b.length)L(i+1)};document.head.appendChild(s)}L(0)})({"menu": "#qgMenu", "sw": "#qgAr", "main": "#bMic", "drawerEl": "#qgDrawer"},["../_qgui/"],"20261127v7")</script><!--/qgu-->
-<canvas id="c" aria-label="夕方の森のはしの浜（いきものメガネと同じ森と海辺）の3Dの風景。空をコウモリが飛びます。マイクで拾った高い音の強さが、目の前の輪と、下の帯に表れます。"></canvas>
-<div class="top"><a class="back" href="https://mitsulab.jp/">← mitsulab</a><h1>ききみみヘッドホン<small>聞こえない音を聞く</small></h1></div>
-<details class="fold"><summary>＋ 出典と模式</summary><div class="in">
-<p><b>AR</b>　右下の「AR」を押すと、スマホのカメラの景色を背に、マイクで拾ったいまの音を聴こえる高さへ移して聴けます。カメラとマイクは押したときだけ許可を求め、映像と音は端末の中だけで扱い、録画・録音・保存・送信はしません。カメラが無いときは、この森の 3D のまま聴けます。</p>
-<p><b>人の耳</b>　人に聴こえる高さは、およそ 20 Hz〜20 kHz。上の端は年とともに下がります。</p><p><b>イヌとネコの耳</b>　60 dB SPL の音で聴こえる幅は、イヌ 約 67 Hz〜45 kHz、ネコ 約 58 Hz〜75 kHz（Lue ほか 2023, <i>Laboratory Animal Research</i> 39: 31, doi:10.1186/s42826-023-00182-3）。人に聴こえない高さの一部が、すぐそばの動物には届いています。ネコは、もう少し大きい 70 dB SPL の音なら 48 Hz〜85 kHz まで聴こえます（Heffner &amp; Heffner 1985, <i>Hearing Research</i> 19: 85）。</p>
-<p><b>マイクで拾った音（実際の音）</b>　「マイクで聴く」を押すと、スマホやパソコンのマイクが拾った音のうち 15 kHz より高い所だけを取り出し、選んだ高さ（16・18・20 kHz）の音とかけ合わせて、その差の高さ（0〜5 kHz ほど）に下ろして鳴らします。コウモリの声を聴く検出器（ヘテロダイン方式）と同じしくみです。ふつうのマイクと端末は、多くが 20〜24 kHz ほどまでしか拾えません（標本化の周波数 44.1・48 kHz の半分が上限。機種によってはもっと低い所で切っています）。ですから、ここで聴けるのは、虫の声の高い成分や、機械の高い音など、およそ 15〜24 kHz の音です。音は端末の中だけで扱い、録音・送信はしません。ハウリングを防ぐため、イヤホンをおすすめします。</p>
-<p><b>コウモリ（模式）</b>　夕方の空を飛ぶアブラコウモリ（<i>Pipistrellus abramus</i>）は、80〜90 kHz から 40 kHz あまりへ下がる、100 分の 1 秒ほどの声を出して、こだまで虫や物をとらえます（Yamada ほか 2016, <i>J Comp Physiol A</i> 202: 791–801／Hiryu ほか 2008, <i>JASA</i> 124: EL51–EL56）。この高さはふつうのマイクでは録れません。「コウモリの声」の音は、その形を<b>聴こえる高さに移した模式</b>です（時間を 10 倍にのばし、高さを 10 分の 1 に。実際の録音ではありません）。</p>
-<p><b>都市（模式）</b>　駅前の大通りと交差点の模式（ビル・街路樹・信号・車。特定の店や建物を写したものではありません）。アブラコウモリは家に住み、夕方の街灯のまわりで虫を捕ります。街の中でも、高い音は機械や電子機器から、虫から、コウモリから出ています。路面・歩道の質感は Poly Haven、窓の並びは ambientCG（いずれも CC0）。</p>
-<p><b>海辺（模式）</b>　自然の場は、森のはし、川が海へ出る小さな入り江の浜に立っています。夕方のコウモリは、林のはしや水辺の上で虫を捕ります。波の音（寄せて返す約 8 秒）とウミネコの「ミャーオ」という声、街の車の音は、音を出すボタンを押すと小さく鳴る、この画面で作った<b>聞こえる音の模式</b>です（録音ではありません）。砂・岩の写真は CC0、波・ウミネコ・イソガニの形はこの画面で描いた模式です。</p>
-<p>場所は「いきものメガネ」と同じ森（関東の雑木林のつもりの創作空間。樹皮・葉・土の写真は CC0）。いきものメガネが「見えない世界を見る」のに対し、ここでは聞こえない音を聞きます。碧とコウモリの姿はいきものメガネと同じ（コウモリは見やすく 2 倍）、飛び方は模式。three.js（MIT）。© mitsulab.</p>
-</div></details>
-<div id="place" role="group" aria-label="場所を切りかえる"><button data-place="forest" aria-pressed="true">自然</button><button data-place="city" aria-pressed="false">都市</button></div>
-<div class="spec" aria-hidden="true"><canvas id="sp" width="560" height="80"></canvas><div class="ax"><span>0</span><span id="mid">▲20 kHz（人の耳の上限）</span><span id="nq"></span></div></div>
-<div class="cap" id="cap">浜の上を飛ぶコウモリは、ずっと声を出している。人の耳には届かない高さで。</div>
-<div class="tune" role="group" aria-label="下ろす高さ"><span>下ろす元の高さ</span><button data-f="16000" disabled>16 kHz</button><button data-f="18000" aria-pressed="true" disabled>18 kHz</button><button data-f="20000" disabled>20 kHz</button></div>
-<div class="bar" role="group" aria-label="聴く"><button id="bMic" aria-pressed="false">マイクで聴く</button><button id="bBat" aria-pressed="false">コウモリ（模式）</button><button id="bGo">外へ</button></div>
-<div class="away" id="away" role="dialog" aria-label="外へ"><p>夕方、街灯のまわりを飛ぶ小さな影を、目で追ってみてください。<br>その影は、いまも声を出しています。<br>聴こえない声で、何を見ているのでしょう。</p><button id="bBack">画面にもどる</button></div>
-<script type="module">
-const $ = id => document.getElementById(id);
-let V = null, S = null, f0 = 18000, batT = null, mod = null;
-const sp = $('sp'), g = sp.getContext('2d');
-function draw() { requestAnimationFrame(draw); const lis = !!(S && (S.micOn || batT)); if (lis !== document.body.classList.contains('listening')) document.body.classList.toggle('listening', lis); if (!S) return; const b = S.spectrum(), nyq = S.nyq, W = sp.width, H = sp.height; g.clearRect(0, 0, W, H);
-  g.fillStyle = 'rgba(238,243,241,.18)'; g.fillRect(0, H - 1, W, 1); let hi = 0, hn = 0;
-  for (let i = 0; i < b.length; i++) { const f = i / b.length * nyq, x = f / nyq * W, h = b[i] / 255 * H; g.fillStyle = f > 20000 ? '#7cd0e4' : f > 15000 ? '#8cc4d2' : 'rgba(238,243,241,.6)'; g.fillRect(x, H - h, Math.max(1, W / b.length), h); if (f > 15000) { hi += b[i]; hn++; } }
-  const x20 = 20000 / nyq * W; g.fillStyle = '#c0392b'; g.fillRect(x20, 0, 1.5, H); $('mid').style.marginLeft = Math.max(0, x20 / W * 100 - 30) + '%';
-  V && V.setLevel(hn ? Math.min(1, hi / hn / 120) : 0);
-  if (S.micOn) { quiet.peak = Math.max(quiet.peak, hn ? hi / hn : 0); if (!quiet.done && performance.now() - quiet.t0 > 6000) { quiet.done = true; if (quiet.peak < 4) $('cap').textContent = 'この端末のマイクは、15 kHz より高い音をほとんど拾っていない（端末が切っていることがある）。「コウモリ（模式）」で聴ける。'; } } }
-const quiet = { t0: 0, peak: 0, done: false };
-requestAnimationFrame(draw);
-let pre = null;   // 音のつなぎは押す前に組んでおく（鳴らすのは触れてから）
-function ensure() { if (!S) { S = pre || mod.audio(); $('nq').textContent = Math.round(S.nyq / 1000) + 'k'; S.ambient(V ? V.place : 'forest'); } if (S.AC.state === 'suspended') S.AC.resume(); }
-$('bMic').onclick = async () => { if (!mod) return; ensure(); if (S.micOn) return;
-  try { await S.openMic(f0); quiet.t0 = performance.now(); $('bMic').setAttribute('aria-pressed', true); $('bMic').textContent = '聴いている';
-    document.querySelectorAll('.tune button').forEach(b => b.disabled = false); document.querySelector('.tune').style.visibility = 'visible';
-    $('cap').textContent = '15 kHz より高い音だけを、聴こえる高さに下ろして鳴らしている。虫の声や、機械の音が混じる。'; navigator.vibrate && navigator.vibrate(18);
-  } catch (e) { $('cap').textContent = 'マイクがひらけなかった。「コウモリ（模式）」で聴ける。'; } };
-document.querySelectorAll('.tune button').forEach(b => b.onclick = () => { f0 = +b.dataset.f; S && S.tune(f0); document.querySelectorAll('.tune button').forEach(c => c.setAttribute('aria-pressed', c === b)); });
-$('bBat').onclick = () => { if (!mod) return; ensure(); if (batT) { clearInterval(batT); batT = null; $('bBat').setAttribute('aria-pressed', false); return; }
-  const go = () => { S.batCall(); V && V.pulse(); navigator.vibrate && navigator.vibrate(8); }; go(); batT = setInterval(go, 900);
-  $('bBat').setAttribute('aria-pressed', true); $('cap').textContent = 'コウモリの声を、時間を 10 倍にのばし、高さを 10 分の 1 にした模式。ほんとうは、この 1 回が 100 分の 1 秒ほど。'; };
-document.querySelectorAll('#place button').forEach(b => b.onclick = async () => { if (!V || b.getAttribute('aria-pressed') === 'true') return; b.setAttribute('aria-busy', 'true');
-  try { await V.setPlace(b.dataset.place); S && S.ambient(b.dataset.place); } finally { b.removeAttribute('aria-busy'); }
-  document.querySelectorAll('#place button').forEach(c => c.setAttribute('aria-pressed', c === b));
-  if (!S || (!S.micOn && !batT)) $('cap').textContent = b.dataset.place === 'city' ? '街灯のまわりを飛ぶコウモリも、ずっと声を出している。人の耳には届かない高さで。' : '浜の上を飛ぶコウモリは、ずっと声を出している。人の耳には届かない高さで。'; });
-$('bGo').onclick = () => { $('away').classList.add('on'); navigator.vibrate && navigator.vibrate([12, 80, 12]); }; $('bBack').onclick = () => $('away').classList.remove('on');
-document.body.classList.add('notap'); let tapT = 0, askT = 0; $('cap').textContent = 'コウモリに触れると、声が聞こえる。'; $('cap').classList.add('force');
-function onBat(pan) { document.body.classList.remove('notap'); ensure(); S.batCall(pan); navigator.vibrate && navigator.vibrate(8); $('cap').classList.add('force');
-  if (++tapT > 3) return; $('cap').textContent = 'いま、こう鳴いた。高さを\u00a010\u00a0分の\u00a01、長さを\u00a010\u00a0倍にした模式。';
-  clearTimeout(askT); document.body.classList.add('ask'); askT = setTimeout(() => { askT = setTimeout(() => document.body.classList.remove('ask'), 14000); $('cap').textContent = '夕方、街灯のまわりを見上げる。その影は、いま鳴いているだろうか。'; }, 4500); }
-import('./hear.js?v=h18').then(m => { mod = m; V = m.start($('c')); V.onBat = onBat; (window.requestIdleCallback || setTimeout)(() => { if (!S) pre = mod.audio(); }, { timeout: 2500 }); window.__hear = window.__sonic = V; }).catch(e => console.warn(e));
-</script>
-<link rel="stylesheet" href="kit/qgui.css?v=20261125q">
-<style id="quiet-gui-20261125">/* 2026-11-25 本人「風景がメイン・字幕が多い・GUI を洗練」：字幕を下の端に小さく薄く（中央 6 割を空ける）、ボタンを共通の線と透ける地に */
-html body #cap.cap{top:auto!important;bottom:calc(var(--qg-safe-b) + var(--qg-edge) + 58px)!important;font:400 13px/1.5 var(--qg-font)!important;letter-spacing:.04em;color:rgba(240,248,246,.86)!important;background:none!important;
-  text-shadow:0 0 2px rgba(0,0,0,.95),0 1px 8px rgba(0,0,0,.75)!important;max-width:min(560px,calc(100vw - 32px))!important;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-html body button{border:1px solid var(--qg-line)!important;background:var(--qg-ground)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--qg-ink)!important;min-height:44px;font-family:var(--qg-font)!important;transition:box-shadow 80ms,transform 80ms,border-color 80ms}
-html body button[aria-pressed="true"],html body button.on{border-width:1.5px!important;border-color:var(--qg-line-hi)!important;box-shadow:var(--qg-glow)!important}
-html body button:active{transform:scale(.95);border-color:var(--qg-line-hi)!important;box-shadow:var(--qg-glow)!important}
-</style>
-<script src="kit/yokei.js?v=20261126a" data-tool="hear" ></script>
-<!-- 2026-11-26 本人「AR でカメラ・マイク」「文字を最小に・≡ で開く・説明は on/off」：常に出すのは右下の ≡・AR・マイクだけ。ほかは ≡ の引き出しへ -->
+</head>
+<body>
+<picture id="hi"><source media="(max-aspect-ratio:1/1)" srcset="n/hi_sp.webp?v=7a280929"><img src="n/hi_pc.webp?v=7a280929" alt="" fetchpriority="high" decoding="sync"></picture>
+<picture id="hib"><source media="(max-aspect-ratio:1/1)" srcset="n/ko_sp.webp?v=7a280929"><img src="n/ko_pc.webp?v=7a280929" alt="" fetchpriority="high" decoding="sync"></picture>
+<canvas id="c" role="img" aria-label="夕暮れの浜。左に海、まん中に木立、右に蔵。空にコウモリが四匹飛んでいる。"></canvas>
 <video id="arv" playsinline muted aria-hidden="true"></video>
-<p class="qg-ar-tag" id="arTag" hidden>AR ── いまの音と景色。録音・録画・送信はしません</p>
-<div class="qg-edge" id="qgEdge"><button class="qg-btn qg-menu" id="qgMenu" aria-label="メニュー（場所・コウモリ・説明の on/off・出典）" aria-controls="qgDrawer">≡</button><button class="qg-btn" id="qgAr" aria-pressed="false" aria-label="AR：カメラとマイクで、いまの景色と音に重ねる（記録しません）">AR</button></div>
-<aside class="qg-drawer" id="qgDrawer" aria-label="メニュー">
-  <h3>場所</h3><div id="dPlace"></div>
-  <h3>聴く</h3><div class="qg-row" id="dListen"></div>
-  <div id="dTune"></div>
-  <h3>耳の幅</h3><svg class="qg-ears" viewBox="0 0 268 112" role="img" aria-label="聴こえる高さの幅：人 およそ20ヘルツから20キロヘルツ、イヌ 67ヘルツから45キロヘルツ、ネコ 58ヘルツから75キロヘルツ。アブラコウモリの声は40から90キロヘルツ"><line x1="65.5" x2="65.5" y1="6" y2="98" class="k"/><text x="65.5" y="108" class="a" text-anchor="middle">100 Hz</text><line x1="125.0" x2="125.0" y1="6" y2="98" class="k"/><text x="125.0" y="108" class="a" text-anchor="middle">1 kHz</text><line x1="184.6" x2="184.6" y1="6" y2="98" class="k"/><text x="184.6" y="108" class="a" text-anchor="middle">10 kHz</text><line x1="244.1" x2="244.1" y1="6" y2="98" class="k"/><text x="244.1" y="108" class="a" text-anchor="middle">100 kHz</text><text x="6" y="11" class="t">人の耳<tspan class="v"> 20 Hz–20 kHz</tspan></text><rect x="23.9" y="14" width="178.6" height="4" rx="2" fill="#f0f8fa" opacity=".85"/><text x="6" y="33" class="t">イヌの耳<tspan class="v"> 67 Hz–45 kHz</tspan></text><rect x="55.2" y="36" width="168.3" height="4" rx="2" fill="#8fe3ea" opacity=".85"/><text x="6" y="55" class="t">ネコの耳<tspan class="v"> 58 Hz–75 kHz</tspan></text><rect x="51.4" y="58" width="185.2" height="4" rx="2" fill="#8fe3ea" opacity=".85"/><text x="6" y="77" class="t">コウモリの声（出す高さ）<tspan class="v"> 40–90 kHz</tspan></text><rect x="220.4" y="80" width="21" height="4" rx="2" fill="#b9a8ff" opacity=".85"/></svg><p class="qg-note">イヌ・ネコは 60 dB SPL で聴こえる幅（Lue ほか 2023）。ネコは 70 dB SPL なら 48 Hz–85 kHz（Heffner &amp; Heffner 1985）。</p>
-  <h3>表示</h3><button class="qg-sw" id="qgTxt" role="switch" aria-checked="false">説明と字幕</button>
-  <p class="qg-note">AR＝スマホのカメラとマイクで、いまの景色と音に重ねて聴けます。端末の中だけで計算し、録音・録画・保存・送信はしません。</p>
-  <div class="qg-row" id="dMore" style="margin-top:10px"></div>
-  <div id="dFold"></div>
-</aside>
-<style id="qg-min-20261126">
-#qgEdge #bMic{width:48px;min-height:48px;padding:0!important;border-radius:999px!important;font-size:11px!important;letter-spacing:.02em}
-#qgDrawer button:not(.qg-sw){border-radius:12px!important;padding:0 14px!important;min-width:56px}
-#arTag{top:calc(max(10px,env(safe-area-inset-top)) + 140px)}
-.bar{display:none!important}
-#dPlace #place{position:static!important;flex-direction:row!important;gap:8px}#dPlace #place button{border-top:1px solid var(--qg-line)!important}
-#dTune .tune{visibility:visible!important;position:static!important;justify-content:flex-start;padding:8px 0 0;flex-wrap:wrap}#dTune .tune span{display:inline!important;font-size:12px;color:var(--qg-ink-dim)}
-#dFold .fold{position:static!important;max-width:none!important;margin-top:10px}#dFold .fold summary{float:none}#dFold .fold .in{background:rgba(10,14,13,.6)!important;max-width:none;font-size:12px}
-.qg-txt-off #cap:not(.force),.qg-txt-off .spec .ax{display:none!important}
-#arv{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;display:none;background:#000}
-body.ar #arv{display:block}body.ar #c{visibility:hidden}
-body.ar .spec{background:radial-gradient(ellipse 70% 90% at 50% 50%,rgba(0,0,0,.5),rgba(0,0,0,.12) 80%)!important}
-.spec,.cap,.top,#qgEdge,.qg-drawer,.away{z-index:5}
-/* 2026-11-26 夜：音の帯は聴いているあいだだけ出す（聴く前は灰色のぼけた四角だけが空に残っていた）。四角の縁はぼかして消す */
-.spec{opacity:0;transition:opacity .4s;-webkit-mask-image:radial-gradient(ellipse 60% 80% at 50% 50%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 60% 80% at 50% 50%,#000 55%,transparent 100%)}
-body.listening .spec{opacity:1}
-html body .spec,html body.ar .spec{background:none!important}.spec canvas{filter:drop-shadow(0 0 3px rgba(6,10,9,.6))}
-/* 2026-11-26 本人「ボタンがおおすぎ」：常に出すのは ≡・AR・マイクだけ。mitsulab へ戻る・気づいた は ≡ の中 */
-.top .back{display:none!important}#dMore a,#dMore .qg-btn{display:inline-flex;align-items:center;min-height:44px;width:auto!important;padding:0 14px!important;border:1px solid var(--qg-line);border-radius:12px;color:var(--qg-ink);text-decoration:none;font-size:13px}
-@media (max-width:767px){html body #cap.cap{bottom:calc(var(--qg-safe-b) + var(--qg-edge) + 4px)!important;left:var(--qg-edge)!important;transform:none!important;max-width:calc(100vw - 100px)!important;text-align:left}}
-@media (min-width:768px){html body #cap.cap{bottom:calc(var(--qg-safe-b) + var(--qg-edge) + 8px)!important}}
-</style>
-<style id="tap-20261221">/* 2026-12-21 触れて聴く：一行の案内は、ボタンの上・画面の中央に */
-html body #cap.cap.force{left:50%!important;transform:translateX(-50%)!important;bottom:calc(var(--qg-safe-b) + var(--qg-edge) + 62px)!important;width:max-content;max-width:calc(100vw - 40px)!important;text-align:center!important;text-wrap:balance;font-size:15px!important;color:#f4fbfa!important}
-html body.notap #cap.cap.force,html body.ask #cap.cap.force{opacity:1!important;visibility:visible!important}
-@media(min-width:768px){html body #cap.cap.force{bottom:calc(var(--qg-safe-b) + var(--qg-edge) + 10px)!important;font-size:18px!important}}</style>
-<script src="kit/qgui.js?v=20261126a"></script>
-<script src="kit/trace.js?v=20261126c"></script><script src="kit/kizuki.js?v=20261126d"></script>
-<script>/* 2026-11-26 痕跡（スティグマジー）：「気づいた」で見ている先に痕跡。重なると濃く、数日で薄れる。この端末の中だけ */
-(function(){var n=0;(function w(){var c=window.__hearKz&&__hearKz.cam;if(!c){if(n++<200)setTimeout(w,150);return}
-var V=c.position.constructor,v=new V(),d=new V();
-Kizuki.start({key:'hear.kizuki',mount:document.getElementById('dMore'),place:function(){return __hearKz.place},
- visible:function(){var a=document.getElementById('qgAr');return !(a&&a.getAttribute('aria-pressed')==='true')},
- aim:function(){c.getWorldDirection(d);return{x:c.position.x+d.x*6,y:c.position.y+d.y*6,z:c.position.z+d.z*6}},
- project:function(p){v.set(p.x,p.y,p.z);var dist=v.distanceTo(c.position);v.project(c);return{x:(v.x+1)/2*innerWidth,y:(1-v.y)/2*innerHeight,d:dist,ok:v.z<1&&v.z>-1&&dist<60}}})})()})();</script>
-
-<script>
-(function(){var $=function(i){return document.getElementById(i)};
-$('qgEdge').appendChild($('bMic'));(function(){var a=document.querySelector('.top .back').cloneNode(true);a.className='';$('dMore').prepend(a)})();$('dMore').addEventListener('click',function(){setTimeout(function(){dr.set(false)},0)});$('bMic').textContent='マイク';
-$('dPlace').appendChild($('place'));$('dListen').append($('bBat'),$('bGo'));$('dTune').appendChild(document.querySelector('.tune'));$('dFold').appendChild(document.querySelector('.fold'));
-var dr=qg.drawer($('qgDrawer'),$('qgMenu'));qg.txt($('qgTxt'));$('bGo').addEventListener('click',function(){dr.set(false)});
-new MutationObserver(function(){var t=$('cap').textContent;if(/ひらけなかった|拾っていない|カメラ/.test(t)){$('cap').classList.add('force');clearTimeout(window.__capT);window.__capT=setTimeout(function(){$('cap').classList.remove('force')},6000)}}).observe($('cap'),{childList:true,characterData:true,subtree:true});
-new MutationObserver(function(){if($('bMic').textContent==='聴いている')$('bMic').textContent='聴取中'}).observe($('bMic'),{childList:true});
-var v=$('arv'),st=null;
-function off(){qg.stop(st);st=null;v.srcObject=null;document.body.classList.remove('ar');$('arTag').hidden=true;$('qgAr').setAttribute('aria-pressed','false')}
-$('qgAr').onclick=async function(){if(st){off();return}
-  var b=this;b.setAttribute('aria-busy','true');st=await qg.cam();b.removeAttribute('aria-busy');
-  if(st){v.srcObject=st;try{await v.play()}catch(e){}document.body.classList.add('ar');$('arTag').hidden=false;b.setAttribute('aria-pressed','true')}
-  else{$('cap').textContent='カメラがひらけなかったので、森の 3D のまま、マイクで聴く。'}
-  if($('bMic').getAttribute('aria-pressed')!=='true')$('bMic').click()};
-document.addEventListener('visibilitychange',function(){if(document.hidden&&st)off()});addEventListener('pagehide',off);
-})();
-</script>
-<!-- © mitsulab. All rights reserved. 2026-11-23 公開。AI の学習・生成への利用はお断りします。 -->
-<script src="../02/kit/sizen_b.js?v=2" data-scene="#c" data-chrome="#cap,.tune,.top,.spec,#arTag,#qgDrawer" data-dim="#qgBar,#qgEdge" data-q-pc="画面から目を離して、いま聞こえる音のうち、いちばん遠いのはどれですか。" data-q="画面を下ろして、いま聞こえる音のうち、いちばん遠いのはどれですか。"></script>
+<div id="sumi"></div>
+<div id="qtb"><h1 class="n">ききみみヘッドホン</h1><nav aria-label="ききみみヘッドホンの切りかえ"><a href="/x/48/" aria-current="page">聴こえない音</a><a href="/x/02/mori.html?lens=hear">森の音</a></nav></div>
+<div id="taka" aria-hidden="true"><div class="h"><b>ひとの耳<small>20 kHz まで</small></b></div><div class="v"><i id="tu"></i><b>コウモリの声<small id="tv">40–90 kHz</small></b></div></div>
+<div id="obi" aria-hidden="true"><canvas id="sp" width="880" height="120"></canvas><div><span>0</span><span id="ue">20 kHz（人の耳の上の端）</span><span id="nq"></span></div></div>
+<p id="nani" aria-live="polite"></p>
+<p id="cap" aria-live="polite">空で、コウモリが鳴いている。<br>ひとの耳には、届かない高さで。</p>
+<div id="mimi" role="radiogroup" aria-label="だれの耳で聴くか"><button class="fuda" id="kiku">声を聴く</button><button class="fuda" role="radio" aria-checked="true" data-m="hito" id="hitoB">ひと</button><button class="fuda" role="radio" aria-checked="false" data-m="inu" id="futa">イヌ</button><button class="fuda" role="radio" aria-checked="false" data-m="neko">ネコ</button><button class="fuda" role="radio" aria-checked="false" data-m="komori">コウモリ</button></div>
+<button class="fuda" id="bBasho" aria-label="場所をうつる"></button>
+<div id="qgBar" role="toolbar" aria-label="操作"><button class="fuda" id="qgAr" aria-pressed="false" aria-label="AR：カメラの景色を背に、マイクの音を聴く（記録しません）">AR</button><button class="fuda" id="bMic" aria-pressed="false" aria-label="マイクで、いまいる場所の高い音を聴く（記録しません）">マイク</button><button class="fuda" id="qgMenu" aria-expanded="false" aria-controls="qgDrawer" aria-label="メニュー">≡</button></div>
+<aside id="qgDrawer" aria-label="メニュー"></aside>
+<div id="soto" role="dialog" aria-label="外へ"><p id="toi"></p><button class="fuda" id="modoru">浜にもどる</button></div>
+<script>/* 読むとちゅうで切れたら、少しあけて読み直す */window.toru=async(u,k,o)=>{const v=(window.__BA||{}).v;if(v&&!u.includes('?'))u+='?v='+v;for(let i=0;;i++)try{const r=await fetch(u,o);if(!r.ok)throw Object.assign(Error(u),{nai:r.status<500});return await r[k]()}catch(e){if(i>3||e.nai)throw e;await new Promise(f=>setTimeout(f,200<<i))}};
+{const h=document.documentElement,i=q=>document.querySelector(q+' img').decode(),f=()=>{if(h.className){h.className='';performance.mark('hi')}};Promise.all([i('#hi'),i('#hib').catch(()=>{})]).then(f,f);setTimeout(f,1200);/* 音の出口を先に起こしておく（結果は使わない）。寝たままだと、はじめて押したときに半秒だまる */if(navigator.userAgentData&&navigator.mediaDevices)navigator.mediaDevices.enumerateDevices().catch(()=>{});document.getElementById('kiku').onclick=()=>{window.__osu=1;try{(window.__ac=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'})).resume()}catch(e){}}}</script>
+<script>window.__BA={"na":"浜","E":[19.903,-29.578,3.14],"az0":131.78,"sun":[6.6,234.7],"gaku":{"pc":51.2,"sp":75},"muki":{"pc":[222,5],"sp":[230,9]},"kata":[1024,512],"nagi":[-4,-50,48,42],"mono":[["小舟",21.6,35,-38,-31.5,0.75,1.36,[2]],["蔵",-6,10.9,-40.2,-15,1.75,12,[2,3]],["石垣",-6,11,-40.3,-15,0.8,1.76,[3]],["家",-200,200,-200,200,2.35,30,[3]],["家",-200,17,-60,200,2.5,30,[2]]],"michi":{"pc":{"c":[19.235,-32.723,4.247],"s":0.55,"r":270},"sp":{"c":[17.172,-32.152,4.75],"s":0.46,"r":340}},"hajime":{"pc":4.68,"sp":14.3},"umi":1,"yomi":"夕暮れの浜。左に海と波、まん中の木のむこうに沈む日、右に蔵の白い壁。空を、コウモリが四匹飛んでいる。指やつまみで、見まわせる。","zai":{"3":"石","2":"桟橋"},"hani":[0.631104,0.244629,0.925537,0.700195],"hw":2412,"ao":1,"v":"7a280929","shutten":"<p>コウモリの声：夕方の空を飛ぶアブラコウモリ（<i>Pipistrellus abramus<\/i>）の声は、80〜90 kHz から 40 kHz あまりへ下がり、長さは 100 分の 1 秒ほど（Yamada ほか 2016, <i>J Comp Physiol A<\/i> 202: 791–801／Hiryu ほか 2008, <i>JASA<\/i> 124: EL51–EL56）。ここで鳴る声は、この形をもとに計算で作り、時間を 10 倍にのばした。高さは 10 分の 1 になる。街灯の下でも、よく虫を追う（Wilson &amp; Mittermeier 編 2019, <i>Handbook of the Mammals of the World<\/i> 9: 777）。<\/p>\n<p>こだま：浜の 3D から、物までの距離と面の向きを読み、声が往復する時間（音の速さ 340 m/s）と返る強さを計算し、小さなこだまも聴こえるように差を縮めた。高い音ほど空気に吸われることも入れた（ISO 9613-1）。空の波紋は、いまこだまが戻ってくる距離。光は、こだまが戻った所から順にともる。先に走るしまは、声の形（細かい所が高く、あらい所が低い）。<\/p>\n<p>海：なめらかな水面にななめに当たった声は、向こうへはね返り、こちらへはほとんど戻らない（Siemers ほか 2005, <i>Naturwissenschaften<\/i> 92: 272–276／Greif &amp; Siemers 2010, <i>Nature Communications<\/i> 1: 107）。<\/p>\n<p>耳：イヌ 67 Hz〜45 kHz（Lue ほか 2023, <i>Laboratory Animal Research<\/i> 39: 31）。ネコ 48 Hz〜85 kHz（Heffner &amp; Heffner 1985, <i>Hearing Research<\/i> 19: 85–88）。どちらも、ある大きさの音で聴こえる幅。ひとの上の端は、年とともに下がる。<\/p>\n<p>浜：mitsulab がつくる胡蝶島の、日の入りのころ。コウモリの姿と飛び方は、論文の大きさと速さから組んだ模式。波の音は計算で作った。質感と草木：Poly Haven（CC0）。<\/p>\n<p>© mitsulab. All rights reserved.<\/p>"}</script>
+<script type="module" src="mimi.js?v=7a280929"></script>
+<!-- © mitsulab. All rights reserved. AI の学習・生成への利用はお断りします。 -->
 </body>
 </html>
