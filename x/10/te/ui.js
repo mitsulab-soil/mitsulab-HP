@@ -1,5 +1,5 @@
 /* さわれるグローブ：画面の言葉とボタン。© 2026 mitsulab. All rights reserved. */
-import { MONO, SOTO, TENKYO } from "./bamen.js";
+import { MONO, SOTO, TENKYO } from "./bamen.js?v=1225b";
 export function ui(hajimeru) {
   const $ = id => document.getElementById(id), B = document.body, mouse = matchMedia("(pointer:fine)").matches, q = new URLSearchParams(location.search), saisho = MONO.some(m => m.id === q.get("m")) ? q.get("m") : MONO[0].id;
   const yobi = $("yobi"), toi = $("toi"), kotae = $("kotae"), kotoba = [yobi, toi, kotae]; let A = null, ima = null, kesu = 0, fureta = false, saigo = false;   // saigo＝答えのあと。外へ、さそう
@@ -8,7 +8,7 @@ export function ui(hajimeru) {
   $("retsu").innerHTML = MONO.map(m => `<button data-id="${m.id}" aria-pressed="false"><i style="background-image:url(te/p/t_${m.id}.webp)"></i>${m.na}</button>`).join("");
   const H = {
     deta() { $("c").classList.add("on"); dasu(yobi, mouse ? "うごかして、なぞる。押すと、深く。" : "指で、なぞる。"); },
-    fureta() { fureta = true; clearTimeout(kesu); kesu = setTimeout(() => yobi.classList.remove("on"), 1500); },
+    fureta() { fureta = true; B.classList.add("sawatta"); clearTimeout(kesu); kesu = setTimeout(() => yobi.classList.remove("on"), 1500); },
     mono(m) { ima = m; saigo = false; document.querySelectorAll("#retsu button").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === m.id)); if (A) { if (fureta) dasu(yobi, m.yobi, 3200); const u = new URL(location.href); m.id === MONO[0].id ? u.searchParams.delete("m") : u.searchParams.set("m", m.id); history.replaceState(null, "", u); } },
     dame() { dasu(yobi, "読みこめなかった。もう一度、えらんでください。", 4200); },
     toi(m) { if (m === ima && !saigo && !kotae.classList.contains("on")) dasu(toi, m.toi); },

@@ -4,6 +4,8 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#23261e;color:var(--ji);font-family:var(--mi);font-weight:500;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
 /* はじめは、ぼけた木肌の色から（画がそろうと、ピントが合う） */
 body{background:radial-gradient(90% 70% at 24% 26%,#a08d6c,transparent 70%),linear-gradient(100deg,#7d6c52,#4b4334 55%,#2b2c22)}
+.ki body{background:#5d5236 url(data:image/webp;base64,UklGRswBAABXRUJQVlA4IMABAACQEACdASpgADwAPrlSnUwnJaMlO/kqqOAXCWUAxze1OstUgFTVQ46F9rO3HixKiiSx0W/IIrwWDNxwzAd1kh11shU82lwLyAPZxGfGd64mlwxYVwhHz1vpNPhZB5Kc8WixkdRr/NGHeuGwINkPrxYuCOFl1neLrrbR7VQFqqJvyKl+jxqnb8xfPOxLliAA/Qp5PZ03DicNvelrkAdk7y9e1xQxaLMbrrX/GbOHMTLsYzgv8nbzG3wE2jTkJS6/Xl5MPUOOCmmTKVpMnibO4M+UYms564HyBRZvqG5PIxBMYyRchAt/ufsAsxqV8HOOM6xcgG9ivKM/M1DL3f3YLnqEOSOkoK9f1yP4s0xl/7NAWa70GzxZHUh71Lsco0R4hlIRkNDzPywp4pexrTgePnAjNYmDq5mZr1CvxNeEmPE9V3Y+UbIEHlP4WZ+h1htshCLb4OJihviPjDbhdjoGiDw/qjn+rdYM1UOm1cozuz/l3TZbuglqN5dUCCd91KhqOtXPevC+ZiXeKA83gArN+pbkK2ciNhO9c1AKPmbtl1qoLRdmInWoqJyOFtW0sk1vO/X1Bl6YnS4NidzXWpohYAAA) center/100% 100%}
+@media(max-aspect-ratio:1/1){.ki body{background-image:url(data:image/webp;base64,UklGRuoCAABXRUJQVlA4IN4CAAAQFwCdASo4AHkAPsFUokwnpSOiN/Su+PAYCWMAyJCnvqKg0d/uwIQMj6Mb8ABYPYLODlTqKDfkapJX4r0VPFshvdtR2Sh/vvhaPPixwjCMEHohxT2VJl5LfQHbrPjODSygkmdJbtBmTHNtQ7nn2aBY3gwsRs6UGkgKF7zkBZ05OZmICFrCP7Kqt+HlZcwxbs3Wj0LW0Y3YPslBQ1qDsdCfkwvfBrLB2/J87o84vSvAtQE/5dVf4qYjx6HvuiFkHSpAAPy7w+ackqmLvFQOwffo+x05/gpUJEAlMauDptFRJEzjGxQedM2vUMndg6qnleDy8zHEgTt8i5OclVOoOdBfn//bIIlCcw6+9SbRuWwPOQXj9k3l/eUllSQz/HAuyiydDDHVFoNYIJsOm2cKRuBdolmAupN4o233Eismx4UTXDRBCpNaRyLEEs4ydGDU0JDVPNDs5B/IF+yAU3C0mqpTyg6aR1Gl1oJwLXKXuCZCP2fQNfQGsq1KVFa+NwJvhOE9t/3gepUxf+56Ohhru1FU5C/hZGjjskpb9fCq2fOTGGjicTgTW+X6YCea1QH9ygcaaXepRgAodtbn94ULrbf5Pctuxmzqa3EzC7kEf7Bv+YAJ4tG6FuTJHFKsooilB+EsRNcw6QCkjU8KuUS8ukro3D1Um0cwQBWCW84FaYxRD8dGZpTAFuU8F69EFatqlpZIQfqKlqsxNtctJYM/JQaCfSTv9IWkj1t0KYio6ltPnh8wVCzebFL1UqoXwQoy68zYyLQkNQhDRSUJrRA94qOCzeUk9DCxQWEOh7vW5cvQaALIj57JFHpE6cktHpWHc9iC1NeFgdxZ7xogiq5TDSVLMKJhRJmOtO0qYfvu7QMudFSkwGVSoDvGGwLR27bzskUcVu/wVe8WZ3Atr2JtOg+9kBOWP7JMC3MCoKVt4kiMCKX0U//wneGBC+Yvk0/jZQFulu+vQcbEDk5BtWAAAA==)}}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;opacity:0;transition:opacity .35s}
 #c.on{opacity:1}
 @media(pointer:fine){#c{cursor:none}}
@@ -27,9 +29,9 @@ h1{margin:0;font-size:23px;font-weight:600;letter-spacing:.18em;line-height:44px
 #menu>*{min-height:44px;line-height:44px;text-decoration:none;letter-spacing:.04em}
 @media(hover:hover){#menu>*:hover,#home:hover,#dai nav a:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}}
 /* 言葉：まん中に一つだけ */
-#say{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--b) + 116px);width:min(620px,calc(100vw - 40px));display:grid;justify-items:center;text-align:center;text-shadow:var(--sh);pointer-events:none;z-index:2}
-#say>*{grid-area:1/1;margin:0;font-size:20px;font-weight:600;line-height:1.7;letter-spacing:.06em;text-wrap:balance;word-break:auto-phrase;opacity:0;transition:opacity .5s}
-#say>.on{opacity:1}
+#say{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--b) + 116px);width:min(620px,calc(100vw - 40px));display:grid;justify-items:center;text-align:center;text-shadow:0 1px 2px #0b0906,0 0 9px rgba(9,7,4,.92),0 0 26px rgba(9,7,4,.8);pointer-events:none;z-index:2}
+#say>*{grid-area:1/1;margin:0;font-size:25px;font-weight:700;line-height:1.7;letter-spacing:.06em;text-wrap:balance;word-break:auto-phrase;opacity:0;transition:opacity .13s}
+#say>.on{opacity:1;transition:opacity .42s .13s}
 #toi{pointer-events:auto;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:8px;padding:2px 14px;font-weight:700}
 #toi:not(.on){pointer-events:none}
 /* 下の列：左に音、まん中に触れるもの、右に目 */
@@ -41,10 +43,13 @@ h1{margin:0;font-size:23px;font-weight:600;letter-spacing:.18em;line-height:44px
 :is(#oto,#me)[aria-pressed=false] .on,:is(#oto,#me)[aria-pressed=true] .off{display:none}
 #retsu{display:flex;gap:14px}
 #retsu button{width:76px;display:grid;justify-items:center;gap:5px;font-size:14px;line-height:20px;letter-spacing:.06em}
-#retsu i{display:block;width:62px;height:62px;border-radius:50%;background-size:cover;background-position:center;box-shadow:0 1px 3px rgba(9,7,4,.7),0 4px 14px rgba(9,7,4,.55);transition:transform .16s,box-shadow .16s}
+#retsu i{display:block;width:62px;height:62px;border-radius:50%;background-size:cover;background-position:center;box-shadow:0 1px 3px rgba(9,7,4,.7),0 4px 14px rgba(9,7,4,.55);transform-origin:50% 100%;transition:transform .22s,box-shadow .16s}
 #retsu button[aria-pressed=true] i{box-shadow:0 0 0 2px rgba(20,16,10,.55),0 0 0 3.5px var(--sen),0 4px 14px rgba(9,7,4,.55)}
 #retsu button[aria-pressed=true]{font-weight:700}
-@media(hover:hover){#retsu button:hover i{transform:translateY(-3px)}}
+/* いまの面だけを大きく。はじめは、なぞることが先なので、ほかの面は小さく置く */
+#retsu button[aria-pressed=false] i{transform:scale(.86)}
+body:not(.sawatta) #retsu button[aria-pressed=false] i{transform:scale(.64)}
+@media(hover:hover){#retsu button[aria-pressed=false]:hover i{transform:scale(.95)}}
 /* 目を閉じているあいだは、要る物だけを薄く */
 body.yami :is(header,#retsu,#oto){opacity:.34;transition:opacity .5s}
 /* 外へ・しくみ */
@@ -65,7 +70,7 @@ body.yami :is(header,#retsu,#oto){opacity:.34;transition:opacity .5s}
  #shita{grid-template-columns:1fr 1fr;row-gap:6px;left:10px;right:10px}
  #retsu{grid-column:1/3;grid-row:2;justify-content:space-between;gap:0}
  #retsu button{width:16.6%;min-width:44px;font-size:13px;gap:3px;letter-spacing:.02em}#retsu i{width:50px;height:50px}
- #say{bottom:calc(var(--b) + 142px)}#say>*{font-size:18px}
+ #say{bottom:calc(var(--b) + 142px)}#say>*{font-size:21px}
  #me span{font-size:14px}
  #menu{top:calc(max(10px,env(safe-area-inset-top)) + 88px)}
  #soto p{font-size:19px}

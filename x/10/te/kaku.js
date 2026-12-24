@@ -21,8 +21,8 @@ void kihon(vec2 uv, out vec3 S, out vec3 T, out vec3 B, out vec3 N){
   S=vec3(uR.x*sa, uR.y*sb, -2.*uR.x*ha*ha-2.*uR.y*hb*hb); T=vec3(ca,0.,-sa); B=vec3(0.,cb,-sb); N=normalize(cross(T,B)); }
 `;
 const VS_MEN = HEAD + MEN + `
-in vec2 a; uniform vec4 uW; uniform mat4 uVP; out vec2 vUv; out vec3 vP, vT, vB, vN;
-void main(){ vec2 uv=mix(uW.xy,uW.zw,a); vec3 S,T,B,N; kihon(uv,S,T,B,N); float h=takasa(uv,0.)-hekomi(uv); if(uMz.w>.5) h=max(h,mizu(uv)); vP=S+N*h; vUv=uv; vT=T; vB=B; vN=N; gl_Position=uVP*vec4(vP,1.); }`;
+in vec2 a; uniform vec4 uW; uniform float uLod; uniform mat4 uVP; out vec2 vUv; out vec3 vP, vT, vB, vN;
+void main(){ vec2 uv=mix(uW.xy,uW.zw,a); vec3 S,T,B,N; kihon(uv,S,T,B,N); float h=takasa(uv,uLod)-hekomi(uv); if(uMz.w>.5) h=max(h,mizu(uv)); vP=S+N*h; vUv=uv; vT=T; vB=B; vN=N; gl_Position=uVP*vec4(vP,1.); }`;
 
 // 手：日ざしの影は、光の側から見た手の深さの画（uKm）から。空のさえぎりはカプセルの列から
 const TE = `
@@ -31,7 +31,7 @@ uniform vec4 uCa[NC], uCb[NC]; uniform int uCn; uniform vec3 uL, uGx, uGy, uKc; 
 float teKage(vec3 p, float bi){ if(uKo.z<=0.) return 1.; vec3 d=p-uKc, q=vec3(dot(d,uGx),dot(d,uGy),dot(d,uL)); vec2 u=q.xy/uKo.x*.5+.5; if(min(u.x,u.y)<.004||max(u.x,u.y)>.996) return 1.;
   float a=6.28318*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))), s=0., n=0.; vec2 v=vec2(cos(a),sin(a)); mat2 m=mat2(-.7373688,.6754903,-.6754903,-.7373688);
   for(int i=0;i<6;i++){ v=m*v; float z=(.5-textureLod(uKm,u+v*sqrt((float(i)+.5)/6.)*1.15/uKo.x,0.).r)*2.*uKo.y; if(z>q.z+bi){ s+=z-q.z; n+=1.; } } if(n<.5) return 1.;
-  float w=(.07+s/n*.0085)/uKo.x, k=0.; for(int i=0;i<KT;i++){ v=m*v; k+=step((.5-textureLod(uKm,u+v*sqrt((float(i)+.5)/float(KT))*w,0.).r)*2.*uKo.y,q.z+bi); } return 1.-uKo.z*(1.-k/float(KT)); }
+  float w=(.07+s/n*.0145)/uKo.x, k=0.; for(int i=0;i<KT;i++){ v=m*v; k+=step((.5-textureLod(uKm,u+v*sqrt((float(i)+.5)/float(KT))*w,0.).r)*2.*uKo.y,q.z+bi); } return 1.-uKo.z*(1.-k/float(KT)); }
 float teSora(vec3 p, vec3 n){ float v=1.; for(int i=0;i<NC;i++){ if(i>=uCn) break; vec3 A=uCa[i].xyz, ba=uCb[i].xyz-A; float s=clamp(dot(p-A,ba)/dot(ba,ba),0.,1.); vec3 d=A+ba*s-p; float l=length(d), r=mix(uCa[i].w,uCb[i].w,s);
     float c=clamp(dot(n,d/max(l,.01))*.75+.25,0.,1.); v*=1.-.80*c*min(1.,r*r/max(l*l,.01)); } return v; }
 `;
@@ -42,7 +42,7 @@ vec3 utsuri(vec3 r, float ro){ vec2 q=vec2(atan(r.x,r.z)*.1591549+.5, .5-asin(cl
 float komorebi(vec3 p){ return mix(uGk.x, 1., texture(uGobo, vec2(dot(p,uGx),dot(p,uGy))*uGk.y+.5).r*uGk.z); }
 float ggx(float nh,float a2){ float d=nh*nh*(a2-1.)+1.; return a2/(3.14159*d*d); }
 vec3 aoIro(float a, vec3 c){ vec3 x=2.0404*c-.3324, y=-4.7951*c+.6417, z=2.7552*c+.6903; return max(vec3(a),((a*x+y)*a+z)*a); }
-float coc(vec3 p){ float z=dot(p-uCam,uFwd); return clamp((z-uFo.x)/max(z,1.)*uFo.y,-1.,1.)*.5+.5; }
+float coc(vec3 p){ float z=dot(p-uCam,uFwd), q=(z-uFo.x)/max(z,1.)*uFo.y; return clamp(q<0.?q*.5:q,-1.,1.)*.5+.5; }
 `;
 // 水：さざ波・底の光・映り込み
 const MIZU = `
@@ -65,8 +65,8 @@ void main(){
   float dc=hekomi(uv); vec2 dd=vec2(hekomi(uv+e.xy)-hekomi(uv-e.xy), -(hekomi(uv+e.yx)-hekomi(uv-e.yx)))/(2.*e.x); nx+=dd;
   float nz=sqrt(max(1.-dot(nt.rg*2.-1.,nt.rg*2.-1.),.06)); vec3 n=normalize(T*nx.x+B*nx.y+N*nz);
   float ao=nt.b, ro=clamp(mt.g,.2,1.), ishi=uSuna>.5?smoothstep(.3,.7,mt.b):0., koke=uSuna>.5?0.:smoothstep(.62,.9,mt.b); ao*=1.-clamp(dc*.10,0.,.45);
-  float nu=uMt.z; if(uMz.w>.5) nu=max(nu,smoothstep(-6.5,-1.,fu+(vn(uv/9.)-.5)*3.5+(vn(uv/2.6)-.5)*1.2)); if(uSuna>.5) nu=max(nu,smoothstep(1.1,3.2,dc+(vn(uv/1.3)-.5)*.9)*.9*(1.-ishi));    // ぬれた所は色が濃くなる
-  alb=mix(alb,pow(alb,vec3(1.28))*.70,nu); float hada=nu*(1.-step(0.,fu))*(uSuna>.5?.35:1.); ro=mix(ro,.17,hada*.86); vec3 ns=normalize(mix(n,normalize(N+(n-N)*.55),hada));
+  float nu=uMt.z; if(uMz.w>.5) nu=max(nu,smoothstep(-6.5,-1.,fu+(vn(uv/9.)-.5)*3.5+(vn(uv/2.6)-.5)*1.2)); if(uSuna>.5) nu=max(nu,max(smoothstep(.5,1.7,dc+(vn(uv/1.3)-.5)*.6), max(.62*smoothstep(.7,2.2,-dc+(vn(uv/2.1)-.5)*2.6+(vn(uv/.9)-.5)*1.2), .74*smoothstep(.15,.6,-dc)*smoothstep(.1,1.3,-dc+(vn(uv/2.1)-.5)*1.8+(vn(uv/.9)-.5))))*(1.-ishi));    // ぬれた所は色が濃くなる
+  alb=mix(alb,pow(alb,vec3(1.28))*.70,nu); if(uSuna>.5) alb*=1.-.22*nu; float hada=nu*(1.-step(0.,fu))*(uSuna>.5?.35:1.); ro=mix(ro,.17,hada*.86); vec3 ns=normalize(mix(n,normalize(N+(n-N)*.55),hada));
   vec3 pb=vP-N*soko; float vis=mix(vt.r,vt.g,uVk), kg=teKage(pb+N*.2,.35), sk=teSora(pb,n), gb=komorebi(vP);
   float ca=1.; if(soko>0.){ float q=smoothstep(0.,9.,soko); float l=nami(uv+vec2(3.,0.))+nami(uv-vec2(3.,0.))+nami(uv+vec2(0.,3.))+nami(uv-vec2(0.,3.))-4.*nami(uv); ca=mix(1.,.62+1.55*sokohi(uv,uT),q)*clamp(1.-l*min(soko,14.)*.42,.35,2.6); }
   float nl=dot(n,uL), ndl=max(nl,0.); float wrap=max((nl+.38)/1.38,0.); ndl=mix(ndl,wrap*wrap,koke*.6);
@@ -94,14 +94,14 @@ float vn(vec2 p,float n){ vec2 i=floor(p), f=p-i; f=f*f*(3.-2.*f); vec2 w=vec2(1
 void main(){ vec2 p=t*24.; float e=.07, a=h(p), x=h(p+vec2(e,0.)), y=h(p+vec2(0.,e)); vec2 g=(a-vec2(x,y))/e*.16; float m=vn(t*6.,6.)*.5+vn(t*12.,12.)*.3+vn(t*24.,24.)*.2; o=vec4(clamp(g,-1.,1.)*.5+.5,a,m); }`;
 const FS_TE = HEAD + TE + HIKARI + `
 centroid in vec3 vP,vO,vNo; centroid in vec2 vA; out vec4 o; uniform sampler2D uKw; uniform vec3 uTt,uTs,uTn,uHn; uniform float uYami, uSen;
-void main(){ vec3 n0=normalize(vNo), w=pow(abs(n0),vec3(4.)); w/=w.x+w.y+w.z; float ma=vO.x>150.?0.:floor(vA.y+.5);
-  vec4 a=texture(uKw,vO.yz/15.)*w.x+texture(uKw,vO.xz/15.)*w.y+texture(uKw,vO.xy/15.)*w.z, b=texture(uKw,vO.yz/92.)*w.x+texture(uKw,vO.xz/92.)*w.y+texture(uKw,vO.xy/92.)*w.z;
-  vec2 g=(a.rg*2.-1.)*(ma<.5?.85:.10)+(b.rg*2.-1.)*(ma<.5?.42:.16); vec3 q=w.x>w.y&&w.x>w.z?vec3(0.,g):w.y>w.z?vec3(g.x,0.,g.y):vec3(g,0.); vec3 no=normalize(n0+q);
+void main(){ vec3 n0=normalize(vNo), w=pow(abs(n0),vec3(4.)); w/=w.x+w.y+w.z; float ma=vO.x>100.?0.:floor(vA.y+.5);
+  vec4 a=texture(uKw,vO.yz/23.)*w.x+texture(uKw,vO.xz/23.)*w.y+texture(uKw,vO.xy/23.)*w.z, s2=texture(uKw,vO.xz*vec2(.020,.0042))*w.y+texture(uKw,vO.xy*vec2(.020,.0042))*w.z, b=texture(uKw,vO.yz/92.)*w.x+texture(uKw,vO.xz/92.)*w.y+texture(uKw,vO.xy/92.)*w.z;
+  vec2 g=(a.rg*2.-1.)*(ma<.5?.95:.10)+(b.rg*2.-1.)*(ma<.5?.20:.16)+(ma<.5?vec2((s2.r*2.-1.)*(w.y+w.z),0.)*.55*smoothstep(.35,.7,b.a):vec2(0.)); vec3 q=w.x>w.y&&w.x>w.z?vec3(0.,g):w.y>w.z?vec3(g.x,0.,g.y):vec3(g,0.); vec3 no=normalize(n0+q);
   vec3 n=normalize(uTt*no.x+uTs*no.y+uTn*no.z), V=normalize(uCam-vP), nf=normalize(uTt*n0.x+uTs*n0.y+uTn*n0.z); float ura=dot(nf,V); if(ura<.02){ nf=normalize(nf-V*(ura-.02)); } n=normalize(n-V*min(dot(n,V)-.02,0.));
-  vec3 al; float ro, sp=.04, ao=vA.x; if(ma<.5){ al=mix(vec3(.0105,.0098,.0102),vec3(.024,.0225,.0225),a.b*.7+b.a*.5); ro=.50-.10*a.b+.14*(b.a-.5); ao*=mix(.72,1.,a.b); } else if(ma<1.5){ float s=b.a*.65+a.a*.35; al=mix(vec3(.20,.185,.17),vec3(.47,.445,.41),smoothstep(.28,.72,s)); ro=.40+.16*a.a; } else { al=vec3(.02,.05,.05); ro=.3; }
+  vec3 al; float ro, sp=.04, ao=vA.x; if(ma<.5){ al=mix(vec3(.0085,.0080,.0084),vec3(.0205,.0193,.0192),a.b*.85+b.a*.2); ro=.45-.09*a.b+.10*(b.a-.5); ao*=mix(.62,1.,a.b)*mix(.80,1.,s2.b); } else if(ma<1.5){ float s=b.a*.65+a.a*.35; al=mix(vec3(.20,.185,.17),vec3(.47,.445,.41),smoothstep(.28,.72,s)); ro=.40+.16*a.a; } else { al=vec3(.02,.05,.05); ro=.3; }
   float kg=teKage(vP+nf*1.1,.8)*komorebi(vP), nl=max(dot(n,uL),0.), nv=max(dot(n,V),.04); vec3 E=uLc*kg*smoothstep(-.05,.12,dot(nf,uL)), H=normalize(uL+V); float a2=ro*ro; a2*=a2; float k=ro*ro*.5, F=sp+(1.-sp)*pow(1.-max(dot(V,H),0.),5.);
   vec3 c=al*E*nl+E*nl*ggx(max(dot(n,H),0.),a2)*F/(4.*(nl*(1.-k)+k)*(nv*(1.-k)+k)+1e-3)*3.14159; c+=al*sora(n)*uSora*ao; c+=al*uHn*max(dot(n,-uTn),0.)*ao*smoothstep(90.,0.,vO.z);
-  float Fv=sp+max(1.-ro-sp,0.)*pow(1.-nv,5.); c+=utsuri(reflect(-V,n),ro)*uSora*Fv*ao*1.15; if(ma>1.5) c+=vec3(.16,.62,.58)*uSen*(.55+.45*nv);
+  float Fv=sp+max(1.-ro-sp,0.)*pow(1.-nv,5.); c+=utsuri(reflect(-V,n),ro+.32)*uSora*Fv*ao*1.15; if(ma>1.5) c+=vec3(.16,.62,.58)*uSen*(.55+.45*nv);
   c*=mix(1.,.05,uYami); o=vec4(c,coc(vP)); }`;
 
 // 日ざしの影（帯の上に一度だけ描いておく）。r,g＝二つの見る向きの日の当たり、b,a＝それに面の向きを掛けたもの
@@ -131,7 +131,7 @@ const FS_NIJI = HEAD + `in vec2 t; out vec4 o; uniform sampler2D uS; uniform vec
 const FS_AGE = HEAD + `in vec2 t; out vec4 o; uniform sampler2D uS,uB,uNj; uniform float uMx,uEx,uT,uYami,uHaji; uniform vec2 uPx;
 vec3 film(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
 void main(){ vec4 a=textureLod(uS,t,0.), b=texture(uB,t); float r=abs(a.a*2.-1.)*uMx; vec3 c=mix(a.rgb,b.rgb,max(smoothstep(.5,1.6,r),min(b.a*6.,1.))); c+=texture(uNj,t).rgb*.16;
-  vec2 q=t-.5; c*=1.-dot(q,q)*uHaji; c+=uYami*vec3(.150,.036,.016)*(.42+1.05*exp(-dot(t-vec2(.20,.86),t-vec2(.20,.86))*2.1)); c=film(c*uEx); float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(l),c,1.04);
+  vec2 q=t-.5; c*=1.-dot(q,q)*uHaji; c*=(1.-.36*smoothstep(.44,.02,t.y))*(1.-.22*smoothstep(.84,1.,t.y)); c+=uYami*vec3(.150,.036,.016)*(.42+1.05*exp(-dot(t-vec2(.20,.86),t-vec2(.20,.86))*2.1)); c=film(c*uEx); float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(l),c,1.04);
   c=mix(c*vec3(.965,.99,1.05),c*vec3(1.018,1.,.975),smoothstep(.04,.6,l)); c=pow(max(c,0.),vec3(1./2.2));
   float g=fract(52.9829189*fract(dot(gl_FragCoord.xy+fract(uT)*64.,vec2(.06711056,.00583715))))-.5; c+=g*(.012*(1.-uYami*.6)); o=vec4(c,1.); }`;
 // 触れた所（指の腹が当たった山のてっぺん）を残す
@@ -148,9 +148,9 @@ export class Kaku {
     this.af = gl.getExtension("EXT_texture_filter_anisotropic"); this.msaa = msaa;
     const sp = matchMedia("(max-width:760px)").matches; this.sp = sp;
     this.P = {}; const mk = (n, v, f) => { const p = gl.createProgram(), s = (t, src) => { const q = gl.createShader(t); gl.shaderSource(q, src); gl.compileShader(q); gl.attachShader(p, q); return q; }; const a = s(gl.VERTEX_SHADER, v), b = s(gl.FRAGMENT_SHADER, f); gl.bindAttribLocation(p, 0, "a"); if (n[0] === "t") { gl.bindAttribLocation(p, 1, "b"); gl.bindAttribLocation(p, 2, "c"); } gl.linkProgram(p); this.P[n] = { p, a, b, u: null }; };
-    const kt = f => f.replaceAll("KT", sp ? "8" : "14"); mk("men", VS_MEN, kt(FS_MEN)); mk("te", VS_TE, kt(FS_TE)); mk("tek", VS_TEK, FS_KARA); mk("kawa", VS_IPPAI, FS_KAWA); mk("kage", VS_IPPAI, FS_KAGE.replaceAll("KN", sp ? "56" : "88")); mk("gobo", VS_IPPAI, FS_GOBO); mk("hai", VS_IPPAI, FS_HAI); mk("boke", VS_IPPAI, FS_BOKE.replaceAll("BN", sp ? "1" : "14")); mk("niji", VS_IPPAI, FS_NIJI); mk("age", VS_IPPAI, FS_AGE); mk("ato", VS_ATO, FS_ATO); mk("ichi", VS_IPPAI, FS_ICHI);
+    const kt = f => f.replaceAll("KT", sp ? "12" : "18"); mk("men", VS_MEN, kt(FS_MEN)); mk("te", VS_TE, kt(FS_TE)); mk("tek", VS_TEK, FS_KARA); mk("kawa", VS_IPPAI, FS_KAWA); mk("kage", VS_IPPAI, FS_KAGE.replaceAll("KN", sp ? "56" : "88")); mk("gobo", VS_IPPAI, FS_GOBO); mk("hai", VS_IPPAI, FS_HAI); mk("boke", VS_IPPAI, FS_BOKE.replaceAll("BN", sp ? "1" : "14")); mk("niji", VS_IPPAI, FS_NIJI); mk("age", VS_IPPAI, FS_AGE); mk("ato", VS_ATO, FS_ATO); mk("ichi", VS_IPPAI, FS_ICHI);
     // 格子
-    const nx = this.nx = sp ? 200 : 460, ny = this.ny = sp ? 330 : 300, pos = new Float32Array((nx + 1) * (ny + 1) * 2), idx = new Uint32Array(nx * ny * 6); let k = 0;
+    const nx = this.nx = sp ? 240 : 460, ny = this.ny = sp ? 400 : 300, pos = new Float32Array((nx + 1) * (ny + 1) * 2), idx = new Uint32Array(nx * ny * 6); let k = 0;
     for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { pos[k++] = i / nx; pos[k++] = j / ny; } k = 0;
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const p = j * (nx + 1) + i, q = p + nx + 1; idx[k++] = p; idx[k++] = q; idx[k++] = p + 1; idx[k++] = p + 1; idx[k++] = q; idx[k++] = q + 1; }
     const vao = (d, ix) => { const v = gl.createVertexArray(); gl.bindVertexArray(v); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); if (ix) { const e = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ix, gl.STATIC_DRAW); } gl.bindVertexArray(null); return v; };
@@ -234,7 +234,7 @@ export class Kaku {
     const A = this.A; g.bindFramebuffer(g.FRAMEBUFFER, A.fm); g.viewport(0, 0, A.w, A.h); g.clearColor(0, 0, 0, 1); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT);
     if (this.bg && s.hai !== 0) { const ka = 960 / 600, by = Math.min(1, ka / this.asp) * .86, bx = by * this.asp / ka; this.use("hai").set({ uB: this.bg, uBk: [bx, by, (1 - bx) / 2 + (s.bx || 0) - (s.ox || 0) * .0012, (1 - by) / 2 + (s.by || 0) + (s.oy || 0) * .0012], uBc: mul(s.bc || [1, 1, 1], (s.hai ?? 1) * (1 - (s.yami || 0))) }); this.quad(); }
     g.enable(g.DEPTH_TEST); g.depthFunc(g.LESS); g.disable(g.CULL_FACE);
-    const hik = { uL: L, uLc: mul(s.Lc, s.Li), uSh: this.sh, uGx: ex, uGy: ey, uGk: [s.gmin ?? .1, 1 / (s.gsz || 330), 1, 0], uCam: K.C, uFwd: K.f, uFo: [dot(sub(s.fo || K.tg, K.C), K.f), s.boke ?? 5, 0, 0], uSora: s.sora, uYami: s.yami || 0, uKc: KC, uKo: KO }; this.use("men").set({ ...hik, uKm: this.km.t, uM: o.m, uDent: o.dent, uD: o.d, uN: o.n, uVis: o.v.t, uGobo: this.gobo.t, uEnv: this.env || this.kuro, uAto: o.ato.t, uC: [s.u, s.v], uR: m.R, uSz: m.sz, uHk: m.hk, uW: s.W, uVP: K.m, uVk: s.k || 0, uT: t, uMt: [m.nk ?? 1, s.suke ?? 1, m.nure || 0, s.hane ?? 1.1], uMz: m.mz && !s.nomizu ? [...m.mz, 1] : [0, 0, 0, 0], uNami: o.nami || this.zero, uSuna: m.suna ? 1 : 0, uHi: s.hi || [0, 0, 0], uHc: s.hc || [0, 0, 0], uHr: s.hr || 110, uCn: Math.min(14, (h && h.ka > .003 ? h.C : []).length) });
+    const hik = { uL: L, uLc: mul(s.Lc, s.Li), uSh: this.sh, uGx: ex, uGy: ey, uGk: [s.gmin ?? .1, 1 / (s.gsz || 330), 1, 0], uCam: K.C, uFwd: K.f, uFo: [dot(sub(s.fo || K.tg, K.C), K.f), s.boke ?? 5, 0, 0], uSora: s.sora, uYami: s.yami || 0, uKc: KC, uKo: KO }; this.use("men").set({ ...hik, uKm: this.km.t, uM: o.m, uDent: o.dent, uD: o.d, uN: o.n, uVis: o.v.t, uGobo: this.gobo.t, uEnv: this.env || this.kuro, uAto: o.ato.t, uC: [s.u, s.v], uR: m.R, uSz: m.sz, uHk: m.hk, uW: s.W, uLod: Math.max(0, Math.log2((s.W[2] - s.W[0]) / this.nx * m.pm) - .25), uVP: K.m, uVk: s.k || 0, uT: t, uMt: [m.nk ?? 1, s.suke ?? 1, m.nure || 0, s.hane ?? 1.1], uMz: m.mz && !s.nomizu ? [...m.mz, 1] : [0, 0, 0, 0], uNami: o.nami || this.zero, uSuna: m.suna ? 1 : 0, uHi: s.hi || [0, 0, 0], uHc: s.hc || [0, 0, 0], uHr: s.hr || 110, uCn: Math.min(14, (h && h.ka > .003 ? h.C : []).length) });
     if (h && h.ka > .003) { const a = new Float32Array(56), b = new Float32Array(56); h.C.slice(0, 14).forEach((c, i) => { a.set([...c[0], c[1] * Math.sqrt(h.ka)], i * 4); b.set([...c[2], c[3] * Math.sqrt(h.ka)], i * 4); }); this.set({ uCa: a, uCb: b }); }
     g.bindVertexArray(this.vGrid); g.drawElements(g.TRIANGLES, this.nIdx, g.UNSIGNED_INT, 0);
     if (h && this.te && h.mi > .01) { this.use("te").set({ ...hik, ...hu, uVP: K.m, uKm: this.km.t, uGobo: this.gobo.t, uEnv: this.env || this.kuro, uKw: this.kawa.t, uHn: h.hn || [1.6, 1.1, .7], uSen: h.sen ?? 1 }); g.bindVertexArray(this.te.v); g.drawElements(g.TRIANGLES, this.te.ni, g.UNSIGNED_SHORT, 0); }
