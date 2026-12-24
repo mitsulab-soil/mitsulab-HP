@@ -135,7 +135,7 @@
   function notes() { var L = mode.notes; return typeof L === 'function' ? L(S) : (L || []); }
   function say() {
     var L = notes(), el = $('#sub');
-    if (noteI < 0 || noteI >= L.length) { noteI = -1; var a = typeof mode.ask === 'function' ? mode.ask(S) : mode.ask; el.innerHTML = esc(a).replace(/「[^「」]{2,18}」/g, '<span class="or">$&</span>') + (L.length || C.tapHint ? '<small class="nx">' + (C.tapHint || C.more || 'ひらく') + ' ›</small>' : ''); return; }
+    if (noteI < 0 || noteI >= L.length) { noteI = -1; var a = typeof mode.ask === 'function' ? mode.ask(S) : mode.ask; el.innerHTML = esc(a).replace(/[^。]+。?/g, function (b) { return '<span class="bun">' + b.trim() + '</span>'; }).replace(/「[^「」]{2,18}」/g, '<span class="or">$&</span>') + (L.length || C.tapHint ? '<small class="nx">' + (C.tapHint || C.more || 'ひらく') + ' ›</small>' : ''); return; }
     var n = L[noteI]; el.innerHTML = esc(n.text) + srcLine(n) + '<small class="nx">' + (noteI + 1) + ' / ' + L.length + '　次へ ›</small>';
   }
   function drawer() {

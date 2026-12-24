@@ -15,7 +15,7 @@ if(!t){Q.set('t',t='oldmap');try{history.replaceState(null,'','?'+Q+location.has
 var sp=innerWidth<=480&&innerHeight<=1000,tate=innerWidth/innerHeight<=.62;
 window.QH={t:t,sp:sp,sora:'kit/h_sora_'+(sp?'sp':'pc')+'.webp',rei:'kit/h_rei_'+(tate?'sp':'pc')+'.webp'};QH.e=t==='oldmap'?QH.sora:QH.rei;
 function p(u,a){var l=document.createElement('link');l.rel='preload';l.as=a;l.href=u;if(a==='image')l.fetchPriority='high';document.head.appendChild(l)}
-p(QH.e,'image');p('kit/mcam.js?v=15','script');if(N[t])p('../'+N[t]+'/app.js?v=1225a','script')})()</script>
+p(QH.e,'image');p('kit/mcam.js?v=16','script');if(N[t])p('../'+N[t]+'/app.js?v=1225a','script')})()</script>
 <style>html,body{margin:0;height:100%;background:#2c3331;overflow:hidden}
 #hj{position:fixed;inset:0;overflow:hidden;background:#39423f}#hj::before{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background-size:100% 100%;width:1920px;height:1200px;min-width:100%;min-height:100%;filter:blur(14px)}
 #hj.sora::before{background-image:url(data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAACwBACdASowAB4APu1iqU+ppSOiKrgN+TAdiWcAzfwk3k5IDxbzEq8wKPawLQQAAP7DjzlTmaVrbxYzpKmGhzrpFnRDPEkBPb66hs+4rT5ZeCZdHvJ9hZJLTC2PUH81+kSi3uAIgSIYFyqHh6u8YAUlNiwpnL34iu//l9oAAAA=);filter:blur(14px) brightness(.6) saturate(.8)}#hj.sora.sp::before{width:480px;height:1000px;background-image:url(data:image/webp;base64,UklGRqQAAABXRUJQVlA4IJgAAABwBQCdASoYADIAPuVopk2pJqOiMBv8ASAciWkA0YAQFppAzIJ3vc0Cauxoz2vA/OYxNooAANp/AGTs3j6tgZEEups/eh0pPVOuk466EXEAQUIrBM4ME54iZdYWlgvywAy43nE0xe1oTTaqtrRB/qFTtDRqL4GDufWdwIjPz33NDnzMhzhkECkUdSdETR4POdh+yvMQgAAAAA==)}
@@ -77,7 +77,7 @@ body:not([data-t=oldmap]) #cr{display:none}body.qfr-open #cr,body.qu-popon #cr,b
 <button id="cam" type="button" aria-pressed="false">カメラ</button>
 <button id="menu" type="button" aria-expanded="false" aria-label="説明と出典">≡</button>
 <section id="dr" aria-label="説明と出典"></section>
-<script src="kit/mcam.js?v=15"></script>
+<script src="kit/mcam.js?v=16"></script>
 <script>
 /* Qualia/meaning（2026-11-30 本人「M の 6 つの道具を一つの道具に」）：carve・oldmap・civil・kigo・koyomi・role の app.js（x/52〜57）をそのまま読み、
    一つの画面の中で切りかえる。景色・カメラ・センサーは切りかえても続く。各道具の機能は変えない。 */
@@ -176,7 +176,7 @@ html body #sub{font-size:16px!important;line-height:1.7!important}
 body:has(#dr.on) #scene{filter:brightness(.28) blur(3px)}
 body:has(#dr.on) .brand,body:has(#dr.on) #tool,body:has(#dr.on) #sub{opacity:0;pointer-events:none}
 body[data-t=oldmap] #scene{filter:brightness(.72) saturate(.8)}
-html body #sub{text-wrap:balance}
+html body #sub{text-wrap:balance}html body #sub .bun{display:inline-block;text-wrap:balance}@media(max-width:767px){html body #sub .bun{display:block}}
 @media(min-width:1024px){html body #tool{font-size:22px!important}html body #tool .n6{font-size:13px!important}html body .brand{font-size:14px!important}html body .brand small{font-size:13px!important}}
 </style>
 <div id="cLeg" aria-live="polite" hidden></div>
