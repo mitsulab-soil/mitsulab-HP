@@ -177,10 +177,10 @@ float fb_(vec2 p){ float s = 0., a = .5; for (int i = 0; i < 5; i++) { s += a * 
   const burst = { t: 1, B: null, r: [0, 1, 2].map(() => { const r = new THREE.Mesh(new THREE.RingGeometry(.978, 1, 128), ringM.clone()); r.material.color.set("#f2fdff"); r.renderOrder = 6; S.add(r); return r; }) };   // 触れたコウモリから、いま鳴いた声の輪が広がる
   const fwd = new THREE.Vector3();
   /* 12-14 聞こえない音の帯を、景色の場所に結ぶ：コウモリの群れの上に「この声の高さ」を浮かべる（板なし・字の影だけ）。
-     アブラコウモリの探す声 約 100→40 kHz（Hase ほか 2016）・人の耳の上限 約 20 kHz。 */
+     アブラコウモリの探す声 約 80〜90→40 kHz あまり（Yamada ほか 2016・Hiryu ほか 2008）・人の耳の上限 約 20 kHz。 */
   const bandTag = (() => { const c = document.createElement("canvas"); c.width = 1024; c.height = 256; const g = c.getContext("2d");
     g.textAlign = "center"; g.textBaseline = "middle"; g.font = '600 84px "Hiragino Mincho ProN","Yu Mincho",serif'; g.shadowColor = "rgba(8,10,26,1)"; g.shadowBlur = 20;
-    for (let i = 0; i < 3; i++) { g.fillStyle = "#ffffff"; g.font = '600 92px "Hiragino Mincho ProN","Yu Mincho",serif'; g.fillText("40〜100 kHz", 512, 88); } g.font = '600 62px "Hiragino Mincho ProN","Yu Mincho",serif'; for (let i = 0; i < 3; i++) { g.fillStyle = "#eefafc"; g.fillText("人の耳は 約 20 kHz まで", 512, 194); }
+    for (let i = 0; i < 3; i++) { g.fillStyle = "#ffffff"; g.font = '600 92px "Hiragino Mincho ProN","Yu Mincho",serif'; g.fillText("40〜90 kHz", 512, 88); } g.font = '600 62px "Hiragino Mincho ProN","Yu Mincho",serif'; for (let i = 0; i < 3; i++) { g.fillStyle = "#eefafc"; g.fillText("人の耳は 約 20 kHz まで", 512, 194); }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false, fog: false, opacity: .0 })); sp.renderOrder = 10; S.add(sp); return sp; })();
   const bandC = new THREE.Vector3(), _bw = new THREE.Vector3();
@@ -225,9 +225,9 @@ export function audio() {
     mic.connect(hp1); hp1.connect(hp2); hp2.connect(mix); mix.connect(lp); lp.connect(boost); boost.connect(out); het = boost;
     return st; }
   function tune(f0) { osc && osc.frequency.setTargetAtTime(f0, AC.currentTime, .05); }
-  // 模式：アブラコウモリの探す声（約 100 kHz から 40 kHz 前後へ下がる、数ミリ秒の FM）を、時間を 10 倍にのばし、高さを 1/10 にした音
+  // 模式：アブラコウモリの探す声（80〜90 kHz から 40 kHz あまりへ下がる、100 分の 1 秒ほどの FM）を、時間を 10 倍にのばし、高さを 1/10 にした音
   function batCall(pan = 0) { const t0 = AC.currentTime + .005, o = AC.createOscillator(), g = AC.createGain();
-    o.type = 'sine'; o.frequency.setValueAtTime(10000, t0); o.frequency.exponentialRampToValueAtTime(4200, t0 + .045); o.frequency.setValueAtTime(4100, t0 + .045); o.frequency.linearRampToValueAtTime(4000, t0 + .07);
+    o.type = 'sine'; o.frequency.setValueAtTime(8500, t0); o.frequency.exponentialRampToValueAtTime(4200, t0 + .045); o.frequency.setValueAtTime(4100, t0 + .045); o.frequency.linearRampToValueAtTime(4000, t0 + .07);
     g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.35, t0 + .006); g.gain.setValueAtTime(.35, t0 + .05); g.gain.linearRampToValueAtTime(0, t0 + .075);
     o.connect(g); const P = AC.createStereoPanner(); P.pan.value = pan; g.connect(P); P.connect(out); g.connect(an); o.start(t0); o.stop(t0 + .09); }
   // まわりの音（聞こえる音・この画面で作った模式）：浜では寄せては返す波（約 8 秒・画面の泡の線と同じ周期）と、ときどきウミネコの「ミャーオ」。街では遠い車の低い音。
