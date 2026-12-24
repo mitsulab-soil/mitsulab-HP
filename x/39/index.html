@@ -11,7 +11,7 @@
 <meta property="og:title" content="五感マップ ／ mitsulab">
 <meta property="og:description" content="五感マップ。感じたことを、日本の地図に置いて重ねる。">
 <link rel="icon" href="favicon/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="tokens.css?v=1224">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <style>
 html,body{margin:0;height:100%;background:var(--ml-bg);color:var(--ml-ink);font-family:var(--ml-sans);-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow:hidden}
@@ -80,12 +80,12 @@ body.placing .sheet{display:block}
 .leaflet-popup-content-wrapper{background:rgba(5,9,18,.92);color:var(--ml-ink);border:1px solid var(--ml-line-2);border-radius:var(--ml-radius);box-shadow:none}
 .leaflet-popup-tip{background:rgba(5,9,18,.92)}
 .leaflet-popup-content{margin:12px 14px;font:13px/1.65 var(--ml-sans);max-width:260px}
-.leaflet-container a.leaflet-popup-close-button{color:var(--ml-ink-3)}
-.pk{font:500 11px/1 var(--ml-mono);letter-spacing:.2em;color:var(--c);margin:0 0 6px}
+.leaflet-container a.leaflet-popup-close-button{color:var(--ml-ink)}
+.pk{font:600 13px/1 var(--ml-sans);letter-spacing:.12em;color:var(--ml-ink);margin:0 0 6px}
 .pt{margin:0 0 6px;color:var(--ml-ink)}
 .pm{margin:0;color:var(--ml-ink-2);font-size:12px}
 .pq{margin:8px 0 0;color:var(--ml-ink);font:13px/1.65 var(--ml-serif);letter-spacing:.04em}
-.pm a{color:var(--ml-aoi-2);display:inline-block;min-height:44px;line-height:44px;padding:0 2px}
+.pm a{color:var(--ml-ink);text-decoration:underline;text-underline-offset:3px;padding:13px 2px}
 .pa{display:flex;align-items:center;min-height:44px;margin:6px 0 -8px;font:500 12px/1 var(--ml-mono);letter-spacing:.14em;color:var(--ml-ink-2)!important;text-decoration:none;border-top:1px solid var(--ml-line-2)}
 .pimg{display:block;width:230px;max-width:100%;height:160px;background:#0a1222;object-fit:cover;margin:0 0 8px;border-radius:var(--ml-radius)}
 .del{appearance:none;background:none;border:0;color:var(--ml-ink-3);font:12px var(--ml-sans);padding:8px 0 0;cursor:pointer;text-decoration:underline}
@@ -107,12 +107,12 @@ html.seen .hd p{display:none}.hd a{display:inline-flex;align-items:center;min-he
 <style id="m1214">/* 2026-12-14 明るい航空写真（街）の上でも、見出し・置く画面の札・下段の札が読めるように。板の背景は付けず、文字の影と太さ、縁の影で */
 html body.placing .leaflet-tile-pane,html body.placing.dimsheet .leaflet-tile-pane{filter:brightness(1.04)!important}
 html body :is(.hd h1,.hd p,.hd a,.sheet .sk,.sheet .opt,.sheet .row button,.sheet .note,.sheet .err,#bHere#bHere,#bPut#bPut,#bCancel#bCancel,#bJapan#bJapan,.toast){text-shadow:0 0 2px #000,0 0 6px rgba(0,0,0,.95),0 1px 12px rgba(0,0,0,.85)!important}
-html body .sheet .sk{color:#e8f1f4!important;font-weight:600!important;font-size:12px!important}
+html body .sheet .sk{color:#fbfdfb!important;font-weight:600!important;font-size:12px!important}
 html body :is(#bHere#bHere,#bPut#bPut,#bCancel#bCancel,#bJapan#bJapan,.sheet .opt,.sheet .row button){font-weight:600!important;border-width:1.5px!important;box-shadow:0 0 0 1px rgba(0,0,0,.4),0 0 10px rgba(0,0,0,.5)!important}
-html body :is(#bHere#bHere,#bPut#bPut,#bCancel#bCancel,#bJapan#bJapan):not([aria-disabled="true"]){color:#f3f8fa!important}
-html body #bPut#bPut[aria-disabled="true"]{color:#dbe6ea!important;opacity:.85!important}
+html body :is(#bHere#bHere,#bPut#bPut,#bCancel#bCancel,#bJapan#bJapan):not([aria-disabled="true"]){color:#fbfdfb!important}
+html body #bPut#bPut[aria-disabled="true"]{color:#e6ebe6!important;opacity:.85!important}
 @media(min-width:768px){html body.placing #bJapan#bJapan{display:none!important}}   /* PC で置いているあいだ「日本全体」が「ここに置く」に重なっていた */
-html body .sheet :is(.opt,.row button){color:#eef5f7!important}
+html body .sheet :is(.opt,.row button){color:#fbfdfb!important}
 </style>
 <link rel="stylesheet" href="../../js/field44.css"></head>
 <body class="ml-root"><!--qgu--><script>(function(c,b,v){var l=document.createElement("link");l.rel="stylesheet";document.head.appendChild(l);function L(i){l.href=b[i]+"qgui-unify.css?v="+v;var s=document.createElement("script");s.src=b[i]+"qgui-unify.js?v="+v;s.onload=function(){qgUnify(c)};s.onerror=function(){if(i+1<b.length)L(i+1)};document.head.appendChild(s)}L(0)})({"main": "#bPut", "sw": "#bHere", "group": "#senses", "item": ".chip", "groupName": "感覚", "itemHtml": true},["../_qgui/"],"20261127v8")</script><!--/qgu-->
@@ -259,9 +259,9 @@ function mark(p,seed){
   m.on('click',function(){
     var o=p._o||p;if(TR)TR.put(cid(o.la,o.lo),.25,{la:o.la,lo:o.lo,k:o.s});drawTrace();
     var h='<p class="pk" style="--c:'+s.c+'">'+shape(p.s,s.c,5)+' '+s.n+(seed?'':' ・ '+LV[p.lv-1])+'</p>';
-    if(seed){h+='<p class="pt">'+esc(p.t)+'</p><p class="pm">出典：<a href="'+p.u+'" target="_blank" rel="noopener">'+esc(p.src)+'</a><br>印の位置：'+(p.mu.charAt(0)==='@'?esc(p.mu.slice(1)):esc(p.mu||'市町村')+'の中心（国土数値情報「行政区域」から計算）')+'</p>'+'<p class="pq"><span style="display:block;font-size:10px;letter-spacing:.2em;color:var(--ml-ink-3);margin-bottom:2px">外で確かめる</span>'+ASK[p.s]+'</p>'+app(p.s)}
+    if(seed){h+='<p class="pt">'+esc(p.t)+'</p><p class="pm">出典：<a href="'+p.u+'" target="_blank" rel="noopener">'+esc(p.src)+'</a><br>印の位置：'+(p.mu.charAt(0)==='@'?esc(p.mu.slice(1)):esc(p.mu||'市町村')+'の中心（国土数値情報「行政区域」から計算）')+'</p>'+'<p class="pq"><span style="display:block;font-size:12px;letter-spacing:.12em;color:var(--ml-ink-2);margin-bottom:2px">外で確かめる</span>'+ASK[p.s]+'</p>'+app(p.s)}
     else{h+=(p.ph?'<img class="pimg" alt="置いた写真" data-ph="'+p.id+'">':'')+(p.t?'<p class="pt">'+esc(p.t)+'</p>':'')+'<p class="pm">'+esc(p.when)+' ・ この端末の印</p>'+trLine(o.la,o.lo)+'<button class="del" data-del="'+p.id+'">この印を消す</button>'+app(p.s)}
-    var pop=L.popup({maxWidth:innerWidth<768?Math.min(320,innerWidth-48):270,autoPanPadding:innerWidth<768?[16,96]:[16,120],offset:[0,-10]}).setLatLng([p.la,p.lo]).setContent(h).openOn(map);
+    var pop=L.popup({maxWidth:innerWidth<768?Math.min(320,innerWidth-48):270,autoPanPaddingTopLeft:innerWidth<768?[16,126]:[16,120],autoPanPaddingBottomRight:innerWidth<768?[16,104]:[16,120],offset:[0,-10]}).setLatLng([p.la,p.lo]).setContent(h).openOn(map);
     var el=pop.getElement();
     var im=el&&el.querySelector('[data-ph]');
     if(im)phGet(p.id).then(function(b){if(b){var u=URL.createObjectURL(b);im.src=u}else im.remove()});
@@ -288,7 +288,7 @@ var st={s:null,lv:2,ph:null},aimY=innerHeight/2,aimEl=document.querySelector('.a
 var pS=document.getElementById('pSense'),pL=document.getElementById('pLevel');
 function radio(box,items,key){items.forEach(function(it,i){var b=document.createElement('button');b.type='button';b.className='opt'+(key==='lv'?' lv':'');b.setAttribute('role','radio');b.setAttribute('aria-checked','false');
   if(it.c)b.style.setProperty('--c',it.c);
-  b.innerHTML=key==='lv'?'<span>'+new Array(i+2).join('<i></i>')+'</span>'+it:'<i></i>'+it.n+(it.k==='meas'?'<small style="font-size:10px;color:var(--ml-ink-3)">機器</small>':'');
+  b.innerHTML=key==='lv'?'<span>'+new Array(i+2).join('<i></i>')+'</span>'+it:'<i></i>'+it.n+(it.k==='meas'?'<small style="font-size:12px;color:var(--ml-ink-2)">機器</small>':'');
   b.onclick=function(){st[key]=key==='lv'?i+1:it.k;[].forEach.call(box.children,function(x){x.setAttribute('aria-checked',x===b)});ready()};box.appendChild(b)})}
 radio(pS,S,'s');radio(pL,LV,'lv');function lvDef(){[].forEach.call(pL.children,function(x,i){x.setAttribute('aria-checked',i===1)})}lvDef();
 var body=document.body,bPut=document.getElementById('bPut'),bCancel=document.getElementById('bCancel'),bHere=document.getElementById('bHere'),err=document.getElementById('pErr'),txt=document.getElementById('pText');
@@ -363,7 +363,7 @@ bHere.onclick=function(){
 /* 11-19：lens・magnet の「前と後の一問」から、本人が「地図に置く」を押して来たとき。下書きを置く画面に入れるだけで、置くかどうかはここで決める */
 (function(){var d=null;try{d=JSON.parse(sessionStorage.getItem('qmap.draft')||'null');sessionStorage.removeItem('qmap.draft')}catch(e){}
   if(!d||!SM[d.s]||typeof d.t!=='string')return;
-  var BK={'44':'磁力覚','45':'景色を切り分ける道具'}[d.b];if(BK){var ba=document.createElement('a');ba.href='../'+d.b+'/';ba.textContent='← '+BK+' に戻る';ba.style.cssText='display:inline-block;margin-top:6px;padding:15px 0;min-height:44px;box-sizing:border-box;font-size:13px;letter-spacing:.08em;color:var(--ml-ink-2,#cfe3ea)';document.querySelector('.hd').appendChild(ba)}
+  var BK={'44':'磁力覚','45':'景色を切り分ける道具'}[d.b];if(BK){var ba=document.createElement('a');ba.href='../'+d.b+'/';ba.textContent='← '+BK+' に戻る';ba.style.cssText='display:inline-block;margin-top:6px;padding:15px 0;min-height:44px;box-sizing:border-box;font-size:13px;letter-spacing:.08em;color:var(--ml-ink-2,#e6ebe6)';document.querySelector('.hd').appendChild(ba)}
   setTimeout(function(){open();bHere.hidden=false;needMove=true;bPut.style.opacity='.45';setTimeout(function(){map.once('movestart',function(){needMove=false;bPut.style.opacity=''})},1500);S.forEach(function(s,i){if(s.k===d.s)pS.children[i].click()});txt.value=d.t.slice(0,40);ready();
     var e=document.getElementById('toast');e.textContent='「現在地」か地図を動かして場所を合わせ、「ここに置く」';if(BK)e.style.top='calc(180px + env(safe-area-inset-top))';e.classList.add('on');setTimeout(function(){e.classList.remove('on');setTimeout(function(){e.style.top=''},400)},6000)},500)})();
 var tt;function toast(m,ms){var e=document.getElementById('toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){e.classList.remove('on')},ms||1800)}
@@ -371,11 +371,11 @@ var tt;function toast(m,ms){var e=document.getElementById('toast');e.textContent
 if(!body.classList.contains('placing')){var first=true;try{first=localStorage.getItem('qmap.first')!=='1';localStorage.setItem('qmap.first','1')}catch(e){}if(first)setTimeout(function(){if(!body.classList.contains('placing'))toast('印に触れると、そこで感じられたことが読めます',4200)},900)}
 })();
 </script>
-<style>/* 2026-11-22 横に流せると分かる手がかり：右端に小さな矢印 */@media (max-width:767px){#sensesMore{position:fixed;right:0;z-index:501;width:34px;height:44px;display:flex;align-items:center;justify-content:center;color:#eaf8fc;font:600 30px/1 var(--ml-sans);background:linear-gradient(90deg,transparent,rgba(3,6,15,.75) 55%);pointer-events:none;text-shadow:0 0 6px #03060f;transition:opacity .3s}}@media (min-width:768px){#sensesMore{display:none}}</style>
+<style>/* 2026-11-22 横に流せると分かる手がかり：右端に小さな矢印 */@media (max-width:767px){#sensesMore{position:fixed;right:0;z-index:501;width:34px;height:44px;display:flex;align-items:center;justify-content:center;color:#fbfdfb;font:600 30px/1 var(--ml-sans);background:linear-gradient(90deg,transparent,rgba(3,6,15,.75) 55%);pointer-events:none;text-shadow:0 0 6px #03060f;transition:opacity .3s}}@media (min-width:768px){#sensesMore{display:none}}</style>
 <div id="sensesMore" aria-hidden="true">›</div>
 <script>(function(){var sv=document.getElementById('senses'),mo=document.getElementById('sensesMore');if(!sv||!mo)return;function pos(){var r=sv.getBoundingClientRect();mo.style.top=(r.top+(r.height-44)/2)+'px';var more=sv.scrollWidth-sv.clientWidth-sv.scrollLeft>4;mo.style.opacity=(more&&getComputedStyle(sv).display!=='none')?1:0}sv.addEventListener('scroll',pos,{passive:true});addEventListener('resize',pos);setTimeout(pos,300);setInterval(pos,1000);
 if(innerWidth<768&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setTimeout(function(){if(sv.scrollWidth<=sv.clientWidth)return;sv.scrollTo({left:70,behavior:'smooth'});setTimeout(function(){sv.scrollTo({left:0,behavior:'smooth'})},900)},1600);})();</script>
-<link rel="stylesheet" href="qgui.css?v=20261126a">
+<link rel="stylesheet" href="qgui.css?v=1224">
 <style id="qgui-buttons-20261126">/* 2026-11-26 本人「GUI を洗練・ボタンも調整」：どの道具でもボタンを同じ形に（細い線・透ける地・押した所だけ光る・44px）。置き場と働きはそのまま */
 html body button:not([class*="leaflet"]):not(.qyk button){border:1px solid var(--qg-line)!important;background-color:var(--qg-ground)!important;background-image:none!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--qg-ink)!important;min-height:44px;min-width:44px;font-family:var(--qg-font);box-shadow:none;transition:box-shadow 80ms,transform 80ms,border-color 80ms}
 html body button[aria-pressed="true"],html body button.on,html body button.is-on,html body button[aria-selected="true"]{border-width:1.5px!important;border-color:var(--qg-line-hi)!important;box-shadow:var(--qg-glow)!important}
@@ -403,7 +403,7 @@ html body .chip[aria-pressed="true"]{background:transparent!important;border-wid
 html body #qgPop#qgPop,html body .qu-panel,html body .sheet,html body .leaflet-popup-content-wrapper,html body .leaflet-popup-tip{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;text-shadow:0 0 3px #000,0 1px 8px rgba(0,0,0,.95)}
 html body .txt input,html body textarea{background:transparent!important}
 .leaflet-control-attribution{background:transparent!important;text-shadow:0 0 3px #000}
-.leaflet-control-attribution a{color:#cfeef4!important}
+.leaflet-control-attribution a{color:#fbfdfb!important;text-decoration:underline;text-underline-offset:2px}
 h1,.lead,header p{text-shadow:0 0 3px #000,0 1px 10px rgba(0,0,0,.95)}
 /* スマホ：寄ったら見出しの添え書きを畳み、地図の印と重ならないように */
 @media(max-width:767px){body.zin .hd p{opacity:0;transition:opacity .3s}}
@@ -413,7 +413,7 @@ body.dimsheet .leaflet-tile-pane{filter:brightness(.7)!important}
 body.dimsheet::after,body:has(#qgPop.on)::after{content:"";position:fixed;left:0;right:0;bottom:0;height:72vh;z-index:59;pointer-events:none;background:linear-gradient(rgba(2,7,12,0),rgba(2,7,12,.78) 38%,rgba(2,7,12,.9))}
 body:has(#qgPop.on)::after{height:46vh}
 @media(max-width:767px){html body #qgPop .chip small{display:none}}
-#qLegend{position:fixed;left:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:500;font-size:12px;color:#e8f4fa;text-shadow:0 0 3px #000,0 1px 8px #000;pointer-events:none}@media(max-width:767px){#qLegend{bottom:calc(122px + env(safe-area-inset-bottom));left:16px;right:16px;text-align:center}}body.placing #qLegend,body.zin #qLegend{display:none}
+#qLegend{position:fixed;left:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:500;font-size:12px;color:#fbfdfb;text-shadow:0 0 3px #000,0 1px 8px #000;pointer-events:none}@media(max-width:767px){#qLegend{bottom:calc(122px + env(safe-area-inset-bottom));left:16px;right:16px;text-align:center}}body.placing #qLegend,body.zin #qLegend{display:none}
 </style>
 <div id="qLegend">丸の数＝その辺りの印の数<br>●見る ◎聴く ■触れる ▲嗅ぐ ◆味わう</div>
 <script>/* 2026-12-01 置くあいだ「やめる」を、隠した絞り込みの位置に置く（下のボタンと重ならないように） */
@@ -431,10 +431,10 @@ html body .toast{white-space:normal!important;width:min(420px,calc(100% - 32px))
 html body .sheet .opt[aria-checked="true"]{border-width:2px!important;border-color:var(--c,#bff3fb)!important;color:#fff!important;background:color-mix(in srgb,var(--c,#7fd8e8) 30%,transparent)!important}
 html body .sheet .opt[aria-checked="false"]{opacity:.78}
 body.placing .leaflet-tile-pane,body.placing.dimsheet .leaflet-tile-pane{filter:brightness(1.25)!important}body.placing::after{height:58vh!important}
-.err .hint0{color:#e8f4fa;font-weight:600;font-size:14px}
+.err .hint0{color:#fbfdfb;font-weight:600;font-size:14px}
 body:has(.toast.on) #qLegend{opacity:0}
 html body .bar{flex-wrap:nowrap;max-width:calc(100% - 32px)}
-#q0{text-wrap:balance;position:fixed;left:50%;top:42%;transform:translateX(-50%);z-index:470;width:min(360px,calc(100% - 32px));text-align:center;font-size:15px;line-height:1.7;color:#eef8fb;text-shadow:0 0 3px #000,0 1px 10px #000;pointer-events:none}
+#q0{text-wrap:balance;position:fixed;left:50%;top:42%;transform:translateX(-50%);z-index:470;width:min(360px,calc(100% - 32px));text-align:center;font-size:15px;line-height:1.7;color:#fbfdfb;text-shadow:0 0 3px #000,0 1px 10px #000;pointer-events:none}
 /* 2026-12-01 c：最初の地図を明るく／置く欄は感覚を選ぶまで一段だけ */
 html body .leaflet-layer.pale{filter:invert(1) hue-rotate(185deg) brightness(.78) contrast(.84) saturate(.55)!important}
 html body .leaflet-layer.photo{filter:brightness(.9) saturate(.95)!important}
@@ -453,13 +453,13 @@ html body button:disabled{border-style:dashed!important}
 <style id="m39-1206">/* 2026-12-06 全国の縮尺では地名を沈めて札と重ならないように／押した印に輪／日本全体へ戻る */
 body:not(.m39in) .leaflet-tile-pane .pale{opacity:.5}
 .grp b{text-shadow:0 0 3px #000,0 0 8px #000,0 0 14px #000}
-html body:not(.m39in) #bJapan{display:none!important}@media(max-width:767px){html body.pop #bJapan{display:none!important}}
-@media(max-width:767px){html body #bJapan{position:fixed!important;right:16px!important;top:calc(env(safe-area-inset-top,0px) + 132px)!important;left:auto!important;bottom:auto!important;min-height:44px!important;padding:0 14px!important;z-index:1200!important;background:transparent!important;text-shadow:0 0 3px #000,0 1px 8px #000!important}}
+html body #bJapan#bJapan{border-radius:999px!important;background-image:none!important;font:600 14px/1 "Shippori Mincho","Hiragino Mincho ProN",serif!important;letter-spacing:.08em!important}html body:not(.m39in) #bJapan#bJapan{display:none!important}@media(max-width:767px){html body.pop #bJapan#bJapan{display:none!important}}
+@media(max-width:767px){html body #bJapan#bJapan{position:fixed!important;right:16px!important;top:calc(env(safe-area-inset-top,0px) + 132px)!important;left:auto!important;bottom:auto!important;min-height:44px!important;padding:0 14px!important;z-index:1200!important;background:transparent!important;text-shadow:0 0 3px #000,0 1px 8px #000!important}}
 </style>
 <script>(function(){var map=window.QMAP;if(!map)return;var ring=null,z0=map.getZoom();function zc(){document.body.classList.toggle('m39in',map.getZoom()>z0+.6)}map.on('zoomend',zc);zc();
 map.on('popupopen',function(e){if(ring)map.removeLayer(ring);ring=L.circleMarker(e.popup.getLatLng(),{radius:16,color:'#fff',weight:2,opacity:.95,fill:false,interactive:false}).addTo(map)});
 map.on('popupclose',function(){if(ring){map.removeLayer(ring);ring=null}});
-var h=document.getElementById('bHere');if(h){var b=document.createElement('button');b.type='button';b.id='bJapan';b.className=h.className;b.textContent='日本全体';if(innerWidth<768)document.body.appendChild(b);else h.parentNode.insertBefore(b,h);
+var h=document.getElementById('bHere');if(h){var b=document.createElement('button');b.type='button';b.id='bJapan';b.className=h.className;b.textContent='日本全体';b.classList.add('qg-u');function put(){var h=document.getElementById('bHere');if(!h)return;if(innerWidth<768){if(b.parentNode!==document.body)document.body.appendChild(b)}else if(h.parentNode&&b.nextSibling!==h)h.parentNode.insertBefore(b,h)}put();var mo=new MutationObserver(put);mo.observe(document.body,{childList:true,subtree:true});setTimeout(function(){mo.disconnect();put()},12000);
 b.onclick=function(){map.closePopup();map.flyToBounds(innerWidth<768?[[24.2,123.7],[45.5,145.8]]:[[26.0,127.5],[45.6,146.2]],{paddingTopLeft:innerWidth<768?[28,130]:[20,100],paddingBottomRight:innerWidth<768?[28,150]:[20,100],duration:.8})}}})();</script>
 <script src="../02/kit/sizen_b.js?v=2" data-scene="canvas" data-q-pc="画面から目を離して、いまこの部屋で、耳に届いている音をひとつ数えてみてください。" data-q="画面を下ろして、いまいる場所で、耳に届いている音をひとつ数えてみてください。"></script>
 </body>
