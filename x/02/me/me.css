@@ -1,0 +1,41 @@
+/* © mitsulab. 板の背景は敷かず、字の影で読ませる。字は生成り */
+*{box-sizing:border-box}
+:root{--ink:#fffdf4;--sh:0 1px 2px rgba(6,9,5,.95),0 0 7px rgba(6,9,5,.8),0 0 18px rgba(6,9,5,.62);--g:max(18px,env(safe-area-inset-left));--b:max(14px,env(safe-area-inset-bottom));--se:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;--sa:"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d120c;color:var(--ink);font-family:var(--se);-webkit-tap-highlight-color:transparent;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;cursor:grab}#gl:active{cursor:grabbing}
+/* 最初の一瞬：これから見る景色の、ごく小さなぼけた画（mae.css）。沢が描けたら消える */
+#mae{position:fixed;inset:-4%;z-index:1;background:#0d120c center/100% 100% no-repeat;filter:blur(22px);pointer-events:none;transition:opacity .4s}.on #mae{opacity:0}header,#eyes,#say,#tag{z-index:2}
+button,a{font:inherit;color:inherit;text-decoration:none}button{appearance:none;background:none;border:0;padding:0;min-width:44px;min-height:44px;cursor:pointer;text-shadow:var(--sh)}
+[hidden]{display:none!important}:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
+header{position:fixed;top:max(8px,env(safe-area-inset-top));left:var(--g);right:var(--g);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-shadow:var(--sh);pointer-events:none}header>*{pointer-events:auto}
+#home{justify-self:start;font-size:14px;letter-spacing:.06em;line-height:44px}h1{margin:0;font-size:19px;font-weight:600;letter-spacing:.16em;padding-left:.16em;pointer-events:none}
+#menuB{justify-self:end}#menuB i,#menuB i::before,#menuB i::after{display:block;width:20px;height:1.5px;background:var(--ink);box-shadow:0 0 5px #000;margin-left:auto}#menuB i{position:relative}#menuB i::before,#menuB i::after{content:"";position:absolute}#menuB i::before{top:-6px}#menuB i::after{top:6px}
+#arX{justify-self:end;grid-column:3;grid-row:1;font-size:26px;line-height:44px;text-align:right}.kame #menuB{display:none}.kame #eyes [data-i="5"],.kame #eyes [data-i="6"],.kame #eyes [data-i="9"],.kame #eyes [data-i="10"]{display:none}#say label{pointer-events:auto;display:inline-block;margin-left:.6em;line-height:44px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+#menu{position:fixed;top:calc(max(8px,env(safe-area-inset-top)) + 48px);right:var(--g);display:grid;justify-items:end;z-index:5;text-shadow:var(--sh);font-size:16px}#menu>*{line-height:44px;min-height:44px}
+@media(hover:hover){#menu>*:hover,#home:hover{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}}
+/* 目の並び：丸い窓の中は、見ている所を、その目で見たもの（絵は下の canvas が描く） */
+#eyes{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--b) + 2px);display:grid;grid-template-columns:repeat(11,78px);justify-content:center;transition:opacity .2s}
+#eyes button{display:grid;justify-items:center;gap:5px;min-height:82px;align-content:start;touch-action:manipulation}
+#eyes i{width:54px;height:54px;border-radius:50%;box-shadow:0 0 0 1px rgba(255,253,244,.62),0 2px 10px rgba(4,7,3,.6);transition:box-shadow .12s}
+#eyes span{font:500 13px/18px var(--sa);letter-spacing:.03em;white-space:nowrap}
+#eyes [aria-checked=true] i{box-shadow:0 0 0 3px var(--ink),0 0 0 4.5px rgba(8,12,6,.55),0 2px 14px rgba(4,7,3,.7)}#eyes [aria-checked=true] span{font-weight:700}
+@media(hover:hover){#eyes button:hover i{box-shadow:0 0 0 2px var(--ink),0 2px 12px rgba(4,7,3,.7)}#eyes [aria-checked=true]:hover i{box-shadow:0 0 0 3px var(--ink),0 0 0 4.5px rgba(8,12,6,.55)}}
+/* はじめの一手：ミツバチの窓だけが、静かに誘う */
+#eyes.hj [aria-checked=true] i{box-shadow:0 0 0 1.5px var(--ink),0 2px 10px rgba(4,7,3,.6)}#eyes .saso i{animation:saso 2.8s ease-out infinite}@keyframes saso{0%{box-shadow:0 0 0 2.5px var(--ink),0 0 0 2.5px rgba(255,253,244,.8)}75%,100%{box-shadow:0 0 0 2.5px var(--ink),0 0 0 18px rgba(255,253,244,0)}}
+#eyes button:focus-visible{outline:none}#eyes button:focus-visible i{outline:2px solid var(--ink);outline-offset:5px}
+#say{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--b) + 104px);margin:0;width:min(720px,calc(100vw - 40px));text-align:center;font-size:18px;line-height:1.7;letter-spacing:.05em;text-shadow:var(--sh);opacity:0;transition:opacity .45s;pointer-events:none;text-wrap:balance}
+#say.on{opacity:1}#say b{font-weight:700;margin-right:1em}#say span{display:inline-block}#say small{display:block;font-size:15px;letter-spacing:.04em}
+.hold #say,.hold #tag,.hold #eyes,.idle #eyes,.idle header,.idle #tag{opacity:0}header{transition:opacity .25s}#qwMapB{display:none!important}.panel #say,.panel #eyes,.panel #tag,.panel header{opacity:0;pointer-events:none}
+/* 機械の目の枠と名前 */
+#tag{position:fixed;inset:0;pointer-events:none;overflow:hidden}#tag p{position:absolute;margin:0;border:1.5px solid rgba(255,253,244,.92);box-shadow:0 0 0 1px rgba(8,12,6,.45)}
+#tag .mg span{left:auto!important;right:0}#tag .st span{bottom:auto;top:100%;padding:2px 2px 0}#tag span{position:absolute;left:0;bottom:100%;padding:0 2px 2px;font:600 14px/20px var(--sa);white-space:nowrap;text-shadow:var(--sh)}#tag small{margin-left:.6em;font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
+.pan{position:fixed;inset:0;z-index:9;overflow:auto;-webkit-user-select:text;user-select:text;text-shadow:0 1px 3px rgba(4,6,3,.9)}.pan>div{width:min(620px,calc(100vw - 44px));margin:0 auto;padding:78px 0 70px;font-size:16px;line-height:2}
+.pan h2{font-size:22px;letter-spacing:.08em;font-weight:600;margin:0 0 .8em}.pan h3{font-size:16px;letter-spacing:.1em;font-weight:600;margin:2em 0 .2em}.pan p{margin:.5em 0}.pan .cr{font:400 13px/2 var(--sa);margin-top:2.4em}.pan a{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.pan .x:focus-visible{outline-width:1.5px;outline-offset:-6px;border-radius:50%}.pan .x{position:fixed;top:max(8px,env(safe-area-inset-top));right:var(--g);font-size:26px;z-index:1}
+#ng{display:none;position:fixed;z-index:3;inset:auto 0 42%;margin:0;text-align:center;font-size:17px;line-height:1.9;text-shadow:var(--sh)}.ng #ng{display:block}.ng #say,.ng #eyes{display:none}#ng a{display:inline-block;padding:14px 12px;text-decoration:underline}
+@media(max-width:920px){#eyes{grid-template-columns:repeat(11,minmax(0,1fr));width:100vw}}
+@media(max-width:700px){h1{font-size:17px;letter-spacing:.1em}#eyes{display:flex;flex-wrap:wrap;justify-content:center;width:min(100vw,396px);row-gap:4px;column-gap:0}#eyes button{width:62px;min-height:66px;gap:3px}#eyes i{width:46px;height:46px}#eyes span{font-size:12px;line-height:16px;letter-spacing:0}#say{bottom:calc(var(--b) + 148px);font-size:16px;letter-spacing:.03em}.kame #eyes{display:grid;grid-template-columns:repeat(7,1fr);width:100vw}.kame #eyes button{width:auto;min-width:0}.kame #say{bottom:calc(var(--b) + 84px)}#say b{display:block;margin:0}#say small{font-size:14px}}
+@media(max-height:520px) and (orientation:landscape){#eyes i{width:42px;height:42px}#eyes button{min-height:62px;gap:2px}#eyes span{font-size:12px;line-height:14px}#say{bottom:calc(var(--b) + 72px);font-size:15px}h1{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}#eyes .saso i{box-shadow:0 0 0 3px var(--ink)}}
+/* 旅の札（/js/nazo.js）の字も生成りに */
+#nzC,#nzC .k,#nzC .v,#nzC .a,#nzC .go,#nzC .in,#nzC .x{color:var(--ink)!important}#nzC .go{border-bottom-color:rgba(255,253,244,.7)!important}#nzC .in{border-color:rgba(255,253,244,.85)!important}#nzC{top:calc(env(safe-area-inset-top,0px) + 62px)!important}#nzC .nz-dots i{border-color:var(--ink)!important}#nzC .nz-dots i.on{background:var(--ink)!important}
