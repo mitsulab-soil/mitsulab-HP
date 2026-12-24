@@ -7,31 +7,45 @@
     y1974: { u: 'gazo1/{z}/{x}/{y}.jpg', z: 17 }, y1961: { u: 'ort_old10/{z}/{x}/{y}.png', z: 17 }, y1945: { u: 'ort_USA10/{z}/{x}/{y}.png', z: 17 }, relief: { u: 'relief/{z}/{x}/{y}.png', z: 15 }
   };
   function proj(lat, lon, z) { var n = Math.pow(2, z), s = Math.sin(lat * Math.PI / 180); return { x: (lon + 180) / 360 * n * 256, y: (.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n * 256 }; }
+  /* 札（タイル）一枚。ok＝描ける用意ができた時、bad＝その範囲に写真がない */
   function tile(id, z, x, y) {
-    var k = id + z + '/' + x + '/' + y; if (cache[k]) return cache[k];
-    var im = new Image(); im.decoding = 'async'; im.src = gsiBase + LY[id].u.replace('{z}', z).replace('{x}', x).replace('{y}', y); im.onerror = function () { im.bad = 1; };
-    return cache[k] = im;
+    var k = id + z + '/' + x + '/' + y, im = cache[k]; if (im) return im;
+    im = cache[k] = new Image(); im.decoding = 'async';
+    function ok() { im.ok = performance.now(); } im.onload = function () { im.decode ? im.decode().then(ok, ok) : ok(); }; im.onerror = function () { im.bad = 1; };
+    im.src = gsiBase + LY[id].u.replace('{z}', z).replace('{x}', x).replace('{y}', y); return im;
   }
-  function layer(ctx, W, H, id, alpha) {
-    var c = here || EX, z = Math.min(Z, LY[id].z), sc = Math.pow(2, Z - z), p = proj(c.lat, c.lon, z), cx = p.x - off.x / sc, cy = p.y - off.y / sc, ts = 256 * sc;
-    var x0 = Math.floor((cx - W / 2 / sc) / 256), x1 = Math.floor((cx + W / 2 / sc) / 256), y0 = Math.floor((cy - H / 2 / sc) / 256), y1 = Math.floor((cy + H / 2 / sc) / 256), any = false;
-    ctx.globalAlpha = alpha;
-    for (var x = x0; x <= x1; x++) for (var y = y0; y <= y1; y++) { var im = tile(id, z, x, y); if (im.complete && im.naturalWidth && !im.bad) { ctx.drawImage(im, W / 2 + (x * 256 - cx) * sc, H / 2 + (y * 256 - cy) * sc, ts + .5, ts + .5); any = true; } }
-    ctx.globalAlpha = 1; return any;
+  /* n＝{id:層, c:中心, o:ずらした分}。画面に入る札を一枚ずつ fn へ（端がそろうように、もとの点を整数に） */
+  function each(W, H, n, fn) {
+    var z = Math.min(Z, LY[n.id].z), sc = Math.pow(2, Z - z), ts = 256 * sc, p = proj(n.c.lat, n.c.lon, z), ox = Math.round(W / 2 - p.x * sc + n.o.x), oy = Math.round(H / 2 - p.y * sc + n.o.y);
+    for (var x = Math.floor(-ox / ts); ox + x * ts < W; x++) for (var y = Math.floor(-oy / ts); oy + y * ts < H; y++) fn(tile(n.id, z, x, y), ox + x * ts, oy + y * ts, ts);
   }
-  var modeT = 0, lastMode = null;
+  /* 2＝そろった ／ 1＝そろったが、この範囲に写真がない ／ 0＝まだ届いていない */
+  function sorotta(W, H, n) { var all = true, any = false; each(W, H, n, function (im) { if (im.ok) any = true; else if (!im.bad) all = false; }); return all ? (any ? 2 : 1) : 0; }
+  function nuru(ctx, W, H, n, a, t) { each(W, H, n, function (im, x, y, s) { if (!im.ok) return; ctx.globalAlpha = a * (im.ok > kae + 40 ? Math.min(1, Math.max(0, (t - im.ok) / 220)) : 1); ctx.drawImage(im, x, y, s, s); }); ctx.globalAlpha = 1; }
+  function kaku(ctx, W, H, n, a, t) {
+    if (sorotta(W, H, n) !== 1) return nuru(ctx, W, H, n, a, t);
+    nuru(ctx, W, H, { id: 'std', c: n.c, o: n.o }, a * .35, t);
+    ctx.globalAlpha = a; ctx.fillStyle = '#fbfdfb'; ctx.font = '600 14px ' + getComputedStyle(document.body).fontFamily; ctx.textAlign = 'center'; ctx.shadowColor = '#000'; ctx.shadowBlur = 6; ctx.fillText('この範囲には、この年代の写真がありません', W / 2, H * .3); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+  }
+  /* いま出している層 ima ／ 前の層 mae ／ これから出す層 tsugi。札がそろうまでは前の層のまま待ち、そろってから 0.4 秒で重ねかえる */
+  var ima = null, mae = null, tsugi = null, kae = 0, saki = 0, SAKI = ['photo', 'y1974', 'y1961', 'y1945', 'relief', 'std'], cre = document.getElementById('cr');
   function render(ctx, W, H, S, mode, t) {
-    ctx.fillStyle = '#0d1514'; ctx.fillRect(0, 0, W, H); if (lastMode !== mode.id) { lastMode = mode.id; modeT = t; }
-    if (!layer(ctx, W, H, mode.id, 1)) { layer(ctx, W, H, 'std', .35); if (mode.id !== 'std' && t - modeT > 2500) { ctx.fillStyle = 'rgba(238,245,242,.85)'; ctx.font = '13px ' + getComputedStyle(document.body).fontFamily; ctx.textAlign = 'center'; ctx.shadowColor = '#000'; ctx.shadowBlur = 6; ctx.fillText('この範囲には、この年代の写真がありません', W / 2, H * .3); ctx.shadowBlur = 0; } }
+    var c = here || EX;
+    if (!tsugi || tsugi.id !== mode.id || tsugi.c !== c) { if (tsugi && tsugi.c !== c) saki = 0; tsugi = { id: mode.id, c: c, o: off, t: t }; if (cre) cre.innerHTML = '国土地理院（地理院タイル）' + (mode.cr ? '<span>' + mode.cr + '</span>' : ''); }
+    if (ima !== tsugi && (sorotta(W, H, tsugi) || t - tsugi.t > 4000)) { mae = ima; ima = tsugi; kae = t; }
+    if (!ima) return false;   /* 札がそろうまでは、始まりの静止画（同じ場所・同じ縮尺の空中写真）のまま */
+    var f = mae ? Math.min(1, (t - kae) / 420) : 1;
+    ctx.fillStyle = '#0d1514'; ctx.fillRect(0, 0, W, H); if (f < 1) kaku(ctx, W, H, mae, 1, t); else mae = null; kaku(ctx, W, H, ima, f, t);
+    /* 手が空いたら、ほかの年代の札も一つずつ先に取っておく（選んだらすぐ変わるように） */
+    if (saki < SAKI.length && ima === tsugi && t - kae > 600 && !(navigator.connection && navigator.connection.saveData) && sorotta(W, H, { id: SAKI[saki], c: c, o: off })) saki++;
     ctx.fillStyle = 'rgba(8,18,20,.18)'; ctx.fillRect(0, 0, W, H);
     /* いまいる所と、向いている方（視野の扇） */
     var mx = W / 2 + off.x, my = H / 2 + off.y;
     if (S.heading != null) { var a = (S.heading - 90) * Math.PI / 180, r = Math.min(W, H) * .32; var gr = ctx.createRadialGradient(mx, my, 0, mx, my, r); gr.addColorStop(0, 'rgba(155,220,240,.42)'); gr.addColorStop(1, 'rgba(155,220,240,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(mx, my); ctx.arc(mx, my, r, a - .5, a + .5); ctx.closePath(); ctx.fill(); }
     var b = .5 + .5 * Math.sin(t / 700); ctx.strokeStyle = '#0a1a1e'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(mx, my, 8 + b * 3, 0, 7); ctx.stroke(); ctx.strokeStyle = '#9bdcf0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(mx, my, 8 + b * 3, 0, 7); ctx.stroke(); ctx.fillStyle = '#9bdcf0'; ctx.beginPath(); ctx.arc(mx, my, 3, 0, 7); ctx.fill();
-    var cr = '国土地理院（地理院タイル）' + (mode.cr ? '・' + mode.cr : '');
-    ctx.font = '10px ' + getComputedStyle(document.body).fontFamily; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(238,245,242,.75)'; ctx.shadowColor = '#000'; ctx.shadowBlur = 4; ctx.fillText(cr, 16, H - 16 - (W < 768 ? 72 : 8)); ctx.shadowBlur = 0;
+    return true;
   }
-  /* 指でずらす（離すと、ゆっくり現在地へ戻る） */
+  /* 指でずらす */
   var drag = null, cv = document.getElementById('scene');
   cv.addEventListener('pointerdown', function (e) { drag = { x: e.clientX - off.x, y: e.clientY - off.y }; cv.setPointerCapture(e.pointerId); });
   cv.addEventListener('pointermove', function (e) { if (drag) { off.x = e.clientX - drag.x; off.y = e.clientY - drag.y; } });
@@ -46,7 +60,7 @@
   }
   M.start({
     name: 'Qualia/oldmap ── 地名と昔の地図', more: 'この地図のこと',
-    main: { label: 'いまいる所', go: function (S) { document.querySelector('#sub').textContent = '位置をたずねています…'; M.locate().then(function (p) { if (p) { here = p; off.x = off.y = 0; name(p); M.say(); } else document.querySelector('#sub').textContent = '位置が分からないので、例の場所（さいたま市・氷川参道）のままです。'; }); } },
+    main: { label: 'いまいる所', go: function (S) { document.querySelector('#sub').textContent = '位置をたずねています…'; M.locate().then(function (p) { if (p) { here = p; off = { x: 0, y: 0 }; name(p); M.say(); } else document.querySelector('#sub').textContent = '位置が分からないので、例の場所（さいたま市・氷川参道）のままです。'; }); } },
     render: render,
     about: '<p>いまいる所の地図を、昔の空中写真に切りかえます。地名は、地理院の住所の検索で、いまいる町の名を引きます。地図を指でずらすと見回せます。向きのセンサーがあるスマホでは、向いている方が淡い扇で出ます。位置は、地理院へ地図と町の名をたずねるときにだけ使い、保存しません。</p><p>昔の空中写真は、年代ごとに撮られた範囲が限られ、ない所は空白になります。関東の明治の地図（迅速測図）は、下の閲覧の場所で、同じ所を開けます。</p>',
     sources: {

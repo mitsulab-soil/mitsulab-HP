@@ -5,10 +5,21 @@
    GUI は共通の決まり（右下に［枠 ▾］［カメラ］［≡］）。qgui-unify は index.html の側で読む。 */
 (function (g) {
   'use strict';
-  var C, cv, ctx, dpr = Math.min(g.devicePixelRatio || 1, 2), small, sx, still = new Image(), video = null, useCam = false;
-  var lastKey = null, mode = null, noteI = -1, from = null, fadeT = 0, last = 0, t0 = performance.now();
+  var C, cv, ctx, dpr = Math.min(g.devicePixelRatio || 1, 2), small, sx, SK = {}, still = null, video = null, useCam = false;
+  var lastKey = null, mode = null, noteI = -1, from = null, fadeT = 0, swapT = 0, last = 0, t0 = performance.now();
   var S = { heading: null, beta: null, gamma: null, pos: null, now: new Date(), cam: false };
   function $(s) { return document.querySelector(s); }
+  /* 例の景色は名（番地）ごとに一度だけ読む */
+  function st(u) { var i = SK[u]; if (!i) { i = SK[u] = new Image(); i.src = u; } return i; }
+  /* 最初の一枚が描けた：始まりの静止画から、なめらかに入れかわる合図 */
+  function hirake() { if (g.__hirake) return; g.__hirake = Math.round(performance.now()); document.documentElement.classList.add('hirake'); }
+  /* 前の画を上に残し、次の画の用意ができてから 0.5 秒で消す */
+  function kasane(t, ok, W, H) {
+    if (!from) return; if (!fadeT && (ok || t - swapT > 4000)) fadeT = t;
+    var f = fadeT ? Math.min(1, (t - fadeT) / 500) : 0; if (f >= 1) { from = null; return; }
+    ctx.globalAlpha = 1 - f; ctx.drawImage(from, 0, 0, W, H); ctx.globalAlpha = 1;
+  }
+  function nokosu() { from = document.createElement('canvas'); from.width = cv.width; from.height = cv.height; from.getContext('2d').drawImage(cv, 0, 0); fadeT = 0; swapT = performance.now(); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   /* ── 色の計算（sRGB → Lab。枠ごとの色の切り分けに使う） ── */
@@ -94,14 +105,14 @@
   }
 
   /* ── 景色の源 ── */
-  function source() { return useCam && video && video.readyState >= 2 ? video : (still.complete && still.naturalWidth ? still : null); }
+  function source() { return useCam && video && video.readyState >= 2 ? video : (still && still.complete && still.naturalWidth ? still : null); }
   function sizeOf(s) { return s === video ? [video.videoWidth, video.videoHeight] : [s.naturalWidth, s.naturalHeight]; }
   function frame(t) {
     requestAnimationFrame(frame);
     if (t - last < 30) return; last = t; S.now = new Date();
     var W = innerWidth, H = innerHeight; if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (C.render) { C.render(ctx, W, H, S, mode, t); if (mode.over) { ctx.save(); mode.over(ctx, W, H, S, t); ctx.restore(); } return; }
+    if (C.render) { var ok = C.render(ctx, W, H, S, mode, t) !== false; if (mode.over) { ctx.save(); mode.over(ctx, W, H, S, t); ctx.restore(); } kasane(t, ok, W, H); if (ok) hirake(); return; }
     if (mode && document.body.dataset.m !== mode.id) document.body.dataset.m = mode.id;
     var s = source(); if (!s) return;
     var isStill = s === still && /色と方位|ことば|carve/.test(C.name || ''), sw = isStill ? Math.min(W >= 1200 ? 960 : 720, Math.round(W * (dpr > 1 ? 1 : .75))) : Math.min(W >= 1200 ? 720 : 420, Math.round(W * .6)), sh = Math.round(sw * H / W);
@@ -114,9 +125,9 @@
     if (hit) { if (g.__mcLeg) g.__mcLeg.t = performance.now(); }
     else if (mode.fx) { var d = sx.getImageData(0, 0, sw, sh); mode.fx(d.data, sw, sh, S); sx.putImageData(d, 0, 0); lastKey = key; } else lastKey = null;
     ctx.imageSmoothingEnabled = true; ctx.drawImage(small, 0, 0, W, H);
-    var f = from ? Math.min(1, (t - fadeT) / 500) : 1;
-    if (from && f < 1) { ctx.globalAlpha = 1 - f; ctx.drawImage(from, 0, 0, W, H); ctx.globalAlpha = 1; } else from = null;
+    kasane(t, true, W, H);
     if (mode.over) { ctx.save(); mode.over(ctx, W, H, S, t); ctx.restore(); }
+    hirake();
   }
 
   /* ── 字幕 ── */
@@ -124,7 +135,7 @@
   function notes() { var L = mode.notes; return typeof L === 'function' ? L(S) : (L || []); }
   function say() {
     var L = notes(), el = $('#sub');
-    if (noteI < 0 || noteI >= L.length) { noteI = -1; var a = typeof mode.ask === 'function' ? mode.ask(S) : mode.ask; el.innerHTML = esc(a) + (L.length || C.tapHint ? '<small class="nx">' + (C.tapHint || C.more || 'ひらく') + ' ›</small>' : ''); return; }
+    if (noteI < 0 || noteI >= L.length) { noteI = -1; var a = typeof mode.ask === 'function' ? mode.ask(S) : mode.ask; el.innerHTML = esc(a).replace(/「[^「」]{2,18}」/g, '<span class="or">$&</span>') + (L.length || C.tapHint ? '<small class="nx">' + (C.tapHint || C.more || 'ひらく') + ' ›</small>' : ''); return; }
     var n = L[noteI]; el.innerHTML = esc(n.text) + srcLine(n) + '<small class="nx">' + (noteI + 1) + ' / ' + L.length + '　次へ ›</small>';
   }
   function drawer() {
@@ -137,7 +148,7 @@
   }
   function setMode(id) {
     var m = C.modes.filter(function (x) { return x.id === id; })[0]; if (!m || m === mode) return;
-    if (mode) { from = document.createElement('canvas'); from.width = cv.width; from.height = cv.height; from.getContext('2d').drawImage(cv, 0, 0); fadeT = performance.now(); }
+    if (mode && !C.render) nokosu();   /* 地図の層の入れかえは、地図の側で重ねる */
     mode = m; noteI = -1; m.enter && m.enter(S);
     document.querySelectorAll('#modes button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.id === id)); });
     say(); navigator.vibrate && navigator.vibrate(10);
@@ -174,11 +185,11 @@
   }
 
   g.MCam = {
-    S: S, lut: lut, carve: carve, edges: edges, tone: tone, sun: sun, locate: locate, sensors: sensors, esc: esc, lab: lab,
+    S: S, lut: lut, carve: carve, edges: edges, tone: tone, sun: sun, locate: locate, sensors: sensors, esc: esc, lab: lab, st: st,
     say: function () { say(); }, mode: function () { return mode; },
     swap: function (c) {   /* 2026-11-30 Qualia/frame：一つの道具の中で、切り分け方の道具を切りかえる（景色・カメラはそのまま） */
-      if (!C) return; if (mode) { from = document.createElement('canvas'); from.width = cv.width; from.height = cv.height; from.getContext('2d').drawImage(cv, 0, 0); fadeT = performance.now(); }
-      C = c; var nav = $('#modes'); nav.textContent = '';
+      if (!C) return; if (mode) nokosu();
+      C = c; if (c.still) still = st(c.still); lastKey = null; var nav = $('#modes'); nav.textContent = '';
       c.modes.forEach(function (m, i) { var b = document.createElement('button'); b.type = 'button'; b.dataset.id = m.id; b.textContent = m.label; b.setAttribute('aria-pressed', String(i === 0)); b.onclick = function () { setMode(m.id); }; nav.appendChild(b); });
       mode = c.modes[0]; noteI = -1; mode.enter && mode.enter(S);
       if (c.main) { $('#cam').textContent = c.main.label; $('#cam').onclick = function () { sensors(); c.main.go(S); }; } else { $('#cam').textContent = useCam ? '例の景色' : 'カメラ'; $('#cam').onclick = camera; }
@@ -186,7 +197,7 @@
     },
     start: function (c) {
       C = c; cv = $('#scene'); ctx = cv.getContext('2d'); small = document.createElement('canvas'); sx = small.getContext('2d', { willReadFrequently: true });
-      still.src = c.still || (document.querySelector('link[rel=preload][as=image]') || {}).href || 'kit/rei.webp';
+      if (c.still || !c.render) still = st(c.still || 'kit/rei.webp');
       var nav = $('#modes');
       c.modes.forEach(function (m, i) { var b = document.createElement('button'); b.type = 'button'; b.dataset.id = m.id; b.textContent = m.label; b.setAttribute('aria-pressed', String(i === 0)); b.onclick = function () { setMode(m.id); }; nav.appendChild(b); });
       mode = c.modes[0]; mode.enter && mode.enter(S);
@@ -195,7 +206,7 @@
       $('#menu').addEventListener('click', function () { var o = !$('#dr').classList.contains('on'); $('#dr').classList.toggle('on', o); this.setAttribute('aria-expanded', String(o)); });
       say(); drawer();
       var go = function () { requestAnimationFrame(frame); g.__ready = Math.round(performance.now() - t0); };
-      if (still.decode) still.decode().then(go, go); else still.onload = go;
+      if (c.render) go(); else if (still.decode) still.decode().then(go, go); else still.onload = go;
     }
   };
 })(window);
