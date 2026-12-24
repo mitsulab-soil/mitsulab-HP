@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { rng, poisson, taperTube, WIND } from "./kit/vegetation.js";
-import { sm, plant, barkMat, leafMat, litter, litterMat, heightMat, heightMatPlain, TINY, TINYUSE, clump, grassMat, twigs, kuzu, shape, rock, rockMat, pebble, shoots, CAUS, TUBU } from "./kit/mori.js?v=1223r";
+import { sm, plant, barkMat, leafMat, litter, litterMat, heightMat, heightMatPlain, TINY, TINYUSE, clump, grassMat, twigs, kuzu, shape, rock, rockMat, pebble, shoots, CAUS, TUBU } from "./kit/mori.js?v=1225a";
 const V3 = THREE.Vector3, TAU = Math.PI * 2;
 export const WATER_Y = -.34;
 export const streamX = z => -4.7 + 1.35 * Math.sin(z * .17 + .4) + .45 * Math.sin(z * .43);

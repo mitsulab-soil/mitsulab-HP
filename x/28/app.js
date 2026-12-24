@@ -7,10 +7,10 @@
 // 古寺の板の間の広間に、墨の立体の書が浮かぶ。床を押すとその向きへ歩き（一度に進むのは数歩まで）、書に触れるとその音が鳴って題が出て、墨が揺れる。動いたあとは字の形に戻る。
 import * as THREE from 'three';
 import { loadShoMap, createSho, createShoSound, INK } from './kit/sho3d.js?v=1224a';
-import { buildRoom, loadRoomTextures, FLOOR_U, MOON_DIR } from './room.js?v=1224a';
+import { buildRoom, loadRoomTextures, FLOOR_U, MOON_DIR } from './room.js?v=1225a';
 import { createLive } from './live.js?v=20261023e';
 import { createDOF } from './dof.js?v=1224a';
-import { PLACE, PAPER_ID, sid, metaP, listP, takePending } from './boot.js?v=1224a';   /* 12-15 最初の画面と押せる物は boot.js が three を待たずに出す。3D はその上に重なる */
+import { PLACE, PAPER_ID, sid, metaP, listP, takePending, yomu } from './boot.js?v=1225a';   /* 12-15 最初の画面と押せる物は boot.js が three を待たずに出す。3D はその上に重なる */
 
 const q = new URLSearchParams(location.search);
 const SHOT = q.has('shot');                                    // 静止画（?shot=1&x=&z=&yaw=&pitch=&hit=027）
@@ -63,7 +63,7 @@ const PAPERS = [
   { id: '020', wall: 's', x: 6.25, y: 1.98, w: 2.0 },
 ];
 
-const LAYERS_P = fetch('data/layers.json').then(r => r.json()).catch(() => ({}));   /* 12-15 起動を 1 秒以内に：書の一覧と重ねの表を同時に読む（前は一つずつ待っていた） */
+const LAYERS_P = yomu('data/layers.json').catch(() => ({}));   /* 12-15 起動を 1 秒以内に：書の一覧と重ねの表を同時に読む（前は一つずつ待っていた） */
 const meta = await metaP;   /* boot.js で読みはじめ、020 の題の置きかえも済んでいる */
 // 2026-11-10 第4周：本人 10-27「宇宙の話も削除」→ 書 020 の題は画面に出さず番号で呼ぶ（works.json の元の題は残す・戻すときはこの表から消す）
 let layersMeta = {}; try { layersMeta = await LAYERS_P; } catch (e) { /* 無ければ浮き彫りで */ }

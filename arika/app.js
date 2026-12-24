@@ -3,7 +3,8 @@ let trace; const motion78=matchMedia("(prefers-reduced-motion: reduce)");
 /* 音のありか ── 操作と進み。音のするほうを向くと、そこだけ見えてくる */
 import * as THREE from "three";
 import { Sound, FILES, prepare, warm } from "./sound.js?v=1223r";
-import { buildWorld, ground, streamX, WATER_Y } from "./world.js?v=1223r";
+import { buildWorld, ground, streamX, WATER_Y } from "./world.js?v=1225a";
+import { yomu } from "./kit/mori.js?v=1225a";
 const $ = s => document.querySelector(s), V3 = THREE.Vector3, touch = matchMedia("(pointer:coarse)").matches || innerWidth < 760, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const T0 = performance.now(), W = buildWorld($("#c"), touch), cam = W.camera;
 
@@ -30,7 +31,8 @@ const played = {}; for (const i of IDS) played[i] = -99;
 
 // 音を先に読み、押す前に開いておく（押してすぐ鳴るように）
 const oc = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 44100), bufs = {};
-const ready = Promise.all(FILES.map(async f => { const r = await fetch(`snd/${f}.m4a`); if (!r.ok) throw Error(f); bufs[f] = await oc.decodeAudioData(await r.arrayBuffer()); })).then(() => { prepare(oc, bufs); return warm(); });
+const yomikomu = () => Promise.all(FILES.map(async f => { bufs[f] ||= await oc.decodeAudioData(await yomu(`snd/${f}.m4a`, "arrayBuffer")); })).then(() => { prepare(oc, bufs); return warm(); });
+let ready = yomikomu();
 
 function say(b, i, s, ms = 5200) { const e = $("#say"); e.innerHTML = ""; for (const [k, v] of [["b", b], ["i", i], ["span", s]]) if (v) { const n = document.createElement(k); n.textContent = v; e.append(n); } e.classList.add("on"); clearTimeout(sayT); if (ms) sayT = setTimeout(() => e.classList.remove("on"), ms); }
 const dist = d => d > 100 ? `およそ ${Math.round(d / 50) * 50} m` : d < 1 ? "耳のそば" : d < 10 ? `${d.toFixed(1)} m` : `${Math.round(d)} m`;
@@ -47,7 +49,7 @@ let pre; function graph(ctx) {
 async function start() {
   if (started) return; started = true; const t0 = performance.now(), ctx = actx || mk(); const st = window.__steps = {}; const lap = n => st[n] = Math.round(performance.now() - t0); lap("ctx"); ctx.resume();
   $("#intro").classList.add("off"); $("header").hidden = $("footer").hidden = false; $("#cnt").textContent = `0 / ${IDS.length}`;
-  try { await ready; } catch { started = false; $("#intro").classList.remove("off"); $("#go").textContent = "もう一度"; return; }
+  try { await ready; } catch { started = false; ready = yomikomu(); ready.catch(() => {}); /* 「もう一度」を押すまでに、足りない音を読み直す */ $("#intro").classList.remove("off"); $("#go").textContent = "もう一度"; return; }
   snd = window.__snd = pre || graph(ctx); lap("graph");
   snd.volume(.22, .02); setTimeout(() => snd.volume(.8, .5), 140); /* 小さな音はすぐ届け、そこからゆっくり大きく */ window.__press = performance.now() - t0; t0ev = t; nextEv = { nezumi: t + 7, shika: t + 13, kane: t + 20, koi: t + 10, donguri: t + 16, ka: t + 27 };
   setTimeout(() => { if (!found.size) say("", "", touch ? "なぞって、音のするほうを向く" : "ドラッグで、音のするほうを向く", 6500); }, 900); $("#c").focus({ preventScroll: true });

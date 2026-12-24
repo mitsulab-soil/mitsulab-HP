@@ -4,6 +4,7 @@
 // 質感の元：Poly Haven（CC0）Dark Wooden Planks・Rough Wood・Japanese Cedar Planks・White Plaster 02・Ninomaru Teien・Misty Pines。障子紙は自作。
 import * as THREE from 'three';
 import * as G from './hallgeo.js?v=1224a';
+import { yomu } from './boot.js?v=1225a';
 const { HW, H, Y, SH, COLS, ROWS } = G, A4 = 1 / 4;
 
 // 床に映す書（近い三つ）と、鳴っている音の光（四つ）。app.js が毎こま入れる
@@ -70,7 +71,7 @@ export async function loadRoomTextures(R, mobile) {
   };
   const s = mobile ? '1k' : '', L = await Promise.all([one('lf.webp', 'tLF', { wrap: false, mip: false }), one('lc.webp', 'tLC', { wrap: false, mip: false }), one('lw.webp', 'tLW', { wrap: false, mip: false }), one(`shade${s}.webp`, 'tShade', { wrap: false }),
     one(`floor_c${s}.webp`, 'tFc', { srgb: true, an: aniso }), one(`floor_n${s}.webp`, 'tFn', { an: aniso }), one('wood_c.webp', 'tWd', { srgb: true, an: 4 }), one('wood_n.webp', 'tWn', { an: 4 }), one('cedar_c.webp', 'tCd', { srgb: true, an: 4 }), one('plaster_c.webp', 'tPl', { srgb: true, an: 4 }), one('plaster_n.webp', 'tPn', { an: 4 }), one('washi.webp', 'tWs', { an: 2 }), one('garden.webp', 'tGd', { srgb: true, wrap: false }),
-    fetch(D + 'light.bin').then(r => r.arrayBuffer()).then(b => ['light', new Uint8Array(b)])]);
+    yomu(D + 'light.bin', 'arrayBuffer').then(b => ['light', new Uint8Array(b)])]);
   return Object.fromEntries(L);
 }
 
@@ -180,7 +181,7 @@ export function buildRoom(id, { mobile, tex, renderer }) {
   const wallMat = (s, color, map = null, gloss = 0) => mat(VTX, `uniform sampler2D tM,tLW; uniform vec3 uC; varying vec3 vWp,vN; varying vec2 vUv; ${LAMP} void main(){ float S=${['-vWp.z', 'vWp.x', 'vWp.z', '-vWp.x'][s]}; vec2 L=dl(texture2D(tLW,vec2((S+HW)/25.,(${s}.+clamp(vWp.y/HH,.002,.998))*.25)).rg); vec3 V=vdir(vWp),N=normalize(vN),E=uMoon*uMK*L.r+uAnd*uAK*lampF(vWp)*L.g; vec3 c=uC${map ? '*texture2D(tM,vUv).rgb' : ''}; gl_FragColor=vec4(c*E*(.55+.45*sat(abs(dot(N,vec3(${G.dirWorld[s][1].join('.,')}.)))))${gloss ? '+roomR(vWp,reflect(V,N),4.)*(.04+.9*pow(1.-sat(-dot(V,N)),5.))*.4' : ''},1.); ${END} }`, { uC: { value: new THREE.Color(...color) }, tM: { value: map } });
 
   // 立っている物に届く光（9×9 の点・六つの向き。hall/bake_pt.py が計算した表）
-  let PB = null; fetch('./data/hall/probe.json').then(r => r.json()).then(a => { PB = a; ROOM.probed?.(); }).catch(() => { });
+  let PB = null; yomu('./data/hall/probe.json').then(a => { PB = a; ROOM.probed?.(); }).catch(() => { });
   const cubeAt = (x, z, o = new Float32Array(12)) => { if (!PB) return o.fill(.12); const u = Math.min(7.999, Math.max(0, (x + 11) / 2.75)), v = Math.min(7.999, Math.max(0, (z + 11) / 2.75)), i = u | 0, j = v | 0, a = u - i, b = v - j; for (let k = 0; k < 12; k++) { const g = (p, q) => PB[(q * 9 + p) * 12 + k]; o[k] = (g(i, j) * (1 - a) + g(i + 1, j) * a) * (1 - b) + (g(i, j + 1) * (1 - a) + g(i + 1, j + 1) * a) * b; } return o; };
   const props = [], propMat = (x, z, color, map = null, gain = 1) => { const c = { value: Array.from({ length: 6 }, () => new THREE.Vector2(.12, .02)) }, m = mat(VTX, `uniform sampler2D tM,tWs; uniform vec3 uC; uniform vec2 uQ[6]; varying vec3 vWp,vN; varying vec2 vUv; void main(){ vec3 N=normalize(gl_FrontFacing?vN:-vN),a=N*N; vec2 L=(N.x>0.?uQ[0]:uQ[1])*a.x+(N.y>0.?uQ[2]:uQ[3])*a.y+(N.z>0.?uQ[4]:uQ[5])*a.z; vec3 c=uC${map?.washi ? `*(1.+(texture2D(tWs,vUv*vec2(${f(map.washi[0], 3)},${f(map.washi[1], 3)})).r/.732-1.)*1.3)` : map ? '*texture2D(tM,vUv).rgb' : ''}; gl_FragColor=vec4(c*(uMoon*uMK*L.r+uAnd*uAK*L.g)*${f(gain, 2)},1.); ${END} }`, { uC: { value: new THREE.Color(...color) }, tM: { value: map?.washi ? null : map }, uQ: c }, { side: THREE.DoubleSide }), set = () => { const q = cubeAt(x, z); for (let i = 0; i < 6; i++) c.value[i].set(q[i * 2], q[i * 2 + 1]); }; set(); props.push(set); return m; };
   const kd = new THREE.Vector3(), kw = new THREE.Vector3(), cb = new Float32Array(12);

@@ -18,7 +18,13 @@ export const PAPER_ID = '034';
 // 2026-11-10 第4周：本人 10-27「宇宙の話も削除」→ 書 020 の題は画面に出さず番号で呼ぶ（works.json の元の題は残す・戻すときはこの表から消す）
 export const HIDE_TITLE = { '020': '書 020' };
 export const sid = id => /^\d+$/.test(id) ? `Qualia${id}/sound` : '連作の芯の一字';
-export const metaP = fetch('data/works.json').then(r => r.json()).then(meta => {
+// 読むとちゅうで切れることがある（電波の切れ目など）。頁の頭で取りはじめた物（__saki）を先に待ち、だめなら少しずつ間をあけて五回まで読み直す
+export async function yomu(u, k = 'json') {
+  let er; const s = window.__saki && window.__saki[u]; if (s) { delete window.__saki[u]; try { return await s; } catch (e) { er = e; } }
+  for (const ms of [0, 200, 400, 800, 1600]) { if (ms) await new Promise(r => setTimeout(r, ms)); try { const r = await fetch(u); if (r.ok) return await r[k](); er = new Error(r.status + ' ' + u); if (r.status < 500) break; } catch (e) { er = e; } }
+  throw er;
+}
+export const metaP = yomu('data/works.json').then(meta => {
   meta.works.forEach(w => { if (HIDE_TITLE[w.id]) { w.title0 = w.title; w.title = HIDE_TITLE[w.id]; } });
   return meta;
 });
