@@ -2702,7 +2702,7 @@ _ay(v) { const S = .30 + .31 * (1 - Math.exp(-Math.max(0, v - .25) / .55)); retu
 _okiba(f, out, tl, lead) {
 const W = this._go || {}, yv = this._yv || 0, dir = W.on ? W.h : this.yaw, v0 = W.on ? W.v : 0, v1 = W.on ? ((W.a || 0) > 0 ? Math.min(v0 + W.a * Math.min(tl, .45), Math.max(v0, W.w ?? v0)) : Math.max(0, v0 + (W.a || 0) * Math.min(tl, .45))) : 0; let l = (v0 + v1) / 2 * tl + v1 * lead; if (W.d1 != null) l = Math.min(l, Math.max(0, W.d1)); if (W.on && !W.turn) { const o = this.feet[f === this.feet.L ? 'R' : 'L'], m = .315 + .30 * (1 - Math.exp(-Math.max(0, v1 - .25) / .55)) + .30 * Math.max(0, v1 - 1.3); l = Math.min(l, Math.max(.02, (o.p.x - this.pos.x) * Math.sin(dir) + (o.p.z - this.pos.z) * Math.cos(dir) + m)); }
 let ty = yv * (tl + .10); if (W.on && W.goal != null) { const e = wrapA(W.goal - this.yaw); ty = e >= 0 ? clamp(ty, 0, e) : clamp(ty, e, 0); if (Math.abs(e) > .5 && Math.abs(ty) < .35) ty = Math.sign(e) * Math.min(.9, Math.abs(e)); }
-const y = this.yaw + ty, h = dir + (W.turn ? ty * .5 : 0), sx = f.side * this.halfW * this.sc * 1.05 * (1 - .30 * clamp(this.k, 0, 1)), c = Math.cos(y), s = Math.sin(y), x = this.pos.x + Math.sin(h) * l + sx * c, z = this.pos.z + Math.cos(h) * l - sx * s;
+const y = this.yaw + ty, h = dir + (W.turn ? ty * .5 : 0), sx = f.side * (this.halfW * this.sc * 1.05 * (1 - .30 * clamp(this.k, 0, 1)) + (W.turn ? .036 * Math.min(1, Math.abs(ty) / .5) : 0)), c = Math.cos(y), s = Math.sin(y), x = this.pos.x + Math.sin(h) * l + sx * c, z = this.pos.z + Math.cos(h) * l - sx * s;
 out.set(x, (this.groundAt ? this.groundAt(x, z) : this.pos.y) + this.ankleH * this.sc, z); f.ty = y + f.side * .1; return out;
 }
 _kurubushi(out, p, yaw, a) {
@@ -2875,7 +2875,7 @@ S2.cv ||= [0, 0, 0]; if (S2.cvt) for (let i = 0; i < 3; i++) S2.cv[i] += (S2.cvt
 S2.clasp.t = S2.claspOn && free ? 1 : 0; S2.clasp.step(dt, S2.clasp.t < S2.clasp.v ? 1.05 : 1.5);     const cw = S2.clasp.v;
 if (cw > .0002 && this.armRest.left && this.armRest.right) { const cv = this._cv ||= { p: new THREE.Vector3(), f: new THREE.Vector3(), n: new THREE.Vector3() };
 for (const sd of ["left", "right"]) { const sg = sd === "left" ? 1 : -1, R = this.armRest[sd], top = sd === S2.claspTop;
-const o2 = S2.cv; cv.p.set(sg * .026 + .010 + o2[0], R.sh.y - .354 + o2[1] + .005 * br + .003 * wob(t * .45, this.seedPh + 23), R.sh.z + .192 + o2[2] + (top ? .022 : -.002) + .003 * br + .002 * wob(t * .33, this.seedPh + 29));     cv.f.set(-sg * .27, -.95, .13); cv.n.set(-sg * .30, .02, -1);
+const o2 = S2.cv; cv.p.set(sg * .026 + .010 + o2[0], R.sh.y - .354 + o2[1] + .005 * br + .003 * wob(t * .45, this.seedPh + 23), R.sh.z + .192 + o2[2] + (top ? .022 : -.002) - (S2.cr ? S2.cr[sd] : 0) + .003 * br + .002 * wob(t * .33, this.seedPh + 29));     cv.f.set(-sg * .27, -.95, .13); cv.n.set(-sg * .30, .02, -1);
 this._armIK(sd, cv.p, cv.f, cv.n, cw * .9); } } }
 if (this.q.tier !== "high" && (this.q.n & 1) && !GS.on) return;
 const cu = .26 + .06 * k + (L ? .03 * wob(t * .4, this.seedPh + 2) : 0);
@@ -3058,7 +3058,7 @@ _pickAway(small = false) { const a = Math.max(this.pz.away, .75) * (small ? .55 
 this.look.awayDir.set(Math.sin(y) * 2, dn * 2, Math.cos(y) * 2); }
 _faceTick(dt) {
 const em = this.vrm.expressionManager; if (!em) return; const Bk = this.blink, Fc = this.face, L = this.live, sp = this.speaking;
-Bk.next -= dt;
+Bk.next -= dt; if (this._tekao && Bk.t < 0) Bk.next = Math.max(Bk.next, .10);
 if (Bk.t < 0 && Bk.next <= 0 && L && this.t - (Bk.last ?? -9) < 1.1) Bk.next = 1.1 - (this.t - Bk.last);
 if (Bk.t < 0 && Bk.next <= 0) { Bk.t = 0; Bk.last = this.t; const r = this.rand(); Bk.amp = 1;     const slow = Fc.emo === "thinking" || this.rand() < .08 ? 1.5 : 1;
 Bk.c = (.06 + .02 * this.rand()) * slow;     Bk.h = .02 + .04 * this.rand(); Bk.o = (.12 + .1 * this.rand()) * slow; }
