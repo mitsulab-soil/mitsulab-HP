@@ -1,22 +1,24 @@
 /* © mitsulab. 世界を聴く。04 音楽の遺伝子解析：昼下がりの縁側。一枚の板が一つの音、一列が一人の歌。なぞると鳴り、となりの人へ伝わるうちに変わる。 */
 import { T, SP, CALM } from '../kara.js';
 import { NA, HAJIME } from './uta.js';
-import { NM, NR, NB, DH, DLEN, deg, clamp, mix, sunpo, naraberu, put, putm, odoru, haneru, uchidokoro, itaE, batiE, kamae, taiyo, HIKARI, MISE } from './narabi.js';
+import { NM, NR, NB, DH, DLEN, TOMARU, deg, clamp, mix, sunpo, naraberu, put, putm, odoru, haneru, shizumu, akaruku, uchidokoro, itaE, batiE, kamae, taiyo, HIKARI, MISE } from './narabi.js';
 import { VERT, TRACE, NOSE, SHOW } from './hikari.js';
-import { kioto, kumitate, hitoriuta, yobina } from './oto.js';
+import { kioto, kumitate, hitoriuta, yobina, furete } from './oto.js';
 
 let M = sunpo(SP);   // 板の寸法とカメラ（画面の形で変わる）
 const erabu = (w, h) => { const m = sunpo(w < h * (w < 621 ? 1 : .8), w, h); return CALM ? Object.assign(m, { TAKASA: .001, HANE: [1e-5, m.HANE[1]], NOBI: 0 }) : m; };   // CALM＝動きを減らす設定。板は飛ばず、その場で現れて消える
-document.head.append(Object.assign(document.createElement('style'), { textContent: '@media(max-width:374px){#erabu button{font-size:15px;letter-spacing:0;white-space:nowrap}#hito{letter-spacing:.02em}}@media(max-width:340px){#erabu button{font-size:13px}#nani{font-size:14px;letter-spacing:.02em}}' }));   // 幅のせまいスマホでも、歌の名と一行が折れないように
+document.head.append(Object.assign(document.createElement('style'), { textContent: '#hito{white-space:pre-line}@media(max-width:374px){#erabu button{font-size:15px;letter-spacing:0;white-space:nowrap}#hito{letter-spacing:.02em}}@media(max-width:340px){#erabu button{font-size:13px}#nani{font-size:14px;letter-spacing:.02em}}' }));   // 幅のせまいスマホでも、歌の名と一行が折れないように
 { const m = erabu(innerWidth, innerHeight), e = document.querySelector('#shita img'); if (e && m.naosu && m.tate === M.tate) {   // 下絵と形のちがう画面では、開く前の下絵の板も、題とボタンのあいだへ寄せておく
   const w = innerWidth, p = kamae(M).bb, q = kamae(m).bb, x = Math.max(w / M.W, (q[1] - q[0]) / (p[1] - p[0])), y = (q[3] - q[2]) / (p[3] - p[2]), s = Math.max(w / M.W, innerHeight / M.H), f = 'linear-gradient(transparent,#000 9%,#000 96%,transparent)';
   e.parentNode.style.background = `url(${e.src}) top/${M.W * s}px ${M.H * s}px`; e.style.cssText = `inset:auto;object-fit:fill;left:${clamp((q[0] + q[1] - (p[0] + p[1]) * x) / 2, w - M.W * x, 0)}px;top:${q[2] - p[2] * y}px;width:${M.W * x}px;height:${M.H * y}px;-webkit-mask-image:${f};mask-image:${f}`;
 } }
 const BASE = new URL('.', import.meta.url).href, VREF = SP ? .4618 : 1.6, WANT = 128, NEED = SP ? 14 : 24, NAZUKE = SP ? 56 : 96, DROP = .20, TAME = .045, AGARU = .42;   // NAZUKE＝置いた板のまわりに足す光の本数、TAME＝ばちが起きあがる間、AGARU＝板が持ち上がって消える間
-const MIJI = ['さくら', 'フレール', 'スザンナ', 'セイキロス'], HITOKOTO = '板をなぞる。丸いばちを押すと、その人の歌。';   // MIJI＝スマホの歌の名（一行に収める）
+const MIJI = ['さくら', 'フレール', 'スザンナ', 'セイキロス'], HITOKOTO = ['白い板が、変わった音。', '丸いばちを押すと、その人の歌。'];   // MIJI＝スマホの歌の名（一行に収める）
 let k_, cur, nxt = null, machi = null, kae = null, pool = [], mats = {}, quad, qcam, res = { w: 0, h: 0, W: 0, H: 0 }, regs = [], cost = 4, played = false, uta = null, solo = null, fill = [], mai = [], age = [], hare = 1, kumo = 0; const hi = { y: 0, s: 0, to: 0, ty: 0 }, hi2 = { y: 0, s: 0, to: 0 };   // mai＝歌っているばち、age＝持ち上がる板、hi＝日の差している列
 const ochi = new Set(), yure = new Set(), ug = { D: new Float32Array(DLEN), tB: null };   // ochi＝落ちてくる板、yure＝たたかれて震える板、ug＝動く物だけの表
 const S = { log: [], uchi: 0, dt: .016 }, cam = { C: new T.Vector3(), X: new T.Vector3(), Y: new T.Vector3(), Z: new T.Vector3() }, w3 = (x, y, z, o = new T.Vector3()) => o.set(x, z, -y), ima = () => performance.now() / 1000;
+
+const moto = () => { S.modoru = 0; k_.say(HITOKOTO.join(k_.w < 621 || k_.h < 500 ? '\n' : '')); };   // はじめの一行。せまい画面では二行に折る
 
 /* ---- 場：六人ぶんの板の並び ---- */
 const hyou = D => new T.DataTexture(D, NB, DH, T.RGBAFormat, T.FloatType);
@@ -65,7 +67,7 @@ const aki = () => pool.find(t => t !== cur.rt && t !== kae?.old.rt && t !== mach
 /* ---- 動く物は、毎コマ式だけで描く（SHOW）。止まったら、焼いた画へ移す ---- */
 const shikaku = a => { const x = clamp(Math.floor(a[0] * res.w), 0, res.w - 1), y = clamp(Math.floor(a[1] * res.h), 0, res.h - 1); return [x, y, clamp(Math.ceil(a[2] * res.w), x + 1, res.w) - x, clamp(Math.ceil(a[3] * res.h), y + 1, res.h) - y]; };
 function noseru(b) {   // 置かれた板を、式の画のまま焼いた画へ移す。まわりは影と暗がりの分だけ暗くし、あとから光を足してなじませる
-  const st = cur; b.on = true; b.fall = 0; b.dz = b.rx = b.ry = b.usu = 0; put(st.D, b); st.tB.needsUpdate = true; if (!st.rt) return; const r = shikaku(itaE(toPx, cam.L, b, .06)), u = mats.kake.uniforms;
+  const st = cur; b.on = true; b.fall = 0; b.dz = b.rx = b.ry = b.usu = 0; if (b.kawa) b.tone = 1; put(st.D, b); st.tB.needsUpdate = true; if (!st.rt) return; const r = shikaku(itaE(toPx, cam.L, b, .06)), u = mats.kake.uniforms;
   retsuU(u.uR.value, st); u.tB.value = st.tB; u.uJ.value = b.j; st.rt.scissor.set(...r); draw(mats.kake, st.rt); draw(mats.soe, st.rt); k_.r.setRenderTarget(null); regs.push({ r, n: 0 });
 }
 function ugoki(now) {
@@ -74,13 +76,13 @@ function ugoki(now) {
   for (const b of [...ochi]) {   // 落ちてくる板。変わった板は、たたかれて二度弾むまで、動く物のまま描く
     const s = now - b.fall, t = s / DROP; if (t < 0) continue;
     if (t < 1) { b.dz = M.TAKASA * (1 - t * t); b.rx = .5 * b.sx * (1 - t); b.ry = .06 * (1 - t); b.usu = clamp(1 - t * 2.6, 0, 1); }
-    else { b.dz = b.hazu ? haneru(M, s - DROP - .05) : 0; b.rx = b.dz / M.HANE[0] * .15 * b.sx; b.ry = b.usu = 0; if (s >= DROP + (b.hazu ? .05 + M.HANE[1] * 1.45 : 0) && oki-- > 0) { ochi.delete(b); noseru(b); continue; } }
+    else { const h = s - DROP - .05, a = b.hazu ? haneru(M, h) : 0; b.dz = b.hazu ? a + shizumu(M, h) : 0; b.rx = a / M.HANE[0] * .15 * b.sx; b.ry = b.usu = 0; if (b.hazu) b.tone = 1 + akaruku(M, h); if (s >= DROP + (b.hazu ? .05 + TOMARU + M.HANE[1] * 1.45 : 0) && oki-- > 0) { ochi.delete(b); noseru(b); continue; } }
     oku(b);
   }
   age = age.filter(g => { const t = (now - g.at) / AGARU, b = g.b, s = clamp(t, 0, 1); b.dz = M.TAKASA * 1.38 * s * s * (1.6 - .6 * s); b.yaw = g.yaw + g.k * s * s * .5; b.rx = g.k * s * .3; b.ry = .10 * s; b.usu = clamp((s - .42) / .58, 0, 1); if (t < 1) oku(b); return t < 1; });
   u.uNd.value = n; u.uZq.value = zt; u.uSub.value = n > (SP ? 5 : 14) ? 1 : 4; if (e) u.uDr.value.set(e[0] * W - 2, e[1] * H - 2, e[2] * W + 2, e[3] * H + 2);
   mai = mai.filter(g => odoru(M, cur.rows[g.r].bati, g.uchi, now - g.t0) || now - g.t0 < g.uchi[0].t); cur.rows.forEach((w, r) => { putm(D, w.bati); const a = batiE(toPx, L, M, w.bati); u.uMr.value[r].set(a[0] * W, a[1] * H, a[2] * W, a[3] * H); }); ug.tB.needsUpdate = true;
-  let i = 0; for (const b of [...yure].reverse()) { const t = now - b.hit; if (t > .42) { yure.delete(b); continue; } if (t < 0 || !b.on || i >= 12) continue; const s = Math.exp(-t / .085) * Math.min(1, t / .014) * b.pw, ue = b.kawa ? haneru(M, t) / M.HANE[0] * M.NOBI : 0; u.uVa.value[i].set(b.x, b.cy, b.w, b.L / 2); u.uVb.value[i++].set(ue - .0044 * M.YURE * s * Math.cos(t * 34), s * (.034 * Math.sin(t * 47) * b.sx * L[0] + .045 * Math.cos(t * 41 + 1) * b.sx * L[1]) / L[2], .0016 * M.YURE * s * Math.sin(t * 39) * b.sx, b.z + b.t); } u.uNv.value = i;
+  let i = 0; for (const b of [...yure].reverse()) { const t = now - b.hit; if (t > .42) { yure.delete(b); continue; } if (t < 0 || !b.on || i >= 12) continue; const s = Math.exp(-t / .105) * Math.min(1, t / .014) * b.pw, ue = b.kawa ? haneru(M, t) / M.HANE[0] * M.NOBI : 0; u.uVa.value[i].set(b.x, b.cy, b.w, b.L / 2); u.uVb.value[i++].set(ue + shizumu(M, t, b.pw), akaruku(M, t, b.pw), .0024 * M.YURE * s * Math.sin(t * 39) * b.sx, b.z + b.t); } u.uNv.value = i;
 }
 function hikaru() {
   const omosa = r => Math.max(.05, r[2] * r[3] * cost / res.w / res.h); let yoyu = clamp(1.9 - S.dt * 55, .35, 1) * (SP ? 7 : 8); if (k_.playing) yoyu *= .8;   // 一コマのうち、光を足すのに使ってよい ms
@@ -102,13 +104,13 @@ function yureru(b, at, vol) { if (!b?.on && !b?.fall) return; b.hit = at; b.pw =
 function otosu(b, at, utsu) { b.fall = at; b.hazu = utsu && b.kawa; b.dz = M.TAKASA; b.sx = Math.random() * 2 - 1; ochi.add(b); }
 function mochiage(st) { const now = ima(); for (const b of st.bars) if (b?.r && b.on) { const g = { b: { ...b }, at: now + (NR - 1 - b.r) * .035 + b.i * .008, yaw: b.yaw, k: Math.random() * 2 - 1 }; g.b.hit = -9; age.push(g); } }   // 「聴く」を押すと、二人目からの板が持ち上がって消える
 let mati = [];   // 音の装置が起きる前に触れた音（起きたとき、最後の一つだけを鳴らす）
-function tataku(b, late = 0, vol = 1) { if (!b?.on) return; const c = k_.oto.ctx, h = c && naru(b, (c.state === 'running' && !late ? 0 : c.currentTime + late), vol); if (c && c.state !== 'running') { for (const x of mati) x?.stop(.0003); mati = h; } yureru(b, ima() + late, vol); S.uchi++; S.last = [b.r, b.i, b.n]; }
+function tataku(b, late = 0, vol = 1) { if (!b?.on) return; const c = k_.oto.ctx, h = c && naru(b, (c.state === 'running' && !late ? 0 : c.currentTime + late), vol); if (c && c.state !== 'running') { for (const x of mati) x?.stop(.0003); mati = h; } yureru(b, ima() + late, vol); if (b.kawa && !k_.playing && !solo) { k_.say(furete(b)); S.modoru = ima() + 2.6; } S.uchi++; S.last = [b.r, b.i, b.n]; }
 /* 一人の歌：ばちを押すと、その列がひとりで歌う */
 function hitori(r) {
-  if (k_.playing) k_.stop(); const again = solo?.r === r; yame(); if (again) return; const c = k_.oto.ctx, t0 = (c?.currentTime ?? 0) + TAME, now = ima() + TAME, ev = hitoriuta(cur.P, r).map(e => ({ ...e, b: cur.bars[r * NM + e.i] }));
-  solo = { r, t0: now, ev, i: 0, h: ev.map(e => naru(e.b, t0 + e.t, e.vol)), end: now + ev[ev.length - 1].t + .9 }; maiagaru(r, ev.map(e => uchidokoro(M, e.b, e.t)), now); akari(r); setTimeout(() => solo?.r === r && k_.say(yobina(cur.P, r)), 0);
+  if (k_.playing) k_.stop(); const again = solo?.r === r; yame(); if (again) return; const c = k_.oto.ctx, t0 = (c?.currentTime ?? 0) + TAME, now = ima() + TAME, H = hitoriuta(cur.P, r), ev = H.map(e => ({ ...e, b: cur.bars[r * NM + e.i] }));
+  S.modoru = 0; solo = { r, t0: now, ev, ks: H.ks, k: 0, i: 0, h: ev.map(e => naru(e.b, t0 + e.t, e.vol)), end: now + ev[ev.length - 1].t + .9 }; maiagaru(r, ev.map(e => uchidokoro(M, e.b, e.t)), now); akari(r); setTimeout(() => solo?.r === r && k_.say(yobina(cur.P, r)), 0);
 }
-function yame() { if (!solo) return; for (const h of solo.h) h?.forEach(x => x?.stop(.03)); solo = null; hi.to = 0; nesasu(); k_.say(HITOKOTO); }
+function yame() { if (!solo) return; for (const h of solo.h) h?.forEach(x => x?.stop(.03)); solo = null; hi.to = 0; nesasu(); moto(); }
 function maiagaru(r, uchi, t0, uta) { mai = mai.filter(q => q.r !== r); mai.push({ r, uchi, t0, uta }); }
 function nesasu() { const now = ima(); for (const q of mai) { const t = now - q.t0, a = q.uchi.filter(h => h.t <= t), m = cur.rows[q.r].bati; q.uta = false; q.uchi = a.length ? a : [{ t, x: m.x, y: m.y, z: m.z }]; } }   // 途中で止めたら、いまの所から元の場所へ
 function akari(r) { hi.ty = r * M.PITCH + M.NAKA; if (hi.s < .05) hi.y = hi.ty; hi.to = 1; }
@@ -130,7 +132,8 @@ const dare = (u, e) => (e.r ? u.st : cur).bars[e.r * NM + e.i];   // はじめ�
 function tsuzuki() { const m = uta?.m && uta.mk[uta.m - 1]; if (m) { maiagaru(m.r, m.ev.map(e => uchidokoro(M, dare(uta, e), e.t)), ima() - k_.time, true); akari(m.r); } }   // 並びを替えたとき、歌っている人のばちを引きつぐ
 function susumu(time, now) {
   const u = uta, st = u.st === cur, at = t => now - (time - t); for (const q of mai) if (q.uta) q.t0 = now - time;
-  while (u.mk[u.m]?.t <= time && (st || !u.m)) { const m = u.mk[u.m++]; k_.say(m.say); maiagaru(m.r, m.ev.map(e => uchidokoro(M, dare(u, e), e.t)), now - time, true); if (m.kura) { hi2.y = hi.ty; hi2.s = hi.s; hi2.to = 1; hi.s = 0; } akari(m.r); }
+  while (u.mk[u.m]?.t <= time && (st || !u.m)) { const m = u.mk[u.m++]; maiagaru(m.r, m.ev.map(e => uchidokoro(M, dare(u, e), e.t)), now - time, true); if (m.kura) { hi2.y = hi.ty; hi2.s = hi.s; hi2.to = 1; hi.s = 0; } akari(m.r); }
+  while (u.ks[u.k]?.t <= time && (st || !u.k)) k_.say(u.ks[u.k++].say);
   while (st && u.ev[u.d]?.t - DROP - .05 <= time) { const e = u.ev[u.d++]; if (e.put) otosu(dare(u, e), at(e.t - DROP - .05), true); }
   while (u.ev[u.v]?.t <= time && (st || !u.ev[u.v].r)) { const e = u.ev[u.v++]; yureru(dare(u, e), at(e.t), e.vol); }
   if (time >= u.end) k_.end();
@@ -151,14 +154,15 @@ export default {
     const kumi = async () => { for (const m of [mats.trace, mats.show, mats.kake, mats.soe]) { quad.material = m; k.r.compile(sc, qcam); await new Promise(f => setTimeout(f, 0)); } S.log.push(['式', Math.round(performance.now() - T0)]); }, [[tY, tI, tK, tN, tE]] = await Promise.all([yomu, kumi()]); tE.wrapS = T.RepeatWrapping;
     const uT = mats.trace.uniforms; uT.tY.value = tY; uT.tN.value = tN; mats.show.uniforms.tK.value = tK; mats.show.uniforms.tD.value = ug.tB; katachi();
     for (const m of [mats.trace, mats.kake, mats.show]) { const u = m.uniforms; u.tI.value = tI; u.tE.value = tE; } S.log.push(['素材', Math.round(performance.now() - T0)]);
-    hiroge(); cur = kumu(k.choice, HAJIME[k.choice]); cur.rt = pool[0]; await shiage(cur, 700, 16); S.log.push(['起動まで', Math.round(performance.now() - T0)]); k.say(HITOKOTO);
+    hiroge(); cur = kumu(k.choice, HAJIME[k.choice]); cur.rt = pool[0]; await shiage(cur, 700, 16); S.log.push(['起動まで', Math.round(performance.now() - T0)]); moto();
     for (let q = 0; q < 12; q++) setTimeout(() => { const w = q % 6, a = kioto(w, q < 6 ? 1 : 2.5), b = new AudioBuffer({ length: a.length, numberOfChannels: 1, sampleRate: 44100 }); b.copyToChannel(a, 0); k.oto.buf[(q < 6 ? 'ki' : 'kn') + w] = b; if (q === 5 || q > 10) S.log.push(['音', Math.round(performance.now() - T0)]); }, 10 + q * (q < 6 ? 4 : 40));   // kn＝変わった板の、長い響き
     document.addEventListener('visibilitychange', () => { if (document.hidden) { yame(); yubi.clear(); } }); k.oto.load('mari', new URL('../wood.wav', BASE).href).catch(() => { });
     window.__iden = { S, cam, mats, M: () => M, cur: () => cur, nxt: () => nxt, cost: () => cost, tataku, hitori, dore, toPx, regs: () => regs, uta: () => uta, ugoku: () => [ochi.size, age.length, yure.size, mai.length] };
   },
   frame(k, t, dt) {
     S.dt += (dt - S.dt) * .1; const now = ima(), u = mats.show.uniforms; if (k.playing && uta) susumu(k.time, now);
-    if (solo) { while (solo.ev[solo.i] && solo.t0 + solo.ev[solo.i].t <= now) { const e = solo.ev[solo.i++]; yureru(e.b, solo.t0 + e.t, e.vol); } if (solo && now > solo.end) { solo = null; hi.to = 0; k.say(HITOKOTO); } }
+    if (solo) { while (solo.ev[solo.i] && solo.t0 + solo.ev[solo.i].t <= now) { const e = solo.ev[solo.i++]; yureru(e.b, solo.t0 + e.t, e.vol); } while (solo.ks[solo.k] && solo.t0 + solo.ks[solo.k].t <= now) k.say(solo.ks[solo.k++].say); if (now > solo.end) { solo = null; hi.to = 0; S.modoru = now + .9; } }
+    if (S.modoru && now > S.modoru) moto();
     while (fill.length && fill[0].at <= now) otosu(fill.shift().b, now);
     if (kae && now - kae.t > kae.dur) { kae.old.tB.dispose(); kae = null; }
     if (machi) { if (!machi.rt) machi.rt = aki() || null; if (machi.rt) { tasu(machi, 11); if (machi.n >= NEED || machi.n > 7 && now - (machi.t0 ??= now) > .7) { const m = machi; machi = null; if (m.kiku) mochiage(cur); kirikae(m, m.kiku ? .22 : .5); } } } else hikaru();
@@ -173,14 +177,14 @@ export default {
   move(k, p, on) { if (on) nazoru(p); else if (!p.touch) { const q = yuka(p); k.r.domElement.classList.toggle('oseru', !!(q && (dore(...q) || dono(...q) >= 0))); } }, up(k, p) { yubi.delete(p.id); },
   key(k, e) { if (/^[1-6]$/.test(e.key)) hitori(+e.key - 1); },
   play(k) {
-    S.osu = performance.now(); S.oto = S.ga = 0; yame(); fill = []; age = []; let st; if (nxt && nxt.song === cur.song && nxt.n >= NEED) { st = nxt; nxt = null; mochiage(cur); kirikae(st, .22); } else { st = nxt?.song === cur.song ? nxt : kumu(cur.song, played ? 1 + Math.floor(Math.random() * 1e9) : cur.seed, true); nxt = null; machi = st; st.kiku = true; } played = true; uta = { ...kumitate(st.P), st, a: 0, d: 0, v: 0, m: 0 };
+    S.osu = performance.now(); S.oto = S.ga = 0; yame(); fill = []; age = []; let st; if (nxt && nxt.song === cur.song && nxt.n >= NEED) { st = nxt; nxt = null; mochiage(cur); kirikae(st, .22); } else { st = nxt?.song === cur.song ? nxt : kumu(cur.song, played ? 1 + Math.floor(Math.random() * 1e9) : cur.seed, true); nxt = null; machi = st; st.kiku = true; } played = true; S.modoru = 0; uta = { ...kumitate(st.P), st, a: 0, d: 0, v: 0, m: 0, k: 0 };
   },
   tick(k, from, to) { while (uta && uta.ev[uta.a]?.t < to) { const e = uta.ev[uta.a++]; naru(uta.st.bars[e.r * NM + e.i], k.t0 + e.t, e.vol); S.oto ||= performance.now() + (k.t0 + e.t - k.oto.ctx.currentTime) * 1000; } },
-  stop(k) { k.say(HITOKOTO); const st = uta?.st; if (machi && machi === st) machi = null; if (st && st === cur) { let i = 0; const now = ima(); for (const b of cur.bars) if (b && !b.on && !b.fall) fill.push({ b, at: now + .05 + clamp(cost * .0018, .014, .034) * i++ }); } uta = null; hi.to = hi2.to = 0; nesasu(); },
+  stop(k) { moto(); const st = uta?.st; if (machi && machi === st) machi = null; if (st && st === cur) { let i = 0; const now = ima(); for (const b of cur.bars) if (b && !b.on && !b.fall) fill.push({ b, at: now + .05 + clamp(cost * .0018, .014, .034) * i++ }); } uta = null; hi.to = hi2.to = 0; nesasu(); },
   pick(k, i) { if (k.playing) k.stop(); yame(); fill = []; age = []; if (nxt) { nxt.tB.dispose(); nxt = null; } machi = kumu(i, HAJIME[i]); played = false; },
   resize() {   // 画面を回しても、同じ歌・同じ並びのまま、形に合わせて置き直す
-    const kawari = katachi(); if (!hiroge() && !kawari) { mado(); return; }
-    for (const b of ochi) { b.on = true; b.fall = b.dz = b.rx = b.ry = b.usu = 0; put(cur.D, b); } if (machi) cur = machi; regs = []; mai = []; age = []; ochi.clear(); yure.clear(); kae = nxt = machi = null;
+    if (!k_.playing && !solo) moto(); const kawari = katachi(); if (!hiroge() && !kawari) { mado(); return; }
+    for (const b of ochi) { b.on = true; b.fall = b.dz = b.rx = b.ry = b.usu = 0; if (b.kawa) b.tone = 1; put(cur.D, b); } if (machi) cur = machi; regs = []; mai = []; age = []; ochi.clear(); yure.clear(); kae = nxt = machi = null;
     if (kawari) { yame(); const st = cur; cur = kumu(st.song, st.seed, false, st.P.up); cur.bars.forEach((b, i) => { if (b && !st.bars[i].on) { b.on = false; put(cur.D, b); } }); fill = fill.map(f => ({ ...f, b: cur.bars[f.b.j] })); if (uta?.st === st) uta.st = cur; st.tB.dispose(); }
     cur.tB.needsUpdate = true; cur.rt = pool[0]; cur.y = 0; cur.n = 8; pass(cur, 0, 8); tsuzuki();
   }

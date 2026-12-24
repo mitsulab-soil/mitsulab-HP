@@ -11,7 +11,8 @@ export const VERT = `precision highp float;in vec3 position;void main(){gl_Posit
 const KYO = (D, Q, Z, F) => `
 uniform sampler2D ${D},tI,tE;uniform vec4 ${Q}[${NR}];uniform float ${Z},uLeaf;${F ? `uniform sampler2D ${F[0]};uniform vec4 ${F[1]}[${NR}];uniform float ${F[2]};bool gS=false;` : ''}uniform vec4 uEdge;uniform vec3 uC,uX,uY,uZ,uSun,uE,uAmb,uFloor;uniform vec2 uLens;   // カメラ：場所・右・上・前、レンズの半径とピントの遠さ。uEdge＝縁側の端（向き・遠さ）と床板のそろう所
 const float RC=.0042,RE=.0022;
-const vec3 WOOD[6]=vec3[6](vec3(.275,.153,.094),vec3(.40,.262,.140),vec3(.53,.292,.150),vec3(.590,.315,.165),vec3(.500,.272,.118),vec3(.485,.338,.190));
+// 木の色：日なたでも木目が見える濃さ。どれも色のある木にして、変わった板の白木だけを白くする
+const vec3 WOOD[6]=vec3[6](vec3(.242,.135,.083),vec3(.300,.180,.084),vec3(.352,.192,.094),vec3(.405,.215,.109),vec3(.354,.191,.081),vec3(.336,.214,.106));
 vec4 B(int j,int k){return ${F ? `gS?texelFetch(${F[0]},ivec2(j,k),0):` : ''}texelFetch(${D},ivec2(j,k),0);}
 // 一枚の板：平面で角の丸い箱
 bool ita1(int j,vec4 a,vec3 ro,vec3 rd,float tmax,out float t,out vec3 n,out vec3 q){
@@ -36,7 +37,7 @@ void ita(int j,vec3 q,vec3 n0,float lod,out vec3 al,out vec3 n,out float rg){
   vec4 a=B(j,0),b=B(j,1),c=B(j,2),d=B(j,3);vec2 uv=n0.z>.5?q.xy:abs(n0.x)>.6?vec2(a.z+b.w-q.z,q.y):vec2(q.x,a.w+(b.w-q.z)*.15);int k=int(d.w);float kd=float(k);
   vec2 f=vec2(k==3?.62:1.,1.);vec3 t=textureLod(tI,vec2((kd+clamp(c.x+c.z*uv.x*f.x/.25,.012,.988))/6.,c.y+c.w*uv.y/.5),lod).rgb*2.;float l=dot(t,vec3(.3,.6,.1));
   vec2 z=abs(q.xy)-(a.zw-RC);float e=-(length(max(z,0.))+min(max(z.x,z.y),0.)-RC);vec2 g=(z.x>0.&&z.y>0.?normalize(z):z.x>z.y?vec2(1,0):vec2(0,1))*sign(q.xy);
-  al=WOOD[k]*t*d.z;float fr=B(j,4).w,re=RE*(1.+.8*fr);al=mix(al,vec3(.74,.56,.362)*mix(vec3(1),t,.8),fr*.80);   // fr＝変わった板：削りたての木肌で、面取りが広く、縁に日が当たる
+  al=WOOD[k]*t*d.z;float fr=B(j,4).w,re=RE*(1.+.8*fr);al=mix(al,vec3(.290,.230,.150)*d.z*mix(vec3(1),t,1.5),fr*.92);   // fr＝変わった板：削りたての白木。まわりの木の一倍半ほど明るく、日なたで白く飛ばない濃さ。面取りが広い
   float wear=exp(-q.y*q.y/.0032)*exp(-q.x*q.x/.00022);rg=mix(.46,.33,clamp(l*.6,0.,1.))-.07*wear;rg=mix(rg,.62,fr);
   if(n0.z>.5){float s=smoothstep(re,0.,e);n=vec3(g*s*.95+d.xy,1.);al*=mix(1.,.86,s);al*=1.-.10*wear*(1.-fr);}
   else{float s=smoothstep(re,0.,b.w-q.z),u=smoothstep(RE*.6,0.,q.z-b.z);n=n0+vec3(0,0,s-u*.6);if(abs(n0.y)>.5){float R=length(vec2(q.x+(c.x-.5)*.05,q.z+.016+.02*c.y));al*=.63+.10*sin(R*1500.);}else al*=.86;}
@@ -107,7 +108,20 @@ void yuka(vec3 p,float lod,bool fine,out vec3 al,out vec3 n,out float rg){
   if(fine){float f=textureLod(tY,vec2(s*(p.x+.0021)/1.52+h.y,(floor(h.x*10.)+mix(.03,.97,g.x>.5?v:1.-v))/10.),lod).g*2.;n.x+=(f-c.g)*.05;}
   n=normalize(n);
 }
-vec3 niwa(vec3 d){d=mu(d);float az=degrees(atan(d.x,d.y)),el=degrees(asin(d.z));vec3 c=textureLod(tN,vec2(.5+(az*uGar.x+uGar.y)/160.,(el*uGar.x+uGar.z+20.)/35.),0.).rgb;return c*c*6.*uGar.w;}
+float vn(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(hf(i.x,i.y).x,hf(i.x+1.,i.y).x,f.x),mix(hf(i.x,i.y+1.).x,hf(i.x+1.,i.y+1.).x,f.x),f.y);}
+vec3 sya(vec2 u){vec3 c=textureLod(tN,u,0.).rgb;return c*c*6.;}
+vec2 ori(vec2 x){return 1.-abs(fract(x*.5)*2.-1.);}   // 0〜1 を行き来する
+// 縁の先：45 cm 下の庭。木もれ日の落ちた土と苔、縁から uGar.w m の所に下草、その奥が木立。どれも同じ写真の、土・茂み・木立の所から取る。ピントの外なので、レンズを大きくしてぼかす
+vec3 niwa(vec3 ro,vec3 rd){
+  float k=uGar.x/1.5;vec3 d=mu(rd),o,pf=ro+rd*(uLens.y/dot(rd,uZ));float az=degrees(atan(d.x,d.y)),el=degrees(asin(d.z));vec3 c=sya(vec2(.5+(az*uGar.x+uGar.y)/160.,(el*uGar.x+uGar.z+20.)/35.));if(d.z>-.02)return c;
+  ro=uC+(ro-uC)*4.*k;d=mu(normalize(pf-ro));o=mu(ro);
+  float s=(uEdge.z+uGar.w-o.y)/d.y,x=(o.x+d.x*s)*k,h=(o.z+d.z*s+.45)*k,H=.05+.26*vn(vec2(x*1.3,3.))*vn(vec2(x*3.1,5.))+.08*vn(vec2(x*6.7,8.));
+  float m=smoothstep(H+.02,H-.02,h);if(m>0.){vec3 g=sya(vec2(.56,.05)+vec2(.20,.36)*ori(vec2(x*1.1+.3,h*2.6+x*.4)))*.42;c=mix(c,g*(.45+.75*clamp(h/H,0.,1.)),m);}
+  if(h<.03){vec2 q=vec2(o.x-d.x*(o.z+.45)/d.z,o.y-d.y*(o.z+.45)/d.z-uEdge.z)*k,r=vec2(q.x*.94+q.y*.34,q.y*.94-q.x*.34);
+    vec3 g=sya(vec2(.02,.02)+vec2(.18,.28)*ori(r*vec2(.50,.75)+vec2(.2,.55)));float a=smoothstep(.40,.70,vn(q*vec2(1.3,1.9)+7.)*.65+vn(q*vec2(3.7,4.9)+31.)*.35);
+    g=mix(g,g*g*1.15,.6)*mix(vec3(.245,.255,.205),vec3(.185,.290,.125),a);g*=1.-.60*smoothstep(uGar.w*k-.45,uGar.w*k,q.y);c=mix(c,g,smoothstep(.03,-.01,h));}
+  return c;
+}
 // 二つめに当たった所の明るさ
 vec3 sora2(vec3 ro,vec3 rd,float l){
   float t=9.;vec3 n,q,al;float rg;int id=trace(ro,rd,t,n,q,false);vec3 p;
@@ -118,7 +132,7 @@ vec3 sora2(vec3 ro,vec3 rd,float l){
 void ippon(vec3 ro,vec3 rd,vec2 r1,vec2 r2,out vec3 a,out vec3 s,out float z){
   a=vec3(0);s=vec3(0);z=0.;float t=99.,rg,F=uRes.y*.5/length(uY);vec3 n0,q,P,al,n,ng;int id=trace(ro,rd,t,n0,q,false);
   if(id>=0){P=ro+rd*t;ita(id,q,n0,max(0.,log2(t/F/.00065)),al,n,rg);ng=mawasu(id,n0);}
-  else{if(rd.z>=-1e-4){a=niwa(rd);return;}t=-ro.z/rd.z;P=ro+rd*t;float tu,sa,ha=hashi(P.xy,tu,sa);if(ha<0.){a=niwa(rd);return;}
+  else{if(rd.z>=-1e-4){a=niwa(ro,rd);return;}t=-ro.z/rd.z;P=ro+rd*t;float tu,sa,ha=hashi(P.xy,tu,sa);if(ha<0.){a=niwa(ro,rd);return;}
     yuka(P+vec3(sa*.37,0,0),max(0.,log2(t/F/.00099*1.3)),true,al,n,rg);ng=vec3(0,0,1);
     if(ha<.13){float m=smoothstep(.0085,.0005,ha),k=smoothstep(.034,0.,ha+.012*sin(dot(P.xy,uEdge.yx)*9.+sa*2.)*sin(dot(P.xy,uEdge.yx)*3.1));n=normalize(n+vec3(uEdge.xy,0)*m*.95);al*=(1.-.42*k)*mix(.10,1.,uEdge.y>.5?smoothstep(.0004,.0022,tu):1.);rg=mix(rg,.7,k);}   // 縁：角の丸みに日が当たり、その手前は雨と日に焼けて暗い
     vec2 dr;float run,h=himo(P.xy,dr,run);if(abs(h)<RP){float w=h/RP,y=sqrt(1.-w*w);vec2 pe=vec2(-dr.y,dr.x);float tw=sin((run*900.+w*1.9));n=normalize(vec3(pe*w*.95+dr*tw*.28*y,y+.12));al=vec3(.46,.34,.20)*(.78+.22*tw)*mix(.55,1.,y);rg=.8;P.z=RP*(1.+y);}
@@ -168,7 +182,7 @@ vec3 ha3(vec3 P){vec2 s=vec2(dot(P,uSi),dot(P,uUp));float t=uT,g=uWind;
   vec2 w1=vec2(sin(t*.83+s.y*1.7)+.45*sin(t*1.9+s.x*5.),cos(t*.61+s.x*2.1)*.6)*.013*g,w2=vec2(sin(t*.47+s.y*2.3+1.)+.4*sin(t*1.33+s.x*7.),.5*cos(t*.52+s.x*1.9))*.015*g,w3=vec2(sin(t*.31+s.x*1.1+2.),.6*sin(t*.27+s.y*1.3))*.020*g;
   vec2 f=vec2(sin(s.y*38.+t*2.3),sin(s.x*41.-t*2.7))*.0016*g;
   float a=texture(tK,(s+w1+f)*uL1.z+uL1.xy).r,b=texture(tK,(s+w2+f)*uL2.z+uL2.xy).g,c=texture(tK,(s+w3)*uL3.z+uL3.xy).b;a=mix(1.,a,uL1.w);b=mix(1.,b,uL2.w);c=mix(1.,c,uL3.w);
-  float m=a*b*c,e=dot(uEave.xy,P.xy-P.z*uSun.xy/uSun.z),ho=max(uHi.y,uHi.w),hi=max(uHi.y*smoothstep(.20,.10,abs(P.y-uHi.x)/uObi),uHi.w*smoothstep(.20,.10,abs(P.y-uHi.z)/uObi));m=mix(m,max(m,.60+.40*sqrt(m)),hi)*(1.+.10*hi-.46*(ho-hi));m*=smoothstep(uEave.z-.09,uEave.z+.09,e+.03*sin(dot(P.xy,uEave.yx)*5.3+1.)+.012*sin(dot(P.xy,uEave.yx)*17.));
+  float m=a*b*c,e=dot(uEave.xy,P.xy-P.z*uSun.xy/uSun.z),ho=max(uHi.y,uHi.w),hi=max(uHi.y*smoothstep(.20,.10,abs(P.y-uHi.x)/uObi),uHi.w*smoothstep(.20,.10,abs(P.y-uHi.z)/uObi));m=mix(m,max(m,.60+.40*sqrt(m)),hi)*(1.+.04*hi-.46*(ho-hi));m*=smoothstep(uEave.z-.09,uEave.z+.09,e+.03*sin(dot(P.xy,uEave.yx)*5.3+1.)+.012*sin(dot(P.xy,uEave.yx)*17.));
   return mix(vec3(.030,.042,.012)*step(-9.,m),vec3(1),m);}
 // ばちが太陽をさえぎる分と、下の床に落とす暗がり
 float kageB(vec3 p,vec4 m,vec4 k){
@@ -229,7 +243,7 @@ void main(){
   }
   vec4 M=vec4(0);float shD=1.;
   for(int r=0;r<${NR};r++){vec4 w=uMr[r];if(fc.x<w.x||fc.y<w.y||fc.x>w.z||fc.y>w.w)continue;vec4 m=B(r*2,5),k=B(r*2+1,5);if(ue){float g=0.,h=0.,s=0.,q=0.;for(int i=0;i<nk;i++){s+=Lk[i];q+=Wk[i];if(Lk[i]>0.)g+=Lk[i]*kageB(Pk[i],m,k);if(Wk[i]>0.)h+=Wk[i]*kuraB(Pk[i],m,k);}h=q>0.?h/q:1.;g=s>0.?g/s:1.;sh*=g;ao*=h;}if(Dh>0.)shD*=kageB(Dp,m,k);vec4 b=bachi(d,m,k);M=M*(1.-b.a)+b;}
-  vec3 c=A.rgb*ao;if(ue)c+=S.rgb*sh*ha3(P)*uSunny;if(Dh>0.)c=mix(c,Da+Ds*shD*ha3(Dp)*uSunny,min(Dh,1.));c=c*(1.-M.a)+M.rgb;
+  vec3 c=A.rgb*ao*(1.+kr*.5);if(ue)c+=S.rgb*sh*ha3(P)*uSunny;if(Dh>0.)c=mix(c,Da+Ds*shD*ha3(Dp)*uSunny,min(Dh,1.));c=c*(1.-M.a)+M.rgb;
   c*=uExp;float v=dot(nd*vec2(.62,.70),nd*vec2(.62,.70));c*=1.-.30*v*v-.10*v;
   c=1.-exp(-c*1.12);c=mix(c,c*c*(3.-2.*c),uKon);c=pow(max(c,0.),vec3(1./2.2));
   c+=(ha(fc+fract(uT*.37)*91.)-.5)*.010;o=vec4(c,1.);}`;

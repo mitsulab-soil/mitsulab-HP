@@ -54,6 +54,13 @@ export function tsutaeru(s, seed, { up = 3, by = 5 } = {}) {
   return { s, seed, up, by, rows, log, strong: S.strong };
 }
 
+/* 前の人の歌と、音の始まる場所ごとに比べる。oki＝高さが変わった、tasu＝ふえた、otosu＝抜けた。声の高い人は、全部の音が同じだけ上がるだけなので、変わった音はない */
+export function kurabe(P, r) {
+  const m = new Map(); if (!r || r === P.up) return m; const a = P.rows[r - 1].notes, b = P.rows[r].notes;
+  for (const x of b) { const y = a.find(q => q.p === x.p); if (!y) m.set(x.p, 'tasu'); else if (y.n !== x.n) m.set(x.p, 'oki'); }
+  for (const y of a) if (!b.some(x => x.p === y.p)) m.set(y.p, 'otosu'); return m;
+}
+
 /* 横の場所。時の一ます（拍）ごとの幅を、六列とも同じにする。どの列でも、となりの板まで dmin より近づかない */
 export function habasa(rows, total, dmin) {
   let T0 = 0; for (const r of rows) { const l = r.notes[r.notes.length - 1]; T0 = Math.max(T0, l.p); }
