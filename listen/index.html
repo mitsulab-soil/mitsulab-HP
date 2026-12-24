@@ -1,22 +1,51 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>世界を聴く。｜mitsulab</title>
-<link rel="modulepreload" href="../vendor/three/build/three.module.js"><link rel="modulepreload" href="scene.js?v=95"><link rel="modulepreload" href="habitat.js?v=1223"><link rel="modulepreload" href="space79.js"><link rel="modulepreload" href="earth.js?v=8"><link rel="modulepreload" href="../js/keisan-earth.js?v=3">
-<script>if(/[?&]s=1/.test(location.search))for(const[h,c]of[["meadow_s.webp"],["land_sdf.png?v=1",1]]){const l=document.createElement("link");l.rel="preload";l.as="image";if(c)l.crossOrigin="anonymous";l.href=h;document.head.append(l)}</script>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#05121c;color:ivory;font:15px/1.7 "Hiragino Mincho ProN",serif}canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}header,footer{position:fixed;inset:0 0 auto;pointer-events:none;padding:3vh 5vw;background:linear-gradient(#030e19dd,transparent);text-shadow:0 1px 5px black}footer{inset:auto 0 0;padding:3vh 5vw max(3vh,env(safe-area-inset-bottom));background:linear-gradient(transparent,#03101b 55%)}a,button,select{pointer-events:auto;color:#c6ece3;font:inherit;text-decoration:none;background:transparent;border:0;cursor:pointer;padding:6px 8px}a{padding:0}button,select{border-bottom:1px solid #a3d6d977}button[aria-pressed=true],#play{color:#f9db9c;border-color:currentColor}nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}nav{justify-content:space-between;font:14px monospace;letter-spacing:.06em}h1{font-size:clamp(24px,4vw,44px);font-weight:400;letter-spacing:.1em;margin:1.8vh 0 0}p{margin:.45em 0;max-width:45em}small{color:#b9d1d0}output{display:block;color:#ffdf9e;font-variant-numeric:tabular-nums}dialog{max-width:min(92vw,620px);max-height:82dvh;background:#0b222e;color:ivory;border:1px solid #739c9c;padding:24px}dialog a{text-decoration:underline}dialog::backdrop{background:#0009}#play{font-size:19px}#status{position:fixed;top:46%;left:10%;color:#ffc}select{max-width:100%;background:#0a1b26}#opts{margin:6px 0}#opts button{min-height:42px} @media(max-width:620px),(max-height:600px){body{font-size:13px}.row{gap:6px}nav{font-size:12px}button,select{padding:5px}footer,header{padding:12px 4vw}#play{font-size:16px}}@media(max-height:480px){header p,footer small{display:none}h1{margin:0;font-size:18px}footer{padding:4px 3vw}#opts{margin:0}}
-header{background:linear-gradient(#010d18ee,#03132198 66%,transparent)}footer{background:linear-gradient(transparent,#02121ce6 21%,#02101afb);padding-top:32px}#place{font-size:12px}#mix{color:#fddeab}#status{background:#041424bb}#status:empty{display:none}button{touch-action:manipulation}#opts{margin:0}#desc{display:inline;background:#01152165}#opts button{min-height:37px}#play{min-width:70px}footer select{font-size:13px}@media(max-width:600px){.row{gap:3px}#place{font-size:11px}footer{padding-top:20px}#mix{font-size:12px}#desc{font-size:12px}}@media(max-height:500px){#place,header h1{display:none}footer .row,footer #opts{display:inline-flex}footer{padding:5px}output{display:inline-block}}canvas{filter:saturate(.86)}body:after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 38%,#030d1a40);z-index:0}header,footer{z-index:2}#desc{background:none;text-wrap:balance;text-shadow:0 1px 3px black}header{background:linear-gradient(#020e1aec,#0414229c 66%,transparent)}</style>
-<style>
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="tdm-reservation" content="1"><meta name="description" content="海峡を隔てた港、古い楽器、遠い地域の旋律。四つの入口から、音を頼りに場所と時代を行き来します。"><title>世界を聴く。｜mitsulab</title>
+<script>
+/* どの作品を開くか。写実の三作は殻（kara.js）で、世界音楽地図は scene.js で開く */
+const S=(n=>[0,1,2,3].includes(n)?n:0)(Number(new URLSearchParams(location.search).get('s'))),N=['kaikyo','','koko','iden'][S],NEW=!!(window.__NEW||{0:1})[S];
+const saki=(rel,href,o)=>document.head.append(Object.assign(document.createElement('link'),{rel,href},o));
+for(const h of NEW?['kara.js',N+'/'+N+'.js']:['scene.js?v=96','habitat.js?v=1223','space79.js','earth.js?v=8','../js/keisan-earth.js?v=3'])saki('modulepreload',h);saki('modulepreload','../vendor/three/build/three.module.js');
+if(NEW)saki('preload',N+(innerWidth<621||innerWidth<innerHeight*.8?'/e_sp.webp':'/e_pc.webp'),{as:'image'});
+if(S===1)for(const[h,c]of[['meadow_s.webp'],['land_sdf.png?v=1',1]])saki('preload',h,c?{as:'image',crossOrigin:'anonymous'}:{as:'image'});
+</script>
+<style id="cn">
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;overflow:hidden;background:#2a2f36;color:#fffaf0;font:16px/1.8 "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%}
+#ba,#shita,#shita img{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
+#ba{z-index:1;touch-action:none;cursor:grab;opacity:0;transition:opacity .45s;outline:0}#ba:active{cursor:grabbing}#ba.oseru{cursor:pointer}.hiraita #ba{opacity:1}
+body:before,body:after{content:"";position:fixed;left:0;right:0;z-index:2;pointer-events:none;transition:opacity 1.2s,transform 1.2s}
+body:before{top:0;height:clamp(190px,38vh,350px);background:linear-gradient(#0a0f168c,#0a0f1678 14%,#0a0f165c 30%,#0a0f163d 48%,#0a0f1621 66%,#0a0f160d 83%,transparent)}
+body:after{bottom:0;transform-origin:bottom;height:clamp(220px,42vh,390px);background:linear-gradient(transparent,#0a0f160f 15%,#0a0f162b 32%,#0a0f1654 50%,#0a0f1680 68%,#0a0f16a3 85%,#0a0f16b8)}
+header,footer{position:fixed;left:0;right:0;z-index:3;pointer-events:none;text-align:center;text-shadow:0 0 2px #0a0f16,0 1px 4px #0a0f16c8,0 0 14px #0a0f16b0}
+header{top:0;padding:max(8px,env(safe-area-inset-top)) max(24px,3vw) 0}footer{bottom:0;padding:0 max(16px,3vw) max(14px,env(safe-area-inset-bottom))}
+a,button,select{pointer-events:auto;font:inherit;color:inherit;background:none;border:0;border-radius:0;cursor:pointer;text-shadow:inherit;letter-spacing:.06em}
+nav{display:flex;justify-content:space-between;font-size:14px}nav a,nav button{min-height:44px;min-width:44px;display:inline-flex;align-items:center;padding:0 2px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px;text-decoration-color:#fffaf088}nav button{justify-content:flex-end}
+#na{transition:opacity 1.1s}.hibiki #na,.sawaru #na{transition-duration:.3s}h1{margin:0;font-weight:400;font-size:clamp(25px,3.3vw,44px);line-height:1.4;letter-spacing:.18em;text-indent:.18em}#nani{margin:.1em 0 0;font-size:clamp(15px,1.25vw,18px);letter-spacing:.08em;text-wrap:balance;word-break:auto-phrase}
+.toi:after{transform:scaleY(1.3)}.hibiki #na,.sawaru #na{opacity:0}.hibiki:before,.sawaru:before{opacity:.55}
+#hito{margin:0 auto 4px;min-height:1.8em;max-width:36em;font-size:16px;letter-spacing:.06em;text-wrap:balance;word-break:auto-phrase;font-variant-numeric:tabular-nums}.toi #hito{text-shadow:0 0 2px #0a0f16,0 0 5px #0a0f16,0 0 14px #0a0f16d8,0 0 30px #0a0f16b8;word-break:keep-all;overflow-wrap:anywhere;font-size:clamp(17px,1.5vw,21px);animation:ukabu 1.6s both}@keyframes ukabu{from{opacity:0}}
+#erabu{display:flex;justify-content:center;gap:6px clamp(10px,2vw,30px);flex-wrap:wrap}#erabu button{min-width:72px;min-height:44px;padding:4px 8px;font-size:17px;text-decoration:underline transparent;text-underline-offset:9px;text-decoration-thickness:1px;}#erabu button[aria-pressed=true]{text-decoration-color:#fffaf0}
+#kiku{display:inline-flex;align-items:center;gap:14px;min-height:64px;padding:4px 8px 4px 11px;font-size:20px;letter-spacing:.14em}#kiku i{position:relative;width:52px;height:52px;border:1px solid #fffaf0;border-radius:50%;box-shadow:0 0 14px #0a0f1666,inset 0 0 14px #0a0f1655;transition:transform .15s}#kiku:active i{transform:scale(.94)}
+#kiku i:before{content:"";position:absolute;left:20px;top:16px;border:9px solid transparent;border-left:15px solid #fffaf0;border-right:0}#kiku[aria-pressed=true] i:before{left:18px;top:17px;width:14px;height:16px;border:solid #fffaf0;border-width:0 4px}#kiku:disabled{opacity:.6}
+#sakuhin{field-sizing:content;min-height:44px;padding:0 6px;font-size:14px;text-align:center;text-align-last:center;max-width:100%}#sakuhin option{color:#1c222b;background:#fffaf0}
+:focus-visible{outline:2px solid #fffaf0;outline-offset:3px}
+dialog{width:min(92vw,640px);max-height:84dvh;overflow:auto;background:#1d232bf2;color:#fffaf0;border:0;padding:8px 28px 28px;font-size:15px;-webkit-user-select:text;user-select:text}dialog::backdrop{background:#0a0f1699}dialog form{text-align:right;position:sticky;top:0}dialog button{min-height:44px;min-width:44px}dialog h2{font-weight:400;font-size:20px;margin:.2em 0 .6em}dialog h3{font-weight:400;font-size:17px;margin:1.6em 0 .3em}dialog p{margin:.5em 0}dialog ul{margin:.4em 0;padding-left:1.2em}dialog a{text-decoration:underline;text-underline-offset:4px}dialog section[hidden]{display:none}
+@media(max-width:620px){header{padding-left:16px;padding-right:16px}nav{font-size:13px}h1{font-size:25px;margin-top:-2px}#nani{font-size:15px}#hito{font-size:15px;margin-bottom:2px}.toi #hito{font-size:17px}#erabu{flex-wrap:nowrap;gap:0}#erabu button{flex:1;min-width:0;padding:4px 2px;font-size:16px;letter-spacing:.02em}#kiku{min-height:60px}footer{padding-bottom:max(6px,env(safe-area-inset-bottom))}#sakuhin{font-size:13px}dialog{padding:4px 18px 22px}}
+@media(max-height:500px){h1{font-size:20px}#nani{display:none}footer{display:flex;justify-content:center;align-items:center;gap:14px}#hito{margin:0;min-height:0;max-width:22em}#erabu{gap:0}#kiku{min-height:48px}#kiku i{transform:scale(.8)}#sakuhin{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<style id="co" media="not all">
+*{box-sizing:border-box}body{margin:0;background:#05121c;color:ivory;font:15px/1.7 "Hiragino Mincho ProN",serif}canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}header,footer{position:fixed;inset:0 0 auto;pointer-events:none;padding:3vh 5vw;background:linear-gradient(#030e19dd,transparent);text-shadow:0 1px 5px black}footer{inset:auto 0 0;padding:3vh 5vw max(3vh,env(safe-area-inset-bottom));background:linear-gradient(transparent,#03101b 55%)}a,button,select{pointer-events:auto;color:#f7f1e3;font:inherit;text-decoration:none;background:transparent;border:0;cursor:pointer;padding:6px 8px}a{padding:0}button,select{border-bottom:1px solid #e9dfc677}button[aria-pressed=true],#play{color:#f9db9c;border-color:currentColor}nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}nav{justify-content:space-between;font:14px monospace;letter-spacing:.06em}h1{font-size:clamp(24px,4vw,44px);font-weight:400;letter-spacing:.1em;margin:1.8vh 0 0}p{margin:.45em 0;max-width:45em}small{color:#e9e2d2}output{display:block;color:#ffdf9e;font-variant-numeric:tabular-nums}dialog{max-width:min(92vw,620px);max-height:82dvh;background:#0b222e;color:ivory;border:1px solid #739c9c;padding:24px}dialog a{text-decoration:underline}dialog::backdrop{background:#0009}#play{font-size:19px}#status{position:fixed;top:46%;left:10%;color:#ffc}select{max-width:100%;background:#0a1b26}#opts{margin:6px 0}#opts button{min-height:42px} @media(max-width:620px),(max-height:600px){body{font-size:13px}.row{gap:6px}nav{font-size:12px}button,select{padding:5px}footer,header{padding:12px 4vw}#play{font-size:16px}}@media(max-height:480px){header p,footer small{display:none}h1{margin:0;font-size:18px}footer{padding:4px 3vw}#opts{margin:0}}
+header{background:linear-gradient(#010d18ee,#03132198 66%,transparent)}footer{background:linear-gradient(transparent,#02121ce6 21%,#02101afb);padding-top:32px}#place{font-size:12px}#mix{color:#fddeab}#status{background:#041424bb}#status:empty{display:none}button{touch-action:manipulation}#opts{margin:0}#desc{display:inline;background:#01152165}#opts button{min-height:37px}#play{min-width:70px}footer select{font-size:13px}@media(max-width:600px){.row{gap:3px}#place{font-size:11px}footer{padding-top:20px}#mix{font-size:12px}#desc{font-size:12px}}@media(max-height:500px){#place,header h1{display:none}footer .row,footer #opts{display:inline-flex}footer{padding:5px}output{display:inline-block}}canvas{filter:saturate(.86)}body:after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 38%,#030d1a40);z-index:0}header,footer{z-index:2}#desc{background:none;text-wrap:balance;text-shadow:0 1px 3px black}header{background:linear-gradient(#020e1aec,#0414229c 66%,transparent)}
 #zoom{color:#ffdfae;border-bottom:1px solid #dbb88888}
 canvas{cursor:grab}canvas:active{cursor:grabbing}
 footer .row{row-gap:4px}header h1{letter-spacing:.14em}
 @media(max-width:500px){footer button,footer select{font-size:12px;padding:5px 7px}footer small{font-size:10px}}
-</style><style>#pad{position:fixed;left:16px;bottom:clamp(185px,27vh,340px);width:78px;height:78px;touch-action:none;border:1px solid #fff7;border-radius:50%;background:#001b2544;z-index:3;display:grid;place-items:center}#pad:after{content:"";display:block;border:1px solid #fff9;width:28px;height:28px;border-radius:50%;background:#baded970;transform:translate(var(--x,0),var(--y,0))}@media(max-height:600px){#pad{bottom:155px;width:60px;height:60px}}</style>
-<style>
+#pad{position:fixed;left:16px;bottom:clamp(185px,27vh,340px);width:78px;height:78px;touch-action:none;border:1px solid #fff7;border-radius:50%;background:#001b2544;z-index:3;display:grid;place-items:center}#pad:after{content:"";display:block;border:1px solid #fff9;width:28px;height:28px;border-radius:50%;background:#baded970;transform:translate(var(--x,0),var(--y,0))}@media(max-height:600px){#pad{bottom:155px;width:60px;height:60px}}
 /* 2026-12-23 並びを整えた：PC は中央に一列、スマホは四つずつ。押す所は 44px 以上 */
 body,nav,button,select{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
 nav{font-size:14px;flex-wrap:nowrap}nav a,nav button{min-height:44px;display:inline-flex;align-items:center}nav button[hidden]{display:none}.r{display:flex;gap:10px}
 header{padding-top:16px}header h1{line-height:1.35;margin-top:2px}#desc{display:block;margin:.3em 0;max-width:66em;word-break:auto-phrase}#status{left:0;right:0;text-align:center;background:none;text-shadow:0 1px 6px #000}
 footer{padding:34px 5vw max(16px,env(safe-area-inset-bottom));text-align:center}
-#now{margin:0 auto 6px;max-width:none;display:flex;justify-content:center;align-items:baseline;gap:0 20px;flex-wrap:wrap}#place{font-size:13px;color:#cfe3df}
+#now{margin:0 auto 6px;max-width:none;display:flex;justify-content:center;align-items:baseline;gap:0 20px;flex-wrap:wrap}#place{font-size:13px;color:#efe8d8}
 #opts,#ctl{display:flex;justify-content:center;gap:10px;margin:0 0 4px}#opts button,#ctl button,#ctl select{min-height:44px;min-width:64px;padding:4px 12px;font-size:15px}#ctl #play{font-size:19px;min-width:96px}
 #back,#ahead{order:1}#reset{order:2}#mix{order:3}footer select{order:4}#mix{word-break:keep-all}#mix span{display:inline-block;white-space:nowrap}
 footer small{display:block;margin-top:6px;font-size:12px;line-height:1.7}footer small span+span:before{content:"　·　"}
@@ -24,20 +53,22 @@ dialog button{min-height:44px;min-width:44px}
 #pad{left:5vw;bottom:calc(var(--foot,230px) + 8px)}
 canvas.on{cursor:pointer}canvas:active{cursor:grabbing}
 #tags{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}#tags svg{position:absolute;inset:0;width:100%;height:100%;fill:none}
-#tags b{position:absolute;left:0;top:0;font-weight:400;font-size:20px;line-height:1.5;letter-spacing:.06em;white-space:nowrap;font-variant-numeric:tabular-nums;color:#d9fff8;opacity:0;text-shadow:0 0 2px #02101c,0 0 3px #02101c,0 1px 5px #02101c,0 0 12px #02101c,0 0 20px #02101c}
+#tags b{position:absolute;left:0;top:0;font-weight:400;font-size:20px;line-height:1.5;letter-spacing:.06em;white-space:nowrap;font-variant-numeric:tabular-nums;color:#fffaf0;opacity:0;text-shadow:0 0 2px #02101c,0 0 3px #02101c,0 1px 5px #02101c,0 0 12px #02101c,0 0 20px #02101c}
 #tags b+b{color:#ffe2b4}#tags path{stroke:#9fe9df;opacity:0}#tags path+path{stroke:#ffc98a}
 .m1 footer{background:linear-gradient(transparent,#020f1896 34%,#020e17c9);text-shadow:0 1px 3px #000,0 0 10px #000a}.m1.in header{background:linear-gradient(#020e1af7,#031220e6 62%,transparent)}#place[hidden]{display:none}output{text-wrap:balance}.m1.in footer{background:linear-gradient(transparent,#020f18cc 30%,#020e17ec)}
 @media(max-width:620px){
 nav,.r{gap:4px}nav{font-size:12px}nav a{letter-spacing:.02em}
 footer{padding:20px 16px max(10px,env(safe-area-inset-bottom))}header{padding:4px 16px 12px}header h1{margin-top:2px}
-#now{gap:0 14px;margin-bottom:4px}#place{font-size:11px}
+#now{gap:0 14px;margin-bottom:4px}#place{font-size:12px}
 #opts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}#ctl{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 6px;margin:0}
 #opts button,#ctl button,#ctl select{min-width:0;padding:4px 2px;font-size:13px}#ctl #play{font-size:16px;min-width:0}#ctl button,#ctl select{order:0}#ctl select{grid-column:span 2;padding:4px 8px}#back,#ahead{order:1!important}
-footer small{font-size:11px;margin-top:4px}footer small span{display:block}footer small span+span:before{content:none}
+footer small{font-size:12px;margin:4px -10px 0;letter-spacing:0;text-wrap:balance}footer small span{display:block}footer small span+span:before{content:none}
 #pad{left:16px;width:72px;height:72px}#tags b{font-size:16px}
 }
 @media(max-height:500px){#ctl,#opts{display:inline-flex!important;gap:4px;margin:0 6px 0 0}#ctl button,#opts button,#ctl select{min-width:44px;padding:4px 7px;font-size:12px}footer small,#place{display:none}#now{display:none}footer{padding:4px 8px}#pad{width:60px;height:60px}}
-</style><body><div id="pad" aria-label="ドラッグで歩く"></div><canvas aria-label="立体音響の空間。ドラッグか矢印キーで回転"></canvas>
+</style>
+<body>
+<template id="m1"><div id="pad" aria-label="ドラッグで歩く"></div><canvas aria-label="立体音響の空間。ドラッグか矢印キーで回転"></canvas>
 <header><nav><a href="../#gallery">mitsulab　/　世界を聴く。</a><span class="r"><button id="full">全画面</button><button id="sources">出典と聴き方</button></span></nav><h1></h1><p id="desc"></p></header>
 <div id="status">音の空間を準備しています</div>
 <footer><p id="now"><output></output><span id="place"></span></p><div id="opts"></div><div id="ctl"><button id="play" disabled>▷ 聴く</button><button id="zoom">音の中へ</button><button id="reset">正面</button><button id="mix"><span>現地音＋</span><span>音型</span></button><select aria-label="作品を選ぶ"></select><button id="back">後退</button><button id="ahead">前進</button></div><small><span id="how">画面を引いて見回す・左の円で歩く</span><span>ヘッドホン推奨・音量は小さめから</span></small></footer>
@@ -59,5 +90,43 @@ footer small{font-size:11px;margin-top:4px}footer small span{display:block}foote
 <h3>02　世界音楽地図</h3><p><a href="https://www.naturalearthdata.com/">Natural Earth 1:110m 陸地</a>（パブリックドメイン）。地点は曲にゆかりのある地域の代表点。発祥地や収録地の特定ではありません。二地点を選び、同じテンポで聴き比べます。</p><p>地球は、いま動いている計算を描いたものです。表面を 10,242 の六角形（うち 12 は五角形）に分け、音が鳴ると、それぞれがとなりの値から次の値を毎秒 31 回求めて、波を広げます。まっすぐな線は、値が六角形を渡っていく道筋の一部です。その値は、内側にある 642、162、42、12 の面へ順に重みつきで足され、中心にまとまります。ニューラルネットワークの形を借りた模型で、重みは学習したものではなく、位置の近さで決めています。</p><p>六角形の線と面の明るさは、量子ウォークの計算です。明るい所ほど見つかる確からしさが高く、全体の和はいつも 1 です。地球を押すと、確からしさに従って一つの六角形に決まります。量子コンピュータではなく、ふつうの計算機でまねたものです。波の速さは見やすくしてあり、実際の音速ではありません。点線は 1 秒ごとに波が届く所。明るい側は、いまの時刻から求めた昼の側です。景色は Poly Haven の全天球写真 <a href="https://polyhaven.com/a/evening_meadow">evening_meadow</a>（CC0）の明るさと色を変えたものです。</p>
 <p>冒頭の音型を移調・簡略化した音例　<a href="https://s9.imslp.org/files/imglnks/usimg/4/4b/IMSLP480023-PMLP389946-Sakura_Sakura.pdf">さくらさくら</a> ／ <a href="https://commons.wikimedia.org/wiki/File:Fr%C3%A8re_Jacques.png">フレール・ジャック</a> ／ <a href="https://tile.loc.gov/storage-services/public/music/mussm2-sm1848-440920/mussm2-sm1848-440920.pdf">おおスザンナ</a> ／ セイキロス。</p>
 <h3>03　音楽考古学</h3><p><a href="https://commons.wikimedia.org/wiki/File:Seikilos_score.png">Chinasaur による現代譜</a>（PD）冒頭の音列を使用。四音目と八音目の欠落は聴き比べのための演出。補作は創作です。石柱と音色は史実の復元ではありません。</p>
-<h3>04　音楽の遺伝子解析</h3><p>二つの線は音高、奥行きは発音時刻。上記の音例の隣接音の半音差と発音間隔を先頭から比較します。同じ音程を金色の橋で示します。一致数は系譜や伝播の証明ではありません。</p></dialog>
-<script type="module" src="scene.js?v=95"></script></body></html>
+<h3>04　音楽の遺伝子解析</h3><p>二つの線は音高、奥行きは発音時刻。上記の音例の隣接音の半音差と発音間隔を先頭から比較します。同じ音程を金色の橋で示します。一致数は系譜や伝播の証明ではありません。</p><p>© mitsulab. All rights reserved.　AI の学習・生成への利用はお断りします。</p>
+</dialog></template>
+<div id="shita"></div><canvas id="ba" tabindex="0" aria-label="音の聞こえる風景。引くと見回せる"></canvas>
+<header><nav><a href="../#gallery">世界を聴く。</a><button id="moto">出典</button></nav><div id="na"><h1 id="dai"></h1><p id="nani"></p></div></header>
+<footer><p id="hito" aria-live="polite"></p><div id="erabu"></div><button id="kiku" disabled aria-pressed="false"><i></i><span>聴く</span></button><br><select id="sakuhin" aria-label="作品を選ぶ"></select></footer>
+<dialog aria-label="出典"><form method="dialog"><button>閉じる ×</button></form>
+<!--SHUTTEN-->
+<section data-s="0" hidden><h2>海峡の音</h2>
+<p>船の時刻は、<a href="https://www.tsugarukaikyo.co.jp/cms/wp-content/uploads/Tsugarukaikyoferry_timetable_20261001.pdf">津軽海峡フェリーの通常ダイヤ</a>（2026年10月〜2027年3月）の青森発 6 便・函館発 6 便。1 時間を 1 秒にしています（終わりの夕日だけ、ゆっくり）。運航の案内には使えません。</p>
+<h3>録音</h3><p>1988年2月10日の青函連絡船「十和田丸」25便の記録です。いまのダイヤとは別の時代の音を重ねています。汽笛も、この録音の中の本物です。沖を進む船の音は、計算で作りました。</p>
+<ul><li>spaceaero2　<a href="https://commons.wikimedia.org/wiki/File:JR_hokkaido_seikan_ferry_25_towadamaru_aomori.ogg">青森出航</a>・<a href="https://commons.wikimedia.org/wiki/File:JR_hokkaido_seikan_ferry_25_towadamaru_hakodate.ogg">函館到着</a>　<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>（抜き出し、モノラル化、音量の調整と圧縮をしています。汽笛は、ほかの音を弱めて短くしています）</li><li>笛と木の音　<a href="https://github.com/sgossner/VSCO-2-CE">Versilian Studios / VSCO 2 CE</a>（<a href="https://github.com/sgossner/VSCO-2-CE/blob/master/LICENSE">CC0</a>）の単音を、高さを変えて鳴らしています。</li></ul>
+<h3>風景</h3><p>函館は旧青函連絡船の桟橋、青森は旧桟橋の先の防波堤からの眺め。山・町・岸は、国土地理院の<a href="https://maps.gsi.go.jp/development/ichiran.html">標高タイル・全国最新写真（シームレス）</a>と<a href="https://github.com/gsi-cyberjapan/optimal_bvmap">最適化ベクトルタイル</a>を加工して作りました。青森ベイブリッジの寸法は、<a href="https://www.kckk.co.jp/project/%E9%9D%92%E6%A3%AE%E3%83%99%E3%82%A4%E3%83%96%E3%83%AA%E3%83%83%E3%82%B8/">設計会社の一般図</a>によります。</p>
+<p>太陽・月・星の動きは、満月の 2026年10月26日から 27日のもの。日と月の出入りは<a href="https://eco.mtk.nao.ac.jp/koyomi/dni/2026/s0210.html">国立天文台の暦</a>と、星は <a href="https://heasarc.gsfc.nasa.gov/W3Browse/star-catalog/bsc5p.html">Bright Star Catalogue 第5版</a>と合わせています。空の写真・床・さびは <a href="https://polyhaven.com/">Poly Haven</a>（Greg Zaal、Jarod Guest ほか・CC0）。</p>
+<p>音の方向は Web Audio の HRTF で作っています。ヘッドホンで聴くと、向きがよく分かります。</p>
+</section>
+<section data-s="2" hidden><h2>音楽考古学</h2>
+<h3>石碑</h3><p>セイキロスの墓碑。デンマーク国立博物館、所蔵番号 14897。1〜2 世紀ごろの大理石で、いまのトルコ・アイドゥンで 1883 年に知られました。歌詞と音の高さの印がそろって残る、曲の全体が分かる最も古いものとされます。字と印は、<a href="https://commons.wikimedia.org/wiki/File:Epitaph_of_Seikilos,_lyrics_and_ancient_musical_score-notation.png">写し</a>（Thanatos・CC0）と石の写真を突き合わせて彫りました。音の並びと長さは、石の印のとおり。速さと、いまの何の音に当たるかは、石に残っていません。訳は mitsulab。</p>
+<h3>骨の笛</h3><p>ドイツ南西部、ホーレ・フェルス洞窟の笛。3 万 5 千年より古い、シロエリハゲワシの翼の骨で、残る長さは 21.8 cm、太さはおよそ 8 mm。<a href="https://uni-tuebingen.de/uploads/media/09-06-24FloeteHohleFels.pdf">テュービンゲン大学の発表</a>（2009年6月24日）と、<a href="https://acousticstoday.org/wp-content/uploads/2015/05/Musical-Origins-and-the-Stone-Age-Evolution-of-Flutes.pdf">Atema, Acoustics Today 2014</a> によります。音の高さは、空気の柱の長さからの計算です。</p>
+<h3>竪琴</h3><p>亀の甲のリラ、八弦。胴に皮を張り、よじった羊の腸の弦を、革の糸巻きで横木に留めます。形と材は D. E. Creese（ダルハウジー大学、1997）と、<a href="https://www.britishmuseum.org/collection/object/G_1816-0610-501">大英博物館のリラ</a>（アテネ、前 5〜4 世紀）によります。</p>
+<h3>素材</h3><p>部屋の光・木・土・麻布は <a href="https://polyhaven.com/">Poly Haven</a>（CC0）。弦の音は <a href="https://github.com/sgossner/VSCO-2-CE">Versilian Studios / VSCO 2 CE</a>（CC0）の、バイオリンの弦を指ではじいた単音を、高さを変えて鳴らしています。笛の音は、管と息の計算でつくりました。</p>
+</section>
+<section data-s="3" hidden><h2>音楽の遺伝子解析</h2>
+<h3>四つの歌</h3><p>冒頭の 12 音を、移調・簡略にしたもの。<a href="https://s9.imslp.org/files/imglnks/usimg/4/4b/IMSLP480023-PMLP389946-Sakura_Sakura.pdf">さくらさくら</a> ／ <a href="https://commons.wikimedia.org/wiki/File:Fr%C3%A8re_Jacques.png">フレール・ジャック</a> ／ <a href="https://tile.loc.gov/storage-services/public/music/mussm2-sm1848-440920/mussm2-sm1848-440920.pdf">おおスザンナ</a> ／ <a href="https://commons.wikimedia.org/wiki/File:Seikilos_score.png">セイキロス（Chinasaur による現代譜・PD）</a></p>
+<h3>変わり方</h3><p>途中の五人の旋律は、ここで計算したもの。足す・落とす・置きかわるの割合、変わりにくい拍、変わる幅は、英語と日本語の民謡 10,062 の旋律から、よく似た 328 組をくらべた研究に沿わせています。<a href="https://doi.org/10.1016/j.cub.2022.01.039">Savage ほか 2022, Current Biology 32: 1395–1402</a>。置きかわった板と足された板は、少し長く響きます。</p>
+<h3>板の長さ</h3><p>同じ厚みの木の板は、一オクターブ上がると、長さが約 0.71 倍になります。<a href="https://www.phys.uconn.edu/~gibson/Notes/Section4_1/Sec4_1.htm">コネチカット大学 物理の講義</a></p>
+<h3>絵と音</h3><p>木目・床・庭は <a href="https://polyhaven.com/">Poly Haven</a>（Jenelle van Heerden、Charlotte Baglioni、Rico Cilliers、Greg Zaal）、葉の形は <a href="https://ambientcg.com/view?id=LeafSet014">ambientCG</a>。音は、木の板の振動の計算と、<a href="https://github.com/sgossner/VSCO-2-CE">Versilian Studios / VSCO 2 CE</a> のマリンバ。いずれも CC0。</p>
+</section>
+<p>© mitsulab. All rights reserved.　AI の学習・生成への利用はお断りします。</p>
+</dialog>
+<script>
+const q=s=>document.querySelector(s);
+if(!NEW){q('#cn').media='not all';q('#co').media='all';document.body.replaceChildren(q('#m1').content.cloneNode(true));import('./scene.js?v=96')}
+else{
+ const i=new Image();i.alt='';i.src=N+(innerWidth<621||innerWidth<innerHeight*.8?'/e_sp.webp':'/e_pc.webp');i.onerror=()=>i.remove();q('#shita').append(i);
+ ['海峡の音','世界音楽地図','音楽考古学','音楽の遺伝子解析'].forEach((n,i)=>q('#sakuhin').add(new Option('0'+(i+1)+'　'+n,i,i===S,i===S)));q('#sakuhin').onchange=e=>location.search='?s='+e.target.value;
+ q('#moto').onclick=()=>q('dialog').showModal();document.querySelectorAll('dialog section').forEach(s=>s.hidden=s.dataset.s!=S);
+ const K=[['海峡の音','津軽海峡の一日を、24 秒で聴く。','いま|聞こえる|音の中に、時刻を|知らせている|ものは|ありますか。'],,['音楽考古学','土をはらうと、二千年前の歌が鳴る。','途切れた|音の続きを、頭の中で|鳴らしていませんか。'],['音楽の遺伝子解析','歌は、人から人へ伝わるうちに変わる。','鳥の声や|足音に、知っている節と|似た所は|ありますか。']][S];
+ Promise.all([import('./kara.js'),import('./'+N+'/'+N+'.js')]).then(([k,w])=>k.open(w.default,{title:K[0],desc:K[1],ask:('外へ出たら。'+K[2]).replace(/\|/g,'\u200b')})).catch(e=>{console.error(e);if(performance.getEntriesByType('navigation')[0]?.type!=='reload')return location.reload();const b=q('#kiku');b.disabled=false;b.lastChild.textContent='もう一度、ひらく';b.onclick=()=>location.reload()})
+}
+</script></body></html>
