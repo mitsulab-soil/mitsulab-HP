@@ -6,12 +6,14 @@ function orderAt(u, v) {
   return Math.min(1, Math.max(0, 0.7 * sweep + 0.3 * n));
 }
 onmessage = async e => {
-  const { id, url } = e.data;
+  const { id, url, one } = e.data;
   try {
     const r = await fetch(url); if (!r.ok) throw new Error('読めない ' + r.status);
     const bm = await createImageBitmap(await r.blob()), w = bm.width, h = bm.height;
     const cx = new OffscreenCanvas(w, h).getContext('2d', { willReadFrequently: true }); cx.drawImage(bm, 0, 0); bm.close();
-    const src = cx.getImageData(0, 0, w, h).data, data = new Uint8Array(w * h * 4), bw = (w >> 3) + 1, blk = new Uint8Array(bw * ((h >> 3) + 1));
+    const src = cx.getImageData(0, 0, w, h).data;
+    if (one) { const r1 = new Uint8Array(w * h); for (let y = 0, i = 0; y < h; y++) for (let x = 0, j = (h - 1 - y) * w * 4; x < w; x++, j += 4) r1[i++] = src[j]; postMessage({ id, w, h, data: r1 }, [r1.buffer]); return; }   // 墨の濃さ（かすれ・擦れ）の画は、使う 1 色だけを返す
+    const data = new Uint8Array(w * h * 4), bw = (w >> 3) + 1, blk = new Uint8Array(bw * ((h >> 3) + 1));
     for (let y = 0; y < h; y++) {
       const sy = h - 1 - y;
       for (let x = 0; x < w; x++) {

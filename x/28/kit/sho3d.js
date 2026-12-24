@@ -28,13 +28,18 @@
 /* ───────── 地図の読み込み ───────── */
 /* v3.6（2026-12-25）大きな画（data/hi）は、画面と別の場所（shomap_w.js）で解いて並べかえる＝見回しているあいだに画面が止まらない。使えない端末・読めないときは、下のこれまでの読み方へ */
 let WK = null, wid = 0; const WQ = new Map();
-function byWorker(url) {
+function byWorker(url, one = 0) {
   if (WK === null) {
-    try { WK = typeof OffscreenCanvas === 'function' && typeof createImageBitmap === 'function' ? new Worker(new URL('./shomap_w.js?v=1', import.meta.url)) : 0; } catch { WK = 0; }
+    try { WK = typeof OffscreenCanvas === 'function' && typeof createImageBitmap === 'function' ? new Worker(new URL('./shomap_w.js?v=2', import.meta.url)) : 0; } catch { WK = 0; }
     if (WK) { WK.onmessage = ({ data: m }) => { const q = WQ.get(m.id); WQ.delete(m.id); if (q) m.err ? q[1](new Error(m.err)) : q[0](m); }; WK.onerror = () => { WK = 0; for (const q of WQ.values()) q[1](new Error('Worker')); WQ.clear(); }; }
   }
   if (!WK) return Promise.reject(new Error('Worker なし'));
-  return new Promise((ok, ng) => { const id = ++wid; WQ.set(id, [ok, ng]); setTimeout(() => { if (WQ.delete(id)) ng(new Error('Worker 待ち切れ')); }, 40000); WK.postMessage({ id, url: new URL(url, document.baseURI).href }); });
+  return new Promise((ok, ng) => { const id = ++wid; WQ.set(id, [ok, ng]); setTimeout(() => { if (WQ.delete(id)) ng(new Error('Worker 待ち切れ')); }, 40000); WK.postMessage({ id, one, url: new URL(url, document.baseURI).href }); });
+}
+/* 2026-12-25 墨の濃さの画（かすれ・擦れ）：これまでは GPU へ送るこまに画面と同じ場所で解かれ、0.05〜0.08 秒止まっていた → 別の場所で解いて、使う 1 色だけを受けとる（値は同じ・覚える量は 4 分の 1）。だめなら、これまでの読み方 */
+export async function loadShoDet(THREE, url) {
+  try { const { w, h, data } = await byWorker(url, 1), t = new THREE.DataTexture(data, w, h, THREE.RedFormat); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; t.needsUpdate = true; return t; }
+  catch { return new Promise(ok => new THREE.TextureLoader().load(url, t => { t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; ok(t); }, undefined, () => ok(null))); }
 }
 export async function loadShoMap(url, { tries = 3, budget = 6 } = {}) {
   if (url.includes('data/hi/')) { try { const { w, h, data, blk, bw } = await byWorker(url); return { w, h, data, url, blk, bw }; } catch { /* これまでの読み方へ */ } }

@@ -6,7 +6,7 @@
 // v9（10-23 本人「音に触れてもバラバラにならないで、振動と音だけ発生させてください。また、それぞれの作品で、３d立体と合わせて、紙の作品を壁に飾ってください。また、碧も登場させてください。」）
 // 古寺の板の間の広間に、墨の立体の書が浮かぶ。床を押すとその向きへ歩き（一度に進むのは数歩まで）、書に触れるとその音が鳴って題が出て、墨が揺れる。動いたあとは字の形に戻る。
 import * as THREE from 'three';
-import { loadShoMap, createSho, createShoSound, INK } from './kit/sho3d.js?v=1225b';
+import { loadShoMap, loadShoDet, createSho, createShoSound, INK } from './kit/sho3d.js?v=1225c';
 import { buildRoom, loadRoomTextures, FLOOR_U, MOON_DIR } from './room.js?v=1225a';
 import { createLive } from './live.js?v=20261023e';
 import { createDOF } from './dof.js?v=1224a';
@@ -186,11 +186,10 @@ function hiRes(it) {                                           // 原本から�
   if (it.hiP || !it.sho) return it.hiP; it.hiP = (async () => {
     const N = mobile ? 1024 : 2048;
     try {
-      const tl = u => new Promise(ok => new THREE.TextureLoader().load(u, t => { t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; ok(t); }, undefined, () => ok(null)));
-      if (it.sho.subs) { await Promise.all(it.sho.subs.map(async s => { const [m, d] = await Promise.all([loadShoMap(`data/hi/${it.w.id}s${s.k}_m${N}.webp`), tl(`data/hi/${it.w.id}s${s.k}_d${N}.webp`)]); await s.setHiRes(m, d, R); })); return; }   /* v11 一画ずつ浮く書は、枚ごとに */
+      if (it.sho.subs) { await Promise.all(it.sho.subs.map(async s => { const [m, d] = await Promise.all([loadShoMap(`data/hi/${it.w.id}s${s.k}_m${N}.webp`), loadShoDet(THREE, `data/hi/${it.w.id}s${s.k}_d${N}.webp`)]); await s.setHiRes(m, d, R); })); return; }   /* v11 一画ずつ浮く書は、枚ごとに */
       const [m, d] = await Promise.all([
         loadShoMap(`data/hi/${it.w.id}_m${N}.webp`),
-        new Promise(ok => new THREE.TextureLoader().load(`data/hi/${it.w.id}_d${N}.webp`, t => { t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; ok(t); }, undefined, () => ok(null))),
+        loadShoDet(THREE, `data/hi/${it.w.id}_d${N}.webp`),
       ]);
       await it.sho.setHiRes(m, d, R);   /* 11-03：GPU へ 1 こまに 1 枚ずつ送ってから差しかえる */
       /* v9 ちぎれたかけらの地図（f512）は読まない：かけらは本体から離れて漂わず、字の一部のまま（本人「バラバラにならないで」） */
@@ -576,6 +575,14 @@ const AOI_H = 1.6;
 const AO = { root: null, M: null, mats: null, pos: new THREE.Vector3(mobile ? 0.65 : -2.6, 0, mobile ? 6.2 : 4.6)   /* 2026-11-22 スマホで碧が画面の外にいた */, vel: new THREE.Vector3(), goal: null, from: null, fade: 0, op: -1, out: 0, for: null, said: null, sayT: 99, ready: false };
 const STARTUP = window.__shoStartup = {};
 let aoiLoading = null;
+/* 2026-12-25 碧の表情の形（モーフ）は、three がはじめて描くこまに全部の頂点を一枚へ詰めるので、現れた瞬間に 0.1 秒ほど止まっていた → 見せる前に、形ごとに一こまずつ、小さな的へ描いて詰めておく（見える画は変わらない） */
+async function warmMorph(root) {
+  const W = await WARM, G = new Set(); root.traverse(o => { if (o.isMesh && o.geometry?.morphAttributes?.position?.length) G.add(o.geometry); });
+  if (!G.size) return; const rt = new THREE.WebGLRenderTarget(4, 4), mat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), s = new THREE.Scene();
+  const into = f => { const p = R.getRenderTarget(); R.setRenderTarget(rt); try { return f(); } finally { R.setRenderTarget(p); } };
+  for (const g of G) { const m = new THREE.Mesh(g, mat); m.frustumCulled = false; s.add(m); try { await into(() => R.compileAsync(s, cam)); into(() => R.render(s, cam)); } catch { } s.remove(m); await W.aoiYield(); }
+  rt.dispose(); mat.dispose();
+}
 function loadAoi() {
   if (aoiLoading || q.has('noaoi')) return aoiLoading; aoiLoading = (async () => {
     try {
@@ -601,6 +608,7 @@ function loadAoi() {
       AO.root = root; AO.vrm = v; AO.fade = 0; aoiOpacity(0);
       try { aoiOpacity(1); const W = await WARM; await W.keepVariant(R, root, cam, scene, () => { }, { offscreen: dof.on }); } catch { }   /* 2026-11-05 夕：現れ終わって透けない材質に戻るこまで 6〜10 個組み直して 0.15〜0.28 秒止まっていた → 透けない形を写しで先に組んで持っておく（kit/warm.js keepVariant） */
       try { const W = await WARM; for (const op of [1, 0]) { aoiOpacity(op); await W.warmAoi(R, root, cam, scene, { offscreen: dof.on }); } } catch { }   /* 2026-11-05 夕：kit/warm.js の warmAoi（ぼかしの描き先で組む形）に。aoi_motion.js の warmAoi は画面へ描く形で組み、ぼかしへ描く本番の形は碧が出たこまで組み直していた */   /* 11-03：見せる前に、テクスチャ・シェーダー・影を少しずつ（出る瞬間に止まらない） */
+      try { await warmMorph(root); } catch { }
       if (mobile) { const f0 = fwd(P.yaw); AO.pos.set(P.x + f0.x * 5.2 - f0.z * 1.02, 0, P.z + f0.z * 5.2 + f0.x * 1.02);   /* 2026-11-22 スマホで碧が書と光の点にかぶった → もう少し右・手前に */ AO.M.place(AO.pos.x, AO.pos.z, Math.atan2(P.x - AO.pos.x, P.z - AO.pos.z)); }   /* 2026-11-22 スマホは見る人の前、少し右に立つ */
       if (!RM) { if (!mobile) { const f0 = fwd(P.yaw), rx = -f0.z, rz = f0.x, sd = Math.sign((AO.pos.x - P.x) * rx + (AO.pos.z - P.z) * rz) || 1; const Fc = window.__oto && window.__oto.forms.cur, sg = Fc && Fc.used && (Fc.grp.position.x - P.x) * rx + (Fc.grp.position.z - P.z) * rz > -.2 ? -1 : 1; AO.pos.x = P.x + f0.x * 4.5 + rx * 1.95 * sg; AO.pos.z = P.z + f0.z * 4.5 + rz * 1.95 * sg; void sd; }   /* 2026-12-23 右で音の糸が流れているあいだは、左から入る（顔に糸を重ねない） */   /* 2026-11-22 PC で碧が右端に寄りすぎ → 見る人の前、少し右に */ const gx = AO.pos.x, gz = AO.pos.z, ax = gx - P.x, az = gz - P.z, al = Math.hypot(ax, az) || 1; AO.goal = AO.goal || { x: gx, z: gz }; { const f1 = fwd(P.yaw), out = mobile ? [f1.x, f1.z] : [ax / al, az / al]; [AO.pos.x, AO.pos.z] = keepOut(gx + out[0] * 2.2, gz + out[1] * 2.2); }   /* スマホはまっすぐ奥から（右端を通らない） */ AO.M.place(AO.pos.x, AO.pos.z, Math.atan2(P.x - AO.pos.x, P.z - AO.pos.z)); AO.fade = 1; }   /* 2026-11-22 はじめも、奥から不透明のまま歩いて入ってくる */
       STARTUP.warmed = performance.now(); scene.remove(aoiFaceStub); scene.add(root); AO.ready = true;
