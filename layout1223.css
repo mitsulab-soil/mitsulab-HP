@@ -8,24 +8,24 @@ html body .wk23 a.im23 img{display:block!important;width:100%!important;height:1
 html body .wk23 a.im23:is(:hover,:focus-visible) img{transform:scale(1.03)}
 .wk23 a.im23::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 46%,rgba(2,12,18,.86));pointer-events:none}
 html body .wk23 a.im23>span{position:absolute;z-index:1;inset:auto 0 0;padding:0 16px 15px;display:block;text-align:center;font:500 clamp(20px,2vw,26px)/1.45 "Shippori Mincho","Hiragino Mincho ProN",serif;letter-spacing:.1em;text-shadow:0 1px 4px #000,0 0 12px #000a}
-html body .wk23 a.im23 small{display:block;font:500 10.5px/2 system-ui,sans-serif;letter-spacing:.2em;color:#a9dedb}
+html body .wk23 a.im23 small{display:block;font:500 10.5px/2 system-ui,sans-serif;letter-spacing:.2em;color:#eef2ee}
 html body #top#top#top #s8 .wk23 p:not(#z):not(#y):not(#x),html body .nav18 .wk23 p:not(#z):not(#y):not(#x),html body #top#top#top #s8 .bk23 p.caption24:not(#z):not(#y):not(#x),html body #top#top#top #s8 #study18+.wg p.caption24:not(#z):not(#y):not(#x){margin:14px auto 0!important;width:auto!important;max-width:30em!important;font-size:15px!important;line-height:1.9!important;text-align:left!important;text-align-last:left!important;letter-spacing:.02em;word-break:normal!important;word-break:auto-phrase!important;text-wrap:pretty!important;line-break:strict}
 html body .nav18 .wk23 details{margin:6px auto 0;max-width:30em}
-html body .nav18 .wk23 summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:#c5e8df;font-size:14px;list-style:none}
+html body .nav18 .wk23 summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:#fbfdfb;font-size:14px;list-style:none}
 html body .nav18 .wk23 summary::-webkit-details-marker{display:none}
 html body .nav18 .wk23 summary::after{content:"＋";margin-left:.6em}html body .nav18 .wk23 details[open] summary::after{content:"−"}
 .wk23 .ln23{display:flex;flex-wrap:wrap;gap:0 1.4em;max-width:30em;margin:4px auto 0}
-.wk23 .ln23 a{display:inline-flex;align-items:center;min-height:44px;color:#c5e8df;text-underline-offset:.32em;font-size:14px}
+.wk23 .ln23 a{display:inline-flex;align-items:center;min-height:44px;color:#fbfdfb;text-underline-offset:.32em;font-size:14px}
 /* ── 執筆＝研究と同じ札（表紙 → 区分 → 題 → 問い → 説明、題は中央） */
 html body #top#top#top #s8 .bk23,html body #books .bk23{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 34px;margin:2rem auto 1.6rem!important}
 html body #top#top#top #s8 .bk23>.wi,html body #books .bk23>.wi{display:block!important;margin:0!important;padding:0!important;width:auto!important;max-width:none!important;grid-column:auto!important;border:0!important}
 html body #top#top#top #s8 .bk23 .wi-im,html body #books .bk23 .wi-im{display:block!important;width:auto!important;height:auto!important;aspect-ratio:auto!important;background:none!important;overflow:visible!important;margin:0!important}
 html body #top#top#top #s8 .bk23 .wi-im img,html body #books .bk23 .wi-im img{display:block!important;width:min(74%,238px)!important;height:auto!important;max-height:none!important;aspect-ratio:5/8!important;object-fit:cover;margin:0 auto 1rem!important;box-shadow:0 12px 24px #0005}
 html body #top#top#top #s8 .bk23 :is(.wi-k,.wi-t,.wi-m,.go23):not(#z):not(#y):not(#x),html body #books .bk23 :is(.wi-k,.wi-t,.wi-m,.go23):not(#z):not(#y):not(#x){text-align:center!important;text-align-last:center!important;width:auto!important;max-width:none!important;margin-inline:auto!important}
-html body #top#top#top #s8 .bk23 .wi-k:not(#z):not(#y):not(#x),html body #books .bk23 .wi-k:not(#z):not(#y):not(#x){font:500 12px/1.9 system-ui,sans-serif!important;letter-spacing:.15em!important;color:#c2ebe8!important;margin-block:0!important}
+html body #top#top#top #s8 .bk23 .wi-k:not(#z):not(#y):not(#x),html body #books .bk23 .wi-k:not(#z):not(#y):not(#x){font:500 12px/1.9 system-ui,sans-serif!important;letter-spacing:.15em!important;color:#fbfdfb!important;margin-block:0!important}
 html body #top#top#top #s8 .bk23 .wi-t:not(#z):not(#y):not(#x),html body #books .bk23 .wi-t:not(#z):not(#y):not(#x){font-size:clamp(19px,1.55vw,23px)!important;line-height:1.5!important;letter-spacing:.06em!important;margin-block:0 .5em!important;min-height:0!important}
 html body #top#top#top #s8 .bk23 .wi-m:not(#z):not(#y):not(#x),html body #books .bk23 .wi-m:not(#z):not(#y):not(#x){font-size:15px!important;line-height:1.75!important;color:#d8ebe8!important;margin-block:0!important;word-break:auto-phrase;text-wrap:balance!important}
-html body #top#top#top #s8 .bk23 p.go23 a,html body #books .bk23 p.go23 a{display:inline-flex;align-items:center;min-height:44px;color:#a9e6dc;font-size:14.5px}
+html body #top#top#top #s8 .bk23 p.go23 a,html body #books .bk23 p.go23 a{display:inline-flex;align-items:center;min-height:44px;color:#fbfdfb;font-size:14.5px}
 html body #books .bk23{width:min(970px,calc(100vw - 40px));position:relative;left:50%;transform:translateX(-50%)}
 html body #books .bk23 p.jt:not(#z):not(#y){font-size:15px!important;line-height:1.9!important;margin:12px auto 0!important;width:auto!important;max-width:30em!important;text-align:left!important;word-break:normal!important;word-break:auto-phrase!important}
 html body #top#top#top #s8 #study18+.wg .wi-m:not(#z):not(#y):not(#x){text-align:center!important;text-align-last:center!important;word-break:auto-phrase!important;text-wrap:balance!important}
@@ -40,6 +40,24 @@ html body #top#top#top#top #s8 .mf23 p.jt.mf:not(#z):not(#y):not(#x):not(#w){fon
 html body #top#top#top#top #s8 .mf23 p.jt.mf.mf-q:not(#z):not(#y):not(#x):not(#w){font:italic 19px/1.5 Georgia,serif!important;color:#ffe3ae;text-align:center!important;text-align-last:center!important}
 html body #top#top#top#top #s8 p.jt.mf.mf-s:not(#z):not(#y):not(#x):not(#w){margin:1.5em auto 0!important}
 @media(max-width:900px){html body #top#top #s8 .s8-sec.mf-sec{padding:22px 0 30px!important}html body #top#top #s8 #mfPanel#mfPanel{width:calc(100vw - 16px);margin-left:calc((100vw - 16px) / -2)}.mf23{columns:1;width:calc(100vw - 66px)}html body #top#top#top#top #s8 .mf23 p.jt.mf:not(#z):not(#y):not(#x):not(#w){font-size:13.5px!important;line-height:1.7!important;margin:0 0 1.8em!important;letter-spacing:0!important;width:100%!important}}
+/* ── 宣言：PC の日本語は、縦書きの一段（2026-12-24 夜 本人「環世界宣言は縦で１段で書いて」）。題は右、署名は左の下。全文がひと目に入る。スマホは幅が足りないので、横書きの一段のまま */
+@media(min-width:901px){
+html:not([data-lang=en]) body #top#top#top#top#top #s8 .mf-sec:not(#z):not(#y):not(#x):not(#w){--mj:clamp(13.5px,1.18vw,20px);--mt:33;display:flex!important;flex-direction:row-reverse;justify-content:center;align-items:flex-start;gap:calc(var(--mj)*2.5);padding:calc(var(--mj)*5.2) 0 calc(var(--mj)*5)!important;font-size:var(--mj)}
+html:not([data-lang=en]) body #top#top#top#top#top #s8 .mf-sec #mfPanel:not(#z):not(#y):not(#x):not(#w){width:min(1640px,calc(100vw - 48px))!important;margin-left:calc(min(1640px,100vw - 48px) / -2)!important}
+html:not([data-lang=en]) body #top#top#top#top#top #s8 .mf-sec :is(.mf23,#fsQv,p.mf-s):not(#z):not(#y):not(#x):not(#w){writing-mode:vertical-rl;text-orientation:mixed;position:relative!important;left:auto!important;transform:none!important;width:auto!important;max-width:none!important;height:calc(var(--mj)*var(--mt))!important;margin:0!important;padding:0!important;columns:auto;flex:none}
+html:not([data-lang=en]) body #top#top#top#top#top #s8 .mf-sec .mf23 p.jt.mf:not(#z):not(#y):not(#x):not(#w){font-size:var(--mj)!important;line-height:1.88!important;letter-spacing:.02em!important;margin:0 0 0 1.1em!important;width:auto!important;max-width:none!important;height:auto!important}
+html:not([data-lang=en]) body #top#top#top#top#top #s8 .mf-sec .mf23 p.jt.mf:last-child:not(#z):not(#y):not(#x):not(#w){margin-left:0!important}
+html:not([data-lang=en]) body #top#top#top#top#top #s8 .mf-sec .mf23 p.jt.mf.mf-q:not(#z):not(#y):not(#x):not(#w){font-size:calc(var(--mj)*1.22)!important;line-height:1.6!important;letter-spacing:.02em!important}
+html:not([data-lang=en]) body #top#top#top#top#top #s8 .mf-sec p.jt.mf.mf-s:not(#z):not(#y):not(#x):not(#w){font-size:calc(var(--mj)*.96)!important;line-height:2.05!important;text-align:end!important;text-align-last:end!important;letter-spacing:.06em!important}
+html:not([data-lang=en]) body #top#top#top#top#top #s8 .mf-sec #fsQv:not(#z):not(#y):not(#x):not(#w){display:flex!important;align-items:center;gap:calc(var(--mj)*1.5);scroll-margin-top:150px}
+html:not([data-lang=en]) body #top#top#top#top#top #s8 .mf-sec #fsQv :is(.s8-nm,h2.s8-h,em):not(#z):not(#y):not(#x):not(#w){margin:0!important;flex:none;width:auto!important;max-width:none!important}
+html:not([data-lang=en]) body #top#top#top#top#top #s8 .mf-sec #fsQv .s8-nm:not(#z):not(#y):not(#x):not(#w){writing-mode:horizontal-tb;letter-spacing:.08em!important}
+html:not([data-lang=en]) body #top#top#top#top#top #s8 .mf-sec #fsQv h2.s8-h:not(#z):not(#y):not(#x):not(#w){font-size:calc(var(--mj)*2.5)!important;line-height:1.2!important;letter-spacing:.26em!important;white-space:nowrap!important}
+html:not([data-lang=en]) body #top#top#top#top#top #s8 .mf-sec #fsQv em:not(#z):not(#y):not(#x):not(#w){font-size:calc(var(--mj)*.92)!important;line-height:1.2!important;letter-spacing:.05em!important;white-space:nowrap}
+.mf-sec .tcy{text-combine-upright:all;-webkit-text-combine:horizontal}
+}
+@media(min-width:901px) and (max-width:1120px){html:not([data-lang=en]) body #top#top#top#top#top #s8 .mf-sec:not(#z):not(#y):not(#x):not(#w){gap:calc(var(--mj)*1.8)}html:not([data-lang=en]) body #top#top#top#top#top #s8 .mf-sec .mf23 p.jt.mf:not(#z):not(#y):not(#x):not(#w){line-height:1.72!important;margin-left:.8em!important}}
+@media(min-width:901px) and (max-height:760px){html:not([data-lang=en]) body #top#top#top#top#top #s8 .mf-sec:not(#z):not(#y):not(#x):not(#w){padding:calc(var(--mj)*4.2) 0 calc(var(--mj)*3.6)!important}}
 /* ── 環世界歩き：島の 3D と、街を歩いた写真を一枚に。丸い窓＝歩いた写真、その手前に街の 3D */
 html body #top#top #qMap .qm-hit .qm-ph{opacity:1!important;filter:none!important;mask-image:none!important;-webkit-mask-image:none!important;object-fit:cover;object-position:var(--op,50% 40%)}
 html body #top#top #qMap .qm-hit{overflow:visible;background:#081719!important;box-shadow:0 0 0 1px #d9f3ef66,0 14px 40px #000a!important}
@@ -68,7 +86,7 @@ html body #top#top #qv23c :is(output,.eq23){display:block;text-align:center}
 #qv23c .eq23{font:italic clamp(20px,2.4vw,26px)/1.5 Georgia,serif;color:#ffdfa7;margin:44px 0 0;text-shadow:0 1px 4px #000}
 #qv23c output{max-width:32em;min-height:3.7em;margin:.5em auto 0;font:16px/1.85 "Shippori Mincho",serif;color:#eef6f4;text-shadow:0 1px 4px #000;text-wrap:balance;word-break:auto-phrase}
 @media(max-width:700px){#qv23{aspect-ratio:.74;width:calc(100vw - 24px)}html body #qv23 .qa23{left:var(--xs);top:var(--ys);width:74px;height:74px}html body #qv23 button{font-size:14.5px!important;letter-spacing:.04em}html body #qv23 .qr23{font-size:14px!important}#qv23 .qr23 i{font-size:20px}#qv23c .eq23{margin-top:34px}#qv23c output{padding:0 20px;font-size:15px}}
-html body #top#top#top #s8 .wk23 a.im23 small,html body .nav18 .wk23 a.im23 small{font:500 10.5px/2 system-ui,sans-serif!important;letter-spacing:.2em!important;color:#a9dedb!important}
+html body #top#top#top #s8 .wk23 a.im23 small,html body .nav18 .wk23 a.im23 small{font:500 10.5px/2 system-ui,sans-serif!important;letter-spacing:.2em!important;color:#eef2ee!important}
 #qv23c details{text-align:center}#qv23c summary{display:flex!important;justify-content:center;align-items:center;min-height:44px;font-size:14px!important;text-align:center!important}
 html body .nav18 .wk23 p.caption24:not(#z):not(#y):not(#x){border:0!important;padding:0!important}
 #qv23{width:min(840px,calc(100vw - 32px))}
@@ -129,8 +147,8 @@ html:not([data-lang=en]) body #top#top#top#top #s8 .mf23 p.jt.mf:not(.mf-q):not(
 html body #top#top#top#top #s8 p.jt.mf:not(#z):not(#y):not(#x):not(#w){text-shadow:0 0 2px #04080b,0 0 3px #04080b,0 0 6px #04080b,0 0 11px #04080bcc,0 1px 2px #04080b!important}
 /* 明るい画の上に載る小さな字は、影で支える */
 html body #top .qmap .qm-pz span,html body #top #qv23 .qr23 :is(i,span),html body #top#top#top #qv23 .qa23>span,html body #top#top #s8 a.im23 small,html body #top#top #s8 button.path18{text-shadow:0 0 1px #00121a,0 0 2px #00121a,0 0 2px #00121a,0 0 3px #00121a,0 0 3px #00121a,0 0 3px #00121a,0 0 4px #00121a,0 0 4px #00121a,0 0 4px #00121a,0 0 6px #00121a,0 0 6px #00121a,0 0 6px #00121a,0 0 8px #00121a,0 0 8px #00121a,0 0 8px #00121a,0 0 12px #00121a,0 0 12px #00121a,0 0 18px #00121a!important}
-html body #top#top#top#top #s8 .wk23 a.im23 small{color:#cfeeeb!important}
-html body section.nav18 .wk23 a.im23 small{color:#cfeeeb!important;text-shadow:0 0 1px #00121a,0 0 2px #00121a,0 0 2px #00121a,0 0 3px #00121a,0 0 3px #00121a,0 0 4px #00121a,0 0 4px #00121a,0 0 6px #00121a,0 0 6px #00121a}
+html body #top#top#top#top #s8 .wk23 a.im23 small{color:#fbfdfb!important}
+html body section.nav18 .wk23 a.im23 small{color:#fbfdfb!important;text-shadow:0 0 1px #00121a,0 0 2px #00121a,0 0 2px #00121a,0 0 3px #00121a,0 0 3px #00121a,0 0 4px #00121a,0 0 4px #00121a,0 0 6px #00121a,0 0 6px #00121a}
 html body #top#top#top#top #s8 #s8Stage .ts-fl b{color:#fffcf2!important;text-shadow:0 0 1px #01110f,0 0 2px #01110f,0 0 2px #01110f,0 0 3px #01110f,0 0 3px #01110f,0 0 5px #01110f,0 0 5px #01110f,0 0 5px #01110f,0 0 8px #01110f,0 0 8px #01110f,0 0 13px #01110f!important}
 html body #top #ctForm label>span{color:#f3f8f7}
 /* 道具の名前（PC） */
@@ -151,7 +169,7 @@ html body section.tab-panel.dt.active{transform:none!important;animation:none!im
 /* 頁の終わり：夕空と灯りの上の字を、影と明るさで支える */
 html body footer.ft2.ft2 :is(p,a,li,small,span,div,summary,button){text-shadow:0 0 1px #02101a,0 0 3px #02101a,0 0 5px #02101a,0 0 9px #02101a!important}
 html body footer.ft2.ft2 :is(.ft2-c,.ft2-c span){color:#d3dde0!important;opacity:1!important}
-html body footer.ft2.ft2 .f-tag{color:#dfe9ec!important}html body footer.ft2.ft2 .ft2-mail{color:#b9f1f3!important}
+html body footer.ft2.ft2 .f-tag{color:#dfe9ec!important}html body footer.ft2.ft2 .ft2-mail{color:#fbfdfb!important}
 /* 環世界歩きの地図：三つの窓は、写真をそのまま見せる。名と説明は窓の外に、読める大きさで */
 html body #top#top#top #qMap .qm-t .qm-hit{container-type:normal;background:none!important;box-shadow:0 0 0 1px #e2f5f070,0 12px 34px #00000073!important}
 html body #top#top#top #qMap .qm-t .qm-hit .qm-ph{opacity:1!important;-webkit-mask-image:none!important;mask-image:none!important;filter:saturate(.9)!important;border-radius:50%}
@@ -257,12 +275,12 @@ html body #top#top#top #s8 .tk-n{list-style:none;display:grid;gap:0;margin:-1.1r
 html body #top#top#top #s8 .tk-n.tk-4{grid-template-columns:repeat(4,minmax(0,1fr));margin-inline:3%!important}
 html body #top#top#top #s8 .tk-n li{margin:0!important;padding:0 6%!important;border:0!important;background:none!important;text-align:center}
 html body #top#top#top #s8 .tk-n :is(.wi-k,.wi-t,.wi-m,.go23):not(#z):not(#y):not(#x){text-align:center!important;text-align-last:center!important;width:auto!important;max-width:none!important;margin-inline:auto!important}
-html body #top#top#top #s8 .tk-n .wi-k:not(#z):not(#y):not(#x){font:500 12px/1.9 system-ui,sans-serif!important;letter-spacing:.15em!important;color:#c2ebe8!important;margin-block:0!important}
+html body #top#top#top #s8 .tk-n .wi-k:not(#z):not(#y):not(#x){font:500 12px/1.9 system-ui,sans-serif!important;letter-spacing:.15em!important;color:#fbfdfb!important;margin-block:0!important}
 html body #top#top#top #s8 .tk-n .wi-t:not(#z):not(#y):not(#x){font:500 clamp(18px,1.5vw,22px)/1.5 "Shippori Mincho","Hiragino Mincho ProN",serif!important;letter-spacing:.06em!important;margin-block:0 .5em!important;color:#fffbef!important}
 html:not([data-lang=en]) body #top#top#top #s8 .tk-n .wi-t,html:not([data-lang=en]) body #top#top#top #s8 .tk-n .wi-t span:not(#z){font-style:normal!important}
 html body #top#top#top #s8 .tk-n .wi-t .nw{white-space:nowrap;letter-spacing:.02em}
 html body #top#top#top #s8 .tk-n .wi-m:not(#z):not(#y):not(#x){font-size:15px!important;line-height:1.75!important;color:#d8ebe8!important;margin-block:0!important;word-break:auto-phrase;text-wrap:balance!important}
-html body #top#top#top #s8 .tk-n .go23 a{display:inline-flex;align-items:center;min-height:44px;color:#a9e6dc;font-size:14.5px;transition:color .15s}
+html body #top#top#top #s8 .tk-n .go23 a{display:inline-flex;align-items:center;min-height:44px;color:#fbfdfb;font-size:14.5px;transition:color .15s}
 html body #top#top#top #s8 .tk-n li.sasu .go23 a{color:#fffbef}
 @media(min-width:761px){html body #top#top#top #s8 .tk-n .wi-t:not(#z):not(#y):not(#x){min-height:3em!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center}html body #top#top#top #s8 .tk-n.tk-4 .wi-t:not(#z):not(#y):not(#x){min-height:0!important}}
 @media(max-width:760px){html body #top .tsukue23{--w:100vw}html body #top .tk-e{aspect-ratio:var(--sw)/var(--sh);-webkit-mask:linear-gradient(transparent,#000 11%,#000 90%,transparent);mask:linear-gradient(transparent,#000 11%,#000 90%,transparent)}
@@ -277,7 +295,7 @@ html body #top#top #s8 .dai23 figure{overflow:hidden!important;background:none!i
 html body #top#top #s8 .dai23 .author18{font-size:22px!important;letter-spacing:.16em!important;margin-top:-.4em!important;position:relative}
 @media(max-width:760px){html body #top#top #s8 .dai23{grid-template-columns:minmax(0,1fr)!important;gap:16px!important}html body #top#top #s8 .dai23 figure{width:64vw!important;max-width:260px!important}}
 html body #top#top#top #s8 .dai23 p.prose18:not(#z):not(#y){max-width:none!important;margin:0 0 1.1em!important;word-break:normal!important;line-break:strict;text-align:justify!important;text-justify:inter-character;text-wrap:pretty!important;text-shadow:0 0 1px #010b13,0 0 3px #010b13,0 0 6px #010b13,0 0 9px #010b13,0 0 14px #010b13,0 0 14px #010b13,0 0 22px #010b13!important}html body #top#top#top #s8 .dai23 p.prose18:last-child:not(#z):not(#y){margin-bottom:0!important}html[data-lang=en] body #top#top#top #s8 .dai23 p.prose18:not(#z):not(#y){text-align:left!important}
-html body #top#top #s8 .dai23+.career23{margin-top:2.6rem!important;margin-bottom:1.4rem!important}html body #top#top #s8 .dai23+.career23 li{grid-template-columns:minmax(0,1fr);align-content:start;gap:0;padding:13px 0 15px;font:500 15px/1.85 "Shippori Mincho","Hiragino Mincho ProN",serif;letter-spacing:.03em;border-top-color:#95cabc4d}html body #top#top #s8 .dai23+.career23 .cv-d{font:italic 500 16px/1.7 "Cormorant Garamond",Georgia,serif;letter-spacing:.06em;color:#bfe6e0}
+html body #top#top #s8 .dai23+.career23{margin-top:2.6rem!important;margin-bottom:1.4rem!important}html body #top#top #s8 .dai23+.career23 li{grid-template-columns:minmax(0,1fr);align-content:start;gap:0;padding:13px 0 15px;font:500 15px/1.85 "Shippori Mincho","Hiragino Mincho ProN",serif;letter-spacing:.03em;border-top-color:#95cabc4d}html body #top#top #s8 .dai23+.career23 .cv-d{font:italic 500 16px/1.7 "Cormorant Garamond",Georgia,serif;letter-spacing:.06em;color:#fbfdfb}
 @supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){html body #top#top #s8 .dai23 figure img{animation:dai23 linear both;animation-timeline:view();animation-range:entry 0% entry 100%}@keyframes dai23{from{scale:1.07}to{scale:1}}}}
 /* 受けとり方が替わった所の一言 */
 html body #hito23{position:absolute;left:0;top:0;z-index:2;display:flex;align-items:center;gap:11px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .32s ease-out;color:#fffaf0;font:500 clamp(16px,1.3vw,20px)/1.5 "Shippori Mincho","Hiragino Mincho ProN",serif;letter-spacing:.12em;text-shadow:0 0 1px #010b13,0 0 2px #010b13,0 0 3px #010b13,0 0 4px #010b13,0 0 6px #010b13,0 0 9px #010b13,0 0 14px #010b13,0 0 22px #010b13}
@@ -307,7 +325,7 @@ html body #top#top#top #s8 #kan23 .tk-n li::before{content:""!important;display:
 @media(prefers-reduced-motion:reduce){html body #top :is(#kan23,#hon23,#san23) .tk-a{transition:none}}
 /* 一式9（12/24） 研究の机：見出しの下の小さな字。字を少し明るくし、机の画の下のはしを、もう少し夜に沈める（字の後ろに板は敷かない） */
 html body #top#top#top #s8 #kan23 .tk-n .wi-m:not(#z):not(#y):not(#x){color:#eef8f5!important}
-html body #top#top#top #s8 #kan23 .tk-n .go23 a:not(#z){color:#cdf6ee}
+html body #top#top#top #s8 #kan23 .tk-n .go23 a:not(#z){color:#fbfdfb}
 html body #top#top#top #s8 #kan23 .tk-n li.sasu .go23 a:not(#z){color:#fffbef}
 @media(min-width:761px){html body #top#top#top#top #s8 #kan23.tomoru .tk-a:not(#z){background:linear-gradient(0deg,#02070ce0,#02070cb0 20%,#02070c00 42%),linear-gradient(#02070cd9 4%,#02070c8c 14%,#02070c00 32%),radial-gradient(ellipse 60% 74% at 43% 50%,#02070c40,#02070c70 56%,#02070ca8 100%)!important}}
 /* 道具の章：日なたの幹の上に来る小さな字（機能の名）を、影で支える */
@@ -325,25 +343,29 @@ html body #top .machi23 a.ma::before{content:"";position:absolute;inset:0;z-inde
 html body #top .machi23 a.ma::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:#050d14;opacity:.52;transition:opacity .2s ease-out}html body #top .machi23 a.ma.on::after{opacity:0}@media(hover:hover){html body #top .machi23 a.ma:not(.on):hover::after{opacity:.3}}
 html body #top .machi23 a.ma picture{position:absolute;inset:0;display:block}html body #top .machi23 a.ma :is(img,video){position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;margin:0!important;object-fit:cover;border-radius:0!important;transition:scale 1.1s cubic-bezier(.2,.7,.2,1),opacity .5s ease}
 html body #top .machi23 a.ma .ma-v{opacity:0}html body #top .machi23 a.ma .ma-v.deta{opacity:1}@media(hover:hover){html body #top .machi23 a.ma.on:hover :is(img,video){scale:1.018}}html body #top .machi23 a.ma.on:active :is(img,video){scale:1.03;transition-duration:.1s}
-.ma-t{position:absolute;z-index:3;left:5%;right:5%;bottom:7%;display:block;font-family:"Shippori Mincho","Hiragino Mincho ProN",serif;text-align:left;text-shadow:0 0 1px #010b13,0 1px 2px #010b13,0 0 5px #010b13,0 0 12px #010b13,0 0 24px #010b13b3;transition:opacity .2s ease-out}.ma:not(.on) .ma-t{opacity:0}
+.ma-t{position:absolute;z-index:3;left:5%;right:5%;bottom:7%;display:block;font-family:"Shippori Mincho","Hiragino Mincho ProN",serif;text-align:left;text-shadow:0 0 1px #010b13,0 1px 2px #010b13,0 0 5px #010b13,0 0 12px #010b13,0 0 24px #010b13b3;transition:opacity .2s ease-out}
 html body #top .machi23 .ma-t b{display:block;font-weight:500;font-size:clamp(28px,3vw,46px);line-height:1.4;letter-spacing:.12em}.ma-t b::after{content:"→";font-size:.62em;margin-left:.7em;letter-spacing:0;display:inline-block;transition:translate .16s ease-out}@media(hover:hover){.ma.on:hover .ma-t b::after{translate:7px 0}}
 html body #top .machi23 .ma-t em{display:block;max-width:40em;margin-top:.25em;font-style:normal;font-weight:500;font-size:clamp(16px,1.25vw,19px);line-height:1.85;letter-spacing:.05em;word-break:auto-phrase;line-break:strict}
 html body #top .machi23 .ma-t small{display:block;font:500 14px/1.9 "Shippori Mincho","Hiragino Mincho ProN",serif!important;letter-spacing:.2em!important;color:#fbfdfb!important}
-html body #top .machi23 .ma-y{position:absolute;z-index:4;top:0;width:calc((100vw - var(--w))/2);height:var(--h);min-height:0;margin:0;padding:0;border:0;background:none;box-shadow:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .2s}.ma-mae{left:0}.ma-tsugi{right:0}html body #top .machi23 .ma-y:disabled{opacity:0;pointer-events:none}
-.ma-y i{display:block;width:20px;height:20px;margin:auto;border:solid #fff;border-width:2px 2px 0 0;rotate:45deg;translate:-5px 0;filter:drop-shadow(0 0 1px #010b13) drop-shadow(0 0 4px #010b13) drop-shadow(0 0 10px #010b13);transition:translate .16s ease-out}.ma-mae i{rotate:-135deg;translate:5px 0}@media(hover:hover){.ma-tsugi:hover i{translate:1px 0}.ma-mae:hover i{translate:-1px 0}}.ma-y:focus-visible{outline:none}.ma-y:focus-visible i{outline:2px solid #a5faff;outline-offset:9px}
-.ma-n{display:flex;justify-content:center;gap:clamp(2px,1.6vw,26px);margin:.7em 0 0}
-html body #top .machi23 .ma-n button{position:relative;min-width:64px;min-height:48px;margin:0;padding:0 .7em;border:0;background:none;box-shadow:none;color:#fbfdfb;font:500 clamp(17px,1.35vw,20px)/1.5 "Shippori Mincho","Hiragino Mincho ProN",serif;letter-spacing:.14em;text-indent:.14em;cursor:pointer;text-shadow:0 0 1px #010b13,0 0 3px #010b13,0 0 6px #010b13,0 0 12px #010b13,0 0 22px #010b13cc;-webkit-tap-highlight-color:transparent}
-.ma-n button::after{content:"";position:absolute;left:.7em;right:.7em;bottom:6px;height:2px;background:#fbfdfb;box-shadow:0 0 6px #010b13;scale:0 1;transition:scale .16s ease-out}.ma-n button[aria-current=true]::after{scale:1 1}@media(hover:hover){.ma-n button:hover::after{scale:1 1}}
 .machi23.hitori{--w:min(84vw,124vh,1400px);margin:1.4em 0 1.8em}@supports(height:1svh){.machi23.hitori{--w:min(84vw,124svh,1400px)}}@media(min-width:761px){html body #top .machi23 a.ma-oto :is(img,video){object-position:70% 50%}}
-html[data-lang=en] .ma-t b:not(#z){letter-spacing:.03em}html[data-lang=en] .ma-t em:not(#z){letter-spacing:.02em}html[data-lang=en] body #top .machi23 .ma-n button{letter-spacing:.03em;text-indent:0}
-@media(max-width:760px){.machi23{--w:84vw;--h:min(114vw,62vh);--g:10px;margin:1.8em 0 .6em}@supports(height:1svh){.machi23{--w:84vw;--h:min(114vw,62svh)}}html body #top .machi23 .ma-y{display:none}.ma-t{left:6%;right:6%;bottom:6%}html body #top .machi23 .ma-t em{font-size:15.5px;line-height:1.8;letter-spacing:.03em}
-html body #top .machi23 a.ma::before{background:linear-gradient(to top,#050d14d9,#050d14b8 24%,#050d1470 40%,#050d1400 60%)}html body #top .machi23 a.ma-omiya img{object-position:50% 46%}html body #top .machi23 a.ma-kawagoe img{object-position:50% 50%}html body #top .machi23 a.ma-shibuya img{object-position:50% 48%}html body #top .machi23 a.ma-kochojima img{object-position:50% 74%}
-.machi23.hitori{--w:90vw;--h:min(120vw,68vh);margin:1.2em 0 1.4em}@supports(height:1svh){.machi23.hitori{--w:90vw;--h:min(120vw,68svh)}}html body #top .machi23 a.ma-oto :is(img,video){object-position:50% 22%}html body #top .machi23 .ma-t small{font-size:12.5px!important}
-.ma-n{gap:0;margin-top:.4em}html body #top .machi23 .ma-n button{min-width:70px;font-size:17px;padding:0 .6em}html[data-lang=en] body #top .machi23 .ma-n button{font-size:16px;padding:0 .5em}}
+html[data-lang=en] .ma-t b:not(#z){letter-spacing:.03em}html[data-lang=en] .ma-t em:not(#z){letter-spacing:.02em}
+@media(max-width:760px){.machi23{--w:84vw;--h:min(114vw,62vh);--g:10px;margin:1.8em 0 .6em}@supports(height:1svh){.machi23{--w:84vw;--h:min(114vw,62svh)}}.ma-t{left:6%;right:6%;bottom:6%}html body #top .machi23 .ma-t em{font-size:15.5px;line-height:1.8;letter-spacing:.03em}
+html body #top .machi23 a.ma::before{background:linear-gradient(to top,#050d14d9,#050d14b8 24%,#050d1470 40%,#050d1400 60%)}
+.machi23.hitori{--w:90vw;--h:min(120vw,68vh);margin:1.2em 0 1.4em}@supports(height:1svh){.machi23.hitori{--w:90vw;--h:min(120vw,68svh)}}html body #top .machi23 a.ma-oto :is(img,video){object-position:50% 22%}html body #top .machi23 .ma-t small{font-size:12.5px!important}}
+/* ── 四つの場所：めくらずに、四枚とも一度に（2026-12-24 夜 本人「スクロールではなく、全て表示して」）。PC は縦長の四枚を屏風のように並べ、題の高さをそろえる。タブレットは二枚ずつ、スマホは横長の四枚を一画面に */
+.machi24{--g:12px;position:relative;left:50%;transform:translateX(-50%);display:grid;grid-template-columns:repeat(4,1fr);gap:var(--g);width:min(1320px,calc(100vw - 72px));margin:2.4em 0 2em}
+html body #top .machi24 a.ma{position:relative;isolation:isolate;display:block;min-width:0;height:clamp(420px,calc(100vh - 210px),620px);margin:0;padding:0;border:0;border-radius:3px;overflow:hidden;background:#0b1720;color:#fbfdfb;text-decoration:none;-webkit-tap-highlight-color:transparent}
+html body #top .machi24 a.ma::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(to top,#050d14d9,#050d14b3 18%,#050d1466 36%,#050d1400 56%)}
+html body #top .machi24 a.ma picture{position:absolute;inset:0;display:block}html body #top .machi24 a.ma img{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;margin:0!important;object-fit:cover;object-position:50% 50%;border-radius:0!important;transition:scale 1.1s cubic-bezier(.2,.7,.2,1)}
+@media(hover:hover){html body #top .machi24 a.ma:hover img{scale:1.025}.machi24 a.ma:hover .ma-t b::after{translate:7px 0}}html body #top .machi24 a.ma:active img{scale:1.035;transition-duration:.1s}html body #top .machi24 a.ma:focus-visible{outline:2px solid #a5faff;outline-offset:3px}
+html body #top .machi24 .ma-t{left:5.5%;right:4.5%;bottom:22px}html body #top .machi24 .ma-t b{display:block;font-weight:500;font-size:30px;line-height:1.4;letter-spacing:.12em}html body #top .machi24 .ma-t em{display:block;min-height:5.4em;margin-top:.3em;font-style:normal;font-weight:500;font-size:15.5px;line-height:1.8;letter-spacing:.04em;word-break:auto-phrase;line-break:strict}
+html[data-lang=en] body #top .machi24 .ma-t b{font-size:clamp(21px,1.75vw,26px);letter-spacing:.02em;white-space:nowrap}html[data-lang=en] body #top .machi24 .ma-t em{min-height:6.8em;font-size:15px;line-height:1.7;letter-spacing:.01em}
+@media(max-width:1000px){.machi24{--g:10px;grid-template-columns:1fr 1fr;width:calc(100vw - 48px)}html body #top .machi24 a.ma{height:auto;aspect-ratio:16/9}html body #top .machi24 .ma-t{bottom:14px}html body #top .machi24 .ma-t b{font-size:26px}html body #top .machi24 .ma-t em,html[data-lang=en] body #top .machi24 .ma-t em{min-height:0;margin-top:.1em;font-size:14.5px;line-height:1.7}}
+@media(max-width:640px){.machi24{--g:9px;grid-template-columns:1fr;width:calc(100vw - 28px);margin:1.8em 0 1.4em}html body #top .machi24 a.ma{aspect-ratio:auto;height:clamp(136px,calc((100vh - 96px)/4),186px)}@supports(height:1svh){html body #top .machi24 a.ma{height:clamp(136px,calc((100svh - 96px)/4),186px)}}html body #top .machi24 .ma-t{left:4.5%;right:4%;bottom:9px}html body #top .machi24 .ma-t b{font-size:23px}html body #top .machi24 .ma-t em,html[data-lang=en] body #top .machi24 .ma-t em{margin-top:0;font-size:14px;line-height:1.62;letter-spacing:.02em}html[data-lang=en] body #top .machi24 .ma-t em{letter-spacing:0;font-size:13.5px;line-height:1.5}html body #top .machi24 a.ma::before{background:linear-gradient(to top,#050d14e0,#050d14c2 30%,#050d1473 52%,#050d1400 78%)}}
 /* ══ 美しさと見やすさ（2026-12-24 本人）：夕方までの光の上で、どの字も読める明るさと大きさに */
 html body #top#top #s8 .career23 .cv-d:not(#z):not(#y),html body .nav18 .fd-cv .cv-d:not(#z):not(#y){color:#ffe7b0!important;opacity:1!important}
 html body footer.ft2.ft2 :is(p,a,li,small,span,div,summary,button):not(#z):not(#y){color:#f5fbfa!important;opacity:1!important}
-html body footer.ft2.ft2 .ft2-mail:not(#z):not(#y){color:#c9f6f6!important}
+html body footer.ft2.ft2 .ft2-mail:not(#z):not(#y){color:#fbfdfb!important}
 html body footer.ft2.ft2 :is(.f-tag,.ft2-c,.ft2-c span,.credit34,.credit34 :is(small,a,span),.sns-k):not(#z):not(#y){font-size:13px!important}
 /* 入口の地名：明るい空と海の上なので、濃い墨の字に、明るいふちを添える。画の上下は、参道へとけこませる */
 #qv-sekai .qv-ma{-webkit-mask-image:linear-gradient(transparent,#000 60px,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(transparent,#000 60px,#000 calc(100% - 34px),transparent)}
@@ -364,3 +386,4 @@ html body #studies #count25#count25{color:#fff3d6!important;text-shadow:0 0 1px 
 html body #studies #list26#list26 small{color:#f0dfb8!important}
 html body #rain10#rain10 svg text{fill:#f3fbfa!important;paint-order:stroke;stroke:#010b13;stroke-width:3.5px;stroke-linejoin:round}
 html body #studies#studies :is(.ref20,.ref20 *,.atlas25,.atlas25 *){text-shadow:0 0 1px #010b13,0 0 3px #010b13,0 0 6px #010b13,0 0 11px #010b13,0 0 18px #010b13!important}
+html body #join .ws3-n:not(#z):not(#y){color:#eef2ee!important}
