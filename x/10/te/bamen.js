@@ -2,26 +2,26 @@
 const sz = [437.5, 187.5], ME = 1e6;
 // 面：R＝土台の曲がり（横・縦）、hk＝高さの地図の幅と中心、view＝見る中心と日ざしの向き（右・上・手前）
 export const MEN = {
-  ki: { f: "ki", sz, R: [159.155, ME], hk: [14, .5], view: [{ u: 120, v: 94, L: [-.80, .42, .45] }, { u: 318, v: 94, L: [-.74, .52, .46] }] },   // 円周 約 1 m の一本の幹。乾いた側と、苔の側
-  ishi: { f: "ishi", sz, R: [430, 300], hk: [14.24, .5], view: [{ u: 236, v: 92, L: [-.78, .42, .46] }] },
-  ha: { f: "ha", sz, R: [ME, ME], hk: [7.56, .5], view: [{ u: 122, us: 101, v: 82, L: [-.74, .46, .42] }] },
-  kawa: { f: "kawa", sz, R: [ME, ME], hk: [35.04, .5], mz: [8.6, -.078, .012], view: [{ u: 172, v: 92, L: [-.42, .66, .62] }] },             // mz＝水面の高さと、横・縦のかたむき（岸が右）
-  suna: { f: "suna", sz, R: [ME, ME], hk: [10.2, .5], suna: 1, view: [{ u: 212, v: 94, vp: 104, L: [-.66, .56, .50] }] },
+  ki: { f: "ki", sz, R: [159.155, ME], hk: [14, .5], view: [{ u: 120, v: 94, L: [-.86, .14, .49] }, { u: 318, v: 94, L: [-.83, .18, .52] }] },   // 円周 約 1 m の一本の幹。乾いた側と、苔の側
+  ishi: { f: "ishi", sz, R: [430, 300], hk: [14.24, .5], view: [{ u: 236, v: 92, L: [-.86, .15, .49] }] },
+  ha: { f: "ha", sz, R: [ME, ME], hk: [7.56, .5], view: [{ u: 122, us: 101, v: 82, L: [-.88, .15, .43] }] },
+  kawa: { f: "kawa", sz, R: [ME, ME], hk: [35.04, .5], mz: [8.6, -.078, .012], view: [{ u: 172, v: 92, L: [-.73, .27, .62] }] },             // mz＝水面の高さと、横・縦のかたむき（岸が右）
+  suna: { f: "suna", sz, R: [ME, ME], hk: [10.2, .5], suna: 1, view: [{ u: 212, v: 94, vp: 104, L: [-.845, .18, .50] }] },
 };
 const Q = { hidari: [1, .885, .73] };
 // 触れる物。cam＝[PC, スマホ] の見える幅（mm）、chi＝0 立っている幹〜1 地面、p＝手ごたえの値（模式。depth＝指が感じる起伏の大きさ mm、kome＝こすれる粒の間 mm、suri＝その強さ）、kubo＝へこみ方
 export const MONO = [
-  { id: "juhi", na: "樹皮", men: "ki", k: 0, chi: 0, haba: [236, 86], tilt: 0, Lc: Q.hidari, Li: 2.7, sora: .19, snd: "bark", kubo: "", p: { hard: .78, rough: .8, depth: 5, kome: 4.2, suri: .24, fric: .7, spring: .15, warm: .65 },
+  { id: "juhi", na: "樹皮", hn: [.50, .42, .26], men: "ki", k: 0, chi: 0, haba: [236, 128], tilt: 0, Lc: Q.hidari, Li: 2.7, sora: .19, snd: "bark", kubo: "", p: { hard: .78, rough: .8, depth: 5, kome: 4.2, suri: .24, fric: .7, spring: .15, warm: .65 },
     yobi: "木の幹。乾いた側", toi: "この木の、うしろ側は？", tsugi: "koke" },
-  { id: "koke", na: "苔", men: "ki", k: 1, chi: 0, haba: [236, 86], tilt: 0, Lc: [1, .88, .71], Li: 2.7, sora: .21, snd: "moss", kubo: "koke", p: { hard: .25, rough: .35, depth: 5, kome: 4.6, suri: .17, fric: .5, spring: .55, warm: .6, wet: .6 },
+  { id: "koke", na: "苔", hn: [.34, .36, .14], men: "ki", k: 1, chi: 0, haba: [236, 128], tilt: 0, Lc: [1, .88, .71], Li: 2.7, sora: .21, snd: "moss", kubo: "koke", p: { hard: .25, rough: .35, depth: 5, kome: 4.6, suri: .17, fric: .5, spring: .55, warm: .6, wet: .6 },
     yobi: "同じ木の、うしろ側", toi: "どうして、こちら側だけ？", kotae: "苔には、根がない。からだの表面で、水を受けとる。" },
-  { id: "ishi", na: "石", men: "ishi", k: 0, chi: .6, haba: [232, 86], tilt: .12, Lc: Q.hidari, Li: 2.5, sora: .20, snd: "stone", kubo: "", p: { hard: .98, rough: .5, depth: 1.1, kome: 3.0, suri: .22, fric: .5, spring: .02, warm: .12 },
+  { id: "ishi", na: "石", hn: [.56, .45, .32], men: "ishi", k: 0, chi: .6, haba: [232, 128], tilt: .12, Lc: Q.hidari, Li: 2.5, sora: .20, snd: "stone", kubo: "", p: { hard: .98, rough: .5, depth: 1.1, kome: 3.0, suri: .22, fric: .5, spring: .02, warm: .12 },
     yobi: "大きな石", toi: "木と同じ温度でも、石は冷たく感じる。どうして？", kotae: "手の熱を、木よりはやく、うばうから。" },
-  { id: "ochiba", na: "落ち葉", men: "ha", k: 0, chi: 1, haba: [232, 88], tilt: .20, Lc: [1, .88, .71], Li: 3.1, sora: .24, snd: "leaves", kubo: "ha", p: { hard: .4, rough: .9, depth: 1.7, kome: 2.6, suri: .30, fric: .75, spring: .35, warm: .55, wet: .3 },
+  { id: "ochiba", na: "落ち葉", hn: [.52, .26, .12], men: "ha", k: 0, chi: 1, haba: [232, 130], tilt: .20, Lc: [1, .88, .71], Li: 3.1, sora: .24, snd: "leaves", kubo: "ha", p: { hard: .4, rough: .9, depth: 1.7, kome: 2.6, suri: .30, fric: .75, spring: .35, warm: .55, wet: .3 },
     yobi: "つもった落ち葉", toi: "すじがとび出しているのは、葉のおもて？ うら？", kotae: "たいていは、うら。水と糖の通り道が、指で読める。" },
-  { id: "mizu", na: "水ぎわ", men: "kawa", k: 0, chi: 1, haba: [246, 96], tilt: .34, Lc: [1, .90, .76], Li: 2.5, sora: .30, snd: "stone", mizu: 1, kubo: "", p: { hard: .96, rough: .3, depth: 6, kome: 6, suri: .12, fric: .35, spring: .02, warm: .1, wet: .8 },
+  { id: "mizu", na: "水ぎわ", hn: [.20, .17, .13], men: "kawa", k: 0, chi: 1, haba: [246, 140], tilt: .34, Lc: [1, .90, .76], Li: 2.5, sora: .30, snd: "stone", mizu: 1, kubo: "", p: { hard: .96, rough: .3, depth: 6, kome: 6, suri: .12, fric: .35, spring: .02, warm: .1, wet: .8 },
     yobi: "川の水ぎわ", toi: "ぬれた石は、どうして色が濃い？", kotae: "水の膜が、光を石のほうへはね返す。目に届く光が、減る。" },
-  { id: "suna", na: "砂", men: "suna", k: 0, chi: 1, haba: [232, 86], tilt: .24, Lc: [1, .89, .74], Li: 2.4, sora: .27, snd: "soil", kubo: "suna", p: { hard: .3, rough: .6, depth: 1, kome: 1.7, suri: .27, fric: .55, spring: .05, warm: .7 },
+  { id: "suna", na: "砂", hn: [.62, .50, .34], men: "suna", k: 0, chi: 1, haba: [232, 128], tilt: .24, Lc: [1, .89, .74], Li: 2.4, sora: .27, snd: "soil", kubo: "suna", p: { hard: .3, rough: .6, depth: 1, kome: 1.7, suri: .27, fric: .55, spring: .05, warm: .7 },
     yobi: "浜の、かわいた砂", toi: "下から出てきた砂は、どうして色がちがう？", kotae: "しめっている。粒と粒を、水がつないでいる。" },
 ];
 export const SOTO = {
@@ -37,7 +37,7 @@ export const TENKYO = `
 <h3>苔は、どちら側に</h3>
 <p>苔には維管束植物のような根がなく、茎と葉の表面全体で水と養分を受けとります（Proctor 2000 ほか）。だから、日が当たりにくく乾きにくい側に多くなります。いつも北側とは限りません。北米の森では、木の南側だけが少なく、ほかの向きには差がなかったという調べもあります（テネシー大学 1985）。</p>
 <h3>石は、木よりひんやり</h3>
-<p>触れたときの冷たさは、物の温度だけでなく、手の熱をうばう速さで変わります（Bergmann Tiest &amp; Kappers 2009, <i>Atten. Percept. Psychophys.</i> 71:481–489）。</p>
+<p>触れたときの冷たさは、物の温度だけでなく、手の熱をうばう速さで変わります（Bergmann Tiest &amp; Kappers 2009, <i>Atten. Percept. Psychophys.</i> 71:481–489）。石が、手より冷たいときの話です。日なたで熱くなった石は、同じわけで、木より熱く感じます。</p>
 <h3>ぬれた石の色</h3>
 <p>石の表面で散らばった光の一部が、水の膜の内がわではね返されて石にもどり、吸われる分がふえます（Lekner &amp; Dorf 1988, <i>Appl. Opt.</i> 27:1278–1280）。</p>
 <h3>葉のすじ</h3>

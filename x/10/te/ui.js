@@ -1,5 +1,5 @@
 /* さわれるグローブ：画面の言葉とボタン。© 2026 mitsulab. All rights reserved. */
-import { MONO, SOTO, TENKYO } from "./bamen.js?v=1225b";
+import { MONO, SOTO, TENKYO } from "./bamen.js?v=1225c";
 export function ui(hajimeru) {
   const $ = id => document.getElementById(id), B = document.body, mouse = matchMedia("(pointer:fine)").matches, q = new URLSearchParams(location.search), saisho = MONO.some(m => m.id === q.get("m")) ? q.get("m") : MONO[0].id;
   const yobi = $("yobi"), toi = $("toi"), kotae = $("kotae"), kotoba = [yobi, toi, kotae]; let A = null, ima = null, kesu = 0, fureta = false, saigo = false;   // saigo＝答えのあと。外へ、さそう

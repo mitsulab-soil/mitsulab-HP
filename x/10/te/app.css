@@ -48,7 +48,7 @@ h1{margin:0;font-size:23px;font-weight:600;letter-spacing:.18em;line-height:44px
 #retsu button[aria-pressed=true]{font-weight:700}
 /* いまの面だけを大きく。はじめは、なぞることが先なので、ほかの面は小さく置く */
 #retsu button[aria-pressed=false] i{transform:scale(.86)}
-body:not(.sawatta) #retsu button[aria-pressed=false] i{transform:scale(.64)}
+body:not(.sawatta) #retsu button[aria-pressed=false] i{transform:scale(.78)}
 @media(hover:hover){#retsu button[aria-pressed=false]:hover i{transform:scale(.95)}}
 /* 目を閉じているあいだは、要る物だけを薄く */
 body.yami :is(header,#retsu,#oto){opacity:.34;transition:opacity .5s}
