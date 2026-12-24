@@ -7,7 +7,8 @@ export const SP = innerWidth < 621 || innerWidth < innerHeight * .8;
 export const CALM = matchMedia('(prefers-reduced-motion:reduce)').matches;
 // 読む途中で切れたら、0.2・0.4・0.8・1.6 秒あけて読み直す
 export const nando = async (f, n = 4) => { for (let i = 0; ; i++) try { return await f(); } catch (e) { if (i >= n) throw e; await new Promise(ok => setTimeout(ok, 200 << i)); } };
-const toru = url => nando(async () => { const a = await fetch(url); if (!a.ok) throw Error(a.status + ' ' + url); return a.arrayBuffer(); });
+const saki = window.__saki || {};   // 頁の頭で取り始めた物（index.html の HAJIME）
+const toru = url => nando(async () => { const u = new URL(url, location.href).href, p = saki[u]; delete saki[u]; const a = await (p || fetch(u)); if (!a.ok) throw Error(a.status + ' ' + url); return a.arrayBuffer(); });
 
 /* ---- 音 ---- */
 function sound(W) {
