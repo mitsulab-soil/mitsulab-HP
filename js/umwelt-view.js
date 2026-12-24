@@ -27,8 +27,8 @@ void sen(vec2 u){gE=textureLod(sE,mi(u),uLe).r*(1.-smoothstep(.985,1.,textureLod
 /* 雲の影：場所の上をゆっくり通る。1＝日なた */
 float kumo(vec3 P){vec2 q=vec2(P.x+P.y*.45,P.z)*.062+vec2(uT*.019,uT*-.008);return smoothstep(.34,.60,fb(q));}
 float kumoB(){float z=min(zof(gB),15.);return kumo(vec3(rayOf(gU)*z,z));}   /* ぼけた景色の雲の影：ならした奥行きで、遠くは同じ距離に（物のふちに、細い線や輪を出さない） */
-/* 空：青さで見分ける（枝のすきまの小さな空まで、なめらかに） */
-float sora(vec3 c,float h){return smoothstep(.12,.42,(c.b-c.r)/(dot(c,LW)+.02))*smoothstep(1.7,3.4,h);}
+/* 空：青さで見分ける（枝のすきまの小さな空まで、なめらかに）。夕方の地平に近い、淡く明るい空は、明るさと色のうすさで見分ける（木や鳥居は、明るくても色が濃い） */
+float sora(vec3 c,float h){float Y=dot(c,LW),b=(c.b-c.r)/(Y+.02);return max(smoothstep(.12,.42,b),smoothstep(-.34,-.06,b)*smoothstep(.32,.52,Y))*smoothstep(1.7,3.4,h);}
 /* 人 */
 vec3 hito(vec2 u,vec3 P){vec3 c=uBk>.3?boke(mix(u,gU,smoothstep(.3,5.,uBk)),uBk):look(u,0.);float Y=dot(c,LW),hi=smoothstep(.07,.32,Y)*(1.-gS)*(1.-sora(c,P.y+ME)),k=mix(1.,uBk>.3?mix(kumo(P),kumoB(),smoothstep(.3,2.,uBk)):kumo(P),(uLk.x+uLk.y)*uKz*.6);return c*mix(vec3(mix(.93,1.,k)),mix(vec3(.47,.56,.70),vec3(1.),k),hi)*uEx*(1.+uAk*(gQ*1.3333-.3333)*exp(-Y*20.));}
 /* ミツバチ：緑・青・紫外の三つの受け口を、黄緑・青緑・深い青に置きかえた模式。赤は受けとれないので沈む。混ざった色も、混ざったまま移る（足し算だけの置きかえ） */

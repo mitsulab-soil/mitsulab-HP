@@ -400,3 +400,7 @@ html body .tab-panel.tab-panel:not(#top):not(#z):not(#y) :is(div,nav,ul):has(>bu
 @media(min-width:680px){html body #development .routes10.mitsu24{position:relative;left:50%;transform:translateX(-50%);width:min(1140px,calc(100vw - 56px));grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,28px)}}
 html body #development .routes10.mitsu24 img{border-radius:3px;margin-bottom:.9em}
 html body #development .routes10.mitsu24 span{display:block;word-break:auto-phrase;text-wrap:balance}
+/* ── 式の下付き：同じ書体の小さな字で。説明の文は、箱の右端まで字を満たして左右の余白をそろえる（12/25） */
+html body #top#top #qv23c :is(.eq23,div) sub,html body .formula18 sub{font-size:.64em!important;line-height:0;vertical-align:-.3em;margin-left:.05em;letter-spacing:0}
+html:not([data-lang=en]) body #top#top#top#top #s8 .hako23 p:not(#z):not(#y):not(#x){word-break:normal!important;line-break:strict;text-align:justify!important;text-justify:inter-character;text-wrap:pretty!important}
+html body #top#top#top#top #s8 #qv23c details p:not(#z):not(#y):not(#x){text-align:center!important;text-wrap:balance!important;margin-inline:auto!important}
