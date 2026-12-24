@@ -26,7 +26,18 @@
 //   // 近づいたらほどく： sho.target = 1（離れたら 0）。auto:true なら自分で息をするように繰り返す
 
 /* ───────── 地図の読み込み ───────── */
+/* v3.6（2026-12-25）大きな画（data/hi）は、画面と別の場所（shomap_w.js）で解いて並べかえる＝見回しているあいだに画面が止まらない。使えない端末・読めないときは、下のこれまでの読み方へ */
+let WK = null, wid = 0; const WQ = new Map();
+function byWorker(url) {
+  if (WK === null) {
+    try { WK = typeof OffscreenCanvas === 'function' && typeof createImageBitmap === 'function' ? new Worker(new URL('./shomap_w.js?v=1', import.meta.url)) : 0; } catch { WK = 0; }
+    if (WK) { WK.onmessage = ({ data: m }) => { const q = WQ.get(m.id); WQ.delete(m.id); if (q) m.err ? q[1](new Error(m.err)) : q[0](m); }; WK.onerror = () => { WK = 0; for (const q of WQ.values()) q[1](new Error('Worker')); WQ.clear(); }; }
+  }
+  if (!WK) return Promise.reject(new Error('Worker なし'));
+  return new Promise((ok, ng) => { const id = ++wid; WQ.set(id, [ok, ng]); setTimeout(() => { if (WQ.delete(id)) ng(new Error('Worker 待ち切れ')); }, 40000); WK.postMessage({ id, url: new URL(url, document.baseURI).href }); });
+}
 export async function loadShoMap(url, { tries = 3, budget = 6 } = {}) {
+  if (url.includes('data/hi/')) { try { const { w, h, data, blk, bw } = await byWorker(url); return { w, h, data, url, blk, bw }; } catch { /* これまでの読み方へ */ } }
   // v3.5（2026-11-03 本人「全て 1 秒以内に。動いている時も」）：読めないときは間をおいて読み直す（3 回）。並べかえは 1 こまに budget ms までに分ける（2048 の画で止まらない）
   let img = null, err = null;
   for (let k = 0; k < tries && !img; k++) {
