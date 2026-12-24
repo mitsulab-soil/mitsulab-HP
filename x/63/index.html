@@ -20,7 +20,7 @@ p(QH.e,'image');p('kit/mcam.js?v=16','script');if(N[t])p('../'+N[t]+'/app.js?v=1
 #hj{position:fixed;inset:0;overflow:hidden;background:#39423f}#hj::before{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background-size:100% 100%;width:1920px;height:1200px;min-width:100%;min-height:100%;filter:blur(14px)}
 #hj.sora::before{background-image:url(data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAACwBACdASowAB4APu1iqU+ppSOiKrgN+TAdiWcAzfwk3k5IDxbzEq8wKPawLQQAAP7DjzlTmaVrbxYzpKmGhzrpFnRDPEkBPb66hs+4rT5ZeCZdHvJ9hZJLTC2PUH81+kSi3uAIgSIYFyqHh6u8YAUlNiwpnL34iu//l9oAAAA=);filter:blur(14px) brightness(.6) saturate(.8)}#hj.sora.sp::before{width:480px;height:1000px;background-image:url(data:image/webp;base64,UklGRqQAAABXRUJQVlA4IJgAAABwBQCdASoYADIAPuVopk2pJqOiMBv8ASAciWkA0YAQFppAzIJ3vc0Cauxoz2vA/OYxNooAANp/AGTs3j6tgZEEups/eh0pPVOuk466EXEAQUIrBM4ME54iZdYWlgvywAy43nE0xe1oTTaqtrRB/qFTtDRqL4GDufWdwIjPz33NDnzMhzhkECkUdSdETR4POdh+yvMQgAAAAA==)}
 #hj.rei::before{left:0;top:0;transform:none;width:100%;height:100%;background-size:cover;background-position:50% 40%;background-image:url(data:image/webp;base64,UklGRnYBAABXRUJQVlA4IGoBAADwCQCdASowACQAPu1ipk2ppaMiNVK6qTAdiWIAvNfk6V7VgreRJM7xHQprHF1OejPbTkxccDREwK0QoTDewL7quKPCiBzt+agu0HM4T03pq0/8S7pvNF0gAP3ux8bMIfYKP44dZxLUPg2517ouWVAxKkR4IbyZD0H073+yJcztvAytb2B8NahyzMoI+7s6XIFw+ZCSUMvxkqNXakges++NKcrXibD1cZ2+mUrcTf+V3IQ6JZ4YoogbXvKJkJ13PGivXlZdG/qc0zKvPiowhpQ77/qQPvdpzkOHZAEOdocFRKRi2w9bu6GFFKdaFCBU65xSCXyTDqjp3e5MjvFoS2SOWPg8KAHB7ChFGxXRipu2uxmnVQxBgkB6O/Bi1hT96X3VMD/VvEsW4MfKrtLUcy2V9Mp41SFyLpX0s6QaryohK7ptRaIcunuWZ5Wsz1KRDBIQg7brbVZ8PMu7+DOryX1hjJI/unPGIyAAAA==)}@media(max-aspect-ratio:62/100){#hj.rei::before{background-image:url(data:image/webp;base64,UklGRvQAAABXRUJQVlA4IOgAAADwBQCdASoYACcAPu1kqlCppSOiqrgMATAdiUAWnXAHBNmeMXEth6cMApqkAO89fGGiHAweRcSyAAD+u++YkNbzhyt8fM5jNf0wjyyCc4eNyJGiMBuLb8hqKco/rm4k85q16ta2YZce+g55wo5bjq5O46GGCXNbS3lcXydsRYYGnklfKzgR8fYOFLU5zHLis1NQoNOUsUaXtZ4+E6NCoqbm+890t+xKkYFJF+GiDc7UGRcvCEdBa1zvNHwxUDrn4NUI2ux9UEnJTuT8slt5bW2QtsAO9IGPaVhFtCcgZq3ak1RuHrhTQAAA)}}
-#hj img{position:absolute;display:block;max-width:none}
+#hj img{position:absolute;display:block;max-width:none;opacity:0}
 #hj.sora img{left:50%;top:50%;transform:translate(-50%,-50%);width:1920px;height:1200px;min-width:100%;min-height:100%;object-fit:cover;filter:brightness(.6) saturate(.8)}#hj.sora.sp img{width:480px;height:1000px}
 #hj.rei img{left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
 #scrT,#scrB{position:fixed;left:0;right:0;z-index:4;pointer-events:none}#scrT{top:0;height:230px;background:linear-gradient(rgba(0,8,10,.78),rgba(0,8,10,.6) 55%,rgba(0,8,10,0))}#scrB{bottom:0;height:240px;background:linear-gradient(rgba(0,8,10,0),rgba(0,8,10,.6) 45%,rgba(0,8,10,.75))}@media(min-width:1024px){#scrT{height:260px}}
@@ -33,7 +33,7 @@ html.dekita :is(#sub,#qgBar){animation:deru .3s both}@keyframes deru{from{opacit
 </head>
 <body>
 <div id="hj" aria-hidden="true"><img alt="" decoding="sync"></div><div id="scrT" aria-hidden="true"></div><div id="scrB" aria-hidden="true"></div>
-<script>(function(){var h=document.getElementById("hj");h.className=QH.t==="oldmap"?"sora"+(QH.sp?" sp":""):"rei";h.firstChild.src=QH.e})()</script>
+<script>(function(){var h=document.getElementById("hj");h.className=QH.t==="oldmap"?"sora"+(QH.sp?" sp":""):"rei";var i=h.firstChild,on=function(){QH.toke=1;i.style.opacity=1};i.src=QH.e;i.decode().then(on,on)})()</script>
 <link rel="stylesheet" href="../../js/field44.css">
 <link rel="stylesheet" href="kit/mcam.css?v=5">
 <style>
@@ -158,7 +158,7 @@ body:not([data-t=oldmap]) #cr{display:none}body.qfr-open #cr,body.qu-popon #cr,b
 </script>
 <script src="../_qgui/qgui-unify.js?v=121020261127v7"></script>
 <script>qgUnify({"menu":"#menu","main":"#cam","group":"#modes","item":"button","name":".brand","sub":"#sub"});
-(function(){var d=document.documentElement,s=document.getElementById('sub');(function f(){if((document.querySelector('#qgBar .qu-grp')&&s.textContent)||performance.now()>3500)d.classList.add('dekita');else requestAnimationFrame(f)})();
+(function(){var d=document.documentElement,s=document.getElementById('sub');(function f(){if((QH.toke&&document.querySelector('#qgBar .qu-grp')&&s.textContent)||performance.now()>3500)d.classList.add('dekita');else requestAnimationFrame(f)})();
 (function g(){if(d.classList.contains('hirake'))setTimeout(function(){var h=document.getElementById('hj');h&&h.remove()},1500);else setTimeout(g,300)})()})()</script>
 <script src="kit/yokei.js?v=1" data-tool="meaning"></script>
 <script src="kit/sizen.js?v=10" data-scene="#scene" data-chrome=".brand,#tool .n6,#cLeg" data-q-pc="画面から目を離して、いま部屋の中で、いちばん古そうなものはどれですか。" data-q="画面を下ろして、いま目の前で、いちばん古そうなものはどれですか。"></script>
