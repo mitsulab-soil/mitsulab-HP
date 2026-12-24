@@ -7,38 +7,44 @@
     y1974: { u: 'gazo1/{z}/{x}/{y}.jpg', z: 17 }, y1961: { u: 'ort_old10/{z}/{x}/{y}.png', z: 17 }, y1945: { u: 'ort_USA10/{z}/{x}/{y}.png', z: 17 }, relief: { u: 'relief/{z}/{x}/{y}.png', z: 15 }
   };
   function proj(lat, lon, z) { var n = Math.pow(2, z), s = Math.sin(lat * Math.PI / 180); return { x: (lon + 180) / 360 * n * 256, y: (.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n * 256 }; }
-  /* 札（タイル）一枚。ok＝描ける用意ができた時、bad＝その範囲に写真がない */
+  /* 札（タイル）一枚。ok＝描ける用意ができた時、bad＝その範囲に写真がない（404）。電波が切れて届かないときは「ない」とせず、間をあけて取り直す */
   function tile(id, z, x, y) {
-    var k = id + z + '/' + x + '/' + y, im = cache[k]; if (im) return im;
+    var k = id + z + '/' + x + '/' + y, im = cache[k], u, nan = 0; if (im) return im;
     im = cache[k] = new Image(); im.decoding = 'async';
-    function ok() { im.ok = performance.now(); } im.onload = function () { im.decode ? im.decode().then(ok, ok) : ok(); }; im.onerror = function () { im.bad = 1; };
-    im.src = gsiBase + LY[id].u.replace('{z}', z).replace('{x}', x).replace('{y}', y); return im;
+    function ok() { im.ok = performance.now(); } im.onload = function () { im.decode ? im.decode().then(ok, ok) : ok(); }; im.onerror = function () { fetch(u).then(function (r) { if (r.status === 404) im.bad = 1; else mata(); }, mata); };
+    function mata() { setTimeout(function () { im.src = u; }, Math.min(60000, 500 * Math.pow(2, nan++))); }
+    im.src = u = gsiBase + LY[id].u.replace('{z}', z).replace('{x}', x).replace('{y}', y); return im;
   }
   /* n＝{id:層, c:中心, o:ずらした分}。画面に入る札を一枚ずつ fn へ（端がそろうように、もとの点を整数に） */
   function each(W, H, n, fn) {
     var z = Math.min(Z, LY[n.id].z), sc = Math.pow(2, Z - z), ts = 256 * sc, p = proj(n.c.lat, n.c.lon, z), ox = Math.round(W / 2 - p.x * sc + n.o.x), oy = Math.round(H / 2 - p.y * sc + n.o.y);
     for (var x = Math.floor(-ox / ts); ox + x * ts < W; x++) for (var y = Math.floor(-oy / ts); oy + y * ts < H; y++) fn(tile(n.id, z, x, y), ox + x * ts, oy + y * ts, ts);
   }
-  /* 2＝そろった ／ 1＝そろったが、この範囲に写真がない ／ 0＝まだ届いていない */
-  function sorotta(W, H, n) { var all = true, any = false; each(W, H, n, function (im) { if (im.ok) any = true; else if (!im.bad) all = false; }); return all ? (any ? 2 : 1) : 0; }
+  /* 2＝そろった ／ 1＝そろったが、この範囲に写真がない ／ .5＝いくらか届いた ／ 0＝まだ一枚も届いていない */
+  function sorotta(W, H, n) { var all = true, any = false; each(W, H, n, function (im) { if (im.ok) any = true; else if (!im.bad) all = false; }); return all ? (any ? 2 : 1) : any ? .5 : 0; }
+  function kotowari(ctx, W, H, s) { ctx.fillStyle = '#fbfdfb'; ctx.font = '600 14px ' + getComputedStyle(document.body).fontFamily; ctx.textAlign = 'center'; ctx.shadowColor = '#000'; ctx.shadowBlur = 6; ctx.fillText(s, W / 2, H * .3); ctx.shadowBlur = 0; }
   function nuru(ctx, W, H, n, a, t) { each(W, H, n, function (im, x, y, s) { if (!im.ok) return; ctx.globalAlpha = a * (im.ok > kae + 40 ? Math.min(1, Math.max(0, (t - im.ok) / 220)) : 1); ctx.drawImage(im, x, y, s, s); }); ctx.globalAlpha = 1; }
   function kaku(ctx, W, H, n, a, t) {
     if (sorotta(W, H, n) !== 1) return nuru(ctx, W, H, n, a, t);
     nuru(ctx, W, H, { id: 'std', c: n.c, o: n.o }, a * .35, t);
-    ctx.globalAlpha = a; ctx.fillStyle = '#fbfdfb'; ctx.font = '600 14px ' + getComputedStyle(document.body).fontFamily; ctx.textAlign = 'center'; ctx.shadowColor = '#000'; ctx.shadowBlur = 6; ctx.fillText('この範囲には、この年代の写真がありません', W / 2, H * .3); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+    ctx.globalAlpha = a; kotowari(ctx, W, H, 'この範囲には、この年代の写真がありません'); ctx.globalAlpha = 1;
   }
   /* いま出している層 ima ／ 前の層 mae ／ これから出す層 tsugi。札がそろうまでは前の層のまま待ち、そろってから 0.4 秒で重ねかえる */
-  var ima = null, mae = null, tsugi = null, kae = 0, saki = 0, SAKI = ['photo', 'y1974', 'y1961', 'y1945', 'relief', 'std'], cre = document.getElementById('cr');
+  var ima = null, mae = null, tsugi = null, hajime = '', kae = 0, saki = 0, SAKI = ['photo', 'y1974', 'y1961', 'y1945', 'relief', 'std'], cre = document.getElementById('cr');
   function render(ctx, W, H, S, mode, t) {
-    var c = here || EX;
+    var c = here || EX; hajime = hajime || mode.id;
     if (!tsugi || tsugi.id !== mode.id || tsugi.c !== c) { if (tsugi && tsugi.c !== c) saki = 0; tsugi = { id: mode.id, c: c, o: off, t: t }; if (cre) cre.innerHTML = '国土地理院（地理院タイル）' + (mode.cr ? '<span>' + mode.cr + '</span>' : ''); }
-    if (ima !== tsugi && (sorotta(W, H, tsugi) || t - tsugi.t > 4000)) { mae = ima; ima = tsugi; kae = t; }
-    if (!ima) return false;   /* 札がそろうまでは、始まりの静止画（同じ場所・同じ縮尺の空中写真）のまま */
+    var so = ima === tsugi ? 2 : sorotta(W, H, tsugi); if (ima !== tsugi && (so >= 1 || so && t - tsugi.t > 4000)) { mae = ima; ima = tsugi; kae = t; }
+    var mada = ima !== tsugi && t - tsugi.t > 1500 ? (/^(std|relief)$/.test(tsugi.id) ? '地図' : '写真') + 'が届くのを待っています' : '';
+    if (!ima) {   /* 札がそろうまでは、始まりの静止画（同じ場所・同じ縮尺の空中写真）のまま。別の年代を選んだのに届かないときは、いまの写真を下げて待つ */
+      if (!mada || mode.id === hajime) return false; ctx.fillStyle = '#0d1514'; ctx.fillRect(0, 0, W, H); kotowari(ctx, W, H, mada); return true;
+    }
     var f = mae ? Math.min(1, (t - kae) / 420) : 1;
     ctx.fillStyle = '#0d1514'; ctx.fillRect(0, 0, W, H); if (f < 1) kaku(ctx, W, H, mae, 1, t); else mae = null; kaku(ctx, W, H, ima, f, t);
     /* 手が空いたら、ほかの年代の札も一つずつ先に取っておく（選んだらすぐ変わるように） */
-    if (saki < SAKI.length && ima === tsugi && t - kae > 600 && !(navigator.connection && navigator.connection.saveData) && sorotta(W, H, { id: SAKI[saki], c: c, o: off })) saki++;
+    if (saki < SAKI.length && ima === tsugi && t - kae > 600 && !(navigator.connection && navigator.connection.saveData) && sorotta(W, H, { id: SAKI[saki], c: c, o: off }) >= 1) saki++;
     ctx.fillStyle = 'rgba(8,18,20,.18)'; ctx.fillRect(0, 0, W, H);
+    if (mada) { ctx.fillStyle = 'rgba(8,18,20,.6)'; ctx.fillRect(0, 0, W, H); kotowari(ctx, W, H, mada); }
     /* いまいる所と、向いている方（視野の扇） */
     var mx = W / 2 + off.x, my = H / 2 + off.y;
     if (S.heading != null) { var a = (S.heading - 90) * Math.PI / 180, r = Math.min(W, H) * .32; var gr = ctx.createRadialGradient(mx, my, 0, mx, my, r); gr.addColorStop(0, 'rgba(155,220,240,.42)'); gr.addColorStop(1, 'rgba(155,220,240,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(mx, my); ctx.arc(mx, my, r, a - .5, a + .5); ctx.closePath(); ctx.fill(); }

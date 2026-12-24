@@ -15,7 +15,7 @@ if(!t){Q.set('t',t='oldmap');try{history.replaceState(null,'','?'+Q+location.has
 var sp=innerWidth<=480&&innerHeight<=1000,tate=innerWidth/innerHeight<=.62;
 window.QH={t:t,sp:sp,sora:'kit/h_sora_'+(sp?'sp':'pc')+'.webp',rei:'kit/h_rei_'+(tate?'sp':'pc')+'.webp'};QH.e=t==='oldmap'?QH.sora:QH.rei;
 function p(u,a){var l=document.createElement('link');l.rel='preload';l.as=a;l.href=u;if(a==='image')l.fetchPriority='high';document.head.appendChild(l)}
-p(QH.e,'image');p('kit/mcam.js?v=16','script');if(N[t])p('../'+N[t]+'/app.js?v=1225a','script')})()</script>
+p(QH.e,'image');p('kit/mcam.js?v=16','script');if(N[t])p('../'+N[t]+'/app.js?v=1225b','script')})()</script>
 <style>html,body{margin:0;height:100%;background:#2c3331;overflow:hidden}
 #hj{position:fixed;inset:0;overflow:hidden;background:#39423f}#hj::before{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background-size:100% 100%;width:1920px;height:1200px;min-width:100%;min-height:100%;filter:blur(14px)}
 #hj.sora::before{background-image:url(data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAACwBACdASowAB4APu1iqU+ppSOiKrgN+TAdiWcAzfwk3k5IDxbzEq8wKPawLQQAAP7DjzlTmaVrbxYzpKmGhzrpFnRDPEkBPb66hs+4rT5ZeCZdHvJ9hZJLTC2PUH81+kSi3uAIgSIYFyqHh6u8YAUlNiwpnL34iu//l9oAAAA=);filter:blur(14px) brightness(.6) saturate(.8)}#hj.sora.sp::before{width:480px;height:1000px;background-image:url(data:image/webp;base64,UklGRqQAAABXRUJQVlA4IJgAAABwBQCdASoYADIAPuVopk2pJqOiMBv8ASAciWkA0YAQFppAzIJ3vc0Cauxoz2vA/OYxNooAANp/AGTs3j6tgZEEups/eh0pPVOuk466EXEAQUIrBM4ME54iZdYWlgvywAy43nE0xe1oTTaqtrRB/qFTtDRqL4GDufWdwIjPz33NDnzMhzhkECkUdSdETR4POdh+yvMQgAAAAA==)}
@@ -109,7 +109,7 @@ body:not([data-t=oldmap]) #cr{display:none}body.qfr-open #cr,body.qu-popon #cr,b
       function done() { M.start = start0; EventTarget.prototype.addEventListener = add0; }
       /* 2026-12-14：先に読んでおいた中身があれば、その場で実行する（押してから 0.1 秒以内に変わるように。上書きは同じこまの中だけ） */
       if (code[t[0]]) { var s0 = document.createElement('script'); s0.textContent = code[t[0]]; try { document.head.appendChild(s0); } finally { done(); } return caps[t[0]] ? ok(caps[t[0]]) : ng(new Error('no config ' + t[0])); }
-      var s = document.createElement('script'); s.src = '../' + t[1] + '/app.js?v=1225a';
+      var s = document.createElement('script'); s.src = '../' + t[1] + '/app.js?v=1225b';
       s.onload = function () { done(); caps[t[0]] ? ok(caps[t[0]]) : ng(new Error('no config ' + t[0])); };
       s.onerror = function (e) { done(); ng(e); };
       document.head.appendChild(s);
@@ -122,7 +122,7 @@ body:not([data-t=oldmap]) #cr{display:none}body.qfr-open #cr,body.qu-popon #cr,b
     var rest = TOOLS.filter(function (t) { return !caps[t[0]] && !loading[t[0]]; }); if (!rest.length) return;
     var idle = window.requestIdleCallback || function (f) { return setTimeout(f, 60); };
     rest.reduce(function (p, t) { return p.then(function () {
-      return f0.call(window, '../' + t[1] + '/app.js?v=1225a').then(function (r) { return r.ok ? r.text() : null; }).then(function (x) {
+      return f0.call(window, '../' + t[1] + '/app.js?v=1225b').then(function (r) { return r.ok ? r.text() : null; }).then(function (x) {
         if (!x || caps[t[0]] || loading[t[0]]) return; code[t[0]] = x; return new Promise(function (ok) { idle(function () { if (!caps[t[0]] && !loading[t[0]]) load(t).catch(function () {}); ok(); }); });
       }).catch(function () {});
     }); }, Promise.resolve());
