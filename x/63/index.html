@@ -183,6 +183,8 @@ html body #sub{text-wrap:balance}html body #sub .bun{display:inline-block;text-w
 <style id="fix63-1201b">/* 2026-12-01 b：区切りの凡例／≡ と一覧は枠も板もなく影の文字で／一覧のボタンの幅をそろえる */
 html body #dr,html body #dr.on,html body #qgPop#qgPop{border-color:transparent!important;border:0!important}
 @media(min-width:768px){html body #qgPop#qgPop.qu-grid{grid-template-columns:repeat(var(--qu-cols,4),168px)!important}html body #qgPop#qgPop.qu-grid .qg-u{width:168px!important;min-width:0!important;justify-content:center!important}}
+/* タブレット・横にしたスマホ：五つ並ぶ札は三つずつに折る（左端が画面の外へ出ない） */
+@media(min-width:768px) and (max-width:959px){html body #qgPop#qgPop.qu-grid[style*="--qu-cols: 5"]{grid-template-columns:repeat(3,168px)!important}}
 @media(max-width:767px){html body #qgPop#qgPop.qu-grid .qg-u{justify-content:center!important;text-align:center!important}}
 #tools button{width:100%;box-sizing:border-box;min-height:64px!important;text-shadow:0 0 3px #000,0 0 8px #000,0 1px 12px #000!important}
 @media(min-width:768px){#tools{width:420px!important}}

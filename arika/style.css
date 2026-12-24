@@ -42,3 +42,7 @@ header::before,footer::before{content:"";position:fixed;left:0;right:0;z-index:-
 @media(max-width:760px){#map span{font-size:15px;letter-spacing:.04em}}
 
 #map{position:fixed;inset:0;z-index:1;pointer-events:none}#map::before{content:"";position:absolute;inset:0;opacity:0;transition:opacity .9s;background:radial-gradient(ellipse 74% 72% at 48% 50%,transparent 45%,rgba(3,8,17,.60) 100%)}.over #map::before{opacity:1}
+/* 釦の字は、言葉の切れ目（wbr）で折る。スマホを横にしたとき：「森へ降りる」は右下へ、答えは左に言葉・右に図 */
+#sub .q{word-break:keep-all}
+@media(max-height:480px){#down{left:auto;right:22px;bottom:max(18px,env(safe-area-inset-bottom));transform:none}}
+@media(orientation:landscape) and (max-height:480px){#black.peek #bt{left:27%;top:26%;width:46vw}#fan{left:76%;bottom:20px;width:min(290px,42vw)}}
