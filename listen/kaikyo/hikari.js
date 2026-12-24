@@ -60,12 +60,13 @@ float kumo(vec3 d){float h=max(d.y,0.)+.13,fp=uPx/(h*h);vec2 p=mat2(.83,.56,-.56
 void main(){vec3 d=normalize((uDir*vec4(v*2.-1.,1.,1.)).xyz);float el=asin(clamp(d.y,-1.,1.))*DG,az=mod(atan(d.x,-d.z)*DG,360.),dd;vec4 g=chi(az,el,uLod,dd);vec3 c=vec3(0);
  if(g.a<.996){float n=fract(52.9829189*fract(dot(gl_FragCoord.xy+uKoma*5.588238,vec2(.06711056,.00583715))));if(el<uDip)c=umi(d,az,n);else{c=sora(az,el,0.)+tama(d);if(uKumo.x>.01)c+=uSunC*max(0.,kumo(d))*uKumo.x;}}
  o=vec4(mix(c,g.rgb,g.a),1.);}`;
-/* 街灯の点。映りこみの一枚と、見えている景色の両方に置く */
-export const HI_V = `precision highp float;in vec4 a;uniform mat4 projectionMatrix,viewMatrix;uniform vec4 uE,uOto;uniform vec3 uEye,uIro;uniform float uEnv,uDpr,uT;out vec3 c;out float s;
-void main(){float az=a.x*360.,el=a.y*25.-5.,E=exp2(a.z*24.-24.),r=fract(a.w*91.7),o0=abs(mod(az-uOto.x+180.,360.)-180.),o1=abs(mod(az-uOto.z+180.,360.)-180.),ot=1.+uOto.y*(.35+2.4*exp(-o0*o0/500.))+uOto.w*2.4*exp(-o1*o1/500.);vec3 k=a.w<.56?mix(vec3(1.,.50,.19),vec3(1.,.66,.36),r):mix(vec3(.84,.94,1.),vec3(1.,.88,.70),r);
- if(uEnv>.5){float x=(mod(az-uE.x+180.,360.)-180.)/uE.y,e=max(el,.05),v=sqrt(e/78.);gl_Position=vec4(x,v*2.-1.,0.,1.);gl_PointSize=3.;float om=(2.*uE.y/2048.)*(156.*v/512.)/3282.8;c=k*E*uIro.x*ot*ot/(om*4.2);s=0.;}
- else{float A=az/57.29578,h=el/57.29578;vec3 d=vec3(sin(A)*cos(h),sin(h),-cos(A)*cos(h));gl_Position=projectionMatrix*viewMatrix*vec4(uEye+d*360.,1.);float q=pow(E*380.*ot,.5);s=clamp(2.3+q*2.5,2.3,12.)*uDpr;gl_PointSize=s;c=k*uIro.y*min(.10+q*(.7+2.3*r*r),3.4)*(.92+.08*sin(uT*(2.+r*3.)+a.w*90.));}}`;
-export const HI_F = `precision highp float;in vec3 c;in float s;out vec4 o;void main(){vec2 p=gl_PointCoord*2.-1.;float r=dot(p,p);if(r>1.)discard;float g=s==0.?exp(-r*1.9):exp(-r*s*s*.22)*5.+pow(1.-r,3.)*.045;o=vec4(c*g,1.);}`;
+/* 灯の点（街灯・船の灯）。映りこみの一枚と、見えている景色の両方に置く。a＝方角・高さ・強さ・ひとつずつの番号（強さと色のばらつき） */
+export const HI_V = `precision highp float;in vec4 a;uniform mat4 projectionMatrix,viewMatrix;uniform vec4 uE,uOto;uniform vec3 uEye,uIro;uniform float uEnv,uDpr,uT;out vec3 c;out float s;out float w;
+void main(){float az=a.x*360.,el=a.y*25.-5.,r=fract(a.w*91.7),z=fract(a.w*417.3),E=exp2(a.z*24.-24.5+(z-.5)*4.4),o0=abs(mod(az-uOto.x+180.,360.)-180.),o1=abs(mod(az-uOto.z+180.,360.)-180.),ot=1.+uOto.y*(.10+2.2*exp(-o0*o0/150.))+uOto.w*2.2*exp(-o1*o1/150.);
+ vec3 k=a.w<.56?(z<.40?mix(vec3(1.,.44,.15),vec3(1.,.57,.25),r):mix(vec3(1.,.62,.33),vec3(1.,.83,.60),r)):(z<.15?mix(vec3(.62,1.,.80),vec3(.82,1.,.92),r):mix(vec3(.82,.93,1.),vec3(1.,.92,.78),r));w=0.;
+ if(uEnv>.5){float x=(mod(az-uE.x+180.,360.)-180.)/uE.y,e=max(el,.05),v=sqrt(e/78.);gl_Position=vec4(x,v*2.-1.,abs(x)<1.1?0.:9.,1.);gl_PointSize=3.;float om=(2.*uE.y/2048.)*(156.*v/512.)/3282.8;c=k*E*uIro.x*ot*ot/(om*4.2);s=0.;}
+ else{float A=az/57.29578,h=el/57.29578;vec3 d=vec3(sin(A)*cos(h),sin(h),-cos(A)*cos(h));gl_Position=projectionMatrix*viewMatrix*vec4(uEye+d*360.,1.);float q=pow(E*380.*ot,.5);s=clamp(2.+q*2.7,2.,13.)*uDpr;w=s*s*.24/(uDpr*(1.+.75*q));gl_PointSize=s;c=k*uIro.y*min(.05+q*(.75+1.9*r*r),4.4)*(.93+.07*sin(uT*(2.+r*3.)+a.w*90.));}}`;
+export const HI_F = `precision highp float;in vec3 c;in float s;in float w;out vec4 o;void main(){vec2 p=gl_PointCoord*2.-1.;float r=dot(p,p);if(r>1.)discard;float g=s==0.?exp(-r*1.9):exp(-r*w)*5.+pow(1.-r,3.)*.045;o=vec4(c*g,1.);}`;
 /* 手前の桟橋・係船柱。空の光、街灯ひとつ、ぬれた所の映りこみ */
 export const MAE_V = `precision highp float;in vec3 position,normal;in vec2 uv;uniform mat4 modelMatrix,viewMatrix,projectionMatrix;out vec3 P,N;out vec2 u;void main(){vec4 q=modelMatrix*vec4(position,1.);P=q.xyz;N=mat3(modelMatrix)*normal;u=uv;gl_Position=projectionMatrix*viewMatrix*q;}`;
 export const MAE_F = KYO + `in vec3 P,N;in vec2 u;out vec4 o;uniform sampler2D yC,yN,sabi,uMura,eA,eB,uTsu;uniform vec4 uE,uRan,uAx,uKei[3],uDai,uFuchi;uniform vec3 uEye,uRanC,uHp;uniform float uKind;uniform vec2 uToR;
@@ -117,23 +118,33 @@ void main(){vec3 c=texture(p,v).rgb;vec3 b=texture(g0,v).rgb*.45+texture(g1,v).r
  float n=fract(52.9829189*fract(dot(gl_FragCoord.xy+uS.z*7.13,vec2(.06711056,.00583715)))),m=fract(sin(dot(floor(gl_FragCoord.xy),vec2(12.9898,78.233))+uS.z)*43758.5453);
  c+=(n-.5)/255.+(m-.5)*uS.w*(1.-.6*l);o=vec4(c,1.);}`;
 
-/* 船：一時間を一秒で見るので、灯は光の筋になる。筋は、陸のかげでは見えない */
+/* 船の通ったあと：灯の筋は十分ほど（.17 秒）で消える。先へ行くほど細く暗く、波でゆれ、ところどころ途切れる。陸のかげでは見えない */
 export const FUNE_V=`precision highp float;in vec3 position;in vec4 a;uniform mat4 projectionMatrix,viewMatrix;uniform vec3 uEye;uniform vec4 uE,uFu;uniform float uEnv,uDpr;uniform vec2 uGa,uHiru;out vec3 c;out vec3 q;
-void main(){vec3 d=position-uEye;float D=length(d.xz);d.y-=D*D/14646000.;float az=atan(d.x,-d.z)*57.29578,el=atan(d.y,D)*57.29578,w=a.x;int n=int(a.z+.5);c=n==0?vec3(1.,.80,.52)*1.5:n==1?vec3(1.,.74,.44)*1.1:n==2?vec3(1.,.97,.90)*.8:n==3?(uFu.w>0.?vec3(1.,.10,.05):vec3(.06,.85,.42))*.55:vec3(1.,.9,.72)*.5;float ag=uFu.x-a.y,sa=clamp(ag/.0125,0.,1.);sa*=sa;
- float I=ag<0.?0.:sa*(exp(-ag/.05)*3.3+exp(-ag/.24)*.95+exp(-ag/uFu.y)*.22)*(.74+.52*fract(sin(a.y*913.7+a.z*3.1)*43758.5453));c*=I*uFu.z;if(n>4){c=ag<0.?vec3(0):n==5?vec3(1.,.985,.955)*uHiru.x*sa*(exp(-ag/.05)*1.35+exp(-ag/.30)*.50+exp(-ag/1.3)*.20):vec3(1.,1.,.99)*uHiru.x*(exp(-ag/.12)*.8+exp(-ag/1.5)*.42);}q=vec3(az,el,D);
+float ra(float x){return fract(sin(x*91.73+3.1)*43758.5453);}
+void main(){vec3 d=position-uEye;float D=length(d.xz);d.y-=D*D/14646000.;float az=atan(d.x,-d.z)*57.29578,el=atan(d.y,D)*57.29578,w=a.x,ag=uFu.x-a.y,sa=clamp(ag/.014,0.,1.);int n=int(a.z+.5);
+ c=n==0?vec3(1.,.80,.52)*1.05:n==1?vec3(1.,.74,.44)*.85:n==2?vec3(1.,.97,.90)*.95:n==3?(uFu.w>0.?vec3(1.,.10,.05):vec3(.06,.85,.42))*.40:vec3(1.,.9,.72)*.30;
+ float f=a.w*(4.6+a.z*.3)+a.z*17.3,i=floor(f),g=mix(ra(i),ra(i+1.),smoothstep(0.,1.,f-i)),I=ag<0.?0.:sa*exp(-ag/.036)*smoothstep(.17,.04,ag)*smoothstep(.18,.60,g);c*=I*uFu.z;
+ if(n>4){c=ag<0.?vec3(0):n==5?vec3(1.,.985,.955)*uHiru.x*sa*exp(-ag/.09)*smoothstep(.30,.06,ag)*.55:vec3(1.,1.,.99)*uHiru.x*(exp(-ag/.10)*.55+exp(-ag/.30)*.20)*smoothstep(.75,.15,ag);}q=vec3(az,el,D);
  if(uEnv>.5){float x=(mod(az-uE.x+180.,360.)-180.)/uE.y,v=sqrt(max(el,.05)/78.);gl_Position=vec4(x,(v+w*.0045)*2.-1.,abs(x)<1.2?0.:9.,1.);c*=n>4?.8:2.2;}
- else{gl_Position=projectionMatrix*viewMatrix*vec4(uEye+normalize(d)*400.,1.);gl_Position.y+=w*(n==5?.15:n==6?.45:.62+.30*step(a.z,.5)+.75*exp(-max(ag,0.)/.05))*uDpr*2./uGa.y*gl_Position.w;}}`;
+ else{gl_Position=projectionMatrix*viewMatrix*vec4(uEye+normalize(d)*400.,1.);float yu=n>4?0.:(sin(a.w*19.+a.z*.6)*.45+sin(a.w*8.1+a.z*.35)*.7)*smoothstep(.006,.04,ag);gl_Position.y+=(w*(n==5?.15:n==6?.45:.50+.42*exp(-max(ag,0.)/.09))+yu)*uDpr*2./uGa.y*gl_Position.w;}}`;
 export const FUNE_F=`precision highp float;precision highp sampler2D;in vec3 c;in vec3 q;out vec4 o;uniform sampler2D aF,aZ;uniform vec4 rF,rZ;uniform vec2 uHas;
 void main(){if(max(c.r,c.g)<.002)discard;float D=1e6,e=q.y+.02;vec2 u=vec2(mod(q.x-rF.x,360.)*rF.y,(e-rF.z)*rF.w);if(uHas.x>0.&&u.x<1.){if(u.y>0.&&u.y<1.){vec4 g=textureLod(aF,u,0.);if(g.r>.5)D=8.*exp2(14.*g.a);}}else if(uHas.y>0.){u=vec2(q.x/360.,(e-rZ.z)*rZ.w);if(u.y>0.&&u.y<1.){vec4 g=textureLod(aZ,u,0.);if(g.r>.5)D=8.*exp2(14.*g.a);}}if(D<q.z*.985)discard;o=vec4(c,0.);}`;
-/* 星：いま在る所と、そこまでの尾。a＝赤経・赤緯・等級・色、b＝幅の側・尾のどこ（0 がいま）。uHo＝恒星時・緯度・尾の長さ・明るさ */
+/* 星：いま在る所の点と、そこまでの短い尾。a＝赤経・赤緯・等級・色、b＝幅の側・尾のどこ（0 がいま）。uHo＝恒星時・緯度・尾の長さ・明るさ */
 export const HO_V=`precision highp float;in vec4 a;in vec2 b;uniform mat4 projectionMatrix,viewMatrix;uniform vec3 uEye;uniform vec4 uHo;uniform float uDpr;uniform vec2 uGa;out vec3 c;out vec3 q;
 vec3 mu(float H){float sd=sin(a.y),cd=cos(a.y),sl=sin(uHo.y),cl=cos(uHo.y),h=cos(H);return vec3(-cd*sin(H),sl*sd+cl*cd*h,sl*cd*h-cl*sd);}
 void main(){float H=uHo.x-a.x-b.y*uHo.z;vec3 d=mu(H),e=mu(H-.012);float el=asin(clamp(d.y,-1.,1.))*57.29578;q=vec3(atan(d.x,-d.z)*57.29578,el,1e6);mat4 m=projectionMatrix*viewMatrix;vec4 p=m*vec4(uEye+d*400.,1.),r=m*vec4(uEye+e*400.,1.);vec2 s=(r.xy/r.w-p.xy/p.w)*uGa,n=dot(s,s)>1e-6?normalize(vec2(-s.y,s.x)):vec2(1.,0.);
- float I=clamp(pow(10.,-.2*(a.z-1.)),.12,2.6),x=clamp((a.w+.2)/1.8,0.,1.);c=mix(vec3(.74,.85,1.),vec3(1.,.77,.52),x)*I*uHo.w*exp(-.15/max(d.y,.03))*smoothstep(.3,3.,el)*.62*smoothstep(0.,.07,b.y)*smoothstep(1.,.88,b.y);gl_Position=p;gl_Position.xy+=n*b.x*(.46+.34*min(I,2.))*uDpr*2./uGa*p.w;}`;
-/* 名：その方角の、水平線の上 */
-export const NA_V=`precision highp float;in vec3 position;in vec2 uv;uniform mat4 projectionMatrix,viewMatrix;uniform vec3 uMu,uEye;uniform vec2 uGa,uOki;out vec2 v;void main(){v=uv;gl_Position=projectionMatrix*viewMatrix*vec4(uEye+uMu*300.,1.);gl_Position.xy+=position.xy*uOki/uGa*2.*gl_Position.w;}`;
-export const NA_F=`precision highp float;in vec2 v;out vec4 o;uniform sampler2D p;uniform float uKo;void main(){vec4 c=texture(p,v);o=vec4(c.rgb,c.a*uKo);}`;
-
+ float I=clamp(pow(10.,-.15*(a.z-2.2)),.16,1.7),x=clamp((a.w+.2)/1.8,0.,1.),t=max(b.y,0.);c=mix(vec3(.74,.85,1.),vec3(1.,.77,.52),x)*I*uHo.w*exp(-.15/max(d.y,.03))*smoothstep(.3,3.,el)*(exp(-b.y*b.y/.0009)*2.6+.075*(1.-t)*(1.-t)*smoothstep(-.03,.03,b.y));gl_Position=p;gl_Position.xy+=n*b.x*(.52+.42*min(I,1.7))*(1.-.4*t)*uDpr*2./uGa*p.w;}`;
+/* 船のすがた：真横から見た形（舳先が x の＋、高さ y、単位 m）。白い船体・客室の窓・船橋・煙突・マスト。a＝前後・高さ・荷役の灯・見えている側の向き */
+export const SUGA_V=`precision highp float;in vec3 position;in vec4 a;uniform mat4 projectionMatrix,viewMatrix;uniform vec3 uEye;uniform vec4 uE;uniform float uEnv;out vec3 q;out vec4 b;
+void main(){vec3 d=position-uEye;float D=length(d.xz);d.y-=D*D/14646000.;float az=atan(d.x,-d.z)*57.29578,el=atan(d.y,D)*57.29578;q=vec3(az,el,D);b=a;
+ if(uEnv>.5){float x=(mod(az-uE.x+180.,360.)-180.)/uE.y;gl_Position=vec4(x,sqrt(max(el,0.)/78.)*2.-1.,abs(x)<1.2?0.:9.,1.);}else gl_Position=projectionMatrix*viewMatrix*vec4(uEye+normalize(d)*395.,1.);}`;
+export const SUGA_F=KYO+`in vec3 q;in vec4 b;out vec4 o;uniform float uEnv;
+float ha(vec2 p,vec2 a,vec2 c,vec2 w){vec2 e=smoothstep(a-w,a+w,p)*(1.-smoothstep(c-w,c+w,p));return e.x*e.y;}
+void main(){vec2 p=b.xy;if(uEnv>.5)p.y=42.*(p.y/42.)*(p.y/42.);vec2 w=max(fwidth(p)*.55,vec2(.05));float D=1e6;vec2 u=vec2(mod(q.x-rF.x,360.)*rF.y,(q.y+.02-rF.z)*rF.w);if(uHas.x>0.&&u.x<1.){if(u.y>0.&&u.y<1.){vec4 g=textureLod(aF,u,0.);if(g.r>.5)D=8.*exp2(14.*g.a);}}else if(uHas.y>0.){u=vec2(q.x/360.,(q.y+.02-rZ.z)*rZ.w);if(u.y>0.&&u.y<1.){vec4 g=textureLod(aZ,u,0.);if(g.r>.5)D=8.*exp2(14.*g.a);}}if(D<q.z*.985)discard;
+ float sheer=12.6+2.6*smoothstep(28.,72.,p.x),bow=71.5-.62*max(0.,sheer-p.y),hu=(1.-smoothstep(sheer-w.y,sheer+w.y,p.y))*smoothstep(-71.5-w.x,-71.5+w.x,p.x)*(1.-smoothstep(bow-w.x,bow+w.x,p.x)),ue=ha(p,vec2(-46.,11.),vec2(49.,20.6),w),kyo=ha(p,vec2(27.,19.),vec2(46.,25.6),w),en=ha(p,vec2(-41.,19.),vec2(-29.,29.6),w),ma=max(ha(p,vec2(36.1,24.),vec2(37.7,33.),w),ha(p,vec2(-31.6,28.),vec2(-30.2,37.),w)),al=max(max(hu,ue),max(max(kyo,en),ma));if(al<.01)discard;
+ float sn=b.w/DG;vec3 N=normalize(vec3(sin(sn),.06,-cos(sn)));float ma_=ha(p,vec2(-43.,14.4),vec2(47.,16.3),w)+ha(p,vec2(-40.,17.5),vec2(47.,19.4),w)+ha(p,vec2(28.,22.6),vec2(45.8,24.6),w),mu=.55+.45*sin(p.x*.61)*sin(p.x*.23+1.);
+ vec3 al_=vec3(.76,.77,.77);al_=mix(al_,vec3(.05,.07,.10),clamp(ma_*.50,0.,1.));al_=mix(al_,vec3(.10,.14,.22),smoothstep(1.7+w.y,1.7-w.y,p.y));vec3 L=al_*(hika(N)+uSunC*max(dot(N,uSun),0.)+vec3(1.,.93,.82)*uHi.x*(.05+b.z*(.10+.34*smoothstep(9.,20.,p.y))))+vec3(1.,.69,.36)*uHi.x*clamp(ma_,0.,1.)*mu*.62;
+ vec3 T=exp(-q.z*uKasumi);o=vec4(L*T+kasu(mod(q.x,360.))*(1.-T),al);}`;
 /* 床の近い所の一枚（一メートル四方・つぎ目なし）：すりへった面にのぞく石、砂、気泡の小さな穴。xy＝傾き、z＝明るさ */
 export const TSUBU=`precision highp float;in vec2 v;out vec4 o;uniform int uL,uI;
 vec3 h3(vec2 p){vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973));q+=dot(q,q.yxz+33.33);return fract((q.xxy+q.yzz)*q.zyx);}

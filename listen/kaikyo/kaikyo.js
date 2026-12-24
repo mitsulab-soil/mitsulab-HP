@@ -1,24 +1,28 @@
 /* © mitsulab. 世界を聴く。01 海峡の音：桟橋に立ち、津軽海峡の一日を 24 秒で聴く（2026-12-24） */
 import { T, SP, CALM } from '../kara.js';
-import { VERT, TOKU, NAMI, UTSU, TATE, TOKO, HI_V, HI_F, MAE_V, MAE_F, NIJI, SHIAGE, FUNE_V, FUNE_F, NA_V, NA_F, TSUBU, HO_V } from './hikari.js';
+import { VERT, TOKU, NAMI, UTSU, TATE, TOKO, HI_V, HI_F, MAE_V, MAE_F, NIJI, SHIAGE, FUNE_V, FUNE_F, SUGA_V, SUGA_F, TSUBU, HO_V } from './hikari.js';
 const at = n => new URL(n, import.meta.url).href, DG = 180 / Math.PI, PI = Math.PI, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, x) => a + (b - a) * x, nameraka = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 
 /* ---- 立つ所（地図と空中写真から。東＝x、南＝z、水面＝0、単位 m） ---- */
 const MACHI = [
   { key: 'hako', lat: 41.77259, lon: 140.72108, eye: 4.92, yuka: 3.3, jiku: 251.2, mae: [190, 280, -1.2, 11.45625], all: [0, 360, -3.4, 13.475], pc: { az: 243, up: 2.2, s: -2.2, t: .1 }, sp: { az: 232.5, up: 3.4, s: 1.6, t: -.6 },
-    // 二つの港の方角・名を置く高さ／船の道（東 m・北 m・出てからの秒）。0＝函館、1＝青森
-    to: [[347.5, 2.2], [179, 7.5]], kochi: 0, michi: [[-905, 3860, 0], [-1010, 3700, .06], [-1250, 3330, .17], [-1700, 2690, .34], [-2550, 2230, .47], [-3650, 1250, .62], [-4250, -300, .78], [-4350, -2600, .98], [-3300, -7000, 1.25], [-1500, -45000, 2.35], [1600, -98000, 3.3], [1700, -104200, 3.667]],
+    // 二つの港の方角・汽笛の札を置く高さ／船の道（東 m・北 m・出てからの秒。はじめは岸壁に着いている船のまん中）。0＝函館、1＝青森
+    to: [[345.7, 2.2], [179, 7.5]], kochi: 0, michi: [[-973, 3818, 0], [-985, 3800, .05], [-1030, 3734, .1], [-1250, 3330, .15], [-1700, 2690, .21], [-2550, 2230, .27], [-3650, 1250, .35], [-4250, -300, .42], [-4350, -2600, .5], [-3300, -7000, .64], [-1500, -45000, 1.79], [1600, -98000, 3.37], [1700, -104200, 3.667]],
     // 聴くあいだの見回し：時（17 時から）・PC とスマホの方角・PC とスマホの見上げ
-    meguri: [[0, 243, 232.5, 2.2, 3.4], [.3, 243, 232.5, 2.2, 3.4], [4.2, 334, 345, 7, 12], [8.8, 338, 349, 7, 12], [12.5, 284, 286, 2.4, 3.6], [14.2, 284, 287, 2.4, 3.6], [17, 291, 290, 2.8, 4.2], [19.7, 288, 288, 2.8, 4.2], [22.3, 247.5, 248.5, 2.4, 3.6], [24, 248, 249, 2.4, 3.6]],
+    meguri: [[0, 243, 232.5, 2.2, 3.4], [.3, 243, 232.5, 2.2, 3.4], [4.0, 331, 341, 6, 9.5], [10.7, 334, 344, 6, 9.5], [13.0, 290, 300, 2.6, 3.8], [13.3, 290, 300, 2.6, 3.8], [14.9, 325, 338, 3.4, 4.8], [19.9, 327, 340, 3.4, 4.8], [23.3, 247.5, 248.5, 2.4, 3.6], [24, 248, 249, 2.4, 3.6]],
     // 岸の形：手前と先・左と右のはし（係船柱から見た m）、ふちの石（右の内側・高さ、左の内側・高さ）、係船柱、街灯（所・腕の向き）
     kishi: [-46, 8.9, -6.42, 1.92], fuchi: [.325, .163, .325, .163], oki: [[4.7, 1.42], [-6.3, 1.45], [-16.8, 1.45]], to_r: [3.5, -5.95, 1], sumi: 1 },
   { key: 'aomo', lat: 40.83462, lon: 140.74041, eye: 4.22, yuka: 2.6, jiku: 233.4, mae: [190, 280, -1.2, 11.45625], all: [0, 360, -3.4, 13.475], pc: { az: 229, up: 2.4, s: 0, t: -.5 }, sp: { az: 231.5, up: 3.6, s: -1, t: -.9 },
-    to: [[358.9, 2.2], [297.8, 2.2]], kochi: 1, michi: [[-2073, 1092, 0], [-1960, 1500, .06], [-1640, 2250, .13], [-1150, 3900, .23], [-500, 7000, .38], [300, 13500, .60], [500, 22500, .95], [-1700, 33000, 1.32], [-3400, 41500, 1.60], [-4300, 60000, 2.25], [-4300, 101000, 3.45], [-2300, 108100, 3.667]],
-    meguri: [[0, 229, 231.5, 2.4, 3.6], [.3, 229, 231.5, 2.4, 3.6], [4.2, 326, 307, 4.6, 12], [8.8, 330, 309, 4.6, 12], [12.5, 284, 288, 2.6, 3.8], [13.7, 284, 288, 2.6, 3.8], [16.2, 303, 308, 3, 4.4], [19.6, 304, 308, 3, 4.4], [22.3, 241, 247.5, 2.6, 3.8], [24, 241.5, 248.5, 2.6, 3.8]],
+    to: [[358.9, 2.2], [303.5, 2.2]], kochi: 1, michi: [[-1783, 1180, 0], [-1767, 1193, .05], [-1688, 1256, .09], [-1530, 1400, .13], [-1400, 1750, .17], [-1250, 2600, .22], [-1080, 4100, .28], [-500, 7000, .38], [300, 13500, .58], [500, 22500, .86], [-1700, 33000, 1.19], [-3400, 41500, 1.46], [-4300, 60000, 2.03], [-4300, 101000, 3.25], [-2300, 108100, 3.667]],
+    meguri: [[0, 229, 231.5, 2.4, 3.6], [.3, 229, 231.5, 2.4, 3.6], [4.2, 322, 311, 4.6, 9.5], [9.2, 325, 313, 4.6, 9.5], [12.5, 287, 295, 2.6, 3.8], [13.7, 287, 296, 2.6, 3.8], [16.2, 306, 309, 3, 4.4], [18.0, 306, 309, 3, 4.4], [19.9, 289, 296, 3, 4.4], [21.5, 288, 295.5, 3, 4.4], [23.4, 241, 247.5, 2.6, 3.8], [24, 241.5, 248.5, 2.6, 3.8]],
     kishi: [-114, 116, -4.3, 3.3], fuchi: [1.04, .72, 0, 0], oki: [[6.2, -3.72], [21.5, -3.74], [-9.2, -3.7], [37, -3.72], [52.4, -3.75], [68, -3.7], [83.2, -3.74], [-25, -3.7], [-41, -3.72], [-57, -3.74]], to_r: [12, 1.98, -1], sumi: .58 }
 ];
 /* 聴くあいだの時刻：一時間が一秒。日が傾いてからは、時の進みをゆるめ、夕日の山ぎわで終える */
 const jikoku = t => t < 22.2 ? 17 + t : (u => 39.2 + u - .2685 * u * u)(Math.min(1.8, t - 22.2));
+
+/* 汽笛の強さの形（録音から測った、0.05 秒ごとの大きさ。いちばん強い所を 1）。船の灯・水の映り・はしの矢印が、これに合わせて明るくなる */
+const TSUYO = [[.07, .07, .54, .94, 1, .88, .96, .9, .88, .82, .82, .69, .64, .61, .65, .64, .68, .68, .6, .57, .58, .67, .62, .58, .61, .59, .59, .41, .26, .17, .13, .21, .28, .18, .13, .13, .08, .04, .03, .01, 0], [.09, .07, .3, .79, .77, .86, .99, 1, .97, .93, .93, .9, .89, .88, .88, .86, .77, .79, .75, .77, .75, .73, .72, .75, .74, .7, .73, .68, .35, .16, .1, .14, .19, .11, .09, .09, .04, .02, .02, .01, 0]];
+const tsuyosa = (i, n) => { const x = n * 20, j = Math.floor(x), e = TSUYO[i]; return x < 0 || j > e.length - 2 ? 0 : mix(e[j], e[j + 1], x - j); };
 
 /* ---- 太陽と月（Meeus の略算。日本時間） ---- */
 const J0 = 2461339.5 - 9 / 24;   // 2026-10-26 0 時（日本時間）
@@ -35,9 +39,10 @@ const kata = (a, z, v = new T.Vector3()) => v.set(s_(z) * c_(a), s_(a), -c_(z) *
 /* ---- 船の時刻（分）と、空の写真の並び ---- */
 const HATSU = [[200, 460, 750, 1050, 1215, 1325], [150, 385, 615, 860, 1035, 1345]], KOKAI = 220 / 60, MINATO = ['函館', '青森'], OTO = [['fue', 7, .26], ['ki', 0, .30]];
 const BIN = HATSU.flatMap((l, p) => l.map(m => ({ p, t: ((m - 1020 + 1440) % 1440) / 60, m }))).sort((a, b) => a.t - b.t);
+const nari = (i, t) => { let n = 99; for (const b of BIN) if (b.p === i && t >= b.t && t - b.t < n) n = t - b.t; return n; };   // その港の、いちばん新しい汽笛からの秒
 // 時・名・向きのもと（0 日・1 月）・写真の中の高さ（0＝合わせない）・明るさのまん中・色・［明暗の差・明るさ・色の濃さ］・写し手の目に入る明るさ（夕方＝1）
 const SORA = [
-  [17, 'dusk_2', 0, 0, .909, [.88, 1, 1.14], [.22, .80, 1.10], 1], [18.4, 'moonrise', 1, 13.8, .36, [.88, 1, 1.18], [.10, 1, 1], 0.46], [20.4, 'moon_noon', 1, 60.7, .28, [.88, 1, 1.18], [.10, 1, .92], 0.35], [27.6, 'moon_noon', 1, 60.7, .28, [.88, 1, 1.18], [.10, 1, .92], 0.35], [28.7, 'moonrise', 1, 13.8, .32, [.88, 1, 1.18], [.10, 1, 1], 0.40],
+  [17, 'dusk_2', 0, 0, .909, [.88, 1, 1.14], [.22, .80, 1.10], 1], [18.4, 'moonrise', 1, 13.8, .36, [.88, 1, 1.18], [.10, 1, 1], 0.42], [20.4, 'moon_noon', 1, 60.7, .28, [.88, 1, 1.18], [.10, 1, .92], 0.285], [27.6, 'moon_noon', 1, 60.7, .28, [.88, 1, 1.18], [.10, 1, .92], 0.285], [28.7, 'moonrise', 1, 13.8, .32, [.88, 1, 1.18], [.10, 1, 1], 0.36],
   [29.7, 'dawn', 0, 0, .74, [.94, 1, 1.08], [.18, .90, 1.08], 0.62], [30.4, 'sunrise', 0, 2.2, 1.0, [.97, 1, 1.04], [.12, .95, 1.05], 1.1], [31.7, 'morning', 0, 20.2, 1.25, [1, 1, 1], [.12, 1, 1.05], 1.4], [34.2, 'mid_morning', 0, 40.1, 1.35, [1, 1, 1], [.12, 1, 1.05], 1.55], [37, 'afternoon', 0, 40.8, 1.35, [1, 1, 1], [.12, 1, 1.05], 1.55],
   [38.7, 'late_afternoon', 0, 19.1, 1.25, [1, 1, 1], [.10, 1, 1.05], 1.35], [40.05, 'sunset', 0, 6, 1.10, [.98, 1, 1.03], [.14, .95, 1.06], 1.2], [40.72, 'dusk_1', 0, 0, 1.0, [.93, 1, 1.08], [.18, .88, 1.08], 1.0], [41, 'dusk_2', 0, 0, .909, [.88, 1, 1.14], [.22, .80, 1.10], 1]
 ];
@@ -78,8 +83,10 @@ const R4 = (a, v) => v.set(a[0], 1 / (a[1] - a[0]), a[2], 1 / (a[3] - a[2]));
 function utsusu(k, B) {
   M.B = B; for (const o of MACHI) if (o.san) o.san.visible = o === B; G.cF.value = B.f.c; G.aF.value = B.f.a; G.nF.value = B.f.n; G.uHas.value.y = B.z ? 1 : 0; if (B.z) { G.cZ.value = B.z.c; G.aZ.value = B.z.a; G.nZ.value = B.z.n; }
   R4(B.mae, G.rF.value); R4(B.all, G.rZ.value); G.uAx.value.set(...B.ax); G.uKei.value = B.uKei; const [, S1, T0, T1] = B.kishi, [Ls, Lt, Lg] = B.to_r, c = SP ? B.sp : B.pc; G.uDai.value.set(S1, T1, -T0, S1 > 30 ? 0 : 1); G.uFuchi.value.set(...B.fuchi); G.uToR.value.set(Ls, Lt); B.basho(Ls, Lt + .85 * Lg, B.yuka + 4.55, G.uRan.value); G.uRan.value.w = B.yuka;
-  G.uDip.value = -Math.sqrt(2 * B.eye / 7323000) * DG; M.hi.geometry = M.hiE.geometry = B.hi; M.fu.forEach((o, i) => { o.a.geometry = o.e.geometry = B.suji[i]; o.uFu.value.w = i ^ B.kochi ? 0 : 1; }); B.basho(c.s, c.t, B.eye, k.cam.position); M.hm = null; M.ex = undefined;
+  G.uDip.value = -Math.sqrt(2 * B.eye / 7323000) * DG; M.hi.geometry = M.hiE.geometry = B.hi; M.fu.forEach((o, i) => { o.a.geometry = o.e.geometry = B.suji[i]; o.uFu.value.w = i ^ B.kochi ? 0 : 1; }); B.basho(c.s, c.t, B.eye, k.cam.position); M.hm = null; M.ex = undefined; fudaNa(B);
 }
+/* 札の名：立っている港の名は出さない（どちらにいるか迷わせない） */
+const fudaNa = B => M.hashi.forEach((b, i) => { const t = (i === B.kochi ? '' : MINATO[i] + 'の') + '汽笛'; b._j.textContent = t; b.setAttribute('aria-label', t + 'のほうを見る'); });
 /* ---- むら：つぎ目のない、なめらかな乱れ三つ ---- */
 function mura() {
   const N = 256, a = new Uint8Array(N * N * 4), r = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -151,7 +158,7 @@ function toki(h) {
   // 灯：日の入りのころ点き、日の出のころ消える。窓は、夜がふけると一つずつ消える
   const w = H, hi_ = nameraka(16.45 + 24, 17 + 24, w) + (w < 40 ? nameraka(30.1, 29.6, w) : 0), ya = mix(1, 1.9, yo); M.hi_ = hi_ * ya;
   const md = [[17, .33], [19, .46], [21, .43], [22.5, .32], [23.7, .19], [25, .10], [27, .06], [28.6, .08], [29.5, .16], [30.2, .11], [31, 0], [39.6, 0], [40.4, .17], [41, .33]]; let j = 0; while (j < md.length - 2 && md[j + 1][0] <= w) j++; const mv = mix(md[j][1], md[j + 1][1], clamp((w - md[j][0]) / (md[j + 1][0] - md[j][0]), 0, 1)); G.uHi.value.set(M.hi_, mv, 3 * mix(1, 1.25, yo) * Math.min(1, hi_ * 2)); G.uRanC.value.set(1, .62, .30).multiplyScalar(95 * hi_ * mix(1, .8, yo)); M.uIro.value.set(.6 * M.hi_ * mix(1, .46, yo), M.hi_, 0); M.hi.visible = M.hiE.visible = M.hi_ > .01; M.yo = yo;
-  { const j = J0 + H / 24, t = (280.46061837 + 360.98564736629 * (j - 2451545) + B.lon) % 360; M.uHo.value.set(t / DG, B.lat / DG, .145, nameraka(.25, 1, yo) * .62); M.hosi.visible = yo > .25; }
+  { const j = J0 + H / 24, t = (280.46061837 + 360.98564736629 * (j - 2451545) + B.lon) % 360; M.uHo.value.set(t / DG, B.lat / DG, .0436, nameraka(.25, 1, yo) * .62); M.hosi.visible = yo > .25; }
   G.uKumo.value.set(.26 * nameraka(7, 17, su[0]), H * .16); M.uHiru.value.x = .56 * nameraka(1, 14, su[0]) + .22 * nameraka(-5, 1, su[0]) * (1 - nameraka(1, 14, su[0]));
   M.mato = mix(a[7] ?? 1, b[7] ?? 1, x); G.uMoya.value = mix(mix(.28, 1, nameraka(10, 2, Math.abs(su[0]))), .55, yo);
   const ks = mix(1, .72, yo) * B.sumi;   // sumi：その町の空気の澄み具合（遠くの山が見える日の範囲で）
@@ -161,15 +168,18 @@ function toki(h) {
 /* ---- 船：道の上の所、光の筋 ---- */
 const michiAt = (l, t, o) => { let i = 0; while (i < l.length - 2 && l[i + 1][2] <= t) i++; const a = l[i], b = l[i + 1], x = clamp((t - a[2]) / (b[2] - a[2]), 0, 1); return o.set(mix(a[0], b[0], x), 0, -mix(a[1], b[1], x)); };
 function suji(B, gyaku) {   // 目に入る所だけの筋。gyaku＝着く船
-  const end = 1.02, n = 170, pts = []; for (let i = 0; i <= n; i++) { const t = i / n * end, p = michiAt(B.michi, t, new T.Vector3()); pts.push([p, gyaku ? KOKAI - t : t]); } for (let k = 0; k < 3; k++) for (let i = 1; i < n; i++) pts[i][0].lerp(v0.copy(pts[i - 1][0]).add(pts[i + 1][0]).multiplyScalar(.5), .5);
-  const P = [], A = [], I = []; [9, 14.5, 25, 15.5, 6, 0, .4].forEach((y, l) => { const n0 = P.length / 3; pts.forEach(([p, t]) => { for (const w of [-1, 1]) { P.push(p.x, l === 5 ? 11.5 + w * 9.5 : y, p.z); A.push(w, t, l, 0); } }); for (let i = 0; i < n; i++) { const a = n0 + i * 2; I.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); } });
+  const end = 1.02, n = 200, pts = []; for (let i = 0; i <= n; i++) { const t = i / n * end, p = michiAt(B.michi, t, new T.Vector3()); pts.push([p, gyaku ? KOKAI - t : t]); } for (let k = 0; k < 3; k++) for (let i = 1; i < n; i++) pts[i][0].lerp(v0.copy(pts[i - 1][0]).add(pts[i + 1][0]).multiplyScalar(.5), .5);
+  B.ten = pts.map(q => q[0]); let km = 0; pts.forEach((q, i) => { q[2] = km += i ? q[0].distanceTo(pts[i - 1][0]) / 1000 : 0; }); const P = [], A = [], I = []; [15.4, 18.5, 33.5, 22, 10, 0, .4].forEach((y, l) => { const n0 = P.length / 3; pts.forEach(([p, t, m]) => { for (const w of [-1, 1]) { P.push(p.x, l === 5 ? 11.5 + w * 9.5 : y, p.z); A.push(w, t, l, m); } }); for (let i = 0; i < n; i++) { const a = n0 + i * 2; I.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); } });
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('a', new T.BufferAttribute(new Float32Array(A), 4)); g.setIndex(I); return g;
 }
 
-/* ---- 名：その方角の、水平線の上 ---- */
-function fuda(t) {
-  const c = document.createElement('canvas'), d = 4; c.width = 72 * d; c.height = 30 * d; const x = c.getContext('2d'); x.font = `${17 * d}px "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.letterSpacing = `${2 * d}px`; x.shadowColor = 'rgba(8,12,22,.75)'; x.shadowBlur = 5 * d; x.fillStyle = '#f6f0e4'; x.fillText(t, 37 * d, 15 * d); x.shadowBlur = 0; x.fillText(t, 37 * d, 15 * d);
-  const p = new T.CanvasTexture(c); p.colorSpace = T.NoColorSpace; p.generateMipmaps = true; p.minFilter = T.LinearMipmapLinearFilter; p.premultiplyAlpha = false; return p;
+/* 岸壁を出てから a 秒の船の所（筋と同じ、なめらかにした道の上） */
+const tokoro = (B, a, o) => { if (a > 1.01) return michiAt(B.michi, a, o); const L = B.ten, x = clamp(a, 0, 1.01) / 1.02 * (L.length - 1), i = Math.min(L.length - 2, x | 0); return o.copy(L[i]).lerp(L[i + 1], x - i); };
+/* ---- 船のすがたと灯：全長 144 m・幅 23 m、実寸のまま。灯＝前後 m・高さ m・強さ・種（0 客室の窓、1 荷役の灯〔着いているとき〕、2 マストの白い灯） ---- */
+const NAGA = 72, HABA = 11.5, SEKI = 3, TOMO = [[37, 33, .34, 3], [-31, 37, .56, 2], ...[.20, .09, .26, .13, .22, .08, .16, .28, .11, .21, .14].map((q, i) => [-40 + i * 8.3, i % 2 ? 18.5 : 15.4, q, 0]), [-67, 17, .62, 1], [-49, 23, .30, 1], [13, 23.5, .22, 1]];
+function fune3() {
+  const d = (n, s) => new T.BufferAttribute(new Float32Array(n * s), s).setUsage(T.DynamicDrawUsage), g = new T.BufferGeometry(), h = new T.BufferGeometry(); g.setAttribute('position', d(SEKI * 4, 3)); g.setAttribute('a', d(SEKI * 4, 4)); g.setIndex([0, 1, 2].flatMap(i => [0, 1, 2, 2, 1, 3].map(j => i * 4 + j)));
+  h.setAttribute('position', d(SEKI * TOMO.length, 3)); h.setAttribute('a', d(SEKI * TOMO.length, 4)); g.setDrawRange(0, 0); h.setDrawRange(0, 0); return { g, h };
 }
 
 /* 近い港は、はっきり。遠い港は、こもって小さく */
@@ -180,12 +190,12 @@ export default {
   view: { pc: { ref: 1.6, fov: 42 }, sp: { ref: 375 / 812, fov: 62 } },
   look: { yaw: [-Infinity, Infinity], pitch: [-.42, .75], yaw0: -(SP ? 232.5 : 243) / DG, pitch0: (SP ? 3.4 : 2.2) / DG },
 
-  /* 開くまで：素材の取り寄せと、最初の一枚に要る式の組み立てを、並べて進める。ほかの式（床の石つぶ・名・船・星・溶けこみ）は、開いたあとに一コマ一つずつ（narasu） */
+  /* 開くまで：素材の取り寄せと、最初の一枚に要る式の組み立てを、並べて進める。ほかの式（床の石つぶ・船・星・溶けこみ）は、開いたあとに一コマ一つずつ（narasu） */
   async init(k) {
     const r = k.r, B = MACHI[0], v = x => ({ value: x }), gl = r.getContext(), hakaru = /hakaru/.test(location.search); M.J = n => { if (hakaru) gl.getError(); window.__listen.marks[n] ??= Math.round(performance.now()); }; M.J('i_hajime');
     r.autoClear = false; r.toneMapping = T.NoToneMapping; r.outputColorSpace = T.LinearSRGBColorSpace; r.debug.checkShaderErrors = hakaru; const nul = new T.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1); nul.needsUpdate = true;
     const saki = t => { r.initTexture(t); return t; }, tori = Promise.all([sora(k, 'dusk_2', true).then(o => { saki(o.s); saki(o.f); M.J('i_sora'); return o; }), machi(k, B).then(() => M.J('i_machi')), k.tex(at('y_c.webp'), { srgb: false, repeat: true, aniso: 16 }).then(saki), k.tex(at('y_n.webp'), { srgb: false, mip: false, aniso: 1 }).then(t => { t.format = T.RedFormat; return saki(t); }), k.tex(at('sabi.webp'), { srgb: false, repeat: true }).then(saki)]); tori.catch(() => {});
-    M.so = {}; M.on = []; M.sr = []; M.uHo = v(new T.Vector4()); M.h = 17; M.mb = []; M.oto = [0, 0]; M.naru = [-99, -99]; M.kie = 0; M.n = 0;
+    M.so = {}; M.on = []; M.sr = []; M.uHo = v(new T.Vector4()); M.h = 17; M.mb = []; M.oto = [0, 0]; M.kie = 0; M.n = 0;
     Object.assign(G, { sA: v(nul), sB: v(nul), sF: v(nul), sK: v(soraChi()), cF: v(nul), aF: v(nul), nF: v(nul), cZ: v(nul), aZ: v(nul), nZ: v(nul), uSA: v(new T.Vector4(257.2, 1, 10, 10)), uSB: v(new T.Vector4(0, 1, 10, 10)), rF: v(new T.Vector4()), rZ: v(new T.Vector4()), uTA: v(new T.Vector3(1, 1, 1)), uTB: v(new T.Vector3(1, 1, 1)), uKasumi: v(new T.Vector3()), uHi: v(new T.Vector3(1, .7, 3)), uSun: v(new T.Vector3(0, -1, 0)), uSunC: v(new T.Vector3()), uHp: v(new T.Vector3(0, 0, 1)), uKira: v(0), hA: v(Array.from({ length: 9 }, () => new T.Vector3())), hB: v(Array.from({ length: 9 }, () => new T.Vector3())), uHas: v(new T.Vector2(1, 0)), uLod: v(new T.Vector2()), uMix: v(0), uFine: v(1), uMoya: v(1), uSoraK: v(new T.Vector4()), uE: v(new T.Vector4()), uDir: v(new T.Matrix4()), uEye: v(new T.Vector3()), uUmi: v(new T.Vector3()), uMura: v(null), uPx: v(.001), uNaga: v(0), uNami: v(1), uKoma: v(0), uDip: v(-.066), uAx: v(new T.Vector4()), uRan: v(new T.Vector4()), uRanC: v(new T.Vector3()), uKei: v([]), uDai: v(new T.Vector4()), uFuchi: v(new T.Vector4()), uToR: v(new T.Vector2()), uKumo: v(new T.Vector2()), yC: v(nul), yN: v(nul), uTsu: v(nul), sabi: v(nul), uKind: v(0), eA: v(null), eB: v(null), wA: v(null), wB: v(null), uOto: v(new T.Vector4(0, 0, 180, 0)), uTama: v(new T.Vector4(0, 0, 0, .26)), uGa: v(new T.Vector2(1, 1)) });
     // 式：最初の一枚に要る九本。組み立ては裏で進む（待たない）
     const an = n => ({ wrapS: T.RepeatWrapping, wrapT: T.RepeatWrapping, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, anisotropy: Math.min(n, r.capabilities.getMaxAnisotropy()) }), kumu = m => { tri.material = m; r.compile(hitotsu, c0); return m; }; M.kumu = kumu; M.an = an;
@@ -197,10 +207,14 @@ export default {
     const add = { vert: HI_V, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor, transparent: true }, kara = new T.BufferGeometry();
     M.uIro = v(new T.Vector3(.6, 1, 0)); M.uTk = v(0); M.uDpr = v(1); const hu = e => ({ uE: G.uE, uEye: G.uEye, uOto: G.uOto, uIro: M.uIro, uEnv: v(e), uDpr: M.uDpr, uT: M.uTk }); M.hiE = new T.Points(kara, mat(HI_F, hu(1), add)); M.hi = new T.Points(kara, mat(HI_F, hu(0), { ...add, depthTest: true })); M.hiE.frustumCulled = M.hi.frustumCulled = false; M.sHi = new T.Scene(); M.sHi.add(M.hiE); kumu(M.hiE.material);
     M.J('i_shiki');
-    // 船の光の筋（出る・着く）・星・溶けこみ・名：形だけ用意して、式は開いたあとに組む
+    // 船の光の筋（出る・着く）・星・溶けこみ：形だけ用意して、式は開いたあとに組む
     M.uHiru = v(new T.Vector2()); M.fu = [0, 1].map(g => { const uFu = v(new T.Vector4(-1, 1.1, 0, g ? 0 : 1)), m = e => { const o = new T.Mesh(kara, mat(FUNE_F, { uE: G.uE, uEye: G.uEye, uFu, uHiru: M.uHiru, uEnv: v(e), uDpr: M.uDpr, uGa: G.uGa, aF: G.aF, aZ: G.aZ, rF: G.rF, rZ: G.rZ, uHas: G.uHas }, { ...add, vert: FUNE_V, depthTest: !e, side: T.DoubleSide })); o.frustumCulled = false; o.visible = false; return o; }; const o = { uFu, a: m(0), e: m(1) }; o.a.renderOrder = 8; k.scene.add(o.a); M.sHi.add(o.e); return o; });
     M.hosi = new T.Mesh(new T.BufferGeometry(), mat(FUNE_F, { uHo: M.uHo, uEye: G.uEye, uDpr: M.uDpr, uGa: G.uGa, aF: G.aF, aZ: G.aZ, rF: G.rF, rZ: G.rZ, uHas: G.uHas }, { ...add, vert: HO_V, depthTest: true, side: T.DoubleSide })); M.hosi.frustumCulled = false; M.hosi.visible = false; M.hosi.renderOrder = 7; k.scene.add(M.hosi);
-    M.uNo = { p: v(nul), a: v(0) }; M.mNo = mat(`precision highp float;in vec2 v;out vec4 o;uniform sampler2D p;uniform float a;void main(){o=vec4(texture(p,v).rgb,a);}`, M.uNo, { blending: T.NormalBlending, transparent: true }); M.sNa = new T.Scene(); M.na = []; M.toP = [new T.Vector3(), new T.Vector3()]; M.fune = [];
+    M.uNo = { p: v(nul), a: v(0) }; M.mNo = mat(`precision highp float;in vec2 v;out vec4 o;uniform sampler2D p;uniform float a;void main(){o=vec4(texture(p,v).rgb,a);}`, M.uNo, { blending: T.NormalBlending, transparent: true }); M.toP = [new T.Vector3(), new T.Vector3()]; M.fune = [];
+    // 船：すがた（面）と灯（点）。景色と、水に映す一枚の両方に置く
+    { const F = M.f3 = fune3(), kasane = { blending: T.CustomBlending, blendSrc: T.SrcAlphaFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor, transparent: true, side: T.DoubleSide }, ku = v(new T.Vector4(0, 0, 180, 0)); M.uIroF = v(new T.Vector3());
+      M.suga = [0, 1].map(e => { const o = new T.Mesh(F.g, mat(SUGA_F, { ...G, uEnv: v(e) }, { vert: SUGA_V, ...kasane, depthTest: !e })); o.frustumCulled = o.visible = false; o.renderOrder = e ? -1 : 7.5; (e ? M.sHi : k.scene).add(o); return o; });
+      M.tomo = [0, 1].map(e => { const o = new T.Points(F.h, mat(HI_F, { ...hu(e), uIro: M.uIroF, uOto: ku }, { ...add, depthTest: !e })); o.frustumCulled = false; o.renderOrder = e ? 1 : 9.5; (e ? M.sHi : k.scene).add(o); return o; }); }
     // 波・映りこみの升、手前と遠く
     const Nn = SP ? 256 : 512, W = M.eW = SP ? 1280 : 2048; M.wA = RT(Nn, Nn, an(8)); M.wB = RT(Nn, Nn, an(8)); G.wA.value = M.wA.texture; G.wB.value = M.wB.texture; M.eA = RT(W, 560); M.eB = RT(W, 144); G.eA.value = M.eA.texture; G.eB.value = M.eB.texture;
     G.uMura.value = mura(); const to = new T.Mesh(tri.geometry, M.mToko); to.frustumCulled = false; to.renderOrder = -9; k.scene.add(to); tateru(k, B); M.hi.renderOrder = 9; k.scene.add(M.hi); this.kotoba(k); this.resize(k); M.J('i_katachi');
@@ -212,11 +226,11 @@ export default {
   narasu(k) {
     const { r } = k, n = M.n++; if (n < 2) return;
     if (n === 2) {
-      M.J('i_hiraita'); M.J = null; M.mTsubu = M.kumu(mat(TSUBU, { uL: { value: 3 }, uI: { value: 1 } })); M.kumu(M.fu[0].a.material); M.kumu(M.hosi.material); M.kumu(M.mNo);
+      M.J('i_hiraita'); M.J = null; M.mTsubu = M.kumu(mat(TSUBU, { uL: { value: 3 }, uI: { value: 1 } })); M.kumu(M.suga[0].material); M.kumu(M.fu[0].a.material); M.kumu(M.hosi.material); M.kumu(M.mNo);
       const dekita = m => r.properties.get(m).currentProgram?.isReady() !== false;
       M.ato = [
         () => dekita(M.mTsubu) && (() => { const t = RT(1024, 1024, { type: T.UnsignedByteType, ...M.an(8) }); egaku(r, M.mTsubu, t); M.mTsubu.dispose(); G.uTsu.value = t.texture; return 1; })(),
-        () => { M.na = MINATO.map(m => { const o = new T.Mesh(new T.PlaneGeometry(1, 1), mat(NA_F, { p: { value: fuda(m) }, uKo: { value: 0 }, uMu: { value: new T.Vector3() }, uEye: G.uEye, uGa: { value: new T.Vector2(k.w, k.h) }, uOki: { value: new T.Vector2(72, 30) } }, { vert: NA_V, blending: T.NormalBlending, transparent: true })); o.frustumCulled = false; M.sNa.add(o); return o; }); M.kumu(M.na[0].material); return 1; },
+        () => dekita(M.suga[0].material) && (M.suga.forEach(o => { o.visible = true; }), 1),
         () => dekita(M.fu[0].a.material) && (M.miseru = 'fu'),
         () => dekita(M.hosi.material) && M.hosi.geometry.index && (M.miseru = 'ho'),
         () => dekita(M.mNo) && (egaku(r, M.mNo, null), 1),
@@ -227,16 +241,16 @@ export default {
     }
     if (M.ato.length && M.ato[0]()) M.ato.shift();
   },
-  /* 字：動き続ける時計と、画の外で鳴る汽笛の方を知らせる、はしの札 */
+  /* 字：題の所に大きく出る時計と便の一行、画の外で鳴る汽笛の方を知らせる、はしの札 */
   kotoba(k) {
-    const st = document.createElement('style'); st.textContent = `#tokei{margin:0;font-size:21px;line-height:1.5;letter-spacing:.1em;text-indent:.1em;font-variant-numeric:tabular-nums;display:none}.hibiki #tokei{display:block}.hashi{position:fixed;z-index:3;top:0;display:flex;align-items:center;gap:9px;min-height:48px;min-width:48px;padding:0 max(14px,1.6vw);font-size:18px;letter-spacing:.1em;white-space:nowrap;text-shadow:0 0 2px #0a0f16cc,0 1px 5px #0a0f16c0,0 0 18px #0a0f16a0;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}.hashi.on{opacity:1;visibility:visible}.hashi.on i{animation:yobu 1.1s ease-in-out infinite}.hashi i{width:10px;height:10px;border:solid #fffaf0;border-width:1.5px 0 0 1.5px;filter:drop-shadow(0 0 3px #0a0f16);--r:-45deg;transform:rotate(-45deg)}.hashi.hi{left:0}.hashi.mi{right:0;flex-direction:row-reverse}.hashi.mi i{--r:135deg;transform:rotate(135deg)}@keyframes yobu{50%{transform:translateX(var(--d,-4px)) rotate(var(--r))}}.hashi.mi{--d:4px}@media(prefers-reduced-motion:reduce){.hashi.on i{animation:none}}@media(max-width:620px){#tokei{font-size:19px}.hashi{font-size:16px;padding:0 12px}}@media(max-height:500px){#tokei{font-size:17px}}`; document.head.append(st);
-    const c = M.tokei = document.createElement('p'); c.id = 'tokei'; c.setAttribute('aria-hidden', 'true'); document.querySelector('#hito').before(c);
-    M.hashi = MINATO.map((n, i) => { const b = document.createElement('button'); b.className = 'hashi'; b.append(document.createElement('i'), n + 'の汽笛'); b.setAttribute('aria-label', n + 'の汽笛のほうを見る'); b.onclick = () => { M.sawatta = true; const [a, e] = M.B.to[i], y = -a / DG; k.turnTo(y + Math.round((k.look.yaw - y) / 2 / PI) * 2 * PI, e / DG); }; document.body.append(b); return b; });
+    const st = document.createElement('style'); st.textContent = `#tokei{position:absolute;left:0;right:0;top:calc(max(8px,env(safe-area-inset-top)) + 44px);margin:0;opacity:0;transition:opacity .3s;font-variant-numeric:tabular-nums}.hibiki #tokei{opacity:1}#tokei b{display:block;font-weight:400;font-size:44px;line-height:1.36;letter-spacing:.08em;text-indent:.08em}#tokei span{display:block;font-size:17px;line-height:1.7;min-height:1.7em;letter-spacing:.06em;opacity:0;transition:opacity .25s}#tokei span.on{opacity:1}.hashi{position:fixed;z-index:3;top:0;display:flex;align-items:center;gap:12px;min-height:48px;min-width:48px;padding:0 max(16px,1.8vw);font-size:18px;letter-spacing:.1em;white-space:nowrap;text-shadow:0 0 2px #0a0f16cc,0 1px 5px #0a0f16c0,0 0 18px #0a0f16a0;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}.hashi.on{opacity:1;visibility:visible}.hashi i{width:17px;height:17px;border:solid #fffaf0;border-width:2.5px 0 0 2.5px;opacity:calc(.42 + .58*var(--k,0));filter:drop-shadow(0 0 2px #0a0f16b0) drop-shadow(0 0 calc(var(--k,0)*7px) #ffe7b4);transform:rotate(-45deg)}.hashi.hi{left:0}.hashi.mi{right:0;flex-direction:row-reverse}.hashi.mi i{transform:rotate(135deg)}.hashi.naka{transform:translateX(-50%)}.hashi.naka i{display:none}@media(max-width:620px){#tokei b{font-size:34px}#tokei span{font-size:15px}.hashi{font-size:16px;padding:0 14px}}@media(max-height:500px){#tokei b{font-size:26px;line-height:1.3}#tokei span{font-size:14px;line-height:1.5}}`; document.head.append(st);
+    const c = document.createElement('div'); c.id = 'tokei'; M.tokei = document.createElement('b'); M.tokei.setAttribute('aria-hidden', 'true'); M.binsen = document.createElement('span'); M.binsen.setAttribute('role', 'status'); c.append(M.tokei, M.binsen); document.querySelector('header').append(c);
+    M.hashi = MINATO.map((n, i) => { const b = document.createElement('button'), j = document.createElement('span'); b.className = 'hashi'; b.append(document.createElement('i'), j); b._j = j; b.onclick = () => { M.sawatta = true; const [a, e] = M.B.to[i], y = -a / DG; k.turnTo(y + Math.round((k.look.yaw - y) / 2 / PI) * 2 * PI, e / DG); }; document.body.append(b); return b; });
   },
   /* 最初の一枚のあとに読む物：音、一日ぶんの空、一周の地、もう一つの町 */
   async atode(k) {
     const W = new URL('../', import.meta.url).href; for (const [n, u] of [['kite0', at('k_hako.mp3')], ['kite1', at('k_aomo.mp3')], ['fue', W + 'flute.wav'], ['ki', W + 'wood.wav'], ['roku0', W + 'hakodate.mp3'], ['roku1', W + 'aomori.mp3']]) k.oto.load(n, u)?.catch?.(() => {});
-    k.get(at('hoshi.bin')).then(b => { const s = new Uint16Array(b), g = new Int16Array(b), n = s.length / 4, X = [0, .012, .035, .08, .15, .24, .35, .48, .63, .80, 1], P = new Float32Array(n * X.length * 8), Q = new Float32Array(n * X.length * 4), I = []; let q = 0; for (let i = 0; i < n; i++) X.forEach((x, j) => { for (const w of [-1, 1]) { P.set([s[i * 4] / 65535 * 2 * PI, g[i * 4 + 1] / 32767 * PI / 2, s[i * 4 + 2] / 1000 - 2, g[i * 4 + 3] / 1000], q * 4); Q.set([w, x], q * 2); q++; } if (j) I.push(q - 4, q - 3, q - 2, q - 2, q - 3, q - 1); });
+    k.get(at('hoshi.bin')).then(b => { const s = new Uint16Array(b), g = new Int16Array(b), n = s.length / 4, X = [-.07, -.035, -.015, 0, .015, .035, .07, .3, .65, 1], P = new Float32Array(n * X.length * 8), Q = new Float32Array(n * X.length * 4), I = []; let q = 0; for (let i = 0; i < n; i++) X.forEach((x, j) => { for (const w of [-1, 1]) { P.set([s[i * 4] / 65535 * 2 * PI, g[i * 4 + 1] / 32767 * PI / 2, s[i * 4 + 2] / 1000 - 2, g[i * 4 + 3] / 1000], q * 4); Q.set([w, x], q * 2); q++; } if (j) I.push(q - 4, q - 3, q - 2, q - 2, q - 3, q - 1); });
       const o = M.hosi.geometry; o.setAttribute('position', new T.BufferAttribute(new Float32Array(q * 3), 3)); o.setAttribute('a', new T.BufferAttribute(P, 4)); o.setAttribute('b', new T.BufferAttribute(Q, 2)); o.setIndex(I); }).catch(() => {});
     for (const n of new Set(SORA.map(q => q[1]))) if (!M.so[n]) sora(k, n).then(o => { M.so[n] = o; }).catch(() => {});
     const issho = async B => { const z = await chi(k, B.key + '_all'); B.z = z; if (M.B === B) { G.cZ.value = z.c; G.aZ.value = z.a; G.nZ.value = z.n; G.uHas.value.y = 1; } }; await issho(MACHI[0]).catch(() => {});
@@ -244,7 +258,7 @@ export default {
   },
   resize(k) {
     const d = k.r.getPixelRatio(), w = Math.round(k.w * d), h = Math.round(k.h * d); if (M.main && M.main.width === w && M.main.height === h) return; M.main?.dispose(); M.g?.forEach(g => g.dispose()); M.nokori?.dispose(); M.nokori = null; M.kie = 0;
-    M.main = RT(w, h, { depthBuffer: true, samples: 4 }); M.g = [4, 8, 16].map(q => RT(Math.max(2, w / q | 0), Math.max(2, h / q | 0))); M.uS.p.value = M.main.texture; M.g.forEach((g, i) => M.uS['g' + i].value = g.texture); M.uDpr.value = d; M.w = w; M.hh = h; G.uGa.value.set(w, h); M.na.forEach(o => o.material.uniforms.uGa.value.set(k.w, k.h));
+    M.main = RT(w, h, { depthBuffer: true, samples: 4 }); M.g = [4, 8, 16].map(q => RT(Math.max(2, w / q | 0), Math.max(2, h / q | 0))); M.uS.p.value = M.main.texture; M.g.forEach((g, i) => M.uS['g' + i].value = g.texture); M.uDpr.value = d; M.w = w; M.hh = h; G.uGa.value.set(w, h);
   },
   frame(k, t, dt) {
     this.narasu(k); if (M.tsugi && M.tsugi.san) this.utsuri(k);
@@ -252,7 +266,7 @@ export default {
     // 時：聴くあいだは一時間を一秒で。止めたら、一息で夕方へ戻る
     if (on) { M.h = jikoku(T_); M.modo = 0; } else if (M.h !== 17 && !(M.owari && document.body.classList.contains('toi'))) { M.modo = M.modo || M.h; const g = M.modo; M.m1 = Math.min(1, (M.h === g ? 0 : M.m1) + dt / 1.2); M.h = M.m1 >= 1 ? 17 : mix(g, g > 35 ? 41 : 17, nameraka(0, 1, M.m1)); if (M.h === 17 || M.h === 41) { M.h = 17; M.modo = 0; } } if (M.h !== M.hm || Object.keys(M.so).length !== M.sn) { toki(M.h); M.hm = M.h; M.sn = Object.keys(M.so).length; }
     G.uNaga.value += ((on ? .8 : 0) - G.uNaga.value) * Math.min(1, dt * 4);
-    if (on) { this.miru(k, T_); if (T_ > 22.6 && k.playing && !M.hiku) { M.hiku = true; M.loop?.forEach(L => L.gain(0, .42)); this.shizuka(k, .42); } if (T_ >= 24 && k.playing) { M.owari = true; k.end(); } } this.funes(k, on ? T_ : -9); this.akari(k, dt);
+    if (on) { this.miru(k, T_); if (T_ > 22.6 && k.playing && !M.hiku) { M.hiku = true; M.loop?.forEach(L => L.gain(0, .42)); this.shizuka(k, .42); } if (T_ >= 24 && k.playing) { M.owari = true; k.end(); } } this.funes(k, on ? T_ : -9); this.sugata(k, on ? T_ : -9); this.akari(k, dt);
     cam.rotation.order = 'YXZ'; cam.rotation.set(look.pitch, look.yaw, 0); cam.updateMatrixWorld(true);
     const tan = Math.tan(cam.fov / 2 / DG), az = -look.yaw * DG, E = G.uE.value, half = Math.min(120, Math.atan(tan * Math.hypot(1, cam.aspect)) * DG + 9), ppd = 1 / (2 * tan / M.hh * DG); G.uPx.value = 2 * tan / M.hh; G.uDir.value.copy(cam.matrixWorld).setPosition(0, 0, 0).scale(v0.set(tan * cam.aspect, tan, -1)); G.uEye.value.copy(cam.position); const lf = Math.max(0, Math.log2(45.5 / ppd) - .35), lz = Math.max(0, Math.log2(22.76 / ppd) - .35); G.uLod.value.set(lf, lz); const pe = M.eW / (2 * half); E.set(((az % 360) + 360) % 360, half, Math.max(0, Math.log2(45.5 / pe)), Math.max(0, Math.log2(22.76 / pe)));
     G.uUmi.value.copy(G.hA.value[0]).addScaledVector(G.hA.value[1], 1).multiply(G.uTA.value).lerp(v1.copy(G.hB.value[0]).addScaledVector(G.hB.value[1], 1).multiply(G.uTB.value), G.uMix.value).addScaledVector(G.uSunC.value, .5 * Math.max(0, G.uSun.value.y)).multiply(v1.set(.0125, .0235, .0250));
@@ -266,7 +280,7 @@ export default {
     // 画
     r.setRenderTarget(M.main); r.clear(true, true, false); r.render(k.scene, cam); M.J?.('e_fukei');
     let p = M.main; M.g.forEach((g, i) => { M.uN.p.value = p.texture; M.uN.s.value.set((i ? 1 : 1.5) / p.width, (i ? 1 : 1.5) / p.height, i ? 0 : 1); egaku(r, M.mNiji, g); p = g; });
-    M.uS.uS.value.z = CALM ? 0 : M.koma; egaku(r, M.mShi, null); if (M.kie > 0) { M.uNo.p.value = M.nokori.texture; M.uNo.a.value = nameraka(0, 1, M.kie); egaku(r, M.mNo, null); M.kie -= dt / .5; } M.J?.('e_shiage'); this.nas(k, dt); if (M.na.length) r.render(M.sNa, cam); if (M.miseru) M.miseru = null;
+    M.uS.uS.value.z = CALM ? 0 : M.koma; egaku(r, M.mShi, null); if (M.kie > 0) { M.uNo.p.value = M.nokori.texture; M.uNo.a.value = nameraka(0, 1, M.kie); egaku(r, M.mNo, null); M.kie -= dt / .5; } M.J?.('e_shiage'); this.nas(k, dt); if (M.miseru) M.miseru = null;
   },
   /* いまの一枚を残し、つぎの画へ溶かす */
   nokosu(k) { if (!M.ima) return; M.nokori ??= RT(M.w, M.hh, { type: T.UnsignedByteType }); egaku(k.r, M.mShi, M.nokori); k.r.setRenderTarget(null); M.kie = 1; },
@@ -282,32 +296,53 @@ export default {
   miru(k, t) { if (M.sawatta || CALM) return; const l = M.B.meguri; let i = 0; while (i < l.length - 2 && l[i + 1][0] <= t) i++; const a = l[i], b = l[i + 1], x = clamp((t - a[0]) / (b[0] - a[0]), 0, 1), y = x * x * x * (x * (x * 6 - 15) + 10), c = SP ? 2 : 1, m = [-mix(a[c], b[c], y) / DG + M.mawari, mix(a[c + 2], b[c + 2], y) / DG]; k.turnTo(...m); return m; },
   /* 船の筋と、船についていく音の場所 */
   funes(k, t) {
-    M.ima = true; const vis = [99, 99]; if (t >= 0) for (const b of BIN) { const a = t - b.t, w = b.p === M.B.kochi ? 0 : 1; for (const q of [a, a + 24]) if (q >= (w ? KOKAI - 1.1 : 0) && q < (w ? KOKAI + 4 : 6) && q < vis[w]) vis[w] = q; } vis.forEach((q, i) => { if (q === 99) vis[i] = -9; });   // いちばん新しい船の筋を
-    M.fu.forEach((o, i) => { o.uFu.value.x = vis[i]; o.uFu.value.y = 1.6; o.uFu.value.z = vis[i] < -1 ? 0 : mix(1, 1.8, M.yo) * (M.hi_ > .01 ? 1 : .35); o.a.visible = o.e.visible = vis[i] > -1 || M.miseru === 'fu'; if (M.miseru === 'ho') M.hosi.visible = true; else if (M.yo <= .25) M.hosi.visible = false; });
+    M.ima = true; const vis = [99, 99]; if (t >= 0) for (const b of BIN) { const a = t - b.t, w = b.p === M.B.kochi ? 0 : 1; for (const q of [a, a + 24]) if (q >= (w ? KOKAI - 1.1 : 0) && q < (w ? KOKAI + .35 : 1.4) && q < vis[w]) vis[w] = q; } vis.forEach((q, i) => { if (q === 99) vis[i] = -9; });   // いちばん新しい船の筋を
+    M.fu.forEach((o, i) => { o.uFu.value.x = vis[i]; o.uFu.value.z = vis[i] < -1 ? 0 : mix(1, 1.8, M.yo) * (M.hi_ > .01 ? 1 : .35); o.a.visible = o.e.visible = vis[i] > -1 || M.miseru === 'fu'; if (M.miseru === 'ho') M.hosi.visible = true; else if (M.yo <= .25) M.hosi.visible = false; });
     for (const f of M.fune) { michiAt(M.B.michi, clamp(f.k ? KOKAI - (t - f.t) : t - f.t, 0, KOKAI), v0); f.pos.copy(v0).normalize().multiplyScalar(12); f.pos.y = 0; f.pos.add(k.cam.position); }
   },
-  /* 録音の大きさで、その港の灯と、水に映る光が伸びちぢみする */
-  akari(k, dt) { const B = M.B, U = G.uOto.value; U.x = B.to[0][0]; U.z = B.to[1][0]; for (let i = 0; i < 2; i++) { const l = M.loop?.[i]?.level() ?? (window.__kaikyo.oto?.[i] ?? 0), g = Math.min(1.7, l * (i === B.kochi ? 1.5 : 3) + .7 * Math.max(0, 1 - Math.max(0, k.time - M.naru[i]) / 1.1) * (k.playing ? 1 : 0)); M.oto[i] += (g - M.oto[i]) * Math.min(1, dt * 14); } U.y = M.oto[0]; U.w = M.oto[1]; },
+  /* 船を置く：着いている船、出ていく船、着く船。汽笛の鳴るあいだだけ、出る船のマストの白い灯がふくらみ、水の映りも明るくなる */
+  sugata(k, t) {
+    const B = M.B, S = [], u = Math.max(0, t), eye = k.cam.position, { g, h } = M.f3; let n = 1, naru = 0;
+    for (const b of BIN) { const a = u - b.t; if (b.p === B.kochi) { if (a >= 0) n--; if (t >= 0 && a >= 0 && a < 1.3) S.push([a, 1]); } else { if ((b.t + KOKAI) % 24 <= u) n++; if (t >= 0) for (const c of [a, a + 24]) if (c > KOKAI - 1.3 && c < KOKAI) S.push([KOKAI - c, -1]); } }
+    if (n > 0) S.unshift([0, 0]); if (S.length > SEKI) S.length = SEKI;
+    const P = g.attributes.position.array, A = g.attributes.a.array, L = h.attributes.a.array, yo = Math.min(1, M.hi_), m = TOMO.length;
+    S.forEach(([s, d], i) => {
+      tokoro(B, s, v0); tokoro(B, s + .03, v1).sub(v0).setY(0).normalize(); if (d < 0 && s > .16) v1.negate();   // 舳先の向き。岸壁では、いつも沖へ向けて着ける
+      const ex = v0.x - eye.x, ez = v0.z - eye.z, D = Math.hypot(ex, ez), rx = -ez / D, rz = ex / D, si = v1.x * rx + v1.z * rz, co = (v1.x * ex + v1.z * ez) / D, la = (NAGA * Math.abs(si) + HABA * Math.abs(co)) / NAGA * (si < 0 ? -1 : 1), q = v1.x * ez - v1.z * ex > 0 ? -1 : 1, muku = Math.atan2(-v1.z * q, -v1.x * q) * DG;
+      for (let j = 0; j < 4; j++) { const x = j & 1 ? 84 : -84, y = j & 2 ? 42 : -2, o = i * 4 + j; P[o * 3] = v0.x + rx * x * la; P[o * 3 + 1] = y; P[o * 3 + 2] = v0.z + rz * x * la; A[o * 4] = x; A[o * 4 + 1] = y; A[o * 4 + 2] = d ? .12 : 1; A[o * 4 + 3] = muku; }
+      const f = d > 0 ? tsuyosa(B.kochi, s) : 0; naru = Math.max(naru, f);
+      TOMO.forEach(([x, y, st, sy], j) => { const px = ex + v1.x * x, pz = ez + v1.z * x, R2 = px * px + pz * pz, o = (i * m + j) * 4, E = st * 42000 / R2 * (sy === 2 ? yo + (1.2 + 6.8 * yo) * f : yo * (sy === 1 && d ? .1 : 1 + .5 * f)), az = ((Math.atan2(px, -pz) * DG + 360) % 360) / 360; L[o] = E > 1e-7 ? az : (az + .5) % 1; L[o + 1] = (Math.atan2(y - eye.y - R2 / 14646000, Math.sqrt(R2)) * DG + 5) / 25; L[o + 2] = (Math.log2(Math.max(E, 1e-7)) + 24.53) / 24; L[o + 3] = sy ? .6482 : .2576; });
+    });
+    M.uIroF.value.set(Math.max(M.uIro.value.x, (1.3 - .7 * yo) * naru), Math.max(M.hi_, (.35 + 1.55 * yo) * naru), 0);   /* 昼は小さく、夜は水の映りまで */ g.setDrawRange(0, S.length * 6); h.setDrawRange(0, S.length * m); g.attributes.position.needsUpdate = g.attributes.a.needsUpdate = h.attributes.a.needsUpdate = true;
+  },
+  /* 音の大きさで、その港のまわりの灯と、水に映る光が伸びちぢみする */
+  akari(k, dt) { const B = M.B, U = G.uOto.value; U.x = B.to[0][0]; U.z = B.to[1][0]; for (let i = 0; i < 2; i++) { const l = M.loop?.[i]?.level() ?? (window.__kaikyo.oto?.[i] ?? 0), g = Math.min(1.7, l * (i === B.kochi ? 1.5 : 3) + (k.playing ? .8 * tsuyosa(i, nari(i, k.time)) : 0)); M.oto[i] += (g - M.oto[i]) * Math.min(1, dt * 14); } U.y = M.oto[0]; U.w = M.oto[1]; },
+  /* 札：その方角が画の外なら、はしに矢印つきで。見えている所なら、その方角の上に。矢印は、いま聞こえる汽笛の強さで明るくなる */
   nas(k, dt) {
-    const on = k.playing, az = -k.look.yaw * DG, tf = Math.tan(k.cam.fov / 2 / DG), hf = Math.atan(tf * k.cam.aspect) * DG, y = Math.round(k.h * clamp(.5 + .5 * Math.tan(k.look.pitch) / tf, .24, .68) - 2.2 * k.h / k.cam.fov) - 60; M.ji = (M.ji || 0) + dt;   // はしの札は、名札より一段上に
-    M.na.forEach((o, i) => { const [a, e] = M.B.to[i], u = o.material.uniforms, d = ((a - az) % 360 + 540) % 360 - 180, n = on ? k.time - M.naru[i] : 99, b = M.hashi[i], soto = Math.abs(d) > hf - (SP ? 4 : 2.5), ko = on ? .74 + .26 * Math.max(0, 1 - Math.max(0, n) / 2.4) : .70, s = 1 + .22 * nameraka(1.2, 0, Math.max(0, n));
-      kata(e, a, u.uMu.value); u.uKo.value += (ko - u.uKo.value) * Math.min(1, dt * (ko > u.uKo.value ? 14 : 4)); u.uOki.value.x += (72 * s - u.uOki.value.x) * Math.min(1, dt * 10); u.uOki.value.y = u.uOki.value.x * 30 / 72;
-      const mi = on && soto && n > -.1 && n < 2.7; if (b._m !== mi) { b._m = mi; b.classList.toggle('on', mi); if (mi) { const o = M.hashi[1 - i], h = d < 0; b._d = o._h === h && !o._d && M.ji - (o._t ?? -9) < .4 ? 48 : 0; b._h = h; b.classList.toggle('hi', h); b.classList.toggle('mi', !h); } } if (mi) { b._t = M.ji; if (b._y !== y - b._d) { b._y = y - b._d; b.style.top = b._y + 'px'; } } });   // 同じ側に二つ出るときは、あとの札を一段上に
+    const on = k.playing, B = M.B, az = -k.look.yaw * DG, tf = Math.tan(k.cam.fov / 2 / DG), hf = Math.atan(tf * k.cam.aspect) * DG, y = Math.round(k.h * clamp(.5 + .5 * Math.tan(k.look.pitch) / tf, .24, .68) - 2.2 * k.h / k.cam.fov) - 60; M.ji = (M.ji || 0) + dt;
+    M.hashi.forEach((b, i) => {
+      const d = ((B.to[i][0] - az) % 360 + 540) % 360 - 180, n = on ? nari(i, k.time) : 99, soto = Math.abs(d) > hf - (SP ? 4 : 2.5), mi = n < 2.2 && (soto || i !== B.kochi), naka = !soto, f = mi ? Math.round(tsuyosa(i, n) * 20) / 20 : 0, h = d < 0;
+      if (b._m !== mi) { b._m = mi; b._h = null; b.classList.toggle('on', mi); } if (!mi) return;
+      if (b._n !== naka || b._h !== h) { b._n = naka; b._h = h; b.classList.toggle('naka', naka); b.classList.toggle('hi', h && soto); b.classList.toggle('mi', !h && soto); if (soto) b.style.left = ''; const o = M.hashi[1 - i]; b._d = soto && o._m && o._h === h && !o._d ? 48 : 0; }   // 同じ側に二つ出るときは、あとの札を一段上に
+      if (naka) b.style.left = Math.round(k.w * (.5 + .5 * Math.tan(d / DG) / (tf * k.cam.aspect))) + 'px'; if (b._y !== y - b._d) { b._y = y - b._d; b.style.top = b._y + 'px'; } if (b._f !== f) { b._f = f; b.style.setProperty('--k', f); }
+    });
     if (on) { const m = Math.floor(M.h * 6 + .001) * 10, t = `${Math.floor(m / 60) % 24}:${String(m % 60).padStart(2, '0')}`; if (M.tk !== t) M.tokei.textContent = M.tk = t; }
   },
 
   play(k) {
-    const B = M.B, c = SP ? 2 : 1, a0 = B.meguri[0][c] / DG; M.mawari = Math.round((k.look.yaw + a0) / 2 / PI) * 2 * PI; M.sawatta = Math.abs(k.look.yaw + a0 - M.mawari) > .3 && !M.owari; if (M.h !== 17) this.nokosu(k); M.owari = M.hiku = false; M.naru = [-99, -99]; k.say(''); this.oku(k); this.shizuka(k);
+    const B = M.B, c = SP ? 2 : 1, a0 = B.meguri[0][c] / DG; M.mawari = Math.round((k.look.yaw + a0) / 2 / PI) * 2 * PI; M.sawatta = Math.abs(k.look.yaw + a0 - M.mawari) > .3 && !M.owari; if (M.h !== 17) this.nokosu(k); M.owari = M.hiku = false; this.bin(); k.say(''); this.oku(k); this.shizuka(k);
     M.loop = [0, 1].map(i => k.oto.loop('roku' + i, M.toP[i], koe(i, B)));
     for (const b of BIN) if (b.t + KOKAI > 24) this.kogu(k, b, k.t0, 24 - b.t);   // 17 時の前に出て、いま着くところの船
   },
-  stop(k) { M.loop = null; this.shizuka(k); k.say(''); if (!M.sawatta && !M.owari) this.miru(k, 0); },
+  /* 題の所の、便の一行（港の名・出る時刻）。二秒で消える */
+  bin(b) { clearTimeout(M.saigo); if (b) { M.binsen.textContent = `${MINATO[b.p]} ${b.m / 60 | 0}:${String(b.m % 60).padStart(2, '0')} 発`; M.saigo = setTimeout(() => this.bin(), 2200); } M.binsen.classList.toggle('on', !!b); },
+  stop(k) { M.loop = null; this.shizuka(k); this.bin(); if (!M.sawatta && !M.owari) this.miru(k, 0); },
   shizuka(k, s = .06) { const t = k.oto.ctx?.currentTime; for (const f of M.fune) { const p = f.g.gain; if (p.cancelAndHoldAtTime) p.cancelAndHoldAtTime(t); else { const v = p.value; p.cancelScheduledValues(t); p.setValueAtTime(v, t); } p.setTargetAtTime(0, t, s); f.s.stop(t + s * 6 + .05); } M.fune.length = 0; },
   tick(k, from, to) {
     const B = M.B; for (const b of BIN) if (b.t >= from && b.t < to) {
       const near = b.p === B.kochi, w = k.t0 + b.t; k.oto.at(M.toP[b.p], 'kite' + b.p, near ? { when: w, gain: .50, ref: 9, lp: 6000 } : { when: w + .03, gain: .26, ref: 16, lp: 620 });
       const [n, note, g] = OTO[b.p]; k.oto.at(M.toP[b.p], n, { when: w + .12, rate: 2 ** (note / 12), gain: g * (near ? 1 : .55), ref: near ? 9 : 16, lp: near ? 9000 : 1600 });
-      this.kogu(k, b, w); setTimeout(() => { if (!k.playing) return; const s = M.saigo = {}; M.naru[b.p] = k.time; k.say(`${MINATO[b.p]} ${b.m / 60 | 0}:${String(b.m % 60).padStart(2, '0')} 発`); setTimeout(() => { if (M.saigo === s && k.playing) k.say(''); }, 2000); }, Math.max(0, (w - k.oto.ctx.currentTime) * 1000));
+      this.kogu(k, b, w); setTimeout(() => { if (k.playing) this.bin(b); }, Math.max(0, (w - k.oto.ctx.currentTime) * 1000));
     }
   },
   /* 船の進む音の素：二秒の、水を切る低い音。開いたあとに作っておく */
@@ -316,7 +351,7 @@ export default {
   kogu(k, b, w, a0 = 0, ima = 0) {
     const c = k.oto.ctx, near = b.p === M.B.kochi; this.shio(k);
     const pos = new T.Vector3(0, 0, -12), L = k.oto.node(pos, { ref: 12, lp: 1500 }), s = c.createBufferSource(), g = c.createGain(), f = { pos, t: a0 ? ima - a0 : b.t, k: near ? 0 : 1, s, g }; M.fune.push(f); s.buffer = M.shio; s.loop = true; s.loopStart = 4000 / c.sampleRate; s.connect(g).connect(L.input);
-    const V = [[0, 0], [.12, .16], [.5, .20], [.8, .15], [1.05, .06], [2, .025], [3.4, .015], [KOKAI, 0]], K = [[0, 1500], [.62, 1500], [1.0, 260], [KOKAI, 220]], gy = l => near ? l : l.map(([t, v]) => [KOKAI - t, v]).reverse(), F = L.filter.frequency;
+    const V = [[0, 0], [.10, .16], [.36, .20], [.56, .15], [.85, .06], [2, .025], [3.4, .015], [KOKAI, 0]], K = [[0, 1500], [.42, 1500], [.68, 260], [KOKAI, 220]], gy = l => near ? l : l.map(([t, v]) => [KOKAI - t, v]).reverse(), F = L.filter.frequency;
     for (const [p, l] of [[g.gain, gy(V)], [F, gy(K)]]) { let i = 0; while (i < l.length - 2 && l[i + 1][0] <= a0) i++; const A = l[i], B = l[i + 1]; p.setValueAtTime(a0 && p === g.gain ? 0 : mix(A[1], B[1], (a0 - A[0]) / (B[0] - A[0])), w); for (const [t, v] of l) if (t > a0) p.linearRampToValueAtTime(v, w + t - a0 + .001); }
     s.start(w); s.stop(w + KOKAI - a0 + .05); s.onended = () => { L.end(); const i = M.fune.indexOf(f); if (i >= 0) M.fune.splice(i, 1); };
   },
