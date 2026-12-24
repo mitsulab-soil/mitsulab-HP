@@ -120,7 +120,7 @@ window.UmweltView = Umwelt;
       if (v) { CH.push({ v, l: q.l, h: [q.h[1], q.h[1]], t: r[0], b: r[1], p, k, c: p ? [1.04, .36] : [1.0, .30] }, { ...z, v: 0, c: p ? [.38, .32] : [.38, .30] }); } else CH.push({ ...z, v: 0, p, k, c: [1.02, .84] }); }
     const dd = top.querySelector('.dg-dai'); DAI = dd && box(dd);
     YK = [...top.querySelectorAll('#topAoi :is(.ta-t,[data-verse206],a.ent1222)')].map(box);
-    KO = [...top.querySelectorAll('button.path18[data-chapter],.s8-hd,.qmap,.machi23,.su-m,.dg-stage,#mfPanel,#qv23,#qv23c,#ctForm,.ft2,#s8 :is(h3,p,li,dt,dd,td,th,time,img,figure,canvas,a,label):not(.uv-kotoba)')].concat(ft || []).map(box).filter(r => r[1] > r[0] && r[2] < (SP.matches ? 999 : 215)); }
+    KO = [...top.querySelectorAll('button.path18[data-chapter],.s8-hd,.qmap,.machi23,.su-m,.dg-stage,#mfPanel,#qv23,#qv23c,#ctForm,.ft2,#s8 :is(h3,p,li,dt,dd,td,th,time,img,figure,canvas,a,label)' + (SP.matches ? '' : ':not(.uv-kotoba)'))].concat(ft || []).map(box).filter(r => r[1] > r[0] && r[2] < (SP.matches ? 999 : 215)); }
   const idle = f => (window.requestIdleCallback || (g => setTimeout(g, 60)))(f, { timeout: 500 });
   /* 文字のある所の地図：ページ全体を小さな升に分け、文字のまわりを広くぼかしておく。景色は、ここだけ静かになる */
   let MJ = null, mt = 0, sig = '';
