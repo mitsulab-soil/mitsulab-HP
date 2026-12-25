@@ -156,6 +156,81 @@ vec3 tomosu(vec3 c,vec3 x,vec3 r,vec2 ua,vec2 fc,float dist){const vec3 Y=vec3(.
  w=1.-(1.-E0/(E0+.085)*(1.-so2*(1.-na*cv)))*(1.-ws*max(Fw,smoothstep(.55,1.,sora)));/* 大きいほうを取ると、近い木と遠い空のさかいで両方が半分になり、いまの空が細い線で透ける */float m=smoothstep(.10,.52,w);sora=max(sora,so2);
  vec3 k0=m>.995?c:kure(mix(mix(c*.6,nara(A,c,p)*.5,.85),c,so1))*(1.+HIC*min(1.,E*1.3)*.5*(1.-sora));if(m<.005)return k0+ni;
  vec3 yo=nara(X,x,p);l=kure(mix(yo*.5,x,so2))*(1.-.45*w*(1.-sora))+yo*HIC*1.08*(1.-exp(-E*1.9))*(1.-sora);l=mix(l,vec3(1.)-exp(-l*1.55),smoothstep(.72,1.15,max(l.r,l.g)));return mix(k0,l,m)+ni;}
+#ifdef MIZU
+/* 水のある町（胡蝶島）のじかんランタン。灯りのある側は、昔の浜が夕方の光で見え、反対側の家は、一軒まるごと、今のまま暗く残る（家や舟を途中で切ると、切れ端や故障に見えるため）。
+   灯りをまわすと、照らした家から、まるごと消える。空は昔も今も同じなので、さかいは家の輪郭だけになる */
+uniform float mz;/* 水面の高さ（目から、m）。-1e4＝水のない所 */
+uniform vec4 hk[6],hj[6],hl[6];uniform int hn;/* 残す家と電柱：hk＝まん中（目から）と向き、hj＝横の半分・奥の半分・床の高さ・残す分、hl＝軒の高さ・屋根の勾配・軒先までの奥。電柱は hl.y＜0 で、hj＝太さ・高さ・足もと・残す分 */
+uniform vec4 sb[4],sl,sc;uniform vec3 ku[16];uniform float kt;/* 桟橋：sb＝線の一区切りずつの、はじめの点（目から）と向き、sl＝その長さ、sc＝x 使わない・y 幅の半分・z 床の高さ（目から）・w 桟橋の上にいるか（0〜1）、ku＝杭（目からの x・y、z は 1＝ある・0＝おわり）、kt＝杭のてっぺんの高さ（目から） */
+float akariN(vec3 e){float d=dot(e,e)+.02;return lamp.w*(1.-.70*smoothstep(.70,.90,e.z/sqrt(d)))*4.6/d*(1.-smoothstep(60.,150.,d));}/* 灯り：近くだけを照らす */
+/* 水面か（300 m より遠くて地平線より下なら、海） */
+float suimen(float y,float d){return d>300.&&y<0.?1.:1.-smoothstep(.03+.001*d,.09+(.003+.007*walk)*d,y-mz);}
+/* 水に映る灯り：水面で折り返した炎の方へ、波で縦にのびる筋 */
+float utsuri(vec3 r,float b){vec3 g=normalize(vec3(hi.xy,2.*mz-hi.z));vec2 a=normalize(r.xy),q=normalize(g.xy);float x=a.x*q.y-a.y*q.x,y=r.z-g.z;return step(0.,dot(a,q))*exp(-x*x/(.0008+.012*max(0.,y))-y*y/(y>0.?.09:.012))*(.30+1.5*b)*lamp.w;}
+/* 桟橋の残る所：x＝板の床、y＝杭。目からの筋と、床の面・杭の丸い柱との交わりで決める。n＝その面の向きと、目からの距離 */
+vec2 hashi(vec3 r,inout vec4 n){vec2 o=vec2(0.);if(sc.w<=0.||r.z>-.02)return o;
+ float px=2.*tn.x/res.x,t=sc.z/r.z,l=length(r.xy);vec2 g=r.xy*t,h=r.xy/max(l,1e-4);float e=max(.0035,px*t);
+ for(int i=0;i<4;i++){vec2 q=g-sb[i].xy;float y=dot(q,sb[i].zw),x=abs(q.x*sb[i].w-q.y*sb[i].z);o.x=max(o.x,(1.-smoothstep(sc.y-2.*e,sc.y,x))*step(-.02,y)*step(y,sl[i]+.02));}if(o.x>0.)n=vec4(0.,0.,1.,t);
+ for(int i=0;i<16;i++){vec3 k=ku[i];if(k.z<=0.)break;float s=dot(k.xy,h),d=abs(k.x*h.y-k.y*h.x);if(s<.1||d>.11)continue;float w=sqrt(max(.0098-d*d,0.)),a=r.z/l,f=px*s,v=k.z*(1.-smoothstep(.099-1.6*f,.099,d))*smoothstep(-f,f,kt-a*(s+w))*step(sc.z,a*(s-w));if(v>o.y){o.y=v;n=a*(s-w)>kt?vec4(0.,0.,1.,kt/r.z):vec4(normalize(vec3(h*(s-w)-k.xy,1e-4)),(s-w)/l);}}
+ return o*sc.w;}
+/* この向きにかかりそうな家と電柱（番号の印） */
+int chikai(vec3 r){int B=0;float l=max(length(r.xy),1e-4),s=r.z/l;vec2 h=r.xy/l;for(int i=0;i<hn;i++){bool e=hl[i].y<0.;vec2 c=hk[i].xy;float w=e?1.1:length(hj[i].xy)+1.7,x=dot(c,h),y=abs(c.x*h.y-c.y*h.x),u=max(x-w,0.)*s;
+  if(y<w&&x>-w&&u<(e?hj[i].z+hj[i].y+.6:hl[i].x+hl[i].y*hl[i].z+1.)&&u>hj[i].z-1.2)B|=1<<i;}return B;}
+/* 目からの筋を、面で切っていく */
+void kiru(float o,float d,float c,inout vec2 t){float n=c-o;if(d>1e-6)t.y=min(t.y,n/d);else if(d<-1e-6)t.x=max(t.x,n/d);else if(n<0.)t.y=-1.;}
+/* その点が、残す家か電柱の物か（x、0〜1）。r＝向き、d＝そこまでの距離。y＝そのうち、うしろに空が見えうる所（電柱・軒より上・手前の枝）の分 */
+vec2 nokosu(vec3 r,float d,int B){vec2 K=vec2(0.);vec3 P=r*d;for(int i=0;i<hn;i++){if((B>>i&1)==0)continue;vec4 a=hk[i],b=hj[i],h=hl[i];float k=0.,s=1.;
+  if(h.y<0.){float z=P.z-b.z;k=step(length(P.xy-a.xy),z>b.y-1.05?.75:.36)/* 街灯の腕は細くて途切れるので、残さない */*step(-.3,z)*step(z,b.y+.4);}
+  else{vec2 o=-vec2(dot(a.xy,a.zw),a.y*a.z-a.x*a.w),w=vec2(dot(r.xy,a.zw),r.y*a.z-r.x*a.w),p=o+w*d,t=vec2(.05,1e4);float e=max(abs(p.x)-b.x,abs(p.y)-b.y),c=h.x+h.y*h.z+.26;
+   /* 家の形（ひさしの先まで・屋根の二つの面）に、目からの筋が当たる間＝t */
+   kiru(o.x,w.x,b.x+.55,t);kiru(-o.x,-w.x,b.x+.55,t);kiru(o.y,w.y,h.z+.12,t);kiru(-o.y,-w.y,h.z+.12,t);kiru(0.,-r.z,-b.z,t);kiru(h.y*o.y,r.z+h.y*w.y,c,t);kiru(-h.y*o.y,r.z-h.y*w.y,c,t);
+   /* 床より下＝足もとの地面、腰の高さまで＝縁側や鉢、その上＝壁とひさし、3 m より上＝屋根の形の中だけ（うしろの空や枝を巻きこまない） */
+   if(d<300.)k=P.z<b.z+.04?(1.-smoothstep(.35,1.1,e))*step(b.z-1.4,P.z):step(e,P.z<b.z+1.2?1.15:walk>.5?.75:1.)*(P.z<b.z+3.1||t.x<t.y?1.:0.);
+   /* 家の手前にある物（電柱・枝・草）は、家にかかる所だけ、家といっしょに残す（うしろの家の色が分からないので） */
+   s=step(h.x-.35,P.z);if(t.x<t.y&&d<t.x+.25){k=1.;s=1.;}else if(r.z<-.01){float g=b.z/r.z;if(d<g-.2){p=o+w*g;k=max(k,1.-smoothstep(.35,1.1,max(abs(p.x)-b.x,abs(p.y)-b.y)));}}}
+  K=max(K,vec2(k,k*s)*b.w);}return K;}
+/* 夕方の光。t＝灯りのある側（1）から、はなれた空（0）へ。日の当たった葉は、夕方の色まで落とす */
+vec3 yuu(vec3 b,float t){float g=smoothstep(.03,.14,b.g-b.b)*smoothstep(-.03,.05,b.g-b.r)*smoothstep(.20,.55,b.g);b=mix(b,(b*.78+dot(b,vec3(.3,.59,.11))*.22)*.66,g);return pow(max(b,vec3(0.)),vec3(1.18))*mix(vec3(.44,.485,.56),vec3(.91,.75,.57),t);}
+vec3 tomosuM(vec3 c,vec3 x,vec3 r,vec2 ua,vec2 fc,float dist){const vec3 Y=vec3(.3,.59,.11);vec3 xm=x;
+ vec2 p=walk<.5?ua:fc,z=walk<.5?vec2(textureSize(OD,0)):res/2.5,q=p*z,i0=floor(q)+.5,t=q-i0;vec3 bx=vec3(.5*(.5-t.x)*(.5-t.x),.75-t.x*t.x,.5*(.5+t.x)*(.5+t.x)),by=vec3(.5*(.5-t.y)*(.5-t.y),.75-t.y*t.y,.5*(.5+t.y)*(.5+t.y));
+ vec3 A3=(.5-(vec3(-1.,0.,1.)+i0.x)/z.x)*2.*PI+yA,F3=(.5-(vec3(-1.,0.,1.)+i0.y)/z.y)*PI,sA=sin(A3),cA=cos(A3),sF=sin(F3),cF=cos(F3);
+#define MUKI(i,u) (walk<.5?vec3(-sA[i%3]*cF[i/3],cA[i%3]*cF[i/3],sF[i/3]):normalize(R*vec3((u.x*2.-1.)*tn.x,1.,(u.y*2.-1.)*tn.y)))
+ /* 今のまま残す分。距離の絵は粗いので、まわり 9 点を、色の近い点を重く見て混ぜ、家の輪郭に合わせる */
+ float K=0.;int B=hn>0?chikai(r):0;if(B>0){float s=0.;vec2 N=vec2(0.);for(int i=0;i<9;i++){vec2 u=(i0+vec2(float(i%3),float(i/3))-1.)/z;vec3 k=miru(A,u,1.6)-c;float w=bx[i%3]*by[i/3]*(exp(-dot(k,k)*16.)+.03);N+=w*nokosu(MUKI(i,u),walk<.5?dOf(DA,u).x:zOf(texture(DA,u)),B);s+=w;}N/=s;K=smoothstep(.25,.75,N.x)*(1.-sorairo(c)*smoothstep(.2,.6,N.y));/* 空の色の所は残さない（空は昔も今も同じ） */}
+ vec4 hv=vec4(0.,0.,1.,dist);vec2 hs=hashi(r,hv);float nk=max(hs.x,hs.y),dz=walk<.5?dOf(OD,p).x:zOf(texture(OD,p));K*=1.-nk;
+ /* 炎のまわりの、空気の中のにじみ */float g=acos(clamp(dot(r,normalize(hi.xyz)),-1.,1.));vec3 ni=HIC*(.24*exp(-g*g/.0022)+.05/(1.+g*g*260.))*lamp.w*step(length(hi.xyz)*.9,(nk>.5?hv.w:K>.5?dist:dz)+.6);
+ vec2 v=fc*2.-1.;v=(v-vec2(tn.x<.6?.22:.34,0.))*tn/vec2(tn.x<.6?.46:.80,.55);float hiro=exp(-dot(v,v))*min(1.,lamp.w*1.1);
+ vec3 kA=vec3(0.);if(K>.004){/* 今のまま残る家：夕暮れの影の中。灯りが届く壁は、ほのかに照る */vec3 n=nara(A,c,p);float E=dist<60.?akariN(hi.xyz-r*dist)*.34:0.;kA=pow(max(mix(c,n*.55,.45),vec3(0.)),vec3(1.05))*vec3(.375,.42,.50)+n*HIC*1.08*(1.-exp(-E*1.4));if(K>.996)return kA+ni;}
+ /* 昔の景色。近くの地面は、昼の日なたと日かげの差を消して、灯りの光で見せる */
+ float tg=r.z<-.02?min(ao.z,-.3)/r.z:99.,chi=0.,E=0.,wm=r.z<0.&&dz>5.?suimen(r.z*dz,dz):0.,dn=dz,lx=dot(x,Y),so=smoothstep(.52,.70,lx)*smoothstep(-.012,-.002,r.z);
+ /* 日なたの砂の白さは、夕方の明るさまで落とす（海は、空とそろえて、そのまま。色で見分ける：赤−青が、海は .03 まで、砂は .05 から） */x*=mix(1.,(.58+(lx-.58)*.5)/max(lx,.1),step(r.z,-.01)*smoothstep(.02,.06,x.r-x.b)*smoothstep(.50,.66,lx));
+ if(dz>=15.)for(int i=0;i<9;i++){vec2 u=(i0+vec2(float(i%3),float(i/3))-1.)/z;dn=min(dn,walk<.5?dOf(OD,u).x:zOf(texture(OD,u)));}/* まわりの升のどれかが近ければ、近い物のふちとして、なめらかに分ける */
+ if(nk<.99&&dn<15.){float Lg=0.;vec3 Q[9],M=vec3(0.),P=r*dz;float W[9],e9[9],s=0.,mx=0.,D=dz,Gr=0.;vec2 mo=vec2(0.);
+  for(int i=0;i<9;i++){vec2 u=(i0+vec2(float(i%3),float(i/3))-1.)/z,d=walk<.5?dOf(OD,u):vec2(zOf(texture(OD,u)),0.);W[i]=0.;vec3 k=miru(X,u,1.6)-xm;float w=bx[i%3]*by[i/3]*(exp(-dot(k,k)*16.)+.03);s+=w;Lg+=w*log(min(d.x,400.));if(d.x>390.)continue;W[i]=w;Q[i]=MUKI(i,u)*d.x;e9[i]=akariN(hi.xyz-Q[i]);E+=W[i]*e9[i];Gr+=W[i]*(d.y==11.||d.y==8.||d.y==2.?1.:0.);if(W[i]>mx){mx=W[i];P=Q[i];D=length(P);}}
+  E/=s;Gr/=s;chi=1.-smoothstep(2.2,6.5,max(tg,exp(Lg/s)*.92));/* ならすのは、足もとの近くだけ。その先は、木の影と草を夕方の光のまま残す（遠くまでならすと、土手のふちが、つるりとした弧の線に見える） */
+  if(Gr>.1&&E>.004){/* 葉と草は、粗い距離の絵の四角いむらを出さないように、広いまわりの強さを使う（粗い格子 16 点の、なめらかな重み） */float Eg=0.,Wg=0.,st=walk<.5?3.:7.5;vec2 G=(q-.5)/st,g0=floor(G),h=G-g0,j=1.-h;vec4 wx=vec4(j.x*j.x*j.x,4.-6.*h.x*h.x+3.*h.x*h.x*h.x,1.+3.*h.x+3.*h.x*h.x-3.*h.x*h.x*h.x,h.x*h.x*h.x)/6.,wy=vec4(j.y*j.y*j.y,4.-6.*h.y*h.y+3.*h.y*h.y*h.y,1.+3.*h.y+3.*h.y*h.y-3.*h.y*h.y*h.y,h.y*h.y*h.y)/6.;
+   for(int i=0;i<16;i++){vec2 u=((g0+vec2(float(i&3),float(i>>2))-1.)*st+.5)/z;float d=walk<.5?dOf(OD,u).x:zOf(texture(OD,u)),w=wx[i&3]*wy[i>>2];if(d>390.||d<.2)continue;vec2 a=vec2((.5-u.x)*2.*PI+yA,(.5-u.y)*PI);Eg+=w*akariN(hi.xyz-d*(walk<.5?vec3(-sin(a.x)*cos(a.y),cos(a.x)*cos(a.y),sin(a.y)):normalize(R*vec3((u.x*2.-1.)*tn.x,1.,(u.y*2.-1.)*tn.y))));Wg+=w;}
+   if(Wg>.05)E=mix(E,Eg/Wg,smoothstep(.1,.5,Gr));}
+  if(E>.004){float f=1e-6;for(int i=0;i<9;i++){if(W[i]<=0.)continue;float d=log(length(Q[i])/D)/(.05+.007*D);W[i]*=exp(-d*d);f+=W[i];M+=W[i]*Q[i];mo+=W[i]*(vec2(float(i%3),float(i/3))-1.);}M/=f;mo/=f;
+   vec3 Tx=vec3(0.),Ty=Tx;for(int i=0;i<9;i++){if(W[i]<=0.)continue;vec2 k=vec2(float(i%3),float(i/3))-1.-mo;Tx+=W[i]*k.x*(Q[i]-M);Ty+=W[i]*k.y*(Q[i]-M);}
+   vec3 n=cross(Tx,Ty),e=hi.xyz-P;float nl=length(n),ra=0.,ar=0.;n=nl>1e-9*D*D?n/nl:-r;
+   /* 草むらのように細かくでこぼこした所は、粗い距離の絵からの向きや影を使わない（面からの外れの大きさで見分ける） */
+   for(int i=0;i<9;i++)if(W[i]>0.)ra+=W[i]*abs(dot(Q[i]-M,n));ar=smoothstep(.0012,.0045,ra/(f*(1.+.10*D)));
+   if(walk>.5){vec3 b8[8],C=vec3(0.),Ux=C,Uy=C;vec2 b[8],bm=vec2(0.);float rb=0.,nb=1e-4,nn=1e-4;for(int i=0;i<8;i++){float a=float(i)*.7854+.39;b[i]=vec2(cos(a),sin(a))*(i%2==0?4.:7.);vec2 u=(q+b[i])/z;float d=zOf(texture(OD,u));b8[i]=vec3(1e6);if(d>390.||d<.2)continue;nb+=1.;if(abs(log(d/D))>.12+.02*D){rb+=.1*D;continue;}b8[i]=normalize(R*vec3((u.x*2.-1.)*tn.x,1.,(u.y*2.-1.)*tn.y))*d;C+=b8[i];bm+=b[i];nn+=1.;}
+    C/=nn;bm/=nn;for(int i=0;i<8;i++)if(b8[i].x<1e5){Ux+=(b[i].x-bm.x)*(b8[i]-C);Uy+=(b[i].y-bm.y)*(b8[i]-C);}vec3 m=cross(Ux,Uy);float gn=length(m);m=gn>1e-9*D*D?m/gn:n;for(int i=0;i<8;i++)if(b8[i].x<1e5)rb+=min(abs(dot(b8[i]-C,m)),.1*D);rb/=nb*(1.+.10*D);ar=max(ar,smoothstep(.006,.020,rb));if(nn>4.5){if(dot(m,n)<0.)m=-m;n=normalize(mix(n,m,1.-smoothstep(.006,.020,rb)));}}
+   if(dot(n,P)>0.)n=-n;n=normalize(mix(mix(n,vec3(0.,0.,1.),smoothstep(.72,.93,n.z)),-r,smoothstep(14.,45.,D)*.6));ar=max(ar,smoothstep(.10,.45,Gr));E*=mix(muki(e,n),.36+.40*max(0.,normalize(e).z),ar);
+   /* 影：炎までの道を、昔の景色の距離の絵でたどる。碧の体の影は、うしろへ淡く */
+   if(E>.012){float sh=1.,j=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));if(ar<.8){for(int i=0;i<7;i++){float s=(float(i)+.35+j*.65)/7.;s=.03+.90*s*s;vec3 k=P+n*.03+e*s;float y=dep(k),a=length(k);if(y<a*.985-.04&&a-y<.35+.10*a){sh*=.42;if(sh<.2)break;}}sh=mix(sh,1.,ar*1.25);}
+    vec2 s=ao.xy-P.xy,m=e.xy;float a=clamp(dot(s,m)/max(dot(m,m),1e-4),0.,1.),y=P.z+e.z*a-ao.z;sh*=1.-.55*(1.-smoothstep(.10,.34,length(s-m*a)))*(1.-smoothstep(1.30,1.55,y))*step(.02,a)*(1.-smoothstep(.1,.5,Gr)*smoothstep(.0,.4,-e.z));E*=sh;}}}
+ vec3 nr=chi>.001||E>.003?nara(X,x,p):x;if(chi>.001)nr*=pow(clamp(.5/max(dot(nr,Y),.05),.6,1.7),.6*chi);/* 足もとの、昼の木もれ日と影のなごりを、平らに */
+ nr*=1.-.62*smoothstep(.10,.28,nr.g-nr.b)*smoothstep(0.,.10,nr.g-nr.r);/* 緑の葉は、砂よりずっと光を返さない */
+ float qi=(1.-exp(-E*1.4))*(1.-so);vec3 o=yuu(mix(x,mix(x*.75,nr*.62,.85),chi*.9),hiro)*(1.-.55*qi*chi)+nr*HIC*1.08*qi;
+ if(wm>0.)ni+=HIC*utsuri(r,smoothstep(-.01,.05,dot(xm-miru(X,p,3.),Y)))*wm*.5*(1.-nk)*(1.-K);
+ if(nk>.004){/* 桟橋：灯りの強さと向きを、板と杭の形の式から出す（粗い距離の絵を使わないので、歩くあいだも段が出ない）。床の上の、昼の杭の影は、日なたの板の色へ */
+  float b=c.b-c.r;c=mix(c,min(dot(c,Y)*1.9,.8)*vec3(1.04,1.,.9),smoothstep(-.02,.06,b)*hs.x*(1.-hs.y));vec3 n=nara(A,c,p),P=r*hv.w,e=hi.xyz-P;float F=akariN(e)*muki(e,hv.xyz);vec2 s=ao.xy-P.xy,m=e.xy;float a=clamp(dot(s,m)/max(dot(m,m),1e-4),0.,1.),y=P.z+e.z*a-ao.z;F*=1.-.55*(1.-smoothstep(.10,.34,length(s-m*a)))*(1.-smoothstep(1.30,1.55,y))*step(.02,a);
+  qi=1.-exp(-F*1.4);o=mix(o,yuu(mix(c*.75,n*.62,.8),hiro)*(1.-.45*qi)+n*HIC*1.08*qi,nk);}
+ o=mix(o,vec3(1.)-exp(-o*1.55),smoothstep(.72,1.15,max(o.r,o.g)));return mix(o,kA,K)+ni;}
+#endif
 void main(){vec3 r=normalize(R*vec3(v.x*tn.x,1.,v.y*tn.y));
  vec2 dq=vec2(tn.x/res.x*2.,tn.y/res.y*2.)*.5/PI;vec2 gx=vec2(dq.x,0.),gy=vec2(0.,dq.y*2.);
  float dog=mode==2?3.4:1.;gx*=dog;gy*=dog;vec2 ua=uvOf(r,yA),fc=v*.5+.5;vec3 c;float dist;
@@ -174,7 +249,11 @@ void main(){vec3 r=normalize(R*vec3(v.x*tn.x,1.,v.y*tn.y));
 #endif
   if(mode==4&&lamp.z<0.){/* 丸い光（place.maru の所だけ） */float z=-lamp.z;vec2 q=(v-lamp.xy)*vec2(res.x/res.y,1.);float a=atan(q.y,q.x),l=length(q)*(1.+.018*sin(a*3.+time*1.7)+.012*sin(a*5.-time*2.3)),w=1.-smoothstep(z*.915,z*.985,l),s=1.-smoothstep(z*.80,z,l),g=1.-smoothstep(0.,z*1.5,l),e=(l-z*.93)/(z*.05);
    c=mix(c,kure(c),xk);vec3 m=x*vec3(1.22,1.03,.80)*(1.15-.35*smoothstep(0.,z,l));c=mix(c,mix(kure(x),m,s),w*xk);c+=vec3(1.,.62,.24)*(.16*exp(-e*e)+.05*g)*xk;}
-  else if(mode==4)c=mix(c,tomosu(c,x,r,ua,fc,dist),xk);
+  else if(mode==4)c=mix(c,
+#ifdef MIZU
+   mz>-1e3?tomosuM(c,x,r,ua,fc,dist):
+#endif
+   tomosu(c,x,r,ua,fc,dist),xk);
   else c=mix(c,x,xk);}
 #ifdef SEAM
  if(sm.w>0.&&mode==5)fw=comp(c,dist,r,YA,DY,fc,DA,ua,0);
@@ -283,7 +362,7 @@ const KV = `#version 300 es
 precision highp float;in vec4 p;uniform vec3 P,E,O,G;uniform mat3 R;uniform vec2 tn,nf,cs;uniform float sc;out vec3 q;flat out float mt;
 void main(){vec3 v=G+(p.xyz*.001-G)*sc;q=vec3(cs.x*v.x-cs.y*v.y,cs.y*v.x+cs.x*v.y,v.z)+O-P;mt=p.w;vec3 w=(q+P-E)*R;gl_Position=vec4(w.x/tn.x,w.z/tn.y,(nf.y+nf.x)/(nf.y-nf.x)*w.y-2.*nf.x*nf.y/(nf.y-nf.x),w.y);}`;
 const masked = s => s.replace('#version 300 es\n', '#version 300 es\n#define MASK\n');
-const seamed = s => WD ? s.replace('#version 300 es\n', '#version 300 es\n#define SEAM\n') : s;
+const MIZU = WD ? WD.at?.some?.(w => w.place?.mizu) : PL.mizu, seamed = s => { if (MIZU) s = s.replace('#version 300 es\n', '#version 300 es\n#define MIZU\n'); return WD ? s.replace('#version 300 es\n', '#version 300 es\n#define SEAM\n') : s; };
 const WK = { u: {} };
 function link(vs, fs) { const p = gl.createProgram(); gl.attachShader(p, shader(gl.VERTEX_SHADER, seamed(vs))); gl.attachShader(p, shader(gl.FRAGMENT_SHADER, seamed(fs))); gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p)); return p; }
 function plain(w, h, f) { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, f], [gl.TEXTURE_MAG_FILTER, f], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); return t; }
@@ -390,6 +469,18 @@ function rot() { const cy = Math.cos(S.yaw), sy = Math.sin(S.yaw), cp = Math.cos
 function ray(x, y) { const t = tans(), m = rot(), a = (x / innerWidth * 2 - 1) * t[0], b = (1 - y / innerHeight * 2) * t[1]; const r = [m[0] * a + m[3] + m[6] * b, m[1] * a + m[4] + m[7] * b, m[2] * a + m[5] + m[8] * b], l = Math.hypot(...r); return r.map(q => q / l); }
 function pick(x, y) { if (!cur?.px) return null; const r = ray(x, y), a = Math.atan2(-r[0], r[1]) - N[curN].yaw, u = ((.5 - a / (2 * Math.PI)) % 1 + 1) % 1, w = .5 - Math.asin(r[2]) / Math.PI, P = cur.px, q = (Math.min(P.height - 1, w * P.height | 0) * P.width + (u * P.width | 0)) * 4, e = (P.data[q] * 256 + P.data[q + 1]) / 65534; return { d: e > 1 ? 1e4 : .005 * Math.exp(e * 11.28978), c: Math.round(P.data[q + 2] / 16), r }; }
 let slow = 0;
+/* 水のある町の桟橋：place.hashi＝{on:[はじめの地点, おわりの地点], p:まん中の線, w:幅の半分, z:床の高さ, t:杭の高さ, k:杭の位置}。桟橋の上にいるあいだだけ、足もとのいまの物を残す */
+const HUT = { b: new Float32Array(16), l: new Float32Array(4), k: new Float32Array(48), i: [0, 1, 2].map(() => new Float32Array(24)), w: [], t: 0 }, toW = v => { const w = WD?.at[S.w], c = Math.cos(w?.th || 0), s = Math.sin(w?.th || 0), o = w?.o || [0, 0, 0]; return [c * v[0] - s * v[1] + o[0], s * v[0] + c * v[1] + o[1]]; };
+function hashiU(E, a, b, k) { const q = PL.hashi, f = s => N[s] || N[curN.split(':')[0] + ':' + s], m = q && f(q.on[0]), n = q && f(q.on[1]), is = v => v.d > m.d - .1 && v.d < n.d + .1 ? 1 : 0, on = m && n ? is(a) * (1 - k) + is(b) * k : 0; if (!on) { gl.uniform4f(U.sc, 0, 0, 0, 0); return; }
+  const h = (WD?.at[S.w]?.o?.[2] || 0) - E[2], T = v => { const p = toW(v); return [p[0] - E[0], p[1] - E[1]]; }, L = q.p.map(T), K = q.k.map(v => { const p = T(v); return [...p, 1, Math.hypot(...p)]; }).sort((x, y) => x[3] - y[3]);
+  for (let i = 0; i < 4; i++) { const v = L[i], e = L[i + 1], x = e[0] - v[0], y = e[1] - v[1], l = Math.hypot(x, y); HUT.b.set([v[0], v[1], x / l, y / l], i * 4); HUT.l[i] = l; } for (let i = 0; i < 16; i++) HUT.k.set(K[i] ? K[i].slice(0, 3) : [0, 0, 0], i * 3);
+  gl.uniform4fv(U.sb, HUT.b); gl.uniform4fv(U.sl, HUT.l); gl.uniform3fv(U.ku, HUT.k); gl.uniform4f(U.sc, 0, q.w, q.z + h, on); gl.uniform1f(U.kt, q.z + q.t + h); }
+/* 灯りのある側の家は、近い順に一軒ずつ、まるごと昔へ。反対側（画面の左）の家と電柱は、今のまま残す。place.ie＝家の表、place.den＝電柱の表 */
+function ieU(E, xx, dt) { const h = (WD?.at[S.w]?.o?.[2] || 0) - E[2], th = WD?.at[S.w]?.th || 0, L = [...(PL.ie || []), ...(PL.den || [])], V = HUT.w, out = [], kage = [], tx = tans()[0], e = x => (x = Math.min(1, Math.max(0, x))) * x * (3 - 2 * x), lim = tx < .6 ? .105 : .21; if (xx < .02 || V.length !== L.length) { V.length = L.length; V.fill(1); HUT.t = 0; } HUT.t += dt;
+  L.forEach((q, i) => { const p = toW(q), x = p[0] - E[0], y = p[1] - E[1], l = Math.hypot(x, y), den = q.length < 6, m = Math.atan2(-x, y) - S.yaw, az = -Math.atan2(Math.sin(m), Math.cos(m)), R = den ? .3 : 3.2;
+    const keep = den ? Math.max(0, ...kage.map(k => l < k[2] + 1 && Math.abs(az - k[0]) < k[1] ? k[3] : 0)) : l > 30 || az > 0 ? 0 : e((-az - lim) / .09); /* 電柱は、残す家にかかる物だけ */ V[i] += ((HUT.t > .06 + Math.hypot(p[0] - HI[0], p[1] - HI[1]) / 45 ? keep : 1) - V[i]) * (1 - Math.exp(-dt / .14)); if (!den && V[i] > .004) { const c = Math.cos(q[2] + th), s = Math.sin(q[2] + th); let a = 9, b = -9; for (const [u, v] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { const X = x + c * u * (q[3] + .6) - s * v * (q[4] + .8), Y = y + s * u * (q[3] + .6) + c * v * (q[4] + .8), d = -Math.atan2(X * y - x * Y, X * x + Y * y); a = Math.min(a, d); b = Math.max(b, d); } kage.push([az + (a + b) / 2, (b - a) / 2, l, V[i]]); } if (V[i] < .004 || Math.abs(az) > Math.atan(tx) + (l < 6 ? 1.6 : Math.asin(Math.min(1, R * 1.5 / l)) + .06)) return;
+    out.push([l, den ? [x, y, 1, 0, .12, q[3], q[2] + h, V[i], 0, -1, 0, 0] : [x, y, Math.cos(q[2] + th), Math.sin(q[2] + th), q[3], q[4], q[5] + h, V[i], q[6] + h, q[7], q[8], 0]]); });
+  out.sort((a, b) => a[0] - b[0]); const n = Math.min(6, out.length); for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) HUT.i[j].set(out[i][1].slice(j * 4, j * 4 + 4), i * 4); gl.uniform4fv(U.hk, HUT.i[0]); gl.uniform4fv(U.hj, HUT.i[1]); gl.uniform4fv(U.hl, HUT.i[2]); gl.uniform1i(U.hn, n); }
 function frame(now) {
   requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000 || .016); if (now - last > 30 && last && S.tr) slow++; last = now; if (slow > 40 && (S.q || 1) > .6) { S.q = (S.q || 1) * .82; slow = 0; size(); }
   if (!cur?.t || S.rest) return; let live = false;
@@ -411,7 +502,7 @@ function frame(now) {
   else { put(0, B0.t); put(1, B0.t); put(2, cur.d); put(3, cur.d); put(4, (X || cur).t); }
   if (sm) { beyondBind(sm, X); maskDraw(sm, R, t, a.yaw, mo, xx); }
   if (mo === 4) { hinote(dt, E, t); if (!sm) put(WD ? 14 : 3, S.tr ? WK.s[2].z : X?.d || cur.d); }
-  gl.useProgram(prog); gl.uniform1f(U.walk, S.tr ? 1 : 0); gl.uniformMatrix3fv(U.R, false, R); gl.uniform2f(U.tn, t[0], t[1]); gl.uniform2f(U.res, W, H); gl.uniform1f(U.yA, a.yaw); gl.uniform1f(U.k, k); gl.uniform1f(U.xk, xx); gl.uniform1f(U.time, now / 1000); gl.uniform1i(U.mode, mo); gl.uniform4f(U.lamp, lamp[0], lamp[1], PL.maru ? -Math.max(.01, lamp[2]) : HM, HI[3]); gl.uniform4f(U.hb, ...HB); gl.uniform4f(U.hi, HI[0] - E[0], HI[1] - E[1], HI[2] - E[2], PL.temae || 0); gl.uniform3f(U.ao, (aP ? aP[0] : HI[0]) - E[0], (aP ? aP[1] : HI[1]) - E[1], (aP ? aP[2] : 0) - E[2]); gl.uniform3f(U.wv, wave, fx, 0); gl.uniform4f(U.touch, ...touch); if (WD) { edge(U, sm); }
+  gl.useProgram(prog); gl.uniform1f(U.walk, S.tr ? 1 : 0); gl.uniformMatrix3fv(U.R, false, R); gl.uniform2f(U.tn, t[0], t[1]); gl.uniform2f(U.res, W, H); gl.uniform1f(U.yA, a.yaw); gl.uniform1f(U.k, k); gl.uniform1f(U.xk, xx); gl.uniform1f(U.time, now / 1000); gl.uniform1i(U.mode, mo); gl.uniform4f(U.lamp, lamp[0], lamp[1], PL.maru ? -Math.max(.01, lamp[2]) : HM, HI[3]); gl.uniform1f(U.mz, PL.mizu ? PL.mizu + (WD?.at[S.w]?.o?.[2] || 0) - E[2] : -1e4); if (PL.mizu && mo === 4) { hashiU(E, a, b, k); ieU(E, xx, dt); } gl.uniform4f(U.hb, ...HB); gl.uniform4f(U.hi, HI[0] - E[0], HI[1] - E[1], HI[2] - E[2], PL.temae || 0); gl.uniform3f(U.ao, (aP ? aP[0] : HI[0]) - E[0], (aP ? aP[1] : HI[1]) - E[1], (aP ? aP[2] : 0) - E[2]); gl.uniform3f(U.wv, wave, fx, 0); gl.uniform4f(U.touch, ...touch); if (WD) { edge(U, sm); }
   gl.drawArrays(gl.TRIANGLES, 0, 3); aoi(now, dt, E, a, b, k, mo, xx, t, sm); if (S.frames++ === 20) wkWarm();
 }
 /* 碧は道の少し先を、同じ速さで歩く */
