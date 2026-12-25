@@ -1,6 +1,6 @@
 /* © mitsulab. 開発の章「道具」：参道の低い枝に、六つの道具が掛けてある。ひとつ手に取ると、枝がはねて昼の参道が開け、碧が身につける。
-   受けとり方は、道具の所から景色へ広がって、画面の半分で止まる。もう半分は人の目のまま＝並べて比べられる。見え方はどれも模式 */
-import { Eizo, waku, SP } from './aoi-eizo.js?v=cho1224a';
+   受けとり方は、道具の所から広がって、画面の端まで、見えている空間の全部を変える（2026-12-25 本人「碧の周りだけ世界が変わっておかしい。全ての空間の見え方が変わるように」）。人の目とは「枝に戻す」で比べる。見え方はどれも模式 */
+import { Eizo, waku, SP } from './aoi-eizo.js?v=1225b';
 import { T } from './dougu-kotoba.js?v=1225a';
 /* ── 道具の見え方（背景の描き手に、あとから足す） */
 const GL = `uniform sampler2D sC;
@@ -17,7 +17,7 @@ vec3 tachiba(vec2 u,vec3 P){vec3 c=hito(u,P),b=look(u,3.2);sen(u);float h=P.y+ME
  k*=1.-.6*so;return mix(vec3(Y)*vec3(.92,.98,1.02)*(.62-.27*so),c,k)+mix(vec3(.44,.84,.82),vec3(1.,.94,.80),smoothstep(.04,.42,Y))*gE*k*(.08+.55*Y)*gQ;}
 /* 手ざわり：画の明るさのこまかな起伏を、低い光で照らしたレリーフに。uP＝0 石、1 樹皮、2 苔。石では、影（なだらかな明るさの移り）を引いて、目地と粒だけを残す */
 vec3 tezawari(vec2 u,vec3 P){vec3 c0=hito(u,P);vec2 e=vec2(1.25)/uR.zw;float a=dot(look(u,2.4),LW)+.010,h=P.y+ME;vec2 g=vec2(dot(look(u+vec2(e.x,0.),0.)-look(u-vec2(e.x,0.),0.),LW),dot(look(u+vec2(0.,e.y),0.)-look(u-vec2(0.,e.y),0.),LW))/a;if(uP<.5){vec2 E=e*9.;vec2 G=vec2(dot(look(u+vec2(E.x,0.),3.)-look(u-vec2(E.x,0.),3.),LW),dot(look(u+vec2(0.,E.y),3.)-look(u-vec2(0.,E.y),3.),LW))/a;g=(g-G/9.)*4.4/(1.+16.*dot(G,G));g/=1.+.114*length(g);}float w=uT*.45,s=clamp((uP<.5?.62:.55)+dot(g,vec2(cos(w),.55+.45*sin(w)))*1.05,.04,1.5),K=textureLod(sK,mi(u),0.).r,
- m=uP<.5?smoothstep(.30,.05,h):uP<1.5?smoothstep(.06,.30,h)*(1.-smoothstep(18.,34.,P.z)):smoothstep(.02,.10,h)*smoothstep(.75,.35,h);m*=1.-gS;vec3 t=uP<.5?vec3(.70,.645,.54):uP<1.5?vec3(.46,.41,.35):vec3(.33,.42,.27);return mix(c0*.62,t*s*(.50+.50*K)*(uP<.5?1.:mix(.75,1.15,smoothstep(.02,.5,a))),m*.92);}
+ m=uP<.5?smoothstep(.30,.05,h):uP<1.5?smoothstep(.06,.30,h)*(1.-smoothstep(18.,34.,P.z)):smoothstep(.02,.10,h)*smoothstep(.75,.35,h);float zen=.80*(1.-.20*smoothstep(26.,70.,P.z)),Z=max(gS,sora(c0,h)*smoothstep(14.,30.,P.z));/* 触れている面のほかも、全部が手ざわりになる。手のとどかない空は、色を失って沈む */vec3 t=uP<.5?vec3(.70,.645,.54):uP<1.5?vec3(.46,.41,.35):vec3(.33,.42,.27);t=mix(vec3(.45,.425,.385)*mix(.62,1.2,smoothstep(.02,.5,a)),t*(uP<.5?1.:mix(.75,1.15,smoothstep(.02,.5,a))),m);c0=mix(c0*.62,dot(c0,LW)*vec3(.30,.325,.34),Z);return mix(c0,t*s*(.50+.50*K),max(m,zen)*(1.-Z)*.92);}
 /* 昔の道（想像図）：小径の両わき、水路、地割の境が、いまの道の面の上だけに出る */
 vec3 mukashi(vec2 u,vec3 P){vec3 c=hito(u,P);float Y=dot(c,LW),o=textureLod(sC,mi(u),0.).b*smoothstep(0.,3.,uP*52.-P.z);return mix(vec3(Y)*vec3(1.05,.98,.86),c,.34)*.80+vec3(1.,.87,.60)*o*(.20+.80*Y)*mix(.5,1.,gQ);}
 /* 地形：1 cm ごとの等高線。明るさが、高い所から低い所へ移る。uP＝1 は、低い所ほど青い */
@@ -62,7 +62,7 @@ if (st) {
   /* ── 碧 */
   let hidari = -.50; const shift = () => { if (cur < 0) { shift.c = -1; return SP() ? hidari : 0; } const J = E && E.J; if (T[cur].k !== 'glove') { hidari = -.50; shift.c = cur; } else if (SP() && J && J.na === 'glove' && shift.c !== cur) { shift.c = cur;   /* スマホのグローブ：伸ばした指先（画の左から 100）から反対の袖（732）までが、画面のまん中に収まる所に立つ */
     const w = waku(), z = J.D, q = 1 / (1 - w.mv[2] / z); hidari = Math.max(-.50, Math.min(-.30, z * ((w.W / 2 - w.cx - (J.x + 416) * w.f / J.f * q) / (w.f * q) + w.mv[0] / z - w.mv[0] / w.piv))); } return SP() ? hidari : 0; }, tePos = () => { const r = E && E.J && E.rect(), w = waku(), p = TE[T[cur].k]; return r ? [r[0] + r[2] * p[0], r[1] + r[3] * p[1]] : [w.W * (SP() ? .6 : .7), w.H * .55]; };
-  function hirogeru(now) { const u = uv(); if (!u || !u.dogu || !mode) return; const v = V[mode.id], [x, y] = tePos(), w = waku(), sp = SP(); u.dogu({ g: v.g || 0, x, y, R: v.g ? (sp ? w.W * .60 : Math.min(w.W * .335, w.H * .62)) : 0, r0: 30, b: sp ? 46 : 84, tw: 1, mv: v.mv || null, lk: v.hi ? hikari() : null, ps: v.nobi ? 0 : v.ana ? (sp ? -.12 : .12) : v.ps || 0, ji, al, now }); }
+  function hirogeru(now) { const u = uv(); if (!u || !u.dogu || !mode) return; const v = V[mode.id], [x, y] = tePos(), w = waku(), sp = SP(), X = u.D && u.D.T, kawari = X && X.on && X.r > w.W * .5;   /* もう広がっているときは、全部がその場で次の見え方に替わる */ u.dogu({ g: v.g || 0, x, y, R: v.g ? Math.hypot(w.W, w.H) + (sp ? 180 : 300) : 0, r0: kawari ? 1e9 : 60, haya: 1, b: sp ? 90 : 150, tw: 1, mv: v.mv || null, lk: v.hi ? hikari() : null, ps: v.nobi ? 0 : v.ana ? (sp ? -.12 : .12) : v.ps || 0, ji, al, now }); }
   /* じかんランタンと、ときのダイヤル：手に持った道具が、画面の下に切れない所まで碧を上げる。スマホは、下の道具の絵より上に。言葉に当たるときは、少し小さく */
   const hakaru = () => { if (cur < 0 || !/^(lantern|dial)$/.test(T[cur].k) || !SP()) return; const k = [cur, en(), innerWidth, innerHeight] + ''; if (taka.k === k) return; taka.k = k; taka.r = sh.offsetTop; taka.t = ji.offsetTop + ba.offsetTop + ba.offsetHeight; };
   const taka = () => { const J = E && E.J, n = J && J.na, la = n === 'lantern', di = n === 'dial', sp = SP(); if (E) E.yk = (la || di) && sp ? .035 : 0; if (!la && !di) return; const w = waku(), q = 1 / (1 - w.mv[2] / J.D), h = ma.clientHeight, o = J._ || (J._ = [J.f, J.y]), t0 = w.f / o[0] * q, yz = (w.mv[1] / J.D - w.mv[1] / w.piv) * w.f * q, c = di ? .70 : .905; let t, y; if (sp) { const b = (taka.r || h - 78) - (di ? 14 : 8); t = Math.min(t0, Math.max(t0 * .78, (b - (taka.t || 260) - 6) / (J.h * (c - .143)))); y = b - c * J.h * t; } else if (di) { t = t0; y = h - 58 - c * J.h * t; } else { t = Math.min(t0, (h - 82) / (J.h * .857)); y = h + 2 - J.h * t; } if (di) y = Math.min(y, w.cy + o[1] * t + yz); J.f = w.f * q / t; J.y = (y - w.cy - yz) / t; };

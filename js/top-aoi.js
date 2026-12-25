@@ -1,6 +1,6 @@
 /* © mitsulab. トップ：朝の氷川参道に、碧が立っている。蝶が来て、重ねた手の指にとまる。碧は目で追い、目を落とす。髪と裾に、枝と同じ風。
    はじめの一枚（img/aoi/aoi_ichi.webp）と足もとの影（aoi_kage.webp）は頁に置いてあり、読めしだい、同じ形のまま動きだす。道に伸びる体の影（aoi_hinata_*.webp）は、ここで足す */
-import { waku, SP } from './aoi-eizo.js?v=cho1224a';
+import { waku, SP } from './aoi-eizo.js?v=1225b';
 import { Ikiru, kaze } from './aoi-ikiru.js?v=1225h';
 const sec = document.getElementById('topAoi'), stick = document.querySelector('#sdHero .sd-stick'), RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (sec && stick) {

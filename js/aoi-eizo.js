@@ -5,7 +5,7 @@ const FS = `precision highp float;varying vec2 v;uniform sampler2D t;uniform flo
 vec4 T(vec2 u){u=clamp(u,vec2(.001),vec2(.999));vec3 c=texture2D(t,vec2(u.x*.5,u.y)).rgb;float a=texture2D(t,vec2(u.x*.5+.5,u.y)).g;a=clamp((a-.014)*1.016,0.,1.);return vec4(min(c,vec3(a)),a);}
 void main(){vec4 q=T(v);if(km>0.&&q.a>.003){vec3 c=q.rgb/q.a,l=pow(c,vec3(2.2)),w;float Y=dot(l,vec3(.2126,.7152,.0722));w=l;
  if(kd<1.5){float r=l.r-max(l.g,l.b);l-=vec3(.6)*max(r,0.);w=vec3(.56*l.g,.50*l.g+.50*l.b,.14*l.g+.66*l.b)*1.2;}
- else if(kd<2.5){float e=0.;for(int i=0;i<4;i++){vec2 d=i==0?vec2(1.,0.):i==1?vec2(-1.,0.):i==2?vec2(0.,1.):vec2(0.,-1.);vec4 s=T(v+d*px);e+=abs(dot(s.rgb-q.rgb,vec3(.33)))+abs(s.a-q.a)*.5;}w=vec3(.010,.034,.040)+vec3(.105,.30,.30)*Y+vec3(.52,.90,.86)*smoothstep(.05,.40,e)*.8;}
+ else if(kd<2.5){float e=0.,f=0.;for(int i=0;i<4;i++){vec2 d=i==0?vec2(1.,0.):i==1?vec2(-1.,0.):i==2?vec2(0.,1.):vec2(0.,-1.);vec4 s=T(v+d*px);e+=abs(s.a-q.a);f+=abs(dot(s.rgb-q.rgb,vec3(.33)));}/* 光る線は体の輪郭だけ。目や口を線でなぞると、お面のように見える */w=vec3(.012,.040,.046)+vec3(.060,.185,.185)*Y+vec3(.30,.58,.56)*smoothstep(.10,.80,e)*.7+vec3(.05,.10,.10)*smoothstep(.10,.50,f);}
  else if(kd<4.5&&kd>3.5){float g=.30*l.r+.70*l.g;w=mix(vec3(Y),vec3(g,g,l.b),.86);}
  else if(kd<5.5&&kd>4.5){w=mix(vec3(.52,.13,.035),vec3(1.,.66,.30),smoothstep(.02,.5,Y));}
  else if(kd>10.5)w=l*mix(vec3(1.),kd<11.5?vec3(1.06,.62,.36):vec3(.13,.19,.34),1.);
