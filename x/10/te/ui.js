@@ -1,21 +1,21 @@
 /* さわれるグローブ：画面の言葉とボタン。© 2026 mitsulab. All rights reserved. */
-import { MONO, SOTO, TENKYO } from "./bamen.js?v=1225c";
+import { MONO, SOTO, TENKYO } from "./bamen.js?v=1225d";
 export function ui(hajimeru) {
   const $ = id => document.getElementById(id), B = document.body, mouse = matchMedia("(pointer:fine)").matches, q = new URLSearchParams(location.search), saisho = MONO.some(m => m.id === q.get("m")) ? q.get("m") : MONO[0].id;
-  const yobi = $("yobi"), toi = $("toi"), kotae = $("kotae"), kotoba = [yobi, toi, kotae]; let A = null, ima = null, kesu = 0, fureta = false, saigo = false;   // saigo＝答えのあと。外へ、さそう
+  const yobi = $("yobi"), toi = $("toi"), kotae = $("kotae"), kotoba = [yobi, toi, kotae]; let A = null, ima = null, kesu = 0, fureta = false, saigo = false, dan = 0;   // saigo＝答えのあと。外へ、さそう
   // 言葉は、まん中に一つだけ出す
   const dasu = (el, s, ms = 0) => { clearTimeout(kesu); for (const e of kotoba) if (e !== el) e.classList.remove("on"); if (!el) return; el.hidden = false; el.textContent = s; void el.offsetWidth; el.classList.add("on"); if (ms) kesu = setTimeout(() => el.classList.remove("on"), ms); };
   $("retsu").innerHTML = MONO.map(m => `<button data-id="${m.id}" aria-pressed="false"><i style="background-image:url(te/p/t_${m.id}.webp)"></i>${m.na}</button>`).join("");
   const H = {
     deta() { $("c").classList.add("on"); dasu(yobi, mouse ? "うごかして、なぞる。押すと、深く。" : "指で、なぞる。"); },
-    fureta() { fureta = true; B.classList.add("sawatta"); clearTimeout(kesu); kesu = setTimeout(() => yobi.classList.remove("on"), 1500); },
-    mono(m) { ima = m; saigo = false; document.querySelectorAll("#retsu button").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === m.id)); if (A) { if (fureta) dasu(yobi, m.yobi, 3200); const u = new URL(location.href); m.id === MONO[0].id ? u.searchParams.delete("m") : u.searchParams.set("m", m.id); history.replaceState(null, "", u); } },
+    fureta() { fureta = true; B.classList.add("sawatta"); clearTimeout(kesu); kesu = setTimeout(() => dasu(yobi, "なぞった一瞬が、一本の線になる。", 4600), 900); },
+    mono(m) { ima = m; saigo = false; dan = 0; document.querySelectorAll("#retsu button").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === m.id)); if (A) { if (fureta) dasu(yobi, m.yobi, 3200); const u = new URL(location.href); m.id === MONO[0].id ? u.searchParams.delete("m") : u.searchParams.set("m", m.id); history.replaceState(null, "", u); } },
     dame() { dasu(yobi, "読みこめなかった。もう一度、えらんでください。", 4200); },
-    toi(m) { if (m === ima && !saigo && !kotae.classList.contains("on")) dasu(toi, m.toi); },
+    toi(m, d) { if (m !== ima || saigo || kotae.classList.contains("on")) return; dan = d ? 0 : 1; dasu(toi, d ? m.dare : m.toi); },   // はじめに、ほかの生きもの。つぎに、面の問い
   };
   let app; try { app = hajimeru($("c"), H); } catch (e) { console.warn(e); location.replace("machi.html"); return; }   // この描き方が使えない端末は、まちの面の頁へ
   A = window.__glove = app; app.hajime(saisho).catch(() => { dasu(toi, "もう一度、ひらく"); toi.onclick = () => location.reload(); });   // 電波が切れていたとき
-  toi.onclick = () => { if (saigo) return soto(); if (ima.tsugi) return app.erabu(ima.tsugi); dasu(kotae, ima.kotae); saigo = true; kesu = setTimeout(() => dasu(toi, "外で、触れてみる"), 6500); };
+  toi.onclick = () => { if (saigo) return soto(); if (!dan) { dan = 1; const m = ima; app.akasu(); dasu(kotae, m.sore); kesu = setTimeout(() => m === ima && dasu(toi, m.toi), 6500); return; } if (ima.tsugi) return app.erabu(ima.tsugi); dasu(kotae, ima.kotae); saigo = true; kesu = setTimeout(() => dasu(toi, "外で、触れてみる"), 6500); };
   $("retsu").onclick = e => { const b = e.target.closest("button"); if (b) app.erabu(b.dataset.id); };
   const oto = $("oto"), okaku = () => oto.setAttribute("aria-pressed", String(app.otoOn)); if (!app.otoOk) oto.style.visibility = "hidden"; okaku(); oto.onclick = () => { app.oto(!app.otoOn); okaku(); };
   const me = $("me"), tojiru = on => { app.tojiru(on); B.classList.toggle("yami", on); me.setAttribute("aria-pressed", String(on)); me.querySelector("span").textContent = on ? "目を開ける" : "目を閉じる"; dasu(on ? yobi : null, "触れた所だけが、見えてくる。", 4200); }; me.onclick = () => tojiru(!app.yami);
