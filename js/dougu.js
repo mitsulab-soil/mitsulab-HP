@@ -1,7 +1,7 @@
 /* © mitsulab. 開発の章「道具」：参道の低い枝に、六つの道具が掛けてある。ひとつ手に取ると、枝がはねて昼の参道が開け、碧が身につける。
    受けとり方は、道具の所から景色へ広がって、画面の半分で止まる。もう半分は人の目のまま＝並べて比べられる。見え方はどれも模式 */
 import { Eizo, waku, SP } from './aoi-eizo.js?v=cho1224a';
-import { T } from './dougu-kotoba.js?v=1224b14';
+import { T } from './dougu-kotoba.js?v=1225a';
 /* ── 道具の見え方（背景の描き手に、あとから足す） */
 const GL = `uniform sampler2D sC;
 /* 犬：青と黄の二つの受け口。細かい所は人より少しぼやける */

@@ -197,7 +197,7 @@ html body #top#top#top#top #s8 .wk23 a.im23,html body .nav18 .wk23 a.im23{margin
 /* 頁のいちばん下の出典：行の高さと字の大きさをそろえ、一続きの文として読めるように */
 html body footer.ft2.ft2 .credit34{max-width:min(860px,calc(100vw - 40px))!important;margin:18px auto 0!important;text-align:center;text-wrap:pretty}
 html body footer.ft2.ft2 .credit34,html body footer.ft2.ft2 .credit34 :is(small,a,span):not(#z){font:500 12px/2 "Shippori Mincho","Hiragino Mincho ProN",serif!important;letter-spacing:.03em!important;color:#c9d7da!important}
-html body footer.ft2.ft2 .credit34 :is(small,a,span):not(#z){display:inline!important;margin:0!important;min-height:0!important}html body footer.ft2.ft2 .credit34 a:not(#z){padding:9px 0!important;text-decoration:underline;text-decoration-color:#c9d7da70;text-underline-offset:.32em}
+html body footer.ft2.ft2 .credit34 :is(small,a,span):not(#z){display:inline!important;margin:0!important;min-height:0!important}html body footer.ft2.ft2 .credit34 a:not(#z){padding:9px 0!important;text-decoration:underline;text-decoration-color:#c9d7da;text-underline-offset:.32em}
 html body footer.ft2.ft2 .ft2-c span:not(#z){word-break:auto-phrase;text-wrap:balance}
 /* ほかの頁（スマホ）：明るい所の上に来る小さな字を、影で支える */
 @media(max-width:760px){html body section.nav18 .essay18 :is(.rail43 small,.rail43 span,p,li,dt,dd,small){text-shadow:0 0 1px #02101a,0 0 2px #02101a,0 0 3px #02101a,0 0 5px #02101a,0 0 9px #02101a!important}html body section.nav18 .essay18 .rail43 small{color:#f3e3bd!important}html body section.nav18 a>small{color:#f3e3bd}}
