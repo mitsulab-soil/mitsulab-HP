@@ -32,7 +32,7 @@ void main(){ vec2 v=vec2(64.,16.)+uv*vec2(704.,1488.), p=atama(v-ugoki(v)); p.y+
  vec2 k=vec2(v.x,max(v.y,1326.)),w=(k-vec2(64.,16.))*f,n=vec2(4.,-26.); vec4 e=texture(C,w,-.5); vec3 h=texture(D,w).rgb; float ku=step(1240.,v.y)*step(396.,v.x)*step(v.x,668.), z=kutsu(p)*ku;
  e.rgb*=1.-.55*texture(C,w+n*f).a*(1.-kutsu(k+n)); c*=1.-z; e*=ku*(1.-c.a); d=mix(d,h,e.a/max(c.a+e.a,.001)); c+=e;
  if(c.a<.02) discard; float a=c.a; c.rgb+=(vi(p*.42)-.5)*.022*a;
- o0=vec4(clamp(c.rgb,0.,a),a); o1=vec4(ds-.003*d.g,d.g,d.b,1.)*S(.42,.58,a); o2=vec4(d.r,.9,0.,1.)*a; }`;
+ o0=vec4(clamp(c.rgb,0.,a),a); o1=vec4(ds-.003*d.g,d.g,d.b,1.)*S(.42,.58,a); o2=vec4(d.r,.25,0.,1.)*a; }`;
 export async function make({ gl, prog, VS_P, COM, PH, get, getD, tex, patch, seen, bind, draw, G12, still, wake, kage2 }) {
   const P = prog(VS_P, COM + FS), [c, d] = await Promise.all([get('aoi.webp', { pre: 1 }), getD('aoid.webp')]);
   /* 足もとの影：空の光が体と裾にさえぎられる、広くやわらかい影と、靴の下の濃い影 */

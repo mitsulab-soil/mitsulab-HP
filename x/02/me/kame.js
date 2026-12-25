@@ -1,5 +1,5 @@
 /* カメラの景色で使う：いま目の前の景色を、選んだ目で見る。映像は端末の中だけで使い、送らず、残さない。© mitsulab. All rights reserved.
-   温かさ・こだま・名前は、カメラの景色からは起こせないので、色と明るさの目（ひと・ミツバチ・アゲハ・小鳥・犬・ミミズ・カメラ）だけにする。紫外は模式：葉や土はほとんど返さず、青く明るい空はよく返す、とした。 */
+   温かさ・こだま・名前は、カメラの景色からは起こせないので、色と明るさの目（ひと・ミツバチ・アゲハ・小鳥・犬・ミミズ・カメラ）だけにする。紫外は模式：葉や土はほとんど返さず、青く明るい空はよく返す、とした。花は、あざやかで緑でも空でもない所。足もとは、画の下のほう。 */
 export const ASK = {
   hito: 'いま、目の前の景色。下の目を押すと替わる。',
   hachi: '近くの赤い花は、蜂にはどう見えているだろう。',
@@ -12,7 +12,9 @@ export const ASK = {
 export function make(X) {
   const { gl, S } = X, B = document.body, x = X.$('arX'); let st = null, src = null, still = 0, T = null, P = null, seq = 0;
   const FS = X.COM + `in vec2 uv; uniform sampler2D C; uniform vec2 k; layout(location=0) out vec4 o0; layout(location=1) out vec4 o1; layout(location=2) out vec4 o2;
-void main(){ vec2 q=.5+(uv-.5)*k; vec3 c=texture(C,vec2(q.x,1.-q.y)).rgb; float L=dot(c,vec3(.299,.587,.114)), u=smoothstep(.3,.75,L)*smoothstep(0.,.1,c.b-max(c.r,c.g)*.92)*.8+.03*L; o0=vec4(c,1.); o1=vec4(.5,.5,.339,1.); o2=vec4(enc(u),0.,0.,1.); }`;
+void main(){ vec2 q=.5+(uv-.5)*k; vec3 c=texture(C,vec2(q.x,1.-q.y)).rgb; float L=dot(c,vec3(.299,.587,.114)), s=smoothstep(.3,.75,L)*smoothstep(0.,.1,c.b-max(c.r,c.g)*.92), u=s*.8+.03*L;
+ vec3 l=lin(c); float gr=clamp((l.g-max(l.r*.9,l.b))/max(lum(l),.02)*2.2,0.,1.), ha=smoothstep(.32,.56,max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b)))*(1.-smoothstep(.15,.5,gr))*(1.-s);   /* あざやかで、緑でも空でもない所を、花とみなす（模式） */
+ o0=vec4(c,0.); o1=vec4(mix(.24,.5,smoothstep(.05,.6,uv.y)),.5,.339,0.); o2=vec4(enc(u),ha,0.,s); }`;
   const off = () => { if (st) st.getTracks().forEach(t => t.stop()); st = null; };
   function on(s, one) { src = s; still = one ? 1 : 0; S.kame = 1; B.classList.add('kame'); x.hidden = false; X.rects(); if (!(X.EYES[S.cur].id in ASK)) X.setEye(1); else X.say(S.cur); X.wake(); }
   function stop() { seq++; off(); if (!S.kame) return; S.kame = 0; src = null; B.classList.remove('kame'); x.hidden = true; X.back(); }
