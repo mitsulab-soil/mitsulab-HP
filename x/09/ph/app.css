@@ -28,7 +28,7 @@ h1 small{display:block;font-size:15px;font-weight:600;letter-spacing:.12em}
 #tools img{width:80px;height:80px;object-fit:contain;filter:drop-shadow(0 0 5px rgba(3,14,18,.55)) drop-shadow(0 4px 7px rgba(3,14,18,.5));transition:transform .18s var(--ml-ease)}
 #tools button[aria-pressed=true]{--n:14px;animation:lock .2s var(--ml-ease)}
 /* 名前は絵の下に二段で。はじめの数秒と、指したとき・選んだときだけ出し、絵はそのぶん上へよける */
-#tools span{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);font:500 12px/14px var(--ml-sans);letter-spacing:.02em;text-align:center;white-space:nowrap;opacity:0;transition:opacity .16s;pointer-events:none}
+#tools span{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);font:600 12px/14px var(--ml-serif);letter-spacing:.02em;text-align:center;white-space:nowrap;text-shadow:0 0 1px #03100c,0 1px 2px #03100c,0 0 5px #03100ce6,0 0 10px #03100ccc;opacity:0;transition:opacity .16s;pointer-events:none}
 #tools.na span,#tools button[aria-pressed=true] span,#tools button:focus-visible span{opacity:1}
 #tools.na img,#tools button[aria-pressed=true] img,#tools button:focus-visible img{transform:translateY(-12px) scale(.88)}
 #tools button[aria-pressed=true] span{color:#fffdf4}
@@ -38,11 +38,11 @@ h1 small{display:block;font-size:15px;font-weight:600;letter-spacing:.12em}
 #tools::before{left:0;right:0;top:-9px;height:3px;--a:calc(var(--x)*100% - 9px);--z:calc(var(--x)*100% + 9px);background:linear-gradient(var(--k) 0 1px,var(--c) 1px 2px,var(--k) 2px 3px);-webkit-mask:linear-gradient(90deg,transparent,#000 30%,#000 var(--a),transparent var(--a),transparent var(--z),#000 var(--z),#000 70%,transparent);mask:linear-gradient(90deg,transparent,#000 min(30%,var(--a)),#000 var(--a),transparent var(--a),transparent var(--z),#000 var(--z),#000 max(70%,var(--z)),transparent)}
 #tools::after{left:calc(var(--x)*100% - 6.5px);top:-13px;width:13px;height:13px;border:solid var(--c);border-width:1px 0 0 1px;transform:rotate(45deg);filter:drop-shadow(0 0 1px var(--k))}
 #tools.on::before,#tools.on::after{opacity:1}
-#say{--sh:0 0 2px rgba(4,9,11,.95),0 1px 3px rgba(4,9,11,1),0 0 9px rgba(4,9,11,.95),0 0 18px rgba(4,9,11,.85),0 0 36px rgba(4,9,11,.6);position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--b) + 120px);width:min(560px,calc(100vw - 2*var(--g)));display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;text-shadow:var(--sh);pointer-events:none}
+#say{--sh:0 0 1px #040c0c,0 1px 2px #040c0c,0 0 5px rgba(4,12,12,.95),0 0 12px rgba(4,12,12,.9),0 0 24px rgba(4,12,12,.8),0 0 40px rgba(4,12,12,.5);position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--b) + 120px);width:min(560px,calc(100vw - 2*var(--g)));display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;text-shadow:var(--sh);pointer-events:none}
 #fr{position:relative;padding:9px 26px 11px;max-width:100%}
 #fr::after{content:"";position:absolute;right:20px;top:0;width:25px;height:5px;background:repeating-linear-gradient(90deg,var(--c) 0 1px,transparent 1px 6px);opacity:.8}
 #say b,#pin b{display:block;font:500 12px/18px var(--ml-sans);letter-spacing:.14em;color:#fffdf4}
-#say p{margin:0;font-size:18px;line-height:1.6;letter-spacing:.04em;text-wrap:balance;word-break:auto-phrase}
+#say p{margin:0;font-size:18px;font-weight:500;line-height:1.6;letter-spacing:.04em;text-wrap:balance;word-break:auto-phrase}
 #say p:empty,#say b:empty{display:none}
 #ctl{display:flex;justify-content:center;pointer-events:auto;align-items:center;flex-wrap:wrap}
 #ctl:empty{display:none}
@@ -90,7 +90,7 @@ h1,h1 small{transition:opacity .5s,transform .5s}.used h1 small{opacity:0}.used 
 #koko{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--b) + 214px);padding:0 22px;font-size:16px;line-height:44px;letter-spacing:.08em;white-space:nowrap;transition:opacity .4s}
 .used:not(:has(.koko)) #koko:not([aria-pressed=true]),#hint:not(.off)~#koko{opacity:0;visibility:hidden}#koko[aria-pressed=true]{bottom:calc(var(--b) + 92px);font-size:15px}
 .koko #walk{visibility:hidden}
-@media(max-width:760px){#koko,#koko[aria-pressed=true]{left:calc(50% - 28px);bottom:calc(var(--b) + 88px);padding:0 14px;font-size:15px}}@media(max-height:520px){#koko,#koko[aria-pressed=true]{bottom:calc(var(--b) + 72px)}}
+@media(max-width:760px){#koko,#koko[aria-pressed=true]{left:calc(50% - 28px);bottom:calc(var(--b) + 108px);padding:0 14px;font-size:15px}}@media(max-height:520px){#koko,#koko[aria-pressed=true]{bottom:calc(var(--b) + 80px)}}
 #gl{transition:opacity .45s}.yasumi #gl{opacity:.06;transition-duration:.9s}
 header,#say,#snd,#koko{transition:opacity .6s}#tools{transition:--x .2s var(--ml-ease),opacity .6s}.yasumi header,.yasumi #tools,.yasumi #snd,.yasumi #koko{opacity:.3}.yasumi #say,.yasumi #pin{opacity:0}
 /* 四つの世界と記録室の頁（x/74）：名前の列。いまいる世界だけ、下の線が灯る */
@@ -103,15 +103,15 @@ header,#say,#snd,#koko{transition:opacity .6s}#tools{transition:--x .2s var(--ml
 @media(max-width:760px),(max-height:520px){
  h1{font-size:18px}h1 small{font-size:13px;letter-spacing:.04em}
  #tools{left:6px;right:6px;transform:none;justify-content:center}
- #tools button{width:16.66%;max-width:84px;height:78px}
- #tools img{width:58px;height:58px}#tools span{font-size:12px;line-height:13px;letter-spacing:0;bottom:1px}
+ #tools button{width:16.66%;max-width:84px;height:84px}#tools button[aria-pressed=true]{--n:9px}
+ #tools img{width:58px;height:58px}#tools span{line-height:13px;letter-spacing:0;bottom:8px}#tools.na img,#tools button[aria-pressed=true] img,#tools button:focus-visible img{transform:translateY(-15px) scale(.88)}
  /* スマホ：言葉は空の側、操作だけを足もとの下に置いて、碧に字を重ねない */
- #say{top:calc(max(10px,env(safe-area-inset-top)) + 58px);bottom:calc(var(--b) + 146px)}#fr{padding:7px 20px 9px}#say p{font-size:16px;max-width:19em}#ctl{margin-top:auto}#hint{top:calc(max(10px,env(safe-area-inset-top)) + 62px)}
- #walk{right:max(12px,env(safe-area-inset-right));bottom:calc(var(--b) + 84px)}#walk #fwd{width:52px;height:52px}#snd{left:12px;bottom:calc(var(--b) + 86px)}
+ #say{top:calc(max(10px,env(safe-area-inset-top)) + 58px);bottom:calc(var(--b) + 166px)}#fr{padding:7px 20px 9px}#say p{font-size:16px;max-width:19em}#ctl{margin-top:auto}#hint{top:calc(max(10px,env(safe-area-inset-top)) + 62px)}
+ #walk{right:max(12px,env(safe-area-inset-right));bottom:calc(var(--b) + 104px)}#walk #fwd{width:52px;height:52px}#snd{left:12px;bottom:calc(var(--b) + 106px)}
  #ctl{flex-wrap:nowrap}#ctl button{padding:0 11px;font-size:15px;white-space:nowrap}#ctl button::after{left:11px;right:11px}#ctl button[aria-pressed=true] small{position:absolute;left:0;right:0;top:40px;margin:0;font-size:13px}
  #menu:not([hidden])~#say,#menu:not([hidden])~#hint,#menu:not([hidden])~#pin{visibility:hidden}
 }
 @media(max-width:760px){.world header{grid-template-columns:1fr 1fr}#ring{grid-row:2;grid-column:1/3;margin-top:-6px}#ring button{min-width:0;flex:1 1 auto;padding:0 4px;font-size:15px;letter-spacing:.04em;text-indent:.04em}#ring button::after{left:8px;right:8px}.world #say{top:calc(max(10px,env(safe-area-inset-top)) + 94px)}.world #hint{top:calc(max(10px,env(safe-area-inset-top)) + 98px)}}
-@media(max-height:520px){#say{top:calc(max(10px,env(safe-area-inset-top)) + 46px);bottom:calc(var(--b) + 76px)}#say p{font-size:15px}#tools button{height:66px}#tools img{width:48px;height:48px}#walk,#snd{bottom:calc(var(--b) + 6px)}}
-@media(max-width:760px) and (min-height:521px){#ctl:has(button+button):not(:has(button+button+button)){transform:translate(-28px,58px)}#ctl:has(button+button):not(:has(button+button+button)) button[aria-pressed=true] small{position:static;margin-left:.4em}#ctl:has(input){width:176px;transform:translate(-36px,52px)}#pin::before{display:none}#pin p,#pin.l p,#pin.d p{position:fixed;left:50%;right:auto;bottom:auto;top:calc(max(10px,env(safe-area-inset-top)) + 66px);transform:translateX(-50%);text-align:center;padding:0 14px 7px}.world #pin p{top:calc(max(10px,env(safe-area-inset-top)) + 102px)}}   /* 碧の足もとと服に、文字を重ねない */
+@media(max-height:520px){#say{top:calc(max(10px,env(safe-area-inset-top)) + 46px);bottom:calc(var(--b) + 84px)}#say p{font-size:15px}#tools button{height:74px}#tools img{width:48px;height:48px}#tools.na img,#tools button[aria-pressed=true] img,#tools button:focus-visible img{transform:translateY(-14px) scale(.88)}#walk,#snd{bottom:calc(var(--b) + 6px)}}
+@media(max-width:760px) and (min-height:521px){#ctl:has(button+button):not(:has(button+button+button)){transform:translate(-28px,58px)}#ctl:has(button+button):not(:has(button+button+button)) button[aria-pressed=true] small{position:static;margin-left:.4em}#ctl:has(input){width:176px;transform:translate(-36px,52px)}#ctl:has(button.do){transform:translate(-34px,58px)}#pin::before{display:none}#pin p,#pin.l p,#pin.d p{position:fixed;left:50%;right:auto;bottom:auto;top:calc(max(10px,env(safe-area-inset-top)) + 66px);transform:translateX(-50%);text-align:center;padding:0 14px 7px}.world #pin p{top:calc(max(10px,env(safe-area-inset-top)) + 102px)}}   /* 碧の足もとと服に、文字を重ねない */
 @media(prefers-reduced-motion:reduce){#tools,#tools *,#hint,.hud,h1 small{transition:none!important;animation:none!important}}
