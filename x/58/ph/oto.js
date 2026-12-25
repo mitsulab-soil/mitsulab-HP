@@ -48,9 +48,13 @@ export function make(A, out, B, R = Math.random) {
     const t1 = t + .6; if (nx.c < t) nx.c = t + .05; while (nx.c < t1) nx.c += crest(nx.c); if (p.old) return;
     for (nx.t = Math.max(nx.t, t); nx.t < t1; nx.t += rr(.35, 1.5)) { const s = Math.max(0, Math.min(1, ((P.x - 20.5) * .765 - (P.y + 30.1) * .644) / 16.6 + rr(-.3, .3))), e = any([-1.5, 1.5]); hit(pick('t', 6), nx.t, { x: 20.5 + 12.7 * s + .64 * e, y: -30.1 - 10.7 * s + .77 * e, bus: machi, v: Q.t * rr(.35, 1), r: 1.6, e: 1.3, rate: rr(.86, 1.16) }); }
     for (nx.d = Math.max(nx.d, t); nx.d < t1; nx.d += rr(2.5, 9) / kz(P.x, P.y) ** 2) { const L = IE.map(([x, y, w, d]) => [Math.max(x - w / 2, Math.min(x + w / 2, P.x)), Math.max(y - d / 2, Math.min(y + d / 2, P.y))]).sort((a, b) => hy(a[0] - P.x, a[1] - P.y) - hy(b[0] - P.x, b[1] - P.y)), [x, y] = L[R() * R() * 5 | 0]; hit(pick('d', 6), nx.d + rr(0, .3), { x, y, z: 3.6, bus: machi, free: 1, v: Q.d * rr(.35, 1), r: 2.5, e: 1.3, rate: rr(.84, 1.18) }); } }
-  /* 桟橋の板の足音：app.js の foot() と同じ時刻に、板の響きだけを足す */
-  function foot(a, b, h) { if (P.old || h > 2) return; const L = hy(b[0] - a[0], b[1] - a[1]); [.05, .4, .75, 1.1, 1.45, 1.8].forEach((d, i) => { const k = Math.min(1, (1.1 * d + .2) / L), x = a[0] + (b[0] - a[0]) * k, y = a[1] + (b[1] - a[1]) * k; if (x > 12) hit(pick('a', 6), A.currentTime + d, { x: x + (i % 2 ? .1 : -.1), y, z: a[2] - h, bus: machi, free: 1, v: Q.a * rr(.7, 1), r: 1.5, rate: rr(.93, 1.08) }); }); }
-  return { tick, foot, V };
+  /* 桟橋の板の足音：板の上で足が着くたびに、板の響きを足す。(秒, 強さ, 足の所, 地面の高さ, 届く広さ) */
+  const ita = (t, v, x, y, z, r) => x > 12.1 && hit(pick('a', 6), A.currentTime + t, { x, y, z, bus: machi, free: 1, v: Q.a * v * rr(.8, 1), r, rate: rr(.93, 1.08) });
+  /* 碧と歩くとき：碧の足が着いた時に、その足の所で（3〜4 m 先なので、届く広さを広げて、前と同じ大きさに聞こえるようにする） */
+  const fumu = (t, v, x, y) => P && !P.old && P.h < 2 && ita(t, v, x, y, P.z - P.h, 3.2);
+  /* 碧が出ていないときと、犬の目の高さ：app.js の foot() と同じ時刻に、自分の足もとで。iv＝一歩の間（秒）、u＝歩く速さ、v＝強さ */
+  function foot(a, b, h, iv, u, v) { if (P.old || h > 2) return; const L = hy(b[0] - a[0], b[1] - a[1]); for (let d = .05, i = 0; d < L / u - .1; d += iv, i++) { const k = Math.min(1, (u * d + .2) / L); ita(d, v, a[0] + (b[0] - a[0]) * k + (i % 2 ? .1 : -.1), a[1] + (b[1] - a[1]) * k, a[2] - h, 1.5); } }
+  return { tick, foot, fumu, V };
 }
 /* 読んだあとの下ごしらえ：先頭の短い印で時刻を合わせ、輪にする音は、終わりのあとの続きを始まりに重ねて、つなぎ目をなくす */
 export function prep(B) { const x = B.getChannelData(0), S = B.sampleRate; let m = 0, v = 0; for (let i = 0; i < S * .25; i++) if (Math.abs(x[i]) > v) v = Math.abs(x[m = i]); const o = m / S - .06; if (!B.ok) for (const k in J) { J[k][0] += o; if ('ukm'.includes(k[0])) { const p = J[k][0] * S | 0, L = Math.round(J[k][1] * S), f = S * 1.1 | 0; for (let i = 0; i < f; i++) { const a = i / f * Math.PI / 2; x[p + i] = x[p + i] * Math.sin(a) + x[p + L + i] * Math.cos(a); } J[k][0] = p / S; J[k][1] = L / S; } } B.ok = 1; return B; }
@@ -64,7 +68,8 @@ if (S && btn && AC) {
   window.AudioContext = function () { return ctx(); };   /* app.js の足音や声も同じ出口で鳴らす（音の装置を二つ起こさない） */
   const pose = () => { const s = S.api.state(), N = S.api.nodes(), a = N[s.n], b = S.tr && N[S.seq[s.body][S.tr.j]], k = b ? S.tr.k : 0, p = a.p.map((v, i) => b ? v + (b.p[i] - v) * k : v); return { x: p[0], y: p[1], z: p[2], h: b ? a.h + (b.h - a.h) * k : a.h, yaw: S.yaw, old: S.tool === 'lantern' }; };
   const step = () => { if (!on || !A || document.hidden || !S.api) return; if (B && !E) { E = make(A, G, B); setTimeout(hitokoto, 1000); if (F) { F.stop(A.currentTime + 1.5); F = null; } } E?.tick(pose()); G.gain.setTargetAtTime(S.tool === 'phones' ? .3 : 1, A.currentTime, E && G.gain.value > .3 ? .15 : .025); };
-  const frame = () => { if (!on) return; requestAnimationFrame(frame); if (S.tr !== tr) { tr = S.tr; if (tr && E) { const N = S.api.nodes(), s = S.api.state(); E.foot(N[s.n].p, N[S.seq[s.body][tr.j]].p, N[s.n].h); } } };
+  const frame = () => { if (!on) return; requestAnimationFrame(frame); if (S.tr !== tr) { tr = S.tr; if (tr && E) { const N = S.api.nodes(), s = S.api.state(), f = { hito: [.5, 1.1, 1], ko: [.42, 1.1, .8], inu: [.25, 1.4, .3] }[s.body]; if (f && (s.body === 'inu' || !S.api.ao?.()?.ok)) E.foot(N[s.n].p, N[S.seq[s.body][tr.j]].p, N[s.n].h, ...f); } } };
+  S.fumu = (t, v) => { const m = on && E && S.api.ao?.()?.H?.()?.m; if (m) E.fumu(t, v, m.pos.x, -m.pos.z); };   /* app.js が、碧の足が着いた時に呼ぶ。碧の座標は x＝島の x、z＝島の -y */
   function set(v) { if (v === on) return; on = v; clearInterval(tm); clearTimeout(zz); if (v) { ctx().resume(); if (!B && !F) hibiki(); step(); tm = setInterval(step, 100); frame(); } else if (A) { G.gain.cancelScheduledValues(A.currentTime); G.gain.setTargetAtTime(0, A.currentTime, .12); zz = setTimeout(() => on || A.suspend(), 1200); } }
   /* はじめて音を入れたとき、町の中で手ぶらなら、一度だけ、ひと言。スマホでは歩き方の案内（#hint）と同じ所に出るので、出ているあいだだけ案内を下げる。app.js があとから書いた言葉は、そのまま残す */
   function hitokoto() { const [f, t, l, h] = ['#fr', '#sayT', '#sayL', '#hint'].map(q => document.querySelector(q)), p = pose(); if (!on || !f || !l || !f.hidden || S.tool || S.tr || p.old || p.x >= 8 || p.h >= 5) return;
