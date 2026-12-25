@@ -1,7 +1,7 @@
 /* さわれるグローブ：ひびき。録音した「こすれる音」に、計算で作った響きを重ねる。
    音の高さ＝指の腹がのぼり、くだる高さ。長さ＝面の硬さ（硬いものほど、長くひびく）。左右＝画面の中の場所。
-   だから、同じ所をなぞると、同じ節になる。 © 2026 mitsulab. All rights reserved. */
-import { clamp } from "./kaku.js?v=1225d";
+   だから、同じ所をなぞると、同じ節になる。なぞっているあいだは、低い音が一つ、指の高さについて上下する（溝の底で、いちばん低い）。目を閉じると、大きくなる。 © 2026 mitsulab. All rights reserved. */
+import { clamp } from "./kaku.js?v=1225e";
 // 音階（1 オクターブに 5 音。純正の比）
 const ON = [1, 9 / 8, 4 / 3, 3 / 2, 16 / 9];
 // 音色：t＝長さ（秒）、P＝[高さの比, 大きさ, 消えるまでの秒]、n＝打つ音のざらつき、a＝立ち上がり（秒）、g＝高さのすべり
@@ -45,9 +45,15 @@ export class Hibiki {
   ikimono(k, pan, v, yami = 0) {
     const g = 1 + .8 * yami, r = Math.random(); if (k === "ashi") this.narasu("ki", 1180 + 320 * r, .15 * v * g, pan); else if (k === "mizu") this.narasu("mizu", 620 + 380 * r, .30 * v * g, pan); else if (k === "ago") this.narasu("ishi", 196, .85 * v * g, pan); else if (k === "tsubu") this.narasu("koke", takasaHz(FU.koke, v) * 2, .22 * g, pan); else if (k === "suna" && this.snd.ready()) for (let i = 0; i < 3; i++) setTimeout(() => this.snd.grain(16, .16 + .2 * Math.random(), 60), 120 + 90 * i + 60 * r);
   }
+  // 低く続く音。x＝指の高さ（面の中で 0〜1）、sp＝なぞる速さ、yami＝目を閉じている、ue＝高さの倍（スマホの小さなスピーカーでも聞こえるように、1 オクターブ上げる）
+  tsuzuku(on, x, sp, yami, ue = 1) {
+    const s = this.snd, h = this.hu; if (!s.ready()) { if (h) h.g.gain.value = 0; return; } if (!on && !h) return; const c = s.ctx, t = c.currentTime;
+    if (!h) { const o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(); o.type = "triangle"; f.type = "lowpass"; f.frequency.value = 760 * ue; g.gain.value = 0; o.connect(f); f.connect(g); g.connect(s.master); o.start(); this.hu = { o, g }; return; }
+    if (on) h.o.frequency.setTargetAtTime(this.f[1] * .75 * ue * 2 ** (.75 * clamp(x, -.1, 1.1)), t, .02); const k = clamp(sp / 36); h.g.gain.setTargetAtTime(on ? .009 * k + yami * (.012 + .026 * k) : 0, t, on ? .04 : .06);
+  }
   // 毎コマ。返り＝いま鳴らした音の強さ（空中の形を、いっしょに光らせる）
-  ugoku(now, { Y, on, speed, yami }) {
-    this.mi *= .9; if (!this.f || !on) { this.k.yasumi(); return 0; } const w = this.hiroi[1] - this.hiroi[0] || 1, pan = Y.nx * .7, sp = clamp(.35 + speed / 150, .35, 1.15) * (1 + .5 * yami);
+  ugoku(now, { Y, on, speed, yami, sp: su }) {
+    this.mi *= .9; const w = this.hiroi[1] - this.hiroi[0] || 1; this.tsuzuku(!!this.f && on && !Y.mizu, (Y.z - this.hiroi[0]) / w, speed, yami, su ? 2 : 1); if (!this.f || !on) { this.k.yasumi(); return 0; } const pan = Y.nx * .7, sp = clamp(.35 + speed / 150, .35, 1.15) * (1 + .5 * yami);
     if (Y.mizu) { this.k.yasumi(); if (speed > 12 && now - this.last > 130 && Math.random() < speed / 1100) { this.last = now; const v = clamp(.35 + speed / 300) * .7; this.narasu("mizu", 520 + 900 * Math.random() ** 2, v * sp, pan + (Math.random() - .5) * .3); return this.mi = v; } return 0; }
     const e = this.k.mi(Y.z, this.dl); if (!e || now - this.last < 62) return 0; this.last = now; const v = clamp(.30 + 1.3 * e.h / w) * (e.ue ? 1 : .62); this.narasu(this.f[0], takasaHz(this.f, (e.z - this.hiroi[0]) / w), v * this.f[3] * sp, pan); return this.mi = v;
   }

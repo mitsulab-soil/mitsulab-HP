@@ -1,16 +1,16 @@
 /* さわれるグローブ：場面・手・手ごたえ・音をつなぐ本体。長さは mm。
    なぞった所の高さ（写真測量の質感からとった地図）で、手の高さ・影・明かり・音・振動が決まる。
    © 2026 mitsulab. All rights reserved. */
-import { Kaku, nrm, add, mul, dot, cross, clamp, mix } from "./kaku.js?v=1225d";
-import { te } from "./te.js?v=1225d";
-import { MEN, MONO, SH } from "./bamen.js?v=1225d";
-import { Kuchu } from "./kuchu.js?v=1225d";
-import { Hoka } from "./hoka.js?v=1225d";
-import { Hibiki } from "./hibiki.js?v=1225d";
+import { Kaku, nrm, add, mul, dot, cross, clamp, mix } from "./kaku.js?v=1225e";
+import { te } from "./te.js?v=1225e";
+import { MEN, MONO, SH } from "./bamen.js?v=1225e";
+import { Kuchu } from "./kuchu.js?v=1225e";
+import { Hoka } from "./hoka.js?v=1225e";
+import { Hibiki } from "./hibiki.js?v=1225e";
 import { TouchModel, Vibe, Sonic, buildSTL } from "../haptics.js?v=20261105f";
 import { SOUNDS } from "../sounds.js?v=20261021";
 
-const V = "?v=1225a", VT = "?v=1225d", ease = t => t * t * (3 - 2 * t), smooth = (a, b, x) => ease(clamp((x - a) / (b - a)));
+const V = "?v=1225a", VT = "?v=1225e", ease = t => t * t * (3 - 2 * t), smooth = (a, b, x) => ease(clamp((x - a) / (b - a)));
 const SND = { ...SOUNDS, mizu: { stroke: [0, 2.0], taps: [[2.03, .26], [2.32, .24], [2.59, .24]], rms_db: -28.4, tone: { gain: 1.15, cut: 9000 }, credit: [86225, 443380] } };
 // 中身を最後まで受けとる。途中で切れたら、少し待って読み直す（はじめの分は、頁の頭で先に取りに行っている）
 const toru = async u => {
@@ -39,7 +39,7 @@ export function hajimeru(cv, ui) {
     if (m.suna) { const W = m.gw, h2 = m.gh, r = m.ishi = new Uint8Array(W * h2); for (let y = 0; y < h2; y++) for (let x = 0; x < W; x++) r[y * W + x] = q[(Math.min(h - 1, Math.floor((y + .5) / h2 * h)) * w + Math.min(w - 1, Math.floor((x + .5) / W * w))) * 4 + 2] > 110 ? 1 : 0; }   // 砂の中の小石
   }
   const mir = (i, s) => { const p = 2 * s; i = ((i % p) + p) % p; return i < s ? i : p - 1 - i; };
-  function moto(m, u, v) { const H = m.H; if (!H) return 0; const x = u * H.k - .5, y = v * H.k - .5, x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0, a = mir(x0, H.w), b = mir(x0 + 1, H.w), c = mir(y0, H.h) * H.w, e = mir(y0 + 1, H.h) * H.w, d = H.d; return (((d[c + a] * (1 - fx) + d[c + b] * fx) * (1 - fy) + (d[e + a] * (1 - fx) + d[e + b] * fx) * fy) / 255 - m.hk[1]) * m.hk[0]; }
+  function moto(m, u, v) { const H = m.H; if (!H) return 0; const [A, B] = m.sz, p = Math.max(u - A, 0) + Math.max(-u, 0), q = Math.max(v - B, 0) + Math.max(-v, 0); if (p || q) { u += .46 * q - Math.sign(u - A / 2) * p * .38; v += .34 * p - Math.sign(v - B / 2) * q * .38; } const x = u * H.k - .5, y = v * H.k - .5, x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0, a = mir(x0, H.w), b = mir(x0 + 1, H.w), c = mir(y0, H.h) * H.w, e = mir(y0 + 1, H.h) * H.w, d = H.d; return (((d[c + a] * (1 - fx) + d[c + b] * fx) * (1 - fy) + (d[e + a] * (1 - fx) + d[e + b] * fx) * fy) / 255 - m.hk[1]) * m.hk[0]; }
   const hekomi = (m, u, v) => { if (!m.dent) return 0; const x = Math.floor(u / .8), y = Math.floor(v / .8); return x < 0 || y < 0 || x >= m.gw || y >= m.gh ? 0 : m.dent[y * m.gw + x]; };
   const motoIma = (u, v) => moto(men, u, v), taka = (u, v) => moto(men, u, v) - hekomi(men, u, v), suimen = (u, v) => men.mz ? men.mz[0] + men.mz[1] * u + men.mz[2] * v : -99;
   // 指の腹（半径 6 mm・丸み 13 mm）が、面のてっぺんに乗る高さ
@@ -149,10 +149,10 @@ export function hajimeru(cv, ui) {
     requestAnimationFrame(mawari); if (document.hidden || !men.T) { last = now; return; } const raw = now - last; if (nemu > 5 && raw < 30) return; const dt = clamp(raw / 1000, .001, .05); last = now; nemu += dt;
     if (utsuri) { utsuri.p = ease(clamp((now - utsuri.t) / utsuri.d)); utsuri.f(utsuri.p); nemu = 0; if (now - utsuri.t >= utsuri.d) utsuri = null; }
     S.yami += (yamiTo - S.yami) * (1 - Math.exp(-dt * 7)); if (Math.abs(yamiTo - S.yami) < .004) S.yami = yamiTo; if (++n % 24 === 0 && !yamiTo) K.usure(.0042);
-    K.resize(); miru(dt); K.kamera(S); if (men.H) { sawaru(dt, now); kubomu(dt); nami(dt); } const fu = Y.on && !Y.soto && Y.uku < 3 && !(utsuri && utsuri.k === "pin"), hibi = HI.ugoku(now, { Y, on: fu && Y.uku < 1, speed: model.speed, yami: S.yami }); if (KU.ok) { KU.ugoku(dt, { Y, S, mono, model, on: fu, hibi, moto: motoIma }); S.ku = KU.ku; }
-    if (HO.ok && men.H) { const on = fu; nokori = on ? 3.5 : nokori - dt; HO.ugoku(dt, { Y, S, men, on, taka, suimen, kihon, kiru: kirumm, deru: !Y.otehon && fureta > (sp ? 40 : 80) && nokori > 0 && hajimeTa }); } K.egaku(S, now);
+    K.resize(); miru(dt); K.kamera(S); if (men.H) { sawaru(dt, now); kubomu(dt); nami(dt); } const fu = Y.on && !Y.soto && Y.uku < 3 && !(utsuri && utsuri.k === "pin"), hibi = HI.ugoku(now, { Y, sp, on: fu && Y.uku < 1, speed: model.speed, yami: S.yami }); if (KU.ok) { KU.ugoku(dt, { Y, S, mono, model, on: fu, hibi, moto: motoIma }); S.ku = KU.ku; }
+    if (HO.ok && men.H) { const on = fu; nokori = on ? 3.5 : nokori - dt; HO.ugoku(dt, { Y, S, men, on, taka, suimen, kihon, kiru: kirumm, deru: !Y.otehon && fureta > (sp ? 40 : 80) && nokori > 0 && hajimeTa }); KU.yuz += ((HO.q && HO.q.mi || 0) * HO.al * (1 - S.yami) * (on && model.speed > 5 ? .18 : .72) - KU.yuz) * (1 - Math.exp(-dt * 5)); } K.egaku(S, now);
     if (n > 30 && raw < 200) { hayasa += (raw - hayasa) * .04; if (hayasa > 25 && ++osoi > 50 && K.sk > .6) { K.sk = Math.max(.6, K.sk * .86); osoi = 0; hayasa = 18; } else if (hayasa < 21) osoi = 0; }
-    if (n === 1) { performance.mark("見えた"); ui.deta(); } if (!Y.otehon && sono !== mono.id) { const d = HO.ok && HO.hanno >= 2 && HO.q.t > 4; if (d || fureta > (sp ? 900 : 1700)) { sono = mono.id; ui.toi(mono, d); } }
+    if (n === 1) { performance.mark("見えた"); ui.deta(); } if (!Y.otehon && sono !== mono.id) { const d = HO.ok && HO.hanno >= 2 && HO.q.t > 4; if (d || fureta > (sp ? 900 : 1700)) { sono = mono.id; ui.toi(mono, d || HO.ok && HO.hanno > 0); } }
   }
 
   /* ── 指とマウス ── */

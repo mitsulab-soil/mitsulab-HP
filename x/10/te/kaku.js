@@ -13,7 +13,9 @@ precision highp float; precision highp int; precision highp sampler2D;
 // 土台の面：(u,v)＝帯の中の位置（mm・v は下向き）。uC＝見ている中心、uR＝横と縦の曲がりの半径
 const MEN = `
 uniform sampler2D uM, uDent; uniform vec2 uC, uR, uSz, uHk;
-float takasa(vec2 uv, float lod){ return (textureLod(uM, uv/uSz, lod).r - uHk.y)*uHk.x; }
+// 地図の外：はしで折り返すだけだと、模様が対称に見えるので、折り返した先を、よこへずらし、のばす（app.js の moto と同じ式）
+vec2 ori(vec2 p){ vec2 d=max(p-uSz,0.)+max(-p,0.); return (p-sign(p-uSz*.5)*d*.38+vec2(.46,.34)*d.yx)/uSz; }
+float takasa(vec2 uv, float lod){ return (textureLod(uM, ori(uv), lod).r - uHk.y)*uHk.x; }
 float hekomi(vec2 uv){ return textureLod(uDent, uv/uSz, 0.).r; }
 uniform vec4 uMz; float mizu(vec2 uv){ return uMz.x+uMz.y*uv.x+uMz.z*uv.y; }   // 水面の高さ（mm）。w＝水があるか
 void kihon(vec2 uv, out vec3 S, out vec3 T, out vec3 B, out vec3 N){
@@ -58,9 +60,9 @@ uniform sampler2D uD, uN, uVis, uAto; uniform float uVk, uYami, uT, uSuna, uHr; 
 void main(){
   vec3 T=normalize(vT),B=normalize(vB),N=normalize(vN), V=normalize(uCam-vP); vec2 uv=vUv; float fu=-99., soko=0.; vec3 nW=N;
   if(uMz.w>.5){ fu=mizu(uv)-takasa(uv,0.); vec2 e=vec2(1.6,0.); vec2 gw=vec2(nami(uv+e.xy)-nami(uv-e.xy)+zara(uv+e.xy,uT)-zara(uv-e.xy,uT), -(nami(uv+e.yx)-nami(uv-e.yx)+zara(uv+e.yx,uT)-zara(uv-e.yx,uT)))/(2.*e.x);
-    vec2 na=texture(uN,uv/uSz).rg*2.-1.; gw=gw*smoothstep(.1,2.4,fu)-na/sqrt(max(1.-dot(na,na),.2))*exp(-max(fu,0.)/.9)*.55; vec3 w=normalize(vec3(-gw,1.)); nW=normalize(T*w.x+B*w.y+N*w.z);
+    vec2 na=texture(uN,ori(uv)).rg*2.-1.; gw=gw*smoothstep(.1,2.4,fu)-na/sqrt(max(1.-dot(na,na),.2))*exp(-max(fu,0.)/.9)*.55; vec3 w=normalize(vec3(-gw,1.)); nW=normalize(T*w.x+B*w.y+N*w.z);
     if(fu>0.){ vec3 rd=refract(-vec3(dot(V,T),dot(V,B),dot(V,N)),w,.7502); soko=fu; for(int i=0;i<3;i++){ uv=vUv+vec2(rd.x,-rd.y)*soko/max(-rd.z,.35); soko=max(mizu(uv)-takasa(uv,0.),0.); } } }
-  vec2 st=uv/uSz; vec3 alb=texture(uD,st).rgb; vec4 nt=texture(uN,st), mt=texture(uM,st), vt=texture(uVis,st);
+  vec2 st=ori(uv); vec3 alb=texture(uD,st).rgb; vec4 nt=texture(uN,st), mt=texture(uM,st), vt=texture(uVis,st);
   vec2 nx=(nt.rg*2.-1.)*uMt.x; vec2 e=vec2(.7,0.);
   float dc=hekomi(uv); vec2 dd=vec2(hekomi(uv+e.xy)-hekomi(uv-e.xy), -(hekomi(uv+e.yx)-hekomi(uv-e.yx)))/(2.*e.x); nx+=dd;
   float nz=sqrt(max(1.-dot(nt.rg*2.-1.,nt.rg*2.-1.),.06)); vec3 n=normalize(T*nx.x+B*nx.y+N*nz);
