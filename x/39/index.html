@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="dark">
 <script>/* はじめから、できあがった一枚（陸の形・印・題・釦）を一度に見せる。最初の画面に入る地図の札と部品は、先に取りに行く */
 (function(){var d=document.documentElement;d.classList.add('machi','mada');setTimeout(function(){d.classList.remove('mada')},700);function p(u,a){var l=document.createElement('link');l.rel='preload';l.as=a;l.href=u;document.head.appendChild(l)}
-p('vendor/leaflet/leaflet.js','script');p('trace.js','script');p('seeds.js?v=20261206a','script');p('../_qgui/qgui-unify.js?v=20261127v8','script');p('machi.js?v=1225','script');['omiya','kawagoe','shibuya','kochojima'].forEach(function(k){p('mado/'+k+'.webp?v=1225','image')});
+p('vendor/leaflet/leaflet.js','script');p('trace.js','script');p('seeds.js?v=20261206a','script');p('../_qgui/qgui-unify.js?v=20261127v8','script');p('machi.js?v=1225s','script');['omiya','kawagoe','shibuya','kochojima'].forEach(function(k){p('mado/'+k+'.webp?v=1225s','image')});
 /* 下の fitBounds・maxBounds と同じ求め方（四分の一きざみ）で、札の番号を出す */
 var W=innerWidth,H=innerHeight,s=W<768,b=s?[24.2,123.7,45.5,145.8]:[26,127.5,45.6,146.2],a=s?[28,130,28,150]:[20,100,20,100];
 function X(o){return(o+180)/360*256}function Y(l){var q=Math.sin(l*Math.PI/180);return(.5-Math.log((1+q)/(1-q))/(4*Math.PI))*256}
@@ -502,7 +502,7 @@ html body .mado a{position:absolute;left:0;top:0;width:0;height:0;pointer-events
 .leaflet-mado-pane{transition:opacity .15s}:is(body.pop,body.placing,body.qu-popon) .leaflet-mado-pane{opacity:0;visibility:hidden}.mado a.ura{opacity:.15;pointer-events:none}.mado:has(a.ura) :is(.ln,.pt){opacity:0!important}.mado.kie{opacity:0!important;visibility:hidden}
 html body .aruku{display:flex;align-items:center;gap:12px;min-height:52px;margin:2px 0 6px;color:#fbfdfb!important;font:600 15px/1.4 "Shippori Mincho","Hiragino Mincho ProN",serif;letter-spacing:.08em;text-decoration:none}.aruku .g{flex:none;width:46px;height:46px;margin:2px;border-radius:50%;background-size:cover;box-shadow:0 0 0 2px rgba(255,255,255,.92)}.aruku span{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}@media(max-width:370px){html body #qgBar#qgBar{gap:6px!important}html body #qgBar#qgBar button{padding-left:10px!important;padding-right:10px!important;letter-spacing:.02em!important;min-width:0!important}}.aruku:active .g{transform:scale(.94);box-shadow:0 0 0 4px #fff}
 </style>
-<script src="machi.js?v=1225"></script>
+<script src="machi.js?v=1225s"></script>
 <script src="../_qgui/qgui-unify.js?v=20261127v8"></script><script>qgUnify({"main": "#bPut", "sw": "#bHere", "group": "#senses", "item": ".chip", "groupName": "感覚", "itemHtml": true});
 (function f(){var c=document.documentElement.classList;if(document.querySelector('#qgBar .qu-grp')||performance.now()>4000){if(!c.contains('mada'))c.add('osoi');c.add('dekita');c.remove('mada')}else requestAnimationFrame(f)})()</script>
 <script src="../02/kit/sizen_b.js?v=2" data-scene="canvas" data-q-pc="画面から目を離して、いまこの部屋で、耳に届いている音をひとつ数えてみてください。" data-q="画面を下ろして、いまいる場所で、耳に届いている音をひとつ数えてみてください。"></script>

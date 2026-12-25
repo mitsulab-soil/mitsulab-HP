@@ -1,7 +1,7 @@
 /* 2026-12-25 五感マップから四つの町へ：海に、町をのぞく丸い窓。線は本当の場所（各町の 3D の原点）を指し、地図を近づけると窓がその場所へ移る。胡蝶島は想像の島なので、線を引かずに海へ浮かべる
    窓の画は HP の「四つの町」の画から切り出した物。町の画が替わったら、mado/ の画と V を替える */
 (function(){var map=window.QMAP;if(!map||!window.L)return;
-var V='1225',M=[{k:'omiya',n:'大宮',s:'氷川神社から参道を歩く',u:'../09/',p:[35.90725,139.631],t:'氷川参道。'},{k:'kawagoe',n:'川越',s:'一番街を歩く',u:'../12/',p:[35.92348,139.48334],t:'川越の時の鐘。'},{k:'shibuya',n:'渋谷',s:'スクランブル交差点を歩く',u:'../14/',p:[35.65906,139.70063]},{k:'kochojima',n:'胡蝶島',s:'地図にない島へ渡る',u:'../58/?map=1'}];
+var V='1225s',M=[{k:'omiya',n:'大宮',s:'氷川神社から参道を歩く',u:'../09/',p:[35.90725,139.631],t:'氷川参道。'},{k:'kawagoe',n:'川越',s:'一番街を歩く',u:'../12/',p:[35.92348,139.48334],t:'川越の時の鐘。'},{k:'shibuya',n:'渋谷',s:'スクランブル交差点を歩く',u:'../14/',p:[35.65906,139.70063]},{k:'kochojima',n:'胡蝶島',s:'地図にない島へ渡る',u:'../58/?map=1'}];
 function g(m){return'<i class="g" style="background-image:url(mado/'+m.k+'.webp?v='+V+')"></i>'}
 window.MADO={go:function(t){var m=M.filter(function(m){return m.t&&t.indexOf(m.t)===0})[0];return m?'<a class="aruku" href="'+m.u+'">'+g(m)+'<span>この場所を歩く</span></a>':''}};
 map.createPane('mado').style.zIndex=590;
