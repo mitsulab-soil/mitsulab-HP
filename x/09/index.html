@@ -1,14 +1,13 @@
 <!doctype html>
-<html lang="ja" data-theme="dark"><head><meta charset="utf-8"><script>/* ほかの出発地と全体の地図は、これまでの歩きへ */(()=>{const q=new URLSearchParams(location.search),s=q.get("start");if(q.has("map")||(s!==null&&s!=="5"))location.replace("sando.html"+location.search+location.hash)})();window.__place={"temae":25}</script>
+<html lang="ja" data-theme="dark"><head><meta charset="utf-8"><script>/* ほかの出発地と全体の地図は、これまでの歩きへ */(()=>{const q=new URLSearchParams(location.search),s=q.get("start");if(q.has("map")||(s!==null&&s!=="5"))location.replace("sando.html"+location.search+location.hash)})();window.__place={"temae":25,"feel":{"10":["家なみ","壁はざらつき、瓦はなめらか。",620,0.45,20],"15":["板塀と掲示","乾いた板の、日なただけがあたたかい。",480,0.6,14]},"start":"hito_26","sub":{"from":1940,"temae":0,"line":{"phones":["10 倍にのばした、コウモリの声。","門をくぐると、音はどう変わる？"],"dial":["","門の影は、いま、どちらへ伸びている？"],"lantern":["100 年あまり前まで、池の先に木の鳥居があった。","近くの神社で、いちばん古いものはどれ？"],"glove":["","石と木、冷たいのはどちら？"],"glasses":["","朱い門は、ミツバチにはどう見えている？"],"hat":["","見上げると、屋根の裏はどうなっている？"]},"eye":{"bee":["ミツバチ","朱い門が、暗く沈む。","外の赤い花や看板は、どう見えている？"],"dog":["犬","朱い柱と緑の窓が、よく似て見える。","赤信号は、犬にはどう見えている？"]},"ask":["門をくぐる前とあとで、音はどう違う？","池に映っている木は、どの木？","屋根の反りは、どこから始まっている？"],"body":{"ko":["子ども","","見上げると、屋根の裏はどうなっている？"],"inu":["犬","","砂利の道と石の道、足音が大きいのは？"]},"feel":{"1":["池の水","指先から、輪が広がる。",380,0.15,10],"2":["玉砂利","丸い石が、指の下でころがる。",760,0.9,24],"3":["木の下の土","湿った土と、砕けた葉。",520,0.8,34],"4":["石畳と石段","平らで、継ぎ目に指が落ちる。",760,0.4,16],"5":["石積み","角と、くぼみ。面ごとに向きが違う。",300,0.75,14],"9":["朱塗りの木","なめらかで、木目がうっすら残る。",520,0.25,10],"10":["壁と屋根","壁はさらりと乾き、屋根は冷たい。",620,0.45,20],"11":["竹の葉","細い葉が、次々に触れる。",2600,0.7,48],"15":["塗っていない木","木目が、指にそのまま伝わる。",360,0.6,16]}}};/* 始まりの一枚を、頁の頭で先に読み始める */(()=>{const S=window.__saki={},f=u=>{u=new URL(u,document.baseURI).href;(S[u]=fetch(u).then(r=>r.ok?r.blob():Promise.reject())).catch(()=>{})};f("ph/nodes.json");if(!new URLSearchParams(location.search).has("node"))for(const x of["S","D","K","F"])f("ph/n/"+__place.start+"_"+x+".webp")})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>氷川参道（大宮）</title>
-<meta name="description" content="冬至の氷川参道を碧と歩く。六つの道具で受けとり方を替え、同じ道の別の姿に出会うQualiaverse。">
-<meta property="og:title" content="氷川参道（大宮）"><meta property="og:description" content="冬至の氷川参道を碧と歩く。六つの道具で受けとり方を替え、同じ道の別の姿に出会うQualiaverse。">
+<meta name="description" content="冬至の大宮。氷川神社の橋から参道へ、碧と歩く。六つの道具で受けとり方を替え、同じ道の別の姿に出会うQualiaverse。">
+<meta property="og:title" content="氷川参道（大宮）"><meta property="og:description" content="冬至の大宮。氷川神社の橋から参道へ、碧と歩く。六つの道具で受けとり方を替え、同じ道の別の姿に出会うQualiaverse。">
 <meta property="og:image" content="https://mitsulab.jp/x/09/ph/og.jpg">
 <meta name="theme-color" content="#0b1012"><meta name="tdm-reservation" content="1">
 <link rel="icon" href="favicon/favicon.ico" sizes="any"><link rel="icon" href="favicon/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="favicon/apple-touch-icon.png">
 <link rel="stylesheet" href="ph/tokens.css"><link rel="stylesheet" href="ph/app.css">
-<link rel="preload" href="ph/nodes.json" as="fetch" crossorigin>
 <link rel="modulepreload" href="ph/aoi.js?v=12250434"><link rel="modulepreload" href="ph/nuno3.js?v=12250434"><link rel="modulepreload" href="ph/ugoki.js?v=12250434"><link rel="preload" as="fetch" crossorigin href="ph/aoi/katachi.bin?v=12250434"><link rel="preload" as="fetch" crossorigin href="ph/ugoki.json?v=12250434">
 </head><body>
 <canvas id="gl" tabindex="0" aria-label="氷川参道の景色。ドラッグで見回し、道を押すと歩く"></canvas>
@@ -24,12 +23,16 @@
 <div id="hint" class="hud">道を押すと、歩く</div>
 <section id="about" hidden role="dialog" aria-label="この景色について"><button type="button" id="aboutX" aria-label="閉じる">×</button><div>
 <h2>この景色について</h2>
-<p>三の鳥居まで、およそ 75 m。道の幅、縁石、並木の間隔は、現地の資料と測量のデータをもとに実寸で組んだ。木の一本ごとの枝ぶりは模式。光は冬至の大宮の太陽の高さと向きに合わせた。</p>
+<p>はじまりは、武蔵一宮 氷川神社の神橋の手前。北へ進むと、楼門と舞殿のわきを通って拝殿の前まで。南へ戻ると、三の鳥居をくぐって参道に出る。あわせて、およそ 270 m。</p>
+<p>道の幅、縁石、並木の間隔、神社の建物と池の位置と大きさは、現地の資料と測量のデータをもとに実寸で組んだ。木の一本ごとの枝ぶりは模式。光は冬至の大宮の太陽の高さと向きに合わせた。</p>
+<p>まわりの建物、塀、鳥居、電柱、道は、測量のデータの位置と高さに置き、色と形は現地のようすを見て作った。社殿の飾りの細かな形、窓の並び、木の一本ごとの位置、奥の建物の色には推定がある。貼り紙や看板、札の文字、神紋、社殿の中は作っていない。</p>
 <p>昔の杉並木は、戦前の参道にスギやヒノキが立ち並んでいたという記録（氷川の杜まちづくり協議会「氷川参道の樹木調査」）による模式で、一本ごとの位置と、落ち葉の積もった土の道のようすは推定。三の鳥居は、昭和 9 年の奉納で大きなものに替わる前の、赤い鳥居の形と大きさを推定で置いた。いまの並木は、およそ六割がケヤキ。</p>
+<p>神社の昔の景色は、大正 8 年（1919）に神門が建つより前のようす。池を渡った先に木の鳥居があったという、<a href="https://musashiichinomiya-hikawa.or.jp/about/" target="_blank" rel="noopener">氷川神社の案内</a>の記録による。鳥居と橋の形、池の岸、杉の位置は推定。</p>
 <p>「この場所を歩く」の位置と体の向きは、押したときだけ、この端末の中だけで使う。送らず、残さない。</p>
 <p>ミツバチ、犬、コウモリの受けとり方は、知られている色覚と聴覚の範囲を人の目と耳に置きかえた模式。</p>
 <p class="cr">建物：<a href="https://www.mlit.go.jp/plateau/" target="_blank" rel="noopener">国土交通省 PLATEAU</a>（さいたま市 2022 年度・CC BY 4.0）を加工<br>道の位置：© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>（ODbL）を加工<br>地形：国土地理院 標高タイルを加工<br>質感と草木：Poly Haven、ambientCG（CC0）<br>碧の動きのもと：<a href="http://mocap.cs.cmu.edu/" target="_blank" rel="noopener">CMU Graphics Lab Motion Capture Database</a>（人の動きの記録）<br>スズメの声：<a href="https://commons.wikimedia.org/wiki/File:Passer_montanus_-_Eurasian_Tree_Sparrow_XC347807.mp3" target="_blank" rel="noopener">Passer montanus XC347807</a> / Derek Paulo（<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja" target="_blank" rel="noopener">CC BY-SA 4.0</a>）。8 秒を切り出し、低い音を除き、音量を整えた。この音は同じ条件で公開<br>風の音は計算で作ったもの<br>© mitsulab. All rights reserved.</p>
 </div></section>
 <noscript>JavaScript を有効にすると歩けます。</noscript>
 <script type="module" src="ph/app.js"></script>
+<script type="module" src="../58/ph/yokeru.js?v=1"></script>
 </body></html>
