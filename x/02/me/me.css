@@ -39,3 +39,5 @@ header{position:fixed;top:max(8px,env(safe-area-inset-top));left:var(--g);right:
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}#eyes .saso i{box-shadow:0 0 0 3px var(--ink)}}
 /* 旅の札（/js/nazo.js）の字も生成りに */
 #nzC,#nzC .k,#nzC .v,#nzC .a,#nzC .go,#nzC .in,#nzC .x{color:var(--ink)!important}#nzC .go{border-bottom-color:rgba(255,253,244,.7)!important}#nzC .in{border-color:rgba(255,253,244,.85)!important}#nzC{top:calc(env(safe-area-inset-top,0px) + 62px)!important}#nzC .nz-dots i{border-color:var(--ink)!important}#nzC .nz-dots i.on{background:var(--ink)!important}
+/* 幅 371px までのスマホ：札を 6 つずつ 2 段に収める（3 段になると、上の文と重なる） */
+@media(max-width:371px) and (orientation:portrait){#eyes button{width:16.6vw}#eyes i{width:42px;height:42px}}
