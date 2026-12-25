@@ -58,8 +58,8 @@ void main(){vec2 px=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y),u0=(px-uFit.xy)/u
  if(ok&&ka>.002){if(max(ka,sora_)>.5){P=Pk=E+R*kk;z=kk;zy=log2(kk);}sora_*=1.-ka;mizu*=1.-ka;e=mix(e,.8,ka);g=mix(g,.3,ka);}else ka=0.;
  vec2 S=Pk.xy-vec2(sin(uSun.x),cos(uSun.x))*uSun.y*.3*Pk.z,k=S*pow(dot(S,S)+120.,-.27)*.46;vec3 m=vec3(0.);
  vec2 w=vec2(uT*.012,uT*.070);vec3 v=vec3(kumo(k+w+vec2(3.7,1.3)),kumo(k*.93+w*1.2+vec2(17.2,8.6)),kumo(k*1.07+w*.85+vec2(41.5,23.9)));m=smoothstep(9.6,7.2,zy)*uKg*(1.-sora_)*.92*smoothstep(vec3(.59),vec3(.68),v);
- vec3 ys=vec3(0.);for(int i=0;i<4;i++){vec4 b=uYubi[i];if(b.w<=0.)continue;vec2 dv=(u0-b.xy)*vec2(1.,1./uCam.w);float rr=length(dv)+(vn(dv*9.+b.xy*13.+uT*.05)-.5)*.11*min(b.z*3.,1.),x=1.-smoothstep(b.z*.62,b.z,rr);x*=b.w;float kd=uYk[i];m*=1.-x*.9;ys*=1.-x*.9;if(kd<.5)ys.x=max(ys.x,x);else if(kd<1.5)ys.y=max(ys.y,x);else ys.z=max(ys.z,x);}
- ys.yz*=1.-.85*sora_;m=max(m,ys);
+ vec3 ys=vec3(0.);float zen=0.;for(int i=0;i<4;i++){vec4 b=uYubi[i];if(b.w<=0.)continue;zen=max(zen,smoothstep(.6,1.6,b.z));vec2 dv=(u0-b.xy)*vec2(1.,1./uCam.w);float rr=length(dv)+(vn(dv*9.+b.xy*13.+uT*.05)-.5)*.11*min(b.z*3.,1.),x=1.-smoothstep(b.z*.62,b.z,rr);x*=b.w;float kd=uYk[i];m*=1.-x*.9;ys*=1.-x*.9;if(kd<.5)ys.x=max(ys.x,x);else if(kd<1.5)ys.y=max(ys.y,x);else ys.z=max(ys.z,x);}
+ ys.yz*=1.-.85*sora_*(1.-zen);m=max(m,ys);
  if(m.x+m.y+m.z>.002){vec3 a=c;
   if(ys.x>.01&&mizu<.5&&z>3.2){vec4 t2=soto(uh)?vec4(0.):textureLod(sH,uh,uLod+2.2);vec3 h=textureLod(sO,uo,uLod+2.2).rgb;if(ka>.002){vec4 t3=textureLod(sK,ku,uLod+1.6);h=mix(h,t3.rgb,t3.a);}h=mix(h,t2.rgb,t2.a);a=mix(c,h,.72*ys.x);}   /* 細かい形は、やわらかくぼける */
   float w0=(1.-m.x)*(1.-m.y)*(1.-m.z);vec3 s=c*w0+hachi(a)*m.x+koumori(c,length(P-E),e,ys.y/max(m.y,.001))*m.y+keisanki(c,P,e,g)*m.z;c=s/max(w0+m.x+m.y+m.z,.001);}
@@ -108,19 +108,19 @@ function step(now) {
   raf = 0; if (!on) return; const dt = Math.min(.05, (now - last) / 1000 || .016); if (last) { slow = slow * .95 + (now - last > 26 ? 1 : 0) * .05; if (slow > .5 && dpr > .75) { dpr = Math.max(.75, dpr * .85); slow = 0; } } last = now;
   const rm = RM.matches; if (!rm) T += dt; const e = k => rm ? 1 : 1 - Math.exp(-dt * k); cx += (tx - cx) * e(3); cy += (ty - cy) * e(3); kg += (1 - kg) * (rm ? 1 : 1 - Math.exp(-dt * .9));
   const s = sel < 0 ? null : tags[sel]._u, sp = s && M.fuda[tags[sel].dataset.b], z = s ? [s[0], s[1], sp[3] || 1.5] : [zoom[0], zoom[1], 1]; if (s && zoom[2] < 1.002) { zoom[0] = s[0]; zoom[1] = s[1]; } const ms = rm ? 0 : Math.max(scr, sp ? (sp[4] || 0) * .25 : 0); susumu += (ms - susumu) * e(3.4); for (let i = 0; i < 3; i++) zoom[i] += (z[i] - zoom[i]) * e(3.2);
-  let act = false; for (const b of yubi) { if (b.on) { b.r += ((SP.matches ? .30 : .17) - b.r) * e(5); b.a = Math.min(1, b.a + (rm ? 1 : dt * 12)); act = true; } else if (b.a > 0) { b.a = Math.max(0, b.a - (rm ? 1 : dt * .22)); b.x -= dt * .006; b.r += dt * .010; act = true; } }
+  let act = false; for (const b of yubi) { if (b.on) { b.r += ((b.zen ? 2.4 : SP.matches ? .30 : .17) - b.r) * e(b.zen ? 3 : 5); b.a = Math.min(1, b.a + (rm ? 1 : dt * 12)); act = true; } else if (b.a > 0) { b.a = Math.max(0, b.a - (rm ? 1 : dt * .22)); b.x -= dt * .006; b.r += dt * .010; act = true; } }
   draw(); const moving = act || Math.abs(ms - susumu) > .002 || Math.abs(tx - cx) + Math.abs(ty - cy) > .002 || Math.abs(z[2] - zoom[2]) > .002; if (!rm || moving) raf = requestAnimationFrame(step); else last = 0;
 }
 function go() { if (on && M && gl && !raf && !document.hidden) { last = 0; raf = requestAnimationFrame(step); } }
 function stop() { cancelAnimationFrame(raf); raf = 0; last = 0; }
 const say = t => { if (!cap) return; cap.textContent = t[+en()]; cap.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => cap.classList.remove('on'), 4200); };
-function touch(x, y, k) { if (!M) return; const b = yubi.find(b => b.on) || yubi.reduce((a, c) => c.a < a.a ? c : a), [u, v] = uv(x, y); if (!b.on) { b.r = SP.matches ? .10 : .055; b.a = .55; b.on = true; b.k = kind = k ?? (kind + 1) % 3; say(NAME[b.k]); } b.x = u; b.y = v; go(); if (last === 0) draw(); return b; }
+function touch(x, y, k) { if (!M) return; const b = yubi.find(b => b.on) || yubi.reduce((a, c) => c.a < a.a ? c : a), [u, v] = uv(x, y); if (!b.on) { b.r = SP.matches ? .10 : .055; b.a = .55; b.on = true; b.zen = false; b.k = kind = k ?? (kind + 1) % 3; say(NAME[b.k]); } b.x = u; b.y = v; go(); if (last === 0) draw(); return b; }
 const hanasu = () => yubi.forEach(b => b.on = false), at = e => { const r = stage.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top, r]; };
 let down = false;
 stage.addEventListener('pointerdown', e => { if (e.button || e.target.closest('.qv-fuda,.qv-hon')) return; const [x, y] = at(e), t = tsukue(x, y); if (t) { say(DN[t]); dispatchEvent(new CustomEvent('qv-dogu', { detail: { id: t } })); if (t in DOGU) hiraku(DOGU[t], DN[t]); return; } down = true; touch(x, y); });
-/* 机の上の道具をさわる：名前が出る。めがねとヘッドホンは、その受けとり方がまん中からひらく */
+/* 机の上の道具をさわる：名前が出る。めがねとヘッドホンは、その受けとり方がまん中からひらいて、空も端も、段の全部を変える（5 秒） */
 function tsukue(x, y) { if (!M || !M.dogu || sel >= 0) return null; let r = null, b = 1; for (const k in M.dogu) { const q = M.dogu[k], p = doko(q); if (!p) continue; const n = Math.hypot(x - p[2], y - p[3]) / Math.max(24, q[3] * M.f * F[2] / p[4] * .6); if (n < b) { b = n; r = k; } } return r; }
-function hiraku(k, n) { hanasu(); touch(stage.clientWidth * .5, stage.clientHeight * .5, k); if (n) say(n); setTimeout(() => { if (!down) hanasu(); }, 1600); }
+function hiraku(k, n) { hanasu(); const b = touch(stage.clientWidth * .5, stage.clientHeight * .5, k); if (b) b.zen = true; if (n) say(n); clearTimeout(hiraku.t); hiraku.t = setTimeout(() => { if (!down) hanasu(); }, 5000); }
 addEventListener('pointermove', e => { if (!on || !M) return; const [x, y, r] = at(e); if (e.pointerType === 'mouse' || down) { tx = cl(x / r.width * 2 - 1, -1, 1); ty = cl(1 - y / r.height * 2, -1, 1); } if (down) touch(x, y); else go(); }, { passive: true });
 for (const k of ['pointerup', 'pointercancel', 'blur']) addEventListener(k, () => { if (down) { down = false; hanasu(); } });
 addEventListener('scroll', () => { if (!on) return; const r = stage.getBoundingClientRect(); scr = cl((innerHeight * .12 - r.top) / (r.height * .9)) * .9; if (SP.matches) tx = cl((r.top + r.height / 2 - innerHeight / 2) / innerHeight * 1.2, -1, 1); go(); }, { passive: true });
