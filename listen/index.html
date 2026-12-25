@@ -113,7 +113,7 @@ else{
  const i=new Image();i.alt='';i.src=N+(innerWidth<621||innerWidth<innerHeight*.8?'/e_sp.webp':'/e_pc.webp');i.onerror=()=>i.remove();q('#shita').append(i);
  ['海峡の音','世界音楽地図','音楽考古学','音楽の遺伝子解析'].forEach((n,i)=>q('#sakuhin').add(new Option('0'+(i+1)+'　'+n,i,i===S,i===S)));q('#sakuhin').onchange=e=>location.search='?s='+e.target.value;
  q('#moto').onclick=()=>q('dialog').showModal();document.querySelectorAll('dialog section').forEach(s=>s.hidden=s.dataset.s!=S);
- const K=[['海峡の音','津軽海峡の一日を、24 秒で聴く。','いま|聞こえる|音の中に、時刻を|知らせている|ものは|ありますか。'],,['音楽考古学','土をはらうと、二千年前の歌が鳴る。','途切れた|音の続きを、頭の中で|鳴らしていませんか。'],['音楽の遺伝子解析','歌は、人から人へ伝わるうちに変わる。','鳥の声や|足音に、知っている節と|似た所は|ありますか。']][S];
+ const K=[['海峡の音','津軽海峡の一日を、24 秒で聴く。','いま|聞こえる|音の中に、時刻を|知らせている|ものは|ありますか。'],,['音楽考古学','土をはらうと、二千年前の歌が鳴る。','車の音で|途切れた声の、|続きが聞こえていませんか。'],['音楽の遺伝子解析','歌は、人から人へ伝わるうちに変わる。','鳥の声や|足音に、知っている節と|似た所は|ありますか。']][S];
  Promise.all([import('./kara.js'),import('./'+N+'/'+N+'.js')]).then(([k,w])=>k.open(w.default,{title:K[0],desc:K[1],ask:('外へ出たら。'+K[2]).replace(/\|/g,'\u200b')})).catch(e=>{console.error(e);if(performance.getEntriesByType('navigation')[0]?.type!=='reload')return location.reload();const b=q('#kiku');b.disabled=false;b.lastChild.textContent='もう一度、ひらく';b.onclick=()=>location.reload()})
 }
 </script></body></html>

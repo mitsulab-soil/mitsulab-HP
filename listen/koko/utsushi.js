@@ -8,9 +8,9 @@ uniform sampler2D uA;uniform vec2 uE;
 void main(){vec4 a=vec4(0.);float w=0.,c=0.,z0=texture(uA,vUv).a;for(int j=0;j<2;j++)for(int i=0;i<2;i++){vec4 s=textureLod(uA,vUv+(vec2(i,j)-.5)*uE,0.);s.rgb=min(s.rgb,vec3(14.));float k=1./(1.+dot(s.rgb,vec3(.3)));a.rgb+=s.rgb*k;w+=k;c+=coc(s.a);}o=vec4(a.rgb/w,c*.25);}`;
 const BOKE = `
 uniform sampler2D uA;uniform vec2 uE;uniform float uR;
-void main(){vec4 c=texture(uA,vUv);float cr=abs(c.a)*uR,near=0.;vec3 q=c.rgb;float n=1.,r=${SP ? '1.5' : '1.35'};const float S=${SP ? '1.5' : '1.35'};
+void main(){vec4 c=texture(uA,vUv);float cr=abs(c.a)*uR,near=0.;vec3 q=c.rgb;float n=1.,r=.75;const float S=${SP ? '1.5' : '1.35'};                 // 近くは細かく集める（小さなぼけのふちが、ざらつかない）
  float a=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832;
- for(int i=0;i<${SP ? 60 : 130};i++){if(r>uR)break;a+=2.39996323;vec4 s=textureLod(uA,vUv+vec2(cos(a),sin(a))*uE*r,0.);float sr=abs(s.a)*uR;if(s.a>c.a)sr=min(sr,cr*2.);float m=ss(r-.6,r+.6,sr);q+=mix(q/n,s.rgb,m);n+=1.;near+=m*step(s.a,-.04)*step(s.a,c.a-.05);r+=S/r;}
+ for(int i=0;i<${SP ? 64 : 135};i++){if(r>uR)break;a+=2.39996323;vec4 s=textureLod(uA,vUv+vec2(cos(a),sin(a))*uE*r,0.);float sr=abs(s.a)*uR;if(s.a>c.a)sr=min(sr,cr*2.);float m=ss(r-.6,r+.6,sr);q+=mix(q/n,s.rgb,m);n+=1.;near+=m*step(s.a,-.04)*step(s.a,c.a-.05);r+=(r<3.4?.55:S)/r;}
  o=vec4(q/n,clamp(max(ss(.25,1.4,cr),near/n*2.6),0.,1.));}`;
 const NARASU = `uniform sampler2D uA;uniform vec2 uE;void main(){vec4 a=vec4(0.);for(int j=-1;j<2;j++)for(int i=-1;i<2;i++)a+=textureLod(uA,vUv+vec2(i,j)*uE*.75,0.)*(i==0&&j==0?.25:(i==0||j==0?.125:.0625));o=a;}`;
 const NIJIMI = `uniform sampler2D uA;uniform vec2 uE;void main(){vec3 a=vec3(0.);float w=0.;for(int j=-3;j<4;j++)for(int i=-3;i<4;i++){float k=exp(-float(i*i+j*j)*.14);vec3 s=textureLod(uA,vUv+vec2(i,j)*uE*2.,0.).rgb;a+=max(s-.55,0.)*k;w+=k;}o=vec4(a/w,1.);}`;
@@ -18,7 +18,7 @@ const GENZO = PIN + `
 uniform sampler2D uA,uB,uC;uniform float uT,uEx,uKo;uniform vec2 uS,uOo;
 float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 void main(){vec4 a=texture(uA,vUv),b=texture(uB,vUv);float f=max(ss(.35,1.5,abs(coc(a.a))*uP.z),b.a);vec3 c=mix(a.rgb,b.rgb,clamp(f,0.,1.));c+=texture(uC,vUv).rgb*.10;
- vec2 d=(vUv-.5)*vec2(uS.x/uS.y,1.)*min(1.,uS.y/uS.x*1.25);c*=mix(1.,.80,ss(.25,1.05,length(d)*1.35))*(1.-uOo.x*ss(.86,.985,vUv.y))*(1.-uOo.y*ss(.56,.35,vUv.y)*(1.-.65*ss(.25,.05,vUv.y)));
+ vec2 d=(vUv-.5)*vec2(uS.x/uS.y,1.)*min(1.,uS.y/uS.x*1.25);c*=mix(1.,.80,ss(.25,1.05,length(d)*1.35))*(1.-uOo.x*ss(.86,.985,vUv.y))*(1.-uOo.y*ss(.41,.27,vUv.y)*(1.-.65*ss(.20,.04,vUv.y)));
  vec3 x=max(c*uEx,0.)*.62;x=clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.);float g=dot(x,vec3(.3333));x=g+(x-g)*.97;
  x=mix(x*12.92,1.055*pow(max(x,1e-5),vec3(1./2.4))-.055,step(.0031308,x));
  float n=h(gl_FragCoord.xy+fract(uT)*vec2(91.7,53.3))+h(gl_FragCoord.xy*1.7+fract(uT*1.3)*vec2(37.1,71.9))-1.;x+=n*uKo*(1.-.55*g);o=vec4(x,1.);}`;

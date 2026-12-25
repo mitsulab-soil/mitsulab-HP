@@ -1,4 +1,11 @@
 /* © mitsulab. 03 音楽考古学：骨の笛の音。管の中の空気の鳴りを計算する */
+// 裏の流れ（Worker）で、まとめて作る＝本体の動きを止めない。L＝[番号, 高さ] のならび。できたものから dekita(番号, 音)。使えないときは dame()
+export function ura(L, dekita, dame) {
+  try {
+    const u = URL.createObjectURL(new Blob([`const iki=${iki};onmessage=e=>{for(const[i,f]of e.data){const a=iki(f);postMessage([i,a],[a.buffer])}}`], { type: 'text/javascript' })), w = new Worker(u), owari = () => { w.terminate(); URL.revokeObjectURL(u); }; let n = L.length;
+    w.onmessage = e => { dekita(...e.data); if (!--n) owari(); }; w.onerror = e => { e.preventDefault(); owari(); dame(); }; w.postMessage(L);
+  } catch { dame(); }
+}
 // 骨の笛：管の中の空気の鳴り（高さ f）と、息のざわめき
 export function iki(f, sr = 44100, sec = 2.5) {
   const n = Math.floor(sr * sec), o = new Float32Array(n), P = 2 * Math.PI; let sd = Math.floor(f) * 7919 + 13; const ran = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 2147483648 - 1; };

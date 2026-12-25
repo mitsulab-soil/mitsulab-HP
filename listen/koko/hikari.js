@@ -22,7 +22,7 @@ vec3 irr(vec3 n){return max(vec3(0.),uSH[0]*.282095+.488603*(uSH[1]*n.y+uSH[2]*n
 const vec2 PD[16]=vec2[16](vec2(-.942,-.399),vec2(.946,-.769),vec2(-.094,-.929),vec2(.345,.294),vec2(-.916,.458),vec2(-.815,-.879),vec2(-.382,.277),vec2(.974,.756),vec2(.443,-.975),vec2(.537,-.474),vec2(-.265,-.418),vec2(.792,.191),vec2(-.242,.997),vec2(-.814,.914),vec2(.2,.786),vec2(.143,-.141));
 // 影：光の広さに応じて、離れるほどやわらかく
 float kage(vec3 p,vec3 n,float far){
-  vec3 s=(uSMm*vec4(p+n*.09,1.)).xyz;if(s.x<0.||s.y<0.||s.x>1.||s.y>1.)return 1.;
+  vec3 s=(uSMm*vec4(p+n*.09,1.)).xyz;if(s.x<0.||s.y<0.||s.x>1.||s.y>1.)return 1.;s.z=min(s.z,1.);
   float a=ign(gl_FragCoord.xy)*6.2832,zb=0.,nb=0.,bi=.22/uSMk.y;mat2 R=mat2(cos(a),sin(a),-sin(a),cos(a));
   for(int i=0;i<12;i++){float d=textureLod(uSM,s.xy+R*PD[i]*(far/uSMk.x),0.).r;if(d<s.z-bi){zb+=d;nb+=1.;}}
   if(nb<.5)return 1.;float pen=clamp((s.z-zb/nb)*uSMk.y*SA*.8,uSMk.z,far),l=0.;
