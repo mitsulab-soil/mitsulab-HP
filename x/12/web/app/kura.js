@@ -123,15 +123,15 @@ function koshiTex(mobile) {   // 2026-11-02 格子（自作の模式）：縦の
   for (const t of [T, N]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = mobile ? 4 : 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; }
   T.colorSpace = THREE.SRGBColorSpace; return { T, N };
 }
-function namakoTex(mobile) {   // 2026-11-02 海鼠壁（自作の模式）：灰黒の平瓦（約 20 cm 角）を 45 度に貼り、白い漆喰の目地を半円に盛る
+function namakoTex(mobile) {   // 腰の壁。2026-12-25：なまこ壁は川越にはない（川越市 まちづくりガイドライン 24 ページ）ので、黒漆喰の無地にした
   const S = mobile ? 256 : 512, mk = () => { const c = document.createElement("canvas"); c.width = c.height = S; return c; };
   const c = mk(), n = mk(), x = c.getContext("2d"), y = n.getContext("2d"), id = x.createImageData(S, S), nd = y.createImageData(S, S);
   const cells = 4, rnd = (i, j) => { const q = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return q - Math.floor(q); };   // 絵 1 枚＝約 0.8 m
   for (let py = 0; py < S; py++) for (let px = 0; px < S; px++) {
     const u = px / S * cells, v = py / S * cells, a = u + v, b = u - v;
     const fa = a - Math.floor(a), fb = b - Math.floor(b), da = Math.abs(fa - .5), db = Math.abs(fb - .5), j = Math.max(da, db);
-    const on = j > .42, h = on ? Math.cos((.5 - j) / .08 * Math.PI / 2) : 0, k = (py * S + px) * 4, r = rnd(Math.floor(a), Math.floor(b));
-    const t = on ? 196 - (1 - h) * 40 : 48 + r * 22;
+    const on = false, h = on ? Math.cos((.5 - j) / .08 * Math.PI / 2) : 0, k = (py * S + px) * 4, r = rnd(Math.floor(a), Math.floor(b));
+    const t = 46;
     id.data[k] = t; id.data[k + 1] = t; id.data[k + 2] = t + (on ? -6 : 4); id.data[k + 3] = 255;
     let nx = 0, ny = 0; if (on) { const s2 = (da > db ? Math.sign(fa - .5) : Math.sign(fb - .5)) * .7, dir = da > db ? [1, 1] : [1, -1]; nx = s2 * dir[0] * .7; ny = s2 * dir[1] * .7; }
     const L = Math.hypot(nx, ny, 1); nd.data[k] = (nx / L * .5 + .5) * 255; nd.data[k + 1] = (ny / L * .5 + .5) * 255; nd.data[k + 2] = (1 / L * .5 + .5) * 255; nd.data[k + 3] = 255;
