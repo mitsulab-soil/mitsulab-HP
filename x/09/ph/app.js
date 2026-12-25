@@ -362,7 +362,7 @@ const KV = `#version 300 es
 precision highp float;in vec4 p;uniform vec3 P,E,O,G;uniform mat3 R;uniform vec2 tn,nf,cs;uniform float sc;out vec3 q;flat out float mt;
 void main(){vec3 v=G+(p.xyz*.001-G)*sc;q=vec3(cs.x*v.x-cs.y*v.y,cs.y*v.x+cs.x*v.y,v.z)+O-P;mt=p.w;vec3 w=(q+P-E)*R;gl_Position=vec4(w.x/tn.x,w.z/tn.y,(nf.y+nf.x)/(nf.y-nf.x)*w.y-2.*nf.x*nf.y/(nf.y-nf.x),w.y);}`;
 const masked = s => s.replace('#version 300 es\n', '#version 300 es\n#define MASK\n');
-const MIZU = WD ? WD.at?.some?.(w => w.place?.mizu) : PL.mizu, seamed = s => { if (MIZU) s = s.replace('#version 300 es\n', '#version 300 es\n#define MIZU\n'); return WD ? s.replace('#version 300 es\n', '#version 300 es\n#define SEAM\n') : s; };
+const MIZU = WD ? WD.at?.some?.(w => w.place?.mizu) : PL.mizu, seamed = (s, m) => { if (m) s = s.replace('#version 300 es\n', '#version 300 es\n#define MIZU\n'); return WD ? s.replace('#version 300 es\n', '#version 300 es\n#define SEAM\n') : s; };
 const WK = { u: {} };
 function link(vs, fs) { const p = gl.createProgram(); gl.attachShader(p, shader(gl.VERTEX_SHADER, seamed(vs))); gl.attachShader(p, shader(gl.FRAGMENT_SHADER, seamed(fs))); gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p)); return p; }
 function plain(w, h, f) { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, f], [gl.TEXTURE_MAG_FILTER, f], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); return t; }
@@ -392,7 +392,18 @@ async function ktLoad(n) { KT.L.set(n, null); try { const r = await fetch(src(n)
 function ktAt(a, e, E) { if (!e.d) return null; for (const k of KT.L.values()) if (k && k.w === a.w && Math.hypot(k.at[0] - E[0], k.at[1] - E[1]) < 14) { const z = e.old ? .8 : 1; return { ...k, z, box: [k.b[0] * z + .12, k.b[1] * z + .12, k.b[2] * z + .15, 1] }; } return null; }
 function ktDraw(k, a, e, tx, E, t, m, dog) { const u = KT.u, h = a.h || 1.5; gl.useProgram(KT.p); gl.bindVertexArray(k.va); if (WD) edge(u, WK.sm); put(1, tx[0]); put(2, tx[1] || tx[0]); put(4, e.d); gl.uniform3fv(u.P, a.p); gl.uniform3fv(u.E, E); gl.uniform3fv(u.O, k.o); gl.uniform3fv(u.G, k.g); gl.uniformMatrix3fv(u.R, false, m); gl.uniform2f(u.tn, t[0], t[1]); gl.uniform2f(u.nf, Math.max(.0015, h * .05), 9000); gl.uniform2f(u.cs, k.c, k.s); gl.uniform1f(u.sc, k.z); gl.uniform1f(u.y, a.yaw); gl.uniform1f(u.xx, tx[2] || 0); gl.uniform1f(u.dog, dog);
   gl.depthRange(0, .995); gl.drawElements(gl.TRIANGLES, k.n, gl.UNSIGNED_SHORT, 0); gl.depthRange(0, 1); gl.useProgram(WK.w); gl.bindVertexArray(WK.va); }
-const U = {}; let prog;
+let U = {}, prog; const U0 = U;
+/* 水のある町の灯りの式（重い）：始まりの画が出たあとに裏で組み、その町で灯りをともした時だけ使う。ima＝いますぐ要る（まだなら、ここで仕上げる）。組めない端末では、ほかの町と同じ灯りで続ける */
+const PM = { p: null, u: {}, s: [], x: null, ok: 0 };
+function mizuGL(ima) { if (PM.ok) return PM.ok > 0;
+  if (!PM.p) { PM.x = gl.getExtension('KHR_parallel_shader_compile'); PM.p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, seamed(FS, 1)]]) { const q = gl.createShader(t); gl.shaderSource(q, s); gl.compileShader(q); gl.attachShader(PM.p, q); PM.s.push(q); } gl.bindAttribLocation(PM.p, gl.getAttribLocation(prog, 'p'), 'p'); gl.linkProgram(PM.p); if (!ima) return false; }
+  if (!ima && PM.x && !gl.getProgramParameter(PM.p, PM.x.COMPLETION_STATUS_KHR)) return false;
+  if (!gl.getProgramParameter(PM.p, gl.LINK_STATUS)) { console.warn(PM.s.map(q => gl.getShaderInfoLog(q)).join('') + gl.getProgramInfoLog(PM.p)); PM.ok = -1; return false; }
+  gl.useProgram(PM.p); for (let i = 0, n = gl.getProgramParameter(PM.p, gl.ACTIVE_UNIFORMS); i < n; i++) { const { name: a, type: y } = gl.getActiveUniform(PM.p, i), k = a.replace('[0]', ''), l = PM.u[k] = gl.getUniformLocation(PM.p, a); if (y === gl.SAMPLER_2D && U0[k]) gl.uniform1i(l, gl.getUniform(prog, U0[k])); }   /* 画の割り当ては、もとの式と同じに */
+  PM.ok = 1; return true; }
+/* この一こまで使う式を選ぶ。組み上がったあとのはじめのこまで、すみの一点だけ描いて GPU の準備を済ませておく（すぐ上から塗るので見えない） */
+function shiki(mo) { if (PM.ok === 1) { PM.ok = 2; gl.useProgram(PM.p); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, 1, 1); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.SCISSOR_TEST); }
+  const m = PL.mizu && mo === 4 && mizuGL(true); U = m ? PM.u : U0; gl.useProgram(m ? PM.p : prog); }
 function shader(t, s) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(x)); return x; }
 function initGL() {
   prog = gl.createProgram(); gl.attachShader(prog, shader(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, seamed(FS))); gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(prog)); gl.useProgram(prog);
@@ -502,8 +513,8 @@ function frame(now) {
   else { put(0, B0.t); put(1, B0.t); put(2, cur.d); put(3, cur.d); put(4, (X || cur).t); }
   if (sm) { beyondBind(sm, X); maskDraw(sm, R, t, a.yaw, mo, xx); }
   if (mo === 4) { hinote(dt, E, t); if (!sm) put(WD ? 14 : 3, S.tr ? WK.s[2].z : X?.d || cur.d); }
-  gl.useProgram(prog); gl.uniform1f(U.walk, S.tr ? 1 : 0); gl.uniformMatrix3fv(U.R, false, R); gl.uniform2f(U.tn, t[0], t[1]); gl.uniform2f(U.res, W, H); gl.uniform1f(U.yA, a.yaw); gl.uniform1f(U.k, k); gl.uniform1f(U.xk, xx); gl.uniform1f(U.time, now / 1000); gl.uniform1i(U.mode, mo); gl.uniform4f(U.lamp, lamp[0], lamp[1], PL.maru ? -Math.max(.01, lamp[2]) : HM, HI[3]); gl.uniform1f(U.mz, PL.mizu ? PL.mizu + (WD?.at[S.w]?.o?.[2] || 0) - E[2] : -1e4); if (PL.mizu && mo === 4) { hashiU(E, a, b, k); ieU(E, xx, dt); } gl.uniform4f(U.hb, ...HB); gl.uniform4f(U.hi, HI[0] - E[0], HI[1] - E[1], HI[2] - E[2], PL.temae || 0); gl.uniform3f(U.ao, (aP ? aP[0] : HI[0]) - E[0], (aP ? aP[1] : HI[1]) - E[1], (aP ? aP[2] : 0) - E[2]); gl.uniform3f(U.wv, wave, fx, 0); gl.uniform4f(U.touch, ...touch); if (WD) { edge(U, sm); }
-  gl.drawArrays(gl.TRIANGLES, 0, 3); aoi(now, dt, E, a, b, k, mo, xx, t, sm); if (S.frames++ === 20) wkWarm();
+  shiki(mo); gl.uniform1f(U.walk, S.tr ? 1 : 0); gl.uniformMatrix3fv(U.R, false, R); gl.uniform2f(U.tn, t[0], t[1]); gl.uniform2f(U.res, W, H); gl.uniform1f(U.yA, a.yaw); gl.uniform1f(U.k, k); gl.uniform1f(U.xk, xx); gl.uniform1f(U.time, now / 1000); gl.uniform1i(U.mode, mo); gl.uniform4f(U.lamp, lamp[0], lamp[1], PL.maru ? -Math.max(.01, lamp[2]) : HM, HI[3]); gl.uniform1f(U.mz, PL.mizu ? PL.mizu + (WD?.at[S.w]?.o?.[2] || 0) - E[2] : -1e4); if (PL.mizu && mo === 4) { hashiU(E, a, b, k); ieU(E, xx, dt); } gl.uniform4f(U.hb, ...HB); gl.uniform4f(U.hi, HI[0] - E[0], HI[1] - E[1], HI[2] - E[2], PL.temae || 0); gl.uniform3f(U.ao, (aP ? aP[0] : HI[0]) - E[0], (aP ? aP[1] : HI[1]) - E[1], (aP ? aP[2] : 0) - E[2]); gl.uniform3f(U.wv, wave, fx, 0); gl.uniform4f(U.touch, ...touch); if (WD) { edge(U, sm); }
+  gl.drawArrays(gl.TRIANGLES, 0, 3); aoi(now, dt, E, a, b, k, mo, xx, t, sm); if (S.frames++ === 20) wkWarm(); else if (MIZU && !PM.ok && S.frames > (PM.p ? 12 : 2) && !S.tr) mizuGL();
 }
 /* 碧は道の少し先を、同じ速さで歩く */
 const SA0 = [[8, 11.1, 130], [11, 29.9, 169.4], [14.5, 18.3, 220.8], [15.83, 6.3, 234.9]], TI0 = [[8, .98, .90, .82], [11, .97, .95, .92], [14.5, .98, .92, .84], [15.83, .92, .76, .62]]; let SUNA = PL.suna || SA0, TINT = PL.tint || TI0;
