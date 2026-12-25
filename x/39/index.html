@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="dark">
 <script>/* はじめから、できあがった一枚（陸の形・印・題・釦）を一度に見せる。最初の画面に入る地図の札と部品は、先に取りに行く */
 (function(){var d=document.documentElement;d.classList.add('machi','mada');setTimeout(function(){d.classList.remove('mada')},700);function p(u,a){var l=document.createElement('link');l.rel='preload';l.as=a;l.href=u;document.head.appendChild(l)}
-p('vendor/leaflet/leaflet.js','script');p('trace.js','script');p('seeds.js?v=20261206a','script');p('../_qgui/qgui-unify.js?v=20261127v8','script');
+p('vendor/leaflet/leaflet.js','script');p('trace.js','script');p('seeds.js?v=20261206a','script');p('../_qgui/qgui-unify.js?v=20261127v8','script');p('machi.js?v=1225','script');['omiya','kawagoe','shibuya','kochojima'].forEach(function(k){p('mado/'+k+'.webp?v=1225','image')});
 /* 下の fitBounds・maxBounds と同じ求め方（四分の一きざみ）で、札の番号を出す */
 var W=innerWidth,H=innerHeight,s=W<768,b=s?[24.2,123.7,45.5,145.8]:[26,127.5,45.6,146.2],a=s?[28,130,28,150]:[20,100,20,100];
 function X(o){return(o+180)/360*256}function Y(l){var q=Math.sin(l*Math.PI/180);return(.5-Math.log((1+q)/(1-q))/(4*Math.PI))*256}
@@ -196,7 +196,7 @@ var Shape=L.CircleMarker.extend({_updatePath:function(){var R=this._renderer,c=R
  else if(k==='meas'){c.moveTo(p.x,p.y-r);c.lineTo(p.x,p.y+r);c.moveTo(p.x-r,p.y);c.lineTo(p.x+r,p.y)}
  else c.arc(p.x,p.y,r,0,Math.PI*2);
  R._fillStroke(c,this)}});
-var SM={};S.forEach(function(s){SM[s.k]=s});
+var SM={};S.forEach(function(s){SM[s.k]=s});window.QLEG=['see','hear','touch','smell','taste'].filter(function(k){return SM[k]}).map(function(k){return'<b>'+shape(k,SM[k].c,4,.85)+SM[k].n+'</b>'}).join('');   /* 凡例は、地図の印と同じ形・同じ色で */
 var LV=['かすか','ふつう','つよい'];
 /* 11-20：印を開いたとき、その感覚をひらく公開中のアプリへの小さな入口（嗅ぐ・味わうは無い） */
 var APP={see:['02','いきものメガネ','見る道具'],hear:['28','音の間','聴く道具'],touch:['10','さわれるグローブ','触れる道具'],meas:['44','磁力覚','地磁気を測る道具']};
@@ -275,12 +275,12 @@ function spread(m){var c=map.latLngToLayerPoint([m[0][0].la,m[0][0].lo]),n=m.len
 map.on('popupopen',function(){document.body.classList.add('pop')});map.on('popupclose',function(){document.body.classList.remove('pop')});
 map.on('zoomend',function(){draw();body.classList.toggle('zin',map.getZoom()>=11)});map.on('dragend',draw);map.on('zoomstart dragstart',function(){body.classList.add('moved')});
 function mark(p,seed){
-  var z=map.getZoom(),s=SM[p.s],r=seed?(z<5.5?4.5:z<8?5.5:7):4+p.lv*2.5;
-  var m=new Shape([p.la,p.lo],{k:p.s,radius:r,color:s.c,weight:1.5,opacity:.95,fillColor:s.c,fillOpacity:seed?.3:.75}).addTo(layer);
+  var z=map.getZoom(),s=SM[p.s],r=seed?(z<5.5?4.5:z<8?5.5:8.5):4+p.lv*2.5;
+  var m=new Shape([p.la,p.lo],{k:p.s,radius:r,color:s.c,weight:z<8?1.5:2.2,opacity:.95,fillColor:s.c,fillOpacity:seed?(z<8?.3:.5):.75}).addTo(layer);
   m.on('click',function(){
     var o=p._o||p;if(TR)TR.put(cid(o.la,o.lo),.25,{la:o.la,lo:o.lo,k:o.s});drawTrace();
     var h='<p class="pk" style="--c:'+s.c+'">'+shape(p.s,s.c,5)+' '+s.n+(seed?'':' ・ '+LV[p.lv-1])+'</p>';
-    if(seed){h+='<p class="pt">'+esc(p.t)+'</p><p class="pm">出典：<a href="'+p.u+'" target="_blank" rel="noopener">'+esc(p.src)+'</a><br>印の位置：'+(p.mu.charAt(0)==='@'?esc(p.mu.slice(1)):esc(p.mu||'市町村')+'の中心（国土数値情報「行政区域」から計算）')+'</p>'+'<p class="pq"><span style="display:block;font-size:12px;letter-spacing:.12em;color:var(--ml-ink-2);margin-bottom:2px">外で確かめる</span>'+ASK[p.s]+'</p>'+app(p.s)}
+    if(seed){h+='<p class="pt">'+esc(p.t)+'</p>'+(window.MADO?MADO.go(p.t):'')+'<p class="pm">出典：<a href="'+p.u+'" target="_blank" rel="noopener">'+esc(p.src)+'</a><br>印の位置：'+(p.mu.charAt(0)==='@'?esc(p.mu.slice(1)):esc(p.mu||'市町村')+'の中心（国土数値情報「行政区域」から計算）')+'</p>'+'<p class="pq"><span style="display:block;font-size:12px;letter-spacing:.12em;color:var(--ml-ink-2);margin-bottom:2px">外で確かめる</span>'+ASK[p.s]+'</p>'+app(p.s)}
     else{h+=(p.ph?'<img class="pimg" alt="置いた写真" data-ph="'+p.id+'">':'')+(p.t?'<p class="pt">'+esc(p.t)+'</p>':'')+'<p class="pm">'+esc(p.when)+' ・ この端末の印</p>'+trLine(o.la,o.lo)+'<button class="del" data-del="'+p.id+'">この印を消す</button>'+app(p.s)}
     var pop=L.popup({maxWidth:innerWidth<768?Math.min(320,innerWidth-48):270,autoPanPaddingTopLeft:innerWidth<768?[16,126]:[16,120],autoPanPaddingBottomRight:innerWidth<768?[16,104]:[16,120],offset:[0,-10]}).setLatLng([p.la,p.lo]).setContent(h).openOn(map);
     var el=pop.getElement();
@@ -432,7 +432,7 @@ body:has(#qgPop.on) #map::after{height:46vh}
 @media(max-width:767px){html body #qgPop .chip small{display:none}}
 #qLegend{position:fixed;left:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:500;font-size:12px;color:#fbfdfb;text-shadow:0 0 3px #000,0 1px 8px #000;pointer-events:none}@media(max-width:767px){#qLegend{bottom:calc(122px + env(safe-area-inset-bottom));left:16px;right:16px;text-align:center}}body.placing #qLegend,body.zin #qLegend{display:none}
 </style>
-<div id="qLegend">丸の数＝その辺りの印の数<br>●見る ◎聴く ■触れる ▲嗅ぐ ◆味わう</div>
+<div id="qLegend">丸の数＝その辺りの印の数<br><span>●見る ◎聴く ■触れる ▲嗅ぐ ◆味わう</span></div><script>if(window.QLEG)document.querySelector("#qLegend span").innerHTML=QLEG</script>
 <script>/* 2026-12-01 置くあいだ「やめる」を、隠した絞り込みの位置に置く（下のボタンと重ならないように） */
 (function(){var c=document.getElementById('bCancel');function fit(){var g=document.querySelector('.qu-grp');if(c.hidden){c.style.position='';if(g)g.style.removeProperty('opacity'),g.style.removeProperty('pointer-events');return}if(!g)return;g.style.setProperty('opacity','0','important');g.style.setProperty('pointer-events','none','important');var r=g.getBoundingClientRect();if(!r.width)return;c.style.cssText+=';position:fixed;margin:0;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;z-index:61;border-radius:999px'}
 new MutationObserver(fit).observe(c,{attributes:true,attributeFilter:['hidden']});addEventListener('resize',fit)})();</script>
@@ -485,6 +485,24 @@ map.on('popupopen',function(e){if(ring)map.removeLayer(ring);ring=L.circleMarker
 map.on('popupclose',function(){if(ring){map.removeLayer(ring);ring=null}});
 var h=document.getElementById('bHere');if(h){var b=document.createElement('button');b.type='button';b.id='bJapan';b.className=h.className;b.textContent='日本全体';b.classList.add('qg-u');function put(){var h=document.getElementById('bHere');if(!h)return;if(innerWidth<768){if(b.parentNode!==document.body)document.body.appendChild(b)}else if(h.parentNode&&b.nextSibling!==h)h.parentNode.insertBefore(b,h)}put();var mo=new MutationObserver(put);mo.observe(document.body,{childList:true,subtree:true});setTimeout(function(){mo.disconnect();put()},12000);
 b.onclick=function(){map.closePopup();map.flyToBounds(innerWidth<768?[[24.2,123.7],[45.5,145.8]]:[[26.0,127.5],[45.6,146.2]],{paddingTopLeft:innerWidth<768?[28,130]:[20,100],paddingBottomRight:innerWidth<768?[28,150]:[20,100],duration:.8})}}})();</script>
+<style id="mado-1225">#qLegend b{display:inline-flex;align-items:center;gap:3px;margin:3px 9px 0 0;font-weight:500}#qLegend b:last-child{margin-right:0}
+/* 地図の札の継ぎ目に細い線が出ないように、わずかに重ねる */.leaflet-container .leaflet-tile-pane img.leaflet-tile{width:256.8px!important;height:256.8px!important;mix-blend-mode:normal!important}
+/* 主の一手（感じたことを置く）を、ほかの釦より強く */html body #bPut#bPut:not([aria-disabled="true"]){border:2px solid #fbfdfb!important}html body #bPut#bPut{box-shadow:0 0 0 1px rgba(0,0,0,.4),0 0 18px rgba(255,255,255,.34)!important}@media(min-width:768px){html body #bPut#bPut{font-size:18px!important;min-height:58px!important;padding:0 28px!important}}html body :is(#bHere#bHere,#bJapan#bJapan,.qu-grp button){border-color:rgba(230,235,230,.55)!important}
+@media(max-width:767px) and (min-height:520px){html body #bJapan#bJapan{left:16px!important;right:auto!important;top:calc(env(safe-area-inset-top,0px) + 84px)!important}}html body .qu-grp button.qu-grp-b,html body #qgBar .qu-grp>button{color:#fbfdfb!important;border-color:rgba(251,253,251,.72)!important;font-weight:600!important}
+/* 写真の上でも釦と印が沈まない明るさに */html body .leaflet-layer.photo.photo{filter:brightness(.7) saturate(.92)!important}
+/* 印の札を読んでいるあいだは、後ろの地名と写真をもう一段沈める */html body.dimmap .leaflet-tile-pane{filter:brightness(.62) saturate(.85)!important}html body.pop .leaflet-tile-pane .pale{opacity:.45}
+/* 2026-12-25 四つの町へ：海の丸い窓（machi.js）。印の説明・置く欄・絞りこみを開いているあいだは隠す */
+.mado{width:0!important;height:0!important}.mado .ln{position:absolute;left:0;top:-.75px;height:1.5px;background:rgba(255,255,255,.72);transform-origin:0 50%;-webkit-mask-composite:source-in;mask-composite:intersect}.mado .pt{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#fff}
+html body .mado a{position:absolute;left:0;top:0;width:0;height:0;pointer-events:auto;color:#fbfdfb;text-decoration:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;outline:none}
+.mado .g{position:absolute;left:calc(var(--d)/-2);top:calc(var(--d)/-2);width:var(--d);height:var(--d);border-radius:50%;background-size:cover;background-color:#2d3343;box-shadow:0 0 0 1.5px rgba(255,255,255,.85),0 6px 22px rgba(0,0,0,.55);transition:transform 80ms,box-shadow 80ms}
+@media(hover:hover){.mado a:hover .g{transform:scale(1.05)}}.mado a:focus-visible .g{box-shadow:0 0 0 4px #fff,0 6px 22px rgba(0,0,0,.55)}html body .mado a:active .g{transform:scale(.94);box-shadow:0 0 0 5px #fff}
+.mado b{position:absolute;white-space:nowrap;font:600 19px/1.25 "Shippori Mincho","Hiragino Mincho ProN",serif;letter-spacing:.1em;text-shadow:0 0 3px #0b0e16,0 1px 4px #0b0e16,0 0 12px #0b0e16}.mado b small{display:block;font:500 13px/1.5 var(--ml-sans);letter-spacing:.04em;margin-top:2px}
+.mado[data-s="r"] b{left:calc(var(--d)/2 + 14px);top:0;transform:translateY(-50%)}.mado[data-s="l"] b{right:calc(var(--d)/2 + 12px);top:0;transform:translateY(-50%);text-align:right}.mado[data-s="l"]:not(.tk) small{display:none}.yo .mado :is(a,.ln){transition:transform .16s ease-out,width .16s ease-out}.mado[data-s="b"] b{left:0;top:calc(var(--d)/2 + 11px);transform:translateX(-50%);text-align:center}.mado[data-s="u"] b{left:0;bottom:calc(var(--d)/2 + 8px);transform:translateX(-50%);text-align:center;font-size:17px}.mado[data-s="u"]:not(.tk) small{display:none}
+@media(max-width:767px){.mado b,.mado[data-s="u"] b{font-size:15px}.mado b small{font-size:12px}.mado[data-s="b"] b{top:calc(var(--d)/2 + 4px);font-size:13px}.mado[data-s="b"] small{display:none}}@media(max-height:519px){.mado[data-s="r"] b{left:calc(var(--d)/2 + 9px)}.mado[data-s="r"] small{display:none}}
+.leaflet-mado-pane{transition:opacity .15s}:is(body.pop,body.placing,body.qu-popon) .leaflet-mado-pane{opacity:0;visibility:hidden}.mado a.ura{opacity:.15;pointer-events:none}.mado:has(a.ura) :is(.ln,.pt){opacity:0!important}.mado.kie{opacity:0!important;visibility:hidden}
+html body .aruku{display:flex;align-items:center;gap:12px;min-height:52px;margin:2px 0 6px;color:#fbfdfb!important;font:600 15px/1.4 "Shippori Mincho","Hiragino Mincho ProN",serif;letter-spacing:.08em;text-decoration:none}.aruku .g{flex:none;width:46px;height:46px;margin:2px;border-radius:50%;background-size:cover;box-shadow:0 0 0 2px rgba(255,255,255,.92)}.aruku span{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}@media(max-width:370px){html body #qgBar#qgBar{gap:6px!important}html body #qgBar#qgBar button{padding-left:10px!important;padding-right:10px!important;letter-spacing:.02em!important;min-width:0!important}}.aruku:active .g{transform:scale(.94);box-shadow:0 0 0 4px #fff}
+</style>
+<script src="machi.js?v=1225"></script>
 <script src="../_qgui/qgui-unify.js?v=20261127v8"></script><script>qgUnify({"main": "#bPut", "sw": "#bHere", "group": "#senses", "item": ".chip", "groupName": "感覚", "itemHtml": true});
 (function f(){var c=document.documentElement.classList;if(document.querySelector('#qgBar .qu-grp')||performance.now()>4000){if(!c.contains('mada'))c.add('osoi');c.add('dekita');c.remove('mada')}else requestAnimationFrame(f)})()</script>
 <script src="../02/kit/sizen_b.js?v=2" data-scene="canvas" data-q-pc="画面から目を離して、いまこの部屋で、耳に届いている音をひとつ数えてみてください。" data-q="画面を下ろして、いまいる場所で、耳に届いている音をひとつ数えてみてください。"></script>
