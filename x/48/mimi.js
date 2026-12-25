@@ -1,5 +1,5 @@
 /* ききみみヘッドホン：触れると、時間が 10 倍ゆっくりになり、聞こえなかった声が立ちあがる。© mitsulab */
-import { keshiki, GLSL_ENV } from './keshiki.js?v=7a280929';
+import { keshiki, GLSL_ENV } from './keshiki.js?v=dd5abb41';
 const $ = i => document.getElementById(i), D = document.body, buru = n => { try { navigator.vibrate && navigator.vibrate(n); } catch (e) {} };
 const ba = window.__BA || await fetch('n/ba.json').then(r => r.json()), RAD = Math.PI / 180, cv = $('c');
 let K; try { K = keshiki(cv, { ba }); } catch (e) { $('cap').textContent = 'この端末では、浜を動かせなかった。'; $('kiku').remove(); throw e; }   // WebGL2 のない端末
@@ -78,14 +78,14 @@ function koma(now) { requestAnimationFrame(koma); const dt = Math.min(.05, (now 
 // ---- はじめる：静止画（はじめの一こま）の上に、同じ一こまから、そのまま動きだす
 // 場所ごとの、コウモリの輪：真ん中と大きさだけを変える（羽ばたきの数はそのまま）
 let MM = null; const michiB = b => (b.tane || [0, 1, 2, 3]).map(s => { const f = MM.michi(s), q = b.michi && (b.michi[tate() ? 'sp' : 'pc'] || b.michi); if (!q) return { at: f }; const C = [15, -34, 5], c = Math.cos((q.r || 0) * RAD), n = Math.sin((q.r || 0) * RAD), m = ([x, y, z], s = q.s) => [(x * c + y * n) * s, (y * c - x * n) * s, z * s], g = p => p && m(p.map((v, i) => v - C[i])).map((v, i) => q.c[i] + v); return { at: t => { const r = f(t); r.p = g(r.p); r.mushi = g(r.mushi); r.muki[0] += (q.r || 0) * RAD; r.v = m(r.v, 1); return r; } }; });
-const kom = import('./komori.js?v=7a280929').then(async m => { if (m.junbi) await m.junbi('n/'); MM = m; MICHI = michiB(ba); S.bats = MICHI.map(() => ({ tsugi: 0, hikari: 0 })); try { KM = m.komori(K.gl, { glslEnv: GLSL_ENV, haru: () => { const g = K.gl; g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, K.T.tS); g.activeTexture(g.TEXTURE3); g.bindTexture(g.TEXTURE_2D, K.T.tK); return { tS: 1, tK: 3, uAz: K.az }; } }); } catch (e) { console.warn('コウモリの立体', e); } performance.mark('komori'); }).catch(e => console.warn('コウモリ', e));
-const hitoe = async (q, im) => { try { await im.decode(); const k = tate() ? 'sp' : 'pc', e = gakuB(q.ba)[k]; q.hitoe(await createImageBitmap(im, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), e.a, e.e, e.f, e.w, e.h); } catch (e) { console.warn('はじめの一枚', e); } };   // 静止画と同じ画を、立体の側のはじめの一枚にも使う（切りかわりが見えない）
+const kom = import('./komori.js?v=dd5abb41').then(async m => { if (m.junbi) await m.junbi('n/'); MM = m; MICHI = michiB(ba); S.bats = MICHI.map(() => ({ tsugi: 0, hikari: 0 })); try { KM = m.komori(K.gl, { glslEnv: GLSL_ENV, haru: () => { const g = K.gl; g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, K.T.tS); g.activeTexture(g.TEXTURE3); g.bindTexture(g.TEXTURE_2D, K.T.tK); return { tS: 1, tK: 3, uAz: K.az }; } }); } catch (e) { console.warn('コウモリの立体', e); } performance.mark('komori'); }).catch(e => console.warn('コウモリ', e));
+const hitoe = async (q, im) => { try { await im.decode(); const k = im.naturalWidth > im.naturalHeight ? 'pc' : 'sp', e = gakuB(q.ba)[k]; q.hitoe(await createImageBitmap(im, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), e.a, e.e, e.f, e.w, e.h); } catch (e) { console.warn('はじめの一枚', e); } };   // 静止画と同じ画を、立体の側のはじめの一枚にも使う（切りかわりが見えない）
 const atatame = () => K.kata ? (window.requestIdleCallback || setTimeout)(() => kyori()) : setTimeout(atatame, 200);   // 距離の画は、押される前に読んでおく（押してから待たせない）
 const machi = (ms, f) => new Promise(r => { const t0 = performance.now(), q = () => f() || performance.now() - t0 > ms ? r() : setTimeout(q, 30); q(); });
 const kireta = (n, e) => { console.warn(n, e); iu(n + 'が、まだ届かない。'); D.classList.remove('kiita', 'osoi'); const b = $('kiku'); b.textContent = 'もう一度、ひらく'; b.onclick = () => location.reload(); };   // 電波が切れて、読み直しても届かないとき
 Promise.all([K.yomu(), kom]).then(async () => { if (!MM) throw Error('komori'); performance.mark('jun'); await hitoe(K.ima, document.querySelector('#hi img')); await machi(900, () => K.kata || S.hajime || te); last = performance.now(); tomari = last + 300; koma(last); cv.classList.add('on'); setTimeout(() => { const h = $('hib'); h && h.remove(); }, 450); performance.mark('keshiki'); atatame(); }).catch(e => kireta('浜', e));
 const tenP = toru('n/ten.bin', 'arrayBuffer'); tenP.catch(() => {});   // こだまの点は、部品と同時に読みはじめる。波の音は、声の用意のあとでよい
-import('./oto.js?v=7a280929').then(async m => { const o = m.oto({ base: 'n/' }); o.ten(new Float32Array(await tenP)); O = o; performance.mark('oto'); if (S.ac) narasu(); O.junbi(); }).catch(e => kireta('音', e));
+import('./oto.js?v=dd5abb41').then(async m => { const o = m.oto({ base: 'n/' }); o.ten(new Float32Array(await tenP)); O = o; performance.mark('oto'); if (S.ac) narasu(); O.junbi(); }).catch(e => kireta('音', e));
 // ---- 場所をうつる：浜 ⇄ 路地。次の場所の画がそろってから、札を出す
 const BS = { hama: { ba, na: '浜', n: 'n/', q: K.ima } }; let BN = 'hama', utsuri = false; const hi2 = new Image(); hi2.id = 'hi2'; hi2.alt = ''; $('hi').after(hi2);
 const tenB = async k => { const b = BS[k]; b.ten ||= new Float32Array(await toru(b.n + 'ten.bin', 'arrayBuffer')); return b.ten; };
@@ -97,4 +97,4 @@ document.addEventListener('visibilitychange', () => { if (O && S.hajime) documen
 const hi = (a, e, f, t0 = T0, nashi) => { K.miru(a, e, f); K.kaku({ T: 0, nami: 0 }); KM && !nashi && KM.draw({ vp: K.vp(), eye: K.E, list: MICHI.map(m => ({ ...m.at(t0), s: 1, hikaru: 0 })), hikari: { taiyou: K.sun, iro: K.ba.taiyou || [1, .7, .42] }, buri: null, yami: 1 }); };   // 決まった時刻の一こま（案内の画を作るときに使う）
 window.__mimi = { hi, ba, BS, utsuru, basho: oku, S, K, mimi, get O() { return O; }, muku: (a, e, z) => { az = a * RAD; el = e * RAD; if (z) yoru = yoruM = z; }, toki: t => { S.T = t; }, ateru, fureta, narasu, cap };
 if (window.__osu) $('kiku').onclick();   // 用意の前に押されていたら、続きから
-(window.requestIdleCallback || setTimeout)(() => import('./menu.js?v=7a280929').then(m => m.menu({ S, bun, K, ba, okiru, iu, narasu, get O() { return O; }, mimi, KOTOBA })).catch(e => console.warn('メニュー', e)), { timeout: 1500 });
+(window.requestIdleCallback || setTimeout)(() => import('./menu.js?v=dd5abb41').then(m => m.menu({ S, bun, K, ba, okiru, iu, narasu, get O() { return O; }, mimi, KOTOBA })).catch(e => console.warn('メニュー', e)), { timeout: 1500 });
