@@ -335,6 +335,8 @@ html body #top .dg-ma .dg-fu span:not(#z){text-shadow:var(--kt),0 0 5px #010b13,
 html[data-lang=en] body #top .dg-ma .dg-fu span:not(#z){letter-spacing:.01em;text-shadow:var(--kt),0 0 5px #010b13,0 0 5px #010b13,0 0 7px #010b13,0 0 7px #010b13,0 0 9px #010b13,0 0 9px #010b13,0 0 11px #010b13,0 0 13px #010b13,0 0 13px #010b13,0 0 15px #010b13,0 0 17px #010b13,0 0 17px #010b13,0 0 22px #010b13,0 0 22px #010b13}
 @media(min-width:761px){html[data-lang=en] body #top .dg-ma .dg-fu span:not(#z){font-size:clamp(14px,1.14vw,17px)}}
 html[data-lang=en] body #top .dg-na small:not(#z){letter-spacing:.04em;text-shadow:var(--kt),0 0 7px #010b13,0 0 9px #010b13,0 0 11px #010b13,0 0 14px #010b13,0 0 14px #010b13,0 0 18px #010b13}
+/* スマホ：枝や灯籠に重なる小さな字（道具の名・問い・町への入口・枝に戻す）も、機能の名と同じ濃さの影で支える（12/26） */
+@media(max-width:760px){html body #top#top .dg-ma :is(.dg-na,.dg-toi,.dg-ba,.dg-md):not(#z){text-shadow:var(--kt),0 0 9px #010b13,0 0 16px #010b13,0 0 22px #010b13}}
 /* ══ 四つの町と作品の扉（2026-12-24 本人「全画面でめくりにくい」「美しさと見やすさが両立するように」）：横へめくる。となりの町が、いつも端に見えている */
 .machi23{--w:min(80vw,117vh,1320px);--h:calc(var(--w)*.5625);--g:clamp(10px,1.3vw,22px);position:relative;width:100vw;left:calc(50% - 50vw);margin:2.4em 0 1.2em}@supports(height:1svh){.machi23{--w:min(80vw,117svh,1320px)}}
 .ma-r{position:relative;display:flex;gap:var(--g);overflow:auto hidden;padding:0 calc((100vw - var(--w))/2);scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}.ma-r::-webkit-scrollbar{display:none}.ma-r.hiku{scroll-snap-type:none;cursor:grabbing;user-select:none;-webkit-user-select:none}
