@@ -2876,7 +2876,7 @@ S2.clasp.t = S2.claspOn && free ? 1 : 0; S2.clasp.step(dt, S2.clasp.t < S2.clasp
 if (cw > .0002 && this.armRest.left && this.armRest.right) { const cv = this._cv ||= { p: new THREE.Vector3(), f: new THREE.Vector3(), n: new THREE.Vector3() };
 for (const sd of ["left", "right"]) { const sg = sd === "left" ? 1 : -1, R = this.armRest[sd], top = sd === S2.claspTop;
 const o2 = S2.cv; cv.p.set(sg * .026 + .010 + o2[0], R.sh.y - .354 + o2[1] + .005 * br + .003 * wob(t * .45, this.seedPh + 23), R.sh.z + .192 + o2[2] + (top ? .022 : -.002) - (S2.cr ? S2.cr[sd] : 0) + .003 * br + .002 * wob(t * .33, this.seedPh + 29));     cv.f.set(-sg * .27, -.95, .13); cv.n.set(-sg * .30, .02, -1);
-this._armIK(sd, cv.p, cv.f, cv.n, cw * .9); } } }
+this._armIK(sd, cv.p, cv.f, cv.n, cw * .9 * (1 - (S2.cq ? S2.cq[sd] : 0))); } } }
 if (this.q.tier !== "high" && (this.q.n & 1) && !GS.on) return;
 const cu = .26 + .06 * k + (L ? .03 * wob(t * .4, this.seedPh + 2) : 0);
 for (const [b, sd, f, j] of this.fingers) { const sg = sd === "left" ? 1 : -1, gw = GS[sd].w, gsh = GS[sd].shape;
