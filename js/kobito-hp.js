@@ -246,7 +246,7 @@ o=t+vec4(vec3(.055,.075,.115)*a,a)*(1.-t.a);}`));g.linkProgram(P);if(!g.getProgr
    L.push(hachi('b1',3.4,4.2,-.3,.3,9),hachi('b2',3.9,4.8,.3,.3,13));return kamera({al:.62,mi:1,L},w,h)});
   let oo=0;const mado=()=>{const r=R.getBoundingClientRect(),H=dl.clientHeight;p=clamp(-r.top/Math.max(1,r.height-H*(still?1:1.55)),0,1);
    /* 出る時は、消さずに、横を歩いて通り過ぎる：手前の木とこびとが、道の消える点から広がって、画面の外へ抜ける。入る時の切れ目は、石板のうしろ（CSS の margin-top） */
-   if(!still){const o=clamp((.60-(r.bottom-H)/H)/.44,0,1),k=1/(1-.70*o*o*(1.9-.9*o));if(o!==oo){oo=o;for(const e of dl.querySelectorAll('canvas')){e.style.transformOrigin=d.cam[0]+'px '+d.cam[1]+'px';e.style.transform=o>0&&o<1?'scale('+k.toFixed(4)+')':'';e.style.visibility=o<1?'':'hidden'}}}
+   if(!still){const o=clamp((.52-(r.bottom-H)/H)/.34,0,1),k=1/(1-.80*o*o*(1.9-.9*o));if(o!==oo){oo=o;for(const e of dl.querySelectorAll('canvas')){e.style.transformOrigin=d.cam[0]+'px '+d.cam[1]+'px';e.style.transform=o>0&&o<1?'scale('+k.toFixed(4)+')':'';e.style.visibility=o<1?'':'hidden'}}}
    const v=window.__uv,yo=v&&v.view&&!still,on=r.top<H*.4&&r.bottom>H*.6;
    const n=still?0:p<.035||p>.955?0:p<.25?1:p<.47?2:p<.74?3:4;t=yo?ss(.50,.70,p):0;
    if(n!==st){const mae=st;st=n;const S=(k,a,y)=>{const q=A[k];q.dan[0].a=a;if(y!=null)q.dan[0].yaw=y};
