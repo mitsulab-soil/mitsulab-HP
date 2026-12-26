@@ -5,7 +5,7 @@ const VS = `#version 300 es
 void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0.,1.);}`;
 const FS = `#version 300 es
 precision highp float; precision highp int;
-uniform vec2 uRes,uPg; uniform vec4 uR,uCam,uGap,uKo,uDo; uniform vec3 uMv,uLk,uYo; uniform float uPiv,uT,uW,uB,uEx,uLod,uLe,uCol,uKz,uTL,uP,uRv,uKh,uBk,uAk; uniform int uA,uV,uG; uniform sampler2D sD,sE,sK,sM,sA,sH,sY; out vec4 o;
+uniform vec2 uRes,uPg; uniform vec4 uR,uCam,uGap,uKo,uDo,uKi; uniform vec3 uMv,uLk,uYo; uniform float uPiv,uT,uW,uB,uEx,uLod,uLe,uCol,uKz,uTL,uP,uRv,uKh,uBk,uAk; uniform int uA,uV,uG,uH; uniform sampler2D sD,sE,sK,sM,sA,sH,sY; out vec4 o;
 const vec3 LW=vec3(.2126,.7152,.0722); const float ME=1.572;   /* 目の高さ */
 /* 画の外へわずかに出た所は、折り返して読む（端に帯を出さない） */
 vec2 mi(vec2 p){return clamp(1.-abs(1.-abs(p)),vec2(.0006),vec2(.9994));}
@@ -47,17 +47,21 @@ vec3 yomu(vec2 px){float b=.17*uRes.y;
 float kotoba(vec2 px){vec2 d=(px-uKo.xy)/vec2(uKo.z+.16*uRes.y,uKh*uRes.y);float r=dot(d*d,d*d);return uKo.w*(1.-smoothstep(.0,1.15,sqrt(r)));}
 /* 犬：青と黄の二つの受け口。細かい所は人より少しぼやける */
 vec3 inuK(vec2 u,vec3 P){vec3 c=boke(u,uCam.x*uR.w*.0018);float g=.34*c.r+.66*c.g,Y=dot(c,LW);return mix(vec3(Y),vec3(g,g,c.b),.9)*mix(.78,1.,kumo(P))*uEx;}
+/* 25＝幹を伝わる低い音：幹（uKi＝右・奥、m）から、地面と木を輪が渡り、触れた所がゆれる。27＝気づきの重なり：日なたと、弱い音の輪 */
+float wa(float d){return pow(.5+.5*sin(d*2.5-uT*4.2),5.)*exp(-d*.075);}
+vec3 oto(vec2 u,vec3 P){vec2 v=P.xz-uKi.xy;float d=length(v)+.35*abs(P.y+ME-.5),a=exp(-d*.06),s=sin(d*2.5-uT*4.2);vec3 c=hito(u+vec2(s,.6*s)*a*.0042,P);sen(u);float Y=dot(c,LW),w=wa(d);return mix(vec3(Y),c,.55)*(.50+1.25*w)+vec3(1.,.84,.60)*w*(.030+.26*gE*gQ);}
+vec3 kasa(vec2 u,vec3 P){vec2 v=P.xz-uKi.xy,q=(P.xz-uKi.zw)*vec2(1.,.8);float d=length(v)+.35*abs(P.y+ME-.5);vec3 c=hito(u,P);return c*(1.+.30*wa(d))+c*vec3(1.,.80,.46)*.55*exp(-dot(q,q)*.9);}
 /* 21〜24＝冒頭で、こびとが連れてくる見え方（道具の見え方を足したあとも同じ番号で使える） */
-vec3 mieru(int v,vec2 u,vec3 P){if(v==1||v==21)return hachi(u,P);if(v==2||v==22)return koumori(u,P);if(v==3)return keisanki(u,P);if(v==23){vec3 c=keisanki(u,P);return c*.56+vec3(.50,.96,.90)*gE*.44*mix(.5,1.,gQ)*smoothstep(-1.5,-1.2,P.y);}if(v==24)return inuK(u,P);return hito(u,P);}
+vec3 mieru(int v,vec2 u,vec3 P){if(v==1||v==21)return hachi(u,P);if(v==2||v==22)return koumori(u,P);if(v==3)return keisanki(u,P);if(v==23){vec3 c=keisanki(u,P);return c*.56+vec3(.50,.96,.90)*gE*.44*mix(.5,1.,gQ)*smoothstep(-1.5,-1.2,P.y);}if(v==24)return inuK(u,P);if(v==25)return oto(u,P);if(v==27)return kasa(u,P);return hito(u,P);}
 /* 目がずれたとき、画素 q に見えるのは画のどこか（w＝1/奥行き） */
 vec2 zu(vec2 q,float w){return q+(uMv.xy-q*uMv.z)*w-uMv.xy/uPiv;}
 void main(){vec2 px=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y),u0=(px-uR.xy)/uR.zw,q=rayOf(u0),p=q;float z=0.,l=0.;
  for(int i=0;i<6;i++){float w=.3333-.05555*float(i),k=zof(D(uvOf(zu(q,w))));if(k*(w-.0278)<=1.){z=k;break;}}   /* 手前から奥へさがす：近い幹が、うしろの空を正しくかくす */
  if(z==0.)z=zof(D(uvOf(zu(q,0.))));p=zu(q,1./z);for(int i=0;i<2;i++){z=zof(D(uvOf(p)));p=zu(q,1./z);}{float k=zof(D(uvOf(p)));if(k<z*.88){z=k;p=zu(q,1./z);}}   /* 幹のうしろから出てきた所は、となりの奥の景色でうめる */
- gU=uvOf(p);if(uBk>.3||uA==1||uV==1||uG==1||uG==5||uG==21){vec2 t=q;for(int i=0;i<2;i++)t=zu(q,1./zof(textureLod(sD,mi(uvOf(t)),4.6).r));gU=uvOf(t);gB=textureLod(sD,mi(gU),4.6).r;}   /* ぼかすときは、奥行きもならして読む（物のふちに段を出さない） */
+ gU=uvOf(p);if(uBk>.3||uA==1||uV==1||uG==1||uG==5||uG==21||uH==21){vec2 t=q;for(int i=0;i<2;i++)t=zu(q,1./zof(textureLod(sD,mi(uvOf(t)),4.6).r));gU=uvOf(t);gB=textureLod(sD,mi(gU),4.6).r;}   /* ぼかすときは、奥行きもならして読む（物のふちに段を出さない） */
  vec3 P=vec3(p*z,z);{float h=P.y+ME,a=.050*smoothstep(3.4,11.,h)*uKz/z,s=P.x*.21+z*.13;p+=a*vec2(sin(uT*1.1+s)+.5*sin(uT*2.3+s*2.7+P.y*.6),.45*sin(uT*1.4+s*1.6+P.y*.5));}   /* 高い枝ほど、風でわずかに動く */
  vec2 u=uvOf(p);l=D(u);z=zof(l);P=vec3(p*z,z);gS=smoothstep(.93,.985,uBk>.3?mix(l,gB,smoothstep(.3,2.,uBk)):l);vec3 y=yomu(px);gQ=1.-.75*y.y;
- vec3 c;if(uW<=0.||uW>=1.||uA==uV)c=mieru(uW>=1.?uV:uA,u,P);else{   /* 移り変わり：雲の影のようなやわらかい形が、奥から手前へ、道と木の上を渡る */
+ vec3 c;if(uW<=0.||uW>=1.||uA==uV||uH>0)c=mieru(uH>0?uH:uW>=1.?uV:uA,u,P);else{   /* 移り変わり：雲の影のようなやわらかい形が、奥から手前へ、道と木の上を渡る */
   float ls=textureLod(sD,mi(u),4.4).r,n=fb(vec2(p.x*3.2,ls*7.)+4.),r=.05+.74*(1.-px.y/uRes.y)+.15*ls+.22*(n-.5);r=mix(r,1.-r,uRv);float x=mix(-uB,1.+uB,uW)-r,m=1.-smoothstep(-uB,uB,x);
   c=vec3(0.);if(m>.002)c+=m*mieru(uA,u,P);if(m<.998)c+=(1.-m)*mieru(uV,u,P);}
  if(uG>0){float r=length((px-uDo.xy)*vec2(1.,.86)),b=uDo.w,m=1.-smoothstep(uDo.z-b,uDo.z+b,r+(fb(px/uRes.y*3.1+vec2(uT*.03,0.))-.5)*b*1.9);if(m>.002)c=mix(c,mieru(uG,u,P),m);}
@@ -86,7 +90,7 @@ class Umwelt {
     const gl = this.gl, c = this.cv, W = Math.round(s.W * s.dpr), H = Math.round(s.H * s.dpr); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
     gl.viewport(0, 0, W, H); const m = this.m, u = this.u, sc = v => v * s.dpr, r = s.rect.map(sc), pg = s.pg || [0, 1], gp = s.gap || [-9, -8, -9, -8], ko = s.ko || [0, 0, 1, 0], f = (k, ...v) => u[k] !== undefined && gl['uniform' + v.length + 'f'](u[k], ...v);
     f('uRes', W, H); f('uR', ...r); f('uCam', m.f, m.hx, m.hy, m.asp); f('uMv', ...s.mv); f('uPiv', m.piv || 4); f('uT', s.t); f('uTL', s.tl || 0); f('uP', s.ps || 0); f('uRv', s.rev || 0); f('uKz', s.kz ?? 1); f('uW', s.a === s.b ? 0 : s.w); f('uB', s.band || .20); f('uLk', ...s.lk); f('uEx', s.ex); f('uAk', s.ak || 0); f('uLod', Math.max(0, Math.log2((this.tw || 1440) / r[2]))); f('uLe', Math.max(0, Math.log2((this.ew || 1440) / r[2])));
-    f('uCol', s.col || 0); f('uPg', sc(pg[0]), sc(pg[1])); f('uGap', ...gp.map(sc)); f('uYo', ...(s.yo || [.86, 1, 7])); f('uKo', sc(ko[0]), sc(ko[1]), sc(ko[2]), ko[3]); f('uKh', ko[4] || .17); f('uBk', sc(s.bk || 0)); f('uDo', ...(s.dg || [0, 0, -9, 1]).map(sc)); gl.uniform1i(u.uA, s.a); gl.uniform1i(u.uV, s.b); gl.uniform1i(u.uG ?? null, s.g || 0);
+    f('uCol', s.col || 0); f('uPg', sc(pg[0]), sc(pg[1])); f('uGap', ...gp.map(sc)); f('uYo', ...(s.yo || [.86, 1, 7])); f('uKo', sc(ko[0]), sc(ko[1]), sc(ko[2]), ko[3]); f('uKh', ko[4] || .17); f('uBk', sc(s.bk || 0)); f('uDo', ...(s.dg || [0, 0, -9, 1]).map(sc)); gl.uniform1i(u.uA, s.a); gl.uniform1i(u.uV, s.b); gl.uniform1i(u.uG ?? null, s.g || 0); gl.uniform1i(u.uH ?? null, s.g0 || 0); f('uKi', ...(s.ki || [0, 4, 0, 4]));
     if (!this.tex.M) this.map(1, 1, new Uint8Array(1));
     [...KEY].forEach((k, n) => { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, this.tex[k] || this.tex.A || null); }); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
@@ -101,7 +105,7 @@ window.UmweltView = Umwelt;
   const V = window.UmweltView, B = 'img/view/', K = '?v=2', en = () => (document.documentElement.dataset.lang || document.documentElement.lang).startsWith('en');
   const SP = matchMedia('(max-width:760px)'), RM = matchMedia('(prefers-reduced-motion: reduce)').matches, net = navigator.connection || {}, slow = net.saveData || /2g/.test(net.effectiveType || '') || (net.effectiveType === '3g' && net.downlink < 1);
   const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ss = (a, b, v) => { v = cl((v - a) / (b - a)); return v * v * (3 - 2 * v); }, mix = (a, b, t) => a + (b - a) * t;
-  const NAME = [['人の目', 'Human eyes'], ['ミツバチの目（模式）', 'Honeybee eyes (model)'], ['コウモリの耳（模式）', 'Bat ears (model)'], ['計算機（模式）', 'Computer (model)']];
+  const NAME = [['人の目', 'Human eyes'], ['ミツバチの目（模式）', 'Honeybee eyes (model)'], ['コウモリの耳（模式）', 'Bat ears (model)'], ['計算機（模式）', 'Computer (model)'], ['幹を伝わる音（模式）', 'Sound in the trunk (model)']];
   const LT = { a: [1, 0, 0], h: [0, 1, 0], y: [0, 0, 1] };
   let view = null, rq = 0;
   /* 左下の札：想定の時刻と、いまの受けとり手 */
@@ -128,7 +132,7 @@ window.UmweltView = Umwelt;
   /* 文字のある所の地図：ページ全体を小さな升に分け、文字のまわりを広くぼかしておく。景色は、ここだけ静かになる */
   let MJ = null, mt = 0, sig = '';
   function moji() { mt = 0; if (!top.offsetHeight) return; const dg = top.querySelector('.dg-stage'), dgo = dg && dg.classList.contains('on'), sg = [W, pageH, document.documentElement.dataset.lang, document.fonts && document.fonts.status, dgo].join(); if (MJ && sg === sig) return; sig = sg; const s = SP.matches ? 8 : 14, w = Math.ceil(W / s), h = Math.min(4096, Math.ceil(pageH / s)), sy = pageH / h, P = SP.matches ? 50 : 34, Q = SP.matches ? 34 : 46, y0 = scrollY, g = document.createRange(), wks = [top, ft].filter(Boolean).map(e => document.createTreeWalker(e, NodeFilter.SHOW_TEXT)), tsugi = () => { let q = null; while (wks.length && !(q = wks[0].nextNode())) wks.shift(); return q; }; let a = new Float32Array(w * h), b = new Float32Array(w * h), n;
-    while ((n = tsugi())) { if (!n.data.trim()) continue; const e = n.parentElement; if (e.closest('style,script,#sdHero,.mf-sec,.uv-ma,.dg-dai,.dg-ma')) continue; g.selectNodeContents(n); for (const r of g.getClientRects()) { if (r.width < 4 || r.height < 4) continue; const x0 = SP.matches ? 0 : Math.max(0, Math.round((r.left - Q) / s)), x1 = SP.matches ? w : Math.min(w, Math.round((r.right + Q) / s)), ya = Math.max(0, Math.round((r.top + y0 - P) / sy)), yb = Math.min(h, Math.round((r.bottom + y0 + P) / sy)); for (let y = ya; y < yb; y++) a.fill(1, y * w + x0, y * w + x1); } }
+    while ((n = tsugi())) { if (!n.data.trim()) continue; const e = n.parentElement; if (e.closest('style,script,#sdHero,.mf-sec,.uv-ma,.kb-ba,.dg-dai,.dg-ma')) continue; g.selectNodeContents(n); for (const r of g.getClientRects()) { if (r.width < 4 || r.height < 4) continue; const x0 = SP.matches ? 0 : Math.max(0, Math.round((r.left - Q) / s)), x1 = SP.matches ? w : Math.min(w, Math.round((r.right + Q) / s)), ya = Math.max(0, Math.round((r.top + y0 - P) / sy)), yb = Math.min(h, Math.round((r.bottom + y0 + P) / sy)); for (let y = ya; y < yb; y++) a.fill(1, y * w + x0, y * w + x1); } }
     const box = (p, q, N, M, st, dn, R) => { for (let j = 0; j < M; j++) { const o = j * dn; let v = 0; for (let i = -R; i <= R; i++) v += p[o + cl(i, 0, N - 1) * st]; for (let i = 0; i < N; i++) { q[o + i * st] = v / (2 * R + 1); v += p[o + Math.min(N - 1, i + R + 1) * st] - p[o + Math.max(0, i - R) * st]; } } };
     for (let k = 0; k < 2; k++) { box(a, b, w, h, 1, w, 3); box(b, a, h, w, w, 1, SP.matches ? 9 : 3); } const m = new Uint8Array(w * h); for (let i = 0; i < m.length; i++) m[i] = a[i] * 255; MJ = { w, h, m, s, sy }; if (view) { view.map(w, h, m); kick(); } }
   const chizu = (x, y) => MJ ? MJ.m[cl(Math.floor((y + scrollY) / MJ.sy), 0, MJ.h - 1) * MJ.w + cl(Math.floor(x / MJ.s), 0, MJ.w - 1)] / 255 : 0, mojiLater = () => { clearTimeout(mt); mt = setTimeout(() => idle(moji), 220); };
@@ -139,7 +143,7 @@ window.UmweltView = Umwelt;
     const h = q < 1 ? mix(A.h[1], Z.h[0], ss(0, 1, q)) : mix(Z.h[0], Z.h[1], cl((y - y0) / Math.max(1, y1 - y0))), la = LT[A.l], lb = LT[Z.l], m = q >= 1 ? 1 : a && !b ? 1 : ss(.05, .95, q);   /* 人の目へ戻る波は、はじめから次の時刻の光で */
     return { a: q >= 1 ? b : a, b, w: a === b ? 0 : q >= 1 ? 0 : q, h, l: la.map((x, n) => mix(x, lb[n], m)) }; }
   function gaps(y) { const g = CH.filter((c, i) => c.b - c.t > H * .2 && (!i || CH[i - 1].t !== c.t)).map(c => [c.t - y, c.b - y]).filter(r => r[1] > -120 && r[0] < H + 120).slice(0, 2); while (g.length < 2) g.push([-900, -800]); return g[0].concat(g[1]); }
-  function paintClock(v, h) { const m = Math.round(h * 60), t = (en() ? 'Hikawa · model ' : '氷川参道　想定 ') + String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'), s = t + NAME[v][+en()]; if (s !== label) { label = s; clock.children[0].textContent = t; clock.children[1].textContent = NAME[v][+en()]; }
+  function paintClock(v, h) { const X = D.T; if (X.on && X.R > innerWidth) v = { 21: 1, 25: 4 }[X.g] || v; const m = Math.round(h * 60), t = (en() ? 'Hikawa · model ' : '氷川参道　想定 ') + String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'), s = t + NAME[v][+en()]; if (s !== label) { label = s; clock.children[0].textContent = t; clock.children[1].textContent = NAME[v][+en()]; }
     const y = scrollY + H - 62, hit = y + 58 > pageH || KO.some(r => r[1] > y - 6 && r[0] < y + 58), op = hit || !top.offsetHeight ? 0 : cl((scrollY / H - .3) * 5); if (clock._o !== op) { clock._o = op; clock.style.opacity = op; clock.style.visibility = op ? 'visible' : 'hidden'; } }
   /* 一枚だけのとき：文字の来る所で、画を少し落とす */
   const still = () => { for (const q of CH) if (q.p && q.p._o !== 1) { q.p._o = 1; q.p.style.opacity = 1; } paintClock(0, 7.3); stick.style.setProperty('--uv', (1 - .58 * ss(.3, .85, scrollY / H)).toFixed(3)); };
@@ -174,7 +178,7 @@ window.UmweltView = Umwelt;
   function draw(now) { const dt = Math.min(.1, (now - (D.last || now - 16)) / 1000), X = D.T; D.last = now; const T = at(scrollY); let mv = follow(T, dt); const e = r => RM ? 1 : 1 - Math.exp(-dt * r), c = D.cur, near = (a, b, z) => Math.abs(b - a) < z ? b : (mv = true, a);
     /* 風と雲：さわっているあいだだけ流し、20 秒さわらなければ、しずかに凪ぐ */
     const live = !RM && now - D.act < 2e4; D.kz = near(mix(D.kz, live ? 1 : 0, e(live ? 1.6 : .9)), live ? 1 : 0, .004); D.t += dt * (X.on ? X.tw : 1); D.tl += dt * X.tw;
-    D.h = near(mix(D.h, T.h, e(7)), T.h, .006); const tl_ = X.on && X.lk ? X.lk : T.l; for (let i = 0; i < 3; i++) D.L[i] = near(mix(D.L[i], tl_[i], e(X.lk ? 2.2 : 5)), tl_[i], .004); { const x = 0; D.ex = near(mix(D.ex, x, e(4)), x, .004); } for (const k in D.got) if (D.has[k] && D.got[k] < 1) { D.got[k] = RM ? 1 : Math.min(1, D.got[k] + dt * 1.6); mv = true; }
+    { const h = X.on && X.h || T.h; D.h = near(mix(D.h, h, e(7)), h, .006); } const tl_ = X.on && X.lk ? X.lk : T.l; for (let i = 0; i < 3; i++) D.L[i] = near(mix(D.L[i], tl_[i], e(X.lk ? 2.2 : 5)), tl_[i], .004); { const x = 0; D.ex = near(mix(D.ex, x, e(4)), x, .004); } for (const k in D.got) if (D.has[k] && D.got[k] < 1) { D.got[k] = RM ? 1 : Math.min(1, D.got[k] + dt * 1.6); mv = true; }
     const ph = scrollY / H, k0 = ss(.3, .95, ph), xm = X.on && X.mv || [0, 0, 0], g = RM ? xm : [D.ms[0] * .055 + Math.sin(ph * 1.15) * .055 * k0 + xm[0], D.ms[1] * -.020 + Math.sin(ph * .83 + 1) * .020 * k0 + xm[1], Math.min(ph, 1) * .22 + k0 * (.04 + .06 * Math.sin(ph * .71)) + xm[2]]; for (let i = 0; i < 3; i++) D.mv[i] = near(mix(D.mv[i], g[i], e(X.on ? 3 : 7)), g[i], .0005);
     /* 石の台が手前に来ているあいだは、手もとにピントが合い、参道はやわらかくぼける。道具を手に取ると、ピントは参道へ */
     const bk = DAI && !X.on ? ss(H * .98, H * .40, DAI[0] - scrollY) * ss(0, H * .5, DAI[1] - scrollY) : 0; D.bk = near(mix(D.bk, bk, e(5)), bk, .004);
@@ -184,7 +188,7 @@ window.UmweltView = Umwelt;
     for (const q of CH) if (q.p) { const o = cl(c.a === q.v && c.b === q.v ? 1 : c.b === q.v ? (c.w - .72) / .22 : c.a === q.v ? 1 - c.w * 4 : 0); if (q.p._o !== o) { q.p._o = o; q.p.style.opacity = o; } }
     /* 前へ進む動き：奥行きで動かすのは 0.4 m まで。その先は、碧の足もと（3.65 m）と同じ割合で画ぜんぶを大きくする（近い幹や灯籠の縁が波打たない） */
     const mz = Math.min(D.mv[2], .4), zo = (3.65 - mz) / (3.65 - D.mv[2]), rw = iw * zo, rk = k * zo, rx = x0 + m.hx * (iw - rw), ry = y0 + m.hy * (k - rk);
-    D.R = [rx, ry, rw, rk, m.f, m.hx, m.hy]; view.draw({ a: c.a, b: c.b, w: c.w, rev: 0, lk, ex: 1 + D.ex * (D.k === 'sp' ? .35 : .15), ak: D.ex * (D.k === 'sp' ? 1.7 : 1.1), yo: (p => p.map((x, n) => mix(x, yo(c.b)[n], ss(.2, .8, c.w))))(yo(c.a)), mv: [D.mv[0], D.mv[1], mz], t: D.t, tl: D.tl, kz: D.kz, rect: [rx, ry, rw, rk], W, H: hh, dpr, col: k0, pg: [scrollY, pageH], gap: gaps(scrollY), ko: ko(), bk: D.bk * H * .0105, g: X.g, dg: [X.x, X.y, X.r, X.b || 90], ps: X.ps });
+    D.R = [rx, ry, rw, rk, m.f, m.hx, m.hy]; view.draw({ a: c.a, b: c.b, w: c.w, rev: 0, lk, ex: 1 + D.ex * (D.k === 'sp' ? .35 : .15), ak: D.ex * (D.k === 'sp' ? 1.7 : 1.1), yo: (p => p.map((x, n) => mix(x, yo(c.b)[n], ss(.2, .8, c.w))))(yo(c.a)), mv: [D.mv[0], D.mv[1], mz], t: D.t, tl: D.tl, kz: D.kz, rect: [rx, ry, rw, rk], W, H: hh, dpr, col: k0, pg: [scrollY, pageH], gap: gaps(scrollY), ko: ko(), bk: D.bk * H * .0105, g: X.g, g0: X.g0 || 0, ki: X.ki, dg: [X.x, X.y, X.r, X.b || 90], ps: X.ps });
     paintClock(v, D.h); hitokoto(c.w <= 0 ? c.a : c.w >= 1 ? c.b : 0, dt); window.__uvAoi && window.__uvAoi(D, dt); D.live = live || D.kz > 0; return mv || (c.w > 0 && c.w < 1) || D.live; }
   function frame(now) { rq = 0; if (!view || document.hidden || !top.offsetHeight) { D.last = 0; return; }
     const gap = D.last ? now - D.last : 0; if (D.calm && gap < 26) return kick();   /* 風と雲だけが動くときは、半分の回数で描く */
@@ -199,6 +203,6 @@ window.UmweltView = Umwelt;
   let gone = 0; const go = () => { if (gone) return; gone = 1; removeEventListener('scroll', near); open().catch(e => { view = null; still(); console.warn('背景', e); }); }, near = () => { if (scrollY > 24) go(); }; RM || addEventListener('scroll', near, { passive: true });
   const t0 = performance.now(), wait = () => { if (gone) return; if (window.__aoiOn || performance.now() - t0 > 2500 || scrollY > 24) idle(go); else setTimeout(wait, 120); }; RM || wait();
   /* 道具の見え方の出し入れ（dougu.js から） */
-  const dogu = o => { const X = D.T, cv = RM && stick.querySelector('.uv-cv'); D.act = performance.now(); if (!o) { X.on = 0; X.lk = X.mv = null; X.tw = 1; if (cv) cv.style.opacity = 0; kick(); return; } if (RM) go(); if (cv) cv.style.opacity = 1; if (o.g && o.g !== X.g) { X.g = o.g; X.r = Math.min(X.r, o.r0 ?? 40); } Object.assign(X, { on: 1, tw: 1, lk: null, mv: null, ps: 0, haya: 0 }, o); D.calm = 0; if (o.now && view) { D.last = 0; draw(performance.now()); } kick(); };
+  const dogu = o => { const X = D.T, cv = RM && stick.querySelector('.uv-cv'); D.act = performance.now(); if (!o) { X.on = 0; X.lk = X.mv = null; X.h = X.g0 = 0; X.tw = 1; if (cv) cv.style.opacity = 0; kick(); return; } if (RM) go(); if (cv) cv.style.opacity = 1; if (o.g && o.g !== X.g) { X.g = o.g; X.r = Math.min(X.r, o.r0 ?? 40); } Object.assign(X, { on: 1, tw: 1, lk: null, mv: null, ps: 0, haya: 0, h: 0, g0: 0 }, o); D.calm = 0; if (o.now && view) { D.last = 0; draw(performance.now()); } kick(); };
   Object.assign(window.__uv, { D, at, measure, dogu, yoi: RM ? go : null, kick: () => { D.act = performance.now(); kick(); }, META }); Object.defineProperties(window.__uv, Object.getOwnPropertyDescriptors({ get CH() { return CH; }, get view() { return view; }, get MJ() { return MJ; } }));
 })();
