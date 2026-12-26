@@ -99,7 +99,21 @@ if (st) {
   let cur = -1, mode = null, E = null, al = 0, ot = 0, raf = 0, last = 0, tl = 0, vis = false;
   /* ── 言葉。下の印の名は、PC では意味の切れ目で二行に（スマホは一行のまま） */
   const futa = n => { const m = /^(.+?)(メガネ|ヘッドホン|ダイヤル|ランタン|ぼうし|グローブ)$/.exec(n) || /^(.+)( \S+)$/.exec(n); return m ? [m[1], el('br'), m[2]] : [n]; };
-  function kaku() { const e = en(); hoka.forEach((b, i) => { b.lastChild.replaceChildren(...futa(T[i].n[e])); b.setAttribute('aria-label', T[i].n[e]); b.setAttribute('aria-pressed', i === cur); }); modoru.textContent = e ? 'Put it back' : '枝に戻す'; if (cur < 0) return; const t = T[cur], m = mode; na.textContent = t.n[e]; el('small', '', na).textContent = e ? 'model' : '模式'; { const o = m.o[e], k = o.indexOf('、') + 1; hi.replaceChildren(...(!e && k > 1 && k < o.length - 1 && o.length > (SP() ? 14 : 18) ? [o.slice(0, k), el('br'), o.slice(k)] : [o])); } toi.textContent = TOI[t.k][e]; ba.textContent = t.ba[e]; ba.href = t.ba[2];
+  // 車掌の一枚を、ほかの受け手に手渡す。別の現象を選ぶと解除。
+  const relay = {dial:'time', glasses:'flight', phones:'leafsound', hat:'child'};
+  const follows = () => !!(mode && V[mode.id].ha);
+  const onLeaf = t => follows() && t.m.find(m => m.id === relay[t.k]);
+  function kaku() { const e = en(); hoka.forEach((b, i) => { b.querySelector('b').replaceChildren(...futa(T[i].n[e])); const next = onLeaf(T[i]);
+      b.setAttribute('aria-label', T[i].n[e] + (next ? (e ? ' · Leaf · ' : '・落ち葉・') + (i===cur ? mode : next).n[e] : ''));
+      let mark = b.querySelector('svg');
+      if (next && !mark) {
+        mark = document.createElementNS('http://www.w3.org/2000/svg','svg');
+        mark.setAttribute('viewBox','0 0 24 24'); mark.setAttribute('aria-hidden','true');
+        mark.style.cssText='width:18px;height:18px;display:block;position:absolute;top:-7px;right:-3px;pointer-events:none;filter:drop-shadow(0 1px 2px #111)';
+        mark.innerHTML='<path d="M5 17 Q1 6 21 2 Q21 22 7 19 L17 6 L4 22 L2 21Z" fill="#ffdf99" stroke="#352515" stroke-width="1.2" stroke-linejoin="round"/>';
+        b.appendChild(mark);
+      } else if (!next && mark) mark.remove();
+       b.setAttribute('aria-pressed', i === cur); }); modoru.textContent = e ? 'Put it back' : '枝に戻す'; if (cur < 0) return; const t = T[cur], m = mode; na.textContent = t.n[e]; el('small', '', na).textContent = follows() ? (e ? 'Leaf · model' : '落ち葉・模式') : (e ? 'model' : '模式'); { const o = m.o[e], k = o.indexOf('、') + 1; hi.replaceChildren(...(!e && k > 1 && k < o.length - 1 && o.length > (SP() ? 14 : 18) ? [o.slice(0, k), el('br'), o.slice(k)] : [o])); } toi.textContent = TOI[t.k][e]; ba.textContent = t.ba[e]; ba.href = t.ba[2];
     me.setAttribute('aria-label', e ? t.n[1] + ' functions' : t.n[0] + 'の機能'); if (me._t !== t.id + e) { me._t = t.id + e; me.replaceChildren(...t.m.map(q => { const b = el('button'); b.type = 'button'; b.dataset.id = q.id; b.textContent = q.n[e]; b.onclick = () => kiri(q); return b; })); } for (const b of me.children) b.setAttribute('aria-pressed', b.dataset.id === m.id);
     const F = V[m.id].fu; fu.replaceChildren(...(F == null ? [] : FU[F].map(([n, p, s]) => { const x = el('span'); x.textContent = SP() ? n[e].replace('\n', e ? ' ' : '') : n[e]; x._p = SP() ? s : p; x.className = x._p[2] || ''; return x; }))); okuFu(); yoke(); hakaru(); uv() && uv().mojiLater && uv().mojiLater(); }
   const okuFu = () => { if (!fu.firstChild) return; const w = waku(), a = SP() ? .5 : 1.6, iw = w.k * a, d = ma.getBoundingClientRect().top, x0 = (w.W - iw) / 2, y0 = (w.H - w.k) / 2; fu._o = 1 - ss(.10, .34, Math.abs(d) / w.H); for (const x of fu.children) { x._w ??= x.offsetWidth / 2; x._h ??= x.offsetHeight / 2; const p = x._c = [Math.max(x._w + 10, Math.min(w.W - x._w - 10, x0 + x._p[0] * iw - (x._p[2] ? x._w : 0))), y0 + x._p[1] * w.k]; x.style.transform = `translate(${p[0].toFixed(0)}px,${(p[1] - d).toFixed(0)}px) translate(-50%,-50%)`; } };
@@ -120,24 +134,58 @@ if (st) {
     E.oku = u => { const s = E.S[u]; if (s) { E.J = s.J; taka(); } return oku.call(E, u); }; E.yomu = async u => { const q = await yomu.call(E, u), s = E.S[u]; if (s) q.J = s.J; return q; }; return E; };
   function kiri(m) { if (mode === m) return; mode = m; tl = 0; kaku(); hirogeru(1); naru(); leaf(); if (E) { E.kd = V[m.id].a || 0; E.km = 0; } mawasu(); }
   /* 押したら：言葉と景色はその場で替わり、枝は上へはねて薄れる */
-  function pick(i) { const t = T[i], first = cur < 0; if (i === cur) return; cur = i; vis = true; mode = t.m[0]; tl = 0; st.classList.add('on'); ma.inert = false; ma.removeAttribute('aria-hidden'); dai.inert = true; const e = atama(), u = A + t.k; if (e.gl && e.S[u]) { e.J = e.S[u].J; e.shift = shift(); } kaku(); if (e.gl) { const s = e.S[u]; e.shift = shift(); e.kd = V[mode.id].a || 0; e.km = 0; if (s) { e.J = s.J; al = first ? 0 : .35; } (TOME ? e.ichimai(u, '_k').then(() => { if (cur === i) { al = 1; e.oku(u); mawasu(); } }) : e.nagasu(u)).catch(() => { }); } hirogeru(1); naru(); leaf(); if (first) yose(); mawasu();
+  function pick(i) { const t = T[i], first = cur < 0; if (i === cur) return; cur = i; vis = true; mode = onLeaf(t) || t.m[0]; tl = 0; st.classList.add('on'); ma.inert = false; ma.removeAttribute('aria-hidden'); dai.inert = true; const e = atama(), u = A + t.k; if (e.gl && e.S[u]) { e.J = e.S[u].J; e.shift = shift(); } kaku(); if (e.gl) { const s = e.S[u]; e.shift = shift(); e.kd = V[mode.id].a || 0; e.km = 0; if (s) { e.J = s.J; al = first ? 0 : .35; } (TOME ? e.ichimai(u, '_k').then(() => { if (cur === i) { al = 1; e.oku(u); mawasu(); } }) : e.nagasu(u)).catch(() => { }); } hirogeru(1); naru(); leaf(); if (first) yose(); mawasu();
     window.dispatchEvent(new CustomEvent('dogu', { detail: { id: t.k } })); }
   function back() { if (cur < 0) return; const b = big[cur]; cur = -1; mode = null; st.classList.remove('on'); ma.inert = true; ma.setAttribute('aria-hidden', 'true'); dai.inert = false; uv() && uv().dogu && uv().dogu(null); shizuka(); leaf(); mawasu(); uv() && uv().mojiLater && uv().mojiLater(); b.focus({ preventScroll: true }); }
   /* 選んだら、画面いっぱいの所へなめらかに */
   function yose() { const r = st.getBoundingClientRect(), y = scrollY + r.top, a = y, b = y + Math.max(0, r.height - innerHeight), to = cl(scrollY, a, b), y0 = scrollY, d = to - y0; if (Math.abs(d) < 4) return; if (RM) return scrollTo({ top: to, behavior: 'instant' }); const t0 = performance.now(), D = cl(Math.abs(d) * .9, 260, 620); let stop = 0; const x = () => { stop = 1; }; for (const e of ['wheel', 'touchstart', 'keydown']) addEventListener(e, x, { once: true, passive: true }); const f = n => { if (stop) return; const q = cl((n - t0) / D), k = 1 - Math.pow(1 - q, 3); scrollTo({ top: y0 + d * k, behavior: 'instant' }); if (q < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
   /* ── 落ち葉：道具の見え方の内と外で、流れる速さがちがう */
-  const lc = el('canvas', 'dg-ha', stick), lx = lc.getContext('2d'), li = new Image(); let L = []; lc.setAttribute('aria-hidden', 'true');
-  const leaf = () => { const v = mode && V[mode.id]; lc.style.display = v && v.ha && !RM ? 'block' : 'none'; if (!v || !v.ha || RM) { L = []; return; } if (!li.src) li.src = B + 'ha6.webp?v=1223m'; if (!L.length) for (let i = 0; i < (SP() ? 16 : 30); i++) L.push(umare({}, 1)); for (const l of L) l.a = []; };
+  const lc = el('canvas', 'dg-ha', stick), lx = lc.getContext('2d'), li = new Image(); let L = [], focusLeaf = null; lc.setAttribute('aria-hidden', 'true');
+  const leaf = () => { const v = mode && V[mode.id]; lc.style.display = v && v.ha ? 'block' : 'none';
+    if (!v || !v.ha) { L = []; focusLeaf = null; return; }
+    focusLeaf ??= {age:.12, h:.88, trail:[]};
+     if (!li.src) li.src = B + 'ha6.webp?v=1223m'; if (!L.length) for (let i = 0; i < (SP() ? 16 : 30); i++) L.push(umare({}, 1)); for (const l of L) l.a = []; };
   const umare = (l, any) => { const z = 1.9 + Math.random() * 4.6, w = waku(), hw = w.W / w.f / 2 * z; return Object.assign(l, { z, x: (Math.random() * 2 - 1) * hw * 1.05, y: any ? -1.55 + Math.random() * (1.6 + z * .5) : z * w.cy / w.f + .1, s: .058 + Math.random() * .026, k: Math.floor(Math.random() * 6), p: Math.random() * 6.3, q: .75 + Math.random() * .5, t: Math.random() * 9, r: Math.random() * 6.3, h: Math.random() < .6 ? 1 : .62, a: [] }); };
-  function ochiru(dt) { const v = V[mode.id], w = waku(), d = Math.min(devicePixelRatio || 1, 1.5), W = Math.round(w.W * d), H = Math.round(w.H * d); if (lc.width !== W || lc.height !== H) { lc.width = W; lc.height = H; } lx.setTransform(1, 0, 0, 1, 0, 0); lx.clearRect(0, 0, W, H); if (!li.complete || !li.naturalWidth) return; const X = uv() && uv().D && uv().D.T, mvv = w.mv;
+  // 同じ葉の正規化した高さを、描画と音の両方で読む。低モーション時は静止した位置で比較。
+  function drawLeaf(dt, w, d, v) {
+    const a = focusLeaf, sp = SP();
+    a.age += (RM ? 0 : dt * v.ha * .32);
+    if (a.age >= 1) { a.age %= 1; a.trail.length = 0; }
+    a.h = 1 - a.age;
+    if (a.width !== w.W || a.height !== w.H) { a.trail.length = 0; a.width = w.W; a.height = w.H; }
+    const phase = a.age * 14, cx = w.W*(sp ? .29 : .55), cy = w.H*(sp ? .31 : .19);
+    const x = cx + w.W*(sp ? .092 : .061)*Math.sin(phase);
+    const y = cy + w.H*(sp ? .46 : .62)*a.age;
+    const r = .6*Math.cos(phase)-.22, size = cl(w.H*.085,42,78);
+    const opacity = al * ss(0,.09,a.age) * (1-ss(.91,1,a.age));
+    const paint = ([X,Y,R,S],alpha) => {
+      const c = Math.cos(R)*size*d, s = Math.sin(R)*size*d;
+      lx.setTransform(c*S,s*S,-s,c,X*d,Y*d); lx.globalAlpha = alpha;
+      lx.drawImage(li,4*112,0,112,112,-.5,-.5,1,1);
+    };
+    const point = [x,y,r,.75+.24*Math.cos(phase*1.7)];
+    if (v.ato && !RM) {
+      a.trail.forEach((p,i)=>paint(p,opacity*(sp ? .50 : .32)*(i+1)/a.trail.length));
+      const last = a.trail[a.trail.length-1];
+      if (!last || Math.hypot(x-last[0],y-last[1]) > 12) a.trail.push(point);
+      if (a.trail.length>6) a.trail.shift();
+    } else a.trail.length=0;
+    paint(point,opacity);
+  }
+  function ochiru(dt) { const v = V[mode.id], w = waku(), d = Math.min(devicePixelRatio || 1, 1.5), W = Math.round(w.W * d), H = Math.round(w.H * d); if (lc.width !== W || lc.height !== H) { lc.width = W; lc.height = H; } lx.setTransform(1, 0, 0, 1, 0, 0); lx.clearRect(0, 0, W, H); if (!li.complete || !li.naturalWidth) return; const X = uv() && uv().D && uv().D.T, mvv = w.mv, smallScreen = SP();
+    // 控えの葉は操作目盛の手前で薄くする。
+    const clearType = (x,y) => smallScreen
+      ? ss(.28,.36,y/w.H) * (1-ss(.76,.86,y/w.H))
+      : Math.max(ss(.37,.43,x/w.W), 1-ss(.28,.38,y/w.H), ss(.65,.75,y/w.H)) * (1-ss(.78,.85,y/w.H));
+    if (RM) return drawLeaf(0,w,d,v);
     for (const l of L) { const px = w.cx + (l.x - mvv[0]) * w.f / l.z, py = w.cy - (l.y - mvv[1]) * w.f / l.z, inn = X && X.g ? 1 - ss(X.r - X.b * .4, X.r + X.b * .4, Math.hypot(px - X.x, (py - X.y) * .86)) : 1, k = 1 + (v.ha - 1) * inn, t = dt * k; l.t += t; const sw = Math.sin(l.t * l.q * 5.2 + l.p); l.y -= t * (.95 - .38 * Math.abs(sw)); l.x += t * (.42 * Math.cos(l.t * l.q * 2.6 + l.p) + .22); l.r += t * 1.6 * sw; if (l.y < -1.56) umare(l);
       if (v.ato && inn > .4) { if (!l.c || (l.c -= dt) <= 0) { l.c = .16; l.a.push([l.x, l.y, l.r, sw]); if (l.a.length > 9) l.a.shift(); } } else l.a.length = 0;
-      const e = (x, y, r, sw, o) => { const q = l.s * w.f / l.z * d, g = Math.cos(l.t * 0 + sw * 1.25); lx.setTransform(Math.cos(r) * q, Math.sin(r) * q, -Math.sin(r) * q * g, Math.cos(r) * q * g, (w.cx + (x - mvv[0]) * w.f / l.z) * d, (w.cy - (y - mvv[1]) * w.f / l.z) * d); lx.globalAlpha = o; lx.drawImage(li, l.k * 112, 0, 112, 112, -.5, -.5, 1, 1); };
-      l.a.forEach((a, i) => e(a[0], a[1], a[2], a[3], .07 + .30 * i / l.a.length * al)); lx.filter = 'none'; e(l.x, l.y, l.r, sw, l.h * al); } }
+      const e = (x, y, r, sw, o) => { const q = l.s * w.f / l.z * d, g = Math.cos(l.t * 0 + sw * 1.25); lx.setTransform(Math.cos(r) * q, Math.sin(r) * q, -Math.sin(r) * q * g, Math.cos(r) * q * g, (w.cx + (x - mvv[0]) * w.f / l.z) * d, (w.cy - (y - mvv[1]) * w.f / l.z) * d); lx.globalAlpha = o * clearType((w.cx + (x - mvv[0]) * w.f / l.z),(w.cy - (y - mvv[1]) * w.f / l.z)); lx.drawImage(li, l.k * 112, 0, 112, 112, -.5, -.5, 1, 1); };
+      l.a.forEach((a, i) => e(a[0], a[1], a[2], a[3], .07 + .30 * i / l.a.length * al)); lx.filter = 'none'; e(l.x, l.y, l.r, sw, l.h * al); } drawLeaf(dt,w,d,v); }
   /* ── 音：押したときだけ、短く */
   let ac = null, nd = []; const shizuka = () => { clearInterval(ot); for (const n of nd) try { n.stop(); } catch (e) { } nd = []; };
   function naru() { shizuka(); const k = mode && V[mode.id].oto; if (!k) return; if (!ac) { const m = mode; setTimeout(() => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; } if (mode === m && cur >= 0) naru(); }, 240); return; }   /* 音の用意は重いので、景色が替わってから */ ac.resume(); const g = ac.createGain(); g.gain.value = .11; g.connect(ac.destination); const ton = (f0, f1, d, v = 1, at = 0) => { const o = ac.createOscillator(), q = ac.createGain(), t = ac.currentTime + at; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d); q.gain.setValueAtTime(.0001, t); q.gain.exponentialRampToValueAtTime(v, t + Math.min(.01, d * .2)); q.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(q).connect(g); o.start(t); o.stop(t + d + .02); nd.push(o); };
-    if (k === 'hz') { ton(200, 200, 2.4, 1); return; } if (k === 'ha') { let n = 0; ot = setInterval(() => { const l = L[0]; if (!l || n++ > 40) return shizuka(); const h = cl((l.y + 1.56) / 3.2); ton(180 + 620 * h, 175 + 610 * h, .16, .7); }, 170); return; }
+    if (k === 'hz') { ton(200, 200, 2.4, 1); return; } if (k === 'ha') { let n = 0; ot = setInterval(() => { const l = focusLeaf; if (!l || n++ > 40) return shizuka(); if (!li.naturalWidth || l.age < .035 || l.age > .965) return; const h = l.h; ton(180 + 620 * h, 175 + 610 * h, .16, .7); }, 170); return; }
     /* アブラコウモリ 80 → 45 kHz、一声およそ 4 ミリ秒を、10 倍・20 倍にのばす */ const f = 80000 / k, h = 45000 / k, d = .004 * k; let n = 0; const go = () => { if (n++ > 7) return shizuka(); ton(f, h, d, 1); ton(f, h, d, .12, .02 * k / 10 + .05); }; go(); ot = setInterval(go, 90 * k / 10 + 260); }
   /* ── こま：碧の濃さ、落ち葉、一日の光 */
   function koma(n) { raf = 0; const dt = Math.min(.1, (n - (last || n - 16)) / 1000); last = n; const on = cur >= 0 && vis, r = st.getBoundingClientRect(), off = Math.max(0, r.top, innerHeight - r.bottom) / innerHeight, go = on ? 1 - ss(.10, .42, off) : 0, tgt = go; al += (tgt - al) * (1 - Math.exp(-dt * (tgt > al ? 9 : 14))); if (Math.abs(tgt - al) < .004) al = tgt; tl += dt; if (RM && mode) tl = V[mode.id].hi ? 17 : 8;   /* 動きを減らす設定：替わりきった所で止める */
