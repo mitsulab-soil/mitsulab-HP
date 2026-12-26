@@ -146,7 +146,9 @@ window.UmweltView = Umwelt;
   function paintClock(v, h) { const X = D.T; if (X.on && X.R > innerWidth) v = { 21: 1, 25: 4 }[X.g] || v; const m = Math.round(h * 60), t = (en() ? 'Hikawa · model ' : '氷川参道　想定 ') + String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'), s = t + NAME[v][+en()]; if (s !== label) { label = s; clock.children[0].textContent = t; clock.children[1].textContent = NAME[v][+en()]; }
     const y = scrollY + H - 62, hit = y + 58 > pageH || KO.some(r => r[1] > y - 6 && r[0] < y + 58), op = hit || !top.offsetHeight ? 0 : cl((scrollY / H - .3) * 5); if (clock._o !== op) { clock._o = op; clock.style.opacity = op; clock.style.visibility = op ? 'visible' : 'hidden'; } }
   /* 一枚だけのとき：文字の来る所で、画を少し落とす */
-  const still = () => { for (const q of CH) if (q.p && q.p._o !== 1) { q.p._o = 1; q.p.style.opacity = 1; } paintClock(0, 7.3); stick.style.setProperty('--uv', (1 - .58 * ss(.3, .85, scrollY / H)).toFixed(3)); };
+  /* 下に敷いた静止画も、いつも同じだけ暗くしておく（3D の幕が空いたときに、文字が読めるように） */
+  const shita = () => { const v = (1 - .58 * ss(.3, .85, scrollY / H)).toFixed(3); if (shita.v !== v) stick.style.setProperty('--uv', shita.v = v); };
+  const still = () => { for (const q of CH) if (q.p && q.p._o !== 1) { q.p._o = 1; q.p.style.opacity = 1; } paintClock(0, 7.3); shita(); };
   const watch = f => { const m = () => { measure(); mojiLater(); f(); }; addEventListener('scroll', f, { passive: true }); addEventListener('resize', m); new ResizeObserver(m).observe(top); new MutationObserver(() => { f(); setTimeout(m, 80); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] }); document.addEventListener('visibilitychange', f); document.fonts && document.fonts.ready.then(mojiLater); m(); };
   window.__uv = { ji: chizu, mojiLater };
   if (!V || slow) return watch(still);
@@ -160,7 +162,7 @@ window.UmweltView = Umwelt;
     const cv = document.createElement('canvas'); cv.className = 'uv-cv'; cv.setAttribute('aria-hidden', 'true'); const k = D.k, u = new V(cv, META[k]), dat = Promise.all(['oku_#.avif', 'sen2_#.avif', 'men_#.avif'].map(n => bmp(B + n.replace('#', k) + K, 1)));
     if (!img.complete || !img.naturalWidth) await img.decode(); const asa = await bmp(img.currentSrc);
     const tc = performance.now(); await new Promise(r => { const f = () => u.ready() ? r() : setTimeout(f, 30); f(); }); u.link(); D.T0 = [Math.round(tc), Math.round(performance.now())]; const m3 = await dat; for (let i = 0; i < 3; i++) { u.put('DEK'[i], m3[i]); await new Promise(idle); } u.put('A', asa); if (k !== D.k) return;
-    cv.addEventListener('webglcontextlost', ev => { ev.preventDefault(); cv.remove(); view = null; still(); }); img.parentNode.after(cv); view = u; if (MJ) u.map(MJ.w, MJ.h, MJ.m); else moji(); if (!RM) stick.style.removeProperty('--uv'); draw(performance.now()); D.T0.push(Math.round(performance.now())); if (RM) { cv.style.transition = 'none'; cv.style.opacity = D.T.on ? 1 : 0; } else requestAnimationFrame(() => { cv.style.opacity = 1; }); D.act = performance.now(); kick();
+    cv.addEventListener('webglcontextlost', ev => { ev.preventDefault(); cv.remove(); view = null; still(); }); img.parentNode.after(cv); view = u; if (MJ) u.map(MJ.w, MJ.h, MJ.m); else moji(); draw(performance.now()); D.T0.push(Math.round(performance.now())); if (RM) { cv.style.transition = 'none'; cv.style.opacity = D.T.on ? 1 : 0; } else requestAnimationFrame(() => { cv.style.opacity = 1; }); D.act = performance.now(); kick();
     for (const [t, n] of [['H', 'hare'], ['Y', 'yuu']]) { const m = await look(n); await new Promise(idle); if (view !== u) return; u.put(t, m); m.close && m.close(); D.has[t] = 1; kick(); }
     window.dispatchEvent(new Event('uv-ready'));
   }
@@ -196,7 +198,7 @@ window.UmweltView = Umwelt;
     if (!D.calm && gap > 0 && gap < 120) { D.slow += ((gap > 21 ? 1 : 0) - D.slow) * .05; if (++D.n > 50 && D.slow > .5) { D.n = 0; D.slow = 0; D.dpr = Math.max(.75, D.dpr * .82); } }
     if (more) kick(); else D.last = 0; }
   function kick() { if (!rq && view) rq = requestAnimationFrame(frame); }
-  watch(RM ? () => { still(); if (view && D.T.on) kick(); } : () => { D.act = performance.now(); if (view) { D.calm = 0; kick(); } else still(); });
+  watch(RM ? () => { still(); if (view && D.T.on) kick(); } : () => { D.act = performance.now(); if (view) { shita(); D.calm = 0; kick(); } else still(); });
   addEventListener('pointermove', e => { if (RM || e.pointerType === 'touch') return; D.ms = [e.clientX / W * 2 - 1, e.clientY / H * 2 - 1]; D.act = performance.now(); kick(); }, { passive: true });
   if (!RM && SP.matches && window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission !== 'function') addEventListener('deviceorientation', e => { if (e.gamma == null) return; D.g0 = D.g0 || [e.gamma, e.beta]; const x = cl((e.gamma - D.g0[0]) / 22, -1, 1), y = cl((e.beta - D.g0[1]) / 26, -1, 1); if (Math.abs(x - D.ms[0]) + Math.abs(y - D.ms[1]) > .03) { D.ms = [x, y]; kick(); } }, { passive: true });
   SP.addEventListener('change', () => { D.k = dev(); const c = stick.querySelector('.uv-cv'); if (c) c.remove(); view = null; D.has = {}; D.got = { H: 0, Y: 0 }; gone && setTimeout(() => open().catch(still), 300); });
