@@ -45,13 +45,16 @@ vec3 keisanki(vec2 u,vec3 P){vec3 c=hito(u,P);sen(u);float Y=dot(c,LW),s=(P.y+ME
 vec3 yomu(vec2 px){float b=.17*uRes.y;
  float g=max(smoothstep(uGap.x,uGap.x+b,px.y)*(1.-smoothstep(uGap.y-b,uGap.y,px.y)),smoothstep(uGap.z,uGap.z+b,px.y)*(1.-smoothstep(uGap.w-b,uGap.w,px.y)));return uCol*vec3(1.-g,moji(px));}
 float kotoba(vec2 px){vec2 d=(px-uKo.xy)/vec2(uKo.z+.16*uRes.y,uKh*uRes.y);float r=dot(d*d,d*d);return uKo.w*(1.-smoothstep(.0,1.15,sqrt(r)));}
-vec3 mieru(int v,vec2 u,vec3 P){if(v==1)return hachi(u,P);if(v==2)return koumori(u,P);if(v==3)return keisanki(u,P);return hito(u,P);}
+/* 犬：青と黄の二つの受け口。細かい所は人より少しぼやける */
+vec3 inuK(vec2 u,vec3 P){vec3 c=boke(u,uCam.x*uR.w*.0018);float g=.34*c.r+.66*c.g,Y=dot(c,LW);return mix(vec3(Y),vec3(g,g,c.b),.9)*mix(.78,1.,kumo(P))*uEx;}
+/* 21〜24＝冒頭で、こびとが連れてくる見え方（道具の見え方を足したあとも同じ番号で使える） */
+vec3 mieru(int v,vec2 u,vec3 P){if(v==1||v==21)return hachi(u,P);if(v==2||v==22)return koumori(u,P);if(v==3)return keisanki(u,P);if(v==23){vec3 c=keisanki(u,P);return c*.56+vec3(.50,.96,.90)*gE*.44*mix(.5,1.,gQ)*smoothstep(-1.5,-1.2,P.y);}if(v==24)return inuK(u,P);return hito(u,P);}
 /* 目がずれたとき、画素 q に見えるのは画のどこか（w＝1/奥行き） */
 vec2 zu(vec2 q,float w){return q+(uMv.xy-q*uMv.z)*w-uMv.xy/uPiv;}
 void main(){vec2 px=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y),u0=(px-uR.xy)/uR.zw,q=rayOf(u0),p=q;float z=0.,l=0.;
  for(int i=0;i<6;i++){float w=.3333-.05555*float(i),k=zof(D(uvOf(zu(q,w))));if(k*(w-.0278)<=1.){z=k;break;}}   /* 手前から奥へさがす：近い幹が、うしろの空を正しくかくす */
  if(z==0.)z=zof(D(uvOf(zu(q,0.))));p=zu(q,1./z);for(int i=0;i<2;i++){z=zof(D(uvOf(p)));p=zu(q,1./z);}{float k=zof(D(uvOf(p)));if(k<z*.88){z=k;p=zu(q,1./z);}}   /* 幹のうしろから出てきた所は、となりの奥の景色でうめる */
- gU=uvOf(p);if(uBk>.3||uA==1||uV==1||uG==1||uG==5){vec2 t=q;for(int i=0;i<2;i++)t=zu(q,1./zof(textureLod(sD,mi(uvOf(t)),4.6).r));gU=uvOf(t);gB=textureLod(sD,mi(gU),4.6).r;}   /* ぼかすときは、奥行きもならして読む（物のふちに段を出さない） */
+ gU=uvOf(p);if(uBk>.3||uA==1||uV==1||uG==1||uG==5||uG==21){vec2 t=q;for(int i=0;i<2;i++)t=zu(q,1./zof(textureLod(sD,mi(uvOf(t)),4.6).r));gU=uvOf(t);gB=textureLod(sD,mi(gU),4.6).r;}   /* ぼかすときは、奥行きもならして読む（物のふちに段を出さない） */
  vec3 P=vec3(p*z,z);{float h=P.y+ME,a=.050*smoothstep(3.4,11.,h)*uKz/z,s=P.x*.21+z*.13;p+=a*vec2(sin(uT*1.1+s)+.5*sin(uT*2.3+s*2.7+P.y*.6),.45*sin(uT*1.4+s*1.6+P.y*.5));}   /* 高い枝ほど、風でわずかに動く */
  vec2 u=uvOf(p);l=D(u);z=zof(l);P=vec3(p*z,z);gS=smoothstep(.93,.985,uBk>.3?mix(l,gB,smoothstep(.3,2.,uBk)):l);vec3 y=yomu(px);gQ=1.-.75*y.y;
  vec3 c;if(uW<=0.||uW>=1.||uA==uV)c=mieru(uW>=1.?uV:uA,u,P);else{   /* 移り変わり：雲の影のようなやわらかい形が、奥から手前へ、道と木の上を渡る */
@@ -71,7 +74,7 @@ class Umwelt {
   ready(q = this.q) { const gl = this.gl; return !this.ext || gl.getProgramParameter(q.p, this.ext.COMPLETION_STATUS_KHR); }
   link(q = this.q) { const gl = this.gl, p = q.p, u = {}; if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(q.s.map(x => gl.getShaderInfoLog(x) || '').join('') + gl.getProgramInfoLog(p)); const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const k = gl.getActiveUniform(p, i).name; u[k] = gl.getUniformLocation(p, k); } gl.useProgram(p); [...KEY].forEach((k, i) => gl.uniform1i(u['s' + k] ?? null, i)); this.u = u; this.p = p; }
   /* 道具の見え方を足した描き手を、裏で用意して、できたら入れかえる */
-  async more(T) { const q = this.make(FS.replace('/*T*/', T).replace('c=mix(c,mieru(uG,u,P),m)', 'c=mix(c,dogu(uG,u,P),m)')); while (!this.ready(q)) await new Promise(r => setTimeout(r, 60)); this.link(q); }
+  async more(T) { const q = this.make(FS.replace('/*T*/', T).replace('c=mix(c,mieru(uG,u,P),m)', 'c=mix(c,uG>20?mieru(uG,u,P):dogu(uG,u,P),m)')); while (!this.ready(q)) await new Promise(r => setTimeout(r, 60)); this.link(q); }
   /* 文字のある所の地図 */
   map(w, h, a) { const gl = this.gl, t = this.tex.M || (this.tex.M = gl.createTexture()); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, w, h, 0, gl.RED, gl.UNSIGNED_BYTE, a); this.wrap(gl.LINEAR, gl.LINEAR, gl.CLAMP_TO_EDGE); }
   wrap(a, b, c) { const gl = this.gl; [['MIN_FILTER', a], ['MAG_FILTER', b], ['WRAP_S', c], ['WRAP_T', c]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k], v)); }
