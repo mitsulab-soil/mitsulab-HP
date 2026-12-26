@@ -46,7 +46,54 @@ if (st) {
   /* ── 昼の参道の側：左に言葉、下に残りの道具 */
   const ma = el('div', 'dg-ma', st), ji = el('div', 'dg-ji', ma), na = el('div', 'dg-na', ji), hi = el('div', 'dg-hi', ji), me = el('div', 'dg-me', ji), toi = el('div', 'dg-toi', ji), ba = el('a', 'dg-ba', ji), fu = el('div', 'dg-fu', ma), sh = el('div', 'dg-hoka', ma); me.setAttribute('role', 'group'); ba.target = '_blank'; ba.rel = 'noopener'; hi.setAttribute('aria-live', 'polite');
   const hoka = T.map((t, i) => { const b = el('button', 'dg-h', sh); b.type = 'button'; b.innerHTML = `<i><img src="img/view/ko_${t.k}.webp?v=1224k" width="176" height="176" alt="" decoding="async"></i><b></b>`; b.onclick = () => pick(i); return b; }), modoru = el('button', 'dg-md', ma); modoru.type = 'button'; modoru.onclick = () => back();
-  const big = $$('.dg-t'); big.forEach((b, i) => b.onclick = () => pick(i));
+  const big = $$('.dg-t'); big.forEach((b, i) => b.onclick = event => {
+    pick(i);
+    if (event.detail === 0) me.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
+  });
+  // Each companion shares the tool's button, focus stop and keyboard action.
+  // Anchors in the branch illustration (2360x1176 or 1000x2160).
+  const allies = {
+    glasses: [1405,145,801,399,'ミツバチ','Honeybee'],
+    phones: [1762,370,702,946,'コウモリ','Bat'],
+    dial: [1057,581,151,942,'車掌','Conductor'],
+    lantern: [540,675,170,1430,'灯りの子','Light keeper'],
+    hat: [870,251,330,274,'犬','Dog'],
+    glove: [318,468,470,1420,'カエル','Frog']
+  };
+  const branch = $('picture',dai);
+  const visitors = big.map((button,i)=>{
+    const area=el('span','dg-companion',button);
+    area.setAttribute('aria-hidden','true');
+    if(T[i].k==='dial')button.style.zIndex='4';
+    area.style.cssText='position:absolute;display:block;cursor:pointer';
+    return {button,area,at:allies[T[i].k]}
+  });
+  function placeVisitors(){
+    const mobile=matchMedia("(max-width:760px)").matches, scale=branch.offsetHeight/(mobile?2160:1176);
+    if(!scale)return;
+    const layout=visitors.map(({button,at},i)=>{
+      const j=mobile?2:0, w=Math.max(46,scale*[357,123,255,128,148,114][i]);
+      const h=Math.max(46,scale*[189,154,218,138,168,128][i]);
+      return [branch.offsetLeft+at[j]*scale-button.offsetLeft-w/2,
+              branch.offsetTop+at[j+1]*scale-button.offsetTop-h/2,w,h]
+    });
+    visitors.forEach(({area},i)=>{
+      const [x,y,w,h]=layout[i];
+      // Exclude the hat brim above the conductor's path on the wide layout.
+      if(T[i].k==='dial')area.style.clipPath=mobile?'none':'polygon(0 38%,59% 30%,59% 0,100% 0,100% 100%,0 100%)';
+      Object.assign(area.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'})
+    })
+  }
+  new ResizeObserver(placeVisitors).observe(branch);
+  placeVisitors();
+  function nameVisitors(){
+    const lang=en();
+    visitors.forEach(({button,at},i)=>{
+      button.setAttribute('aria-label',T[i].n[lang]+' · '+at[4+lang])
+    })
+  }
+  nameVisitors();
+  new MutationObserver(nameVisitors).observe(document.documentElement,{attributes:true,attributeFilter:['data-lang','lang']});
   ma.setAttribute('aria-hidden', 'true'); ma.inert = true;
   const kg = el('div', 'dg-kage', stick); kg.setAttribute('aria-hidden', 'true');
   let cur = -1, mode = null, E = null, al = 0, ot = 0, raf = 0, last = 0, tl = 0, vis = false;
