@@ -303,8 +303,8 @@ function iriguchi(){const R=$('#qv-sekai'),st=R&&R.querySelector('.qv-ma'),H=R&&
   const mi=()=>{const s=Qualiaverse.state(),y=s.yubi.find(b=>b.zen&&b.a>.3);H.classList.toggle('on',s.sel<0&&s.zoom[2]<1.03);H.style.filter=!y?'':y.k===1?'grayscale(1) brightness(.42)':y.k===0?'hue-rotate(28deg) saturate(.7)':'grayscale(.5) brightness(.7)';d1.mae();d2.mae()};mi();for(const d of[d1,d2])kaku(d);setInterval(()=>{if(d1.on)mi()},60)})}
 /* 四つの町の札と、作品・本・研究の額のふち。一人か二人だけ。場所は、その画の枠の中の割合で決める */
 function fuda(){const SPq=matchMedia('(max-width:760px)');
- const oku=(q,sel,ue,hito,ko=1)=>{const D=$(q);if(!D)return;chikaku(D,()=>{if(getComputedStyle(D).position==='static')D.style.position='relative';
-  const d=dai(D,`left:50%;margin-left:calc(min(${sel?1180:2560}px,100vw)/-2);top:${-ue}px;width:min(${sel?1180:2560}px,100vw);height:calc(100% + ${ue}px);max-width:none;z-index:3`,(w,h)=>{const o=d0(),ox=(w-o.width)/2,cx=sel?0:w/2,cy=sel?0:h*.86,sp=SPq.matches,E=(sel?[...D.querySelectorAll(sel)]:[D]).map(e=>{const r=e.getBoundingClientRect();return[r.left-o.left+ox,r.top-o.top+ue,r.width,r.height]});
+ const oku=(q,sel,ue,hito,ko=1,sita=0)=>{const D=$(q);if(!D)return;chikaku(D,()=>{if(getComputedStyle(D).position==='static')D.style.position='relative';
+  const d=dai(D,`left:50%;margin-left:calc(min(${sel?1180:2560}px,100vw)/-2);top:${-ue}px;width:min(${sel?1180:2560}px,100vw);height:calc(100% + ${ue+sita}px);max-width:none;z-index:3`,(w,h)=>{const o=d0(),ox=(w-o.width)/2,cx=sel?0:w/2,cy=sel?0:h*.86,sp=SPq.matches,E=(sel?[...D.querySelectorAll(sel)]:[D]).map(e=>{const r=e.getBoundingClientRect();return[r.left-o.left+ox,r.top-o.top+ue,r.width,r.height]});
    const L=hito(sp,innerWidth<1100).filter(q=>E[q[1]]&&E[q[1]][2]>40).map(([k,i,x,y,H,dan])=>{const e=E[i],X=(e[0]+e[2]*x-cx)/100,Y=(e[1]+e[3]*y-cy)/100,h=new Hito(k,H/2600,dan.map((a,n)=>n?a:{...a,p:[X,0]}),{y:-Y});h.H=H;return h});
    return{cam:[cx,cy,1200,0],Z:12,al:0,ex:ko,L,cx,cy}});
   function d0(){return D.getBoundingClientRect()}
@@ -316,6 +316,8 @@ function fuda(){const SPq=matchMedia('(max-width:760px)');
  oku('#kan23','a,.ma',110,(sp,na)=>sp?[['megane',0,.78,0,58,mi(-.4)]]:na?[['megane',0,.16,0,74,mi(.4)]]:[['megane',0,.62,0,86,mi(.4)],['kaeru',2,.40,0,74,[{t:0,yaw:.3,a:'suwaru'},{t:5,yaw:-.1,a:'tobu'},{t:6.4,yaw:-.3,a:'suwaru',ma:4}]]])
  /* 頁のおわり：画面の下は参道の地面。そこに立って見送る */
  const te2=(y,t)=>[{t:0,yaw:y,a:'tatsu'},{t,yaw:y*.4,a:'tefuri'},{t:t+2.6,yaw:y,a:'tatsu',ma:3}],su2=[{t:0,yaw:.5,a:'suwaru'},{t:5,yaw:.2,a:'tefuri'},{t:7.4,yaw:.5,a:'suwaru',ma:4}];
+ /* 参加・協働：本文の「二人で一本の木の前に立つ」。卓の手前の道に、二人と犬。一人は木もれ日の紙を、一人は雨の跡の紙を見上げて、手をふりあう */
+ oku('#san23','',0,(sp,na)=>sp?[['konomi',0,.27,1.075,72,te(.5)],['inu',0,.50,1.09,60,su2],['mimi',0,.73,1.075,72,te(-.5)]]:[['konomi',0,.40,.975,na?84:108,te(.5)],['inu',0,.50,.99,na?72:92,su2],['mimi',0,.60,.975,na?84:108,te(-.5)]],1.12,70);
  oku('footer.ft2','',0,(sp,na)=>sp?[['tsugi',0,.30,.965,60,te2(.4,1)],['inu',0,.50,.98,52,su2],['nae',0,.70,.965,60,te2(-.4,2.2)]]:[['tsugi',0,na?.10:.15,na?.965:.95,na?84:112,te2(.4,1)],['inu',0,na?.20:.225,na?.98:.97,na?74:98,su2],['nae',0,na?.90:.85,na?.965:.95,na?84:112,te2(-.4,2.2)]],1.22)}
 const aoiE=()=>['.ta-im','.aoi-cv','.aoi18'].map(q=>[...document.querySelectorAll('#topAoi '+q)]).flat().find(e=>{const r=e.getBoundingClientRect();return r.height>200&&r.height>r.width});
 await new Promise(f=>{const n=performance.now(),g=()=>{if(aoiE()||performance.now()-n>8000)f();else setTimeout(g,60)};g()});
