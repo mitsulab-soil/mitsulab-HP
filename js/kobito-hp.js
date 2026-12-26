@@ -127,7 +127,7 @@ const u=.0135;
 function hajimeru(){
  /* 冒頭：写実の碧の足もとに、碧のこびと。二人が葉を運ぶ */
  const top=$('#topAoi'),im=top&&aoiE();
- if(im){const d0=dai($('.sd-stick')||top,'left:0;top:0;width:100%;height:100%;z-index:3',(w,h)=>{const a=im.getBoundingClientRect(),o={left:0,top:0},ppm=a.height/1.6,ashi=a.bottom-o.top-6,f=h*1.07,H=1.42,Z=f/ppm,ax=(a.left+a.width*.62-o.left-w/2)/ppm,sp=w<700,hx=sp?ax-.42:ax-.62;
+ if(im){const d0=dai($('.sd-stick')||top,'left:0;top:0;width:100%;height:100%;z-index:3',(w,h)=>{const a=im.getBoundingClientRect(),o={left:0,top:0},ppm=a.height/1.6,ashi=a.bottom-o.top-6,f=h*1.07,H=1.42,Z=f/ppm,ax=(a.left+a.width*.62-o.left-w/2)/ppm,sp=w<700,hx=sp?(w*-.183-14)/ppm-.14:ax-.62;
    const A=new Hito('aoi',u,[{t:0,p:[hx,.12],yaw:.35,look:.5},{t:3,a:'tefuri',yaw:.05},{t:6,a:'tatsu',yaw:.9,look:.6},{t:10,a:'tefuri',yaw:-.1,ma:4}]);
    const x0=sp?ax-.96:ax-3.0,x1=sp?ax-.66:ax-1.15,zz=sp?-1.6:-.5,g=.36,V=sp?.12:.3,T1=(x1-x0)/V+1;const ryo=q=>new Hito(q?'mimi':'megane',u,[{t:0,p:[x0-q*g,zz],yaw:1.4,to:[x1-q*g,zz],v:V,a:'hakobu',ato:'mochiage'},{t:T1+2.5,to:[x0-q*g,zz],v:V,a:'hakobu',ato:'mochiage',ma:T1+2.5}]);
    const m=ryo(0),n=ryo(1),ha=new Mono('ha',0,t=>[(m.x+n.x)/2,u*24.4,(m.z+n.z)/2,0,0,.03*Math.sin(t*9),.52]);
