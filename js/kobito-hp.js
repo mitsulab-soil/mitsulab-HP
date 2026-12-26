@@ -148,11 +148,9 @@ function hajimeru(){
 /* 近づいたら、碧を呼ぶ。冒頭と同じ、息をして髪がゆれる碧 */
 const chikaku=(e,f)=>{const o=new IntersectionObserver(r=>{if(r.some(x=>x.isIntersecting)){o.disconnect();f()}},{rootMargin:'900px 0px'});o.observe(e)};
 async function aoi(host,oki){const{Ikiru}=await import('./aoi-ikiru.js?v=1226h'),E=new Ikiru(host,'aoi26',{oki,cho:false});if(!E.gl)return null;await E.yomu();E.cv.style.cssText+=';position:absolute;left:0;top:0';E.susumu(.02);E.paint();if(!still)new IntersectionObserver(r=>{r[r.length-1].isIntersecting?E.tsuzuku():E.tomeru()}).observe(host);return E}
-/* 六つの道具：枝の上のこびとと、枝の向こうの碧。座標は枝の画の画素（400 で 1） */
-function dogu(){const D=$('#s8Stage .dg-dai'),pic=D&&D.querySelector('picture'),bg=D&&D.querySelector('.dg-aoi');if(!pic)return;const SPq=matchMedia('(max-width:760px)');
- chikaku(D,()=>{const nao=()=>{Object.assign(bg.style,{left:0,top:0,right:SPq.matches?0:'-17%',bottom:0})};nao();SPq.addEventListener('change',nao);
-  const kg=document.createElement('i');kg.style.cssText='position:absolute;left:0;top:0;width:200px;height:60px;transform-origin:0 0;background:radial-gradient(closest-side,rgba(12,16,24,.62),rgba(12,16,24,.34) 45%,transparent)';bg.append(kg);let km='';
-  aoi(bg,()=>{const sp=SPq.matches,k=bg.clientHeight/(sp?2160:1176),o=sp?{x:466*k,y:1441*k,s:385*k}:{x:454*k,y:711*k,s:358*k},m=`translate(${(o.x-o.s*.42).toFixed(1)}px,${(o.y-o.s*.13).toFixed(1)}px) scale(${(o.s/220).toFixed(4)})`;if(m!==km)kg.style.transform=km=m;return o}).then(E=>{if(E)E.cv.style.filter='blur(.6px) brightness(.93) saturate(.92)'}).catch(e=>console.warn('aoi',e));
+/* 六つの道具：枝の上のこびと。座標は枝の画の画素（400 で 1） */
+function dogu(){const D=$('#s8Stage .dg-dai'),pic=D&&D.querySelector('picture');if(!pic)return;const SPq=matchMedia('(max-width:760px)');
+ chikaku(D,()=>{
   const u=.0108,P=(x,y)=>({p:[x/400,0],y:-y/400});
   const michi=(k,a,b,o={})=>{/* 枝の上を行ったり来たり。高さは枝の形にそう */const h=new Hito(k,u,[{t:0,p:[a[0]/400,0],yaw:.4,a:'odoru'},{t:2.4,to:[b[0]/400,0],v:.34,a:'aruku',ato:'nozoku',yaw:1.2},{t:7,a:'tobu',yaw:.2},{t:9,to:[a[0]/400,0],v:.62,a:'hashiru',ato:'aizu',yaw:.6,ma:4}]),st=h.step.bind(h);h.step=(t,dt)=>{st(t,dt);const f=clamp((h.x*400-a[0])/(b[0]-a[0]),0,1);h.y=-(a[1]+(b[1]-a[1])*f+(o.s||0)*4*f*(1-f))/400};return h};
   const d=dai(pic,'left:0;top:0;width:100%;height:100%;z-index:2',(w,h)=>{const sp=SPq.matches,k=h/(sp?2160:1176);let L;
@@ -164,7 +162,7 @@ function dogu(){const D=$('#s8Stage .dg-dai'),pic=D&&D.querySelector('picture'),
 /* Qualiaverse の入り口：道に碧と二人、机の上に二人。場所は、入り口の景色の中の位置（m） */
 function iriguchi(){const R=$('#qv-sekai'),st=R&&R.querySelector('.qv-ma'),H=R&&R.querySelector('.qv-hito');if(!H)return;const SPq=matchMedia('(max-width:760px)');
  chikaku(R,async()=>{while(!(window.Qualiaverse&&Qualiaverse.ten([0,14,0])))await new Promise(f=>setTimeout(f,80));
-  const Q=p=>Qualiaverse.ten(p),AO=()=>SPq.matches?[1.75,13.6,0]:[3.05,13.4,0],TA=2.5;
+  const Q=p=>Qualiaverse.ten(p),AO=()=>SPq.matches?[1.5,8.8,0]:[3.5,11,0],TA=SPq.matches?3.9:3.6;
   const kage=document.createElement('img');kage.src='img/aoi/aoi_ichi.webp?v=1226h';kage.alt='';kage.style.cssText='position:absolute;left:0;top:0;transform-origin:0 0;filter:brightness(0) blur(1.2px);opacity:.42;-webkit-mask-image:linear-gradient(#0000,#000);mask-image:linear-gradient(#0000,#000)';H.append(kage);
   const oki=()=>{const a=Q(AO()),b=Q([AO()[0],AO()[1],TA]);return a&&b?{x:a[2],y:a[3],s:(a[3]-b[3])/1.6}:{x:-999,y:0,s:60}};
   const kg=()=>{const[X,Y]=AO(),a=Q([X,Y,0]),n=1.9,b=Q([X-.6*TA*n,Y-.8*TA*n*.35,0]);if(!a||!b)return;const w=528,h=1116,k=oki().s*1.6/1066,dx=(b[2]-a[2])/1066,dy=(b[3]-a[3])/1066;/* 画の足もと (372,1086) を足に、上向きを影の先へ */kage.style.width=w+'px';kage.style.height=h+'px';kage.style.maxWidth='none';kage.style.transform=`matrix(${k},0,${-dx},${-dy},${a[2]-k*372+dx*1086},${a[3]+dy*1086})`};
@@ -172,7 +170,7 @@ function iriguchi(){const R=$('#qv-sekai'),st=R&&R.querySelector('.qv-ma'),H=R&&
   const S1=HI(.55,.5,-.35),cam=(d,h,y0,z0)=>()=>{const a=Q([0,y0,z0]),b=Q([1,y0,z0]);if(!a||!b)return false;const f=(b[2]-a[2])*y0;d.cam=[a[2],a[3]-f*h/y0,f,h];kg();return H.classList.contains('on')};
   /* 道の二人：碧のまわりを追いかけっこ */
   const oi=(X,Y,u)=>{const r=u*62,c=(a,b)=>[X+a*r,-Y+b*r],V=u*62,m=(k,s)=>new Hito(k,u,[{t:0,p:c(-1.9-s*.5,.3),yaw:.3,a:s?'odoru':'tefuri'},{t:2.2,to:c(-.2,.5-s*.2),v:V,a:'hashiru',ato:'tobu'},{t:4.4,to:c(1.0-s*.3,-.3),v:V,a:'hashiru',ato:'aizu',yaw:-.8},{t:6.6,to:c(-.9+s*.7,.55),v:V,a:'hashiru',ato:s?'korobu':'tobu'},{t:10,a:s?'tobu':'nozoku',yaw:s?-.4:.9},{t:12,a:'banzai',yaw:.1},{t:14.4,to:c(-1.9-s*.5,.3),v:V,a:'hashiru',ato:'odoru',yaw:.2,ma:4}]);return[m('aoi',0),m('mimi',1)]};
-  const d1=dai(H,'left:0;top:0;width:100%;height:100%',()=>({cam:[0,0,900,5.2],Z:0,al:.5,ex:.95,sun:S1,L:oi(AO()[0]-(SPq.matches?1.75:2.3),AO()[1]-.25,SPq.matches?.024:.028)}));d1.mae=cam(d1,5.2,13.4,0);
+  const d1=dai(H,'left:0;top:0;width:100%;height:100%',()=>({cam:[0,0,900,5.2],Z:0,al:.5,ex:.95,sun:S1,L:oi(AO()[0]+(SPq.matches?1:.3),AO()[1]+.75,SPq.matches?.0145:.024)}));d1.mae=cam(d1,5.2,AO()[1],0);
   /* 机の二人：葉を運ぶ */
   const d2=dai(H,'left:0;top:0;width:100%;height:100%',()=>{const sp=SPq.matches,u=sp?.0058:.0066;return{cam:[0,0,900,1],Z:0,al:.6,ex:.62,sun:S1,L:wacha({cx:sp?-.03:-.36,cz:sp?-2.08:-2.32,w:sp?.2:.34,u,hata:['megane','akari']})}});d2.mae=cam(d2,1,2.3,4.2);
   /* 場所を選んで近づく間は退く。机のメガネとヘッドホンでは、見え方をそろえる */
