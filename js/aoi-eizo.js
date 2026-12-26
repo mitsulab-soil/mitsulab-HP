@@ -12,7 +12,7 @@ void main(){vec4 q=T(v);if(km>0.&&q.a>.003){vec3 c=q.rgb/q.a,l=pow(c,vec3(2.2)),
  q.rgb=mix(c,pow(max(w,0.),vec3(1./2.2)),km)*q.a;}
  q*=smoothstep(0.,yk,1.-v.y);gl_FragColor=q*al;}`;
 /* 画と動画の版の札（撮り直したら変わる＝前のものと混ざらない） */
-export const AV = '?v=cho1226e';
+export const AV = '?v=cho1226h';
 const js = u => fetch(u + AV).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
 const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 export const SP = () => matchMedia('(max-width:760px)').matches;
