@@ -68,7 +68,7 @@ const KU='39434b',kake1=(x,y,z)=>[[x,y,z,3.4,.5,.5,KU],[x,y+2.6,z,3.4,.5,.5,KU],
 hako('megane',[...kake1(-3.2,14.6,6.1),...kake1(.8,14.6,6.1),[-.2,16,6.1,1.4,.5,.5,KU],[-5.4,16.6,.5,.5,.6,5.9,KU],[5.9,16.6,.5,.5,.6,5.9,KU]]);
 hako('phone',[[-6.2,17,-.6,.9,7,1.6,KINARI],[6.3,17,-.6,.9,7,1.6,KINARI],[-6.2,23.6,-.6,13.4,1,1.6,KINARI],[-7,13.4,-1.9,1.9,5,4.2,KINARI],[6.1,13.4,-1.9,1.9,5,4.2,KINARI],[-7.3,14.6,-.9,.4,2.6,2.2,'3fa087'],[7.9,14.6,-.9,.4,2.6,2.2,'3fa087']]);
 hako('lantern',[[-1.5,-6,-1.5,3,.6,3,KU],[-1.1,-5.4,-1.1,2.2,2.8,2.2,'ffd98a'],[-1.5,-2.6,-1.5,3,.6,3,KU],[-.8,-2,-.8,1.6,.6,1.6,KU],[-.2,-1.4,-.2,.4,1.6,.4,KU]]);
-kata('ha',()=>{const nx=12,nz=4,q=V.length/9;for(let i=0;i<=nx;i++)for(let j=-nz;j<=nz;j++){const u=i/nx,v=j/nz,w=Math.pow(Math.sin(Math.PI*Math.pow(u,.8)),.8)*.27+.004,s=(j==0?1.3:1)*(.9+.12*Math.sin(u*9+v*5)),c=hex('b56a3c');V.push(u-.5,.08*v*v-.2*(u-.5)**2,v*w,-(u-.5)*.4,1,-v*.4,c[0]*s,c[1]*s,c[2]*s)}const S=2*nz+1;for(let i=0;i<nx;i++)for(let j=0;j<S-1;j++){const a=q+i*S+j;I.push(a,a+1,a+S,a+1,a+S+1,a+S)}});
+kata('ha',()=>{const nx=64,nz=8,q=V.length/9,S=2*nz+1,c=hex('b9835f');for(let i=0;i<=nx;i++)for(let j=-nz;j<=nz;j++){const u=i/nx,v=j/nz,a=Math.abs(v),e=u<.1?0:(u-.1)/.9,h=e<=0?0:Math.pow(Math.sin(Math.PI*Math.pow(e,.68)),.85)*.2,w=(h*(1+.09*((e*15)%1)*(e<.97?1:0)))+.007,f=(e*8-a*1.7+20)%1,m=j===0||e<=0?.62:f<.2&&a<.94?.76:1,s=m*(.93+.12*Math.sin(u*11+v*4)+(a>.85?-.1:0));V.push(u-.5,.07*v*v*(h>0?1:0)-.22*(u-.5)**2+.03*Math.sin(u*7)*v,v*w,-(u-.5)*.4,1,-v*.4,c[0]*s,c[1]*s,c[2]*s)}for(let i=0;i<nx;i++)for(let j=0;j<S-1;j++){const a=q+i*S+j;I.push(a,a+1,a+S,a+1,a+S+1,a+S)}});
 /* ── 描く */
 const cv=document.createElement('canvas'),gl=cv.getContext('webgl2',{antialias:true,alpha:true,premultipliedAlpha:true});
 if(!gl)await new Promise(()=>{});
@@ -113,30 +113,71 @@ const DAI=[];
 function dai(oya,css,fit){const c=document.createElement('canvas');c.className='kb';c.setAttribute('aria-hidden','true');c.style.cssText='position:absolute;pointer-events:none;'+css;oya.append(c);const d={c,x:c.getContext('2d'),fit,on:false,t:0};d.nao=()=>{d.w=c.clientWidth;d.h=c.clientHeight;const r=Math.min(2,devicePixelRatio||1);c.width=Math.round(d.w*r);c.height=Math.round(d.h*r);d.r=r;Object.assign(d,fit(d.w,d.h));for(let i=0;i<40;i++)for(const q of d.L)q.step(i*.05,.05);d.t=2;kaku(d)};
  new IntersectionObserver(e=>{d.on=e[0].isIntersecting},{rootMargin:'60px'}).observe(c);new ResizeObserver(()=>{if(c.clientWidth!==d.w||c.clientHeight!==d.h)d.nao()}).observe(c);d.nao();DAI.push(d);return d}
 function kaku(d){if(kire)return;const W=d.c.width,H=d.c.height;if(!W||!H)return;if(cv.width<W)cv.width=W;if(cv.height<H)cv.height=H;
- const l=d.L.flatMap(q=>q.katati()),mi=d.mi??1,al=d.al??.5,A=HI(SUN[0]*mi,SUN[1],SUN[2]*mi),X=HI(A[2],0,-A[0]),Y=[A[1]*X[2]-A[2]*X[1],A[2]*X[0]-A[0]*X[2],A[0]*X[1]-A[1]*X[0]],dot=(a,p)=>a[0]*p[0]+a[1]*p[1]+a[2]*p[2];
+ const N0=d.sun||SUN,l=d.L.flatMap(q=>q.katati()),mi=d.mi??1,al=d.al??.5,A=HI(N0[0]*mi,N0[1],N0[2]*mi),X=HI(A[2],0,-A[0]),Y=[A[1]*X[2]-A[2]*X[1],A[2]*X[0]-A[0]*X[2],A[0]*X[1]-A[1]*X[0]],dot=(a,p)=>a[0]*p[0]+a[1]*p[1]+a[2]*p[2];
  let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(const[,m]of l){const p=[m[3],m[7],m[11]],a=dot(X,p),b=dot(Y,p);x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[2]);z1=Math.max(z1,p[2]);a0=Math.min(a0,a);a1=Math.max(a1,a);b0=Math.min(b0,b);b1=Math.max(b1,b)}
  const hh=Math.max(a1-a0,b1-b0)/2+.36,ca=(a0+a1)/2,cb=(b0+b1)/2,F=6,g3=(v,c,e)=>[v[0]/e,v[1]/e,v[2]/e,-c/e];
- gl.uniform4fv(U.S,[...g3(X,ca,hh),...g3(Y,cb,hh),...g3(A.map(v=>-v),0,F)]);gl.uniform1f(U.hh,hh*2);gl.uniform1f(U.fuka,F*2);gl.uniform4f(U.cam,...d.cam);gl.uniform4f(U.s,d.w,d.h,0,d.Z);gl.uniform3f(U.L,...SUN);gl.uniform1f(U.al,al);gl.uniform1f(U.ex,d.ex??1);
+ gl.uniform4fv(U.S,[...g3(X,ca,hh),...g3(Y,cb,hh),...g3(A.map(v=>-v),0,F)]);gl.uniform1f(U.hh,hh*2);gl.uniform1f(U.fuka,F*2);gl.uniform4f(U.cam,...d.cam);gl.uniform4f(U.s,d.w,d.h,0,d.Z);gl.uniform3f(U.L,...N0);gl.uniform1f(U.al,al);gl.uniform1f(U.ex,d.ex??1);
  const all=y=>{for(const[n,m,z]of l){const g=G[n];if(!g||y&&z)continue;gl.uniform4fv(U.m,m);gl.drawElements(gl.TRIANGLES,g[1],gl.UNSIGNED_INT,g[0]*4)}};
  gl.bindTexture(gl.TEXTURE_2D,null);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.disable(gl.SCISSOR_TEST);gl.viewport(0,0,KG,KG);gl.clear(gl.DEPTH_BUFFER_BIT);gl.uniform1f(U.k,1);all(1);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindTexture(gl.TEXTURE_2D,ta);
  gl.viewport(0,0,W,H);gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  if(al){const e=.55*mi;gl.uniform1f(U.k,2);gl.uniform4f(U.yu,x0-e-.25,x1+.25,z0-e-.25,z1+.25);gl.enable(gl.BLEND);gl.disable(gl.DEPTH_TEST);const g=G.yuka;gl.drawElements(gl.TRIANGLES,g[1],gl.UNSIGNED_INT,g[0]*4);gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND)}
- gl.uniform1f(U.k,0);all();d.x.clearRect(0,0,W,H);d.x.drawImage(cv,0,cv.height-H,W,H,0,0,W,H)}
+ gl.uniform1f(U.k,0);all();d.x.clearRect(0,0,W,H);d.x.drawImage(cv,0,cv.height-H,W,H,0,0,W,H);if(d.ato)d.ato(d)}
 const $=s=>document.querySelector(s);
 const u=.0135;
+/* わちゃわちゃ：二人が葉を運び、途中でひとりが転ぶ。みんなが駆けつけ、持ち上げて万歳、葉のまわりで踊り、また戻す。
+   cx,cz＝まん中 w＝半幅 u＝大きさ hata＝運ぶ二人 mawari＝まわりの者 [名, 立つ所x, z] */
+function wacha({cx,cz,w,u,hata=['megane','mimi'],mawari=[],ha=1,d=u*26}){
+ const g=u*26.5,V=u*24,x0=cx-w,xm=cx-w*.05,x1=cx+w*.8,Ts=.4,Ta=Ts+(xm-x0)/V,Tb=Ta+4.3,Tc=Tb+(x1-xm)/V,Td=Tc+2.4,Te=Td+3.6,T=Te+(x1-x0)/(V*1.5)+.6;
+ const ryo=q=>new Hito(hata[q],u,[{t:0,p:[x0-q*g,cz],yaw:1.4,a:'mochiage'},{t:Ts,to:[xm-q*g,cz],v:V,a:'hakobu',ato:'mochiage'},q?{t:Ta,a:'korobu',yaw:1.2}:{t:Ta,a:'tobu',yaw:-1.1},{t:Ta+2.7,a:'mochiage',yaw:q?1.3:-1.3},{t:Tb,to:[x1-q*g,cz],v:V,a:'hakobu',ato:'mochiage'},{t:Tc,a:'mochiage',yaw:.2},{t:Td,a:'odoru',yaw:q?.5:-.5},{t:Te,to:[x0-q*g,cz],v:V*1.5,a:'hakobu',ato:'mochiage',ma:T-Te}]);
+ const m=ryo(0),n=ryo(1),L=[m,n];
+ if(ha)L.push(new Mono(ha===1?'ha':ha,0,t=>{t%=T;const a=t>Ta&&t<Ta+2.7?clamp((t-Ta)/.3,0,1)*clamp((Ta+2.7-t)/.35,0,1):t>Td&&t<Te?clamp((t-Td)/.4,0,1)*clamp((Te-t)/.4,0,1):0,b=t>Tc&&t<Td?Math.abs(Math.sin((t-Tc)*5.4))*u*4:0;return[(m.x+n.x)/2,u*(24.4-22.6*a)+b,(m.z+n.z)/2+a*u*13,.55*(1-a),a*.5,.04*Math.sin(t*9)*(1-a),u*38]}));
+ mawari.forEach(([k,x,z],i)=>{const s=i%2?-1:1,r=w*.55,Z=z??cz,yo=i?xm+g*1.5:xm-g*2.4,F=V*2.6;
+  L.push(new Hito(k,u,i?[{t:0,p:[x,Z],yaw:.2,a:'odoru'},{t:1.6,to:[x-r,cz-d],v:F,a:'hashiru',ato:'tobu'},{t:Ta*.62,to:[x,Z],v:F,a:'hashiru',ato:'aizu',yaw:-1},{t:Ta+.3,to:[yo,cz+d*.4],v:F,a:'hashiru',ato:'nozoku'},{t:Ta+2.6,a:'tobu',yaw:-.6},{t:Tb,to:[x1+g*1.1,cz-d*.5],v:F*.55,a:'hashiru',ato:'aizu',yaw:-1.2},{t:Tc,a:'banzai',yaw:0},{t:Td,a:'odoru',yaw:.3},{t:Te+.3,to:[cx-w*.3,cz+d*.8],v:F,a:'hashiru',ato:'haneru'},{t:Te+1.9,to:[x,Z],v:F,a:'hashiru',ato:'tefuri',yaw:0,ma:Math.max(.5,T-Te-1.9)}]
+   :[{t:0,p:[x,Z],yaw:.1,a:'tefuri'},{t:2.2,a:'aizu',yaw:-.9},{t:Ta+.2,to:[yo,cz+d*.5],v:F,a:'hashiru',ato:'nozoku',yaw:.9},{t:Ta+2.6,a:'banzai',yaw:.2},{t:Tb,to:[x,Z],v:F*.8,a:'hashiru',ato:'aizu',yaw:-.8},{t:Tc,a:'banzai',yaw:0},{t:Td,a:'odoru',yaw:-.3},{t:Te,a:'tefuri',yaw:.1},{t:Te+2,a:'tobu',yaw:-.5,ma:Math.max(.5,T-Te-2)}]))});
+ return L}
 function hajimeru(){
  /* 冒頭：写実の碧の足もとに、碧のこびと。二人が葉を運ぶ */
  const top=$('#topAoi'),im=top&&aoiE();
  if(im){const d0=dai($('.sd-stick')||top,'left:0;top:0;width:100%;height:100%;z-index:3',(w,h)=>{const a=im.getBoundingClientRect(),o={left:0,top:0},ppm=a.height/1.6,ashi=a.bottom-o.top-6,f=h*1.07,H=1.42,Z=f/ppm,ax=(a.left+a.width*.62-o.left-w/2)/ppm,sp=w<700,hx=sp?(w*-.183-14)/ppm-.14:ax-.62;
-   const A=new Hito('aoi',u,[{t:0,p:[hx,.12],yaw:.35,look:.5},{t:3,a:'tefuri',yaw:.05},{t:6,a:'tatsu',yaw:.9,look:.6},{t:10,a:'tefuri',yaw:-.1,ma:4}]);
-   const x0=sp?ax-.96:ax-3.0,x1=sp?ax-.66:ax-1.15,zz=sp?-1.6:-.5,g=.36,V=sp?.12:.3,T1=(x1-x0)/V+1;const ryo=q=>new Hito(q?'mimi':'megane',u,[{t:0,p:[x0-q*g,zz],yaw:1.4,to:[x1-q*g,zz],v:V,a:'hakobu',ato:'mochiage'},{t:T1+2.5,to:[x0-q*g,zz],v:V,a:'hakobu',ato:'mochiage',ma:T1+2.5}]);
-   const m=ryo(0),n=ryo(1),ha=new Mono('ha',0,t=>[(m.x+n.x)/2,u*24.4,(m.z+n.z)/2,0,0,.03*Math.sin(t*9),.52]);
-   const L=[A,m,n,ha];if(!sp)L.push(new Hito('akari',u*1.05,sp?[{t:0,p:[ax+.34,.2],yaw:-.5,a:'tatsu',look:-.5},{t:5,a:'tobu',yaw:-.3},{t:7,a:'tatsu',ma:5}]:[{t:0,p:[ax+.55,.05],yaw:-.6,a:'tatsu',look:-.5},{t:4,to:[ax+.95,.15],v:.25,a:'aruku',ato:'nozoku'},{t:10,to:[ax+.55,.05],v:.25,a:'aruku',ma:5}]));
+   const L=sp?[...wacha({cx:ax-.80,cz:-1.6,w:.24,u}),new Hito('aoi',u,[{t:0,p:[hx,.12],yaw:.35,a:'aizu'},{t:2.6,a:'tefuri',yaw:.05},{t:5,a:'tobu',yaw:.7},{t:7,a:'odoru',yaw:.2},{t:9.6,a:'banzai',yaw:-.1},{t:12,a:'tefuri',yaw:.1,ma:3}])]
+    :wacha({cx:ax-1.95,cz:-.5,w:1.05,u,mawari:[['aoi',hx,.12],['akari',ax+.62,.05]]});
    return{cam:[w/2,ashi-ppm*H,f,H],Z,al:.66,mi:1,L}});
   /* 碧と同じ背景の層に立つ。宣言の石が前へ来る前に、先に退く（葉や頭の先だけ残さない） */
   const kie=()=>{const y=-top.getBoundingClientRect().top/innerHeight,q=clamp((y-.015)/.075,0,1),k=1-q*q*(3-2*q);d0.c.style.opacity=k;d0.c.style.visibility=k?'visible':'hidden';d0.yasumu=!k};kie();addEventListener('scroll',kie,{passive:true})}
 }
+/* 近づいたら、碧を呼ぶ。冒頭と同じ、息をして髪がゆれる碧 */
+const chikaku=(e,f)=>{const o=new IntersectionObserver(r=>{if(r.some(x=>x.isIntersecting)){o.disconnect();f()}},{rootMargin:'900px 0px'});o.observe(e)};
+async function aoi(host,oki){const{Ikiru}=await import('./aoi-ikiru.js?v=1226h'),E=new Ikiru(host,'aoi26',{oki,cho:false});if(!E.gl)return null;await E.yomu();E.cv.style.cssText+=';position:absolute;left:0;top:0';E.susumu(.02);E.paint();if(!still)new IntersectionObserver(r=>{r[r.length-1].isIntersecting?E.tsuzuku():E.tomeru()}).observe(host);return E}
+/* 六つの道具：枝の上のこびとと、枝の向こうの碧。座標は枝の画の画素（400 で 1） */
+function dogu(){const D=$('#s8Stage .dg-dai'),pic=D&&D.querySelector('picture'),bg=D&&D.querySelector('.dg-aoi');if(!pic)return;const SPq=matchMedia('(max-width:760px)');
+ chikaku(D,()=>{const nao=()=>{Object.assign(bg.style,{left:0,top:0,right:SPq.matches?0:'-17%',bottom:0})};nao();SPq.addEventListener('change',nao);
+  const kg=document.createElement('i');kg.style.cssText='position:absolute;left:0;top:0;width:200px;height:60px;transform-origin:0 0;background:radial-gradient(closest-side,rgba(12,16,24,.62),rgba(12,16,24,.34) 45%,transparent)';bg.append(kg);let km='';
+  aoi(bg,()=>{const sp=SPq.matches,k=bg.clientHeight/(sp?2160:1176),o=sp?{x:466*k,y:1441*k,s:385*k}:{x:454*k,y:711*k,s:358*k},m=`translate(${(o.x-o.s*.42).toFixed(1)}px,${(o.y-o.s*.13).toFixed(1)}px) scale(${(o.s/220).toFixed(4)})`;if(m!==km)kg.style.transform=km=m;return o}).then(E=>{if(E)E.cv.style.filter='blur(.6px) brightness(.93) saturate(.92)'}).catch(e=>console.warn('aoi',e));
+  const u=.0108,P=(x,y)=>({p:[x/400,0],y:-y/400});
+  const michi=(k,a,b,o={})=>{/* 枝の上を行ったり来たり。高さは枝の形にそう */const h=new Hito(k,u,[{t:0,p:[a[0]/400,0],yaw:.4,a:'odoru'},{t:2.4,to:[b[0]/400,0],v:.34,a:'aruku',ato:'nozoku',yaw:1.2},{t:7,a:'tobu',yaw:.2},{t:9,to:[a[0]/400,0],v:.62,a:'hashiru',ato:'aizu',yaw:.6,ma:4}]),st=h.step.bind(h);h.step=(t,dt)=>{st(t,dt);const f=clamp((h.x*400-a[0])/(b[0]-a[0]),0,1);h.y=-(a[1]+(b[1]-a[1])*f+(o.s||0)*4*f*(1-f))/400};return h};
+  const d=dai(pic,'left:0;top:0;width:100%;height:100%;z-index:2',(w,h)=>{const sp=SPq.matches,k=h/(sp?2160:1176);let L;
+   if(sp)L=[new Hito('aoi',u,[{t:0,p:[330/400,0],yaw:.2,a:'tefuri'},{t:3,a:'odoru'},{t:6,a:'tobu',yaw:-.3},{t:8,a:'banzai',yaw:.1,ma:2.4}],{y:-318/400}),new Hito('megane',u,[{t:0,p:[600/400,0],yaw:1.1,a:'nozoku'},{t:4,a:'aizu',yaw:.2},{t:6,a:'nozoku',yaw:1.2,ma:3}],{y:-541/400}),michi('mimi',[95,998],[205,1046]),new Hito('akari',u,[{t:0,p:[170/400,0],yaw:.3,a:'ashibura',ma:9}],{y:-1474/400})];
+   else L=[new Hito('aoi',u,[{t:0,p:[870/400,0],yaw:.2,a:'tefuri'},{t:3,a:'odoru'},{t:6,a:'tobu',yaw:-.3},{t:8,a:'banzai',yaw:.1,ma:2.4}],{y:-296/400}),new Hito('megane',u,[{t:0,p:[1185/400,0],yaw:1.1,a:'nozoku'},{t:4,a:'aizu',yaw:.2},{t:6,a:'nozoku',yaw:1.2,ma:3}],{y:-302/400}),michi('mimi',[790,692],[1120,640],{s:10}),new Hito('akari',u,[{t:0,p:[1945/400,0],yaw:-.3,a:'ashibura',ma:9}],{y:-436/400})];
+   return{cam:[0,0,12*400*k,0],Z:12,al:0,L,k}});
+  /* 枝にふれる所の影 */
+  d.ato=()=>{const x=d.x,r=d.r*d.k;x.save();x.globalCompositeOperation='destination-over';for(const q of d.L){const X=q.x*400*r,Y=(-q.y*400+5)*r,R=38*r;x.save();x.translate(X-8*r,Y);x.scale(1,.2);const g=x.createRadialGradient(0,0,0,0,0,R);g.addColorStop(0,'rgba(18,12,8,.85)');g.addColorStop(.55,'rgba(18,12,8,.55)');g.addColorStop(1,'rgba(18,12,8,0)');x.fillStyle=g;x.fillRect(-R,-R,2*R,2*R);x.restore()}x.restore()};kaku(d)})}
+/* Qualiaverse の入り口：道に碧と二人、机の上に二人。場所は、入り口の景色の中の位置（m） */
+function iriguchi(){const R=$('#qv-sekai'),st=R&&R.querySelector('.qv-ma'),H=R&&R.querySelector('.qv-hito');if(!H)return;const SPq=matchMedia('(max-width:760px)');
+ chikaku(R,async()=>{while(!(window.Qualiaverse&&Qualiaverse.ten([0,14,0])))await new Promise(f=>setTimeout(f,80));
+  const Q=p=>Qualiaverse.ten(p),AO=()=>SPq.matches?[1.75,13.6,0]:[3.05,13.4,0],TA=2.5;
+  const kage=document.createElement('img');kage.src='img/aoi/aoi_ichi.webp?v=1226h';kage.alt='';kage.style.cssText='position:absolute;left:0;top:0;transform-origin:0 0;filter:brightness(0) blur(1.2px);opacity:.42;-webkit-mask-image:linear-gradient(#0000,#000);mask-image:linear-gradient(#0000,#000)';H.append(kage);
+  const oki=()=>{const a=Q(AO()),b=Q([AO()[0],AO()[1],TA]);return a&&b?{x:a[2],y:a[3],s:(a[3]-b[3])/1.6}:{x:-999,y:0,s:60}};
+  const kg=()=>{const[X,Y]=AO(),a=Q([X,Y,0]),n=1.9,b=Q([X-.6*TA*n,Y-.8*TA*n*.35,0]);if(!a||!b)return;const w=528,h=1116,k=oki().s*1.6/1066,dx=(b[2]-a[2])/1066,dy=(b[3]-a[3])/1066;/* 画の足もと (372,1086) を足に、上向きを影の先へ */kage.style.width=w+'px';kage.style.height=h+'px';kage.style.maxWidth='none';kage.style.transform=`matrix(${k},0,${-dx},${-dy},${a[2]-k*372+dx*1086},${a[3]+dy*1086})`};
+  aoi(H,oki).then(E=>{if(E)E.cv.style.filter='brightness(.86) saturate(.9)'}).catch(e=>console.warn('aoi',e));
+  const S1=HI(.55,.5,-.35),cam=(d,h,y0,z0)=>()=>{const a=Q([0,y0,z0]),b=Q([1,y0,z0]);if(!a||!b)return false;const f=(b[2]-a[2])*y0;d.cam=[a[2],a[3]-f*h/y0,f,h];kg();return H.classList.contains('on')};
+  /* 道の二人：碧のまわりを追いかけっこ */
+  const oi=(X,Y,u)=>{const r=u*62,c=(a,b)=>[X+a*r,-Y+b*r],V=u*62,m=(k,s)=>new Hito(k,u,[{t:0,p:c(-1.9-s*.5,.3),yaw:.3,a:s?'odoru':'tefuri'},{t:2.2,to:c(-.2,.5-s*.2),v:V,a:'hashiru',ato:'tobu'},{t:4.4,to:c(1.0-s*.3,-.3),v:V,a:'hashiru',ato:'aizu',yaw:-.8},{t:6.6,to:c(-.9+s*.7,.55),v:V,a:'hashiru',ato:s?'korobu':'tobu'},{t:10,a:s?'tobu':'nozoku',yaw:s?-.4:.9},{t:12,a:'banzai',yaw:.1},{t:14.4,to:c(-1.9-s*.5,.3),v:V,a:'hashiru',ato:'odoru',yaw:.2,ma:4}]);return[m('aoi',0),m('mimi',1)]};
+  const d1=dai(H,'left:0;top:0;width:100%;height:100%',()=>({cam:[0,0,900,5.2],Z:0,al:.5,ex:.95,sun:S1,L:oi(AO()[0]-(SPq.matches?1.75:2.3),AO()[1]-.25,SPq.matches?.024:.028)}));d1.mae=cam(d1,5.2,13.4,0);
+  /* 机の二人：葉を運ぶ */
+  const d2=dai(H,'left:0;top:0;width:100%;height:100%',()=>{const sp=SPq.matches,u=sp?.0058:.0066;return{cam:[0,0,900,1],Z:0,al:.6,ex:.62,sun:S1,L:wacha({cx:sp?-.03:-.36,cz:sp?-2.08:-2.32,w:sp?.2:.34,u,hata:['megane','akari']})}});d2.mae=cam(d2,1,2.3,4.2);
+  /* 場所を選んで近づく間は退く。机のメガネとヘッドホンでは、見え方をそろえる */
+  const mi=()=>{const s=Qualiaverse.state(),y=s.yubi.find(b=>b.zen&&b.a>.3);H.classList.toggle('on',s.sel<0&&s.zoom[2]<1.03);H.style.filter=!y?'':y.k===1?'grayscale(1) brightness(.42)':y.k===0?'hue-rotate(28deg) saturate(.7)':'grayscale(.5) brightness(.7)';d1.mae();d2.mae()};mi();for(const d of[d1,d2])kaku(d);setInterval(()=>{if(d1.on)mi()},60)})}
 const aoiE=()=>['.ta-im','.aoi-cv','.aoi18'].map(q=>[...document.querySelectorAll('#topAoi '+q)]).flat().find(e=>{const r=e.getBoundingClientRect();return r.height>200&&r.height>r.width});
 await new Promise(f=>{const n=performance.now(),g=()=>{if(aoiE()||performance.now()-n>8000)f();else setTimeout(g,60)};g()});
-hajimeru();let la=0;const mawasu=n=>{requestAnimationFrame(mawasu);const dt=Math.min(.05,(n-la)/1000);if(n-la<14)return;la=n;if(document.hidden)return;for(const d of DAI)if(d.on&&!d.yasumu){d.t+=dt;for(const q of d.L)q.step(d.t,dt);kaku(d)}};if(!still)requestAnimationFrame(mawasu);
+hajimeru();dogu();iriguchi();let la=0;const mawasu=n=>{requestAnimationFrame(mawasu);const dt=Math.min(.05,(n-la)/1000);if(n-la<14)return;la=n;if(document.hidden)return;for(const d of DAI)if(d.on&&!d.yasumu&&(!d.mae||d.mae(d))){d.t+=dt;for(const q of d.L)q.step(d.t,dt);kaku(d)}};if(!still)requestAnimationFrame(mawasu);
 window.KB={DAI,ok:1};

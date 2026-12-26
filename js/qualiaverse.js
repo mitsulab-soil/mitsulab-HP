@@ -1,5 +1,5 @@
 /* © mitsulab. Qualiaverse の入り口：小説『リードタイム・ゼロ』の記録室に立つと、床板が石畳になり、横断歩道になり、桟橋になって、海へ出る（WebGL2・四角一枚）。
-   画と奥行きは mitsulab が自分の 3D から描いたもの。奥の景色・棚と梁・扉と机の三枚を、奥行きで重ねる。スクロールすると扉を抜け、道の上を進む。
+   画と奥行きは mitsulab が自分の 3D から描いたもの。奥の景色・棚と梁・扉と机の三枚を、奥行きで重ねる。机の道具は、スクロールしてもずっと手前に見えている。
    受けとり方（ミツバチ・コウモリ・計算機。どれも模式）は、雲の影のように沖から流れてくる。影の形は画面ではなく、世界の場所と太陽の向きで決まる */
 (() => {
 const root = document.getElementById('qv-sekai'); if (!root) return;
@@ -107,7 +107,7 @@ function draw() {
 function step(now) {
   raf = 0; if (!on) return; const dt = Math.min(.05, (now - last) / 1000 || .016); if (last) { slow = slow * .95 + (now - last > 26 ? 1 : 0) * .05; if (slow > .5 && dpr > .75) { dpr = Math.max(.75, dpr * .85); slow = 0; } } last = now;
   const rm = RM.matches; if (!rm) T += dt; const e = k => rm ? 1 : 1 - Math.exp(-dt * k); cx += (tx - cx) * e(3); cy += (ty - cy) * e(3); kg += (1 - kg) * (rm ? 1 : 1 - Math.exp(-dt * .9));
-  const s = sel < 0 ? null : tags[sel]._u, sp = s && M.fuda[tags[sel].dataset.b], z = s ? [s[0], s[1], sp[3] || 1.5] : [zoom[0], zoom[1], 1]; if (s && zoom[2] < 1.002) { zoom[0] = s[0]; zoom[1] = s[1]; } const ms = rm ? 0 : Math.max(scr, sp ? (sp[4] || 0) * .25 : 0); susumu += (ms - susumu) * e(3.4); for (let i = 0; i < 3; i++) zoom[i] += (z[i] - zoom[i]) * e(3.2);
+  const s = sel < 0 ? null : tags[sel]._u, sp = s && M.fuda[tags[sel].dataset.b], z = s ? [s[0], s[1], sp[3] || 1.5] : [zoom[0], zoom[1], 1]; if (s && zoom[2] < 1.002) { zoom[0] = s[0]; zoom[1] = s[1]; } const ms = rm ? 0 : sp ? (sp[4] || 0) * .25 : 0; susumu += (ms - susumu) * e(3.4); for (let i = 0; i < 3; i++) zoom[i] += (z[i] - zoom[i]) * e(3.2);
   let act = false; for (const b of yubi) { if (b.on) { b.r += ((b.zen ? 2.4 : SP.matches ? .30 : .17) - b.r) * e(b.zen ? 3 : 5); b.a = Math.min(1, b.a + (rm ? 1 : dt * 12)); act = true; } else if (b.a > 0) { b.a = Math.max(0, b.a - (rm ? 1 : dt * .22)); b.x -= dt * .006; b.r += dt * .010; act = true; } }
   draw(); const moving = act || Math.abs(ms - susumu) > .002 || Math.abs(tx - cx) + Math.abs(ty - cy) > .002 || Math.abs(z[2] - zoom[2]) > .002; if (!rm || moving) raf = requestAnimationFrame(step); else last = 0;
 }
@@ -123,7 +123,7 @@ function tsukue(x, y) { if (!M || !M.dogu || sel >= 0) return null; let r = null
 function hiraku(k, n) { hanasu(); const b = touch(stage.clientWidth * .5, stage.clientHeight * .5, k); if (b) b.zen = true; if (n) say(n); clearTimeout(hiraku.t); hiraku.t = setTimeout(() => { if (!down) hanasu(); }, 5000); }
 addEventListener('pointermove', e => { if (!on || !M) return; const [x, y, r] = at(e); if (e.pointerType === 'mouse' || down) { tx = cl(x / r.width * 2 - 1, -1, 1); ty = cl(1 - y / r.height * 2, -1, 1); } if (down) touch(x, y); else go(); }, { passive: true });
 for (const k of ['pointerup', 'pointercancel', 'blur']) addEventListener(k, () => { if (down) { down = false; hanasu(); } });
-addEventListener('scroll', () => { if (!on) return; const r = stage.getBoundingClientRect(); scr = cl((innerHeight * .12 - r.top) / (r.height * .9)) * .9; if (SP.matches) tx = cl((r.top + r.height / 2 - innerHeight / 2) / innerHeight * 1.2, -1, 1); go(); }, { passive: true });
+addEventListener('scroll', () => { if (!on) return; const r = stage.getBoundingClientRect(); if (SP.matches) tx = cl((r.top + r.height / 2 - innerHeight / 2) / innerHeight * 1.2, -1, 1); go(); }, { passive: true });
 const pick = i => { sel = sel === i ? -1 : i; tags.forEach((e, n) => { e.classList.toggle('on', n === sel); e.classList.toggle('off', sel >= 0 && n !== sel); e.querySelector('button').setAttribute('aria-expanded', n === sel); }); go(); };
 tags.forEach((e, i) => e.querySelector('button').addEventListener('click', ev => { ev.stopPropagation(); pick(i); }));
 if (hon) hon.addEventListener('click', ev => { ev.stopPropagation(); const i = tags.findIndex(t => t.dataset.b === 'kiroku'); if (sel !== i) pick(i); });
@@ -133,5 +133,5 @@ addEventListener('dogu', e => { const k = DOGU[e.detail && e.detail.id]; if (k !
 new IntersectionObserver(r => { if (r.some(x => x.isIntersecting)) load(); }, { rootMargin: '1400px 0px' }).observe(stage);
 new IntersectionObserver(r => { on = r[r.length - 1].isIntersecting; on ? go() : stop(); }).observe(stage);
 document.addEventListener('visibilitychange', () => document.hidden ? stop() : go()); new ResizeObserver(() => { dpr = Math.min(devicePixelRatio || 1, SP.matches ? 2 : 1.5); fit(); if (M) { draw(); go(); } }).observe(stage); SP.addEventListener('change', load); RM.addEventListener('change', go);
-window.Qualiaverse = { state: () => ({ nm, on, dpr, T, sel, kind, zoom, yubi: yubi.map(b => ({ ...b })) }), set: o => { if ('T' in o) T = o.T; if ('kg' in o) kg = o.kg; if ('susumu' in o) susumu = scr = o.susumu; draw(); }, draw, doko: k => { const p = doko(M.dogu[k] || M.fuda[k]), r = stage.getBoundingClientRect(); return p && [p[2] + r.left, p[3] + r.top]; } };
+window.Qualiaverse = { state: () => ({ nm, on, dpr, T, sel, kind, zoom, yubi: yubi.map(b => ({ ...b })) }), ten: p => M && doko(p), hi: () => M && M.sun, set: o => { if ('T' in o) T = o.T; if ('kg' in o) kg = o.kg; if ('susumu' in o) susumu = scr = o.susumu; draw(); }, draw, doko: k => { const p = doko(M.dogu[k] || M.fuda[k]), r = stage.getBoundingClientRect(); return p && [p[2] + r.left, p[3] + r.top]; } };
 })();
