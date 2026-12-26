@@ -1,6 +1,6 @@
 /* © mitsulab. 開発の章「道具」：参道の低い枝に、六つの道具が掛けてある。ひとつ手に取ると、枝がはねて昼の参道が開け、碧が身につける。
    受けとり方は、道具の所から広がって、画面の端まで、見えている空間の全部を変える（2026-12-25 本人「碧の周りだけ世界が変わっておかしい。全ての空間の見え方が変わるように」）。人の目とは「枝に戻す」で比べる。見え方はどれも模式 */
-import { Eizo, waku, SP } from './aoi-eizo.js?v=1226a';
+import { Eizo, waku, SP } from './aoi-eizo.js?v=1226e';
 import { T } from './dougu-kotoba.js?v=1225a';
 /* ── 道具の見え方（背景の描き手に、あとから足す） */
 const GL = `uniform sampler2D sC;
