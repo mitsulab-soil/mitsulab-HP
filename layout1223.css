@@ -432,3 +432,8 @@ html body #bio .essay18 ruby rt{font-size:.4em;letter-spacing:0}
 /* 机の上の六つの手がかりが、画面下のぼかしに隠れない縦の余白。 */
 html #qv-sekai .qv-ma{min-height:max(460px,52vw + 100px)}
 @media(max-width:760px){html #qv-sekai .qv-ma{min-height:max(520px,153vw + 90px)}}
+
+/* 英語の長い札も、隣の町を押せる間隔で。開いた解説の幅は維持。 */
+@media(max-width:374px){
+ html[data-lang=en] #qv-sekai .qv-fuda:is([data-b=kiroku],[data-b=omiya]):not(.on) button{letter-spacing:.045em;padding-inline:7px}
+}
