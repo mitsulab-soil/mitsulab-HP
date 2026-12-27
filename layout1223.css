@@ -423,3 +423,8 @@ html body #bio .essay18 ruby rt{font-size:.4em;letter-spacing:0}
  }
  html[data-lang=en] body #top .dg-ba::after{flex:none;margin-left:.4em}
 }
+
+/* With the prompt hidden, leave a gap below the last row of senses. */
+@media(max-width:760px){
+ html body #top#top .dg-ji .dg-toi+.dg-ba{margin-top:5px}
+}
