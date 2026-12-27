@@ -5,15 +5,17 @@
 (function () {
   window.kobitTomo = function (o) {
     var row = document.querySelector(o.row), say = document.querySelector(o.say); if (!row || !say) return;
+    var TS = { transform: 'none', background: '#fffaf0', 'text-shadow': 'none', 'text-align': 'left', padding: innerWidth <= 700 ? '9px 14px' : '11px 17px', 'border-radius': '16px', 'max-width': 'min(330px,calc(100vw - 28px))', 'z-index': '39' };   /* tsuyo＝要素に直接書かれた指定の上書き */
+    var SY = 'html body ' + o.say + o.say + o.say;   /* 前からある指定に負けないように */
     var st = document.createElement('style');
     st.textContent = '#kobit{position:fixed;left:0;top:0;z-index:4;pointer-events:none;transform-origin:50% 100%;will-change:transform;transition:opacity .3s}' +
       '#kobit img{display:block;height:100%;width:auto;transform-origin:50% 100%;filter:drop-shadow(0 1px 1px rgba(10,8,4,.55));animation:kbIki 2.6s ease-in-out infinite}' +
       '#kobit:after{content:"";position:absolute;z-index:-1;left:18%;right:18%;bottom:-3px;height:8px;border-radius:50%;background:radial-gradient(closest-side,rgba(8,6,3,.62),rgba(8,6,3,0))}' +
       '#kobit.furu img{animation:kbFuru .16s linear infinite}@keyframes kbIki{50%{transform:scale(1.015,.975)}}@keyframes kbFuru{25%{transform:translateX(-1px) rotate(-1deg)}75%{transform:translateX(1px) rotate(1deg)}}' +
-      o.say + '.kb{position:fixed!important;transform:none!important;width:max-content!important;max-width:min(330px,calc(100vw - 28px))!important;padding:11px 17px!important;border-radius:16px;background:#fffaf0!important;color:#1d3a2f!important;text-shadow:none!important;box-shadow:0 5px 20px rgba(8,6,3,.34);text-align:left!important;z-index:6;font:500 15.5px/1.65 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif!important;letter-spacing:.02em!important}' +
-      o.say + '.kb:after{content:"";position:absolute;left:var(--kx,50%);bottom:-8px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#fffaf0}' +
-      o.say + '.kb[data-k]:before{content:attr(data-k);display:block;font-weight:700;font-size:17px}' +
-      '@media(max-width:700px){' + o.say + '.kb{font-size:14.5px!important;padding:9px 14px!important}' + o.say + '.kb[data-k]:before{font-size:16px}}' +
+      SY + '.kb{position:fixed!important;transform:none!important;width:max-content!important;max-width:min(330px,calc(100vw - 28px))!important;padding:11px 17px!important;border-radius:16px;background:#fffaf0!important;color:#1d3a2f!important;text-shadow:none!important;box-shadow:0 5px 20px rgba(8,6,3,.34);text-align:left!important;z-index:6;font:500 15.5px/1.65 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif!important;letter-spacing:.02em!important}' +
+      SY + '.kb:after{content:"";position:absolute;left:var(--kx,50%);bottom:-8px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#fffaf0}' +
+      SY + '.kb[data-k]:before{content:attr(data-k);display:block;font-weight:700;font-size:17px}' +
+      '@media(max-width:700px){' + SY + '.kb{font-size:14.5px!important;padding:9px 14px!important}' + SY + '.kb[data-k]:before{font-size:16px}}' +
       '@media(prefers-reduced-motion:reduce){#kobit img{animation:none!important}}' + (o.css || '');
     document.head.appendChild(st);
     var k = document.createElement('div'), im = new Image(), x = null, y = 0, mae = null, ugo = null; k.id = 'kobit'; k.setAttribute('aria-hidden', 'true'); im.alt = ''; im.src = o.img; k.appendChild(im); k.style.opacity = 0; document.body.appendChild(k); say.classList.add('kb');
@@ -32,6 +34,7 @@
     }
     function fuki(h) {
       if (x === null) return; h = (h || takasa()) * (1 - (o.aki || 0)); if (o.kotoba) { var c = o.kotoba([].indexOf.call(row.children, row.querySelector(o.on))); if (c !== mae) { mae = c; c ? say.setAttribute('data-k', c) : say.removeAttribute('data-k'); } }
+      if (o.tsuyo) for (var q in TS) say.style.setProperty(q, TS[q], 'important');
       say.style.setProperty('bottom', innerHeight - y + h + 10 + 'px', 'important');
       say.style.setProperty('left', '0px', 'important'); var w = say.offsetWidth, l = Math.max(14, Math.min(innerWidth - w - 14, x - w / 2)); say.style.setProperty('left', l + 'px', 'important'); say.style.setProperty('--kx', Math.max(20, Math.min(w - 20, x - l)) + 'px');
     }

@@ -136,7 +136,7 @@ show(3);
 lays[3].yomi.then(function(){var id=window.requestIdleCallback||function(f){setTimeout(f,200)};id(function(){[2,1,0].reduce(function(p,j){return p.then(function(){return (lays[j]||build(j)).yomi})},Promise.resolve()).then(function(){fuda=true;fill(cur)})},{timeout:900})});
 })();
 </script>
-<script src="/js/kobit-tomo.js?v=1"></script><script>/* ランタンを持ったこびっと。年の目盛りの上を跳び、その年の景色を見て話す */
+<script src="/js/kobit-tomo.js?v=2"></script><script>/* ランタンを持ったこびっと。年の目盛りの上を跳び、その年の景色を見て話す */
 kobitTomo({img:"/img/kobit/gen.webp?v=2",row:"#scale",on:"[aria-current=true]",say:"#sub",h:108,hs:82,dy:8,kotoba:function(i){return document.body.classList.contains("cmp")?"おなじ場所だよ。":["白黒の町だ。","家が、ふえてきた。","色がついた。","並木、いまもいるね。"][i]},css:'body.cmp #wipe{--b:calc(env(safe-area-inset-bottom,0px) + 330px)}body:has(#cred.on) #kobit{opacity:0}'})</script>
 <script src="/x/58/back.js" defer></script>
 <script src="/x/_qgui/qport.js?v=2" defer></script>
