@@ -143,8 +143,9 @@ const yaku=t=>{const x0=t?-.3:-1.5,x1=t?-.12:-.6,z=t?-2.55:-2.5,g=.36,V=t?.1:.2,
  const r=q=>new Hito(q?'mimi':'megane',u,[{t:0,p:[x0-q*g,z],yaw:1.4,to:[x1-q*g,z],v:V,a:'hakobu',ato:'mochiage'},{t:T+2.5,to:[x0-q*g,z],v:V,a:'hakobu',ato:'mochiage',ma:T+2.5}]),m=r(0),n=r(1);
  const L=[m,n,new Mono('ha',0,t=>[(m.x+n.x)/2,u*25.2,(m.z+n.z)/2+.02,.6,0,.03*Math.sin(t*9),.6])];
  if(!t)L.push(new Hito('aoi',u,[{t:0,p:A,yaw:.25,a:'tefuri'},{t:3.4,a:'tatsu',yaw:.7,look:.6},{t:7,a:'tefuri',yaw:-.05,ma:4}]));return L};
-const hitobito=(cx,cz)=>t=>t?wacha({cx:-.34,cz:cz-.35,w:.34,u,mawari:[['aoi',-.72,cz+.25]]}):wacha({cx,cz,w:.8,u,mawari:[['aoi',cx-1.05,cz+.35],['akari',cx+1.0,cz-.35]]});
-const BA={'09':[{n:'hito_26',f:hitobito(-.75,-3.9)},{n:'hito_23',f:hitobito(-.75,-3.9)},{n:'inu_26',f:yaku}],'12':[{n:'hito_0',f:hitobito(-.8,-3.9)},{n:'hito_4',f:hitobito(-.8,-3.9)}],'14':[{n:'hito_0',f:hitobito(-.8,-3.9),ex:.6,al:.3},{n:'hito_2',f:hitobito(-.8,-3.75)}],'58':[{n:'hito_0',f:hitobito(-.75,-3.9),ex:.74,al:.45},{n:'hito_2',f:hitobito(-.8,-3.9),ex:.86}]}[MATI]||[];
+/* 町の主役はこびっと。大きさは HP の TOP の町とそろえる（せの高さ およそ 50 cm） */
+const hitobito=(cx,cz)=>t=>t?wacha({cx:-.40,cz:cz-.2,w:.36,u:.0175,mawari:[['aoi',-.86,cz+.3]]}):wacha({cx:cx-.1,cz:cz+.25,w:.86,u:.0195,mawari:[['aoi',cx-1.2,cz+.5],['akari',cx+1.0,cz-.2]]});
+const BA={'09':[{n:'hito_26',f:hitobito(-.75,-3.9)},{n:'hito_23',f:hitobito(-.75,-3.9)},{n:'inu_26',f:yaku}],'12':[{n:'hito_0',f:hitobito(-.8,-3.9)},{n:'hito_4',f:hitobito(-.8,-3.9)}],'14':[{n:'hito_0',f:hitobito(-.8,-3.9),ex:.6,al:.3},{n:'hito_2',f:hitobito(-.8,-3.75)}],'58':[{n:'hito_0',f:hitobito(-.42,-3.9),ex:.74,al:.45},{n:'hito_2',f:hitobito(-.8,-3.9),ex:.86}]}[MATI]||[];
 /* 日の向き：昼の画の時刻の、太陽の高さと方位を、その地点の向きから見る */
 const PL=window.__place||{},HR=((PL.sunt||[]).find(t=>!t[2])||[0,11])[1],[,TK,HI_]=(PL.suna||[]).find(a=>a[0]===HR)||[11,29.9,169.4],N=PH.api.nodes();
 for(const b of BA){const q=N[b.n];if(!q)continue;b.Y=q.yaw;b.me=q.h;const e=Math.sin(HI_*D2),n=Math.cos(HI_*D2),c=Math.cos(TK*D2),s=Math.sin(b.Y),k=Math.cos(b.Y);b.sun=HI((e*k+n*s)*c,Math.sin(TK*D2),(e*s-n*k)*c)}
@@ -168,7 +169,7 @@ const kataru=dt=>{const H=ima?d0.L.filter(q=>q instanceof Hito):[];ft-=dt;fn-=dt
  for(const q of H){const a=q.ko.act;if(a!==mae[q.k]){mae[q.k]=a;const s=DEKI[a];if(s&&s!==fs&&(a!=='nozoku'||q.k==='aoi')&&(a!=='banzai'||q.k==='aoi')){iu(q,s,1.9);fn=2.6}}}
  if(fn<0&&H.length){const J=H.filter(q=>q.k!=='akari'),q=J[Math.random()*J.length|0],l=[...(HI2[MATI]?.[q.k]||[]),...(HI2._[q.k]||[])];if(l.length){const s=l[(kazu[q.k]=(kazu[q.k]??-1)+1)%l.length][0];iu(q,s,2.4+s.length*.08);fn=ft+1.4}}
  if(!fq||ft<0||!H.includes(fq)){FU.style.opacity=0;return}
- const V=d0.V,x=fq.x,y=fq.y+u*27-(d0.me||.42),z=fq.z,X=V[0]*x+V[3]*y+V[6]*z,Y=V[1]*x+V[4]*y+V[7]*z,Z=-(V[2]*x+V[5]*y+V[8]*z);if(Z<.2){FU.style.opacity=0;return}
+ const V=d0.V,x=fq.x,y=fq.y+fq.u*27-(d0.me||.42),z=fq.z,X=V[0]*x+V[3]*y+V[6]*z,Y=V[1]*x+V[4]*y+V[7]*z,Z=-(V[2]*x+V[5]*y+V[8]*z);if(Z<.2){FU.style.opacity=0;return}
  const px=(X/Z/d0.tn[0]*.5+.5)*d0.w,py=(.5-Y/Z/d0.tn[1]*.5)*d0.h,w=FU.offsetWidth,h=FU.offsetHeight,sm=d0.w<700,l=Math.max(8,Math.min(px-w*.4,(sm?d0.w*.53:d0.w-10)-w)),T=py-h-(sm?24:14);if(!sm&&px>d0.w*.42&&px<d0.w*.6&&T<d0.h*.67||px<0||px>d0.w){FU.style.opacity=0;return}
  FU.style.transform=`translate(${l.toFixed(1)}px,${T.toFixed(1)}px)`;FO.style.left=clamp(px-l,16,w-16).toFixed(0)+'px'};
 let la=0,ko=0;const mawasu=n=>{requestAnimationFrame(mawasu);const dt=Math.min(.05,(n-la)/1000);la=n;const q=PH.api?.state?.(),b=q&&!q.tr&&BA.find(b=>b.sun&&b.n===q.n&&(b.n[0]==='i'?PH.tool==='hat':!PH.tool)),iru=b&&(b===ima||!ko);
