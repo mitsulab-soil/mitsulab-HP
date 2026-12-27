@@ -428,3 +428,7 @@ html body #bio .essay18 ruby rt{font-size:.4em;letter-spacing:0}
 @media(max-width:760px){
  html body #top#top .dg-ji .dg-toi+.dg-ba{margin-top:5px}
 }
+
+/* 机の上の六つの手がかりが、画面下のぼかしに隠れない縦の余白。 */
+html #qv-sekai .qv-ma{min-height:max(460px,52vw + 100px)}
+@media(max-width:760px){html #qv-sekai .qv-ma{min-height:max(520px,153vw + 90px)}}
