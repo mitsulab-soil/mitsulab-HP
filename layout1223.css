@@ -446,3 +446,11 @@ html #qv-sekai .qv-kao{line-height:1.35;bottom:11px}
 @media(max-width:760px){
  html #qv-sekai .qv-kao{font-size:15px;bottom:4px;letter-spacing:.075em}
 }
+
+/* Keep the three Kobits' English observations in readable phrases. */
+@media (min-width: 375px) and (max-width: 760px) {
+  html[data-lang=en] #kbBa .kb-koto {
+    letter-spacing: .018em !important;
+    text-wrap: balance;
+  }
+}
