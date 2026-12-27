@@ -1,26 +1,527 @@
-<!doctype html><html lang="ja" data-lang="ja"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self' mailto:; upgrade-insecure-requests"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>意味の拡張 · mitsulab</title><meta name="description" content="かつてこの道を歩いた人の記録を読むと、並木はどう見えるだろう。風景に付随する物語が、観察者による物体の用途の解釈と、その解釈の根拠に関する記憶に及ぼす影響を調べる。"><meta name="author" content="上原光瑛"><meta name="robots" content="index, follow"><meta name="tdm-reservation" content="1"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#fbf5e8"><link rel="canonical" href="https://mitsulab.jp/research/meaning.html"><link rel="icon" href="/favicon.ico" type="image/x-icon"><meta property="og:type" content="website"><meta property="og:url" content="https://mitsulab.jp/research/meaning.html"><meta property="og:site_name" content="mitsulab"><meta property="og:title" content="意味の拡張 · mitsulab"><meta property="og:description" content="かつてこの道を歩いた人の記録を読むと、並木はどう見えるだろう。風景に付随する物語が、観察者による物体の用途の解釈と、その解釈の根拠に関する記憶に及ぼす影響を調べる。"><meta property="og:image" content="https://mitsulab.jp/img/og_sando_1200x630.jpg"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="/fontfaces.css"><link rel="preload" href="/fonts/kobit-mincho.woff2?v=5" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/css28.css?v=1227t"><style>.nv [aria-current]{font-weight:600}main h1,main h2,main h3{font-family:"Kobit Mincho","Hiragino Mincho ProN","Shippori Mincho",serif;font-weight:500}
-.hd{display:grid;grid-template-columns:minmax(0,34fr) minmax(0,66fr);gap:clamp(24px,3vw,56px);align-items:center;max-width:1560px;margin:0 auto;padding:88px clamp(20px,3vw,48px) 0;overflow-x:clip}.hd .bk{display:inline-flex;align-items:center;min-height:44px;font-size:14px}.no{display:block;font-size:14px;letter-spacing:.06em;line-height:1.7}.hd .no{margin-top:clamp(4px,2vh,22px)}.hd h1{font-size:clamp(27px,2.75vw,44px);line-height:1.6;letter-spacing:.07em;margin-top:4px}.hd em{display:block;font:italic 500 clamp(17px,1.4vw,21px)/1.5 "Cormorant Garamond",Georgia,serif;margin-top:6px;text-wrap:balance}html[lang=en] .hd em{display:none}.toi{font:500 clamp(18px,1.55vw,23px)/2 "Kobit Mincho","Hiragino Mincho ProN","Shippori Mincho",serif;letter-spacing:.05em;margin-top:clamp(18px,3vh,34px)}
-#kb27{position:relative;margin:0;min-width:0;max-width:1180px}#kb27 .e27{position:relative;overflow:hidden;border-radius:10px;aspect-ratio:1280/760;background:#d9d3c2}#kb27 .e27>img,#kb27 .g27{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--ox,50%) 50%;display:block;max-width:none}.zu{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 26px;align-items:start;margin-top:16px}.zu figcaption{display:grid;gap:2px;font-size:14px;line-height:1.75}.zu figcaption>*{word-break:auto-phrase;text-wrap:pretty}.zu output{order:-1;font-weight:600;font-size:16px;min-height:1.75em}
-.conditions24{display:flex;flex-wrap:wrap;gap:8px}.conditions24 button{font:600 15px/1.4 inherit;font-family:inherit;color:inherit;min-height:48px;padding:0 20px;border-radius:99px;border:1px solid #17332f73;background:none;cursor:pointer;white-space:nowrap}.conditions24 button:hover{background:#fffdf6}.conditions24 button[aria-pressed=true]{background:var(--mido);border-color:var(--mido);color:#fff}
-.hb{width:min(714px,100% - 40px);margin:clamp(64px,8vw,112px) auto 0;font-size:16.5px}.hb h2{font-size:clamp(23px,2.3vw,31px);letter-spacing:.07em;line-height:1.6}.hb h3{font-size:19px;line-height:1.7}.hb p{line-height:2.1;text-align:justify;word-break:normal;line-break:strict}.hb h2+p{margin-top:18px}.hb p+p{margin-top:1em}.hb .no+h2{margin-top:2px}
-.yk{border-block:1px solid #17332f38;padding:24px 0 26px}.yk p:first-child{font:500 clamp(20px,2vw,25px)/1.6 "Kobit Mincho","Hiragino Mincho ProN","Shippori Mincho",serif;letter-spacing:.06em}.yk b{font-weight:600}.yk p+p{margin-top:1.1em}
-.rf{display:flex;align-items:center;min-height:44px;padding:8px 0;font-size:15px;line-height:1.75;overflow-wrap:anywhere;margin:10px 0}.rf>span{min-width:0}
-.mr{border-top:1px solid #17332f38}.mr:last-of-type{border-bottom:1px solid #17332f38}.hb h2+.mr{margin-top:22px}.mr>summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;padding:12px 0;cursor:pointer;list-style:none}.mr>summary::-webkit-details-marker{display:none}.mr>summary:after{content:"";flex:none;width:11px;height:11px;margin:-5px 6px 0 0;border:solid var(--mido);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .1s}.mr[open]>summary:after{transform:rotate(225deg);margin-top:6px}.mr h2{font-size:clamp(20px,1.9vw,25px)}.mb2{padding:2px 0 30px}
-.hb dl{margin:0}.hb dl div{display:grid;grid-template-columns:9.5em 1fr;gap:18px;padding:14px 0;border-top:1px solid #17332f24}.hb dl div:first-child{border:0}.hb dt{font-weight:600}.hb dd{margin:0;line-height:2}
-.gt{display:flex;flex-wrap:wrap;align-items:center;gap:8px 26px;margin-top:24px}.gt .bt{min-height:50px}.gt .rf{margin:0}
-main .soto{margin-top:clamp(44px,5vw,68px)}main .soto img{width:clamp(96px,9vw,124px)}main .soto p{text-align:left}.hb .soto{padding:0;justify-content:flex-start}
-.hb.ph2{margin-top:26px;font-size:13.5px;line-height:1.8}.ph2 a{display:inline-flex;align-items:center;min-height:44px}
-.yt{max-width:1080px;margin:clamp(72px,9vw,120px) auto 0;padding:0 20px}.yt nav{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}.yt nav a{display:block;text-decoration:none;font:500 18px/1.6 "Kobit Mincho","Hiragino Mincho ProN","Shippori Mincho",serif;letter-spacing:.06em}.yt nav img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:8px;margin-bottom:10px}.yt nav a:hover span,.yt nav [aria-current] span{text-decoration:underline;text-decoration-color:var(--kin);text-decoration-thickness:3px;text-underline-offset:.35em}.tg{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px 28px;margin-top:44px}.tx{display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:15px}
-@media(max-width:900px){.hd{grid-template-columns:minmax(0,1fr);gap:22px;padding-top:72px}.hd .no{margin-top:0}.hd h1{font-size:clamp(23px,6.9vw,36px);letter-spacing:.04em}.toi{font-size:clamp(16.5px,4.6vw,21px);line-height:1.85;margin-top:12px}.zu{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:760px){#kb27 .e27{aspect-ratio:1/1}.zu output{order:0;min-height:3.5em}.conditions24{gap:6px}.conditions24 button{padding:0 12.5px;font-size:14px}.hb{font-size:16px}.hb dl div{grid-template-columns:1fr;gap:2px}.yt nav{grid-template-columns:repeat(2,1fr);gap:22px 14px}.yt nav a{font-size:17px}main .soto{gap:18px}main .soto img{width:86px}main .soto p{padding:14px 16px;font-size:clamp(13px,3.75vw,16px)}.tg .bt{width:100%}}
-html[lang=en] .hb p{text-align:left}html[lang=en] .toi,html[lang=en] .yk p:first-child,html[lang=en] .yt nav a{letter-spacing:0}html[lang=en] main .soto p{white-space:normal}html[lang=en] .hd h1{font-size:clamp(25px,2.6vw,42px);line-height:1.4}</style></head><body><a class="skip" href="#main">本文へ</a><header class="nv"><a class="br" href="/" aria-label="mitsulab"><img src="/img/brand/qualium_glyph_96.webp" width="30" height="30" alt="">mitsulab</a><nav aria-label="メニュー"><ul id="mn"><li><a href="/" data-en="Town">町</a></li><li><a href="/sengen/" data-en="Manifesto">環世界宣言</a></li><li><a href="/tools/" data-en="Tools">道具</a></li><li><a href="/works/" data-en="Works">作品</a></li><li><a href="/books/" data-en="Writing">執筆</a></li><li><a href="/studies/" aria-current="true" data-en="Research">研究</a></li><li><a href="/about/" data-en="Profile">代表</a></li><li><a href="/join/" data-en="Join">参加・協働</a></li></ul></nav><button type="button" id="lg" aria-label="English">EN</button><button type="button" class="mb" id="mb" aria-expanded="false" aria-controls="mn" data-en="Menu">メニュー</button></header><main id="main"><section class="hd"><div><a class="bk" href="/studies/">←&nbsp;mitsulab /&nbsp;<span data-en="Back to research">研究へ戻る</span></a><small class="no" translate="no">07　/　02</small><h1 data-en="Verbal context and scene interpretation">言語的文脈と風景の解釈</h1><em lang="en" aria-hidden="true" translate="no">Verbal context and scene interpretation</em><p class="toi" data-en="How does a past traveller’s account change the avenue we see?">かつてこの道を歩いた人の記録を読むと、並木はどう見えるだろう。</p></div><figure class="kb27" id="kb27" data-k="1" data-v="0" style="--ox:88%"><div class="e27"><img fetchpriority="high" src="/img/kenkyu/imi_y.webp?v=1227a" width="1280" height="760" alt=""><canvas class="g27" role="img" aria-label="木の根元の石をながめ、手記を読むこびっと。" data-en-aria="A Kobit looking at the roadside stones with an old journal."></canvas></div><div class="zu"><div class="conditions24" role="group" aria-label="比較条件" data-en-aria="Conditions"><button type="button" data-v="0" aria-pressed="true" data-en="Contour">石の輪郭</button><button type="button" data-v="1" aria-pressed="false" data-en="Journal">手記を読む</button></div><figcaption><span data-en="Fig. 02　One stone beneath a zelkova, before and after reading a journal.">図 02　ケヤキの根元の、ひとつの石。手記を読む前と、読んだあと。</span><output></output></figcaption></div></figure></section>
-<section class="hb"><h2 data-en="Extending meaning and tracing memory">意味の拡張と記憶の出どころ</h2><p data-en="The same stone might mark the edge of a path or offer a traveller a seat. Meaning expands when experience or language brings a fresh interpretation to something already in view. Here we distinguish uses suggested by shape from uses imagined through a story.">同じ石が、あるときは道の境に、あるときは旅人の腰掛けに見える。意味の拡張とは、すでに見えているものに、経験や言葉を通して別の解釈が生まれることをいう。ここでは、物の形から読み取れる用途と、物語から想像した用途に注目する。</p><p data-en="A passage about a resting traveller might draw attention to a smooth surface. The surface is visible, while its historical use requires independent evidence. Memory researchers call the process of judging whether a detail was seen, read or imagined source monitoring.">「旅人が休んだ」と読んだ後で、磨かれたような平面に目が向く。その平面は観察できても、誰が何のために使ったかを確かめるには別の史料が要る。記憶研究では、見たこと、読んだこと、想像したことの出どころを判断する過程をソースモニタリングと呼ぶ。</p><p data-en="When does a narrative sharpen attention to detail, and when does it leave only interpretations consistent with the story? This question connects landscape interpretation and memory research to the presentation of records and fiction at museums and historic sites.">語りが細部への注意を促すのはどんなときか。反対に、語りに沿う解釈だけが残るのはどんなときか。景観の読解と記憶研究をつなぐこの問いは、展示や史跡案内で、資料と創作をどう提示するかにも関わる。</p></section>
-<div class="soto"><img src="/img/kobit/kaze.webp?v=2" width="520" height="520" alt="" loading="lazy"><p data-en="Once I hear of someone resting,&lt;br&gt;this stone looks like a chair.">休んだ人の話を聞くと、<br>この石が、いすに見える。</p></div>
-<section class="hb"><div class="yk"><p data-en="Study proposal · Experiments have not yet been conducted">研究計画要旨（実験未実施）</p><p data-en="&lt;b&gt;Objective&lt;/b&gt; — We propose to examine how a narrative shapes interpretations of an object’s possible uses and memory for the source of those interpretations."><b>目的</b>　風景に付随する物語が、観察者による物体の用途の解釈と、その解釈の根拠に関する記憶に及ぼす影響を調べる。</p><p data-en="&lt;b&gt;Methods and outcomes&lt;/b&gt; — The same image of a stone would be paired with a fictional diary labelled as such or a length-matched neutral passage, presented before or after viewing. Two raters blind to condition would code descriptions. Outcomes are the proportions mentioning use as a seat and attributing text-only details to vision."><b>方法・評価指標</b>　同じ石の画像に対し、創作と明示した旅人の手記と同程度の長さの中立文を用い、文章の種類と提示時点（観察前・後）を組み合わせる。条件を知らない評価者2名が自由記述を分類し、腰掛けとしての利用に言及した割合と、文章にのみ含まれる情報を視覚記憶と誤認した割合を求める。</p><p data-en="&lt;b&gt;Confounding and interpretation&lt;/b&gt; — Familiarity with the site and reading speed would be recorded, viewing duration fixed and inter-rater agreement reported."><b>交絡と解釈</b>　土地への親近性と読解速度を記録し、画像の観察時間を統一する。記述の分類について評価者間の一致度も報告する。</p></div></section>
-<section class="hb"><span class="no" translate="no">01　/　LITERATURE</span><h2 data-en="What a setting reveals and conceals">背景は、何を見せ、何を隠すか</h2><p data-en="In brief 80 ms presentations, consistent objects and settings aided recognition. The study did not test historical interpretation.">写真を80ミリ秒だけ見せた実験では、物と背景の組み合わせが自然なとき、両者をより正確に識別できた。短時間の識別に関する結果を、土地の歴史の理解にまで広げられるかは未検証だ。</p><a class="rf" href="https://pubmed.ncbi.nlm.nih.gov/15271002/" target="_blank" rel="noopener"><span>Scene consistency in object and background perception ↗<br>Davenport &amp; Potter · Psychological Science, 2004</span></a><p data-en="Comparisons with Experiment 3 showed better object identification in isolation. Adding a contextual cue may carry a cost.">第3実験と他の実験を比べると、物体は背景がない方が識別しやすかった。手がかりを添えること自体が、いつでも理解を助けるとは限りません。</p></section>
-<section class="hb" id="literature"><h2 data-en="Related studies">関連研究</h2><details class="mr"><summary><h3 data-en="When to offer context">手がかりを、いつ渡すか</h3></summary><div class="mb2"><p data-en="Across four studies, giving context before a spoken passage led to higher comprehension ratings and recall scores.">文章を聴く四つの研究では、内容を理解する手がかりを先に渡すと、理解度の自己評価も思い出せた内容の得点も高くなりました。</p><a class="rf" href="https://doi.org/10.1016/S0022-5371(72)80006-9" target="_blank" rel="noopener"><span>Bransford &amp; Johnson · Journal of Verbal Learning and Verbal Behavior, 1972 · 11, 717–726 ↗</span></a><p data-en="Whether this extends to landscapes is unknown. We will compare recalled details and interpretations when readers encounter a diary before or after viewing the stone.">風景の解釈にも当てはまるかは未知です。石を見る前に手記を読む人と、見た後に読む人で、思い出す細部と解釈の違いを比べます。</p></div></details><details class="mr"><summary><h3 data-en="When words enter memory">言葉が記憶に混じるとき</h3></summary><div class="mb2"><p data-en="After a crash film, participants asked about it with a stronger verb were more likely a week later to report seeing broken glass that was absent.">交通事故の映像を見た人への質問で、衝突を強く表す動詞を使うと、一週間後、映っていなかった割れたガラスを見たと答える人が増えました。</p><a class="rf" href="https://web.stanford.edu/class/psych205/papers/Loftus-Palmer-1974.pdf" target="_blank" rel="noopener"><span>Loftus &amp; Palmer · Journal of Verbal Learning and Verbal Behavior, 1974 · 13, 585–589 ↗</span></a><p data-en="A question about a crash differs from reading a diary on a walk. We will label the diary as fiction and invite separate descriptions of observed and imagined details.">事故に関する質問と、散策中の手記では条件が違います。手記は創作と明示し、石の表面に見たものと、文章から想像したものを別々に記述してもらいます。</p></div></details></section>
-<section class="hb" id="field47"><span class="no" translate="no">OMIYA　/　FIELD NOTE</span><h2 data-en="Does a label change what you notice?">「子ども」という言葉で見え方は変わるか</h2><p data-en="Remember one detail of the stone path. Lower the viewpoint with the hat. Separate what you see from what you imagine a child might notice.">石の道で、最初に気づいたものを一つ覚える。ぼうしで視点を下げ、目に入ったものと、子どもなら気づくだろうと想像したものを分けてみる。</p><p data-en="Research on context and recall motivates this question about landscapes. The simulation changes eye height. It cannot reconstruct a child’s feelings.">言葉を先に渡すと文章の理解や想起が変わるという研究を、風景に置き換えて問う。変えたのは目の高さであり、子どもの気持ちまで再現したとはいえない。</p><div class="gt"><a class="bt" href="../x/09/?start=2&amp;tool=hat" target="_blank" rel="noopener" data-en="Try in Omiya ↗">大宮で試す ↗</a><a class="tx" href="https://doi.org/10.1016/S0022-5371(72)80006-9" target="_blank" rel="noopener" data-en="Source paper ↗">関連論文 ↗</a></div><div class="soto"><img src="/img/kobit/gen.webp?v=2" width="520" height="520" alt="" loading="lazy"><p data-en="I crouched down,&lt;br&gt;and the fallen leaves came close.">しゃがんでみたら、<br>落ち葉が、ぐっと近い。</p></div></section>
-<section class="hb"><details class="mr"><summary><span><span class="no" translate="no">02　/　PROTOCOL</span><h2 data-en="Proposed test">実験計画</h2></span></summary><div class="mb2"><p data-en="Participants would be randomly assigned to four groups defined by passage type and timing. After both presentations, they would describe the stone and its possible uses.">参加者を文章の種類と提示時点の組み合わせによる4群に無作為に割り付ける。画像と文章の両方を提示した後に、石の特徴と考えられる用途を自由記述で収集する。</p><p data-en="A subsequent source test would mix details unique to the image, details unique to the text and novel items.">続いて、画像だけにある特徴、文章だけにある情報、いずれにもない項目を混ぜて提示し、情報源の判断を求める。</p></div></details><details class="mr"><summary><span><span class="no" translate="no">03　/　EVALUATION</span><h2 data-en="Evaluation criteria">評価項目</h2></span></summary><div class="mb2"><dl><div><dt data-en="Interpretation">解釈の広がり</dt><dd data-en="Two raters blind to condition code seat interpretations and details absent from the passage.">腰掛けとしての解釈と、文章にない特徴への言及を、実験条件を知らない評価者2名が分類する。</dd></div><div><dt data-en="Source memory">記憶の混同</dt><dd data-en="Ask which details came from the stone and which came from the text.">石に見えたものと、文章で読んだものを後から区別できるか確かめる。</dd></div></dl></div></details></section>
-<section class="hb"><h2 data-en="Limits of the model">モデルの適用限界</h2><p data-en="The diary is fictional. This exercise cannot establish who rested here.">手記はこの図のために書いた創作です。実際に誰がここで休んだかは、この体験からはわかりません。</p></section>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>意味の拡張 · mitsulab</title><style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 30% 0,#123331,transparent 55rem),#071516;color:#e6f1ec;font:16px/1.95 system-ui;letter-spacing:.025em}
+header,main,nav{width:min(90%,820px);margin:auto}header,nav,.title21,figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header,nav{padding:20px 0;border-bottom:1px solid #44615a}nav{border-top:1px solid #44615a;margin:48px auto}
+a,button{color:#fbfdfb;text-underline-offset:5px}button{background:transparent;border:1px solid #659389;border-radius:24px;padding:8px 16px;cursor:pointer}
+nav a{padding:10px 0}nav [aria-current]{color:#ffd69c}small,output,h2{color:#e4c798;font-size:14px}h2{margin:32px 0 4px;letter-spacing:.1em}
+.title21{justify-content:flex-start;margin:36px 0 8px;gap:24px}h1{font:400 clamp(28px,5vw,44px) serif;margin:0}
+p{margin:.6em 0 1em}.wi-m{font-size:1.15rem}figure{margin:24px 0}canvas{display:block;width:100%;height:clamp(245px,43vw,408px)}
+figcaption{margin-top:12px;font-size:14px}input{accent-color:#a5dcca;cursor:ew-resize;width:100%;height:40px;margin:0}
+aside{background:#112a29;border-left:2px solid #bca97d;padding:16px 22px;margin-bottom:32px}aside h2,aside p{margin:0}
+.ref20{display:block;padding:10px 20px;border-left:1px solid #659389;font-size:14px}footer{margin:36px 0;font-size:13px;color:#aac2be}
+.plate21{position:relative;isolation:isolate;overflow:hidden;border-radius:7px;background:#102022}.plate21:before{content:"";position:absolute;inset:-8%;background:linear-gradient(0deg,#05131399,#20362e55),var(--photo) center/cover;filter:blur(13px);z-index:-1}.v1 .plate21:before{filter:blur(1.2px);inset:0}.v3 .plate21:before{filter:blur(18px) saturate(.3) brightness(.46)}</style><style>
+#studies{--mint:#a1dace;--edge:#95c5bf47}
+#studies .title21{align-items:baseline;border-bottom:1px solid var(--edge);padding:1.6rem 0;justify-content:space-between}
+#studies small,.folio24{font:12px/1.6 monospace;letter-spacing:.12em;color:#eef2ee}
+#studies .wi-m,.line24{font:400 clamp(19px,3vw,25px)/1.75 serif;text-wrap:pretty;margin:1.4rem 0}
+#studies .jt,#studies h2+p,.reading24{max-width:42em;text-wrap:pretty}
+#studies h2{font-weight:400}
+#studies .ref20{padding:1rem 0;border:0;border-block:1px solid var(--edge);text-decoration-thickness:1px}
+#studies .folio24{display:block;margin-top:2.6rem}
+#studies .line24{margin:.6rem 0}
+#studies dl{margin:1rem 0 3rem}
+#studies dl div{display:grid;grid-template-columns:1fr 3fr;gap:1rem;border-top:1px solid var(--edge);padding:1rem 0}
+#studies dt{color:#eef2ee}#studies dd{margin:0}
+@media(max-width:580px){#studies dl div{grid-template-columns:1fr;gap:.25rem}#studies .title21{display:grid;gap:6px;padding-top:0}}
+</style><style>.refs24{margin:2.5em 0}.refs24 h3{font-weight:400;color:#f1d2a0;padding-top:1.6em;border-top:1px solid #acd4d62b;font-size:1.18em}.refs24 a{display:block;font:14px/1.8 system-ui;overflow-wrap:anywhere;margin:1.1em 0;text-decoration-thickness:1px}.refs24 p{margin:.7em 0}</style><style>#studies .ends24{display:flex;justify-content:space-between;color:#eef2ee;font:13px/1.7 system-ui;margin:.4em 0 1em}</style><style>
+#studies .conditions24{display:flex;flex-wrap:wrap;gap:0 1.2em;border-bottom:1px solid #bedfdd38;margin:8px 0 1em}
+html body #studies .conditions24 button{appearance:none;font:400 14px/1.45 system-ui;letter-spacing:.04em;cursor:pointer;padding:10px 0;min-height:44px;color:#c2d3d6;background:none;border:0;border-bottom:2px solid transparent;border-radius:0}
+html body #studies .conditions24 button[aria-pressed=true]{color:#ffdda1;border-color:currentColor}
+#studies .conditions24 button:focus-visible{outline:2px solid #fff}
+#studies .scene21 figcaption{display:grid;grid-template-columns:1fr;gap:4px;font-size:14px;line-height:1.7;margin-top:.8rem}
+#studies .scene21 output{white-space:normal;color:#efcf9e;min-height:1.75em}
+#studies .scene21 .plate21{isolation:isolate;overflow:hidden}
+#studies .scene21 .plate21:before{z-index:-1}
+</style><style>
+body{background:#071015;color:#e6ebea;font:16px/2.02 "Yu Mincho","Hiragino Mincho ProN",serif;letter-spacing:.038em}
+body:before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,#06111791,#071016d9),url(../img/hero/sando_real_1440.webp) center /cover;z-index:-1}
+header,main,nav{width:min(94%,960px)}main#studies{padding:clamp(16px,5vw,68px);background:linear-gradient(130deg,#0b1a21e6,#081217f5);border-top:1px solid #9dc0c0a6}
+#studies .title21{margin:0 0 1rem;display:grid;gap:12px}
+#studies .title21 small,#studies .folio24{color:#eef2ee;font:12px/1.6 system-ui;letter-spacing:.15em}
+#studies h1{font:400 clamp(25px,3.4vw,38px)/1.55 "Yu Mincho",serif;letter-spacing:.05em}
+#studies h2,#studies h3{font-family:inherit;font-weight:400;letter-spacing:.05em;line-height:1.65}
+#studies h2{font-size:21px;color:#f5e5cb}
+#studies .abstract24{font-size:15px;line-height:2;margin:.7em 0}
+#studies .abstract24:first-of-type{color:#eef2ee}
+#studies .abstract24::first-line{letter-spacing:.04em}
+#studies .abstractBox24{border-block:1px solid #bdd7db45;margin-block:2em;padding:1em 0}
+#studies .abstractBox24 p:first-child{font:13px/1.8 system-ui;color:#eef2ee}
+#studies .wi-m{font:15px/1.9 system-ui;color:#bfd1d1}
+#studies .ref20{overflow-wrap:anywhere}
+#studies .scene21 canvas{height:clamp(240px,50vw,456px)}
+#studies figure{margin:1.6em 0}
+header,nav{font:14px/1.65 system-ui}nav{background:#07151bee;padding:1rem;margin-top:16px}
+@media(max-width:600px){body:before{background-image:linear-gradient(#08121999,#081219bb),url(../img/hero/sando_real_sp_600.webp)}main#studies{padding:16px}#studies h2{font-size:19px}}
+</style><style id="tabs24">
+ html body section.tab-panel.nav18.active{padding:clamp(92px,10vw,136px) 0 72px}
+ html body .tab-panel.nav18 .essay18{box-sizing:border-box;width:min(89%,760px);margin-inline:auto;font:400 clamp(16px,1.32vw,18px)/2 "Shippori Mincho","Yu Mincho",serif;letter-spacing:.035em}
+ html body .tab-panel.nav18 .essay18>.chap24+h3{margin-top:0}
+ html body main#studies{width:min(94%,880px);box-sizing:border-box;padding-inline:clamp(12px,5vw,60px);font-size:clamp(16px,1.32vw,18px)}
+ html body .nav18 .essay18>.chap24,html body main#studies>.chap24{display:block;text-align:center;margin:0 0 30px;padding:0;border:0}
+ html body .chap24.chap24>small{display:block;font:500 11px/1.7 ui-monospace,monospace;letter-spacing:.2em;font-variant-numeric:tabular-nums;color:#dac89e;margin:0 0 6px}
+ html body .chap24.chap24>h1{font:400 34px/1.5 "Shippori Mincho","Yu Mincho",serif;text-wrap:balance;letter-spacing:.08em;margin:0;color:#f2f6fa}
+ html body .chap24.chap24>em{display:block;margin:2px 0 0;font:italic 16px/1.4 Georgia,serif;letter-spacing:.035em;color:#ccdbd8;text-wrap:balance}
+ html:lang(en) body .chap24.chap24>em{display:none}
+ @media(max-width:760px){
+ html body .chap24.chap24>h1{font-size:24px;letter-spacing:.06em}
+ html body main#studies .chap24>h1{font-size:clamp(20px,5.95vw,24px);letter-spacing:.035em}
+ html body .nav18 .essay18>.chap24,html body main#studies>.chap24{margin-bottom:22px}
+ }
+ </style><style>
+html body section.tab-panel.dt.nav18.active{transform:none!important;animation:none!important;will-change:auto!important;filter:none!important}
+html body section.tab-panel.dt.nav18:before{content:none!important}
+html body #studies #net24 .targets button,html body #studies #net24 #prior24{background:none!important;border:none!important;border-top:1px solid #c1e0d12e!important;padding:8px 0!important;letter-spacing:0!important;line-height:1.5!important;box-shadow:none!important}
+html body section.tab-panel.nav18.dt:is(#studies,#books,#gallery,#development,#bio,#join),html body main#studies{isolation:isolate;position:relative;background:transparent!important}
+#sandoShared{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden;background:linear-gradient(#06121c88,#06121cb8),url(../img/hero/sando_real_1440.webp) center/cover}
+@media(max-width:760px){#sandoShared{background-image:linear-gradient(#06121c88,#06121cb8),url(../img/hero/sando_real_sp_600.webp)}}
+#sandoShared .air24{margin:0;position:absolute;opacity:.34;width:clamp(170px,23vw,330px)}
+#sandoShared .air24 canvas{width:100%;height:auto}
+#sandoShared .air24 figcaption{font:12px system-ui;text-align:center;color:#fbfdfb}
+#sandoShared .a0{left:-5%;top:22%}#sandoShared .a1{right:-5%;top:40%}#sandoShared .a2{left:-4%;bottom:8%}
+#sandoShared:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#04131d22,#04131db5 25%,#04131db5 75%,#04131d22)}
+html body #studies .conditions24 button[data-v]{background:none!important;border:0!important;border-bottom:2px solid transparent!important;box-shadow:none!important;padding:8px 0!important;border-radius:0!important}
+html body #studies .conditions24 button[data-v][aria-pressed=true]{border-bottom-color:#fed49e!important;color:#fed49e!important}
+</style><style>body:before{content:none!important}body{isolation:isolate;position:relative}#studies{padding-top:22px!important}</style><link rel="stylesheet" href="../loom77.css"><style id="kb27css">@media(max-width:760px){.air24 figcaption{display:none}}#studies .kb27{margin:2.2rem 0 2.6rem}#studies .kb27 .e27{position:relative;overflow:hidden;border-radius:7px;aspect-ratio:1280/760}#studies .kb27 .e27>img,#studies .kb27 .g27{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover;object-position:var(--ox,50%) 50%;display:block;margin:0;max-width:none}#studies .kb27 figcaption{display:grid;gap:4px;font-size:14px;line-height:1.7;margin-top:.8rem}#studies .kb27 output{color:#efcf9e;min-height:3.4em;font-size:16px}@media(max-width:760px){#studies .kb27 .e27{aspect-ratio:1/1}}</style><script type="module" src="../js/kenkyu27.js?v=1227a"></script></head>
+<body><header><a href="/#studies">← mitsulab / <span data-i18n-en="Back to research">研究へ戻る</span></a><button>English</button></header>
+<main id="studies"><div class="title21 chap24"><small translate="no">07　/　02</small><h1 data-i18n-en="Verbal context and scene interpretation">言語的文脈と風景の解釈</h1><em lang="en" aria-hidden="true" translate="no">Verbal context and scene interpretation</em></div><p class="wi-m" data-i18n-en="How does a past traveller’s account change the avenue we see?">かつてこの道を歩いた人の記録を読むと、並木はどう見えるだろう。</p><figure class="kb27" id="kb27" data-k="1" data-v="0" style="--ox:88%"><div class="e27"><img src="../img/kenkyu/imi_y.webp?v=1227a" width="1280" height="760" alt=""><canvas class="g27" role="img" aria-label="木の根元の石をながめ、手記を読むこびっと。" data-i18n-aria="A Kobit looking at the roadside stones with an old journal."></canvas></div><figcaption><span data-i18n-en="Fig. 02　One stone beneath a zelkova, before and after reading a journal.">図 02　ケヤキの根元の、ひとつの石。手記を読む前と、読んだあと。</span><output></output></figcaption><div class="conditions24" role="group" aria-label="比較条件" data-i18n-aria="Conditions"><button type="button" data-v="0" aria-pressed="true" data-i18n-en="Contour">石の輪郭</button><button type="button" data-v="1" aria-pressed="false" data-i18n-en="Journal">手記を読む</button></div></figure><h2 data-i18n-en="Extending meaning and tracing memory">意味の拡張と記憶の出どころ</h2><p data-i18n-en="The same stone might mark the edge of a path or offer a traveller a seat. Meaning expands when experience or language brings a fresh interpretation to something already in view. Here we distinguish uses suggested by shape from uses imagined through a story.">同じ石が、あるときは道の境に、あるときは旅人の腰掛けに見える。意味の拡張とは、すでに見えているものに、経験や言葉を通して別の解釈が生まれることをいう。ここでは、物の形から読み取れる用途と、物語から想像した用途に注目する。</p><p data-i18n-en="A passage about a resting traveller might draw attention to a smooth surface. The surface is visible, while its historical use requires independent evidence. Memory researchers call the process of judging whether a detail was seen, read or imagined source monitoring.">「旅人が休んだ」と読んだ後で、磨かれたような平面に目が向く。その平面は観察できても、誰が何のために使ったかを確かめるには別の史料が要る。記憶研究では、見たこと、読んだこと、想像したことの出どころを判断する過程をソースモニタリングと呼ぶ。</p><p data-i18n-en="When does a narrative sharpen attention to detail, and when does it leave only interpretations consistent with the story? This question connects landscape interpretation and memory research to the presentation of records and fiction at museums and historic sites.">語りが細部への注意を促すのはどんなときか。反対に、語りに沿う解釈だけが残るのはどんなときか。景観の読解と記憶研究をつなぐこの問いは、展示や史跡案内で、資料と創作をどう提示するかにも関わる。</p><div class="abstractBox24"><p class="abstract24" data-i18n-en="Study proposal · Experiments have not yet been conducted">研究計画要旨（実験未実施）</p><p class="abstract24" data-i18n-en="Objective — We propose to examine how a narrative shapes interpretations of an object’s possible uses and memory for the source of those interpretations.">目的　風景に付随する物語が、観察者による物体の用途の解釈と、その解釈の根拠に関する記憶に及ぼす影響を調べる。</p><p class="abstract24" data-i18n-en="Methods and outcomes — The same image of a stone would be paired with a fictional diary labelled as such or a length-matched neutral passage, presented before or after viewing. Two raters blind to condition would code descriptions. Outcomes are the proportions mentioning use as a seat and attributing text-only details to vision.">方法・評価指標　同じ石の画像に対し、創作と明示した旅人の手記と同程度の長さの中立文を用い、文章の種類と提示時点（観察前・後）を組み合わせる。条件を知らない評価者2名が自由記述を分類し、腰掛けとしての利用に言及した割合と、文章にのみ含まれる情報を視覚記憶と誤認した割合を求める。</p><p class="abstract24" data-i18n-en="Confounding and interpretation — Familiarity with the site and reading speed would be recorded, viewing duration fixed and inter-rater agreement reported.">交絡と解釈　土地への親近性と読解速度を記録し、画像の観察時間を統一する。記述の分類について評価者間の一致度も報告する。</p></div><span class="folio24">01　/　LITERATURE</span><h2 class="line24" data-i18n-en="What a setting reveals and conceals">背景は、何を見せ、何を隠すか</h2><p data-i18n-en="In brief 80 ms presentations, consistent objects and settings aided recognition. The study did not test historical interpretation.">写真を80ミリ秒だけ見せた実験では、物と背景の組み合わせが自然なとき、両者をより正確に識別できた。短時間の識別に関する結果を、土地の歴史の理解にまで広げられるかは未検証だ。</p><a class="ref20" href="https://pubmed.ncbi.nlm.nih.gov/15271002/" target="_blank" rel="noopener">Scene consistency in object and background perception ↗<br>Davenport &amp; Potter · Psychological Science, 2004</a><p class="reading24" data-i18n-en="Comparisons with Experiment 3 showed better object identification in isolation. Adding a contextual cue may carry a cost.">第3実験と他の実験を比べると、物体は背景がない方が識別しやすかった。手がかりを添えること自体が、いつでも理解を助けるとは限りません。</p><section class="refs24" id="literature"><h2 data-i18n-en="Related studies">関連研究</h2><h3 data-i18n-en="When to offer context">手がかりを、いつ渡すか</h3><p data-i18n-en="Across four studies, giving context before a spoken passage led to higher comprehension ratings and recall scores.">文章を聴く四つの研究では、内容を理解する手がかりを先に渡すと、理解度の自己評価も思い出せた内容の得点も高くなりました。</p><a class="ref20" href="https://doi.org/10.1016/S0022-5371(72)80006-9" target="_blank" rel="noopener">Bransford &amp; Johnson · Journal of Verbal Learning and Verbal Behavior, 1972 · 11, 717–726 ↗</a><p data-i18n-en="Whether this extends to landscapes is unknown. We will compare recalled details and interpretations when readers encounter a diary before or after viewing the stone.">風景の解釈にも当てはまるかは未知です。石を見る前に手記を読む人と、見た後に読む人で、思い出す細部と解釈の違いを比べます。</p><h3 data-i18n-en="When words enter memory">言葉が記憶に混じるとき</h3><p data-i18n-en="After a crash film, participants asked about it with a stronger verb were more likely a week later to report seeing broken glass that was absent.">交通事故の映像を見た人への質問で、衝突を強く表す動詞を使うと、一週間後、映っていなかった割れたガラスを見たと答える人が増えました。</p><a class="ref20" href="https://web.stanford.edu/class/psych205/papers/Loftus-Palmer-1974.pdf" target="_blank" rel="noopener">Loftus &amp; Palmer · Journal of Verbal Learning and Verbal Behavior, 1974 · 13, 585–589 ↗</a><p data-i18n-en="A question about a crash differs from reading a diary on a walk. We will label the diary as fiction and invite separate descriptions of observed and imagined details.">事故に関する質問と、散策中の手記では条件が違います。手記は創作と明示し、石の表面に見たものと、文章から想像したものを別々に記述してもらいます。</p></section><section id="field47" style="scroll-margin-top:90px;margin-block:3rem"><span class="folio24">OMIYA　/　FIELD NOTE</span><h2 data-i18n-en="Does a label change what you notice?">「子ども」という言葉で見え方は変わるか</h2><p data-i18n-en="Remember one detail of the stone path. Lower the viewpoint with the hat. Separate what you see from what you imagine a child might notice.">石の道で、最初に気づいたものを一つ覚える。ぼうしで視点を下げ、目に入ったものと、子どもなら気づくだろうと想像したものを分けてみる。</p><p data-i18n-en="Research on context and recall motivates this question about landscapes. The simulation changes eye height. It cannot reconstruct a child’s feelings.">言葉を先に渡すと文章の理解や想起が変わるという研究を、風景に置き換えて問う。変えたのは目の高さであり、子どもの気持ちまで再現したとはいえない。</p><p><a href="../x/09/?start=2&amp;tool=hat" target="_blank" rel="noopener" data-i18n-en="Try in Omiya ↗">大宮で試す ↗</a>　<a href="https://doi.org/10.1016/S0022-5371(72)80006-9" target="_blank" rel="noopener" data-i18n-en="Source paper ↗">関連論文 ↗</a></p></section><span class="folio24">02　/　PROTOCOL</span><h2 data-i18n-en="Proposed test">実験計画</h2><p data-i18n-en="Participants would be randomly assigned to four groups defined by passage type and timing. After both presentations, they would describe the stone and its possible uses.">参加者を文章の種類と提示時点の組み合わせによる4群に無作為に割り付ける。画像と文章の両方を提示した後に、石の特徴と考えられる用途を自由記述で収集する。</p><p data-i18n-en="A subsequent source test would mix details unique to the image, details unique to the text and novel items.">続いて、画像だけにある特徴、文章だけにある情報、いずれにもない項目を混ぜて提示し、情報源の判断を求める。</p><span class="folio24">03　/　EVALUATION</span><h2 class="" data-i18n-en="Evaluation criteria">評価項目</h2><dl><div><dt class="" data-i18n-en="Interpretation">解釈の広がり</dt><dd class="" data-i18n-en="Two raters blind to condition code seat interpretations and details absent from the passage.">腰掛けとしての解釈と、文章にない特徴への言及を、実験条件を知らない評価者2名が分類する。</dd></div><div><dt class="" data-i18n-en="Source memory">記憶の混同</dt><dd class="" data-i18n-en="Ask which details came from the stone and which came from the text.">石に見えたものと、文章で読んだものを後から区別できるか確かめる。</dd></div></dl><h2 data-i18n-en="Limits of the model">モデルの適用限界</h2><p data-i18n-en="The diary is fictional. This exercise cannot establish who rested here.">手記はこの図のために書いた創作です。実際に誰がここで休んだかは、この体験からはわかりません。</p></main>
+<nav><a href="perception.html"><span data-i18n-en="Perception">知覚の拡張</span></a><a href="meaning.html" aria-current="page"><span data-i18n-en="Meaning">意味の拡張</span></a><a href="relations.html"><span data-i18n-en="Relations">関係の拡張</span></a><a href="ethics.html"><span data-i18n-en="Development ethics">開発倫理</span></a></nav><script>
+const btn=document.querySelector('button');
+function show(en){
+ document.documentElement.lang=en?'en':'ja';
+ document.querySelectorAll('[data-i18n-en],[data-i18n-aria]').forEach(e=>{
+ const a=e.dataset.i18nAria;
+ if(a){e.dataset.ja??=e.getAttribute('aria-label');e.setAttribute('aria-label',en?a:e.dataset.ja)}
+ else{e.dataset.ja??=e.textContent;e.textContent=en?e.dataset.i18nEn:e.dataset.ja}
+ });
+ btn.textContent=en?'日本語':'English';
+ document.title=document.querySelector('h1').textContent+' · mitsulab';
+ document.querySelectorAll('nav a,header a').forEach(a=>{a.dataset.path??=a.getAttribute('href');a.href=en?a.dataset.path.replace(/(#|$)/,'?lang=en$1'):a.dataset.path});
+}
+btn.onclick=()=>{show(document.documentElement.lang!=='en');history.replaceState(null,'','?lang='+document.documentElement.lang)};
+show(new URLSearchParams(location.search).get('lang')==='en');
+</script><script>(()=>{function dust24(T,s,n){
+ const g=new T.BufferGeometry(),xyz=new T.BufferAttribute(new Float32Array(n*3),3),colors=new T.BufferAttribute(new Float32Array(n*3),3);
+ g.setAttribute('position',xyz);g.setAttribute('color',colors);
+ const dots=new T.Points(g,new T.PointsMaterial({size:.014,vertexColors:true,transparent:true,opacity:.81,depthWrite:false,blending:T.AdditiveBlending}));
+ dots.frustumCulled=false;s.add(dots);
+ return fn=>{for(let j=0;j<n;j++)fn(j,xyz,colors);xyz.needsUpdate=colors.needsUpdate=true}
+}
+function leaf21(T,s,c,tex){
+ const {sin,cos,PI,abs,pow,exp}=Math;
+ let seed=371;
+ const random=()=> (seed=seed*16807%2147483647)/2147483647;
+ const canvas=document.createElement('canvas');
+ canvas.width=1024;canvas.height=512;
+ const ctx=canvas.getContext('2d'),pixels=ctx.createImageData(1024,512);
+ for(let y=0;y<512;y++)for(let x=0;x<1024;x++){
+   const u=x/1024,w=y/256-1,d=abs(w),a=u*11.5-d*(.95+.72*u)-d*d*.48;
+   const h=sin(a*PI)**2, grain=(random()-.5)*22+4*sin(80*u+20*w)*sin(51*w-17*u);
+   const l=grain+16*h+34*d*d+15*sin(7*u+2*w)+31*exp(-h*38)-27*exp(-d*22);
+   const i=(y*1024+x)*4;
+   pixels.data[i]=55+l;pixels.data[i+1]=110+l;pixels.data[i+2]=24+l*.37;pixels.data[i+3]=255;
+ }
+ ctx.putImageData(pixels,0,0);
+ function vein(x,y,dx,dy,r,n){
+   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+dx,y+dy);
+   ctx.strokeStyle='rgba(226,239,133,'+(.14+n*.07)+')';ctx.lineWidth=r;ctx.stroke();
+   if(n)for(let j=1;j<=6;j++){
+     const k=(j-random()*.6)/7,b=(j%2?1:-1)*(.48+.61*random()),f=.16+random()*.23;
+     vein(x+k*dx,y+k*dy,f*(dx*cos(b)-dy*sin(b)),f*(dy*cos(b)+dx*sin(b)),r*.62,n-1);
+   }
+ }
+ for(let side of [-1,1])for(let j=-1;j<12;j++){
+   let x=j*1024/11.5;
+   for(let k=1;k<=28;k++){
+     const d=k/28,q=(j+.95*d+.48*d*d)*1024/(11.5-.72*d);
+     vein(x,256+side*(k-1)*256/28,q-x,side*256/28,3-2*d,0);
+     if(k%2)vein(x,256+side*(k-1)*256/28,k%4===1?57:-31,side*(12+random()*44),1.3,3);
+     x=q;
+   }
+ }
+ for(let x=0;x<1024;x+=4)vein(x,256,5,0,9-x*.008,0);
+ const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
+ const mesh=(g,m)=>{const o=new T.Mesh(g,m);s.add(o);return o};
+ const g=new T.PlaneGeometry(1,1,264,92);
+ mesh(g,new T.MeshStandardMaterial({map,bumpMap:map,bumpScale:.009,roughness:.58,side:T.DoubleSide}));
+ s.add(new T.HemisphereLight(0xf2ffff,0x839354,1.35));
+ const sun=new T.DirectionalLight(0xfff4c6,2.2);sun.position.set(-3,5,-4);s.add(sun);
+ const water=new T.ShaderMaterial({
+ vertexShader:`varying vec3 N,V;void main(){vec4 p=modelViewMatrix*vec4(position,1.);N=normalMatrix*normal;V=-p.xyz;gl_Position=projectionMatrix*p;}`,
+ fragmentShader:`varying vec3 N,V;void main(){
+ vec3 n=normalize(N),v=normalize(V),r=reflect(-v,n);
+ float f=pow(1.-clamp(dot(n,v),0.,1.),3.);
+ float sky=smoothstep(.22,.65,r.y+.18*sin(r.x*17.)*sin(r.z*12.));
+ vec3 col=mix(vec3(.026,.092,.017),vec3(.49,.78,.115),smoothstep(.05,.87,-n.y));
+ col=mix(col,vec3(.66,.91,1.),sky*(.57+.16*sin(13.*r.x+4.*r.y)*cos(12.*r.z))+f*.14);
+ col+=vec3(.66,.93,1.)*(f*.7+2.*pow(max(0.,dot(r,normalize(vec3(-.63,.66,.45)))),65.));
+ gl_FragColor=vec4(col,1.);
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
+ }`});
+ const sphere=new T.SphereGeometry(1,40,28),drops=[];
+ function bead(u,w,r,h=0){
+   const o=mesh(sphere,water);o.scale.set(r,r*(h?1.19:.76),r);
+   drops.push({u,w,r,h,o});
+ }
+ bead(.61,.1,.293);bead(.61,.1,.123,.94);
+ for(let j=0;j<11;j++)bead(.61+(random()-.5)*.21,.1+(random()-.5)*.84,.018+.036*random(),.25+random()*.48);
+ for(let j=0;j<49;j++){
+   const u=.16+.64*random(),w=1.52*random()-.76;
+   if(Math.hypot((u-.61)*4.6,w-.1)>.42)bead(u,w,.011+.08*random()**3);
+ }
+ const shadow=mesh(new T.CircleGeometry(1,48),new T.ShaderMaterial({transparent:true,depthWrite:false,
+ vertexShader:'varying vec2 t;void main(){t=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:'varying vec2 t;void main(){gl_FragColor=vec4(.015,.05,.008,.68*(1.-smoothstep(.0,1.,length(t))));}'}));
+ shadow.rotation.x=-PI/2;shadow.scale.set(.49,.42,1);
+ const field=dust24(T,s,4800);
+ let last=-1;
+ return (v,aspect)=>{
+   const dist=Math.max(4.85,7.35/aspect);
+   c.position.set(.17*dist,.51*dist,.84*dist);c.lookAt(0,.12,0);
+   if(last===v)return;last=v;
+   function surface(u,w){
+     const width=1.13*pow(Math.max(.0001,sin(PI*u)),.78)*(1.22-.52*u);
+     const z=w*width*(1+.024*abs(w)**6*sin(173*u+w))+.14*sin(5*u);
+     const a=11.5*u-abs(w)*(.95+.72*u)-w*w*.48;
+     const d=Math.hypot(4.6*(u-.61),z-.13);
+     const y=.34-.48*u+.13*sin(5*u)+width*(.23*abs(w)+.12*w*sin(8*u)+.022*sin(a*PI)**2+.045*w*w*sin(31*u+w)+.032*exp(-abs(w)*50))
+      -v*(.46*u*u+.49*exp(-d*d*1.9)+.073*cos(d*13)*exp(-d*1.5));
+     return new T.Vector3((u-.5)*4.6,y,z);
+   }
+   field((j,pos,col)=>{
+     const u=.02+.96*(j%120)/119,w=(Math.floor(j/120)-19.5)/20;
+     const pt=surface(u,w),rest=pt.clone(),d=Math.hypot(4.6*(u-.61),pt.z-.13);
+     const displacement=v*(.46*u*u+.49*exp(-d*d*1.9)+.073*cos(d*13)*exp(-d*1.5));
+     rest.y+=displacement+.022;
+     pos.setXYZ(j,rest.x,rest.y,rest.z);
+     col.setXYZ(j,.04+1.7*displacement,.17+.58*v,.19+.62*v-displacement);
+   });
+   const {position,uv}=g.attributes;
+   for(let i=0;i<position.count;i++){
+     const p=surface(uv.getX(i),1-2*uv.getY(i));position.setXYZ(i,p.x,p.y,p.z);
+   }
+   position.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere();
+   for(const {o,u,w,r,h} of drops){
+     o.position.copy(surface(u,w));o.position.y+=h||r*.46;
+   }
+   shadow.position.copy(surface(.61,.1));shadow.position.y+=.047;
+ };
+}
 
-<section class="yt"><nav aria-label="四つの研究" data-en-aria="Four studies"><a href="perception.html"><img src="/img/kenkyu/chi_y.webp?v=1227a" width="1280" height="760" alt="" loading="lazy"><span data-en="Perception">知覚の拡張</span></a><a href="meaning.html" aria-current="page"><img src="/img/kenkyu/imi_y.webp?v=1227a" width="1280" height="760" alt="" loading="lazy"><span data-en="Meaning">意味の拡張</span></a><a href="relations.html"><img src="/img/kenkyu/kan_y.webp?v=1227a" width="1280" height="760" alt="" loading="lazy"><span data-en="Relations">関係の拡張</span></a><a href="ethics.html"><img src="/img/kenkyu/rin_y.webp?v=1227a" width="1280" height="760" alt="" loading="lazy"><span data-en="Development ethics">開発倫理</span></a></nav><div class="tg"><a class="bt" href="relations.html"><span data-en="Next: Relations">つぎは、関係の拡張</span><span aria-hidden="true">→</span></a><a class="tx" href="/tools/" data-en="Borrow the tools">道具を借りる</a><a class="tx" href="/studies/" data-en="All research">研究の章へ</a></div></section></main><footer class="ow"><nav aria-label="フッター"><a href="/privacy/" data-en="Privacy">プライバシーポリシー</a><a href="/terms/" data-en="Terms">利用規約</a><a href="https://x.com/mitsu32_lab" rel="noopener">X</a><a href="https://www.instagram.com/mitsulab_art/" rel="noopener">Instagram</a><a href="https://note.com/mitsu32_lab" rel="noopener">note</a></nav><details class="de"><summary data-en="Sources">素材の出典</summary><p data-en="Sources (3D of the Hikawa approach, from Omiya): terrain and photo — GSI Tiles DEM5A and seamless photo, processed by mitsulab (&lt;a href=&quot;https://maps.gsi.go.jp/development/ichiran.html&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;GSI&lt;/a&gt;); contours from the same elevation; buildings — MLIT PLATEAU Saitama City 2022 (CC BY 4.0), processed; roads — © OpenStreetMap contributors (ODbL); records — iNaturalist. Light pillars, trees, lattice, particles and the layers of information are schematic; Aoi names species but does not guide you to positions. Background: images drawn from the same 3D approach, recast as a model of how a human, a honeybee, a bat and a computer receive it. Honeybees have green, blue and ultraviolet receptors (Peitsch et al. 1992) and receive little red; here these are shown as yellow-green, blue-green and blue. Images of the entrance and the four places: Shibuya buildings adapted from Project PLATEAU, MLIT Japan (CC BY 4.0); Kawagoe streets and footprints © OpenStreetMap contributors (ODbL); terrain, Geospatial Information Authority of Japan; textures, Poly Haven and ambientCG (CC0). Paving: ambientCG PavingStones133 (CC0); leaves: Poly Haven (CC0). Weather on Kochojima: modelled from Japan Meteorological Agency forecasts. Images: screens of mitsulab works. Voice: VOICEVOX: Meimei Himari.">出典（氷川参道の 3D＝大宮）：地形・写真＝地理院タイル DEM5A・シームレス写真を加工<span class="nw">（<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener" aria-label="国土地理院（地理院タイル一覧・別のタブ）" data-i18n-aria="GSI Japan (list of GSI tiles, opens in a new tab)">国土地理院</a>）</span>／等高線＝同じ標高から／建物＝国土交通省 PLATEAU さいたま市 2022（CC BY 4.0）を加工／道＝© OpenStreetMap contributors（ODbL）／観察記録＝iNaturalist。光の柱・木・格子・光の粒・情報の層は模式。碧は種の名を語るが位置は案内しない。背景＝同じ参道の 3D から描いた画を、人・ミツバチ・コウモリ・計算機の受けとり方に置きかえた模式。ミツバチの受け口は緑・青・紫外の三つで（Peitsch et al. 1992）、赤は受けとりにくい。画では黄緑・青緑・青に移して示す。入り口と四つの場所の画＝渋谷の建物は国土交通省 Project PLATEAU（CC BY 4.0）を加工、川越の道と建物の平面は © OpenStreetMap contributors（ODbL）、地形は国土地理院、質感は Poly Haven・ambientCG（CC0）。石畳＝ambientCG PavingStones133（CC0）、落ち葉＝Poly Haven（CC0）。胡蝶島の天気＝気象庁の予報をもとにした模式。図版＝作品の画面。声＝<span class="nw">VOICEVOX：冥鳴ひまり</span></p></details><small data-en="© 2026 mitsulab / Mitsuaki Uehara. No copying, reposting or modifying without permission, and no use for AI training or generation (TDM rights reserved). Third-party materials excepted.">© 2026 mitsulab / Mitsuaki Uehara. 無断の複製・転載・改変、AI の学習・生成への利用はお断りします（TDM の権利を留保）。他者の素材を除く。</small></footer><script>(()=>{const H=document.documentElement,E=[...document.querySelectorAll('[data-en]')],J=E.map(e=>e.innerHTML),A=[...document.querySelectorAll('[data-en-aria]')],K=A.map(e=>e.getAttribute('aria-label')),b=document.getElementById('lg'),m=document.getElementById('mb'),n=document.getElementById('mn'),h=document.querySelector('main h1');let l='ja';try{l=localStorage.getItem('hp-lang')||l}catch(e){}l=new URLSearchParams(location.search).get('lang')||l;const T=document.title,f=()=>{const e=l==='en';H.lang=H.dataset.lang=e?'en':'ja';E.forEach((x,i)=>x.innerHTML=e?x.dataset.en:J[i]);A.forEach((x,i)=>x.setAttribute('aria-label',e?x.dataset.enAria:K[i]));document.title=e?h.textContent+' · mitsulab':T;b.textContent=e?'日本語':'EN';b.setAttribute('aria-label',e?'日本語':'English');dispatchEvent(new Event('lang28'))};f();b.onclick=()=>{l=l==='en'?'ja':'en';try{localStorage.setItem('hp-lang',l)}catch(e){}const u=new URL(location.href);if(u.searchParams.has('lang')){u.searchParams.set('lang',l);history.replaceState(null,'',u)}f()};m.onclick=()=>m.setAttribute('aria-expanded',n.classList.toggle('on'));n.onclick=()=>{n.classList.remove('on');m.setAttribute('aria-expanded',false)}})()</script><script type="module" src="/js/kenkyu27.js?v=1227a"></script></body></html>
+function earth21(T,s,c,tex){
+  let seed=713
+  const rand=()=> (seed=seed*16807%2147483647)/2147483647,
+    vec=(...a)=>new T.Vector3(...a), tmp=new T.Object3D(),
+    mat=o=>new T.MeshStandardMaterial(o),
+    add=o=>(s.add(o),o), mesh=(g,m)=>add(new T.Mesh(g,m)),
+    batch=(g,m,n)=>add(new T.InstancedMesh(g,m,n)),
+    put=(o,i,x,y,z,a,b,d,col)=>{
+      tmp.position.set(x,y,z);tmp.scale.set(a,b,d);tmp.updateMatrix()
+      o.setMatrixAt(i,tmp.matrix)
+      if(col)o.setColorAt(i,new T.Color(col))
+    },
+    surface=name=>mat({map:tex('../img/hero/3d/dio/'+name+'.webp'),roughness:.89}),
+    wave=(x,z)=>.04*Math.sin(x*5+z)+.02*Math.cos(13*z-3*x)
+  add(new T.HemisphereLight(0xe4f4ff,0xffcca0,1.55))
+  add(new T.DirectionalLight(0xffe7be,2.45)).position.set(-3,5,3)
+  add(new T.DirectionalLight(0xd4faff,3)).position.set(1,2,-3)
+  const soil=surface('soil_c'), moss=surface('moss_c_512')
+  soil.vertexColors=true;soil.normalMap=tex('../img/hero/3d/dio/soil_n.webp');soil.normalScale.set(.6,.6)
+  const g=new T.BoxGeometry(4,1.85,1.6,72,40,20).translate(0,-.925,0)
+  const p=g.attributes.position, colors=new T.BufferAttribute(new Float32Array(p.count*3),3)
+  g.setAttribute('color',colors)
+  const levels=[]
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i), y=p.getY(i), z=p.getZ(i)
+    p.setXYZ(i,x+.009*(rand()-.5),y+wave(x,z),z+.008*(rand()-.5))
+    levels.push(-y+.09*Math.sin(x*7)+.046*Math.sin(x*19+y*7)+.07*rand())
+  }
+  g.computeVertexNormals();mesh(g,soil)
+  const rock=new T.IcosahedronGeometry(1,2), tufts=batch(rock,moss,440)
+  for(let i=0;i<440;i++){
+    let x=(i%22-10.5)*.18+.08*(rand()-.5),z=(Math.floor(i/22)-9.5)*.079
+    put(tufts,i,x,wave(x,z),z,.13+.08*rand(),.03+.09*rand(),.12+.07*rand(),[0xbacd70,0xffed94,0x91ae59][i%3])
+  }
+  const wood=mat({roughness:.82}), branches=[]
+  function root(x,y,dx,len,r,depth){
+    let z=.84
+    for(let i=0;i<12;i++){
+      const a=vec(x,y,z), q=r*(1-i/13)
+      x+=len*(dx+.45*(rand()-.5))/12
+      y-=len*(.68+.62*rand())/12
+      z=.84+.02*rand()
+      const b=vec(x,y,z)
+      branches.push([a,b,q,depth])
+      if(depth&&i%4===2) root(x,y,(i===6?-1:1)*(.65+rand()),len*.36,q*.51,depth-1)
+    }
+  }
+  for(let i=-2;i<=2;i++) root(-.23,0,i*.56,1.44-.32*Math.abs(i),.059,2)
+  const roots=batch(new T.CylinderGeometry(.88,1,1,6),wood,branches.length)
+  branches.forEach(([a,b,r,l],i)=>{
+    let mid=a.clone().lerp(b,.5)
+    tmp.quaternion.setFromUnitVectors(vec(0,1,0),b.clone().sub(a).normalize())
+    put(roots,i,mid.x,mid.y,mid.z,r,a.distanceTo(b)+r*.8,r,[0xffdc94,0xf5cd8d,0xdfab6d][l])
+  })
+  const stem=mat({color:0x809c35})
+  for(let i=0;i<9;i++){
+    const dir=i%2?1:-1,h=.36+rand()*.65,w=dir*(.15+rand()*.63)
+    const start=vec(-.23,.04,.68),end=vec(w-.23,h,.58-rand()*.64)
+    const path=new T.QuadraticBezierCurve3(start,vec(-.23,h*.85,.68),end)
+    mesh(new T.TubeGeometry(path,10,.014,5),stem)
+    const leaf=mesh(new T.SphereGeometry(1,14,8),mat({color:[0x81ac39,0x4a8127,0x9cc847][i%3]}))
+    const blade=leaf.geometry.attributes.position;
+    for(let b=0;b<blade.count;b++){
+      const u=blade.getX(b),w=blade.getZ(b);
+      blade.setXYZ(b,u,.32*blade.getY(b)+.38*Math.abs(w)+1.6*u*u-.24*Math.cos(16*u),w*(1-.33*u))
+    }
+    leaf.geometry.computeVertexNormals();
+    leaf.position.copy(end);leaf.scale.set(.34,.032,.135);leaf.rotation.set(.55,rand()-.5,dir*.35)
+  }
+  const flow=dust24(T,s,1800)
+  const rain=batch(new T.SphereGeometry(1,8,6),mat({color:0xc0f5ff,roughness:.1,emissive:0x5197ad}),100)
+  const drops=Array.from({length:100},()=>[rand()*3.8-1.9,rand(),rand()*1.5-.75])
+  tmp.rotation.set(0,0,-.09)
+  return (v,aspect)=>{
+    const dist=Math.max(7.12,7.25/aspect)
+    c.position.set(.205*dist,.245*dist-.12,.95*dist)
+    c.lookAt(0,-.12,0)
+    flow((j,pos,col)=>{
+      const t=((j*.61803398875)%1),x=(j%45-22)*.084,y=-t*1.55;
+      const edge=(v-.13)*2.63+.075*Math.sin(x*6+t*2)+y;
+      const strength=Math.exp(-28*edge*edge);
+      pos.setXYZ(j,x+.045*Math.sin(11*t+x*8),y,.902+.036*Math.sin(j));
+      col.setXYZ(j,.1*strength,.88*strength,.98*strength)
+    })
+    const front=(v-.13)*2.63
+    levels.forEach((y,i)=>{
+      const wet=T.MathUtils.smoothstep(front-y,-.11,.09)
+      colors.setXYZ(i,1.38-wet*1.14,1.09-wet*.67,.83-wet*.24)
+    })
+    colors.needsUpdate=true
+    wood.emissive.setRGB(.12,.39,.49).multiplyScalar(T.MathUtils.smoothstep(v,.55,.97))
+    rain.count=Math.ceil(100*(1-T.MathUtils.smoothstep(v,.18,.65)))
+    for(let i=0;i<rain.count;i++){
+      const [x,t,z]=drops[i], y=(t+5-v*4)%1
+      put(rain,i,x+.16*y,.14+y*1.68,z,.009,.026+.059*t,.009)
+    }
+    rain.instanceMatrix.needsUpdate=true
+  }
+}
+
+function studio(T,s,tex){
+ const env=tex('../img/common-ground/env_forest_slope.jpg');env.mapping=T.EquirectangularReflectionMapping;s.environment=env;
+ s.add(new T.HemisphereLight(0xfff7d9,0x606b78,1.05));
+ const sun=new T.DirectionalLight(0xffdeb2,2.25);sun.position.set(-4,6,2);s.add(sun);
+ function add(g,m,x,y,z){const obj=new T.Mesh(g,new T.MeshStandardMaterial(m));obj.position.set(x,y,z);s.add(obj);return obj}
+ return add
+}
+function memory21(T,s,c,tex){
+ const add=studio(T,s,tex),path='../img/hero/3d/dio/';
+ s.fog=new T.FogExp2(0xc7bfae,.045);
+ const stones=tex(path+'lsgravel_c_1024.webp'),normal=tex(path+'lsgravel_n_512.webp');
+ const trunk=add(new T.CylinderGeometry(.86,1.15,6,52,32),{map:tex(path+'bark_c.webp'),normalMap:tex(path+'bark_n.webp'),color:0x958670},-2,-.4,-.9);
+ const g=trunk.geometry.attributes.position;
+ for(let i=0;i<g.count;i++){let r=1+.035*Math.sin(18*g.getZ(i)+g.getY(i));g.setXYZ(i,g.getX(i)*r,g.getY(i),g.getZ(i)*r)}
+ const slab=new T.SphereGeometry(1,176,104),p=slab.attributes.position,shadeMap=new T.BufferAttribute(new Float32Array(p.count*3),3);
+ slab.setAttribute('color',shadeMap);
+ for(let i=0;i<p.count;i++){
+ const x=p.getX(i),y=p.getY(i),z=p.getZ(i),noise=Math.sin(10*x+4*y)*Math.sin(12*z-3*y)*.043+.02*Math.cos(17*x-15*y);
+ const grain=.008*Math.sin(57*x+21*z)*Math.cos(44*y-39*z)+.003*Math.sin(87*x-79*z+23*y);
+ const vein=Math.sin(17*y-4*x+2*z+noise*11),fleck=.5+.5*Math.sin(34*y+15*x+13*z);
+ const weight=(.93+.08*vein+.12*fleck+.07*Math.sin(3*x+5*z))*(1+.37*T.MathUtils.smoothstep(y,.27,.64));
+ const occlusion=T.MathUtils.smoothstep(y,-.78,.15)*.73+.27;
+ shadeMap.setXYZ(i,weight*occlusion,weight*occlusion*(1+.13*fleck),weight*occlusion*1.13);
+ p.setXYZ(i,x*(1+noise+grain),Math.tanh(y*2.14)*.51+noise*(1-.65*T.MathUtils.smoothstep(y,.33,.69))+grain+.05*x,z*(.73+noise+grain))}
+ slab.computeVertexNormals();
+ const bench=add(slab,{vertexColors:true,map:stones,normalMap:normal,normalScale:new T.Vector2(.21,.21),roughness:.94,color:0xfff7ed},-.54,-.77,.26);bench.rotation.y=.27;
+ const moss=tex(path+'moss_c_512.webp');
+ for(let i=0;i<24;i++){
+ const a=i*2.4,r=.82+.16*Math.sin(i*34);
+ const tuft=add(new T.SphereGeometry(1,14,8),{map:moss,color:0x809351},-.54+Math.cos(a)*r,-1.08+.05*Math.sin(i),.26+.72*Math.sin(a)*r);
+ tuft.scale.set(.07+.13*(i%3)/3,.08,.11)}
+ const floor=add(new T.PlaneGeometry(11,9),{map:tex(path+'moss_c_1024.webp'),normalMap:tex(path+'moss_n_512.webp'),color:0x726c54},0,-1.18,.35);floor.rotation.x=-Math.PI/2;
+ const shadow=add(new T.PlaneGeometry(3,1.45),{transparent:true,opacity:.55,color:0x090d10},-.43,-1.16,.26);shadow.rotation.x=-Math.PI/2;
+ const cv=document.createElement('canvas');cv.width=256;cv.height=256;let ctx=cv.getContext('2d'),grad=ctx.createRadialGradient(128,128,12,128,128,128);grad.addColorStop(0,'white');grad.addColorStop(1,'black');ctx.fillStyle=grad;ctx.fillRect(0,0,256,256);shadow.material.alphaMap=new T.CanvasTexture(cv);
+ let seed24=31;const rand24=()=>((seed24=Math.imul(seed24,16807)>>>0)/4294967296);
+ const blades=[],tints=[];
+ for(let j=0;j<760;j++){
+  const a=rand24()*6.283,r=1+rand24()*2.8,x=-.54+r*Math.cos(a),z=.26+.73*r*Math.sin(a);
+  const h=(.06+.35*rand24()**2)*(z>.84?.46:1);
+  for(let n=0;n<6;n++){
+   const t=n*2.4+a,dx=Math.cos(t),dz=Math.sin(t),size=h*(.53+.68*rand24()),k=.5+rand24()*.8;
+   const tip=(u,side)=>{
+     const off=.013*(1-u*u)*side,run=.47*u*u*size;
+     blades.push(x+run*dx-off*dz,-1.185+u*size,z+run*dz+off*dx);
+     const light=(.09+u)*k;tints.push(light*.14,light*.21,light*.042)
+   };
+   for(let l=0;l<3;l++){const u=l/3,w=(l+1)/3;tip(u,-1);tip(u,1);tip(w,1);tip(u,-1);tip(w,1);tip(w,-1)}
+  }
+ }
+ const meadow=new T.BufferGeometry();
+ meadow.setAttribute('position',new T.Float32BufferAttribute(blades,3));meadow.setAttribute('color',new T.Float32BufferAttribute(tints,3));meadow.computeVertexNormals();
+ add(meadow,{vertexColors:true,side:T.DoubleSide,roughness:.92},0,0,0);
+ const fill=new T.DirectionalLight(0xd1e6ff,1.2);
+ fill.position.set(2,4,1);s.add(fill);
+ const shade=new T.Color(0xd7eaff),lit=new T.Color(0xf4f9ff);
+ return (v,a)=>{
+  const d=Math.max(1,1.62/a);c.position.set(-1.32+v*1.53,.35+.76*v,3*d);c.lookAt(-.51,-.47,.15);
+  bench.material.color.copy(shade).lerp(lit,v)
+ }
+}
+function rain21(T,s,c,tex){
+ const add=studio(T,s,tex),rain=[1,0,4,9,2,1,0,0,3,7,0,1,6,2,0,0];
+ const base=add(new T.BoxGeometry(5,.14,1.1),{map:tex('../img/hero/3d/dio/soil_c.webp'),color:0x625956,roughness:.42},0,-.83,0);
+ const groups=[];
+ const raw=dust24(T,s,16*72);
+ const plate=new T.MeshStandardMaterial({color:0x1e393c,metalness:.55,roughness:.4});
+ const stand=new T.Mesh(new T.BoxGeometry(4.98,.034,1.11),plate);stand.position.y=-.77;s.add(stand);
+ const ticks=new T.InstancedMesh(new T.SphereGeometry(.013,6,4),new T.MeshBasicMaterial({color:0xd7ede6}),16);
+ for(let j=0;j<16;j++)ticks.setMatrixAt(j,new T.Matrix4().makeTranslation((j-7.5)*.288,-.805,.56));
+ s.add(ticks);
+ for(let i=0;i<16;i++){
+ const g=new T.Group();s.add(g);groups.push(g);
+ const tube=new T.CylinderGeometry(.117,.117,1.96,56,1,true);
+ const o=new T.Mesh(tube,new T.MeshPhysicalMaterial({transparent:true,opacity:.13,color:0xa8d5e0,roughness:.075,metalness:.3,side:T.DoubleSide,depthWrite:false}));g.add(o);
+ const rim=new T.Mesh(new T.TorusGeometry(.117,.007,8,48),new T.MeshStandardMaterial({color:0xe4f4ff,metalness:.72,roughness:.18}));rim.rotation.x=Math.PI/2;rim.position.y=.98;g.add(rim);
+ const water=new T.Mesh(new T.CylinderGeometry(.111,.111,1,40),new T.MeshPhysicalMaterial({color:0x299fad,roughness:.11,metalness:.2,clearcoat:1}));g.add(water);
+ const meniscus=new T.Mesh(new T.SphereGeometry(.111,28,10),new T.MeshStandardMaterial({color:0xbaf7f5,roughness:.07}));meniscus.scale.y=.18;g.add(meniscus);
+ const ring=new T.Mesh(rim.geometry,rim.material);ring.rotation.x=Math.PI/2;ring.position.y=-.98;g.add(ring);
+ const edge=new T.Mesh(new T.CylinderGeometry(.12,.12,.041,32),rim.material);edge.position.y=-.962;g.add(edge);
+ for(let j=1;j<10;j++){const line=new T.Mesh(new T.BoxGeometry(j%5?.038:.075,.005,.006),new T.MeshBasicMaterial({color:0xe1ede5,transparent:true,opacity:.65}));line.position.set(.038,-.98+j*.196,.113);g.add(line)}
+ }
+ return(v,a)=>{let k=2**Math.round(v*4);c.position.set(.48,1.03,Math.max(3.6,7.56/a));c.lookAt(0,.08,0);
+ raw((j,pos,col)=>{
+ const idx=Math.floor(j/72),a=j%72*Math.PI/36;
+ pos.setXYZ(j,(idx-7.5)*.288+.119*Math.cos(a),-.75+.196*rain[idx],.26+.06*Math.sin(a));
+ col.setXYZ(j,k>1?1:.12,k>1?.57:.17,k>1?.19:.18)
+ });
+ groups.forEach((g,i)=>{g.visible=i%k===0;if(!g.visible)return;
+ let h=rain.slice(i,i+k).reduce((x,y)=>x+y,0)/k*.196;
+ g.position.set((i+k/2-8)*.288,.225,0);g.scale.x=1+.66*(k-1);
+ const w=g.children[2];w.visible=g.children[3].visible=h>0;w.scale.y=h;w.position.y=-.98+h/2;g.children[3].position.y=h-.98;w.material.color.setHex(h>1.2?0xea9440:0x299fad)
+ })}
+}
+
+const figures=[...document.querySelectorAll('.scene21')],cache=new Map(),views=new Map(),visible=new Set();
+let T,r,started,raf;
+function draw(f){
+ if(!r||!visible.has(f))return;
+ const cv=f.querySelector('canvas'),i=1,v=Number(f.querySelector('[aria-pressed=true]').dataset.v)/100;
+ const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
+ if(!views.has(f)){
+ const s=new T.Scene(),c=new T.PerspectiveCamera(38,w/h,.01,100);
+ const update=[leaf21,memory21,earth21,rain21][i](T,s,c,tex);views.set(f,{s,c,update});
+ }
+ const {s,c,update}=views.get(f),a=w/h;
+ c.aspect=a;update(v,a);
+ const tilt=f.tilt24||0;
+ c.position.applyAxisAngle(new T.Vector3(0,1,0),tilt);
+ c.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),tilt));
+ c.updateProjectionMatrix();
+ const ratio=Math.min(devicePixelRatio,2,1550/w);
+ let W=Math.round(w*ratio),H=Math.round(h*ratio);
+ if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+ if(r.domElement.width!==W||r.domElement.height!==H)r.setSize(W,H,false);
+ r.render(s,c);const ctx=cv.getContext('2d');ctx.clearRect(0,0,W,H);ctx.drawImage(r.domElement,0,0);f.dataset.paint=String(v)
+}
+function refresh(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;visible.forEach(draw)})}
+function tex(path){
+ if(!cache.has(path)){const t=new T.TextureLoader().load(path,refresh);if(!path.includes('_n_')&&!path.includes('_n.'))t.colorSpace=T.SRGBColorSpace;cache.set(path,t)}
+ return cache.get(path)
+}
+const obs=new IntersectionObserver(entries=>{
+ for(const e of entries)if(e.isIntersecting)visible.add(e.target);else visible.delete(e.target);
+ if(visible.size&&!started)started=import('../vendor/three/build/three.module.js').then(m=>{T=m;r=new T.WebGLRenderer({antialias:true,alpha:true});refresh()}).catch(()=>figures.forEach(f=>f.querySelector('output').textContent='WebGL unavailable'));
+ refresh()
+});
+const resize=new ResizeObserver(refresh);
+figures.forEach(f=>{const i=1;
+ const output=f.querySelector('output');
+ function edit(){
+ const n=Number(f.querySelector("[aria-pressed=true]").dataset.v),k=2**Math.round(n/25),en=document.documentElement.lang==='en';
+ output.textContent=(en?['Deflection · '+n+'%',n>50?'A traveller’s seat':'A stone in the shade','Elapsed · '+n+'%',k===1?'16 readings':'Mean of '+k+' intervals']:['変形の強調 '+n+'％',n>50?'創作手記「木陰の石に腰かけて、風を待った。」':'木陰の石','経過 '+n+'％',k===1?'16回の記録':k+'区間の平均'])[i];
+ if(!f.pending)f.pending=requestAnimationFrame(()=>{f.pending=0;draw(f)})
+ }
+ const panel=f.querySelector('canvas');
+ panel.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){f.tilt24=(e.offsetX/panel.clientWidth-.5)*.36;edit()}});
+ panel.addEventListener('pointerleave',()=>{f.tilt24=0;edit()});
+ const choices=f.querySelectorAll('.conditions24 button');for(const option of choices)option.onclick=()=>{for(const b of choices)b.setAttribute('aria-pressed',String(option===b));edit()};edit();obs.observe(f);resize.observe(f);
+ new MutationObserver(edit).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
+})
+})();</script><div id="sandoShared" aria-hidden="true"></div><style>
+#sharedDay24{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#sharedDay24 svg{width:100%;height:100%;position:absolute;inset:0}
+#sharedClock24{position:fixed;top:68px;left:14px;z-index:5;pointer-events:none;font:12px/1.6 system-ui;letter-spacing:.07em;color:#fbfdfb;text-shadow:0 1px 5px black;background:#04141cd9;padding:3px 10px;border-left:1px solid #89ccc1}
+#sharedClock24 span{position:absolute;left:100%;top:0;white-space:nowrap;background:#04141cd9;padding:3px 10px}
+@media(max-width:760px){#sharedClock24{top:auto;bottom:0;left:0;font-size:11px}}
+</style>
+<script>
+(()=>{
+const top=document.documentElement,stick=document.getElementById('sandoShared'),sky=document.createElement('div'),clock=document.createElement('div');
+sky.id='sharedDay24';clock.id='sharedClock24';clock.setAttribute('aria-hidden','true');sky.setAttribute('aria-hidden','true');stick.append(sky);document.body.append(clock);clock.hidden=true;
+const labels=[['朝露と葉先','Dew on leaves'],['ケヤキの枝と光','Light in the canopy'],['正午の短い影','Short noon shadows'],['葉から地面へ','From leaves to soil'],['西日と延びる影','Long evening shadows'],['夜の参道と灯り','Lights on the avenue']];
+clock.innerHTML='<time></time>'+'<span></span>'.repeat(6);
+let paths='';
+for(let j=0;j<6;j++){
+ paths+='<g stroke="'+['#8ddafa','#98efbd','#fceabd','#78d4dc','#ffba80','#a2cfff'][j]+'">';
+ for(let i=0;i<24;i++){
+ const side=i%2?1:-1,k=Math.floor(i/2),x=500+side*(120+k*33),y=512+k*k*.73;
+ const d=[ 'M'+x+' 240 q'+side*40+' 110 0 185', 'M'+x+' '+y+' q0 -150 '+side*60+' -205 t'+side*110+' -125','M'+x+' '+y+' q-62 4 -100 51','M'+x+' '+y+' q'+(-side*88)+' 42 0 94 t'+side*100+' 142','M'+x+' '+y+' l-380 302','M'+x+' '+y+' Q'+(x-side*120)+' 480 500 521'][j];
+ paths+='<path d="'+d+'" stroke-width=".85" stroke-dasharray="'+['1 6','0','4 6','2 5','0','2 9'][j]+'"/><circle cx="'+x+'" cy="'+y+'" r="4"/>';
+ } paths+='</g>'
+}
+sky.innerHTML='<svg viewBox="0 0 1000 1000" preserveAspectRatio="none" fill="none">'+paths+'</svg>';
+let raf=0,lastlang='';
+function paint(){
+ raf=0;clock.hidden=true;if(stick.hidden)return;
+ const t=Math.min(1,Math.max(0,scrollY/Math.max(1,top.scrollHeight-innerHeight))),light=Math.sin(Math.PI*Math.min(1,t*1.18)),night=Math.max(0,(t-.67)/.33),entry=Math.min(1,Math.max(0,scrollY/innerHeight-.58)*3);
+ const en=document.documentElement.lang.startsWith('en'),m=360+Math.round(t*900);
+ if(lastlang!==String(en)){lastlang=String(en);labels.forEach((q,i)=>clock.children[i+1].textContent=q[+en])}
+ clock.firstChild.textContent=(en?'Hikawa · model ':'氷川参道　想定 ')+String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+ const edge=innerWidth<=760?innerHeight-24:68;
+ const blocked=buttons.some(b=>{const r=b.getBoundingClientRect();return r.bottom>edge-4&&r.top<edge+30&&r.left<300});
+ clock.style.opacity=blocked?0:entry;
+ sky.style.opacity=entry;
+ sky.style.background='radial-gradient(ellipse at '+(15+70*t)+'% '+(43-32*light)+'%,rgba(255,192,114,'+(.42*(1-night)*(1-light*.74))+'),transparent 57%),linear-gradient(rgba(11,31,85,'+(.1+.7*night)+'),rgba(4,16,42,'+(.04+.57*night)+'))';
+ 
+ labels.forEach((q,i)=>{const d=Math.abs(t*5-i);clock.children[i+1].style.opacity=Math.min(1,Math.max(0,(.5-d)*9));sky.firstChild.children[i].style.opacity=0*Math.max(0,1-d)});
+}
+const buttons=Array.from(top.querySelectorAll('button.path18[data-chapter]'));
+function queue(){if(!raf)raf=requestAnimationFrame(paint)}
+addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue);new ResizeObserver(queue).observe(top);new MutationObserver(queue).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});paint()
+})();
+</script>
+<script>
+(()=>{
+ const host=document.getElementById('sandoShared'),top=document.documentElement;
+ if(!host)return;
+ const labels=[['音　葉ずれ','Sound · rustle'],['情報　光と影','Light & shade'],['触覚　石の肌','Touch · stone']];
+ const fields=labels.map(([ja,en],k)=>{
+  const f=document.createElement('figure');f.className='air24 a'+k;f.setAttribute('aria-hidden','true');
+  f.innerHTML='<canvas width="540" height="300"></canvas><figcaption></figcaption>';host.append(f);
+  const g=f.firstChild.getContext('2d'),{sin,cos,PI}=Math;
+  const fog=g.createRadialGradient(270,150,0,270,150,260);
+  fog.addColorStop(0,'#001112bf');fog.addColorStop(1,'#00171b00');g.fillStyle=fog;g.fillRect(0,0,540,300);
+  for(let j=0;j<48;j++)for(let i=0;i<140;i++){
+    const u=i/139,v=j/47,t=u*2*PI,x=u*2-1,z=v*2-1;
+    let a,b,d;
+    if(!k){a=x;b=.43*sin(3*t-3*v)*sin(PI*u)+.12*cos(7*t+2*v)+.33*z;d=z}
+    else if(k===1){const r=.82+.19*cos(4*t+v*5);a=r*cos(t+v*.55);b=.46*r*sin(t+v*.55)+.23*cos(3*t)+.22*z;d=sin(t)*cos(4*t+4*v)}
+    else{a=x+.18*z;b=.36*z+.18*sin(2*t+4*v)+.12*cos(14*v-3*t)+.05*sin(6*t+29*v);d=z}
+    const h=1/(1-.13*d);g.globalAlpha=.46+.32*d+.15*cos(6*t+4*v);g.fillStyle=j%13===0?'#ffda97':d>.18?'#dbfff7':'#7bdfdf';g.fillRect(270+a*205*h,150+b*134*h,2.25*h,2.25*h)
+  }
+  return f
+ });
+ let queued=false;
+ function render(){
+  queued=false;const p=Math.max(0,Math.min(1,scrollY/Math.max(1,top.scrollHeight-innerHeight))),en=document.documentElement.lang==='en';
+  fields.forEach((f,i)=>{const a=labels[i][+en];if(f.lastChild.textContent!==a)f.lastChild.textContent=a;
+    f.style.translate='0 '+Math.round(14*Math.sin(p*21+i*1.5))+'px';
+    f.style.opacity=(.29+.19*Math.cos(25*p+i*2.1))*(1-Math.min(.56,scrollY/innerHeight*.56))
+  })
+ }
+ function request(){if(!queued){queued=true;requestAnimationFrame(render)}}
+ addEventListener('scroll',request,{passive:true});addEventListener('resize',request);new MutationObserver(request).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});render()
+})();
+</script>
+</body></html>

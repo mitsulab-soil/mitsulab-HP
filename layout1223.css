@@ -130,13 +130,13 @@ html body #top #topAoi a.ent1222:not(#z):is(:hover,:active){border-color:#ffe9bd
 .uv-cv{position:absolute;inset:0;width:100%;height:100%;z-index:0;opacity:0;transition:opacity .9s ease-out;pointer-events:none}
 /* 左下の札：想定の時刻と、いまの受けとり手 */
 html body #clock23:not(#z){position:fixed;left:18px;top:auto;bottom:calc(15px + env(safe-area-inset-bottom));z-index:5;pointer-events:none;white-space:nowrap;font:500 12px/1.7 "Shippori Mincho","Hiragino Mincho ProN",serif;letter-spacing:.06em;font-variant-numeric:tabular-nums;color:#e8f4f2;text-shadow:0 0 1px #02101a,0 0 2px #02101a,0 0 3px #02101a,0 0 4px #02101a,0 0 6px #02101a,0 0 9px #02101a;opacity:0;transition:opacity .25s}
-html body #clock23:not(#z) :is(time,span){display:block;font-size:12px}
+html body #clock23:not(#z) :is(time,span){display:block;font-size:13px}
 /* 章のあいだの間。ここで見え方が移る */
 html body #top #s8 .uv-ma{height:22vh;display:flex;align-items:center;justify-content:center;pointer-events:none}
 html body #top #s8 .uv-ma:not([data-uv="0"]){height:62vh}html body #top #s8 .uv-ma-l:not(#z){height:78vh}
 html body #top#top#top #s8 .uv-ma p.uv-kotoba:not(#z):not(#y):not(#x){width:auto!important;max-width:calc(100vw - 40px)!important;margin:0 auto!important;font:500 clamp(24px,2.9vw,42px)/1.7 "Shippori Mincho","Hiragino Mincho ProN",serif!important;letter-spacing:.16em!important;text-indent:.16em;text-align:center!important;text-align-last:center!important;color:#f7fbfa!important;text-shadow:0 0 26px #02101acc,0 0 9px #02101acc,0 1px 3px #02101a!important;word-break:auto-phrase;text-wrap:balance}
 html body #top#top #s8 .uv-ma+.s8-sec:not(#z){padding-top:0!important;margin-top:0!important}
-@media(max-width:760px){html body #top #s8 .uv-ma{height:18vh}html body #top #s8 .uv-ma:not([data-uv="0"]){height:60vh}html body #top #s8 .uv-ma-l:not(#z){height:72vh}html body #clock23:not(#z){left:14px;bottom:calc(11px + env(safe-area-inset-bottom));font-size:11.5px}html body #clock23:not(#z) :is(time,span){font-size:11.5px}}
+@media(max-width:760px){html body #top #s8 .uv-ma{height:18vh}html body #top #s8 .uv-ma:not([data-uv="0"]){height:60vh}html body #top #s8 .uv-ma-l:not(#z){height:72vh}html body #clock23:not(#z){left:14px;bottom:calc(11px + env(safe-area-inset-bottom));font-size:11.5px}html body #clock23:not(#z) :is(time,span){font-size:12.5px}}
 @media(prefers-reduced-motion:reduce){html body #top #s8 .uv-ma:not(#z){height:14vh}html body #top #s8 .uv-ma-l:not(#z){height:38vh}}
 /* 宣言の結びの λ☉（太陽黄経）は、欧文の字幅で詰めて */
 html body #top #s8 .mf-s .lam{font-family:Georgia,"Times New Roman","Apple Symbols","Segoe UI Symbol","Noto Sans Symbols 2",serif!important;font-style:normal!important;letter-spacing:0!important;white-space:nowrap}
