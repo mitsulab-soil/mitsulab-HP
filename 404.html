@@ -30,10 +30,10 @@ a.home:hover{background:rgba(143,227,234,.1)}
 <body>
 <main>
  <div class="no">404 ── NOT FOUND</div>
- <svg viewBox="0 0 120 80" aria-hidden="true"><g class="drift" fill="none" stroke="#8fe3ea" stroke-width="1" stroke-linejoin="round">
+ <div id="mayoi" data-kbs=".kbm" data-kb='[["kaze",0.42,110,0.7,"nozoku"]]' style="position:relative;height:150px;margin:14px 0 24px"><span class="kbm" style="position:absolute;left:0;right:0;bottom:0;height:1px;display:block"></span><svg style="position:absolute;left:56%;top:0;margin:0;width:78px;height:52px" viewBox="0 0 120 80" aria-hidden="true"><g class="drift" fill="none" stroke="#8fe3ea" stroke-width="1" stroke-linejoin="round">
   <g class="w"><path d="M60 40 C46 18 22 14 20 28 C18 40 40 44 60 40Z"/><path d="M60 40 C48 50 32 62 40 66 C48 70 58 54 60 40Z"/></g>
   <g class="w w2"><path d="M60 40 C74 18 98 14 100 28 C102 40 80 44 60 40Z"/><path d="M60 40 C72 50 88 62 80 66 C72 70 62 54 60 40Z"/></g>
-  <path d="M60 30 L60 52" stroke-width="1.6"/></g></svg>
+  <path d="M60 30 L60 52" stroke-width="1.6"/></g></svg></div>
  <h1 id="h">このページは、夢だったようです。</h1>
  <p id="p1">探していた標本は、ここにはありません。</p>
  <p id="p2">蝶が一羽、あなたと同じく迷い込んでいます。</p>
@@ -46,5 +46,5 @@ if(/^en/.test(navigator.language||'')){document.documentElement.lang='en';docume
  document.getElementById('p2').textContent='A butterfly has wandered in, just like you.';
  document.getElementById('b').textContent='Back to the lab entrance';}
 </script>
-</body>
+<script type="module">addEventListener("load",()=>import("/js/kobito-hp.js?v=1227w"))</script></body>
 </html>
