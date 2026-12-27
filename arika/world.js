@@ -25,7 +25,7 @@ export function buildWorld(canvas, mobile) {
   scene.fog = new THREE.FogExp2(fogC, .021);
   const hemi = new THREE.HemisphereLight(0x8499b6, 0x352c25, 1), moon = new THREE.DirectionalLight(0xc3d3ec, 2); moon.position.copy(MOON).multiplyScalar(40); hemi.position.set(-.38, 1, .62);
   { moon.castShadow = true; const n = mobile ? 1024 : 2048; moon.shadow.mapSize.set(n, n); const s = moon.shadow.camera; s.left = s.bottom = -20; s.right = s.top = 20; s.near = 5; s.far = 90; moon.shadow.bias = -.0012; moon.shadow.normalBias = .04; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; }   // 影は一度だけ焼く
-  const ear = new THREE.PointLight(0xffe3b8, 0, 9, 1.6); scene.add(hemi, moon, moon.target, ear);
+  const ear = new THREE.PointLight(0xffe3b8, 0, 9, 1.6); scene.add(hemi, moon, moon.target, ear); scene.userData.moon = moon;
 
   // 空：月と、月のまわりの明るみ・星
   const skyU = { skyTime:{value:0}, uM: { value: MOON }, uH: { value: fogC }, uK: { value: 0 } };
@@ -122,7 +122,7 @@ export function buildWorld(canvas, mobile) {
   // 木：最小の間隔だけ守って不ぞろいに。頭の上に一本、大きなコナラ（どんぐりの木）
   const clear = (x, z) => Math.abs(x - streamX(z)) > 3 && !(x > 3 && x < 27 && Math.abs(z + .24 * x) < 2.7) && Math.hypot(x - 1, z - 3.7) > 2.2;
   { const ok = (x, z) => Math.hypot(x, z) > 4.6 && Math.abs(x - streamX(z)) > 3.3 && clear(x, z) && Math.hypot(x - SUZU[0] - 1.6, z - SUZU[1] + 2.4) > 2.1;
-    const pts = poisson(R, { x0: -40, x1: 40, z0: -40, z1: 40, d: 4.2, ok, tries: 2600 }).sort((a, b) => Math.hypot(...a) - Math.hypot(...b)).slice(0, mobile ? 58 : 98), kinds = ["konara", "futago", "konara", "keyaki", "momiji", "konara", "shii"];
+    const pts = poisson(R, { x0: -40, x1: 40, z0: -40, z1: 40, d: 4.2, ok, tries: 2600 }).sort((a, b) => Math.hypot(...a) - Math.hypot(...b)).slice(0, mobile ? 58 : 98), kinds = ["konara", "futago", "konara", "keyaki", "momiji", "konara", "shii"]; scene.userData.miki = pts;
     const front = (x, z, r) => z < 3 && Math.abs(x) < 7 && Math.hypot(x, z) < r, spots = pts.map(([x, z]) => [x, z, front(x, z, 12) ? ["konara", "futago", "konara", "momiji"][Math.floor(R() * 4)] : kinds[Math.floor(R() * kinds.length)], Math.hypot(x, z) < (mobile ? 8.5 : 13), .9 + R() * .22]); spots.push([2.5, 1.9, "konara", true, 1.08]);
     // 下生え：若い常緑の木
     for (let i = 0, k = 0; i < 900 && k < (mobile ? 18 : 40); i++) { const a = R() * TAU, r = 7 + 25 * R(), x = Math.cos(a) * r, z = Math.sin(a) * r; if (!clear(x, z) || front(x, z, 13) || pts.some(p => Math.hypot(p[0] - x, p[1] - z) < 1.1)) continue; spots.push([x, z, "shii", r < 11, .24 + .2 * R()]); k++; }

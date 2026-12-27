@@ -3,7 +3,7 @@ let trace; const motion78=matchMedia("(prefers-reduced-motion: reduce)");
 /* 音のありか ── 操作と進み。音のするほうを向くと、そこだけ見えてくる */
 import * as THREE from "three";
 import { Sound, FILES, prepare, warm } from "./sound.js?v=1223r";
-import { buildWorld, ground, streamX, WATER_Y } from "./world.js?v=1225a";
+import { buildWorld, ground, streamX, WATER_Y } from "./world.js?v=1228a";
 import { yomu } from "./kit/mori.js?v=1225a";
 const $ = s => document.querySelector(s), V3 = THREE.Vector3, touch = matchMedia("(pointer:coarse)").matches || innerWidth < 760, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const T0 = performance.now(), W = buildWorld($("#c"), touch), cam = W.camera;
@@ -139,6 +139,32 @@ function dial() { let h = null; for (const i of IDS) { const r = snd.rel(i), on 
   const show = h && body === "hito" && t - lastFind > 11; hint.style.opacity = show ? .75 : 0; if (show) { const a = h.az, p = d => `${Math.sin(a + d) * 51} ${-Math.cos(a + d) * 51}`; hint.setAttribute("d", `M${p(-.24)} A51 51 0 0 1 ${p(.24)}`); } }
 const zoomNow = () => body === "koi" ? (innerWidth < innerHeight ? .86 : .74) : cur && dwell > .5 && !overT && !peek ? Math.max(1, Math.min(gyOn ? 3.2 : 99, S[cur].zoom * (near?.zoom || 1))) : 1;
 
+/* 耳のこびっと（2026-12-28）：見る人の少し前に立ち、鳴ったほうへ、体ごと耳を向ける。名前は言わず、聴こえたままを一言（縦線と文字）。見つけた音のことは言わない */
+const KOTO = { nezumi: "かさ、かさ。", shika: "遠くで、長い声。", kane: "低いのが、まだ残っている。", koi: "いま、水がはねた。", donguri: "なにか、落ちた。", kaze: "上のほうが、ざわざわする。", ka: "耳の、すぐそば。", suzumushi: "草の中で、ずっとふるえている。", ogawa: "ぷつぷつ、たくさん。" };
+const KO = { m: null, say: null, gx: 0, gz: 0, st: 9, py: 9, id: null, at: 0, k: -9, done: 0 };
+async function kobito() {
+  const K = await import("../x/12/web/kit/kobit_guide.js?v=1228a"), miki = W.scene.userData.miki || [], hana = (x, z) => !(Math.abs(x - streamX(z)) < 2.3 || Math.hypot(x - 1.32, z + 1.98) < .5 || Math.hypot(x - .9, z - 1.5) < .45 || miki.some(q => Math.hypot(x - q[0], z - q[1]) < .75));
+  const m = await K.makeGuide(THREE, { renderer: W.renderer, world: W.scene, sun: W.scene.userData.moon, kind: "mimi", groundAt: ground, free: hana, tall: 0 });
+  KO.free = hana; m.root.traverse(o => { if (o.material?.isMeshStandardMaterial) o.material.color.setScalar(.50); });   /* 月あかりの下の色 */ await m.kumu(cam, W.scene); KO.m = m; KO.say = K.kotoba(); basho(); m.teleport(KO.gx, KO.gz, yaw + Math.PI); window.__ko = KO;
+}
+function basho() {   /* 立つ所：下の字にかからない奥ゆきで、少し右。木・水・虫のいる所はよける */
+  const sp = innerWidth < innerHeight, tv = Math.tan((sp ? 70 : 56) * Math.PI / 360), hf = Math.atan(tv * innerWidth / innerHeight), r0 = Math.min(5.4, 1.55 / Math.tan(Math.max(.2, Math.atan(tv * (sp ? .40 : .62)))));
+  for (const r of [r0, r0 * .88, r0 * 1.12]) for (const a of [.42, .30, -.42, .56, -.30, .15, -.56]) { const w = yaw - a * hf, x = BODY.hito.at[0] - Math.sin(w) * r, z = BODY.hito.at[2] - Math.cos(w) * r; if (KO.free(x, z)) { KO.gx = x; KO.gz = z; return; } }
+}
+const kv = new V3();
+function kobitoTick(dt) {
+  const m = KO.m; if (!m) return; const on = body === "hito" && !dark && over < .02; m.root.visible = on; if (!on) { KO.say(-99, 0, ""); return; }
+  KO.st = Math.abs(yaw - KO.py) + Math.abs(BODY.hito.at[0] - (KO.px ?? 0)) < .003 ? KO.st + dt : 0; KO.py = yaw; KO.px = BODY.hito.at[0];
+  const mieru = cur && dwell > .4 || near; if (KO.st > .35 && !mieru) { kv.set(KO.gx, m.pos.y + .2, KO.gz).project(cam); if (kv.z > 1 || Math.abs(kv.x) > .8) basho(); }
+  if (!mieru) m.follow(dt, KO.gx, KO.gz, cam.position, cam, 4.2); else m.v = 0;
+  if (snd) {   /* いま鳴りはじめた音のうち、まだ見つけていないもの。なければ、ずっと鳴っている音 */
+    let b = null; for (const i of ["shika", "kane", "koi", "donguri", "nezumi", "ka"]) if (!found.has(i) && (t < (hold[i] || 0) || i === "ka" && kaT >= 0)) { b = i; break; }
+    if (!b && t - KO.at > 7) b = ["suzumushi", "ogawa", "kaze"].find(i => !found.has(i)) || null;
+    if (b && b !== KO.id && t - KO.at > 3.2) { KO.id = b; KO.at = t; if (!found.has(b) && t - KO.k > 9) { KO.k = t; KO.kid = b; } if (["shika", "kane", "koi", "donguri"].includes(b)) m.point(); }
+    if (KO.id) { const p = S[KO.id].p, y = Math.atan2(p[0] - m.pos.x, p[2] - m.pos.z), w = Math.atan2(Math.sin(y - m.yaw), Math.cos(y - m.yaw)); if (m.v < .1) m.yaw += w * Math.min(1, dt * 5); m.lookAt(kv.set(...p).clone()); }
+  }
+  m.update(dt, cam); const s = KO.kid && t - KO.k > .5 && t - KO.k < 5 && !found.has(KO.kid) && !mieru && m.v < .3 ? KOTO[KO.kid] : ""; if (s) { m.atama(kv); kv.project(cam); KO.say(kv.z < 1 ? (kv.x * .5 + .5) * innerWidth : -99, (.5 - kv.y * .5) * innerHeight - 4, s); } else KO.say(-99, 0, "");
+}
 const f = new V3(), u = new V3(), hd = new V3(), kq = new THREE.Quaternion(); let last = performance.now(), first = true;
 function frame(now) {
   requestAnimationFrame(frame); const ms = now - last, dt = Math.min(.05, ms / 1000); last = now; t += dt;
@@ -167,8 +193,9 @@ function frame(now) {
   }
   if (snd && trace) trace({ dt, cam, head: over > .001 ? hd.set(...HOME).lerp(cam.position, 1 - over) : cam.position, over, w: innerWidth, h: innerHeight, show: i => body === "koi" && !S[i].a.inWater ? 0 : dark ? (peek && quiz && (i === quiz.id || fin && quiz.log.some(l => l.id === i)) ? 1 : 0) : i === cur ? 1 : found.has(i) || overT ? (found.has(i) ? .5 : 0) : 0 });
   if (peek && quiz) fan(); W.water.uW.value.fromArray(S.ogawa.p); W.water.uWk.value += ((cur === "ogawa" ? 1 : 0) - W.water.uWk.value) * Math.min(1, dt * 5);
+  if (KO.m) kobitoTick(dt);
   if (W.ok && (!dark || peek || first)) W.frame(t, dt, ms, fin ? .72 : .6 + (started ? .4 * found.size / IDS.length : 0), zoomNow());
-  if (first && W.ok) { first = false; $("#c").classList.add("on"); window.__ready = performance.now(); window.__build = window.__ready - T0; }
+  if (first && W.ok) { first = false; $("#c").classList.add("on"); window.__ready = performance.now(); window.__build = window.__ready - T0; setTimeout(() => kobito().catch(e => console.warn("こびっとを読み込めませんでした：", e?.message ?? e)), 60); }
 }
 requestAnimationFrame(frame);
 window.__app = { get trace() { return trace; }, ready, S, IDS, BODY, W, found, approach, setMap, setDark, answer, get quiz() { return quiz; }, get near() { return near; }, get cur() { return cur; }, get body() { return body; }, get yaw() { return yaw; }, get t() { return t; }, look(y, p = 0) { tyaw = yaw = y; tpitch = pitch = p; }, face(id) { const a = BODY[body].at, p = S[id].p, d = p.map((v, i) => v - a[i]); this.look(Math.atan2(-d[0], -d[2]), Math.atan2(d[1], Math.hypot(d[0], d[2]))); }, fire(id) { nextEv[id] = 0; }, findAll() { for (const i of IDS) found.add(i); } };
