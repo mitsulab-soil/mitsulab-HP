@@ -597,7 +597,9 @@ function koAt(sd, turn, far) {
 function aoiSpot(it) {                                         // 書の脇（紙の原本と反対の側）
   const vx = it.x - P.x, vz = it.z - P.z, l = Math.hypot(vx, vz) || 1, lx = -vz / l, lz = vx / l, pp = paperOf(it); let side = it.i % 2 ? 1 : -1;
   if (pp) side = ((pp.wx - it.x) * lx + (pp.wz - it.z) * lz) > 0 ? -1 : 1;
-  const [x, z] = koAt(side, 0, Math.max(3.4, l + .6)); return new THREE.Vector3(x, 0, z);
+  /* 壁ぎわでは、立つ所が画面の外へ押し出されることがある。見えている所が見つかるまで、反対側・内側・手前の順に探す */
+  const v = new THREE.Vector3(); let best = null, bd = 9; for (const fr of [Math.max(3.4, l + .6), 3.2]) for (const k of [side, -side, side * .6, -side * .6]) { const [x, z] = koAt(k, 0, fr); v.set(x, 0, z).project(cam); const d = v.z > 1 ? 8 : Math.max(0, Math.abs(v.x) - .7) + Math.max(0, -(mobile ? .46 : .66) - v.y) * 2; if (d < bd) { bd = d; best = [x, z]; } if (d <= 0) return new THREE.Vector3(x, 0, z); }
+  return new THREE.Vector3(best[0], 0, best[1]);
 }
 const paperStop = { paper: true, x: -HALF + 1.0, z: PAPER.z, i: 9, w: null, sho: { width: 3.4, group: { position: { y: 2.6 } } } };
 function aoiTick(dt) {
@@ -779,4 +781,4 @@ if (SHOT) {                                                    // 静止画：?s
 } else { try { await Promise.race([dof.warm(scene, cam), new Promise(r => setTimeout(r, 700))]); } catch (e) { } frame(); }   /* 12-15 描き方を並べて組んでから最初のこまを描く（組み終わらなくても 0.7 秒で描きはじめる） */
 window.__sho = { works, P, scene, R, dof, FLOOR_U, INK, PACE, goStop, pick, focusDist }; window.__cam = cam;
 window.__closeSheets = closeSheets;
-import('./oto/words.js?v=1228a').then(m => { const O = window.__oto = m.initWords({ scene, cam, P, works, mobile, RM, HALF, START, keepOut, soundOk: () => soundOn, warm: warmIn, cap: setCap, sing: (b, p, k) => room && room.sing(b, p, k, cam), onWord: f => { focus = null; stopK = -1; AO.for = null; lastUser = performance.now(); stops.forEach(s => s.btn.setAttribute('aria-current', 'false')); if (AO.M) { AO.M.lookAt(f.grp.position.clone()); clearTimeout(AO.lk); AO.lk = setTimeout(() => AO.M.lookAt(null), 9000); } } }); O.forms.avoid = () => AO.ready && AO.root ? AO.pos : null; for (const a of POST.q || []) a(); }).catch(e => console.warn('oto', e));
+import('./oto/words.js?v=1228b').then(m => { const O = window.__oto = m.initWords({ scene, cam, P, works, mobile, RM, HALF, START, keepOut, soundOk: () => soundOn, warm: warmIn, cap: setCap, sing: (b, p, k) => room && room.sing(b, p, k, cam), onWord: f => { focus = null; stopK = -1; AO.for = null; lastUser = performance.now(); stops.forEach(s => s.btn.setAttribute('aria-current', 'false')); if (AO.M) { AO.M.lookAt(f.grp.position.clone()); clearTimeout(AO.lk); AO.lk = setTimeout(() => AO.M.lookAt(null), 9000); } } }); O.forms.avoid = () => AO.ready && AO.root ? AO.pos : null; for (const a of POST.q || []) a(); }).catch(e => console.warn('oto', e));
