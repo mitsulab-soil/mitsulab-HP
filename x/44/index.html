@@ -176,7 +176,7 @@ const ake=v=>{$('about').hidden=!v;$('menuB').setAttribute('aria-expanded',v);(v
 $('noteB').onclick=()=>{const off=document.body.classList.toggle('nonote');$('noteB').setAttribute('aria-pressed',!off);$('noteB').textContent=off?'画面の言葉を出す':'画面の言葉を消す'};
 })();
 </script>
-<script src="/js/kobit-tomo.js?v=2"></script>
+<script src="/js/kobit-tomo.js?v=12"></script>
 <script>/* モグラのこびっと：「はじめる」の上に立ち、北がどちら側かをひとことで言う */
 (()=>{const n=document.getElementById('note'),b=document.getElementById('start'),d=document.getElementById('deg');let w='北は、どっちだろう。',kita=false;
 const iu=()=>{let k='北は、どっちだろう。';if(!window.__demo&&b.textContent!=='とめる'){kita=false;if(document.getElementById('trail').style.display!=='none')k='北は、こんなに回ったよ。'}else if(d.textContent){const r=((540-(window.__h||0))%360)-180,a=Math.abs(r);kita=a<(kita?9:4);k=kita?'ここが、北だ！':window.__demo?'北は、'+(r>0?'右':'左')+'の方だ。':(a<40?'もうすこし、':'もっと、')+(r>0?'右':'左')+'の方。'}else kita=false;if(k!==w){w=k;n.classList.toggle('kbu')}};
