@@ -1,5 +1,5 @@
 /* © mitsulab. こびっと図鑑：写実の町に、一人ずつ大きく立つ。えらぶと、前の子が駆けて出て、つぎの子が駆けてきて、とまって、口ぐせを言う */
-import{dai,Hito,still,clamp}from'./kobito-hp.js?v=1228h';
+import{dai,Hito,still,clamp}from'./kobito-hp.js?v=1228i';
 const $=s=>document.querySelector(s),B=$('#zk'),D=JSON.parse($('#zd').textContent),R=Math.random,E=()=>document.documentElement.lang==='en'?1:0,T=$('.tx'),FK=$('.fk2'),SW=$('.sw'),TB=$('.tb');
 const TAKE={kitsune:1.08,mamushi:.78,kumo:.86,mimizu:.8,hotaru:1.12,tsubame:.9,inu:.86,yuzu:.88,mayu:.88,tanuki:.8,koumori:.98};const TOBI={hachi:.32,tonbo:.36,chou:.34,koumori:.36,tsubame:.4,shijukara:.2,hotaru:.34},HIKUI=['kumo','mimizu','dangomushi','mamushi','kitsune','kinoko','kaeru','kame','inu','mayu','tanuki','yuzu'],SHI={mimi:'miru',inu:'kagu',megane:'nozoku',ame:'tenohira',gen:'suwaru',kaeru:'tobu',kaze:'odoru',aoi:'aizu',akari:'miru',toki:'aizu',mayu:'neru',nae:'nozoku',tanuki:'nozoku',konomi:'tefuri',kame:'tatsu',fushi:'suwaru',tane:'tobu',yuzu:'neru'};
 /* 町の写真：[横長, 縦長, 寄る点（横長・縦長）, 寄り, 影の向き, 明るさ] */

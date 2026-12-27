@@ -30,7 +30,7 @@
   function walking() { return document.body.dataset.mode === "walk" && !document.hidden; }
   function ask(p) {
     p.done = 1;
-    show("碧：" + p.q, safe++ ? "見たら、画面に触れて戻る。" : "立ち止まってから、顔を上げて。画面に触れると戻ります。");
+    show("" + p.q, safe++ ? "見たら、画面に触れて戻る。" : "立ち止まってから、顔を上げて。画面に触れると戻ります。");
   }
   function check() {
     if (!walking()) return;
@@ -47,7 +47,7 @@
     if (best && check.still >= 2) ask(best);
   }
   function onMode() {
-    if (walked && END && !endShown && document.body.dataset.mode === "sky") { endShown = 1; show("碧：" + END, "画面に触れると戻ります。"); }
+    if (walked && END && !endShown && document.body.dataset.mode === "sky") { endShown = 1; show("" + END, "画面に触れると戻ります。"); }
   }
   function init() {
     new MutationObserver(onMode).observe(document.body, { attributes: true, attributeFilter: ["data-mode"] });

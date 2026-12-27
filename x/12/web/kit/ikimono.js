@@ -138,12 +138,13 @@ export function attachIkimono(QW, opt = {}) {
   function postSetup() {
     if (PO.mat) return;
     PO.rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: true });
-    PO.rt.texture.minFilter = PO.rt.texture.magFilter = THREE.LinearFilter; PO.rt.texture.generateMipmaps = false;
+    PO.rt.texture.minFilter = PO.rt.texture.magFilter = THREE.LinearFilter; PO.rt.texture.generateMipmaps = false; PO.rt.isXRRenderTarget = true; PO.rt.texture.colorSpace = THREE.SRGBColorSpace;   /* 2026-12-28 画面へ描く時と同じ描き方を使う（前は別の面のために、町じゅうの材質をもう一組組み立てていた） */
     PO.mat = new THREE.ShaderMaterial({
       uniforms: { tD: { value: PO.rt.texture }, uSc: { value: new THREE.Vector2(1, 1) }, uHt: { value: new THREE.Vector2(0, 0) }, uM: { value: new THREE.Matrix3() }, uUV: { value: new THREE.Vector3() }, uK: { value: 0 }, uUk: { value: 1 }, uRd: { value: 0 }, uW: { value: 0 }, uHex: { value: 0 }, uTx: { value: new THREE.Vector2(1, 1) }, res: { value: new THREE.Vector2(1, 1) } },
       vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }",
       fragmentShader: `uniform sampler2D tD; uniform vec2 uSc; uniform vec2 uHt;
-        #define TD(p) texture2D(tD, clamp((p) * uSc, uHt, uSc - uHt))
+        vec4 rin(vec4 c){return vec4(mix(c.rgb/12.92,pow(max((c.rgb+.055)/1.055,vec3(0.)),vec3(2.4)),step(vec3(.04045),c.rgb)),c.a);}
+        #define TD(p) rin(texture2D(tD, clamp((p) * uSc, uHt, uSc - uHt)))
         uniform mat3 uM; uniform vec3 uUV; uniform float uK; uniform float uUk; uniform float uRd; uniform float uW; uniform float uHex; uniform vec2 uTx; uniform vec2 res; varying vec2 vUv;
         void main(){ vec2 q=vUv-.5; vec2 uv=.5+q*(1.-uW*uK*dot(q,q)*2.);
           vec2 tx=uTx*1.2; vec3 c0=(TD(uv).rgb*4.+TD(uv+vec2(tx.x,0.)).rgb+TD(uv-vec2(tx.x,0.)).rgb+TD(uv+vec2(0.,tx.y)).rgb+TD(uv-vec2(0.,tx.y)).rgb+TD(uv+tx*.7).rgb+TD(uv-tx*.7).rgb)/10.;   /* 粗い像をやわらかく（四角いモザイクにしない） */
@@ -157,10 +158,9 @@ export function attachIkimono(QW, opt = {}) {
           c=mix(c0,c,uK);
           c*=mix(1.,.78+.22*smoothstep(.85,.3,length(q)),uK);
           gl_FragColor=vec4(c,1.);
-          #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`, depthTest: false, depthWrite: false });
-    PO.mat.toneMapped = true;
+    PO.mat.toneMapped = false;
     const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), PO.mat); quad.frustumCulled = false;
     PO.sc = new THREE.Scene(); PO.sc.add(quad); PO.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   }

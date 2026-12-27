@@ -146,8 +146,7 @@ const kino=(t,x,z,h,R,r,ox,oz)=>{const T=[x+ox,h,z+oz],m=[x+ox*.25,h*.5,z+oz*.25
  const[X,Y,Z]=T,tz=.2,tx=-ox*.05;t.r(X-R-1,X+R+1,Y-3,Y+R*.7+1,Z-R-1,Z+R+1,(a,y,c)=>{const p=a-X,q=c-Z,e=hypot(p,q)/R;if(e>1)return;const o=y-Y-p*tx-q*tz,ue=R*.52*(1-e**2.6)**.6-(e<.24?(1-e/.24)*R*.12:0)+.15,si=-R*.16*sin(min(1,e*1.05)*PI*.5)-e*.3,he=hs(floor(a*1.4),1,floor(c*1.4));if(o>ue||o<si-.2)return;if(o<ue-1.15&&e<.86){const g=(atan2(p,q)/PI*(R>4?13:10)+40)%1;return o<si+(1-e)*R*.2+.55?g<.52?HD:g<.76?HD2:undefined:undefined}return e>.93?ke('b4754e',a,y,c):e<.22?ke(KS2,a,y,c):he>.8?ke('dcae84',a,y,c):ke(KS,a,y,c,1.3)})};
 const pv={head:[0,.4,-.4],k1:[-5.4,.4,2],k2:[4.6,.4,3.4]};SHU2.kinoko={s:.82,nk:{kind:'yotsu',hy:3,L:3,pv}};
 IKI.kinoko={o:0,hone:['body','head','k1','k2'],p:{
- body:t=>{const eda=(x,z,a,l,n)=>{const X=x+sin(a)*l,Z=z+cos(a)*l*.86,b=hs(x*3,n,z*3)-.5;t.s([[x,.2,z],[(x+X)/2+cos(a)*b*1.3,.2,(z+Z)/2-sin(a)*b*1.3],[X,.2,Z]],(p,y,q)=>hs(p,n,q)>.5?MR2:MR);if(n>0){eda(X,Z,a-.42-b*.3,l*.74,n-1);eda(X,Z,a+.46-b*.3,l*.7,n-1)}};
-  for(let i=0;i<9;i++)eda(0,.6,i*.698+.2,3.5,3);for(const[x,z]of[[-5.4,2],[4.6,3.4],[0,-.4]])t.r(x-3,x+3,0,1,z-3,z+3,(a,y,c)=>{const d=hypot(a-x,c-z);return d<2.6-y*1.6&&hs(a,y,c)>.12+d*.2?hs(c,y,a)>.5?MR2:MR:undefined})},
+ body:t=>{for(const[x,z,r]of[[-5.4,2,1.5],[4.6,3.4,1.3],[0,-.4,2.1]])t.r(x-3,x+3,0,1,z-3,z+3,(a,y,c)=>{const d=hypot(a-x,c-z);return d<r&&hs(a,y,c)>.3?hs(c,y,a)>.5?'6e5a48':'5c4a3c':undefined})},
  head:t=>kino(t,0,-.4,11.2,6.1,1.75,.5,-.5),k1:t=>kino(t,-5.4,2,6.2,3.7,1.15,-.8,.5),k2:t=>kino(t,4.6,3.4,4,2.7,1,.7,.5)},
  ug(o,a,t,ph,dt){const q=toki(o,dt),m=a==='tobu'||a==='banzai'||a==='tefuri'||a==='odoru'||a==='aizu'?2.2:a==='neru'?.5:1;muki(o.Q.head,2.2*m*sin(q*.7),0,3*m*sin(q*.52));muki(o.Q.k1,2.6*m*sin(q*.7-.9),0,3.6*m*sin(q*.52-.8));muki(o.Q.k2,2.8*m*sin(q*.7-1.7),0,4*m*sin(q*.52-1.6));return{mz:0,mr:0,uz:0,le:0,kt:0,k:6}}}}
 /* ── ホンドギツネ：細い鼻先、大きな三角の耳と黒い耳のうら、白い頬・のど・腹、黒い足、先の白い太い尾 */

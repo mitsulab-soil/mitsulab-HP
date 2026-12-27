@@ -141,7 +141,7 @@
     var p = box.querySelector('p'); p.style.whiteSpace = 'pre-line';
     var row = document.createElement('div'); row.style.cssText = 'position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:0 16px';
     var bs = 'min-height:44px;padding:0 18px;border:1px solid rgba(170,226,236,.6);border-radius:22px;background:rgba(6,24,28,.6);color:#eef5f2;font:500 13px "Shippori Mincho","Hiragino Mincho ProN",serif';
-    if (n) { var nb = document.createElement('button'); nb.type = 'button'; nb.style.cssText = bs; nb.textContent = '碧：' + n[3] + ' → ' + n[2]; nb.onclick = function (e) { e.stopPropagation(); go(n); }; row.appendChild(nb); }
+    if (n) { var nb = document.createElement('button'); nb.type = 'button'; nb.style.cssText = bs; nb.textContent = n[3] + ' → ' + n[2]; nb.onclick = function (e) { e.stopPropagation(); go(n); }; row.appendChild(nb); }
     var eb = document.createElement('button'); eb.type = 'button'; eb.style.cssText = bs + ';opacity:.85'; eb.setAttribute('aria-pressed', String(ear)); eb.textContent = ear ? '耳で歩く：入' : '耳で歩く（声と音だけで）';
     eb.onclick = function (e) { e.stopPropagation(); ear = !ear; try { localStorage.setItem('qlens-ear', ear ? '1' : '0'); } catch (x) { } eb.textContent = ear ? '耳で歩く：入' : '耳で歩く（声と音だけで）'; eb.setAttribute('aria-pressed', String(ear)); if (ear) speak(p.firstChild.textContent); else try { speechSynthesis.cancel(); } catch (x) { } };
     row.appendChild(eb); box.appendChild(row);

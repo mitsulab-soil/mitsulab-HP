@@ -200,7 +200,7 @@ function hang(h) {
   if (!a || !b) return; const rs = root.getWorldScale(_s).y || 1;
   a.getWorldPosition(_w0).lerp(b.getWorldPosition(_w1), .5).add(_w1.set(...t.o).multiplyScalar(rs).applyQuaternion(_rq)); h.position.copy(h.parent.worldToLocal(_w0));
 }
-function detach(k) { const h = S.worn[k]; if (k === 'glove' && GLV) for (const p of GLV.parts) p.visible = false; if (h) { h.visible = false; h.parent && h.parent.remove(h); } }
+function detach(k) { QW().AOI?.m?.tool?.(null); const h = S.worn[k]; if (k === 'glove' && GLV) for (const p of GLV.parts) p.visible = false; if (h) { h.visible = false; h.parent && h.parent.remove(h); } }
 
 /* ---------- 町での見え方 ---------- */
 const BEE = '0 .55 0 0 0  0 .2 .8 0 0  .35 .35 .6 0 0  0 0 0 1 0';   /* lens-sight.js と同じ（qfunc/senses.json の honeybee・uv） */
@@ -286,6 +286,7 @@ function render() {
 let waitingForRig=false;let pendingWear=0,wearSerial=0;
 function cancelWear(){waitingForRig=false;clearTimeout(pendingWear);pendingWear=0;wearSerial++}
 function recoverWear(k){
+ const kob=QW().AOI?.m;if(kob?.tool){cancelWear();kob.tool(k);return}if(!QW().AOI?.m?.vrm){cancelWear();pendingWear=setTimeout(()=>{if(S.cur===k)recoverWear(k)},300);return}   /* 2026-12-28 道具は、道の先のこびっとが頭の上にかかげる */
  cancelWear();
  const serial=wearSerial;
  let attempt=0;

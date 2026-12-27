@@ -1,7 +1,7 @@
 /* © mitsulab. こびとたち（形と動きは杜工舎と共通）。写実の景色の一つ一つに、応えるこびとがいる。見えているあいだだけ動く。
    生き物のこびとは、自分の受けとり方を連れて歩く。変わるのは実在の景色のほうで、こびとは変わらない（2026-12-27） */
 import{IKI,kumu}from'./kobito-iki.js?v=1228a';
-import{SHU2}from'./kobito-iki2.js?v=1228a';
+import{SHU2}from'./kobito-iki2.js?v=1228b';
 const D2=Math.PI/180,TAU=Math.PI*2,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const RT={idx:{},nk:{}};
 const [{SHU,Tsubu},{dogu:doguKata}]=await Promise.all([import('./kobito-shu.js?v=1227t'),import('./kobit-dogu.js?v=1')]);
