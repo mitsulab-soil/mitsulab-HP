@@ -307,15 +307,72 @@ o=t+vec4(vec3(.055,.075,.115)*a,a)*(1.-t.a);}`));g.linkProgram(P);if(!g.getProgr
    const fl=(ox,oy,oz,r)=>[[-r,0,0],[0,.10,-r*.5],[r,.03,0],[0,-.08,r*.4]].map(q=>[HX()+ox+q[0],oy+q[1],HZ()+oz+q[2]]);
    const hachi=(n,ox,oy,oz,r,T)=>{const q=A[n]=new Tobu('hachi',B.u*.8,fl(ox,oy,oz,r),T),s=q.step.bind(q);q.step=(tt,dt)=>{const a=[q.x,q.y,q.z];s(tt,dt);const e=q._i?1-Math.exp(-dt*2.6):1;q._i=1;[q.x,q.y,q.z]=[a[0]+(q.x-a[0])*e,a[1]+(q.y-a[1])*e,a[2]+(q.z-a[2])*e]};q.fl=fl;return q};
    L.push(hachi('b1',3.4,4.2,-.3,.3,9),hachi('b2',3.9,4.8,.3,.3,13));flyToFlowers(st===4||st===0&&p>.9);return kamera({al:.62,mi:1,L},w,h)});
-  let oo=0;const mado=()=>{const r=R.getBoundingClientRect(),H=dl.clientHeight;p=clamp(-r.top/Math.max(1,r.height-H*(still?1:1.55)),0,1);
+  // 碧が預かった三人の見方。最後だけ、同じ場所で借り直せる。観測値ではない。
+  let borrow=0,prevG=0,shown='',at=0;
+  const notes=document.createElement('div'),title=document.createElement('div');
+  notes.className='kb-notes';notes.hidden=true;notes.setAttribute('role','group');
+  const ink=document.createElement('style');
+  ink.textContent=`
+   #kbBa .kb-notes{position:absolute;z-index:9;pointer-events:auto;width:min(352px,94%);bottom:max(61px,10%);left:50%;transform:translateX(-50%);text-align:center;color:#fff;letter-spacing:.12em;font:500 13px/1.4 "Shippori Mincho",serif;text-shadow:0 1px 3px #000,0 0 8px #000}
+   #kbBa .kb-notes:before{content:"";position:absolute;inset:-36% -18%;background:radial-gradient(ellipse,#07111beb 0%,#08131ca6 39%,transparent 71%);z-index:-1;pointer-events:none}
+   #kbBa .kb-notes>div{font-size:12px;letter-spacing:.085em;margin-bottom:5px}
+   #kbBa .kb-notes button{display:inline-flex;vertical-align:top;align-items:center;justify-content:center;gap:5px;flex-flow:column;width:25%;height:58px;margin:0;padding:0;color:inherit;font:inherit;letter-spacing:.035em;text-shadow:inherit;background:none;border:0;border-radius:0;cursor:pointer;position:relative;touch-action:manipulation}
+   #kbBa .kb-notes button:focus-visible{outline:2px solid #fff;outline-offset:1px}
+   #kbBa .kb-notes svg{display:block;width:25px;height:25px;filter:drop-shadow(0 1px 2px #091017)}
+   #kbBa .kb-notes button[aria-pressed=true]{color:#ffe4a2}
+   #kbBa .kb-notes button[aria-pressed=true]:after{content:"";position:absolute;bottom:-2px;width:28px;height:2px;background:currentColor}
+   @media(min-width:761px){#kbBa .kb-notes{left:39%;font-size:14px;bottom:13%}}
+   @media(max-height:620px){#kbBa .kb-notes{bottom:54px}#kbBa .kb-notes button{height:44px;gap:2px}#kbBa .kb-notes svg{height:20px}}
+   @media(max-height:510px) and (orientation:landscape){#kbBa .kb-notes{left:24%;bottom:21%;width:42%;font-size:12px}} `;
+  notes.append(ink,title);
+  const fields=[
+    ['花の色','Flower','M12 9C3-1 21-1 12 9M15 12C25 3 25 21 15 12M12 15C21 25 3 25 12 15M9 12C-1 21-1 3 9 12M10 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0'],
+    ['幹の音','Trunk','M2 10v4M6 6v12M10 2v20M14 8v8M18 5v14M22 10v4'],
+    ['動く影','Shadow','M2 15a10 10 0 0 1 20 0M2 19h20M12 19V9L5 19M16 8l2-5'],
+    ['重ねる','Together','M6 9a6 6 0 1 0 12 0a6 6 0 1 0-12 0M2 15a6 6 0 1 0 12 0a6 6 0 1 0-12 0M10 15a6 6 0 1 0 12 0a6 6 0 1 0-12 0']
+  ];
+  const keys=fields.map((a,i)=>{
+    const b=document.createElement('button');b.type='button';
+    b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="'+a[2]+'"/></svg><span></span>';
+    b.onclick=()=>{borrow=borrow===i+1?0:(i+1)%4;at=performance.now()};
+    notes.append(b);return b;
+  });
+  notes.onkeydown=e=>{if(e.key==='Escape'&&borrow){borrow=0;keys[3].focus({preventScroll:true})}};
+  dl.append(notes);
+  // 日英で前の章の長さが変わる。記録を読んでいる間だけ同じ地点を保つ。
+  let anchor=null;
+  const release=()=>{anchor=null};
+  for(const type of ['wheel','touchmove','keydown','pointerdown'])addEventListener(type,release,{passive:true});
+  document.addEventListener('click',e=>{
+    if(!shown||!e.target.closest?.('[data-lang-set]'))return;
+    anchor={p,until:performance.now()+1900};
+  },true);
+  document.addEventListener('hp-lang-change',()=>{if(anchor)anchor.until=performance.now()+120});
+  function remember(show){
+    if(!show){borrow=0;if(shown){shown='';notes.hidden=true}return}
+    const lang=+en(),id=lang+'_'+borrow;
+    if(id===shown)return;
+    shown=id;notes.hidden=false;
+    title.textContent=lang?'Aoi’s notes · Borrow a view (model)':'碧の記録　·　見方を借りる（模式）';
+    notes.setAttribute('aria-label',title.textContent);
+    keys.forEach((b,i)=>{b.lastChild.textContent=fields[i][lang];b.setAttribute('aria-pressed',String((borrow||4)===i+1))});
+  }
+  let oo=0;const mado=()=>{const r=R.getBoundingClientRect(),H=dl.clientHeight,run=Math.max(1,r.height-H*(still?1:1.55));
+   if(anchor){
+     if(performance.now()>anchor.until||r.bottom<=H||r.top>0)release();
+     else {const dy=r.top+anchor.p*run;if(Math.abs(dy)>.75){scrollBy({top:dy,behavior:'instant'});return}}
+   }
+   p=clamp(-r.top/run,0,1);
    /* 出る時は、三人が道の右へ歩いて帰り、花はしずかに薄れる。目は、ゆっくり道の正面へもどる */
    if(!still){o=clamp((.70-(r.bottom-H)/H)/.54,0,1);c.style.opacity=1-ss(.45,.95,o);c.style.visibility=d.c.style.visibility=o<1?'':'hidden'}
    const v=window.__uv,yo=v&&v.view&&!still,on=r.top<H*.4&&r.bottom>H*.6;
-   const n=still?0:p<.03||p>.965?0:p<.21?1:p<.41?2:p<.61?3:4;t=yo?ss(.43,.62,p):0;
-   if(n!==st){const mae=st;st=n;cue=performance.now();
+   remember(yo&&on&&!o&&p>.78&&p<=.965);
+   const n=borrow||(still?0:p<.03||p>.965?0:p<.21?1:p<.41?2:p<.61?3:4);
+   t=yo?(borrow?(borrow===3?ss(0,3600,performance.now()-at):0):ss(.43,.62,p)):0;
+   if(n!==st){const mae=st;prevG=[0,21,25,26,27][mae]||0;st=n;cue=performance.now();
     flyToFlowers(n===4||n===0&&p>.9);
-    if(yo){if(!n)v.dogu(null);else{const q=[0,A.megane,A.mimi,A.toki,0][n],o=q?px(q,14*q.u):px({x:HX(),y:0,z:-HZ()},.1);v.dogu({g:[0,21,25,26,27][n],g0:[0,0,21,25,26][n],x:o[0],y:o[1],R:Math.hypot(innerWidth,H)*1.15,b:H*.16,r0:mae<0?1e4:20,haya:1,tw:1,ki:[...MIKI,...HANA],ji:kt,al:1,mh:.125});if(v.D.T.r>40&&mae>=0)v.D.T.r=20}}}
-   if(yo&&n&&on){const X=v.D.T;X.lk=[1-t,t,0];X.h=7.9+3.9*t;X.g0=[0,0,21,25,26][n];if(n===4)X.lk=[0,1,0];v.kick()}
+    if(yo){if(!n)v.dogu(null);else{const q=[0,A.megane,A.mimi,A.toki,0][n],o=q?px(q,14*q.u):px({x:HX(),y:0,z:-HZ()},.1);v.dogu({g:[0,21,25,26,27][n],g0:prevG,x:o[0],y:o[1],R:Math.hypot(innerWidth,H)*1.15,b:H*.16,r0:mae<0?1e4:20,haya:1,tw:1,ki:[...MIKI,...HANA],ji:kt,al:1,mh:.125});if(v.D.T.r>40&&mae>=0)v.D.T.r=20}}}
+   if(yo&&n&&on){const X=v.D.T;X.lk=[1-t,t,0];X.h=7.9+3.9*t;X.g0=prevG;if(n===4)X.lk=[0,1,0];v.kick()}
    {const m=n===4&&p>.78?5:n,w=KO[m],e=+en(),id=m+'_'+e;if(w&&id!==ue){ue=id;kt.innerHTML=w[1+e].replace('\n','<br>')+(w[3]?'<br><small style="font-size:.68em;letter-spacing:.1em">'+(e?'(model)':'（模式）')+'</small>':'')}
     const al=w&&!o?1:0;if(!still)kt.style.opacity=sen.style.opacity=al;if(al){const q=A[w[0]],[x,y]=px(q,({megane:27,mimi:25,toki:26})[w[0]]*q.u),W=kt.offsetWidth,h=kt.offsetHeight,D=dl.clientWidth,g=Math.max(16,D*.03),X=D>760?clamp(x-W*.58,g,D-g-W):(D-W)/2,Y=Math.max(78,y-Math.max(38,H*.065)-h);kt.style.transform=`translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`;const y0=Y+h+5;sen.style.transform=`translate(${x.toFixed(1)}px,${y0.toFixed(1)}px)`;sen.style.height=Math.max(0,y-y0-3).toFixed(1)+'px'}}
    if(!on&&yo&&st>0&&(r.bottom<0||r.top>H)){v.dogu(null);st=-1}};
@@ -397,7 +454,7 @@ function fuda(){const SPq=matchMedia('(max-width:760px)');
  /* 参加・協働：本文の「二人で一本の木の前に立つ」。卓の手前の道に、二人と犬。一人は木もれ日の紙を、一人は雨の跡の紙を見上げて、手をふりあう */
  oku('#san23','',0,(sp,na)=>sp?[['mimi',0,.27,1.075,72,te(-.35)],['inu',0,.50,1.09,60,su2],['konomi',0,.73,1.075,72,te(-.5)]]:[['mimi',0,.40,.975,na?84:108,te(-.35)],['inu',0,.50,.99,na?72:92,su2],['konomi',0,.60,.975,na?84:108,te(-.5)]],1.12,70,1,['mimi','きみが気づいたことも、聞かせて。','Tell us what you notice, too.',1]);
  oku('footer.ft2','',0,(sp,na)=>sp?[['tsugi',0,.30,.965,60,te2(.4,1)],['inu',0,.50,.98,52,su2],['nae',0,.70,.965,60,te2(.34,2.2)]]:[['tsugi',0,na?.10:.105,na?.965:.95,na?84:112,te2(.4,1)],['inu',0,na?.20:.18,na?.98:.97,na?74:98,su2],['nae',0,na?.90:.85,na?.965:.95,na?84:112,te2(.34,2.2)]],1.22,0,0,['tsugi','帰り道の木からも、\n音がするかな。','Do the trees\nnear home hum?'])}
-const aoiE=()=>['.ta-im','.aoi-cv','.aoi18'].map(q=>[...document.querySelectorAll('#topAoi '+q)]).flat().find(e=>{const r=e.getBoundingClientRect();return r.height>200&&r.height>r.width});
+const aoiE=()=>['.ta-im','.aoi-cv','.aoi18'].map(q=>[...document.querySelectorAll('#topAoi '+q)]).flat().find(e=>{const r=e.getBoundingClientRect();return typeof window.__aoiOki==="function"&&r.height>0&&r.width>0&&r.height>r.width});
 await new Promise(f=>{const n=performance.now(),g=()=>{if(aoiE()||performance.now()-n>8000)f();else setTimeout(g,60)};g()});
 hajimeru();tsunagu();dogu();iriguchi();fuda();let la=0;const mawasu=n=>{requestAnimationFrame(mawasu);const dt=Math.min(.05,(n-la)/1000);if(n-la<14)return;la=n;if(document.hidden)return;for(const d of DAI)if(d.on&&!d.yasumu&&(!d.mae||d.mae(d))){d.t+=dt;for(const q of d.L)q.step(d.t,dt);kaku(d)}};if(!still)requestAnimationFrame(mawasu);
 window.KB={DAI,ok:1};
