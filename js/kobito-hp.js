@@ -205,15 +205,30 @@ function hajimeru(){
  btn.onclick=()=>ima==='ao'?close():hiraku('ao');
  addEventListener('keydown',e=>{if(e.key==='Escape'&&ima)close()});
  place();new ResizeObserver(place).observe(d0.c);
- new MutationObserver(place).observe(document.documentElement,{attributes:true,attributeFilter:['lang','data-lang']});
+ // 言語を替えても、見ていたものと残り時間はそのまま。
+ kt.style.maxWidth='min(66vw, 24em)';
+ kt.style.textWrap='balance';
+ function positionCaption(){
+  const sp=SPq.matches,w=kt.offsetWidth,top=innerHeight*(sp?.578:.568);
+  const left=Math.max(innerWidth*.04,(innerWidth-w)/2-(sp?innerWidth*.13:0));
+  kt.style.transform=`translate(${left}px,${top}px)`;
+  kt.style.opacity=1;
+  return [left+w/2,top+kt.offsetHeight+4]
+ }
+ if(still)new ResizeObserver(()=>{if(ima)mado()}).observe(d0.c);
+ function caption(k){const m=MIKATA[k][1+en()];kt.innerHTML='<small style="font-size:.72em;letter-spacing:.12em">'+m[0]+'</small><br>'+m[1];}
+ new MutationObserver(()=>{place();if(ima){caption(ima);mado()}}).observe(document.documentElement,{attributes:true,attributeFilter:['lang','data-lang']});
 
- const hiraku=(k,t=4200)=>{clearTimeout(timer);machine(k==='ao');timer=setTimeout(close,t);ima=k;made=performance.now()+t;umu=performance.now();const m=MIKATA[k][1+en()];kt.innerHTML='<small style="font-size:.72em;letter-spacing:.12em">'+m[0]+'</small><br>'+m[1];mado()};
+ const hiraku=(k,t=4200)=>{clearTimeout(timer);machine(k==='ao');timer=setTimeout(close,t);ima=k;made=performance.now()+t;umu=performance.now();caption(k);mado()};
  const kesu=()=>{if(on&&window.__uv&&__uv.dogu)__uv.dogu(null);on=0;kt.style.opacity=sen.style.opacity=0};
- function mado(){const v=window.__uv;if(!v||!v.dogu||!v.view)return;const now=performance.now(),H=innerHeight;if(ima&&now>made){ima=0;kt.style.opacity=sen.style.opacity=0}
+ function mado(){const v=window.__uv;
+  // 動きを減らす設定で描画効果を読まないときも、字幕は同じ場所に出す。
+  if(!v||!v.dogu||!v.view){if(ima&&!d0.yasumu){positionCaption();sen.style.opacity=0}return}
+  const now=performance.now(),H=innerHeight;if(ima&&now>made){ima=0;kt.style.opacity=sen.style.opacity=0}
   const k=ima||'hachi',q=ima==='ao'?0:A[k];if(!q&&k!=='ao'||d0.yasumu||(!ima&&now-umu>9e4))return kesu();
   const[x,y,s]=q?naka(q):aoiP(),R=ima?Math.max(innerWidth*.62,H*.62):SPq.matches?H*.105:H*.155,g=MIKATA[k][0],X=v.D.T;
   if(!on||X.g!==g){v.dogu({g,x,y,R,b:ima?120:34,r0:ima?90:24,haya:1,tw:1,ji:ima?kt:null,al:1});on=1}X.x=x;X.y=y;X.R=R;X.b=ima?120:34;if(X.r>R)X.r=Math.max(R,X.r-H*.03);v.kick();
-  if(ima){const sp=SPq.matches;kt.style.transform=`translate(${(innerWidth-kt.offsetWidth)/2-(sp?innerWidth*.13:0)}px,${H*(sp?.578:.568)}px)`;kt.style.opacity=1;/* 言葉から、言った者の頭へ */const a=[innerWidth/2-(sp?innerWidth*.13:0),H*(sp?.578:.568)+kt.offsetHeight+4],b=[x,y-(q?Math.max(26,.32*s):.80*s)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);sen.style.transform=`translate(${a[0]}px,${a[1]}px) rotate(${Math.atan2(-dx,dy)}rad) scale(1,${Math.max(1,l)})`;sen.style.opacity=k==='hachi'||dy<10?0:.8}}
+  if(ima){const a=positionCaption(),b=[x,y-(q?Math.max(26,.32*s):.80*s)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);sen.style.transform=`translate(${a[0]}px,${a[1]}px) rotate(${Math.atan2(-dx,dy)}rad) scale(1,${Math.max(1,l)})`;sen.style.opacity=k==='hachi'||dy<10?0:.8}}
  /* さわる */
  const saguru=e=>{if(scrollY>innerHeight*.08||e.target.closest&&e.target.closest('a,button,header,nav,dialog,input'))return 0;let r=0,m=1e9;const b=d0.c.getBoundingClientRect();for(const q of L0){if(!q.ko)continue;const[x,y,s]=naka(q),l=Math.hypot(e.clientX-b.left-x,e.clientY-b.top-y),R=Math.max(30,13*q.u*s);if(l<R&&l<m){m=l;r=q}}return r};
  addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.aoi18')){umu=performance.now();return hiraku('ao')}const q=saguru(e);if(!q)return;q.yobu=performance.now();if(q.k==='aoi')hiraku('ao');else if(MIKATA[q.k])hiraku(q.k);else{umu=performance.now();for(const z of L0)if(z!==q&&z.ko&&z.dan&&Math.hypot(z.x-q.x,z.z-q.z)<1.1)z.yobu=performance.now()+180}});
