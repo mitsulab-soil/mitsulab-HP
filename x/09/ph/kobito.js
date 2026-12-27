@@ -153,8 +153,26 @@ const muki=()=>{const y=PH.yaw-(ima?ima.Y:0),p=PH.pitch,c=Math.cos(y),s=Math.sin
 const sueru=()=>{if(!ima)return{L:[],V:muki()};const L=(ima.L||={})[tate]||=ima.f(tate);return{L,sun:ima.sun,me:ima.me,V:muki(),al:ima.al??.72,ex:ima.ex??.98}};
 const d0=dai(document.body,'left:0;top:0;width:100%;height:100%;opacity:0;pointer-events:none',(w,h)=>{const a=w/h,t=a>1?Math.tan(.52):Math.tan(.62);tate=a<1;return{...sueru(),tn:[t*a,t]}});
 document.querySelector('#gl').after(d0.c);
+/* ひとこと：していることに合わせて話す（転ぶ・持ち上げる・万歳）。合間に、その町で感じたこと。中立の画の道具の間は出ない */
+const HI2={_:{megane:[['近づくと、\nざらざらが見えてくる。'],['ぼくに見えない色が、\nまだまだある。']],mimi:[['静かな音にも、\n大きさがある。'],['葉っぱ、\nかさっていった。']],aoi:[['きれい、は\nまだ数えられない。'],['となりに立つと、\nちがう景色になる。']]},
+ '09':{megane:[['ミツバチには、この朱色が\n暗く見えるんだって。']],mimi:[['橋の下で、\n水の音がするよ。']],aoi:[['道のふちを、\n線でなぞってみた。']]},
+ '12':{megane:[['かわらが、\n波みたいにならんでる。']],mimi:[['くぐると、のれんが\nはたはた鳴る。']],aoi:[['格子が、光を\nしましまにする。']]},
+ '14':{megane:[['あの画面のなかにも、\n木がある。']],mimi:[['いっせいに、\n足音の雨。']],aoi:[['信号が変わる。\n町が、息をする。']]},
+ '58':{megane:[['海のむこうまで、\nよく見える。']],mimi:[['波の音、\nひとつも同じじゃない。']],aoi:[['ここは、\nだれの夢だろう。']]}},
+ DEKI={korobu:'わっ！',nozoku:'だいじょうぶ？',banzai:'はこべた！'},FU=document.createElement('p');
+FU.setAttribute('aria-hidden','true');FU.style.cssText='position:absolute;left:0;top:0;margin:0;padding:8px 14px 9px;width:max-content;white-space:pre-line;pointer-events:none;background:#fffdf6;color:#17332f;border-radius:16px;font:500 '+(innerWidth<700?13:14)+'px/1.55 "Hiragino Sans","Noto Sans JP",sans-serif;letter-spacing:.03em;text-shadow:none;box-shadow:0 5px 16px #0d1c2640;opacity:0;transition:opacity .14s;z-index:1';
+const FO=document.createElement('i');FO.style.cssText='position:absolute;bottom:-7px;width:0;height:0;border:7px solid transparent;border-top-color:#fffdf6;border-bottom:0;margin-left:-7px';d0.c.after(FU);
+let fq=null,ft=0,fn=2.2,fs='';const mae={},kazu={};
+const iu=(q,s,n)=>{fq=q;fs=s;ft=n;FU.textContent=s;FU.append(FO);FU.style.opacity=1};
+const kataru=dt=>{const H=ima?d0.L.filter(q=>q instanceof Hito):[];ft-=dt;fn-=dt;
+ for(const q of H){const a=q.ko.act;if(a!==mae[q.k]){mae[q.k]=a;const s=DEKI[a];if(s&&s!==fs&&(a!=='nozoku'||q.k==='aoi')&&(a!=='banzai'||q.k==='aoi')){iu(q,s,1.9);fn=2.6}}}
+ if(fn<0&&H.length){const J=H.filter(q=>q.k!=='akari'),q=J[Math.random()*J.length|0],l=[...(HI2[MATI]?.[q.k]||[]),...(HI2._[q.k]||[])];if(l.length){const s=l[(kazu[q.k]=(kazu[q.k]??-1)+1)%l.length][0];iu(q,s,2.4+s.length*.08);fn=ft+1.4}}
+ if(!fq||ft<0||!H.includes(fq)){FU.style.opacity=0;return}
+ const V=d0.V,x=fq.x,y=fq.y+u*27-(d0.me||.42),z=fq.z,X=V[0]*x+V[3]*y+V[6]*z,Y=V[1]*x+V[4]*y+V[7]*z,Z=-(V[2]*x+V[5]*y+V[8]*z);if(Z<.2){FU.style.opacity=0;return}
+ const px=(X/Z/d0.tn[0]*.5+.5)*d0.w,py=(.5-Y/Z/d0.tn[1]*.5)*d0.h,w=FU.offsetWidth,h=FU.offsetHeight,sm=d0.w<700,l=Math.max(8,Math.min(px-w*.4,(sm?d0.w*.53:d0.w-10)-w)),T=py-h-(sm?24:14);if(!sm&&px>d0.w*.42&&px<d0.w*.6&&T<d0.h*.67||px<0||px>d0.w){FU.style.opacity=0;return}
+ FU.style.transform=`translate(${l.toFixed(1)}px,${T.toFixed(1)}px)`;FO.style.left=clamp(px-l,16,w-16).toFixed(0)+'px'};
 let la=0,ko=0;const mawasu=n=>{requestAnimationFrame(mawasu);const dt=Math.min(.05,(n-la)/1000);la=n;const q=PH.api?.state?.(),b=q&&!q.tr&&BA.find(b=>b.sun&&b.n===q.n&&(b.n[0]==='i'?PH.tool==='hat':!PH.tool)),iru=b&&(b===ima||!ko);
  if(iru&&b!==ima){ima=b;Object.assign(d0,sueru());d0.t=d0.t||0}
- ko=Math.max(0,Math.min(1,ko+(iru?dt*4:-dt*12)));if(!ko&&!iru){if(d0.c.style.opacity!=='0')d0.c.style.opacity='0';return}
- d0.c.style.opacity=ko;d0.V=muki();if(!still){d0.t+=dt;for(const x of d0.L)x.step(d0.t,dt)}kaku(d0)};requestAnimationFrame(mawasu);
+ ko=Math.max(0,Math.min(1,ko+(iru?dt*4:-dt*12)));if(!ko&&!iru){if(d0.c.style.opacity!=='0')d0.c.style.opacity=FU.style.opacity='0';return}
+ d0.c.style.opacity=ko;d0.V=muki();if(!still){d0.t+=dt;for(const x of d0.L)x.step(d0.t,dt)}kaku(d0);kataru(dt)};requestAnimationFrame(mawasu);
 window.KB={DAI,ok:1,ima:()=>ima?.n};
