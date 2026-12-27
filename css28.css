@@ -120,3 +120,57 @@ html[lang=en] .koto h2{letter-spacing:0}html[lang=en] .egaku li p,html[lang=en] 
  html[lang=en] #iku28{padding-inline:10px;gap:5px;font-size:15px;letter-spacing:.01em}
  html[lang=en] #iku28>span:first-child{white-space:nowrap}
 }
+
+/* Keep the fixed menu and the Kobit's face clear of the landscape caption. */
+@media(max-height:520px) and (orientation:landscape){
+ .kari{min-height:0}
+ .kari .bu{height:310px}
+ .kari .koto{top:68px;right:auto;width:60%}
+ .kari .koto h2,html[lang=en] .kari .koto h2{font-size:clamp(17px,3.25vw,22px);line-height:1.42;white-space:normal}
+ .kari .koto p{line-height:1.54}
+ .kari .ln{box-sizing:border-box;max-width:100%;min-height:44px;font-size:13px;letter-spacing:.01em;line-height:1.4;padding:3px 14px}
+ .kari .ji{max-width:100%;padding:0}
+ .kari .ji input{width:34vw;min-width:0}
+}
+
+@media(max-width:700px) and (orientation:portrait){
+ .kari .ji{width:100%;max-width:100%;font-size:14px;gap:8px;padding-inline:10px;box-sizing:border-box}
+ .kari .ji input{width:auto;min-width:44px;flex:1}
+ .kari[data-m="3"] .koto{top:69px}
+ .kari[data-m="3"] .koto h2{line-height:1.34}
+ .kari[data-m="3"] .koto p{margin-top:4px;line-height:1.48}
+ .kari[data-m="3"] .ji,.kari[data-m="3"] .ln{margin-top:5px;min-height:44px}
+}
+@media(max-height:520px) and (orientation:landscape) and (min-width:560px){
+ .kari .bu{height:clamp(250px,100svh - 80px,354px)}
+ .kari .kao{grid-template-columns:repeat(9,minmax(0,1fr));gap:7px;padding:8px 10px}
+ .kari .kao button,.kari .kao button:last-child{grid-column:auto;gap:3px;font-size:clamp(10px,1.75vw,13px);line-height:1.2}
+ .kari .kq{height:44px}
+ .kari .kq svg{width:34px}
+ .kari .koto{top:65px}
+ .kari .koto p{margin-top:4px;line-height:1.35;font-size:13px}
+ .kari .ln,.kari .ji{margin-top:4px;min-height:44px}
+ .kari .ji{width:100%;font-size:13px;gap:7px}
+ .kari .ji input{flex:1;min-width:48px;width:auto}
+ .kari[data-m="3"] .koto{width:59%}
+ .kari[data-m="3"] .koto h2,html[lang=en] .kari[data-m="3"] .koto h2{font-size:17px;line-height:1.14}
+}
+
+@media(max-width:700px) and (orientation:portrait) and (max-height:649px){
+ .kari{min-height:550px}
+ .kari .kao{gap:7px 9px;padding-block:8px}
+ .kari .kq{height:44px}
+ .kari .kao button{gap:2px}
+ .kari .koto{top:68px}
+ .kari .koto h2,html[lang=en] .kari .koto h2{font-size:20px;line-height:1.35}
+ .kari .koto p{font-size:13.5px;line-height:1.45;margin-top:5px}
+ .kari .ln{min-height:44px;margin-top:6px;padding-inline:12px;font-size:13px}
+ .kari[data-m="3"] .ji{min-height:44px;margin-top:4px}
+}
+
+@media(max-height:340px) and (orientation:landscape) and (min-width:560px){
+ .kari .kao{padding-block:6px}
+ .kari .kao button,.kari .kao button:last-child{gap:1px}
+ .kari[data-m="3"] .koto p{margin-top:2px}
+ .kari[data-m="3"] .ji,.kari[data-m="3"] .ln{margin-top:2px}
+}
