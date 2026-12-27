@@ -1,8 +1,27 @@
 /* 2026-11-12 渋谷川の昔の姿：国土地理院「明治期の低湿地データ」（原典＝第一軍管地方2万分1迅速測図原図・明治 13〜19 年）の
    川（R）と低い湿った土地（G：田・湿地など）を、いまの地面に重ねる。見る人のまわり（目の高さ）だけに浮かび、立ち止まると濃く、歩くと薄く。
    形は地図の線をなぞった模式（川幅・水の色は描きかえ）。 */
-export function buildMeiji(THREE, { terrain, world, camera, mode, mobile, onFirst, aoi }) {
+let VL = null;
+export function vlSetup(THREE, mobile) { if (VL) return VL;
   const U = { tex: { value: null }, t: { value: 0 }, k: { value: 0 }, eye: { value: new THREE.Vector3() }, R: { value: mobile ? 110 : 140 }, bk: { value: 0 }, aoi: { value: new THREE.Vector4(0, 0, 0, 0) } };
+  const GU = { tex: U.tex, k: U.k, t: U.t, eye: U.eye, R: U.R, map: { value: new THREE.Vector4() } };
+  const seen = new WeakSet();
+  function patch(root) { root.traverse(o => { if (!o.isMesh || o.isSkinnedMesh || o.name === "meiji") return; for (const m of [].concat(o.material)) { if (!m || seen.has(m)) continue; seen.add(m); if (m.isShaderMaterial || !(m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshBasicMaterial || m.isMeshPhongMaterial) || m.transparent) continue;
+      const ob = m.onBeforeCompile, ok = m.customProgramCacheKey;
+      m.onBeforeCompile = function (sh, r) { ob && ob.call(this, sh, r); sh.uniforms.vlTex = GU.tex; sh.uniforms.vlK = GU.k; sh.uniforms.vlT = GU.t; sh.uniforms.vlEye = GU.eye; sh.uniforms.vlR = GU.R; sh.uniforms.vlMap = GU.map;
+        sh.vertexShader = "varying vec3 vVl;\n" + sh.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\n{ vec4 q = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nq = instanceMatrix * q;\n#endif\nvVl = (modelMatrix * q).xyz; }");
+        sh.fragmentShader = "uniform sampler2D vlTex; uniform float vlK, vlT, vlR; uniform vec3 vlEye; uniform vec4 vlMap; varying vec3 vVl;\nfloat vlN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); float a = fract(sin(dot(i, vec2(127.1, 311.7))) * 43758.5), b = fract(sin(dot(i + vec2(1,0), vec2(127.1, 311.7))) * 43758.5), c = fract(sin(dot(i + vec2(0,1), vec2(127.1, 311.7))) * 43758.5), d = fract(sin(dot(i + 1., vec2(127.1, 311.7))) * 43758.5); return mix(mix(a, b, f.x), mix(c, d, f.x), f.y); }\n" + sh.fragmentShader.replace("#include <dithering_fragment>", `if (vlK > .002) { vec3 nn = normalize(cross(dFdx(vVl), dFdy(vVl))); float fl = smoothstep(.8, .93, abs(nn.y)); float dd = distance(vVl.xz, vlEye.xz), nr = 1. - smoothstep(vlR * .15, vlR, dd); nr *= nr; float w = vlK * nr * fl;
+          if (w > .002) { vec2 uv = vec2(vlMap.x * vVl.x + vlMap.y, vlMap.z * vVl.z + vlMap.w); vec3 m = texture2D(vlTex, uv).rgb; vec2 e1 = vec2(1.6 / 1024., 1.6 / 1430.); for (int i = 1; i <= 3; i++) { float f = float(i); m = max(m, texture2D(vlTex, uv + vec2(e1.x * f, 0.)).rgb * (1. - f * .12)); m = max(m, texture2D(vlTex, uv - vec2(e1.x * f, 0.)).rgb * (1. - f * .12)); m = max(m, texture2D(vlTex, uv + vec2(0., e1.y * f)).rgb * (1. - f * .12)); m = max(m, texture2D(vlTex, uv - vec2(0., e1.y * f)).rgb * (1. - f * .12)); } float wtr = smoothstep(.45, .9, m.r), low = smoothstep(.15, .85, m.g) * (1. - wtr);
+            float hc = vVl.y, fw = max(fwidth(hc), 1e-4), cf = fract(hc), dl = min(cf, 1. - cf), c1 = 1. - smoothstep(fw * .5, fw * 1.8, dl), h5 = abs(fract(hc / 5. + .5) - .5) * 5., c5 = 1. - smoothstep(fw * .8, fw * 2.6, h5);
+            float flow = vlN(vec2(vVl.x * .35 + vVl.z * .35 - vlT * 1.4, (vVl.x - vVl.z) * 1.6)) * .6 + vlN(vVl.xz * 1.3 + vlT * .5) * .4;
+            vec3 add = vec3(1., .78, .5) * max(c1 * .45, c5 * .95) * (1. - wtr * .7) + vec3(.5, .8, 1.) * wtr * (.55 + 1.1 * flow * flow) + vec3(.35, .55, .9) * low * .28;
+            gl_FragColor.rgb = gl_FragColor.rgb * (1. - .3 * w) + add * w; } }
+#include <dithering_fragment>`); };
+      m.customProgramCacheKey = function () { return (ok ? ok.call(this) : "") + "|vl"; }; if (m.version) m.needsUpdate = true; } }); }
+  return VL = { U, GU, patch };
+}
+export function buildMeiji(THREE, { terrain, world, camera, mode, mobile, onFirst, aoi }) {
+  const vl = vlSetup(THREE, mobile), { U, GU } = vl;
   const mat = new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, toneMapped: true, fog: false,
     polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
     vertexShader: "uniform vec4 aoi; varying vec2 vU; varying vec3 vW; void main(){ vU = uv; vec4 w = modelMatrix * vec4(position, 1.); w.y += .6; if (aoi.w > .5) w.y = mix(min(w.y, aoi.y + .015), w.y, smoothstep(.8, 2.2, distance(w.xz, aoi.xz))); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }",
@@ -38,22 +57,9 @@ export function buildMeiji(THREE, { terrain, world, camera, mode, mobile, onFirs
         gl_FragColor = vec4(mix(col, vec3(.03, .04, .04), sh / max(a + sh, 1e-3)), max(a, sh) * (1. - aH)); }` });
   /* 12-12 じかんランタン：昔の川と谷の地形を、道や歩道の面そのものに光で映す（地形の面は道より下にあって隠れるため）。
      平らな面だけに、地面の高さ 1 m ごとの等高線（5 m ごとに濃く）と、明治の地図の川（流れる光の筋）・低い湿った土地（淡い青）。立ち止まると濃く。 */
-  const GU = { tex: U.tex, k: U.k, t: U.t, eye: U.eye, R: U.R, map: { value: new THREE.Vector4() } };
   { const P = terrain.geometry.attributes.position, T = terrain.geometry.attributes.uv; let i0 = 0, i1 = 0, j0 = 0, j1 = 0; for (let i = 0; i < P.count; i++) { if (P.getX(i) < P.getX(i0)) i0 = i; if (P.getX(i) > P.getX(i1)) i1 = i; if (P.getZ(i) < P.getZ(j0)) j0 = i; if (P.getZ(i) > P.getZ(j1)) j1 = i; }
     const ax = (T.getX(i1) - T.getX(i0)) / ((P.getX(i1) - P.getX(i0)) || 1), az = (T.getY(j1) - T.getY(j0)) / ((P.getZ(j1) - P.getZ(j0)) || 1); GU.map.value.set(ax, T.getX(i0) - ax * P.getX(i0), az, T.getY(j0) - az * P.getZ(j0)); }
-  const seen = new WeakSet(); let scanT = 0;
-  function patch() { world.traverse(o => { if (!o.isMesh || o.isSkinnedMesh || o.name === "meiji") return; for (const m of [].concat(o.material)) { if (!m || seen.has(m)) continue; seen.add(m); if (m.isShaderMaterial || !(m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshBasicMaterial || m.isMeshPhongMaterial) || m.transparent) continue;
-      const ob = m.onBeforeCompile, ok = m.customProgramCacheKey;
-      m.onBeforeCompile = function (sh, r) { ob && ob.call(this, sh, r); sh.uniforms.vlTex = GU.tex; sh.uniforms.vlK = GU.k; sh.uniforms.vlT = GU.t; sh.uniforms.vlEye = GU.eye; sh.uniforms.vlR = GU.R; sh.uniforms.vlMap = GU.map;
-        sh.vertexShader = "varying vec3 vVl;\n" + sh.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\n{ vec4 q = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nq = instanceMatrix * q;\n#endif\nvVl = (modelMatrix * q).xyz; }");
-        sh.fragmentShader = "uniform sampler2D vlTex; uniform float vlK, vlT, vlR; uniform vec3 vlEye; uniform vec4 vlMap; varying vec3 vVl;\nfloat vlN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); float a = fract(sin(dot(i, vec2(127.1, 311.7))) * 43758.5), b = fract(sin(dot(i + vec2(1,0), vec2(127.1, 311.7))) * 43758.5), c = fract(sin(dot(i + vec2(0,1), vec2(127.1, 311.7))) * 43758.5), d = fract(sin(dot(i + 1., vec2(127.1, 311.7))) * 43758.5); return mix(mix(a, b, f.x), mix(c, d, f.x), f.y); }\n" + sh.fragmentShader.replace("#include <dithering_fragment>", `if (vlK > .002) { vec3 nn = normalize(cross(dFdx(vVl), dFdy(vVl))); float fl = smoothstep(.8, .93, abs(nn.y)); float dd = distance(vVl.xz, vlEye.xz), nr = 1. - smoothstep(vlR * .15, vlR, dd); nr *= nr; float w = vlK * nr * fl;
-          if (w > .002) { vec2 uv = vec2(vlMap.x * vVl.x + vlMap.y, vlMap.z * vVl.z + vlMap.w); vec3 m = texture2D(vlTex, uv).rgb; vec2 e1 = vec2(1.6 / 1024., 1.6 / 1430.); for (int i = 1; i <= 3; i++) { float f = float(i); m = max(m, texture2D(vlTex, uv + vec2(e1.x * f, 0.)).rgb * (1. - f * .12)); m = max(m, texture2D(vlTex, uv - vec2(e1.x * f, 0.)).rgb * (1. - f * .12)); m = max(m, texture2D(vlTex, uv + vec2(0., e1.y * f)).rgb * (1. - f * .12)); m = max(m, texture2D(vlTex, uv - vec2(0., e1.y * f)).rgb * (1. - f * .12)); } float wtr = smoothstep(.45, .9, m.r), low = smoothstep(.15, .85, m.g) * (1. - wtr);
-            float hc = vVl.y, fw = max(fwidth(hc), 1e-4), cf = fract(hc), dl = min(cf, 1. - cf), c1 = 1. - smoothstep(fw * .5, fw * 1.8, dl), h5 = abs(fract(hc / 5. + .5) - .5) * 5., c5 = 1. - smoothstep(fw * .8, fw * 2.6, h5);
-            float flow = vlN(vec2(vVl.x * .35 + vVl.z * .35 - vlT * 1.4, (vVl.x - vVl.z) * 1.6)) * .6 + vlN(vVl.xz * 1.3 + vlT * .5) * .4;
-            vec3 add = vec3(1., .78, .5) * max(c1 * .45, c5 * .95) * (1. - wtr * .7) + vec3(.5, .8, 1.) * wtr * (.55 + 1.1 * flow * flow) + vec3(.35, .55, .9) * low * .28;
-            gl_FragColor.rgb = gl_FragColor.rgb * (1. - .3 * w) + add * w; } }
-#include <dithering_fragment>`); };
-      m.customProgramCacheKey = function () { return (ok ? ok.call(this) : "") + "|vl"; }; m.needsUpdate = true; } }); }
+  let scanT = 0; const patch = () => vl.patch(world);
   const mesh = new THREE.Mesh(terrain.geometry, mat); mesh.name = "meiji"; mesh.renderOrder = 7; mesh.frustumCulled = false; mesh.visible = false; world.add(mesh);
   new THREE.TextureLoader().load("web/geo/meiji_lowland.webp?v=1", tx => { tx.colorSpace = THREE.NoColorSpace; tx.minFilter = THREE.LinearFilter; tx.generateMipmaps = false; U.tex.value = tx; mesh.visible = true; });
   const last = new THREE.Vector3(), _a = new THREE.Vector3(); let still = 0, shown = false, inWater = 0; const mvP = new THREE.Vector2(NaN, 0), mvD = new THREE.Vector2(), _d = new THREE.Vector3();
