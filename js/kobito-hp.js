@@ -506,7 +506,7 @@ function iriguchi(){const R=$('#qv-sekai'),st=R&&R.querySelector('.qv-ma'),H=R&&
   /* 机の二人：葉を運ぶ */
   const d2=dai(H,'left:0;top:0;width:100%;height:100%',()=>{const sp=SPq.matches,u=sp?.0085:.0100;return{cam:[0,0,900,1],Z:0,al:.6,ex:.62,sun:S1,L:wacha({cx:sp?-.03:-.36,cz:sp?-2.08:-2.32,w:sp?.2:.34,u,hata:['tane','megane']})}});d2.mae=cam(d2,1,2.3,4.2);
   /* 場所を選んで近づく間は退く。机のメガネとヘッドホンでは、見え方をそろえる */
-  const mi=()=>{const s=Qualiaverse.state(),y=s.yubi.find(b=>b.zen&&b.a>.3);H.classList.toggle('on',s.sel<0&&s.zoom[2]<1.03);H.style.filter=!y?'':y.k===1?'grayscale(1) brightness(.42)':y.k===0?'hue-rotate(28deg) saturate(.7)':'grayscale(.5) brightness(.7)';d1.mae();d2.mae()};mi();for(const d of[d1,d2])kaku(d);setInterval(()=>{if(d1.on)mi()},60)})}
+  const mi=()=>{const s=Qualiaverse.state(),y=s.yubi.find(b=>b.zen&&b.a>.3);H.classList.toggle('on',s.sel<0&&s.zoom[2]<1.03);H.style.filter=!y?'':y.k===1?'grayscale(1) brightness(.81)':y.k===0?'hue-rotate(28deg) saturate(.7)':'grayscale(.5) brightness(.7)';d1.mae();d2.mae()};mi();for(const d of[d1,d2])kaku(d);setInterval(()=>{if(d1.on)mi()},60)})}
 /* 四つの町の札と、作品・本・研究の額のふち。一人か二人だけ。場所は、その画の枠の中の割合で決める */
 function fuda(){const SPq=matchMedia('(max-width:760px)');
  const oku=(q,sel,ue,hito,ko=1,sita=0,hidari=0,koe=0)=>{const D=$(q);if(!D)return;chikaku(D,()=>{if(getComputedStyle(D).position==='static')D.style.position='relative';
