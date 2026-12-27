@@ -22,7 +22,8 @@ export const ASK = {
   mimizu: 'Close your eyes. Through your eyelids, can you tell which way is brighter?',
   camera: 'Are there false colors bleeding into the finest twigs?',
 };
-export const TAG = { 花: 'flower', 岩: 'rock', 木: 'tree', 道: 'path', 人: 'person', 鳥: 'bird' };
+export const KOTO = { hito: 'Change the eyes, and I change too.', hachi: 'Where has the green of the leaves gone?', chou: 'How do those two white butterflies look to each other?', tori: 'One by one, the leaves came apart, near and far.', inu: 'Someone passed through here.', hebi: 'I am as warm as the stone. No one will find me.', koumori: 'The call that touched me goes home, too.', camera: 'There are branches, even where it is all white.', netsu: 'The brightest thing is the breast of that small bird.', kikai: 'It has labeled me a doll.' };
+export const TAG = { 花: 'flower', 岩: 'rock', 木: 'tree', 道: 'path', 人形: 'doll', 鳥: 'bird' };
 const N = 'The colors and light on this screen are translations for human eyes. How it feels from the inside cannot be known from the outside.';
 const WHY = {
   hito: { b: ['The retina at the back of the eye usually has three kinds of color cells. They respond best to light of about 420, 530 and 560 nanometers.', 'Almost all ultraviolet light is absorbed by the lens and never reaches the retina.'], h: ['Thin beams of light were passed through single cells of the retina to measure which colors each one absorbs. Three clearly separate peaks were found (1983).'], u: ['There is no way to check whether you and the person next to you feel the same thing when you both see “red”.'] },
@@ -40,7 +41,7 @@ const WHY = {
 export function html(e, src) { const w = WHY[e.id], p = a => a.map(t => '<p>' + t + '</p>').join(''); return `<h2>${e.n}</h2>${p(w.b)}${w.c ? '<p><strong>' + w.c + '</strong></p>' : ''}<h3>How it was found</h3>${p(w.h)}<h3>What is not known</h3>${p(w.u)}<p class="cr">${src[e.id].r.join('<br>').replace('米国特許', 'US Patent')}<br>${N}</p>`; }
 export const T = {
   invite: 'How does this orange flower look to a bee? Tap the honeybee below.', hint: 'Hold the view for human eyes.', toi: ['Put the screen down and pick one leaf nearby. How do the colors of its two sides differ?', 'Put the screen down and find one flower nearby. Are its center and its tips the same color?', 'Put the screen down and look back the way you came. Who was the first to walk there?'],
-  aoi: '<b>Aoi</b>Change the eyes, and I change too.', on: 'Sound on', off: 'Sound off', me: n => n, na: 'mitsulab  Creature Glasses', kame: 'The camera could not be opened.<label>Choose a photo<input type="file" accept="image/*" hidden></label>',
+  on: 'Sound on', off: 'Sound off', me: n => n, na: 'mitsulab  Creature Glasses', kame: 'The camera could not be opened.<label>Choose a photo<input type="file" accept="image/*" hidden></label>',
 };
 /* ひとの目に戻ったときの一行 */
 export const MODORI = {
@@ -67,7 +68,7 @@ export function apply(EYES) {
   const cc = (v, t) => `<a href="https://creativecommons.org/licenses/by/${v}/" target="_blank" rel="noopener">${t}</a>`;
   document.querySelector('#about>div').innerHTML = `<h2>About this view</h2>
 <p>The base is a full panorama photographed beside a stream in the Drakensberg, South Africa. Summer flowers and animals of Japan were drawn into it, with their shapes and sizes checked.</p>
-<p>The flowers are golden-rayed lilies and orange daylilies. The animals are a large Japanese field mouse, a Japanese tit, a female and a male small white, an Asian swallowtail and Japanese honeybees. The field mouse and bats are usually active at night. They are shown by day so that the views can be compared. The person standing down the path is Aoi.</p>
+<p>The flowers are golden-rayed lilies and orange daylilies. The animals are a large Japanese field mouse, a Japanese tit, a female and a male small white, an Asian swallowtail and Japanese honeybees. The field mouse and bats are usually active at night. They are shown by day so that the views can be compared. The two on the stones are Kobits. They are drawn at the same warmth as the stones.</p>
 <p>Light and heat that people cannot see are replaced with colors a screen can show. The strength of ultraviolet, the warmth, the depth and the scent of footprints are models based on what is known, not values measured at this stream. Keeping what matters to each creature and letting the rest sink back is also a way of drawing, for comparison. How an animal feels inside cannot be known from the outside.</p>
 <p>The sounds are a brook and leaves recorded elsewhere, narrowed to the range that reaches each body well. The calls of the bat are lowered until people can hear them.</p>
 <p class="cr">Photograph: <a href="https://polyhaven.com/a/mossy_forest" target="_blank" rel="noopener">Mossy Forest</a> / Greg Zaal / Poly Haven (CC0), modified<br>Swallowtail wings: ETH Zürich Entomological Collection ETHZ-ENT AZ12-1260 (${cc('4.0', 'CC BY 4.0')}), modified<br>Dog colors: the dichromacy model of Machado et al. (2009)<br>Stream: <a href="https://commons.wikimedia.org/wiki/File:Brook_sound.ogg" target="_blank" rel="noopener">Brook sound</a> / TwoWings (${cc('3.0', 'CC BY 3.0')}), leaves: <a href="https://commons.wikimedia.org/wiki/File:Leaves_in_the_wind_(Gravity_Sound).wav" target="_blank" rel="noopener">Leaves in the wind</a> / Gravity Sound (${cc('4.0', 'CC BY 4.0')}), modified<br>© mitsulab. All rights reserved.</p>`;
