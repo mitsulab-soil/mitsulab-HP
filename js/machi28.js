@@ -75,15 +75,20 @@ D=dai(B,'inset:0;width:100%;height:100%;z-index:2',(w,h)=>{gap28=matchMedia('(ma
 const F=[];let tsugi=.4,saigo='';const oto=$('#koe28');
 const iu=(q,s,ms)=>{const o=F.find(f=>f.q===q);if(o)kesu(o);while(F.length>=(W<700?2:4))kesu(F[0]);const e=document.createElement('p');e.className='fuki';e.textContent=s[eng()];oto.append(e);const f={q,e,x:null,w:e.offsetWidth,h:e.offsetHeight,t:performance.now()+(ms||2600+s[0].length*95)};F.push(f);q.hanasu=1;for(const z of F)oku(z);requestAnimationFrame(()=>e.classList.add('on'))};
 const kesu=f=>{const i=F.indexOf(f);if(i<0)return;F.splice(i,1);f.q.hanasu=0;f.e.classList.remove('on');setTimeout(()=>f.e.remove(),220)};
-const oku=f=>{const q=f.q,top=q.Y-q.H*(q.up?q.up*.9+.72:1.06);let x=clamp(q.X-f.w*.36,10,W-f.w-10),ue=W<=700||H<550||x<mo.offsetLeft+mo.offsetWidth?mb():76,y=Math.max(ue,top-f.h-14);// Reserve space above the older reading when there is room for both.
+const oku=f=>{const q=f.q,top=q.Y-q.H*(q.up?q.up*.9+.72:1.06);let x=clamp(q.X-f.w*.36,10,W-f.w-10),ue=x<mo.offsetLeft+mo.offsetWidth+10?mb():76,y=Math.max(ue,top-f.h-14);// Preserve the air above nearby wings and faces too.
+const roof=k=>k.Y-k.H*(k.up?k.up*.9+.83:1.06)-10;
+for(const k of L)if(k.X+k.H*.22>x&&k.X-k.H*.22<x+f.w)y=Math.max(ue,Math.min(y,roof(k)-f.h));
+// Reserve space above the older reading when there is room for both.
 if(W<=700||H<550){
- const n=F.at(-1),old=F.at(-2),limit=Math.min(...L.filter(k=>!k.up).map(k=>k.Y-1.06*k.H-9),H-gap28);
+ const n=F.at(-1),old=F.at(-2),limit=Math.min(...L.map(roof),H-gap28);
+ const nx=clamp(n.q.X-n.w*.36,10,W-n.w-10);
+ const sharedTop=Math.max(ue,nx<mo.offsetLeft+mo.offsetWidth+10?mb():76);
  const floor=old?limit-n.h-old.h-12:0;
  if(f!==n){
-  const crowded=f!==old||floor<ue;
+  const crowded=f!==old||floor<sharedTop;
   f.e.style.visibility=crowded?'hidden':'';
   if(crowded)return;
-  y=clamp(y,ue+n.h+12,limit-f.h);
+  y=clamp(y,sharedTop+n.h+12,limit-f.h);
  }else f.e.style.visibility='';
 }else f.e.style.visibility='';
 for(const g of F){if(g===f)break;if(g.e.style.visibility==='hidden')continue;if(g.x!=null&&x<g.x+g.w+6&&x+f.w+6>g.x&&y<g.y+g.h+6&&y+f.h+6>g.y)y=Math.max(ue,g.y-f.h-10)}f.x=x;f.y=y;f.e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;f.e.style.setProperty('--o',clamp(q.X-x,18,f.w-18).toFixed(0)+'px')};
