@@ -9,7 +9,7 @@ function set(e, v) {   // v＝0 いつもの所、1 空の側、負の数 左へ
 }
 function okidoko(e, w, h, ue, shita) {   // いつもの所に置いたときの欄〔幅 w・高さ h・上の端 ue・下の端 shita〕が、碧に重なるか
   const p = window.__ph?.api?.ao?.()?.s?.scr; if (innerWidth <= 760 || innerHeight <= 520) return 0; if (!p) return NOW.get(e)?.v || 0;
-  const c = (p.x + 1) / 2 * innerWidth, k = (p.y1 - p.y0) / 2 * innerHeight, s = k * .21 + (NOW.get(e)?.v ? 22 : 12), t = (1 - p.y1) / 2 * innerHeight, b = (1 - p.y0) / 2 * innerHeight, L = (innerWidth - w) / 2, R = L + w;   // s＝碧の服のすその半分と、すきま（もどるときは少し広く見て、行ったり来たりさせない）
+  const c = (p.x + 1) / 2 * innerWidth, k = (p.y1 - p.y0) / 2 * innerHeight, s = k * .42 + (NOW.get(e)?.v ? 22 : 12), t = (1 - p.y1) / 2 * innerHeight - (window.__ph?.S?.tool || document.querySelector('#tools [aria-pressed=true]') ? k * .5 : 0), b = (1 - p.y0) / 2 * innerHeight, L = (innerWidth - w) / 2, R = L + w;   // s＝こびっとの体の半分と、すきま。道具を頭の上に持つときは、その分も空ける（もどるときは少し広く見て、行ったり来たりさせない）
   if (R < c - s || L > c + s || shita < t || ue > b) return 0;
   return SORA + h + 8 < t || c - k * .12 > R || c + k * .12 < L ? 1 : Math.round(Math.min(0, Math.max(c - s - R, 20 - L)));
 }
