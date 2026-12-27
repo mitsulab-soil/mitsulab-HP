@@ -543,6 +543,7 @@ function fuda(){const SPq=matchMedia('(max-width:760px)');
  oku('#san23','',0,(sp,na)=>sp?[['ame',0,.27,1.075,72,te(-.35)],['inu',0,.50,1.09,60,su2],['mimi',0,.73,1.075,72,te(-.5)]]:[['ame',0,.40,.975,na?84:108,te(-.35)],['inu',0,.50,.99,na?72:92,su2],['mimi',0,.60,.975,na?84:108,te(-.5)]],1.12,70,1,['ame','きみが気づいたことも、聞かせて。','Tell us what you notice, too.',1]);
  oku('footer.ft2','',0,(sp,na)=>sp?[['tsugi',0,.30,.965,60,te2(.4,1)],['inu',0,.50,.98,52,su2],['nae',0,.70,.965,60,te2(.34,2.2)]]:[['tsugi',0,na?.10:.105,na?.965:.95,na?84:112,te2(.4,1)],['inu',0,na?.20:.18,na?.98:.97,na?74:98,su2],['nae',0,na?.90:.875,na?.965:.95,na?84:112,te2(.34,2.2)],...(na?[]:[['kaze',0,.80,.94,112,te2(-.3,3.4)]])],1.22,0,0,['tsugi','帰り道の木からも、\n音がするかな。','Do the trees\nnear home hum?'])}
 const aoiE=()=>['.ta-im','.aoi-cv','.aoi18'].map(q=>[...document.querySelectorAll('#topAoi '+q)]).flat().find(e=>{const r=e.getBoundingClientRect();return typeof window.__aoiOki==="function"&&r.height>0&&r.width>0&&r.height>r.width});
-await new Promise(f=>{const n=performance.now(),g=()=>{if($('#kb27,[data-kb]')||aoiE()||performance.now()-n>8000)f();else setTimeout(g,60)};g()});
+await new Promise(f=>{const n=performance.now(),g=()=>{if($('#kb27,[data-kb],#machi28')||aoiE()||performance.now()-n>8000)f();else setTimeout(g,60)};g()});
 hajimeru();tsunagu();dogu();iriguchi();fuda();portraits();let la=0;const mawasu=n=>{requestAnimationFrame(mawasu);const dt=Math.min(.05,(n-la)/1000);if(n-la<14)return;la=n;if(document.hidden)return;for(const d of DAI)if(d.on&&!d.yasumu&&(!d.mae||d.mae(d))){d.t+=dt;for(const q of d.L)q.step(d.t,dt);kaku(d)}};if(!still)requestAnimationFrame(mawasu);
 window.KB={DAI,ok:1};
+export{dai,Hito,kaku,still,clamp,RT};
