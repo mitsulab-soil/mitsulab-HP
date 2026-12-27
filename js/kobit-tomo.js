@@ -13,12 +13,12 @@
       '#kobit:after{content:"";position:absolute;z-index:-1;left:18%;right:18%;bottom:-3px;height:8px;border-radius:50%;background:radial-gradient(closest-side,rgba(8,6,3,.62),rgba(8,6,3,0))}' +
       '#kobit.furu img{animation:kbFuru .16s linear infinite}@keyframes kbIki{50%{transform:scale(1.015,.975)}}@keyframes kbFuru{25%{transform:translateX(-1px) rotate(-1deg)}75%{transform:translateX(1px) rotate(1deg)}}' +
       SY + '.kb{position:fixed!important;transform:none!important;width:max-content!important;max-width:min(330px,calc(100vw - 28px))!important;padding:16px 30px 42px!important;border:0!important;border-radius:0!important;background:linear-gradient(#fffdf7,#fffdf7b3) var(--kx,50%) 100%/1.5px 34px no-repeat!important;color:#fffdf7!important;text-shadow:0 0 2px #07111b,0 0 4px #07111b,0 0 7px #07111b,0 0 12px #07111bd9,0 0 22px #07111b99!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;text-align:center!important;z-index:6;font:600 15.5px/1.65 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif!important;letter-spacing:.02em!important}' +
-      SY + '.kb[data-k]:before{content:attr(data-k);display:block;font:700 20px/1.55 "Kobit Koto","Kobit Mincho","Shippori Mincho","Hiragino Mincho ProN",serif;letter-spacing:.05em;margin-bottom:3px;-webkit-text-stroke:.45px #fffdf7}' +
+      SY + '.kb[data-k]:before{content:attr(data-k);display:block;white-space:pre-line;font:700 20px/1.55 "Kobit Koto","Kobit Mincho","Shippori Mincho","Hiragino Mincho ProN",serif;letter-spacing:.05em;margin-bottom:3px;-webkit-text-stroke:.45px #fffdf7}' +
       SY + '.kb *{color:#fffdf7!important;text-align:center!important;background:none!important;text-shadow:inherit!important}' + SY + '.kb a,' + SY + '.kb button{text-decoration:underline;text-underline-offset:4px}' +
       '@media(max-width:700px){' + SY + '.kb{font-size:14.5px!important}' + SY + '.kb[data-k]:before{font-size:16.5px}}' +
       '@media(prefers-reduced-motion:reduce){#kobit img{animation:none!important}}' + (o.css || '');
     document.head.appendChild(st); var ks = document.createElement('div'); ks.className = 'kbks'; ks.setAttribute('aria-hidden', 'true'); if (o.kz != null) ks.style.zIndex = o.kz; say.parentNode.insertBefore(ks, say);
-    var k = document.createElement('div'), im = new Image(), x = null, y = 0, mae = null, ugo = null; k.id = 'kobit'; k.setAttribute('aria-hidden', 'true'); im.alt = ''; im.src = o.img; k.appendChild(im); k.style.opacity = 0; document.body.appendChild(k); say.classList.add('kb');
+    var k = document.createElement('div'), im = new Image(), x = null, y = 0, mae = null, ugo = null, tugi = o.ima && window.kobitTugi ? window.kobitTugi(o.ima) : '', hajime = null;   /* tugi＝前の道具からの、つづきの一言。はじめの 9 秒か、ほかを選ぶまで */ k.id = 'kobit'; k.setAttribute('aria-hidden', 'true'); im.alt = ''; im.src = o.img; k.appendChild(im); k.style.opacity = 0; document.body.appendChild(k); say.classList.add('kb');
     var sizuka = matchMedia('(prefers-reduced-motion:reduce)');
     function takasa() { return innerHeight < 480 ? Math.round(o.hs * .72) : innerWidth <= 700 ? o.hs : o.h; }
     function oku(tobu) {
@@ -35,7 +35,7 @@
     function kageru() { var me = getComputedStyle(say), rr = say.getBoundingClientRect(); ks.style.top = rr.top - 96 + 'px'; ks.style.setProperty('--x', x + 'px'); ks.classList.toggle('on', !!rr.width && me.visibility !== 'hidden' && !!say.textContent.trim()); }
     setInterval(function () { if (!document.hidden) kageru() }, 250);
     function fuki(h) {
-      if (x === null) return; h = (h || takasa()) * (1 - (o.aki || 0)); if (o.kotoba) { var c = o.kotoba([].indexOf.call(row.children, row.querySelector(o.on))); if (c !== mae) { mae = c; c ? say.setAttribute('data-k', c) : say.removeAttribute('data-k'); } }
+      if (x === null) return; h = (h || takasa()) * (1 - (o.aki || 0)); if (o.kotoba) { var i = [].indexOf.call(row.children, row.querySelector(o.on)), c = o.kotoba(i); if (tugi) { if (hajime === null) { hajime = i; setTimeout(function () { tugi = ''; fuki() }, 9000); } if (i !== hajime) tugi = ''; else c = tugi; } if (c !== mae) { mae = c; c ? say.setAttribute('data-k', c) : say.removeAttribute('data-k'); } }
       if (o.tsuyo) for (var q in TS) say.style.setProperty(q, TS[q], 'important');
       say.style.setProperty('bottom', innerHeight - y + h + 'px', 'important');
       say.style.setProperty('left', '0px', 'important'); var w = say.offsetWidth, l = Math.max(-16, Math.min(innerWidth - w + 16, x - w / 2)); say.style.setProperty('left', l + 'px', 'important'); kageru(); say.style.setProperty('--kx', Math.max(20, Math.min(w - 20, x - l)) + 'px');
