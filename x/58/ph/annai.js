@@ -191,7 +191,7 @@ export function make(gl,base,COLOR=''){
  const n_={};let ba='machi';const kotoba=q=>{const L=KOTO[q.iru||ba]?.[q.k]||[];if(!L.length)return'';const k=(q.iru||ba)+q.k;return L[(n_[k]=(n_[k]??-1)+1)%L.length]};
  const iu=(q,t)=>{if(!t)return;{const p=cam&&q.X!=null&&uts(q.X,q.Y,q.Z);K.iu(q,t,performance.now(),0,p?(p[0]+1)/2*innerWidth:innerWidth/2)}s.tugi=s.t+(2.2+t.length*.095)+4.5;s.mae_=q};
  /* 話す番：立ち止まって少ししたら、見えている者のうち、いま話した者でない一人が */
- function hanasu(st){if(s.tool||st.walk||still&&s.t<1||document.querySelector('#menu:not([hidden]),#about:not([hidden])')||say&&!say.hidden&&say.offsetHeight){if(!st.walk||s.tool)K.dare&&(s.tool||say&&!say.hidden)&&K.yame();s.tugi=max(s.tugi||0,s.t+(s.on2?1.6:2.4));return}s.on2=1;if(s.t<(s.tugi??2.4)||K.dare)return;
+ function hanasu(st){if(s.tool||st.walk||still&&s.t<1||document.querySelector('#menu:not([hidden]),#about:not([hidden])')||say&&!say.hidden&&say.offsetHeight){if(!st.walk||s.tool)K.dare&&(s.tool||say&&!say.hidden)&&K.yame();s.tugi=max(s.tugi||0,s.t+(s.on2?1.6:2.4));return}s.on2=1;if(s.t<(s.tugi??6.2)||K.dare)return;/* はじめの案内の字と重ねない */document.querySelector('#hint')?.classList.add('off');
   const L=mieru().filter(q=>{const p=uts(q.X,q.Y+q.u*26,q.Z);return p&&abs(p[0])<.92&&p[1]>-.95&&p[1]<.7&&p[2]<9&&KOTO[q.iru||ba]?.[q.k]?.length}),M=L.filter(q=>q!==s.mae_),q=(M.length?M:L)[Math.random()*(M.length||L.length)|0];if(q)iu(q,kotoba(q));else s.tugi=s.t+2}
  let dT=0;setInterval(()=>{if(performance.now()-dT>240)K.yame()},200);
 
