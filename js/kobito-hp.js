@@ -155,7 +155,7 @@ class Tobu{constructor(k,u,ten,T){this.k=k;this.u=u;this.ten=ten;this.T=T;this.k
   if(Math.hypot(vx,vz)>1e-5){let w=Math.atan2(vx,vz);w=clamp(Math.atan2(Math.sin(w),Math.cos(w)),-1.25,1.25);this.yaw+=(w-this.yaw)*Math.min(1,dt*3)}this.x=x;this.y=y;this.z=z;this.ko.pose(dt,'kakeru',t,0,0)}
  katati(){return this.ko.katati(this.x,this.z,this.yaw,this.u,this.y).map(p=>[...p,1])}}
 /* 冒頭：いつもの参道に、大勢のこびと。碧は、そのうちの一人として少し奥に立つ */
-const MIKATA={hachi:[21,['ミツバチ','赤が、暗く沈む。'],['Honeybee','Red sinks into the dark.']],koumori:[22,['コウモリ','声の返った所だけ、形になる。'],['Bat','Only what echoes takes shape.']],inu:[24,['犬','赤と緑が、よく似て見える。'],['Dog','Red and green look alike.']],ao:[23,['碧（機械）','物のふちを、たどる。'],['Aoi (machine)','It traces the edges of things.']]};
+const MIKATA={hachi:[21,['ミツバチの目（模式）','鳥居の朱が、暗く沈む。'],['Honeybee · model','Red gate darkens.']],koumori:[22,['コウモリ（模式）','反響を、光の輪郭に。'],['Bat · model','Echoes traced in light.']],inu:[24,['犬の目（模式）','朱と緑が、近い色に。'],['Dog · model','Red nears green.']],ao:[23,['碧（機械）','物のふちを、たどる。'],['Aoi (machine)','It traces the edges of things.']]};
 const SPq=matchMedia('(max-width:760px)');
 const mv=()=>{const m=window.__uv&&__uv.D&&__uv.D.mv;return m?[m[0],m[1],Math.min(m[2],.4)]:[0,0,0]};
 const kamera=(d,W,H)=>{const p=SPq.matches,c=p?[.98,.502,.508,.5,3.2]:[1.0625,.502,.515,1.6,3.5],k=Math.max(W/c[3],H),f=c[0]*k,m=mv();d.cam=[(W-c[3]*k)/2+c[1]*c[3]*k+m[0]/c[4]*f,(H-k)/2+c[2]*k-m[1]/c[4]*f,f,1.6+m[1]];d.mx=m[0];/* 下が切れる横長の画面では、みんな少し奥へ */d.Z=Math.max(0,1.6*f/Math.max(90,H-26-(H-k)/2-c[2]*k)-3.72)-m[2];return d};
