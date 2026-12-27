@@ -51,7 +51,7 @@ const SH = {
   glove: '触れた手ざわりが、振動と音で返る（模式）。'
 };
 const setLn = (l, s) => { IN.ln.innerHTML = ''; if (!l) return; const a = document.createElement('span'); a.className = 'l'; a.textContent = l; const b = document.createElement('span'); b.className = 's'; b.textContent = s || l; IN.ln.append(a, b); };
-const HINT = { glasses: 'いきものメガネで、ミツバチの目に', phones: 'ききみみヘッドホンで、時の鐘を', lantern: 'じかんランタンで、明治の川を足もとに' };
+const HINT = { glasses: 'この花の赤は、ミツバチにはどう見える？', phones: '時の鐘は、どこまで届く？', lantern: '谷の底の川は、いまどこを流れている？' };
 const say = (v) => typeof v === 'function' ? v() : v;
 
 /* ---------- 見た目（世界観：明朝の札・細い線・44px 以上・板の背景なし） ---------- */
