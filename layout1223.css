@@ -437,3 +437,6 @@ html #qv-sekai .qv-ma{min-height:max(460px,52vw + 100px)}
 @media(max-width:374px){
  html[data-lang=en] #qv-sekai .qv-fuda:is([data-b=kiroku],[data-b=omiya]):not(.on) button{letter-spacing:.045em;padding-inline:7px}
 }
+
+/* 町ごとに空と蔵で明暗が変わる。子の「歩く」にも、札と同じ光を。 */
+html body #top #qv-sekai .qv-fuda.on a>span{ text-shadow:inherit!important }
