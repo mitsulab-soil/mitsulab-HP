@@ -54,8 +54,9 @@ const KAIWA=[
 const TACHI=['tatsu','tatsu','nozoku','aizu','bonyari','tefuri','suwaru','tenohira'];
 let ima='omiya',L=[],W=1,H=1,m=0;
 /* 画の割合→画面の位置（画は枠いっぱい・はみ出しは切れる） */
+let gap28=82;
 const utsu=b=>{const s=Math.max(W/b.s[0],H/b.s[1]);return{s,x0:(W-b.s[0]*s)*b.ox,y0:H-b.s[1]*s,w:b.s[0]*s,h:b.s[1]*s}};
-const doko=(b,j,v,u)=>{const e=utsu(b),soko=Math.min(j[3],(H-(W<700?152:W<1020?104:82)-e.y0)/e.h),y0=Math.min(j[0],soko-.08),y=y0+(soko-y0)*v;v=clamp((y-j[0])/(j[3]-j[0]),0,1);const a=e.x0+e.w*(j[1]+(j[4]-j[1])*v),c=e.x0+e.w*(j[2]+(j[5]-j[2])*v),o=e.h*b.h*(y-b.yh)/(j[3]-b.yh),l=Math.max(a,o*.4),r=Math.min(c,W-o*.4);return{x:l+(r-l)*u,y:e.y0+e.h*y,H:o,ok:r>l+20}};
+const doko=(b,j,v,u)=>{const e=utsu(b),soko=Math.min(j[3],(H-gap28-e.y0)/e.h),y0=Math.min(j[0],soko-.08),y=y0+(soko-y0)*v;v=clamp((y-j[0])/(j[3]-j[0]),0,1);const a=e.x0+e.w*(j[1]+(j[4]-j[1])*v),c=e.x0+e.w*(j[2]+(j[5]-j[2])*v),o=e.h*b.h*(y-b.yh)/(j[3]-b.yh),l=Math.max(a,o*.4),r=Math.min(c,W-o*.4);return{x:l+(r-l)*u,y:e.y0+e.h*y,H:o,ok:r>l+20}};
 class Ko28{
  constructor(k,i,n){const b=BA[ima];this.k=k;let js=b.ji.map((j,q)=>[q,doko(b,j,.6,.5).ok]).filter(q=>q[1]).map(q=>q[0]);this.j=js.length>1&&i%2?js[1]:js[0]??0;this.v=(i*.618+.18)%1;this.g=((i+.5)/n+(R()-.5)*.08);this.yaw=(R()-.5);this.mu=null;this.a='tatsu';this.te=.6+R()*4;this.h=new Hito(k,.05,[{t:0,p:[0,0],yaw:0}]);this.ph=R();this.t0=0;this.n=R()*3|0;this.up=TOBI[k]||0;this.oki();this.h.step=(t,dt)=>this.step(t,dt)}
  oki(){const b=BA[ima],d=doko(b,b.ji[this.j],this.v,this.g);this.X=d.x;this.Y=d.y;this.H=d.H;const z=this.v*3.4,f=(12-z)/12;const h=this.h;h.z=z;h.x=(d.x-W/2)/100*f;h.y=(H-d.y+this.up*b.h*H*.9*(d.H/(b.h*H))+(this.up?Math.sin(performance.now()/420+this.ph*9)*d.H*.05:0))/100*f;h.u=d.H/2600*f}
@@ -69,12 +70,23 @@ class Ko28{
 const kage=d=>{const x=d.x,r=d.r;x.save();x.globalCompositeOperation='destination-over';for(const q of L){const s=q.H*r*(q.up?.6:1),b=BA[ima];x.save();x.translate(q.X*r+b.ka*s*.12,q.Y*r-s*.01);x.scale(1,.24);for(const[p,k,c]of[[.27,0,.5],[.5,b.ka*.22,.24]]){const g=x.createRadialGradient(k*s,0,0,k*s,0,p*s);g.addColorStop(0,`rgba(12,16,26,${q.up?c*.45:c})`);g.addColorStop(1,'rgba(12,16,26,0)');x.fillStyle=g;x.beginPath();x.arc(k*s,0,p*s,0,7);x.fill()}x.restore()}x.restore()};
 const narabe=()=>{const b=BA[ima],n=Math.min(W<700?5:W<1100?6:8,ima==='kawagoe'?6:ima==='kochojima'?5:8),l=b.iru.slice(0,n);L=l.map((k,i)=>new Ko28(k,(i*3+1)%n,n));return L.map(q=>q.h)};
 let D={t:0};
-D=dai(B,'inset:0;width:100%;height:100%;z-index:2',(w,h)=>{const kae=!L.length||m!==ima;W=w;H=h;m=ima;const l=kae?narabe():(L.forEach(q=>q.oki()),L.map(q=>q.h));return{cam:[w/2,h,1200,0],Z:12,al:0,ex:BA[ima].ex,L:l,ato:kage}});
+D=dai(B,'inset:0;width:100%;height:100%;z-index:2',(w,h)=>{gap28=matchMedia('(max-height:520px) and (orientation:landscape)').matches?Math.min(86,$('.sita').offsetHeight+11):w<=700?152:w<1020?104:82;const kae=!L.length||m!==ima;W=w;H=h;m=ima;const l=kae?narabe():(L.forEach(q=>q.oki()),L.map(q=>q.h));return{cam:[w/2,h,1200,0],Z:12,al:0,ex:BA[ima].ex,L:l,ato:kage}});
 /* ── ことば */
 const F=[];let tsugi=.4,saigo='';const oto=$('#koe28');
-const iu=(q,s,ms)=>{const o=F.find(f=>f.q===q);if(o)kesu(o);while(F.length>=(W<700?2:4))kesu(F[0]);const e=document.createElement('p');e.className='fuki';e.textContent=s[eng()];oto.append(e);const f={q,e,x:null,w:e.offsetWidth,h:e.offsetHeight,t:performance.now()+(ms||2600+s[0].length*95)};F.push(f);q.hanasu=1;oku(f);requestAnimationFrame(()=>e.classList.add('on'))};
+const iu=(q,s,ms)=>{const o=F.find(f=>f.q===q);if(o)kesu(o);while(F.length>=(W<700?2:4))kesu(F[0]);const e=document.createElement('p');e.className='fuki';e.textContent=s[eng()];oto.append(e);const f={q,e,x:null,w:e.offsetWidth,h:e.offsetHeight,t:performance.now()+(ms||2600+s[0].length*95)};F.push(f);q.hanasu=1;for(const z of F)oku(z);requestAnimationFrame(()=>e.classList.add('on'))};
 const kesu=f=>{const i=F.indexOf(f);if(i<0)return;F.splice(i,1);f.q.hanasu=0;f.e.classList.remove('on');setTimeout(()=>f.e.remove(),220)};
-const oku=f=>{const q=f.q,top=q.Y-q.H*(q.up?q.up*.9+.72:1.06);let x=clamp(q.X-f.w*.36,10,W-f.w-10),ue=W<700||x<mo.offsetLeft+mo.offsetWidth?mb():76,y=Math.max(ue,top-f.h-14);for(const g of F){if(g===f)break;if(g.x!=null&&x<g.x+g.w+6&&x+f.w+6>g.x&&y<g.y+g.h+6&&y+f.h+6>g.y)y=Math.max(ue,g.y-f.h-10)}f.x=x;f.y=y;f.e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;f.e.style.setProperty('--o',clamp(q.X-x,18,f.w-18).toFixed(0)+'px')};
+const oku=f=>{const q=f.q,top=q.Y-q.H*(q.up?q.up*.9+.72:1.06);let x=clamp(q.X-f.w*.36,10,W-f.w-10),ue=W<=700||H<550||x<mo.offsetLeft+mo.offsetWidth?mb():76,y=Math.max(ue,top-f.h-14);// Reserve space above the older reading when there is room for both.
+if(W<=700||H<550){
+ const n=F.at(-1),old=F.at(-2),limit=Math.min(...L.filter(k=>!k.up).map(k=>k.Y-1.06*k.H-9),H-gap28);
+ const floor=old?limit-n.h-old.h-12:0;
+ if(f!==n){
+  const crowded=f!==old||floor<ue;
+  f.e.style.visibility=crowded?'hidden':'';
+  if(crowded)return;
+  y=clamp(y,ue+n.h+12,limit-f.h);
+ }else f.e.style.visibility='';
+}else f.e.style.visibility='';
+for(const g of F){if(g===f)break;if(g.e.style.visibility==='hidden')continue;if(g.x!=null&&x<g.x+g.w+6&&x+f.w+6>g.x&&y<g.y+g.h+6&&y+f.h+6>g.y)y=Math.max(ue,g.y-f.h-10)}f.x=x;f.y=y;f.e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;f.e.style.setProperty('--o',clamp(q.X-x,18,f.w-18).toFixed(0)+'px')};
 const mo=$('.mo'),mb=()=>mo.offsetTop+mo.offsetHeight+4;
 const muku=(a,b)=>Math.atan2(b.X-a.X,60);
 const hitori=q=>{const k=KOTOBA[q.k];if(!k)return;const l=[...(k[ima]||[]),...k._],s=l[q.n++%l.length];if(s[0]===saigo&&l.length>1)return hitori(q);saigo=s[0];iu(q,s);return 1};

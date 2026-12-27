@@ -89,3 +89,23 @@ html[lang=en] .koto h2{letter-spacing:0}html[lang=en] .egaku li p,html[lang=en] 
 .kari[data-m="7"] .bu:after,.kari[data-m="8"] .bu:after{background:radial-gradient(70% 92% at 10% 48%,#0a161de0,#0a161db0 44%,#0a161d00 78%)}
 @media(max-width:700px){.kari[data-m="7"] .bu:after,.kari[data-m="8"] .bu:after{background:linear-gradient(#0a161de0,#0a161dba 44%,#0a161d00 64%)}html[lang=en] .koto h2{font-size:clamp(20px,5.9vw,27px)}}
 @media(max-width:350px){.koto h2{font-size:21px;letter-spacing:.01em}.koto p{font-size:14px;line-height:1.7}}
+
+@media(max-height:520px) and (orientation:landscape){
+.mo{right:auto;top:68px;max-width:none;display:flex;align-items:baseline;gap:10px}.mo .q{font-size:18px}.mo h1,html[lang=en] .mo h1{font-size:clamp(18px,3.4vw,28px)}
+.fuki{font-size:13px;padding:7px 12px}
+ #oto28{min-width:44px}
+ .erabu button{flex:0 0 auto;min-width:44px}
+ .mo h1{margin:0}
+ html[lang=en] .mo h1{font-size:clamp(18px,3.1vw,24px)}
+ html[lang=en] .erabu button{padding:0 clamp(3px,calc(6vw - 33px),11px)}
+ html[lang=en] .mg .bt{font-size:clamp(14px,2.25vw,17px);padding:0 10px;gap:.35em;letter-spacing:0}
+}
+
+@media(max-height:520px) and (orientation:landscape) and (max-width:620px){
+ .sita{gap:6px;padding-inline:8px}.mg,.erabu{gap:4px}
+ .mg .bt,html[lang=en] .mg .bt{padding-inline:7px;gap:4px;font-size:14px}
+ .erabu button,html[lang=en] .erabu button{padding-inline:3px;font-size:13px;min-width:44px}
+}
+@media(max-width:700px) and (max-height:850px){
+ #koe28 .fuki{padding:7px 12px 8px;line-height:1.42}
+}
