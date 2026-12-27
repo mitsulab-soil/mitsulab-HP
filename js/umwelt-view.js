@@ -48,8 +48,8 @@ float kotoba(vec2 px){vec2 d=(px-uKo.xy)/vec2(uKo.z+.16*uRes.y,uKh*uRes.y);float
 /* 犬：青と黄の二つの受け口。細かい所は人より少しぼやける */
 vec3 inuK(vec2 u,vec3 P){vec3 c=boke(u,uCam.x*uR.w*.0018);float g=.34*c.r+.66*c.g,Y=dot(c,LW);return mix(vec3(Y),vec3(g,g,c.b),.9)*mix(.78,1.,kumo(P))*uEx;}
 /* 25＝幹を伝わる低い音：幹（uKi＝右・奥、m）から、地面と木を輪が渡り、触れた所がゆれる。27＝気づきの重なり：日なたと、弱い音の輪 */
-float wa(float d){return pow(.5+.5*sin(d*2.5-uT*4.2),5.)*exp(-d*.12);}
-vec3 oto(vec2 u,vec3 P){vec2 v=P.xz-uKi.xy;float d=length(v)+.35*abs(P.y+ME-.5),a=exp(-d*.20),s=sin(d*2.5-uT*4.2);vec3 c=hito(u+vec2(s,.6*s)*a*.0020,P);sen(u);float Y=dot(c,LW),w=wa(d);return mix(vec3(Y),c,.62)*(.50+1.3*w)*mix(vec3(1.),vec3(1.18,1.,.78),w)+vec3(1.,.84,.60)*w*(.012+.14*gE*gQ);}
+float wa(float d){return pow(.5+.5*sin(d*1.9-uT*3.4),3.)*exp(-d*.10);}
+vec3 oto(vec2 u,vec3 P){vec2 v=P.xz-uKi.xy;float d=length(v)+.35*abs(P.y+ME-.5),a=exp(-d*.20),s=sin(d*1.9-uT*3.4);vec3 c=hito(u+vec2(s,.6*s)*a*.0020,P);sen(u);float Y=dot(c,LW),w=wa(d);return mix(vec3(Y),c,.62)*(.46+2.0*w)*mix(vec3(1.),vec3(1.22,1.,.72),w)+vec3(1.,.84,.60)*w*(.020+.05*gE*gQ);}
 vec3 kasa(vec2 u,vec3 P){vec2 v=P.xz-uKi.xy,q=(P.xz-uKi.zw)*vec2(1.,.8);float d=length(v)+.35*abs(P.y+ME-.5);vec3 c=hito(u,P);return c*(1.+.30*wa(d))+c*vec3(1.,.80,.46)*.55*exp(-dot(q,q)*.9);}
 /* 21〜24＝冒頭で、こびとが連れてくる見え方（道具の見え方を足したあとも同じ番号で使える） */
 vec3 mieru(int v,vec2 u,vec3 P){if(v==1||v==21)return hachi(u,P);if(v==2||v==22)return koumori(u,P);if(v==3)return keisanki(u,P);if(v==23){vec3 c=keisanki(u,P);return c*.56+vec3(.50,.96,.90)*gE*.44*mix(.5,1.,gQ)*smoothstep(-1.5,-1.2,P.y);}if(v==24)return inuK(u,P);if(v==25)return oto(u,P);if(v==27)return kasa(u,P);return hito(u,P);}
