@@ -145,10 +145,10 @@ export function buildRoom(id, { mobile, tex, renderer }) {
       vec3 gl=vec3(0.); for(int i=0;i<4;i++){ vec3 g_=uGp[i].xyz-vWp; float tt=max(dot(g_,R1),0.),qq=length(g_-R1*tt),s_=uGp[i].w; gl+=uGc[i]*(exp(-qq*qq/(s_*s_))*.5+.05*exp(-qq*.8)); float e=length(vWp.xz-uGp[i].xz); o+=al*uGc[i]*.40*exp(-e*e*.3); }
       { float a=1.; for(int i=0;i<8;i++){ vec3 g_=uLp[i].xyz-vWp; if(abs(g_.x)+abs(g_.z)>9.) continue; float tt=max(dot(g_,R1),0.); vec3 d_=g_-R1*tt; float hs=.10+tt*al2*.35, vs=.17+tt*al2*1.3; float hq=length(d_.xz)/hs, vq=d_.y/vs; gl+=uAnd*uAK*uFl[i]*exp(-hq*hq-vq*vq)*1.5*(.10*.17)/(hs*vs)*step(.0,tt); } }
       rf+=gl; float d0,a; a=inkR(uW0,uWk[0],vWp,R1,uWl.x,d0)*uWw.x; rf*=1.-.90*a; a=inkR(uW1,uWk[1],vWp,R1,uWl.y,d0)*uWw.y; rf*=1.-.90*a; a=inkR(uW2,uWk[2],vWp,R1,uWl.z,d0)*uWw.z; rf*=1.-.90*a;
-      if(uAo.z>.01){   // 碧：足もとの陰と、板に映る姿（服の幅と色をなぞり、上ほどぼける）
-        vec2 e=uAo.xy-X; float r2=dot(e,e); o*=1.-uAo.z*(.55*exp(-r2/.022)+.30*exp(-r2/.20)); float hl=max(length(R1.xz),1e-4), tt=dot(e,R1.xz/hl), h=tt*R1.y/hl/uAo.w, b_=.012+max(tt,0.)*al2*.55;
-        if(tt>0.&&h<1.4){ float sd=length(e-R1.xz/hl*tt), wd=h<.13?.075:h<.70?mix(.235,.125,(h-.13)/.57):h<.80?mix(.125,.06,(h-.70)/.10):.105, k=(1.-smoothstep(wd-b_,wd+b_,sd))*(1.-smoothstep(1.-b_*2.,1.+b_*2.,h))*uAo.z;
-          vec2 L0=dl(texture2D(tLF,vec2((uAo.x+HW)/25.,1.-(uAo.y+HW)/25.)).rg); vec3 co=mix(vec3(.015),mix(vec3(.02,.20,.19),vec3(.62,.62,.60),smoothstep(.18,.36,h)),smoothstep(.10,.15,h)); co=mix(co,vec3(.012,.085,.085),smoothstep(.69,.73,h)); co=mix(co,vec3(.03,.24,.20),smoothstep(.83,.87,h)); rf=mix(rf,co*(uMoon*uMK*L0.r*1.2+uAnd*uAK*L0.g),k*.92); } }
+      if(uAo.z>.01){   // こびっと：足もとの陰と、板に映る姿（頭・胴・足の幅だけ。上ほどぼける）
+        vec2 e=uAo.xy-X; float r2=dot(e,e); o*=1.-uAo.z*(.45*exp(-r2/.012)+.20*exp(-r2/.07)); float hl=max(length(R1.xz),1e-4), tt=dot(e,R1.xz/hl), h=tt*R1.y/hl/uAo.w, b_=.010+max(tt,0.)*al2*.55;
+        if(tt>0.&&h<1.4){ float sd=length(e-R1.xz/hl*tt), wd=h<.16?.050:h<.46?.075:.120, k=(1.-smoothstep(wd-b_,wd+b_,sd))*(1.-smoothstep(1.-b_*2.,1.+b_*2.,h))*uAo.z;
+          vec2 L0=dl(texture2D(tLF,vec2((uAo.x+HW)/25.,1.-(uAo.y+HW)/25.)).rg); vec3 co=mix(vec3(.05,.035,.025),vec3(.05,.10,.16),smoothstep(.14,.18,h)); co=mix(co,vec3(.55,.40,.27),smoothstep(.44,.49,h)); co=mix(co,vec3(.13,.06,.035),smoothstep(.74,.80,h)); rf=mix(rf,co*(uMoon*uMK*L0.r*1.2+uAnd*uAK*L0.g),k*.85); } }
       float Fr=.045+.955*pow(1.-ct,5.)*(1.-ro*.75); o=o*(1.-Fr)+rf*Fr*1.0; o*=1.-.86*gap; gl_FragColor=vec4(o,1.); ${END} }`, { ...FLOOR_U, tC: { value: dt(b.C, COLS, 1) }, tA: { value: dt(swap(b.A), COLS, ROWS) }, tQ: { value: dt(swap(b.Q), COLS, ROWS) } });
   { const q = new THREE.PlaneGeometry(25, 25); q.rotateX(-Math.PI / 2); add(new THREE.Mesh(q, floorM), false); }
   // ---- 天井板：梁から梁へ渡した杉。幅・木目・色・すすけ方を、一枚ずつ変える

@@ -7,7 +7,7 @@
 // 古寺の板の間の広間に、墨の立体の書が浮かぶ。床を押すとその向きへ歩き（一度に進むのは数歩まで）、書に触れるとその音が鳴って題が出て、墨が揺れる。動いたあとは字の形に戻る。
 import * as THREE from 'three';
 import { loadShoMap, loadShoDet, createSho, createShoSound, INK } from './kit/sho3d.js?v=1225c';
-import { buildRoom, loadRoomTextures, FLOOR_U, MOON_DIR } from './room.js?v=1225a';
+import { buildRoom, loadRoomTextures, FLOOR_U, MOON_DIR } from './room.js?v=1228a';
 import { createLive } from './live.js?v=20261023e';
 import { createDOF } from './dof.js?v=1224a';
 import { PLACE, PAPER_ID, sid, metaP, listP, takePending, yomu } from './boot.js?v=1225a';   /* 12-15 最初の画面と押せる物は boot.js が three を待たずに出す。3D はその上に重なる */
@@ -557,125 +557,67 @@ const later = () => texP.then(async t => {
 const prepRest = async () => { for (const it of byNear) if (!it.sho) { try { await prepare(it); const n0 = scene.children.length; placeInRoom(it); await warmIn(scene.children.slice(n0)); HUBQ = null; } catch (e) { console.warn('prep', e); } await new Promise(r => setTimeout(r, 40)); } };
 const hiAll = async () => { const s = [...works].sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z)); for (const it of s) await hiRes(it); };
 
-/* ── 碧（v9・本人「碧も登場させてください」）：広間に立ち、人が書に近づくと、その書の脇へ歩いて書に目を向け、短く語る（字幕だけ・声は作っていない）。書と紙の原本の前はふさがない ── */
-const AOI_LINES = {
-  '027': '「木の中で水と養分が循環する音」。墨が液になって、幹の中を巡っています。壁の紙が、もとの書です。',
-  '012': '「無自体の音」。芯は濃い墨のまま、ふちだけが霧になってほどけていきます。',
-  '025': '「夜の森に漂う無数の眼の音」。夜の墨の奥で、小さな照り返しが灯っては消えます。',
-  '034': '「蕾が春化粧をする音」。この書だけは、紙の上の墨のまま掛けています。',
-  'oto': '「音」の一字。この連作の芯です。触れる場所で、鳴り方が変わります。はらいは長く、とめは短く。',
-  '020': '床にひらいた墨だまりの書です。のぞきこむように、触れてみてください。',
-  '035': '「花が産声を上げて咲く音」。一画ずつが離れて浮かび、正面でひとつの書になります。',
-  '038': '「いのちの最初に聴こえる音」。墨が、拍のように満ち引きしています。',
-  '001': '「菌糸の胞子が惑星の心臓を蔽いつくす音」。掛け軸のまま浮かんでいます。紙の上で、薄墨の毛羽が芯を蔽っていきます。',
-  '008': '「クモの巣に滴る水滴が朝日に揺れる音」。細い糸に吊られています。糸の上の小さな粒が、水の滴です。',
-  '007': '「鳥の雛が卵の殻を破壊し広大な環世界を創造する音」。乾いた墨の殻に、ひびが走ります。',
+/* ── こびっと（2026-12-28）：耳のこびっとが広間を歩き、人が書に近づくと、その書の脇へ来て見上げ、受けとったことを頭の上のひとことで言う（縦線と文字・一度に一つ）。書と紙の原本の前はふさがない ── */
+const KOTO = {
+  '027': '線が、枝の中の道に見えてきた。',
+  '012': 'ふちがほどけて、どこまでが字か分からない。',
+  '025': '見ているつもりが、見られている。',
+  '034': '紙のままなのに、ふくらんで見える。',
+  'oto': 'この墨、さわるとどんな音がするだろう。',
+  '020': 'のぞきこむと、墨が水面になる。',
+  '035': '横へ動くと、字が花びらに分かれる。',
+  '038': '満ちて、引いて。拍みたいだ。',
+  '001': '薄墨の毛が、紙の上で伸びている。',
+  '008': '糸の上の粒が、一つずつ揺れている。',
+  '007': 'ひびの向こうで、だれかが動いた。',
 };
-const AOI_H = 1.6;
-const AO = { root: null, M: null, mats: null, pos: new THREE.Vector3(mobile ? 0.65 : -2.6, 0, mobile ? 6.2 : 4.6)   /* 2026-11-22 スマホで碧が画面の外にいた */, vel: new THREE.Vector3(), goal: null, from: null, fade: 0, op: -1, out: 0, for: null, said: null, sayT: 99, ready: false };
-const STARTUP = window.__shoStartup = {};
+const AOI_H = .45;
+const AO = { root: null, M: null, pos: new THREE.Vector3(mobile ? 0.65 : -2.6, 0, mobile ? 6.2 : 4.6), goal: null, from: null, for: null, said: null, sayT: 99, ready: false, say: null, op: 1, fade: 1 };
+const STARTUP = window.__shoStartup = {}, koA = new THREE.Vector3();
 let aoiLoading = null;
-/* 2026-12-25 碧の表情の形（モーフ）は、three がはじめて描くこまに全部の頂点を一枚へ詰めるので、現れた瞬間に 0.1 秒ほど止まっていた → 見せる前に、形ごとに一こまずつ、小さな的へ描いて詰めておく（見える画は変わらない） */
-async function warmMorph(root) {
-  const W = await WARM, G = new Set(); root.traverse(o => { if (o.isMesh && o.geometry?.morphAttributes?.position?.length) G.add(o.geometry); });
-  if (!G.size) return; const rt = new THREE.WebGLRenderTarget(4, 4), mat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), s = new THREE.Scene();
-  const into = f => { const p = R.getRenderTarget(); R.setRenderTarget(rt); try { return f(); } finally { R.setRenderTarget(p); } };
-  for (const g of G) { const m = new THREE.Mesh(g, mat); m.frustumCulled = false; s.add(m); try { await into(() => R.compileAsync(s, cam)); into(() => R.render(s, cam)); } catch { } s.remove(m); await W.aoiYield(); }
-  rt.dispose(); mat.dispose();
-}
 function loadAoi() {
   if (aoiLoading || q.has('noaoi')) return aoiLoading; aoiLoading = (async () => {
     try {
-      STARTUP.aoiBegin = performance.now();
-      const [{ GLTFLoader }, { MeshoptDecoder }, V, { AoiMotion, warmAoi }] = await Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/libs/meshopt_decoder.module.js'), import('@pixiv/three-vrm'), import('./kit/aoi_motion.js?v=20261103w')]);
-      const ld = new GLTFLoader(); ld.setMeshoptDecoder(MeshoptDecoder); ld.register(p => new V.VRMLoaderPlugin(p));
-      STARTUP.modules = performance.now(); const g = await ld.loadAsync('data/aoi.vrm'); STARTUP.model = performance.now();
-      const v = g.userData.vrm; if (!v) throw new Error('VRM ではない');
-      V.VRMUtils.removeUnnecessaryVertices(g.scene); (V.VRMUtils.combineSkeletons ?? V.VRMUtils.removeUnnecessaryJoints)?.(g.scene); V.VRMUtils.rotateVRM0(v);
-      v.scene.traverse(o => { o.frustumCulled = false; });
-      { let eo = 1e9; v.scene.traverse(o => { if (o.isMesh && /Eye(Iris|Highlight|line)|FaceEyeline/.test([].concat(o.material)[0]?.name || '')) eo = Math.min(eo, o.renderOrder); });   /* 2026-11-21 白目が瞳より後に描かれ、正面で目が白くとぶ → 白目を瞳・ハイライト・目の線より先に描く */
-        if (eo < 1e9) v.scene.traverse(o => { if (o.isMesh && /EyeWhite/.test([].concat(o.material)[0]?.name || '')) o.renderOrder = eo - 1; }); }
-      const root = new THREE.Group(); root.name = 'aoi'; root.add(v.scene);
-      v.humanoid.resetNormalizedPose(); v.update(0); v.scene.updateMatrixWorld(true);
-      const bx = new THREE.Box3().setFromObject(v.scene), h = bx.max.y - bx.min.y, sc = h > .5 ? AOI_H / h : 1;
-      v.scene.scale.setScalar(sc); v.scene.position.y = -bx.min.y * sc;
-      { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 2, 32, 32, 31); gr.addColorStop(0, 'rgba(0,0,0,.42)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
-        const sh = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.62), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.y = 0.012; sh.userData.noFade = true; sh.renderOrder = -1; root.add(sh); AO.shadow = sh; }   /* 足もとのやわらかい影 */
-      root.position.copy(AO.pos); root.updateMatrixWorld(true);   /* 11-03：場面に入れるのは組み立てのあと */
-      AO.M = new AoiMotion(v, { root, reducedMotion: RM, wind: .3, startCalm: 2.2, posture: 'upright', uprightWeight: .5, faceLight: .5 });   /* v11b 片足に少し重心をのせて自然に立つ */   /* まっすぐ立つ（反り腰にしない）・自然な息とまばたき */
-      const seen = new Set(); v.scene.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m.isMToonMaterial && /CLOTH|HAIR|Headpiece/.test(m.name) && !seen.has(m)) { seen.add(m); const hair = /HAIR/.test(m.name); if (!/light/.test(m.name)) m.emissive.setScalar(0); m.shadingToonyFactor = .375; m.shadingShiftFactor = -.375; m.giEqualizationFactor = 0; m.rimLightingMixFactor = 1; m.parametricRimColorFactor?.multiplyScalar(.06); m.shadeColorFactor.multiplyScalar(hair ? .32 : .22); if (!hair) m.color.multiplyScalar(.86); } });   /* 2026-12-23 写実の部屋に合わせて、服と髪が自分で光るのをやめ、障子と行灯の光だけで陰がつくようにした（形・柄・顔はそのまま） */
-      AO.M.place(AO.pos.x, AO.pos.z, Math.atan2(P.x - AO.pos.x, P.z - AO.pos.z));
-      AO.root = root; AO.vrm = v; AO.fade = 0; aoiOpacity(0);
-      try { aoiOpacity(1); const W = await WARM; await W.keepVariant(R, root, cam, scene, () => { }, { offscreen: dof.on }); } catch { }   /* 2026-11-05 夕：現れ終わって透けない材質に戻るこまで 6〜10 個組み直して 0.15〜0.28 秒止まっていた → 透けない形を写しで先に組んで持っておく（kit/warm.js keepVariant） */
-      try { const W = await WARM; for (const op of [1, 0]) { aoiOpacity(op); await W.warmAoi(R, root, cam, scene, { offscreen: dof.on }); } } catch { }   /* 2026-11-05 夕：kit/warm.js の warmAoi（ぼかしの描き先で組む形）に。aoi_motion.js の warmAoi は画面へ描く形で組み、ぼかしへ描く本番の形は碧が出たこまで組み直していた */   /* 11-03：見せる前に、テクスチャ・シェーダー・影を少しずつ（出る瞬間に止まらない） */
-      try { await warmMorph(root); } catch { }
-      if (mobile) { const f0 = fwd(P.yaw); AO.pos.set(P.x + f0.x * 5.2 - f0.z * 1.02, 0, P.z + f0.z * 5.2 + f0.x * 1.02);   /* 2026-11-22 スマホで碧が書と光の点にかぶった → もう少し右・手前に */ AO.M.place(AO.pos.x, AO.pos.z, Math.atan2(P.x - AO.pos.x, P.z - AO.pos.z)); }   /* 2026-11-22 スマホは見る人の前、少し右に立つ */
-      if (!RM) { if (!mobile) { const f0 = fwd(P.yaw), rx = -f0.z, rz = f0.x, sd = Math.sign((AO.pos.x - P.x) * rx + (AO.pos.z - P.z) * rz) || 1; const Fc = window.__oto && window.__oto.forms.cur, sg = Fc && Fc.used && (Fc.grp.position.x - P.x) * rx + (Fc.grp.position.z - P.z) * rz > -.2 ? -1 : 1; AO.pos.x = P.x + f0.x * 4.5 + rx * 1.95 * sg; AO.pos.z = P.z + f0.z * 4.5 + rz * 1.95 * sg; void sd; }   /* 2026-12-23 右で音の糸が流れているあいだは、左から入る（顔に糸を重ねない） */   /* 2026-11-22 PC で碧が右端に寄りすぎ → 見る人の前、少し右に */ const gx = AO.pos.x, gz = AO.pos.z, ax = gx - P.x, az = gz - P.z, al = Math.hypot(ax, az) || 1; AO.goal = AO.goal || { x: gx, z: gz }; { const f1 = fwd(P.yaw), out = mobile ? [f1.x, f1.z] : [ax / al, az / al]; [AO.pos.x, AO.pos.z] = keepOut(gx + out[0] * 2.2, gz + out[1] * 2.2); }   /* スマホはまっすぐ奥から（右端を通らない） */ AO.M.place(AO.pos.x, AO.pos.z, Math.atan2(P.x - AO.pos.x, P.z - AO.pos.z)); AO.fade = 1; }   /* 2026-11-22 はじめも、奥から不透明のまま歩いて入ってくる */
-      STARTUP.warmed = performance.now(); scene.remove(aoiFaceStub); scene.add(root); AO.ready = true;
-      window.__aoi = AO;
-    } catch (e) { console.warn('碧の姿を読み込めませんでした：', e?.message ?? e); }
+      const K = await import('../12/web/kit/kobit_guide.js?v=1228a'); if (!room) await new Promise(r => { const k = () => room ? r() : setTimeout(k, 60); k(); });
+      const free = (x, z) => { const [a, b] = koPlace(x, z); return Math.hypot(a - x, b - z) < .02; };
+      const m = await K.makeGuide(THREE, { renderer: R, world: scene, sun: room.key, kind: 'mimi', groundAt: () => 0, free, tall: 0 });
+      const [x, z] = koAt(1, 0, 9);   /* はじめは、見る人の少し右前に */
+      m.teleport(x, z, Math.atan2(P.x - x, P.z - z)); await m.kumu(cam, scene); AO.M = m; AO.root = m.root; AO.pos = m.pos; AO.goal = new THREE.Vector3(x, 0, z); AO.say = K.kotoba(); m.root.visible = true; AO.ready = true; window.__aoi = AO;
+    } catch (e) { console.warn('こびっとを読み込めませんでした：', e?.message ?? e); }
   })(); return aoiLoading;
 }
-function aoiOpacity(o) {
-  if (!AO.root) return;
-  /* 2026-11-22 本人「碧が透けているのが気になる」→ 透けさせない。薄くなる場面（現れる・見る人のすぐ前）は、出す／しまうの二つだけにする */
-  if (AO.shadow) AO.shadow.material.opacity = 1; AO.root.visible = o > .75; if (AO._solid) return; AO._solid = true; o = 1;
-  if (!AO.mats) { AO.mats = []; AO.root.traverse(m => { if (m.isMesh && !m.userData.noFade) for (const mt of [].concat(m.material)) AO.mats.push([mt, mt.transparent, mt.depthWrite]); }); }
-  if (AO.shadow) AO.shadow.material.opacity = o;
-  for (const [mt, tr, dw] of AO.mats) { if (tr) { if (!mt.userData.at0) mt.userData.at0 = Math.max(mt.alphaTest || 0, 0.5); mt.alphaTest = mt.userData.at0 * Math.max(0.02, Math.min(1, o)); }   /* 2026-11-21 うすくなるとき（見る人のすぐ前）は切り抜きの線も一緒に下げる＝瞳・まつ毛・目の線だけが消えて白目がとんで見えた */ mt.transparent = o < 1 ? true : false;   /* v11c 裾が透けて背景に溶けない（不透明に・切り抜き） */ mt.opacity = o; mt.depthWrite = o < 1 ? o > .6 : dw; mt.needsUpdate = true; }
+/* 小さいので、宙に浮く書の下は通れる。床の墨だまりと壁ぎわだけよける */
+function koPlace(x, z) { const L = HALF - 1.15; x = THREE.MathUtils.clamp(x, -L, L); z = THREE.MathUtils.clamp(z, -L, L); for (const it of works) if (it.form === 'floor') { const r = (it.sho ? Math.max(it.sho.width, it.sho.height) / 2 : 2.2) + .2, dx = x - it.x, dz = z - it.z, d = Math.hypot(dx, dz); if (d < r) { const k = d > 1e-4 ? r / d : 1; x = it.x + dx * k; z = it.z + dz * k; } } return [x, z]; }
+/* 足もとが、下の字とボタンにかからない所まで奥へ送る（見上げているほど遠くなる）。横は、画面の幅の何割かで決める */
+function koAt(sd, turn, far) {
+  const tv = Math.tan(cam.fov * Math.PI / 360), e = cam.getWorldDirection(koA), pi = Math.asin(THREE.MathUtils.clamp(e.y, -1, 1)), yw = Math.atan2(e.x, e.z) - turn, lim = mobile ? .42 : .60, dn = Math.atan(tv * lim) - pi;
+  const D = THREE.MathUtils.clamp(dn > .05 ? cam.position.y / Math.tan(dn) : 99, mobile ? 3.0 : 2.8, far), a = yw - sd * Math.atan((mobile ? .50 : .30) * tv * cam.aspect * Math.max(.4, Math.cos(pi) - cam.position.y / D * Math.sin(pi)));   /* 見上げると下のほうは横に広がるので、その分だけ内へ */
+  return koPlace(cam.position.x + Math.sin(a) * D, cam.position.z + Math.cos(a) * D);
 }
-function aoiSpot(it) {                                         // 書の脇（紙の原本と反対の側）。見る人から見て、書の幅の外・画面の内に立つ（書と紙の前はふさがない）
-  const vx = it.x - P.x, vz = it.z - P.z, l = Math.hypot(vx, vz) || 1, dx = vx / l, dz = vz / l, lx = -dz, lz = dx;
-  const pp = paperOf(it); let side = it.i % 2 ? 1 : -1;
+function aoiSpot(it) {                                         // 書の脇（紙の原本と反対の側）
+  const vx = it.x - P.x, vz = it.z - P.z, l = Math.hypot(vx, vz) || 1, lx = -vz / l, lz = vx / l, pp = paperOf(it); let side = it.i % 2 ? 1 : -1;
   if (pp) side = ((pp.wx - it.x) * lx + (pp.wz - it.z) * lz) > 0 ? -1 : 1;
-  const hf = Math.atan(Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * cam.aspect), hw = Math.atan((it.sho ? it.sho.width / 2 : 1.6) / l);
-  let a = Math.min(hw + 0.07, hf * 0.6), D = Math.max(3.0, l - 0.4);
-  if (mobile) { a = hf - 0.09; D = 3.6; }   /* v11c スマホは画面が細く、書の脇が画面の外になる：碧は手前の画面の端に立ち、書の前をふさがない */
-  if (it.paper && mobile) { a = hf - 0.09; D = 3.4; }   /* スマホの紙の前：紙の幅が画面いっぱいなので、碧は手前の端に */
-  for (const sd of [side, -side]) { const [x, z] = keepOut(P.x + (dx * Math.cos(a) + lx * sd * Math.sin(a)) * D, P.z + (dz * Math.cos(a) + lz * sd * Math.sin(a)) * D); if (Math.hypot(x - P.x, z - P.z) > 1.4) return new THREE.Vector3(x, 0, z); }
-  return null;
+  const [x, z] = koAt(side, 0, Math.max(3.4, l + .6)); return new THREE.Vector3(x, 0, z);
 }
 const paperStop = { paper: true, x: -HALF + 1.0, z: PAPER.z, i: 9, w: null, sho: { width: 3.4, group: { position: { y: 2.6 } } } };
-function aoiSay(it) {
-  const line = AOI_LINES[it.w.id]; if (!line) return;
-  AO.said = it; AO.sayT = 0;
-  $('capRd').textContent = `碧 ──${line}`; $('capRd').classList.add('aoi');
-  if (AO.M) { const c = new THREE.Vector3(it.x, it.form === 'floor' ? 0.15 : it.sho ? it.sho.group.position.y - 0.3 : 2.2, it.z); AO.M.lookAt(c); if (!RM) { /* 2026-11-22 指さしはしない（目と顔だけ向ける） */ AO.M.speak({ text: line, dur: Math.min(6.5, 1.2 + line.length * 0.11), ref: c }); } }   /* v11c 語るあいだ、手ぶりと口が動く（棒立ちにしない） */
-}
 function aoiTick(dt) {
   if (!AO.ready) return;
   const M = AO.M, f = fwd(P.yaw);
-  // いま見ている書：近く（7.5 m まで）で、見ている向きの 40 度の内
-  let tgt = null, td = 1e9;
-  paperStop.w = paperW;
-  if (focus && focus.paper && Math.hypot(paperStop.x - P.x, paperStop.z - P.z) < 8) tgt = paperStop;   /* 紙の原本の前では、紙の脇へ */
-  else if (focus && !focus.paper && Math.hypot(focus.x - P.x, focus.z - P.z) < 9) tgt = focus;   /* 書の前へ向かう・立っているあいだは、その書の脇へ（途中の書には寄り道しない） */
+  let tgt = null, td = 1e9; paperStop.w = paperW;
+  if (focus && focus.paper && Math.hypot(paperStop.x - P.x, paperStop.z - P.z) < 8) tgt = paperStop;
+  else if (focus && !focus.paper && Math.hypot(focus.x - P.x, focus.z - P.z) < 9) tgt = focus;
   else for (const it of works) { const vx = it.x - P.x, vz = it.z - P.z, d = Math.hypot(vx, vz); if (d < 7.5 && (vx * f.x + vz * f.z) / d > 0.76 && d < td) { td = d; tgt = it; } }
-  if (tgt && (tgt !== AO.for || (AO.from && Math.hypot(P.x - AO.from.x, P.z - AO.from.z) > 1.0))) { const sp = aoiSpot(tgt); if (sp) { if (tgt !== AO.for) AO.said = null; AO.for = tgt; AO.goal = sp; AO.from = { x: P.x, z: P.z }; } }
-  if (AO.goal) {
-    const gd = Math.hypot(AO.goal.x - AO.pos.x, AO.goal.z - AO.pos.z);
-    if (gd > 4.2 && !AO.out) AO.out = 1;                          // 遠い・書を回りこむ所へは歩かず、うすれて、脇に現れる
-    if (AO.out) { AO.fade = Math.max(0, AO.fade - dt / 0.5); if (AO.fade <= 0) { AO.pos.copy(AO.goal); if (!RM) { const ax = AO.goal.x - P.x, az = AO.goal.z - P.z, al = Math.hypot(ax, az) || 1; [AO.pos.x, AO.pos.z] = keepOut(AO.goal.x + ax / al * 1.4, AO.goal.z + az / al * 1.4); }   /* 2026-11-22 ぱっと出ず、少し奥から歩いて来る */ AO.vel.set(0, 0, 0); M.teleport(AO.pos.x, AO.pos.z, Math.atan2(P.x - AO.pos.x, P.z - AO.pos.z)); AO.out = 0; } }
-    else {
-      const w = 2.6, n = Math.max(1, Math.ceil(dt / .02)), h = dt / n;
-      for (let i = 0; i < n; i++) {
-        AO.vel.x += (w * w * (AO.goal.x - AO.pos.x) - 2 * w * AO.vel.x) * h; AO.vel.z += (w * w * (AO.goal.z - AO.pos.z) - 2 * w * AO.vel.z) * h;
-        const m = Math.hypot(AO.vel.x, AO.vel.z); if (m > 1.15) { AO.vel.x *= 1.15 / m; AO.vel.z *= 1.15 / m; }
-        [AO.pos.x, AO.pos.z] = keepOut(AO.pos.x + AO.vel.x * h, AO.pos.z + AO.vel.z * h);
-      }
-      M.drive(AO.pos.x, AO.pos.z);
-      if (gd < 0.35 && AO.for && AO.said !== AO.for && AO.fade > 0.9) aoiSay(AO.for);
-    }
-  }
-  AO.sayT += dt;
-  if (AO.said && AO.sayT < 7.0) {   /* 語るあいだは書のほうへ半分向き、書に目を向ける */ const it = AO.said, toCam = Math.atan2(P.x - AO.pos.x, P.z - AO.pos.z), toW = Math.atan2(it.x - AO.pos.x, it.z - AO.pos.z); M.faceTo(toCam + Math.atan2(Math.sin(toW - toCam), Math.cos(toW - toCam)) * 0.5); }
-  else if (AO.sayT < 7.2) { M.faceTo(null); M.lookAt(null); }
-  if (AO.sayT > 10 && $('capRd').classList.contains('aoi')) { $('capRd').classList.remove('aoi'); if (focus) setFocus(focus); }
+  const cd = cam.getWorldDirection(koA), cy = Math.atan2(cd.x, cd.z), cs = AO.cam && Math.abs(cy - AO.cam[0]) + Math.abs(cd.y - AO.cam[1]) < .004 ? AO.cs + dt : 0; AO.cam = [cy, cd.y]; AO.cs = cs;   /* 見る向きが落ちついてから、立つ所を決める */
+  const gp = AO.goal && cs > .4 ? tmpV.copy(AO.goal).project(cam) : null, off = gp && (Math.abs(gp.x) > .72 || gp.z > 1);
+  if (tgt && cs > .12 && (off || tgt !== AO.for || (AO.from && Math.hypot(P.x - AO.from.x, P.z - AO.from.z) + 3 * Math.abs(cd.y - AO.from.p) + 20 * Math.abs(Math.sin((cy - AO.from.w) / 2)) > .5))) { const sp = aoiSpot(tgt); if (sp) { if (tgt !== AO.for) { AO.said = null; AO.sayT = 99; } AO.for = tgt; AO.goal = sp; AO.from = { x: P.x, z: P.z, p: cd.y, w: cy }; } }
+  M.follow(dt, AO.goal.x, AO.goal.z, cam.position, cam, 3.0);
+  const it = AO.for, gd = Math.hypot(AO.goal.x - AO.pos.x, AO.goal.z - AO.pos.z);
+  if (AO.said !== it) AO.wt = (AO.wt || 0) + dt; else AO.wt = 0;
+  if (it && (gd < .4 || AO.wt > 5) && AO.said !== it) { AO.said = it; AO.sayT = -.5; M.lookAt(koA.set(it.x, 2, it.z).clone()); M.speak(); }   /* 着いて、見上げてから言う */
+  AO.sayT += dt; if (AO.sayT > 6.5 && M.speaking) { M.stopSpeaking(); M.lookAt(null); }
   M.update(dt, cam);
-  if (!AO.out && AO.fade < 1) AO.fade = Math.min(1, AO.fade + dt / 1.4);
-  const dc = Math.hypot(AO.pos.x - P.x, AO.pos.z - P.z), occ = THREE.MathUtils.clamp((dc - 0.8) / 0.6, 0, 1);   /* 見る人のすぐ前では、うすく */
-  const op = Math.min(AO.fade, occ); if (Math.abs(op - AO.op) > 0.004 || (op === 1 && AO.op !== 1) || (op === 0 && AO.op !== 0)) { AO.op = op; aoiOpacity(op); }
-  AO.root.visible = op > 0.02;
+  const line = it && it.w && AO.sayT > 0 && AO.sayT < 6.5 && !document.querySelector('.sheet.on,dialog[open]') ? KOTO[it.w.id] : null;
+  if (line) { M.atama(koA); koA.project(cam); AO.say(koA.z < 1 ? (koA.x * .5 + .5) * innerWidth : -99, (.5 - koA.y * .5) * innerHeight - 4, line); } else AO.say(-99, 0, '');
 }
 
 /* ── 毎こま ── */
@@ -806,7 +748,7 @@ function focusDist() {
   { const O = window.__oto, f = O && O.forms.cur; if (f && f.used && document.body.classList.contains('is-word')) { const d = tmpV.copy(f.grp.position).sub(cam.position), l = d.length(); cam.getWorldDirection(rc.ray.direction); if (d.normalize().angleTo(rc.ray.direction) < .6) return Math.max(l, 3.4); } }   /* 2026-12-15 いま立っている音の形にピントを */                                         // 画面の中央に見えている書の距離（無ければ近い書）
   rc.setFromCamera(ndc.set(0, 0), cam); let best = 1e9;
   if (AO.ready && AO.root && AO.fade > 0.3) { const d = tmpV.set(AO.root.position.x, AO.root.position.y + AOI_H * 0.88, AO.root.position.z).sub(cam.position), l = d.length();   /* 2026-11-21 碧が近く・視野の中ほどにいるときは碧の顔に合わせる（書に合わせたままだと、近くの碧の顔がぼけて目が白くとんで見えた） */
-    if (l < 6 && d.normalize().angleTo(rc.ray.direction) < 0.6) return l; }   /* 2026-11-22 スマホで碧は約 4.8m 先・中央から右に立ち、書に焦点が合って碧の顔がぼけ「目も口もない」ように見えた → 6m・0.6 まで碧に合わせる */
+    if (l < 2.6 && d.normalize().angleTo(rc.ray.direction) < 0.3) return l; }   /* 2026-11-22 スマホで碧は約 4.8m 先・中央から右に立ち、書に焦点が合って碧の顔がぼけ「目も口もない」ように見えた → 6m・0.6 まで碧に合わせる */
   for (const it of works) { if (!it.sho) continue; const d = tmpV.set(it.x, it.sho.group.position.y, it.z).sub(cam.position), along = d.dot(rc.ray.direction); if (along <= 0) continue; const off = Math.sqrt(Math.max(0, d.lengthSq() - along * along)); if (off < it.sho.width * 0.6 && along < best) best = along; }
   if (best < 1e9) return best;
   let bv = 1e9; const half = THREE.MathUtils.degToRad(cam.fov / 2) * Math.max(1, cam.aspect) * 0.9;   // 中央に無ければ、視野の中でいちばん近い書
@@ -837,4 +779,4 @@ if (SHOT) {                                                    // 静止画：?s
 } else { try { await Promise.race([dof.warm(scene, cam), new Promise(r => setTimeout(r, 700))]); } catch (e) { } frame(); }   /* 12-15 描き方を並べて組んでから最初のこまを描く（組み終わらなくても 0.7 秒で描きはじめる） */
 window.__sho = { works, P, scene, R, dof, FLOOR_U, INK, PACE, goStop, pick, focusDist }; window.__cam = cam;
 window.__closeSheets = closeSheets;
-import('./oto/words.js?v=1224a').then(m => { const O = window.__oto = m.initWords({ scene, cam, P, works, mobile, RM, HALF, START, keepOut, soundOk: () => soundOn, warm: warmIn, cap: setCap, sing: (b, p, k) => room && room.sing(b, p, k, cam), onWord: f => { focus = null; stopK = -1; AO.for = null; lastUser = performance.now(); stops.forEach(s => s.btn.setAttribute('aria-current', 'false')); if (AO.M) { AO.M.lookAt(f.grp.position.clone()); clearTimeout(AO.lk); AO.lk = setTimeout(() => AO.M.lookAt(null), 9000); } } }); O.forms.avoid = () => AO.ready && AO.root ? AO.pos : null; for (const a of POST.q || []) a(); }).catch(e => console.warn('oto', e));
+import('./oto/words.js?v=1228a').then(m => { const O = window.__oto = m.initWords({ scene, cam, P, works, mobile, RM, HALF, START, keepOut, soundOk: () => soundOn, warm: warmIn, cap: setCap, sing: (b, p, k) => room && room.sing(b, p, k, cam), onWord: f => { focus = null; stopK = -1; AO.for = null; lastUser = performance.now(); stops.forEach(s => s.btn.setAttribute('aria-current', 'false')); if (AO.M) { AO.M.lookAt(f.grp.position.clone()); clearTimeout(AO.lk); AO.lk = setTimeout(() => AO.M.lookAt(null), 9000); } } }); O.forms.avoid = () => AO.ready && AO.root ? AO.pos : null; for (const a of POST.q || []) a(); }).catch(e => console.warn('oto', e));
