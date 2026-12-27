@@ -67,8 +67,8 @@ void main(){vec2 px=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y),u0=(px-uFit.xy)/u
 
 const B = root.dataset.base || 'img/qv/', K = root.dataset.v ? '?v=' + root.dataset.v : '', RM = matchMedia('(prefers-reduced-motion: reduce)'), SP = matchMedia('(max-width:760px)'), en = () => document.documentElement.lang.startsWith('en');
 const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), stage = root.querySelector('.qv-ma'), img = stage.querySelector('img'), cap = root.querySelector('.qv-kao'), tags = [...root.querySelectorAll('.qv-fuda')], hon = root.querySelector('.qv-hon');
-const NAME = [['ミツバチの目', 'Honeybee eyes'], ['コウモリの耳', 'Bat ears'], ['計算機の目', 'Computer eyes']], DOGU = { glasses: 0, phones: 1 },
-  DN = { glasses: ['いきものメガネ', 'Creature Glasses'], phones: ['ききみみヘッドホン', 'Listening Headphones'], dial: ['ときのダイヤル', 'Time Dial'], lantern: ['じかんランタン', 'Time Lantern'], hat: ['なりきりぼうし', 'Be-Someone Hat'], glove: ['さわれるグローブ', 'Touch Glove'] };
+const NAME = [['ミツバチの目〈模式〉', 'Bee vision · model'], ['コウモリの耳〈模式〉', 'Bat echoes · model'], ['計算機の輪郭検出〈模式〉', 'Edge detection · model']], DOGU = { glasses: 0, phones: 1 },
+  DN = { glasses: ['ミツバチの目〈模式〉', 'Bee vision · model'], phones: ['コウモリの耳〈模式〉', 'Bat echoes · model'], dial: ['ときのダイヤル', 'Time Dial'], lantern: ['じかんランタン', 'Time Lantern'], hat: ['なりきりぼうし', 'Be-Someone Hat'], glove: ['さわれるグローブ', 'Touch Glove'] };
 let scr = 0, susumu = 0, gl, pr, U, M, F, nm = '', on = false, raf = 0, last = 0, T = 40, T0 = 40, dpr = 1, slow = 0, tx = 0, ty = 0, cx = 0, cy = 0, sel = -1, zoom = [.5, .5, 1], kind = -1, kg = 0;
 const yubi = [0, 1, 2, 3].map(() => ({ x: 0, y: 0, r: 0, a: 0, k: 0, on: false }));
 function setup() {

@@ -440,3 +440,9 @@ html #qv-sekai .qv-ma{min-height:max(460px,52vw + 100px)}
 
 /* 町ごとに空と蔵で明暗が変わる。子の「歩く」にも、札と同じ光を。 */
 html body #top #qv-sekai .qv-fuda.on a>span{ text-shadow:inherit!important }
+
+/* こびっとの見方と、手前の眼鏡の間をあける。 */
+html #qv-sekai .qv-kao{line-height:1.35;bottom:11px}
+@media(max-width:760px){
+ html #qv-sekai .qv-kao{font-size:15px;bottom:4px;letter-spacing:.075em}
+}
