@@ -100,7 +100,7 @@ function update(){
  // うなり：1° ずれると 0.15 回／秒、10° で 1.5 回／秒。±40° より外では鳴らさない
  oB.frequency.setTargetAtTime(392+Math.min(ar,W)*.15,t,.05);
  toneG.gain.setTargetAtTime(ar<W?.05*Math.pow(1-ar/W,1.5):0,t,.12);
- if(ar<4&&!inN){inN=true;finds++;if(finds==3){W=25;$('note').textContent='北の音を細くしました。耳より先に、体で北を探してみて。'}$('deg').classList.add('hit');if(finds==1&&!$('pocket').classList.contains('show'))$('note').textContent='碧：顔を上げて。いま向いている北（磁北）の先に、実際には何がある？';if(Date.now()-lastVib>2000){lastVib=Date.now();chime();if(hasVib)navigator.vibrate(18)}}
+ if(ar<4&&!inN){inN=true;finds++;if(finds==3){W=25;$('note').textContent='北の音を細くしました。耳より先に、体で北を探してみて。'}$('deg').classList.add('hit');if(finds==1&&!$('pocket').classList.contains('show'))$('note').textContent='顔を上げて。いま向いている北（磁北）の先に、実際には何がある？';if(Date.now()-lastVib>2000){lastVib=Date.now();chime();if(hasVib)navigator.vibrate(18)}}
  else if(ar>9&&inN){inN=false;$('deg').classList.remove('hit')}
 }
 function onOri(e){
@@ -129,7 +129,7 @@ function showTrail(){
  sv.innerHTML='<circle r="58" fill="none" stroke="rgba(255,243,216,.5)"/><path d="'+p+'" fill="none" stroke="#ffe3ad" stroke-width="1.4" stroke-linecap="round"/><text y="4" fill="#fffdf4" font-size="7" text-anchor="middle">はじめ</text>';
  $('dial').style.display='none';sv.style.display='';
  const m=Math.round((Date.now()-t0s)/60000);
- $('note').innerHTML='北の回り方（中心がはじめ、外ほどあと'+(m?'・'+m+' 分':'')+'）。北を見つけたのは '+finds+' 回。<br>碧：閉じたあと、いつもの道で北がどちらか、思い出してみて。<br>この線は、閉じると消えます。';
+ $('note').innerHTML='北の回り方（中心がはじめ、外ほどあと'+(m?'・'+m+' 分':'')+'）。北を見つけたのは '+finds+' 回。<br>閉じたあと、いつもの道で北がどちらか、思い出してみて。<br>この線は、閉じると消えます。';
  if(window.atosaki)setTimeout(()=>window.atosaki('いま、画面を見ずに北を指せる？',[{n:'指せる',s:'meas',t:'機器が測った北を音で聴いたあと、体で北を指せた'},{n:'だいたい',s:'meas',t:'機器が測った北を音で聴いたあと、北がだいたい分かった'},{n:'まだ',s:'meas',t:'機器が測った北を音で聴いたあとも、北はまだ分からない'}]),1500);
 }
 let wl=null;
@@ -176,6 +176,11 @@ const ake=v=>{$('about').hidden=!v;$('menuB').setAttribute('aria-expanded',v);(v
 $('noteB').onclick=()=>{const off=document.body.classList.toggle('nonote');$('noteB').setAttribute('aria-pressed',!off);$('noteB').textContent=off?'画面の言葉を出す':'画面の言葉を消す'};
 })();
 </script>
+<script src="/js/kobit-tomo.js?v=2"></script>
+<script>/* モグラのこびっと：「はじめる」の上に立ち、北がどちら側かをひとことで言う */
+(()=>{const n=document.getElementById('note'),b=document.getElementById('start'),d=document.getElementById('deg');let w='北は、どっちだろう。',kita=false;
+const iu=()=>{let k='北は、どっちだろう。';if(!window.__demo&&b.textContent!=='とめる'){kita=false;if(document.getElementById('trail').style.display!=='none')k='北は、こんなに回ったよ。'}else if(d.textContent){const r=((540-(window.__h||0))%360)-180,a=Math.abs(r);kita=a<(kita?9:4);k=kita?'ここが、北だ！':window.__demo?'北は、'+(r>0?'右':'左')+'の方だ。':(a<40?'もうすこし、':'もっと、')+(r>0?'右':'左')+'の方。'}else kita=false;if(k!==w){w=k;n.classList.toggle('kbu')}};
+kobitTomo({img:"/img/kobit/mogura.webp?v=2",row:".row",on:"#start",say:"#note",h:92,hs:78,kotoba:()=>w,css:'.row{position:fixed;left:0;right:0;bottom:calc(var(--b) + 14px);z-index:5}#dial,#trail{width:min(84vw,460px,44vh)}#kotoba{align-self:start}#read{min-height:41px}html body #note#note#note.kb{max-width:min(470px,calc(100vw - 28px))!important;min-height:0}#kobit img{filter:brightness(1.38) saturate(1.15) drop-shadow(0 0 1px rgba(255,246,224,.85)) drop-shadow(0 2px 3px rgba(8,6,3,.6))}body.nonote #note{display:none!important}@media(max-height:740px) and (max-width:700px){#dial,#trail{width:min(84vw,29vh)}#read{display:none}}@media(max-height:600px) and (max-width:700px){#dial,#trail{width:21vh}}@media(max-height:520px) and (min-width:560px){#read{display:none}.row{left:46vw}#dial,#trail{position:fixed;left:26px;top:112px;width:min(24vw,52vh)}html body #note#note#note.kb{max-width:330px!important}}'});setInterval(iu,120)})()</script>
 <script src="../39/atosaki.js" defer></script>
 <script src="../02/kit/sizen.js?v=10" data-scene="canvas" data-q-pc="画面から目を離して、この部屋の北がどちらか、窓の光から当ててみてください。" data-q="画面を下ろして、北がどちらか、景色の中の手がかりだけで当ててみてください。"></script>
 </body>
