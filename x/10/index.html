@@ -15,6 +15,7 @@
 {const m=new URLSearchParams(location.search).get("m"),f={ishi:"ishi",ochiba:"ha",mizu:"kawa",suna:"suna"}[m]||"ki";if(f==="ki"&&m!=="koke")document.documentElement.className="ki";window.__saki={};for(const u of[f+"_d_s.avif",f+"_n_s.avif",f+"_m_s.avif","mori_bg.webp","mori_env.webp","te.bin"]){const p=fetch("te/p/"+u+(u==="te.bin"?"?v=1225e":"?v=1225a"),{priority:u==="te.bin"?"low":"high"}).then(r=>{if(!r.ok)throw r.status;return r.blob()});p.catch(()=>{});window.__saki["te/p/"+u]=p}}</script>
 <link rel="stylesheet" href="te/app.css?v=1225e">
 <style>@media(min-width:761px) and (max-width:880px){#me{gap:4px;font-size:14px;letter-spacing:.02em;white-space:nowrap}}</style>
+<style>/* PC の小さい字を読みやすく（2026-12-28） */@media(min-width:900px) and (min-height:600px){body #home,body #dai nav a{font-size:16px}body #retsu button,body #me{font-size:16.5px}}</style>
 </head>
 <body>
 <canvas id="c" tabindex="0" aria-label="木の幹、苔、石、落ち葉、川の水ぎわ、砂を、すぐ近くから見た画。指やマウスでなぞると、高いところと低いところが、影と音と振動で返ります。"></canvas>
