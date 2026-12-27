@@ -302,7 +302,7 @@ export async function buildYume(Q) {
   let done343=false;
   function stage343(start){
     if(!preview343)return;
-    for(const m of forest.children.slice(start))if(m.visible&&m.count>0){
+    for(const m of forest.children.slice(start))if(m.isInstancedMesh&&m.count>0){   /* 準備のあいだ見えない印で足される物も数える（数えないと、仮の丸い木が残り続ける） */
       m.visible=false;detail343.push(m);
     }
   }
