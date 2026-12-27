@@ -188,6 +188,8 @@ IKI.chou={o:.5,p:{
  wing:t=>{t.r(.8,16,7,7.5,-13.4,10,(x,y,z)=>{const a=poly(Z,x,z),b=poly(U,x,z);if(a){const e=heri(Z,x,z,i=>i===8),o=seg(x,z,[15.6,8.9],[11.4,-1.2]),r=atan2(z-1.4+.6*x*.0,x+1),s=hypot(x+1,z);if(e<.42)return KR;if(o<2.1)return o>.85&&o<1.5&&floor((z+9)*1.05)%2?KI:KR;const c=((x-6)*.86+(z-2.6)*.5)/4.6,d=(-(x-6)*.5+(z-2.6)*.86)/1.75;if(c*c+d*d<1)return c*c+d*d>.76?KR:abs((d+2)%.62-.31)<.12&&c<.5?KR:c>.55&&c<.75?KR:KI;return abs(((atan2(z-3.4,x-3)+3)*4.2)%1-.5)<.17?KR:KI}
    if(b){const e=heri(U,x,z,i=>i===0),n=hypot(x-3.8,z+7.6);if(z<-9.7||e<.5)return KR;if(n<1.25)return n<.5?KR:'e0703f';if(e<2.7)return e<1.15&&floor((x-z)*.95)%2?KI:e>1.2&&floor((x-z)*1.05)%3?'5e93c4':KR;const c=((x-4.6)*.8-(z+2.8)*.6)/3.2,d=((x-4.6)*.6+(z+2.8)*.8)/1.7;if(c*c+d*d<1)return c*c+d*d>.72?KR:KI;return abs(((atan2(z+2.4,x-2.6)+4)*3.1)%1-.5)<.15?KR:KI}})},
  leg:t=>{for(const[z,q]of[[2,3.6],[.8,.8],[-.4,-2.2]])t.s([[.9,4.6,z],[2.2,3.6,(z+q)/2],[2.7,1.2,q],[2.9,.2,q+.4]],'2a2426')}}}}
+/* 足した種（kobito-iki2.js）でも使う道具 */
+export const DOGU={ke,sk,hs,mz,cl,ashi,mimi,hane,poly,seg};
 /* ── 組み立て：見える面だけを、人の子と同じ陰と色むらで張る。gl に一人分ずつ渡す */
 const AO=[.72,.85,.94,1],FC=[[0,1],[0,-1],[1,1],[1,-1],[2,1],[2,-1]],ST=[SX,SY,SZ],Lin=h=>[0,2,4].map(i=>(parseInt(h.substr(i,2),16)/255)**2.2);
 /* 広い陰：面の少し先に、ほかの粒がどれだけかぶさるか */
@@ -206,7 +208,7 @@ const N4=['legFL','legFR','legBL','legBR','body','head','tail'],N2=['legL','legR
 let SAN;
 /* 出番の来た子を組み立てて、G に [はじめ, 数, 頂点の組] を入れる */
 export const kumu=(k,kind,gl,G)=>{const d=IKI[k];if(!d||d.zumi)return;d.zumi=1;if(!BF){BF=new ArrayBuffer(MAX*96);F4=new Float32Array(BF);I1=new Int8Array(BF);U2=new Uint16Array(BF)}men=0;const va=gl.createVertexArray();
- for(const n of kind==='yotsu'?N4:N2){const s=n.slice(0,-1),f=d.p[n]||d.p[s],m=men;if(f){const t=new Suna;t.fl=!d.p[n]&&n.endsWith('L')?1:0;f(t);haru(t,d.o)}G['n_'+k+'_'+n]=[m*6,(men-m)*6,va]}
+ for(const n of d.hone||(kind==='yotsu'?N4:N2)){const s=n.slice(0,-1),f=d.p[n]||d.p[s],m=men;if(f){const t=new Suna;t.fl=!d.p[n]&&n.endsWith('L')?1:0;f(t);haru(t,d.o)}G['n_'+k+'_'+n]=[m*6,(men-m)*6,va]}
  gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Uint8Array(BF,0,men*96),gl.STATIC_DRAW);
  for(const[i,y,o]of[[0,gl.FLOAT,0],[1,gl.BYTE,12],[2,gl.UNSIGNED_SHORT,16]]){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,y,i>0,24,o)}
  if(!SAN){SAN=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,SAN);const J=new Uint32Array(MAX*6);for(let i=0;i<MAX;i++)J.set([i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3],i*6);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,J,gl.STATIC_DRAW)}else gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,SAN);

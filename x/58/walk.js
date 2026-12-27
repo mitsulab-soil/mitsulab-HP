@@ -144,19 +144,19 @@ let _sm = null; function storyMats() { if (_sm) return _sm; const c = document.c
 /* 2026-12-01 島のストーリー（01_経営/01_経営/03_資料/島のストーリー展開_2026-12-01.md）：序→一→二→三→四→五→終。碧は一言の字幕で行き先を示し、章の終わりに目を上げる問いを一つ */
 const CHN = ["序", "一", "二", "三", "四", "五", "終"], PORT = "胡蝶島港 Qualia Port";
 const QS = [
-  { id: "wake", at: "beach", title: "浜で目を覚ます", n: "目を覚ます", pts: [[-10, 31.5, "足もとの砂。波が寄せるたびに、粒が少し動く。"]], aoi: "ここは胡蝶島（こちょうじま）。手でふれられる島です。まず、足もとの砂の音を聞いてみて。", look: "いま、あなたの足もとには何がありますか。", mat: 0xffe3b0 },
+  { id: "wake", at: "beach", title: "浜で目を覚ます", n: "目を覚ます", pts: [[-10, 31.5, "足もとの砂。波が寄せるたびに、粒が少し動く。"]], aoi: "胡蝶島（こちょうじま）の浜。波が寄せるたびに、足もとの砂が鳴る。", look: "いま、あなたの足もとには何がありますか。", mat: 0xffe3b0 },
   { id: "uv", at: "forest", title: "森で、見えない色を三つ", n: "見えない色",
     pts: [[-32, -5, "白い花の真ん中に、ミツバチには見える模様が浮かぶ。蜜のありかを示す模様（紫外の模式）。"], [-30, -1, "ミツバチの目は、紫外・青・緑の三つの色で世界を受けとる。人の三つとは並びがずれている（模式）。"], [-35.5, 2.5, "赤い実は、ミツバチには見分けにくい。赤を受けとる受容体がないため（模式）。"]],
-    look: "画面を下ろして。いちばん近い花は、何色に見えますか。", aoi: "同じ花でも、ミツバチには模様が見える。三つ、探してみましょう。", cargo: "見えない色", mat: 0xb69cff },
+    look: "画面を下ろして。いちばん近い花は、何色に見えますか。", aoi: "同じ花に、ミツバチは模様を見る。森に、三つある。", cargo: "見えない色", mat: 0xb69cff },
   { id: "story", at: "town", title: "町で、物語を三つ", n: "物語",
     pts: [[-13, 11, "通りや坂の名は、昔そこにあった川や地形の名を残していることがある。"], [-4.2, 12.6, "季語の「小春」は、冬のはじめの暖かな日のこと。冬の言葉なのに、春の字が入る。"], [-1, -1, "七十二候は、およそ五日ごとに名が替わる。一年を七十二の景色で数える暦。"]],
-    look: "いま見えている道に、昔の名前はあると思いますか。", aoi: "名前を知ると、同じ道が違って見えます。町の人の言葉を集めて。", cargo: "町の物語", mat: 0xffd08a },
-  { id: "eyes", at: "hall", title: "館で、生き物の目をひとつ借りる", n: "借りた目", aoi: "三つの館は、生き物の見方の入口。どれか一つ、借りてみて。", look: "目を上げて。いま一番速く動いているものは何ですか。", cargo: "借りた目" },
-  { id: "port", at: "port", title: PORT + " で、積み荷の地図を見る", n: "港", aoi: "胡蝶島港へ案内します。桟橋の先に、積み荷の地図と灯台があります。", look: "画面から目を上げて。波の音は、どこから聞こえますか。" },
+    look: "いま見えている道に、昔の名前はあると思いますか。", aoi: "名前を知ると、同じ道が違って見える。町に、言葉が残っている。", cargo: "町の物語", mat: 0xffd08a },
+  { id: "eyes", at: "hall", title: "館で、生き物の目をひとつ借りる", n: "借りた目", aoi: "三つの館に、生き物の見方がある。どれか一つを、借りる。", look: "目を上げて。いま一番速く動いているものは何ですか。", cargo: "借りた目" },
+  { id: "port", at: "port", title: PORT + " で、積み荷の地図を見る", n: "港", aoi: "次は、胡蝶島港。桟橋の先に、積み荷の地図と灯台がある。", look: "画面から目を上げて。波の音は、どこから聞こえますか。" },
   { id: "mem", at: "hall", title: "Qualiaverse 研究所で、町の記憶を三つ", n: "町の記憶",
     pts: [[-0.6, -16.4, "大宮の記録：氷川参道は、ケヤキを中心とした約 2 km の並木道。"], [0.6, -15.8, "川越の記録：一番街には、蔵造りの町並みと時の鐘が残る。"], [1.2, -17.6, "渋谷の記録：渋谷は台地にはさまれた谷。渋谷川の上流は暗渠になっている。"]],
-    look: "記録に残らないものを、一つ思い浮かべて。音、におい、温度。", aoi: "館の広場の西、Qualiaverse 研究所へ。2 階が記録室、わたしが生まれた所です。床下には古い記録の箱がある。荷が届くと、記録に色が戻ります。", mat: 0x8fe8ff },
-  { id: "real", title: "実際の町で、確かめる", n: "", aoi: "胡蝶島港へ戻りましょう。港から、ほんとうの町へ出られます。同じ道具を持って。", look: "明日、いつもの道で、何を探しますか。" }];
+    look: "記録に残らないものを、一つ思い浮かべて。音、におい、温度。", aoi: "館の広場の西に、Qualiaverse 研究所がある。2 階の記録室は、碧の生まれた所。荷が届くと、記録に色が戻る。", mat: 0x8fe8ff },
+  { id: "real", title: "実際の町で、確かめる", n: "", aoi: "胡蝶島港へ戻る。港の先は、ほんとうの町。道具は、同じ六つ。", look: "明日、いつもの道で、何を探しますか。" }];
 let qs = { s: 0, f: {}, cargo: [], col: 0 }; try { qs = Object.assign(qs, JSON.parse(localStorage.getItem("qw-quest2") || "{}")) } catch (e) { }
 const qsave = () => { try { localStorage.setItem("qw-quest2", JSON.stringify(qs)) } catch (e) { } };
 const marks = [];
@@ -244,24 +244,22 @@ function walkZone() {
 }
 const ZONES = [{ id: "forest", x: -48, z: -3, r: 11 }, { id: "town", x: -7, z: 6, r: 21 }, { id: "hall", x: -3.2, z: -21, r: 7 }, { id: "beach", x: -9, z: 34, r: 7 }];/* 12-02 r59 浜に着いたら案内を「浜 ここで」に */
 
-/* ---- 碧はいつも隣を歩く（言葉は画面の下に小さな字幕で） */
-const aoi = me.clone(true); aoi.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); } }); aoi.scale.setScalar(.96); aoi.visible = false; S.add(aoi);
-aoi.children[3] && aoi.children[3].material.color.set(0x37b8b0);
+/* ---- 案内役の言葉は、頭の上からの細い線のわきに（見えていない時だけ、上の細い字） */
 const sub = Object.assign(document.createElement("p"), { id: "wSub" }); sub.setAttribute("aria-live", "polite"); document.body.appendChild(sub); const subPos = () => { const h = document.getElementById("wHud"); if (!h || !document.body.classList.contains("walk")) return; const r = h.getBoundingClientRect(); if (r.height) sub.style.setProperty("top", Math.round(r.bottom + 12) + "px", "important"); }; setInterval(subPos, 100); new MutationObserver(subPos).observe(sub, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["class"] }); addEventListener("resize", subPos);   /* 12-07 仕上げ：字幕が出る瞬間にも「次：…」の下へ（言葉は変えない） */   /* 2026-12-07 P1：碧の字幕はいつも上の「次：…」の下に置く（PC で重なった） */
 css.textContent += `#wSub{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 58px);z-index:29;margin:0;width:min(520px,calc(100vw - 32px));text-align:center;color:#f4f0e6;font:600 13px/1.6 "Shippori Mincho",serif;text-shadow:0 1px 3px #000,0 0 12px rgba(0,10,14,.95);opacity:0;transition:opacity .5s;pointer-events:none}#wSub.on{opacity:1}body.walk #wSub{display:block}@media (max-width:767px){#wSub{top:calc(env(safe-area-inset-top,0px) + 114px);font-size:12.5px}}`;
-let subT = 0, subHold = 0; function aoiSay(t, ms = 6000, hold) { if (/[？?]|か。/.test(t) && card.classList.contains("on") && card.querySelector("small")) return; const now = performance.now(); if (!hold && now < subHold) return; if (hold) subHold = now + ms; sub.innerHTML = ("碧：" + t).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])).replace(/「[^」]{1,14}」/g, m => `<span style="white-space:nowrap">${m}</span>`);   /* 12-20 道具の名を途中で折らない */ sub.classList.add("on"); if (HF && AV) HF.say(AV, W, t); clearTimeout(subT); subT = setTimeout(() => sub.classList.remove("on"), Math.max(ms, 9000)); }
+let subT = 0, subHold = 0; function aoiSay(t, ms = 6000, hold, hold2) { if (/[？?]|か。/.test(t) && card.classList.contains("on") && card.querySelector("small")) return; const now = performance.now(); if (!hold && !hold2 && now < subHold) return; if (hold) subHold = now + ms; /* 案内役がまだ来ていなければ、来るまで待つ（長くて 9 秒） */ if (!hold2 && W.on && (!AV || !AVroot.visible || !AV.ue(cam))) { const e0 = performance.now(), f = () => { if (!W.on) return; if (AV && AVroot.visible && AV.ue(cam) || performance.now() - e0 > 9000) aoiSay(t, ms, hold, 1); else setTimeout(f, 200); }; setTimeout(f, 200); return; } const q = t.replace(/。(?=.)/g, "。\n"); sub.textContent = t; if (HF && AV) HF.say(AV, W, t); if (AV && AV.iu(q, Math.max(ms, 2600 + t.length * 95), cam)) { sub.classList.remove("on"); return; } sub.classList.add("on"); clearTimeout(subT); subT = setTimeout(() => sub.classList.remove("on"), Math.max(ms, 9000)); }
 /* 場所ごとの問い（2026-11-30）：近づくと碧が一つだけ置く。一度の訪れで一回まで。目と耳と体を、画面の外の景色へ */
 const ASK = {
-  forest: "画面から目を上げてみてください。いちばん近い木の幹に、触れられますか。",
-  town: "顔を上げてみてください。いま聞こえる音のうち、人が立てている音はいくつありますか。",
-  hall: "あなたの部屋にある物で、百年後も残りそうなものは何ですか。",
-  yose: "目を閉じてみてください。きのう聞いただれかの声を、一つ思い出せますか。",
-  lab: "身のまわりで、毎日少しずつ変わっているものを、一つ探してみてください。",
-  beach: "耳をすませて。いちばん遠くの音は、どの方角から来ていますか。",
-  pier: "足の裏に気持ちを向けてみてください。いま立っている所は、固いですか、やわらかいですか。",
-  tower: "この塔は光で距離を測ります。いま、いちばん近い壁まで、何歩くらいだと思いますか。",   /* r30：壁に囲まれた所で「遠く」を聞かない */
-  rec: "写真に残らないものを一つ。いまの空気は、どんなにおいですか。",
-  plaza: "窓の外の建物の角を、目でゆっくりなぞってみてください。"
+  forest: "幹は、手で触れると温度がある。いちばん近い木まで、何歩ですか。",
+  town: "町の音は、人の音と、そうでない音に分かれる。いま、人の音はいくつありますか。",
+  hall: "残ったものだけが、展示になる。あなたの部屋で、百年後も残るものは何ですか。",
+  yose: "声は、消えてから耳に残る。きのう聞いた声を、一つ思い出せますか。",
+  lab: "測ると、変わらないものは少ない。毎日すこしずつ変わるものは、身のまわりのどこにありますか。",
+  beach: "耳には、方角がある。いちばん遠くの音は、どちらから来ますか。",
+  pier: "板は、砂より固く鳴る。いま、足の裏の下は、固いですか。",
+  tower: "この塔は、光で距離を測る。いちばん近い壁まで、何歩ですか。",   /* r30：壁に囲まれた所で「遠く」を聞かない */
+  rec: "写真は、においを残さない。いまの空気は、どんなにおいですか。",
+  plaza: "角をなぞると、建物の形が手に移る。窓の外にも、角がありますか。"
 };
 const asked = new Set();
 function askStep() {
@@ -274,32 +272,15 @@ function askStep() {
   if ((HF && W._hama) || (id === "beach" && !asked.has("hama"))) return;   /* 12-16：問いは一度に一つ。「浜の問い」が終わってから、耳の問いを出す（スマホで字が重なった） */
   if (id && ASK[id] && !asked.has(id) && !(card.classList.contains("on") && card.querySelector("small"))) { asked.add(id); aoiSay(ASK[id], 8000); }   /* r37 P2：カードに問いがあるあいだは、碧の問いを重ねない */
 }
-/* 本物の碧（x/02 と同じ VRM と動きの部品）を、歩きはじめた最初のこまのあとに読む。読めるまでは仮の姿 */
-let AV = null, AVroot = null, avP = null, mapAoi = null;
-const _avlp = new THREE.Vector3(); function avLightSync() { const L = AV && AV.faceLight; if (!L || !AVroot) return; if (L.parent !== S) { L.userData.lp = L.position.clone(); L.userData.i0 = L.intensity; S.add(L); } let vis = AVroot.visible && !!AVroot.parent; for (let o = AVroot.parent; vis && o; o = o.parent) if (!o.visible) vis = false; L.intensity = vis ? L.userData.i0 : 0; if (vis) { AVroot.updateMatrixWorld(); L.position.copy(_avlp.copy(L.userData.lp).applyMatrix4(AVroot.matrixWorld)); } }
-let _vrm = null; const vrmGet = () => _vrm || (_vrm = fetch("/x/02/assets/aoi/aoi.vrm").then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)));
+/* 案内役のこびっと（ミミ・背およそ 45 cm）を、歩きはじめた最初のこまのあとに読む */
+let AV = null, AVroot = null, avP = null;
 function loadAoi() {
   if (avP) return avP;
-  return avP = (async () => {
-    const [{ GLTFLoader }, { MeshoptDecoder }, V, { AoiMotion }, buf] = await Promise.all([import("three/addons/loaders/GLTFLoader.js"), import("three/addons/libs/meshopt_decoder.module.js"), import("@pixiv/three-vrm"), import("/x/02/kit/aoi_motion90.js?v=1216r"), vrmGet()]);
-    const l = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder); l.register(p => new V.VRMLoaderPlugin(p)); const g = await l.parseAsync(buf, ""), v = g.userData.vrm;
-    V.VRMUtils.removeUnnecessaryVertices(g.scene); (V.VRMUtils.combineSkeletons ?? V.VRMUtils.removeUnnecessaryJoints)?.(g.scene); V.VRMUtils.rotateVRM0(v);
-    v.scene.traverse(o => { o.frustumCulled = false; if (o.isMesh) o.castShadow = true }); v.humanoid.resetNormalizedPose(); v.update(0); v.scene.updateMatrixWorld(true);
-    const bx = new THREE.Box3().setFromObject(v.scene), hh = bx.max.y - bx.min.y, sc = hh > .5 ? 1.6 / hh : 1; v.scene.scale.setScalar(sc); v.scene.position.y = -bx.min.y * sc;   /* 実寸：身の丈 約 1.6 m */
-    AVroot = new THREE.Group(); AVroot.visible = !!W.on && !W.crossing; AVroot.add(v.scene); S.add(AVroot); W._avr = AVroot; { const cv = document.createElement("canvas"); cv.width = cv.height = 64; const cx = cv.getContext("2d"), gr = cx.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(0,0,0,.55)"); gr.addColorStop(.5, "rgba(0,0,0,.25)"); gr.addColorStop(1, "rgba(0,0,0,0)"); cx.fillStyle = gr; cx.fillRect(0, 0, 64, 64); const sh = new THREE.Mesh(new THREE.PlaneGeometry(.95, .8), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, opacity: .7 })); sh.rotation.x = -Math.PI / 2; sh.position.y = .025; sh.renderOrder = 1; AVroot.add(sh); }   /* 12-10 採点：碧が浮いて見える＝足もとにやわらかい接地の影 */
-    { const M = []; v.scene.traverse(o => { if (o.isMesh) [].concat(o.material).forEach(m => { if (m && !M.some(x => x.m === m)) M.push({ m, t: m.transparent, o: m.opacity, d: m.depthWrite }); }); }); W._avFade = { M, f: 0, t0: 0 }; M.forEach(x => { x.m.transparent = true; x.m.opacity = 0; x.m.needsUpdate = true; }); }   /* 12-08 本人：碧は読み込めたら、ふわっと現れる */
-    window.__aoiReady = 1; AV = new AoiMotion(v, { root: AVroot, reducedMotion: RM, wind: .3, startCalm: 1, posture: "natural", uprightWeight: .30, faceLight: .5, groundAt: (x, z) => groundY(x, z) });   /* 12-02 r39 本人「足が変な風に伸びる」：sight と同じく足ごとに地面の高さで踏み、腰は低いほうの足に合わせる */
-    const rx = Math.cos(W.yaw), rz = -Math.sin(W.yaw); AVroot.position.y = groundY(W.x + rx, W.z + rz); AV.place(W.x + rx, W.z + rz, Math.atan2(-Math.sin(W.yaw), -Math.cos(W.yaw)));
-    aoi.visible = false;
-  })().catch(e => { console.warn("碧の姿を読み込めませんでした", e?.message ?? e); });
+  return avP = import("./ph/shima_annai.js?v=1228a").then(m => m.tsukuru({ groundAt: (x, z) => groundY(x, z) })).then(a => {
+    AVroot = a.root; AVroot.visible = !!W.on && !W.crossing; S.add(AVroot); W._avr = AVroot; const fx = -Math.sin(W.yaw), fz = -Math.cos(W.yaw), rx = -fz, rz = fx;
+    a.place(W.x + fx * 4 + rx, W.z + fz * 4 + rz, Math.atan2(fx, fz)); AV = a; window.__aoiReady = 1;
+  }).catch(e => { console.warn("こびっとを読み込めませんでした", e?.message ?? e); });
 }
-/* 地図の上の大きな碧（AS=3）は、歩くあいだ隠す */
-function findMapAoi() {
-  if (mapAoi) return mapAoi; const g = S.children.find(o => o.userData?.islandMapAoi===true) || S.children.find(o => o.isGroup && o !== AVroot && Math.abs(o.scale.x - 3) < 1e-6 && o.children[0] && o.children[0].children[0] && (() => { let k = false; o.traverse(m => { if (m.isSkinnedMesh) k = true }); return k })());
-  const h = S.children.find(o => o.isMesh && o.geometry && o.geometry.parameters && o.geometry.parameters.innerRadius === 1.1 && o.geometry.parameters.outerRadius === 1.5);
-  if (g) mapAoi = [g, h].filter(Boolean); return mapAoi;
-}
-function showMapAoi(on) { const m = findMapAoi(); if (m) m.forEach(o => o.visible = on); }
 // 靴や裾が岸に掛からないよう中心と周囲を確認。桟橋上は既存の判定を優先する。
 function sideFootDry(x,z) {
  if(!dry(x,z))return false;
@@ -315,20 +296,21 @@ function bankFactor(x,z,ux,uz){
  const blend=Math.min(1,(slope-.25)/.31);
  return 1-.60*blend*blend*(3-2*blend);
 }
+/* 背が低いので、下り坂では足もとが道具の帯の下にかくれる。足が帯の上に見える所まで、先へ出す */
+function annaiSaki(sf, sr, fx, fz, rx, rz) { const lim = Math.tan(cam.fov * Math.PI / 360) * (innerWidth / innerHeight < .8 ? .50 : .62), ey = cam.position.y; for (let f = sf; f < 7.6; f += .6) { const x = W.x + fx * f + rx * sr, z = W.z + fz * f + rz * sr; if ((ey - groundY(x, z)) / f < lim) return f; } return sf; }
 function stepAoi(dt, t, fx, fz) {
-  let rx = Math.cos(W.yaw), rz = -Math.sin(W.yaw), nar = innerWidth / innerHeight < .8, atH = W.atId === "hall" && W.atP && Math.hypot(W.x - W.atP.x, W.z - W.atP.z) < 2.5 && !(window.__Z2 && Math.hypot(W.x - window.__Z2.P.museum[0], W.z - window.__Z2.P.museum[1]) > 9) /* 12-10 B1：広場（館から 9 m より先）では碧を横へ寄せない＝館の正面と碧をいっしょに見せる */, sr = nar ? (atH ? 1.1 : .5) : (atH ? 2.2 : 1.1), sf = nar ? 6.5 : 2.8; const plz = W.atId === "hall" && W.atP && Math.hypot(W.x - W.atP.x, W.z - W.atP.z) < 2.5 && window.__Z2 && Math.hypot(W.x - window.__Z2.P.museum[0], W.z - window.__Z2.P.museum[1]) > 9; if (plz) { sr = nar ? -.4 : -.9; sf = nar ? 6.5 : 4.2; }   /* 12-10 B1：博物館の前の広場では碧を左寄りの前に＝館の正面といっしょに見せる */   if (W.nearAv && nar) { sf = 3.3; sr = .35; }   /* 12-11 地層：切り通しの手前に立つ */ /* r76b：博物館の前では碧を横へ寄せて展示を隠さない */   /* r38：スマホは碧を少し先に＝字幕の段より上に見える */ const lane = window.mitsuSidewalk?.island(W,cam,dt,(x,z,r)=>sideFootDry(x,z)&&!hitCol(x,z,r)&&Math.abs(groundY(x,z)-groundY(W.x,W.z))<.85);
-  if(lane){sr=lane.s;sf=lane.f}
-  let tx = lane ? lane.tx : W.x + rx * sr + fx * sf, tz = lane ? lane.tz : W.z + rz * sr + fz * sf;   /* スマホは画角がせまいので、少し前・内側を歩く */
-  showMapAoi(false);
+  let rx = Math.cos(W.yaw), rz = -Math.sin(W.yaw), nar = innerWidth / innerHeight < .8, atH = W.atId === "hall" && W.atP && Math.hypot(W.x - W.atP.x, W.z - W.atP.z) < 2.5 && !(window.__Z2 && Math.hypot(W.x - window.__Z2.P.museum[0], W.z - window.__Z2.P.museum[1]) > 9) /* 12-10 B1：広場（館から 9 m より先）では碧を横へ寄せない＝館の正面と碧をいっしょに見せる */, sr = nar ? .45 : 1.1, sf = nar ? 4.1 : 4.4; const plz = W.atId === "hall" && W.atP && Math.hypot(W.x - W.atP.x, W.z - W.atP.z) < 2.5 && window.__Z2 && Math.hypot(W.x - window.__Z2.P.museum[0], W.z - window.__Z2.P.museum[1]) > 9; if (plz) sr = nar ? -.4 : -.9;   /* 12-10 B1：博物館の前の広場では碧を左寄りの前に＝館の正面といっしょに見せる */   if (W.nearAv && nar) { sf = 3.3; sr = .35; }   /* 12-11 地層：切り通しの手前に立つ */ /* r76b：博物館の前では碧を横へ寄せて展示を隠さない */   /* r38：スマホは碧を少し先に＝字幕の段より上に見える */ const lane = window.mitsuSidewalk?.island(W,cam,dt,(x,z,r)=>sideFootDry(x,z)&&!hitCol(x,z,r)&&Math.abs(groundY(x,z)-groundY(W.x,W.z))<.85);
+  const sf0=sf=annaiSaki(sf,sr,fx,fz,rx,rz);if(lane)sr=lane.s;
+  let tx = lane ? lane.tx : W.x + rx * sr + fx * sf, tz = lane ? lane.tz : W.z + rz * sr + fz * sf; if (lane) { for (let f = sf0; f > 2.4; f -= .5) { const s = sr * Math.min(1.25, f / lane.f), x = W.x + rx * s + fx * f, z = W.z + rz * s + fz * f; if (sideFootDry(x, z) && !hitCol(x, z, .3)) { tx = x; tz = z; break; } } }   /* スマホは画角がせまいので、少し前・内側を歩く */
   /* 2026-11-30：碧の立つ所は地面の上だけ（水面・崖を避ける）。だめなら反対の横・うしろ・自分の足もとへ */
   if (!dry(tx, tz)) { const C = [[W.x - rx * sr + fx * sf, W.z - rz * sr + fz * sf], [W.x + rx * sr, W.z + rz * sr], [W.x - rx * sr, W.z - rz * sr], [W.x - fx * 1.2, W.z - fz * 1.2], [W.x, W.z]]; for (const [a, b] of C) if (dry(a, b)) { tx = a; tz = b; break; } }
   { const g0 = groundY(W.x, W.z), bad = (x, z) => groundY(x, z) - g0 > .9 || !dry(x, z) || (typeof hitCol === "function" && hitCol(x, z, .3)) || Math.hypot(x - W.x, z - W.z) < 2;
     if (bad(tx, tz)) { const C = [[.7, sr], [.5, sr], [0, 0, 3.2, sr], [0, 0, 2.6, -sr], [0, 0, 2.4, nar ? .35 : 1.4], [0, 0, 2.4, nar ? -.35 : -1.4], [0, 0, 3.4, 0], [0, 0, 2.2, 0]]; for (const c of C) { const f = c[0] ? sf * c[0] : c[2], s = c[0] ? c[1] : c[3], a = W.x + fx * f + rx * s, b = W.z + fz * f + rz * s; if (!bad(a, b)) { tx = a; tz = b; break; } } } }   /* r76 P1：碧の立つ所が屋根・壁・水・近すぎなら、目の前の別の所を順に探す（縮めて足もとまで寄せると、碧が近すぎて隠れた） */   /* r74 P1：碧の立つ所が屋根や斜面の上（自分の足もとより 0.9 m 以上高い）なら手前へ寄せる（館の前で碧が消えた） */
   if (AV) {
-    AVroot.visible = W.on && !W.crossing && Math.hypot(AV.pos.x - cam.position.x, AV.pos.z - cam.position.z) > 1.4; { const F = W._avFade; if (F && AVroot.visible) { const n9 = performance.now(); F.t0 = F.t0 || n9; F.f = Math.min(1, (n9 - F.t0) / 350 + .12);   /* 12-15 こまが遅いと半透明のまま何秒も残った＝実の時間で 0.3 秒 */ const e = F.f * F.f * (3 - 2 * F.f); F.M.forEach(x => { x.m.opacity = x.o * e; }); if (F.f >= 1) { F.M.forEach(x => { x.m.transparent = x.t; x.m.opacity = x.o; x.m.needsUpdate = true; }); W._avFade = null; } } }   /* r30 P1：近すぎる碧（髪が画面をふさぐ）は見せない */
+    AVroot.visible = W.on && !W.crossing && Math.hypot(AV.pos.x - cam.position.x, AV.pos.z - cam.position.z) > 1.2;
     const p = AV.pos; ({ x: tx, z: tz } = pushOut(tx, tz, .3)); const d = Math.hypot(tx - p.x, tz - p.z);
     const oov = (() => { const ax = p.x - W.x, az = p.z - W.z, l = Math.hypot(ax, az) || 1; return (ax * fx + az * fz) / l < .8; })(), idle = !W.dest && !Object.values(W.keys).some(Boolean);
-    if (W.crossing || d > 9 || !dry(p.x, p.z) || (idle && d > 2.5 && oov)) {   /* r31：止まっているのに碧が画面の外で取り残されたら、見えない所で横へ戻す */ AVroot.position.y = groundY(tx, tz); AV.teleport(tx, tz, Math.atan2(fx, fz)); W.av = null; }
+    if (W.crossing || d > 9 || !dry(p.x, p.z) || (idle && d > 2.5 && oov)) {   /* r31：止まっているのに碧が画面の外で取り残されたら、見えない所で横へ戻す */ AV.teleport(tx, tz, Math.atan2(fx, fz)); W.av = null; }
     else { /* 歩く人と同じ速さで横を歩く（自分で位置を決めて drive。遅れたら少しだけ速く、近ければゆるめる） */
       const v = W.av || (W.av = { s: 0 }), want = lane ? Math.min(4.9, (d < .1 ? 0 : d * 2.6) + lane.speed*.88) : d < .08 ? 0 : Math.min(2.6, d * 3.2)   /* 12-10 本人「大股で歩く」：碧は速歩きまで（毎秒 2.6 m）。遠く離れたら見えない所で横へ戻す（下の d > 9） */, mv = W.dest || W.crossing || Object.values(W.keys).some(Boolean);
       const bankLimit=d>.02&&v.s+want>.02 ? 4.9*bankFactor(p.x,p.z,(tx-p.x)/d,(tz-p.z)/d) : 4.9;
@@ -337,11 +319,8 @@ function stepAoi(dt, t, fx, fz) {
       if (v.s > .02 && d > .02) { const st = Math.min(d, v.s * Math.min(dt, lane ? .055 : 1 / 30));   /* 12-10：碧の更新と同じ刻み（こまが遅いとき、進む量だけ大きくなり大股に見えた） */ let nx = p.x + (tx - p.x) / d * st, nz = p.z + (tz - p.z) / d * st; ({ x: nx, z: nz } = pushOut(nx, nz, .3)); if (!walkable(nx, nz) || (lane && (!sideFootDry(nx,nz) || hitCol(nx,nz,.25)))) { nx = p.x; nz = p.z } AV.drive(nx, nz); }
       else { AV.drive(p.x, p.z); AV.faceTo(Math.atan2(fx, fz)); }
     }
-    { const g0 = groundY(AV.pos.x, AV.pos.z); if (!(Math.abs(AV.pos.y - g0) < .45)) AV.pos.y = AVroot.position.y = g0; }   /* r39：腰の高さは AoiMotion（groundAt）が決める。飛んだときだけ地面へ */   /* r38：斜面で足が地面にめり込まない（足もとのいちばん高い所に立つ） */ { const lp = W._avLast, jump = !lp || Math.hypot(AV.pos.x - lp.x, AV.pos.z - lp.z) > 2.5; W._avLast = { x: AV.pos.x, z: AV.pos.z }; const sbm = AV.vrm && AV.vrm.springBoneManager; if (jump && sbm && sbm.reset) { AVroot.updateMatrixWorld(true); AV.resetSprings();   /* 12-10 本人「髪の毛が変」：setInitState は揺れた形を休みの形に焼きこみ髪型が変わる。読み込んだときの形へ戻す */ } } if (AV.feet) for (const k of ["L", "R"]) { const f = AV.feet[k]; if (!f || f.swing) continue; const gy = groundY(f.p.x, f.p.z) + (AV.ankleH || 0) * (AV.sc || 1); if (Math.abs(f.p.y - gy) > .12) f.p.y = gy; }   /* r41：置いた足が地面から 12 cm 以上ずれたら地面へ戻す（入った直後に足が地中に残って脚が伸びた） */ { const d1 = Math.min(dt, 1 / 30), IT = window.__itool; if (W.faceT > performance.now() && !W.dest && !Object.values(W.keys).some(Boolean)) AV.faceTo(Math.atan2(W.x - AV.pos.x, W.z - AV.pos.z)); AV.update(d1, cam, { vrmUpdate: false }); if (IT) IT.pose(AV, d1); if (HF) HF.face(AV, d1); AV.vrm.update(d1); AV.afterVrmUpdate(d1); } avLightSync();   /* 12-15 顔の光を場面に置き、碧が隠れたら明るさ 0（光の数が変わると島じゅうの材質を組み直して止まる） */ { const gy0 = groundY(AV.pos.x, AV.pos.z); if (AVroot.position.y < gy0 - .15) { AV.teleport(AV.pos.x, AV.pos.z, AV.yaw); AV.pos.y = AVroot.position.y = gy0; } }   /* r41：腰が地面より 15 cm 以上沈んだら、その場で足を置き直す（森で膝を折ったまま歩いた） */   /* r37 P1：場所を飛んだあと・遅いこまで髪（揺れもの）が頭から浮いた＝飛んだら揺れを初めに戻し、dt を抑える */
-  } else {
-    aoi.visible = false;   /* 12-08 本人：碧の姿が読み込まれる前の仮の形（箱に見えた）は出さない */
-    ({ x: tx, z: tz } = pushOut(tx, tz, .3)); aoi.position.x += (tx - aoi.position.x) * Math.min(1, dt * 5); aoi.position.z += (tz - aoi.position.z) * Math.min(1, dt * 5);
-    aoi.position.y = groundY(aoi.position.x, aoi.position.z) + (W.dest && !RM ? Math.abs(Math.sin(t * 7 + 1)) * .05 : 0); aoi.rotation.y = W.yaw;
+    if (W.faceT > performance.now() && !W.dest && !Object.values(W.keys).some(Boolean)) AV.faceTo(Math.atan2(W.x - AV.pos.x, W.z - AV.pos.z));
+    AV.update(Math.min(dt, .05), cam);
   }
   askStep();
   { const zn = W.room ? null : walkZone(), k = right(W.x, W.z) ? "R" : zn ? zn.id : ""; const kn = zn && zn.n || ""; if (k !== W._zone || kn !== W._zn) { const was = W._zone; W._zone = k; W._zn = kn;   /* 館から館へ移ったときも、その館の名で */ if (k === "beach" && !asked.has("hama")) { asked.add("hama"); W._hama = performance.now(); sub.classList.remove("on"); } { const FIRST = { forest: "視覚", beach: "聴覚", town: "意味付け", hall: "意味付け", R: "磁力覚" }[k]; strip.querySelectorAll("button.sn").forEach(b => { b.style.order = b.dataset.n === FIRST ? "-1" : ""; }); }/* 12-06 本人：場所に合った道具を先に出す */ hudUpdate(); if (was !== undefined && k) { const F = window.FAC || {}, nm = (W.atId && W.atP && Math.hypot(W.x - W.atP.x, W.z - W.atP.z) < 7 && { hall: F.museum, yose: F.yose, lab: F.lab }[W.atId]) || (k === "R" ? F.lab : zn && zn.n || { forest: "森", town: "町", hall: "三つの館" }[k]); /* r74 P2：館に降りたときは、その館の名で着いたと言う */ if (nm) aoiSay(`${nm}に着きました。`, 3500); } }   /* 12-01 本人：碧は水先案内＝着いたら一言迎える */ }
@@ -532,9 +511,9 @@ vec4 vv=viewMatrix*vec4(ws,1.);vv.xyz-=normalize(vv.xyz)*min(.25,z*.02);gl_Posit
       if (!vis) { if (pts) pts.visible = false; return; }
       build(); if ((fc++ & 1) && pts.visible) return;   /* 奥行きの画は 1 こまおき（点は描いたときの目の位置で世界へ戻すので、ずれない） */
       cam.updateMatrixWorld(); U.uPI.value.copy(cam.projectionMatrixInverse); U.uCW.value.copy(cam.matrixWorld);
-      hide.length = 0; S.traverse(o => { if (o.userData.rec && o.visible) { hide.push(o); o.visible = false; } }); const sv = scan.visible; scan.visible = false; const ar = aoi.visible, av = AVroot && AVroot.visible; aoi.visible = false; if (AVroot) AVroot.visible = false;
+      hide.length = 0; S.traverse(o => { if (o.userData.rec && o.visible) { hide.push(o); o.visible = false; } }); const sv = scan.visible; scan.visible = false; const av = AVroot && AVroot.visible; if (AVroot) AVroot.visible = false;
       const prev = R.getRenderTarget(); R.setRenderTarget(rt); R.render(S, cam); R.setRenderTarget(prev);
-      hide.forEach(o => o.visible = true); scan.visible = sv; aoi.visible = ar; if (AVroot) AVroot.visible = av; pts.visible = true;
+      hide.forEach(o => o.visible = true); scan.visible = sv; if (AVroot) AVroot.visible = av; pts.visible = true;
     }, count: () => NX * NY
   };
 })();
@@ -608,14 +587,14 @@ function enter(at) {
   asked.clear(); W.x = s.x; W.z = s.z; W.yaw = s.yaw ?? Math.PI; W.keepYaw = s.yaw != null && !!s.back; W.y = HN(W.x, W.z); W.dest = null; W.path = null; W.turnTo = null; W.armed = !at || !at.back;
   cam.near = .65; cam.fov = innerWidth / innerHeight < .8 ? 62 : 50; cam.updateProjectionMatrix();
   S.fog.near = 60; S.fog.far = MOB ? 260 : 320;/* 12-02 島を広げたので、遠くの山が霧で白い板に見えないよう霧を遠くへ */ W.fogN = W.fogF = undefined;
-  { const after = f => { if (window.__hid && window.__hid()) setTimeout(() => after(f), 50); else f(); }; if (window.__hid && window.__hid()) { vrmGet(); import("@pixiv/three-vrm"); import("/x/02/kit/aoi_motion90.js?v=1216r"); }   /* 12-21 森と町を組むのと取り合わない：碧と道具は、景色が見えてから組む（読み込みだけ先に） */
+  { const after = f => { if (window.__hid && window.__hid()) setTimeout(() => after(f), 50); else f(); }; if (window.__hid && window.__hid()) { import("./ph/shima_annai.js?v=1228a").catch(() => 0); }   /* 12-21 森と町を組むのと取り合わない：碧と道具は、景色が見えてから組む（読み込みだけ先に） */
     after(() => { requestAnimationFrame(() => setTimeout(loadAoi, 60)); if (!W._it) W._it = import("./tools.js?v=20261220i").catch(e => console.warn("道具", e?.message ?? e)); }); }
-  const greetingEpoch=W._spawnEpoch;hudUpdate(); if (at && at.x === window.__walkSpawn.forest.x && at.z === window.__walkSpawn.forest.z) setTimeout(() => W.on && greetingEpoch===W._spawnEpoch && aoiSay("森です。道の先の白い花を押すと、そばでのぞけます。下の「いきものメガネ」をミツバチに合わせてみて。", 7000), 900); if (!at) say(`<h3>森</h3><p>目を覚ます森。行きたい所を押すと歩く。ドラッグで見回す。</p><small>まず、足もとの土の感じを自分の足で。</small>`, 6000);
+  const greetingEpoch=W._spawnEpoch;hudUpdate(); if (at && at.x === window.__walkSpawn.forest.x && at.z === window.__walkSpawn.forest.z) setTimeout(() => W.on && greetingEpoch===W._spawnEpoch && aoiSay("道の先に、白い花がある。押すと、そばでのぞける。「いきものメガネ」では、白が白でなくなる。", 7000), 900); if (!at) say(`<h3>森</h3><p>目を覚ます森。行きたい所を押すと歩く。ドラッグで見回す。</p><small>まず、足もとの土の感じを自分の足で。</small>`, 6000);
 }
 function endWalkInput(){for(const key of Object.keys(W.keys))W.keys[key]=0}
 addEventListener('blur',endWalkInput)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)endWalkInput()})
-function leave() { endWalkInput(); if (toolNow !== "none") useTool("none"); REC.f = 0; recStep(0); W._spawnEpoch=(W._spawnEpoch||0)+1; W.faceT=0; W.on = false; showMapAoi(true); if (AVroot) AVroot.visible = false; aoi.visible = false; document.body.classList.remove("walk"); ["bWalk", "bHome"].forEach(i => { const e = $(i); if (e) e.style.removeProperty("display") }); me.visible = false; cam.near = near0; cam.far = far0; cam.fov = fov0; cam.updateProjectionMatrix(); S.fog.near = fog0[0]; S.fog.far = fog0[1]; card.classList.remove("on"); tags.textContent = ""; try { sessionStorage.removeItem("qw-walk") } catch (e) { } dispatchEvent(new Event("resize")); }
+function leave() { endWalkInput(); if (toolNow !== "none") useTool("none"); REC.f = 0; recStep(0); W._spawnEpoch=(W._spawnEpoch||0)+1; W.faceT=0; W.on = false; if (AVroot) AVroot.visible = false; AV && AV.yame(); document.body.classList.remove("walk"); ["bWalk", "bHome"].forEach(i => { const e = $(i); if (e) e.style.removeProperty("display") }); me.visible = false; cam.near = near0; cam.far = far0; cam.fov = fov0; cam.updateProjectionMatrix(); S.fog.near = fog0[0]; S.fog.far = fog0[1]; card.classList.remove("on"); tags.textContent = ""; try { sessionStorage.removeItem("qw-walk") } catch (e) { } dispatchEvent(new Event("resize")); }
 exitB.onclick = leave;
 $("bWalk").addEventListener("click", () => { const id = window.__selSpot; if (id && window.__walkSpawn && window.__walkSpawn[id]) window.__walkEnter(id); else enter(); }); /* r21：選んでいる場所から歩きはじめる */
 /* 地図の場所から歩きはじめる所と向き（2026-11-30 r20：着いたとき、町なら家並みと通りが目に入るように） */
@@ -625,7 +604,7 @@ if (window.__Z2) Object.assign(window.__walkSpawn, window.__Z2.SPAWN);
 const FIXED = window.__Z2 ? { lh: { x: 36, z: -22, yaw: -1.2 }, lab: { x: 7.7, z: -4.8, yaw: .53 }, yose: { x: 16.6, z: 16.4, yaw: 0 }, iwaya: { x: -37.6, z: -33.4, yaw: -1.7 } } : {}; Object.assign(window.__walkSpawn, FIXED);   /* 胡蝶島 z2：降りる所は z2/world.js */
 /* r37 P2：森と町は、出発の向きを「目の前がいちばん開けた向き」に寄せる（壁の真正面を写さない） */
 function openYaw(x, z, y0) { let best = y0, bd = -1; for (const da of [0, .25, -.25, .5, -.5, .8, -.8, 1.1, -1.1, 1.5, -1.5]) { const y = y0 + da, fx = -Math.sin(y), fz = -Math.cos(y); let d = 0; for (; d < 14; d += .5) { const px = x + fx * d, pz = z + fz * d; if (occupied(px, pz) || (typeof hitCol === "function" && hitCol(px, pz, .3))) break; } const sc = d - Math.abs(da) * 1.2; if (sc > bd) { bd = sc; best = y; } } return best; }
-window.__walkEnter = id => { W.pitch = 0; W.lockYaw = performance.now() + 4000;   /* r76b：はじめて降りたときも決めた向きのまま（館の正面が写らなかった） */ W.atId = id; W.atP = window.__walkSpawn[id]; { const generation = W._spawnEpoch = (W._spawnEpoch || 0) + 1; W.faceT=0; W.sidewalk=null; let tries = 0; const putAoi = () => { if (!W.on || generation!==W._spawnEpoch) return; if (!AV) { if (++tries < 40) setTimeout(putAoi, 300); return; } const fx = -Math.sin(W.yaw), fz = -Math.cos(W.yaw), rx = Math.cos(W.yaw), rz = -Math.sin(W.yaw), g0 = groundY(W.x, W.z); const lo_ = innerWidth / innerHeight < .8 ? .2 : .8; let tx = W.sidewalk?.tx ?? (W.x + fx * 2.6 + rx * lo_), tz = W.sidewalk?.tz ?? (W.z + fz * 2.6 + rz * lo_);   /* r76 P2：スマホは横の幅が狭いので碧を真ん中寄りに（港で右端に切れた） */ for (let k = 0; k < 5 && (groundY(tx, tz) - g0 > .9 || (typeof hitCol === "function" && hitCol(tx, tz, .3)) || (window.__Z2 && (window.__Z2.H(tx, tz) < window.__Z2.SEA + .5 || window.__Z2.lakeU(tx, tz) < .8 || lakeWet(tx, tz) || window.__Z2.T.plD(window.__Z2.RIVER, tx, tz)[0] < 1.6)))   /* 2026-12-07 P1：水の上・屋根の上に立たせない */; k++) { tx = W.x + (tx - W.x) * .7; tz = W.z + (tz - W.z) * .7; } AVroot.position.y = groundY(tx, tz); AV.teleport(tx, tz, Math.atan2(fx, fz)); AVroot.visible = true; }; setTimeout(putAoi, 250); } /* r74 P1：降りたら碧を目の前（少し右）に立たせる（館の前で屋根の上に立って見えなくなっていた） */ if (id === "port") setTimeout(() => { W.pitch = .14; }, 50); if (id === "iwaya") setTimeout(() => { W.pitch = .14; }, 50);   /* 12-08 岩屋と磨崖の観音を見上げる */ let sp = window.__walkSpawn[id]; if (false && sp) { try { sp = Object.assign({}, sp, { yaw: openYaw(sp.x, sp.z, sp.yaw) }); } catch (e) { } } if (sp) { if (W.on) { W.x = sp.x; W.z = sp.z; W.yaw = sp.yaw; W._px = undefined; W.keepYaw = true; } else enter(Object.assign({ back: 1 }, sp)); W.armed = true; setTimeout(hudUpdate, 60); } };
+window.__walkEnter = id => { W.pitch = 0; W.lockYaw = performance.now() + 4000;   /* r76b：はじめて降りたときも決めた向きのまま（館の正面が写らなかった） */ W.atId = id; W.atP = window.__walkSpawn[id]; { const generation = W._spawnEpoch = (W._spawnEpoch || 0) + 1; W.faceT=0; W.sidewalk=null; let tries = 0; const putAoi = () => { if (!W.on || generation!==W._spawnEpoch) return; if (!AV) { if (++tries < 40) setTimeout(putAoi, 300); return; } const fx = -Math.sin(W.yaw), fz = -Math.cos(W.yaw), rx = Math.cos(W.yaw), rz = -Math.sin(W.yaw), g0 = groundY(W.x, W.z); const lo_ = innerWidth / innerHeight < .8 ? .2 : .8; let sf_ = annaiSaki(4.2, lo_, fx, fz, rx, rz), tx = W.x + fx * sf_ + rx * lo_, tz = W.z + fz * sf_ + rz * lo_;   /* r76 P2：スマホは横の幅が狭いので碧を真ん中寄りに（港で右端に切れた） */ for (let k = 0; k < 5 && (groundY(tx, tz) - g0 > .9 || (typeof hitCol === "function" && hitCol(tx, tz, .3)) || (window.__Z2 && (window.__Z2.H(tx, tz) < window.__Z2.SEA + .5 || window.__Z2.lakeU(tx, tz) < .8 || lakeWet(tx, tz) || window.__Z2.T.plD(window.__Z2.RIVER, tx, tz)[0] < 1.6)))   /* 2026-12-07 P1：水の上・屋根の上に立たせない */; k++) { tx = W.x + (tx - W.x) * .7; tz = W.z + (tz - W.z) * .7; } AV.teleport(tx, tz, Math.atan2(fx, fz) + Math.PI - .4); AVroot.visible = true; }; setTimeout(putAoi, 250); } /* r74 P1：降りたら碧を目の前（少し右）に立たせる（館の前で屋根の上に立って見えなくなっていた） */ if (id === "port") setTimeout(() => { W.pitch = .14; }, 50); if (id === "iwaya") setTimeout(() => { W.pitch = .14; }, 50);   /* 12-08 岩屋と磨崖の観音を見上げる */ let sp = window.__walkSpawn[id]; if (false && sp) { try { sp = Object.assign({}, sp, { yaw: openYaw(sp.x, sp.z, sp.yaw) }); } catch (e) { } } if (sp) { if (W.on) { W.x = sp.x; W.z = sp.z; W.yaw = sp.yaw; W._px = undefined; W.keepYaw = true; } else enter(Object.assign({ back: 1 }, sp)); W.armed = true; setTimeout(hudUpdate, 60); } };
 setInterval(() => { if (W.on) hudUpdate(); }, 2000);   /* 12-02 歩いて景色が変わったら、案内の問いもその場所に合わせる */
 let sayT = 0;
 /* r38：カードが出るとき、目の前 6 m に壁・屋根があれば、いちばん開けた向きへ向き直る（光線で確かめる） */
@@ -868,7 +847,7 @@ function found(m) {
 /* 章を閉じる：荷を積み、次の章へ */
 function doneCh(qi) { const q = QS[qi]; if (q.cargo && !qs.cargo.includes(q.cargo)) qs.cargo.push(q.cargo); if (qs.s <= qi) qs.s = qi + 1; qsave(); refreshMarks(); hudUpdate(); cargoUI(); }
 /* 碧の一言（字幕）：次の章の行き先 */
-function nextAoi() { const q = QS[qs.s]; if (!q) return; if (q.id === "real") { realStep(); return; } say(`<p class="aoi">${q.aoi}</p>`, 6500); }
+function nextAoi() { const q = QS[qs.s]; if (!q) return; if (q.id === "real") { realStep(); return; } aoiSay(q.aoi, 6500, 1); }
 /* 記録館に荷を届ける：一つ届くと写しの色が一つ戻る */
 function deliver() { if (qs.col >= 3) return; if (qs.cargo.length) qs.cargo.shift(); qs.col++; qsave(); cargoUI(); const U = window.__utsutsu; if (U) { U._restoreN = qs.col - 1; U.restore && U.restore(qs.col - 1); W.fpk = { t: RM ? 3 : 5 }; setTimeout(() => { U._restoreN = qs.col; U.restore && U.restore(qs.col); }, 1400); } }
 /* 積み荷の欄（≡ の中・この端末の中だけ） */
@@ -1025,8 +1004,8 @@ W.step = function (dt, t) {
   /* 荷が届いた瞬間：記録館の中を数秒のぞく（写しに色が戻るのを見せる） */
   if (W.peek) { const hv = window.__utsutsu && window.__utsutsu.hallView; if (hv) { cam.position.set(...hv.p); cam.lookAt(...hv.t); } W.peek.t -= dt; if (W.peek.t <= 0) { W.peek = null; if (toolNow !== "record") recSet(false); } }
   /* 碧が横にいるときは頭から足まで画面に入れる（頭が上に切れたら見る高さを少し上げ、余裕があれば戻す） */
-  { const ap = AV ? AV.pos : aoi.position, vis = AV ? AVroot.visible : aoi.visible; let want = 0;
-    if (vis && !W.crossing && Math.hypot(ap.x - W.x, ap.z - W.z) < 8) { cam.updateMatrixWorld(); pv.set(ap.x, ap.y + 1.75, ap.z).project(cam); const hy = pv.y; pv.set(ap.x, ap.y, ap.z).project(cam); const fy = pv.y;
+  { const ap = AV && AV.pos, vis = AV && AVroot.visible; let want = 0;
+    if (vis && !W.crossing && Math.hypot(ap.x - W.x, ap.z - W.z) < 8) { cam.updateMatrixWorld(); pv.set(ap.x, ap.y + .5, ap.z).project(cam); const hy = pv.y; pv.set(ap.x, ap.y, ap.z).project(cam); const fy = pv.y;
       if (pv.z < 1 && Math.abs(pv.x) < 1.5) { const ph = innerWidth < 768, top = ph ? .55 : .78, low = ph ? .25 : .45; if (hy > top) want = (hy - top) * 3; else if (!ph && fy < -.85) want = Math.max(-.6, (fy + .85) * 3); else if (hy < low) want = (hy - low) * 3; } }
     W.fo = Math.max(0, Math.min(9, (W.fo || 0) + want * Math.min(1, dt * 5))); } stepAoi(dt, t, fx2, fz2);
   if (ring.visible) { ringT += dt; ring.material.opacity = .5 + Math.sin(ringT * 4) * .3 }
