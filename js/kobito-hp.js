@@ -1,4 +1,4 @@
-/* © mitsulab. こびとたち（形と動きは杜工舎と共通）。写実の景色の一つ一つに、応えるこびとがいる。見えているあいだだけ動く。
+/* © mitsulab. こびとたち（形と動きはmitsulab の共通部品）。写実の景色の一つ一つに、応えるこびとがいる。見えているあいだだけ動く。
    生き物のこびとは、自分の受けとり方を連れて歩く。変わるのは実在の景色のほうで、こびとは変わらない（2026-12-27） */
 import{IKI,kumu}from'./kobito-iki.js?v=1228a';
 import{SHU2}from'./kobito-iki2.js?v=1228b';
@@ -74,7 +74,7 @@ for(const k in HITO){const h=HITO[k],m='n_'+h.moto+'_',top=J.idx[m+'body'][6]-1;
  yomu('n_'+k+'_body',m+'body',(c,x,y)=>HADA.has(c)?c:y>=top-(top>4?1:0)?ERI:h.fuku);
  const ude=(c,x,y)=>HADA.has(c)?c:(y==1||(k=='aoi'&&y>=5))?ERI:h.fuku;yomu('n_'+k+'_armR',m+'armR',ude);yomu('n_'+k+'_armL',m+'armR',ude,true);
  for(const s of['legL','legR'])yomu('n_'+k+'_'+s,m+s,(c,x,y)=>k=='aoi'?'26282a':y<1?'2a2522':'4a4640')}
-/* 杜工舎のなかまと、受けとり方を連れてくる生き物。形も色もそのまま */
+/* こびっとのなかまと、受けとり方を連れてくる生き物。形も色もそのまま */
 for(const k of['tsugi','gen','toki','konomi','nae','fushi','tane','mayu','yuzu','zakuro','hachi','koumori','inu','kaeru']){RT.nk[k]=J.nk[k];if(IKI[k])continue;for(const n in J.idx)if(n.startsWith('n_'+k+'_'))yomu(n,n,c=>c);await 0}
 /* 足した種類：粒を並べ、見える面だけを、ほかと同じ陰と色むらで張る */
 const tsubu=(out,f)=>kata(out,()=>{const t=new Tsubu;f(t);const oc=q=>t.m.has(q.join());for(const[s,co]of t.m){const p=s.split(',').map(Number),c=hex(co),w=.97+(((p[0]*7+p[1]*13+p[2]*5)%7+7)%7)*.01;for(const[ax,sg]of FC){const m=[...p];m[ax]+=sg;if(oc(m))continue;const u=(ax+1)%3,v=(ax+2)%3,q=V.length/9,a4=[],n=[0,0,0];n[ax]=sg;for(let e=0;e<4;e++){const du=e==1||e==2?1:-1,dv=e>1?1:-1,x=[...m],y=[...m],z=[...m],r=[...p];x[u]+=du;y[v]+=dv;z[u]+=du;z[v]+=dv;const A=oc(x),C=oc(y),a=A&&C?0:3-A-C-oc(z),g=AO[a]*w;a4.push(a);if(sg>0)r[ax]++;if(du>0)r[u]++;if(dv>0)r[v]++;V.push(...r,...n,c[0]*g,c[1]*g,c[2]*g)}I.push(...(a4[0]+a4[2]<a4[1]+a4[3]?[1,2,3,1,3,0]:[0,1,2,0,2,3]).map(e=>q+e))}}});
