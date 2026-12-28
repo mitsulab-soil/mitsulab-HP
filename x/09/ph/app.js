@@ -269,7 +269,7 @@ void main(){vec3 r=normalize(R*vec3(v.x*tn.x,1.,v.y*tn.y));
 #endif
  if(mode==1){float a=yw_;vec3 b=vec3(.55*c.g,.2*c.g+.8*c.b,.35*c.r+.35*c.g+.6*c.b);c=mix(c,b*1.06,a);}
  if(mode==2){float m=.42*c.r+.58*c.g;c=mix(c,vec3(m*1.04,m*.98,mix(m,c.b,.92)),yw_);}
- if(mode==6&&yw_>.002){float l;l=dc_>390.?0.:tosen(dc_)*ho_*max(1.-smoothstep(-.075,-.03,r.z),.75*(1.-smoothstep(7.,13.,dc_)));c=mix(c,kikai(c,l,so_),yw_);}
+ if(mode==6&&yw_>.002){float l;l=dc_>390.?0.:tosen(dc_)*ho_*(1.-smoothstep(-.075,-.03,r.z));c=mix(c,kikai(c,l,so_),yw_);}
  if(mode==3){float l=dot(c,vec3(.3,.59,.11));vec3 n=vec3(.012,.022,.03)+l*vec3(.07,.10,.12);float f=wv.x,e=clamp(l*1.9+.10,0.,1.);vec2 sz=vec2(textureSize(DA,0)),un=ua*sz-.5,q0=floor(un+.5);vec3 sum=vec3(0.),ato=vec3(0.);float sw=0.,so=0.;
   for(int i=0;i<9;i++){vec2 t=q0+vec2(float(i%3)-1.,float(i/3)-1.),of=t-un;float dd=walk<.5
 #ifdef SEAM
