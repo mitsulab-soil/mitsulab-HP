@@ -44,10 +44,20 @@ body.emaki .ashi .tsugi,body.emaki .ashi .hoka,body.emaki .ashi .s8-go{margin:0}
 .oya.mae i{transform:scaleX(-1)}.oya:not(:disabled):hover{background:#ffd9c4}.oya:not(:disabled):hover i{width:58px}.oya:active i{width:34px;transition-duration:.05s}
 .oya:disabled{background:none;color:var(--kiji);box-shadow:inset 0 0 0 1px #fbf7ec80;cursor:default}.oya:disabled i{opacity:.55}
 /* ── 世界のひろげかた・こびっととは */
-.emaki #sengen{text-shadow:var(--kage)}
-@media(min-width:761px){body.emaki .towa{display:block;width:auto;max-width:none;height:var(--H);min-height:0;padding:var(--in) 0;top:calc((100% - var(--H))/2);right:var(--yo)}body.emaki .towa.tate p{font-size:var(--k);line-height:2}.emaki .towa h2+p{margin-right:clamp(16px,1.7vw,30px)}.emaki .towa p+p{margin-right:.9em}}
+body.emaki #sengen{display:block;height:auto;min-height:100svh;max-width:none;padding:0;text-shadow:none;z-index:2}
+body.emaki #sengen>.si{display:contents}.si_b{writing-mode:horizontal-tb;padding:90px var(--yo) 40px}.si_m{display:flex;flex-flow:row-reverse wrap;align-items:flex-end;gap:12px}
+/* 石の置き場がきまったら（js/sekaiishi.js）、画面にとどめて、道に並べる */
+.ok_ .si_b{position:sticky;top:0;height:100svh;padding:0;overflow:clip}.ok_ .si_m{display:block;position:absolute;inset:0;will-change:transform}.ok_ .ts{position:absolute}
+.ts{position:relative;margin:0;box-sizing:border-box;writing-mode:vertical-rl;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:calc(var(--b)*.95) 0 0;color:#231a12;background:#efe8da;font:500 var(--k)/1.7 var(--min);letter-spacing:0;text-shadow:none;white-space:nowrap}body.emaki #sengen .ts{margin:0;text-align:start}body.emaki #sengen .ts,body.emaki #sengen .ts *{white-space:nowrap!important;text-wrap:nowrap!important}body.emaki #sengen .ts>*{width:auto;height:auto;margin:0;flex:none;max-width:none}
+.ts.ishi_{background:none}.ts canvas{position:absolute;z-index:-1;max-width:none;pointer-events:none}.ts i{font-style:normal}.ts .gy{display:block}.ts{isolation:isolate}
+body.emaki #sengen h2{font:500 calc(var(--k)*2)/1.25 var(--min);letter-spacing:.04em;margin:0;color:inherit}body.emaki #sengen .ei{font-size:13px;line-height:1.5;margin:0 3px 0 0;padding:0;letter-spacing:.02em}
+body.emaki #sengen .ts.mu b{display:block;font:500 calc(var(--k)*2.1)/1.36 var(--min);letter-spacing:0}body.emaki #sengen .ts.mu .gy{font:inherit;letter-spacing:0;margin:0;text-align:start}body.emaki #sengen .ts.mu span.na_{display:block;font:500 13px/1.5 var(--min);letter-spacing:.06em;text-align:start;margin:0 6px 0 0;align-self:flex-end;padding-bottom:calc(var(--b)*1.6)}
+/* こびっととは：ほかの章とおなじ、天と地の線。大きなこびっとは、地の線の上に立つ */
+body.emaki #kobitto{padding-top:clamp(104px,14svh,148px);margin:0}body.emaki #kobitto .maki9{position:relative;z-index:2;pointer-events:none}
+body.emaki .maki>.towa.tate{position:static;inset:auto;translate:none;display:block;width:auto;max-width:none;min-height:0;pointer-events:none}body.emaki .maki>.towa.tate p{font-size:var(--k);line-height:2;text-wrap:wrap}body.emaki .maki>.towa.tate p+p{margin-right:.9em}body.emaki .maki>.towa.tate h2{font-size:calc((var(--H) - 2*var(--in))/8.6)}
+@media(min-width:761px){body.emaki #kobitachi{margin-top:calc(-27px - .68*max(100svh,660px))}}
 /* ── 代表プロフィール */
-.emaki #profile .maki figure{width:clamp(140px,11.4vw,210px);margin-left:clamp(24px,2.4vw,40px);font:500 19px/1.6 var(--min);text-align:center}.emaki #profile figcaption{text-align:center!important}.emaki #profile figcaption small{display:block;font:500 14px/1.5 var(--kaku);letter-spacing:.06em}.emaki #profile figure img{width:100%;height:auto;margin-bottom:12px}
+.emaki #profile .maki figure{width:calc(var(--H)*.3);margin-left:clamp(24px,2.4vw,40px);font:500 19px/1.6 var(--min);text-align:center}.emaki #profile figcaption{text-align:center!important}.emaki #profile figcaption small{display:block;font:500 14px/1.5 var(--kaku);letter-spacing:.06em}.emaki #profile figure img{width:100%;height:auto;margin-bottom:12px}
 .emaki .maki>header:not(:has(p)){margin-left:clamp(24px,2.4vw,40px)}
 body.emaki .maki .bun{width:auto;height:var(--H);max-width:none;margin:0;padding:var(--in) 0 var(--in) var(--yo)}body.emaki .maki .bun.tate p{font:500 calc((var(--H) - 2*var(--in) - .5px)/28)/1.9 var(--min);letter-spacing:0}body.emaki .bun.tate p+p{margin:0 1em 0 0}
 .emaki .nenpu{max-width:none;margin:0;display:flex;flex-direction:row-reverse;gap:clamp(20px,2vw,34px);padding:44px var(--yo) 0}
@@ -83,19 +93,12 @@ body.emaki .musu .tsugi{margin:0;flex-direction:column;align-items:flex-end;gap:
  body.emaki #seisaku .maki .fudas>li :is(img,video){object-position:50% 0}
  /* 一行 23 字にして、最後の行を「す。」だけにしない */
  body.emaki #seisaku .maki>header{--T:368.5px}
- /* 宣言も縦書き。上の段から下の段へ */
- body.emaki #sengen{display:flex;flex-flow:row wrap;direction:rtl;justify-content:center;align-items:flex-start;align-content:center;gap:18px 0;min-height:100svh;padding:58px 15px 12px;--dai:26px;--chii:11px;font-size:clamp(14.5px,3.85vw,16px);line-height:1.7;letter-spacing:0}
- #sengen::after{content:"";order:1;flex:0 0 100%;height:0;margin:-14px 0}#sengen>:is(.hi1,.mu){order:2}
- .emaki #sengen>*{direction:ltr;writing-mode:vertical-rl;height:354px;margin:0!important}body.emaki #sengen h2{font-size:26px;line-height:1.3;letter-spacing:.12em}
- .emaki #sengen .ei{margin:0 4px 0 0;line-height:1.4;padding-top:.2em;letter-spacing:.04em}.emaki #sengen .mf{margin-right:12px!important}.emaki #sengen :is(.mf,.hi1) p+p{margin:0 8px 0 0}
- body.emaki #sengen :is(.mf,.hi1) p>span{display:block}body.emaki #sengen :is(.mf,.hi1) p>span>:is(b,span).bk{display:inline-block}body.emaki #sengen p{text-align:start!important}
- .emaki #sengen .mu{margin-right:18px!important}.emaki #sengen .mu b{font-size:20px;line-height:1.7}.emaki #sengen .mu .bk{display:block}.emaki #sengen .mu span{margin:0 8px 0 0}
  /* こびっととは */
- body.emaki #kobitachi .ko{padding:0 54px}
- body.emaki .towa{display:block;width:max-content;height:var(--T);margin:0 auto;padding:0}.emaki .towa h2+p{margin-right:22px}.emaki .towa p+p{margin-right:.6em}body.emaki #kobitto{padding-top:84px}
- /* 代表プロフィール：写真は小さく。本文と年表は横書き */
- .emaki #profile .maki{position:relative}body.emaki #profile .maki>header{--T:300px;padding-right:calc(50vw - 100px);justify-content:flex-start}body.emaki #profile h2{font-size:33.5px}
- body.emaki #profile .maki figure{position:absolute;left:calc(50vw - 100px);top:0;height:340px;width:112px;margin:0;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:20px}.emaki #profile figcaption{font-size:18px;line-height:1.5}.emaki #profile figcaption small{font-size:13px}
+ body.emaki #kobitachi .ko{padding:0 54px}body.emaki #kobitto{padding-top:60px}body.emaki #kobitachi{margin-top:min(0px,(664px - 100svh)*.3)}
+ body.emaki .maki>.towa.tate{display:flex;width:100%}body.emaki .maki>.towa.tate p{line-height:1.86}body.emaki .maki>.towa.tate p+p{margin-right:.6em}body.emaki .maki>.towa.tate h2{font-size:43px;text-align:start}
+ /* 代表プロフィール：線のあいだに、右に題、左に大きな写真。本文と年表は横書き */
+ .emaki #profile .maki{position:relative}body.emaki #profile .maki>header{justify-content:flex-start;padding-right:var(--yo)}body.emaki #profile h2{letter-spacing:.05em}
+ body.emaki #profile .maki figure{position:absolute;left:calc((100% - 82px - var(--wf)*.5)/2);top:0;height:calc(var(--T) + 40px);width:calc(var(--wf)*.5);margin:0;padding:0;display:flex;flex-direction:column;justify-content:center;gap:14px}.emaki #profile .maki figure img{margin:0}.emaki #profile figcaption{font-size:18px;line-height:1.5}.emaki #profile figcaption small{font-size:13px}
  body.emaki .maki .bun.tate{writing-mode:horizontal-tb;height:auto;width:round(down,100% - 48px,15.5px);margin:0 auto;padding:30px 0 0}body.emaki .maki .bun.tate p{font:500 15.5px/1.9 var(--kaku)}body.emaki .bun.tate p+p{margin:1.1em 0 0!important}
  .emaki .bun .tcy{display:inline;transform:none;width:auto;height:auto;line-height:inherit}
  .emaki .nenpu{display:block;padding:40px 24px 0}body.emaki #profile .nenpu h3{writing-mode:horizontal-tb;letter-spacing:.1em;margin:0 0 12px}
