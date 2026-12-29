@@ -108,3 +108,5 @@ body.emaki .musu .tsugi{margin:0;flex-direction:column;align-items:flex-end;gap:
  .emaki .hako .maki{padding:0}body.emaki .hako .s8-tb{width:calc(100% - 40px);height:auto;margin:30px auto 0}.emaki .s8-tb :is(th,td){padding-block:11px}
  body.emaki #contact .maki{padding:0}.emaki .musu{justify-items:center;margin-top:30px}body.emaki .musu .tsugi{align-items:center}
 }
+/* プロフィール：五段落が、横に送らず一画面に収まる行の間 */
+@media(min-width:761px){body.emaki #profile .maki .bun.tate p{line-height:1.71}}
