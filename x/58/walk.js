@@ -618,7 +618,7 @@ const V = $("v"); let dn = null;
 const inV = e => V.contains(e.target);
 addEventListener("pointerdown", e => { if (!W.on || !inV(e)) return; e.stopPropagation(); dn = { pointerId:e.pointerId, x: e.clientX, y: e.clientY, yaw: W.yaw, pitch: W.pitch, mv: 0, t: performance.now() }; }, true);
 addEventListener("pointermove", e => { if (!W.on || !dn || dn.pointerId !== e.pointerId) return; e.stopPropagation(); const dx = e.clientX - dn.x, dy = e.clientY - dn.y; dn.mv = Math.max(dn.mv, Math.abs(dx) + Math.abs(dy)); if (dn.mv > 6) { W.yaw = dn.yaw + dx * .005; W.pitch = Math.max(-.7, Math.min(.5, dn.pitch + dy * .004)); } }, true);
-addEventListener("pointerup", e => { if (!W.on || !dn || dn.pointerId !== e.pointerId) return; e.stopPropagation(); if (inV(e) && dn.mv < 7 && !W.crossing && !(window.__itool && window.__itool.tap(e.clientX, e.clientY)) && !(window.__hibariHit && window.__hibariHit(e.clientX, e.clientY)) && !flowerTap(e.clientX, e.clientY)) tapGo(e.clientX, e.clientY); dn = null; }, true);
+addEventListener("pointerup", e => { if (!W.on || !dn || dn.pointerId !== e.pointerId) return; e.stopPropagation(); if (inV(e) && dn.mv < 7 && !W.crossing && !(window.__itool && window.__itool.tap(e.clientX, e.clientY)) && !flowerTap(e.clientX, e.clientY)) tapGo(e.clientX, e.clientY); dn = null; }, true);
 ["pointercancel", "wheel", "click"].forEach(t => addEventListener(t, e => { if (W.on && inV(e)) e.stopPropagation(); }, true));
 function clearWalkPointer(){dn=null}
 for(const name of ["resize","orientationchange","pagehide","blur"])addEventListener(name,clearWalkPointer);

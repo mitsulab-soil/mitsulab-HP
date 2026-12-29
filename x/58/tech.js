@@ -57,40 +57,6 @@ export function buildTech(Q) {
     new THREE.MeshStandardMaterial({ color: 0x1d2a2e, emissive: 0x2a8f98, emissiveIntensity: .35, roughness: .7 })));
   G.add(cab);
 
-  /* 12-09 本人：島の人「ひばり」が町に立つ（成人・落ち着いた服装。胡蝶記＝港の帳面をつける人・低くゆっくり話す）。押すと島の話を一言（字幕） */
-  { const tp0 = Z2 && Z2.P ? Z2.P.port : [12.5, -.5]; let hx = tp0[0] - 1.5, hz = tp0[1] + 2.5;   /* 12-09 港の帳面をつける人なので、港の開けた岸に（地図でも木や屋根に隠れない） */   /* 12-09 本人：地図でも姿が分かるよう、町の広場の開けた所に */
-    for (let k = 0; k < 20 && !ok(hx, hz, "grass"); k++) { hx = tp0[0] + (rnd(k, 61) - .5) * 8; hz = tp0[1] + (rnd(k, 62) - .5) * 8; }
-    { /* 12-09 建物の屋根や木に隠れない、港の岸の開けた所を、地図のカメラから見通せるかで選ぶ */
-      const rc0 = new THREE.Raycaster(), vis = o => o.visible && !(o.material && o.material.colorWrite === false) && !o.isLine && !o.isPoints;
-      const objs = S.children.filter(o => o !== G && o.visible && !o.isSprite);
-      let best = null;
-      const t0r = performance.now(); for (let k = 0; k < 28 && !best && window.__FLOAT && performance.now() - t0r < 400; k++) { const a = k * 2.399, r = 4 + (k % 7) * 1.6, x = tp0[0] + Math.cos(a) * r, z = tp0[1] + Math.sin(a) * r, y = HN(x, z);
-        if (y < SEA + .6 || y > SEA + 4) continue; const p = new THREE.Vector3(x, y + 1.2, z), d = p.clone().sub(Q.cam.position), L = d.length();
-        rc0.set(Q.cam.position, d.normalize()); rc0.camera = Q.cam; rc0.far = L - .8; let hits = []; try { hits = rc0.intersectObjects(objs, true).filter(i => vis(i.object) && !i.object.isSprite); } catch (e) { hits = [1]; }
-        if (!hits.length) best = [x, z]; }
-      if (best) { hx = best[0]; hz = best[1]; } { /* 12-09 陸の側から桟橋の付け根の岸へ */ const pc = [36, -1]; let pv = null; for (let u = 0; u <= 1; u += .03) { const x = tp0[0] + (pc[0] - tp0[0]) * u, z = tp0[1] + (pc[1] - tp0[1]) * u; if (HN(x, z) < SEA + .35) break; pv = [x, z]; } if (pv) { hx = pv[0]; hz = pv[1]; best = pv; } } window.__hibariPick = [best, Math.round(performance.now() - t0r)]; }
-    hx = 47.4; hz = -10.2;   /* 12-09 夜：港の桟橋の付け根の、開けた岸に直接置く（探索は Z2 の port の中心が陸の上にあったため外れた） */
-    const hy = HN(hx, hz), H1 = new THREE.Group(); H1.name = "hibari";
-    const coat = new THREE.MeshStandardMaterial({ color: 0x3a4152, roughness: .85 }), inner = new THREE.MeshStandardMaterial({ color: 0xd9d3c4, roughness: .9 }),
-      skin = new THREE.MeshStandardMaterial({ color: 0xd8b49a, roughness: .7 }), hair = new THREE.MeshStandardMaterial({ color: 0x1d1a18, roughness: .6 }), paper = new THREE.MeshStandardMaterial({ color: 0x8a6a46, roughness: .8 });
-    const prof = [[.0, 0], [.2, 0], [.235, .2], [.22, .7], [.19, 1.05], [.2, 1.22], [.17, 1.36], [.07, 1.42], [0, 1.42]].map(([r, y]) => new THREE.Vector2(r, y));
-    const body = noRay(new THREE.Mesh(new THREE.LatheGeometry(prof, 18), coat)); H1.add(body);   /* 足首までの長い上着 */
-    const col = noRay(new THREE.Mesh(new THREE.CylinderGeometry(.06, .07, .1, 10), inner)); col.position.y = 1.44; H1.add(col);   /* 高い襟 */
-    const hd = noRay(new THREE.Mesh(new THREE.SphereGeometry(.105, 16, 12), skin)); hd.scale.set(.92, 1.08, .95); hd.position.y = 1.57; H1.add(hd);
-    const hr = noRay(new THREE.Mesh(new THREE.SphereGeometry(.113, 16, 12, 0, Math.PI * 2, 0, Math.PI * .58), hair)); hr.position.set(0, 1.585, -.01); hr.rotation.x = -.25; H1.add(hr);
-    const bun = noRay(new THREE.Mesh(new THREE.SphereGeometry(.055, 10, 8), hair)); bun.position.set(0, 1.62, -.11); H1.add(bun);   /* まとめた髪 */
-    [-1, 1].forEach(sd => { const arm = noRay(new THREE.Mesh(new THREE.CapsuleGeometry(.045, .5, 4, 8), coat)); arm.position.set(sd * .23, 1.08, .04); arm.rotation.set(sd < 0 ? -.55 : -.1, 0, sd * .1); H1.add(arm); });
-    const nb = noRay(new THREE.Mesh(new THREE.BoxGeometry(.2, .26, .025), paper)); nb.position.set(-.16, 1.0, .2); nb.rotation.set(-.5, .3, .05); H1.add(nb);   /* 港の帳面 */
-    H1.position.set(hx, hy - .02, hz); H1.rotation.y = .35; if (window.__FLOAT) H1.scale.setScalar(2.5);   /* 地図の引きでは少しだけ大きく（誇張しすぎない） */ G.add(H1);
-    const hit = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 4, 10), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); hit.position.set(hx, hy + 1.5, hz); G.add(hit);
-    const LINES = ["港の帳面をつけています。今日も、受けとり方がいくつか届きました。", "はじめてなら、博物館に寄ってから海に出るといいですよ。", "海には、いろいろな受けとり方が流れています。いまは満ち潮です。", "研究所の屋上から見ると、島をつなぐ線がよく見えます。", "柳の下で耳をすますと、水の音が二つに分かれて聞こえます。"];
-    let li = 0; const rc = new THREE.Raycaster(), mp = new THREE.Vector2();
-    window.__hibariHit = (cx, cy) => { const cv = Q.R && Q.R.domElement, r = cv ? cv.getBoundingClientRect() : { left: 0, top: 0, width: innerWidth, height: innerHeight };
-      mp.set((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); rc.setFromCamera(mp, Q.cam); if (!rc.intersectObject(hit, false).length) return false;
-      let c = document.getElementById("hcap"); if (!c) { c = document.createElement("div"); c.id = "hcap"; document.body.appendChild(c); }
-      c.innerHTML = "<b>ひばり</b>" + LINES[li++ % LINES.length]; c.classList.add("on"); clearTimeout(c._t); c._t = setTimeout(() => c.classList.remove("on"), 6000); return true; };
-    const st = document.createElement("style"); st.textContent = '#hcap{position:fixed;left:50%;bottom:16%;transform:translateX(-50%);z-index:31;max-width:min(88vw,560px);text-align:center;color:#f4f1e8;font:14px/1.7 "Shippori Mincho",serif;letter-spacing:.06em;text-shadow:0 0 3px rgba(0,8,12,.95),0 1px 8px rgba(0,8,12,.9);opacity:0;transition:opacity .5s;pointer-events:none}#hcap.on{opacity:1}html.float #hcap{bottom:auto;top:9%}#hcap b{display:block;font-size:12px;letter-spacing:.3em;color:#9fe6ee}';
-    document.head.appendChild(st); }
   /* 沖の観測ブイ（3 基・ゆっくり揺れる） */
   const buoys = [], bm = new THREE.MeshStandardMaterial({ color: 0xd9a63a, roughness: .55 });
   [[58, 6], [-70, 10], [20, 58]].forEach(([x, z], i) => { if (window.__FLOAT && x < -60) return;   /* 12-10 HP の地図：島から離れた西のブイが黄色い点で目立った＝地図では置かない */
