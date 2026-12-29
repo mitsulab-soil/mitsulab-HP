@@ -1,0 +1,2 @@
+/* © mitsulab. 冒頭：石を積んでいる間と、お祝いの間は、景色に字を重ねない。ふれた時（指・鍵）の名前は、いつもどおり出る */
+#tobira.tsumi .mado_w:not(:has(.mado_b:hover,.mado_b:focus-visible))~.mado_na{opacity:0}
