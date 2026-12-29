@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>榧電気工事株式会社｜埼玉県さいたま市の電気工事</title>
+<meta name="description" content="埼玉県さいたま市の電気工事会社。住宅・店舗・事務所の内線工事、引込と幹線、分電盤の取り替え、受変電設備まで。免状を持つ社員が施工し、竣工時の測定記録をお渡しします。電気工事士を募集しています。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@500;600&family=Shippori+Mincho:wght@600&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;}
+img{max-width:100%;height:auto;display:block;}
+a{color:inherit;}
+.wrap{max-width:1080px;margin:0 auto;padding:0 clamp(20px,3.4vw,32px);}
+.pic{position:relative;overflow:hidden;background:#20252D;}
+.pic img{width:100%;height:100%;object-fit:cover;}
+.pic-note{position:absolute;left:0;bottom:0;background:rgba(0,0,0,.62);color:#fff;font-size:10px;letter-spacing:.07em;padding:4px 10px;}
+.tblx{overflow-x:auto;}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}*,*::before,*::after{transition:none!important;animation:none!important;}}
+
+/* ── デザイン1「雅」── 暖かい墨を三階調に割り、金は線と小さな字にだけ ── */
+/* 墨の段:  茶墨 #221A10（扉を受ける棚）/ 中墨 #1A150E（地）/ 深墨 #120E08（沈める節）/ 漆黒 #0A0805（脚）
+   金は面で使わない。節見出しの左右へ伸びる二重の細線と、小さな字だけが金。 */
+body{margin:0;background:#1A150E;color:#EFE8DA;font-family:"Noto Sans JP",sans-serif;font-size:15.5px;font-weight:400;line-height:2.05;letter-spacing:.02em;font-feature-settings:"palt" 1;-webkit-font-smoothing:antialiased;overflow-x:hidden;}
+::selection{background:#3B2C15;color:#FBF7EC;}
+a{transition:color .25s;}
+.pic{background:#241C12;}
+.pic img{filter:brightness(.97) contrast(1.05) saturate(.92) sepia(.2);}
+.pic-note{background:rgba(14,10,5,.82);letter-spacing:.08em;padding:5px 11px;font-size:10px;}
+
+/* ── 頭：金の細い一本で受ける ───────────────────────── */
+.head{border-bottom:1px solid rgba(201,168,104,.26);background:rgba(16,12,7,.80);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);position:sticky;top:0;z-index:50;}
+.head-in{display:flex;align-items:center;justify-content:space-between;gap:24px;height:86px;}
+.logo{flex:none;text-decoration:none;display:flex;flex-direction:column;line-height:1.3;}
+.logo .ja{white-space:nowrap;font-family:"Zen Old Mincho",serif;font-weight:600;font-size:21px;letter-spacing:.3em;text-indent:.15em;color:#F7F2E7;}
+.logo .en{font-size:8.5px;letter-spacing:.34em;color:#C9A868;margin-top:5px;}
+/* 社名が長い業種（榧測量設計株式会社）では、760〜1090px で品書きが入りきらない。
+   overflow:hidden だけだと「会社概要」が「会社」で切れ、字の途中で断たれて壊れて見えた。
+   flex-wrap で溢れた品を2行目へ送り、その2行目ごと高さで伏せる。
+   入らない品は丸ごと消えるので、切れ端が残らない（2026-09-07） */
+.head .nav{min-width:0;display:flex;flex-wrap:wrap;gap:28px;max-height:30px;overflow:hidden;align-content:flex-start;}
+.nav a{font-size:12px;text-decoration:none;letter-spacing:.2em;color:#C4B89F;white-space:nowrap;}
+.nav a:hover{color:#C9A868;}
+.head-tel{flex:none;text-align:right;}
+.head-tel .num{white-space:nowrap;font-family:"Zen Old Mincho",serif;font-weight:600;font-size:18px;color:#F7F2E7;font-variant-numeric:tabular-nums;letter-spacing:.05em;text-decoration:none;}
+.head-tel .cap{font-size:9px;color:#C4B89F;letter-spacing:.14em;margin-top:3px;}
+
+/* ── 扉 ───────────────────────────────────────────
+   前は上から下まで薄い膜が掛かっていて、写真全体が濁っていた。
+   膜を「面」から「灯り」に替える。中央下に置いた楕円の暗がりが字のある所だけを
+   .66〜.94 まで沈め、上3割と左右の隅は素の写真のまま残る。
+   明るい空の写真でも肩書き（象牙色）が 4.5:1 を割らない。 */
+/* 扉は「額装」にする（2026-09-09）。
+   玄の扉が写真いちめん＋左寄せに建て替わり、淡ももともと写真いちめん。
+   雅が同じ構えを続けると、90枚の札を総当たりで測ったとき
+   4案が『暗い2つ・明るい2つ』の2群に割れる（雅と玄の似ている度は運送で27.9）。
+   雅は座敷の設えの型なので、写真を紙面に貼るのではなく、
+   地の墨の中に金の細枠で掛ける。断ち落とさないのは4案で雅だけになる。 */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid rgba(201,168,104,.30);background:#1A150E;padding:clamp(34px,4.4vw,58px) clamp(20px,3.4vw,32px) 0;}
+.hero-frame{position:relative;max-width:1140px;margin:0 auto;outline:1px solid rgba(201,168,104,.34);outline-offset:-1px;}
+.hero .hero-img{height:clamp(300px,40vw,400px);}
+.hero .hero-img img{width:100%;height:100%;object-fit:cover;object-position:50% 44%;filter:brightness(1.08) contrast(.94) saturate(.95) sepia(.12);}
+/* 膜は「字のある所だけ」を沈める。
+   以前は下の楕円が高さ96%まで .80 以上で覆っていたので、画面の中ほどに主題がある写真
+   （測量＝三脚のレベルをのぞく技術者は縦45%）が、86%の濃さの下に消えていた。
+   逆に、もともと暗い写真（運送＝夜の山道のトラック）は真っ黒に潰れていた。
+   直し方は3つ。
+     ・下の楕円を高さ62%に閉じ込める（画面の上4割は素の写真が見える）
+     ・全面に薄い一枚（.18）を敷いて、空が白い写真の白飛びを抑える
+     ・写真そのものを brightness(1.08) contrast(.94) で持ち上げ、暗い写真を起こす
+   18業種は写真の明るさがばらばらなので、濃い膜で押さえるのではなく、
+   写真の側の幅を詰めてから薄い膜を掛ける。 */
+.hero-veil{position:absolute;inset:0;background:linear-gradient(to top,rgba(26,21,14,.52) 0%,rgba(26,21,14,.18) 30%,rgba(26,21,14,0) 62%),radial-gradient(120% 70% at 50% 0%,rgba(24,18,11,0) 58%,rgba(24,18,11,.26) 100%),linear-gradient(rgba(22,17,10,.10),rgba(22,17,10,.10));}
+/* 扉の裾は一本で受ける。二重の罫は題字の左右（表装）だけの決め手にするので、
+   ここで先取りしない（2026-09-07に、裾の二本目を落とした） */
+/* 額の下の空きは、札（上から841px）に題字が入る寸法で決めてある。
+   写真の高さ400px＋この空き36pxで、題字の下端が約811px。広げると札から題字が出る。 */
+.hero-in{position:relative;left:auto;right:auto;bottom:auto;text-align:center;padding:clamp(26px,3vw,36px) 0 clamp(48px,8vw,88px);}
+/* 肩書きは象牙色。金は左右へ伸びる線のほうへ渡す（写真の上で金の小さな字は読めない） */
+.kicker{position:relative;display:inline-block;font-size:10.5px;letter-spacing:.4em;text-indent:.2em;color:#F2EAD9;margin-bottom:30px;text-shadow:0 1px 16px rgba(10,7,3,.95),0 0 34px rgba(10,7,3,.7);}
+.kicker::before,.kicker::after{content:"";position:absolute;top:50%;margin-top:-2.5px;width:clamp(26px,4.4vw,56px);height:5px;background-repeat:no-repeat;background-size:100% 1px,100% 1px;background-position:0 0,0 100%;}
+.kicker::before{right:100%;margin-right:clamp(14px,2vw,26px);background-image:linear-gradient(90deg,rgba(201,168,104,0),rgba(201,168,104,.62)),linear-gradient(90deg,rgba(201,168,104,0),rgba(201,168,104,.26));}
+.kicker::after{left:100%;margin-left:clamp(14px,2vw,26px);background-image:linear-gradient(270deg,rgba(201,168,104,0),rgba(201,168,104,.62)),linear-gradient(270deg,rgba(201,168,104,0),rgba(201,168,104,.26));}
+/* 雅 … Zen Old Mincho（600）から Shippori Mincho へ。
+   Shippori のほうが線が細いので、太さは 600 のまま置く。字間 .22em は雅の骨格なので触らない。
+   大きさは 57px → 54px。Shippori は字面が大きく、.22em の字間と合わさると
+   14字の塗装（「塗り替えは、／建物を長持ちさせる／工事です。」）で行が窮屈になる。 */
+.hero h1{font-family:"Shippori Mincho","Yu Mincho",serif;font-weight:600;font-size:clamp(29px,5.3vw,54px);line-height:1.62;letter-spacing:.22em;text-indent:.11em;margin:0 0 26px;color:#FBF7EC;text-wrap:balance;text-shadow:0 2px 34px rgba(10,7,3,.75);}
+.hero p{font-size:14.5px;line-height:2.35;letter-spacing:.07em;color:rgba(247,242,231,.88);max-width:28em;margin:0 auto;text-shadow:0 1px 16px rgba(10,7,3,.8);}
+
+/* 明朝の見出しは文節で折り返す。tosou の「工事です。」のように、
+   行末に2〜3字だけ残る不格好な折り返しを防ぐ（対応しない browser は無視する）。
+   2026-09-07：お問い合わせの .time を足した。「大宮駅東口 徒歩8／分」「車で10／分」と、
+   数字と単位のあいだで折れて「分」だけが次の行に落ちていた */
+.hero h1,.sec-head h2,.sec-head .lead,.work h3,.feat h3,.t2-msg,.t2-sub,.flow-row h3,.hero p,
+.contact-box .time{word-break:auto-phrase;}
+
+/* ── 章：墨を三段に割って奥行きを出す ────────────────
+   扉の裾は茶墨。そのまま #works の地へ渡すので、境目に段差が出ない。 */
+.sec{padding:clamp(100px,13vw,158px) 0;}
+#works{padding-top:clamp(112px,15vw,182px);background:#221A10;}
+.sec-alt{background:#120E08;border-top:1px solid rgba(201,168,104,.10);}
+
+/* ── 節見出し「扁額」──────────────────────────────
+   前は［中央の英字キッカー→明朝h2→その下に短い1本罫→中央寄せのリード］で、
+   淡と同じ組みだった。順序も罫の位置も入れ替える。
+     ・題字が先頭。その左右へ、外へ向かって消える二重の金線が伸びる（罫は下ではなく横）
+     ・題字の下には何も置かない。リードは 26em に締める
+   淡が「中央＋題字の下に短い罫」を使い続けても、輪郭が重ならない。
+   2026-09-07：題字の下の「一　OUR WORK」を丸ごと落とした。
+     ・英字＋番号を1行に圧縮した組みが、玄の「01 ── OUR WORK」と（題字の上と下で）鏡像だった
+     ・英字だけ消して漢数字を残すと、第一節の「一」が金色の短い横棒になり、
+       淡の「中央＋題字の下に短い罫」と見分けがつかなくなる
+   日本語の題字があるので、意味は落ちない。 */
+.sec-head{margin-bottom:clamp(54px,7.4vw,86px);display:flex;flex-direction:column;align-items:center;text-align:center;}
+.sec-head h2{order:1;position:relative;font-family:"Zen Old Mincho",serif;font-weight:600;font-size:clamp(24px,3.3vw,32px);letter-spacing:.3em;text-indent:.15em;margin:0;color:#F7F2E7;line-height:1.7;max-width:100%;}
+.sec-head h2::before,.sec-head h2::after{content:"";position:absolute;top:50%;margin-top:-2.5px;width:clamp(40px,8.6vw,124px);height:5px;background-repeat:no-repeat;background-size:100% 1px,100% 1px;background-position:0 0,0 100%;}
+.sec-head h2::before{right:100%;margin-right:clamp(18px,2.6vw,34px);background-image:linear-gradient(90deg,rgba(201,168,104,0),rgba(201,168,104,.55)),linear-gradient(90deg,rgba(201,168,104,0),rgba(201,168,104,.22));}
+.sec-head h2::after{left:100%;margin-left:clamp(18px,2.6vw,34px);background-image:linear-gradient(270deg,rgba(201,168,104,0),rgba(201,168,104,.55)),linear-gradient(270deg,rgba(201,168,104,0),rgba(201,168,104,.22));}
+/* 英字（OUR WORK 等）は HTML 側の共有ひな形が出すので、ここで畳む。
+   読み上げには残るので意味は消えない */
+.sec-head .en{display:none;}
+.sec-head .lead{order:3;margin:28px 0 0;color:#C4B89F;max-width:26em;font-size:13.5px;line-height:2.35;letter-spacing:.04em;}
+
+/* ── 仕事：3点なら三つ横に、4点なら二列二段。ひとつだけ余る組みを作らない ──
+   2026-09-07：偶数番を一段落とす「違い棚」をやめた。写真2枚のキャプションは長さが
+   そろわないので、段違いが「意図」ではなく「画像の読み込み落ち」に見えていた。
+   粋・玄はどちらも縦一列の組みなので、揃った2×2でも輪郭は被らない。 */
+/* 「この写真のまま使えます」は1ページに1回だけ。4案でそろえる（2026-09-09）。
+   18業種の合計で 雅0回・淡63回・玄18回・粋81回とばらばらだった。 */
+.works .work:not(:first-child) .pic-note{display:none;}
+.works{--g:clamp(22px,3.2vw,40px);display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--g) + 14px) var(--g);}
+.work{flex:0 1 calc((100% - var(--g) * 2) / 3);min-width:0;}
+.work .pic{aspect-ratio:3/2;outline:1px solid rgba(201,168,104,.16);outline-offset:-1px;box-shadow:0 28px 58px -34px #000;}
+.work h3{font-family:"Zen Old Mincho",serif;font-weight:600;font-size:17.5px;letter-spacing:.22em;text-indent:.11em;margin:30px 0 12px;color:#F7F2E7;text-align:center;}
+.work p{margin:0 auto;font-size:13px;color:#C4B89F;line-height:2.15;max-width:25em;}
+@supports selector(:has(*)){
+.works:has(.work:nth-child(4)) .work{flex-basis:calc((100% - var(--g)) / 2);}
+.works:has(.work:nth-child(4)) .work .pic{aspect-ratio:1;}
+.works:has(.work:nth-child(4)) .work p{max-width:28em;}}
+
+/* ── 選ばれる理由：中央の柱の中で、字だけ左に流す。天は一本の罫で受ける ──
+   2026-09-07：天を二重にしていたのをやめた。二重の罫は題字の左右（表装）だけの決め手にする */
+.feats{max-width:38em;margin:0 auto;border-top:1px solid rgba(201,168,104,.38);}
+.feat{padding:34px 0 32px;border-bottom:1px solid rgba(201,168,104,.2);}
+.feat h3{font-family:"Zen Old Mincho",serif;font-weight:600;font-size:17px;letter-spacing:.16em;margin:0 0 13px;color:#F7F2E7;}
+.feat h3::before{content:"";display:inline-block;width:20px;height:1px;background:#C9A868;margin-right:16px;vertical-align:middle;}
+.feat p{margin:0;font-size:13.5px;color:#C4B89F;line-height:2.2;}
+
+/* ── 代表挨拶：額はほどく。細線を1本に落として、影で浮かせる ── */
+.greet{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(34px,5.2vw,64px);align-items:start;}
+.greet .pic{aspect-ratio:3/2;outline:1px solid rgba(201,168,104,.2);outline-offset:8px;box-shadow:0 30px 62px -36px #000;}
+.greet-b p{font-size:14px;line-height:2.4;letter-spacing:.04em;margin:0 0 20px;color:rgba(239,232,218,.92);}
+.greet-b p:last-of-type{margin-bottom:0;}
+.greet-sign{margin-top:30px;padding-top:20px;border-top:1px solid rgba(201,168,104,.24);font-size:12.5px;color:#C4B89F;letter-spacing:.1em;}
+.greet-sign b{font-family:"Zen Old Mincho",serif;font-size:18px;color:#F7F2E7;font-weight:600;margin-left:14px;letter-spacing:.26em;}
+
+/* ── 表：見出しは金の小さな明朝。段は罫だけで作る ──
+   2026-09-07：偶数行の薄い茶の膜をやめた。罫と膜の両方があると帳票に見える */
+table.info{width:100%;border-collapse:collapse;font-size:13.5px;color:rgba(239,232,218,.9);max-width:820px;margin:0 auto;}
+table.info th,table.info td{border-bottom:1px solid rgba(201,168,104,.18);padding:15px 18px;text-align:left;vertical-align:top;line-height:2;}
+table.info th{width:168px;font-weight:500;color:#C9A868;white-space:nowrap;font-family:"Zen Old Mincho",serif;letter-spacing:.24em;font-size:13px;}
+table.info tr:first-child th,table.info tr:first-child td{border-top:1px solid rgba(201,168,104,.36);}
+/* 求人表の <strong> は既定の700。読み込む字は500までなので、太らせずに白で立てる */
+table.info td strong{font-weight:500;color:#F7F2E7;}
+
+/* ── 採用など第2の表：ここだけ左右に振って、中央軸を休ませる ── */
+.t2-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:clamp(32px,4.8vw,60px);align-items:center;margin-bottom:clamp(46px,6.4vw,72px);}
+.t2-top .pic{aspect-ratio:16/9;outline:1px solid rgba(201,168,104,.2);outline-offset:8px;box-shadow:0 30px 62px -36px #000;}
+.t2-msg{font-family:"Zen Old Mincho",serif;font-weight:600;font-size:clamp(21px,2.9vw,28px);line-height:1.95;letter-spacing:.18em;margin:0 0 20px;color:#F7F2E7;}
+.t2-msg em{font-style:normal;color:#FBF7EC;border-bottom:1px solid #C9A868;padding-bottom:4px;}
+.t2-sub{color:#C4B89F;font-size:13.5px;line-height:2.3;margin:0;letter-spacing:.03em;}
+
+/* ── お問い合わせ：二重の額をほどき、代わりに茶墨の卓を一枚置く ── */
+.contact-box{max-width:34em;margin:0 auto;text-align:center;border:1px solid rgba(201,168,104,.3);background:linear-gradient(180deg,#241B10 0%,#181209 100%);box-shadow:0 34px 74px -42px #000;padding:clamp(38px,5.4vw,58px);}
+.contact-box .cap{font-size:10px;letter-spacing:.4em;text-indent:.2em;color:#C9A868;margin-bottom:18px;}
+.contact-box .num{font-family:"Zen Old Mincho",serif;font-weight:600;font-size:clamp(27px,4.2vw,40px);color:#FBF7EC;text-decoration:none;display:block;font-variant-numeric:tabular-nums;letter-spacing:.06em;}
+.contact-box .num:hover{color:#C9A868;}
+.contact-box .mail{font-family:"Zen Old Mincho",serif;font-size:clamp(15px,2vw,19px);color:#F7F2E7;text-decoration:none;border-bottom:1px solid #C9A868;word-break:break-all;display:inline-block;margin-top:20px;padding-bottom:3px;}
+.contact-box .time{font-size:12px;color:#C4B89F;margin-top:22px;line-height:2.1;}
+
+/* ── 脚：漆黒。ここが墨のいちばん深いところ ─────────── */
+.foot{border-top:1px solid rgba(201,168,104,.22);color:#C4B89F;padding:60px 0 30px;font-size:12.5px;background:#0A0805;}
+.foot-in{display:flex;justify-content:space-between;gap:36px;flex-wrap:wrap;}
+.foot .ja{font-family:"Zen Old Mincho",serif;font-weight:600;font-size:19px;color:#F7F2E7;letter-spacing:.26em;text-indent:.13em;margin-bottom:14px;}
+.foot address{font-style:normal;line-height:2.1;}
+.foot-nav{display:flex;flex-direction:column;gap:10px;}
+.foot-nav a{text-decoration:none;}
+.foot-nav a:hover{color:#C9A868;}
+.copy{margin-top:46px;padding-top:18px;border-top:1px solid rgba(201,168,104,.14);font-size:11px;line-height:1.9;color:#ADA28B;}
+
+/* ── 造園の四季 ───────────────────────────────── */
+.seasons{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(14px,2vw,24px);}
+.season{border:1px solid rgba(201,168,104,.22);background:#211A10;box-shadow:0 26px 54px -36px #000;}
+.season .pic{aspect-ratio:1;}
+.season-b{padding:22px 18px 24px;}
+.season .k{font-family:"Zen Old Mincho",serif;font-weight:600;font-size:18px;color:#F7F2E7;letter-spacing:.24em;text-indent:.12em;}
+.season .m{font-size:9.5px;letter-spacing:.2em;color:#A8895C;margin:5px 0 13px;}
+.season ul{list-style:none;margin:0;padding:0;font-size:12px;color:#C4B89F;line-height:2.05;}
+.season li{padding-left:14px;position:relative;}
+.season li::before{content:"";position:absolute;left:0;top:12px;width:7px;height:1px;background:rgba(201,168,104,.45);}
+
+/* ── 仕事の流れ ───────────────────────────────── */
+.flow{max-width:38em;margin:0 auto;border-top:1px solid rgba(201,168,104,.38);}
+.flow-row{display:grid;grid-template-columns:52px minmax(0,1fr);gap:24px;padding:28px 0;border-bottom:1px solid rgba(201,168,104,.18);}
+.flow-row .n{font-family:"Zen Old Mincho",serif;font-weight:600;font-size:12px;letter-spacing:.18em;color:#C9A868;padding-top:6px;}
+.flow-row h3{font-family:"Zen Old Mincho",serif;font-weight:600;font-size:15.5px;letter-spacing:.14em;margin:0 0 7px;color:#F7F2E7;}
+.flow-row p{margin:0;font-size:13px;color:#C4B89F;line-height:2.1;}
+
+@media (max-width:920px){
+.works{--g:34px;}
+.work{flex-basis:100%;}
+.work .pic{aspect-ratio:4/3;}
+.work p{max-width:30em;}
+@supports selector(:has(*)){
+.works:has(.work:nth-child(4)) .work{flex-basis:100%;}
+.works:has(.work:nth-child(4)) .work .pic{aspect-ratio:4/3;}}
+.greet{grid-template-columns:1fr;}
+.greet .pic{max-width:420px;}
+.t2-top{grid-template-columns:1fr;}
+.seasons{grid-template-columns:repeat(2,1fr);}}
+
+/* ── スマホが本番。郵送DMのQRから、ここが最初に開かれる ── */
+@media (max-width:760px){
+body{font-size:15px;line-height:2;}
+/* 基本の指定が .head .nav（クラス2つ）なので、ここも同じ強さで書かないと消えない。
+   .nav{display:none} だけだと、社名と電話の隙間に1文字だけ出てしまう */
+.head .nav{display:none;}
+.head-in{height:66px;gap:12px;}
+.logo .ja{font-size:17.5px;letter-spacing:.22em;text-indent:.11em;}
+.logo .en{font-size:7.5px;letter-spacing:.26em;margin-top:3px;}
+.head-tel{display:block;}
+.head-tel .num{font-size:15.5px;letter-spacing:.03em;}
+.head-tel .cap{display:none;}
+.hero .hero-img{height:clamp(300px,74vw,400px);}
+.hero-in{padding:32px 0 44px;}
+.kicker{font-size:9.5px;letter-spacing:.28em;text-indent:.14em;margin-bottom:22px;line-height:2;}
+.kicker::before,.kicker::after{width:16px;height:4px;margin-top:-2px;}
+.kicker::before{margin-right:10px;}
+.kicker::after{margin-left:10px;}
+.hero h1{font-size:clamp(25px,6.8vw,44px);letter-spacing:.1em;text-indent:.05em;line-height:1.7;margin-bottom:22px;}
+.hero p{font-size:13.5px;line-height:2.25;max-width:21em;letter-spacing:.05em;}
+.sec{padding:clamp(74px,15vw,98px) 0;}
+#works{padding-top:clamp(82px,17vw,110px);}
+.sec-head{margin-bottom:44px;}
+.sec-head h2{letter-spacing:.22em;text-indent:.11em;}
+/* 「無料体験・お問い合わせ」のような11字の題字でも、罫が画面の外へ食み出す量を抑える。
+   食み出しても消えるのは薄いほうの端なので、切れ方は目立たない */
+.sec-head h2::before,.sec-head h2::after{width:clamp(18px,5.8vw,38px);height:4px;margin-top:-2px;}
+.sec-head h2::before{margin-right:12px;}
+.sec-head h2::after{margin-left:12px;}
+.sec-head .lead{font-size:13px;line-height:2.25;max-width:22em;margin-top:24px;}
+.works{--g:26px;gap:38px;}
+.work h3{font-size:16.5px;margin:24px 0 10px;letter-spacing:.18em;text-indent:.09em;}
+.work p{font-size:12.5px;line-height:2.1;text-align:left;max-width:26em;}
+.feats{max-width:none;}
+.feat{padding:28px 0 26px;}
+.feat h3{font-size:16px;}
+.feat h3::before{width:16px;margin-right:12px;}
+.greet .pic,.t2-top .pic{outline-offset:6px;}
+.greet-sign b{font-size:16.5px;letter-spacing:.2em;}
+table.info th{width:92px;padding:13px 10px;font-size:11.5px;letter-spacing:.12em;}
+table.info td{padding:13px 10px;font-size:13px;}
+.t2-msg{line-height:1.9;letter-spacing:.14em;}
+.contact-box{padding:32px 18px;}
+.contact-box .mail{font-size:14px;}
+.flow-row{grid-template-columns:40px minmax(0,1fr);gap:16px;padding:24px 0;}
+.foot{padding:46px 0 26px;}
+.foot-in{gap:26px;}
+.copy{margin-top:32px;}}
+
+@media (max-width:500px){.seasons{grid-template-columns:1fr;}}
+
+/* 肩書きは2行に折れることがある。折れると左右の線が中途半端な高さに残るので消す。
+   2026-09-07：閾値を400pxから480pxへ上げた。いちばん長い測量の肩書き
+   （「埼玉県さいたま市／測量業・建設コンサルタント　創業 昭和◯◯年」＝30字）は、
+   線を出したままだと430pxで左右の線が画面の外へ切れていた。線を落とせば1行に収まる */
+@media (max-width:480px){.kicker::before,.kicker::after{display:none;}}
+
+/* 320〜360px。社名9文字＋電話が一行に収まらなくなる手前で締める */
+@media (max-width:360px){
+.logo .ja{font-size:16px;letter-spacing:.14em;text-indent:.07em;}
+.logo .en{letter-spacing:.2em;}
+.head-tel .num{font-size:14.5px;}}
+</style>
+<style id="mk-go">
+/* 見本からmitsulabへ戻る道（skin_akari.py が全109枚に共通で入れる。手で書かない） */
+.smp-go{display:flex;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid;
+  border-color:currentColor;font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN",sans-serif;}
+.smp-go a{flex:1 1 0;min-width:0;min-height:44px;display:flex;align-items:center;
+  justify-content:center;text-align:center;font-size:11px;font-weight:500;letter-spacing:.06em;
+  line-height:1.35;color:inherit;text-decoration:none;border:1px solid;border-color:currentColor;
+  padding:4px 6px;cursor:pointer;}
+.smp-go a:hover,.smp-go a:focus-visible{background:rgba(128,128,128,.3);}
+/* 頭の帯（まとめ・えらぼっとの作例）では、札の足ではなく横に並べる */
+.hd .smp-go,.mast .smp-go{margin:0 0 0 14px;padding:0;border:0;flex:0 0 auto;align-self:center;}
+.hd .smp-go a,.mast .smp-go a{flex:0 0 auto;padding:4px 12px;}
+/* 携帯では札が 168px まで縮むので、2つ並べると「mitsulabと／は」と割れる（430pxの写真で確認）。
+   札の幅をひと回りだけ広げて、2つとも1行に収める。札は納品時に消す表示なので、
+   売り物のデザインそのものには触っていない。 */
+@media (max-width:640px){
+  .smp-badge{max-width:196px;}
+  .smp-go a{font-size:10px;letter-spacing:.01em;padding:4px 4px;white-space:nowrap;}
+}
+@media print{.smp-go{display:none;}}
+</style>
+<style id="smp-fix-1118">.telbar .cap{white-space:nowrap}.smp-go a{min-height:44px!important}.mono{font-size:12px!important}.smp-badge b,.smp-badge .l1,.smp-badge .l2{font-size:12px!important}.smp-badge small{font-size:12px!important;line-height:1.6!important}.smp-badge{max-width:300px}.smp-go{display:flex!important;flex-wrap:wrap;gap:6px}.smp-go a{white-space:nowrap;min-height:36px;display:inline-flex!important;align-items:center}.telbar .cap{font-size:12px!important}.smp-go,.mast .smp-go{margin:10px 0 0!important;width:100%;flex:1 1 100%!important}.smp-go a{flex:1 1 auto;justify-content:center;padding:4px 10px!important}</style><meta name="robots" content="noindex"><meta name="tdm-reservation" content="1"><link rel="icon" href="../../img/mark.webp"></head>
+<style>
+.smp-badge{position:fixed;top:96px;right:16px;z-index:200;max-width:250px;background:rgba(18,21,18,.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;padding:11px 15px 10px;border:1px solid rgba(255,255,255,.14);font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN",sans-serif;line-height:1.6;}
+.smp-badge b{display:block;font-size:9px;font-weight:500;letter-spacing:.28em;color:rgba(255,255,255,.66);margin-bottom:4px;}
+.smp-badge{cursor:grab;touch-action:none;user-select:none;}
+.smp-badge:active{cursor:grabbing;}
+.smp-badge .l1{display:block;font-size:10px;font-weight:500;letter-spacing:.2em;color:rgba(255,255,255,.85);}
+.smp-badge .l2{display:block;font-size:13px;font-weight:500;letter-spacing:.12em;margin-top:2px;}
+.smp-badge small{display:block;font-size:8.5px;font-weight:300;letter-spacing:.04em;color:rgba(255,255,255,.55);margin-top:7px;padding-top:7px;border-top:1px solid rgba(255,255,255,.14);}
+@media (max-width:640px){.smp-badge{top:70px;right:6px;max-width:168px;padding:7px 10px 6px;}.smp-badge b{font-size:8px;letter-spacing:.2em;margin-bottom:2px;}.smp-badge .l1{font-size:9px;}.smp-badge .l2{font-size:11px;letter-spacing:.06em;}.smp-badge small{display:none;}}
+@media print{.smp-badge{display:none;}}
+
+/* スマホの電話バー（2026-09-09に足した）
+   実測すると、4案すべてで押せる電話番号がページの y=7,000〜8,600px にしかなく、
+   スマホのお客さまは電話をかけるのに画面20枚ぶんスクロールする必要があった。
+   建設会社のページは電話が鳴るためにあるので、いちばん大きな取りこぼしだった。
+   4案の地色がばらばら（白・薄青白・暗茶・漆黒）なので、
+   どの地の上でも同じに見える「浮いた道具」として、暗い一枚で通す。
+   パソコンでは出さない（頭に電話が出ているため）。 */
+.telbar{display:none;}
+@media (max-width:760px){
+  .telbar{display:grid;grid-template-columns:1fr 1fr;position:fixed;left:0;right:0;bottom:0;z-index:190;
+    background:rgba(17,19,21,.955);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    border-top:1px solid rgba(255,255,255,.16);
+    font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN",sans-serif;
+    padding-bottom:env(safe-area-inset-bottom);}
+  .telbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    padding:11px 8px 12px;text-decoration:none;color:#FFFFFF;min-height:56px;}
+  .telbar a + a{border-left:1px solid rgba(255,255,255,.16);}
+  .telbar .cap{font-size:9.5px;letter-spacing:.16em;color:rgba(255,255,255,.72);}
+  .telbar .num{font-size:17px;font-weight:500;letter-spacing:.04em;font-variant-numeric:tabular-nums;}
+  .telbar .go{font-size:14px;font-weight:500;letter-spacing:.08em;}
+  body{padding-bottom:64px;}
+}
+@media print{.telbar{display:none;}}
+</style>
+<body>
+<nav class="telbar" aria-label="お問い合わせ">
+<a href="tel:0480000000"><span class="cap">受付 8:00 - 17:30 ／ 日祝休</span><span class="num">048-000-0000</span></a>
+<a href="#contact"><span class="cap">メールで</span><span class="go">お問い合わせ</span></a>
+</nav>
+<div class="smp-badge" role="note" title="ドラッグで移動できます">
+<b>DESIGN SAMPLE</b>
+<span class="l1">デザインサンプル</span>
+<span class="l2">電気　DESIGN 3「雅」</span>
+<small>社名・写真・文章はすべて架空です。実在の企業・団体とは関係ありません。納品時にはこの表示を削除します。</small>
+<span class="smp-go"><a href="../website.html#works">Web工房へ</a><a href="../website.html">料金を見る</a><a href="../contact.html?mihon=denki-3">この案で相談する</a></span>
+</div>
+<script>(function(){var b=document.querySelector(".smp-badge");if(!b)return;var d=false,sx,sy,bx,by;
+b.addEventListener("pointerdown",function(e){d=true;b.setPointerCapture(e.pointerId);sx=e.clientX;sy=e.clientY;var r=b.getBoundingClientRect();bx=r.left;by=r.top;});
+b.addEventListener("pointermove",function(e){if(!d)return;b.style.left=(bx+e.clientX-sx)+"px";b.style.top=(by+e.clientY-sy)+"px";b.style.right="auto";b.style.bottom="auto";});
+b.addEventListener("pointerup",function(){d=false;});})();</script>
+
+<header class="head"><div class="wrap head-in">
+<a class="logo" href="#top"><span class="ja">榧電気工事株式会社</span><span class="en">KAYA DENKI</span></a>
+<nav class="nav"><a href="#works">事業内容</a><a href="#feats">選ばれる理由</a><a href="#msg">代表挨拶</a><a href="#comp">会社概要</a><a href="#t2">採用情報</a><a href="#contact">お問い合わせ</a></nav>
+<div class="head-tel"><div class="num">048-000-0000</div><div class="cap">受付 8:00 - 17:30 ／ 日祝休</div></div>
+</div></header>
+<section class="hero" id="top"><div class="hero-frame"><div class="hero-img"><img src="https://mitsulab-soil.github.io/mitsulab/shina/preview/img/19c51faf0b2b78e9.jpg" alt="開いた分電盤と天井の電線管、脇に立つ脚立"></div><div class="hero-veil"></div></div>
+<div class="hero-in"><div class="wrap"><div class="kicker">埼玉県さいたま市／電気工事業　創業 昭和◯◯年</div><h1>人を育てなければ、<br>受けられない仕事です。</h1><p>電気工事は、免状を持つ者でなければ手をつけられない仕事です。当社は、社員が第二種から第一種、施工管理技士へと順に資格を取れるようにしています。現場に立つのは、その免状を持った人間です。</p></div></div></section>
+<section class="sec" id="works"><div class="wrap">
+<div class="sec-head"><span class="en">OUR WORK</span><h2>事業内容</h2><p class="lead">住宅から工場まで、電気の引込から分電盤の先までを手がけています。新築の配線も、使いながらの改修も。元請さまの下請としても現場に入ります。まずは今どうなっているかを、現場で確かめます。</p></div>
+<div class="works"><article class="work"><div class="pic"><img src="https://mitsulab-soil.github.io/mitsulab/shina/preview/img/740c352b13a3a569.jpg" alt="束ねられた電線の先端" loading="lazy"><span class="pic-note">この写真のまま使えます（差し替えも自由）</span></div><h3>内線工事（屋内の配線）</h3><p>住宅、店舗、事務所の屋内配線です。コンセントとスイッチ、照明までの配線、分電盤の取り付けまで。図面の残っていない古い建物は、まず現場で回路を追います。</p></article><article class="work"><div class="pic"><img src="https://mitsulab-soil.github.io/mitsulab/shina/preview/img/f46083bd06014106.jpg" alt="電柱の上の碍子と引込線" loading="lazy"></div><h3>引込・幹線・動力の工事</h3><p>電柱からの引込、受電したあとの幹線、機械を動かすための動力配線。容量が足りないまま機械を増やせば、ブレーカーが落ちます。使う機器から逆算し、電線の太さを決めます。</p></article><article class="work"><div class="pic"><img src="https://mitsulab-soil.github.io/mitsulab/shina/preview/img/307b223b1ecd3d79.jpg" alt="照明器具の接写" loading="lazy"></div><h3>照明とコンセントの改修</h3><p>照明器具の取り替えと増設、非常用照明の点検と交換。器具だけを見て決めません。天井裏の配線と、分電盤の空き回路まで確かめます。営業中の店舗は閉店後に作業します。</p></article><article class="work"><div class="pic"><img src="https://mitsulab-soil.github.io/mitsulab/shina/preview/img/5d5bf6e16bd2661a.jpg" alt="電柱と腕金" loading="lazy"></div><h3>受変電設備・キュービクル</h3><p>高圧の引込、キュービクルの新設と更新、盤の改修。年次点検で指摘の出た機器の取り替えも承ります。受電を止める作業は、休業日や夜間に合わせて工程を組みます。</p></article></div></div></section>
+
+<section class="sec sec-alt" id="feats"><div class="wrap">
+<div class="sec-head"><span class="en">OUR STRENGTH</span><h2>選ばれる理由</h2></div>
+<div class="feats"><div class="feat"><h3>免状を持つ社員が現場に入ります。</h3><p>電気工事は、免状のない者が触れてはいけない仕事です。当社は第二種・第一種電気工事士の免状を持つ社員が施工します。応援をお願いするときも、免状の写しを確かめてから入場していただきます。</p></div><div class="feat"><h3>止める時間を、先に決めます。</h3><p>停電させる工事は、何時から何時までかを工程表に書いてから着工します。関係する部署や近隣への周知もお手伝いします。戻す手順まで決めておくので、当日に慌てません。</p></div><div class="feat"><h3>測った数値を記録に残してお渡しします。</h3><p>引き渡しの前に、絶縁抵抗と接地抵抗を測ります。結線は図面と現物を一つずつ突き合わせます。隠れる前の状態は写真に撮り、測定表とあわせてお渡しします。</p></div></div></div></section>
+<section class="sec" id="msg"><div class="wrap">
+<div class="sec-head"><span class="en">MESSAGE</span><h2>代表挨拶</h2></div>
+<div class="greet"><div class="pic"><img src="img/20a9c196a50a3a5a.jpg" alt="赤い柄のペンチ" loading="lazy"><span class="pic-note">代表者・社員の写真が入ります</span></div><div class="greet-b"><p>電気の仕事は、うまくいっているときは誰にも気づかれません。明かりがつく、機械が回る。それが当たり前の状態です。その当たり前を切らさないことが、私たちの仕事です。</p><p>電気工事は、人の数がそのまま受けられる仕事の量になります。免状を持つ者がいなければ、現場に入ることすらできません。だから当社は、人を採ることと育てることを同じだと考えています。</p><p>電線は、つないだ形が正しくても、締めが甘ければいつか熱を持ちます。手を抜いたかどうかは、その日には分かりません。だから、分かる人を育てるしかないと考えています。</p>
+<div class="greet-sign">代表取締役<b>榧 明</b></div></div></div></div></section>
+<section class="sec sec-alt" id="comp"><div class="wrap">
+<div class="sec-head"><span class="en">COMPANY</span><h2>会社概要</h2></div>
+<div class="tblx"><table class="info"><tbody><tr><th>商号</th><td>榧電気工事株式会社</td></tr><tr><th>代表者</th><td>代表取締役　榧 明</td></tr><tr><th>所在地</th><td>〒330-0000　埼玉県さいたま市大宮区○○1-2-3</td></tr><tr><th>電話／FAX</th><td>048-000-0000 ／ 048-000-0001</td></tr><tr><th>創業／設立</th><td>（御社の情報が入ります）</td></tr><tr><th>資本金</th><td>（御社の情報が入ります）</td></tr><tr><th>従業員数</th><td>（御社の情報が入ります）</td></tr><tr><th>建設業許可</th><td>（御社の情報が入ります）</td></tr><tr><th>登録</th><td>（御社の情報が入ります）</td></tr><tr><th>有資格者</th><td>（御社の情報が入ります）</td></tr><tr><th>加盟団体</th><td>（御社の情報が入ります）</td></tr></tbody></table></div></div></section>
+<section class="sec" id="t2"><div class="wrap">
+<div class="sec-head"><span class="en">RECRUIT</span><h2>採用情報</h2></div>
+<div class="t2-top"><div><p class="t2-msg">まずは、電線の名前から。 <em>資格は入ってからで結構です。</em></p><p class="t2-sub">入ったその日に、盤には触れません。まずは先輩と現場に出て、材料と工具の名前を覚えるところから始めてください。第二種、第一種の電気工事士は、受験と講習の費用を会社が持ちます。申し込みの手続きも会社でします。</p></div>
+<div class="pic"><img src="https://mitsulab-soil.github.io/mitsulab/shina/preview/img/8954f9657a4d2fbd.jpg" alt="電柱と配電設備" loading="lazy"><span class="pic-note">社員・現場の写真が入ります</span></div></div>
+<div class="tblx"><table class="info"><tbody><tr><th>募集職種</th><td>電気工事士／電気工事の施工管理（見習いを含む）</td></tr><tr><th>仕事の内容</th><td>住宅・店舗・事務所の内線工事、電柱からの引込と幹線、照明器具と分電盤の取り替え、受変電設備の工事。未経験の方は、材料の運び入れと片づけから覚えていただきます。</td></tr><tr><th>応募資格</th><td>要普通自動車免許。<strong>未経験・資格なしでも歓迎します。</strong>第二種電気工事士をお持ちの方は経験を考慮します。</td></tr><tr><th>給与</th><td>月給◯◯◯,◯◯◯円〜◯◯◯,◯◯◯円（経験と資格を考慮のうえ決定）<br>賞与・資格手当は当社規定によります</td></tr><tr><th>勤務時間</th><td>（御社の勤務時間が入ります）<br>現場により直行直帰があります</td></tr><tr><th>休日・休暇</th><td><strong>年間休日◯◯◯日</strong>（御社の休日が入ります）<br>夏季・年末年始・有給休暇</td></tr><tr><th>待遇</th><td>各種社会保険完備／資格取得支援（第一種・第二種電気工事士の受験費用と講習費用は会社負担）／工具・作業着貸与</td></tr><tr><th>応募方法</th><td>お電話またはメールにてご連絡ください。工具を持ったことがない方も、まずは現場見学だけで構いません。</td></tr></tbody></table></div></div></section>
+<section class="sec sec-alt" id="contact"><div class="wrap">
+<div class="sec-head"><span class="en">CONTACT</span><h2>お問い合わせ</h2><p class="lead">電気工事のご相談、お見積り、採用のお問い合わせ。分電盤の取り替えや照明器具1台の交換でも、お電話かメールでご連絡ください。</p></div>
+<div class="contact-box"><div class="cap">TEL</div>
+<a class="num" href="tel:0480000000">048-000-0000</a>
+<a class="mail" href="mailto:info@example.co.jp">info@example.co.jp</a>
+<div class="time">受付時間 8:00〜17:30（日曜・祝日を除く）<br>〒330-0000　埼玉県さいたま市大宮区○○1-2-3</div></div></div></section>
+<footer class="foot"><div class="wrap foot-in">
+<div><div class="ja">榧電気工事株式会社</div><address>〒330-0000　埼玉県さいたま市大宮区○○1-2-3<br>TEL 048-000-0000／FAX 048-000-0001<br>埼玉県知事許可（般-◯）第00000号</address></div>
+<nav class="foot-nav"><a href="#works">事業内容</a><a href="#feats">選ばれる理由</a><a href="#msg">代表挨拶</a><a href="#comp">会社概要</a><a href="#t2">採用情報</a><a href="#contact">お問い合わせ</a></nav></div>
+<div class="wrap copy">© 榧電気工事株式会社（このサイトはデザインサンプルです。社名・人物・数値はすべて架空のもので、実在する企業・団体とは一切関係ありません）<br>掲載写真は商用利用可のフリー素材です。このままお使いいただくことも、御社の写真に差し替えることもできます。</div>
+</footer>
+<script id="mk-go-js">
+/* 戻る道 ここから */(function(){var g=document.querySelectorAll(".smp-go a");
+for(var i=0;i<g.length;i++){g[i].addEventListener("pointerdown",function(e){e.stopPropagation();});}
+})();/* 戻る道 ここまで */
+</script>
+<!--smp-fix-2026-10-19--><style>
+/* 見本の札（DESIGN SAMPLE）：2026-10-19 ペルソナ評価 第1・2周（P1〜P4「札が本文・見出しを隠す」「字が小さい」「キーボードで開けない」）
+   最初は右上に全部を見せ、1画面ほど進んだら「業種・案＋mitsulabとは・料金」だけの小札にして、画面の下の隅へ移す。
+   スマホは初めから下の隅（電話の帯の上）の1行。押す（Enter）と開く。字は11px以上 */
+.smp-badge b,.smp-badge .l1{font-size:11px!important;}
+.smp-badge small{font-size:11px!important;line-height:1.6;}
+.smp-badge .l2{font-size:13px!important;}
+.smp-badge .smp-go a{font-size:12px!important;white-space:nowrap;}
+.smp-badge.is-mini{min-width:212px;}
+[id]{scroll-margin-top:84px;}
+.smp-badge:focus-visible{outline:2px solid #fff;outline-offset:2px;}
+.smp-badge.is-mini{top:auto!important;bottom:20px!important;right:16px!important;left:auto!important;padding:8px 12px 6px!important;}
+.smp-badge.is-mini b,.smp-badge.is-mini .l1,.smp-badge.is-mini small{display:none!important;}
+.smp-badge.is-mini .smp-go{margin-top:6px;padding-top:6px;}
+.smp-badge.is-mini .smp-go a{min-height:36px;}
+@media (max-width:1100px){
+  .smp-badge{top:auto!important;bottom:calc(var(--telbar-h,88px) + 10px + env(safe-area-inset-bottom))!important;right:auto!important;left:8px!important;max-width:78vw!important;padding:6px 10px!important;cursor:pointer!important;}
+  .smp-badge b,.smp-badge .l1,.smp-badge small,.smp-badge .smp-go{display:none!important;}
+  .smp-badge.is-mini{bottom:calc(var(--telbar-h,88px) + 10px + env(safe-area-inset-bottom))!important;left:8px!important;right:auto!important;padding:6px 10px!important;}
+  .smp-badge .l2{font-size:12px!important;margin:0!important;white-space:nowrap;}
+  .smp-badge .l2::after{content:"　見本・料金 ▴";opacity:.8;}
+  .smp-badge.is-open small{display:block!important;}
+  .smp-badge.is-open .smp-go{display:flex!important;}
+  .smp-badge.is-open .l2::after{content:"　閉じる ▾";}
+}
+/* 見本の中の小さい字（受付時間・写真の注記）を11px以上に。見出しの1〜2字だけの行を避ける */
+.cap,.pic-note{font-size:11px!important;}
+h1,h2,h3{text-wrap:balance;word-break:auto-phrase;}
+/* 4周目 P2：761〜900px では、雅の目次だけが2段に折れて2段目が扉の下に隠れていた。ほかの案と同じく、この幅では目次を出さない（電話・メールの帯がある） */
+@media (min-width:761px) and (max-width:900px){ nav.nav{display:none!important;} }
+/* 4周目 P1：スマホで下へ読み進めているあいだは札を引っ込め、上へ戻したときに出す（本文の上に居座らない） */
+.smp-badge{transition:opacity .25s ease,transform .25s ease;}
+.smp-badge.is-away{opacity:0!important;transform:translateY(12px);pointer-events:none;}
+</style><script>(function(){var b=document.querySelector(".smp-badge");if(!b)return;
+/* 見本帳の枠（iframe）の中では札を出さない（3周目 P4：枠の中で見出しに重なる。枠の外に「見本」の説明がある） */
+if(window.self!==window.top){b.style.display="none";return;}
+/* 札を押して開くのはスマホ・タブレットだけ。PC では札をボタンにしない（中のリンクと二重になる。3周目 P4） */
+if(window.innerWidth<=1100){b.setAttribute("tabindex","0");b.setAttribute("role","button");b.setAttribute("aria-expanded","false");}
+b.setAttribute("aria-label","見本の札。押すと、見本についての説明と、mitsulab・料金へのリンクを開きます");
+function f(){b.classList.toggle("is-mini",(window.innerWidth<=1100||window.scrollY>window.innerHeight*0.6)&&!b.classList.contains("is-open"));}
+function t(){if(window.innerWidth<=1100){b.classList.toggle("is-open");b.setAttribute("aria-expanded",b.classList.contains("is-open")?"true":"false");f();}}
+/* 下の電話・メールの帯の高さを測り、札をその上に置く */
+var tb=document.querySelector(".telbar");function th(){if(tb){var r=tb.getBoundingClientRect();document.documentElement.style.setProperty("--telbar-h",(getComputedStyle(tb).display==="none"?0:r.height)+"px");}}th();window.addEventListener("resize",th);
+var ly=window.scrollY;function aw(){var y=window.scrollY;if(window.innerWidth<=1100&&!b.classList.contains("is-open")){b.classList.toggle("is-away",y>ly+2&&y>window.innerHeight*0.6);}else{b.classList.remove("is-away");}if(Math.abs(y-ly)>2)ly=y;}
+window.addEventListener("scroll",aw,{passive:true});
+window.addEventListener("scroll",f,{passive:true});f();
+b.addEventListener("click",function(e){if(e.target.closest("a"))return;t();});
+b.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&!e.target.closest("a")){e.preventDefault();t();}});})();</script>
+<style>.smp-ask{display:none}@media(max-width:760px){.smp-ask{display:flex;align-items:center;justify-content:center;position:fixed;left:0;right:0;bottom:calc(86px + env(safe-area-inset-bottom));min-height:44px;background:#1c1a17;color:#fff;font-size:14px;letter-spacing:.06em;text-decoration:none;z-index:2147483000;border-top:1px solid rgba(255,255,255,.2)}body{padding-bottom:140px!important}.smp-badge{bottom:140px!important;top:auto!important}.nav a{min-height:44px;display:inline-flex;align-items:center}.en,.kicker,.m,th{font-size:12px!important}}</style><a class="smp-ask" href="../contact.html?mihon=denki-3">mitsulabに、この案で相談する →</a><style id="smp-fix-1119">@media(max-width:1100px){html body .smp-badge,html body .smp-badge.is-mini{top:68px!important;bottom:auto!important;left:auto!important;right:8px!important}}</style><style id="yomi-1223">
+/* 読みやすさ（2026-12-23）。小さい字を12px以上に、押しどころを広く。色と構成は変えない */
+.logo .en{font-size:11px!important;letter-spacing:.16em!important}
+.sec-head .en,.sec-en,.kicker,.eyebrow,.hero-meta,.hero-meta span,.jiku-ba,.w-i,.flow-row .n,.season .m,.greet-sign,.cap,.pic-note,.copy,.foot address,.foot-nav a,th{font-size:max(12px,var(--yomi,12px))!important}
+.sec-head .en,.sec-en,.kicker,.eyebrow,.hero-meta span,.w-i{letter-spacing:.2em!important}
+.nav a{font-size:12px}
+.foot-nav a{display:inline-flex!important;align-items:center;min-height:40px}
+.logo,a.mail,a.num,.c-mail a{position:relative}
+.logo::before,a.mail::before,a.num::before,.c-mail a::before{content:"";position:absolute;inset:-9px 0}
+</style><style id="smp-obi-1223">@media(max-width:760px){.smp-ask{bottom:0!important;min-height:56px!important;padding-bottom:env(safe-area-inset-bottom);transform:translateY(110%);visibility:hidden;transition:transform .25s ease,visibility .25s}.telbar{transition:transform .25s ease}.smp-yonda .telbar{transform:translateY(110%)}.smp-yonda .smp-ask{transform:none;visibility:visible}body{padding-bottom:72px!important}}</style><script id="smp-obi-js">/* 下の帯は1段：最初の1画面は見本の電話の帯、読み進めたらmitsulabへの相談の帯 */(function(){function f(){document.documentElement.classList.toggle("smp-yonda",scrollY>innerHeight*.7)}addEventListener("scroll",f,{passive:true});f()})()</script></body></html>

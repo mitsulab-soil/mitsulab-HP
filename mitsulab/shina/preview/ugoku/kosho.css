@@ -1,0 +1,12 @@
+/* 本屋「とびだす本」：こびっとのホームページ「町」の装い。淡い緑に、丸い札と吹き出し */
+body{--ti:#dbe8d6;--ji:#26352c;--sen:#cbd6c7;--sasi:#b5552f}
+.hd{background:#fffdf7}.logo b,.hd .tel,h1,h2,h3,.big,.con .tel{font-family:"Zen Old Mincho",sans-serif;font-weight:700}
+main{padding:0 clamp(16px,3.4vw,56px)}.obi,.top .tx{width:min(500px,100%);background:#fffdf7;border-radius:20px;padding:clamp(26px,3vw,44px);margin:0 0 74vh}
+.top{min-height:calc(100svh - 72px);display:flex;align-items:flex-end;padding-bottom:7vh;margin-bottom:50vh}.top .tx{margin:0}.kata{font-size:14px;margin-bottom:10px}h1{font-size:clamp(30px,3.2vw,50px);line-height:1.5}.top .ld{margin-top:14px}
+h2{font-size:29px;margin-bottom:12px}h3{font-size:25px;margin-bottom:6px}.yoko h3{font-size:19px;margin-bottom:4px}.f{padding:18px 0;border-top:1px solid var(--sen)}p+p{margin-top:.9em}.sign{text-align:right}.sign b{font-size:19px}.big{font-size:22px;line-height:1.7}.yoko table{margin-top:14px}
+#contact .obi{margin-bottom:16vh}.con .tel{font-size:clamp(34px,3.2vw,46px);display:flex;margin-top:8px}.btn{background:#26523c;color:#fff;border-radius:6px}.uke{margin:0}.ft{background:#26352c;color:#eef2e8}
+/* スマホ：本は上に置いたまま、文章がその下を通る */
+@media(max-width:760px){#butai{position:sticky;inset:auto;left:0;top:60px;width:100%;height:50svh;z-index:6;overflow:hidden;border-radius:0 0 26px 26px;box-shadow:0 14px 26px -16px #26352c99}html{scroll-padding-top:calc(50svh + 76px)}main{padding:0 14px}.top{min-height:0;display:block;padding:18px 0 0;margin:0 0 18px}.kata{margin-bottom:6px}h1{font-size:29px;line-height:1.45}.obi,.top .tx{padding:22px 20px;width:auto;margin:0 0 18px}.top .tx{margin:0}.hd{z-index:40}#contact .obi{margin-bottom:34px}}
+
+.koe3{position:absolute;left:0;top:0;z-index:5;background:#fffdf7;color:#26352c;border-radius:16px;padding:4px 14px 5px;font:700 14px/1.6 "Zen Old Mincho",sans-serif;white-space:nowrap;pointer-events:none}
+#butai{pointer-events:auto;cursor:pointer}main{pointer-events:none}main a,main .fuda,main .obi,main .tx{pointer-events:auto}

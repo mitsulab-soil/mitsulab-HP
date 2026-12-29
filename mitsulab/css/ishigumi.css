@@ -1,0 +1,32 @@
+/* © mitsulab. 章の幅と、札の並び。札の縁はまっすぐ（2026-12-29 本人「カードの縁のでこぼこも外して」）。章の整えは sho.css
+   --t 粒の大きさ ／ --haba 章の幅 ／ --g 札の間（両側は、その二倍） ／ --m 画を縁の外まで敷く分（切り取るのは縁の所） */
+:root{--t:4px;--haba:min(1240px,100vw - 2*var(--yo));--ma:clamp(84px,12svh,128px)}
+/* ── 組み：章の頭・幅・余白 */
+main>.sho:not(.sengen):not(#kansekai){padding-top:var(--ma)}
+.sho>header{max-width:748px;margin-bottom:clamp(16px,2vw,28px)}
+.sho>header h2+p{margin-top:0}
+/* ── 札：まっすぐな縁、角はすこしだけ丸い。大きさは --fw のまま、間だけを広げる */
+.fudas{--m:calc(5*var(--t));--fw:calc((var(--haba) - 24px)/3);--g:clamp(16px,(100vw - 3*var(--fw))/6,60px);width:calc(3*var(--fw) + 2*var(--g));gap:var(--g);padding:48px 0 0}
+.fudas>li,.fudas>li:nth-child(n){width:var(--fw)}
+.fudas>li>.fuda{inset:calc(-1*var(--m));border-radius:0;clip-path:inset(var(--m) round 3px)}
+.fuda .ga{image-rendering:auto}
+.fudas .fuda .ji{left:calc(var(--m) + 5.5%);right:calc(var(--m) + 4%);bottom:calc(var(--m) + 18px)}
+.fudas>li:has(a:focus-visible){outline:3px solid #ffd27a;outline-offset:4px;border-radius:3px}
+.fudas>li>a.fuda{transition:translate .1s}.fudas>li>a.fuda:active{translate:0 2px}
+@media(min-width:1181px){.futa{--fw:calc((var(--haba) - 36px)/4);--g:clamp(16px,(100vw - 4*var(--fw))/7,60px);width:calc(4*var(--fw) + 3*var(--g))}.futa>li,.futa>li:nth-child(n){aspect-ratio:3/5}.futa>li:last-child .ga{inset:auto 0;top:-9%;height:109%}.futa .fuda b{font-size:23px}.futa .fuda .ji>span{font-size:14.5px;line-height:1.7;letter-spacing:.01em}}
+@media(min-width:761px) and (max-width:1180px){.fudas{--fw:calc((var(--haba) - 12px)/2);--g:clamp(16px,(100vw - 2*var(--fw))/5,60px);width:calc(2*var(--fw) + var(--g))}}
+/* ── 本：表紙はそのまま */
+.hondana{--g:12px;--p:clamp(12px,3vw,38px);width:var(--haba);gap:44px var(--g);padding-top:48px}.hondana+.hondana{padding-top:48px}
+.hondana>li,.hondana>li:nth-child(n){width:calc((100% - 2*var(--g))/3);isolation:isolate}.hondana a{padding-inline:var(--p)}
+.hondana .ga{margin-bottom:22px}
+.hondana small.en{margin-top:0}
+.s8-tb{max-width:none;width:var(--haba);margin:20px 0 0 50%;translate:-50% 0}.s8-tb :is(th,td){border-bottom:0;padding-block:13px}.s8-tb :is(th,td):first-child{width:34%}
+/* ── プロフィール：写真は札とおなじ列、文は残りの二列 */
+.pro .hito{width:var(--haba);margin-left:50%;translate:-50% 0;grid-template-columns:minmax(0,404fr) minmax(0,824fr);gap:clamp(24px,4vw,56px)}.pro .hito figure{max-width:none;width:100%}.pro .hito figure img{width:100%;height:auto}.pro .bun{max-width:748px}
+@media(max-width:760px){:root{--t:3px}
+ .sho>header{margin-bottom:0}
+ .fudas{--fw:var(--w);--g:calc((100vw - var(--w))/4);width:auto;margin:0;padding:48px 0 0;flex-direction:column;flex-wrap:nowrap;align-items:center;overflow:visible;scroll-snap-type:none}
+ .hondana{--g:0px;--p:20px;width:auto;margin:0;padding:48px 0 0;flex-direction:column;align-items:center;overflow:visible;gap:44px}.hondana>li,.hondana>li:nth-child(n){width:var(--w)}
+ .s8-tb{width:100%;margin-left:0;translate:none}.s8-tb :is(th,td){padding-block:11px}.s8-tb :is(th,td):first-child{width:35%}
+ .pro .hito{width:auto;margin-left:0;translate:none;grid-template-columns:1fr}.pro .hito figure{width:62%;margin:0 auto}}
+@media(prefers-reduced-motion:reduce){.fudas>li>a.fuda{transition:none!important}}

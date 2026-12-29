@@ -1,0 +1,88 @@
+html.in-tour{overflow:hidden}
+#inside{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:none;overflow:auto;color:#133e41;background:#f9f6eb;--accent:#124c50;z-index:1000}
+#inside[data-kind=books]{--accent:#873c29}
+#inside[data-kind=port]{--accent:#195071}
+#inside::backdrop{background:#0b383e}
+#inside button,#inside a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;width:auto;background:none;border:0;color:inherit;font:500 15px/1.5 system-ui;cursor:pointer;letter-spacing:.02em;text-decoration:none;padding:0 16px;margin:0}
+#inside .tour{min-height:100%;display:flex;flex-direction:column}
+#inside .tour-head{display:flex;align-items:center;justify-content:space-between;padding:12px 4vw;background:var(--accent);color:#fff9ec}
+#inside nav{position:static;display:flex;gap:6px;flex-direction:row;background:transparent;padding:0;width:auto}
+#inside nav button[aria-pressed=true]{border-radius:25px;background:#fff8e6;color:var(--accent)}
+#inside .hall{position:relative;isolation:isolate;flex:1 0 310px;overflow:hidden;cursor:pointer;background:radial-gradient(ellipse,#fff9ef,#bbe0d7);touch-action:pan-y pinch-zoom}
+#inside .hall canvas,#inside .hall img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain}
+#inside .hall img{padding:18px 15%;box-sizing:border-box}
+#inside [hidden]{display:none!important}
+#inside .step{position:absolute;top:50%;transform:translateY(-50%);color:var(--accent);background:#fffef0f5;border-radius:50%;width:54px;height:54px;padding:0;box-shadow:0 3px 20px #10231a33;font-size:24px}
+#inside .back{left:3vw}#inside .forward{right:3vw}
+#inside .caption{display:flex;align-items:center;justify-content:space-between;padding:24px 7vw 6px;gap:12px}
+#inside small{color:var(--accent);font:600 13px system-ui;letter-spacing:.13em}
+#inside h2{color:var(--accent);font:500 clamp(26px,3vw,52px)/1.35 'Yu Mincho',serif;margin:6px 0}
+#inside p{margin:0;font-size:15px;line-height:1.5}
+#inside .routes-in{display:flex;align-items:center;gap:14px}
+#inside .explore{color:white;background:var(--accent);padding:14px 22px;border-radius:4px}
+#inside .more-in{border-bottom:1px solid currentColor;padding:0 3px}
+#inside .dots{display:flex;justify-content:center;padding:4px 0 12px}
+#inside .dots button{padding:0;width:min(10vw,44px)}
+#inside .dots button:before{content:'';width:8px;height:8px;background:#b7bbae;border-radius:50%}
+#inside .dots button[aria-pressed=true]:before{width:24px;border-radius:8px;background:var(--accent)}
+#inside :focus-visible{outline:3px solid #ed9c46;outline-offset:-3px}
+@media(max-width:850px){
+ #inside .caption{display:block;text-align:center;padding:14px 4vw 0}
+ #inside .routes-in{margin-top:14px;justify-content:center}
+ #inside .step{width:44px;height:44px;font-size:19px}
+ #inside .back{left:4px}#inside .forward{right:4px}
+ #inside button,#inside a{font-size:13px;padding:0 9px}
+ #inside .explore{padding:10px 12px}
+ #inside .tour-head{padding:8px 2vw}
+ #inside nav{gap:0}
+ #inside .hall{flex-basis:240px}
+ #inside .dots{padding-bottom:4px}
+}
+@media(max-width:380px){#inside .tour-head button{font-size:12px;padding:0 6px}#inside .routes-in{gap:8px}#inside .routes-in a{font-size:12px}}
+@media(prefers-reduced-motion:no-preference){#inside[open] .tour{animation:stepIn .5s ease-out}@keyframes stepIn{from{opacity:.2;transform:scale(.97)}to{opacity:1;transform:none}}}
+.places.flat button{top:22%;left:50%}
+.places.flat button:nth-child(2){top:46%;left:23%}
+.places.flat button:nth-child(3){top:58%;left:77%}
+html[data-isle-light=sunset] #portfolio .peek{background:linear-gradient(150deg,#ffe9b9,#d9bec4)}
+html[data-isle-light=night] #portfolio .peek{background:linear-gradient(150deg,#0d2f48,#476790)}
+#inside .pilot{position:absolute;inset:auto 3vw 14px;display:flex;align-items:end;justify-content:space-between;gap:8px;color:white;pointer-events:none;font:500 13px system-ui}
+#inside .pilot button{pointer-events:auto;touch-action:none;box-shadow:0 4px 20px #23180640;border-radius:32px}
+#inside .pilot .pad{border-radius:50%}#inside .pad{width:112px;height:112px;border-radius:50%;background:#142f38a6;border:2px solid #fff9dfcc;position:relative;padding:0;user-select:none;-webkit-user-select:none}
+#inside .pad:before,#inside .pad:after{content:"";position:absolute;background:#fff9df99;width:84%;height:1px}
+#inside .pad:after{transform:rotate(90deg)}
+#inside .pad i{background:#fff9df;width:40%;height:40%;border-radius:50%;z-index:1}
+#inside .inspect{background:var(--accent);color:#fff9df;border:1px solid #fff9df;padding-inline:20px}
+#inside .instructions{border-radius:24px;padding:9px 16px;background:#251a10ad}
+#artwork{position:fixed;inset:0;margin:auto;width:min(92vw,960px);height:90dvh;background:#fcf7ec;border:none;padding:14px;color:#144349;box-sizing:border-box}
+#artwork[open]{display:flex;flex-direction:column;align-items:center;gap:10px}
+#artwork::backdrop{background:#091f22db}
+#artwork img{flex:1;min-height:0;width:100%;object-fit:contain}
+#artwork h2{font:500 clamp(18px,3vw,30px)/1.35 serif;margin:0}
+#artwork button,#artwork a{display:grid;place-items:center;border:none;border-radius:30px;min-height:44px;padding:0 18px;font:500 14px system-ui;background:#16454a;color:white;cursor:pointer}
+#artwork button{align-self:flex-end;background:transparent;color:#16454a}
+@media(max-width:660px){
+ #inside .instructions{display:none}
+ #inside .pad{height:90px;width:90px}
+ #inside .pilot{bottom:9px}
+ #inside .caption{padding-top:8px}
+ #inside .routes-in{margin-top:7px}
+ #inside h2{font-size:21px}
+ #inside .dots{padding-block:0}
+}
+@media(max-height:510px) and (orientation:landscape){
+ #inside .tour-head{padding:0 2vw}
+ #inside .hall{flex-basis:170px}
+ #inside .caption{display:flex;text-align:left;padding:3px 3vw;gap:4px}
+ #inside h2{font:500 16px system-ui;margin:0}
+ #inside .caption p,#inside .dots,#inside .instructions{display:none}
+ #inside .routes-in{margin:0}
+ #inside .pad{height:80px;width:80px}
+ #inside .pilot{bottom:6px}
+}
+
+/* 360度の視点（roam.js） */
+#inside .hall.roaming,#inside .hall.roaming canvas{touch-action:none;cursor:grab}
+#inside .hall.roaming canvas:active{cursor:grabbing}
+#inside .pilot{justify-content:flex-end}
+#inside .hall .roam-joy{bottom:84px;left:clamp(66px,14vw,96px)}
+#inside .hall .roam-tip{inset:auto 0 35.5%}

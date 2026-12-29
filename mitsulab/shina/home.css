@@ -1,0 +1,65 @@
+/* トップの並べ替え（2026-12-22）：料金と頼み方・作品・相談 */
+#top #order{background:var(--shell);padding:5vw 6vw;display:grid;grid-template-columns:37% 56%;gap:32px 7%}
+#order h2,#shop h2,#contact h2{margin:.4em 0 .5em}
+#order .fee{font:500 clamp(38px,3.8vw,72px)/1.3 'Yu Mincho','Hiragino Mincho ProN',serif;margin:0;white-space:nowrap}
+#order .fee small{font:15px/1.6 sans-serif;letter-spacing:.04em;color:inherit;margin-left:.4em}
+#order .terms{font-size:15px;line-height:1.95;margin:10px 0 22px;text-wrap:pretty}
+#order .go{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+#order .go a:not(.solid){border-bottom:1px solid currentColor;font-size:15px}
+#order ol{list-style:none;margin:0;padding:0}
+#order li{display:grid;grid-template-columns:3em 1fr;border-top:1px solid #94a7a1;padding:20px 0}
+#order li:last-child{border-bottom:1px solid #94a7a1}
+#order li>b{font:500 17px/1.9 Georgia,serif;color:#906039}
+#order h3{font-size:clamp(19px,1.5vw,28px);margin:0 0 6px}
+#order li p{font-size:15px;line-height:1.85;margin:0;text-wrap:pretty}
+#order li a{font-size:14px;border-bottom:1px solid currentColor;margin-top:4px}
+#top #about{padding-block:5vw}
+#top #shop{background:linear-gradient(120deg,#eee8da,#f5f1e8);padding:5vw 6vw}
+#shop .sets{display:grid;grid-template-columns:1fr 1fr;gap:4vw}
+#shop .sets>div{scroll-margin-top:90px}
+#shop .view{width:100%;aspect-ratio:16/9;display:block;object-fit:contain;background:#f0e9da}
+#shop h3{font-size:clamp(20px,1.7vw,32px);margin:18px 0 4px}
+#shop .sets p{font-size:15px;line-height:1.9;margin:0 0 14px;text-wrap:pretty}
+#shop .buy{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center}
+#shop .buy a:not(.solid){font-size:14px;border-bottom:1px solid currentColor}
+#top #services{padding:4vw 6vw}
+#services #list{grid-template-columns:repeat(2,1fr);margin-top:20px}
+#services #list button{display:grid;grid-template-columns:38% 1fr;gap:24px;padding-top:24px}
+#top #news{padding-block:32px}
+#top #contact{padding-block:5vw}
+#contact .ways{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 24px}
+#contact .ways a:not(.solid){border-bottom:1px solid currentColor;font-size:15px}
+@media(max-width:900px){
+ #top #order{display:block;padding:40px 6vw}
+ #order ol{margin-top:28px}
+ #order li{padding:14px 0;grid-template-columns:2.6em 1fr}
+ #top #about,#top #contact{padding-block:40px}
+ #top #shop{padding:40px 6vw}
+ #top #services{padding:32px 6vw}
+}
+@media(max-width:700px){
+ #top #portfolio{padding:26px 5vw}
+ .ports{margin-top:12px}
+ #top .ports a{grid-template-columns:40% 1fr;column-gap:16px;padding:12px 0;align-content:center;grid-template-rows:1fr auto auto 1fr}
+ #top .ports .peek,.ports a:first-child .peek{grid-row:1/5;margin:0;aspect-ratio:1.5}
+ .ports b{align-self:end}
+ #top .ports strong{font-size:19px;line-height:1.5}
+ .ports a>span{font-size:13px;line-height:1.6}
+ #shop .sets{grid-template-columns:1fr;gap:30px}
+ #services #list{grid-template-columns:1fr}
+ #services #list button{grid-template-columns:36% 1fr;gap:14px;padding-top:16px}
+}
+#services #list button b{position:absolute;right:0;bottom:0}
+@media(max-width:700px){
+ #top .ports strong{font-size:clamp(16px,4.6vw,19px);white-space:nowrap}
+ #services #list .price{padding-right:26px}
+}
+
+/* 2026-12-23 磨き：行の端に1〜2字だけ残さない／動画は絵を隠さない釦で動かす */
+#top :is(#order,#about,#make,#shop,#services) p{text-wrap:pretty}
+#top #contact p{word-break:auto-phrase}
+#shop .sets>div{position:relative}
+#shop .play{position:absolute;top:0;right:0;margin:12px;padding:0 16px;min-height:44px;border:0;border-radius:24px;background:#183f3ae6;color:#fff;font:inherit;font-size:14px;cursor:pointer}
+#shop .play:focus-visible{outline:3px solid #c45225;outline-offset:2px}
+#news .news-link{display:block;color:inherit;text-decoration:none;padding:20px 0;border-top:1px solid #a9b5a9;font-size:14px}
+#news .news-link small{margin-right:1em}

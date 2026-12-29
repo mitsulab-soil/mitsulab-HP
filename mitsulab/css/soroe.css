@@ -1,0 +1,22 @@
+/* © mitsulab. 商品のページを、入り口のページとおなじ紙・墨・深い緑・明朝にそろえる */
+:root,body,.mori,.kobo,.mori.kobo,body[class]{--maru:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;--ji:#f4f6f6;--ki:#e6dcc6;--midori:#12181b;--mori:#12181b;--kami:#f4f6f6;--usu:#ece5d6;--sumi:#12181b;--ink:#12181b;--akari:#c98436;--shu:#a83e27;--ita:#a97845;--momo:#e5d3c4;--kina:#e6d8b4;--anzu:#e6d0b2;--ao:#cfdad6;--fuji:#dcd6d2;--accent:#12181b;--accent-2:#e6e6da;--bg:#f4f6f6;--bg2:#ece5d6}
+html{background:#f4f6f6}
+body.mori{background:#f4f6f6;color:#12181b}
+.mori main .solid,.mori.kobo main .solid{background:#12181b;color:#fff;border-radius:3px;font-family:"Zen Kaku Gothic New",sans-serif}
+.mori main .solid:hover,.mori.kobo main .solid:hover{background:#36424a}
+.mori h1,.mori h2,.mori h3{font-weight:500}
+.mori h1,.mori h2,.mori h3,.tejun h1,.tejun h2,main h1{font-family:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif!important;font-weight:500!important}
+.hp-atama{filter:saturate(.46) brightness(1.04)}
+/* ことばは、頭の上の細い縦線と明朝で */
+.mori .fuki,.mori .iu>span,.fuki,.iu>span{background:none!important;box-shadow:none!important;border-radius:0!important;color:#12181b!important;font:500 16px/1.6 "Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif!important;text-shadow:0 0 4px #f4f6f6,0 0 10px #f4f6f6,0 0 18px #f4f6f6!important;padding:4px 6px 24px!important;text-align:center}
+.fuki::after,.iu>span::after,.iu[data-k]>span::after{content:""!important;position:absolute!important;left:50%!important;right:auto!important;top:auto!important;bottom:2px!important;width:1px;height:18px;margin:0!important;border:0!important;background:#12181b}
+.iu[data-k=r]>span,.iu[data-k=l]>span,.iu[data-k=d]>span{padding-bottom:4px!important}.iu[data-k=r]>span::after,.iu[data-k=l]>span::after,.iu[data-k=d]>span::after{display:none}
+.mk-shell .mk-service-tabs,.mk-service-tabs{background:#e6dcc6!important}
+.mo-fuki{background:none!important;box-shadow:none!important;border:0!important;color:#12181b!important;font:500 17px/1.7 "Zen Old Mincho","Hiragino Mincho ProN",serif!important;border-left:1px solid #12181b!important;border-radius:0!important;padding:2px 0 2px 14px!important}
+.mo-fuki::before,.mo-fuki::after{display:none!important}
+/* 壁の色は、どの頁も入り口とおなじ生成りに。色は表紙と札だけに残す */
+.tana :is(.mk-subhero,.mo-heya,.kabe-tana){--kabe:#e9edee!important}.mk-edition .yomu{background:#f4f6f6!important}
+/* 組み上がった姿を、はじめから見せる */
+.hp-atama .hp-e video{display:none}
+
+@media(max-width:700px){.hon .mo-fuki{max-width:calc(34vw - 12px)!important;font-size:15px!important;padding-left:10px!important}}

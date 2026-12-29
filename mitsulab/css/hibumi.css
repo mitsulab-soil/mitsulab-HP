@@ -1,0 +1,16 @@
+/* 世界のひろげかた（js/hibumi.js）。文は本物の文字のまま、石の上に。PC は三列でひと画面、狭い画面は二列、スマホは一列 */
+.sho.sengen{padding-top:clamp(104px,13svh,140px)}
+.hi{position:relative;isolation:isolate;width:min(1240px,100vw - 2*var(--yo));left:50%;translate:-50%;margin:34px 0 96px;color:#2b2118;text-shadow:0 1px 0 #fff6de8c}
+.hi_c{position:absolute;z-index:-1;max-width:none;display:block;pointer-events:none}.hi_k{position:absolute;z-index:1;pointer-events:none}
+.sengen .hi .bun{max-width:none;margin:0;padding:0 46px;display:grid;grid-template-columns:1.04fr .92fr 1.1fr;column-gap:56px;align-items:end;font-weight:600;font-size:16px;line-height:1.78;letter-spacing:.01em}
+.hi header{padding:20px 0 14px;margin:0;max-width:none;text-align:left}.hi header h3{font:600 34px/1.3 var(--min);letter-spacing:.1em;white-space:nowrap}.hi header .ei{font:italic 500 19px/1.3 "Cormorant Garamond",serif;margin:0;text-align:left}
+.sengen .hi .bun p,.sengen .hi .bun p+p{margin:0;padding:13px 0}.sengen .hi .bun header p.ei{padding:0}.sengen .hi .bun p.m-mf-q{padding:12px 0;font-size:25px;line-height:1.4;text-align:left}.sengen .hi .bun p.m-mf-s{text-align:left}
+.hi .gyo{display:block;text-align:left;text-wrap:pretty;word-break:auto-phrase}
+.hi_z{z-index:0}.hi_b{position:absolute;left:0;top:0;padding:0;border:0;background:none;pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:filter .1s}.hi_b:hover{filter:brightness(1.07)}.hi_b canvas{transition:translate .09s}.hi_b.kae_ canvas{translate:0 -8px;filter:drop-shadow(0 8px 3px #0b0e1299)}.hi_b:active canvas{translate:0 3px}.hi_b:focus-visible{outline:3px solid #ffd27a;outline-offset:2px;z-index:2}
+.sengen .hi.mijikai_ .bun{font-size:18px;line-height:1.8}.sengen .hi .bun p.hj{font-size:23px;line-height:1.5;padding:15px 0}.hi header h3{font-size:clamp(34px,2.7vw,40px)}.hi header .ei{font-size:16px;letter-spacing:.02em;font-style:normal;font-family:var(--min)}.hi header .ei span{font:italic 500 18px/1.3 "Cormorant Garamond",serif}
+.hi ::selection{background:#c98a2e66}
+.hi:not(.dekita_){background:#d9c7a2}
+@media(min-width:761px) and (max-width:1180px){.sengen .hi .bun{grid-template-columns:1.1fr 1fr;padding:0 40px;column-gap:48px}.hi_r:nth-child(3){grid-column:1/-1}.sengen .hi .bun p.m-mf-q{padding-top:190px}}
+@media(max-width:760px){.sho.sengen{padding-top:84px}.hi{width:auto;left:0;translate:none;margin:26px -14px 96px}.hi header{padding:12px 0 8px}.hi header h3{font-size:27px}.hi header .ei{font-size:17px}
+.sengen .hi .bun{display:block;padding:0 17px 0 16px;font-size:min(15px,calc((100vw - 65px)/21.1));line-height:1.72;letter-spacing:0}.sengen .hi .bun p,.sengen .hi .bun p+p{padding:9px 0;text-align:justify}.sengen .hi .bun p.m-mf-q{font-size:23px;padding:7px 0;text-align:left}}
+@media(max-width:760px){.sengen .hi.mijikai_ .bun{font-size:16px;line-height:1.75}.sengen .hi .bun p.hj{font-size:20px;padding:10px 0}.sengen .hi .bun p.m-mf-q{padding-top:134px;padding-bottom:9px}.hi header h3{font-size:29px}}@media(max-width:350px){.sengen .hi .bun{font-size:14px}}

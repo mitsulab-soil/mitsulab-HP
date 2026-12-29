@@ -1,0 +1,52 @@
+/* © mitsulab. 帯と足もと。全部のページで同じ */
+.mt-obi,.mt-soko{--mt-sumi:#12181b;--mt-midori:#12181b;--mt-kami:#f4f6f6;--mt-min:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;--mt-kaku:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN",sans-serif;box-sizing:border-box}
+.mt-obi *,.mt-soko *{box-sizing:border-box}
+.mt-obi{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;height:72px;padding:0 clamp(18px,4vw,64px);background:var(--mt-kami);color:var(--mt-sumi);font:500 15px/1.4 var(--mt-kaku)}
+html:has(.mt-obi){scroll-padding-top:72px}
+.mt-na{display:inline-flex;align-items:center;gap:10px;min-height:48px;color:inherit;text-decoration:none;font:italic 500 27px/1 "Cormorant Garamond",Georgia,serif;letter-spacing:.02em}
+.mt-na img{width:36px;height:36px;filter:brightness(0)}
+.mt-obi nav{display:flex;align-items:center;gap:clamp(16px,2.3vw,38px)}
+.mt-obi nav a{display:inline-flex;align-items:center;min-height:46px;color:inherit;text-decoration:none;white-space:nowrap;letter-spacing:.04em;background:linear-gradient(currentColor,currentColor) 0 calc(50% + 14px)/0 1px no-repeat;transition:background-size .25s}
+.mt-obi nav a:is(:hover,[aria-current]){background-size:100% 1px}
+.mt-obi nav .mt-sd{background:var(--mt-midori);color:#fff;padding:0 22px;border-radius:3px;font-weight:700}
+.mt-obi nav .mt-sd:hover{background:#36424a}
+.mt-obi nav .mt-on{padding-left:clamp(16px,2.3vw,38px);border-left:1px solid #12181b4d;background:none}.mt-obi nav .mt-on:hover{text-decoration:underline;text-underline-offset:.4em}
+.mt-men{display:none;min-height:48px;padding:0 4px 0 12px;border:0;background:none;color:inherit;font:inherit;cursor:pointer;align-items:center;gap:10px}
+.mt-men::after{content:"";width:22px;height:7px;border-block:1.5px solid}
+.mt-men[aria-expanded=true]::after{height:1px;border-bottom:0}
+.mt-obi :focus-visible,.mt-soko :focus-visible{outline:3px solid #c98436;outline-offset:3px}
+.mt-soko{background:var(--mt-midori);color:#fff;padding:clamp(48px,6vw,88px) clamp(20px,6vw,96px) 32px;font:400 15px/1.8 var(--mt-kaku)}
+.mt-soko .mt-na img{filter:none}
+.mt-soko a{color:inherit;text-decoration:none}
+.mt-s1{display:flex;flex-wrap:wrap;align-items:center;gap:6px 28px;margin-bottom:36px}
+.mt-s1 p{margin:0;font:500 17px/1.8 var(--mt-min);letter-spacing:.06em}
+.mt-soko nav{display:grid;grid-template-columns:repeat(5,1fr);gap:28px}
+.mt-soko nav div{display:grid;align-content:start}
+.mt-soko nav b{font:500 18px/2 var(--mt-min);letter-spacing:.06em}
+.mt-soko nav a{display:flex;align-items:center;min-height:44px}
+.mt-soko nav a:hover{text-decoration:underline;text-underline-offset:.35em}
+.mt-c{margin:40px 0 0;font-size:14px}
+@media(max-width:1120px){
+ .mt-obi{height:62px}html:has(.mt-obi){scroll-padding-top:62px}
+ .mt-na{font-size:25px}.mt-na img{width:32px;height:32px}
+ .mt-men{display:inline-flex}.mt-obi nav{display:none}
+ .mt-obi nav.aku{display:grid;grid-template-columns:1fr 1fr;gap:2px 22px;position:absolute;inset:100% 0 auto;padding:10px clamp(18px,4vw,64px) 26px;background:var(--mt-kami);box-shadow:0 18px 26px #12181b1f;max-height:calc(100dvh - 62px);overflow:auto}
+ .mt-obi nav.aku a{min-height:54px;font-size:17px;font-family:var(--mt-min)}
+ .mt-obi nav.aku .mt-on{padding-left:0;border-left:0}
+ .mt-obi nav.aku .mt-sd{justify-content:center;font-family:var(--mt-kaku);font-size:16px}
+ .mt-soko nav{grid-template-columns:1fr 1fr}
+}
+/* さんかくおにぎりの部屋：帯の左に、親の名 */
+.atama .oya{font:italic 500 21px/1 "Cormorant Garamond",Georgia,serif;display:flex;align-items:center;min-height:46px;padding-right:20px;margin-right:20px;border-right:1px solid #fdf8ee55}
+.atama:has(.oya){justify-content:flex-start}
+.atama:has(.oya) #nav,.atama:has(.oya) #toggle{margin-left:auto}
+@media(max-width:760px){.atama .oya{font-size:18px;padding-right:11px;margin-right:11px}.atama:has(.oya) .sig small{display:none}.atama:has(.oya) .sig{font-size:17px;gap:8px;letter-spacing:.04em}.atama:has(.oya) .sig img{width:30px}}
+@media(max-width:760px){.atama:has(.oya) .sig img{display:none}.atama:has(.oya) #toggle{white-space:nowrap}.atama:has(.oya) .sig{font-size:16px;white-space:nowrap}}
+/* ── 文の右端をそろえる（2026-12-29） */
+/* 二行以上の文は、最後の行のほかは右端まで。題・ひとこと・ボタン・中央ぞろえの短い文は対象外。箱の幅は字の大きさの整数倍にして、字間が開かないように */
+:is(p,li:not(.e),dd,figcaption,blockquote):not(.kan,.ka,.kb_,.kn,.mi,.koe1,.tsugi,.ei),.fuda .ji>span,.hondana a>span:last-child,.nedan span{text-wrap:wrap!important;word-break:normal!important;line-break:strict;overflow-wrap:anywhere}
+:is(p,li:not(.e),dd,figcaption,blockquote):not(.kan,.ka,.kb_,.kn,.mi,.koe1,.tsugi,.ei,.en,.bu,.fu,.fuku,.tsuzuki p,.chizu p,.chi *,.na p,.s8-go,.mo-fuda p,.air24 *,.hito>figure *,.fk-atama p:not(.hito),.michi404 p,main>header>p,body>p,body>div>p,footer *,nav *),.fuda .ji>span,.hondana a>span:last-child,.nedan span{text-align:justify!important}
+@media(min-width:761px){.mk-contact-form p.mk-note.mk-note{text-align:center!important}}
+/* 英語の文と論文名・展覧会の一覧は、左にそろえるだけ（字間が大きく開くため） */
+:is(li,.fk h3~p):has(>a[href*="doi.org"]:first-child):not(.x_#x_),li[data-r]:not(.x_#x_),.tj-ji p:not(.x_#x_),[lang=en] :is(p,li):not(.x_#x_),p.tb-t:not(.x_#x_),p[lang=en]:not(.x_#x_){text-align:start!important}
+p span[style*=nowrap]{white-space:normal!important}

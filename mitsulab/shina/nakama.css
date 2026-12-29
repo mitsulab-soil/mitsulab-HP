@@ -1,0 +1,25 @@
+/* こびっとたち（2026-12-24 棚の装いに組み直し）。基本は tana.css、十二の色は heya.css。ここは、このページだけの部品 */
+/* 扉：森の絵を額に入れて棚に立て、前を十二人が歩く */
+.nk-page .mk-subhero{--kabe:var(--wakaba)}.nk-page .mk-subhero>div:first-child{padding-bottom:clamp(150px,12.6vw,214px)}
+.nk-page .mk-subhero h1{font-size:clamp(44px,5.2vw,82px);line-height:1.3}.nk-page .mk-subhero figure img{aspect-ratio:16/11;object-position:50% 46%}
+.tana.nk-page .mk-subhero>.niwa{--t:clamp(126px,10vw,186px)}
+/* もしも：三つの場面 */
+.moshimo{padding-block:var(--ma)}
+.moshimo .mk-steps article{padding:0}.moshimo .mk-steps .tachi,.dengon{display:block;height:clamp(220px,19vw,300px)}
+.moshimo .mk-steps p{margin:0;padding:22px 26px 25px;font:500 clamp(20px,1.62vw,25px)/1.65 var(--min);letter-spacing:.04em;font-feature-settings:"palt";word-break:auto-phrase}
+.moshimo .sora{background:radial-gradient(ellipse 74px 26px at 22% 74%,#fff 96%,#fff0),radial-gradient(ellipse 48px 30px at 30% 68%,#fff 96%,#fff0),radial-gradient(ellipse 92px 26px at 82% 34%,#fff 96%,#fff0),radial-gradient(ellipse 50px 30px at 76% 29%,#fff 96%,#fff0),radial-gradient(ellipse 60px 18px at 60% 92%,#fffc 96%,#fff0),#a9d6ea!important}.moshimo .sora .ts{animation:sora 5.4s ease-in-out infinite}@keyframes sora{50%{transform:translateY(-16px) rotate(-3deg)}}
+.moshimo .tsuki{background:radial-gradient(circle at 76% 68%,#ffeeb4 0 32px,#ffeeb466 34px,#ffeeb400 118px),radial-gradient(circle at 18% 24%,#fff 0 1.6px,#fff0 2.4px),radial-gradient(circle at 38% 14%,#fff 0 1.2px,#fff0 2px),radial-gradient(circle at 62% 22%,#fff 0 1.8px,#fff0 2.6px),radial-gradient(circle at 86% 16%,#fff 0 1.3px,#fff0 2.1px),radial-gradient(circle at 10% 52%,#fff 0 1.3px,#fff0 2.1px),linear-gradient(#2f4470,#5a6d9c 72%,#7b86a4 72%)!important}
+.dengon{display:grid;grid-template-columns:repeat(3,1fr);background:var(--kina)}.moshimo .dengon .tachi{height:100%;background:none;margin-inline:-14%}
+.moshimo .ka{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px 5vw;align-items:end;margin-top:clamp(56px,6vw,92px)}.moshimo .ka p+p{margin-top:1.2em}.moshimo h2{font-size:clamp(38px,4.3vw,66px);line-height:1.4;white-space:nowrap}
+/* 十二の色 */
+.iroiro .mk-heading{margin-inline:var(--yoko)}.iroiro .kabe{height:min(88vh,60vw);min-height:540px}.nk-page .iro{--min:"Zen Old Mincho","Hiragino Mincho ProN",sans-serif}
+/* 森のひろば：いちばん広い棚に、全員と、木と小屋と */
+#hiroba .mk-cta{margin-top:0}#hiroba .mk-shita{height:calc(var(--ban)*.72 + clamp(280px,25vw,420px))}.tana #hiroba .niwa{--t:clamp(150px,13.4vw,236px)}
+@media(max-width:700px){
+ .nk-page .mk-subhero>div:first-child{padding-bottom:0}.nk-page .mk-subhero figure img{aspect-ratio:16/11.5;object-position:78% 40%}.nk-page .mk-subhero h1{font-size:min(12vw,54px)}.tana.nk-page .mk-subhero>.niwa{--t:clamp(118px,33vw,180px)}
+ .moshimo .mk-steps article{grid-template-columns:minmax(0,1fr)}.moshimo .mk-steps article>:is(.tachi,.dengon){height:52vw;grid-area:auto;margin:0}.moshimo .mk-steps article>p{grid-column:1;margin:0;padding:16px 20px 19px;font-size:20px;line-height:1.65}.moshimo .dengon .tachi{min-height:0}
+ .moshimo .ka{grid-template-columns:minmax(0,1fr);gap:34px;margin-top:48px}.moshimo h2{font-size:min(9.4vw,44px)}
+ .iroiro .kabe{height:auto;grid-auto-rows:auto;min-height:0}.iroiro .iro{aspect-ratio:4/5.4}
+ #hiroba .mk-shita{height:calc(var(--ban)*.72 + clamp(240px,66vw,340px))}.tana #hiroba .niwa{--t:clamp(140px,39vw,210px)}
+}
+@media(prefers-reduced-motion:reduce){.moshimo .sora .ts{animation:none}}

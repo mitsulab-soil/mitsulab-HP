@@ -1,0 +1,11 @@
+/* のぞき窓（js/sasoi.js） */
+.mado_w{position:absolute;inset:0;z-index:4;pointer-events:none}.mado_b{position:absolute;left:0;top:0;min-width:48px;min-height:48px;padding:0;border:0;border-radius:50%;background:none;pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.mado_b:focus-visible{outline:2px solid var(--kiji);outline-offset:4px}
+.mado_na{position:absolute;left:0;top:0;z-index:4;pointer-events:none;white-space:nowrap;font:500 17px/1.5 var(--min);letter-spacing:.08em;text-shadow:0 0 3px #0a0b09,0 1px 8px #0a0b09e6,0 0 20px #0a0b09b3;opacity:0;transition:opacity .22s}.mado_na.on{opacity:1}#tobira:has(.mado_na.on) .koe1{opacity:0!important}
+/* いまいる世界の名と、戻り方。説明が消えても、この一行だけは残る */
+#tobira .kawari{display:flex;flex-direction:column;align-items:center}#tobira .kawari>.kn{order:0;font-size:clamp(19px,1.5vw,24px)!important;letter-spacing:.1em}#tobira .kawari>div{order:1;display:flex!important;margin:0}#tobira .kawari>.ka{order:2;margin-top:8px}#tobira .kawari>.kb_{order:3}
+#tobira .kawari.usui>.kn{opacity:1;visibility:visible}
+#tobira .kawari .tsugi_{display:none}#tobira .kawari .moto{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 14px 0 8px;text-decoration:none;font:500 16px/1 var(--min);letter-spacing:.06em;text-shadow:inherit}#tobira .kawari .moto::before{content:"";width:34px;height:34px;border-radius:50%;background:url(../img/hare_sp_600.webp) 46% 52%/260% auto;box-shadow:0 0 0 1.5px #fff3d6cc,0 2px 8px #0a0b0999;transition:scale .2s}#tobira .kawari .moto:hover::before{scale:1.18}
+#tobira #aoi{display:none}
+@media(prefers-reduced-motion:reduce){.mado_na,#tobira .kawari .moto::before{transition:none}}
+/* maru_nashi：丸い枠・丸い画は出さない（2026-12-28 本人） */
+#tobira .kawari .moto{padding:0 14px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.42em}#tobira .kawari .moto::before{content:none}.mado_b,.mado_b:focus-visible{border-radius:6px}

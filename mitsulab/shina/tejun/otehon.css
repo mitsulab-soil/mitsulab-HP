@@ -1,0 +1,49 @@
+/* 子ども向けの おてほん動画（2026-12-25）。PC とスマホで組みを変える */
+.mk-subhero figure video{height:auto;aspect-ratio:16/9;object-fit:cover;box-sizing:border-box}
+.ot-e{list-style:none;margin:0;padding:0;display:grid;gap:clamp(40px,5vw,76px)}
+.ot-e li{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,4.4vw,72px);align-items:center}
+.ot-e li:nth-child(even) img{order:2}
+.ot-e img{display:block;width:100%;height:auto;border-radius:28px}
+.ot-e h3{font:700 clamp(22px,2.1vw,30px)/1.5 "Zen Old Mincho",sans-serif;margin:0 0 12px}
+.ot-e p{margin:0;max-width:24em;line-height:1.95}
+.ot-toki{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.ot-toki li{position:relative;border-radius:26px;padding:26px 26px 28px;min-height:210px;display:flex;flex-direction:column;justify-content:flex-end;background:#ffe9a8}
+.ot-toki li:nth-child(2){background:#cfe6f4}.ot-toki li:nth-child(3){background:#d5ebcf}.ot-toki li:nth-child(4){background:#ffd9cb}.ot-toki li:nth-child(5){background:#e4dcf3}.ot-toki li:nth-child(6){background:#f3e3cb}
+.ot-toki .tachi{display:block;width:92px;height:92px;margin:0 0 14px}
+.ot-toki h3{font:700 20px/1.5 "Zen Old Mincho",sans-serif;margin:0 0 4px}
+.ot-toki p{margin:0;font-size:15px;line-height:1.8}
+@media(max-width:760px){
+ .ot-e{gap:34px}.ot-e li{display:block}.ot-e img{border-radius:20px;margin:0 0 16px}.ot-e h3{font-size:21px;margin-bottom:6px}
+ .ot-toki{grid-template-columns:1fr;gap:12px}
+ .ot-toki li{display:grid;grid-template-columns:76px 1fr;grid-template-rows:auto auto;column-gap:16px;align-content:center;min-height:0;padding:16px 18px;border-radius:20px}
+ .ot-toki .tachi{grid-row:1/3;width:76px;height:76px;margin:0;align-self:center}.ot-toki h3{font-size:18px;align-self:end}.ot-toki p{font-size:14.5px;line-height:1.7;align-self:start}
+}
+/* 見本を絵で選ぶ・季節の飾り・素材集（2026-12-26） */
+.tj-ue:has(.ot-erabu){justify-content:flex-end}
+#tejun .ot-erabu{width:100%;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:12px}
+#tejun .ot-erabu.ni{width:auto;grid-template-columns:repeat(2,190px);margin-right:auto}
+#tejun .tj-ue .ot-erabu button{padding:6px 6px 8px;grid-template-columns:minmax(0,1fr);border-radius:16px;font-size:14px;line-height:1.45;display:grid;grid-template-rows:auto 1fr;gap:6px;align-items:center;text-align:center;border-width:2px;word-break:keep-all}
+.ot-erabu img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:10px}
+.ot-ki{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 20px}
+.ot-ki video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:18px;background:#f1e6cb}
+.mk-shell .ot-ki p{margin:8px 4px 0;font-size:15px;line-height:1.6}.ot-ki b{margin-right:.7em;font-weight:700}
+.mk-shell .ot-ne{margin:28px 0 0;font-size:15px;line-height:1.95;max-width:none}.ot-ne b{display:inline-block;margin-right:1em;padding:2px 14px;border-radius:99px;background:#ffe9a8;font-weight:700}.ot-ne a{display:inline-block;padding:8px 0;text-underline-offset:4px}
+.ot-so{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.ot-so li{border-radius:22px;padding:14px 12px 12px;text-align:center;font:500 14px/1.6 "Zen Old Mincho",sans-serif;background:#ffe9a8}
+.ot-so li:nth-child(4n+2){background:#cfe6f4}.ot-so li:nth-child(4n+3){background:#d5ebcf}.ot-so li:nth-child(4n){background:#ffd9cb}
+.ot-so img{display:block;width:100%;height:auto;margin:0 0 8px}
+.ot-kami{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(32px,4.4vw,72px);align-items:center;margin-top:56px}
+.ot-kami ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.ot-kami img{display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 16px 34px #6b4a1c33}
+.ot-kami li:nth-child(1){transform:rotate(-1.5deg)}.ot-kami li:nth-child(3){transform:rotate(1.4deg)}
+.ot-kami h3{font:700 clamp(22px,2.1vw,30px)/1.5 "Zen Old Mincho",sans-serif;margin:0 0 12px}.mk-shell .ot-kami p{max-width:26em;line-height:1.95}.mk-shell .ot-kami .ot-ne{margin-top:16px}
+@media(max-width:1000px){.ot-kami{grid-template-columns:1fr}}
+@media(max-width:760px){
+ #tejun .ot-erabu{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#tejun .ot-erabu.ni{width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #tejun .tj-ue .ot-erabu button{padding:4px 3px 7px;border-radius:13px;font-size:12.5px;line-height:1.4;min-height:0}
+ .ot-erabu img{border-radius:9px}#tejun .ot-erabu.ni img{aspect-ratio:16/8}
+ .ot-ki{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}.ot-ki video{border-radius:14px}.mk-shell .ot-ki p{font-size:14px;margin:6px 2px 0}
+ .ot-so{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.ot-so li{border-radius:16px;padding:10px 6px 9px;font-size:13px}
+ .ot-kami{margin-top:36px;gap:28px}.ot-kami ul{gap:10px}
+}
+.tj-ue:has(.ot-erabu) .tj-go{align-self:flex-end}#tejun .tj-ue .tj-go button{border-radius:99px}

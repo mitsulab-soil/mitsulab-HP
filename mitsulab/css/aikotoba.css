@@ -1,0 +1,33 @@
+/* 合言葉の石。章の石・石の台・遊び場 */
+.ak_h{position:relative}.ak_li{isolation:isolate}
+.ak_ishi,.ak_hame{position:absolute;z-index:3;border:0;padding:0;margin:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.ak_ushiro{z-index:-1}
+.ak_hame{z-index:7}
+:is(.ak_ishi,.ak_hame,.ak_dai a,.ak_dai button,.ak_ba button):focus-visible{outline:3px solid #ffe2a0;outline-offset:2px;border-radius:4px}
+.ak_ishi:active .kb{translate:0 2px}
+.ak_tobu{position:fixed;z-index:46;background-size:100% 100%;image-rendering:auto;pointer-events:none;filter:drop-shadow(0 5px 6px #0a0b0980)}
+.ak_dai[hidden],.ak_ba[hidden],.ak_hame[hidden]{display:none}
+.ak_dai{--g:3px;position:fixed;z-index:24;right:10px;top:50%;translate:0 -50%;filter:drop-shadow(0 6px 9px #0a0b098c);animation:ak_deru .35s}@keyframes ak_deru{from{transform:translateX(70px)}}
+.ak_dai ol{list-style:none;margin:0;padding:0}.ak_dai li{margin:0;padding:0}
+.ak_dai a{position:relative;display:block;width:calc(17*var(--g));height:calc(15*var(--g));background:var(--wt) 0 0/100% 100%}.ak_dai a:not(.aru):hover{filter:brightness(1.22)}
+.ak_dai i{position:absolute;left:50%;top:50%;width:calc(13*var(--g));height:calc(13*var(--g));translate:-50% -50%;background:var(--ishi) 0 0/100% 100%;opacity:0}.ak_dai .aru i{opacity:1}
+.ak_dai .kotsun{animation:ak_ko .26s}@keyframes ak_ko{0%{scale:1.08}45%{scale:.94}100%{scale:1}}.ak_dai.yure ol{animation:ak_yu .3s}@keyframes ak_yu{30%{transform:translateY(3px)}65%{transform:translateY(-1px)}}
+.ak_dai a>span{position:absolute;right:calc(100% + 8px);top:50%;translate:0 -50%;white-space:nowrap;font:500 16px/1.5 var(--min,serif);color:#fbf7ec;text-shadow:0 0 3px #0a0b09,0 1px 8px #0a0b09,0 0 18px #0a0b09;opacity:0;visibility:hidden;pointer-events:none}.ak_dai a:is(:hover,:focus-visible)>span{opacity:1;visibility:visible}
+.ak_dai button{border:0;background:none;padding:0;cursor:pointer;display:block}.ak_shimau{width:51px;height:44px;position:relative}.ak_shimau::before,.ak_shimau::after{content:"";position:absolute;left:17px;top:21px;width:17px;height:3px;background:#fbf7ec;rotate:45deg;box-shadow:0 0 5px #0a0b09}.ak_shimau::after{rotate:-45deg}.ak_ake{display:none!important}
+/* スマホと、横幅のせまい画面：下の端に、細く。押すとひらく */
+.ak_dai.yoko_{--g:min(2.2px,calc(100vw/170));left:0;right:0;top:auto;bottom:0;translate:none;background:#857a5f;border-top:2px solid #b3a785;padding-bottom:env(safe-area-inset-bottom);filter:none;box-shadow:0 -4px 12px #0a0b0973}@keyframes ak_deru2{from{transform:translateY(60px)}}.yoko_.ak_dai{animation-name:ak_deru2}
+.yoko_ ol{display:flex;justify-content:center}.yoko_ a{width:calc(15*var(--g));height:calc(17*var(--g));background-image:var(--wy)}.yoko_ .ak_ake{display:block!important;position:absolute;inset:-6px 0 0;width:100%;z-index:2}.yoko_:not(.hiraku) .ak_shimau{display:none}.yoko_ a>span{display:none}
+.yoko_.hiraku{--g:3.2px;padding:14px 0 8px}.hiraku ol{display:grid;grid-template-columns:repeat(6,auto);justify-content:center;gap:4px 6px}.hiraku li:nth-child(6){grid-column:1}.yoko_.hiraku .ak_ake{position:static;display:none!important}.hiraku .ak_shimau{margin:4px auto 0}
+.hiraku a{height:auto;background-size:100% calc(17*var(--g));background-repeat:no-repeat;padding-top:calc(17*var(--g))}.hiraku i{top:calc(8.5*var(--g))}
+/* ふだんは、数の付いた小さな石 */.yoko_.tatami.ak_dai{left:auto;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));width:52px;height:52px;padding:0;border:0;background:none;box-shadow:none}.yoko_.tatami ol{display:none}
+.yoko_.tatami .ak_ake{inset:0;width:52px;height:52px;background:var(--ima) 0 100%/40px 40px no-repeat;filter:drop-shadow(0 3px 5px #0a0b09a6)}.yoko_.tatami .ak_ake::after{content:attr(data-n);position:absolute;right:0;top:0;min-width:23px;height:23px;padding:0 5px;box-sizing:border-box;border-radius:12px;background:#2b2118;color:#fbf7ec;font:600 14px/23px var(--kaku,sans-serif);text-align:center}
+/*itsumo_sita*/.ak_aru body>footer{padding-bottom:76px}
+@media(min-width:1000px){.yoko_.ak_dai:not(.tatami){left:50%;right:auto;bottom:14px;translate:-50% 0;padding:9px 14px;border:2px solid #b3a785;border-radius:3px}}
+/* 宣言の中の合言葉 */
+.ak_koto{white-space:nowrap}.ak_koto b{font-weight:inherit;transition:color .5s,text-shadow .5s}.ak_koto b.aru{color:#a23f0c}.ak_yomi{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* 遊び場 */
+@media(min-width:761px){.ak_ba br{display:none}}
+.ak_ba{position:absolute;z-index:8;left:0;right:0;top:clamp(88px,12.5svh,132px);text-align:center;color:#fbf7ec;pointer-events:none}.ak_ba.ak_ba p{margin:0;font:500 clamp(25px,3.1vw,50px)/1.5 var(--min,serif);letter-spacing:.06em;text-shadow:0 0 4px #0a0b0999,0 2px 16px #0a0b09b3,0 0 40px #0a0b0980;animation:ak_p .5s}@keyframes ak_p{from{opacity:0;transform:translateY(8px)}}
+.ak_ba button{pointer-events:auto;min-height:48px;padding:0 18px;margin-top:6px;border:0;background:none;color:inherit;font:500 18px/1 var(--min,serif);text-decoration:underline;text-underline-offset:.4em;text-shadow:0 0 3px #0a0b09cc,0 1px 10px #0a0b09cc;cursor:pointer}
+.ak_asobi #tobira :is(.na,.shita,.mado_w,.mado_na,.koe1,.sousa,#hw0,#aoi){opacity:0!important;visibility:hidden!important;transition:none!important}
+@media(max-width:760px){#tobira .ak_ba p{font-size:min(29px,7.7vw);line-height:1.45!important;letter-spacing:.03em}}
+@media(prefers-reduced-motion:reduce){.ak_dai,.ak_dai *,.ak_ba p{animation:none!important}}

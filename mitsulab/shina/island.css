@@ -1,0 +1,122 @@
+#make{display:grid;grid-template-columns:37% 56%;gap:32px 7%;align-items:center;padding:7vw 6vw;background:radial-gradient(ellipse at 80% 42%,#29584c,#102f2b 65%);color:#fff9e9}
+#make small{color:#efcb8e}
+#make h2,#make h3,#make p,#make a{color:inherit}
+#make h2{font-size:clamp(42px,5.2vw,110px);letter-spacing:-.055em;line-height:1.25;margin:.45em 0 .36em -.05em}
+#make p{font-size:clamp(15px,1.13vw,21px);line-height:1.95;margin:0;text-wrap:pretty}
+.tune{grid-column:1;font-size:15px}
+#business{width:100%;display:block;appearance:auto;min-height:48px;background:#fcf7eb;border:0;border-radius:2px;margin:8px 0 22px;font:16px sans-serif;color:#173d34;padding:0 10px}
+.moods{display:flex;gap:8px;margin:10px 0}
+.moods button{color:inherit;flex:1;border:1px solid #f9edcd80;font:24px serif;min-height:52px;padding:4px}
+.moods button[aria-pressed=true]{background:#f4d59a;color:#163931}
+#make .proof{grid-column:2;grid-row:1/3;display:block;perspective:980px;text-align:center}
+.proof div{background:#e8dfcb;padding:7px;box-shadow:0 32px 56px #0005;transform:rotateY(-7deg) rotateX(4deg);transition:transform .5s}
+.proof img{display:block;width:100%;height:auto}
+.proof span,#journey{display:inline-flex;align-items:center;min-height:46px;font-size:15px;border-bottom:1px solid #d6b474;margin-top:22px}
+#make .after{grid-column:1/-1;border-top:1px solid #ffffff40;padding-top:3vw;display:grid;grid-template-columns:37% 56%;column-gap:7%}
+#make h3{font:500 clamp(24px,2.4vw,52px)/1.55 'Yu Mincho',serif;margin:0}
+#journey{grid-column:2;justify-self:start}
+@media(max-width:900px){
+#make{display:flex;flex-direction:column;gap:24px;align-items:stretch;padding:52px 6vw}
+#make .after{display:block;padding-top:28px}
+#make h3{margin-bottom:12px}
+#make h2{font-size:clamp(46px,11vw,76px)}
+.proof div{transform:none}
+}
+@media(prefers-reduced-motion:no-preference){.proof:hover div,.proof:focus div{transform:none}}
+@media(prefers-reduced-motion:reduce){.proof div{transform:none;transition:none}}
+#top{--ocean:#093f49;--shell:#f9f6eb;color:var(--ocean);background:var(--shell)}
+#top .studio-head{background:#eff9f4ed;border:0;box-shadow:none;height:74px;padding-inline:5vw}
+#top .studio-head nav a.talk,.start{background:#0c4650;color:white;border-radius:3px}
+#top .studio-head nav a:first-child{font-weight:700}
+#top .island{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(164deg,#eef9f4 12%,#c5eee9 46%,#7dcbd1 100%);padding:0;min-height:clamp(600px,49vw,950px);display:flex;align-items:center}
+.island-copy{position:relative;z-index:1;padding:4vw 0 5vw 6vw;pointer-events:none}
+.edition{font:600 clamp(11px,.89vw,16px)/1.5 system-ui;letter-spacing:.15em}
+.island-copy .edition{display:flex;align-items:center;gap:12px}
+.island-copy .edition:before{content:'';width:27px;height:1px;background:currentColor}
+#top .island-copy h1{font:600 clamp(62px,6.65vw,152px)/1.18 'Yu Mincho','Hiragino Mincho ProN',serif;letter-spacing:-.05em;color:var(--ocean);margin:.32em 0}
+#top .island-copy p{font-size:clamp(15px,1.17vw,26px);line-height:2;letter-spacing:.03em;margin:0 0 1.6em}
+#top .start{pointer-events:auto;display:inline-flex;align-items:center;padding:14px 24px;min-height:52px;font-size:clamp(15px,1.12vw,22px);letter-spacing:.035em}
+#top .start:hover{background:#b34024}
+.cost{font-size:clamp(13px,.93vw,17px);margin-top:12px}
+.archipelago{position:absolute;inset:0 0 0 34%;touch-action:pan-y pinch-zoom}
+#sea,.atlas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#sea{cursor:grab;touch-action:pan-y pinch-zoom}
+#sea:active{cursor:grabbing}
+.archipelago [hidden]{display:none!important}
+.atlas{pointer-events:none}
+.places button,.guide,.island-controls{position:absolute}
+.places button{font-size:14px;font-weight:600;white-space:nowrap;padding:7px 15px;min-height:44px;background:#fffff5;color:#114747;border-radius:22px;transform:translate(-50%,-100%);box-shadow:0 5px 16px #10495025}
+.places button:first-child{background:#bb4525;color:white}
+.places button:after{content:'';position:absolute;left:50%;top:98%;width:1px;height:17px;background:#174b52}
+.places button:hover{background:#0c4650;color:white}
+.island-controls,.guide{display:flex;align-items:center;gap:8px;bottom:4%;left:50%;transform:translateX(-50%);white-space:nowrap}
+.island-controls button,.guide button,.guide a{border-radius:40px;background:#ffffffc9;color:#12434b;min-height:44px;min-width:44px;padding:0 10px;font:18px/1.4 system-ui}
+.island-controls span{font-size:13px;margin-left:6px}
+.guide button,.guide a{display:inline-flex;align-items:center;font-size:14px;padding:0 18px}
+.guide a{background:#093f49;color:white}
+#top #portfolio{padding:3.4vw 6vw 4vw;background:var(--shell)}
+.ports{margin-top:22px;display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:4vw}
+.ports a{display:grid;gap:7px;border-top:1px solid #94a7a1;padding:22px 0 0}
+.ports b{font-size:13px;color:#906039}
+.ports strong{font:500 clamp(20px,1.9vw,44px)/1.65 'Yu Mincho',serif}
+.ports span{font-size:14px}
+.ports a:hover strong{color:#aa4524}
+#top #make{background:linear-gradient(145deg,#0a3540,#145859)}
+#top #make h2{font-size:clamp(34px,4.3vw,85px)}
+#top :is(button,a,canvas):focus-visible{outline:3px solid #c45225;outline-offset:3px}
+@media(max-width:960px){
+#top .studio-head{height:66px}
+#top .island{display:block;min-height:0}
+.island-copy{padding:24px 5vw 0;text-align:center}
+.island-copy .edition{justify-content:center}
+.island-copy .edition:before{display:none}
+#top .island-copy h1{font-size:clamp(34px,9.2vw,72px);margin:.35em 0}
+.island-copy h1 br{display:none}
+#top .island-copy p{font-size:clamp(14px,2.1vw,19px);line-height:1.73;margin-bottom:14px}
+#top .start{padding:10px 18px;min-height:46px}
+.cost{margin-top:6px}
+.archipelago{position:relative;inset:auto;width:100%;height:clamp(340px,85vw,620px)}
+.places button{font-size:12px;padding:5px 10px}
+.island-controls,.guide{bottom:3%}
+#top #portfolio{padding:36px 5vw}
+.ports{gap:12px}
+.ports strong{font-size:18px}
+}
+@media(max-width:700px){
+.ports{grid-template-columns:1fr}.ports a{padding:13px 0;gap:2px}
+.ports strong{font-size:24px}
+.island-controls span{font-size:12px}
+}
+@media(max-width:380px){.island-copy{padding-top:10px}.guide a,.guide button{padding:0 12px;font-size:13px}.archipelago{height:320px}.island-controls{gap:4px}}
+#top .island-controls{bottom:1.4%;background:#e9faf5e0;padding:3px 12px 3px 3px;border-radius:34px}
+#top .island-controls button{background:#fff}
+@media(max-width:960px){
+ #top .archipelago{height:clamp(359px,94vw,620px)}
+ #top .island-controls{bottom:1.5%}
+ #top .island-copy{padding-top:14px}
+}
+@media(max-width:380px){
+ #top .island-copy .edition{display:none}
+ #top .island-copy{padding-top:2px}
+ #top .archipelago{height:359px}
+ #top .island-controls{gap:4px}
+}
+.ports .peek{overflow:hidden;background:linear-gradient(160deg,#e0f5ec,#7ccdd1);aspect-ratio:1.6;position:relative;margin-bottom:10px}
+.ports a:first-child .peek{aspect-ratio:2.08}
+.ports .peek img{width:100%;height:100%;object-fit:cover;object-position:50% 42%;display:block}
+.ports a:first-child .peek img{object-position:50% 23%}
+@media(prefers-reduced-motion:no-preference){
+ .ports .peek img{transition:transform .7s}
+ .ports a:is(:focus-visible,:hover) img{transform:scale(1.07)}
+}
+@media(max-width:700px){.ports a:first-child .peek{aspect-ratio:1.6}}
+#top .island[data-light=sunset]{background:radial-gradient(ellipse at 69% -5%,#ffe9b9,transparent 57%),linear-gradient(157deg,#ffefd3 5%,#ffd5b0 41%,#d4bac0 63%,#7399b0 99%)}
+#top .island[data-light=night]{background:radial-gradient(ellipse at 70% 26%,#2d5579,transparent 51%),linear-gradient(160deg,#101a38,#123759 64%,#066277);color:#fff6dd}
+#top .island[data-light=night] :is(h1,p,.cost,.edition){color:#fff6dd}
+#top .island[data-light=night] .start{background:#ffda90;color:#122e45}
+#top .island[data-light=night] .places button:after{background:#ffdf98}
+#top .island .hours{display:flex;align-items:center;gap:2px;border-left:1px solid #153e4933;padding-left:7px}
+#top .hours button{font-size:14px;background:transparent;color:#123d41}
+#top .hours button[aria-pressed=true]{color:#fff8ec;background:#13434c}
+#top .island .island-controls{padding:4px;background:#fffdf0dc}
+@media(max-width:355px){#top .island .island-controls{gap:0}}

@@ -1,0 +1,50 @@
+/* © mitsulab. 章の整え。石は冒頭の Hello world! だけ（2026-12-29 本人「章にブロックは外して」）。ishigumi.css のあとに読む */
+/* 間：章と章のあいだ・題・前書き・札・ボタン */
+:root{--ma:clamp(104px,15svh,150px)}
+body.iri .sho>header h2+p{margin-top:14px}body.iri .sho>header{margin-bottom:0}body.iri :is(#member,#profile)>header{margin-bottom:clamp(18px,2vw,30px)}.hoka a,#contact a:not(.osu){position:relative}.hoka a::before,#contact a:not(.osu)::before{content:"";position:absolute;inset:-12px -4px}
+body.iri .fudas,body.iri .hondana{padding-top:clamp(56px,6.6svh,68px)}
+body.iri .tsugi{margin-top:40px}body.iri .tsugi.chii{margin-top:14px}body.iri .hoka{margin-top:34px}body.iri .hoka+.tsugi{margin-top:30px}
+/* 世界のひろげかた：文だけの一画面。PC は縦書き、スマホは横書き（案6 と同じ） */
+#sengen{position:relative;z-index:2;box-sizing:border-box;max-width:none;min-height:100svh;padding:112px var(--yo) 40px;display:flex;flex-direction:row-reverse;justify-content:center;align-items:center;gap:clamp(34px,3.5vw,70px);--dai:clamp(30px,2.9vw,50px);--chii:14.5px;font:500 clamp(16px,calc((100svh - 172px)/39.2),21px)/2.15 var(--min);letter-spacing:.05em;text-shadow:0 0 3px #0a0b09cc,0 1px 10px #0a0b09cc,0 0 26px #0a0b0999}
+#sengen>*{writing-mode:vertical-rl;height:min(calc(100svh - 152px),39.2em)}
+#sengen b{font:inherit;letter-spacing:inherit}body.iri #sengen h2{font:500 var(--dai)/1.3 var(--min);letter-spacing:.18em;margin:0}#sengen .ei{font-size:var(--chii);letter-spacing:.1em;line-height:1.6;margin-right:12px;padding-top:.3em}
+#sengen :is(.mf,.hi1) p+p{margin-right:1.15em}#sengen .mf p>span,#sengen .gyo{display:block}#sengen .bk{display:inline-block}#sengen i{font-style:normal;letter-spacing:.03em}
+#sengen .mu b{display:block;font-weight:500;font-size:1.3em;letter-spacing:.1em;line-height:1.7}#sengen .mu span{display:block;text-align:end;font-size:var(--chii);letter-spacing:.1em;line-height:1.8;margin-right:.9em}
+#kobitto{margin-top:0}
+/* 執筆：表紙が立つ所。棚は無し */
+body.iri .hondana{--p:clamp(10px,1.3vw,20px)}
+/* 代表プロフィール：細い線だけの年表。年号は色を替える */
+#profile h3:has(+.nen){padding-left:0}.pro .nen{padding-left:0;border-bottom:1px solid #f7f1e64d}.pro .nen>div{padding:13px 0;border-top:1px solid #f7f1e64d}.pro .nen dt{color:#ffb48f;letter-spacing:.06em}
+@media(max-width:760px){:root{--ma:96px}
+ body.iri .sho>header h2+p{margin-top:10px}body.iri #kenkyu>header{padding-bottom:0}body.iri .fudas,body.iri .hondana{padding-top:58px}
+ /* 二枚目からの上のふちには、こびっとを出さない（上の札の字に重なるため） */
+ :is(.fudas,.hondana)>li:nth-child(n+2) .ko_{display:none}
+ #sengen .pc{display:none}#sengen{display:block;padding:82px 27px 12px;--dai:26px;--chii:12.5px;font-size:15px;line-height:1.7;letter-spacing:.02em}
+ #sengen>*{writing-mode:horizontal-tb;height:auto}#sengen .ei{margin:0;padding:0;letter-spacing:.04em}body.iri #sengen h2{font-size:26px;line-height:1.4;letter-spacing:.1em}
+ #sengen .mf{margin-top:12px}#sengen :is(.mf,.hi1) p+p,#sengen .hi1{margin:11px 0 0}#sengen .mu{margin-top:14px}#sengen .mu b{font-size:inherit;letter-spacing:.01em}#sengen .mu>b{font-size:min(16px,4.2vw);white-space:nowrap}#sengen .mu .bk{display:inline}#sengen .mu span{margin:0;letter-spacing:.06em}}
+/* 冒頭：仕上げの一つにふれる所 */
+.ak_hame{position:absolute;z-index:7;border:0;padding:0;margin:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.ak_hame:focus-visible{outline:3px solid #ffe2a0;outline-offset:2px;border-radius:4px}
+/* 図鑑：一枚の枠の中で、一冊ずつ左右に送る（案6 と同じ） */
+.hondana .kyu{aspect-ratio:5/8;overflow:hidden;background:#2b2c38}.hondana a:has(.kyu){touch-action:pan-y;-webkit-user-drag:none}
+.fsa{position:absolute;inset:0;visibility:hidden;transform:translateX(calc(var(--o,0)*100% + var(--dx,0px)))}.fsa.ima,.fsa.tonari{visibility:visible}.kyu.suberu .fsa{transition:transform .35s cubic-bezier(.3,.7,.2,1)}
+.hondana .fsa img{width:100%;height:100%;object-fit:cover}.fsv{position:absolute;inset:0;overflow:hidden}.hondana .ga .fsv video{inset:0 auto auto 0;width:100%;height:auto;aspect-ratio:850/1200;object-fit:fill;-webkit-mask:linear-gradient(#000 94%,#0000);mask:linear-gradient(#000 94%,#0000)}.hondana .fsv.on video{opacity:1}
+.fyas{position:absolute;z-index:2;top:0;left:var(--p);right:var(--p);aspect-ratio:5/8;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.fya{width:48px;height:96px;padding:0;border:0;background:none;cursor:pointer;display:none;place-items:center;color:#f7f1e6;pointer-events:auto;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.fya.ugoku_{display:grid}
+.fya svg{overflow:visible;filter:drop-shadow(0 0 1px #0a0c12e6) drop-shadow(0 1px 3px #0a0c12b3);transition:transform .25s cubic-bezier(.3,.7,.2,1)}.fya path{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fya.hd:is(:hover,:focus-visible) svg{transform:translateX(-4px)}.fya.mg:is(:hover,:focus-visible) svg{transform:translateX(4px)}.fya:focus-visible{outline:2px solid currentColor;outline-offset:-6px}
+.fyo{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* 『環世界の拡張』の表紙：まん中の穴から、コウが顔を出す（案6 と同じ。表紙の絵には触れない） */
+.ana{position:absolute;left:38.1%;top:51.9%;width:23.8%;height:15%;border-radius:50%;overflow:hidden}.ana i{position:absolute;left:-22%;width:144%;aspect-ratio:108/102;bottom:-28%;background:url(../img/fuchi/nozoku_koumori.webp) 0 0/2400% 100% no-repeat;--n:24;--e:104.348%;animation:ko_ 4s steps(24) infinite,ana 12s ease-in-out infinite}@keyframes ana{0%,8%{transform:translateY(105%)}16%,84%{transform:none}92%,100%{transform:translateY(105%)}}
+@media(prefers-reduced-motion:reduce){.kyu.suberu .fsa,.fya svg{transition:none}.ana i{animation:none;background-position-x:52.17%}}
+/* ── 文の右端をそろえる（2026-12-29） */
+.sho>header p:not(.ei),.hoka,.jt{width:round(down,100%,1em);margin-inline:auto!important}
+.towa p{width:round(down,100%,1em)}
+.fudas{--z:15.97px}.fudas .fuda .ji{left:0;right:0;margin-inline:auto;width:calc(round(down,100% - 2*var(--m) - 9.5%,var(--z)) + .3px)}
+.hondana{--z:15.97px}.hondana a>:is(small,b,span:last-child){width:calc(round(down,100%,var(--z)) + .3px);margin-inline:auto}
+.hondana a>b{white-space:nowrap}
+.pro .bun{width:round(down,100%,16px);margin-inline:auto}
+@media(min-width:1181px){.futa{--z:14.645px}}
+@media(max-width:760px){.fudas,.hondana{--z:15.3px}.towa p{margin-inline:auto}.pro .bun{width:round(down,100%,15.5px)}
+ /* 宣言：スマホの横書きは、行を決めずに一続きの文で流す（縦書きは元のまま） */#sengen{padding-inline:calc((100vw - round(down,100vw - 50px,15.3px))/2 - .2px)}#sengen :is(.mf,.hi1) p :is(span,b.bk){display:inline}}
+/* ゲーム：短い前書きは、箱ごとまん中に */
+#game>header p:not(#x_#x_){width:fit-content!important;max-width:100%}

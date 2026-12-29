@@ -1,0 +1,68 @@
+/* うごく手順書（2026-12-24） */
+.mk-shell #tejun{--maru:"Zen Old Mincho","Hiragino Mincho ProN",sans-serif;font-family:var(--maru);color:#23261f;scroll-margin-top:100px}
+#tejun button{font-family:var(--maru);cursor:pointer;color:inherit}
+#tejun button:focus-visible,.tj-butai:focus-visible{outline:3px solid #c8621f;outline-offset:3px}
+.tj-ue{display:flex;flex-wrap:wrap;gap:10px 14px;justify-content:space-between;margin:0 0 16px}
+.tj-erabu,.tj-go{display:flex;flex-wrap:wrap;gap:8px}
+#tejun .tj-ue button{min-height:46px;padding:8px 20px;border:1px solid #cfc6b2;border-radius:99px;background:#fff;font-size:15px;font-weight:500;line-height:1.4}
+#tejun .tj-ue button[aria-pressed=true]{background:#1f5c47;border-color:#1f5c47;color:#fffaf0}
+.tj-gamen{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:22px;align-items:start}
+.tj-butai{position:relative;border-radius:22px;overflow:hidden;background:#f1e6cb;box-shadow:0 18px 44px #6b4a1c26}
+.tj-e-waku{position:relative;aspect-ratio:16/9;overflow:hidden}
+.tj-e-waku canvas,.tj-e-waku img{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;object-fit:cover;margin:0;max-width:none;border-radius:0!important;box-shadow:none!important}
+.tj-e-waku canvas{opacity:0;cursor:pointer;transition:opacity .4s}.dekita .tj-e-waku canvas{opacity:1}
+.tj-kazu{position:absolute;right:20px;top:18px;display:flex;gap:8px;z-index:2;pointer-events:none}
+.tj-kazu i{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid #c8621f;box-sizing:border-box}.tj-kazu i.on{background:#c8621f;box-shadow:0 0 0 4px #fffaa}
+.tj-bar{height:5px;background:#6b4a1c26}.tj-bar i{display:block;height:100%;width:0;background:#c8621f}
+.tj-ji{background:#fff;display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;padding:16px 24px;min-height:112px;box-sizing:border-box}
+.tj-ji>i{font:700 24px/50px var(--maru);width:50px;height:50px;border-radius:50%;background:#1f5c47;color:#fffaf0;text-align:center}
+.mk-shell #tejun .tj-ji p{margin:0;font:500 23px/1.95 var(--maru)!important;letter-spacing:.03em;color:#23261f}
+.mk-shell #tejun[lang=en] .tj-ji p{line-height:1.45!important;letter-spacing:0}
+.tj-ji p,.tj-list b{text-wrap:pretty;word-break:auto-phrase}
+.tj-ji small{display:block;font-size:15px;line-height:1.9;color:#5b5f52}
+#tejun rt{font-size:.46em;letter-spacing:0;font-weight:500}
+.tj-sousa{display:flex;flex-wrap:wrap;gap:10px;padding:12px 18px 16px;background:#fff;border-top:1px solid #23261f1a;align-items:center}
+#tejun .tj-sousa button{min-height:48px;min-width:48px;border-radius:99px;border:1px solid #cfc6b2;background:#fff;font-size:15px;font-weight:500;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+#tejun .tj-play{background:#c8621f!important;border-color:#c8621f!important;color:#fff!important;min-width:138px!important}#tejun .tj-play[hidden]{display:none}
+.tj-play::before{content:"";border:solid transparent;border-width:8px 0 8px 13px;border-left-color:#fff}.tj-play.on::before{border:solid #fff;border-width:0 4px;width:5px;height:15px}
+#tejun .tj-toggle[aria-pressed=true]{background:#e4efe2;border-color:#1f5c47}.tj-toggle::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid #8d8672;box-sizing:border-box}.tj-toggle[aria-pressed=true]::before{background:#1f5c47;border-color:#1f5c47}
+.mk-shell #tejun .tj-dai{font:700 19px/1.9 var(--maru)!important;margin:0 0 10px;letter-spacing:.04em;color:#23261f;background:none!important;-webkit-text-fill-color:currentColor}
+.tj-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}.tj-list li{margin:0;padding:0}
+#tejun .tj-list button{width:100%;display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;text-align:left;padding:7px;border:2px solid transparent;border-radius:14px;background:#fff;box-shadow:0 0 0 1px #6b4a1c14}
+#tejun .tj-list button[aria-current]{border-color:#c8621f;background:#fff}
+.tj-list img{width:96px;height:54px;object-fit:cover;border-radius:8px;display:block}
+.tj-list span{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:baseline}.tj-list i{font-style:normal;font-weight:700;color:#a94c12}.tj-list b{font-weight:500;font-size:14px;line-height:1.75}
+#tejun[lang=en] .tj-list b{line-height:1.4;font-size:13px}
+.dame .tj-toggle{display:none!important}
+.tj-chu{font-size:14px;line-height:1.95;margin:18px 0 0;color:#4a4f45}
+.tj-video{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
+.tj-video figure{margin:0}.tj-video video{width:100%;aspect-ratio:16/9;display:block;border-radius:14px;background:#f1e6cb}
+.tj-video figcaption{margin-top:12px;font-size:15px;line-height:1.8}.tj-video figcaption a{display:inline-block;padding:8px 14px 8px 0;text-underline-offset:4px}
+.tj-tate{display:grid;grid-template-columns:260px minmax(0,1fr);gap:48px;align-items:center;margin-top:52px}
+.tj-tate video{width:100%;aspect-ratio:9/16;border-radius:20px;display:block;background:#f1e6cb}
+.tj-tsukau{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.tj-tsukau>div{background:#fff;border-radius:18px;box-shadow:0 26px 44px -30px #6b4a1c99,0 0 0 1px #6b4a1c14;padding:24px 24px 20px}
+.mk-shell .tj-tsukau h3{font-size:18px!important;margin:0 0 8px;line-height:1.7}.mk-shell .tj-tsukau p{margin:0;font-size:15px;line-height:1.95}
+.tj-shutten{font-size:14px;line-height:2;padding-left:0;list-style:none}.tj-shutten a{overflow-wrap:anywhere}
+.tj-hero-e{border-radius:18px;width:100%;height:auto;display:block}
+@media(max-width:1000px){.tj-gamen{grid-template-columns:1fr}.tj-list{grid-template-columns:repeat(2,minmax(0,1fr))}.tj-video,.tj-tsukau{grid-template-columns:1fr}}
+@media(max-width:640px){.tj-butai{margin-inline:-4px;border-radius:16px}.tj-e-waku{aspect-ratio:4/3.3}.tj-list{grid-template-columns:1fr}.tj-ji{padding:14px 14px;gap:12px;min-height:150px}.tj-ji>i{font-size:19px;width:40px;height:40px;line-height:40px}.mk-shell #tejun .tj-ji p{font-size:18.5px!important}.tj-ji small{font-size:14px}.tj-sousa{padding:12px;gap:8px}#tejun .tj-play{flex:1}#tejun .tj-toggle{flex:1 1 100%}.tj-erabu,.tj-go{width:100%}#tejun .tj-erabu button{flex:1 1 100%}#tejun .tj-go button{flex:1}.tj-kazu{right:12px;top:12px}.tj-tate{grid-template-columns:1fr;gap:24px}.tj-tate video{max-width:250px;margin:auto}}
+/* スマホ：選ぶ釦を一段に、舞台・字幕・操作が一画面に入るように */
+@media(max-width:640px){.tj-ue{gap:8px;margin-bottom:12px}.tj-erabu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#tejun .tj-erabu button{padding:6px 4px;font-size:13px;border-radius:16px;word-break:auto-phrase}#tejun .tj-toggle{flex:1 1 40%;padding:0 6px;font-size:13px;gap:6px}.tj-ji{min-height:132px}}
+/* スマホ：言葉の途中で折らない（iPhone には auto-phrase が無い。2026-12-24） */
+@media(max-width:640px){#tejun .tj-list button{grid-template-columns:84px 1fr;gap:10px}.tj-list img{width:84px;height:47px}#tejun .tj-toggle::before{flex:none}#tejun .tj-sousa .tj-toggle{font-size:13.5px;line-height:1.4;word-break:keep-all;padding:0 8px;gap:6px}.tj-ji p,.tj-list b{word-break:keep-all;overflow-wrap:anywhere;text-wrap:wrap}}
+/* 子ども向けの施設案内（shisetsu.html。2026-12-24） */
+.mk-shell #tejun .tj-koko{margin:0;align-self:center;font:500 15px/1.8 var(--maru)!important;color:#4a4f45}
+.tj-hari{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:72px;align-items:center}
+.tj-kami{display:block;border-radius:6px;transform:rotate(-1.6deg);box-shadow:0 22px 50px #6b4a1c38;transition:transform .4s}.tj-kami:hover{transform:rotate(0)}.tj-kami img{display:block;width:100%;height:auto;border-radius:6px}
+.mk-shell .tj-hari h2{font-size:clamp(28px,3.1vw,46px)!important;line-height:1.5}.tj-hari p{max-width:33em}.tj-hari .mk-button{margin-top:18px}
+.tj-video.ni{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tj-tsukau>div>img{display:block;width:calc(100% + 48px);max-width:none;margin:-24px -24px 20px;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:16px 16px 0 0}
+.tj-tsukau a{display:inline-block;padding:8px 0;text-underline-offset:4px}
+@media(max-width:1000px){.tj-video.ni{grid-template-columns:1fr}.tj-hari{gap:40px;grid-template-columns:minmax(0,340px) minmax(0,1fr)}}
+@media(max-width:640px){.tj-hari{grid-template-columns:1fr;gap:32px}.tj-kami{max-width:300px;margin-inline:auto}.mk-shell #tejun .tj-koko{display:none!important}}
+@media(prefers-reduced-motion:reduce){.tj-kami{transition:none}}
+
+/* 子どもと見るページは、見出しも丸ゴシックに（2026-12-25） */
+.tana main :is(h1,h2,h3){font-family:"Zen Old Mincho","Hiragino Mincho ProN",sans-serif!important;font-weight:700!important;letter-spacing:.02em}
+.tj-ji p,.tj-list b{word-break:keep-all;overflow-wrap:anywhere;text-wrap:wrap}
+@media(min-width:1001px){.mk-subhero:has(>figure){grid-template-columns:minmax(0,1fr) minmax(0,1.32fr)}}

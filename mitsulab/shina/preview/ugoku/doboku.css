@@ -1,0 +1,20 @@
+/* 土木「道ができる」：こびっとのホームページ「歩」の装い。丸い字、クリーム色の丸い札、青い空 */
+body{--ti:#dcecd9;--ji:#33352c;--sen:#e2d8c2;--sasi:#c9603c;--kami:#fffaf0;font-family:"Zen Old Mincho","Hiragino Mincho ProN",sans-serif;font-weight:500}
+.hd{background:#fffaf0;border-radius:0 0 26px 26px;margin:0 clamp(0px,2vw,30px)}.logo b,.hd .tel{font-weight:700}
+main{padding:0 clamp(16px,5vw,80px)}h1,h2,h3,.big,.con .tel{font-weight:700}
+.top{min-height:calc(100svh - 72px);display:flex;flex-direction:column;padding-top:clamp(32px,8vh,90px);margin-bottom:46vh}.kata{font-size:14px;margin-bottom:14px}h1{font-size:clamp(34px,5vw,76px);letter-spacing:.04em;line-height:1.42}.top .ld{max-width:29em;margin-top:18px;font-size:17px}
+.fuda{width:min(480px,100%);background:var(--kami);border-radius:34px;padding:clamp(28px,3vw,42px);margin:0 0 62vh}.wide{width:min(600px,100%)}h2{font-size:clamp(27px,2.8vw,38px);color:#8c4228}h3{font-size:22px}.fuda h2+p,.fuda h3+p{margin-top:8px}
+.w .no{display:none}.w h3{font-size:26px;color:#8c4228}.fuda .mado{aspect-ratio:16/10;border-radius:22px;margin-top:18px}.f{padding:18px 0;border-top:3px dotted var(--sen)}.f .no{display:none}.f:first-child{border:0}
+.msg p+p{margin-top:1em}.sign{text-align:right}.sign b{font-size:19px}.big{font-size:23px;line-height:1.7;margin-bottom:12px}table{margin-top:14px}
+#sora{height:150vh}#sora p{width:max-content;max-width:100%;background:var(--kami);border-radius:99px;padding:10px 26px;font-weight:700;position:sticky;top:110px}
+.con-ba{min-height:100svh;display:flex;align-items:flex-end;padding-bottom:34px}.con{width:100%;margin:0;display:grid;grid-template-columns:1fr auto;gap:8px 40px;align-items:center}.con .tel{color:#8c4228;font-size:clamp(34px,4.4vw,60px)}.con .mi{text-align:right}.btn{background:#b04f2d;color:#fff;border-radius:99px}
+#kiro{position:fixed;right:clamp(16px,2.6vw,40px);top:134px;z-index:4;margin:0;background:#c9603c;background:#b04f2d;color:#fff;border-radius:20px;padding:9px 20px 11px;font-size:13px;line-height:1.3;font-weight:700}#kiro b{font-size:29px;font-variant-numeric:tabular-nums}
+.ft{background:#5b4630;color:#fff6e4}.tomeru{border-radius:99px}
+@media(max-width:760px){.hd{border-radius:0 0 18px 18px;margin:0}main{padding-inline:12px}.top{padding:20px 8px 0;margin-bottom:36svh}h1{font-size:min(8.8vw,46px)}.fuda{border-radius:24px;padding:24px 20px;margin-bottom:12svh}.con{grid-template-columns:1fr;margin:0}.con .mi{text-align:left}.con .tel{font-size:min(9.4vw,40px)}.con-ba{min-height:0;padding-bottom:28px}#sora{height:120svh}#sora p{top:calc(50svh + 88px);font-size:14px;padding:8px 20px;margin:0 auto}html{scroll-padding-top:calc(50svh + 86px)}#kiro{top:auto;bottom:12px;left:12px;right:auto;border-radius:16px;padding:6px 14px 8px;font-size:12px}#kiro b{font-size:20px}}
+
+.koe3{position:absolute;left:0;top:0;z-index:5;background:#fffdf7;color:#26352c;border-radius:16px;padding:4px 14px 5px;font:700 14px/1.6 "Zen Old Mincho",sans-serif;white-space:nowrap;pointer-events:none}
+#butai{pointer-events:auto;cursor:pointer}main{pointer-events:none}main a,main .fuda,main .obi,main .tx{pointer-events:auto}
+@media(max-width:760px){.top{padding-top:14px}.kata{margin-bottom:6px}.top .ld{font-size:15px;line-height:1.85;margin-top:10px;text-shadow:0 0 5px #dcecd9,0 0 5px #dcecd9,0 0 9px #dcecd9,0 0 14px #dcecd9}#kiro{transition:opacity .3s}.owari #kiro{opacity:0}}
+/* スマホ：はじめは画面いっぱい。読みはじめると、道の景色は上半分に納まり、文章がその下を通る（body.ue は doboku.js が付ける） */
+@media(max-width:760px){#butai{clip-path:inset(0 0 0 0 round 0);transition:clip-path .55s cubic-bezier(.3,.7,.2,1)}#butai::after{content:"";position:absolute;left:0;right:0;top:calc(50svh + 46px);height:14px;background:repeating-linear-gradient(90deg,#fffaf0 0 18px,#0000 18px 36px) 0 50%/36px 2px repeat-x,#4c5358;opacity:0;transition:opacity .4s}
+.ue #butai{z-index:6;clip-path:inset(0 0 calc(100% - 50svh - 60px) 0 round 0)}.ue #butai::after{opacity:1}#kiro{transition:opacity .3s,translate .4s}.ue #kiro{z-index:7;bottom:auto;top:calc(50svh - 14px)}}

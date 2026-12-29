@@ -1,0 +1,63 @@
+#top .walk-start{pointer-events:auto;display:inline-flex;align-items:center;gap:12px;min-height:46px;padding:0 19px;margin-top:16px;background:#fff9e9;color:#154950;box-shadow:0 3px 14px #2545451a;border:1px solid #194c5040;border-radius:28px;font:600 15px system-ui}
+#top .walk-start:before{content:"";height:10px;width:10px;background:#d45530;transform:rotate(45deg);border-radius:2px}
+#top .walk-start:is(:hover,:focus-visible){background:#154950;color:white}
+#top .walk-start[hidden]{display:none}
+html.walking,html.walking body{overflow:hidden;overscroll-behavior:none}
+html.walking #top .island{position:fixed;inset:0;z-index:999;display:block;width:100%;height:100dvh;min-height:0;padding:0}
+.walking .studio-head,.walking .island-copy{display:none!important}
+html.walking #top .archipelago{position:absolute;inset:0;width:100%;height:100%;touch-action:none;max-height:none}
+.walking #sea{touch-action:none;cursor:default}
+.walking #top .island-controls,.walking .places{display:none!important}
+.walk-hud{position:absolute;inset:0;pointer-events:none;user-select:none;-webkit-user-select:none;font:500 15px/1.45 system-ui;color:#113e42}
+#top .walk-hud button{pointer-events:auto;cursor:pointer;font:inherit;color:inherit;background:#fffbee;border-radius:32px;min-height:48px;padding:0 20px;box-shadow:0 4px 20px #14313226;touch-action:none}
+.walk-bar,.walk-foot{position:absolute;left:4%;right:4%;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.walk-bar{top:max(15px,env(safe-area-inset-top))}
+.walk-foot{bottom:max(22px,env(safe-area-inset-bottom))}
+.walk-help{background:#fffbeeeb;border-radius:26px;padding:10px 18px;font-size:14px}
+#top .walk-hud .stick{position:relative;width:132px;height:132px;padding:0;display:grid;place-items:center;border:2px solid #ffffffe6;border-radius:50%;background:#153c477a;box-shadow:inset 0 0 0 6px #ffffff15,0 3px 14px #13394522}
+.stick:before,.stick:after{content:"";position:absolute;background:#fff9;pointer-events:none}
+.stick:before{height:1px;width:85%}.stick:after{width:1px;height:85%}
+.stick i{background:#fff9e9;box-shadow:0 3px 9px #17394a44;width:50px;height:50px;border-radius:50%;z-index:1;pointer-events:none}
+#top .walk-hud .enter-door{background:#103e47;color:white;font-weight:600;min-height:56px}
+.walk-near{padding:10px 14px;background:#fffbeeeb;border-radius:20px;text-align:center}
+.walk-sign{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font-size:13px;padding:5px 11px;border-radius:20px;background:#fffbee;box-shadow:0 3px 15px #113e4220}
+.walk-sign.near{background:#bb4525;color:white}
+.walk-sign:after{content:'';position:absolute;left:50%;bottom:-7px;border:4px solid transparent;border-top-color:#fffbee}
+.walk-sign.near:after{border-top-color:#bb4525}
+.walk-hud .touch-hint{display:none}
+@media(pointer:coarse),(max-width:790px){.walk-hud .key-hint{display:none}.walk-hud .touch-hint{display:inline}.walk-hud,.walk-help{font-size:13px}#top .walk-hud button{padding-inline:14px}.walk-help{padding:9px 12px}.walk-foot{align-items:center}#top .walk-hud .stick{width:116px;height:116px}}
+@media(max-height:520px){#top .walk-hud .stick{width:98px;height:98px}.walk-foot{bottom:10px}.walk-bar{top:9px}}
+@media(max-width:960px){#top .walk-start{margin-top:10px;font-size:14px;min-height:44px}}
+@media(max-width:420px) and (max-height:735px){
+ #top .island .archipelago{height:319px}
+ #top .island .walk-start{margin-top:5px}
+ #top .island-copy p{margin-bottom:8px}
+ #top .island-copy h1{margin-block:8px}
+}
+
+/* Island wayfinding */
+#top .walk-hud .walk-sign{min-height:34px;padding:4px 13px;font-size:14px;font-weight:650;letter-spacing:.04em;box-shadow:0 3px 12px #17394a38;border:1px solid #fff9}
+#top .walk-hud .walk-sign:before{content:"";position:absolute;inset:-6px 0}
+#top .walk-hud .walk-sign:is(:focus-visible,.heading){background:#103e47;color:white}
+#top .walk-hud .walk-sign:is(:focus-visible,.heading):after{border-top-color:#103e47}
+#top .walk-hud .walk-sign.near{background:#ae391c;color:white}
+#top .walk-hud .walk-sign.near:after{border-top-color:#ae391c}
+@media(max-width:600px){#top .walk-hud .walk-sign{font-size:12px;padding:3px 9px}}
+@media(pointer:fine){#top .walk-hud .walk-sign:hover{outline:2px solid #103e47;outline-offset:3px}}
+
+/* 360度の視点（roam.js）：浮かぶスティックと、はじめの案内 */
+.roam-joy{position:absolute;left:clamp(70px,16vw,110px);bottom:max(84px,calc(env(safe-area-inset-bottom) + 70px));top:auto;width:118px;height:118px;margin:-59px 0 0 -59px;border-radius:50%;border:1.5px solid #fffbeecc;background:radial-gradient(circle,#0f3a4433,#0f3a4466);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:none;place-items:center;pointer-events:none;z-index:3;opacity:.62;transition:opacity .2s}
+.roam-joy i{width:46px;height:46px;border-radius:50%;background:#fffbee;box-shadow:0 4px 14px #0b2a3255}
+.roaming .roam-joy{display:grid}
+.roam-joy.live{opacity:1;bottom:auto;margin:-59px 0 0 -59px}
+@media(pointer:fine){.roaming .roam-joy{display:none}}
+.roam-tip{position:absolute;inset:auto 0 max(28%,150px);display:none;justify-content:space-around;pointer-events:none;z-index:3;transition:opacity .8s}
+.roam-tip span{font:600 14px/1 system-ui;letter-spacing:.06em;color:#fffbee;background:#0f3a44b3;padding:11px 16px;border-radius:30px;box-shadow:0 4px 20px #0b2a3233}
+.roaming .roam-tip{display:flex}
+.roam-tip.gone{opacity:0}
+html.walking #sea{cursor:grab}html.walking #sea:active{cursor:grabbing}
+html.walking #top .walk-hud .stick{display:none}
+html.walking .walk-foot{justify-content:flex-end}
+#top .walk-hud .walk-sign[hidden]{display:none}
+#top .walk-hud .walk-exit{white-space:nowrap}
+@media(pointer:coarse),(max-width:790px){.walk-help{white-space:nowrap;font-size:12px}}

@@ -1,0 +1,23 @@
+/* 試し読み：めくる・一覧・拡大（2026-12-23） */
+(()=>{'use strict';const y=document.querySelector('.yomu');if(!y)return;
+const f=y.querySelector('.yomu-f'),sh=document.querySelector('.yomu-shita'),pg=[...f.querySelectorAll('figure,.tsuzuki')],still=matchMedia('(prefers-reduced-motion: reduce)').matches,sp=matchMedia('(max-width:760px),(max-aspect-ratio:1/1)');
+const el=(t,c,x,l)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;if(l)e.setAttribute('aria-label',l);if(t==='button')e.type='button';return e};
+const mae=el('button','yomu-b mae','←','前のページ'),tsu=el('button','yomu-b tsugi','→','次のページ'),li=el('div','yomu-ichiran'),out=el('output'),dai=el('button','yomu-dai','大きくして読む');y.append(mae,tsu);li.setAttribute('role','group');li.setAttribute('aria-label','ページの一覧');sh.append(li,out,dai);
+const D=()=>sp.matches?pg.map(p=>[p]):[...f.children].map(m=>[...m.querySelectorAll('figure,.tsuzuki')]);let at=0,un=D();
+const x=u=>{const a=u[0].getBoundingClientRect(),b=u[u.length-1].getBoundingClientRect();return(a.left+b.right)/2-f.getBoundingClientRect().left-f.clientWidth/2};
+const go=(i,q)=>{i=Math.max(0,Math.min(un.length-1,i));f.scrollTo({left:f.scrollLeft+x(un[i]),behavior:still||q?'auto':'smooth'})};
+const nn=u=>u.map(p=>p.dataset.n).filter(Boolean);
+const th=pg.map((p,i)=>{const b=el('button','','',p.dataset.n?p.dataset.n+'ページ目':'続きの案内');if(p.dataset.n){const m=new Image(41,58);m.src=p.querySelector('img').getAttribute('src').replace(/(\d+\.webp)$/,'s$1');m.alt='';m.loading='lazy';b.append(m)}else b.hidden=true;b.onclick=()=>go(un.findIndex(u=>u.includes(p)));li.append(b);return b});
+function show(){let b=0,bd=1e9;un.forEach((u,i)=>{const d=Math.abs(x(u));if(d<bd){bd=d;b=i}});at=b;const u=un[at],n=nn(u);out.textContent=n.length?n.join('・')+'ページ目':'続きは本で';mae.disabled=at===0;tsu.disabled=at===un.length-1;dai.disabled=!n.length;dai.style.opacity=n.length?'':.35;
+ th.forEach((t,i)=>{const o=u.includes(pg[i]);t.setAttribute('aria-current',o);if(o){const l=t.offsetLeft-li.offsetLeft;if(l<li.scrollLeft||l>li.scrollLeft+li.clientWidth-60)li.scrollLeft=l-li.clientWidth/2}})}
+let r=0;f.addEventListener('scroll',()=>{if(!r)r=requestAnimationFrame(()=>{r=0;show()})},{passive:true});mae.onclick=()=>go(at-1);tsu.onclick=()=>go(at+1);
+f.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go(at+(e.key==='ArrowRight'?1:-1))}});
+const re=()=>{const p=un[at][0];un=D();at=Math.max(0,un.findIndex(u=>u.includes(p)));go(at,1);show()};addEventListener('resize',re);
+f.addEventListener('click',e=>{if(e.target.closest('.modoru'))go(0)});
+/* 拡大 */
+const z=el('dialog','yomu-z','','拡大して読む'),ma=el('div','ma'),na=el('div'),ob=el('div','obi'),b1=el('button','','←','前のページ'),b2=el('button','','−','小さく'),b3=el('button','','＋','大きく'),b4=el('button','','→','次のページ'),b5=el('button','','とじる');ma.append(na);ma.tabIndex=0;ob.append(b1,b2,b3,b4,b5);z.append(ma,ob);document.body.append(z);let k=1,zi=0;
+const zoom=()=>{const n=na.children.length||1,base=sp.matches?innerWidth*1.6:n*Math.min(innerWidth*.47,1100);const c=ma.scrollWidth?(ma.scrollLeft+ma.clientWidth/2)/ma.scrollWidth:.5;z.style.setProperty('--n',n);z.style.setProperty('--zw',base*k+'px');ma.scrollLeft=c*ma.scrollWidth-ma.clientWidth/2;b2.disabled=k<=.63;b3.disabled=k>=2.4};
+const zs=(i)=>{const L=un.length-1;zi=Math.max(0,Math.min(L-(nn(un[L]).length?0:1),i));na.replaceChildren(...un[zi].filter(p=>p.dataset.n).map(p=>{const s=p.querySelector('img'),m=new Image(1100,1550);m.src=s.src;m.alt=s.alt;return m}));b1.disabled=zi===0;b4.disabled=zi>=L||!nn(un[zi+1]||[]).length;ma.scrollTop=0;ma.scrollLeft=0;zoom()};
+const open=i=>{z.showModal();k=1;zs(i);ma.focus()};dai.onclick=()=>open(at);f.querySelectorAll('figure img').forEach(m=>m.onclick=()=>open(un.findIndex(u=>u.includes(m.parentNode))));
+b1.onclick=()=>zs(zi-1);b4.onclick=()=>zs(zi+1);b2.onclick=()=>{k/=1.26;zoom()};b3.onclick=()=>{k*=1.26;zoom()};b5.onclick=()=>z.close();z.addEventListener('close',()=>{go(zi,1);dai.focus({preventScroll:true})});z.addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&!b4.disabled){e.preventDefault();zs(zi+1)}if(e.key==='ArrowLeft'&&!b1.disabled){e.preventDefault();zs(zi-1)}});
+f.tabIndex=0;show()})();

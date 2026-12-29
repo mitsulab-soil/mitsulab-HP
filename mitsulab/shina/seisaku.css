@@ -1,0 +1,46 @@
+/* ホームページ制作のページだけの装い（2026-12-25）。moku.css・tana.css のあとに読む。PCとスマホは、別の組みにする */
+.tana{--maru:"Zen Old Mincho","Hiragino Mincho ProN",sans-serif}
+.tana main :is(h1,h2,h3),.mo-fuda b{font-family:var(--maru)!important;font-weight:700!important;letter-spacing:.02em}
+.hp-atama .nw{white-space:nowrap}.hp-atama .pending{opacity:1!important;transform:none!important}.tana .mk-service-tabs{background:#ffc63f}
+/* 頭：みんなで組み立てる */
+.hp-atama{position:relative;overflow:clip;background:#ffc63f;margin-top:-1px}
+.hp-e{position:relative;aspect-ratio:1600/716;max-height:min(80vh,820px);min-height:560px;width:100%}
+.hp-e :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:100% 100%}
+.hp-e video{-webkit-mask-image:linear-gradient(transparent,#000 90px);mask-image:linear-gradient(transparent,#000 90px);opacity:0;transition:opacity .4s}.hp-e video.deta{opacity:1}
+.hp-kotoba{position:absolute;z-index:2;left:var(--yoko);top:clamp(20px,2.6vw,46px);width:min(41vw,700px)}
+.hp-kotoba h1{margin:0;font-size:clamp(32px,3.3vw,56px)!important;line-height:1.42;word-break:keep-all}
+.hp-kotoba p{margin:14px 0 0;line-height:1.85;max-width:25em}.hp-kotoba .mk-eyebrow{margin:0 0 8px;font-size:13px}
+.hp-kotoba .mk-price{margin-top:8px}.hp-kotoba .mk-actions{margin-top:14px}
+/* 例：大きい一枚と、小さい二枚 */
+@media(min-width:1001px){
+ #heya-kobito .mo-narabi,#heya-gyoshu .mo-narabi{grid-template-columns:minmax(0,1.72fr) minmax(0,1fr);grid-template-rows:auto auto;gap:34px clamp(28px,3vw,48px)}
+ #heya-gyoshu .mo-narabi{grid-template-columns:minmax(0,1fr) minmax(0,1.72fr)}
+ #heya-kobito .mo-fuda:first-child{grid-row:1/3}#heya-gyoshu .mo-fuda:first-child{grid-row:1/3;grid-column:2}
+ :is(#heya-kobito,#heya-gyoshu) .mo-fuda:first-child b{font-size:clamp(28px,2.4vw,38px);margin-top:20px}
+ :is(#heya-kobito,#heya-gyoshu) .mo-fuda:first-child a>span{font-size:18px}
+ .mo-fuda>a>:is(img,video){border-radius:16px;padding:10px}
+}
+/* 流れ・料金・問い */
+.mk-steps article{border-radius:26px!important}
+#price .mk-list{display:grid;gap:12px}#price .mk-list li{border:0!important;background:#ffffff14;border-radius:20px;padding:18px 22px!important}
+#price .mk-list li strong{font-family:var(--maru);font-size:17px}
+.mk-renewal-details>div{border:0!important;background:#fff;border-radius:26px;padding:28px 30px!important}
+@media(max-width:1000px){
+ .hp-e{min-height:0;max-height:none}
+ .hp-kotoba{top:6px;width:42vw}.hp-kotoba .mk-eyebrow{display:none}
+ .hp-kotoba h1{font-size:3.15vw!important;line-height:1.4}.hp-kotoba p{font-size:14px;margin-top:6px;line-height:1.7}
+ .hp-kotoba .mk-price{margin-top:0;font-size:32px}.hp-kotoba .mk-actions{margin-top:4px;gap:4px 18px}.hp-kotoba .mk-button{min-height:44px;padding-block:8px}.hp-kotoba .mk-text-link{display:none}
+}
+@media(max-width:700px){
+ .hp-atama{display:flex;flex-direction:column}
+ .hp-e{aspect-ratio:900/760;margin-top:-34px}
+ .hp-kotoba{position:static;width:auto;text-align:left;padding:16px var(--yoko) 0}.hp-kotoba .mk-eyebrow{display:block}.hp-kotoba .mk-text-link{display:inline-flex}
+ .hp-kotoba h1{font-size:clamp(26px,7.7vw,46px)!important}.hp-kotoba p{font-size:15px;margin-top:10px}
+ .hp-kotoba .mk-price{margin-top:6px;font-size:40px}.hp-kotoba .mk-actions{margin-top:12px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+ /* 相談の釦は、下の帯にいつも出ている */.hp-kotoba .mk-button{display:none}
+ #price .mk-list li{padding:16px 18px!important}
+ .mk-renewal-details>div{padding:22px 20px!important;border-radius:20px}
+}
+@media(max-width:380px){.tana .mk-service-tabs{flex-wrap:nowrap}.tana .mk-service-tabs a{padding:3px 11px;font-size:12px;white-space:nowrap}}
+html[lang=en] .hp-kotoba h1{font-size:clamp(24px,3.5vw,60px)!important;line-height:1.22}
+@media(max-width:700px){html[lang=en] .hp-kotoba h1{font-size:8.6vw!important}}

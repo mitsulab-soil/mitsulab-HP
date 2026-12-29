@@ -1,0 +1,458 @@
+@charset "UTF-8";
+:root{--paper:#f6f4ef;--ink:#202d29;--muted:#5e6861;--accent:#526b55;--rule:#d7d9cd;--serif:'Shippori Mincho','Hiragino Mincho ProN',serif;--sans:'Hiragino Kaku Gothic ProN','Yu Gothic',sans-serif;--hd:88px}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:110px}body.mk-shell{margin:0;background:var(--paper)!important;color:var(--ink);font:15px/1.95 var(--sans);letter-spacing:.035em}a{color:inherit}button,input,select,textarea{font:inherit}a,button{touch-action:manipulation}button{cursor:pointer}img{max-width:100%;height:auto}h1,h2,h3,p,figure{margin-top:0}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid #365d52;outline-offset:5px}section[id],div[id]{scroll-margin-top:110px}.mk-skip{position:fixed;top:-100px;left:16px;z-index:1000;padding:10px;background:#fff}.mk-skip:focus{top:8px}.mk-header{height:88px;padding:0 5.5%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--rule);background:rgba(246,244,239,.96);position:sticky;top:0;z-index:100;backdrop-filter:blur(12px)}.mk-brand{text-decoration:none;display:flex;align-items:center;gap:12px;flex-shrink:0}.mk-brand img{width:40px;height:48px;object-fit:contain}.mk-brand strong{display:block;font:500 25px var(--serif);letter-spacing:.22em}.mk-brand small{display:block;font:10px/1.7 var(--sans);letter-spacing:.18em}.mk-nav{display:flex;align-items:center;gap:24px}.mk-nav a{text-decoration:none;font-size:13px;padding:12px 0;white-space:nowrap}.mk-nav a[aria-current]{border-bottom:1px solid var(--ink)}.mk-nav .mk-nav-contact{padding:12px 21px;background:var(--ink);color:var(--paper)}.mk-toggle{display:none;border:1px solid var(--rule);background:transparent;padding:9px 14px;min-height:44px}.mk-wrap{max-width:1260px;margin:auto;padding:0 5.5%}.mk-eyebrow{font:12px/1.6 var(--sans);letter-spacing:.17em;text-transform:uppercase;color:var(--muted);margin:0 0 22px}.mk-hero{display:grid;grid-template-columns:1.03fr 1fr;min-height:690px;align-items:center;gap:4%;padding:72px 5.5% 64px;max-width:1600px;margin:auto;overflow:hidden}.mk-hero h1{font:500 clamp(36px,4.1vw,66px)/1.55 var(--serif);letter-spacing:.04em;margin:0 0 28px;white-space:normal}.mk-hero h1 span{display:block}.mk-lead{max-width:35em;color:var(--muted);line-height:2.1}.mk-actions{display:flex;gap:14px 24px;flex-wrap:wrap;align-items:center;margin:30px 0 0}.mk-button{display:inline-flex;gap:28px;align-items:center;justify-content:space-between;min-height:50px;padding:13px 24px;background:var(--ink);color:var(--paper);border:1px solid var(--ink);text-decoration:none;font-size:14px;transition:background .25s,transform .25s}.mk-button:hover{background:#40584c;transform:translateY(-2px)}.mk-button.light{background:transparent;color:var(--ink);border-color:var(--rule)}.mk-text-link{padding:12px 0;text-decoration:none;border-bottom:1px solid var(--ink);font-size:14px}.mk-note{font-size:12px;color:var(--muted);line-height:1.9;margin:18px 0 0}.mk-stage{position:relative;height:538px;border:1px solid var(--rule);background:#e8e9df;isolation:isolate}.mk-stage:before{content:'';position:absolute;inset:0;background-image:linear-gradient(#fff6 1px,transparent 1px),linear-gradient(90deg,#fff6 1px,transparent 1px);background-size:40px 40px;z-index:-1}.mk-stage-label{position:absolute;left:25px;top:20px;font-size:11px;letter-spacing:.15em}.mk-window{position:absolute;width:83%;left:8%;top:77px;background:#fff;box-shadow:0 18px 42px #1c2d241a;transform:rotate(-5deg);animation:mk-float 14s ease-in-out infinite;overflow:hidden}.mk-window-bar{font:10px/2.8 var(--sans);letter-spacing:.15em;padding-left:15px;border-bottom:1px solid var(--rule);color:var(--muted)}.mk-window img{width:100%;height:274px;object-fit:cover;object-position:top;display:block}.mk-mini{position:absolute;width:42%;right:3%;bottom:38px;border:6px solid #fff;background:white;transform:rotate(7deg);box-shadow:0 12px 35px #1c2d2420;animation:mk-float-small 17s ease-in-out infinite}.mk-mini img{display:block;width:100%;height:205px;object-fit:cover;object-position:top}.mk-stage-caption{position:absolute;left:24px;bottom:19px;max-width:48%;font-size:11px;line-height:1.8;letter-spacing:.1em}.mk-motion{position:absolute;right:20px;top:14px;border:0;background:transparent;font-size:11px;min-height:44px;color:var(--ink)}.mk-paused .mk-window,.mk-paused .mk-mini{animation-play-state:paused}@keyframes mk-float{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-11px) rotate(-3deg)}}@keyframes mk-float-small{0%,100%{transform:translateY(0) rotate(7deg)}50%{transform:translateY(9px) rotate(5deg)}}
+.mk-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;padding:26px 5.5%;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);max-width:1600px;margin:auto}.mk-facts div+div{border-left:1px solid var(--rule);padding-left:30px}.mk-facts small{display:block;color:var(--muted);font-size:12px}.mk-facts strong{font:500 22px/1.8 var(--serif)}.mk-section{padding:100px 0}.mk-section+.mk-section{border-top:1px solid var(--rule)}.mk-heading{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-bottom:42px}.mk-heading h2{font:500 clamp(28px,3vw,42px)/1.6 var(--serif);letter-spacing:.06em;margin:0}.mk-heading p{max-width:30em;color:var(--muted);font-size:14px;margin:0}.mk-services{display:grid;grid-template-columns:1.2fr 1fr;gap:38px}.mk-service{border-top:1px solid var(--ink);padding-top:18px}.mk-service a{text-decoration:none}.mk-service figure{margin:0 0 22px;position:relative;background:#e8e9df;padding:32px;aspect-ratio:1.45;overflow:hidden}.mk-service figure img{height:100%;width:100%;object-fit:cover;object-position:top;transition:transform .6s}.mk-service:hover figure img{transform:scale(1.025)}.mk-service h3{font:500 25px/1.6 var(--serif);margin:12px 0}.mk-service p{color:var(--muted);margin-bottom:12px;font-size:14px}.mk-service-price{display:flex;justify-content:space-between;font-size:15px}.mk-service-price b{font-weight:500}.mk-services-more{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:40px}.mk-services-more a{display:flex;justify-content:space-between;text-decoration:none;border-block:1px solid var(--rule);padding:22px 0;gap:12px}.mk-services-more small{color:var(--muted)}.mk-story{display:grid;grid-template-columns:.85fr 1fr;gap:9%;align-items:center}.mk-story figure{margin:0}.mk-story img{width:100%;aspect-ratio:4/5;object-fit:cover}.mk-story h2{font:500 clamp(27px,3vw,40px)/1.8 var(--serif)}.mk-story p{font-size:15px;line-height:2.2}.mk-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:36px}.mk-steps article{border-top:1px solid var(--rule);padding-top:22px}.mk-steps span{font:italic 32px/1.4 Georgia,serif;color:var(--accent)}.mk-steps h3{font:500 23px/1.7 var(--serif);margin:18px 0 12px}.mk-steps p{font-size:14px;color:var(--muted)}.mk-cta{background:#e8ece4;border-block:1px solid var(--rule);padding:76px 5.5%;display:flex;align-items:center;justify-content:space-between;gap:28px}.mk-cta h2{font:500 clamp(27px,3vw,40px)/1.6 var(--serif);margin:0 0 12px}.mk-cta p{margin:0;color:var(--muted);font-size:14px}.mk-footer{padding:60px 5.5% 24px;background:var(--paper)}.mk-footer-top{display:flex;justify-content:space-between;gap:40px}.mk-footer-links{display:grid;grid-template-columns:1fr 1fr;column-gap:40px}.mk-footer-links a{font-size:13px;text-decoration:none;padding:10px 0}.mk-footer-bottom{border-top:1px solid var(--rule);padding-top:24px;margin-top:38px;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:20px}.mk-legal{max-width:950px;font-size:13px;line-height:2}.mk-legal summary{padding:16px 0;cursor:pointer}.mk-legal dl>div{display:grid;grid-template-columns:7em 1fr;gap:16px}.mk-legal dd{margin:0}.mk-legal h2{font-size:17px;margin-top:28px}.mk-legal h3{font-size:15px}.mk-subhero{display:grid;grid-template-columns:1fr .65fr;gap:7%;align-items:center;max-width:1380px;margin:auto;padding:62px 5.5% 64px;border-bottom:1px solid var(--rule)}.mk-subhero h1{font:500 clamp(30px,3.9vw,52px)/1.6 var(--serif);margin:0 0 22px;letter-spacing:.04em}.mk-subhero p{color:var(--muted);max-width:42em}.mk-subhero figure{margin:0}.mk-subhero img{width:100%;aspect-ratio:1.3;object-fit:cover;object-position:top}.mk-subhero figcaption{font-size:11px;color:var(--muted);margin-top:10px}.mk-price{font:500 35px/1.8 var(--serif);margin:20px 0}.mk-price small{font:13px var(--sans)}.mk-selector{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:28px}.mk-selector label{font-weight:500}.mk-selector select{padding:12px 44px 12px 16px;border:1px solid var(--rule);background:white;color:var(--ink);min-width:210px;max-width:100%;border-radius:0}.mk-designs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:32px 24px}.mk-design{grid-column:span 2;text-decoration:none}.mk-design:nth-child(4){grid-column:2/span 2}.mk-design img{width:100%;aspect-ratio:1.4;object-fit:cover;object-position:top;border:1px solid var(--rule);transition:transform .35s}.mk-design:hover img{transform:translateY(-4px)}.mk-design span{display:flex;justify-content:space-between;align-items:center;margin-top:15px;font-size:13px;color:var(--muted)}.mk-design strong{font:500 28px var(--serif);color:var(--ink)}.mk-two{display:grid;grid-template-columns:1fr 1fr;gap:64px}.mk-two h2{font:500 29px/1.7 var(--serif)}.mk-list{margin:0;padding:0;list-style:none;border-top:1px solid var(--rule)}.mk-list li{border-bottom:1px solid var(--rule);padding:16px 0;font-size:14px}.mk-list strong{display:block;font-weight:500}.mk-list small{color:var(--muted)}.mk-faq details{border-bottom:1px solid var(--rule);padding:0}.mk-faq summary{cursor:pointer;padding:22px 0;font-size:16px}.mk-faq p{color:var(--muted);padding-bottom:16px;max-width:55em}.mk-contact-form{max-width:680px}.mk-contact-form label{display:block;margin:22px 0 8px;font-size:14px}.mk-contact-form input,.mk-contact-form textarea,.mk-contact-form select{width:100%;padding:13px;border:1px solid var(--rule);border-radius:0;background:#fff;color:var(--ink)}.mk-contact-form textarea{min-height:150px;resize:vertical}.mk-contact-result{border-top:1px solid var(--rule);margin-top:30px;padding-top:24px}.mk-contact-result textarea{min-height:240px}.mk-status{font-size:13px;margin-top:12px;min-height:26px}.mk-reveal{opacity:1}.mk-js .mk-reveal.pending{opacity:0;transform:translateY(18px)}.mk-js .mk-reveal{transition:opacity .7s,transform .7s}
+/* 既存のサービス本文は料金・見本・入力シートを保って共通の版面へ。 */
+.mk-shell .legacy-content .sec{padding:76px 0!important;background:transparent!important;background-image:none!important;min-height:0}.mk-shell .legacy-content .byo{max-width:1170px;margin:auto;width:89%;grid-template-columns:1fr!important;display:block!important}.mk-shell .legacy-content .dai{position:static!important;writing-mode:horizontal-tb!important;display:flex!important;gap:20px;margin-bottom:36px;align-items:baseline}.mk-shell .legacy-content .dai-n{display:none!important}.mk-shell .legacy-content .dai-t{writing-mode:horizontal-tb!important;font:500 28px/1.7 var(--serif)!important;letter-spacing:.06em}.mk-shell .legacy-content .dai-l{font-size:12px;letter-spacing:.15em;color:var(--muted)}.mk-shell .legacy-content .lede{margin-left:0!important;grid-template-columns:1fr 1fr!important;gap:36px;max-width:none}.mk-shell .legacy-content .ja-h{font-size:clamp(24px,2.8vw,36px)!important;line-height:1.8!important}.mk-shell .legacy-content .ja-b{font-size:15px!important;line-height:2!important}.mk-shell .legacy-content .sec .byo>h3{margin-top:64px!important}.mk-shell .legacy-content .s-face,.mk-shell .legacy-content .s-ground{background:transparent!important}.mk-shell .legacy-content .pg-art,.mk-shell .legacy-content .pg-first:before{display:none!important}.mk-shell .legacy-content .hero-credit{display:none}.mk-shell .legacy-content .nw.nk{white-space:normal!important}.mk-shell .legacy-content .sec .byo>.keys{margin-top:36px!important}.mk-shell .legacy-content .hero,.mk-shell .legacy-content .band{display:none!important}
+@media(min-width:1500px){.mk-hero{gap:6%;padding-inline:8%}.mk-stage{height:570px}}
+@media(max-width:1100px){.mk-nav{gap:17px}.mk-nav a{font-size:12px}.mk-hero{min-height:620px}.mk-stage{height:440px}.mk-window img{height:220px}.mk-mini img{height:160px}.mk-stage-caption{font-size:10px}.mk-hero h1{font-size:42px}.mk-story{gap:6%}}
+@media(max-width:900px){:root{--hd:76px}.mk-header{height:76px}.mk-toggle{display:block}.mk-nav{display:none;position:absolute;inset:76px 0 auto;background:var(--paper);padding:20px 5.5%;border-bottom:1px solid var(--rule);max-height:calc(100svh - 76px);overflow:auto}.mk-nav.open{display:grid;grid-template-columns:1fr 1fr;gap:8px 24px}.mk-nav a{font-size:14px;padding:14px 0}.mk-nav .mk-nav-contact{padding:12px}.mk-hero h1{font-size:36px}.mk-hero{gap:30px;padding-top:55px}.mk-stage{height:390px}.mk-window{top:72px}.mk-window img{height:190px}.mk-mini img{height:138px}.mk-stage-caption{left:16px;bottom:14px}.mk-heading{align-items:start;flex-direction:column}.mk-subhero{grid-template-columns:1fr .6fr}.mk-subhero h1{font-size:32px}.mk-two{gap:34px}.mk-shell .legacy-content .lede{grid-template-columns:1fr!important}.mk-facts strong{font-size:19px}}
+@media(max-width:640px){.mk-hero{display:block;padding:44px 6% 34px}.mk-hero h1{font-size:clamp(30px,8.5vw,43px);line-height:1.65;letter-spacing:.025em}.mk-lead{font-size:14px}.mk-stage{height:370px;margin-top:38px}.mk-window{width:79%;top:66px}.mk-window img{height:188px}.mk-mini{width:37%;bottom:33px}.mk-mini img{height:140px}.mk-facts{grid-template-columns:1fr;gap:0;padding-block:6px}.mk-facts div{display:flex;align-items:baseline;justify-content:space-between;padding:14px 0;gap:16px}.mk-facts div+div{border-left:0;border-top:1px solid var(--rule);padding-left:0}.mk-facts strong{font-size:18px}.mk-section{padding:65px 0}.mk-heading{margin-bottom:30px;gap:18px}.mk-heading h2{font-size:28px}.mk-services,.mk-services-more,.mk-story,.mk-steps,.mk-two{grid-template-columns:1fr}.mk-services{gap:42px}.mk-service figure{padding:25px;aspect-ratio:1.45}.mk-services-more{gap:0;margin-top:28px}.mk-services-more a+a{border-top:0}.mk-story{gap:30px}.mk-story img{aspect-ratio:1.4}.mk-steps{gap:24px}.mk-steps h3{margin-top:10px}.mk-cta{flex-direction:column;align-items:start;padding:52px 6%}.mk-footer-top{flex-direction:column;gap:30px}.mk-footer-bottom{flex-direction:column;gap:10px}.mk-subhero{grid-template-columns:1fr;padding:40px 6%;gap:28px}.mk-subhero figure{max-width:none}.mk-subhero img{max-height:260px}.mk-subhero h1{font-size:32px}.mk-designs{grid-template-columns:1fr;gap:30px}.mk-design,.mk-design:nth-child(4){grid-column:auto}.mk-design img{aspect-ratio:1.6}.mk-legal dl>div{grid-template-columns:1fr;gap:2px;margin-bottom:16px}.mk-legacy .ja-h{font-size:26px!important}.mk-shell .legacy-content .sec{padding:50px 0!important}.mk-shell .legacy-content .byo{width:88%}.mk-shell .legacy-content .dai-t{font-size:25px!important}.mk-shell .legacy-content .dai-l{display:none}.mk-contact-form input,.mk-contact-form select,.mk-contact-form textarea{font-size:16px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important}.mk-js .mk-reveal.pending{opacity:1;transform:none}}
+@media print{.mk-header,.mk-footer,.mk-toggle,.mk-motion{display:none}.mk-shell{background:#fff!important}.mk-reveal{opacity:1!important;transform:none!important}a{color:inherit}.mk-hero{min-height:0}}
+
+.mk-stage-label,.mk-motion,.mk-window-bar,.mk-stage-caption,.mk-brand small,.mk-subhero figcaption{font-size:12px!important}.mk-stage-label{max-width:62%;line-height:1.7}.mk-stage-caption{letter-spacing:.03em}.mk-window-bar{font-size:11px!important}
+
+@media(max-width:640px){.mk-stage-label{max-width:50%}.mk-window-bar{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mk-shell .legacy-content .byo>*{max-width:100%;min-width:0}.mk-shell .legacy-content .go{flex-wrap:wrap}.mk-footer-links a{min-height:44px}.mk-text-link{display:inline-flex;align-items:center;min-height:44px}.mk-footer .mk-note a{display:inline-block;min-height:44px}}
+
+.mk-shell .legacy-content .dai-t{white-space:normal!important;min-width:0;max-width:100%;overflow-wrap:anywhere}.mk-window-bar{font-size:12px!important}
+
+/* 2026-11-07 和紙の質感と、仕事別の写真付き導線 */
+body.mk-shell{background-color:#f4f0e6!important;background-image:url("https://mitsulab-soil.github.io/mitsulab/shina/assets/site/washi-photo.jpg")!important;background-size:1024px 1024px!important}
+.mk-header{background-color:rgba(246,242,232,.96);background-image:url("https://mitsulab-soil.github.io/mitsulab/shina/assets/site/washi-photo.jpg");background-size:1024px 1024px}
+.mk-footer,.mk-cta{background-image:url("https://mitsulab-soil.github.io/mitsulab/shina/assets/site/washi-photo.jpg");background-size:1024px 1024px}.mk-footer{background-color:transparent}
+.mk-stage{background-color:#e9e5d8;background-image:url("https://mitsulab-soil.github.io/mitsulab/shina/assets/site/washi-photo.jpg");background-size:1024px 1024px}.mk-stage:before{background-image:none;border:1px solid #8e82651c;inset:14px}
+.mk-services{grid-template-columns:repeat(2,minmax(0,1fr));gap:52px 36px}.mk-service>a{display:flex;flex-direction:column;height:100%}.mk-service-price{margin-top:auto;padding-top:16px;border-top:1px solid var(--rule)}
+.mk-service figure{background-color:#e8e4d9;background-image:url("https://mitsulab-soil.github.io/mitsulab/shina/assets/site/washi-photo.jpg");background-size:1024px 1024px}.mk-service .mk-renewal-card{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:32px 22px;align-items:center}.mk-renewal-card>div{min-width:0}.mk-renewal-card span{display:block;margin-bottom:10px;font-size:11px;letter-spacing:.15em}.mk-service .mk-renewal-card img{aspect-ratio:1.35;object-fit:cover;box-shadow:0 8px 16px #29271817;border:4px solid #fff}
+.mk-service .mk-brochure-card{display:flex;justify-content:center;align-items:center;gap:15px;padding:30px}.mk-service .mk-brochure-card img{width:39%;height:94%;object-fit:contain;filter:drop-shadow(0 10px 9px #29271828);transform:rotate(-5deg)}.mk-service .mk-brochure-card img+img{transform:rotate(6deg) translateY(8px)}
+.mk-story img{aspect-ratio:4/5;object-position:60% center}
+.mk-service-tabs{display:flex;justify-content:center;gap:38px;border-bottom:1px solid var(--rule);padding:0 6%}.mk-service-tabs a{padding:20px 4px 17px;text-decoration:none;font-size:14px;text-align:center;border-bottom:3px solid transparent}.mk-service-tabs a[aria-current]{border-color:var(--ink);font-weight:600}
+.mk-comparison{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:28px}.mk-comparison figure{margin:0;min-width:0}.mk-comparison-label{display:flex;align-items:center;gap:16px;border-top:1px solid var(--ink);padding:16px 0}.mk-comparison-label span{font-size:12px;letter-spacing:.18em}.mk-comparison-label b{font:500 23px var(--serif)}.mk-comparison img{display:block;width:100%;aspect-ratio:1.6;object-fit:cover;border:1px solid var(--rule);box-shadow:0 14px 36px #272b2110}.mk-comparison h3,.mk-renewal-details h3{font:500 24px/1.65 var(--serif);margin:24px 0 12px}.mk-comparison p,.mk-renewal-details p{font-size:14px;color:var(--muted)}.mk-renewal-details{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:48px;border-top:1px solid var(--rule);padding-top:36px}.mk-renewal-details .mk-eyebrow{margin:0}.mk-example-note{margin-top:0}.mk-visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(min-width:901px) and (max-width:1200px){.mk-header{padding-inline:3%}.mk-nav{gap:13px}.mk-nav a{font-size:11px}.mk-nav .mk-nav-contact{padding:12px}.mk-brand{gap:8px}.mk-brand strong{font-size:23px}}
+@media(max-width:640px){.mk-services,.mk-comparison,.mk-renewal-details{grid-template-columns:1fr}.mk-services{gap:40px}.mk-service-tabs{gap:16px;padding:0 5%}.mk-service-tabs a{font-size:13px;flex:1;padding:15px 0}.mk-service .mk-renewal-card{padding:24px 18px;gap:10px}.mk-service .mk-brochure-card{padding:22px}.mk-comparison{gap:36px}.mk-renewal-details{gap:20px;margin-top:36px}.mk-story img{aspect-ratio:1.4}.mk-nav{background-image:url("https://mitsulab-soil.github.io/mitsulab/shina/assets/site/washi-photo.jpg");background-size:1024px 1024px}}
+
+/* 2026-11-07 完成データを切らずに展示する */
+.mk-showcase{height:auto!important;padding:22px 24px 18px;background-color:transparent;overflow:visible;border:0;max-width:590px;margin:0 auto;align-self:center}.mk-showcase:before{inset:0;transform:rotate(2deg);border:1px solid #a8aa972e;background:#ebe8dc44}.mk-exhibit-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;font-size:12px;letter-spacing:.08em}.mk-showcase .mk-motion{position:static;padding:6px 0;white-space:nowrap}.mk-exhibit-main{display:block;width:100%;text-decoration:none;background:#fff;box-shadow:0 14px 38px #1d35231a;animation:mk-display-float 16s ease-in-out infinite}.mk-browser-bar{display:flex;align-items:center;gap:5px;padding:8px 12px;border-bottom:1px solid #e4e6df}.mk-browser-bar i{width:4px;height:4px;border-radius:50%;background:#b6bcb2}.mk-browser-bar span{margin-left:auto;font:9px/1.5 var(--sans);letter-spacing:.13em;color:var(--muted)}.mk-exhibit-main img{display:block;width:100%;height:auto}.mk-exhibit-pair{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:26px}.mk-exhibit-pair>a{text-decoration:none;min-width:0}.mk-exhibit-object{display:flex;align-items:center;justify-content:center;height:174px;padding:4px 12px;background:#e8e5d633}.mk-exhibit-object img{height:100%;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 7px 8px #28342228)}.mk-exhibit-label{font-size:11px;display:flex;justify-content:space-between;gap:5px;margin-top:12px}.mk-exhibit-label b{font-weight:400}.mk-exhibit-caption{font-size:11px;line-height:1.8;color:var(--muted);margin-top:20px}.mk-paused .mk-exhibit-main{animation-play-state:paused}@keyframes mk-display-float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-5px) rotate(0)}}
+.mk-facts .mk-duration{font-size:18px;line-height:1.6}.mk-facts{align-items:center}.mk-story-text{display:block;max-width:none}.mk-story-text>div{display:grid;grid-template-columns:.8fr 1.2fr;gap:0 8%;align-items:start}.mk-story-text .mk-eyebrow{grid-column:1;grid-row:1}.mk-story-text h2{grid-column:1;grid-row:2/6}.mk-story-text p:not(.mk-eyebrow),.mk-story-text a{grid-column:2}.mk-story-text p:not(.mk-eyebrow){margin-bottom:20px}.mk-story-text a{justify-self:start}
+.mk-subhero img{height:auto!important;aspect-ratio:auto!important;object-fit:contain!important;max-height:none!important}.mk-subhero figure{min-width:0}.mk-subhero figure:has(img[src*="menu/final"]){padding:18px 26px;background:#e9e5d930}.mk-subhero figure:has(img[src*="menu/final"]) img{max-height:470px!important;object-fit:contain!important}.mk-service figure img{object-fit:contain}.mk-service .mk-menu-finished{display:flex;align-items:center;justify-content:center;padding:24px;background:#e5e2d740}.mk-service .mk-menu-finished img{width:auto;height:100%;max-width:100%;object-fit:contain;filter:drop-shadow(0 10px 12px #27332222)}.mk-design img{object-fit:contain;background:#f5f3ed}.mk-comparison img{aspect-ratio:auto;height:auto;object-fit:contain}.mk-shell .legacy-content .ba img,.mk-shell .legacy-content .mn5 img,.mk-shell .legacy-content .mg img,.mk-shell .legacy-content .an-cv,.mk-shell .legacy-content .an-p img{height:auto!important;max-height:none!important;object-fit:contain!important;aspect-ratio:auto!important}
+.mk-shell .legacy-content .mn5{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:36px 24px!important;padding:0!important;list-style:none;overflow:visible!important}.mk-shell .legacy-content .mn5>li{grid-column:span 2;width:auto!important;min-width:0!important;margin:0!important;padding:0!important}.mk-shell .legacy-content .mn5>li:nth-child(4){grid-column:2/span 2}.mk-shell .legacy-content .mn5 a{display:block;padding:16px;background:#e8e4d94d}.mk-shell .legacy-content .mn5 img{width:100%!important;box-shadow:0 8px 20px #21332418;transition:transform .35s}.mk-shell .legacy-content .mn5 a:hover img{transform:translateY(-4px)}.mk-shell .legacy-content .mn5 p{display:flex;justify-content:space-between;align-items:center;margin:14px 0 0;font-size:13px}.mk-shell .legacy-content .mn5 b{font:500 28px var(--serif)}.mk-shell .legacy-content .mg2{max-width:480px;margin-inline:auto;display:block}.mk-shell .legacy-content .mg2 img{width:100%!important}
+@media(max-width:900px){.mk-exhibit-pair{gap:14px}.mk-exhibit-object{height:140px}.mk-showcase{padding:16px}.mk-exhibit-label{font-size:10px}.mk-exhibit-caption{font-size:10px}.mk-story-text>div{column-gap:5%}}
+@media(max-width:640px){.mk-showcase{margin-top:32px;padding:16px 6px}.mk-exhibit-object{height:150px}.mk-exhibit-label{font-size:11px}.mk-exhibit-caption{font-size:11px}.mk-facts .mk-duration{font-size:14px;text-align:right}.mk-facts small{max-width:8em}.mk-story-text>div{display:block}.mk-shell .legacy-content .mn5{grid-template-columns:1fr!important;gap:30px!important}.mk-shell .legacy-content .mn5>li,.mk-shell .legacy-content .mn5>li:nth-child(4){grid-column:auto}.mk-shell .legacy-content .mn5 a{padding:24px}.mk-subhero img{max-height:none!important}.mk-subhero figure:has(img[src*="menu/final"]){padding:20px}.mk-subhero figure:has(img[src*="menu/final"]) img{max-height:none!important}}
+
+.mk-service .mk-renewal-card img{aspect-ratio:auto;height:auto;object-fit:contain}
+
+.mk-shell .legacy-content img[src*="daihyo"]{height:auto!important;max-height:none!important;aspect-ratio:auto!important;object-fit:contain!important}
+
+/* Art / craft / technology — 2026-11-08 */
+:root{--ink:#25342f;--accent:#80704c;--rule:#c9c4b655}.mk-header{background-color:#f8f6efe8;box-shadow:0 4px 30px #2c342005}.mk-hero{position:relative;gap:5%;padding-block:64px 80px}.mk-hero h1{letter-spacing:.09em;line-height:1.65}.mk-eyebrow{font-size:10px;letter-spacing:.24em}.mk-heading h2,.mk-story h2,.mk-subhero h1{letter-spacing:.09em}.mk-section{padding-block:110px}.mk-button{background:#293b33;border-color:#293b33;box-shadow:0 8px 20px #293b3310}.mk-service{border-top-color:#a2967966}.mk-service figure{background-color:#e5e0d333;border:1px solid #c6bda341}.mk-service h3{letter-spacing:.08em}.mk-cta{background-color:#e8e7dd55}.mk-footer{border-top:1px solid var(--rule)}
+.mk-showcase{perspective:1200px;padding:36px 28px 24px;isolation:isolate}.mk-showcase:before{inset:-12px -20px 0;transform:none;border:0;background:radial-gradient(ellipse at 65% 40%,#c4b38735,transparent 68%);border-radius:50%}.mk-exhibit-heading{position:relative;z-index:3;color:#71694f;margin-bottom:30px;letter-spacing:.12em}.mk-exhibit-main{position:relative;transform-style:preserve-3d;animation:mk-art-float 18s ease-in-out infinite;box-shadow:18px 30px 50px #26322224,0 0 0 1px #b5a67c66;transform-origin:center;transition:box-shadow .5s}.mk-exhibit-main:hover{box-shadow:18px 36px 60px #26322235}.mk-browser-bar{background:#faf8f1;padding:10px 14px}.mk-browser-bar i{background:#a79468}.mk-exhibit-main:after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 25%,#fff2 48%,transparent 70%);pointer-events:none}.mk-exhibit-pair{position:relative;z-index:2;gap:28px;margin:34px 14px 0}.mk-exhibit-object{height:180px;background:transparent;perspective:700px}.mk-exhibit-object img{transform:rotateY(-8deg) rotateZ(-4deg);transition:transform .8s;filter:drop-shadow(12px 17px 12px #26322230)}.mk-exhibit-pair>a:nth-child(2) img{transform:rotateY(8deg) rotateZ(4deg)}.mk-exhibit-pair>a:hover img{transform:rotateY(0) rotateZ(0) translateY(-5px)}.mk-exhibit-label{border-top:1px solid #a79b7d55;padding-top:12px}.mk-exhibit-caption{margin:24px 14px 0}.mk-art-orbit{position:absolute;inset:15% -9% 19%;z-index:-1;pointer-events:none;transform-style:preserve-3d;animation:mk-orbit 32s linear infinite}.mk-art-ring{position:absolute;inset:0;border:1px solid #99825470;border-radius:50%;transform:rotateY(65deg) rotateX(20deg)}.mk-art-ring:nth-child(2){inset:5%;transform:rotateY(-50deg) rotateX(65deg);border-color:#6b80664a}.mk-art-ring:nth-child(3){inset:12%;transform:rotateY(20deg) rotateX(75deg);border-style:dashed;border-color:#99825445}.mk-art-orbit:after{content:"";position:absolute;width:7px;height:7px;background:#a38d5b;border-radius:50%;left:50%;top:0;box-shadow:0 0 20px #b49b6b66}.mk-paused .mk-art-orbit{animation-play-state:paused}.mk-section{position:relative}.mk-section:before{content:"";display:block;width:48px;height:1px;background:linear-gradient(90deg,#a38d5b,transparent);position:absolute;top:45px;left:0;transform-origin:left;animation:mk-rule 12s ease-in-out infinite}.mk-service a:hover h3{color:#786541}
+@keyframes mk-art-float{0%,100%{transform:rotateY(-9deg) rotateX(3deg) rotateZ(-2deg) translateY(0)}50%{transform:rotateY(-3deg) rotateX(0deg) rotateZ(0deg) translateY(-9px)}}@keyframes mk-orbit{from{transform:rotateZ(-20deg) rotateY(0)}to{transform:rotateZ(340deg) rotateY(360deg)}}@keyframes mk-rule{0%,100%{transform:scaleX(.65);opacity:.5}50%{transform:scaleX(1.4);opacity:1}}
+@media(max-width:900px){.mk-hero{gap:3%}.mk-showcase{padding:24px 12px}.mk-art-orbit{inset:15% 0 20%}}
+@media(max-width:640px){.mk-hero{padding-block:42px 50px}.mk-hero h1{letter-spacing:.04em}.mk-showcase{padding:24px 12px;margin-top:48px}.mk-showcase:before{inset:0}.mk-exhibit-main{animation-name:mk-display-float}.mk-exhibit-object{height:160px}.mk-exhibit-pair{gap:18px;margin-inline:0}.mk-art-orbit{inset:15% 2% 25%;animation-duration:48s}.mk-section{padding-block:72px}.mk-section:before{top:26px}.mk-exhibit-caption{margin-inline:0}}
+@media(prefers-reduced-motion:reduce){.mk-art-orbit,.mk-exhibit-main,.mk-section:before{animation:none!important}.mk-exhibit-main{transform:none}.mk-art-orbit{transform:rotateZ(-20deg)}}
+
+/* 2026-11-18 磨き：冒頭の大見出しと重なる、旧い章の見出し（料金案内・代表プロフィールなど）を最初の章だけ隠す */
+.legacy-content>.sec:first-of-type .dai{display:none!important}
+/* 冒頭の絵（日本画）は切り抜いて、版面に落ち着かせる */
+.mk-subhero figure img[src*="assets/site/art-"]{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center;display:block}
+/* 旧い装い（legacy-*.css）の footer の色（暗い地向け）が、明るい地のフッターを薄くしていた */
+.mk-footer{color:var(--ink)!important;background:transparent}
+/* 料金表の金額（最後の列）を割らない */
+.legacy-content table td:last-child{white-space:nowrap;text-align:right;padding-left:12px}
+
+/* ===== 2026-11-18 評価1周目の直し ===== */
+/* 字の床12px（小見出し・見本の札・注記） */
+.mk-eyebrow,.mk-exhibit-label,.mk-exhibit-label *,.mk-exhibit-caption,.mk-browser-bar span,.mk-stage span,.mk-stage b{font-size:12px!important}
+.mk-exhibit-caption{color:var(--ink)!important;line-height:1.8}
+/* 1024〜1199px のナビも12pxを割らない */
+@media(max-width:1199px){.mk-nav a{font-size:12px!important}}
+/* 組版：泣き別れを減らす */
+.mk-shell p,.mk-shell li,.mk-shell dd{text-wrap:pretty;line-break:strict}
+.mk-shell h1,.mk-shell h2,.mk-shell h3{text-wrap:balance}
+.mk-facts dt,.mk-facts dd{word-break:keep-all;overflow-wrap:anywhere}
+/* スマホの押しどころ 44px */
+@media(max-width:760px){
+  .mk-footer a,.legacy-content a:not(.mk-button){display:inline-block;min-height:44px;line-height:44px}
+  .legacy-content p a,.legacy-content td a{line-height:inherit;padding:12px 0;min-height:0}
+  .mk-shell label{min-height:44px;display:flex;align-items:center}
+}
+/* 冒頭の日本画は版面の中で裁つ（縦長の屏風も4:3に） */
+.mk-subhero figure img[src*="assets/site/art-"]{aspect-ratio:4/3!important;object-fit:cover!important;max-height:460px!important;height:auto!important}
+/* 英語の改修ページの表が横にはみ出す */
+.ks-t{table-layout:fixed;width:100%!important}
+.ks-t th,.ks-t td{overflow-wrap:anywhere;white-space:normal!important}
+.legacy-content{overflow-x:clip}
+/* 扉にも日本画を：見本の舞台の奥に、金地の松を淡く敷く */
+.mk-hero .mk-stage{position:relative;isolation:isolate}
+.mk-hero .mk-stage::before{content:"";position:absolute;inset:-6% -8% 8% 4%;z-index:-1;background:url(https://mitsulab-soil.github.io/mitsulab/shina/assets/site/art-pines-gold.webp) center/cover no-repeat;opacity:.22;mix-blend-mode:multiply;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse at 60% 45%,#000 45%,transparent 78%);mask-image:radial-gradient(ellipse at 60% 45%,#000 45%,transparent 78%)}
+.mk-hero-price{margin:18px 0 0;font:500 16px/1.7 var(--serif);letter-spacing:.06em;color:var(--ink)}
+.mk-hero .mk-stage::before{inset:2% -2% 14% 8%;opacity:.16;-webkit-mask-image:radial-gradient(closest-side at 55% 50%,#000 20%,transparent 100%);mask-image:radial-gradient(closest-side at 55% 50%,#000 20%,transparent 100%)}
+
+/* ===== 2026-11-18 評価2周目の直し ===== */
+.mk-renewal-card span{font-size:12px!important;letter-spacing:.14em}
+.mk-renewal-card img[src*="before"]{filter:saturate(.5) brightness(1.03)}
+/* 扉の見本：傾き・浮遊をやめ、正面に静かに置く。松の絵をもう少し見せる */
+.mk-hero .mk-stage *{animation:none!important}
+.mk-hero .mk-stage [class*="exhibit"],.mk-hero .mk-stage figure,.mk-hero .mk-stage img{transform:none!important}
+.mk-hero .mk-art-orbit,.mk-hero .mk-art-ring{opacity:.35}
+.mk-hero .mk-stage::before{opacity:.26}
+.mk-hero-price span{white-space:nowrap}
+.mk-hero-price small{display:block;font:13px/1.8 var(--sans);letter-spacing:.02em;color:var(--muted);margin-top:2px}
+/* 料金の帯：真ん中の列が割れて高さがずれる */
+.mk-facts{align-items:start}
+.mk-facts strong{text-wrap:balance}
+/* 押しどころ */
+.mk-note a,.mk-footer-links a,a[href^="mailto:"]{display:inline-block;padding-block:12px;min-height:44px;box-sizing:border-box}
+.mk-need{margin:28px 0 0;padding:16px 20px;border-left:2px solid var(--line,#cfc6b4);font-size:15px;line-height:1.9}
+/* 新規作成の5案：PCは5列に揃える／スマホは横にめくる */
+@media(min-width:1100px){.mk-designs{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:20px!important}.mk-designs>*{grid-column:auto!important;width:auto!important;margin:0!important}}
+@media(max-width:600px){.mk-designs{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px!important;padding-bottom:10px}.mk-designs>*{flex:0 0 80%;scroll-snap-align:start}}
+.legacy-content button{min-width:44px;min-height:44px}
+.hk-rep{min-width:44px}
+
+/* ===== 2026-11-18 評価3周目の直し ===== */
+/* 版面の左端を1本に：頭の帯・扉・章・奥付をすべて 5.5%（1600px で頭打ち）にそろえる */
+@media(min-width:901px){
+  .mk-hero,.mk-facts,.mk-wrap,.mk-subhero,.mk-cta,.legacy-content .byo{max-width:1600px!important;margin-inline:auto!important;padding-inline:5.5%!important;box-sizing:border-box;width:auto!important}
+  .mk-wrap>.mk-section{padding-inline:0!important;margin-inline:0!important}
+  .legacy-content .sec{padding-inline:0!important}
+  .legacy-content .lede,.legacy-content .ja-h,.legacy-content .dai{margin-left:0!important;padding-left:0!important}
+}
+@media(max-width:900px){.mk-hero,.mk-subhero,.mk-wrap,.legacy-content .byo{padding-inline:6%!important;width:auto!important}}
+main img:not(.mk-stage img){height:auto}
+.mk-design img{aspect-ratio:16/10;object-fit:cover;object-position:top;width:100%;display:block}
+.mk-selector select{appearance:none;-webkit-appearance:none;border:0;border-bottom:1px solid var(--ink);border-radius:0;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%231c1a17'/%3E%3C/svg%3E") right 4px center no-repeat;padding:10px 26px 10px 2px;font:500 16px/1.4 var(--serif);color:var(--ink);min-height:44px}
+.mk-hero .mk-stage::before{opacity:.32}
+.mk-renewal-card{display:flex;flex-direction:column;justify-content:center}
+.mk-hero-price small{color:#3d3a33!important;font-size:14px!important}
+@media(max-width:600px){.mk-hero .mk-eyebrow{letter-spacing:.08em}}
+
+/* ===== 2026-11-18 評価4周目の直し ===== */
+/* 扉の下に、裁ち落としの日本画の帯（松林図屏風） */
+.mk-artband{margin:0;position:relative;height:clamp(160px,20vw,300px);overflow:hidden;border-block:1px solid var(--rule)}
+.mk-artband img{width:100%;height:100%!important;object-fit:cover;object-position:center 40%;display:block;filter:saturate(.9)}
+.mk-artband figcaption{position:absolute;right:5.5%;bottom:10px;font-size:12px;letter-spacing:.08em;color:#3d3a33;background:rgba(246,244,239,.82);padding:2px 8px}
+.mk-hero{min-height:0!important;padding-bottom:56px!important}
+/* 扉の料金：組を分け、注記の行長を抑える */
+.mk-hero-price{margin-top:30px!important}
+.mk-hero-price small{max-width:34em;word-break:keep-all;overflow-wrap:anywhere;margin-top:6px}
+.mk-hero-price small a{color:inherit;text-underline-offset:3px}
+.mk-facts strong{font:500 21px/1.6 var(--serif)}
+/* 本文の灰を一段濃く */
+.mk-shell main p{color:#3a3732}
+/* 創業の思い：見出しを明朝に、屏風は扇の折り目で裁つ */
+.legacy-content h2,.legacy-content .ja-h{font-family:var(--serif)!important;letter-spacing:.06em}
+.mk-subhero figure img[src*="art-maple"]{aspect-ratio:3/2!important;object-position:30% center!important}
+[id]{scroll-margin-top:96px}
+.mk-heading{align-items:end}
+
+/* ===== 2026-11-18 評価5周目の直し ===== */
+.mk-hero-pricebox{margin-top:34px}
+.mk-hero-price{margin:0!important}
+.mk-hero-notes{display:block;margin-top:8px;font-size:13px!important;line-height:1.9!important;color:#3d3a33!important}
+.mk-hero-notes span{display:block}
+.mk-hero-youi{display:inline-flex;align-items:center;min-height:44px;font-size:14px;color:var(--ink);text-underline-offset:4px}
+/* 扉の見本：ブラウザ風の帯と浮いた影をやめ、墨の細い罫と題箋に */
+.mk-hero .mk-browser-bar{background:transparent!important;border:0!important;justify-content:flex-end}
+.mk-hero .mk-browser-bar>*:not(:last-child){display:none!important}
+.mk-hero .mk-exhibit-main,.mk-hero .mk-stage figure,.mk-hero .mk-stage a,.mk-hero .mk-stage img{box-shadow:none!important}
+.mk-hero .mk-exhibit-main{outline:1px solid #2a2723;outline-offset:0}
+/* 5案の札を縦長に大きく、題字を強く */
+@media(min-width:1100px){.mk-designs{gap:14px!important}.mk-design img{aspect-ratio:4/5!important}.mk-design strong{font-size:clamp(28px,2.4vw,40px)!important}}
+.mk-swipe{display:none;font-size:13px;color:#3d3a33;margin:0 0 10px}
+@media(max-width:600px){.mk-swipe{display:block}}
+.mk-picked{margin:18px 0 0;padding:12px 16px;border-left:2px solid #2a2723;background:#efe9dc;font-size:15px}
+.mk-picked a{color:inherit;display:inline-flex;min-height:44px;align-items:center}
+/* 章の間の大きな空き */
+.mk-faq{padding-bottom:96px!important}
+.mk-faq+*,.mk-wrap+.mk-artband{margin-top:0}
+/* 代表：右の欄を追従させて左右の釣り合いを */
+@media(min-width:901px){.legacy-content .prof-side,.legacy-content .pf-r{position:sticky;top:96px;align-self:start}}
+/* えらぼっとの古い小さな字 */
+.w span,.ft-sns a,.ft-sns-id{font-size:12px!important}
+
+/* ===== 2026-11-18 評価6周目の直し ===== */
+/* 5案の絵：見出しの字を切らない（元の比のまま全体を見せる） */
+.mk-design img{aspect-ratio:auto!important;object-fit:contain!important;height:auto!important}
+/* トップの新規作成の見本：白い霞をやめて墨の罫で */
+.mk-service figure::before,.mk-service figure::after,.mk-service a figure::after{display:none!important}
+.mk-service figure img{-webkit-mask-image:none!important;mask-image:none!important;opacity:1!important;filter:none!important}
+/* 改修の枠：BEFORE/AFTER を枠いっぱいに */
+.mk-renewal-card{align-items:stretch}
+.mk-renewal-card>div{display:flex;flex-direction:column;flex:1}
+.mk-renewal-card img{flex:1;object-fit:cover;object-position:top;height:100%!important;min-height:180px}
+/* 日本画の帯の出典は、絵を覆わず帯の下に小さく */
+.mk-artband{height:auto;overflow:visible}
+.mk-artband img{height:clamp(160px,20vw,300px)!important}
+.mk-artband figcaption{position:static;background:none;text-align:right;padding:6px 5.5% 0;font-size:12px;color:#5a554b}
+/* 代表：左右の列の頭を版面の左端に */
+.legacy-content .pf{margin-left:0!important;padding-left:0!important}
+/* スマホの扉の注記を読みやすく */
+@media(max-width:600px){.mk-hero-notes{font-size:15px!important}.mk-hero-notes span:first-child,.mk-hero-notes span:nth-child(2){font-weight:600}.mk-hero{padding-top:28px!important}}
+.mk-exhibit-heading,.mk-exhibit-heading *{color:#3d3a33!important}
+
+/* ===== 2026-11-18 評価7周目の直し ===== */
+.mk-pick{display:inline-flex;align-items:center;min-height:44px;font-size:14px;color:var(--ink);text-decoration:underline;text-underline-offset:4px;margin-top:4px}
+@media(min-width:1100px){.mk-designs{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:28px 24px!important}}
+@media(max-width:600px){.mk-designs>*{flex-basis:86%}.mk-designs{align-items:start}}
+.mk-designs{display:grid}
+.mk-dcell{display:flex;flex-direction:column;min-width:0}.mk-dcell .mk-design{width:100%!important}
+/* 札と相談リンクを一組に */
+@media(min-width:601px){.mk-designs{grid-auto-flow:row}}
+/* website の料金章：左の列を追従 */
+@media(min-width:901px){#price>div:first-child,.mk-section#price>div:first-of-type{position:sticky;top:110px;align-self:start}}
+/* 代表の組を版面に */
+.legacy-content .byo>.pf{grid-column:1/-1!important;margin-inline:0!important}
+/* トップの見本の札を額装に */
+.mk-service figure{background:#efe9dc;padding:22px}
+.mk-service figure img{outline:1px solid #2a2723}
+/* 扉の上を詰め、下に余白 */
+@media(min-width:901px){.mk-hero{padding-top:40px!important;padding-bottom:72px!important}.mk-hero .mk-exhibit-main img{max-height:40vh;object-fit:cover;object-position:top}}
+.mk-hero-notes{line-height:1.75!important}
+.mk-mailline{margin:14px 0 0;font-size:15px}.mk-mailline a{color:inherit;display:inline-flex;min-height:44px;align-items:center}
+.mk-prof-works{margin:20px 0 0}.mk-prof-works a{color:inherit;display:inline-flex;min-height:44px;align-items:center}
+.mk-subhero{padding-bottom:88px!important}
+.mk-shell :focus-visible{outline:2px solid #1c1a17!important;outline-offset:3px}
+
+/* ===== 2026-11-18 評価8周目の直し ===== */
+.legacy-content .pf>*{margin-inline:0!important}
+.legacy-content .pf-l{padding-right:40px}
+/* 5案：1段目3枚・2段目2枚で版面を埋める（6列の格子） */
+@media(min-width:1100px){.mk-designs{grid-template-columns:repeat(6,minmax(0,1fr))!important}.mk-designs>*{grid-column:span 2!important}.mk-designs>:nth-child(4),.mk-designs>:nth-child(5){grid-column:span 3!important}}
+.mk-pick{margin-top:14px}
+/* 扉の見本3点を同じ額に */
+.mk-hero .mk-stage img,.mk-hero .mk-stage figure>*{box-shadow:none!important;filter:none!important}
+.mk-hero .mk-stage [class*="exhibit"]:not(.mk-exhibit-main):not(.mk-exhibit-label):not(.mk-exhibit-caption):not(.mk-exhibit-heading){outline:1px solid #2a2723;border:0!important}
+.mk-hero-notes{line-height:1.9!important;color:#4a463e!important}
+@media(max-width:600px){.mk-hero-notes span:nth-child(2){font-weight:400}.mk-hero .mk-eyebrow{font-size:12px;margin-bottom:10px!important}}
+/* 用意するものを見出し＋箇条に */
+.mk-need strong{display:block;margin-bottom:.4em}
+.mk-kyujin{display:inline-flex;align-items:center;min-height:44px}
+/* 日本画の帯：出典を版面の右端に */
+.mk-artband figcaption{padding-right:5.5%}
+.mk-subhero figure img[src*="art-zeshin"]{object-position:30% 50%!important}
+.mk-cta-help{margin:10px 0 0;font-size:14px;color:#4a463e}
+.mk-need-list{list-style:none;margin:0 0 .6em;padding:0;display:flex;flex-wrap:wrap;gap:4px 18px}
+.mk-need-list li::before{content:"・"}
+.mk-need p{margin:0}
+
+/* ===== 2026-11-18 評価9周目の直し ===== */
+html{scroll-padding-top:96px}
+@media(max-width:767px){.mn-steps li{font-size:15px!important}.mn-steps li b{display:block}}
+/* 扉の見本：下の2点を上の額と同じ幅・同じ流儀に */
+.mk-hero .mk-stage .mk-exhibit-main{margin-inline:0!important}
+.mk-facts strong.mk-duration{font-size:17px!important}
+.mk-artband img{object-position:30% 55%!important}
+.legacy-content .lede p,.mk-subhero p{max-width:36em}
+.mk-hero .mk-exhibit-pair{margin-inline:0!important;display:grid!important;grid-template-columns:1fr 1fr;gap:20px;width:100%!important}
+.mk-hero .mk-exhibit-pair>a{display:flex;flex-direction:column;margin:0!important}
+.mk-hero .mk-exhibit-object{display:flex!important;align-items:center;justify-content:center;aspect-ratio:4/3;background:#efe9dc;outline:1px solid #2a2723;padding:14px;box-sizing:border-box;width:100%!important;height:auto!important}
+.mk-hero .mk-exhibit-object img{width:auto!important;height:100%!important;max-width:100%;object-fit:contain!important;outline:0!important}
+.mk-hero .mk-exhibit-label{border-top:0!important;margin-top:8px}
+.mk-hero .mk-exhibit-object{aspect-ratio:auto!important;height:168px!important}
+.mk-hero .mk-exhibit-object img{height:140px!important;width:auto!important}
+
+/* ===== 2026-11-18 評価10周目の直し ===== */
+.mk-hero-price span{display:inline-block}
+.mk-subhero figure img{outline:1px solid #2a2723}
+@media(min-width:901px){.legacy-content .lede>:first-child{position:sticky;top:120px;align-self:start}}
+.mk-pick{margin-top:10px}
+.mk-artband figcaption{color:#6b665c}
+/* 12周目：5案を同じ大きさに（2段目は中央寄せ） */
+@media(min-width:1100px){.mk-designs>*{grid-column:span 2!important}.mk-designs>:nth-child(4){grid-column:2/span 2!important}.mk-designs>:nth-child(5){grid-column:4/span 2!important}}
+
+/* 2026-12-16 / mitsulab */
+html body.mk-shell{--ink:#192e29;--rule:#cfcabf;--muted:#515d56;background-color:#faf9f5!important;background-image:linear-gradient(#faf9f5ad,#faf9f5ad),url(https://mitsulab-soil.github.io/mitsulab/shina/assets/site/washi-photo.jpg)!important}
+body.mk-shell .mk-header{background:#faf9f5f5!important;border-bottom:1px solid #dcd8ce!important;box-shadow:none!important}
+.mk-shell .mk-hero{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)!important;gap:5%!important;align-items:center;padding:clamp(44px,5vw,90px) 5.5%!important}
+.mk-shell .mk-hero h1{font:500 clamp(38px,4.3vw,73px)/1.53 var(--serif)!important;letter-spacing:.055em!important;margin:22px 0 28px!important}
+.mk-shell .mk-hero .mk-lead{font-size:clamp(14px,1.07vw,17px)!important;line-height:2!important;margin:0 0 10px!important}
+.mk-shell .mk-hero .mk-hero-pricebox{border:0!important;border-top:1px solid #b8ac90!important;background:none!important;padding:18px 0 0!important;margin:30px 0 0!important;box-shadow:none!important}
+.mk-shell .mk-hero .mk-hero-price{font:500 17px/1.8 var(--serif)!important;margin:0 0 8px!important}
+.mk-shell .mk-hero .mk-hero-notes{font:400 13px/1.9 var(--sans)!important}
+.mk-shell .mk-hero .mk-hero-notes span{display:block}
+.mk-shell .mk-hero .mk-eyebrow,.mk-shell .mk-heading .mk-eyebrow,.mk-shell .mk-subhero .mk-eyebrow{display:flex;align-items:center;gap:15px;font:500 11px/1.7 var(--sans)!important;letter-spacing:.17em!important;color:#76603a!important}
+.mk-shell .mk-eyebrow:before{content:'';width:28px;height:1px;background:#ae915f;display:inline-block;vertical-align:middle}
+.mk-shell .mk-button,.mk-shell .mk-nav .mk-nav-contact{background:#19372f!important;border:1px solid #19372f!important;color:#fff!important;box-shadow:none!important;border-radius:2px!important;transition:background .3s}
+.mk-shell .mk-button:hover,.mk-shell .mk-nav .mk-nav-contact:hover{background:#385548!important}
+.mk-shell .mk-section:before{display:none!important}
+.mk-shell .mk-section,.mk-shell .mk-subhero{border-color:#b7ab925c!important}
+.mk-shell .mk-service figure,.mk-shell .mk-design img{background:#eeeae1!important;border:0!important;outline:0!important}
+.mk-shell .mk-services .mk-service figure img,.mk-shell .mk-subhero figure img,.mk-shell .mk-designs .mk-design img{outline:none!important;box-shadow:0 9px 25px #29251914!important}
+.mk-shell .mk-services .mk-service{border-top:1px solid #b4a58b!important}
+.mk-shell .mk-service h3,.mk-shell .mk-section h2{font-family:var(--serif)!important;font-weight:500!important;letter-spacing:.065em!important}
+.mk-shell .mk-cta{background:#e8ebe4!important;border:0!important}
+.atelier{width:100%;min-width:0;margin:0;position:relative}
+.atelier-scene{position:relative;isolation:isolate;aspect-ratio:1/1.04;background:#30352d url(https://mitsulab-soil.github.io/mitsulab/shina/preview/img/sk-washitsu.jpg) center/cover;overflow:hidden;display:grid;place-items:center}
+.atelier-scene:before{content:'';position:absolute;inset:0;background:linear-gradient(125deg,#151d1666,#2720161f 54%,#110f09a6);backdrop-filter:blur(2px);z-index:-1}
+.atelier-scene:after{content:'';position:absolute;inset:15px;border:1px solid #f8e2ae62;pointer-events:none}
+.atelier-light{position:absolute;width:82%;aspect-ratio:1;border:1px solid #eed7a3ad;border-radius:50%;transform:rotateX(24deg);animation:halo 21s ease-in-out infinite alternate;pointer-events:none}
+.atelier-light:after{content:'';position:absolute;inset:-7px;border:1px solid #ffedc540;border-radius:50%}
+@keyframes halo{to{transform:perspective(900px) rotateX(-12deg) rotateY(32deg) rotateZ(25deg)}}
+.atelier.still .atelier-light{animation-play-state:paused}
+.atelier-prints{position:absolute;inset:0;perspective:1050px}
+.atelier-print{position:absolute;inset:12% 9%;display:flex;align-items:center;justify-content:center;opacity:0;transform:translateY(8px) rotateY(13deg);transition:opacity .6s,transform 1.25s cubic-bezier(.19,1,.22,1);pointer-events:none}
+.atelier-print.shown{opacity:1;transform:rotateY(-5deg) rotateZ(-2deg);pointer-events:auto;z-index:1}
+.atelier-print.shown:hover{transform:none}
+.mk-shell .mk-hero .atelier-print img{display:block;width:auto!important;height:auto!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;box-shadow:0 20px 38px #0b090679,0 0 0 1px #ffffff38!important;outline:none!important}
+.atelier-controls{display:flex;align-items:center;gap:8px;padding:14px 0;border-bottom:1px solid #c9bfab}
+.atelier-count{font:italic 15px Georgia,serif;letter-spacing:.08em;color:#806636;margin-right:8px}
+.atelier-title{font:500 17px var(--serif);text-decoration:none;margin-right:auto}
+.atelier-controls button{height:44px;width:44px;border:1px solid #bdb6a5;background:transparent;border-radius:50%;color:#233e35;font-size:17px;padding:0}
+.atelier-controls button:hover{background:#203c32;color:white}
+.atelier figcaption{font:12px/1.8 var(--sans);color:#68655a;margin-top:12px}
+@media(max-width:1000px){.atelier-count{display:none}.atelier-title{font-size:15px}.atelier-controls{gap:5px}}
+@media(max-width:800px){.mk-shell .mk-hero{display:flex!important;flex-direction:column;align-items:stretch;padding:40px 6% 56px!important;gap:32px!important}.mk-shell .mk-hero h1{font-size:clamp(30px,9.6vw,50px)!important}.atelier-scene{aspect-ratio:1.05}.mk-shell .mk-hero .mk-hero-notes{font-size:14px!important}.atelier-controls button{font-size:15px}.mk-shell .mk-hero .mk-eyebrow{font-size:10px!important}}
+@media(max-width:360px){.atelier-title{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.atelier-light{animation:none!important}.atelier-print{transition:none!important}}
+
+@media(max-width:640px){.mk-shell .mk-facts small{max-width:none;flex-shrink:0;font-size:12px!important}.mk-shell .mk-facts div{gap:8px;flex-wrap:wrap}.mk-shell .mk-facts strong{margin-left:auto}}
+
+.mk-shell .mk-hero .fold{width:100%;min-width:0;margin:0;align-self:center}
+.fold-space{position:relative;background:radial-gradient(ellipse at 50% 48%,#e0dac950,transparent 70%)}
+.fold-space canvas{display:block;width:100%;height:auto;aspect-ratio:1}
+.fold figcaption,.fold nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 6%;font:13px/1.8 var(--sans);color:#32453a}
+.fold figcaption{border-bottom:1px solid #b9ae95;padding-bottom:8px;font:500 16px var(--serif);letter-spacing:.14em}
+.fold i{color:#876e40;letter-spacing:.24em;font:italic 14px Georgia}
+.fold button{border:0;background:transparent;font:12px var(--sans);color:inherit;padding:0;min-height:44px}
+.fold nav a{padding:16px 0;text-decoration:none;white-space:nowrap}
+.fold nav a:hover,.fold button:hover{color:#85652e;text-decoration:underline;text-underline-offset:5px}
+@media(max-width:800px){.mk-shell .mk-hero:has(.fold)>div:first-child{display:contents}.mk-shell .mk-hero:has(.fold){gap:12px!important}.mk-shell .mk-hero:has(.fold) h1{margin:0!important}.mk-shell .mk-hero:has(.fold) .mk-eyebrow{margin-bottom:0!important}.mk-shell .mk-hero:has(.fold) :is(.mk-lead,.mk-actions,.mk-hero-pricebox,.mk-note){order:2}.fold nav,.fold figcaption{margin:0;font-size:12px}.fold nav a{font-size:clamp(10px,3.1vw,13px)}}
+/* Glass and light */
+html body.mk-shell{background-image:linear-gradient(126deg,#fbfcf9ed,#f7faf8e6),url(https://mitsulab-soil.github.io/mitsulab/shina/assets/site/washi-photo.jpg)!important}
+body.mk-shell .mk-header{background:#fbfdfac9!important;backdrop-filter:blur(22px) saturate(130%);border-color:#93aba939!important}
+.mk-shell .mk-hero{isolation:isolate;position:relative;max-width:1680px!important;grid-template-columns:minmax(0,.87fr) minmax(0,1.13fr)!important;gap:3%!important}
+.mk-shell .mk-hero:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 78% 42%,#b6dcd883,transparent 43%),radial-gradient(ellipse at 63% 70%,#e2cfad4a,transparent 35%);pointer-events:none}
+.mk-shell .fold-space{background:none;position:relative}
+.mk-shell .fold-space:before{content:"";position:absolute;inset:8%;border-radius:50%;border:1px solid #68898532;pointer-events:none}
+.mk-shell .fold-space:after{content:"";position:absolute;inset:15%;border-radius:50%;border:1px dashed #64898545;pointer-events:none;z-index:-1}
+.mk-shell .fold canvas{position:relative;z-index:1}
+.mk-shell .fold figcaption,.mk-shell .fold nav{margin:0 4%;padding-inline:18px;background:#ffffff52;backdrop-filter:blur(14px)}
+.mk-shell .fold figcaption{padding-block:5px;border-bottom:1px solid #7fa6a54a}
+.mk-shell .mk-hero h1{letter-spacing:.035em!important;line-height:1.48!important}
+.mk-shell .mk-button,.mk-shell .mk-nav .mk-nav-contact{background:#133537!important;transition:transform .5s,box-shadow .5s!important}
+.mk-shell .mk-button:hover,.mk-shell .mk-nav .mk-nav-contact:hover{transform:translateY(-3px);box-shadow:0 12px 25px #15383625!important}
+.mk-shell .mk-services .mk-service figure,.mk-shell .mk-designs .mk-design img{background:linear-gradient(135deg,#e8efec,#fbfaf4)!important}
+.mk-shell .mk-cta{background:linear-gradient(120deg,#e6efed,#faf9f2)!important}
+@media(max-width:800px){.mk-shell .fold figcaption,.mk-shell .fold nav{padding-inline:6px;margin:0}.mk-shell .mk-hero:before{background:radial-gradient(ellipse 95% 28% at 60% 32%,#b6dcd87a,transparent)}}
+/* Strata */
+.mk-shell .ms-studio{margin:0;min-width:0;width:100%;align-self:center;position:relative}
+.ms-glass,.ms-wave canvas{display:block;width:100%;height:auto;aspect-ratio:1;pointer-events:none}
+.ms-studio figcaption,.ms-studio nav{margin:0 7%;display:flex;align-items:center;justify-content:space-between;color:#344f4c;font:13px/1.6 var(--sans);gap:8px}
+.ms-studio figcaption{border-bottom:1px solid #92aca580;font:500 16px var(--serif);letter-spacing:.12em}
+.ms-studio i{font:11px Georgia;letter-spacing:.16em;color:#775f37}
+.ms-switch{background:transparent;color:#39534e;min-height:44px;padding:0;border:0;font:12px var(--sans)}
+.ms-studio nav a{padding:16px 0;text-decoration:none}
+.ms-studio nav a:hover,.ms-switch:hover{text-decoration:underline;text-underline-offset:5px}
+.mk-shell .mk-subhero{isolation:isolate;position:relative;background:radial-gradient(ellipse at 78% 46%,#c8e3de76,transparent 46%)}
+.mk-shell .mk-subhero .ms-studio{max-width:440px}
+.mk-shell .mk-subhero .ms-product{position:relative;isolation:isolate;margin:0!important;background:transparent!important;padding:0!important}
+.ms-product .ms-inset{width:58%;position:absolute;right:-12%;top:-19%;transform:rotate(19deg);z-index:-1}
+.mk-shell .mk-subhero .ms-product img{display:block;max-width:78%!important;max-height:410px!important;margin:15% auto 20px 0!important;object-fit:contain!important;filter:drop-shadow(0 15px 18px #18332b18);box-shadow:none!important}
+.ms-product .ms-switch{display:block;margin-left:auto}
+.ms-wave{width:min(100%,1500px);margin:0 auto;pointer-events:none}
+.ms-wave canvas{height:clamp(90px,11vw,172px);aspect-ratio:auto}
+.ms-enter.ms-in{animation:ms-arrive .95s cubic-bezier(.17,.73,.27,1) both}
+@keyframes ms-arrive{from{opacity:.2;transform:translateY(24px)}to{opacity:1;transform:none}}
+.mk-shell .mk-service a,.mk-shell .mk-design{transition:translate .55s}
+@media(hover:hover){.mk-shell .mk-service a:hover,.mk-shell .mk-design:hover{translate:0 -5px}}
+.ms-still .ms-enter,.ms-still .mk-section:before{animation:none!important}
+.ms-still .mk-reveal{opacity:1!important;transform:none!important;transition:none!important}
+@media(max-width:800px){.mk-shell .mk-hero:has(.ms-studio)>div:first-child{display:contents}.mk-shell .mk-hero:has(.ms-studio){gap:12px!important}.mk-shell .mk-hero:has(.ms-studio) h1{margin:0!important}.mk-shell .mk-hero:has(.ms-studio) .mk-eyebrow{margin-bottom:0!important}.mk-shell .mk-hero:has(.ms-studio) :is(.mk-lead,.mk-actions,.mk-hero-pricebox,.mk-note){order:2}.ms-studio nav,.ms-studio figcaption{margin:0;font-size:12px}.ms-studio nav a{font-size:clamp(10px,3.1vw,13px)}.ms-product .ms-inset{right:-3%;top:-12%}.mk-shell .mk-subhero .ms-studio{max-width:330px;margin:auto!important}}
+@media(prefers-reduced-motion:reduce){.ms-enter.ms-in{animation:none!important}}
+.mk-shell .mk-subhero:has(.ms-product){overflow:clip}
+.ms-product .ms-inset{right:-2%;top:-9%}
+
+/* ══ 2026-12-20 書体と組みの磨き（ここから下だけで完結。外すときはこの塊を消す） ══ */
+:root{--serif:'Zen Old Mincho','Shippori Mincho','Hiragino Mincho ProN','Yu Mincho',serif;--sans:'Zen Kaku Gothic New','Hiragino Kaku Gothic ProN','Yu Gothic Medium','Yu Gothic',sans-serif;--latin:'Cormorant Garamond','Zen Old Mincho','Hiragino Mincho ProN',serif}
+html:root{--ff-ja:var(--serif);--ff-go:var(--sans);--ff-en:'Cormorant Garamond','Zen Old Mincho',serif}
+html body.mk-shell{font-family:var(--sans);font-size:15.5px;line-height:1.95;letter-spacing:.045em;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;line-break:strict;font-kerning:normal}
+/* 見出し：明朝はプロポーショナル詰め＋少し広めの字送り。行は釣り合いよく折る */
+.mk-shell :is(h1,h2,h3),.mk-shell .mk-brand strong,.mk-shell .mk-hero-price,.mk-shell .mk-facts strong{font-feature-settings:"palt" 1;text-wrap:balance}
+.mk-shell .mk-hero h1,.mk-shell .mk-subhero h1{letter-spacing:.09em!important;line-height:1.5!important;font-weight:500!important}
+.mk-shell .mk-section h2,.mk-shell .mk-heading h2,.mk-shell .mk-cta h2{letter-spacing:.09em!important;line-height:1.6!important}
+.mk-shell .mk-service h3,.mk-shell .mk-steps h3{letter-spacing:.08em!important}
+.mk-shell p,.mk-shell li,.mk-shell dd{text-wrap:pretty}
+/* 屋号 */
+.mk-shell .mk-brand{gap:11px!important}
+.mk-shell .mk-brand strong{font:500 24px/1.15 var(--serif)!important;letter-spacing:.3em!important;margin-right:-.3em}
+.mk-shell .mk-brand small{font:500 11px/1.4 var(--latin)!important;letter-spacing:.3em!important;margin-top:5px;color:var(--muted);font-variant-numeric:lining-nums}
+/* 案内 */
+.mk-shell .mk-nav a{font-size:13px!important;font-weight:500;letter-spacing:.07em}
+.mk-shell .mk-nav a[lang=en],.mk-shell .mk-nav a[lang=ja]{font-family:var(--latin);font-size:14px!important;letter-spacing:.16em}
+/* 欧文の小見出し・番号は Cormorant Garamond にそろえる */
+html body.mk-shell .mk-eyebrow.mk-eyebrow{font-family:var(--latin)!important;font-weight:500!important;font-size:13.5px!important;letter-spacing:.24em!important;font-variant-numeric:lining-nums;line-height:1.6!important}
+.mk-shell .mk-steps span{font:italic 500 40px/1.15 var(--latin)!important;font-variant-numeric:lining-nums;letter-spacing:.02em}
+.mk-shell .atelier-count,.mk-shell .fold i,.mk-shell .ms-studio i{font-family:var(--latin)!important;font-variant-numeric:lining-nums}
+.mk-shell .ms-studio i{font-size:13px!important;font-weight:500;letter-spacing:.2em!important}
+.mk-shell .fold i{font-size:16px!important}.mk-shell .atelier-count{font-size:17px!important}
+/* 本文の大きさの段：16（リード）／15（本文）／13（注記）。12px より小さい字は使わない */
+.mk-shell .mk-lead{font-size:16px!important;line-height:2.15!important;letter-spacing:.06em}
+.mk-shell .mk-heading>p,.mk-shell .mk-service p:not(.mk-eyebrow),.mk-shell .mk-steps p,.mk-shell .mk-cta p:not(.mk-eyebrow){font-size:15px!important;line-height:2!important}
+.mk-shell .mk-note,.mk-shell .mk-hero-notes span,.mk-shell .mk-facts small,.mk-shell .mk-artband figcaption,.mk-shell .mk-footer-bottom span,.mk-shell .ms-switch{font-size:13px!important}
+.mk-shell .mk-artband figcaption{font-size:12px!important;letter-spacing:.06em}
+.mk-shell .mk-button,.mk-shell .mk-nav .mk-nav-contact{font-weight:500;letter-spacing:.12em}
+.mk-shell .mk-text-link{letter-spacing:.08em}
+.mk-shell .mk-hero-price{letter-spacing:.07em!important}
+.mk-shell strong,.mk-shell b{font-weight:500}
+.mk-shell .mk-need strong,.mk-shell .mk-legal h2{font-weight:700}
+.mk-shell .mk-hero-notes span{text-wrap:pretty;letter-spacing:.02em}
+html body.mk-shell .mk-eyebrow.mk-eyebrow{display:flex!important;align-items:center;gap:14px;color:#76603a!important;font-variant-numeric:lining-nums!important;font-feature-settings:"lnum" 1!important}
+.mk-shell .mk-steps span,.mk-shell .atelier-count,.mk-shell .fold i,.mk-shell .ms-studio i,.mk-shell .mk-brand small{font-feature-settings:"lnum" 1!important}
+/* 仕事ごとのページ（多言語メニュー・会社案内・料金・代表）：見出しを明朝にそろえる。前後の見本が下の見出しに重ならないようにする */
+.mk-shell .legacy-content :is(h2,h3){font-family:var(--serif)!important;font-weight:500!important;font-feature-settings:"palt" 1;letter-spacing:.08em}
+.mk-shell .legacy-content .ba a{height:auto!important}
+.mk-shell .mk-subhero h1+p,.mk-shell .mk-subhero .mk-lead{max-width:36em;text-wrap:pretty;word-break:auto-phrase}
+.mk-shell :is(h1,h2,h3),.mk-shell .mk-lead{word-break:auto-phrase}
+@media(max-width:800px){html body.mk-shell .mk-eyebrow.mk-eyebrow{font-size:12px!important;letter-spacing:.16em!important;gap:10px}.mk-shell .mk-eyebrow:before{width:20px!important;flex:none}.mk-shell .mk-lead{font-size:15.5px!important;line-height:2.05!important}.mk-shell .mk-brand strong{font-size:22px!important}.mk-shell .ms-studio nav a{font-size:12.5px!important}}
+.mk-shell *{font-variant-numeric:lining-nums}
+.mk-shell .mk-hero-notes span,.mk-shell .mk-facts strong,.mk-shell .mk-note,.mk-shell .legacy-content p{word-break:auto-phrase}
+.mk-shell .mk-facts strong{text-wrap:balance}
+/* 英語ページ：見出しは欧文の書体で */
+html[lang=en] body.mk-shell :is(h1,h2,h3),html[lang=en] body.mk-shell .legacy-content :is(h2,h3){font-family:'Cormorant Garamond','Zen Old Mincho',serif!important;font-weight:500!important;letter-spacing:.015em!important;font-feature-settings:"lnum" 1}
+html[lang=en] body.mk-shell .mk-hero h1,html[lang=en] body.mk-shell .mk-subhero h1{line-height:1.25!important;font-size:clamp(38px,4.4vw,70px)!important}
+html[lang=en] body.mk-shell{letter-spacing:.015em}
+/* トップの料金：値段を主役に、条件は細い印つきの箇条に */
+.mk-shell .mk-hero .mk-hero-pricebox{padding-top:22px!important;margin-top:34px!important;max-width:33em}
+.mk-shell .mk-hero .mk-hero-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;font-size:15px!important;line-height:1.5!important;margin:0 0 14px!important;text-wrap:wrap}
+.mk-shell .mk-hero-price .hp-main{display:inline-flex;align-items:baseline;white-space:nowrap}
+.mk-shell .mk-hero-price .hp-label{font:500 13px/1 var(--sans);letter-spacing:.1em;color:var(--muted);margin-right:12px}
+.mk-shell .mk-hero-price b{font:500 30px/1 var(--serif);letter-spacing:.04em;margin-right:2px}
+.mk-shell .mk-hero-price .hp-tax{font-size:12.5px;color:var(--muted);letter-spacing:.02em}
+.mk-shell .mk-hero-price .hp-tag{font:500 12.5px/1 var(--sans);letter-spacing:.1em;padding:7px 12px 6px;border:1px solid #b8ac90;color:#5c4b2b;white-space:nowrap;align-self:center}
+.mk-shell .mk-hero .mk-hero-notes{display:grid;gap:5px;margin-top:0;line-height:1.75!important}
+.mk-shell .mk-hero .mk-hero-notes span{position:relative;padding-left:18px;font-weight:400!important;color:#4a463e}
+.mk-shell .mk-hero .mk-hero-notes span:before{content:'';position:absolute;left:0;top:.82em;width:9px;height:1px;background:#ae915f}
+.mk-shell .mk-hero-youi{margin-top:6px;font-size:13.5px!important;letter-spacing:.06em}
+/* ── 透明感・グラデーション・生成アート（墨流し）。外すときは、ここから「ここまで」の手前までと refined.js の末尾の塊を消す ── */
+.mk-shell .mk-cta{position:relative;isolation:isolate;overflow:hidden}
+.sumi{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.sumi canvas{position:absolute;inset:0;width:100%;height:100%;-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.3),#000 58%);mask-image:linear-gradient(90deg,rgba(0,0,0,.3),#000 58%)}
+.sumi:before{content:"";position:absolute;inset:-18%;background:radial-gradient(36% 40% at 68% 36%,rgba(150,210,201,.5),transparent 70%),radial-gradient(28% 34% at 88% 68%,rgba(228,203,152,.36),transparent 70%),radial-gradient(32% 38% at 50% 82%,rgba(188,212,232,.34),transparent 70%),radial-gradient(26% 30% at 22% 12%,rgba(214,232,226,.5),transparent 70%);filter:blur(34px);animation:sumi-drift 28s ease-in-out infinite alternate;will-change:transform}
+@keyframes sumi-drift{to{transform:translate3d(-4%,3%,0) rotate(7deg) scale(1.09)}}
+.ms-still .sumi:before{animation:none}
+@media(prefers-reduced-motion:reduce){.sumi:before{animation:none}}
+.mk-shell .mk-cta .sumi canvas{-webkit-mask-image:linear-gradient(90deg,transparent 12%,#000 70%);mask-image:linear-gradient(90deg,transparent 12%,#000 70%)}
+.mk-shell .mk-subhero{overflow:clip}
+/* 頭の帯：すりガラス */
+.mk-shell .mk-header{background:linear-gradient(180deg,rgba(250,249,245,.82),rgba(247,246,241,.64))!important;-webkit-backdrop-filter:blur(18px) saturate(1.35);backdrop-filter:blur(18px) saturate(1.35);border-bottom-color:rgba(190,196,180,.5)!important}
+/* 見出しと番号：墨から青磁、金へ */
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+.mk-shell .mk-hero h1 span,.mk-shell .mk-subhero h1{background:linear-gradient(98deg,#15302c 18%,#27635c 68%,#7d6c45 112%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;padding-bottom:.08em}
+.mk-shell .mk-steps span{background:linear-gradient(120deg,#2f6f67,#b08e54);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;display:inline-block;padding-right:.15em}
+.mk-shell .mk-hero-price b{background:linear-gradient(100deg,#15302c,#2c6a62);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+}
+/* 釦：深い緑のグラデーション */
+.mk-shell .mk-button:not(.light),.mk-shell .mk-nav .mk-nav-contact{background:linear-gradient(115deg,#14302c 0%,#1f4a44 48%,#2f6b63 100%)!important;background-size:180% 100%!important;background-position:0 0!important;border-color:transparent!important;box-shadow:0 14px 30px -16px rgba(20,60,54,.55),inset 0 1px 0 rgba(255,255,255,.14)!important;transition:background-position .6s cubic-bezier(.2,.7,.2,1),transform .3s,box-shadow .3s!important}
+@media(hover:hover){.mk-shell .mk-button:not(.light):hover,.mk-shell .mk-nav .mk-nav-contact:hover{background-position:100% 0!important;box-shadow:0 18px 34px -16px rgba(20,60,54,.6),inset 0 1px 0 rgba(255,255,255,.2)!important}}
+/* ガラスの板：扉の料金・3つの要点・仕事の札 */
+.mk-shell .mk-hero .mk-hero-pricebox{border:1px solid rgba(255,255,255,.85)!important;background:linear-gradient(135deg,rgba(255,255,255,.62),rgba(255,255,255,.26))!important;-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);padding:22px 24px 14px!important;max-width:37em!important;box-shadow:0 24px 50px -34px rgba(24,66,60,.45),inset 0 0 0 1px rgba(176,160,124,.16)!important}
+.mk-shell .mk-facts{background:linear-gradient(90deg,rgba(255,255,255,.7),rgba(226,241,237,.5) 55%,rgba(246,238,220,.5))!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.mk-shell .mk-service figure{background:linear-gradient(140deg,rgba(210,233,228,.8),rgba(250,247,238,.75) 52%,rgba(234,222,196,.6))!important;border:1px solid rgba(255,255,255,.9)!important;box-shadow:inset 0 0 0 1px rgba(176,160,124,.16),0 30px 56px -38px rgba(24,66,60,.5)}
+.mk-shell .mk-service figure:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.42),transparent 38%);pointer-events:none}
+.mk-shell .mk-cta{background:linear-gradient(120deg,#e3efec,#f8f6ee 60%,#f1e8d4)!important}
+.mk-shell .mk-eyebrow:before{background:linear-gradient(90deg,#ae915f,rgba(174,145,95,.15))!important}
+@media(max-width:800px){.sumi canvas{opacity:.7;-webkit-mask-image:linear-gradient(180deg,#000,rgba(0,0,0,.35) 75%);mask-image:linear-gradient(180deg,#000,rgba(0,0,0,.35) 75%)}.mk-shell .mk-hero .mk-hero-pricebox{padding:20px 18px 12px!important}}
+/* 見本の写真に重なる立体は外した（2026-12-20）。写真を枠いっぱいに */
+.mk-shell .mk-subhero .ms-product img{max-width:100%!important;margin:0 0 18px!important}
+/* ══ 2026-12-20 ここまで ══ */

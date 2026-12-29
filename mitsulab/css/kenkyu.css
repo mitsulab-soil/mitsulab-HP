@@ -1,0 +1,9 @@
+/* © mitsulab. 研究の四枚。石の地に、十六のます。画は img/kenkyu/*.svg（動きは画の中）。ishigumi.css のあとに読む */
+#kenkyu .futa>li,#kenkyu .futa>li:nth-child(n){aspect-ratio:300/492}
+#kenkyu .fuda{color:#211e1b;text-shadow:none}#kenkyu .fuda::before{content:none}
+#kenkyu .futa .fuda .ga{inset:0!important;height:auto!important;background:#bfb7a5!important}
+#kenkyu .fuda .ga::after{content:"";position:absolute;inset:0;background:url(../img/kenkyu/kami.png) 0 0/128px}
+#kenkyu .fuda .ga img{inset:var(--m);width:calc(100% - 2*var(--m));height:calc(100% - 2*var(--m));object-fit:cover;object-position:50% 0}
+#kenkyu .fudas .fuda .ji{top:calc(var(--m) + (100% - 2*var(--m))*.542);bottom:auto}
+#kenkyu .fuda a{color:inherit;border-top-color:#211e1b55}#kenkyu .fuda .moto3{margin-top:7px}
+@media(min-width:761px) and (max-width:1180px){#kenkyu .futa>li,#kenkyu .futa>li:nth-child(n){aspect-ratio:300/402}#kenkyu .fudas .fuda .ji{top:calc(var(--m) + (100% - 2*var(--m))*.664)}}

@@ -1,0 +1,33 @@
+/* © mitsulab. 研究の四つの頁の図。写実の景色の前にこびっとが立ち、ボタンで変わるのは景色のほう（2026-12-27） */
+const F=document.getElementById('kb27');
+if(F){
+ const k=+F.dataset.k,c=F.querySelector('canvas.g27'),x=c.getContext('2d'),out=F.querySelector('output'),B=[...F.querySelectorAll('button[data-v]')],still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const im=new Image();im.src=F.querySelector('img').src;
+ const OX=[1,.88,.5,.42][k],nure=k===2&&new Image();if(nure){nure.src=im.src.replace('kan_y','kan_w');nure.onload=()=>kaku(0)}   /* せまい画面で、画のどこを残すか */
+ const KOTO=[
+  [['枝も葉も、止まっている。','Branches and leaves are still.'],['目では気づきにくいほどの、かすかなゆれ。','A tremor the eye can barely catch.'],['ゆれの幅だけを大きくした。速さは同じ。','Only the size of the sway is enlarged; its pace is unchanged.']],
+  [['線でかこんだ石。大きさと形だけが見える。','The outlined stone: only its size and shape.'],['創作手記「木陰の石に腰かけて、風を待った。」','A fictional journal: “I sat on a stone in the shade and waited for the wind.”']],
+  [['雨が降ってすぐ。ぬれているのは、土の表だけ。','Just after the rain begins. Only the top of the soil is wet.'],['雨は弱まり、水は根のあいだを下りていく。','The rain eases, and water moves down between the roots.'],['雨がやんだあとで、深い根とモグラの部屋まで届く。','After the rain has stopped, it reaches the deeper roots and the mole’s chamber.']],
+  [['もとの景色。鳥居も、並木も、空も見分けられる。','The scene as it is: gate, trees and sky are distinct.'],['区画ごとの平均。枝や窓のような細かい形から先に、見えなくなる。','Averaged by block, fine shapes such as twigs and windows vanish first.'],['全体の平均は、一色。雨の記録も、平均にすると強く降った時間が消える。','The overall mean is a single colour. Averaged rainfall hides the downpour, too.']]][k];
+ let v=0,a=0,W=0,H=0,mie=0,la=0;
+ const en=()=>document.documentElement.lang.startsWith('en');
+ const kaku=t=>{if(!im.naturalWidth||!W)return;const iw=im.naturalWidth,ih=im.naturalHeight,s=Math.max(W/iw,H/ih),ox=(W-iw*s)*OX,oy=(H-ih*s)*.5,dw=iw*s,dh=ih*s;x.globalAlpha=1;x.globalCompositeOperation='source-over';
+  if(k===0){const A=[0,.0011,.011][0]+(a<1?a*.0014:.0014+(a-1)*.018),y0=.70;x.drawImage(im,ox,oy,dw,dh);if(A>0)for(let n=70;n>=0;n--){const y=n/71*y0,h=y0/71+.002,f=((y0-y)/y0)**1.6,d=A*dw*f*(Math.sin(t*2.1+y*2.2)+.35*Math.sin(t*3.7+y*5));x.drawImage(im,0,y*ih,iw,h*ih,ox+d-dw*.02*f,oy+y*dh,dw*(1+.04*f),h*dh+1)}
+   /* ゆれを一本の線に。左へ行くほど、少し前のゆれ */x.lineCap='round';x.lineJoin='round';for(const[w,q]of[[5,'rgba(10,16,20,.45)'],[2,'#fff3d6']]){x.strokeStyle=q;x.lineWidth=w*Math.max(1,W/1100);x.beginPath();const x1=ox+.735*dw,x0=Math.max(W*.05,ox+.06*dw),n=160;for(let i=0;i<=n;i++){const u=i/n,X=x1+(x0-x1)*u,b=t*3-u*26,y=oy+.905*dh+dh*(a<1?a*.010:.010+(a-1)*.058)*Math.sin(b)*(.62+.38*Math.sin(b*.37+1))*Math.min(1,u*9);i?x.lineTo(X,y):x.moveTo(X,y)}x.stroke()}}
+  else if(k===1){x.drawImage(im,ox,oy,dw,dh);const P=[[.645,.525],[.668,.508],[.70,.507],[.79,.527],[.858,.563],[.872,.598],[.835,.617],[.825,.66],[.82,.795],[.74,.752],[.68,.712],[.657,.685],[.661,.64],[.647,.58]],
+    michi=()=>{x.beginPath();P.forEach((p,i)=>{const q=P[(i+1)%P.length],m=[ox+(p[0]+q[0])/2*dw,oy+(p[1]+q[1])/2*dh];if(!i){const l=P[P.length-1];x.moveTo(ox+(p[0]+l[0])/2*dw,oy+(p[1]+l[1])/2*dh)}x.quadraticCurveTo(ox+p[0]*dw,oy+p[1]*dh,m[0],m[1])});x.closePath()};
+   if(a>0){/* 石のほかは静かに暗く、石だけに日がさす */x.save();x.globalAlpha=a*.60;x.fillStyle='#0c111c';x.fillRect(0,0,W,H);x.restore();x.save();x.globalAlpha=a;michi();x.clip();x.drawImage(im,ox,oy,dw,dh);x.globalCompositeOperation='soft-light';x.globalAlpha=a*.4;x.fillStyle='#ffd9a0';x.fillRect(0,0,W,H);x.restore();
+    x.save();x.globalCompositeOperation='screen';x.globalAlpha=a*.8;x.translate(ox+.75*dw,oy+.60*dh);x.scale(.27*dw,.34*dh);const g=x.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(255,206,140,.30)');g.addColorStop(.55,'rgba(255,196,128,.15)');g.addColorStop(1,'rgba(255,190,120,0)');x.fillStyle=g;x.beginPath();x.arc(0,0,1,0,7);x.fill();x.restore()}
+   michi();x.globalAlpha=1-a*.72;x.lineJoin='round';for(const[w,q]of[[5,'rgba(20,14,10,.45)'],[2.2,'#fff3d6']]){x.lineWidth=w*Math.max(1,W/1100);x.strokeStyle=q;x.stroke()}x.globalAlpha=1}
+  else if(k===2){x.drawImage(im,ox,oy,dw,dh);const G=356/760;if(nure.naturalWidth){/* 水のしみた所：波うつ境目が下りていく */const q=G+(1-G)*(a<1?.10+a*.38:.48+(a-1)*.46);x.save();x.beginPath();x.moveTo(ox,oy+(G-.02)*dh);x.lineTo(ox+dw,oy+(G-.02)*dh);for(let i=60;i>=0;i--){const u=i/60;x.lineTo(ox+u*dw,oy+dh*(q+(.012+.012*a)*(Math.sin(u*13+1)+.7*Math.sin(u*29+2)+.45*Math.sin(u*61))))}x.closePath();x.clip();x.drawImage(nure,ox,oy,dw,dh);x.restore()}
+   const f=Math.max(0,1-a/1.7);if(f>0){const gy=oy+G*dh;x.save();x.beginPath();x.rect(0,0,W,gy);x.clip();x.fillStyle=`rgba(66,78,94,${.40*f})`;x.fillRect(0,0,W,gy);x.strokeStyle='#e8f0f4';x.lineWidth=Math.max(.7,W/1100);const N=Math.round(260*f);for(let i=0;i<N;i++){const u=(i*.61803)%1,w=(i*.7548)%1,z=.4+.6*((i*.3819)%1),y=((w+t*(1.5+z*.7))%1.15-.1)*H,l=H*.07*z;x.globalAlpha=.20+.34*z;x.beginPath();x.moveTo(u*W*1.03,y);x.lineTo(u*W*1.03-l*.05,y+l);x.stroke()}x.restore();x.globalAlpha=1}}
+  else{const n=v===0?0:v===1?18:1;if(!n)x.drawImage(im,ox,oy,dw,dh);else{const m=kaku.m||={};if(!m[n]){const q=document.createElement('canvas'),V=n===1?1:Math.round(n*ih/iw);q.width=n;q.height=V;const z=q.getContext('2d'),e=document.createElement('canvas');e.width=iw;e.height=ih;const y=e.getContext('2d',{willReadFrequently:true});y.drawImage(im,0,0);const D=y.getImageData(0,0,iw,ih).data,o=z.createImageData(n,V);for(let r=0;r<V;r++)for(let p=0;p<n;p++){let R=0,G=0,L=0,C=0;for(let Y=Math.floor(r*ih/V);Y<Math.floor((r+1)*ih/V);Y+=2)for(let X=Math.floor(p*iw/n);X<Math.floor((p+1)*iw/n);X+=2){const i=(Y*iw+X)*4;R+=D[i];G+=D[i+1];L+=D[i+2];C++}const i=(r*n+p)*4;o.data[i]=R/C;o.data[i+1]=G/C;o.data[i+2]=L/C;o.data[i+3]=255}z.putImageData(o,0,0);m[n]=q}x.imageSmoothingEnabled=false;x.drawImage(m[n],ox,oy,dw,dh);x.imageSmoothingEnabled=true}}};
+ const kotoba=()=>{out.textContent=KOTO[v][+en()]};
+ const era=i=>{v=i;F.dataset.v=i;B.forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)));kotoba();if(still)a=v;kaku(performance.now()/1000);dispatchEvent(new CustomEvent('kb27',{detail:i}))};
+ B.forEach((b,i)=>b.onclick=()=>era(i));
+ const hakaru=()=>{const r=Math.min(2,devicePixelRatio||1);W=c.width=Math.round(c.clientWidth*r);H=c.height=Math.round(c.clientHeight*r);kaku(0)};
+ new ResizeObserver(hakaru).observe(c);im.onload=()=>kaku(0);new MutationObserver(kotoba).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ new IntersectionObserver(e=>{mie=e[0].isIntersecting}).observe(c);
+ const loop=n=>{requestAnimationFrame(loop);const dt=Math.min(.05,(n-la)/1000);la=n;if(!mie||document.hidden)return;const d=v-a;if(Math.abs(d)>.002)a+=d*Math.min(1,dt*7);else if(k===1||k===3)return;kaku(n/1000)};if(!still)requestAnimationFrame(loop);
+ era(+F.dataset.v||0);import('./kobito-hp.js?v=1227w');
+}

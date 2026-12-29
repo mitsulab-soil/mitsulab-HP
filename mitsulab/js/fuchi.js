@@ -1,0 +1,14 @@
+/* 札のまわりのこびっと：触れると、背景の参道だけが、その子の受けとり方に変わる。札の中は変えない */
+(()=>{const L={hachi:['ブン',1,'赤が沈み、空の紫外線が光りだす。'],megane:['メガネ',1,'見えない色が、色になる。'],koumori:['コウ',2,'声の返ってきた所だけ、形になる。'],inu:['クン',3,'通った人の匂いが、道に残っている。'],mimi:['ミミ',4,'幹から枝へ、ふるえが昇っていく。'],nae:['ナエ',5,'葉が、いっせいに明るくなる。'],kinoko:['キノコ',6,'雨のあとの水が、道にのこる。'],aoi:['碧',10,'木も空も道も、数でできている。'],kame:['ノコ',0],yuzu:['ゆー',0]},
+D=document,K=[...D.querySelectorAll('.ko_[data-ko]')];if(!K.length||!window.SANDO||D.documentElement.classList.contains('hira'))return;
+let ima=null,t=0;const koto=D.createElement('p');koto.className='fkoto';koto.setAttribute('role','status');
+const kesu=()=>{clearTimeout(t);koto.classList.remove('on')},modoru=()=>{if(!ima)return;const r=ima.getBoundingClientRect();ima.setAttribute('aria-pressed','false');ima=null;kesu();SANDO.modoru(r.left+r.width/2,r.bottom)};
+/* 一言は、その子の横の、広いほうに。となりの子と、画面の端をよける */
+const dasu=(b,s)=>{const li=b.closest('li'),k0=b.closest('.yuku_'),o=li.getBoundingClientRect(),r=b.getBoundingClientRect(),v=D.documentElement.clientWidth;let l=20,m=v-20;for(const k of K){const q=k.getBoundingClientRect();if(!q.width||k.contains(b)||k.classList.contains('yuku_')||q.bottom<o.top-90||q.top>o.top+40)continue;if(q.right<=r.left)l=Math.max(l,q.right);if(q.left>=r.right)m=Math.min(m,q.left)}
+ const hi=k0?r.left-l>150:r.left-l>=m-r.right,w=Math.min((hi?r.left-l:m-r.right)-12,340);koto.textContent=s;/* 横に送る列の中だと上が切れるので、列の外に置く */li.parentElement.parentElement.append(koto);const u=(koto.offsetParent||D.body).getBoundingClientRect();koto.style.cssText=`width:${w}px;top:${o.top-u.top-(v>760?8:2)}px;left:${(hi?r.left-12-w:r.right+12)-u.left}px;text-align:${hi?'right':'left'}!important`;void koto.offsetWidth;koto.classList.add('on');clearTimeout(t);t=setTimeout(kesu,2900)};
+for(const k of K){const q=L[k.dataset.ko];if(!q)continue;const b=D.createElement('button');b.type='button';b.className='sawaru_';b.setAttribute('aria-label',q[0]+(q[1]?'の受けとり方で、背景を見る':'のひとことを聞く'));if(q[1])b.setAttribute('aria-pressed','false');(k.querySelector('i')||k).append(b);
+ let n=0;b.addEventListener('click',()=>{if(!q[1]){/* 世界の無い子は、背景を変えずに一言だけ */const c=(window.__KO||[]).find(x=>x.id===k.dataset.ko)?.koto||[];if(c.length)dasu(b,c[n++%c.length]);return}if(ima===b)return modoru();ima?.setAttribute('aria-pressed','false');ima=b;b.setAttribute('aria-pressed','true');const r=b.getBoundingClientRect();SANDO.nokosu=1;SANDO.hello(q[1],r.left+r.width/2,r.bottom);dasu(b,q[2])})}
+addEventListener('keydown',e=>{if(e.key==='Escape')modoru()});
+D.addEventListener('scroll',e=>{if(e.target!==D)kesu()},{passive:true,capture:true});
+/* その章を離れたら、もどる */
+addEventListener('scroll',()=>{if(!ima)return;const r=(ima.closest('section')||ima.closest('ul')).getBoundingClientRect(),h=innerHeight;if(r.bottom<h*.3||r.top>h*.7)modoru()},{passive:true})})();

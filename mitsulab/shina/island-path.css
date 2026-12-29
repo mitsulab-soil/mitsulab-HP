@@ -1,0 +1,20 @@
+body .studio-head{background:#eff9f4f5;color:#103f46;border-bottom:1px solid #bed5cd}
+body .studio-head nav .talk{background:#0c4650;border-radius:4px}
+body .isle-trail{box-sizing:border-box;position:relative;display:flex;align-items:center;justify-content:space-between;width:100%;margin:0;padding:0 5vw;min-height:86px;background:linear-gradient(112deg,#dff4ea,#91d7da);color:#103e43;font:500 15px/1.5 system-ui;isolation:isolate;overflow:hidden}
+body .isle-trail a{display:inline-flex;margin:0;align-items:center;gap:12px;min-height:46px;color:inherit;font:inherit;text-decoration:none;background:none;padding:0;border:none;width:auto}
+body .isle-trail a:hover{text-decoration:underline;text-underline-offset:5px}
+body .isle-trail a:focus-visible{outline:3px solid #ba4822;outline-offset:2px}
+body .isle-trail img{position:static;display:block;height:84px;width:112px;object-fit:contain;max-width:none;margin:0;border:none;box-shadow:none;transform:none;filter:none}
+body .isle-trail .door{padding:0 22px;border-radius:30px;color:white;background:#154e55}
+body .isle-trail.books .door{background:#873c29}
+body .isle-trail.port .door{background:#165174}
+@media(max-width:700px){
+ body .isle-trail{min-height:68px;font-size:13px;padding-inline:4vw}
+ body .isle-trail a{gap:3px}
+ body .isle-trail img{width:68px;height:60px}
+ body .isle-trail .door{padding:0 13px;min-height:44px}
+}
+@media(max-width:350px){body .isle-trail img{width:47px}}
+html[data-isle-light=sunset] .isle-trail{background:linear-gradient(115deg,#ffecc6,#eac7b9 72%,#afbfce)}
+html[data-isle-light=night] .isle-trail{background:linear-gradient(115deg,#13203c,#195170);color:#fff8de}
+html[data-isle-light=night] .isle-trail .door{background:#ffdfa2;color:#122e45}

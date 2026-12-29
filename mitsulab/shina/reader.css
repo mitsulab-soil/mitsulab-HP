@@ -1,0 +1,37 @@
+#books .editions{gap:clamp(14px,2vw,38px)}
+#books .editions>div{position:relative;padding:clamp(20px,2.5vw,44px) 4% 22px;background:linear-gradient(155deg,var(--paper-color) 15%,#fffdf6 125%);border-bottom:1px solid #183f342e}
+#books .jacket{width:100%}
+#books .jacket img{width:77%;aspect-ratio:182/257;object-fit:contain;box-shadow:2px 2px #dbd3bf,4px 4px #fffaf1,6px 13px 23px #3e332424}
+#books .jacket b{font-size:clamp(18px,1.48vw,28px);margin:24px 0 4px;line-height:1.55}
+#books .subject{font-size:14px;color:#38554b;margin-bottom:8px}
+#books .editions small{color:#72512b;font:13px/1.65 sans-serif}
+#books .editions .solid{padding-inline:22px}
+#read .sample-leaf{min-width:0;flex:1}
+#read .spread{gap:clamp(18px,3vw,48px)}
+#read .sample-leaf .preview{width:100%;box-shadow:1px 6px 18px #493d2912}
+#read .sample-leaf img{display:block;width:100%;height:auto}
+#read .sample-leaf p{font-size:15px;line-height:1.9;margin:18px 0 24px;text-wrap:pretty}
+.listen{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:22px}
+.listen button{min-height:46px;border:1px solid #486659;border-radius:24px;padding:5px 18px;font-size:14px}
+.listen button[aria-pressed=true]{background:#183f36;color:#fff}
+#voice-state{font-size:13px}
+.read-next{border-top:1px solid #99a79c;padding-top:26px;display:flex;justify-content:space-between;gap:18px;align-items:center;flex-wrap:wrap}
+.read-next h3,.read-next p{margin:0}.read-next p{font-size:14px}
+.read-next a{min-height:48px}
+#read :focus-visible,#viewer :focus-visible{outline:3px solid #945d2e;outline-offset:3px}
+#viewer .leaf-tools{position:sticky;top:0;z-index:2;background:#faf9f3;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #183f362b;gap:6px}
+.leaf-tools button{padding:4px 14px;min-height:48px}
+.leaf-tools button:disabled{opacity:.4;cursor:default}
+.leaf-tools output{font:14px Georgia}
+#viewer .leaf-tools .close{margin:0;position:static}
+@media(max-width:650px){
+ #books .editions{gap:14px 10px}
+ #books .editions>div{padding:16px 6px}
+ #books .jacket b{font-size:clamp(13px,3.63vw,17px);margin:16px 0 4px;min-height:3.1em;display:grid;align-items:center}
+ #books .jacket img{width:86%}
+ #books .subject,#books .editions small{font-size:12px}
+ #books .editions .solid{font-size:12px;padding-inline:10px}
+ #read{padding-block:36px}
+ .read-next a{width:100%}
+ #viewer .leaf-tools button{font-size:14px;padding:4px 10px}
+}
