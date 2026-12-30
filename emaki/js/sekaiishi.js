@@ -31,6 +31,7 @@ const ishi=p=>{if(!KB)return;const e=T[p.i],L=Math.ceil(b*2.2),R=Math.ceil(b*1.2
  e.classList.add('ishi_')};
 /* 指で送った分 */
 const susumu=()=>{const r=S.getBoundingClientRect(),s=-r.top,E=H*.55,hairu=cl((s+E)/E);if(sp){X=cl((s-H*.02)/(S.offsetHeight-H*1.12))*pan;M.style.transform=`translate3d(${X.toFixed(1)}px,0,0)`}else{X=0;if(M.style.transform)M.style.transform=''}
+ /* 頁を送って、道の子が道より上へ来たら、すっと消える。空には立たせない */if(KD&&!RM){const a=cl((B.getBoundingClientRect().top+yk+H*.09-H*.62)/(H*.12)).toFixed(2);if(a!==kie){kie=a;KD.c.style.webkitMaskImage=KD.c.style.maskImage=a<1?`linear-gradient(#000 ${yk-H*.09|0}px,rgba(0,0,0,${a}) ${yk-H*.03|0}px)`:''}}
  const n=T.length,z=S.offsetHeight-H,Q=RM?1:cl((s+E)/(z*.86+E));
  for(const p of P){let v;if(RM)v=1;else if(p.i===0)v=1;else if(sp){const m=W-p.x+X;/* 右の端の、画面での場所 */v=Math.min(cl((m-8)/(p.w*.95)),p.i>5?1:cl(hairu*5.6-p.i*.9))}else v=cl(Q*(n+.6)-p.i);saki[p.i]=Math.round(v*p.ny)}};
 const kiru=(p,n)=>{const e=T[p.i],k=Math.floor(n+.5);e.style.visibility=k?'':'hidden';e.style.clipPath=k>=p.ny?'':`inset(${(p.h-k*b).toFixed(1)}px -40px -30px -60px)`};
@@ -53,7 +54,7 @@ const sumu=()=>{const{Hito,BIT:u}=KB,L=[];const Ks=T.map((e,i)=>{const h=new Hit
  /* 動きをへらす設定では、こびっとも石の列といっしょに置いておく */const ha=()=>W+pan;KD=KB.dai(RM?M:B,RM?`right:0;top:0;width:${ha()}px;height:100%;z-index:3`:'left:0;top:0;width:100%;height:100%;z-index:3',(w,h)=>{const g=b/8,f=1400,hy=h*.502;return{cam:[RM?w-W/2:w/2,hy,f,(yk-hy)*u/g],Z:f*u/g,al:.55,ex:1.06,mi:1,hiro:.02,L:[sha]}})};
 const mawaru=n=>{if(!mieru)return;requestAnimationFrame(mawaru);const dt=Math.min(.2,(n-last)/1000);last=n;for(const p of P){const i=p.i,d=saki[i]-ima[i];if(!d)continue;const v=Math.max(9,Math.abs(d)*5)*dt;ima[i]=Math.abs(d)<=v?saki[i]:ima[i]+Math.sign(d)*v;/* 途中で止まったら、段の切れ目まで */kiru(p,ima[i])}};
 /* 石は、近づいた時か手の空いた時に、一本ずつ描く。大きさが同じなら描きなおさない */
-let KD=null,w0=0,h0=0,kata='',L0=[],chikai=false,nuri=0;const nuru=()=>{nuri=0;if(!KB||!chikai||!L0.length)return;const t=performance.now();do ishi(L0.shift());while(L0.length&&performance.now()-t<7);if(L0.length)nuri=requestAnimationFrame(nuru)},junban=()=>{if(!nuri)nuri=requestAnimationFrame(nuru)};
+let KD=null,kie='1.00',w0=0,h0=0,kata='',L0=[],chikai=false,nuri=0;const nuru=()=>{nuri=0;if(!KB||!chikai||!L0.length)return;const t=performance.now();do ishi(L0.shift());while(L0.length&&performance.now()-t<7);if(L0.length)nuri=requestAnimationFrame(nuru)},junban=()=>{if(!nuri)nuri=requestAnimationFrame(nuru)};
 const nao=()=>{w0=B.clientWidth;h0=B.clientHeight;S.classList.add('ok_');hakaru();susumu();const k=[b,yk,W].concat(P.map(p=>[p.nx,p.ny,p.x])).join();for(const p of P){ima[p.i]=saki[p.i];kiru(p,ima[p.i])}if(k!==kata){kata=k;if(KD){if(RM)KD.c.style.width=W+pan+'px';KD.nao()}L0=[...P];junban()}};
 addEventListener('scroll',()=>mieru&&susumu(),{passive:true});
 new IntersectionObserver(e=>{const v=e[e.length-1].isIntersecting;if(v&&!mieru){mieru=true;last=performance.now();susumu();requestAnimationFrame(mawaru)}mieru=v},{rootMargin:'200px'}).observe(S);
