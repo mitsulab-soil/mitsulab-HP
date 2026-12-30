@@ -111,3 +111,19 @@
 @media(min-width:761px){.kuwa .fk .mewatasu li{grid-template-columns:2em 1fr 1fr 1.6fr}}
 .kuwa .fk>.ike:not(.moku)+p{margin-top:1.6em}
 .ken .suji .tato{margin:.2em 0 1em}.go5 svg .na{font-size:27px}.kasa svg .na{display:none}@media(max-width:760px){.go5 svg .na{font-size:36px}}
+/* はじめの三つ・もとになった研究の一覧・機械の頁への入口 */
+.kuwa .fk>.mitsu_{margin:64px 0 0}.mitsu_ dd>a{padding-block:11px;white-space:nowrap}
+.motos{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-flow:dense;gap:0 18px;margin-top:30px;border-bottom:1px solid var(--kin3)}
+.motos details{border-top:1px solid var(--kin3);min-width:0;scroll-margin-top:90px}.motos details[open]{grid-column:1/-1}
+.motos summary{display:flex;align-items:center;gap:9px;min-height:76px;cursor:pointer;list-style:none}.motos summary::-webkit-details-marker{display:none}.motos summary:hover b{text-decoration:underline;text-underline-offset:.35em;text-decoration-thickness:1px}.motos summary:focus-visible{outline:3px solid #c98436;outline-offset:-3px}
+.motos summary img{flex:none;width:44px;height:44px;object-fit:contain}.motos summary b{display:block;font:500 19px/1.4 var(--min)}.motos summary small{display:block;font-size:13px;line-height:1.5}
+.kuwa .fk .motos summary::after{content:none}.kuwa .fk .motos details[open]>summary::after{content:"とじる";display:block;border:0;rotate:none;transform:none;width:auto;height:auto;margin:0 0 0 auto;font-size:14px}.motos summary small{white-space:nowrap}.motos summary b{text-decoration:underline;text-decoration-color:var(--kin3);text-underline-offset:.4em;text-decoration-thickness:1px}
+.motos details>div{padding:4px 0 26px 60px}.kuwa .fk .motos .uke_{font:500 20px/1.8 var(--min)}.motos a{display:inline-block;padding:11px 0;overflow-wrap:anywhere}
+.kasa1 a{display:block}.kasa1 svg{opacity:1!important}.kuwa .fk .kasa1{margin-bottom:0}
+.kuwa .fk .moto_>h3{margin-top:26px}
+@media(max-width:760px){.motos{grid-template-columns:1fr 1fr;gap:0 16px}.motos details>div{padding-left:0}.kuwa .fk>.mitsu_{margin-top:44px}}
+.kuwa.ken .km h1.na{font-size:clamp(36px,3.3vw,47px)}.kuwa .fk p:not(.uke_)>a[href*="#kiten"]{padding-block:11px}.kuwa .fk>.yaku+p{margin-top:1.8em}
+.kuwa .fk .ato3 .mitari{list-style:none}.kuwa .fk .ato3 .mitari li{font-size:17px}.kuwa .fk .ato3 .mitari li:first-child{border-top:0}.kuwa .fk .moto_ .uchi_>p{margin:10px 0 18px}
+@media(max-width:760px){.motos summary{gap:8px}.motos summary img{width:40px;height:40px}.motos summary small{font-size:12.5px}}
+.kuwa .fk .mitari+.ato3{border-top:0}.kasa1 svg path,.kasa1 svg circle{stroke-width:2!important}.kuwa .fk .moto_>.nen_{border-block:0}
+.kuwa .fk .nen_.mitsu_ dd>a{display:inline;padding:11px 0}
