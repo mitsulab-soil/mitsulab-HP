@@ -426,7 +426,7 @@ if(KT){const Y=$('#kobitachi .yoko'),ID=JSON.parse(KT.dataset.k).filter(k=>!GO.i
    const X=W*(ushiro?mz(BG[0][+sp],BG[GN-1][+sp],-d):d<0?BA[0][+sp]+d*(sp?1:.62):go?mz(tate(d),bg(d),go):tate(d));this.z=-D;this.x=(X-W/2)/f*D;this.y=fly*BIT;this.X=X;this.Yf=yuka1()-fly*g;this.hp=SE[this.k]*g;this.d=d;
    const LA=SI[this.k];let a='tatsu',w=(X/W<(sp?.5:.27)?.16:-.10)*(d>.5?1:-1)*-1,tt=t-this.h0;const hayai=Math.abs(vv)>.25&&d<1.2;
    if(this.koe&&t-this.koe<2.6){tt=t-this.koe;a=tt<.9?'tobu':'banzai';w=.05}else if(hayai&&!still){a='hashiru';w=vv>0?-1.1:1.1;this.ph+=dt*2.1}
-   else if(this.mu!=null&&!still){a='tatsu';w=this.mu}
+   else if(this.mu!=null&&!still){a='tatsu';w=this.mu;if(this.sasu!=null&&t-this.sasu<2.4){a='aizu';tt=t-this.sasu}}
    else{if(t>this.tn){this.r=(this.r+1)%LA.length;this.h0=t;this.tn=t+(LA[this.r]==='yomu'||LA[this.r]==='suwaru'?5:3.1);this.w=(Math.random()-.5)*.3}a=LA[this.r];w+=this.w;if(go>.9)w=Math.min(.95,Math.atan2(NE[+sp][0]*W-X,W*(sp?.42:.34)))+this.w*.3}
    const mi=a==='miru';if(mi)a='tatsu';if(TOB[this.k]&&a!=='banzai')a='kakeru';this.hon=a==='yomu';let y=w-this.yaw;y=Math.atan2(Math.sin(y),Math.cos(y));this.yaw+=y*Math.min(1,dt*7);this.tt=t;this.ko.pose(dt,a,tt,this.ph,mi?.45:0)}}
  const ALL=ID.map((k,i)=>new Oki(k,i));let dk=null;const narabu=()=>{const p=iti();return ALL.filter(q=>{const d=jun(q.n,p);return d>-.98&&d<5.6})};
@@ -441,7 +441,12 @@ if(KT){const Y=$('#kobitachi .yoko'),ID=JSON.parse(KT.dataset.k).filter(k=>!GO.i
   /* 見えている子の、頭の上の場所と、体の半分の幅（画面の px。#kobitachi の中で）。hanaseru＝線が、大きな子にかからずに出せる */
   mieru(i0){const[c,Y,f,e]=dk.cam,g=tsubu1(),R=narabu().filter(q=>q.d>-.3).map(q=>{const D=-q.z,s=f*BIT/D;return{i:q.n,d:q.d,x:c+f*q.x/D,y:Y+f*(e-q.y)/D-SE[q.k]*s,w:(TOB[q.k]?11:q.k==='kame'?10:8.5)*s}}),o=R.find(q=>q.i===i0)||R[0];for(const q of R)q.hanaseru=q===o||Math.abs(q.x-o.x)>o.w*1.14&&q.x>28&&q.x<W-28;return R},
   /* 話す二人は、たがいのほうを向く。空なら、もどる */
-  muku(a,b){for(const q of ALL)q.mu=null;if(a==null||b==null)return;const A=ALL[a],B=ALL[b],s=Math.sign(B.x/-B.z-A.x/-A.z)||1;A.mu=.3*s;B.mu=-.3*s},koe(i){ALL[i].koe=dk.t},get i(){return Math.round(iti())}}}
+  muku(a,b){for(const q of ALL)q.mu=null;if(a==null||b==null)return;const A=ALL[a],B=ALL[b],s=Math.sign(B.x/-B.z-A.x/-A.z)||1;A.mu=.3*s;B.mu=-.3*s},koe(i){ALL[i].koe=dk.t},get i(){return Math.round(iti())},
+  /* 見つけた物のほうを向いて、さす（kakko.js）。空なら、もどる */
+  miseru(i,x){for(const q of ALL)q.mu=q.sasu=null;if(i==null)return;const q=ALL[i];q.sasu=dk.t;q.mu=Math.max(-.85,Math.min(.95,(x-q.X)/W*2.2))},
+  /* 見えている子の、足もと（浮いている子は、その下の地面）と、頭の上 */
+  ashi(){const[c,Y,f,e]=dk.cam;return narabu().map(q=>{const D=-q.z,s=f*BIT/D;return{i:q.n,k:q.k,d:q.d,x:c+f*q.x/D,y:Y+f*e/D,ue:Y+f*(e-q.y)/D-SE[q.k]*.86*s,w:(TOB[q.k]?11:q.k==='kame'?10:8.5)*s}})}};
+ import('./kakko.js?v=1').then(m=>m.hajimeru({KT,KOBI:window.KOBI,ID,still})).catch(e=>console.warn(e))}
 /* 冒頭で話しかけると、みんなが応える */
 window.__minna=()=>{if(d0){MJ.hop=performance.now();d0.L.forEach((q,i)=>{if(q.ko)q.yobu=performance.now()+i*55})}return A};
 /* 題字の一文字ずつの枠（画面の場所）。ことばを重ねないために使う */
