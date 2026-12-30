@@ -1,6 +1,6 @@
 /* © mitsulab. ≡ のメニュー。行き先は /mitsulab/menyu.html の #michi 一か所だけ。読みこんでおき、押したらすぐ見せる */
 (()=>{const a=document.querySelector('header a.mt-men'),ob=a?.closest('header'),n=document.getElementById('mt-nav');if(!a||!n)return;
-const MOTO='/mitsulab/menyu.html?v=2',H=document.documentElement;
+const MOTO='/mitsulab/menyu.html?v=3',H=document.documentElement;
 const b=document.createElement('button');b.type='button';b.className='mt-men';b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls','mt-nav');b.setAttribute('aria-label','メニュー');b.innerHTML='<i><s></s></i>';a.replaceWith(b);
 let yomi=null,aku=false,L=[];
 /* いまいる頁に印。小さな頁では、その親の章に */

@@ -1,0 +1,25 @@
+/* © mitsulab. くわしい頁「描く世界」 */
+.eg-k sup{font-size:.62em;margin-left:.15em;vertical-align:.55em;line-height:0}
+.eg-k .eg-h3{margin:64px 0 14px!important;font-size:clamp(22px,1.8vw,27px)!important}
+.eg-k .eg-sh{padding-left:1.7em}body.shita_ #main .eg-sh li{text-align:left!important}.eg-k .eg-sh li{margin:0 0 .7em;font-size:15px!important;line-height:1.85!important;overflow-wrap:anywhere}.eg-k .eg-sh a{display:inline-block;padding:11px 6px;margin:-11px 0}
+.eg-k .nen_>div{grid-template-columns:10.4em 1fr}
+/* 手前から奥への、一本の道 */
+.eg-zu{position:relative;width:min(1000px,100% - 2*var(--yo));margin:34px auto 0;padding:0;text-shadow:0 0 3px #0a0b09,0 0 12px #0a0b09cc}
+.eg-hd{display:grid;grid-template-columns:1fr 1fr;gap:min(24em,30vw);margin-top:26px;position:relative;border-bottom:0}.eg-hd b:first-child{text-align:right!important}.eg-hd b{text-align:left!important}.eg-hd b{font:500 clamp(20px,1.8vw,26px)/1.5 var(--min);letter-spacing:.06em}
+.eg-zu section{position:relative;display:grid;grid-template-columns:1fr var(--m) 1fr;padding:34px 0 44px;align-items:start}.eg-zu .oku{display:block;padding:20px 0 34px}.eg-zu .oku ul{grid-template-columns:repeat(3,auto);justify-content:center;gap:10px 64px;margin-top:14px}.eg-zu .oku li{text-align:center!important}.eg-zu .naka{--m:22em}.eg-zu .mae{--m:28em}
+.eg-zu h3{grid-area:1/2;justify-self:center;margin:0!important;font:500 clamp(18px,1.5vw,22px)/1.6 var(--min)!important;color:#ffdcc8;text-align:center;letter-spacing:.06em;white-space:nowrap;text-align:center!important}
+.eg-zu ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}.eg-zu ul:nth-of-type(1){grid-area:1/1}.eg-zu ul:nth-of-type(1) :is(li,small){text-align:right!important}.eg-zu ul:nth-of-type(2){grid-area:1/3}
+.eg-zu li{margin:0;font:500 17px/1.75 var(--min);text-wrap:balance}.eg-zu li :is(a,b){display:inline-flex;align-items:center;min-height:44px;font:500 21px/1.4 var(--min);text-underline-offset:.35em;text-decoration-thickness:1px}.eg-zu small{display:block;font:500 15px/1.6 var(--kaku);margin-top:-4px}
+.eg-zu .koko{position:relative;margin:0 auto;max-width:none;text-align:center!important;padding:6px 0 30px;width:100%}.koko b{display:block;text-align:center!important;font:500 clamp(22px,2vw,28px)/1.6 var(--min)}.koko span{display:block;text-align:center!important;font:500 15px/1.8 var(--kaku)}
+/* まん中の一本＝道。手前ほど太い */
+.eg-zu section::before{content:"";position:absolute;left:50%;top:84px;bottom:-4px;width:var(--w);translate:-50% 0;background:#e3bf80;clip-path:polygon(calc(50% - var(--u)) 0,calc(50% + var(--u)) 0,100% 100%,0 100%)}
+.eg-zu .oku::before{display:none}.eg-zu .naka{--w:4px;--u:.7px}.eg-zu .mae{--w:10px;--u:2px}
+body.shita_ #main .eg-zu ul{justify-items:start}body.shita_ #main .eg-zu ul:nth-of-type(1){justify-items:end}body.shita_ #main .eg-zu .oku ul{justify-items:center}
+body.shita_ #main .eg-zu ul:nth-of-type(1) :is(li,small){text-align:right!important}body.shita_ #main .eg-zu .oku ul li{text-align:center!important}
+.koko::after{content:"";position:absolute;left:50%;bottom:4px;width:44px;height:12px;translate:-50% 0;border-radius:50%;background:radial-gradient(closest-side,#ffe9c4,#ffe9c400)}
+@media(max-width:1000px){.eg-zu .naka{--m:13em}.eg-zu .mae{--m:17em}}
+@media(max-width:760px){.eg-k .nen_>div{grid-template-columns:1fr}.eg-zu{width:calc(100% - 40px)}.eg-zu .oku ul{grid-template-columns:1fr;gap:14px}.eg-zu section,.eg-zu .naka,.eg-zu .mae{grid-template-columns:1fr 1fr;gap:12px 40px;padding:26px 0 30px}.eg-zu h3{grid-area:1/1/2/3;max-width:none}.eg-zu ul:nth-of-type(1){grid-area:2/1}.eg-zu ul:nth-of-type(2){grid-area:2/2}
+ .eg-zu li{font-size:16px}.eg-zu li :is(a,b){font-size:19px}.eg-zu small{font-size:14px}.eg-hd{gap:40px}.eg-hd b{font-size:18px;text-align:center!important}.eg-zu section::before{top:70px}.koko span{text-wrap:balance}}
+body.shita_ #main.eg-k .suji h3{text-align:left!important;text-wrap:balance}.eg-k .fk>p:not([class]) a{display:inline-block;padding:10px 4px;margin:-10px 0;line-height:1.6}
+
+.eg-k .eg-ba{margin:36px 0}.eg-k .eg-ba img{display:block;width:100%;height:auto}.eg-k .eg-ba figcaption{font:500 15px/1.8 var(--kaku);margin-top:10px}

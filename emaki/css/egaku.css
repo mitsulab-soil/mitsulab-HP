@@ -1,0 +1,19 @@
+/* © mitsulab. 章「mitsulabが描く世界」：二〇三二年、冬の朝の一場面。右から左へ、①石だたみに水の道 ②根の手前で止まる機械。上に縦書きの文、下に画 */
+body.emaki main>#egaku.sho{padding-top:clamp(76px,11svh,116px)}
+.eg{--h1:clamp(222px,29svh,320px);--h2:clamp(276px,45.5svh,600px);--k:clamp(16px,calc((var(--h1) - 36px)/11),23px);--ph:round(down,calc(var(--h1) - 34px),var(--k));display:grid;grid-template-columns:1fr 1fr;border-block:1px solid var(--sen)}
+.eg-h{display:grid;grid-template:". b a ." var(--h1) "e e e e" var(--h2)/1fr auto auto 1fr;column-gap:calc(var(--k)*1.5);min-width:0}.eg-h.ichi{grid-column:2;grid-row:1}.eg-h.ni{grid-column:1;grid-row:1;border-right:1px solid var(--sen)}
+.eg-h.ichi{grid-template-areas:". a a ." "e e e e"}
+.eg-ji{box-sizing:border-box;height:var(--h1);padding:17px 0}.ichi .a_{grid-area:a}.ni .b_{grid-area:a}.ni .c_{grid-area:b}
+.emaki .eg-ji.tate p{font:500 var(--k)/1.86 var(--min);height:var(--ph);letter-spacing:0;margin:0!important}
+.emaki .eg-ji.tate p.toki{font-size:calc(var(--k)*1.06);white-space:nowrap;margin:0 0 0 .5em!important}
+body.emaki .eg-ji.tate h2{font:500 clamp(34px,calc((var(--h1) - 34px)/5.5),58px)/1.22 var(--min);letter-spacing:.05em;margin:0 0 0 clamp(20px,2vw,34px)}
+body.emaki .eg-ji.c_ p{text-align:start!important}
+body.emaki #egaku h2 span{font-size:inherit!important}
+.eg-e{grid-area:e;position:relative;margin:0;min-width:0;height:var(--h2);border-top:1px solid var(--sen);overflow:clip}
+.eg-e :is(img,video,picture){position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:50% 60%;max-width:none;border-radius:0}.eg-e.b2 :is(img,video){object-position:50% 45%}
+@media(max-width:760px){body.emaki main>#egaku.sho{padding-top:60px}
+ .eg{--k:19px;--T:342.5px;--h2:104vw;display:block;border-bottom:0}.eg-h,.eg-h.ni{display:block;border:0}
+ .eg-ji{height:auto;padding:22px 0;width:max-content;margin:0 auto}.emaki .eg-ji.tate p{height:var(--T);line-height:1.86}
+ .emaki .eg-ji.tate p.toki{font-size:23px}body.emaki .eg-ji.tate h2{font-size:39px;line-height:1.24;letter-spacing:.05em;margin-left:16px;white-space:nowrap}
+ .eg-e{border-bottom:1px solid var(--sen)}.eg-e :is(img,video){object-position:50% 50%!important}
+}
