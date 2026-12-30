@@ -139,3 +139,11 @@ body.emaki .musu .tsugi{margin:0;flex-direction:column;align-items:flex-end;gap:
 }
 /* プロフィール：五段落が、横に送らず一画面に収まる行の間 */
 @media(min-width:761px){body.emaki #profile .maki .bun.tate p{line-height:1.71}}
+/* 背景の3D が出るまでの一秒も、冒頭の字が読めるように、おなじ木陰を先に落としておく（3D が出たら、その下にかくれる） */
+.ushiro::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 47vw 41vh at 50% 23.5vh,#080b0966 0 34%,#080b0938 66%,#080b0900)}
+@media(max-width:760px){.ushiro::after{background:radial-gradient(ellipse 96vw 34vh at 50% 26vh,#080b0966 0 40%,#080b0938 70%,#080b0900)}}
+/* いちばん下の列：名前がつながって読めないので、間をあけ、指で押せる高さに */
+.mt-hoka{display:flex;flex-wrap:wrap;gap:0 26px;margin-top:6px}.mt-hoka a{display:inline-flex;align-items:center;min-width:44px;min-height:44px}.mt-hoka+.mt-c{margin-top:14px}
+/* 特典の表（スマホ）：左の列をひろげて、四行に折れていた名前を、ことばの切れ目で */
+@media(max-width:760px){body.emaki .s8-tb :is(th,td):first-child{width:37%}body.emaki .hako .s8-tb{width:calc(100% - 32px)}body.emaki .s8-tb td:first-child{padding-right:0}body.emaki .s8-tb td:first-child>span{display:inline-block}}
+.mt-c>a[href^="mailto:"]{display:inline-flex;align-items:center;min-height:44px}
