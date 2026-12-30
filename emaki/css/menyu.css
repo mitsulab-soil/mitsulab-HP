@@ -1,0 +1,54 @@
+/* © mitsulab. ≡ のメニュー。中身は /mitsulab/menyu.html の #michi 一か所だけ。どの頁も js/menyu.js がそこから読む（JS が無い時は、≡ がその頁へのリンクになる）
+   和紙の一枚に、章ごとのくわしい頁を縦書きで。右から左へ */
+header .mt-men.mt-men{display:grid;place-items:center;flex:none;width:56px;height:56px;min-height:0;padding:0;margin:0 -12px 0 auto;border:0;background:none;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;font-size:0;text-decoration:none}
+header .mt-men.mt-men::after{content:none}
+.mt-men i{display:block;position:relative;width:30px;height:18px}
+.mt-men i::before,.mt-men i::after,.mt-men i>s{content:"";position:absolute;left:0;right:0;height:2px;background:currentColor;transition:rotate .2s,translate .2s,opacity .1s}
+.mt-men i::before{top:0}.mt-men i>s{top:8px}.mt-men i::after{bottom:0}
+.mt-obi.sukashi:not(.hiraki_) .mt-men i{filter:drop-shadow(0 0 2px #0e0f0cd9) drop-shadow(0 1px 6px #0e0f0ca6)}
+.mt-men:hover i::before{translate:-3px 0}.mt-men:hover i::after{translate:3px 0}
+.mt-men[aria-expanded=true] i::before{translate:0 8px!important;rotate:45deg}.mt-men[aria-expanded=true] i::after{translate:0 -8px!important;rotate:-45deg}.mt-men[aria-expanded=true] i>s{opacity:0}
+header .mie_{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* ひらいている間：帯は、紙の上の墨の字に */
+.mt-obi.mt-obi.hiraki_{z-index:1200!important;background:none!important;color:#26221b!important;translate:none;transition:none;text-shadow:none}.mt-obi.mt-obi.hiraki_ .mt-na img{filter:brightness(0)!important}.mt-obi.mt-obi.hiraki_ :is(.mt-na,.mt-men){color:#26221b!important}
+.mt-obi.mt-obi.hiraki_>:is(.mt-na,.mt-men){position:relative;z-index:2}
+/* さんかくおにぎりの部屋の帯 */
+.atama.atama.hiraki_{z-index:1200;background:none;color:#26221b}.atama.hiraki_>a,.atama.hiraki_>.mt-men{position:relative;z-index:2}.atama.hiraki_>.sig{visibility:hidden}#mt-nav.mn a:not([aria-current])::after{content:none!important}#mt-nav.mn a::after{transform:none;transition:none}
+/* 頁ごとの帯のきまり（横ならび・黒い地）に負けないよう、id で書く */
+#mt-nav.mn{position:fixed;inset:0;z-index:1;margin:0;visibility:hidden;max-height:none;overflow:hidden auto;overscroll-behavior:contain;box-shadow:none;text-shadow:none}
+#mt-nav.mn.aku{visibility:visible}#mt-nav:not(.mn){display:none}
+:is(#mt-nav,#michi).mn{align-items:stretch;--sumi_:#26221b;--kin:#a9803a;--kin2:#a9803a59;--shu_:#9c3320;--yo_:clamp(20px,4vw,64px);display:flex;flex-direction:column;gap:0;padding:0;min-height:100vh;min-height:100svh;color:var(--sumi_);background:#f5efe2 url(/emaki/img/washi.webp) 0 0/320px;font:500 15px/1.6 "Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;text-align:start}
+:is(#mt-nav,#michi).mn *{box-sizing:border-box}
+:is(#mt-nav,#michi).mn ul{--H_:clamp(330px,56svh,560px);list-style:none;display:flex;flex-direction:row-reverse;justify-content:center;margin:0;padding:0 var(--yo_);margin-top:clamp(84px,12svh,128px);height:calc(var(--H_) + 2px);flex:none;border-block:1px solid var(--kin);position:relative;z-index:1}
+:is(#mt-nav,#michi).mn li{flex:1 1 0;max-width:122px;margin:0;padding:0;position:relative;border-left:1px solid var(--kin2)}:is(#mt-nav,#michi).mn li:first-child{border-right:1px solid var(--kin2)}
+:is(#mt-nav,#michi).mn a{color:var(--sumi_)!important;writing-mode:vertical-rl;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:clamp(5px,.55vw,9px);width:100%;height:100%;min-height:0;padding:clamp(18px,3svh,30px) 0;text-decoration:none;background:none!important;white-space:nowrap;letter-spacing:0;font:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:color .1s}
+:is(#mt-nav,#michi).mn b{font:500 clamp(25px,2.5vw,40px)/1.25 "Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;letter-spacing:.06em}
+:is(#mt-nav,#michi).mn b em{font:italic 500 1.12em/1 "Cormorant Garamond",Georgia,serif;letter-spacing:.01em}
+:is(#mt-nav,#michi).mn a span{font-size:clamp(14.5px,1.27vw,20px);line-height:1.5;letter-spacing:.05em;margin-inline-start:clamp(40px,8svh,84px);color:#4c4437}
+:is(#mt-nav,#michi).mn a:is(:hover,:focus-visible){color:var(--shu_)!important}:is(#mt-nav,#michi).mn a:is(:hover,:focus-visible) span{color:var(--shu_)}:is(#mt-nav,#michi).mn a:active{background:#a9803a24!important}
+:is(#mt-nav,#michi).mn a::before{content:"";position:absolute;top:-2px;left:-1px;right:0;height:3px;background:var(--shu_);transform:scaleX(0);transform-origin:100% 0;transition:transform .15s}
+:is(#mt-nav,#michi).mn a:is(:hover,:focus-visible,[aria-current])::before{transform:none}
+:is(#mt-nav,#michi).mn a:focus-visible{outline:3px solid #9c3320;outline-offset:-6px}
+:is(#mt-nav,#michi).mn a[aria-current]{color:var(--shu_)!important}
+/* いまいる頁：こびっとが、下の金の線にすわる */
+:is(#mt-nav,#michi).mn a[aria-current]::after{content:"";position:absolute;left:calc(50% - 27px);bottom:-20px;width:54px;height:70px;background:url(/mitsulab/img/fuchi/suwaru_megane.webp?v=39) 0 0/2400% 100%;animation:mn_ko 4s steps(24) infinite;pointer-events:none}
+@keyframes mn_ko{to{background-position:calc(100%*24/23) 0}}
+/* 下は、参道の景色。紙から、だんだん景色になる */
+.mn-kei{flex:1 1 auto;position:relative;min-height:clamp(120px,30svh,340px);margin-top:calc(-1*clamp(20px,6svh,60px));pointer-events:none;-webkit-mask-image:linear-gradient(#0000,#0003 18%,#000 62%);mask-image:linear-gradient(#0000,#0003 18%,#000 62%)}
+.mn-kei img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 78%;border-radius:0;max-width:none}
+@media(max-width:899px) and (min-height:560px){
+ :is(#mt-nav,#michi).mn ul{--H_:clamp(470px,max(100svh - 168px,min(100svh - 108px,560px)),900px);display:grid;grid-template:repeat(2,minmax(0,1fr))/repeat(6,minmax(0,1fr));direction:rtl;margin-top:66px;padding:0 12px;background:linear-gradient(var(--kin),var(--kin)) 0 calc(50% - .5px)/100% 1px no-repeat}
+ :is(#mt-nav,#michi).mn li{direction:ltr;max-width:none}:is(#mt-nav,#michi).mn li:nth-child(7){border-right:1px solid var(--kin2)}
+ :is(#mt-nav,#michi).mn a{padding:15px 0;gap:3px}
+ :is(#mt-nav,#michi).mn b{font-size:clamp(18px,min(6.1vw,2.95svh),40px);letter-spacing:.04em}:is(#mt-nav,#michi).mn a span{font-size:clamp(13px,min(3.85vw,1.9svh),25px);letter-spacing:.02em;margin-inline-start:clamp(18px,4.4svh,44px)}
+ :is(#mt-nav,#michi).mn a[aria-current]::after{width:36px;height:46.7px;left:calc(50% - 18px);bottom:-13px;z-index:2}
+ .mn-kei{min-height:76px;margin-top:-34px}.mn-kei img{object-position:50% 70%}
+}
+/* 十三の章になった時：上に七つ、下に六つ */
+@media(max-width:899px) and (min-height:560px){:is(#mt-nav,#michi).mn ul:has(>li:nth-child(13)){grid-template-columns:repeat(7,minmax(0,1fr));padding:0 6px}:is(#mt-nav,#michi).mn ul:has(>li:nth-child(13)) b{font-size:clamp(17px,min(5.4vw,2.7svh),38px)}:is(#mt-nav,#michi).mn ul:has(>li:nth-child(13)) a{gap:3px}:is(#mt-nav,#michi).mn ul:has(>li:nth-child(13)) a span{font-size:clamp(12.5px,min(3.5vw,1.8svh),24px)}}
+@media(max-width:899px) and (max-height:559px){:is(#mt-nav,#michi).mn ul{--H_:max(300px,100svh - 76px);margin-top:66px;padding:0 8px}:is(#mt-nav,#michi).mn b{font-size:20px}:is(#mt-nav,#michi).mn a span{font-size:13px;margin-inline-start:24px;letter-spacing:0}:is(#mt-nav,#michi).mn a{gap:1px}}
+@media(prefers-reduced-motion:reduce){:is(#mt-nav,#michi).mn a[aria-current]::after{animation:none}.mt-men i::before,.mt-men i::after,:is(#mt-nav,#michi).mn a::before{transition:none}}
+html.mn_aki{overflow:hidden}
+/* 送りはじめたら：字に重なる名札はしまい、≡ だけを生成りの札にして、いつでも押せるように */
+.mt-obi.sukashi.okuri:not(.hiraki_){translate:none!important;background:none!important;pointer-events:none}.mt-obi.sukashi.okuri:not(.hiraki_)>.mt-na{opacity:0;visibility:hidden}
+.mt-obi.sukashi .mt-men{transition:background .15s,color .15s}.mt-obi.sukashi.okuri:not(.hiraki_) .mt-men{pointer-events:auto;background:#f7f1e6;color:#26221b;box-shadow:0 2px 14px #0a0b0966;width:52px;height:52px}.mt-obi.sukashi.okuri:not(.hiraki_) .mt-men i{filter:none;width:26px}

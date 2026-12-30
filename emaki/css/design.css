@@ -50,6 +50,12 @@ body.emaki .maki .fudas>li:nth-child(n){direction:ltr;flex:none;width:var(--w);h
 /* 明るい地の画は、字のある所だけ、すこし濃く */
 .emaki :is(#kaihatsu,#workshop) .fudas>li .fuda::before{background:linear-gradient(to top,#0a0d0cc7,#0a0d0cb8 28%,#0a0d0c96 41%,#0a0d0c42 53%,#0a0d0c00 66%)}
 @media(min-width:761px){body.emaki .fudas>li:nth-child(n) .ko_{display:block}}
+/* 制作の札は、明るい絵の上に字がのる。題までの字は、字の形にそう影だけを濃く */
+.emaki #seisaku .fudas .fuda :is(small.en,.ji>b,.ji>.yaku){text-shadow:0 0 1px #0b0d0a,0 0 2px #0b0d0a,0 0 3px #0b0d0a,0 0 5px #0b0d0ae6,0 0 7px #0b0d0acc,0 1px 13px #0b0d0a99}
+/* ゲームの札は、五人が切れないよう、画を札の縁にぴったり合わせる */
+.emaki #game .fudas .fuda .ga{inset:var(--m)}
+/* 札が小さい画面では、大宮と渋谷の画をすこし引いて、こびっとの足もとを題の上に出す */
+@media(min-width:761px) and (max-width:1599px){.emaki #kaihatsu .fuda:is([href="/x/09/"],[href="/x/14/"]) .ga :is(img,video){scale:.86;transform-origin:50% 0;-webkit-mask:linear-gradient(#000 78%,#0000);mask:linear-gradient(#000 78%,#0000)}}
 /* 札のことばは、右の端もそろえる */
 .emaki .fuda .moto3{text-align:start}.emaki .fudas .fuda small.en{margin:0;font:500 13px/1.9 var(--min)!important;letter-spacing:.09em;white-space:nowrap}.emaki ul.fudas.futa{border:0;margin-block:0}
 /* 本：表紙が天から地まで。ことばは地の線の下 */

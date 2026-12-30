@@ -1,0 +1,91 @@
+/* © mitsulab. 制作：入口の章の札と、くわしい頁（mitsulab/seisaku.html）、五つの商品の頁に足した節 */
+/* 一：札の「こびっとの役」。題の下に一行 */
+.emaki #seisaku .fuda .ji>.yaku{display:block;margin:0 0 7px;padding:0;font-style:normal;font:500 var(--z)/1.6 var(--min);letter-spacing:.02em;color:#ffe3b4;text-align:start!important}
+
+/* 二：実例つきの六つ。左に、さわれる画。右に、わかったこと */
+.jz-t{width:min(1120px,100% - 2*var(--yo));margin:0 auto}
+.jz{display:grid;grid-template-columns:minmax(0,640px) minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 clamp(30px,4vw,56px);padding:64px 0;border-top:1px solid #e3bf8059;scroll-margin-top:90px}
+.jz:last-child{border-bottom:1px solid #e3bf8059}
+.jz>header{grid-column:2}.jz>.e_{grid-column:1;grid-row:1/3;align-self:start}.jz>.w_{grid-column:2}
+.jz h3,.itsu h3,.kuwa .suji h3{text-align:start}
+.jz h3{margin:0;font:500 clamp(24px,2vw,30px)/1.55 var(--min);letter-spacing:.04em;word-break:keep-all;overflow-wrap:anywhere}
+.jz header i{display:block;margin-bottom:6px;font:500 20px/1.5 var(--min);color:#ffe3b4}
+.jz .w_>p{margin:14px 0 0;font-size:16.5px;line-height:2;text-wrap:pretty}
+.jz .tsukau{margin-top:18px;padding-top:12px;border-top:1px solid #e3bf8059;font-size:16px;line-height:1.95}.tsukau b{display:block;font:500 16px/1.8 var(--min);color:#ffe3b4}.tsukau a{text-underline-offset:.35em;text-decoration-thickness:1px}
+.moto_{margin-top:8px}.moto_ summary{min-height:44px;font-size:14.5px}
+.moto_ p,.moto_ li{font-size:14.5px!important;line-height:1.85!important;margin:0 0 10px;text-align:start!important}
+.moto_ a{overflow-wrap:anywhere;text-underline-offset:.3em;text-decoration-thickness:1px}
+.e_{position:relative;margin:0}
+.e_ .waku{position:relative;overflow:hidden;aspect-ratio:8/5}
+.e_ .waku :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:0}
+.kiru{display:flex;gap:10px;margin-top:14px}
+.kiru button,.toi button{flex:1;min-height:50px;padding:6px 12px;border:1px solid #e3bf80b8;border-radius:3px;background:none;color:inherit;font:500 16px/1.5 var(--min);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.kiru button[aria-pressed=true]{background:#fbf7ec;color:#1c1d19;border-color:#fbf7ec;text-shadow:none}
+.kiru button:hover:not([aria-pressed=true]){background:#fbf7ec1f}
+.e_ .hito_k{margin:12px 0 0;min-height:1.9em;font:500 16px/1.9 var(--min);text-align:start!important}
+/* 一：名前を、はなす・となりに置く */
+.na_ span{position:absolute;translate:-50% -100%;padding:1px 9px 2px;background:#fffaf0;color:#23241f;font:500 14px/1.6 var(--min);text-shadow:none;white-space:nowrap}
+.na_ i{position:absolute;translate:-50% -100%;width:26px;height:26px;display:grid;place-items:center;background:#fffaf0;color:#23241f;font:500 14px/1 var(--min);text-shadow:none}
+.na_[data-m=t] i,.na_[data-m=h] span{visibility:hidden}
+.hyou_{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:0 14px;margin:12px 0 0;padding:0;list-style:none;font:500 15px/1.9 var(--min);min-height:3.8em}
+.na_[data-m=t]~.hyou_{visibility:hidden}
+/* 二つの画をさしかえる */
+.kae_ img{opacity:0;transition:opacity .08s}.kae_ img.on{opacity:1}
+/* 三：手順を一つずつ */
+.dan_{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:14px}
+.dan_ button{min-height:46px;border:1px solid #e3bf80b8;border-radius:3px;background:none;color:inherit;font:500 18px/1 var(--min);touch-action:manipulation}
+.dan_ button[aria-pressed=true]{background:#fbf7ec;color:#1c1d19;border-color:#fbf7ec;text-shadow:none}
+/* 四：字をかくす */
+.toi{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.toi .waku{aspect-ratio:360/288}
+.toi .waku::after{content:"？";position:absolute;left:0;right:0;bottom:0;height:28%;display:grid;place-items:center;background:var(--c);color:#4a3b2c;font:500 26px/1 var(--min);text-shadow:none;transition:opacity .08s}
+.toi .ake .waku::after{opacity:0}
+.toi button{width:100%;margin-top:10px}
+/* 五：この塔は、なに */
+.nani{background:#cfd6c8}
+.nani picture img{opacity:0;transition:opacity .08s}.nani.on picture img{opacity:1}
+/* 六：役のある子だけ */
+.yaku5{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:0 26px}
+.yaku5 li{display:grid;grid-template-columns:78px 1fr;gap:0 16px;align-items:center;padding:12px 0;border-top:1px solid #e3bf8059}
+.yaku5 li:nth-child(-n+2){border-top:0}
+.yaku5 img{width:78px;height:78px;object-fit:cover;border-radius:0}
+.yaku5 b{display:block;font:500 17px/1.6 var(--min)}.yaku5 span{display:block;font-size:14.5px;line-height:1.6}
+
+/* 三：五つの制作の一覧 */
+.itsu{list-style:none;margin:0 auto;padding:0;width:min(1120px,100% - 2*var(--yo));border-bottom:1px solid #e3bf80b8}
+.itsu>li{display:grid;grid-template-columns:200px minmax(0,1fr) 220px;gap:6px 40px;align-items:center;padding:26px 0;margin:0;border-top:1px solid #e3bf80b8}
+.itsu .ga_{display:block;position:relative;aspect-ratio:6/5;overflow:hidden}
+.itsu .ga_ img{width:100%;height:auto;border-radius:0;position:absolute;left:0;top:0}
+.itsu h3{margin:0 0 4px;font:500 25px/1.5 var(--min);letter-spacing:.04em}
+.itsu p{margin:0;font-size:16.5px;line-height:1.95;text-wrap:pretty}
+.itsu .yk{color:#ffe3b4;font:500 16.5px/1.8 var(--min)}
+.itsu .ne{justify-self:end;min-width:128px;font:500 26px/1.5 var(--min)}
+.itsu .ne small{display:block;font:500 14px/1.7 var(--kaku)}
+.itsu .ne a{display:inline-flex;align-items:center;min-height:46px;font:500 16px/1.5 var(--kaku);text-underline-offset:.4em;text-decoration-thickness:1px}
+
+@media(max-width:900px){
+ .jz{grid-template-columns:minmax(0,1fr);grid-template-rows:none;padding:52px 0}
+ .jz>:nth-child(n){grid-column:1;grid-row:auto}.jz>.e_{margin:20px 0 4px}
+ .jz .w_>p{font-size:16px;line-height:1.95}
+ .itsu>li{grid-template-columns:112px minmax(0,1fr);gap:8px 18px;align-items:start}
+ .itsu h3{font-size:22px}.itsu p{font-size:15.5px;line-height:1.85}.itsu .yk{font-size:15.5px}
+ .itsu .ne{justify-self:stretch;grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:23px}
+}
+@media(max-width:760px){
+ .jz-t,.itsu{width:round(down,100% - 48px,16px)}
+ .jz h3{font-size:23px}
+ .na_ span{font-size:12px;padding:0 5px 1px}.na_ i{width:22px;height:22px;font-size:12.5px}
+ .hyou_{grid-template-columns:repeat(3,auto);font-size:14px;min-height:5.7em}
+ .dan_{gap:6px}.kiru button{font-size:15px;padding:6px}
+ .toi{gap:8px}.toi button{font-size:14px;padding:4px;min-height:46px}.toi .waku::after{font-size:20px}
+ .yaku5{grid-template-columns:1fr}.yaku5 li:nth-child(2){border-top:1px solid #e3bf8059}
+}
+#main :is(.jz-t,.itsu,.fk) :is(p,li){text-wrap:pretty!important}
+.jz .tsukau a{padding:12px 0}
+.itsu h3,.kuwa .suji h3{word-break:keep-all}
+@supports (font:-apple-system-body){#main :is(.jz-t,.itsu,.fk) :is(p,li){text-wrap:wrap!important}} /* Safari は pretty と両端ぞろえで字の間が開く */
+#main .itsu .yk,#main .moto_ a{text-align:start!important}#main .moto_ a{display:block}
+@media(max-width:760px){.itsu>li>div{display:contents}.itsu h3{align-self:end}.itsu .ga_{grid-row:1/3}.itsu .yk{grid-column:2;align-self:start}.itsu>li>div>p:last-child{grid-column:1/-1;margin-top:6px}}
+.ow_{white-space:nowrap}
+.haya_{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 34px;margin:26px auto 0!important;width:calc(100% - 48px)}.haya_ a{display:inline-flex;align-items:center;min-height:46px;font:500 17px/1.5 var(--min);text-underline-offset:.45em;text-decoration-thickness:1px}
+#main .ow_{display:inline!important;font:inherit!important;color:inherit!important;margin:0!important}
