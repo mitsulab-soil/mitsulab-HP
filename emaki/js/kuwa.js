@@ -1,0 +1,2 @@
+/* © mitsulab. くわしい頁の動く画：見えている間だけ、読みこんで動かす */
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const s=matchMedia('(max-width:760px)').matches,o=new IntersectionObserver(l=>l.forEach(({target:v,isIntersecting:i})=>{if(!i)return v.pause();if(!v.src){v.src=s&&v.dataset.vs||v.dataset.v;v.onplaying=()=>v.classList.add('on')}v.play().catch(()=>{})}),{threshold:.3});for(const v of document.querySelectorAll('video[data-v]'))o.observe(v)}

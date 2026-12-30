@@ -14,9 +14,11 @@ header .mie_{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:in
 .mt-obi.mt-obi.hiraki_>:is(.mt-na,.mt-men){position:relative;z-index:2}
 /* さんかくおにぎりの部屋の帯 */
 .atama.atama.hiraki_{z-index:1200;background:none;color:#26221b}.atama.hiraki_>a,.atama.hiraki_>.mt-men{position:relative;z-index:2}.atama.hiraki_>.sig{visibility:hidden}#mt-nav.mn a:not([aria-current])::after{content:none!important}#mt-nav.mn a::after{transform:none;transition:none}
+/* さんかくおにぎりの頁の中の案内は、いつも出ている。前の「メニュー」の印は使わない */
+body:has(.atama .mt-men) #toggle{display:none!important}
 /* 頁ごとの帯のきまり（横ならび・黒い地）に負けないよう、id で書く */
-#mt-nav.mn{position:fixed;inset:0;z-index:1;margin:0;visibility:hidden;max-height:none;overflow:hidden auto;overscroll-behavior:contain;box-shadow:none;text-shadow:none}
-#mt-nav.mn.aku{visibility:visible}#mt-nav:not(.mn){display:none}
+#mt-nav.mn{position:fixed;inset:0;z-index:1;margin:0;opacity:0;pointer-events:none;will-change:opacity;contain:strict;max-height:none;overflow:hidden auto;overscroll-behavior:contain;box-shadow:none;text-shadow:none}
+#mt-nav.mn.aku{opacity:1;pointer-events:auto}#mt-nav.mn:not(.aku) *{animation-play-state:paused!important}#mt-nav:not(.mn){display:none}
 :is(#mt-nav,#michi).mn{align-items:stretch;--sumi_:#26221b;--kin:#a9803a;--kin2:#a9803a59;--shu_:#9c3320;--yo_:clamp(20px,4vw,64px);display:flex;flex-direction:column;gap:0;padding:0;min-height:100vh;min-height:100svh;color:var(--sumi_);background:#f5efe2 url(/emaki/img/washi.webp) 0 0/320px;font:500 15px/1.6 "Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;text-align:start}
 :is(#mt-nav,#michi).mn *{box-sizing:border-box}
 :is(#mt-nav,#michi).mn ul{--H_:clamp(330px,56svh,560px);list-style:none;display:flex;flex-direction:row-reverse;justify-content:center;margin:0;padding:0 var(--yo_);margin-top:clamp(84px,12svh,128px);height:calc(var(--H_) + 2px);flex:none;border-block:1px solid var(--kin);position:relative;z-index:1}
@@ -48,7 +50,9 @@ header .mie_{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:in
 @media(max-width:899px) and (min-height:560px){:is(#mt-nav,#michi).mn ul:has(>li:nth-child(13)){grid-template-columns:repeat(7,minmax(0,1fr));padding:0 6px}:is(#mt-nav,#michi).mn ul:has(>li:nth-child(13)) b{font-size:clamp(17px,min(5.4vw,2.7svh),38px)}:is(#mt-nav,#michi).mn ul:has(>li:nth-child(13)) a{gap:3px}:is(#mt-nav,#michi).mn ul:has(>li:nth-child(13)) a span{font-size:clamp(12.5px,min(3.5vw,1.8svh),24px)}}
 @media(max-width:899px) and (max-height:559px){:is(#mt-nav,#michi).mn ul{--H_:max(300px,100svh - 76px);margin-top:66px;padding:0 8px}:is(#mt-nav,#michi).mn b{font-size:20px}:is(#mt-nav,#michi).mn a span{font-size:13px;margin-inline-start:24px;letter-spacing:0}:is(#mt-nav,#michi).mn a{gap:1px}}
 @media(prefers-reduced-motion:reduce){:is(#mt-nav,#michi).mn a[aria-current]::after{animation:none}.mt-men i::before,.mt-men i::after,:is(#mt-nav,#michi).mn a::before{transition:none}}
-html.mn_aki{overflow:hidden}
 /* 送りはじめたら：字に重なる名札はしまい、≡ だけを生成りの札にして、いつでも押せるように */
 .mt-obi.sukashi.okuri:not(.hiraki_){translate:none!important;background:none!important;pointer-events:none}.mt-obi.sukashi.okuri:not(.hiraki_)>.mt-na{opacity:0;visibility:hidden}
-.mt-obi.sukashi .mt-men{transition:background .15s,color .15s}.mt-obi.sukashi.okuri:not(.hiraki_) .mt-men{pointer-events:auto;background:#f7f1e6;color:#26221b;box-shadow:0 2px 14px #0a0b0966;width:52px;height:52px}.mt-obi.sukashi.okuri:not(.hiraki_) .mt-men i{filter:none;width:26px}
+.mt-obi.sukashi .mt-men{transition:background .15s,color .15s}.mt-obi.sukashi.okuri:not(.hiraki_) .mt-men{pointer-events:auto;background:#f7f1e6;color:#26221b;box-shadow:0 2px 14px #0a0b0966}
+/* 札は、画面の右上の角にぴたりと。余白の中におさめて、章のボタンに重ねない（開いても同じ所） */
+.mt-obi.sukashi.okuri .mt-men.mt-men{position:fixed;top:0;right:0;width:44px;height:44px;margin:0}
+@media(max-width:760px){.mt-obi.sukashi.okuri .mt-men.mt-men{transition:translate .18s}.mt-obi.sukashi.okuri.sagari:not(.hiraki_) .mt-men.mt-men:not(:focus-visible){translate:0 -120%;pointer-events:none}}.mt-obi.sukashi.okuri:not(.hiraki_) .mt-men i{filter:none;width:26px}

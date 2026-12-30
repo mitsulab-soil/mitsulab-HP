@@ -27,7 +27,7 @@ if(F){
  B.forEach((b,i)=>b.onclick=()=>era(i));
  const hakaru=()=>{const r=Math.min(2,devicePixelRatio||1);W=c.width=Math.round(c.clientWidth*r);H=c.height=Math.round(c.clientHeight*r);kaku(0)};
  new ResizeObserver(hakaru).observe(c);im.onload=()=>kaku(0);new MutationObserver(kotoba).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
- new IntersectionObserver(e=>{mie=e[0].isIntersecting}).observe(c);
+ new IntersectionObserver(e=>{mie=e[e.length-1].isIntersecting}).observe(c);
  const loop=n=>{requestAnimationFrame(loop);const dt=Math.min(.05,(n-la)/1000);la=n;if(!mie||document.hidden)return;const d=v-a;if(Math.abs(d)>.002)a+=d*Math.min(1,dt*7);else if(k===1||k===3)return;kaku(n/1000)};if(!still)requestAnimationFrame(loop);
- era(+F.dataset.v||0);import('./kobito-hp.js?v=1227w');
+ era(+F.dataset.v||0);import('./kobito-hp.js?v=1230a');
 }

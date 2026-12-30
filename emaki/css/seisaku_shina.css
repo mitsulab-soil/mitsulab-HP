@@ -114,3 +114,4 @@ body.chi{--usu:#566055}
 @media(max-width:760px){.iri_{width:calc(100% - 48px);grid-template-columns:1fr;gap:14px}}
 #main .ow_{display:inline!important;font:inherit!important;color:inherit!important;margin:0!important}
 #main .iri_ dt{color:#ffe3b4!important}
+.iru_{margin:0;font-size:15px}.iru_ a{display:flex;align-items:center;min-height:44px;color:inherit;text-underline-offset:.35em}

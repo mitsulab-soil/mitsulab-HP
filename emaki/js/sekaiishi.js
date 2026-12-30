@@ -56,8 +56,8 @@ const mawaru=n=>{if(!mieru)return;requestAnimationFrame(mawaru);const dt=Math.mi
 let KD=null,w0=0,h0=0,kata='',L0=[],chikai=false,nuri=0;const nuru=()=>{nuri=0;if(!KB||!chikai||!L0.length)return;const t=performance.now();do ishi(L0.shift());while(L0.length&&performance.now()-t<7);if(L0.length)nuri=requestAnimationFrame(nuru)},junban=()=>{if(!nuri)nuri=requestAnimationFrame(nuru)};
 const nao=()=>{w0=B.clientWidth;h0=B.clientHeight;S.classList.add('ok_');hakaru();susumu();const k=[b,yk,W].concat(P.map(p=>[p.nx,p.ny,p.x])).join();for(const p of P){ima[p.i]=saki[p.i];kiru(p,ima[p.i])}if(k!==kata){kata=k;if(KD){if(RM)KD.c.style.width=W+pan+'px';KD.nao()}L0=[...P];junban()}};
 addEventListener('scroll',()=>mieru&&susumu(),{passive:true});
-new IntersectionObserver(e=>{const v=e[0].isIntersecting;if(v&&!mieru){mieru=true;last=performance.now();susumu();requestAnimationFrame(mawaru)}mieru=v},{rootMargin:'200px'}).observe(S);
+new IntersectionObserver(e=>{const v=e[e.length-1].isIntersecting;if(v&&!mieru){mieru=true;last=performance.now();susumu();requestAnimationFrame(mawaru)}mieru=v},{rootMargin:'200px'}).observe(S);
 const ato=()=>{clearTimeout(ato.t);ato.t=setTimeout(nao,150)},yoru=()=>{chikai=true;if(!KB)return;if(!sunda){sunda=true;sumu()}junban()};let sunda=false;
 nao();new ResizeObserver(()=>{if(B.clientWidth!==w0||Math.abs(B.clientHeight-h0)>1)ato()}).observe(B);document.fonts?.ready.then(ato);document.fonts?.addEventListener?.('loadingdone',ato);
-new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();yoru()}},{rootMargin:'60% 0px'}).observe(S);
+new IntersectionObserver((e,o)=>{if(e[e.length-1].isIntersecting){o.disconnect();yoru()}},{rootMargin:'60% 0px'}).observe(S);
 const s=()=>{KB=window.__KB;if(chikai)yoru();setTimeout(()=>window.requestIdleCallback?requestIdleCallback(yoru,{timeout:3000}):yoru(),2500)};window.__KB?s():addEventListener('kobito',s,{once:true})})();

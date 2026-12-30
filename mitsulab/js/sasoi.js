@@ -17,7 +17,7 @@ const yobu=(s,q)=>{s.saku=performance.now();if(!still)q.tefu=performance.now()};
 /* 何もない所を押したら、みんなが応える */
 window.__sasou=()=>{const n=performance.now();window.__minna?.();for(const s of J.values())s.saku=n-300;tsugi=n+5200};
 const h0=document.querySelector('#hw0');if(h0){h0.tabIndex=-1;h0.setAttribute('aria-hidden','true');h0.onclick=()=>HE.ima>=0?HE.moto():window.__sasou()}
-new IntersectionObserver(e=>{mi=e[0].isIntersecting;if(!mi)SA.mado=[]},{threshold:.02}).observe(tb);
+new IntersectionObserver(e=>{mi=e[e.length-1].isIntersecting;if(!mi)SA.mado=[]},{threshold:.02}).observe(tb);
 const kasanaru=(a,b)=>a.left<b.right+4&&a.right>b.left-4&&a.top<b.bottom+4&&a.bottom>b.top-4;
 /* 名前は一つだけ。頭の上が字と重なる時は、足もとへ */
 const nazasu=(s,top)=>{if(!s){if(naQ){na.classList.remove('on');naQ=null}return}if(naQ!==s){na.textContent=HE.ima===s.i?'元の景色':s.k.na+'の世界';naQ=s;na.classList.add('on')}

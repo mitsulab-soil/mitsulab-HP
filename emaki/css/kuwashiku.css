@@ -1,11 +1,14 @@
 /* © mitsulab. 一：入口の章の下の「くわしく」。どの章も、下の金の線の右下、おなじ場所に */
 body.emaki .ashi .tsugi{gap:6px 34px}
 body.emaki #kobitto{position:relative}
-@media(min-width:761px){body.emaki .sho .ashi.ashi{padding-inline:var(--yo)!important;justify-content:flex-start!important}}
+@media(min-width:761px){body.emaki .sho .ashi.ashi,body.emaki #sengen .ashi_.ashi,body.emaki #kobitto>.ashi_{padding-inline:max(var(--yo),56px)!important}body.emaki .sho .ashi.ashi{justify-content:flex-start!important}}
 /* 石の舞台は、章の終わりまで画面にとどまる。ボタンは、舞台のすぐ下（章の外がわ）に置いて、石の文にかさねない */
 body.emaki #sengen{margin-bottom:112px}body.emaki #sengen .ashi_.ashi{position:absolute;left:0;right:0;top:100%;height:auto;min-height:0;margin:0;z-index:5;writing-mode:horizontal-tb;padding:20px var(--yo) 0;color:#fffaf0;pointer-events:none}body.emaki #sengen .ashi_ a{pointer-events:auto}
 @media(min-width:761px){body.emaki #kobitto>.ashi_{position:absolute;left:0;right:0;top:calc(clamp(104px,14svh,148px) + var(--H) + 22px);z-index:4;pointer-events:none}body.emaki #kobitto>.ashi_ a{pointer-events:auto}}
 @media(max-width:760px){body.emaki #kobitto>.ashi_{position:relative;z-index:4;padding-top:6px}}
+
+/* 章のボタンは、右上の ≡ の札の下に入らない幅に（スマホは中央のまま細く、PC は札の内がわに） */
+@media(max-width:760px){body.emaki .sho .tsugi .osu.osu,body.emaki #sengen .ashi_ .osu.osu,body.emaki #kobitto .ashi_ .osu.osu{font-size:min(16px,4.1vw);letter-spacing:0;padding:8px 17px;gap:9px}body.emaki :is(.sho,#sengen,#kobitto) .tsugi .osu.osu::after{width:22px}}
 
 /* 二：くわしい頁（main.kuwa）。章とおなじ、天と地の金の線のあいだに、縦書きの題と前書き */
 .kuwa{--kin3:#e3bf80b8;--kage3:0 0 3px #0a0b09cc,0 1px 10px #0a0b09cc,0 0 26px #0a0b0999;padding:104px 0 90px;max-width:none}
@@ -28,7 +31,7 @@ body.shita_:has(.kuwa) .ushiro img{filter:brightness(.38) saturate(.95)}
 .kuwa .fk h2::after{content:"";display:block;width:64px;height:1px;margin:16px auto 0;background:var(--kin3)}
 .kuwa .fk .chu{font-size:15px;line-height:1.9;opacity:.92}
 .kuwa .fk .ike{display:flex;flex-wrap:wrap;gap:2px 30px;margin:14px 0 0;padding:0;list-style:none}.kuwa .fk .ike li{margin:0}.kuwa .fk .ike a{display:inline-flex;align-items:center;min-height:46px;font-size:16px}
-.hito-kata{display:inline-block}.kuwa :is(p,dd,li,small){text-wrap:pretty!important}.kuwa .suji p{max-width:none}.kuwa .nen_ dd>.ike:only-child{margin:-7px 0}
+.hito-kata{display:inline-block}.kuwa .nk_{white-space:nowrap}.kuwa p.naka_:not(#x_#x_#x_){text-align:center!important}.kuwa .suji p{max-width:none}.kuwa .nen_ dd>.ike:only-child{margin:-7px 0}
 /* 一本の筋：金の縦の線にそって、上から下へ */
 .suji{margin:44px 0 0!important;padding:0!important;list-style:none!important}
 .suji>li{position:relative;padding:0 0 58px 62px;margin:0}.suji>li::before{content:"";position:absolute;left:17px;top:6px;bottom:-6px;width:1px;background:var(--kin3)}.suji>li:last-child{padding-bottom:0}.suji>li:last-child::before{bottom:0;background:linear-gradient(var(--kin3) 70%,#0000)}
@@ -53,6 +56,50 @@ body.shita_:has(.kuwa) .ushiro img{filter:brightness(.38) saturate(.95)}
 /* 会員の表 */
 .kuwa .fk .hyo{table-layout:fixed;margin-top:10px}.kuwa .fk .hyo :is(th,td){border-color:#e3bf8066;padding:13px 6px}.kuwa .fk .hyo tr>:first-child{width:43%;padding-left:0}.kuwa .fk .hyo tr>:not(:first-child){text-align:center!important}.kuwa .fk .hyo .mk0{font-size:26px;line-height:.8;font-weight:700}.kuwa .naka_{text-align:center!important}.kuwa .hyo th b{display:block;font:500 22px/1.4 var(--min)}.kuwa .hyo th small{display:block;font-size:13px;line-height:1.5}.kuwa .hyo th span{display:block;font:500 16px/1.8 var(--min)}
 .purai{list-style:none!important;padding:0!important;margin:20px 0 0!important}.purai>li{display:grid;grid-template-columns:9.6em 1fr;gap:0 22px;border-top:1px solid var(--kin3);padding:22px 0;margin:0}.purai>li:last-child{border-bottom:1px solid var(--kin3)}.purai b{display:block;font:500 25px/1.5 var(--min)}.purai small{display:block}.purai span{font:500 18px/1.9 var(--min)}
+/* 一段広い並び（まん中にそろえて、本文の幅から外へ出す） */
+.kuwa .gonin,.kuwa .sakus{width:min(1040px,100vw - 2*var(--yo));margin-left:50%!important;translate:-50%;list-style:none!important;padding:0!important}
+/* かっこをひらく：四つの段。字の ( ) が、だんだんひらく */
+.kuwa .fk h2#kakko.hello_{font:italic 500 clamp(44px,5.2vw,76px)!important;font-family:"Cormorant Garamond",Georgia,serif!important;line-height:1.2!important;letter-spacing:.01em}.kuwa .fk p.kakko_:not(#x_#x_#x_){margin:26px 0 30px;font:500 clamp(23px,2.2vw,31px)/1.7 var(--min);letter-spacing:.06em;text-align:center!important}
+.kuwa .hiraku_ p.hello_:not(#x_#x_#x_){margin:0;font:italic 500 clamp(33px,3.3vw,46px)/1.15 "Cormorant Garamond",Georgia,serif;text-align:left!important;white-space:nowrap}.hiraku_ h3{margin:10px 0 2px!important}.hiraku_ .hello_ .kk_{color:#ffdcc8}.hiraku_>li:nth-child(2) .hello_ .kk_{margin:0 .06em}.hiraku_>li:nth-child(3) .hello_ .kk_{margin:0 .22em}.kuwa .fk h2.hello_ .kk_{color:#ffdcc8}.hiraku_>li{padding-bottom:44px}.hiraku_>li>i{top:6px}
+/* 五つの工学：金の線の上に、五人がならんで立つ */
+.gonin{display:grid;grid-template-columns:repeat(5,1fr);gap:0 18px;margin-top:34px!important;position:relative}.gonin::before{content:"";position:absolute;left:0;right:0;top:158px;height:1px;background:var(--kin3)}
+.kuwa .gonin li{margin:0;text-align:center}.gonin .ko_kao{width:172px;height:172px;margin:-2px auto 4px;display:block;max-width:none;position:relative;left:50%;translate:-50%}
+.gonin b{display:block;margin-top:16px;font:500 21px/1.5 var(--min);letter-spacing:.04em}.gonin small{display:block;font-size:15px}.kuwa .fk .gonin p{margin:6px auto 0;font-size:16px;line-height:1.75;max-width:11em;text-align:center!important;text-wrap:balance!important}
+.kuwa .fk .onaji_{margin:44px 0 40px;font:500 clamp(24px,2.4vw,32px)/1.6 var(--min);letter-spacing:.08em;text-align:center!important}
+.kuwa .fk .shiki_{margin:-6px 0 20px}
+.kuwa .fk .kumi{margin:52px 0 14px!important;font-size:clamp(22px,1.8vw,26px)!important}
+/* 一人の中をのぞく */
+.nozoku{display:grid;grid-template-columns:200px 1fr;gap:36px;align-items:center;margin:26px 0 30px}.nozoku .kao_{text-align:center}.nozoku .ko_kao{width:230px;height:230px;margin:-70px -15px -6px;max-width:none}.nozoku .kao_ b{display:block;font:500 22px/1.4 var(--min)}
+.kuwa .nozoku ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--kin3)}.kuwa .nozoku li{margin:0;padding:15px 0 16px;border-bottom:1px solid var(--kin3)}.nozoku li b{font:500 19px/1.6 var(--min)}.kuwa .fk .nozoku li p{margin:2px 0 0;line-height:1.85}
+/* 二十二人の表：一行に一人。触れると、四つの項がひらく */
+.kuwa .ko_hyo{list-style:none!important;margin:18px 0 0!important;padding:0!important;border-bottom:1px solid var(--kin3)}.kuwa .ko_hyo>li{margin:0;border-top:1px solid var(--kin3)}
+.ko_hyo summary{display:grid;grid-template-columns:104px 1fr 30px;gap:0 18px;align-items:center;min-height:104px;cursor:pointer;list-style:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.ko_hyo summary::-webkit-details-marker{display:none}
+.ko_hyo .ko_kao{width:104px;height:104px;margin:0;align-self:end;max-width:none;display:block}.ko_hyo summary b{display:block;font:500 21px/1.5 var(--min)}.ko_hyo summary b small{margin-left:.9em;font:500 15px/1.5 var(--kaku);color:#ffdcc8}.ko_hyo q{quotes:none;display:block;font-size:16px;line-height:1.75;text-align:left}
+.ko_hyo summary i{width:22px;height:22px;position:relative}.ko_hyo summary i::before,.ko_hyo summary i::after{content:"";position:absolute;left:2px;right:2px;top:10px;height:1.5px;background:currentColor}.ko_hyo summary i::after{rotate:90deg}.ko_hyo [open] summary i::after{opacity:0}
+.ko_hyo summary:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.35em}.ko_hyo summary:focus-visible{outline:2px solid #f7f1e6;outline-offset:3px}
+.ko_hyo .naka{padding:4px 48px 30px 122px}.ko_hyo .naka dl{margin:0!important;border:0!important}.ko_hyo .naka dl>div{display:grid!important;grid-template-columns:7.4em 1fr!important;gap:0 14px!important;padding:5px 0!important;border:0!important}
+.kuwa .fk .ko_hyo .naka :is(dt,dd){font-size:16px;line-height:1.8;text-align:left!important;margin:0}.ko_hyo dt{color:#ffdcc8}.ko_hyo dt em{display:inline-block;width:1.5em;font:italic 500 19px/1 "Cormorant Garamond",Georgia,serif;color:#fffaf0}
+.kuwa .fk .ko_hyo .naka p{font-size:16px;line-height:1.9;margin:14px 0 0}.ko_hyo .naka p b{display:block;font:500 15px/1.8 var(--kaku);color:#ffdcc8}.kuwa .ko_hyo .tane{list-style:none;margin:6px 0 0;padding:0}.kuwa .fk .ko_hyo .tane li{margin:0;font-size:15px;line-height:1.7}.ko_hyo .tane a{display:inline-block;padding:7px 0;text-align:left;overflow-wrap:anywhere}
+/* 作品・町・本を、大きな画と読みもので */
+.kuwa .sakus{margin-top:52px!important;display:grid;gap:96px}.kuwa .fk .sakus>li{margin:0;display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:20px 60px;align-items:start;scroll-margin-top:90px}
+.saku_ga{display:block;position:sticky;top:96px;aspect-ratio:3/4;overflow:hidden}.saku_ga :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:0;max-width:none}.saku_ga video{opacity:0;transition:opacity .3s}.saku_ga video.on{opacity:1}.saku_ga.hon{aspect-ratio:5/8;width:min(100%,300px);margin:0 auto}.saku_ga.hon img{object-fit:contain}
+.sakus small.en{display:block;font:500 14px/1.6 var(--kaku);letter-spacing:.14em}.kuwa .fk .sakus h3{margin:2px 0 14px!important;font-size:clamp(27px,2.5vw,35px)!important;line-height:1.5}
+.kuwa .fk .sakus .hito1{font:500 19px/1.95 var(--min);margin:0 0 16px}.kuwa .fk .sakus .toi{margin-top:22px;padding:16px 0 17px;border-block:1px solid var(--kin3)}.sakus .toi b{display:block;font:500 15px/1.8 var(--kaku);color:#ffdcc8}
+.sakus .osu{margin-top:24px}.sakus .ike{margin-top:10px!important}
+@media(max-width:760px){
+ .kuwa .gonin{grid-template-columns:1fr;width:100%;margin-left:0!important;translate:none;border-bottom:1px solid var(--kin3)}.gonin::before{display:none}.kuwa .gonin li{display:grid;grid-template-columns:96px auto 1fr;gap:0 12px;align-content:center;text-align:left;border-top:1px solid var(--kin3);min-height:100px}
+ .gonin .ko_kao{grid-row:1/3;width:104px;height:104px;margin:0;left:0;translate:none;align-self:end}.gonin b{margin:0;align-self:end}.gonin small{align-self:end;padding-bottom:4px}.kuwa .fk .gonin p{grid-column:2/4;margin:0;max-width:none;text-align:left!important;align-self:start}
+ .nozoku{grid-template-columns:1fr;gap:18px}.nozoku .ko_kao{margin:-84px auto -8px}.nozoku .kao_{padding-top:20px}
+ .ko_hyo summary{grid-template-columns:84px 1fr 22px;gap:0 12px;min-height:96px}.ko_hyo .ko_kao{width:88px;height:88px}.ko_hyo q{font-size:15.5px;line-height:1.7}.ko_hyo summary b small{margin-left:.7em;font-size:14px}.ko_hyo .naka{padding:4px 0 26px}.ko_hyo .naka dl>div{grid-template-columns:6.6em 1fr!important}
+ .kuwa .sakus{width:100%;margin-left:0!important;translate:none;gap:76px}.kuwa .sakus{grid-template-columns:minmax(0,1fr)}.kuwa .fk .sakus>li{grid-template-columns:minmax(0,1fr);gap:22px}.saku_ga{position:relative;top:0;aspect-ratio:4/5}.saku_ga.hon{width:62%}.kuwa .fk .sakus .hito1{font-size:18px}.sakus p:has(>.osu):not(#x_#x_#x_),.asobi p:has(.osu):not(#x_#x_#x_){text-align:center!important}
+}
+@media(prefers-reduced-motion:reduce){.saku_ga video{display:none}}
+.kuwa .gonin :is(li,p):not(#x_#x_#x_){text-align:center!important;text-wrap:balance!important}.kuwa .sakus h3,.kuwa .tejun_ :is(li,p):not(#x_#x_#x_){text-align:left!important}.gonin::before{z-index:-1}.ko_hyo summary::after{display:none}.kuwa p.onaji_:not(#x_#x_#x_){text-align:center!important}
+.kuwa p.yuuki_:not(#x_#x_#x_){margin:26px 0 0;text-align:center!important;text-wrap:balance!important}.kyoku4{list-style:none!important;margin:24px 0 10px!important;padding:0!important;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.kuwa .fk .kyoku4 li{margin:0;text-align:left!important;line-height:1.5}.kyoku4 a{display:block;text-decoration:none}.kyoku4 img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:0}.kyoku4 b{display:block;margin-top:9px;font:500 16px/1.5 var(--min);white-space:nowrap}.kyoku4 small{font-size:14px}.kyoku4 a:hover b{text-decoration:underline;text-underline-offset:.35em}
+.kuwa .tejun_{list-style:none;margin:36px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:0 28px;border-bottom:1px solid var(--kin3)}.kuwa .fk .tejun_ li{margin:0;padding:0 0 22px;text-align:left!important}.tejun_ .ko_kao{display:block;width:150px;height:150px;margin:-20px auto 0;max-width:none}.tejun_ b{display:block;padding-top:14px;border-top:1px solid var(--kin3);font:500 20px/1.6 var(--min)}.kuwa .fk .tejun_ p{font-size:16px;line-height:1.85;margin:4px 0 0}
+.km figure video{opacity:0;transition:opacity .3s}.km figure video.on{opacity:1}
+.km figure.honn_{display:flex;align-items:center;justify-content:center;gap:clamp(12px,2vw,30px);padding:26px 0}.km figure.honn_ img{position:static;width:auto;height:auto;max-height:100%;max-width:30%;object-fit:contain}
+@media(max-width:760px){.kyoku4{grid-template-columns:1fr 1fr;gap:20px 14px}.kuwa .tejun_{grid-template-columns:1fr}.kuwa .fk .tejun_ li{display:grid;grid-template-columns:96px 1fr;gap:0 14px;align-items:center;border-top:1px solid var(--kin3);padding:12px 0 14px}.tejun_ .ko_kao{grid-row:1/3;width:100px;height:100px;margin:0}.tejun_ b{border:0;padding:0;align-self:end}.kuwa .fk .tejun_ p{margin:0;align-self:start}.kuwa .gonin :is(li,p):not(#x_#x_#x_#x_){text-align:left!important;text-wrap:pretty!important}}
 /* おわり：つぎの章と、相談 */
 .owari_{width:min(1120px,100% - 2*var(--yo));margin:clamp(90px,10vw,140px) auto 0;padding-top:30px;border-top:1px solid var(--kin3);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px 40px}
 .owari_ a:not(.osu){display:inline-flex;align-items:center;min-height:48px;text-underline-offset:.4em;text-decoration-thickness:1px}
@@ -68,7 +115,7 @@ body.shita_:has(.kuwa) .ushiro img{filter:brightness(.38) saturate(.95)}
  .shiki{font-size:23px!important}
  .mitari>li{grid-template-columns:78px 1fr;gap:0 16px}.mitari .ko3{width:74px}.mitari dl>div{grid-template-columns:1fr!important}.mitari dt{color:#ffdcc8}
  .kuwa .nen_>div,.purai>li{grid-template-columns:1fr}.asobi>li{grid-template-columns:1fr;gap:20px}.asobi .ga_{width:min(82vw,330px);margin:0 auto}
- .kuwa .fk .hyo{font-size:15px}.kuwa .fk .hyo :is(th,td){padding:12px 2px}.kuwa .hyo th b{font-size:14px;letter-spacing:-.02em}.kuwa .hyo th small{font-size:12px;letter-spacing:-.04em;white-space:nowrap}.kuwa .hyo th span{font-size:14.5px;white-space:nowrap}.kuwa .fk .hyo tr>:first-child{width:35%}
+ .kuwa .fk .hyo{font-size:15px}.kuwa .fk .hyo :is(th,td){padding:12px 2px}.kuwa .hyo th b{font-size:14px;letter-spacing:-.02em}.kuwa .hyo th small{font-size:12px;letter-spacing:-.06em;white-space:nowrap}.kuwa .hyo th small :is(span,br){white-space:nowrap}.kuwa .hyo th span{font-size:14.5px;white-space:nowrap}.kuwa .fk .hyo tr>:first-child{width:35%}
  .owari_{flex-direction:column}
 }
 @media(prefers-reduced-motion:reduce){.mitari .ko3{animation:none}}
