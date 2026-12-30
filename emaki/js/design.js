@@ -1,5 +1,7 @@
 /* © mitsulab. 案9「絵巻」。章の札を、右から左へ送る。縦の車輪・縦の指は、そのまま頁を送る */
 (()=>{const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,SP=matchMedia('(max-width:760px)'),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+/* 札の幅は、縦の送りの棒をのぞいた幅から決める（css の --sb） */
+const sb=()=>document.body.style.setProperty('--sb',innerWidth-document.documentElement.clientWidth+'px');sb();addEventListener('resize',sb);
 const ya=k=>{const b=document.createElement('button');b.type='button';b.className='oya '+k;b.innerHTML='<i></i>';return b};
 for(const mk of $$('.maki9:not(.hako)')){
  const maki=mk.querySelector('.maki'),narabi=mk.querySelector('.fudas,.hondana,.narabi');if(!narabi)continue;
@@ -15,7 +17,7 @@ for(const mk of $$('.maki9:not(.hako)')){
   /* 押した時に、すぐ応える */tsu.disabled=x>m-3;mae.disabled=x<3};
  tsu.onclick=()=>okuru(1);mae.onclick=()=>okuru(-1);
  const oku=()=>{sc=eru();for(const e of[maki,narabi])if(e){e.classList.toggle('nagare',e===sc);if(e!==sc){e.removeAttribute('tabindex');e.removeAttribute('role');e.removeAttribute('aria-label')}}
-  const u=owari()>8;ok.hidden=!u;mk.classList.toggle('ugoku',u);sc.style.setProperty('--tw',Math.max(8,sc.clientWidth/sc.scrollWidth*100)+'%');
+  const u=owari()>8;ok.hidden=!u;mk.classList.toggle('ugoku',u);sc.style.setProperty('--tn',sc.clientWidth/sc.scrollWidth);sc.style.setProperty('--tw',Math.max(8,sc.clientWidth/sc.scrollWidth*100)+'%');
   if(u){sc.tabIndex=0;sc.setAttribute('role','group');sc.setAttribute('aria-label',na+'。左右に送れます')}else sc.removeAttribute('tabindex');saki=null;mado()};
  for(const e of[maki,narabi])e?.addEventListener('scroll',()=>{if(e===sc&&!ki)ki=requestAnimationFrame(mado)},{passive:true});
  for(const e of[maki,narabi])e?.addEventListener('scrollend',()=>{saki=null});for(const t of['pointerdown','wheel'])mk.addEventListener(t,()=>{saki=null},{passive:true});

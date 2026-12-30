@@ -1,6 +1,12 @@
 /* © mitsulab. 案9「絵巻」。章は、右から左へひらく一巻き。天と地の二本の線のあいだに、縦書きの題・前書き・札が続く
    --H 天と地のあいだ ／ --k 縦書きの字の大きさ（一行 27字） ／ --ma9 札の間 ／ --pt 天の線の上、こびっとの頭の分 */
-.emaki{--H:clamp(450px,min(58svh,34.7vw),760px);--in:17px;--k:calc((var(--H) - 2*var(--in) - .5px)/27);--ma9:clamp(14px,1.4vw,24px);--pt:112px;--sen:#e3bf80b8;--kage:0 0 3px #0a0b09cc,0 1px 10px #0a0b09cc,0 0 26px #0a0b0999}
+.emaki{--H:clamp(450px,min(58svh,34.7vw),760px);--in:17px;--fu:clamp(108px,min(8.8vw,(100svh - 190px)*.3125),235px);--k:calc((var(--H) - 2*var(--in) - .5px)/27);--ma9:clamp(14px,1.4vw,24px);--pt:112px;--sen:#e3bf80b8;--kage:0 0 3px #0a0b09cc,0 1px 10px #0a0b09cc,0 0 26px #0a0b0999}
+/* ── 札の大きさは、ここ一か所で決める。全部の章で、おなじ幅・おなじ高さ（5:8＝表紙を切らない比）
+   一画面を n 列にわけ、いちばん右の一列に縦書きの題と文、のこりに札。四枚の章は、送らずに全部見える
+   --w 札の幅 ／ --n 列の数 ／ --yo 章の左右の余白 */
+@media(min-width:761px){.emaki{--n:3;--ma9:clamp(14px,1.25vw,24px)}.emaki main{--yo:clamp(26px,3.5vw,76px)}
+ .emaki main>.sho:has(.fudas,.hondana){--w:min((100vw - var(--sb,0px) - 2*var(--yo) - (var(--n) - 1)*var(--ma9))/var(--n),(100svh - 190px)*.625,470px);--H:calc(var(--w)*1.6);--k:max(14px,(var(--H) - 2*var(--in) - .5px)/26)}}
+@media(min-width:960px){.emaki{--n:4}}@media(min-width:1200px){.emaki{--n:5}}
 /* ── 縦書き */
 .emaki .tate{writing-mode:vertical-rl;text-shadow:var(--kage)}
 .emaki .tate p{font:500 var(--k)/2 var(--min);letter-spacing:0;text-align:justify!important;line-break:strict;max-width:none;width:auto;margin:0;margin-block-end:0!important}
@@ -19,20 +25,36 @@ body.emaki main>.sho:not(.sengen):not(#kansekai){max-width:none;padding:clamp(10
 .emaki .maki>header h2+p{margin-right:clamp(16px,1.7vw,30px)}
 /* 送れる章だけ、地の線の上に、いまの場所 */
 .emaki .ugoku .nagare{background:linear-gradient(var(--sen),var(--sen)) 0 calc(var(--pt) - 1px)/100% 1px no-repeat,linear-gradient(var(--kiji),var(--kiji)) calc((1 - var(--su,0))*100%) calc(var(--pt) + var(--H))/var(--tw) 3px no-repeat,linear-gradient(var(--sen),var(--sen)) 0 calc(var(--pt) + var(--H))/100% 1px no-repeat}
+/* 札のある章：題と文の一列と札を、ひとまとまりで画面のまん中に。札が一枚二枚でも、大きさは変えない */
+@media(min-width:761px){.emaki .maki:has(.fudas,.hondana){justify-content:safe center;padding-inline:var(--yo);scroll-padding-inline:var(--yo)}
+ .emaki .maki:has(.fudas,.hondana)>header{box-sizing:border-box;min-width:var(--w);margin:0 0 0 var(--ma9)}
+ .emaki .maki:has(.fudas,.hondana)>header p{line-height:1.86;height:round(down,var(--H) - 2*var(--in),var(--k))}
+ .emaki .maki:has(.fudas,.hondana)>header h2+p{margin-right:clamp(12px,1.2vw,24px)}
+ .emaki .maki .hondana b{font-size:clamp(18px,calc(var(--w)*.08),25px)!important;letter-spacing:.02em}
+ .emaki .maki:has(.fudas>li:last-child:nth-child(1))>header{min-width:0;margin-left:calc(var(--ma9)*2)}
+ /* 札が小さい画面では、字の行をつめて、こびっとの顔に字がかからないように */
+ @media(max-width:1599px){.emaki .fudas .fuda .ji>span{line-height:1.54!important}.emaki .fudas .fuda small.en{line-height:1.5!important}.emaki .fudas .fuda .ji b{line-height:1.3;margin-block:0 3px}}
+ /* 送れる章：まわりの余白で切る。はじめは四枚、送ると五枚が、どちらも半端に切れずに入る */
+ .emaki .maki9:has(.fudas,.hondana) .maki{background:none!important}
+ .emaki .maki9:has(.fudas,.hondana)::before{content:"";position:absolute;left:0;right:0;top:calc(var(--pt) - 1px);height:calc(var(--H) + 1px);border-block:1px solid var(--sen);pointer-events:none}
+ .emaki .ugoku:has(.fudas,.hondana) .maki{clip-path:inset(0 var(--yo));scroll-snap-type:x mandatory;background:linear-gradient(var(--kiji),var(--kiji)) calc(var(--yo) + (1 - var(--su,0))*(100% - 2*var(--yo))) calc(var(--pt) + var(--H))/calc((100% - 2*var(--yo))*var(--tn,.8)) 3px no-repeat!important}
+ .emaki .ugoku .maki :is(header,.fudas>li,.hondana>li){scroll-snap-align:start}
+ /* 研究の図形：ことばの場所をあけるため、すこし小さく。地の色は続いている */
+ .emaki #kenkyu .fuda .ga img{scale:.74;transform-origin:50% 0}.emaki #kenkyu .fudas .fuda .ji{top:auto;bottom:calc(var(--m) + var(--H)*.03)}
+ .emaki #kenkyu .fuda .moto3{flex-wrap:nowrap;justify-content:space-between;gap:0;margin-top:5px}.emaki #kenkyu .moto3 a{position:relative;min-height:26px;font-size:13px;letter-spacing:0;white-space:nowrap}.emaki #kenkyu .moto3 a::after{content:"";position:absolute;inset:-9px -3px}}
 /* ── 札：天の線から地の線まで。どの章も同じ高さ */
-body.emaki .maki :is(.fudas,.hondana){--w0:calc(var(--H)*.6);display:flex;flex:1 0 auto;flex-flow:row nowrap;direction:rtl;justify-content:flex-start;align-items:flex-start;gap:var(--ma9);width:auto;margin:0;translate:none;padding:0 0 0 var(--yo);overflow:visible}
-body.emaki .maki .fudas>li:nth-child(n){direction:ltr;flex:1 0 auto;width:var(--w0);max-width:var(--H);height:var(--H);aspect-ratio:auto}
-.emaki #seisaku .maki .fudas{--w0:calc(var(--H)*.72)}
+body.emaki .maki :is(.fudas,.hondana){display:flex;flex:none;flex-flow:row nowrap;direction:rtl;justify-content:flex-start;align-items:flex-start;gap:var(--ma9);width:auto;margin:0;translate:none;padding:0;overflow:visible}
+body.emaki .maki .fudas>li:nth-child(n){direction:ltr;flex:none;width:var(--w);height:var(--H);aspect-ratio:auto}
 .emaki .fudas>li>.fuda{clip-path:inset(var(--m))}
-.emaki .fudas .fuda b{font-size:clamp(20px,calc(var(--H)*.046),30px)!important}.emaki .fudas{--z:clamp(14px,calc(var(--H)*.029),18px)!important}.emaki :is(#seisaku,#ongaku) .fudas{--z:clamp(14.5px,calc(var(--H)*.031),19px)!important}.emaki .fudas .fuda .ji>span{font-size:var(--z);line-height:1.7;letter-spacing:0}
+.emaki .fudas .fuda b{font-size:clamp(20px,calc(var(--H)*.05),27px)!important;letter-spacing:.02em}.emaki .fudas .fuda em{font-size:clamp(13.5px,calc(var(--H)*.0365),17px);letter-spacing:-.01em}.emaki .fudas{--z:clamp(13px,calc(var(--H)*.0335),17px)!important}.emaki .fudas .fuda .ji>span{font-size:var(--z);line-height:1.7;letter-spacing:0}
 /* 明るい地の画は、字のある所だけ、すこし濃く */
 .emaki :is(#kaihatsu,#workshop) .fudas>li .fuda::before{background:linear-gradient(to top,#0a0d0cc7,#0a0d0cb8 28%,#0a0d0c96 41%,#0a0d0c42 53%,#0a0d0c00 66%)}
 @media(min-width:761px){body.emaki .fudas>li:nth-child(n) .ko_{display:block}}
 /* 札のことばは、右の端もそろえる */
-.emaki .fuda .moto3{text-align:start}
+.emaki .fuda .moto3{text-align:start}.emaki .fudas .fuda small.en{margin:0;font:500 13px/1.9 var(--min)!important;letter-spacing:.09em;white-space:nowrap}.emaki ul.fudas.futa{border:0;margin-block:0}
 /* 本：表紙が天から地まで。ことばは地の線の下 */
-body.emaki .maki .hondana{--p:0px}body.emaki .maki .hondana>li:nth-child(n){direction:ltr;flex:none;width:calc(var(--H)*.625)}
-.emaki .maki .hondana{gap:calc(var(--ma9)*1.6)}.emaki .maki .hondana a{padding:0}.emaki .maki .hondana a>span.li{max-width:none;margin:5px auto 0}.emaki .maki .hondana .ga{margin-bottom:20px;box-shadow:none}.emaki .maki .hondana .ga>img{height:var(--H)}
+body.emaki .maki .hondana{--p:0px}body.emaki .maki .hondana>li:nth-child(n){direction:ltr;flex:none;width:var(--w)}
+.emaki .maki .hondana a{padding:0}.emaki .maki .hondana a>span.li{max-width:none;margin:5px auto 0}.emaki .maki .hondana .ga{margin-bottom:20px;box-shadow:none}.emaki .maki .hondana .ga>img{height:var(--H)}
 .emaki .hondana a:has(.kyu){touch-action:auto}
 /* ── 札の下：右に元のリンク、左に送る矢 */
 .ashi{display:flex;flex-flow:row-reverse wrap;align-items:center;gap:6px 40px;padding:16px var(--yo) 0;min-height:72px}
@@ -57,7 +79,7 @@ body.emaki #kobitto{padding-top:clamp(104px,14svh,148px);margin:0}body.emaki #ko
 body.emaki .maki>.towa.tate{position:static;inset:auto;translate:none;display:block;width:auto;max-width:none;min-height:0;pointer-events:none}body.emaki .maki>.towa.tate p{font-size:var(--k);line-height:2;text-wrap:wrap}body.emaki .maki>.towa.tate p+p{margin-right:.9em}body.emaki .maki>.towa.tate h2{font-size:calc((var(--H) - 2*var(--in))/8.6)}
 @media(min-width:761px){body.emaki #kobitachi{margin-top:calc(-27px - .68*max(100svh,660px))}}
 /* ── 代表プロフィール */
-.emaki #profile .maki figure{width:calc(var(--H)*.3);margin-left:clamp(24px,2.4vw,40px);font:500 19px/1.6 var(--min);text-align:center}.emaki #profile figcaption{text-align:center!important}.emaki #profile figcaption small{display:block;font:500 14px/1.5 var(--kaku);letter-spacing:.06em}.emaki #profile figure img{width:100%;height:auto;margin-bottom:12px}
+.emaki #profile .maki figure{width:var(--fu);margin-left:clamp(24px,2.4vw,40px);font:500 19px/1.6 var(--min);text-align:center}.emaki #profile figcaption{text-align:center!important}.emaki #profile figcaption small{display:block;font:500 14px/1.5 var(--kaku);letter-spacing:.06em}.emaki #profile figure img{width:100%;height:auto;margin-bottom:12px}
 .emaki .maki>header:not(:has(p)){margin-left:clamp(24px,2.4vw,40px)}
 body.emaki .maki .bun{width:auto;height:var(--H);max-width:none;margin:0;padding:var(--in) 0 var(--in) var(--yo)}body.emaki .maki .bun.tate p{font:500 calc((var(--H) - 2*var(--in) - .5px)/28)/1.9 var(--min);letter-spacing:0}body.emaki .bun.tate p+p{margin:0 1em 0 0}
 .emaki .nenpu{max-width:none;margin:0;display:flex;flex-direction:row-reverse;gap:clamp(20px,2vw,34px);padding:44px var(--yo) 0}
@@ -76,7 +98,7 @@ body.emaki .musu .tsugi{margin:0;flex-direction:column;align-items:flex-end;gap:
 /* 最後の行が一字二字だけにならないように */
 .emaki .maki>header p{text-wrap:pretty}
 /* ══ スマホ：題と前書きの縦書きが、金の線のあいだの一段。札は縦に並べる */
-@media(max-width:760px){.emaki{--wf:min(82vw,330px);--H:calc(var(--wf)*1.35);--T:384.5px;--in:0px;--k:16px;--ma9:12px;--yo:24px}
+@media(max-width:760px){.emaki{--wf:min(76vw,300px);--w:var(--wf);--H:calc(var(--wf)*1.6);--T:384.5px;--in:0px;--k:16px;--ma9:12px;--yo:24px}
  body.emaki main>.sho:not(.sengen):not(#kansekai){padding-top:60px}
  body.emaki .tate h2{font-size:43px;line-height:1.2}.emaki .tate p{line-height:1.86}
  .emaki .maki{display:block;margin:0;padding:0;overflow:visible;background:none}
@@ -84,10 +106,10 @@ body.emaki .musu .tsugi{margin:0;flex-direction:column;align-items:flex-end;gap:
  .emaki .maki>header>*{flex:none;height:var(--T)}.emaki .maki>header h2+p{margin-right:22px}
  body.emaki .maki .fudas{flex-flow:column nowrap;align-items:center;gap:var(--ma9);padding:42px 0 0}
  body.emaki .maki .fudas>li:nth-child(n){flex:none;width:var(--wf);max-width:none;height:var(--H)}
- body.emaki #kenkyu{--H:calc(var(--wf)*1.58)}
- .emaki .fudas .fuda b{font-size:22px!important}.emaki .fudas,.emaki :is(#seisaku,#ongaku) .fudas{--z:14.5px!important}
- body.emaki .maki .hondana{flex-flow:column nowrap;align-items:center;gap:26px;padding:42px 0 0}body.emaki .maki .hondana>li:nth-child(n){width:min(64vw,248px)}.emaki .maki .hondana .ga>img{height:auto}
+ .emaki .fudas .fuda b{font-size:22px!important}.emaki .fudas{--z:14.5px!important}
+ body.emaki .maki .hondana{flex-flow:column nowrap;align-items:center;gap:26px;padding:42px 0 0}.emaki .maki .hondana .ga>img{height:auto}
  .emaki .hondana a:has(.kyu){touch-action:pan-y}
+ .emaki #kenkyu .fuda .ga img{scale:.88;transform-origin:50% 0}.emaki #kenkyu .fudas .fuda .ji{top:auto;bottom:calc(var(--m) + 14px)}
  .ashi{flex-flow:column;gap:2px;padding:14px var(--yo) 0;min-height:0}
  body.emaki .ashi .tsugi{flex-direction:column;justify-content:center;gap:4px}
  body.emaki #seisaku .maki .fudas>li :is(img,video){object-position:50% 0}
