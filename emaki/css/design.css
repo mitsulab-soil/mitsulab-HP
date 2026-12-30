@@ -40,7 +40,7 @@ body.emaki main>.sho:not(.sengen):not(#kansekai){max-width:none;padding:clamp(10
  .emaki .ugoku:has(.fudas,.hondana) .maki{clip-path:inset(0 var(--yo));scroll-snap-type:x mandatory;background:linear-gradient(var(--kiji),var(--kiji)) calc(var(--yo) + (1 - var(--su,0))*(100% - 2*var(--yo))) calc(var(--pt) + var(--H))/calc((100% - 2*var(--yo))*var(--tn,.8)) 3px no-repeat!important}
  .emaki .ugoku .maki :is(header,.fudas>li,.hondana>li){scroll-snap-align:start}
  /* 研究の図形：ことばの場所をあけるため、すこし小さく。地の色は続いている */
- .emaki #kenkyu .fuda .ga img{scale:.74;transform-origin:50% 0}.emaki #kenkyu .fudas .fuda .ji{top:auto;bottom:calc(var(--m) + var(--H)*.03)}
+ .emaki #kenkyu .fuda .ga img{scale:.92;transform-origin:50% 0}.emaki #kenkyu .fudas .fuda .ji{top:calc(var(--m) + var(--H)*.51);bottom:auto}
  .emaki #kenkyu .fuda .moto3{flex-wrap:nowrap;justify-content:space-between;gap:0;margin-top:5px}.emaki #kenkyu .moto3 a{position:relative;min-height:26px;font-size:13px;letter-spacing:0;white-space:nowrap}.emaki #kenkyu .moto3 a::after{content:"";position:absolute;inset:-9px -3px}}
 /* ── 札：天の線から地の線まで。どの章も同じ高さ */
 body.emaki .maki :is(.fudas,.hondana){display:flex;flex:none;flex-flow:row nowrap;direction:rtl;justify-content:flex-start;align-items:flex-start;gap:var(--ma9);width:auto;margin:0;translate:none;padding:0;overflow:visible}
@@ -115,7 +115,8 @@ body.emaki .musu .tsugi{margin:0;flex-direction:column;align-items:flex-end;gap:
  .emaki .fudas .fuda b{font-size:22px!important}.emaki .fudas{--z:14.5px!important}
  body.emaki .maki .hondana{flex-flow:column nowrap;align-items:center;gap:26px;padding:42px 0 0}.emaki .maki .hondana .ga>img{height:auto}
  .emaki .hondana a:has(.kyu){touch-action:pan-y}
- .emaki #kenkyu .fuda .ga img{scale:.88;transform-origin:50% 0}.emaki #kenkyu .fudas .fuda .ji{top:auto;bottom:calc(var(--m) + 14px)}
+ .emaki #kenkyu .fuda .ga img{scale:.94;transform-origin:50% 0}.emaki #kenkyu .fudas .fuda .ji{top:calc(var(--m) + var(--H)*.52);bottom:auto}
+ body.emaki .maki>.towa.tate p{font-size:15px;line-height:1.75}
  .ashi{flex-flow:column;gap:2px;padding:14px var(--yo) 0;min-height:0}
  body.emaki .ashi .tsugi{flex-direction:column;justify-content:center;gap:4px}
  body.emaki #seisaku .maki .fudas>li :is(img,video){object-position:50% 0}
