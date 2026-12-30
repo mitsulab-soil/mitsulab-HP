@@ -20,7 +20,7 @@ if(h0)h0.onclick=e=>{const r=e.detail?window.__dare?.(e.clientX,e.clientY+scroll
 const b1=$('#kobitachi .hana');
 if(b1)b1.onclick=()=>window.__kohito();
 /* ひとりずつ */
-if(st){const oku=i=>{const n=(i+K.length)%K.length;yo.scrollTo({left:n*yo.clientWidth,behavior:yasumu||n!==i?'auto':'smooth'})};let mae=0;
+if(st){const oku=i=>{const M=yo.children.length,n=(i+M)%M;yo.scrollTo({left:n*yo.clientWidth,behavior:yasumu||n!==i?'auto':'smooth'})};let mae=0;
  const B=$$('article .fureru',st),kaku=i=>B.forEach((b,j)=>b.tabIndex=i===j?0:-1);$('.mae',st).onclick=()=>oku(at()-1);$('.ato',st).onclick=()=>oku(at()+1);
  yo.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();oku(at()+d)}});
  yo.addEventListener('scroll',()=>{damaru();const i=at();if(i!==mae){mae=i;kaku(i);if(ba===st)moto()}},{passive:true});mae=at();kaku(mae);
