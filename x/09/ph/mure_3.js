@@ -14,8 +14,8 @@
      kurashi   … (dt, st) => {} を入れると、毎こま呼ぶ。各子の q.yotei = { d, l, muki 向きの角か [x, y], act しぐさ, t 秒, v 速さ } を受けとって動く。終わると null に戻り、q.sumi が 1 増える
      basho(d, l) → [x, y, z]・ichi(x, y, 近い d) → [d, l]・aruke(d, l) 歩ける所か・nagasa() 道の長さ
    字や部品の要素に data-yoke を付けると、こびっとは、その四角の後ろに立ち止まらず、歩いてよける。 */
-import * as KB from './kobit_3.js?v=1230f';
-import { tsukuru, KATACHI, AYUMI, fu } from './ikimono_3.js?v=1230f';
+import * as KB from './kobit_3.js?v=1230g';
+import { tsukuru, KATACHI, AYUMI, fu } from './ikimono_3.js?v=1230g';
 const { sin, cos, abs, max, min, hypot, PI, exp, atan2, floor, ceil, random, sign } = Math, F32 = Float32Array, OO = KB.OO || 1.4, TSUBU = .012625 * OO, Ko = KB.Ko, NMAX = 320, MW = 27, CHIKA = 7.2;
 const cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, wrap = a => atan2(sin(a), cos(a)), norm = v => { const l = hypot(...v) || 1; return v.map(q => q / l); }, R_ = (a, b) => a + (b - a) * random(), pick = L => L[random() * L.length | 0], tane = n => () => { n = n + 0x6D2B79F5 | 0; let t = Math.imul(n ^ n >>> 15, 1 | n); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const gyo = (x, y, z, rx = 0, ry = 0, rz = 0, s = 1) => { const a = cos(ry), b = sin(ry), c = cos(rz), d = sin(rz), e = cos(rx), f = sin(rx); return [a * c * s, (-a * d * e + b * f) * s, (a * d * f + b * e) * s, x, d * s, c * e * s, -c * f * s, y, -b * c * s, (b * d * e + a * f) * s, (-b * d * f + a * e) * s, z]; };

@@ -1,7 +1,7 @@
 /* © mitsulab. かっこをひらく。「こびっととは」の章で、こびっとのまわりの景色は、いつもその子の受けとる世界に見えている。
    触れると Hello world! → Hello ( ) world! → Hello (new) world! と字がひらき、その世界が画面いっぱいへ広がる。もう一度触れると、もどる。
    世界の式は、四つの町と同じ物（x/09/ph/kanji.js）を読む。景色と奥行きは、章の背景（mitsulab/js/sando.js）と同じ画を使う */
-const SHIKI='/x/09/ph/kanji_3.js?v=1230f',GA=new URL('../../mitsulab/img/',import.meta.url).href;
+const SHIKI='/x/09/ph/kanji_3.js?v=1230g',GA=new URL('../../mitsulab/img/',import.meta.url).href;
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
 /* その子が見つけた物：PC とスマホの、画の中の割合。字を書いてある子は、その字（ない子は、町の表のひとこと） */
 const MITE={ame:[[.585,.70],[.715,.60]],katari:[[.60,.64],[.30,.60],'沼に、竜がいた','見沼に伝わる話'],fumi:[[.492,.405],[.60,.415],'「大門先」の鳥居','江戸名所図会'],mimi:[[.605,.25],[.20,.33]],kaze:[[.615,.18],[.80,.31]],toki:[[.54,.41],[.605,.43]],
@@ -62,7 +62,7 @@ export function hajimeru({KT,KOBI,ID,still}){
  let KC=null;
  const fuda=k=>{const m=MITE[k],[x,y]=ten(k),o=KT.getBoundingClientRect(),W=innerWidth,sp=SPq.matches;mo.textContent='';for(const s of(m[2]||G?.KAN[k]?.hito||'').split(/(?<=、)/)){const b=E('span','');b.style.display='inline-block';b.textContent=s;mo.append(b)}if(m[3])mo.append(E('small','',m[3]));mo.style.width='';{const b=[...mo.querySelectorAll('span')];if(b.at(-1)?.offsetTop>b[0]?.offsetTop)mo.style.width=Math.ceil(Math.max(...b.map(s=>s.offsetLeft+s.offsetWidth))-Math.min(...b.map(s=>s.offsetLeft)))+2+'px'}const w=mo.offsetWidth,h=mo.offsetHeight,h0=towa.getBoundingClientRect(),mg=!sp&&h0.bottom>0&&h0.top<innerHeight?h0.left-20:W-14,X=Math.max(14,Math.min(mg-w,x-w/2));/* スマホは、子どもたちの頭の上に字を置いて、線を物までのばす */const y1=y-o.top,sen=sp?Math.max(22,y1-(Math.max(0,-o.top)+innerHeight*.155+h-30)-4):34,ue=y1-sen-4-(h-(sp?30:40));mo.style.setProperty('--g',sen.toFixed(0)+'px');mo.style.setProperty('--l',cl(x-X,8,w-8).toFixed(1)+'px');mo.style.transform=`translate(${X.toFixed(1)}px,${ue.toFixed(1)}px)`};
  const hiraku=()=>{/* かっこが、左右へひらく */const o=KT.getBoundingClientRect(),B=kk.querySelectorAll('b');[k1,k2].forEach((e,n)=>{const r=B[n].getBoundingClientRect(),x=r.left-o.left+r.width/2-17,y=r.top-o.top+r.height/2-50,s=r.height/120,d=n?innerWidth-x+20:-x-60;e.style.left=x+'px';e.style.top=y+'px';if(!still)e.animate([{transform:`scale(${s})`,opacity:.95},{opacity:.75,offset:.55},{transform:`translateX(${d}px) translateY(${(innerHeight*.5-y-o.top-50)*.8}px) scale(${innerHeight/95})`,opacity:0}],{duration:900,easing:'cubic-bezier(.35,.05,.35,1)'})})};
- const bo=()=>{const s=j===2;HA.innerHTML=s?'<b>もどる</b>':b0;KT.classList.toggle('haitta',s);KT.classList.toggle('hirogaru',j===1);if(ko>=0)aru.href=(/^(ishi|akari)$/.test(ID[ko])?'/x/12/':'/x/09/')+'?kobit='+ID[ko];/* イシ・アカリは川越へ。碧・ノコは、その町が受けられるまで出さない */aru.style.display=/^(aoi|kame)$/.test(ID[ko])?'none':'';aru.tabIndex=s?0:-1};aru.tabIndex=-1;
+ const bo=()=>{const s=j===2;HA.innerHTML=s?'<b>もどる</b>':b0;KT.classList.toggle('haitta',s);KT.classList.toggle('hirogaru',j===1);if(ko>=0)aru.href=(/^(ishi|akari)$/.test(ID[ko])?'/x/12/':ID[ko]==='aoi'?'/x/14/':'/x/09/')+'?kobit='+ID[ko];/* イシ・アカリは川越へ。碧は渋谷へ。ノコは、胡蝶島が受けられるまで出さない */aru.style.display=ID[ko]==='kame'?'none':'';aru.tabIndex=s?0:-1};aru.tabIndex=-1;
  const naru=i=>{ko=i;KOBI.koe(i);const x=ten(ID[i])[0];mato(950,()=>KOBI.miseru(i,x))};
  const mono=()=>{fuda(ID[ko]);mo.classList.add('on')};
  /* 三：世界に入る */
