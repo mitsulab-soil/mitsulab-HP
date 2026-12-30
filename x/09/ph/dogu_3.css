@@ -95,3 +95,5 @@ html:root:has(#koko) #dogu-sora .hajime,html:root:has(#koko) #dogu-sora .kasa{to
 .kz{--h:32px}.kz p{font-size:15.5px;left:8px}.kz.l p{right:8px}.kz.yubi{--h:38px}.kz.yubi b{font-size:16px}.kz.yubi span{font-size:14px}
 }
 @media(prefers-reduced-motion:reduce){#dogu *,.kz *{transition-duration:.01s!important;animation:none!important}}
+/* つないだ道（body.world）のスマホ：名前の列の下に、入口。dogu_3.css の末尾に足す */
+@media(max-width:760px){body.world #koko,body.world #koko[aria-pressed=true]{top:calc(max(10px,env(safe-area-inset-top)) + 92px)}:root:has(#koko) .world #say{top:calc(max(10px,env(safe-area-inset-top)) + 144px)}:root:has(#koko) .world #hint{top:calc(max(10px,env(safe-area-inset-top)) + 148px)}html:root:has(#koko) .world #dogu-sora .hajime,html:root:has(#koko) .world #dogu-sora .kasa{top:max(18vh,calc(max(10px,env(safe-area-inset-top)) + 150px))}}

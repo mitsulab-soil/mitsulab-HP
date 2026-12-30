@@ -1,14 +1,14 @@
-/* © mitsulab. こびっとの道具（四つの町で共通）。町の頁に一行足せば、同じ物が出る：<script type="module" src="../09/ph/dogu_3.js?v=1230h"></script>
+/* © mitsulab. こびっとの道具（四つの町で共通）。町の頁に一行足せば、同じ物が出る：<script type="module" src="../09/ph/dogu_3.js?v=1230i"></script>
    部品は一人分の札（fuda）だけ。「いま」一緒に歩く子・「足した」子・「近く」の子・「声」がとどいた子は、おなじ札の状態のちがい。
-   読む物：window.__ph（S）の kan＝いまの感じ方・mure＝町のこびっと・koto＝町で起きたこと。表は kanji_3.js?v=1230h */
-import * as KANJI from './kanji_3.js?v=1230h'; const { KAN, TOOL_KO } = KANJI;
+   読む物：window.__ph（S）の kan＝いまの感じ方・mure＝町のこびっと・koto＝町で起きたこと。表は kanji_3.js?v=1230i */
+import * as KANJI from './kanji_3.js?v=1230i'; const { KAN, TOOL_KO } = KANJI;
 const BASE = new URL('.', import.meta.url).href, D = document, $ = s => D.querySelector(s), { min, max, abs, hypot, PI, atan2, sin, cos, round, tan } = Math, wrap = a => atan2(sin(a), cos(a)), now = () => performance.now(), RM = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const S = window.__ph || (await new Promise(r => { const t = () => window.__ph ? r(window.__ph) : setTimeout(t, 20); t(); }));
-S.araware = 0;   // 道具がつくまでは、町のこびっとはまだ見えない（mure_3.js?v=1230h・kobit_3.js?v=1230h が読む）
-const { Ko } = await import(D.querySelector('link[rel=modulepreload][href*="kobit_3.js?v=1230h"]')?.href || BASE + 'kobit_3.js?v=1230h');   // app_3.js?v=1230h が読んだ物と同じ一つを使う
-const { tsukuru } = await import('./ikimono_3.js?v=1230h').catch(() => ({ tsukuru: (J, h) => new Ko(J, h) })), TAKA = J => J.se || J.hy + 13;
+S.araware = 0;   // 道具がつくまでは、町のこびっとはまだ見えない（mure_3.js?v=1230i・kobit_3.js?v=1230i が読む）
+const { Ko } = await import(D.querySelector('link[rel=modulepreload][href*="kobit_3.js?v=1230i"]')?.href || BASE + 'kobit_3.js?v=1230i');   // app_3.js?v=1230i が読んだ物と同じ一つを使う
+const { tsukuru } = await import('./ikimono_3.js?v=1230i').catch(() => ({ tsukuru: (J, h) => new Ko(J, h) })), TAKA = J => J.se || J.hy + 13;
 /* ---------- 顔と肩：町を歩く子と同じ形（kobit/*.bin）を、同じ体の動きで描く。描く窓は一つだけ。札へは写しを渡す ---------- */
-const FUKU = { ame: 'e7b737', konomi: 'cc665a', tsugi: '3c6cb3', tane: 'e4b43c', gen: '24426c' };   // 服の色ちがいがいる種類と、もとの色（mure_3.js?v=1230h とおなじ）
+const FUKU = { ame: 'e7b737', konomi: 'cc665a', tsugi: '3c6cb3', tane: 'e4b43c', gen: '24426c' };   // 服の色ちがいがいる種類と、もとの色（mure_3.js?v=1230i とおなじ）
 const KV = `#version 300 es
 precision highp float;precision highp int;layout(location=0)in vec3 a;layout(location=1)in vec4 b;layout(location=2)in vec4 c;uniform vec4 m[24];uniform mat4 VP;uniform vec4 fu,em;out vec3 vc,vn,va;out float y;flat out float pt,ey;
 void main(){int i=int(b.w+.5)*3;vec4 p=vec4(a*.01,1.);ey=c.a>1.5?1.:0.;if(ey>.5&&em.w>1.){vec2 e=vec2(abs(p.x-em.x)<abs(p.x-em.y)?em.x:em.y,em.z);p.xy=e+(p.xy-e)*em.w;p.xyz+=b.xyz/127.*.04;}vec3 w=vec3(dot(m[i],p),dot(m[i+1],p),dot(m[i+2],p)),n=b.xyz/127.;gl_Position=VP*vec4(w,1.);vn=vec3(dot(m[i].xyz,n),dot(m[i+1].xyz,n),dot(m[i+2].xyz,n));vc=pow(c.rgb/255.,vec3(2.2));if(c.a>.5&&c.a<1.5&&fu.a>0.)vc=fu.rgb*dot(vc,vec3(.3,.59,.11))/fu.a;va=a*.01;y=w.y;pt=b.w;}`;
@@ -52,7 +52,7 @@ function kao_(T, cv, c, q) { const M = mado(); if (!M) return; const { g } = M, 
 const HON = { w: 0, h: 0, kae: 1 }, OCHI = new Set();
 /* ---------- 札の土台 ---------- */
 const el = (t, c, p, o = {}) => { const e = D.createElement(t); if (c) e.className = c; Object.assign(e, o); p?.append(e); return e; };
-const css = el('link', '', D.head, { rel: 'stylesheet', href: BASE + 'dogu_3.css?v=1230h' });
+const css = el('link', '', D.head, { rel: 'stylesheet', href: BASE + 'dogu_3.css?v=1230i' });
 const R = el('section', 'mada'); R.id = 'dogu'; { const M = mado(); if (M) { M.c.className = 'mado'; M.c.setAttribute('aria-hidden', 'true'); R.append(M.c); } } R.setAttribute('aria-label', 'こびっとの道具'); D.body.insertBefore(R, $('#walk') || null);
 const LI = el('p', 'dai ima', R, { textContent: 'こびっとの道具' }), LC = el('p', 'dai chika', R), SI = el('i', 'sen ima', R), SC = el('i', 'sen chika', R);
 const KAI = el('div', 'kai', R); KAI.id = 'doguKai'; const kaiM = el('p', 'mi', KAI), kaiT = el('p', 'bun', KAI), kaiB = el('div', 'te', KAI); KAI.setAttribute('aria-live', 'polite');
@@ -62,10 +62,10 @@ const SV = el('i', 'ito', SO);
 const kotoba = c => { const e = el('div', 'kz ' + c, SO); el('i', '', e); el('p', '', e); return e; }, YU = kotoba('yubi'), KZ = [0, 1, 2].map(() => ({ e: kotoba('hanashi'), id: null, t: 0 }));
 /* 字の大きさは、替わった時に一度だけ測って覚える。所は計算で出す（毎こま測らない） */
 const hakaruJi = e => { const p = e.lastChild; e.w = p.offsetWidth; e.h = p.offsetHeight; }, utsuse = (e, x, y) => { x = round(x * 2) / 2; y = round(y * 2) / 2; if (e.x !== x || e.y !== y) { e.x = x; e.y = y; e.style.transform = `translate3d(${x}px,${y}px,0)`; } }, jiHako = (e, x, y, l, h) => { const a = SP ? 8 : 10, L = l ? x - a - e.w : x + a, b = y - h + (SP ? 18.6 : 24); return { left: L, right: L + e.w, top: b - e.h, bottom: b }; };
-/* ---------- 町のこびっと（mure_3.js?v=1230h）との受け渡し ---------- */
+/* ---------- 町のこびっと（mure_3.js?v=1230i）との受け渡し ---------- */
 const MU = () => S.mure || null, kan = () => S.kan ||= { moto: window.__place?.guide || 'ame', tasu: [] }, na = k => KAN[k]?.na || { gt: 'ギター', vc: 'チェロ' }[k] || '', per = id => id == null ? null : MU()?.P?.find(p => p.id === id);
 /* 目の位置と、世界の一点の、画面の中の所 */
-function me() { if (window.__world) return null; const N = S.api?.nodes?.(), s = S.api?.state?.(); if (!N || !s) return null; const a = N[s.n]?.p; if (!a) return null; const q = S.tr && !S.tr.jump && N[S.seq?.hito?.[S.tr.j]]?.p; return q && s.body === 'hito' ? a.map((v, i) => v + (q[i] - v) * S.tr.k) : a; }
+function me() { const N = S.api?.nodes?.(), s = S.api?.state?.(); if (!N || !s) return null; const a = N[s.n]?.p; if (!a) return null; const q = S.tr && !S.tr.jump && N[S.seq?.hito?.[S.tr.j]]?.p; return q && s.body === 'hito' ? a.map((v, i) => v + (q[i] - v) * S.tr.k) : a; }
 function utsu(p, E = me()) { if (!E || !p) return null; const a = innerWidth / innerHeight, ty = tan(a > 1 ? .52 : .62), cy = cos(S.yaw), sy = sin(S.yaw), cp = cos(S.pitch), sp = sin(S.pitch), d = p.slice(0, 3).map((v, i) => v - E[i]), f = -sy * cp * d[0] + cy * cp * d[1] + sp * d[2]; if (f < .2) return null; return { x: ((cy * d[0] + sy * d[1]) / f / ty / a + 1) / 2 * innerWidth, y: (1 - (sy * sp * d[0] - cy * sp * d[1] + cp * d[2]) / f / ty) / 2 * innerHeight, m: innerHeight / 2 / f / ty }; }   // m＝その距離での 1 m の画素
 const chikaku = () => MU()?.chikaku?.() || [], TAKE = .43, mieru = () => { const L = chikaku(), s = new Set(L.map(q => q.id)); return MU()?.araware?.() < 1 ? L : L.concat(saki_([], 99).filter(q => q.d < 14 && !s.has(q.id))); };
 /* 席があいている時は、もう少し先（15 m まで）の、画面にいる子も */
@@ -76,7 +76,7 @@ const fuku = q => q?.c ?? per(q?.id)?.c ?? null;
 /* ---------- 札 ---------- */
 let SP = false, G = {}; const hakaru = () => { SP = innerWidth <= 760 || innerHeight <= 520; const W = innerWidth; const n_ = () => 1 + TASU.length, m = i => W > 600 ? max(3, 6 - i) : i < 2 ? 3 : 2, h = W < 1180; G = SP ? { x: 8, get a() { return [90, 90, 92, 70, 61][n_()] * (W > 600 ? 1.15 : 1); }, g: 12, w: i => min(100, (W - 28 - G.a * i) / m(i)), k: 70, c: 54, m } : W >= 1280 ? { x: 84, a: 136, g: 34, w: () => 124, k: 120, c: 80, m: i => i < 3 ? 6 - i : 3 } : /* 761〜1279：右は名と距離だけ（一人 128px）。左は、一言が並ぶなら 136px、並ばないなら一言をしまって詰める */
     { x: 84, W_: W - 224, get a() { const i = n_(), F = this.W_; return 136 * i + 34 + 256 <= F ? 136 : (F - 280) / i >= 100 ? min(112, (F - 280) / i) : max(92, min(112, (F - 152) / i)); }, get g() { return this.a < 130 ? 24 : 34; }, w: () => 128, k: 120, c: 80, m: i => max(1, min(i < 3 ? 6 - i : 3, Math.floor((G.W_ - G.a * i - G.g) / 128))) }; G.b = ch => SP ? ch ? G.w(n_()) : G.a : W >= 1280 ? 130 : ch ? 128 : min(130, G.a); R.classList.toggle('sp', SP); R.classList.toggle('semai', !SP && W < 1280); };
-/* 解説のはじめの二文。その子の声で、一文めに見えている物、二文めにわけ（kanji_3.js?v=1230h に mie があれば、そちらを使う） */
+/* 解説のはじめの二文。その子の声で、一文めに見えている物、二文めにわけ（kanji_3.js?v=1230i に mie があれば、そちらを使う） */
 const MIE = {
   ame: 'ぬれた道に、空がうつってる。水は低いほうへ流れて、いちばん低い所に集まるんだ。', konomi: '日なたが光って、影がくっきり。枝が太陽の光をさえぎって、道に影ができるんだよ。',
   tsugi: '道に、明るい帯が見える。人が歩いた所は、次の人も通りやすくて、道になるんだ。', tane: '赤と緑が、よく似た色。犬の目には、色を見分ける細胞が二種類だけなんだ。',
@@ -125,7 +125,7 @@ function egaku(t, dt) {
   if (ugo) HON.haya = t + 60;
 }
 /* 画面の外にいる子は、顔のわきの小さな矢じりで、いる方を指す */
-function yaji(f, B, E) { let s = ''; if (f.s !== 'koe' && f.id !== 'moto' && E && B.p) { const q = utsu([B.p[0], B.p[1], B.p[2] + .2], E); if (!q || q.x < -8 || q.x > innerWidth + 8) s = wrap(S.yaw - atan2(-(B.p[0] - E[0]), B.p[1] - E[1])) < 0 ? 'hidari' : 'migi'; } if (f.ya !== s) { f.ya = s; if (s) f.b.dataset.ya = s; else delete f.b.dataset.ya; } }
+function yaji(f, B, E) { let s = ''; if (f.s !== 'koe' && f.id !== 'moto' && E && B?.p) { const q = utsu([B.p[0], B.p[1], B.p[2] + .2], E); if (!q || q.x < -8 || q.x > innerWidth + 8) s = wrap(S.yaw - atan2(-(B.p[0] - E[0]), B.p[1] - E[1])) < 0 ? 'hidari' : 'migi'; } if (f.ya !== s) { f.ya = s; if (s) f.b.dataset.ya = s; else delete f.b.dataset.ya; } }
 /* ---------- 見つけた：町の子が気づいた、その瞬間に、下の顔の上にも、細い線と短い言葉。押すと、それが見える ---------- */
 let MI = null, miT = 0, miA = -1e9; const MIRU = { hakken: 1, mitemite: 1, odoroki: 1, yorokobu: 1, shinken: 1 }, mijika = q => { if (q.mi) return q.mi; const s = (q.ji || '').split(/(?<=[、。！？…])/)[0].replace(/[、。…]+$/, ''); return s.length > 1 && s.length < 10 ? s : q.na && q.na.length < 6 ? q.na + '、みっけ' : 'みっけ'; };
 const fudaNo = q => [...FU].find(f => f.s !== 'koe' && !f.b.classList.contains('kie') && (f.id != null && f.id === q.id || f.s === 'ima' && q.id === 'moto'));
@@ -252,7 +252,7 @@ R.addEventListener('click', e => { const b = e.target.closest('.fu'); if (!b) re
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mou = { x: e.clientX, y: e.clientY }; mt = now(); } }, { passive: true }); D.addEventListener('mouseleave', () => { mou = null; });
 addEventListener('keydown', e => { if (e.key === 'Escape' && HIRA) { const f = HIRA.f; tojiru(); FU.has(f) && f.b.focus(); } else if (e.key === 'i' && !e.metaKey && !e.ctrlKey && !e.altKey) { const f = [...FU].find(f => f.b === D.activeElement); if (f && f.s !== 'koe') hiraku(f); } });
 for (const n of ['keydown', 'keyup']) R.addEventListener(n, e => { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); });
-/* 景色の中の子に触れた時（app_3.js?v=1230h の tap から）。おなじ札がひらく */
+/* 景色の中の子に触れた時（app_3.js?v=1230i の tap から）。おなじ札がひらく */
 S.dogu = { na, kao, tap(x, y) { if (HAJI) return false; if (HIRA) { tojiru(); } if (SA) { const q = doko(SA.id), f = SA, jika = MU()?.dare?.(x, y); if (q && !(jika && jika.id !== SA.id) && abs(x - q.x) < (SP ? 70 : 110) && y > q.y - 40 && y < q.y + (q.h || 40) + (SP ? 46 : 60)) { tasu(f); return true; } } const C = [...chikaku()]; for (const f of TASU) { const q = f.id != null && doko(f.id); if (q && q.x != null) C.push({ ...q, id: f.id, k: f.k }); } const m = doko('moto'); if (m) C.push({ ...m, id: 'moto' }); let b = null, bd = 1e9; if (MU()?.dare) { const q = MU().dare(x, y); if (q) { const p = utsu([q.p[0], q.p[1], q.p[2] + (q.h || TAKE)]), h = p ? p.m * (q.h || TAKE) : 0; if (p && abs(x - p.x) <= max(q.d < 25 ? 16 : 9, h * .45)) C.push({ ...q, x: p.x, y: p.y, h }); } } for (const q of C) { const h = q.h || 60, w = max(20, h * .32); if (q.x == null || abs(x - q.x) > w || y < q.y - 8 || y > q.y + max(h, 34) + 6) continue; const d = hypot(x - q.x, (y - q.y - h / 2) * .6); if (d < bd) { bd = d; b = q; } } if (!b) return false;
   if (b.id === 'moto') { S.api.ao()?.greet?.(); hiraku(IMA); return true; } let f = TASU.find(f => f.id === b.id || f.k === b.k) || (IMA.k === b.k && IMA) || CHI.find(f => f && f.id === b.id) || CHI.find(f => f && f.k === b.k); if (!f) { if (!KAN[b.k]) return false; f = fuda('chika', { id: b.id, k: b.k, c: fuku(b), d: b.d ?? 2, at: now() }); f.kari = true; } if (f.s === 'chika' && f.id !== b.id) { f.id = b.id; f.c = fuku(b); kaku(f); } if (f.s === 'chika') { f.kari = false; if (f.x == null) oku(f, G.x + G.a * (1 + TASU.length)); tasu(f); } else hiraku(f); return true; }, sasou: k => { const K = kan(); if (!KAN[k] || HAJI) return false; if (K.moto === k) { hiraku(IMA); return true; } if (K.tasu.includes(k)) return true; const q = chikaku().find(q => q.k === k) || (MU()?.P || []).filter(p => p.n === k && p.p).sort((a, b) => a.de - b.de).map(p => ({ id: p.id, d: p.de }))[0]; if (!q) return false; const f = CHI.find(f => f?.k === k) || fuda('chika', { id: q.id, k, c: fuku(q), d: q.d, at: now() }); if (f.x == null) oku(f, G.x + G.a * (1 + TASU.length)); tasu(f); return true; }, get hiraite() { return !!HIRA; }, get shita() { return [...FU].filter(f => f.s !== 'koe' && f.id != null).map(f => f.id); } };
 /* ---------- はじまり：いつもの町 → 道具がつく → いた子たちが、見えてくる。押せば飛ばせる。二度目は短く ---------- */

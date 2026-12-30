@@ -1,9 +1,9 @@
 /* © mitsulab. 生き物の姿の子の、体の動き（四つ足＝クン・ゆー・ケロ・ノコ、羽と、かさ＝ブン・コウ・キノコ）。
    形は HP の「こびっととは」とおなじ粒。町では地面の上だけにいる：ブンもコウも、羽をたたんで歩く。
-   しぐさの名は、ほかの子（kobit_3.js?v=1230h の Ko）とおなじ。体のつくりに合わせて、その子らしく読みかえる。
+   しぐさの名は、ほかの子（kobit_3.js?v=1230i の Ko）とおなじ。体のつくりに合わせて、その子らしく読みかえる。
      tsukuru(J, se) … 形の札 J（.bin のはじめ）から、体を一つ作る。人の形の子は Ko、生き物は Iki
      o.nori(dt, v)  … 進み方のむら（ケロは、跳ねている間だけ進む）。その間の速さに掛ける数を返す */
-import { Ko, KYOKU } from './kobit_3.js?v=1230h';
+import { Ko, KYOKU } from './kobit_3.js?v=1230i';
 const { sin, cos, abs, min, max, PI } = Math, TAU = PI * 2, D2 = PI / 180, cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, ss = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t, wrap = a => Math.atan2(sin(a), cos(a));
 const kake = (a, b) => { const o = new Float32Array(12); for (let r = 0; r < 12; r += 4) { const p = a[r], q = a[r + 1], s = a[r + 2], t = a[r + 3]; for (let c = 0; c < 4; c++) o[r + c] = p * b[c] + q * b[4 + c] + s * b[8 + c]; o[r + 3] += t; } return o; };
 const gyo = (x, y, z, rx = 0, ry = 0, rz = 0, s = 1) => { const a = cos(ry), b = sin(ry), c = cos(rz), d = sin(rz), e = cos(rx), f = sin(rx); return [a * c * s, (-a * d * e + b * f) * s, (a * d * f + b * e) * s, x, d * s, c * e * s, -c * f * s, y, -b * c * s, (b * d * e + a * f) * s, (-b * d * f + a * e) * s, z]; };
@@ -13,14 +13,14 @@ const HANE = { hachi: 34, koumori: 68, kinoko: 0 };   /* 羽のたたみぐあ�
 export class Iki extends Ko {
   constructor(J, se, k) { super(J, se); this.k = k; this.q4 = J.kind === 'yotsu'; this.N = J.p.length; this.p = J.p; this.r = J.p.map(() => [0, 0, 0]); this.w = J.p.map(() => [0, 0, 0]); this.g = AYUMI[k] || AYUMI.inu; this.mz = this.mr = this.kt = 0; this.h = 0; this.kase = 0; }
   /* ケロ：0.62 秒に一つ跳ねる。足が離れている間だけ、前へ進む */
-  nori(dt, v) { if (this.k !== 'kaeru') return 1; if (v > .05 || this.h > 0) { this.h += dt / .62; if (this.h >= 1) this.h = v > .05 ? this.h % 1 : 0; } const s = (this.h - .3) / .5; this.kase = dt; return s > 0 && s < 1 ? sin(PI * s) * PI : 0; }
+  nori(dt, v) { if (this.k !== 'kaeru') return 1; if (v > .05 || this.h > 0) { this.h += dt / .62; if (this.h >= 1) this.h = v > .05 ? this.h % 1 || 1e-6 : 0; } const s = (this.h - .3) / .5; this.kase = dt; return s > 0 && s < 1 ? sin(PI * s) * PI : 0; }
   step(dt, v, t = this.t += dt) {
     const { k, q4, w } = this, a = this.a, sp = abs(v), tori = !q4, b = sin(t * 1.9), am = ss(.03, .16, sp), A_ = this.g; for (const q of w) q[0] = q[1] = q[2] = 0; if (a !== this.a0) { this.a0 = a; this.ta = 0; } this.ta += dt; const u = this.ta;
     let mz = 0, mr = 0, uz = .16 * b * (1 - am), le = 0, kt = 0, e_ = 12; const H = (x, y = 0, z = 0) => this.R(0, x, y, z), hane = (z, y = 0) => { const f = HANE[k]; this.R(2, 0, -y, -f + z); this.R(3, 0, y, f - z); }, o_ = (x, y = 0) => q4 && this.R(6, x, 0, y);
     const suwaru = () => { if (k === 'inu' || k === 'yuzu') { this.R(2, 34); this.R(3, 34); this.R(4, -52); this.R(5, -52); mr = -34; mz = .9; return 30; } mz = k === 'kaeru' || k === 'kame' ? -.35 : -.7; return 0; };
     if (tori) hane(0); this.kd = 0;
     if (k === 'kaeru' && this.h > 0) { /* 跳ねる：ためて、のびて、たたんで着く */ const h = this.h, s = cl((h - .3) / .5), y = sin(PI * s), n = ss(.18, .34, h) * (1 - ss(.45, .72, h)), c = ss(0, .2, h) * (1 - ss(.24, .34, h)) + ss(.78, .86, h) * (1 - ss(.88, 1, h)); mz = 4.2 * y - .5 * c; mr = -16 * n + 10 * ss(.55, .8, h) * (1 - ss(.82, .95, h)); this.R(4, 74 * n); this.R(5, 74 * n); this.R(2, -44 * y); this.R(3, -44 * y); H(-6 * y); e_ = 44; }
-    else if (am > .3) { const G = A_, st = 4 * this.L * this.u * sin(G.furi * D2), f = min(G.haya, sp / max(st, .01)); this.f[0] = (this.f[0] + f * dt) % 1; const p = this.f[0] * TAU, A = sin(p), B = abs(cos(p)), F = G.furi * am; e_ = 40; uz = G.ue * B;
+    else if (am > .3 && A_.furi) { const G = A_, st = 4 * this.L * this.u * sin(G.furi * D2), f = min(G.haya, sp / max(st, .01)); this.f[0] = (this.f[0] + f * dt) % 1; const p = this.f[0] * TAU, A = sin(p), B = abs(cos(p)), F = G.furi * am; e_ = 40; uz = G.ue * B;
       if (q4) { this.R(2, -F * A); this.R(5, -F * A); this.R(3, F * A); this.R(4, F * A); if (k === 'kame') { for (const [i, s] of [[2, -1], [5, 1], [3, 1], [4, -1]]) { const x = w[i][0]; w[i][0] = x * .5; w[i][1] = x * .7 * s; } kt = 1.6 * A; H(2 * b, 0, 4 * sin(t * .6)); o_(0, 9 * A); } else { H(3 * sin(p * 2), 0, 2.5 * A); o_(k === 'inu' ? 0 : 4, k === 'inu' ? 22 * sin(t * 9) : 7 * sin(p * .5)); } }
       else if (k === 'kinoko') { this.R(4, -F * A); this.R(5, F * A); kt = 6.5 * A; H(0, -4 * A, 3 * A); this.R(2, 18 * A); this.R(3, -18 * A); uz = .7 * B; }
       else if (k === 'koumori') { /* たたんだ羽の先を前足にして、はって歩く */ this.R(2, 0, 4 * max(0, A), -68 - 13 * A); this.R(3, 0, -4 * max(0, -A), 68 - 13 * A); this.R(4, F * A); this.R(5, -F * A); le = 6; H(-9, 2.5 * A, 3 * A); }

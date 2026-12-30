@@ -79,7 +79,7 @@ export function kurashi(MU, no, S) {
   /* ひとりごと・ひと休み */
   function hitori(k) { const q = k.q; if (k.tu > .85 && random() < .6) { k.tu = .1; return hajime(k, null, [['suwaru', R_(7, 13), null]]); } const e = erabu(q.n, ['-']); if (!e || !near(q)) return false; return hajime(k, null, [[k.kuse === 'nozoku' ? 'miru' : k.kuse, R_(.9, 1.6), null], [TY[e[0]], max(2, yomu(e[1])), random() < .6 ? 'E' : null, () => iu(q, TY[e[0]], e[1], null)]]); }
   /* ---------- 会話（二人から五人） ---------- */
-  /* 群れ（mure_3.js?v=1230h）の MU.atsu()＝五つの分野の子が、おなじ木の根もとに集まっている間だけ { L:[{ q, d, l }], m:[x, y], kai } を返す。画面に三人より多く入ったら、立ち位置のまま話す */
+  /* 群れ（mure_3.js?v=1230i）の MU.atsu()＝五つの分野の子が、おなじ木の根もとに集まっている間だけ { L:[{ q, d, l }], m:[x, y], kai } を返す。画面に三人より多く入ったら、立ち位置のまま話す */
   function atsumari(G) { const s0 = G.L.map(e => e.q); if (old || !s0.every(q => q.p && q.de > 3.5 && q.de < 14 && !ko(q).su?.mm && !ko(q).su?.hen) || s0.filter(q => mieru([q.p[0], q.p[1], q.p[2] + .3]) && !dame(q.p)).length < 3) return false; const C = [...new Set(Object.values(KAI).flat())].filter(c => c.k.length === s0.length && c.t.includes('miki') && c.k.every(n => s0.some(q => q.n === n))).sort((a, b) => (a.n || 0) - (b.n || 0)); if (!C.length) return false;
     const c = C[0], E_ = c.k.map(n => G.L.find(e => e.q.n === n)), s = E_.map(e => e.q), z = s[0].p[2], o = { i: 'atsu', t: ['miki', 'ochiba'], na: 'ケヤキの根もと', p: [G.m[0], G.m[1], z + .25], d: E_[0].d, l: E_[0].l, h: 0 }, K = s.map(ko);
     K.forEach((k, i) => { if (k.su) owari(k); hajime(k, o, [], { d: E_[i].d, l: E_[i].l, kai: 1, v: .6 }); }); kaiwa = { c, a: s[0], b: s[1], s, K, o, i: -1, t: 0, w: 0, mae: null, at: 1 }; c.u = t; c.n = (c.n || 0) + 1; G.kai = 1; return true; }
@@ -176,6 +176,5 @@ export function kurashi(MU, no, S) {
   MU.kotoba = (id, ty) => { const n = id === 'moto' ? S.kan?.moto : MU.P.find(e => e.id === id)?.n; return n ? mijika(n, [{ kasaneru: 'sasou', hazusu: 'wakare', chikazuku: 'chikaku' }[ty] || ty]) : ''; };
   MU.henji = kotaeru; MU.kurashi = step; return { kotaeru, step, mitemite, hanashi, mieru: near, M, KE, mijika, tomo, get kasane() { return kb; }, get kaiwa() { return kaiwa; }, KOTO, KAI };
 }
-/* 読むだけで動く：町の言葉を読んで、町のこびっとができたら、つなぐ */
-const no_ = globalThis.location?.pathname.match(/\/x\/(\d+)\//)?.[1];
-if (globalThis.document && ['09', '12', '14', '58'].includes(no_)) yomikomu(no_).then(() => { const f = () => { const S = window.__ph; if (S?.mure) { if (!S.kurashi) S.kurashi = kurashi(S.mure, no_, S); } else setTimeout(f, 200); }; f(); }).catch(e => console.warn('kurashi', e));
+/* 読むだけで動く：町の言葉を読んで、町のこびっとができたら、つなぐ。つないだ道では、町が替わるたびに、その町の言葉と物に替える（MU.oki＝いまの町の番号と、置いてある向き・場所） */
+if (globalThis.document) { const no_ = location.pathname.match(/\/x\/(\d+)\//)?.[1]; let ima = null, yo = 0; const f = async () => { const S = window.__ph, M = S?.mure, k = M && (window.__world ? M.oki : { no: no_ }); if (k && !k.no && ima) { ima = null; S.kurashi = null; } if (k?.no && !yo && (!ima || k.no !== ima.no || k.o !== ima.o)) { yo = 1; ima = k; for (const o of [KOTO, KAI, MI, TE, KA, KUMI]) for (const n in o) delete o[n]; try { await yomikomu(k.no); if (k.o) { const c = cos(k.th), s = sin(k.th); MONO = MONO.map(a => { const b = [...a]; b[2] = c * a[2] - s * a[3] + k.o[0]; b[3] = s * a[2] + c * a[3] + k.o[1]; b[4] = a[4] + k.o[2]; return b; }); } S.kurashi = kurashi(M, k.no, S); } catch (e) { console.warn('kurashi', e); } yo = 0; } if (window.__world || !ima) setTimeout(f, 200); }; f(); }
