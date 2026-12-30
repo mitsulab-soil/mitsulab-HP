@@ -1,0 +1,49 @@
+/* © mitsulab. 入口のゲーム。板も箱も敷かない。字は、白か墨。ふちの光で読ませる */
+.iy{direction:ltr;position:relative;overflow:hidden;container-type:size;background:linear-gradient(#86aed3,#b9cfdf 34%,#77835f 40%,#8a8f74 47%,#a39a8e 52%,#7f7a76);color:#fffdf4;font-family:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;isolation:isolate;--kin:#e3bf80;--q:clamp(21px,min(6.6cqw,5.2cqh),50px);--t:clamp(16px,min(4.5cqw,3.7cqh),27px);--fu:0 0 1px #0b1216,0 0 3px #0b1216e6,0 0 7px #0b1216d0,0 0 14px #0b1216a8,0 0 26px #0b121690}
+.iy.sumi{color:#2a211c;--kin:#a8792c;--fu:0 0 1px #fdf9ec,0 0 3px #fdf9ec,0 0 8px #fdf9ecee,0 0 18px #fdf9eccc,0 0 30px #fdf9ec99}
+.iy>*{position:absolute}.iy .e0,.iy .sk{inset:0;width:100%;height:100%}.iy .e0{object-fit:cover}.iy .sk{opacity:0}.iy.hiraita .sk{opacity:1}
+.iy .e1{inset:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply;filter:grayscale(1) contrast(.8) brightness(1.25);opacity:0;transition:opacity .8s;-webkit-mask:linear-gradient(#000 44%,#0000 58%);mask:linear-gradient(#000 44%,#0000 58%);pointer-events:none}.iy[data-w=kun] .e1{opacity:.3}
+.iy rt{font-size:.46em;font-weight:500;letter-spacing:.05em}
+@container (min-width:900px){.iy .hs svg{width:32px;height:32px}.iy .hs button{width:58px;height:58px}}
+.iy .wk{inset:6px;border:1.5px solid var(--kin);opacity:0;pointer-events:none;clip-path:inset(100% 50% 0 50%)}.iy.tsuketa .wk{opacity:.85;clip-path:inset(0);transition:clip-path 1.5s cubic-bezier(.3,.6,.2,1)}
+.iy .kb0{inset:0;pointer-events:none}
+.iy .ue{left:0;right:0;top:var(--ue,7cqh);padding:0 5cqw;text-align:center;text-shadow:var(--fu);pointer-events:none}
+/* 字のうしろの枝を、ふちのないぼかしで、しずめる */
+.iy .ue:not(:empty)::before{content:"";position:absolute;z-index:-1;inset:-3.2em 0 -2.6em;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);-webkit-mask:radial-gradient(closest-side,#000 45%,#0000);mask:radial-gradient(closest-side,#000 45%,#0000)}
+.iy .ue>*{margin:0;max-width:none!important;width:auto!important;text-align:center!important;text-indent:0;color:inherit;font-weight:600;text-wrap:balance;word-break:auto-phrase}
+.iy .iq{font-size:var(--q);line-height:1.5;letter-spacing:.05em}.iy .k{font-size:clamp(17px,min(5.1cqw,4.1cqh),38px);line-height:1.75;letter-spacing:.02em}.iy .is{font-size:var(--t);line-height:1.8;letter-spacing:.03em;margin-top:.5em!important;font-weight:600!important}
+.iy .ue.irekae>*{animation:iyDe .34s cubic-bezier(.2,.8,.3,1) backwards}.iy .ue.irekae>.is{animation-delay:.16s}
+@keyframes iyDe{from{opacity:0;transform:translateY(7px)}}
+.iy .atari{display:inline-block;font-size:1.36em;letter-spacing:.14em;animation:iyPon .5s cubic-bezier(.2,1.5,.4,1) backwards}@keyframes iyPon{from{transform:scale(.4);opacity:0}}
+/* 頭の上の言葉。線は画に引く */
+.iy .iko,.iy .kt{left:0;top:0;white-space:nowrap;text-shadow:var(--fu);font-size:var(--t);line-height:1.5;font-weight:600;letter-spacing:.02em;will-change:transform}
+.iy .iko u{text-decoration:none;border-bottom:1.5px solid var(--kin);padding-bottom:.1em}.iy .iko{pointer-events:none;text-align:center;transition:opacity .22s}.iy .iko>span{display:block;animation:iyDe .26s backwards}.iy .iko small{font-size:.8em;font-weight:500;opacity:.92;margin-left:.5em}
+.iy button{all:unset;box-sizing:border-box;cursor:pointer;touch-action:manipulation}
+.iy .kt{min-width:52px;min-height:44px;padding:9px 8px;text-align:center;display:grid!important;place-items:center;position:absolute!important;font-size:calc(var(--t)*1.12)}
+.iy .kt span{border-bottom:1.5px solid var(--kin);padding-bottom:.08em;transition:opacity .3s,border-width .12s;animation:iyDe .3s backwards;animation-delay:inherit}
+.iy .kt.chigau{pointer-events:none}.iy .kt.chigau span{opacity:.42;border-color:transparent}.iy .kt.atatta span{border-bottom-width:4px}.iy .kt.usu span{opacity:0}
+/* 押す所 */
+.iy .os{left:50%;bottom:var(--shita,8cqh);transform:translateX(-50%);min-height:52px;padding:10px 1.4em;font-size:calc(var(--t)*1.16);font-weight:600;letter-spacing:.09em;text-shadow:var(--fu);white-space:nowrap;display:flex!important;align-items:center;justify-content:center;border-block:1.5px solid var(--kin)!important;position:absolute!important;transition:letter-spacing .2s,opacity .2s}
+.iy .os:active,.iy .os.iosu{letter-spacing:.14em}.iy .os[hidden],.iy [hidden]{display:none!important}
+.iy .os::after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:1.5px;background:var(--kin);opacity:.55}
+.iy .oi{align-self:center;font-size:calc(var(--t)*.9);font-weight:600;text-shadow:var(--fu);transition:opacity .4s;margin-right:-4px;cursor:pointer;padding:12px 0 12px 12px}.iy .oi.kie{opacity:0;pointer-events:none}
+.iy .ow :is(.d2,.mc){animation:iyDe .6s 2.4s backwards}
+.iy .kt rt{font-size:.5em}
+.iy .hs{right:12px;bottom:12px;display:flex;gap:0}.iyb .hs{left:12px;pointer-events:none}.iyb .hs>*{pointer-events:auto}.iyb .hs .ze_{margin-left:auto}.iyb .hs .oi{order:1;padding:14px 12px 14px 0;margin:0 0 0 -4px;line-height:18px}.iyb .hs .ze_{order:2}.iy .hs button{width:46px;height:46px;display:grid;place-items:center}.iy .hs svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 1px #0b1216) drop-shadow(0 0 3px #0b1216b0)}.iy.sumi .hs svg{filter:drop-shadow(0 0 1px #fdf9ec) drop-shadow(0 0 3px #fdf9ec)}
+.iy .hs [aria-pressed=false] .on{display:none}.iy .hs [aria-pressed=true] .off{display:none}
+/* さいご */
+.iy .mou{bottom:1.2cqh!important;border:0!important;min-height:46px;font-size:calc(var(--t)*1.02);padding:6px 1.2em}.iy .mou::after{bottom:7px;left:1.2em;right:1.2em;opacity:1}
+.iy .ow{inset:0;display:grid;grid-template-rows:auto 1fr auto auto;padding:6cqh 5cqw calc(1.2cqh + 50px);text-align:center;text-shadow:var(--fu);pointer-events:none}
+.iy .ow h3{margin:.25em 0 0;font-weight:600}.iy .ow .c{opacity:.94;margin-top:.2em}.iy .ow :is(.ip,h3){max-width:none;text-align:center!important;color:inherit}.iy .ow .ip{margin:.4em 0 0;font-size:var(--t);line-height:1.75;font-weight:600}
+.iy .mc{display:grid;grid-template-columns:repeat(4,auto);justify-content:center;gap:0 clamp(6px,3cqw,44px);margin:0;padding:0;list-style:none;pointer-events:auto}
+.iy .mc a{display:block;color:inherit;text-decoration:none;padding:9px 6px 8px;min-width:64px;font-size:calc(var(--t)*1.12);font-weight:600;line-height:1.35}.iy .mc a b{font-weight:600;border-bottom:1.5px solid var(--kin);padding-bottom:.06em;letter-spacing:.06em}.iy .mc a small{white-space:nowrap;display:block;font-size:max(13px,.74em);font-weight:600;margin-top:.45em;letter-spacing:0}
+.iy a:focus-visible,.iy button:focus-visible{outline:2px solid var(--kin);outline-offset:2px}
+.iy.zen{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;z-index:9999;max-width:none!important}
+@media(prefers-reduced-motion:reduce){.iy *{animation:none!important;transition:none!important}}
+@container (max-width:560px){.iy .mc{grid-template-columns:repeat(2,minmax(120px,auto));gap:2px 8cqw}.iy .mc a{padding:7px 6px 5px}.iy .mc a small{display:inline;margin:0 0 0 .5em}}
+@container (max-height:560px){.iy .mc a small{margin-top:.2em}}
+/* ゲームの章の舞台：天の線から地の線まで。題と札のあいだ */
+.emaki .maki>.iyb{flex:none;width:min(calc(var(--H)*1.56),100vw - var(--H)*.28 - 2*var(--yo));height:var(--H);margin-left:var(--ma9)}
+.iyb>.iy{width:100%;height:100%}.iyb .e0{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+@media(max-width:760px){.emaki .maki>.iyb{width:100%;height:min(152vw,86svh);margin:0}.iyb .os:not(.mou){bottom:78px}}
+@container (min-width:900px){.iy .hs button{width:54px;height:54px}.iy .hs svg{width:31px;height:31px}}
