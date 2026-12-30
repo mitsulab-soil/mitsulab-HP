@@ -9,8 +9,8 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)').matches, SMALL = Math.
 const gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: Q.has('shot') });
 const S = window.__ph = { ready: false, i: 0, yaw: 0, pitch: -.06, vy: 0, vp: 0, t: 0, tr: null, hold: 0, fx: [0, 0, 0, 0], frames: 0 };
 const SUN0 = [['8:00', 8, 't0'], ['11:00', 11, ''], ['14:30', 14.5, 't1'], ['15:50', 15.83, 't2']]; let SUNT = PL.sunt || SUN0; const HIRU = () => SUNT.find(t => !t[2])[1];   // HIRU＝昼の画の時刻
-import { KAN, KLOOK, kasane, egaki } from './kanji_3.js?v=1230d';
-/* 景色にもこびっとにも同じ式をかける。こびっとの感じ方は kanji_3.js?v=1230d */
+import { KAN, KLOOK, kasane, egaki } from './kanji_3.js?v=1230f';
+/* 景色にもこびっとにも同じ式をかける。こびっとの感じ方は kanji_3.js?v=1230f */
 const COLOR = `uniform vec2 res;uniform float xk;uniform vec4 saki;
 /* 受けとり方の広がり：歩くほど、足もとから遠くへ。saki＝x いま広がっている先・y 元に戻っている先（どちらも距離の対数）・z 強さ・w 働いているか */
 float sakiW(float d){if(saki.w<.5)return 1.;float l=log(clamp(d,.3,90.));return smoothstep(-.7,.7,saki.x-l)*(1.-smoothstep(-.7,.7,saki.y-l))*saki.z;}
@@ -20,7 +20,7 @@ vec3 kikai(vec3 c,float l,float so){float m=dot(c,vec3(.3,.59,.11));vec3 b=mix(c
 /* 物の色 */
 const vec3 HIC=vec3(1.05,.735,.42);   /* 炎の色：およそ 2,000 K */
 ${KLOOK}vec3 look(vec3 c,float dist,vec2 fc){ return kanLook(c,dist);}`;
-import { make, hikari, jimen, kotoba } from './kobit_3.js?v=1230d';
+import { make, hikari, jimen, kotoba } from './kobit_3.js?v=1230f';
 let AO = null, aP = null, aSp = 0, aY = 0, aW = 0;
 /* ---------- 描く ---------- */
 /* 二つの地点から描いた面を合わせる：近い面・近くから撮った面を優先し、穴は、もう一方で埋める */
@@ -82,7 +82,7 @@ float comp(inout vec3 c,inout float z,vec3 r,sampler2D T,sampler2D Z,vec2 fc,sam
 vec3 even(vec3 c,vec3 e[4]){const vec3 Y=vec3(.3,.59,.11);vec4 l=vec4(dot(e[0],Y),dot(e[1],Y),dot(e[2],Y),dot(e[3],Y));float m=dot(c,Y),lo=min(m,min(min(l.x,l.y),min(l.z,l.w))),hi=max(m,max(max(l.x,l.y),max(l.z,l.w)));return mix(c,(e[0]+e[1]+e[2]+e[3])*.25,.85*smoothstep(.05,.22,hi-lo)*min(1.,min(k,1.-k)*12.));}
 /* 空の色か（枝のすきまの空を、画素ごとに見分ける） */
 float sorairo(vec3 x){return smoothstep(.42,.58,dot(x,vec3(.3,.59,.11)))*smoothstep(-.03,.03,x.b-x.r);}
-/* 感じ方のための、地面の分（kanji_3.js?v=1230d の式が使う） */
+/* 感じ方のための、地面の分（kanji_3.js?v=1230f の式が使う） */
 float kjY(vec3 r,float d){vec3 P=r*min(d,90.);return (1.-smoothstep(.05+.006*d,.14+.022*d,P.z-KJ_g.z-dot(P.xy,KJ_g.xy)))*smoothstep(.0,-.02,r.z);}
 void main(){float kjy_=0.;vec3 r=normalize(R*vec3(v.x*tn.x,1.,v.y*tn.y));
  vec2 dq=vec2(tn.x/res.x*2.,tn.y/res.y*2.)*.5/PI;vec2 gx=vec2(dq.x,0.),gy=vec2(0.,dq.y*2.);
@@ -288,7 +288,7 @@ function michi(dt, a, b, k) { AU.x = 0; AU.old = 0; AU.saki[3] = 0; if (!MI) ret
   let i = AU.i; while (i < MI.length - 1 && AU.d >= MI[i + 1].d) i++; while (i > 0 && AU.d < MI[i].d - .6) i--; AU.i = i;
   if (body !== 'hito') { AU.on = 0; AU.wave = -1; return false; } AU.on = Math.min(1, AU.on + dt * 1.6); const f = MI.find(s => s.fx && AU.d > s.fx[1] && AU.d < s.fx[2])?.fx; if (!f) { AU.wave = -1; return AU.on < 1; }
   const r = f[3] || 5, e = v => v >= 1 ? 99 : -1.9 + 7.3 * v; AU.saki = [e(kagi(AU.d, f[1], f[1] + r)), e(kagi(AU.d, f[2] - r, f[2])), AU.on * (f[4] || 1), 1]; AU.wave = -1; if (f[0] === 'mukashi') AU.old = AU.x = 1; else AU.saki[3] = 0; return true; }
-/* こびっとの感じ方の重ね（kanji_3.js?v=1230d）。S.kan＝{ moto, tasu, saki, toji }。昔の画がある所に、灯りの子を足すと、昔の町も出る */
+/* こびっとの感じ方の重ね（kanji_3.js?v=1230f）。S.kan＝{ moto, tasu, saki, toji }。昔の画がある所に、灯りの子を足すと、昔の町も出る */
 let KS = null, KE = null; const omoi = n => { const L = S.seq.hito, i = L.indexOf(n), h = PL.hashi && N[PL.hashi.on[0]]; if (h && N[n].d > h.d - 4) return 0;   /* 昔は無かった桟橋の上では、昔の町を出さない（水に立って見えるため） */
   return [i - 1, i, i + 1].every(j => !L[j] || N[L[j] + '_old']) ? 1 : 0; };
 function kasaOld(k) { KE ||= egaki(gl, VS, COLOR, S); KS ||= kasane(S, { eg: KE, MI, RM, michi: MI && mitiAt, old: (a, b) => S.seq.hito.every(n => N[n].d < a - 1 || N[n].d > b + 1 || N[n + '_old']) }); if (AU.old) { AU.saki[2] *= KS.hiraki; return; } const t = KS.akari; if (!t || WD || body !== 'hito') return; const w = omoi(curN) * (1 - k) + omoi(nxtN || curN) * k; if (w > 0) { AU.old = AU.x = 1; AU.saki = [KS.saki(t), -1.9, w, 1]; } }
@@ -339,8 +339,8 @@ function toki() { SUNT = PL.sunt || SUN0; SUNA = PL.suna || SA0; TINT = PL.tint 
 const at = (L, v) => { let i = 0; while (i < L.length - 2 && v > L[i + 1][0]) i++; const f = Math.max(0, Math.min(1, (v - L[i][0]) / (L[i + 1][0] - L[i][0]))); return L[i].slice(1).map((q, j) => q + (L[i + 1][j + 1] - q) * f); };
 /* 下り坂では、少し先を歩く。足もとが画面の下（道具の列）に沈まない */
 function kudari(D, h, z) { if (!MI || body !== 'hito') return D; return D * Math.min(1.8, 1 + Math.max(0, z - h - mitiAt(AU.d).z - .12) / h * 1.4); }
-/* 町を歩く、大勢のこびっと（mure_3.js?v=1230d）。はじめの画が出て、案内が歩きだしたあとに、裏で読む */
-let MU = null; function mureYomu() { if (MU !== null) return; MU = false; import('./mure_3.js?v=1230d').then(m => m.mure(gl, base, COLOR, { hyo: WD ? '' : dbase + 'mure.bin?v=1229b', no: WD ? () => NO(WD.at[S.w].ph) || '74' : MATI, N: WD ? null : N, mi: () => MI ? MI.map((q, i) => ({ k: q.k, A: mitiAt(q.d).p, B: MI[i + 1] ? mitiAt(MI[i + 1].d).p : null })) : [] })).then(m => { if (S.araware != null) m.araware(mureStep.a = S.araware); MU = S.mure = m; gl.useProgram(prog); }).catch(e => console.warn('mure', e)); }
+/* 町を歩く、大勢のこびっと（mure_3.js?v=1230f）。はじめの画が出て、案内が歩きだしたあとに、裏で読む */
+let MU = null; function mureYomu() { if (MU !== null) return; MU = false; import('./mure_3.js?v=1230f').then(m => m.mure(gl, base, COLOR, { hyo: WD ? '' : dbase + 'mure.bin?v=1229b', no: WD ? () => NO(WD.at[S.w].ph) || '74' : MATI, N: WD ? null : N, mi: () => MI ? MI.map((q, i) => ({ k: q.k, A: mitiAt(q.d).p, B: MI[i + 1] ? mitiAt(MI[i + 1].d).p : null })) : [] })).then(m => { if (S.araware != null) m.araware(mureStep.a = S.araware); MU = S.mure = m; gl.useProgram(prog); }).catch(e => console.warn('mure', e)); }
 /* 色のない世界（返ってくる声・灯りの夕暮れなど）では、こびっとの影の青みも、同じだけ抜く */
 function kageIro(L) { let w = 0; for (const [f, y, h, r] of S.kb?.ima || []) w = Math.max(w, ({ 3: .7, 5: .74, 9: .4, 10: .4, 11: .4, 13: 1 }[f] || 0) * y * h * kagi(r, .7, 2.1)); if (!L || L.length < 7 || w < .01) return L; const o = [...L]; for (const i of L.length > 19 ? [4, L.length / 2 + 4] : [4]) { const l = o[i] * .3 + o[i + 1] * .59 + o[i + 2] * .11; for (let j = i; j < i + 3; j++) o[j] += (l - o[j]) * w; } return o; }
 /* その場所の向きに見えている景色までの距離（いまの地点の画から）。見えている割合を数える */
@@ -448,6 +448,7 @@ let ac, master, amb, on = false; const buf = {};
 function audio() { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = 0; master.connect(ac.destination); WD ? tune() : bed(PL, master, dbase); } ac.resume?.(); }
 function bed(p, out, db) { for (const [n, g, lp] of p.amb || [['kaze', .5, 1], ['suzume', .22, 1]]) fetch((n.startsWith('./') ? db + 'snd/' + n.slice(2) : base + 'snd/' + n) + '.m4a').then(r => r.arrayBuffer()).then(b => ac.decodeAudioData(b)).then(b => { const s = ac.createBufferSource(), v = ac.createGain(); s.buffer = b; s.loop = true; v.gain.value = g; s.connect(v).connect(out); s.start(); }).catch(() => { }); }
 function sound(v) { on = v; audio(); master.gain.linearRampToValueAtTime(v ? 1 : 0, ac.currentTime + .5); $('#snd').setAttribute('aria-pressed', v); }
+S.oto = { ac: () => on && ac, out: () => { if (!S.otoG) { S.otoG = ac.createGain(); S.otoG.gain.value = .3; S.otoG.connect(master); } return S.otoG; } }; S.fuka = fukasa;   // 二人の音と響き（onga）が読む
 function noise(len) { const k = 'n' + len; if (buf[k]) return buf[k]; const b = ac.createBuffer(1, ac.sampleRate * len, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return buf[k] = b; }
 const ASHI = { hito: .5, ko: .42, inu: .25 };   /* 足音の間（秒）。自分の足音 */
 const mae = () => window.__oto && !S.fumu, chakuru = () => false;   /* 島の音（oto.js）が板の響きを決まった時刻で鳴らすあいだは、こちらも同じ時刻で。S.fumu(秒, 強さ) を置いた頁では、足の着いた時に呼ぶ */
@@ -476,7 +477,7 @@ cv.addEventListener('pointermove', e => { if (!drag) return;
 const up = e => { if (!drag) return; const d = drag; drag = null; cv.classList.remove('drag'); if (d.mv < 9 && performance.now() - d.t < 500 && e.type === 'pointerup') tap(e.clientX, e.clientY); };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 function ahead() { let d = S.yaw - N[curN].yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); return Math.abs(d) < Math.PI / 2 ? 1 : -1; }
-function tap(x, y) { if (S.dogu?.tap(x, y)) return;   /* こびっとに触れたら、こびっとの道具（dogu_3.js?v=1230d）がひらく */
+function tap(x, y) { if (S.dogu?.tap(x, y)) return;   /* こびっとに触れたら、こびっとの道具（dogu_3.js?v=1230f）がひらく */
   const p = pick(x, y); if (!p) return; const n = N[curN]; if (AO?.hit(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2)) { AO.greet(); { hint.classList.add('off'); const m = MI && MI[AO.gi?.() ?? 0]; tou_(m ? (ask++ % 2 ? m.t : m.q) : ASK[ask++ % ASK.length], 7000); } return; } AO?.lookAt(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2);
   const a = Math.atan2(-p.r[0], p.r[1]); let d = a - n.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); if (!S.koko) step(Math.abs(d) < Math.PI / 2 ? 1 : -1); }
 function holdBtn(b, dir) { const st = e => { e.preventDefault(); const s = dir * (S.tr ? S.tr.dir * dir : 1); S.hold = dir; step(dir); }, en = () => { if (S.hold === dir) S.hold = 0; }; b.addEventListener('pointerdown', st); ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => b.addEventListener(t, en)); b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(dir); } }); b.addEventListener('contextmenu', e => e.preventDefault()); }
@@ -486,12 +487,12 @@ addEventListener('keyup', e => { const k = e.key.length === 1 ? e.key.toLowerCas
 addEventListener('wheel', e => { if (!$('#about').hidden || Math.abs(e.deltaY) < 8 || !cur || S.koko) return; step(e.deltaY < 0 ? 1 : -1); }, { passive: true });
 $('#snd').onclick = () => sound(!on); $('#menuB').onclick = () => { const m = $('#menu'); m.hidden = !m.hidden; $('#menuB').setAttribute('aria-expanded', !m.hidden); }; $('#aboutB').onclick = () => { $('#about').hidden = false; $('#menu').hidden = true; $('#aboutX').focus(); }; $('#aboutX').onclick = () => { $('#about').hidden = true; };
 document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
-/* ---------- この場所を歩く：本当にその道にいる人の足と向きに合わせる（中身は koko_3.js?v=1230d。押したときだけ、位置と向きの許可を求める） ---------- */
+/* ---------- この場所を歩く：本当にその道にいる人の足と向きに合わせる（中身は koko_3.js?v=1230f。押したときだけ、位置と向きの許可を求める） ---------- */
 async function stand_(n) { const w = N[n].w, L = WD ? WD.at[w].L[body] : seq(body), m = body === 'hito' || !L?.length ? n : L.reduce((a, q) => Math.abs(N[q].d - N[n].d) < Math.abs(N[a].d - N[n].d) ? q : a); S.hold = 0; S.go = 0; S.to = null; const e = await want(m, 'S'); if (!e) return; await Promise.all(kinds().map(k => want(m + k, 'S'))); nxt = null; S.tr = null; ext = null; xk = 0; cur = e; curN = m; if (WD) arrive(); zone(); S.i = seq(body).indexOf(m); around(); ends(); dirty = 2; }
 function tock() { if (!on) return; const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), a = ac.currentTime + .01; s.buffer = noise(1); f.type = 'bandpass'; f.frequency.value = 620; f.Q.value = 5; g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(.5, a + .004); g.gain.exponentialRampToValueAtTime(.001, a + .07); s.connect(f).connect(g).connect(master); s.start(a, Math.random() * .5, .1); }
 const NO = p => (/\/(\d\d)\/ph\/$/.exec(new URL(p, document.baseURI).href) || [])[1], TOUCH = matchMedia('(pointer: coarse)').matches; let KM = null;
 if ('geolocation' in navigator && (WD ? WD.at.map(p => p.ph) : [dbase]).some(p => ['09', '12', '14'].includes(NO(p)))) {
-  const lab = `いま、${{ '09': '参道', 12: '一番街', 14: '渋谷' }[WD ? '' : NO(dbase)] || 'この道'}にいる人へ`, B = [$('#menu').insertBefore(document.createElement('button'), $('#menu').firstChild)], load = () => KM ||= import(base + 'koko_3.js?v=1230d').then(m => m.make({ S, cv, at: stand_, say: t => L_(t, t && 'この場所'), step: d => S.tr ? false : step(d), tick: tock, link: (t, u) => { const x = say.c.querySelector('a'); if (!u) { x?.remove(); return; } if (x) return; const a = document.createElement('a'); a.className = 'hud do'; a.href = u; a.textContent = t; say.c.append(a); },
+  const lab = `いま、${{ '09': '参道', 12: '一番街', 14: '渋谷' }[WD ? '' : NO(dbase)] || 'この道'}にいる人へ`, B = [$('#menu').insertBefore(document.createElement('button'), $('#menu').firstChild)], load = () => KM ||= import(base + 'koko_3.js?v=1230f').then(m => m.make({ S, cv, at: stand_, say: t => L_(t, t && 'この場所'), step: d => S.tr ? false : step(d), tick: tock, link: (t, u) => { const x = say.c.querySelector('a'); if (!u) { x?.remove(); return; } if (x) return; const a = document.createElement('a'); a.className = 'hud do'; a.href = u; a.textContent = t; say.c.append(a); },
     places: () => (WD ? S.pl : [0]).map(w => ({ w, ph: new URL(WD ? WD.at[w].ph : dbase, document.baseURI).href, no: NO(WD ? WD.at[w].ph : dbase), th: WD && WD.at[w].th || 0, L: (WD ? WD.at[w].L.hito : S.seq.hito).map(n => ({ n, p: N[n].p0 || N[n].p })) })),
     again: () => { }, sync: v => B.forEach(b => { b.textContent = v ? '歩くのをやめる' : lab; b.setAttribute('aria-pressed', v); }) }));
   if (TOUCH) { const b = document.createElement('button'); b.id = 'koko'; b.className = 'hud'; $('#hint').after(b); B.push(b); setTimeout(load, 2500); } $('#menuB').addEventListener('click', load);

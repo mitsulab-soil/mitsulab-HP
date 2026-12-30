@@ -6,7 +6,7 @@
              MU.henji(id, 'unazuku' | 'donna' | 'iku') → 相手が身ぶりで応え、{ ji } を返す（S.koto にも t:'henji' で入る）
    表（町ごとに、あとから読む・kurashi/09.js ほか）：MONO＝気になる物（景色の奥ゆきから取った場所）、KOTO＝一人ずつの言葉、KAI＝会話（二人から五人）。直すのは _dev/kurashi/2/ のもと */
 const V_ = new URL(import.meta.url).search, KAN = {};   // ほかの部品と、おなじ番号で読む
-import('./kanji_3.js?v=1230d' + V_).then(m => Object.assign(KAN, m.KAN)).catch(() => {});
+import('./kanji_3.js?v=1230f' + V_).then(m => Object.assign(KAN, m.KAN)).catch(() => {});
 const NA = { dote: 'ドテ', shigara: 'シガラ', noki: 'ノキ', niwa: 'ニワ', hata: 'ハタ', katari: 'カタリ', fumi: 'フミ', kaeru: 'ケロ', koumori: 'コウ', hachi: 'ブン', inu: 'クン', yuzu: 'ゆー', kinoko: 'キノコ', kame: 'ノコ', gt: 'ギター', vc: 'チェロ' };
 const { sin, cos, abs, min, max, hypot, PI, atan2, random, floor } = Math, wrap = a => atan2(sin(a), cos(a)), R_ = (a, b) => a + (b - a) * random(), pick = L => L[random() * L.length | 0];
 /* 物：[札, 名, 場所 x, y, z, 立つ所 d, l, 高さ] */
@@ -79,7 +79,7 @@ export function kurashi(MU, no, S) {
   /* ひとりごと・ひと休み */
   function hitori(k) { const q = k.q; if (k.tu > .85 && random() < .6) { k.tu = .1; return hajime(k, null, [['suwaru', R_(7, 13), null]]); } const e = erabu(q.n, ['-']); if (!e || !near(q)) return false; return hajime(k, null, [[k.kuse === 'nozoku' ? 'miru' : k.kuse, R_(.9, 1.6), null], [TY[e[0]], max(2, yomu(e[1])), random() < .6 ? 'E' : null, () => iu(q, TY[e[0]], e[1], null)]]); }
   /* ---------- 会話（二人から五人） ---------- */
-  /* 群れ（mure_3.js?v=1230d）の MU.atsu()＝五つの分野の子が、おなじ木の根もとに集まっている間だけ { L:[{ q, d, l }], m:[x, y], kai } を返す。画面に三人より多く入ったら、立ち位置のまま話す */
+  /* 群れ（mure_3.js?v=1230f）の MU.atsu()＝五つの分野の子が、おなじ木の根もとに集まっている間だけ { L:[{ q, d, l }], m:[x, y], kai } を返す。画面に三人より多く入ったら、立ち位置のまま話す */
   function atsumari(G) { const s0 = G.L.map(e => e.q); if (old || !s0.every(q => q.p && q.de > 3.5 && q.de < 14 && !ko(q).su?.mm && !ko(q).su?.hen) || s0.filter(q => mieru([q.p[0], q.p[1], q.p[2] + .3]) && !dame(q.p)).length < 3) return false; const C = [...new Set(Object.values(KAI).flat())].filter(c => c.k.length === s0.length && c.t.includes('miki') && c.k.every(n => s0.some(q => q.n === n))).sort((a, b) => (a.n || 0) - (b.n || 0)); if (!C.length) return false;
     const c = C[0], E_ = c.k.map(n => G.L.find(e => e.q.n === n)), s = E_.map(e => e.q), z = s[0].p[2], o = { i: 'atsu', t: ['miki', 'ochiba'], na: 'ケヤキの根もと', p: [G.m[0], G.m[1], z + .25], d: E_[0].d, l: E_[0].l, h: 0 }, K = s.map(ko);
     K.forEach((k, i) => { if (k.su) owari(k); hajime(k, o, [], { d: E_[i].d, l: E_[i].l, kai: 1, v: .6 }); }); kaiwa = { c, a: s[0], b: s[1], s, K, o, i: -1, t: 0, w: 0, mae: null, at: 1 }; c.u = t; c.n = (c.n || 0) + 1; G.kai = 1; return true; }

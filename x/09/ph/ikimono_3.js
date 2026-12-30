@@ -1,9 +1,9 @@
 /* © mitsulab. 生き物の姿の子の、体の動き（四つ足＝クン・ゆー・ケロ・ノコ、羽と、かさ＝ブン・コウ・キノコ）。
    形は HP の「こびっととは」とおなじ粒。町では地面の上だけにいる：ブンもコウも、羽をたたんで歩く。
-   しぐさの名は、ほかの子（kobit_3.js?v=1230d の Ko）とおなじ。体のつくりに合わせて、その子らしく読みかえる。
+   しぐさの名は、ほかの子（kobit_3.js?v=1230f の Ko）とおなじ。体のつくりに合わせて、その子らしく読みかえる。
      tsukuru(J, se) … 形の札 J（.bin のはじめ）から、体を一つ作る。人の形の子は Ko、生き物は Iki
      o.nori(dt, v)  … 進み方のむら（ケロは、跳ねている間だけ進む）。その間の速さに掛ける数を返す */
-import { Ko, KYOKU } from './kobit_3.js?v=1230d';
+import { Ko, KYOKU } from './kobit_3.js?v=1230f';
 const { sin, cos, abs, min, max, PI } = Math, TAU = PI * 2, D2 = PI / 180, cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, ss = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t, wrap = a => Math.atan2(sin(a), cos(a));
 const kake = (a, b) => { const o = new Float32Array(12); for (let r = 0; r < 12; r += 4) { const p = a[r], q = a[r + 1], s = a[r + 2], t = a[r + 3]; for (let c = 0; c < 4; c++) o[r + c] = p * b[c] + q * b[4 + c] + s * b[8 + c]; o[r + 3] += t; } return o; };
 const gyo = (x, y, z, rx = 0, ry = 0, rz = 0, s = 1) => { const a = cos(ry), b = sin(ry), c = cos(rz), d = sin(rz), e = cos(rx), f = sin(rx); return [a * c * s, (-a * d * e + b * f) * s, (a * d * f + b * e) * s, x, d * s, c * e * s, -c * f * s, y, -b * c * s, (b * d * e + a * f) * s, (-b * d * f + a * e) * s, z]; };

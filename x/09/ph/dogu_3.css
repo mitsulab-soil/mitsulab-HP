@@ -76,6 +76,7 @@
 .kz.l p{left:auto;right:10px;text-align:right}.kz.on i{transform:none}.kz.on p{opacity:1}
 .kz::after{content:"";position:absolute;left:-3.5px;top:-7px;width:7px;height:7px;rotate:45deg;scale:0;background:var(--i);box-shadow:0 0 0 1px rgba(4,9,11,.6);transition:scale .16s}
 .kz.yubi.na p{opacity:0!important}.kz.yubi{--h:46px}.kz.yubi i{background:var(--kin)}.kz.yubi.on::after{scale:1}.kz.yubi p{max-width:none;white-space:nowrap;transition-delay:0s;transition-duration:.1s}.kz.yubi b{display:block;font-size:21px}.kz.yubi span{font-size:18.5px;font-weight:600}
+#dogu.semai .fu:not([data-s=koe]){width:var(--wa)}#dogu.semai .fu[data-s=chika]{width:var(--wc)}#dogu.semai .fu[data-s=chika] .kan,#dogu.tsume .fu:not([data-s=koe]) .kan{display:none}
 @media(max-width:760px),(max-height:520px){
 #dogu{--ln:calc(var(--b) + 43px);--k:74px;--cw:57px;--w:88px}
 #dogu .fu{bottom:calc(var(--ln) - 43px);height:calc(var(--k) + 43px)}#dogu .kao{bottom:43px}#dogu .fu::after{bottom:39.5px}#dogu .fu[data-s=chika]{width:var(--wc)}
