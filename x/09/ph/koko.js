@@ -1,5 +1,5 @@
 /* © mitsulab. この場所を歩く：本当にその道にいる人の足と体の向きに、景色を合わせる
-   歩いているあいだは画を休ませ、その場所の音と短い振動だけ。立ち止まると、手に持った道具の見え方がひらく
+   歩いているあいだは画を休ませ、その場所の音と短い振動だけ。立ち止まると、いま重ねている世界がひらく
    位置と向きは、押したときだけ、この端末の中だけで使う。送らず、残さない（位置の部品＝herewalk.js） */
 import { makeHereWalk } from './herewalk.js?v=1';
 /* o＝測量の原点の緯度・経度、k＝一度あたりの m（東・北）、s＝画の座標の原点（東・北 m） */
@@ -33,7 +33,7 @@ export function make(o) {
   /* 画を休ませる・ひらく */
   let rest = 0; const B = document.body.classList;
   function close() { if (K.dark) return; K.dark = true; B.add('yasumi'); clearTimeout(rest); rest = setTimeout(() => { S.rest = K.dark; }, 1000); }
-  function open() { if (!K.dark) return; K.dark = false; clearTimeout(rest); S.rest = false; B.remove('yasumi'); o.again(); if (!S.tool && !told) { told = true; o.say('道具を一つ、手に取る。'); } }
+  function open() { if (!K.dark) return; K.dark = false; clearTimeout(rest); S.rest = false; B.remove('yasumi'); o.again(); if (!told) { told = true; o.say('近くの子に触れると、その子の世界が重なる。'); } }
   function dip(f) { B.add('yasumi'); Promise.resolve(f()).finally(() => setTimeout(() => { if (!K.dark) B.remove('yasumi'); }, 260)); }
   /* 足が動いているか。体のゆれが分かる端末ではゆれで、分からない端末では位置の進みで */
   let e = 0, g = 9.8, tm = 0, seen = 0, up = 0, dn = 0;

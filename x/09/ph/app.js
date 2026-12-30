@@ -9,7 +9,7 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)').matches, SMALL = Math.
 const gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: Q.has('shot') });
 const S = window.__ph = { ready: false, i: 0, yaw: 0, pitch: -.06, vy: 0, vp: 0, t: 0, tr: null, hold: 0, fx: [0, 0, 0, 0], frames: 0 };
 const SUN0 = [['8:00', 8, 't0'], ['11:00', 11, ''], ['14:30', 14.5, 't1'], ['15:50', 15.83, 't2']]; let SUNT = PL.sunt || SUN0; const HIRU = () => SUNT.find(t => !t[2])[1];   // HIRU＝昼の画の時刻
-import { KAN, KLOOK, kasane, egaki } from './kanji.js?v=1230b';
+import { KAN, KLOOK, kasane, egaki } from './kanji.js?v=1230c';
 /* 景色にもこびっとにも同じ式をかける。こびっとの感じ方は kanji.js */
 const COLOR = `uniform vec2 res;uniform float xk;uniform vec4 saki;
 /* 受けとり方の広がり：歩くほど、足もとから遠くへ。saki＝x いま広がっている先・y 元に戻っている先（どちらも距離の対数）・z 強さ・w 働いているか */
@@ -20,7 +20,7 @@ vec3 kikai(vec3 c,float l,float so){float m=dot(c,vec3(.3,.59,.11));vec3 b=mix(c
 /* 物の色 */
 const vec3 HIC=vec3(1.05,.735,.42);   /* 炎の色：およそ 2,000 K */
 ${KLOOK}vec3 look(vec3 c,float dist,vec2 fc){ return kanLook(c,dist);}`;
-import { make, hikari, jimen, kotoba } from './kobit.js?v=1230b';
+import { make, hikari, jimen, kotoba } from './kobit.js?v=1230c';
 let AO = null, aP = null, aSp = 0, aY = 0, aW = 0;
 /* ---------- 描く ---------- */
 /* 二つの地点から描いた面を合わせる：近い面・近くから撮った面を優先し、穴は、もう一方で埋める */
@@ -340,7 +340,7 @@ const at = (L, v) => { let i = 0; while (i < L.length - 2 && v > L[i + 1][0]) i+
 /* 下り坂では、少し先を歩く。足もとが画面の下（道具の列）に沈まない */
 function kudari(D, h, z) { if (!MI || body !== 'hito') return D; return D * Math.min(1.8, 1 + Math.max(0, z - h - mitiAt(AU.d).z - .12) / h * 1.4); }
 /* 町を歩く、大勢のこびっと（mure.js）。はじめの画が出て、案内が歩きだしたあとに、裏で読む */
-let MU = null; function mureYomu() { if (MU !== null) return; MU = false; import('./mure.js?v=1230b').then(m => m.mure(gl, base, COLOR, { hyo: WD ? '' : dbase + 'mure.bin?v=1229b', no: WD ? () => NO(WD.at[S.w].ph) || '74' : MATI, N: WD ? null : N, mi: () => MI ? MI.map((q, i) => ({ k: q.k, A: mitiAt(q.d).p, B: MI[i + 1] ? mitiAt(MI[i + 1].d).p : null })) : [] })).then(m => { if (S.araware != null) m.araware(mureStep.a = S.araware); MU = S.mure = m; gl.useProgram(prog); }).catch(e => console.warn('mure', e)); }
+let MU = null; function mureYomu() { if (MU !== null) return; MU = false; import('./mure.js?v=1230c').then(m => m.mure(gl, base, COLOR, { hyo: WD ? '' : dbase + 'mure.bin?v=1229b', no: WD ? () => NO(WD.at[S.w].ph) || '74' : MATI, N: WD ? null : N, mi: () => MI ? MI.map((q, i) => ({ k: q.k, A: mitiAt(q.d).p, B: MI[i + 1] ? mitiAt(MI[i + 1].d).p : null })) : [] })).then(m => { if (S.araware != null) m.araware(mureStep.a = S.araware); MU = S.mure = m; gl.useProgram(prog); }).catch(e => console.warn('mure', e)); }
 /* 色のない世界（返ってくる声・灯りの夕暮れなど）では、こびっとの影の青みも、同じだけ抜く */
 function kageIro(L) { let w = 0; for (const [f, y, h, r] of S.kb?.ima || []) w = Math.max(w, ({ 3: .7, 5: .74, 9: .4, 10: .4, 11: .4, 13: 1 }[f] || 0) * y * h * kagi(r, .7, 2.1)); if (!L || L.length < 7 || w < .01) return L; const o = [...L]; for (const i of L.length > 19 ? [4, L.length / 2 + 4] : [4]) { const l = o[i] * .3 + o[i + 1] * .59 + o[i + 2] * .11; for (let j = i; j < i + 3; j++) o[j] += (l - o[j]) * w; } return o; }
 /* その場所の向きに見えている景色までの距離（いまの地点の画から）。見えている割合を数える */
@@ -491,7 +491,7 @@ async function stand_(n) { const w = N[n].w, L = WD ? WD.at[w].L[body] : seq(bod
 function tock() { if (!on) return; const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), a = ac.currentTime + .01; s.buffer = noise(1); f.type = 'bandpass'; f.frequency.value = 620; f.Q.value = 5; g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(.5, a + .004); g.gain.exponentialRampToValueAtTime(.001, a + .07); s.connect(f).connect(g).connect(master); s.start(a, Math.random() * .5, .1); }
 const NO = p => (/\/(\d\d)\/ph\/$/.exec(new URL(p, document.baseURI).href) || [])[1], TOUCH = matchMedia('(pointer: coarse)').matches; let KM = null;
 if ('geolocation' in navigator && (WD ? WD.at.map(p => p.ph) : [dbase]).some(p => ['09', '12', '14'].includes(NO(p)))) {
-  const lab = 'この場所を歩く', B = [$('#menu').insertBefore(document.createElement('button'), $('#menu').firstChild)], load = () => KM ||= import(base + 'koko.js?v=3').then(m => m.make({ S, cv, at: stand_, say: t => L_(t, t && 'この場所'), step: d => S.tr ? false : step(d), tick: tock, link: (t, u) => { const x = say.c.querySelector('a'); if (!u) { x?.remove(); return; } if (x) return; const a = document.createElement('a'); a.className = 'hud do'; a.href = u; a.textContent = t; say.c.append(a); },
+  const lab = `いま、${{ '09': '参道', 12: '一番街', 14: '渋谷' }[WD ? '' : NO(dbase)] || 'この道'}にいる人へ`, B = [$('#menu').insertBefore(document.createElement('button'), $('#menu').firstChild)], load = () => KM ||= import(base + 'koko.js?v=4').then(m => m.make({ S, cv, at: stand_, say: t => L_(t, t && 'この場所'), step: d => S.tr ? false : step(d), tick: tock, link: (t, u) => { const x = say.c.querySelector('a'); if (!u) { x?.remove(); return; } if (x) return; const a = document.createElement('a'); a.className = 'hud do'; a.href = u; a.textContent = t; say.c.append(a); },
     places: () => (WD ? S.pl : [0]).map(w => ({ w, ph: new URL(WD ? WD.at[w].ph : dbase, document.baseURI).href, no: NO(WD ? WD.at[w].ph : dbase), th: WD && WD.at[w].th || 0, L: (WD ? WD.at[w].L.hito : S.seq.hito).map(n => ({ n, p: N[n].p0 || N[n].p })) })),
     again: () => { }, sync: v => B.forEach(b => { b.textContent = v ? '歩くのをやめる' : lab; b.setAttribute('aria-pressed', v); }) }));
   if (TOUCH) { const b = document.createElement('button'); b.id = 'koko'; b.className = 'hud'; $('#hint').after(b); B.push(b); setTimeout(load, 2500); } $('#menuB').addEventListener('click', load);
