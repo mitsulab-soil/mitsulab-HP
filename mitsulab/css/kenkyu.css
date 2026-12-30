@@ -85,3 +85,29 @@
 @media(max-width:760px){.kuwa .fk .mewatasu li{grid-template-columns:1.6em 1fr 1fr}.mewatasu b{grid-column:2/-1}.kuwa.ken .fk .ki_>div{grid-template-columns:1fr 1fr;gap:2px 16px}.ki_ dt{grid-column:1/-1}.ki_t dt{display:none}}
 .kuwa.ken .fk .ki3>div{grid-template-columns:6.4em 1fr 1fr 1fr;gap:0 14px}
 @media(max-width:760px){.kuwa.ken .fk .ki3>div{grid-template-columns:1fr 1fr 1fr;gap:2px 12px}.kuwa .fk .ki3 dd{font-size:15px}.kuwa .fk .ki3 .ki_t dd{font-size:16px}}
+.kuwa .fk .nen_ dd>a{display:inline-block;padding:10px 0}
+.kuwa .fk>:is(p,dl,ol)+.moto_{margin-top:30px}.kuwa .fk>.moto_+p{margin-top:2em}
+.kuwa.ken .fk>.hiki{margin:34px 0 0;padding:6px 0 8px 24px;border-left:3px solid #e3bf80;font:500 clamp(20px,1.75vw,25px)/1.95 var(--min);text-align:left;text-wrap:balance}
+/* 五つの目を、重ねる */
+.kasa figcaption{display:block!important;min-height:0!important}
+.kasa:has(#ka-doboku:checked) svg.g-doboku,.kasa:has(#ka-yuki:checked) svg.g-yuki,.kasa:has(#ka-kentiku:checked) svg.g-kentiku,.kasa:has(#ka-zoen:checked) svg.g-zoen,.kasa:has(#ka-nogyo:checked) svg.g-nogyo{opacity:1}
+.kasa:has(#ka-doboku:checked) label:nth-child(1),.kasa:has(#ka-yuki:checked) label:nth-child(2),.kasa:has(#ka-kentiku:checked) label:nth-child(3),.kasa:has(#ka-zoen:checked) label:nth-child(4),.kasa:has(#ka-nogyo:checked) label:nth-child(5){opacity:1;box-shadow:inset 0 -3px var(--sen)}
+.kasa:has(#ka-doboku:focus-visible) label:nth-child(1),.kasa:has(#ka-yuki:focus-visible) label:nth-child(2),.kasa:has(#ka-kentiku:focus-visible) label:nth-child(3),.kasa:has(#ka-zoen:focus-visible) label:nth-child(4),.kasa:has(#ka-nogyo:focus-visible) label:nth-child(5){outline:3px solid #c98436;outline-offset:-3px}
+.kasa :is(.g-doboku,label:nth-child(1)){--sen:#ffe2a6}.kasa :is(.g-yuki,label:nth-child(2)){--sen:#b9e08a}.kasa :is(.g-kentiku,label:nth-child(3)){--sen:#fffdf4}.kasa :is(.g-zoen,label:nth-child(4)){--sen:#ff9f7a}.kasa :is(.g-nogyo,label:nth-child(5)){--sen:#e6b8e0}
+.kasa svg :is(path,circle){stroke:var(--sen)!important}.kasa svg text{display:none}
+.kasa figcaption span{visibility:visible!important}
+/* ひとつの輪を、二人で回す */
+.kuwa .fk .wa2{position:relative;margin:26px 0 30px}.wa2>input{position:absolute;opacity:0;width:1px;height:1px}
+.wo_{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--kin3)}.wo_ label{display:flex;align-items:center;justify-content:center;min-height:56px;cursor:pointer;font:500 19px/1.4 var(--min);letter-spacing:.06em;opacity:.78}
+.wa2:has(#wa-d:checked) label:nth-child(1),.wa2:has(#wa-z:checked) label:nth-child(2){opacity:1;box-shadow:inset 0 -3px #e3bf80}.wa2:has(#wa-d:focus-visible) label:nth-child(1),.wa2:has(#wa-z:focus-visible) label:nth-child(2){outline:3px solid #c98436;outline-offset:-3px}
+.wm_{position:relative;height:470px;margin-top:26px}.wm_>svg{position:absolute;inset:0;width:100%;height:100%}.wm_ ellipse{fill:none;stroke:#e3bf80;stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-dasharray:3 9;stroke-linecap:round;animation:wam_ 1.6s linear infinite}@keyframes wam_{to{stroke-dashoffset:-24}}
+.wm_>s{position:absolute;width:11px;height:11px;margin:-6px;border:solid #f3d9a8;border-width:2px 2px 0 0}.wm_ .y1{left:76.9%;top:23.1%;rotate:85deg}.wm_ .y2{left:76.9%;top:76.9%;rotate:185deg}.wm_ .y3{left:23.1%;top:76.9%;rotate:265deg}.wm_ .y4{left:23.1%;top:23.1%;rotate:5deg}.wm_>svg{-webkit-mask:radial-gradient(130px 42px at 50% 12%,#0000 99%,#000),radial-gradient(130px 44px at 86% 50%,#0000 99%,#000),radial-gradient(130px 42px at 50% 88%,#0000 99%,#000),radial-gradient(130px 44px at 14% 50%,#0000 99%,#000);-webkit-mask-composite:source-in;mask-composite:intersect}.wm_>div{position:absolute;transform:translate(-50%,-50%);text-align:center;display:grid;justify-items:center;padding:6px 10px}
+.wm_ small{font:500 15px/1.5 var(--kaku);color:#ffdcc8;white-space:nowrap}.wm_ small i{font:italic 500 25px/1 "Cormorant Garamond",serif;margin-right:.4em;color:#f3d9a8}.wm_ b{grid-area:2/1;font:500 20px/1.6 var(--min);white-space:nowrap;visibility:hidden}.wm_ .n5>div{display:grid;justify-items:center}
+.wa2:has(#wa-d:checked) .w-d,.wa2:has(#wa-z:checked) .w-z{visibility:visible}
+.wm_ .n1{left:50%;top:12%}.wm_ .n2{left:86%;top:50%}.wm_ .n3{left:50%;top:88%}.wm_ .n4{left:14%;top:50%}.wm_ .n5{left:50%;top:50%;gap:16px}
+.kuwa .fk .moto_ .wake{margin-top:12px!important}.kuwa .fk .moto_>p{margin:6px 0 20px}
+@media(max-width:760px){.wm_{height:440px}.wm_ b{font-size:16.5px}.wm_ small{font-size:14px}.wm_ .n2{left:80%;top:27%}.wm_ .n4{left:20%;top:73%}.wm_ .n5{left:50%;top:50%;gap:8px}.wm_ .y1,.wm_ .y3{display:none}.wm_ .y2{left:88%;top:50%;rotate:135deg}.wm_ .y4{left:12%;top:50%;rotate:-45deg}.wm_>svg{-webkit-mask:radial-gradient(86px 34px at 50% 12%,#0000 99%,#000),radial-gradient(70px 36px at 80% 27%,#0000 99%,#000),radial-gradient(86px 34px at 50% 88%,#0000 99%,#000),radial-gradient(66px 36px at 20% 73%,#0000 99%,#000);-webkit-mask-composite:source-in;mask-composite:intersect}}
+@media(prefers-reduced-motion:reduce){.wm_ ellipse{animation:none}}
+@media(min-width:761px){.kuwa .fk .mewatasu li{grid-template-columns:2em 1fr 1fr 1.6fr}}
+.kuwa .fk>.ike:not(.moku)+p{margin-top:1.6em}
+.ken .suji .tato{margin:.2em 0 1em}.go5 svg .na{font-size:27px}.kasa svg .na{display:none}@media(max-width:760px){.go5 svg .na{font-size:36px}}
