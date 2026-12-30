@@ -23,3 +23,6 @@ body.shita_ #main .eg-zu ul:nth-of-type(1) :is(li,small){text-align:right!import
 body.shita_ #main.eg-k .suji h3{text-align:left!important;text-wrap:balance}.eg-k .fk>p:not([class]) a{display:inline-block;padding:10px 4px;margin:-10px 0;line-height:1.6}
 
 .eg-k .eg-ba{margin:36px 0}.eg-k .eg-ba img{display:block;width:100%;height:auto}.eg-k .eg-ba figcaption{font:500 15px/1.8 var(--kaku);margin-top:10px}
+
+/* 暮らしの節：五つと、外で試すひとこと */
+body.shita_ #main.eg-k .eg-ku .eg-ta{margin-top:14px;padding-left:1.1em;border-left:2px solid #f3cf8a;color:#fff3da;text-wrap:pretty}body.shita_ #main.eg-k .eg-ku .eg-ta b{display:block;font-size:.86em;letter-spacing:.08em;margin-bottom:2px;color:#f7d9a0}
