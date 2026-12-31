@@ -2,7 +2,7 @@
    もう一度触れるか、何もない所に触れると（鍵なら Esc）、元の景色へ。
    画（/mitsulab/img/sekai/）は、トップの emaki/js/fureru.js とおなじ式で描いた、同じ道の景色 */
 (()=>{const U=document.querySelector('.ushiro'),E=[...document.querySelectorAll('[data-sekai]')];if(!U||!E.length)return;
-const SP=matchMedia('(max-width:760px)').matches,still=matchMedia('(prefers-reduced-motion:reduce)').matches,src=k=>`/mitsulab/img/sekai/${k}_${SP?'sp':'pc'}.webp?v=1`;
+const SP=matchMedia('(max-width:760px)').matches,still=matchMedia('(prefers-reduced-motion:reduce)').matches,src=k=>`/mitsulab/img/${U.dataset.e||'sekai'}/${k}_${SP?'sp':'pc'}.webp?v=1`;
 document.head.insertAdjacentHTML('beforeend',`<style>.ushiro .sk_{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(var(--sk,.62)) saturate(1.12)!important;clip-path:circle(var(--r,0px) at var(--x,50%) var(--y,80%));transition:clip-path .9s cubic-bezier(.16,.7,.3,1),opacity .3s}.ushiro .sk_.kieru{opacity:0}
 /* 動く参道（#sando）がある頁では、その上に重ねる */
 #sando~.ushiro.mae_{z-index:-1}#sando~.ushiro.mae_ picture{visibility:hidden}
@@ -13,7 +13,9 @@ const AK={fumi:.40,yuzu:.46,kaeru:.52,koumori:.56,nae:.54,mimi:.54,aoi:.58,kaze:
 const M=new Map,yomu=k=>{if(!M.has(k)){const i=new Image;i.decoding='async';i.alt='';i.src=src(k);M.set(k,i);i.decode?.().catch(()=>{})}return M.get(k)};
 let ko=null,ima=null;
 const keshi=(e,ms)=>{if(!e)return;e.classList.add('kieru');setTimeout(()=>{if(e!==ima)e.remove();if(!ima)U.classList.remove('mae_')},ms)};
-const shirushi=()=>{document.body.classList.toggle('sekai_',!!ko);E.forEach(e=>{const a=e.dataset.sekai===ko;e.classList.toggle('ima_',a);e.querySelector('button')?.setAttribute('aria-pressed',String(a))})};
+let kt=0;
+/* 字の影の付けかえは頁じゅうを描き直すので、世界がひろがりはじめたあとに */
+const shirushi=()=>{clearTimeout(kt);kt=setTimeout(()=>document.body.classList.toggle('sekai_',!!ko),140);E.forEach(e=>{const a=e.dataset.sekai===ko;e.classList.toggle('ima_',a);e.querySelector('button')?.setAttribute('aria-pressed',String(a))})};
 const iru=(k,x,y)=>{if(ko===k)return;ko=k;const i=yomu(k);i.remove();i.className='sk_';i.style.setProperty('--sk',AK[k]||.62);i.style.setProperty('--x',x+'px');i.style.setProperty('--y',y+'px');
  U.classList.add('mae_');const w=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight*1.12-y))+40;i.style.setProperty('--r',still?w+'px':Math.min(w*.3,240)+'px');U.append(i);const mae=ima;ima=i;setTimeout(()=>mae&&mae!==ima&&mae.remove(),still?0:950);
  if(!still){i.getBoundingClientRect();requestAnimationFrame(()=>i.style.setProperty('--r',w+'px'))}shirushi()};
@@ -22,7 +24,9 @@ document.addEventListener('click',e=>{const t=e.target;if(!(t instanceof Element
  if(!o){if(ko&&!t.closest('a,button,summary,input,label,nav,header,details')&&!String(getSelection()))deru();return}
  if(t.closest('a'))return;const s=o.querySelector('summary');if(s&&!s.contains(t))return;
  const r=(o.querySelector('.ko_kao')||o).getBoundingClientRect(),x=r.left+r.width/2,y=r.bottom-r.height*.12,k=o.dataset.sekai;
- if(s?s.parentElement.open:ko===k)deru();else iru(k,x,y)});
+ const d=s?.parentElement,a=d?.open;if(s?a:ko===k)deru();else iru(k,x,y);
+ /* 段がひらくのは、世界が変わりはじめた、つぎのコマで（いっしょにすると、長い頁では反応がおくれる） */
+ if(d){e.preventDefault();requestAnimationFrame(()=>requestAnimationFrame(()=>d.open=!a))}});
 addEventListener('keydown',e=>{if(e.key==='Escape')deru()});
 /* 見えてきた子の世界を、触れられる前に読んでおく */
 const I=new IntersectionObserver(L=>L.forEach(q=>{if(q.isIntersecting){I.unobserve(q.target);yomu(q.target.dataset.sekai)}}),{rootMargin:'120px 0px'});const h=()=>E.forEach(e=>I.observe(e));document.readyState==='complete'?h():addEventListener('load',h)})();

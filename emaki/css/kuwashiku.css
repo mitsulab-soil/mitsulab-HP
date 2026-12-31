@@ -120,3 +120,5 @@ body.shita_:has(.kuwa) .ushiro img{filter:brightness(.38) saturate(.95)}
 }
 @media(prefers-reduced-motion:reduce){.mitari .ko3{animation:none}}
 @media(max-width:760px){.asobi li p:has(.osu){text-align:center!important}}
+/* 横にしたスマートフォン：題字と前書きが、一枚の画面に入る大きさに */
+@media(max-height:480px) and (min-width:761px){.km-m{height:max(262px,100svh - 116px)}.km h1:not(#x_),.km h1.na:not(#x_){font-size:min(30px,7.6svh);padding:8px 0;letter-spacing:.04em}.km .maegaki{padding:12px 0;line-height:1.85}}
