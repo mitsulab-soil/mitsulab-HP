@@ -6,7 +6,7 @@ const { MachiOto, TANE, kumu, machi, oru, ran, MAE, AI, ZEN } = MACHI
 const dai = $('.mc-dai', ne), era = $('.mc-erabu', ne), e_ = $('.mc-e', ne), h3 = $('.mc-ji h3', ne), bun = $('.mc-ji p', ne), tubu = $('.mc-tubu', ne), osu = $('.mc-tataku', ne), cv = $('canvas', ne), gt = $('.mc-gt', ne), vc = $('.mc-vc', ne)
 const makase = $('.mc-makase', ne), tome = $('.mc-tome', ne), mata = $('.mc-mata', ne), heya = $('.mc-heya', ne), san = [...ne.querySelectorAll('.mittu li')]
 const still = matchMedia('(prefers-reduced-motion: reduce)')
-const JI = { ame: '屋根に、雨が落ちています。', ashi: '二人が、歩いています。', tsukue: '机を、指が叩いています。', densha: '各駅停車が、走っています。' }
+const JI = { ame: '屋根に、雨が落ちています。', ashi: '二人が、歩いています。', tsukue: '机を、指が叩いています。', densha: '各駅停車が、走っています。', fumikiri: '踏切が、鳴っています。', kaze: '木を、風が揺らしています。' }
 const TATAKU = '聞こえたところで、画面を軽く叩く。', TOI = '信号を待つあいだ、\nいちばん近い音に、足を合わせる。\nいくつで一回りするだろう。'
 let ctx, M, kind = null, T, dan = 0, u = 0, t0 = 0, ev = [], kita = [], taps = [], timer = 0, raf = 0, R, bar = 0, next = 0, hajime = 0, jibun = 0, owari = 0, iro = '#fff'
 const now = () => ctx.currentTime, mieru = () => now() - Math.min(.12, ctx.outputLatency || ctx.baseLatency || 0)
@@ -20,12 +20,12 @@ const iu = (n, t) => { if (h3.dataset.n !== '' + n) { h3.dataset.n = n; h3.textC
 
 function hajimeru(k, b) {
   junbi(); ctx.resume(); MACHI.yomu()
-  document.querySelectorAll('audio,video').forEach(a => a.pause()); if ($('.bar:not([hidden])')) $('.bar .close').click() /* 試聴の欄が、下のボタンを隠さないように */
+  document.querySelectorAll('audio,video').forEach(a => a.pause()); const ob = $('.bar'); if (ob) { ob.hidden = true; document.body.classList.remove('playing') } /* 試聴の欄が、下のボタンを隠さないように */
   yameru(true); kind = k; T = TANE[k]; dan = 1; u = T.u; taps = []; kita = []; ev = []; R = ran(Math.random() * 1e9 | 0); bar = 0; hajime = next = now() + .03; owari = 0
   M.vol.cancelScheduledValues(0); M.vol.setValueAtTime(.32, now()); M.vol.linearRampToValueAtTime(1, now() + 3)
   M.toko(k, 1); umeru(); ev[0].t = hajime; tick()
   era.hidden = true; dai.hidden = false; ne.classList.add('ugoku'); dai.style.setProperty('--iro', b.dataset.iro); dai.style.setProperty('--ji', iro = b.dataset.ji); gazo(k, $('img', b))
-  tubu.hidden = false; tubu.dataset.n = 0; makase.hidden = false; tome.hidden = false; mata.hidden = heya.hidden = true; heya.href = 'kyoku.html#song' + T.kyoku; heya.textContent = `「${T.na}」の世界${T.kyoku > 4 ? 'を見る' : 'へ'}` /* 聴ける曲は1〜4 */
+  tubu.hidden = false; tubu.dataset.n = 0; makase.hidden = false; tome.hidden = false; mata.hidden = heya.hidden = true; heya.href = T.heya || 'kyoku.html#song' + T.kyoku; heya.textContent = T.heya ? `「${T.na}」へ` : `「${T.na}」の世界${T.kyoku > 4 ? 'を見る' : 'へ'}` /* 聴ける曲は1〜4 */
   iu(1, JI[k] + '\n' + TATAKU); osu.focus({ preventScroll: true }); hakaru()
   awaseru(still.matches ? 'auto' : 'smooth')
   timer = setInterval(tick, 40); raf = requestAnimationFrame(egaku)

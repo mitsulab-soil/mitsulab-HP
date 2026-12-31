@@ -24,7 +24,17 @@ const TANE = {
   densha: { lo: .19, hi: .38, u: .27, n: 7, ac: [0, 2, 4], kyoku: 8, na: '各駅停車の窓',
     k: [[0, 1, 0], [1, .4, 1], [2, .82, 0], [3, .4, 1], [4, .9, 0], [5, .4, 1], [6, .36, 1]],
     h: [[3, 4, 5.5], [1, 3, 4, 6], [3, 5, 6]],
-    w: [[54, 57, 61, 62, 66, 69], [54, 57, 61, 62, 66, 69], [55, 59, 62, 66, 71], [57, 62, 66, 69], [55, 59, 62, 66, 67, 71], [55, 61, 64, 66, 69], [57, 61, 62, 64, 66, 69], [57, 61, 62, 66, 69]], b: [47, 47, 43, 45, 40, 45, 50, 50], c: [0, 0, 43, 45, 52, 45, 50, 50] }
+    w: [[54, 57, 61, 62, 66, 69], [54, 57, 61, 62, 66, 69], [55, 59, 62, 66, 71], [57, 62, 66, 69], [55, 59, 62, 66, 67, 71], [55, 61, 64, 66, 69], [57, 61, 62, 64, 66, 69], [57, 61, 62, 66, 69]], b: [47, 47, 43, 45, 40, 45, 50, 50], c: [0, 0, 43, 45, 52, 45, 50, 50] },
+  /* 踏切：六つで一回り。はじめは三つずつ、途中から二つずつに聞こえてくる。鐘は毎分およそ130 */
+  fumikiri: { lo: .32, hi: .64, u: .4615, n: 6, ac: [0, 3], heya: '#kyoku2', na: 'もちよった音',
+    k: [[0, 1, 0], [1, .6, 1], [2, .62, 0], [3, .92, 1], [4, .6, 0], [5, .62, 1]], k2: [[0, 1, 0], [1, .55, 1], [2, .9, 0], [3, .55, 1], [4, .9, 0], [5, .55, 1]],
+    h: [[3, 4, 5], [2, 3.5, 4.5], [3, 3.5, 4, 5]],
+    w: [[54, 57, 62, 66, 69], [54, 57, 59, 62, 66], [55, 59, 62, 66, 69], [57, 61, 64, 69, 71], [54, 57, 62, 66, 69], [55, 59, 62, 64, 69], [55, 57, 62, 64, 67], [54, 57, 62, 66, 69]], b: [50, 47, 43, 45, 42, 43, 45, 50], c: [0, 0, 43, 45, 42, 43, 45, 50] },
+  /* 風：三つで一回り。ざわっと来て、葉が二つ三つ遅れて鳴る */
+  kaze: { lo: .56, hi: 1.12, u: .8, n: 3, ac: [0, 1, 2], heya: '#kyoku4', na: '木の上で聴いている',
+    k: [[0, 1, 0], [1, .5, 1], [1.5, .34, 2], [2, .72, 1], [2.5, .36, 2]],
+    h: [[1, 1.5, 2], [.5, 1, 2], [1, 2, 2.5]],
+    w: [[55, 59, 62, 64, 66], [55, 59, 60, 64, 67], [55, 59, 62, 67, 71], [57, 62, 64, 66, 69], [55, 59, 62, 64, 66], [55, 59, 60, 64, 67], [55, 57, 60, 64, 67], [55, 59, 62, 67, 71]], b: [40, 48, 43, 42, 40, 48, 45, 43], c: [0, 0, 43, 42, 40, 48, 45, 43] }
 }
 const MAE = 2, AI = 8, ATO = 6, ZEN = MAE + AI + ATO /* はじめに町の音だけ2・合奏8・町へもどる6（小節） */
 /* 叩いた間（秒の並び）を、その種の一拍に折りたたむ */
@@ -90,7 +100,7 @@ function MachiOto(ctx, out) {
   const zatsu = (t, d, to) => buf(noise, t, to, R() * 2.4, d)
 
   /* 町の音：左右に二人・二つ・二か所 */
-  const M = { ame: [P(-.25, .9, .3), P(.3, .9, .35), P(.05, .7, .5)], ashi: [P(-.22, 1, .12), P(.24, 1, .12)], tsukue: [P(-.12, 1, .16), P(.16, 1, .16)], densha: [P(-.3, .95, .25), P(.3, .95, .25)] }
+  const M = { ame: [P(-.25, .9, .3), P(.3, .9, .35), P(.05, .7, .5)], ashi: [P(-.22, 1, .12), P(.24, 1, .12)], tsukue: [P(-.12, 1, .16), P(.16, 1, .16)], densha: [P(-.3, .95, .25), P(.3, .95, .25)], fumikiri: [P(-.2, .8, .4), P(.24, .8, .4)], kaze: [P(-.35, .9, .4), P(.35, .9, .4), P(.05, .8, .45)] }
   const N = {
     ame(t, v, w) { const o = M.ame[w], f = [690, 930, 1240][w] * (.94 + .12 * R()), s = osc(f, t, t + .3, env(t, .002, .13, .3 * v, o)); s.frequency.exponentialRampToValueAtTime(f * 1.45, t + .05)
       osc(f * 2.42, t, t + .15, env(t, .001, .05, .1 * v, o)); zatsu(t, .06, F('bandpass', 2600 + w * 700, .9, env(t, .001, .035, .5 * v, o)))
@@ -99,14 +109,19 @@ function MachiOto(ctx, out) {
       zatsu(t, .1, F('bandpass', w ? 1250 : 880, .8, env(t, .002, .06, .62 * v, o))); zatsu(t + .052, .12, F('bandpass', w ? 3000 : 2300, .7, env(t + .052, .012, .06, .2 * v, o))) },
     tsukue(t, v, w) { const o = M.tsukue[w], b = w ? 236 : 178; for (const [h, g, d] of [[1, .55, .17], [1.74, .32, .11], [2.9, .2, .07], [4.6, .1, .04]]) osc(b * h * (.99 + .02 * R()), t, t + d * 2 + .05, env(t, .0015, d, g * v, o)); zatsu(t, .02, F('bandpass', 2100, .9, env(t, .001, .012, .5 * v, o))) },
     densha(t, v, w) { const o = M.densha[w], b = w ? 78 : 60, s = osc(b * 1.7, t, t + .35, env(t, .004, .17, .7 * v, o)); s.frequency.exponentialRampToValueAtTime(b, t + .05)
-      zatsu(t, .12, F('bandpass', 420, .9, env(t, .003, .08, .6 * v, o))); for (const [f, g] of [[1130, .06], [1890, .04], [2710, .022]]) osc(f * (w ? 1.12 : 1), t, t + .3, env(t, .001, .1, g * v, o)) }
+      zatsu(t, .12, F('bandpass', 420, .9, env(t, .003, .08, .6 * v, o))); for (const [f, g] of [[1130, .06], [1890, .04], [2710, .022]]) osc(f * (w ? 1.12 : 1), t, t + .3, env(t, .001, .1, g * v, o)) },
+    /* 踏切の鐘：ファ♯（740Hz）に、少しずれた高さを重ねる。どの和音にも合う高さ */
+    fumikiri(t, v, w) { const o = M.fumikiri[w]; for (const [f, g, d] of [[740, .29, .34], [740 * 1.053, .1, .16], [740 * 2.02, .1, .16], [740 * 2.76, .05, .09]]) osc(f, t, t + d * 1.6 + .05, env(t, .0015, d, g * v, o)); zatsu(t, .02, F('bandpass', 3400, .8, env(t, .001, .012, .16 * v, o))) },
+    /* 風：ざわっと一つ。まん中の高さが上がって下がり、葉の粒がまばらに散る */
+    kaze(t, v, w) { const o = M.kaze[w], g = env(t, .045, .5, .95 * v, o), f = F('bandpass', 520 + w * 90, .8, g); f.frequency.setValueAtTime(520 + w * 90, t); f.frequency.linearRampToValueAtTime(1250 + w * 160, t + .07); f.frequency.exponentialRampToValueAtTime(560, t + .6); zatsu(t, .8, f)
+      const h = 3 + 6 * v | 0; for (let i = 0; i < h; i++) { const a = t + .02 + (i ? .42 * R() ** 1.6 : 0); zatsu(a, .05, F('bandpass', 3000 + 2600 * R(), 1.3, env(a, .003, .03, .34 * v * (i ? .4 + .6 * R() : 1), o))) } }
   }
   /* うしろの気配（雨の音・走る電車・道・部屋）。拍がそろうと、少し退く */
   const T0 = {}
   function toko(kind, on, t = ctx.currentTime, nagasa = .8) {
     let b = T0[kind]
     if (!b) { if (!on) return; const g = G(0, mix), q = ctx.createBufferSource(); q.buffer = noise; q.loop = true
-      ;({ ame: () => { q.connect(F('bandpass', 3300, .35, G(.5, g))); q.connect(F('lowpass', 620, .4, G(.34, g))) }, densha: () => { q.connect(F('lowpass', 150, .7, G(1.5, g))); q.connect(F('bandpass', 760, .6, G(.12, g))) }, ashi: () => q.connect(F('bandpass', 480, .4, G(.14, g))), tsukue: () => q.connect(F('lowpass', 260, .5, G(.2, g))) })[kind](); q.start(t, 0); b = T0[kind] = { g, q } }
+      ;({ ame: () => { q.connect(F('bandpass', 3300, .35, G(.5, g))); q.connect(F('lowpass', 620, .4, G(.34, g))) }, densha: () => { q.connect(F('lowpass', 150, .7, G(1.5, g))); q.connect(F('bandpass', 760, .6, G(.12, g))) }, ashi: () => q.connect(F('bandpass', 480, .4, G(.14, g))), tsukue: () => q.connect(F('lowpass', 260, .5, G(.2, g))), fumikiri: () => { q.connect(F('lowpass', 190, .6, G(.7, g))); q.connect(F('bandpass', 640, .5, G(.1, g))) }, kaze: () => { q.connect(F('bandpass', 430, .5, G(.36, g))); q.connect(F('bandpass', 2700, .4, G(.2, g))) } })[kind](); q.start(t, 0); b = T0[kind] = { g, q } }
     b.g.gain.cancelScheduledValues(t); b.g.gain.setTargetAtTime(on ? .075 * on : 0, t, nagasa / 3); if (!on) { b.q.stop(t + nagasa * 2.5); delete T0[kind] }
   }
   /* ギター：弦をはじく音（カープラス・ストロング法） */
