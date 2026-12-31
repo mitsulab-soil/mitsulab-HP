@@ -1,0 +1,38 @@
+/* © mitsulab. 巡り歴と知覚旅人。黒い地をなくし、新緑の道の上に */
+html{background:#4b5a3c}
+body:is(.meg_,.tabi_){--bg:transparent;--ink:#fbf7ec;--sub:#f1eada;--dim:#f1eada;--line:#e8c98a80;--ji:#fbf7ec;background:none!important;padding-top:0!important;color:#fbf7ec;min-height:0}
+body:is(.meg_,.tabi_){text-shadow:0 0 2px #0c110a,0 0 5px #0c110af2,0 0 12px #0c110ac7,0 0 24px #0c110a66}
+:is(.meg_,.tabi_) a:not(.mt-na,.mt-obi *,.mt-soko *){color:#fbf7ec!important}
+.meg_{--aoi:#f0cf8e;--cy:#fff6df}
+.meg_ main{padding-top:92px}
+.meg_ .pie path{stroke:#26321d;stroke-width:1}.meg_ .bars em,.meg_ .cols button em{opacity:.95}
+.meg_ .pie text{fill:#fbf7ec;paint-order:stroke;stroke:#1c2616;stroke-width:3px;stroke-linejoin:round}
+.meg_ .cols :is(b,span,i){text-shadow:0 0 3px #0c110a,0 0 6px #0c110a,0 0 12px #0c110a}
+.meg_ .f button[aria-pressed=true]{background:#f7f1e6;border-color:#f7f1e6;color:#26221b;text-shadow:none}.meg_ .f button,.meg_ .chip button{border-color:#fbf7ec99}
+.meg_ #motto{background:#f7f1e6;border:0;color:#26221b;text-shadow:none}
+.meg_ :is(.note,figcaption){font-size:13px}
+.tabi_{--a:#fff3b8}
+.tabi_ header:not(.mt-obi){padding-top:92px!important}
+.tabi_ .seg{border-color:#fbf7ec99}.tabi_ .chip{border-color:#fbf7ec80}
+.tabi_ .seg button[aria-pressed=true]{background:#f7f1e6;color:#26221b;text-shadow:none}.tabi_ .chip[aria-pressed=false]{opacity:.6}
+.tabi_ .land{fill:#5a7f52;stroke:#e9f3dc99}.tabi_ .gr{stroke:#ffffff24}
+.tabi_ .rt.u{stroke:#e2ecd9;opacity:.8}.tabi_ .sel .rt.u{stroke:#fff}.tabi_ .rt.u2{stroke:#e2ecd9}
+.tabi_ .lab,.tabi_ .pl,.tabi_ #map text{paint-order:stroke;stroke:#22382b;stroke-width:2.4px;stroke-linejoin:round;vector-effect:non-scaling-stroke;fill:#fffaf0;opacity:1}
+.tabi_ .zb{background:#f7f1e6!important;color:#26221b!important;border:0;text-shadow:none}
+.tabi_ #tip{background:#f7f1e6;color:#26221b;border:0;border-radius:2px;text-shadow:none;box-shadow:0 4px 18px #0a0b0966}.tabi_ #tip :is(small,b,span){color:#26221b!important}
+.tabi_ .cnt{border-bottom-color:#fbf7ec99}
+.tabi_ .tb-sum :is(ol,li){border-color:#e8c98a80}
+.tabi_ footer:not(.mt-soko){font-size:12px}
+.tabi_ #map{background:#35606d}
+/* 頁の一覧（li）の決まりが、メニューの列を崩していた */
+.meg_ #mt-nav li{display:list-item;padding:0;border-top:0;border-bottom:0;font-size:15px}
+.tabi_ :is(.mt-soko,#mt-nav,.mt-obi nav){text-shadow:none}
+.tabi_ header:not(.mt-obi) p,.tabi_ header:not(.mt-obi) :is(span,small,div){font-weight:600}
+.tabi_ svg text{paint-order:stroke;stroke:#22382b;stroke-width:2.4px;stroke-linejoin:round}
+.tabi_ header:not(.mt-obi) p,.tabi_ .cnt{color:#fffdf6;opacity:1;text-shadow:0 0 2px #0c110a,0 0 4px #0c110a,0 0 8px #0c110a,0 0 16px #0c110acc,0 0 28px #0c110a99}
+.tabi_ header:not(.mt-obi) p+p{font-size:14px;letter-spacing:.08em!important}
+/* 帯とうしろの景色（sando.css とおなじ形。頁の中の決まりとぶつからないように、要る所だけ） */
+.ushiro{position:fixed;left:0;top:0;width:100vw;height:100lvh;z-index:-2;pointer-events:none}.ushiro img{width:100%;height:100%;object-fit:cover}
+header.mt-obi.sukashi{position:fixed!important;left:0;right:0;z-index:60;height:78px;padding:0 clamp(18px,4vw,64px)!important;text-align:left;background:linear-gradient(#12130fcc,#12130f73 60%,#12130f00);color:#fbf7ec;transition:translate .35s,background .3s}
+.mt-obi.sukashi .mt-na img{filter:none}.mt-obi.sukashi .mt-na,.mt-men{white-space:nowrap}
+@media(max-width:1120px){header.mt-obi.sukashi{height:66px}.mt-obi.sukashi .mt-men{margin-left:8px}}
