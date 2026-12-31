@@ -19,7 +19,8 @@
     var en=document.documentElement.lang==="en";
     var p=document.createElement("p");p.id="kyokanHint";p.setAttribute("aria-live","polite");
     p.textContent=en?"Trace: the brightness under your finger becomes pitch.":"なぞると、指の下の明るさが音の高さに。";
-    p.style.cssText="position:fixed;left:50%;top:64px;transform:translateX(-50%);margin:0;font:600 13px/1.5 'Shippori Mincho',serif;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 10px rgba(0,0,0,.6);pointer-events:none;z-index:30;opacity:0;transition:opacity .25s;white-space:nowrap";
+    p.style.cssText="position:fixed;left:50%;top:64px;transform:translateX(-50%);margin:0;font:600 13px/1.5 'Shippori Mincho',serif;color:#fffdf4;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 10px rgba(0,0,0,.6);pointer-events:none;z-index:30;opacity:0;transition:opacity .25s;white-space:nowrap";
+    var kb=document.getElementById("kbOpen"),kr=kb&&kb.getBoundingClientRect();if(kr&&kr.width&&innerWidth<700)p.style.top=Math.max(64,Math.round(kr.bottom+10))+"px";   // 「一本の木を、四つの目で」の下へ
     document.body.appendChild(p);requestAnimationFrame(function(){p.style.opacity="1"});
     setTimeout(function(){p.style.opacity="0";setTimeout(function(){p.remove()},400)},3200);
   }

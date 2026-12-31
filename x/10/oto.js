@@ -16,9 +16,9 @@ const uid = () => Math.random().toString(36).slice(2, 10);
 const minute = () => { const d = new Date(); d.setSeconds(0, 0); return d.toISOString(); };
 const hm = iso => { const d = new Date(iso); return isNaN(d) ? "" : String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
 
-/* ---------- 碧の字幕（声は出さない） ---------- */
+/* ---------- 字幕（声は出さない） ---------- */
 let subT = 0;
-function say(s, ms = 6000) { const el = $("sub"); el.textContent = s; el.classList.add("is-on"); clearTimeout(subT); if (ms) subT = setTimeout(() => el.classList.remove("is-on"), ms); aoi?.motion.express("warm", .35, 2); }
+function say(s, ms = 6000) { const el = $("sub"); el.textContent = s; el.classList.add("is-on"); clearTimeout(subT); if (ms) subT = setTimeout(() => el.classList.remove("is-on"), ms); }
 
 /* ---------- 3D ---------- */
 const cv = $("c");
@@ -61,16 +61,14 @@ function resize() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false
   C.position.set(0, .4 + d * .24, d); look.set(0, .4 - d * (MOBILE ? .2 : .07), 0); C.lookAt(look); S.fog.near = d + .2; S.fog.far = d + 7; }   // 波と帯が画面の上 4 割あたりに来る（下の操作に重ならない）
 addEventListener("resize", resize); resize();
 
-/* 碧（共通の部品。あとから読む。波のほうを向いて聴く） */
+/* 案内のこびっと（ききみみヘッドホンの子。2027-01-01。x/02/kit/kobit_mori.js・背は約 30 cm。波のほうを向いて聴く） */
+const KOBIT = import("../02/kit/kobit_mori.js?v=1"); KOBIT.catch(() => { });
 let aoi = null;
-const AOI_URL = location.pathname.includes("/x/") ? "../../img/hero/aoi.vrm" : "aoi.vrm";
-async function firstUse(root) { const ms = []; root.traverse(o => { if (o.isMesh) { ms.push([o, o.visible]); o.visible = false; } }); const sc = root.scale.clone(); root.scale.multiplyScalar(1e-3); root.visible = true; const y = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
-  for (const [o, v] of ms) { o.visible = v; await y(); await y(); } root.scale.copy(sc); }   // 2026-11-05：はじめて描く時の止まりを、網一つずつ別のこまに分ける（見えないほど小さくして描く）
 async function loadAoi() {
-  try { const K = await import("./kit/aoi.js"); const a = await K.loadAoi(AOI_URL, { scene: S, height: MOBILE ? .62 : .7, wind: .1, posture: "upright", quality: MOBILE ? "mid" : "low" });
-    a.root.visible = false; try { const Wm = await import("./kit/warm.js"); await Wm.warmAoi(R, a.root, C, S, { batch: 1 }); } catch { } await firstUse(a.root); aoi = a;
-    const x = MOBILE ? -.98 : -1.5, z = MOBILE ? -.95 : -.2; aoi.place(x, z, Math.atan2(-x, -z) * .6); aoi.motion.lookAt(new THREE.Vector3(0, .6, 0));
-  } catch (e) { console.warn("碧を読めませんでした", e); }
+  try { const k = await (await KOBIT).makeKobit(THREE, m => m, "mimi"); try { await R.compileAsync(k.root, C, S); } catch { }
+    const seat = () => { const a = innerWidth / innerHeight; k.place(...(a < .8 ? [-.42, 2.5] : MOBILE ? [-1.2, .1] : [-1.36, .12]), a < .8 ? .2 : .5); }; seat(); addEventListener("resize", seat);
+    { const l = new THREE.PointLight("#fff3e0", 1.6, 2.2, 1.6); l.position.set(.35, .55, .8); k.root.add(l); } S.add(k.root); aoi = k; window.__otoKo = performance.now();
+  } catch (e) { console.warn("こびっとを読めませんでした", e); }
 }
 
 /* ---------- 音 ---------- */
@@ -223,7 +221,7 @@ function frame(now) {
     specH[i] += (v - specH[i]) * Math.min(1, dt * 12); const h = .006 + specH[i] * (fAt(i) >= LO && fAt(i) <= HI ? .42 : .28);
     _m.makeScale(bw * .62, h, .1); _m.setPosition(X0 + (i + .5) * bw, 0, 0); spec.setMatrixAt(i, _m); }
   spec.instanceMatrix.needsUpdate = true;
-  if (aoi) aoi.tick(dt, C);
+  if (aoi) aoi.update(dt, C);
   R.render(S, C);
 }
 { // 帯域の目盛り（50・100・200・400・1k Hz）
@@ -234,6 +232,6 @@ $("band").innerHTML = "<em>■</em> 指でよく感じる帯　40–400 Hz";
 /* ---------- はじめ ---------- */
 R.compileAsync?.(S, C).catch(() => { }).finally(() => { window.MLLoader?.done(); requestAnimationFrame(frame); });
 setTimeout(() => say("接触マイク（樹や土に当てる小さなマイク）をつなぐと、中の振動が聴けます。\n触覚の小石は、その音を手のひらの震えに変える石の形の道具です。", 8000), 700);
-setTimeout(loadAoi, 900);
+loadAoi();
 addEventListener("pagehide", () => { stream?.getTracks().forEach(t => t.stop()); });
 window.__oto = { get mine() { return mine; }, get from() { return from; }, get flowing() { return flowing; }, openMic, setFlow, frames: () => frames, get ac() { return AC; } };

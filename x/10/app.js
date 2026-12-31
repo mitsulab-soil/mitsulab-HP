@@ -2,7 +2,7 @@
    選んだ画像はこの端末の中だけで処理する（fetch・送信・保存をしない）。
    表面は 10 cm 四方。凹凸（高さ）・法線・粗さの地図で 3D の面にし、押すとへこみ、なぞると振動の波が描かれる。 */
 import * as THREE from "three";
-import { T, setLang, lang } from "./i18n.js?v=20270101n";
+import { T, setLang, lang } from "./i18n.js?v=20270101p";
 import { TouchModel, Vibe, Sonic, SIZE_MM, FORCE_MAX, buildLayer, buildSTL } from "./haptics.js?v=20261105f";
 import { SOUNDS } from "./sounds.js?v=20261021";
 import { estimateFromFile, N as EN } from "./estimate.js";
@@ -600,7 +600,7 @@ async function loadAoi() {
     if (!said.hello) hello();
   } catch (e) { console.warn("こびっとを読めませんでした", e); }
 }
-const AOI_X = MOBILE ? -.34 : -.68, AOI_Z = MOBILE ? -.76 : .06;   // 板の時：スマホは板のむこう側、PC は左どなり（板に重ならない）   /* PC は少し手前で石に寄せる */   /* 2026-11-22 スマホで左端が切れない位置へ */
+const AOI_X = MOBILE && innerHeight > innerWidth ? -.34 : -.72, AOI_Z = MOBILE && innerHeight > innerWidth ? -.76 : .06;   // 板の時：スマホは板のむこう側、PC は左どなり（板に重ならない）   /* PC は少し手前で石に寄せる */   /* 2026-11-22 スマホで左端が切れない位置へ */
 const LOOKP = new THREE.Vector3(0, .02, 0);
 /* 2026-11-20 2 周目：碧は、見る人から見ていつも主役の左奥に立つ。見る向きを少し回すあいだは動かず、大きく回したら歩いてついてくる。
    主役の手前に入ってしまうほど速く回したときは、奥に現れ直す（主役と下の札に重ならない） */

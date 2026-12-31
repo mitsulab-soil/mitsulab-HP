@@ -6,9 +6,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="tdm-reservation" content="1">
 <meta name="robots" content="noai, noimageai">
-<title>Qualia/touch ／ mitsulab</title>
+<title>さわれるグローブ ／ mitsulab</title>
 <meta name="description" content="布、樹皮、金属、水面、生き物の模様、絵。触覚にしたい画像を一枚選ぶと、凹凸の面が立ち上がる。硬さや弾みを合わせて、指先に届く触れ心地を組み立てる。">
-<meta property="og:title" content="Qualia/touch ／ mitsulab">
+<meta property="og:title" content="さわれるグローブ ／ mitsulab">
 <meta property="og:description" content="布、樹皮、金属、水面、生き物の模様、絵。触覚にしたい画像を一枚選ぶと、凹凸の面が立ち上がる。硬さや弾みを合わせて、指先に届く触れ心地を組み立てる。">
 <meta name="theme-color" content="#03060f">
 <link rel="icon" href="favicon/icon.svg" type="image/svg+xml">
@@ -17,9 +17,9 @@
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="style.css?v=20261122b">
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
-<link rel="modulepreload" href="app.js?v=20270101n">
+<link rel="modulepreload" href="app.js?v=20270101p">
 <link rel="modulepreload" href="vendor/three/build/three.module.js">
-<link rel="modulepreload" href="i18n.js?v=20270101n">
+<link rel="modulepreload" href="i18n.js?v=20270101p">
 <link rel="modulepreload" href="haptics.js?v=20261105f">
 <link rel="modulepreload" href="estimate.js">
 <link rel="modulepreload" href="sounds.js?v=20261021">
@@ -75,15 +75,29 @@ body:not(.ws) #cap{bottom:calc(238px + env(safe-area-inset-bottom));font-size:13
 <style id="t19">/* 11-19 hidden の撮るの札が表示の指定で出てしまい字幕に重なっていた。hidden を守り、出ているときは字幕をその上へ */#wsShoot[hidden]{display:none!important}body:has(#wsShoot:not([hidden])) #cap{bottom:calc(190px + env(safe-area-inset-bottom))!important}@media (min-width:900px){body:has(#wsShoot:not([hidden])) #cap{bottom:204px!important}}</style>
 <style id="t1122">/* 2026-11-22 スマホの字幕が 4〜5 行で窮屈 → 幅を広げ、字を少し小さく、行間を詰めて 2〜3 行に */@media (max-width:899px){#cap{left:14px!important;right:14px!important;width:auto!important;max-width:none!important;transform:none!important;font-size:13px!important;line-height:1.6!important;letter-spacing:.02em!important}}</style>
 <style id="t1123a">/* 2026-11-23 スマホで素材の札の字（苔 × かたまり）が 12.5px と小さい → 13.5px・行を詰めて二行に収める */@media (max-width:600px){#chips b{font-size:13.5px!important;line-height:1.2;letter-spacing:0}}</style>
+<style id="yoko0101">/* 2027-01-01 スマホの横向き：形とこびっとをまん中に空ける。操作は右に縦、組み合わせは下に一列、一言は上 */
+@media (max-height:480px) and (orientation:landscape){
+ .dock{left:auto!important;right:calc(14px + env(safe-area-inset-right));bottom:auto!important;top:64px;transform:none!important;flex-direction:column;gap:8px!important;align-items:center}
+ .dk{gap:1px!important;min-width:60px!important}.dk .face{width:44px!important;height:44px!important}.dk small{display:none!important}.dk b{font-size:12px!important;letter-spacing:.06em!important}
+ .combos{bottom:calc(6px + env(safe-area-inset-bottom))!important;right:84px!important;left:12px!important;gap:6px!important;padding:0!important}
+ .cb{width:112px!important;max-width:none!important;min-width:0!important;flex:0 1 112px!important;flex-direction:row!important;gap:5px!important;padding:2px 6px 2px 2px!important;min-height:44px}.cb img{width:40px!important;height:40px!important;flex:none}.cb b{font-size:11.5px!important;line-height:1.25!important;text-align:left!important;white-space:normal!important}.cb b span{display:block}
+ body #cap,body:not(.ws) #cap,body:has(#wsShoot:not([hidden])) #cap,#stage:has(#wsShoot:not([hidden])) #cap{bottom:calc(58px + env(safe-area-inset-bottom))!important;left:12px!important;right:84px!important;width:auto!important;transform:none!important;padding:2px 0!important;line-height:1.5!important}
+ .tray{bottom:calc(8px + env(safe-area-inset-bottom))!important;right:84px!important;left:12px!important;padding:0!important}.tray-in{max-height:calc(100vh - 80px);overflow:auto;box-sizing:border-box}
+ .ws-shoot{bottom:calc(8px + env(safe-area-inset-bottom))!important}
+ .ws-share{position:fixed;left:64px;top:76px}
+ .icm{bottom:auto!important;right:auto!important;top:76px!important;left:12px!important}
+ .combos{justify-content:center}.combos::before,.combos::after{display:none!important}
+}
+.cb[aria-pressed="true"] b,.dk[aria-expanded="true"] b,#bAbout{color:#fffdf4!important}</style>
 </head>
 <body class="ml-root">
-<script src="loader/loader.js" data-title="Qualia/touch" data-en="touch, as a layer" data-icon="favicon/icon.svg" data-max="6000"></script>
+<script src="loader/loader.js" data-title="さわれるグローブ" data-en="touch, as a layer" data-icon="favicon/icon.svg" data-max="6000"></script>
 
 <div id="stage">
   <canvas id="cv" aria-label="触れる面の 3D。指でなぞると、波紋と音（振動）が返る"></canvas>
   <i class="hud-c tl" aria-hidden="true"></i><i class="hud-c tr" aria-hidden="true"></i><i class="hud-c bl" aria-hidden="true"></i><i class="hud-c br" aria-hidden="true"></i>
   <header class="top">
-    <div class="brand"><h1 class="ml-title">Qualia/touch</h1><p class="hint" id="hint">なぞって、触れる。</p></div>
+    <div class="brand"><h1 class="ml-title">さわれるグローブ</h1><p class="hint" id="hint">なぞって、触れる。</p></div>
     <div class="top-r"><span id="wsShare" class="ws-share" hidden><button class="mu-btn" id="bGive" type="button" aria-label="いまの面を、ほかの人の端末へ渡す">渡す</button><button class="mu-btn" id="bTake" type="button" aria-label="渡された面を受けとる">受けとる</button></span><button class="ico-btn" id="bAbout" type="button" aria-label="使い方とこの作品について">使い方</button></div>
   </header>
   <input type="file" id="fTake" accept=".json,application/json,image/*" multiple hidden>
@@ -129,7 +143,7 @@ body:not(.ws) #cap{bottom:calc(238px + env(safe-area-inset-bottom));font-size:13
 <dialog id="dlgAbout" class="dlg ml-panel">
   <div class="dlg-in">
     <p class="ml-kicker">mitsulab</p>
-    <h2 class="ml-title" data-t="about.h">Qualia/touch</h2>
+    <h2 class="ml-title" data-t="about.h">さわれるグローブ</h2>
     <p data-t="about.lead"></p>
     <p class="howto">選ぶ：下の左の印で、触れるもの（樹皮・石・布ほか、または手もとの画像）を。まん中の印で、形（かたまり・結び目・円柱・板ほか）を。<br>なぞる：面を指でなぞると、波紋と音（振動のある端末では振動も）が返ります。面の外をなぞると向きが変わり、二本の指（ホイール）で寄れます。<br>保存：右の印で、形を STL（3D プリント）や GLB に。この端末の中でつくるだけで、送信はしません。選んだ画像も、どこにも送りません。</p>
     <details class="ml-fold"><summary data-t="about.more">しくみをくわしく</summary>
@@ -156,8 +170,8 @@ body:not(.ws) #cap{bottom:calc(238px + env(safe-area-inset-bottom));font-size:13
   </div>
 </dialog>
 
-<script type="module" src="app.js?v=20270101n"></script>
-<script src="kit/tsugi.js" data-bottom="272" data-href="../02/" data-name="Qualia/sight" data-line="ほかの生き物の目で見る" defer></script>
-<script src="kit/ichimai.js" data-name="Qualia/touch" data-right="12" data-bottom="336" defer></script>
+<script type="module" src="app.js?v=20270101p"></script>
+<script src="kit/tsugi.js" data-bottom="272" data-href="../02/" data-name="いきものメガネ" data-line="ほかの生き物の目で見る" defer></script>
+<script src="kit/ichimai.js" data-name="さわれるグローブ" data-right="12" data-bottom="336" defer></script>
 <script defer src="/mitsulab/js/hp-he.js?v=1" data-pc="-120,8" data-sp="186,8"></script></body>
 </html>

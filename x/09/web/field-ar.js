@@ -88,7 +88,7 @@ function activate(mode){
  state.mode=mode;state.cameraReady=false;state.headingReference='';state.manualTarget=false;state.calibrated=false;state.position=null;state.orientation=null;state.rawHeading=0;state.yaw=0;state.pitch=0;state.headingSource=mode==='preview'?'デモの方位':'未取得';state.moving=false;state.frames=0;permissionMessage='';elapsed=0;lastFrame=0;lastUI=0;
  $('arYaw').value=0;$('arYawValue').value='0°';$('arPitch').value=0;$('arAlignStatus').textContent='';$('arPreviewPitchLabel').hidden=mode!=='preview';
  document.body.dataset.mode=mode;document.body.classList.add('arActive');$('arIntro').hidden=true;$('arInterface').hidden=false;$('arReading').hidden=true;$('arSettingsPanel').hidden=true;$('arSettings').setAttribute('aria-expanded','false');
- preview.visible=mode==='preview';setText('arMode',mode==='preview'?'3D PREVIEW / 仮の視点':'CAMERA / 接続待ち');
+ preview.visible=mode==='preview';setText('arMode',mode==='preview'?'仮の視点':'カメラを開いています');
  resize();updateTarget();raf=requestAnimationFrame(frame);$('arEnd').focus();
 }
 function cleanup(){
@@ -115,7 +115,7 @@ async function startCamera(){
   if(ticket!==state.generation){incoming.getTracks().forEach(t=>t.stop());return;}
   stream=incoming;$('arVideo').srcObject=incoming;await $('arVideo').play();
   if(ticket!==state.generation)return;
-  const ready=()=>{if(ticket!==state.generation||stream!==incoming)return;state.cameraReady=true;setText('arMode','LIVE CAMERA / 実景');};
+  const ready=()=>{if(ticket!==state.generation||stream!==incoming)return;state.cameraReady=true;setText('arMode','いまの景色');};
   if($('arVideo').requestVideoFrameCallback)$('arVideo').requestVideoFrameCallback(ready);else if($('arVideo').readyState>=2)ready();
   incoming.getVideoTracks().forEach(track=>track.addEventListener('ended',()=>{if(stream===incoming)stop('カメラが終了しました。再度開くことができます。');},{once:true}));
   if(navigator.geolocation)watchId=navigator.geolocation.watchPosition(onPosition,onPositionError,{enableHighAccuracy:true,maximumAge:3000,timeout:15000});else permissionMessage='このブラウザは位置情報を利用できません。3Dでお試しください。';

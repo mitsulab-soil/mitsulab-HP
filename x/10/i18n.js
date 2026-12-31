@@ -1,8 +1,8 @@
-/* Qualia/touch の言葉（日本語／English）。© 2026 mitsulab. All rights reserved.
+/* さわれるグローブ の言葉（日本語／English）。© 2026 mitsulab. All rights reserved.
    英語は直訳にせず、はじめて来た人にそのまま伝わる言い方にしている。 */
 export const STR = {
   ja: {
-    "doc.title": "Qualia/touch ／ mitsulab",
+    "doc.title": "さわれるグローブ ／ mitsulab",
     "kicker": "mitsulab ／ 触れる",
     "about": "この作品",
     "intro": "布、樹皮、金属、水面、生き物の模様、絵。触覚にしたい画像を一枚選ぶと、凹凸の面が立ち上がる。硬さや弾みを合わせて、指先に届く触れ心地を組み立てる。",
@@ -91,8 +91,8 @@ export const STR = {
     "aoi.obj": "選んだ触れ心地を、この形に貼りました。\n回して、どこでもなぞってみてください。",
     "aoi.real": "いちど画面を置いて、近くの幹や石や布を、\n同じ速さでなぞってみませんか。どんな音がしますか。",
     "aoi.glb": "形と質感を、GLB にしました。\nほかの 3D の場にも持っていけます。",
-    "about.h": "Qualia/touch",
-    "about.lead": "触れ心地は、表面だけでも、指だけでも決まりません。表面の凹凸と硬さ、そして指の速さと押す力が出会ったところで、はじめて立ち上がります。Qualia/touch は、その出会い方を一つの関数として組み立て、試し、書き出すための道具です。",
+    "about.h": "さわれるグローブ",
+    "about.lead": "触れ心地は、表面だけでも、指だけでも決まりません。表面の凹凸と硬さ、そして指の速さと押す力が出会ったところで、はじめて立ち上がります。さわれるグローブ は、その出会い方を一つの関数として組み立て、試し、書き出すための道具です。",
     "about.h1": "画像から表面へ",
     "about.p1": "写真でも、絵や模様でも、どんな画像でも選べます。画像の明るさのむらから照明のかたよりを除き、暗いところは低く、明るいところは高いと見なして凹凸を推しはかります。推しはかった凹凸から、法線（面の向き）と粗さの地図をつくり、10 cm 四方の面として立ち上げます。見本の面は、素材の写真から実寸でちょうど 10 cm 四方に当たる所を切り出し、付いている法線の地図を積み上げて凹凸を求めています。選んだ画像は端末の外へ送らず、保存もしません。",
     "about.h2": "触れ方",
@@ -109,7 +109,7 @@ export const STR = {
     "contact": "お問い合わせ",
   },
   en: {
-    "doc.title": "Qualia/touch ／ mitsulab",
+    "doc.title": "Touch Glove ／ mitsulab",
     "kicker": "mitsulab ／ touch",
     "about": "About",
     "intro": "Fabric, bark, metal, water, animal patterns, paintings. Choose any image you want to feel, and it rises as a relief. Tune its hardness and springiness to build the touch that reaches your fingertip.",
@@ -198,8 +198,8 @@ export const STR = {
     "aoi.obj": "I laid this touch onto the form.\nTurn it and trace it anywhere.",
     "aoi.real": "Put the screen down for a moment and trace a trunk, a stone or a cloth near you\nat the same speed. What does it sound like?",
     "aoi.glb": "Here are the form and its texture as a GLB,\nready for other 3D spaces.",
-    "about.h": "Qualia/touch",
-    "about.lead": "How something feels isn't decided by the surface alone, or by the finger alone. It appears where the two meet — the relief and hardness of the surface, the speed and pressure of your finger. Qualia/touch is a tool for building that meeting as a function, trying it, and exporting it.",
+    "about.h": "Touch Glove",
+    "about.lead": "How something feels isn't decided by the surface alone, or by the finger alone. It appears where the two meet — the relief and hardness of the surface, the speed and pressure of your finger. The Touch Glove is a tool for building that meeting as a function, trying it, and exporting it.",
     "about.h1": "From image to surface",
     "about.p1": "Any image works — a photo, a drawing, a pattern. We take its brightness, remove uneven lighting, and treat dark areas as low and bright areas as high to estimate the relief. From that we build maps of surface direction (normals) and roughness, and raise a 10 cm square surface. The sample surfaces are cut from each material photo at true scale — exactly 10 cm square — and their relief comes from integrating the material's own normal map. Your image never leaves your device and is never stored.",
     "about.h2": "How it feels",

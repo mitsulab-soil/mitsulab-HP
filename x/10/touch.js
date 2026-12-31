@@ -282,6 +282,8 @@ export function start(canvas, ui) {
   let mode = "walk", tw = null; const qWalk = new THREE.Quaternion(), qTmp = new THREE.Quaternion(), e3 = new THREE.Euler(0, 0, 0, "YXZ"), base = eye.clone();
   const walkQ = () => qWalk.setFromEuler(e3.set(pitch, yaw, 0));
   function glide(toPos, toQ, dur, done) { tw = { p0: cam.position.clone(), q0: cam.quaternion.clone(), p1: toPos, q1: toQ, t: 0, dur, done }; }
+  // 用意の前に押した分は一つだけ覚えておき、場所が整いしだい進む（2027-01-01）
+  let kae = 1, matsu = null;
   function approach(id, P, N) {
     const it = T[id]; if (!it) return; setThing(id); clutter(true); cam.near = .02; cam.updateProjectionMatrix();
     if (!P && !it.th.direct && !it.th.noray) { const o = base.clone(), h = new THREE.Raycaster(o, it.aim.clone().sub(o).normalize(), 0, 30).intersectObject(it.mesh, false)[0]; if (h) { P = h.point.clone(); N = worldN(h); if (N.dot(o.clone().sub(P)) < 0) N.negate(); } }   // 名前から近づくとき：今いる所から見える、ほんとうの表面の一点へ
@@ -312,9 +314,14 @@ export function start(canvas, ui) {
       lastUV = uv; lastMove = now; placeTip(h); } });
   addEventListener("pointerup", e => { const d = down; down = null; if (held) { held = false; ui.touch?.(false); } lastUV = null; if (!d) return;
     if (d.moved || performance.now() - d.t > 500) return;
-    if (mode === "walk") { const h = hitAt(e, items.filter(o => (place === "city") === (o.userData.thing.place === "city")).concat(place === "city" ? (CITY?.ground ? [CITY.ground] : []) : [...(FOREST.ground ? [FOREST.ground] : []), ...(SHORE?.root ? SHORE.root.children.filter(o => o.isMesh).slice(0, 1) : [])]).filter(Boolean)); if (!h) return; const th = h.object.userData.thing;
-      if (th) { if (h.distance < 7) approach(th.id, h.point.clone(), worldN(h)); else stepTo(h.point); } else stepTo(h.point); }
+    if (mode === "walk") { osu({ clientX: e.clientX, clientY: e.clientY }); }
     else if (mode === "near") { const h = hitAt(e, [tgt()]); if (!h) leave(); } });
+  const yuka = new THREE.Plane(new THREE.Vector3(0, 1, 0), -.02);
+  function osu(e) { if (kae) { matsu = () => osu(e); return; }
+      let h = hitAt(e, items.filter(o => (place === "city") === (o.userData.thing.place === "city")).concat(place === "city" ? (CITY?.ground ? [CITY.ground] : []) : [...(FOREST.ground ? [FOREST.ground] : []), ...(SHORE?.root ? SHORE.root.children.filter(o => o.isMesh).slice(0, 1) : [])]).filter(Boolean));
+      if (!h && place === "city") { const q = ray.ray.intersectPlane(yuka, new THREE.Vector3()); if (q) stepTo(q); return; }   // まちの道には当たりの網がないので、足もとの平らな面で受ける
+      if (!h) return; const th = h.object.userData.thing;
+      if (th) { if (h.distance < 7) approach(th.id, h.point.clone(), worldN(h)); else stepTo(h.point); } else stepTo(h.point); }
   const uvmm = h => { const r = h.object.userData.rep || [1, 1], u = h.uv ? h.uv.x * r[0] : 0, v = h.uv ? h.uv.y * r[1] : 0; return [(u - Math.floor(u)) * SIZE_MM, (1 - (v - Math.floor(v))) * SIZE_MM]; };
   const placeTip = h => { traceAt(h); const N = worldN(h); tip.position.copy(h.point).addScaledVector(N, .003); tip.lookAt(h.point.clone().add(N)); };
   // 地面を押す＝その方へ数歩（遠くても 3 m まで。触れられるものの近くから離れすぎない）
@@ -392,7 +399,7 @@ export function start(canvas, ui) {
       townBox.push([x0, x1, z1, z0]); const P = new THREE.Vector3(x0 - .002, y0 + .5, zc + .8); add("wall", m, P, new THREE.Vector3(-1, 0, 0), cityMine); }
   }
   // 次の面へ：まちでは、いまの所からその面の前まで歩いてから近づく（早すぎず、歩く速さ 約 2 m/秒）
-  function goTo(id) { const it = T[id]; if (!it) return; if (place !== "city" || cur === it) return approach(id);
+  function goTo(id) { const it = T[id]; if (kae || !it) { matsu = () => goTo(id); return; } if (place !== "city" || cur === it) return approach(id);
     const st = standOf(it), dist = st.distanceTo(cam.position); if (dist < 1.6 && mode === "walk") return approach(id);
     clutter(true); nearMesh.visible = false; layer.visible = false; cur = null; cam.near = .02; cam.updateProjectionMatrix(); base.copy(st); faceTo(it.aim); walkQ(); standAoi(true);
     mode = "going"; ui.mode?.("going", it.th); glide(st, qWalk.clone(), Math.max(.8, Math.min(2.6, dist / 2.2)), () => approach(id)); }
@@ -415,15 +422,15 @@ export function start(canvas, ui) {
             for (const t of texs) { if (!cityRush) await br(); R.initTexture?.(t); }
             city.visible = true; try { if (R.compileAsync) await R.compileAsync(city, cam, S); } catch { } city.visible = false; (async () => { await br(); await br(); for (const f of afterCity.splice(0)) { await f(); await br(); } })(); })(); });   /* 映りこみは材質を組み終えてから写す（先に写すと全部の材質をその場で組み、約 1 秒止まった） */ }); return cityP; }
   // ---- 場所の切りかえ（森／浜／都市）。都市（kit/city.js）は切りかえたときに組む
-  async function setPlace(p) { if (p === place && mode === "walk") return; await built;
-    if (p === "city") { cityRush = true; await prepCity(); }
+  let kaeN = 0; async function setPlace(p) { if (p === place && mode === "walk" && !kae) return; kae = ++kaeN; const ban = kae; matsu = null; await built; if (ban !== kaeN) return;
+    if (p === "city") { cityRush = true; try { await prepCity(); } catch (e) { if (ban === kaeN) kae = 0; throw e; } if (ban !== kaeN) return; }
     if (mode !== "walk") { clutter(true); nearMesh.visible = false; cur = null; aoiLook = null; cam.near = .02; cam.updateProjectionMatrix(); }
     place = p; forest.visible = p !== "city"; city.visible = p === "city";
     const sp = SP[p]; yaw = sp.yaw; pitch = sp.pitch; base.copy(sp.eye); cam.position.copy(sp.eye); walkQ(); cam.quaternion.copy(qWalk); mode = "walk"; tw = null;
     S.fog.density = p === "city" ? (mobile ? .016 : .013) : FOG_D; fadeT0 = 0;
     sun.target.position.set(sp.eye.x, 0, sp.eye.z - 3); sun.position.set(sp.eye.x + (p === "shore" ? 26 : -22), 34, sp.eye.z - 14);   // 浜は海の側から日が差す（林の影が浜に落ちない）
     if (aoi) { (p === "city" ? city : forest).add(aoi); standAoi(); }
-    ui.mode?.("walk", null); }
+    ui.mode?.("walk", null); kae = 0; const m = matsu; matsu = null; if (m) m(); }
   function size() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w / h < .8 ? 70 : 58; cam.updateProjectionMatrix(); }
   addEventListener("resize", size); size();
   let last = performance.now(), lastUI = 0, glowK = 0;

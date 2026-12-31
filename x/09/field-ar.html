@@ -10,7 +10,8 @@
   <title>実景AR — 氷川参道（大宮）</title>
   <link rel="icon" href="favicon/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="web/field-ar.css?v=20270101n">
-<style id="ko0101b">/* 小さい画面：飾りの英字を読める大きさに（2027-01-01） */html body .arBrand small,html body .arTelemetry span{font-size:11px;letter-spacing:.02em}</style></head>
+<style id="ko0101b">/* 小さい画面：飾りの英字を読める大きさに（2027-01-01） */html body .arBrand small,html body .arTelemetry span{font-size:11px;letter-spacing:.02em}</style><style>/* 2027-01-01 飾りの英字を外したあとの間 */@media(max-width:700px){html body .arMast .arBrand{white-space:nowrap}html body #arIntro{padding-top:34px}}@media(max-height:480px) and (orientation:landscape){.arReadout{left:150px!important}}</style>
+</head>
 <body>
   <div id="arStage" aria-label="実景に重なる情報空間">
     <video id="arVideo" autoplay muted playsinline aria-label="端末のカメラ映像"></video>
@@ -18,11 +19,10 @@
     <div id="arLabels"></div>
   </div>
   <header class="arMast">
-    <a href="./" class="arBrand"><span>氷川参道（大宮）</span><small>QUALIA DIVE</small></a>
-    <div class="arTelemetry"><span id="arMode">REALITY / LAYERS</span><span id="arHeading">— °</span></div>
+    <a href="./" class="arBrand"><span>氷川参道（大宮）</span></a>
+    <div class="arTelemetry"><span id="arMode"></span><span id="arHeading">— °</span></div>
   </header>
   <main id="arIntro">
-    <p class="arKicker">QUALIAVERSE / FIELD INTERFACE</p>
     <h1>風景の、<br>その奥へ。</h1>
     <p>目の前の鳥居や石に、場所の記録を重ねる。<br>同じ景色を、異なる手がかりから見直す。</p>
     <div class="arIntroActions">
@@ -64,6 +64,6 @@
   </section>
   <noscript><p class="arNoScript">JavaScriptを有効にすると、この体験を開けます。<a href="./">氷川参道（大宮）へ</a></p></noscript>
   <script>window.__arBootFail=()=>{const p=document.getElementById('arIntroStatus');if(p)p.textContent='読み込みを完了できませんでした。通信を確かめて、このページを読み込み直してください。';};</script>
-  <script type="module" src="web/field-ar.js?v=20261016-controls" onerror="window.__arBootFail()"></script>
+  <script type="module" src="web/field-ar.js?v=20270101n" onerror="window.__arBootFail()"></script>
 <script defer src="/mitsulab/js/hp-he.js?v=1" data-pc="-150,14" data-sp="10,60"></script></body>
 </html>
