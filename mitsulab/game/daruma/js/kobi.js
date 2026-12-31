@@ -1,5 +1,5 @@
 /* © mitsulab. こびっとを、参道の画の中に立たせる。画の奥行きとくらべて、木のうしろに かくれる */
-import { GL_BA } from './michi.js';
+import { GL_BA } from './michi.js?v=0101n';
 const V = `#version 300 es
 precision highp float;precision highp int;layout(location=0)in vec3 a;layout(location=1)in vec4 c;uniform vec4 uBo[30],uZ,uV;uniform vec2 uY;uniform int uKa;uniform vec3 uHi;uniform float uNe;out vec4 co;out vec3 no;out vec3 gp;out vec3 wp;
 ${GL_BA}
@@ -13,7 +13,7 @@ void main(){int f=gl_VertexID/6,b=int(c.a+.5)*3;vec3 p=Q[gl_VertexID%6],n=vec3(0
 const F = `#version 300 es
 precision highp float;precision highp int;in vec4 co;in vec3 no;in vec3 gp;in vec3 wp;uniform sampler2D uD;uniform int uKa;uniform vec3 uHi;uniform int uNa;uniform float uG;uniform vec4 uL;/* 日なた・（ケロの世界での）見え方・世界のひろがり・自分か */out vec4 o;
 ${GL_BA}
-void main(){vec4 d=texture(uD,gp.xy);float z=okuyuki(d);bool ji=d.b<.006;if(gp.z>z+(ji?.10:.02)&&!(uKa==1&&ji))discard;
+void main(){vec4 d=texture(uD,gp.xy);float z=okuyuki(d);bool ji=d.b<.006;/* ケロとクンの世界には、落ち葉が無い。だから、足もとの葉では欠けさせない（木や石灯籠には、かくれる） */float yo=uNa<2&&hiro(gp.xy)>.4?.40:.02;if(gp.z>z+max(ji?.10:.02,yo)&&!(uKa==1&&ji))discard;
  if(uKa==2){o=vec4(uL.y,0,0,1);return;}
  float w=hiro(gp.xy)*uL.w;
  if(uKa==1){o=vec4(.07,.065,.10,1.)*(.18+.40*uL.x)*(1.-w);return;}

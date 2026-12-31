@@ -10,7 +10,7 @@ export const ISHI = [1.15, 1.448, 1.728, 2.045, 2.333, 2.637, 2.918, 3.227, 3.53
 const YUKKURI = r => Array(10).fill(.105 + r() * .035), HAYAKUCHI = r => Array(10).fill(.068 + r() * .02), TOCHUU = r => { const a = Array(10).fill(.05), k = 4 + (r() * 4 | 0); a[k] = .35 + r() * .5; return a; }, SAIGO = r => { const k = .13 + r() * .05; return Array.from({ length: 10 }, (_, i) => i < 5 ? k : .035); };
 export class Daruma {
   うすれる = 1.1; つよさ = 19; furimuku = .28;   // 秒・遊びのために決めた数・ふりむくのにかかる時間（秒）
-  constructor(ran = Math.random, n = 0, x = 0) { this.ran = ran; this.n = n; this.x0 = x; this.H = BASHO[n].h; this.O = BASHO[n].o; this.SAWARU = this.O[1] - .08; this.TE = this.SAWARU - .02; /* 相手が見ているあいだは、手がとどく一歩手前まで */ this.hajime(); }
+  constructor(ran = Math.random, n = 0, x = 0, z, ura = false) { this.ura = ura; /* 二回目：クンの番の風が、逆から吹いて始まる */ this.ran = ran; this.n = n; this.x0 = x; this.H = BASHO[n].h; this.O = BASHO[n].o; this.SAWARU = this.O[1] - .08; this.TE = this.SAWARU - .02; /* 相手が見ているあいだは、手がとどく一歩手前まで */ this.hajime(); }
   get x() { return michi(this.z); }
   hajime(shitteru = false) { Object.assign(this, { shin: false, z: this.H, v: 0, E: 0, aruku: 0, kai: 0, mitsukatta: 0, amai: 1, hana: false, osareta: shitteru, osu0: false, ippo: 0, T: 0, iro: 0, mae: null }); this.kazoe(); }
   utsuri(b) { this.ba = b; this.t = 0; }
@@ -22,7 +22,7 @@ export class Daruma {
   ugoki(v = this.v) { const d = this.kyori; return v * (.40 / (d + .75) + .040 / (d * d + .06)); }
   /* 見つかると、一つ手前の石へ */
   modosu() { let i = 0; while (ISHI[i + 1] <= this.z) i++; i = Math.max(0, i - 1); return Math.max(this.H, Math.min((ISHI[i] + ISHI[i + 1]) / 2, this.O[1] - .66 - (1 - this.amai) * .42)); }
-  mitsukaru() { this.E = 1; this.mitsukatta++; this.yurumu = true; this.koko = this.z; this.ato = Math.min(this.z, this.modosu()); this.ippo = 0; this.utsuri('mitsu'); }
+  mitsukaru() { this.E = 1; this.mitsukatta++; this.yurumu = true; this.koko = this.z; this.ato = this.n === 2 ? this.modosu() : Math.min(this.z, this.modosu()); /* コウの番は、奥へ もどる */ this.ippo = 0; this.utsuri('mitsu'); }
   step(dt, osu) {
     this.T += dt; this.t += dt; const b = this.ba, z0 = this.z, sakeru = b === 'kazoe' || b === 'furi' || b === 'miru';
     /* 軽くたたいても、一歩は進む */
@@ -55,7 +55,7 @@ export const haba = t => .10 + .11 * Math.pow(t, .8);   // クンの所・匂い
 export const YOKO = .24, YOKOKAZE = .50, NAGI = .8;   // クンの道の、まん中から はしまで（m）・風の かたむき・風がやむ時間（秒）
 export class Kun extends Daruma {
   get x() { return this.xx; }
-  hajime(s) { this.xx = this.x0; this.P = []; this.hanatsu = 0; this.nioi = 0; this.gawa = this.x0 < 0 ? 1 : -1; /* はじめは、立っている方が風上 */ this.kaze = this.gawa * YOKOKAZE; this.fuku = 1; this.nagi = 0; this.kawatta = false; this.mae_ = ''; this.hx = 0; this.hz = 1; this.kaida = false; super.hajime(s); }
+  hajime(s) { this.xx = this.x0; this.P = []; this.hanatsu = 0; this.nioi = 0; this.gawa = (this.x0 < 0 ? 1 : -1) * (this.ura ? -1 : 1); /* はじめは、立っている方が風上。二回目は、風下 */ this.kaze = this.gawa * YOKOKAZE; this.fuku = 1; this.nagi = 0; this.kawatta = false; this.mae_ = ''; this.hx = 0; this.hz = 1; this.kaida = false; super.hajime(s); }
   /* 風むきは、一度だけ いれかわる。その前に、かならず風がやむ（葉が落ち、匂いが その場によどむ）。その時の言いかたは、ゆっくり */
   kazoe() { const kawaru = this.kai > 0 && !this.kawatta && !this.kaida && this.mae_ !== 'mitsu'; this.mae_ = ''; super.kazoe(); this.matsu = 0; if (kawaru) { this.matsu = 1.4; /* 向こう側へ渡る間は、ふりむかない */ this.kawatta = true; this.nagi = NAGI; this.fushi = YUKKURI(this.ran); this.tsugi = .6; } }
   nagareru(dt) { if (this.nagi > 0) { const m = this.nagi; this.nagi -= dt; if (m > NAGI * .5 && this.nagi <= NAGI * .5) this.gawa *= -1; } this.fuku += ((this.nagi > 0 ? .06 : 1) - this.fuku) * (1 - Math.exp(-dt * 9)); this.kaze += (this.gawa * YOKOKAZE - this.kaze) * (1 - Math.exp(-dt * 9)); const n = Math.hypot(this.kaze, 1), a = this.kaze / n, b = 1 / n, H = .95 * this.fuku;
@@ -84,17 +84,17 @@ export class Kun extends Daruma {
 
 /* 番3 コウ（コウモリ）：声の輪が広がって、当たって返った物だけが分かる。止まっていても、風下でも、返れば分かる。
    ともだちの うしろには、声が とどかない。輪が来るまでは、動いてもいい。近づくほど、つぎの声が早い */
-export const KOE = 1.9, REEN = .17, TAME = .42;   // 声の速さ（m/秒。ほんとうは およそ 340。目で追えるように、ずっと遅くした）・ともだちの ならぶ幅（m）・カエルが とぶ前の、ため（秒）
+export const KOE = 1.9, REEN = .17, TAME = .42, WA = .34;   // 声の速さ（m/秒。ほんとうは およそ 340。目で追えるように、ずっと遅くした）・ともだちの ならぶ幅（m）・カエルが とぶ前の、ため（秒）・コウの足もとの輪の大きさ（m）。輪に入れば、着いた
 /* 所 P に、K からの声が とどくか（0〜1）。画と おなじ式 */
 export const todoku = (x, z, K, T, h = .02) => { let m = 1; const dx = K[0] - x, dz = K[1] - z, L = Math.hypot(dx, dz) || 1e-6; for (const q of T) { const t = ((q.x - x) * dx + (q.z - z) * dz) / (L * L); if (t <= 0 || t >= 1) continue; m = Math.min(m, ss(-h, h, Math.abs((q.x - x) * dz - (q.z - z) * dx) / L - q.r)); } return m; };
 export class Kou extends Daruma {
   constructor(ran, n, x = 0, z) { super(ran, n, x); if (z) { this.H = cl(z, 4, 4.3); this.z = this.H; } }
   get x() { return this.xx; }
-  hajime(s) { this.xx = this.x0; this.hx = 0; this.hz = -1; this.kaida = false; this.wa = []; this.tobidasu = 0; this.haneta = false; this.tomo ??= [{ k: 'kaeru', x: -.26, z: this.H, r: .088, l: -1 }, { k: 'inu', x: .2, z: this.H + .15, r: .082, l: 1 }]; super.hajime(s); }
+  hajime(s) { this.xx = this.x0; this.hx = 0; this.hz = -1; this.kaida = false; this.wa = []; this.tobidasu = 0; this.haneta = false; this.chika = 0; this.tomo ??= [{ k: 'kaeru', x: -.26, z: this.H, r: .088, l: -1 }, { k: 'inu', x: .2, z: this.H + .15, r: .082, l: 1 }]; super.hajime(s); }
   /* うしろを向いて言うあいだに、ともだちが 先へ歩く。どの列に止まるかは、毎回かわる */
   kazoe() { const hajimete = this.kai === 0; super.kazoe(); this.fushi = (hajimete || this.kaida || this.ran() < .45 ? YUKKURI : this.ran() < .5 ? TOCHUU : SAIGO)(this.ran); if (this.kaida) this.fushi = this.fushi.map(v => v * 1.25); this.tsugi = hajimete ? 1.6 : .3;
     const [a, b] = this.tomo, L = [-1, 0, 1], e = (no, l) => { const M = L.filter(v => v !== no && v !== l); return M.length ? M[this.ran() * M.length | 0] : L.find(v => v !== no); };
-    b.l = e(null, b.l); /* 何度も見つかる人には、犬が前に来てくれる */ if (this.mitsukatta > 3 && this.ran() < .75) b.l = Math.max(-1, Math.min(1, Math.round(this.xx / REEN))); a.l = e(b.l, a.l); /* いま子のいる列は、あけておく。かくれる所へは、自分で行く */ if (!hajimete && this.mitsukatta < 4) { const c = Math.max(-1, Math.min(1, Math.round(this.xx / REEN))), M = L.filter(v => v !== c); if (this.ran() < .5) M.reverse(); [a.l, b.l] = M; } /* 声が過ぎたあとは、ふたりが道をあける */ if (this.kaida) { const s = a.x < b.x ? 1 : -1; a.l = -1.5 * s; b.l = 1.5 * s; } const m = Math.max(this.O[1] + .46, this.z - .80); a.mz = Math.min(a.z, m + (this.ran() < .5 ? .16 : 0)); b.mz = Math.min(b.z, m + (a.mz > m ? 0 : .16)); }
+    b.l = e(null, b.l); /* 何度も見つかる人と、コウのすぐ近くで二度見つかった人には、犬が前に来てくれる */ if (this.chika > 1 || this.mitsukatta > 3 && this.ran() < .75) b.l = Math.max(-1, Math.min(1, Math.round(this.xx / REEN))); a.l = e(b.l, a.l); /* いま子のいる列は、あけておく。かくれる所へは、自分で行く */ if (!hajimete && this.chika < 2 && this.mitsukatta < 4) { const c = Math.max(-1, Math.min(1, Math.round(this.xx / REEN))), M = L.filter(v => v !== c); if (this.ran() < .5) M.reverse(); [a.l, b.l] = M; } /* 声が過ぎたあとは、ふたりが道をあける */ if (this.kaida) { const s = a.x < b.x ? 1 : -1; a.l = -1.5 * s; b.l = 1.5 * s; } const m = Math.max(this.O[1] + .46, this.z - .80); a.mz = Math.min(a.z, m + (this.ran() < .5 ? .16 : 0)); b.mz = Math.min(b.z, m + (a.mz > m ? 0 : .16)); }
   /* 見つかりにくさ：体の三か所のうち、いくつに声が とどくか */
   get arawa() { const d = this.kyori, a = -(this.z - this.O[1]) / d, b = (this.xx - this.O[0]) / d, h = .045 * this.amai; const T = this.amai > .9 ? this.tomo : this.tomo.map(q => ({ ...q, r: q.r * (1 + (1 - this.amai) * .5) })); return (todoku(this.xx, this.z, this.O, T) + todoku(this.xx + a * h, this.z + b * h, this.O, T) + todoku(this.xx - a * h, this.z - b * h, this.O, T)) / 3; }
   modosu() { return Math.min(this.H, this.z + .62); }
@@ -103,11 +103,11 @@ export class Kou extends Daruma {
     if (osu && !this.osu0 && sakeru) this.ippo = .10; this.osu0 = osu; if (osu && sakeru) this.osareta = true;
     if (osu) { const dx = saki ? saki[0] - this.xx : 0, dz = saki ? saki[1] - this.z : -1, l = Math.hypot(dx, dz); if (l > .03) { this.hx = dx / l; this.hz = dz / l; } else this.hx = this.hz = 0; }
     if ((osu || this.ippo > 0) && sakeru) { const s = AYUMI * dt; this.ippo -= s; this.xx = cl(this.xx + this.hx * s, -YOKO, YOKO); this.z = cl(this.z + this.hz * s, this.O[1] - .1, this.H + .12);
-      for (const [q, m] of [...(this.kaida ? [] : this.tomo).map(q => [q, .14]), [{ x: this.O[0], z: this.O[1] }, this.kaida ? .2 : .52]]) { const d = Math.hypot(this.xx - q.x, this.z - q.z); if (d < m && d > 1e-4) { const nx = (this.xx - q.x) / d, nz = (this.z - q.z) / d; this.xx = q.x + nx * m; this.z = q.z + nz * m;
+      for (const [q, m] of [...(this.kaida ? [] : this.tomo).map(q => [q, .14]), [{ x: this.O[0], z: this.O[1] }, this.kaida ? .2 : .52]]) { const d = Math.hypot(this.xx - q.x, this.z - q.z); if (d < m && d > 1e-4 && !(q.k === 'inu' && (this.chika > 1 || this.mitsukatta > 4))) { const nx = (this.xx - q.x) / d, nz = (this.z - q.z) / d; this.xx = q.x + nx * m; this.z = q.z + nz * m;
         /* ともだちに当たったら、止まらずに、まわりこむ */ if (q.k && b === 'kazoe') { const u = this.hx * -nz + this.hz * nx, w = Math.abs(u) > .12 ? Math.sign(u) : (q.w ||= q.x > this.O[0] ? Math.sign(nz) || 1 : -(Math.sign(nz) || 1)), k = Math.max(0, s - Math.abs(u) * s); this.xx = cl(this.xx - nz * w * k, -YOKO, YOKO); this.z += nx * w * k; } } else if (q.k) q.w = 0; } }
     if (b === 'mitsu' && this.t > .34) this.z = this.koko + (this.ato - this.koko) * ss(.34, .78, this.t);
     this.v = Math.hypot(this.xx - x0, this.z - z0) / Math.max(dt, 1e-4); this.aruku += b === 'mitsu' ? 0 : this.v * dt;
-    for (const q of this.tomo) { q.v = 0; if (b === 'kazoe' && this.osareta && q.mz) { const dx = q.l * REEN - q.x, dz = q.mz - q.z, l = Math.hypot(dx, dz), s = Math.min(l, (this.kaida ? 1.1 : .74) * dt); if (l > .004) { q.x += dx / l * s; q.z += dz / l * s; q.v = .74; q.a = (q.a || 0) + s; q.mx = dx / l; q.mzz = dz / l; } /* 子の体は、よけて歩く */ const ex = q.x - this.xx, ez = q.z - this.z, e = Math.hypot(ex, ez); if (e < .15 && e > 1e-4) { q.x = this.xx + ex / e * .15; q.z = this.z + ez / e * .15; if (l > .004) { const u = dx * -ez + dz * ex, w = (Math.sign(u) || 1) * s / e; q.x -= ez * w; q.z += ex * w; } } } }
+    for (const q of this.tomo) { q.v = 0; if (b === 'kazoe' && this.osareta && q.mz) { /* 近くで二度見つかったら、犬が、ずっと あなたの前を歩く */ const mae = q.k === 'inu' && !this.kaida && (this.chika > 1 || this.mitsukatta > 4), dx = (mae ? this.O[0] + (this.xx - this.O[0]) * (q.z - this.O[1]) / Math.max(.3, this.z - this.O[1]) : q.l * REEN) - q.x, dz = q.mz - q.z, l = Math.hypot(dx, dz), s = Math.min(l, (this.kaida ? 1.1 : .74) * dt); if (l > .004) { q.x += dx / l * s; q.z += dz / l * s; q.v = .74; q.a = (q.a || 0) + s; q.mx = dx / l; q.mzz = dz / l; } /* 子の体は、よけて歩く */ const ex = q.x - this.xx, ez = q.z - this.z, e = Math.hypot(ex, ez); if (e < .15 && e > 1e-4) { q.x = this.xx + ex / e * .15; q.z = this.z + ez / e * .15; if (l > .004) { const u = dx * -ez + dz * ex, w = (Math.sign(u) || 1) * s / e; q.x -= ez * w; q.z += ex * w; } } } }
     for (const w of this.wa) w.t += dt; this.wa = this.wa.filter(w => w.t < 4);
     if (b === 'kazoe') {
       if (!this.hana && this.kyori < .84 && this.t > 1.25) { this.hana = true; this.moji = 10; this.utsuri('furi'); }
@@ -115,13 +115,13 @@ export class Kou extends Daruma {
       else if ((this.tsugi -= dt) < 0) { if (this.moji < 10) { this.tsugi += this.fushi[this.moji]; this.moji++; } else this.utsuri('furi'); }
     } else if (b === 'furi') { if (this.t > this.furimuku) { const d = this.kyori, y = 1 - this.amai; this.wa = []; const f = this.kai > 1 && this.amai > .5 && (!this.haneta || this.ran() < .5), s = (f ? 1.30 : .75) + y * .4; /* 近いほど、声の数がふえて、間がつまる */ this.dasu = this.kai <= 1 ? [.05] : d > .95 ? [.05, s] : [.05, s, s + .42 + y * .1]; this.kazu = this.dasu.length; this.haneru = f ? 1 : 0; this.utsuri('miru'); } }
     else if (b === 'miru') { if (this.dasu.length && this.t > this.dasu[0]) { this.dasu.shift(); this.wa.push({ t: 0 }); }
-      let nokori = this.dasu.length; for (const w of this.wa) { if (w.sumi) continue; nokori++; if (w.t * KOE < this.kyori) continue; w.sumi = true; if (this.arawa > .55) { this.wa = this.wa.filter(q => q === w || q.sumi); this.mitsukaru(); this.amai = Math.max(.4, this.amai * .75); return; }
+      let nokori = this.dasu.length; for (const w of this.wa) { if (w.sumi) continue; nokori++; if (w.t * KOE < this.kyori) continue; w.sumi = true; if (this.arawa > .55) { this.wa = this.wa.filter(q => q === w || q.sumi); if (this.kyori < .98) this.chika++; this.mitsukaru(); this.amai = Math.max(.4, this.amai * .75); return; }
         /* 一つめの声が過ぎると、カエルが、となりの列へ とびうつる */
         if (this.haneru === 1) { this.haneru = 2; this.haneta = true; this.tobidasu = .0001; const [a, c] = this.tomo; a.x1 = a.x; const M = [-1, 0, 1].filter(v => v !== a.l && v !== c.l); a.l = M[this.ran() * M.length | 0] ?? a.l; } }
       if (!nokori && (this.owatta = (this.owatta || 0) + dt) > .22) { this.owatta = 0; if (this.hana || this.kyori < .98) this.kaida = true; this.utsuri('modoru'); } }
     else if (b === 'modoru') { if (this.t > .60) this.kazoe(); }
     else if (b === 'mitsu') { if (this.t > .38) this.E = 0; if (this.t > .80) { this.z = this.ato; this.hana = this.kaida = false; this.owatta = 0; this.kazoe(); } }
     if (this.tobidasu) { this.tobidasu += dt; const a = this.tomo[0], k = ss(TAME, TAME + .30, this.tobidasu); a.x = a.x1 + (a.l * REEN - a.x1) * k; if (this.tobidasu > TAME + .30) this.tobidasu = 0; }
-    if (this.kaida && this.kyori < .27 && this.ba === 'kazoe') { this.wa = []; this.utsuri('kachi'); }
+    if (this.kaida && this.kyori < WA && this.ba === 'kazoe') { this.wa = []; this.utsuri('kachi'); }
   }
 }

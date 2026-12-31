@@ -21,7 +21,7 @@ void main(){vec4 d=texture(uD,gp.xy);float z=okuyuki(d);bool ji=d.b<.006;bool ur
  /* 景色とおなじ光：日・空・地面からの照り返し。そのあと、景色の画とおなじ色のおさえ方 */
  vec3 L=vec3(5.3,4.2,2.9)*l*uL.x+mix(vec3(.62,.70,1.02),vec3(.30,.47,.76),uL.x)*(.35+.65*u)*mix(.55,1.,te)+vec3(.46,.33,.20)*(1.-u)*(.25+.75*uL.x)*mix(.5,1.,te);vec3 c=pow(co.rgb,vec3(2.2))*.27*L*mix(1.7,1.,uL.x);
  c=c*(2.2*c+.06)/(c*(2.*c+.62)+.10);float g=dot(c,vec3(.25,.65,.10));c=g+(c-g)*.97;c=pow(clamp(c*vec3(1.02,1.,.965),0.,1.),vec3(1./2.2));
- float a=1.;if(uKa==3){c=mix(c,vec3(1.,.93,.80),.6);a=.46;}if(w>.5){float s=.62+.38*max(dot(N,normalize(vec3(.4,.6,-.7))),0.);c=(uNa==0?mix(vec3(.93,.60,.20),vec3(.97,.42,.16),uL.y):uNa==1?vec3(.80,.22,.30):vec3(.86,.44,.30))*s;a=clamp(uL.y*1.25,0.,1.);}
+ float a=1.;if(uKa==3){c=mix(c,vec3(1.,.93,.80),.32);a=.66;}if(w>.5){float s=.62+.38*max(dot(N,normalize(vec3(.4,.6,-.7))),0.);c=(uNa==0?mix(vec3(.93,.60,.20),vec3(.97,.42,.16),uL.y):uNa==1?vec3(.80,.22,.30):vec3(.86,.44,.30))*s;a=clamp(uL.y*1.25,0.,1.);}
  o=vec4(c*a,a);}`;
 export class Kobi {
   constructor(gl) { this.gl = gl; const s = (t, x) => { const h = gl.createShader(t); gl.shaderSource(h, x); gl.compileShader(h); return h; }, p = this.p = gl.createProgram(); this.sh = [s(gl.VERTEX_SHADER, V), s(gl.FRAGMENT_SHADER, F)]; this.sh.forEach(x => gl.attachShader(p, x)); gl.linkProgram(p); }

@@ -1,6 +1,6 @@
 /* © mitsulab. 参道の画と、さがす子の世界を、一枚に描く */
-import { GL_BA } from './michi.js';
-import { ISHI } from './kisoku.js';
+import { GL_BA } from './michi.js?v=0101n';
+import { ISHI } from './kisoku.js?v=0101n';
 const V = `#version 300 es
 in vec2 a;out vec2 s;void main(){s=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0,1);}`;
 const F = `#version 300 es
@@ -30,7 +30,8 @@ vec3 kou(vec2 g,vec3 P,bool sora){const vec2 e=vec2(4./1920.,0),f=vec2(0,4./1200
  float q=smoothstep(.0,.40,m*a*exp(-d*(.09+uP.x))),to=smoothstep(.2,4.5,d);
  vec3 c=mix(vec3(.66,.645,.60),mix(vec3(.56,.185,.085),vec3(.085,.215,.35),to)*kao,q);c=mix(c,vec3(1.,.86,.52),clamp(s,0.,1.)*m*.80*exp(-d*uP.x));return pow(c,vec3(1./2.2));}
 void main(){vec2 g=uV.xy+(s-.5)*uV.zw;vec3 c=texture(uA,g).rgb;vec4 d=texture(uD,g);float Z=okuyuki(d);vec3 P=basho(g,Z);bool sora=d.b>.99;
- if(uP.z>0.){float k=uP.z*smoothstep(uP.w,uP.w+.07,s.y);if(k>0.){vec3 b=vec3(0);float w=0.;for(int i=-2;i<=2;i++)for(int j=-2;j<=2;j++){float q=exp(-float(i*i+j*j)*.3);b+=q*textureLod(uA,g+vec2(i,j)*vec2(.0055,.0088),5.).rgb;w+=q;}c=mix(c,b/w,k);}}/* はじめの案内の間だけ、手前の地面を、写真の手前ボケのように やわらかく */
+ /* コウの足もとの、白墨の輪。ここに入れば、着いた。声では分からないので、コウの世界には出ない。道があくと、あかるくなる */
+ if(uNa==2&&uP.z>0.&&d.b<.006){vec2 q=P.xz-uK.xy;float r=length(q),a=atan(q.y,q.x),k=r-.34-.006*sin(a*3.+1.)-.004*sin(a*7.),t=dot(textureLod(uA,g,0.).rgb,vec3(.3,.6,.1))-dot(textureLod(uA,g,4.).rgb,vec3(.3,.6,.1)),n=smoothstep(-.16,.10,t+.05*sin(a*23.)+.04*sin(a*41.+2.)),e=exp(-k*k/(uP.w>1.5?.00026:.00016));c=mix(c,vec3(1.,.985,.93),clamp(e*(.55+.45*n)*uP.z,0.,1.));if(uP.w>1.5)c=mix(c,vec3(1.,.95,.74),smoothstep(.34,.30,r)*.34*uP.z);}
  if(d.b<.006){float a=0.;for(int i=0;i<14;i++)a=max(a,asi(P.xz,uAs[i]));c*=mix(vec3(1.),vec3(.42,.34,.30),min(a,1.));}
  /* クンの番：ふだんの景色でも、あなたの匂いの流れが、ごくうすく見える（濃さは、鼻でかぐ量と おなじ画から） */
  if(uNa==1){vec2 v=normalize(vec2(uP.x,1.));float t=0.;for(int i=-1;i<=1;i++)for(int k=-1;k<=1;k++)t+=texture(uT,g+vec2(i,k)*vec2(.0022,.0035)).r/9.;float a=dot(P.xz,v),y=dot(P.xz,vec2(v.y,-v.x)),q=d.b<.006?.62+.38*sin(y*34.+.8*sin(a*3.-uP.y*3.4)+.5*sin(a*7.-uP.y*6.)):.62;c=mix(c,c*vec3(1.10,.66,.70)+vec3(.05,.0,.012),(1.-exp(-t*11.))*.74*q);}
