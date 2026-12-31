@@ -27,3 +27,9 @@ const hima=()=>requestAnimationFrame(()=>setTimeout(()=>yomu().catch(()=>{}),60)
 for(const t of['pointerenter','touchstart','focus'])b.addEventListener(t,()=>yomu().catch(()=>{}),{once:true,passive:true});
 hima();
 setTimeout(()=>import('/emaki/js/jikan.js?v=1').catch(()=>{}),300)})();
+/* #つきで開いた時：書体が届くたびに行の高さが変わり、着く所がずれる（Safari は途中で止まることもある）。届き終わるまで、その見出しに合わせ直す。人が動かしたら、やめる。sando.js のある頁は、そちらがする */
+(()=>{if(document.querySelector('script[src*="sando.js"]'))return;let to=0;
+const tsuku=()=>{const e=document.getElementById(decodeURIComponent(location.hash.slice(1)));clearTimeout(to);if(!e)return;let yame=false;const F=document.fonts,T=['wheel','touchstart','pointerdown','keydown'];
+const f=()=>{if(!yame)e.scrollIntoView({block:'start',behavior:'instant'})},q=()=>{yame=true;F.removeEventListener('loadingdone',f);removeEventListener('load',f);T.forEach(t=>removeEventListener(t,q,true))};
+T.forEach(t=>addEventListener(t,q,{capture:true,passive:true}));F.addEventListener('loadingdone',f);addEventListener('load',f);F.ready.then(f);f();requestAnimationFrame(()=>requestAnimationFrame(f));to=setTimeout(()=>{f();q()},4000)};
+tsuku();addEventListener('hashchange',tsuku)})();
