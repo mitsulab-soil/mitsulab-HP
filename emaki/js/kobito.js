@@ -432,7 +432,7 @@ if(KT){const Y=$('#kobitachi .yoko'),ID=JSON.parse(KT.dataset.k).filter(k=>!GO.i
  const ALL=ID.map((k,i)=>new Oki(k,i));let dk=null;const narabu=()=>{const p=iti();return ALL.filter(q=>{const d=jun(q.n,p);return d>-.98&&d<5.6})};
  dk=dai(KT,'left:0;top:0;width:100%;height:100%;z-index:1',(w,h)=>{W=w;H=h;sp=SPq.matches;const b=sp?.5:1.6,k=Math.max(w/b,h),hy=(h-k)/2+.502*k,f=.98*k;return{cam:[w/2,hy,f,(yuka1()-hy)*BIT/tsubu1()],Z:0,al:.5,ex:1.10,mi:1,hiro:.05,L:narabu()}});
  const mi=()=>{const p=iti();vv=(p-v0)*20;v0+=(p-v0)*.18;if(Math.abs(p-v0)>3)v0=p;if(dk){dk.L=narabu();if(still&&(dk.p0==null||Math.abs(p-dk.p0)>.002)){dk.p0=p;for(const q of dk.L)q.step(2,1);kaku(dk)}/* 動きを減らす設定でも、送ったら画をかえる */}
-  if(ON){const on=p>G0-.3;if(on){const k=Math.max(W/(sp?.5:1.6),H),x=NE[+sp][0]*W,y=NE[+sp][1]*H,w=ON.offsetWidth,l=Math.min(x-w/2,W-w-(sp?8:W*.342));ON.style.whiteSpace=sp?'normal':'nowrap';ON.style.width=sp?'9em':'';ON.style.setProperty('--l',(x-l).toFixed(1)+'px');ON.style.transform=`translate(${l.toFixed(1)}px,${y.toFixed(1)}px)`}ON.classList.toggle('on',on)}};setInterval(mi,30);
+  if(ON){const on=p>G0-.3;if(on){const k=Math.max(W/(sp?.5:1.6),H),x=NE[+sp][0]*W,y=NE[+sp][1]*H,w=ON.offsetWidth,l=Math.min(x-w/2,sp?W-w-8:/* 右の縦書きの、左どなりまで */document.querySelector('.towa').getBoundingClientRect().left-w-16);ON.style.whiteSpace=sp?'normal':'nowrap';ON.style.width=sp?'9em':'';ON.style.setProperty('--l',Math.min(x-l,w-8).toFixed(1)+'px');ON.style.transform=`translate(${l.toFixed(1)}px,${y.toFixed(1)}px)`}ON.classList.toggle('on',on)}};setInterval(mi,30);
  /* 会話を足す（hanasu.js は、あとから読まれる） */
  if(GN)addEventListener('kobito',()=>{let n=0;const z=setInterval(()=>{const K=window.HANASU?.D?.K;if(K){const L=[...HANASHI],i0=K.length,j=L.map((_,i)=>((i0+i)*7+1)%31),m=j.indexOf(Math.min(...j));[L[0],L[m]]=[L[m],L[0]];K.push(...L)}if(K||++n>60)clearInterval(z)},250)},{once:true});
  /* 章の文から、五人の所へ */
@@ -446,7 +446,7 @@ if(KT){const Y=$('#kobitachi .yoko'),ID=JSON.parse(KT.dataset.k).filter(k=>!GO.i
   miseru(i,x){for(const q of ALL)q.mu=q.sasu=null;if(i==null)return;const q=ALL[i];q.sasu=dk.t;q.mu=Math.max(-.85,Math.min(.95,(x-q.X)/W*2.2))},
   /* 見えている子の、足もと（浮いている子は、その下の地面）と、頭の上 */
   ashi(){const[c,Y,f,e]=dk.cam;return narabu().map(q=>{const D=-q.z,s=f*BIT/D;return{i:q.n,k:q.k,d:q.d,x:c+f*q.x/D,y:Y+f*e/D,ue:Y+f*(e-q.y)/D-SE[q.k]*.86*s,w:(TOB[q.k]?11:q.k==='kame'?10:8.5)*s}})}};
- import('./kakko.js?v=6').then(m=>m.hajimeru({KT,KOBI:window.KOBI,ID,still})).catch(e=>console.warn(e))}
+ import('./kakko.js?v=7').then(m=>m.hajimeru({KT,KOBI:window.KOBI,ID,still})).catch(e=>console.warn(e))}
 /* 冒頭で話しかけると、みんなが応える */
 window.__minna=()=>{if(d0){MJ.hop=performance.now();d0.L.forEach((q,i)=>{if(q.ko)q.yobu=performance.now()+i*55})}return A};
 /* 題字の一文字ずつの枠（画面の場所）。ことばを重ねないために使う */

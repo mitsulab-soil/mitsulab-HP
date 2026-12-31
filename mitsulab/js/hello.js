@@ -5,7 +5,8 @@ const at=()=>yo?Math.round(yo.scrollLeft/Math.max(1,yo.clientWidth)):0,naka=e=>{
 /* 元の景色へ。ことばも消える */
 const moto=()=>{if(ima<0)return;ima=-1;ba=null;SANDO.modoru();clearTimeout(kt);kw.classList.remove('on','usui');tb?.classList.remove('koe');st?.classList.remove('koe')};
 /* その子の世界：説明は話しかけた章の中に置き、5.5 秒で静かに消える。残るのは景色と「元の景色に戻す」 */
-const hello=(i,x,y,e)=>{const k=K[i];if(!k)return;if(ima===i)return moto();damaru();ima=i;ba=e;tsugi=i;do tsugi=(tsugi+1)%K.length;while(!K[tsugi].m);SANDO.hello(k.m,x,y);if(kw.parentNode!==e)e.append(kw);$('.kn',kw).textContent=k.na+'の世界';$('.ka',kw).textContent=k.a;$('.kb_',kw).innerHTML=k.b+'<small>受けとり方を、絵にした模式図</small>';kw.classList.remove('on','usui');void kw.offsetWidth;kw.classList.add('on');(e===st?tb:st)?.classList.remove('koe');e.classList.add('koe');clearTimeout(kt);kt=setTimeout(()=>kw.classList.add('usui'),5500)};
+const hello=(i,x,y,e)=>{const k=K[i];if(!k)return;if(ima===i)return moto();damaru();ima=i;ba=e;tsugi=i;do tsugi=(tsugi+1)%K.length;while(!K[tsugi].m);SANDO.hello(k.m,x,y);if(kw.parentNode!==e)e.append(kw);$('.kn',kw).textContent=k.na+'の世界';$('.ka',kw).innerHTML=kiri(k.a);$('.kb_',kw).innerHTML=kiri(k.b)+'<small>受けとり方を、絵にした模式図</small>';kw.classList.remove('on','usui');void kw.offsetWidth;kw.classList.add('on');(e===st?tb:st)?.classList.remove('koe');e.classList.add('koe');clearTimeout(kt);kt=setTimeout(()=>kw.classList.add('usui'),5500)};
+/* 折れる時は、ことばの中でなく「、」「。」のあとで */const kiri=t=>t.replace(/[^、。<>]+[、。]/g,'<span style="display:inline-block">$&</span>');
 window.__HELLO={iu:(...a)=>iu(...a),damaru:()=>damaru(),moji:e=>moji(e),naka:e=>naka(e),KAGE:()=>KAGE(),koto:(i,q)=>hitokoto(i,q),hello:(i,x,y)=>hello(i,x,y,tb),moto,get ima(){return ima}};
 /* 独り言：一度に一人、2 秒。つぎまで 9 秒あける。ほかの文字に重なる時は、だまっている */
 const damaru=()=>$$('.koe1').forEach(e=>e.classList.remove('on')),mieru=e=>{const s=getComputedStyle(e);return s.visibility!=='hidden'&&+s.opacity>.05};

@@ -20,12 +20,15 @@ html:has(.mt-obi){scroll-padding-top:72px}
 .mt-soko a{color:inherit;text-decoration:none}
 .mt-s1{display:flex;flex-wrap:wrap;align-items:center;gap:6px 28px;margin-bottom:36px}
 .mt-s1 p{margin:0;font:500 17px/1.8 var(--mt-min);letter-spacing:.06em}
-.mt-soko nav{display:grid;grid-template-columns:repeat(5,1fr);gap:28px}
+/* 五つの列は、左の端から右の端まで。右だけが空いて見えないように */
+.mt-soko nav{display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;gap:28px}
 .mt-soko nav div{display:grid;align-content:start}
 .mt-soko nav b{font:500 18px/2 var(--mt-min);letter-spacing:.06em}
 .mt-soko nav a{display:flex;align-items:center;min-height:44px}
 .mt-soko nav a:hover{text-decoration:underline;text-underline-offset:.35em}
 .mt-c{margin:40px 0 0;font-size:14px}
+/* メール：行の高さはそのままで、押せる所を 44px に */
+.mt-c>a[href^="mailto:"]{display:inline-block;padding:12px 0;margin:-12px 0}
 @media(max-width:1120px){
  .mt-obi{height:62px}html:has(.mt-obi){scroll-padding-top:62px}
  .mt-na{font-size:25px}.mt-na img{width:32px;height:32px}
@@ -34,7 +37,7 @@ html:has(.mt-obi){scroll-padding-top:72px}
  .mt-obi nav.aku a{min-height:54px;font-size:17px;font-family:var(--mt-min)}
  .mt-obi nav.aku .mt-on{padding-left:0;border-left:0}
  .mt-obi nav.aku .mt-sd{justify-content:center;font-family:var(--mt-kaku);font-size:16px}
- .mt-soko nav{grid-template-columns:1fr 1fr}
+ .mt-soko nav{grid-template-columns:1fr 1fr;justify-content:normal}
 }
 /* さんかくおにぎりの部屋：帯の左に、親の名 */
 .atama .oya{font:italic 500 21px/1 "Cormorant Garamond",Georgia,serif;display:flex;align-items:center;min-height:46px;padding-right:20px;margin-right:20px;border-right:1px solid #fdf8ee55}

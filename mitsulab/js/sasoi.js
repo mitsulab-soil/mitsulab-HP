@@ -14,9 +14,9 @@ const moyo=q=>{const i=K.findIndex(k=>k.id===q.k),k=K[i],b=document.createElemen
  b.onpointerdown=()=>{s.oshi=1};b.onpointerup=b.onpointercancel=b.onpointerleave=()=>{s.oshi=0};b.onfocus=()=>{s.fo=b.matches(':focus-visible')?1:0};b.onblur=()=>{s.fo=0};waku.append(b);return s};
 /* ときどき一人が、こちらを見て手をふる。その子の丸も、いっしょにふくらむ */
 const yobu=(s,q)=>{s.saku=performance.now();if(!still)q.tefu=performance.now()};
-/* 何もない所を押したら、みんなが応える */
+/* 何もない所を押したら、みんなが応える。鍵と読み上げでは、順に一人ずつ、その子の世界をひらく（説明は .kawari が読み上げる） */
 window.__sasou=()=>{const n=performance.now();window.__minna?.();for(const s of J.values())s.saku=n-300;tsugi=n+5200};
-const h0=document.querySelector('#hw0');if(h0){h0.tabIndex=-1;h0.setAttribute('aria-hidden','true');h0.onclick=()=>HE.ima>=0?HE.moto():window.__sasou()}
+const h0=document.querySelector('#hw0');let kn=1;if(h0)h0.onclick=e=>{if(HE.ima>=0)return HE.moto();window.__sasou();if(e.detail)return;const A=[...J.values()].filter(s=>s.k.m);A[kn++%A.length]?.b.click()};
 new IntersectionObserver(e=>{mi=e[e.length-1].isIntersecting;if(!mi)SA.mado=[]},{threshold:.02}).observe(tb);
 const kasanaru=(a,b)=>a.left<b.right+4&&a.right>b.left-4&&a.top<b.bottom+4&&a.bottom>b.top-4;
 /* 名前は一つだけ。頭の上が字と重なる時は、足もとへ */
@@ -25,7 +25,7 @@ const nazasu=(s,top)=>{if(!s){if(naQ){na.classList.remove('on');naQ=null}return}
  const ok=y=>y>70&&y+h<innerHeight-6&&![...ji.map(q=>({left:q.left,right:q.right,top:q.top+top,bottom:q.bottom+top})),...hi].some(q=>kasanaru({left:X,right:X+w,top:y,bottom:y+h},q));
  const u=s.y-s.h*.62-h-3,d=s.y+s.h*.62+3,tr=SP.matches&&X<innerWidth*.76&&X+w>innerWidth*.28&&u+h>innerHeight*.39&&u<innerHeight*.6,fk=tr?(tb.querySelector('.fuku')?.getBoundingClientRect().bottom||0)+12:0/* スマホは、鳥居に重なる時、説明の下の空へ */,y=tr&&ok(fk)?fk:ok(u)?u:ok(d)?d:null;na.style.visibility=y==null?'hidden':'visible';if(y!=null)na.style.transform=`translate(${X.toFixed(1)}px,${(y-top).toFixed(1)}px)`};
 const wa=n=>{requestAnimationFrame(wa);if(!mi||document.hidden||!window.__kora)return;const dt=Math.min(.05,(n-la)/1000);la=n;const L=window.__kora().filter(o=>K.some(k=>k.id===o.k)),top=tb.getBoundingClientRect().top,sp=SP.matches,now=performance.now(),ima=HE.ima;if(!L.length)return;
- if(ima!==mima){mima=ima;kt=now;tsugi=now+7000;for(const s of J.values()){s.saku=-1e9;if(!s.k.m)continue;/* 景色のない子は、押すと手をふって一言 */s.b.setAttribute('aria-pressed',String(s.i===ima));s.b.setAttribute('aria-label',s.i===ima?'元の景色に戻す':s.k.na+'の世界を見る')}naQ=null;na.classList.remove('on')}
+ if(ima!==mima){mima=ima;kt=now;tsugi=now+7000;h0?.setAttribute('aria-label',ima<0?'こびっとに Hello world! と話しかける':'元の景色に戻す');for(const s of J.values()){s.saku=-1e9;if(!s.k.m)continue;/* 景色のない子は、押すと手をふって一言 */s.b.setAttribute('aria-pressed',String(s.i===ima));s.b.setAttribute('aria-label',s.i===ima?'元の景色に戻す':s.k.na+'の世界を見る')}naQ=null;na.classList.remove('on')}
  if(J.size>L.length){const A=new Set(L.map(o=>o.q));for(const[q,v]of J)if(!A.has(q)){v.b?.remove();J.delete(q)}}let chika=null,cd=1e9;for(const o of L){const s=J.get(o.q)||J.set(o.q,moyo(o.q)).get(o.q);s.o=o;s.x=o.x;s.y=o.y+top;s.h=o.h;const d=Math.hypot(s.x-mx,s.y-my);if(d<cd){cd=d;chika=s}}
  if(now>tsugi&&now-kt>6000){const A=[...J.values()].sort((a,b)=>a.x-b.x);/* となりへ順に回らず、とびとびに */ban=(ban+Math.max(1,Math.round(A.length*.4)|1))%A.length;yobu(A[ban],A[ban].o.q);tsugi=now+(sp||yubi.matches?3600:4800)}
  /* こびっとの一言が出ている間は、字にかかる窓を、かからない大きさまで小さくする */

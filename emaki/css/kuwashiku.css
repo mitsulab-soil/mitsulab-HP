@@ -4,7 +4,7 @@ body.emaki #kobitto{position:relative}
 @media(min-width:761px){body.emaki .sho .ashi.ashi,body.emaki #sengen .ashi_.ashi,body.emaki #kobitto>.ashi_{padding-inline:max(var(--yo),56px)!important}body.emaki .sho .ashi.ashi{justify-content:flex-start!important}}
 /* 石の舞台は、章の終わりまで画面にとどまる。ボタンは、舞台のすぐ下（章の外がわ）に置いて、石の文にかさねない */
 body.emaki #sengen{margin-bottom:112px}body.emaki #sengen .ashi_.ashi{position:absolute;left:0;right:0;top:100%;height:auto;min-height:0;margin:0;z-index:5;writing-mode:horizontal-tb;padding:20px var(--yo) 0;color:#fffaf0;pointer-events:none}body.emaki #sengen .ashi_ a{pointer-events:auto}
-@media(min-width:761px){body.emaki #kobitto>.ashi_{position:absolute;left:0;right:0;top:calc(clamp(104px,14svh,148px) + var(--H) + 22px);z-index:4;pointer-events:none}body.emaki #kobitto>.ashi_ a{pointer-events:auto}}
+@media(min-width:761px){body.emaki #kobitto>.ashi_{position:absolute;left:0;right:0;top:calc(var(--kue,clamp(104px,14svh,148px)) + var(--H) + 22px);z-index:4;pointer-events:none}body.emaki #kobitto>.ashi_ a{pointer-events:auto}}
 @media(max-width:760px){body.emaki #kobitto>.ashi_{position:relative;z-index:4;padding-top:6px}}
 
 /* 章のボタンは、右上の ≡ の札の下に入らない幅に（スマホは中央のまま細く、PC は札の内がわに） */
