@@ -15,6 +15,7 @@ main{padding:0 clamp(16px,5vw,80px)}h1,h2,h3,.big,.con .tel{font-weight:700}
 .koe3{position:absolute;left:0;top:0;z-index:5;background:#fffdf7;color:#26352c;border-radius:16px;padding:4px 14px 5px;font:700 14px/1.6 "Zen Old Mincho",sans-serif;white-space:nowrap;pointer-events:none}
 #butai{pointer-events:auto;cursor:pointer}main{pointer-events:none}main a,main .fuda,main .obi,main .tx{pointer-events:auto}
 @media(max-width:760px){.top{padding-top:14px}.kata{margin-bottom:6px}.top .ld{font-size:15px;line-height:1.85;margin-top:10px;text-shadow:0 0 5px #dcecd9,0 0 5px #dcecd9,0 0 9px #dcecd9,0 0 14px #dcecd9}#kiro{transition:opacity .3s}.owari #kiro{opacity:0}}
+@media(max-height:500px){#kiro{transition:opacity .3s}.owari #kiro{opacity:0}}/* 低い画面のおしまいでは、札が文にかからない */
 /* スマホ：はじめは画面いっぱい。読みはじめると、道の景色は上半分に納まり、文章がその下を通る（body.ue は doboku.js が付ける） */
 @media(max-width:760px){#butai{clip-path:inset(0 0 0 0 round 0);transition:clip-path .55s cubic-bezier(.3,.7,.2,1)}#butai::after{content:"";position:absolute;left:0;right:0;top:calc(50svh + 46px);height:14px;background:repeating-linear-gradient(90deg,#fffaf0 0 18px,#0000 18px 36px) 0 50%/36px 2px repeat-x,#4c5358;opacity:0;transition:opacity .4s}
 .ue #butai{z-index:6;clip-path:inset(0 0 calc(100% - 50svh - 60px) 0 round 0)}.ue #butai::after{opacity:1}#kiro{transition:opacity .3s,translate .4s}.ue #kiro{z-index:7;bottom:auto;top:calc(50svh - 14px)}}

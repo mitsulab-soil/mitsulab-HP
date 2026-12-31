@@ -18,3 +18,10 @@ if (say && fr) setInterval(() => {
   const b = innerHeight - parseFloat(getComputedStyle(say).bottom), h = fr.offsetHeight || 68, n = ctl?.offsetHeight ? ctl.offsetHeight + 8 : 0; set(say, okidoko(say, fr.offsetWidth || 300, h, b - n - h, b - n));
   if (hint && !hint.classList.contains('off')) set(hint, okidoko(hint, hint.offsetWidth, hint.offsetHeight, innerHeight * .6, innerHeight * .6 + hint.offsetHeight));
 }, 120);
+// 景色の中の言葉（#koto）：話す子が画面の下の方にいる時、下の札の子たちに重なる。札の列の上の端まで、上げる
+{ let K = null, d0 = 0, ue = 0, uT = 0; setInterval(() => {
+  if (document.hidden) return; K ||= $('#koto'); if (!K) return; const t = performance.now(), y = parseFloat(K.style.transform.split(',')[1]);
+  if (t - uT > 400) { uT = t; let a = 1e9; for (const b of document.querySelectorAll('#dogu .fu:not([data-s=koe]):not(.kakure):not(.kie)')) { const r = b.getBoundingClientRect(); if (r.height > 40) a = Math.min(a, r.top); } ue = a; }
+  const d = y > ue ? Math.round(ue - y) : 0; if (d !== d0) K.style.translate = `0 ${d0 = d}px`;
+}, 50); }
+
