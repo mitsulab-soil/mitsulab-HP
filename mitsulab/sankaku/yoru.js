@@ -24,11 +24,14 @@ function ireru(x, k) { if (x.dataset.k === k) return; x.dataset.k = k; x.preload
 function sonae(k) { if (k === ima || typeof YOBI[k] !== 'string') return; ireru(ima ? yasumi() : a, k) }
 function yomu(k) { const x = yasumi(); if (a.dataset.k !== k && x.dataset.k === k) { a.pause(); a = x } else ireru(a, k) }
 let machi_ = 0 // 曲と曲の間。曲の表の秒だけ待って、つぎへ
+// 下の帯は、近づいた曲の名前を入れて、見えないまま待たせておく。押した時は、見せるだけ
+const ji_ = (e, s) => { if (e.textContent !== s) e.textContent = s }
+function fuda(k) { ji_(now, KYOKU[k][0]); if (now.getAttribute('href') !== KYOKU[k][2]) now.href = KYOKU[k][2]; if (+pos.value) pos.value = 0; ji_(T, '0:00') }
 function kiku(k) {
   clearTimeout(machi_)
   if (ima === k && !a.paused) return a.pause()
-  if (ima !== k) { yomu(k); if (a.currentTime) a.currentTime = 0; ima = k; mae = null; now.textContent = KYOKU[k][0]; now.href = KYOKU[k][2]; pos.value = 0; T.textContent = '0:00' }
-  bar.hidden = false; document.body.classList.add('playing')
+  if (ima !== k) { yomu(k); if (a.currentTime) a.currentTime = 0; ima = k; mae = null; fuda(k) }
+  bar.hidden = bar.inert = false; document.body.classList.add('playing')
   const x = a; x.play().catch(e => { if (e.name === 'NotAllowedError' && yasumi().dataset.k) { a = yasumi(); ireru(a, k); return a.play().catch(() => { T.textContent = '再生できませんでした' }) } if (e.name !== 'AbortError') T.textContent = '再生できませんでした' })
   if (navigator.mediaSession && window.MediaMetadata) try { navigator.mediaSession.metadata = new MediaMetadata({ title: KYOKU[k][0], artist: 'SANKAKU △ ONIGIRI' }); navigator.mediaSession.setActionHandler('nexttrack', tsugi_(k) ? () => kiku(tsugi_(k)) : null) } catch (e) {}
 }
@@ -44,7 +47,7 @@ $('.toggle').onclick = () => ima && kiku(ima)
 // 絵のこびっとに触れると、その場面の曲がはじまる。もう一度触れると休む
 $$('.bamen[data-kyoku]').forEach(s => s.addEventListener('click', e => { if (!e.target.closest('a,button') && !String(getSelection())) kiku(s.dataset.kyoku) }))
 // 休んだら、下の帯はしばらくして引っこむ
-let hikko = 0; const osameru = on => { clearTimeout(hikko); if (!on && ima) hikko = setTimeout(() => { if (a.paused) { bar.hidden = true; document.body.classList.remove('playing') } }, 9000) }
+let hikko = 0; const osameru = on => { clearTimeout(hikko); if (!on && ima) hikko = setTimeout(() => { if (a.paused) { bar.hidden = bar.inert = true; document.body.classList.remove('playing') } }, 9000) }
 pos.oninput = () => { if (a.duration) a.currentTime = pos.value / 100 * a.duration }
 DEN.forEach(x => { x.ontimeupdate = () => { if (x !== a || !a.duration) return; pos.value = a.currentTime / a.duration * 100; pos.style.setProperty('--p', pos.value + '%'); T.textContent = fun(a.currentTime); const n = tsugi_(ima); if (n && !mae && a.duration - a.currentTime < 25) { mae = 1; yobi(n); sonae(n) } }
 x.onplay = x.onpause = () => { if (x === a) { iro(); hiku() } }; x.onended = () => { if (x !== a) return; const n = tsugi_(ima); iro(); if (n) machi_ = setTimeout(() => kiku(n), (FU[ima]?.tsugi?.ma || 0) * 1000) } })
@@ -78,7 +81,7 @@ function kaku() {
     if (s.ji) { const iri = i ? clamp((H * .7 - Y[i]) / (H * .4)) : 1, de = i + 1 < S.length ? 1 - clamp((H * 1.45 - Y[i + 1]) / (H * .33)) : 1, o = Math.min(iri, de); s.ji.style.opacity = o; s.ji.style.visibility = o < .02 ? 'hidden' : '' }
   })
   if (E[S.length]) E[S.length].style.visibility = 'hidden'
-  if (ue !== basho) { basho = ue; const n = S[ue + 1]; if (n) kuru(n.e); const k = S[ue].song || n?.song; if (k) { yobi(k); sonae(k) } if (!ima && S[ue].song && !KYOKU[S[ue].song][1].includes('/yoru/')) yomu(S[ue].song) }
+  if (ue !== basho) { basho = ue; const n = S[ue + 1]; if (n) kuru(n.e); const k = S[ue].song || n?.song; if (k) { yobi(k); sonae(k); if (!ima) fuda(k) } if (!ima && S[ue].song && !KYOKU[S[ue].song][1].includes('/yoru/')) yomu(S[ue].song) }
   if (shirami) { const r = shirami.oya.getBoundingClientRect(); shirami.el.style.opacity = clamp((H - r.top) / r.height).toFixed(3) }
 }
 addEventListener('scroll', okuru, { passive: true }); addEventListener('resize', hakaru); hakaru(); const aku = async () => { if (aita) return; aita = 1; basho = -1; hakaru(); if (!navigator.connection?.saveData) for (const e of E) await kuru(e) }

@@ -20,7 +20,7 @@ const iu = (n, t) => { if (h3.dataset.n !== '' + n) { h3.dataset.n = n; h3.textC
 
 function hajimeru(k, b) {
   junbi(); ctx.resume(); MACHI.yomu()
-  document.querySelectorAll('audio,video').forEach(a => a.pause()); const ob = $('.bar'); if (ob) { ob.hidden = true; document.body.classList.remove('playing') } /* 試聴の欄が、下のボタンを隠さないように */
+  document.querySelectorAll('audio,video').forEach(a => a.pause()); const ob = $('.bar'); if (ob) { ob.hidden = ob.inert = true; document.body.classList.remove('playing') } /* 試聴の欄が、下のボタンを隠さないように */
   yameru(true); kind = k; T = TANE[k]; dan = 1; u = T.u; taps = []; kita = []; ev = []; R = ran(Math.random() * 1e9 | 0); bar = 0; hajime = next = now() + .03; owari = 0
   M.vol.cancelScheduledValues(0); M.vol.setValueAtTime(.32, now()); M.vol.linearRampToValueAtTime(1, now() + 3)
   M.toko(k, 1); umeru(); ev[0].t = hajime; tick()
