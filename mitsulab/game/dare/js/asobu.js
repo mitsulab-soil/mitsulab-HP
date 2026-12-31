@@ -25,7 +25,7 @@ const FU = () => { const t = fuda.children[0], l = t.querySelector('i').getBound
 const oku3 = (m, i, n) => { const F = S.Fk(), { l, h } = FU(), z = ME * F[2] / (l - F[1]), s = h / (25 * .0126) / F[2] * z; return { n: m, k: KO[m].k, x: (((i + .5) / n) * innerWidth - F[0]) / F[2] * z, x0: i, z, yaw: 0, s, fu: 0, us: usui(m), fd: [i, n], s1: s }; };
 /* 画面の大きさが変わったら（回転・番地の欄の出入り）、札の子を、いまの大きさで置きなおす。跳ねた高さや大きさは、そのまま */
 let ookisa = '';
-const sueru = () => { if (S.W !== innerWidth || S.H !== innerHeight) S.oki(); const k = [innerWidth, innerHeight, S.PW0, fuda.hidden ? 0 : FU().l].join(); if (k === ookisa) return; ookisa = k; for (const m of S.kobito) if (m.fd) { const o = oku3(m.n, ...m.fd), b = m.s / m.s1; m.x = o.x; m.z = o.z; m.s1 = o.s; m.s = o.s * b; } };
+const sueru = () => { if (S.W !== innerWidth || S.H !== innerHeight) S.oki(); const k = [innerWidth, innerHeight, S.PW0, fuda.hidden ? 0 : FU().l].join(); if (k === ookisa) return; ookisa = k; for (const m of S.kobito) if (m.mae) { const o = MAE(m.n); m.z = o.z; m.s = o.s; } else if (m.kai) { const o = kaiOki(m.kai); m.x = o.x; m.z = o.z; m.s = o.s; } else if (m.fd) { const o = oku3(m.n, ...m.fd), b = m.s / m.s1; m.x = o.x; m.z = o.z; m.s1 = o.s; m.s = o.s * b; } };
 const usui = m => G.nai.has(m) ? .66 : G.ba === 'owari' ? 0 : .58 * (1 - (K.ake ? cl((toki() - K.t) / .5, 0, 1) : 0));
 const tatsu = () => G.narabi.map((m, i) => oku3(m, i, G.narabi.length));
 /* 札の名前と、押せる所。L＝名前の並び（null なら、しまう） */
@@ -43,7 +43,7 @@ const mabuta = (a, b, ms) => ugoku(ms, t => { S.mabuta = a + (b - a) * yawa(t); 
 /* ── 自分の体（目の場所・歩く・声） ── */
 const J = { x: 0, z: 0, ho: 0, ashi: 0, na: 0, osu: null, koe: [-99, -99], tsuyosa: 1, hayai: 0, modori: false, iki: -99, matsu: 0, jidou: 0, yobi: 0, shizu: 0 };
 /* ひらく所。はじめは紙の中に、小さな のぞき穴が息をしている。触れると、そこから世界がひらく */
-const MARU = () => sp() ? .55 : .48; const K = { x: 0, y: 0, t: 0, ake: 0 }; let mita = null; /* 見分ける所 */
+const MARU = () => sp() || innerHeight < 500 && innerWidth > innerHeight ? .55 : .48; /* 横にしたスマホでは、問いと案内が重ならないように */ const K = { x: 0, y: 0, t: 0, ake: 0 }; let mita = null; /* 見分ける所 */
 const hirakaku = () => { const W = innerWidth, H = innerHeight; if (!K.ake) { const u = cl((toki() - K.t) / .7, 0, 1), q = Math.min(W, H * .62); S.hirakiG = [W / 2, H * MARU(), q * (.255 + .05 * Math.sin((toki() - K.t) * 2.4)) * yawa(u), 24]; return; } const u = cl((toki() - K.t) / .8, 0, 1), R = Math.hypot(Math.max(K.x, W - K.x), Math.max(K.y, H - K.y)) + 90; S.hirakiG = u >= 1 ? null : [K.x, K.y, 40 + (R - 40) * (1 - (1 - u) ** 2.2), 46]; };
 const hiraku = (x, y) => { if (K.ake) return; K.ake = 1; K.x = x; K.y = y; K.t = toki(); fuda.classList.remove('mada'); };
 const HAYASA = .50, OKU = () => sp() ? 3.7 : 2.4;
@@ -124,7 +124,13 @@ const narabe = n => { const L = !G.kai && !G.ban ? ['kero', 'kun', 'kou'] : [n, 
 const matsu = (ms, min = 200) => new Promise(r => { const t0 = toki(); let i = ms && setTimeout(owaru, ms); function owaru() { clearTimeout(i); G.tsugi = null; r(); } G.tsugi = () => { const n = min - (toki() - t0) * 1000; if (n <= 0) owaru(); else { clearTimeout(i); i = setTimeout(owaru, n); } }; });
 /* 押された子が、その場で、真上に跳ねる。ほかの子は動かない */
 const haneru = async (n, saru) => { const m = S.kobito.find(k => k.n === n), s0 = m.s, jx = J.x, jz = J.z; await ugoku(380, t => { const q = yawa(t); m.y = Math.sin(Math.min(1, t + .10) * Math.PI) * .20; m.s = s0 * (1 + (s0 > 2.2 ? .06 : .16) * q); if (saru) { J.x = jx * (1 - q); J.z = jz * (1 - q); } }); m.y = 0; return m; };
-const MAE = n => ({ n, k: KO[n].k, x: 0, x0: 0, z: sp() ? 3.75 : 4.2, s: sp() ? 2.7 : 2.9, yaw: 0, fu: 0 });
+/* 足もとが soko（画面の y）より下に出るほど低い画面では、大きさはそのまま、奥へ下げる */
+const ageru = (o, soko) => { const F = S.Fk(), z = ME * F[2] / Math.max(20, soko - F[1]); return z > o.z ? { ...o, x: o.x * z / o.z, s: o.s * z / o.z, z } : o; };
+/* 横にしたスマホなど、背の低い横長 */
+const hikui = () => innerHeight < 500 && innerWidth > innerHeight;
+/* 頭の上の言葉（二、三行）の場所が無い時は、体を少し小さく */
+const chijimu = o => { if (!hikui()) return o; const F = S.Fk(), hi = S.kb.K?.[o.k]?.hi; if (!hi) return o; const s = (F[1] + ME / o.z * F[2] - 142) * o.z / F[2] / (hi * .0126); return s < o.s ? { ...o, s } : o; };
+const MAE = n => chijimu(ageru({ n, k: KO[n].k, x: 0, x0: 0, z: sp() ? 3.75 : 4.2, s: sp() ? 2.7 : 2.9, yaw: 0, fu: 0, mae: 1 }, innerHeight - 74));
 /* 頭の上の言葉。虫・小枝・しずくの来ない高さに置いて、線を頭までのばす */
 const JI = () => innerHeight * .695, kataru = (m, t) => { const at = () => { const [x, y] = atama(m), Y = Math.min(y - 30, m.n === 'kero' ? innerHeight * .64 : JI()); p?.style.setProperty('--h', Math.max(12, y - Y - 11).toFixed(0) + 'px'); p?.classList.toggle('nashi', hitori || x < 8 || x > innerWidth - 8 || !S.kobito.includes(m)); return [x, Y]; }; let p = null; const hitori = !m.fd || m.n === 'kero'; p = koeru(t, at); return p; };
 const atama2 = (m, d = 30) => () => { const [x, y] = atama(m); return [x, y - d]; };
@@ -151,11 +157,12 @@ const chigau = async n => {
   if (!mr) tou(); await mabuta(0, 1, 180); if (mr) atari(ho, true); else { G.ba = 'sagasu'; J.matsu = toki() + (G.te ? 1.6 : .2); }
 };
 /* おわり：会った三人が、参道にならぶ（押す物ではない）。下の二つの札は、いま見ていない所にいる二人。押すと、その子の入った、つぎの三問へ */
-const narabu = () => { const L = G.seiseki, a = sp() ? .95 : 1.6; S.kobito = [...L.map((r, i) => ({ n: r.n, k: KO[r.n].k, x: (i - (L.length - 1) / 2) * a, x0: i, z: sp() ? 7.8 : 9, yaw: 0, s: sp() ? 2.1 : 2.4, fu: 0 })), ...G.B.map((n, i) => oku3(n, i, 2))]; G.owari = S.kobito; };
+const kaiOki = ([i, n]) => { if (hikui()) { const F = S.Fk(), z = ME * F[2] / (FU().l - F[1]); return { x: (innerWidth / 2 + (i - (n - 1) / 2) * 88 - F[0]) / F[2] * z, z, s: 66 / (25 * .0126) / F[2] * z }; } return ageru({ x: (i - (n - 1) / 2) * (sp() ? .95 : 1.6), z: sp() ? 7.8 : 9, s: sp() ? 2.1 : 2.4 }, FU().l - FU().h - 2); };
+const narabu = () => { const L = G.seiseki; S.kobito = [...L.map((r, i) => ({ n: r.n, k: KO[r.n].k, x0: i, yaw: 0, fu: 0, kai: [i, L.length], ...kaiOki([i, L.length]) })), ...G.B.map((n, i) => oku3(n, i, 2))]; G.owari = S.kobito; };
 const owari = async mou => {
   G.ba = 'owari'; if (!mou) { G.kai++; oto.owari(); } await hajimaru('hito'); K.ake = 1; K.t = 0; S.iro = 1; S.gz[1] = .62; const L = G.seiseki; G.nai.clear(); if (!mou) G.B = G.jun.filter(n => !L.some(r => r.n === n)); fudaru(G.B); narabu();
   await mabuta(0, 1, 380); koeru('いま見ていない所に、\nだれがいる？', mannaka(sp() ? .24 : .25), 0, 'toi oo'); L.forEach((r, i) => koeru(KO[r.n].yo, () => atama2(G.owari[i], 16)(), 10));
-  koeru(G.atta.size === 5 ? '五人ぜんぶに、会えた。つぎは、だれ？' : 'つぎは、だれ？', () => [innerWidth / 2, innerHeight < (sp() ? 760 : 820) ? FU().l - 14 : FU().l - FU().h * (sp() ? 1 : 1.1)] /* 背の低い画面では、下の二人のあいだに */, 0, 'nashi'); $('shita').hidden = false; hokae(); if (!mou) G.log.push(['owari', L.filter(r => r.ok).length]);
+  koeru(G.atta.size === 5 ? '五人ぜんぶに、会えた。つぎは、だれ？' : 'つぎは、だれ？', () => [innerWidth / 2, hikui() ? FU().l + 40 : innerHeight < (sp() ? 760 : 820) ? FU().l - 14 : FU().l - FU().h * (sp() ? 1 : 1.1)] /* 背の低い画面では、下の二人のあいだに */, 0, 'nashi'); $('shita').hidden = false; hokae(); if (!mou) G.log.push(['owari', L.filter(r => r.ok).length]);
 };
 /* 町を歩く子：さいごに会った（のぞいた）、町にもいる子 */
 let saigo = null; const hokae = () => { const n = saigo || G.seiseki.map(r => r.n).filter(n => n !== 'hito').pop() || 'kou', a = $('machi'); a.href = '/x/09/?kobit=' + KO[n].k; a.textContent = KO[n].na + 'と町を歩く'; $('hoka').classList.add('de'); };
