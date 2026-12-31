@@ -1,0 +1,20 @@
+/* © mitsulab. 新緑の昼の道。画（sando*k_*）は、木かげの明るさに焼いてある。幕や塊は、重ねない */
+body .ushiro[data-e][data-e] picture img{filter:none!important}
+.ushiro[data-e] .sk_{filter:none!important}
+body.hiru_{--kage3:0 0 2px #0c110a,0 0 5px #0c110a,0 0 12px #0c110ad9,0 0 24px #0c110a80;text-shadow:0 0 2px #0c110a,0 0 5px #0c110af2,0 0 12px #0c110ac7,0 0 24px #0c110a66}
+body.hiru_ main{text-shadow:0 0 2px #0c110a,0 0 5px #0c110af2,0 0 12px #0c110ac7,0 0 24px #0c110a66}
+/* ピントの外れた景色（sando*b_*）。足もとは、はじめから手前のぼけ。読みはじめたら、全体へ */
+.boke_{position:fixed;left:0;top:0;width:100vw;height:100lvh;z-index:-1;pointer-events:none;transition:opacity .15s linear}
+.boke_ img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.boke_ .temae_{-webkit-mask-image:linear-gradient(transparent 46%,#000 72%);mask-image:linear-gradient(transparent 46%,#000 72%)}
+.boke_ .zen_{opacity:0;transition:opacity .7s ease-out;will-change:opacity}
+.yomi_ .boke_ .zen_{opacity:1}
+.boke_i{position:absolute;left:0;top:0;width:1px;height:16svh;pointer-events:none}
+.ushiro.mae_~.boke_{opacity:0}
+@media(prefers-reduced-motion:reduce){.boke_ .zen_{transition:none}}
+/* はじめの画面から文が続く頁は、空だけを残して、はじめから */
+.hajime_ .boke_ .temae_{-webkit-mask-image:linear-gradient(transparent 3%,#000 24%);mask-image:linear-gradient(transparent 3%,#000 24%)}
+/* 小見出しは、生成りで、一段太く */
+body.yomu_ :is(main,#x_#x_) :is(dt,dt *,summary,summary b small,.tk_ small,h3):not(.osu,.osu *){color:#fbf7ec!important}
+body.yomu_ :is(main,#x_#x_) :is(dt,h3):not(.osu,.osu *){font-weight:700!important}
+body.yomu_ :is(main,#x_#x_) h2:not(.osu *){font-weight:600!important}

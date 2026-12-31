@@ -8,7 +8,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>.ushiro .sk_{position:absol
 #sando~.ushiro.mae_{z-index:-1}#sando~.ushiro.mae_ picture{visibility:hidden}
 body.sekai_ :is(.kd,.towa,.ko){text-shadow:0 0 2px #0a0b09,0 0 7px #0a0b09,0 0 18px #0a0b09cc!important}body.sekai_ :is(.kuwa,.zu_ .sho) :is(.fk,.fk p,.fk li,.fk dd,.fk dt,.fk h2,.fk h3){text-shadow:0 0 2px #0a0b09,0 0 7px #0a0b09,0 0 18px #0a0b09cc!important}
 [data-sekai]{cursor:pointer;-webkit-tap-highlight-color:transparent}[data-sekai] .ko_kao{transition:translate .12s}[data-sekai].ima_ .ko_kao{translate:var(--kx,0) -7px}</style>`);
-/* 明るい世界は、字が読めるように、すこし落とす */
+/* 明るい世界は、字が読めるように、すこし落とす（新緑の画は、焼いてあるので落とさない＝midori.css） */
 const AK={fumi:.40,yuzu:.46,kaeru:.52,koumori:.56,nae:.54,mimi:.54,aoi:.58,kaze:.54,megane:.54,hata:.54,niwa:.54};
 const M=new Map,yomu=k=>{if(!M.has(k)){const i=new Image;i.decoding='async';i.alt='';i.src=src(k);M.set(k,i);i.decode?.().catch(()=>{})}return M.get(k)};
 let ko=null,ima=null;

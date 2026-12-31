@@ -4,6 +4,7 @@
 const c=document.createElement('canvas');c.id='sando';c.setAttribute('aria-hidden','true');const gl=c.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:true});
 if(!gl){R.classList.add('hira');window.SANDO={hello(){},modoru(){}};return}
 document.body.prepend(c);
+const HIRU=!!window.HIRU;/* 新緑の下の頁：画は、木かげの明るさに焼いてあるので、暗さも字の後ろの影も足さない */
 const TOP=document.body.classList.contains('emaki')&&!!document.querySelector('#tobira');const SP=matchMedia('(max-width:760px)').matches,HOR=SP?.502:.502;
 const vs=`#version 300 es
 void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0.,1.);}`;
@@ -14,7 +15,7 @@ uniform vec4 N[20];uniform int Nn;/* のぞき窓：まん中 x,y・半径・世
 uniform sampler2D C0,D0,C1,D1;uniform vec2 Y;/* いまの画と、つぎの画の、歩み */out vec4 o;
 uniform vec2 HO2;
 #define HO mix(HO2.x,HO2.y,X)
-const float FU=${TOP?'.5':'2.6'},KO=${TOP?'.0':'.46'},SZ=${TOP?'.30':'.0'};
+const float FU=${TOP?'.5':'2.6'},KO=${TOP||HIRU?'.0':'.46'},SZ=${TOP?'.30':'.0'};
 uint hu(uint x){x^=x>>16;x*=0x7feb352du;x^=x>>15;x*=0x846ca68bu;x^=x>>16;return x;}
 float h(vec2 p){ivec2 i=ivec2(floor(p));return float(hu(uint(i.x)*73856093u^uint(i.y)*19349663u)>>8)/16777216.;}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
@@ -111,9 +112,9 @@ let px=0,py=0,qx=0,qy=0;addEventListener('pointermove',e=>{lx=e.clientX;ly=e.cli
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
 const N0=NB[0].na,N1=NB[1]?.na;yomu(N0).catch(e=>{console.warn(e)});let saki=0;/* ふたつ目からは、冒頭が動きだしてから */{let z=0;const f=()=>{if(z++)return;saki=1;N1&&yomu(N1).catch(()=>{})};if($('#tobira')&&document.querySelector('script[src*="js/kobito.js"]')){addEventListener('kobito',()=>setTimeout(f,300),{once:true});addEventListener('scroll',f,{once:true,passive:true});setTimeout(f,6000)}else setTimeout(f,900)}
 /* 章：[入り口, 光（0 朝 → 1 夕）, 影]。章から章へ、少しずつ移る */
-const T1=$('#tobira'),SHO=(TOP?[['#tobira',0,0],['#sengen',.08,0],['#kaihatsu',.17,0],['#workshop',1,0],['#contact',1,.02]]:T1?[['#tobira',0,0],['#sengen',.08,.20],['#kobitto',.12,.14],['#kaihatsu',.17,.15],['#sakuhin',.22,.16],['#game',.34,.16],['#shippitsu',.46,.16],['#kenkyu',.58,.16],['#seisaku',.70,.15],['#ongaku',.82,.15],['#profile',.92,.16],['#workshop',1,.16],['#contact',1,.24]]:[['body',.8,.36]]).map(([q,x,g])=>({e:$(q),x,g})).filter(s=>s.e);
+const T1=$('#tobira'),SHO=(TOP?[['#tobira',0,0],['#sengen',.08,0],['#kaihatsu',.17,0],['#workshop',1,0],['#contact',1,.02]]:T1?[['#tobira',0,0],['#sengen',.08,.20],['#kobitto',.12,.14],['#kaihatsu',.17,.15],['#sakuhin',.22,.16],['#game',.34,.16],['#shippitsu',.46,.16],['#kenkyu',.58,.16],['#seisaku',.70,.15],['#ongaku',.82,.15],['#profile',.92,.16],['#workshop',1,.16],['#contact',1,.24]]:[HIRU?['body',0,0]:['body',.8,.36]]).map(([q,x,g])=>({e:$(q),x,g})).filter(s=>s.e);
 /* 木陰を落とす字のかたまり */
-const JI=[...document.querySelectorAll(T1?'#tobira .na,main .sho>header,main .bun,main .sho>h3,main .kyoku,main .li,main .hoka,main .tsugi,main .hito,main #sengen>*,main .towa':'main header,main .fk')];const KW=()=>document.querySelectorAll('.kawari.on:not(.usui)>p,.kawari.on>.kn,.kawari.on .moto');const Jr=new Float32Array(16),Ja=new Float32Array(4);
+const JI=HIRU?[]:[...document.querySelectorAll(T1?'#tobira .na,main .sho>header,main .bun,main .sho>h3,main .kyoku,main .li,main .hoka,main .tsugi,main .hito,main #sengen>*,main .towa':'main header,main .fk')];const KW=()=>document.querySelectorAll('.kawari.on:not(.usui)>p,.kawari.on>.kn,.kawari.on .moto');const Jr=new Float32Array(16),Ja=new Float32Array(4);
 let mdm=[],vx=0,vz=0,vg=0,t0=-1,mae='',mt=0,oso=16,haya=0;
 /* いまの画と、つぎの画。離れた章へ飛んだ時は、そのまま、とけて移る */
 const NE_=NB.map(q=>$(q.sho));let ima=0,tk=null;
