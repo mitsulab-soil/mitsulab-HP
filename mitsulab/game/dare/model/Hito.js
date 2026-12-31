@@ -1,5 +1,5 @@
-import { Model } from './Model.js';
-import { exp, max, smoothstep, yama } from '../js/kotowari.js';
+import { Model } from './Model.js?v=0101q';
+import { exp, max, smoothstep, yama } from '../js/kotowari.js?v=0101q';
 
 // 見ている中心だけ、こまかく見える。はなれるほど、ぼやける（Strasburger ほか 2011）。その形は、場の読みかたの所（js/ba.js の uGz）
 export class Hito extends Model {

@@ -1,6 +1,6 @@
-import { Model } from './Model.js';
-import { exp, max, mix, smoothstep } from '../js/kotowari.js';
-import { ME, mushi, nn } from '../js/ba.js';
+import { Model } from './Model.js?v=0101q';
+import { exp, max, mix, smoothstep } from '../js/kotowari.js?v=0101q';
+import { ME, mushi, nn } from '../js/ba.js?v=0101q';
 
 export class Kero extends Model {
   // ── 研究で分かっている数 ──

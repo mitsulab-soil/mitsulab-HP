@@ -1,5 +1,5 @@
-import { Model } from './Model.js';
-import { max, min, mix, smoothstep, sqrt } from '../js/kotowari.js';
+import { Model } from './Model.js?v=0101q';
+import { max, min, mix, smoothstep, sqrt } from '../js/kotowari.js?v=0101q';
 
 export class Ame extends Model {
   // ── 研究で分かっている数 ──

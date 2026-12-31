@@ -60,9 +60,8 @@ void yomi(vec2 u0){gQ0=u0;vec2 u=aruku(u0);gQ_=u;float bo=max(0.,log2(uJz.y)*.95
  float y=(u.y-uC.z)/uC.x;gM=mus(u0);gZ=2.*exp2(texelFetch(uM,ivec2(clamp(u,0.,.9999)*vec2(textureSize(uM,0))),0).g*8.2288);
  if(gB<5&&gB>0&&y>.012)gZ=${ME}/y;gP=basho(u,gZ);gD=length(gP-vec3(0,${ME},0));
  float wl=max(3.6,bo);k=textureLod(uK,u,wl).rgb;gRw=k*k*1.2;h=hik(u,wl);gHw=h.x;gAw=h.y;gSw=gS;
- float ku=KUV[gB];if(uJz.y>1.2){vec2 e=vec2(.0022,.0035)*.6;ku=.25*(KUV[rui(bango(u+e))]+KUV[rui(bango(u-e))]+KUV[rui(bango(u+vec2(e.x,-e.y)))]+KUV[rui(bango(u+vec2(-e.x,e.y)))]);}gU=gR.b*ku;gUw=gRw.b*ku;
- /* 菜の花 */gF=0.;vec2 q=(u-uJb.xy)/(uJb.zw-uJb.xy);if(uJb.z>0.&&all(greaterThan(q,vec2(0)))&&all(lessThan(q,vec2(1)))){vec4 a=texture(uJ1,q),b=texture(uJ2,q);vec2 ed=smoothstep(vec2(0),vec2(.12),q)*smoothstep(vec2(1),vec2(.88),q);b.a=mix(1.,b.a,ed.x*smoothstep(.45,.6,q.y)*smoothstep(1.,.88,q.y));a.a*=smoothstep(0.,.03,q.x)*smoothstep(1.,.95,q.x)*smoothstep(0.,.02,q.y);gH*=b.a;gHw*=b.a;float f=a.a;if(f>.003){vec3 R=a.rgb*a.rgb*1.2;gR=mix(gR,R,f);gH=mix(gH,q2(b.r)*1.5,f);gA=mix(gA,q2(b.g)*2.,f);gU=mix(gU,q2(b.b),f);gS*=1.-f;gE=mix(gE,.5,f);if(f>.5){gZ=uJz.x;gP=basho(u,gZ);gD=length(gP-vec3(0,${ME},0));gB=11;gG=12.;gF=1.;}}
-  float l=max(1.2,3.6-log2(uJz.y)*.9);vec4 aw=textureLod(uJ1,q,l),bw=textureLod(uJ2,q,l);float w=f*smoothstep(0.,.4,aw.a);if(w>0.){k=aw.rgb;gRw=mix(gRw,k*k*1.2,w);gHw=mix(gHw,q2(bw.r)*1.5,w);gAw=mix(gAw,q2(bw.g)*2.,w);gUw=mix(gUw,q2(bw.b),w);}gSw=gS;}}
+ float ku=KUV[gB];gU=gR.b*ku;gUw=gRw.b*ku;
+ gF=0.;/* 菜の花は、このゲームには無い */}
 float sora(int c,float t){float x=clamp(t,0.,.46);vec3 f=((vec3(${SORA.map(k => k[0]).join(',')})*x+vec3(${SORA.map(k => k[1]).join(',')}))*x+vec3(${SORA.map(k => k[2]).join(',')}))*x+vec3(${SORA.map(k => k[3]).join(',')});return c==0?${TEN[0]}*f.r:c==1?${TEN[1]}*f.g:c==2?${TEN[2]}*f.b:${TEN[3]}*(.45+.55*f.b);}
 float hikari(int c,float R,float hi,float ao,float s){float n=c==0?${NI[0]}:c==1?${NI[1]}:c==2?${NI[2]}:${NI[3].toFixed(3)},o=c==0?${SO[0]}:c==1?${SO[1]}:c==2?${SO[2]}:${SO[3]};return mix(R*(hi*n+ao*o),sora(c,(gP.y-${ME})/gP.z),s);}
 /* なめらかな形：小さな葉や小枝を、ひとまとまりにならした物。R 音の返り G 距離 B 物のある度合い A 匂い */

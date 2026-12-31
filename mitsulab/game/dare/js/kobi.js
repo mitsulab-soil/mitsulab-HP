@@ -1,5 +1,5 @@
 /* © mitsulab. こびっとを、場の中に立たせる（同じ大きさの粒でできた体。形と動きは kobi.bin のまま） */
-import { ME, HI } from './ba.js';
+import { ME, HI } from './ba.js?v=0101q';
 const V = `#version 300 es
 precision highp float;precision highp int;layout(location=0)in vec3 a;layout(location=1)in vec4 c;uniform vec4 uBo[30],uZ;uniform vec2 uY;uniform vec4 uF;uniform vec2 uS;uniform int uKa;uniform vec3 uHi;out vec4 co;out vec3 no;out vec2 fu;
 const vec3 Q[6]=vec3[6](vec3(0,0,1),vec3(1,0,1),vec3(1,1,1),vec3(0,0,1),vec3(1,1,1),vec3(0,1,1));
