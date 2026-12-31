@@ -51,8 +51,8 @@ export const KAN = {
   dote: { na: 'ドテ', mi: '土木の子', kan: '力と勾配', fx: 'dote', iro: '#b9785a', hito: '雨が、わきへ流れる道だよ。', mie: '地面の、かたむきと力が見える。道は、雨がわきへ流れるように、すこしかたむけてつくるんだ。',
     kai: '土木工学。道路は、路面の雨を側溝へ導くために、横へゆるく傾けます。舗装は、上からの力を広げて、下の地盤へ伝えます。地面の高い低いと、立っている物の足もとにかかる力を、画の奥ゆきから見積もって見せています。',
     tane: '国土交通省 道路構造令の解説 https://www.mlit.go.jp/road/sign/pdf/kouzourei_3-6.pdf／宮城県 舗装 https://www.pref.miyagi.jp/documents/11795/07hosou-d.pdf' },
-  shigara: { na: 'シガラ', mi: '有機どぼくの子', kan: '土の中の通り道', fx: 'shigara', iro: '#6f9a93', hito: '根っこも、息をしてるよ。', mie: '土の中に、水と空気の道。根っこは、土の中の空気で、息をしてるんだ。',
-    kai: '有機どぼく。根は、土の中の酸素を吸って呼吸します。枝を杭に編んだ柵で、斜面の土をとどめることもあります。木や草のそばほど細かい筋にしました。筋の形は見せ方のために決めたもので、測ったものではありません。',
+  shigara: { na: 'シガラ', mi: '有機土木の子', kan: '土の中の通り道', fx: 'shigara', iro: '#6f9a93', hito: '根っこも、息をしてるよ。', mie: '土の中に、水と空気の道。根っこは、土の中の空気で、息をしてるんだ。',
+    kai: '有機土木。根は、土の中の酸素を吸って呼吸します。枝を杭に編んだ柵で、斜面の土をとどめることもあります。木や草のそばほど細かい筋にしました。筋の形は見せ方のために決めたもので、測ったものではありません。',
     tane: '大阪府 植栽基盤 https://www.pref.osaka.lg.jp/o140020/daitoshimachi/green-design/shokusaikiban.html／鳥取県 緑化ガイドライン https://www.pref.tottori.lg.jp/secure/778877/ryokkagaidorain.pdf' },
   noki: { na: 'ノキ', mi: '建築の子', kan: '日ざしと軒', fx: 'noki', iro: '#d8a45c', hito: '軒の下は、もう、うちの中かな。', mie: 'ななめの線が、冬至のお昼の光。日が低いから、光は、軒の下まで入ってくるよ。',
     kai: '建築。深い軒は、壁にかかる雨をへらします。冬至のころは、正午でも太陽の高さは約31度と低く、光は軒の下へも入ります。人のいる場所の、日ざしと、おおいを見ています。',
@@ -274,7 +274,7 @@ vec3 kanji(vec3 c,vec3 a,vec3 r,vec2 ua,vec2 fc,float dc,float so,float ho,float
     float b=.5+.5*cos(p*17.-T*.8);k=mix(k,mix(vec3(.66,.45,.30),vec3(.62,.25,.14),smoothstep(.35,.85,p))*(.36+l*1.05),smoothstep(.04,.62,p)*.84);k+=vec3(1.,.74,.48)*b*b*b*smoothstep(.08,.30,p)*.11*smoothstep(26.,8.,D);
     float s_=length(KJ_g.xy);if(s_>.004){vec2 n=KJ_g.xy/s_;float u=dot(W.xy,n),v=dot(W.xy,vec2(n.y,-n.x))*2.2,i_=floor(v),x=fract(u*.55+T*.16+kjh(vec2(i_,3.)));k+=(1.-k)*vec3(.96,.97,1.)*smoothstep(.10,.03,abs(fract(v)-.5))*smoothstep(0.,.45,x)*smoothstep(.62,.50,x)*smoothstep(.004,.03,s_)*.42*smoothstep(18.,5.,D)*(1.-p);}
     c=mix(c,k,y*g*(1.-umi)*smoothstep(75.,35.,D)*mix(.80,1.,m));}}
-  else if(f==17){float fu=KJ_b[0].w;/* 有機どぼく：土の中の、水と空気の通り道を、地面の上の筋で。木や草のそばほど、こまかい。筋の形は見せ方（測った物ではない）で、濃さは、そばに緑があるかを画から読む */
+  else if(f==17){float fu=KJ_b[0].w;/* 有機土木：土の中の、水と空気の通り道を、地面の上の筋で。木や草のそばほど、こまかい。筋の形は見せ方（測った物ではない）で、濃さは、そばに緑があるかを画から読む */
    if(y>.01){float n=0.;for(int j=0;j<6;j++){float t=float(j)*2.39996,q=.5+.42*float(j);vec3 v=P+vec3(cos(t)*q,sin(t)*q,.5);n+=kjha(kjM(normalize(v),2.).rgb)*(1.-smoothstep(.0,3.5,abs(kjD(normalize(v))-length(v))));}n=smoothstep(.2,3.2,n);
     vec2 q=W.xy*.55;q+=(vec2(kjn(q*1.7+3.),kjn(q*1.7+19.))-.5)*.9+(vec2(kjn(q*4.9+5.),kjn(q*4.9+23.))-.5)*.22;float v1=kjSuji(q,.020),v2=kjSuji(q*2.1+7.,.026),v3=kjSuji(q*4.6+13.,.040)*smoothstep(13.,4.,D);
     float e1=kjn(q*.8+31.),pu=.5+.5*sin(dot(q,vec2(3.1,2.3))+e1*7.-T*1.5);v2*=smoothstep(.56,.30,e1-.30*n);v3*=smoothstep(.62,.85,e1+.45*n);vec3 k=mix(vec3(.165,.125,.088),vec3(.60,.49,.355),clamp(l*1.25,0.,1.))*(.88+.24*kjn(W.xy*9.))*(1.+(kjn(W.xy*31.)-.5)*.42*smoothstep(11.,2.,D)+(kjn(W.xy*83.)-.5)*.34*smoothstep(5.,1.5,D));k*=mix(1.,.72,kjSuji(q,.085));
