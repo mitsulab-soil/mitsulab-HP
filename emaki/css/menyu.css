@@ -56,3 +56,9 @@ body:has(.atama .mt-men) #toggle{display:none!important}
 /* 札は、画面の右上の角にぴたりと。余白の中におさめて、章のボタンに重ねない（開いても同じ所） */
 .mt-obi.sukashi.okuri .mt-men.mt-men{position:fixed;top:0;right:0;width:44px;height:44px;margin:0}
 @media(max-width:760px){.mt-obi.sukashi.okuri .mt-men.mt-men{transition:translate .18s}.mt-obi.sukashi.okuri.sagari:not(.hiraki_) .mt-men.mt-men:not(:focus-visible){translate:0 -120%;pointer-events:none}}.mt-obi.sukashi.okuri:not(.hiraki_) .mt-men i{filter:none;width:26px}
+
+/* 頁末（トップと同じ、短い形） */
+.mt-soko.mini_{padding-block:clamp(36px,4vw,56px) 28px}.mt-soko.mini_ .mt-s1{margin-bottom:22px}
+.mt-soko.mini_ nav{display:grid;grid-template-columns:auto auto;justify-content:start;gap:0 clamp(48px,8vw,120px)}
+.mt-soko.mini_ .mt-hoka{display:flex;flex-wrap:wrap;gap:0 26px;margin-top:4px}.mt-soko.mini_ .mt-hoka a{display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:760px){.mt-soko.mini_ nav{grid-template-columns:1fr 1fr;gap:0 20px}}
