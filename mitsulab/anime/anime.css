@@ -40,3 +40,11 @@ body:not(.hajimatta) #stage :is(#caption,#controls){visibility:hidden}
 body:not(.owatta) #stage #caption{visibility:hidden}
 @media(max-height:500px){#stage{min-height:0}#stage h1{margin:.2rem 0}#stage #front{padding-bottom:20px}#stage #hitokoto{margin-bottom:.8rem}}
 .kuwa .fk .fudas{list-style:none;padding-top:60px}@media(min-width:761px){.kuwa .fk .fudas{margin:0 0 0 50%;translate:-50% 0;padding-inline:0}}.kuwa .fk .fudas>li{margin:0;padding:0}.kuwa .fk .fuda{color:#fffaf0;text-decoration:none}.kuwa .fk .fuda .ji>span{line-height:1.7}
+
+/* 押した瞬間：描きなおさず、重なりの濃さと大きさだけで変える（ほかの用意で忙しい時も、すぐ動く）。立体が出るまで、表紙の画がゆっくり寄る */
+#stage #e{will-change:transform,opacity}#stage #front{will-change:opacity}#stage #begin{will-change:transform}
+.hajimatta #stage #front{opacity:0;visibility:hidden;pointer-events:none}
+.hajimatta #stage #e{animation:yoru_ 9s cubic-bezier(.12,.6,.3,1) forwards}@keyframes yoru_{to{transform:scale(1.07)}}
+@media(prefers-reduced-motion:reduce){.hajimatta #stage #e{animation:none}}
+/* 横にしたスマホの終わり：行き先は、ふたりの足もとをあけて、右に */
+@media(min-aspect-ratio:1/1) and (max-height:500px){.owatta #stage #owari{justify-content:flex-end;right:4%}}

@@ -334,10 +334,10 @@ function tick(ts){
  soundtrack(false);paint();raf=requestAnimationFrame(tick)
 }
 function pause(){playState=false;document.body.classList.remove('eiga_');cancelAnimationFrame(raf);score.pause();if(ac)ac.suspend();play.textContent='再生';screenBox.classList.remove('playing')}
-let mieru=true;function yamu(){if(playState)pause();else if(!junbi&&window.oshita){window.oshita=0;oto=false;score.pause();if(ac)ac.suspend();document.body.classList.remove('hajimatta');$('front').hidden=false;$('begin').classList.remove('osu')}}
+let mieru=true;function yamu(){if(playState)pause();else if(!junbi&&window.oshita){window.oshita=0;oto=false;score.pause();if(ac)ac.suspend();document.body.classList.remove('hajimatta');$('begin').classList.remove('osu')}}
 function toggle(){
  if(!junbi){if(!oto){oto=true;sound();caption.textContent=story[0].replace(/^｜/,'');caption.style.opacity=1}return}
- if(playState){pause();return}if(now>=lengthSec)now=0;started=true;playState=true;window.uita=1;document.body.classList.remove('owatta');document.body.classList.add('eiga_');document.body.classList.add('uita');play.textContent='一時停止';$('front').hidden=true;document.body.classList.add('hajimatta');screenBox.classList.add('playing');sound();epoch=performance.now()-now*1000;soundtrack(true);raf=requestAnimationFrame(tick)
+ if(playState){pause();return}if(now>=lengthSec)now=0;started=true;playState=true;window.uita=1;document.body.classList.remove('owatta');document.body.classList.add('eiga_');document.body.classList.add('uita');play.textContent='一時停止';document.body.classList.add('hajimatta');screenBox.classList.add('playing');sound();epoch=performance.now()-now*1000;soundtrack(true);raf=requestAnimationFrame(tick)
 }
 function seek(t){document.body.classList.remove('owatta');mae=1e9;started=true;document.body.classList.add('uita');now=Math.min(lengthSec,Math.max(0,t));epoch=performance.now()-now*1000;lastStep=-1;paint();if(playState)soundtrack(true)}
 if(mode!==3){
