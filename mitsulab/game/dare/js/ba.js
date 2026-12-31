@@ -51,6 +51,8 @@ vec3 basho(vec2 u,float z){return vec3((u.x-uC.y)*uC.w/uC.x*z,(uC.z-u.y)/uC.x*z+
 uniform sampler2D uKt;float okuZ(vec2 u){return 2.*exp2(textureLod(uKt,clamp(u,.0006,.9994),2.6).g*8.2288);}
 /* 歩いた目から見た点を、場の点にもどす。地面は式で、ほかは奥行きをたどる */
 vec2 aruku(vec2 u){if(dot(uCm,uCm)<1e-7)return u;vec2 r=vec2((u.x-uC.y)*uC.w,uC.z-u.y)/uC.x;float te=r.y<-.004?(${ME}+uCm.y)/-r.y:260.,t=.9,a=t,b=te;vec2 q=u;bool hit=false;float k=pow(te/t,1./20.);
+ /* 人の目：まわりがぼけるので、奥行きの段で空や枝が切れて見える。地面は式で、14m より先はひとつづきの幕として動かす */
+ if(uGz.z>0.){te=min(te,14.);vec3 P=vec3(uCm.x+r.x*te,uCm.y+r.y*te,uCm.z+te);return vec2(uC.y+P.x/P.z*uC.x/uC.w,uC.z-P.y/P.z*uC.x);}
  for(int i=0;i<20;i++){float n=min(t*k,te);vec3 P=vec3(uCm.x+r.x*n,uCm.y+r.y*n,uCm.z+n);q=vec2(uC.y+P.x/P.z*uC.x/uC.w,uC.z-P.y/P.z*uC.x);float z=okuZ(q);if(z<P.z&&n<te*.93){a=t;b=n;hit=true;break;}t=n;}
  if(!hit){vec3 P=vec3(uCm.x+r.x*te,uCm.y+r.y*te,uCm.z+te);return vec2(uC.y+P.x/P.z*uC.x/uC.w,uC.z-P.y/P.z*uC.x);}
  for(int i=0;i<5;i++){float n=(a+b)*.5;vec3 P=vec3(uCm.x+r.x*n,uCm.y+r.y*n,uCm.z+n);q=vec2(uC.y+P.x/P.z*uC.x/uC.w,uC.z-P.y/P.z*uC.x);if(okuZ(q)<P.z)b=n;else a=n;}return q;}

@@ -83,7 +83,7 @@ const NARABI = [[-.02, 2.92], [-.31, 3.24], [.19, 2.9], [-.44, 2.86], [-.22, 2.8
 const owari = async () => { const t0 = H.t, u0 = MEN[G.men].b; G.ba = 'utsuru'; G.men = 6; N.k = null; ima?.remove(); ima = null; ka.hito(new Float32Array(0)); soraKaku(); const m = men(), s = toki(); G.miru = [-.05, 3]; A.x = NARABI[0][0]; A.z = NARABI[0][1]; A.yaw = 0; A.go = 0; A.ma = 0; HA.me = HA.meMade = 0;
   G.minna = [...G.kita].sort().map((k, i) => ({ k: MEN[k].n[0], x: NARABI[k + 1][0], z: NARABI[k + 1][1], yaw: 0, tate: 1, go: 0, hi: 1, hane: toki() + .9 + i * .16 }));
   while (toki() - s < 1.3) { H.t = H.to = m.a + (m.t - m.a) * yawa((toki() - s) / 1.3); G.ugo = 1; await new Promise(requestAnimationFrame); } H.t = H.to = m.t; G.ba = 'owari'; HA.k = 0;
-  const p = document.createElement('p'), n = G.kita.size, a = MEN.filter(m => m.n).length; p.className = 'toi'; p.textContent = '帰り道、影だけで、\nどこまで行ける？'; const k = document.createElement('small'); k.textContent = n === a ? 'みんな、影をつたって来た。' : `影の仲間　${n}／${a}`; p.append(k); koe.append(p); requestAnimationFrame(() => p.classList.add('on')); $('mukae').hidden = n === a; $('shita').hidden = false; G.log.push(['owari', n]); oto.owari(n); };
+  const p = document.createElement('p'), n = G.kita.size, a = MEN.filter(m => m.n).length; p.className = 'toi'; p.textContent = '帰り道、影だけで、\nどこまで行ける？'; const k = document.createElement('small'); k.textContent = n === a ? 'みんな、影をつたって来た。' : `影の仲間　${n}／${a}`; p.append(k); koe.append(p); requestAnimationFrame(() => p.classList.add('on')); $('mukae').hidden = n === a; $('shita').hidden = false; $('hoka').classList.add('de'); G.log.push(['owari', n]); oto.owari(n); };
 const susumu = (dt, t) => { const m = men(); { const v = (G.ba === 'owari' ? 5 : HI_HAYASA) * dt; H.t += cl((H.to - H.t) * (1 - Math.exp(-dt / .045)), -v, v); } if (Math.abs(H.to - H.t) < 1e-4) H.t = H.to; const hiU = Math.abs(H.to - H.t) > .002 || H.osu;
   if (m.hito && G.ba !== 'yomu') { ka.hito(hitoKatachi(t)); G.ugo = 1; }
   if (H.t !== H.mae || G.ugo) { H.mae = H.t; G.ugo = 0; H.L = sun(H.t); ka.utsusu(H.L); }
@@ -135,7 +135,7 @@ addEventListener('keydown', e => { if (e.target.closest?.('a,button') || !/^(Arr
   if (G.ba !== 'asobu' || yoko || e.repeat) return; const p = e.key === 'ArrowDown' && N.k && !N.st ? [N.x, N.z] : TORII; G.osu = null; A.dippu = 0; A.ot = G.saigo = G.saigo0 = toki(); A.saki = [cl(p[0], -1.9, 1.9), cl(p[1], 1.75, 5.4)]; michiwo(); });
 $('oto').addEventListener('click', () => { oto.hiraku(); const k = oto.kirikae(); $('oto').classList.toggle('nai', k); $('oto').setAttribute('aria-pressed', !k); });
 $('mo').addEventListener('click', () => { mata([0, 1, 2, 3, 4, 5], 1); });
-const mata = (l, hajimekara) => { $('shita').hidden = true; $('shutten').hidden = true; koe.hidden = false; koe.replaceChildren(); ima = null; if (hajimekara) G.kita.clear(); G.minna = null; G.tabi = l; hajimeru(l[0]); };
+const mata = (l, hajimekara) => { $('hoka').classList.remove('de'); $('shita').hidden = true; $('shutten').hidden = true; koe.hidden = false; koe.replaceChildren(); ima = null; if (hajimekara) G.kita.clear(); G.minna = null; G.tabi = l; hajimeru(l[0]); };
 $('mukae').addEventListener('click', () => mata([0, 1, 2, 3, 4, 5].filter(k => !G.kita.has(k))));
 $('de').addEventListener('click', () => { const s = $('shutten'); s.hidden = !s.hidden; koe.hidden = !s.hidden; HA.k = 0; HA.meMade = s.hidden ? 0 : Infinity; });
 

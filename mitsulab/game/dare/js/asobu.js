@@ -1,6 +1,6 @@
 /* © mitsulab. だれの世界？　目がさめたら、だれかになっている。動いて、止まって、触れて、自分がだれかを当てる */
 import { SEKAI } from './sekai.js';
-import { ME, mushi } from './ba.js';
+import { ME, mushi } from './ba.js?v=1231j';
 import * as oto from './oto.js';
 const P = new URLSearchParams(location.search), $ = i => document.getElementById(i), cv = $('sekai'), koe = $('koe'), fuda = $('fuda'), susu = $('susu');
 const susumeru = t => { susu.textContent = t; susu.className = shiroi() ? 'shiro' : ''; susu.hidden = false; };
@@ -29,7 +29,7 @@ const sueru = () => { if (S.W !== innerWidth || S.H !== innerHeight) S.oki(); co
 const usui = m => G.nai.has(m) ? .66 : G.ba === 'owari' ? 0 : .58 * (1 - (K.ake ? cl((toki() - K.t) / .5, 0, 1) : 0));
 const tatsu = () => G.narabi.map((m, i) => oku3(m, i, G.narabi.length));
 /* 札の名前と、押せる所。L＝名前の並び（null なら、しまう） */
-const fudaru = L => { fuda.hidden = !L; if (!L) return; [...fuda.children].forEach((b, i) => { b.hidden = !L[i]; if (!L[i]) return; b.n = L[i]; b.lastChild.textContent = KO[L[i]].yo; b.className = G.nai.has(L[i]) ? 'usu' : ''; }); fuda.className = (shiroi() ? 'shiro ' : '') + (K.ake || G.ba === 'owari' ? '' : 'mada'); };
+const fudaru = L => { fuda.hidden = !L; if (!L) return; [...fuda.children].forEach((b, i) => { b.hidden = !L[i]; if (!L[i]) return; b.n = L[i]; b.lastChild.textContent = KO[L[i]].yo; b.className = G.nai.has(L[i]) ? 'usu' : ''; }); fuda.className = (shiroi() ? 'shiro ' : '') + (G.ba === 'owari' ? 'owari' : K.ake ? '' : 'mada'); };
 const shiroi = () => G.ima === 'hito' && S.iro > .5;
 /* ことば。at() は、いつも今の場所を返す。画面の大きさが変わっても、毎コマ置きなおすので、はみ出さない */
 const koeru = (m, at, h = 22, c = 'ko') => { const p = document.createElement('p'); p.className = c + (shiroi() ? ' shiro' : ''); p.textContent = m; p.at = at; p.style.setProperty('--h', h + 'px'); koe.append(p); oku(p); requestAnimationFrame(() => p.classList.add('on')); return p; };
@@ -155,10 +155,12 @@ const narabu = () => { const L = G.seiseki, a = sp() ? .95 : 1.6; S.kobito = [..
 const owari = async mou => {
   G.ba = 'owari'; if (!mou) { G.kai++; oto.owari(); } await hajimaru('hito'); K.ake = 1; K.t = 0; S.iro = 1; S.gz[1] = .62; const L = G.seiseki; G.nai.clear(); if (!mou) G.B = G.jun.filter(n => !L.some(r => r.n === n)); fudaru(G.B); narabu();
   await mabuta(0, 1, 380); koeru('いま見ていない所に、\nだれがいる？', mannaka(sp() ? .24 : .25), 0, 'toi oo'); L.forEach((r, i) => koeru(KO[r.n].yo, () => atama2(G.owari[i], 16)(), 10));
-  koeru(G.atta.size === 5 ? '五人ぜんぶに、会えた。つぎは、だれ？' : 'つぎは、だれ？', () => [innerWidth / 2, FU().l - FU().h * (sp() ? 1.32 : 1.22)], 0, 'nashi'); $('shita').hidden = false; if (!mou) G.log.push(['owari', L.filter(r => r.ok).length]);
+  koeru(G.atta.size === 5 ? '五人ぜんぶに、会えた。つぎは、だれ？' : 'つぎは、だれ？', () => [innerWidth / 2, innerHeight < (sp() ? 760 : 820) ? FU().l - 14 : FU().l - FU().h * (sp() ? 1 : 1.1)] /* 背の低い画面では、下の二人のあいだに */, 0, 'nashi'); $('shita').hidden = false; hokae(); if (!mou) G.log.push(['owari', L.filter(r => r.ok).length]);
 };
+/* 町を歩く子：さいごに会った（のぞいた）、町にもいる子 */
+let saigo = null; const hokae = () => { const n = saigo || G.seiseki.map(r => r.n).filter(n => n !== 'hito').pop() || 'kou', a = $('machi'); a.href = '/x/09/?kobit=' + KO[n].k; a.textContent = KO[n].na + 'と町を歩く'; $('hoka').classList.add('de'); };
 const miru = async n => {
-  naru = 0; G.ba = 'miru'; $('shita').hidden = true; const m0 = S.kobito.find(k => k.n === n); ugoku(260, t => { m0.y = Math.sin(t * Math.PI) * .16; }); kesu(); await S.sonaeru(n); await mabuta(1, 0, 160); await hajimaru(n); fudaru(null); S.iro = 1; const m = MAE(n); S.kobito = [m]; K.ake = 1; K.t = 0; G.miseru = 1; mita = MITA[n]; kotaeru(n);
+  naru = 0; G.ba = 'miru'; if (n !== 'hito') saigo = n; $('hoka').classList.remove('de'); $('shita').hidden = true; const m0 = S.kobito.find(k => k.n === n); ugoku(260, t => { m0.y = Math.sin(t * Math.PI) * .16; }); kesu(); await S.sonaeru(n); await mabuta(1, 0, 160); await hajimaru(n); fudaru(null); S.iro = 1; const m = MAE(n); S.kobito = [m]; K.ake = 1; K.t = 0; G.miseru = 1; mita = MITA[n]; kotaeru(n);
   const kow = setInterval(() => kotaeru(n, m), n === 'ame' ? 3600 : 2200); kataru(m, `これが、${KO[n].yo}の世界。\n${KO[n].chi}`); susumeru('もどる'); await mabuta(0, 1, 170); await matsu(0, 300); clearInterval(kow); susu.hidden = true; kesu(); await mabuta(1, 0, 130); owari(true);
 };
 /* 一問目は、いつもケロかクン（触れたとたん、ちがいが大きい）。アメは、さいごにだけ。前の回にいなかった二人は、必ず出る */
@@ -181,7 +183,7 @@ const kotae = n => {
 cv.addEventListener('pointermove', e => { const o = J.osu; if (!o) return; o.x = e.clientX; o.y = e.clientY; if (G.ima === 'ame' && G.ba === 'sagasu' && toki() - (o.shi || o.t) > .8) { o.shi = toki(); J.matsu = toki() + 3; sizuku(o.x, Math.max(o.y, S.Fk()[1] + innerHeight * .12)); } });
 for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.addEventListener(n, () => { J.osu = null; });
 addEventListener('blur', () => { J.osu = null; }); cv.addEventListener('contextmenu', e => e.preventDefault());
-const mata = async () => { if (G.ba !== 'owari') return; G.ba = 'nemu'; $('shita').hidden = true; $('shutten').hidden = true; $('de').textContent = '出典'; G.yomu = false; koe.hidden = false; kesu(); await mabuta(1, 0, 220); kumu(); okiru(); }; 
+const mata = async () => { if (G.ba !== 'owari') return; G.ba = 'nemu'; saigo = null; $('hoka').classList.remove('de'); $('shita').hidden = true; $('shutten').hidden = true; $('de').textContent = '出典'; G.yomu = false; koe.hidden = false; kesu(); await mabuta(1, 0, 220); kumu(); okiru(); }; 
 /* ボタンは、触れたとたんに効く（短いタップでも）。キーボードは click で */
 const osu = (b, f) => { b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); f(); }); b.addEventListener('click', e => { if (!e.detail) f(); }); };
 for (const b of fuda.children) osu(b, () => kotae(b.n)); osu(susu, () => { oto.hiraku(); G.tsugi?.(); });
@@ -189,7 +191,7 @@ $('oto').addEventListener('click', () => { oto.hiraku(); const k = oto.kirikae()
 
 fetch('names.json').then(r => r.json()).then(j => { document.title = j.na; cv.setAttribute('aria-label', j.na); }).catch(() => 0);
 kumu(); S.tatsu = true; S.yoranai = true; window.G = G; window.J = J; G.owaru = owari; // 確かめの台本から使う
-osu($('de'), () => { const s = $('shutten'); s.hidden = !s.hidden; koe.hidden = !s.hidden; S.kobito = s.hidden ? G.owari : []; G.yomu = !s.hidden; fuda.hidden = G.yomu; $('de').textContent = G.yomu ? 'もどる' : '出典'; S.gz[1] = s.hidden ? .62 : 2.4; });
+osu($('de'), () => { const s = $('shutten'); s.hidden = !s.hidden; koe.hidden = !s.hidden; S.kobito = s.hidden ? G.owari : []; G.yomu = !s.hidden; fuda.hidden = G.yomu; $('hoka').classList.toggle('de', !G.yomu); $('de').textContent = G.yomu ? 'もどる' : '出典'; S.gz[1] = s.hidden ? .62 : 2.4; });
 await S.hajime({ canvas: cv, nakama: Object.keys(KO), kobito: Object.keys(KO).map(n => ({ n, k: KO[n].k, x: 0, z: 4 })), osoku: true, hajime: G.junban[0] });
 S.kobito = []; requestAnimationFrame(kizami); (async () => { while (G.ba !== 'sagasu') await nap(20); do await nap(60); while (S.ba.tame1()); })(); await okiru(); window.HAYA = performance.now(); setTimeout(oto.junbi, 300);
 for (const n of [...G.junban, ...Object.keys(KO)]) await S.sonaeru(n);
