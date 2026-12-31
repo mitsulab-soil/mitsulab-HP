@@ -66,7 +66,7 @@
       var cnt = new Array(names.length + 1).fill(0), sxs = cnt.slice(), sys = cnt.slice();
       for (var y = 0, p = 0; y < sh; y++) for (var x = 0; x < sw; x++, p++) { var c = gid[cls(px[p * 4], px[p * 4 + 1], px[p * 4 + 2])]; grp[p] = c; if (c) { cnt[c]++; sxs[c] += x; sys[c] += y; } }
       var A = window.__aoi && window.__aoi.aoi;   /* 碧の体（服の色）は景色の物に数えない */
-      if (A && A.visible) { var ap = A.getWorldPosition(new cam.position.constructor()), a0 = ap.clone().project(cam), a1 = ap.clone().setY(ap.y + 1.75).project(cam);
+      if (A && A.visible) { var ap = A.getWorldPosition(new cam.position.constructor()), a0 = ap.clone().project(cam), a1 = ap.clone().setY(ap.y + .34).project(cam);
         if (a0.z < 1 && a1.z < 1) { var ay0 = (1 - a1.y) / 2 * sh, ay1 = (1 - a0.y) / 2 * sh, acx = (a0.x + 1) / 2 * sw, arx = Math.max(3, (ay1 - ay0) * .36);
           for (y = Math.max(0, ay0 | 0); y < Math.min(sh, ay1 + 2); y++) for (x = Math.max(0, (acx - arx) | 0); x < Math.min(sw, acx + arx); x++) grp[y * sw + x] = 0; } }
       var g2 = new Uint8Array(sw * sh), hc = new Uint16Array(8);   /* 3×3 の多数決でならし、葉のちらつきを抑える */
@@ -91,7 +91,7 @@
           tag(L.water + '（水）', (v.x + 1) / 2 * W, (1 - v.y) / 2 * H, wc); done = 1; });
       }
       if (L.bug && bugs.length) {
-        var AB = null; if (A && A.visible) { var e0 = A.getWorldPosition(new cam.position.constructor()), e1 = e0.clone().setY(e0.y + 1.8).project(cam), e2 = e0.clone().project(cam); if (e1.z < 1) AB = [(e1.x + 1) / 2 * W, (1 - e1.y) / 2 * H, Math.max(34, ((1 - e2.y) / 2 * H - (1 - e1.y) / 2 * H) * .22), (1 - e2.y) / 2 * H]; }
+        var AB = null; if (A && A.visible) { var e0 = A.getWorldPosition(new cam.position.constructor()), e1 = e0.clone().setY(e0.y + .36).project(cam), e2 = e0.clone().project(cam); if (e1.z < 1) AB = [(e1.x + 1) / 2 * W, (1 - e1.y) / 2 * H, Math.max(34, ((1 - e2.y) / 2 * H - (1 - e1.y) / 2 * H) * .22), (1 - e2.y) / 2 * H]; }
         var pos = {}; bugs.forEach(function (b) {
           var v = b.o.getWorldPosition(new b.o.position.constructor()).project(cam); if (v.z > 1 || v.z < -1) return;
           var X = (v.x + 1) / 2 * W, Y = (1 - v.y) / 2 * H, nm = L.bug[b.k]; if (X < -20 || X > W + 20 || Y < -20 || Y > H + 20) return; if (AB && Math.abs(X - AB[0]) < AB[2] && Y > AB[1] - 40 && Y < AB[3]) return;   /* 碧に重なる印は出さない */ (pos[nm] = pos[nm] || []).push([X, Y]);

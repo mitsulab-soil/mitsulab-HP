@@ -37,7 +37,7 @@
     if (!tool) return Promise.resolve();
     if (loading[tool]) return loading[tool];
     return loading[tool] = new Promise(function (ok, ng) {
-      var s = document.createElement('script'); s.src = base + 'lens-' + tool + '.js?v=100'; s.onload = ok; s.onerror = ng; document.head.appendChild(s);
+      var s = document.createElement('script'); s.src = base + 'lens-' + tool + '.js?v=101'; s.onload = ok; s.onerror = ng; document.head.appendChild(s);
     });
   }
   function use(id, ctx) {
@@ -97,7 +97,7 @@
   g.QLens = { buzz: buzz, look: look, unlook: unlook, lookAfter: lookAfter, list: LIST, define: define, use: use, mountE: mountE, current: function () { return curId; }, preload: function (id) { var it = LIST.filter(function (x) { return x.id === id; })[0]; return it ? load(it.tool) : Promise.resolve(); }, base: function () { return base; }, setBase: function (b) { base = b; } };
 })(window);
 /* 道具どうしをつなぐ・場所の一言・耳で歩く（2026-11-29 本人）
-   ・問いのあとに、碧が次の道具を一つすすめる（押すと移る）
+   ・問いのあとに、次の道具を一つすすめる（押すと移る）
    ・大宮（x/09）・川越（x/12）・渋谷（x/14）では、その場所で確かめた事実の一言を添える
    ・耳で歩く：問いを声で読み、振動のない端末（iPhone）では短い音で代わりにする。画面を見ずに使える */
 (function (g) {
@@ -154,7 +154,7 @@
     var p = box.querySelector('p'); p.style.whiteSpace = 'pre-line';
     var row = document.createElement('div'); row.style.cssText = 'position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:0 16px';
     var bs = 'min-height:44px;padding:0 18px;border:1px solid rgba(170,226,236,.6);border-radius:22px;background:rgba(6,24,28,.6);color:#eef5f2;font:500 13px "Shippori Mincho","Hiragino Mincho ProN",serif';
-    if (n) { var nb = document.createElement('button'); nb.type = 'button'; nb.style.cssText = bs; nb.textContent = '碧：' + n[3] + ' → ' + n[2]; nb.onclick = function (e) { e.stopPropagation(); go(n); }; row.appendChild(nb); }
+    if (n) { var nb = document.createElement('button'); nb.type = 'button'; nb.style.cssText = bs; nb.textContent = n[3] + ' → ' + n[2]; nb.onclick = function (e) { e.stopPropagation(); go(n); }; row.appendChild(nb); }
     var eb = document.createElement('button'); eb.type = 'button'; eb.style.cssText = bs + ';opacity:.85'; eb.setAttribute('aria-pressed', String(ear)); eb.textContent = ear ? '耳で歩く：入' : '耳で歩く（声と音だけで）';
     eb.onclick = function (e) { e.stopPropagation(); ear = !ear; try { localStorage.setItem('qlens-ear', ear ? '1' : '0'); } catch (x) { } eb.textContent = ear ? '耳で歩く：入' : '耳で歩く（声と音だけで）'; eb.setAttribute('aria-pressed', String(ear)); if (ear) speak(p.firstChild.textContent); else try { speechSynthesis.cancel(); } catch (x) { } };
     row.appendChild(eb); box.appendChild(row);

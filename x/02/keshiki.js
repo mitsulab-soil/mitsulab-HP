@@ -296,7 +296,7 @@ chips.addEventListener("click", e => { const b = e.target.closest("button"); if 
 
 function rest(key, ms) {   // 見たあとは画面を静め、自分の目で確かめる間（体験の芯）
   clearTimeout(restT); clearTimeout(restOff); body.classList.remove("rest");
-  restT = setTimeout(() => { if (!open || document.hidden) return; $("kesRest").textContent = "碧：" + (UP[key] || UP.hito); body.classList.add("rest"); try { navigator.vibrate?.(40); } catch (e) {} restOff = setTimeout(() => body.classList.remove("rest"), 12000); }, ms);
+  restT = setTimeout(() => { if (!open || document.hidden) return; $("kesRest").textContent = (UP[key] || UP.hito); body.classList.add("rest"); try { navigator.vibrate?.(40); } catch (e) {} restOff = setTimeout(() => body.classList.remove("rest"), 12000); }, ms);
 }
 $("kesRest").onclick = () => { clearTimeout(restOff); body.classList.remove("rest"); };
 body.addEventListener("pointerdown", e => { if (lens !== "koumori" || !open) return; const r = body.getBoundingClientRect(); ECHO.push({ x: (e.clientX - r.left) / r.width, y: 1 - (e.clientY - r.top) / r.height, t: performance.now() }); });

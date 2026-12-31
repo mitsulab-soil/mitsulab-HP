@@ -2,7 +2,7 @@
    選んだ画像はこの端末の中だけで処理する（fetch・送信・保存をしない）。
    表面は 10 cm 四方。凹凸（高さ）・法線・粗さの地図で 3D の面にし、押すとへこみ、なぞると振動の波が描かれる。 */
 import * as THREE from "three";
-import { T, setLang, lang } from "./i18n.js?v=20261122b";
+import { T, setLang, lang } from "./i18n.js?v=20270101n";
 import { TouchModel, Vibe, Sonic, SIZE_MM, FORCE_MAX, buildLayer, buildSTL } from "./haptics.js?v=20261105f";
 import { SOUNDS } from "./sounds.js?v=20261021";
 import { estimateFromFile, N as EN } from "./estimate.js";
@@ -588,35 +588,24 @@ function drawWave() {
   wg.stroke();
 }
 
-// ---- 碧（共通の部品。読み込みは表面のあとで。表面の操作は待たせない）
-const aoiScene = new THREE.Scene(); aoiScene.environment = scene.environment;
-{ const k = new THREE.DirectionalLight(0xfff1e2, 2.0); k.position.set(-1, 1.4, 1.2); aoiScene.add(k); aoiScene.add(new THREE.HemisphereLight(0xb8c4da, 0x0a0f1a, .9)); }
-const aoiCam = new THREE.PerspectiveCamera(26, .74, .1, 20); aoiCam.position.set(0, 1.3, 1.95); aoiCam.lookAt(0, 1.2, 0);
+// ---- 案内のこびっと（2027-01-01。本人 2026-12-28「人とのインターフェイスはこびっとに統一」。形と動きは町のこびっとと同じ x/02/kit/kobit_mori.js・背は約 30 cm。表面の操作は待たせない）
+const KOBIT = import("../02/kit/kobit_mori.js?v=1"); KOBIT.catch(() => {});
 let aoi = null;
-const AOI_URL = "aoi.vrm";   // 2026-11-21 髪が横に広がる古い碧（img/hero）をやめ、omiya と同じ碧に
-async function firstUse(root) { const ms = []; root.traverse(o => { if (o.isMesh) { ms.push([o, o.visible]); o.visible = false; } }); const sc = root.scale.clone(); root.scale.multiplyScalar(1e-3); root.visible = true; const y = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
-  for (const [o, v] of ms) { o.visible = v; await y(); await y(); } root.scale.copy(sc); }   // 2026-11-05：はじめて描く時の止まりを、網一つずつ別のこまに分ける（見えないほど小さくして描く）
 async function loadAoi() {
   try {
-    const K = await import("./kit/aoi.js?v=20261120u");
-    const a = await K.loadAoi(AOI_URL, { scene, height: MOBILE ? .6 : .5, wind: .15, posture: "upright", quality: MOBILE ? "mid" : "low" });
-    { const sc = a.vrm.scene.scale.x, sb = a.vrm.springBoneManager;   // 2026-11-21 本人「touch で碧の髪型がおかしい」：碧を小さく置くと、髪のばねの当たり（頭の球）だけが元の大きさのまま残り、髪が横へ押し広げられていた。当たりとばねの太さを同じ割合で縮める
-      if (sb && sc < .999) { for (const c of sb.colliders ?? []) { const sh = c.shape; if (sh?.radius != null) sh.radius *= sc; sh?.offset?.multiplyScalar?.(sc); sh?.tail?.multiplyScalar?.(sc); } for (const j of sb.joints ?? []) if (j.settings?.hitRadius != null) j.settings.hitRadius *= sc; try { sb.reset(); } catch { } } }
-    a.root.visible = false; try { const W = await import("./kit/warm.js"); await W.warmAoi(renderer, a.root, camera, scene, { batch: 1 }); } catch { } await firstUse(a.root); aoi = a;   // 2026-11-05：碧が出る瞬間の止まりを分ける
-    aoi.root.position.y = -.106; aoiSnap();
-    if (!RM) { const tx = _seat.x, tz = _seat.z; aoi.place(tx * (MOBILE ? 1.05 : 1.15), tz * (MOBILE ? 1.2 : 1.2) - .12,   /* 2026-11-22 開いて 3 秒で碧がまだ画面の外だった → 画面の内側の少し奥から歩いて来る */ Math.atan2(tx * -.9, tz * -.9 + .15)); aoi.walkTo(new THREE.Vector3(tx, 0, tz)); if (!MOBILE) setTimeout(() => { if (!aoi) return; const P = aoi.motion.pos, ys = Math.atan2(-P.x, -P.z), yc = Math.atan2(camera.position.x - P.x, camera.position.z - P.z); aoi.motion.faceTo(yc + Math.atan2(Math.sin(ys - yc), Math.cos(ys - yc)) * .6); }, 2600); }   /* PC は着いたら石のほうへ体を半分向ける */   /* 2026-11-22 ぱっと出ず、奥の横から不透明のまま歩いて入ってくる */
-    { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(0,0,0,.7)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
-      const sh = new THREE.Mesh(new THREE.PlaneGeometry(.28, .28), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.set(AOI_X, -.104, AOI_Z); scene.add(sh); aoiFoot.push(sh);
-      const ring = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({ length: 48 }, (_, i) => new THREE.Vector3(Math.cos(i / 48 * Math.PI * 2) * .12, 0, Math.sin(i / 48 * Math.PI * 2) * .12))), new THREE.LineBasicMaterial({ color: 0x5cc8e0, transparent: true, opacity: .5 })); ring.position.set(AOI_X, -.103, AOI_Z); scene.add(ring); aoiFoot.push(ring); }   // 2026-10-27 本人「碧はどのアプリでも 3D 空間の中に 3D で」：触覚の板の左に、小さく立つ
+    const k = await (await KOBIT).makeKobit(THREE, m => m, "nae"), pos = k.root.position; k.y = -.106;
+    try { await renderer.compileAsync(k.root, camera, scene); } catch { }
+    aoi = { root: k.root, place: (x, z, y) => k.place(x, z, y), tick: (dt, cam) => k.update(dt, cam), motion: { pos, drive: (x, z) => k.drive(x, z), lookAt: v => k.lookAt(v), point: (v, s) => k.point(v, s), express() { } } };
+    scene.add(k.root); aoiSnap(); k.wave(); dirty = 4; window.__studioKo = performance.now();
     if (!said.hello) hello();
-  } catch (e) { console.warn("碧を読めませんでした", e); }
+  } catch (e) { console.warn("こびっとを読めませんでした", e); }
 }
-const AOI_X = MOBILE ? -.5 : -.6, AOI_Z = MOBILE ? -.26 : .1;   /* PC は少し手前で石に寄せる */   /* 2026-11-22 スマホで左端が切れない位置へ */
+const AOI_X = MOBILE ? -.34 : -.68, AOI_Z = MOBILE ? -.76 : .06;   // 板の時：スマホは板のむこう側、PC は左どなり（板に重ならない）   /* PC は少し手前で石に寄せる */   /* 2026-11-22 スマホで左端が切れない位置へ */
 const LOOKP = new THREE.Vector3(0, .02, 0);
 /* 2026-11-20 2 周目：碧は、見る人から見ていつも主役の左奥に立つ。見る向きを少し回すあいだは動かず、大きく回したら歩いてついてくる。
    主役の手前に入ってしまうほど速く回したときは、奥に現れ直す（主役と下の札に重ならない） */
 const aoiFoot = []; let aoiAz = 0, aoiV = 0, aoiMove = false; const _seat = new THREE.Vector3();
-const aoiBase = () => objDef ? (MOBILE ? [-.52, -.22] : [-.6, .02]) : [AOI_X, AOI_Z];   /* 2026-11-22 スマホで碧が画面の外へ出ていた */
+const aoiBase = () => objDef ? (MOBILE ? (objDef.id === "rope" ? [-.36, -.5] : [-.56, -.22]) : [-.6, .02]) : [AOI_X, AOI_Z];   /* 2026-11-22 スマホで碧が画面の外へ出ていた */
 const seat = az => { const [ox, oz] = aoiBase(), c = Math.cos(az), s = Math.sin(az); return _seat.set(ox * c + oz * s, 0, -ox * s + oz * c); };
 function aoiSnap(again) { aoiAz = G.az; aoiV = 0; aoiMove = false; if (!aoi) return; seat(aoiAz); aoi.place(_seat.x, _seat.z, Math.atan2(-_seat.x, -_seat.z)); if (again) aoi.appear?.(); dirty = 4; }
 function aoiFollow(dt) {
@@ -636,7 +625,7 @@ function aoiReact() { aoi?.motion.express("curious", .55, 2.4); }
 // ---- 碧の字幕
 // はじめに一度だけ名乗り、そのあとに触れ方を伝える（触れはじめたら名乗りは切りあげる）
 const WS = /[?&]ws=1/.test(location.search);   // 2026-11-05 ワークショップ（触覚さがし）
-function hello() { said.hello = true; if (WS) { say("aoi.ws", 7000); return; } say("aoi.name", 8600); setTimeout(() => { if (capKey === "aoi.name" || !capKey) say("aoi.hello", 8000); }, 8800); setTimeout(() => { if (capKey === "aoi.hello" || !capKey) say("aoi.out", 7000); }, 17000); }   /* 2026-11-22 画面の外の手ざわりへ */   // 2026-10-22 名乗りが長くなったので、読み終えるまで出す
+function hello() { said.hello = true; if (WS) { say("aoi.ws", 7000); return; } say("aoi.name", 5000); setTimeout(() => { if (capKey === "aoi.name" || !capKey) say("aoi.hello", 8000); }, 5200); setTimeout(() => { if (capKey === "aoi.hello" || !capKey) say("aoi.out", 7000); }, 13400); }   /* 2026-11-22 画面の外の手ざわりへ */   // 2026-10-22 名乗りが長くなったので、読み終えるまで出す
 let capKey = null, capTimer = 0;
 function say(k, ms = 6000) {
   said[k.replace("aoi.", "")] = true; capKey = k; const c = $("#cap"); c.textContent = T(k); c.classList.add("on");
@@ -764,7 +753,6 @@ function frame(now) {
 setLang(lang());
 resize();
 (async () => {
-  setTimeout(() => { try { fetch(AOI_URL).catch(() => { }); } catch { } }, 900)   /* 2026-11-22 碧が出るまでが遅い → 姿のファイルを先に取りに行く */
   try { applySurface(await loadSample(HERO ? SAMPLES.find(s => s.id === COMBOS[0][0]) : SAMPLES[0])); }
   catch (e) { console.error(e); }
   if (HERO) setCombo(...COMBOS[0], true).catch(e => console.warn(e));   // おすすめの組（苔 × かたまり）が、開いたときから選ばれている

@@ -79,10 +79,10 @@ export const THINGS = [
     s: "石は冷たく、すき間の苔がしっとりする。" },
 ];
 
-// 碧の 3D は Qualia/sight と同じ物を読む（先に sight・hear を開いた人はブラウザの控えから）。手元ではこのフォルダの写し
-const AOI_BUF = (() => { let p = null; return () => p || (p = (/\/x\/\d+\//.test(location.pathname) ? fetch("../02/assets/aoi/aoi.vrm") : Promise.resolve({ ok: false, status: "local" })).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).catch(() => fetch("assets/aoi/aoi.vrm").then(r => r.arrayBuffer()))); })();
+// 案内は、こびっと（2027-01-01。本人 2026-12-28「人とのインターフェイスはこびっとに統一」）。形と動きは町のこびっとと同じ物
+const KOBIT = import("../02/kit/kobit_mori.js?v=1"); KOBIT.catch(() => {});
 export function start(canvas, ui) {
-  AOI_BUF();   // 森を組むあいだに読み始める
+     // 森を組むあいだに読み始める
   const mobile = matchMedia("(max-width:760px)").matches;
   const R = new THREE.WebGLRenderer({ canvas, antialias: !mobile, powerPreference: "high-performance" });
   R.setPixelRatio(Math.min(devicePixelRatio || 1, mobile ? 1.5 : 1.75));
@@ -289,7 +289,7 @@ export function start(canvas, ui) {
     const d = it.th.id === "rope" ? (innerWidth / innerHeight < .8 ? .3 : .2) : it.th.id === "shell" ? .17 : /^(soil|leaves|sand)$/.test(it.th.id) ? .115 : .125, pos = P.clone().addScaledVector(N, d); pos.y = Math.max(.12, pos.y);
     const upv = Math.abs(N.y) > .92 ? P.clone().sub(base).setY(0).normalize() : new THREE.Vector3(0, 1, 0);   // 真上から見下ろすときは、来た向きを画面の上に（向きが定まらず空を向くのを防ぐ）
     const m = new THREE.Matrix4().lookAt(pos, P, upv), q = new THREE.Quaternion().setFromRotationMatrix(m);
-    mode = "going"; ui.mode?.("going", it.th); glide(pos, q, 1.1, () => { mode = "near"; cam.near = d * (it.th.direct ? .3 : .7); cam.updateProjectionMatrix(); if (/^(soil|leaves|sand)$/.test(it.th.id)) clutter(false); ui.mode?.("near", it.th); });   // 寄ったら、目とものの間にある草の葉などは写さない
+    mode = "going"; ui.mode?.("going", it.th); glide(pos, q, 1.1, () => { mode = "near"; standAoi(); cam.near = d * (it.th.direct ? .3 : .7); cam.updateProjectionMatrix(); if (/^(soil|leaves|sand)$/.test(it.th.id)) clutter(false); ui.mode?.("near", it.th); });   // 寄ったら、目とものの間にある草の葉などは写さない
     aoiLook = P.clone(); showNear(it.th, P, N);
   }
   // 地面に顔を寄せたとき、目の前に立つ草や散った葉の板が画面を横切らないよう、そのあいだだけ森の小さな草花を消す（寄った面と幹・石は残す）
@@ -319,39 +319,22 @@ export function start(canvas, ui) {
   const placeTip = h => { traceAt(h); const N = worldN(h); tip.position.copy(h.point).addScaledVector(N, .003); tip.lookAt(h.point.clone().add(N)); };
   // 地面を押す＝その方へ数歩（遠くても 3 m まで。触れられるものの近くから離れすぎない）
   function stepTo(P) { const to = P.clone().setY(1.55), d = to.clone().sub(cam.position).setY(0); if (d.length() > 3) to.copy(cam.position).addScaledVector(d.normalize(), 3).setY(1.55);
-    const c0 = (SP[place] || SP.forest).eye; if (place === "city" ? (to.z < -8.5 || to.z > 12 || townBlocked(to.x, to.z)) : to.clone().sub(c0).setY(0).length() > 5) return; if (place !== "city" && FOREST.blocked?.(to.x, to.z, .4)) return; if (place === "city" && CITY?.blocked?.(to.x, to.z, .3, true)) return; base.copy(to); walkQ(); mode = "going"; glide(to, qWalk.clone(), .8, () => { mode = "walk"; }); }
+    const c0 = (SP[place] || SP.forest).eye; if (place === "city" ? (to.z < -8.5 || to.z > 12 || townBlocked(to.x, to.z)) : to.clone().sub(c0).setY(0).length() > 5) return; if (place !== "city" && FOREST.blocked?.(to.x, to.z, .4)) return; if (place === "city" && CITY?.blocked?.(to.x, to.z, .3, true)) return; base.copy(to); walkQ(); mode = "going"; if (place === "city") standAoi(true); glide(to, qWalk.clone(), .8, () => { mode = "walk"; }); }
 
-  // ---- 碧（sight と同じ 3D・AoiMotion。森と操作を先に出し、組み終えてから場面に入れる＝透けて出ない）
-  let AM = null, aoi = null, aoiLook = null; const AOI_H = 1.62, RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // ---- こびっと（x/02/kit/kobit_mori.js・背は約 30 cm。森と操作を先に出し、組み終えてから場面に入れる）
+  let AM = null, aoi = null, aoiLook = null; const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
   setTimeout(async () => { try { await built;
-    const [buf, { GLTFLoader }, { MeshoptDecoder }, V, { AoiMotion }] = await Promise.all([AOI_BUF(), import("three/addons/loaders/GLTFLoader.js"), import("three/addons/libs/meshopt_decoder.module.js"), import("@pixiv/three-vrm"), import("./kit/aoi_motion.js")]);
-    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder); loader.register(p => new V.VRMLoaderPlugin(p));
-    const breathe = () => new Promise(ok => requestAnimationFrame(() => setTimeout(ok, 0)));   /* 12-07 深夜 碧を組む重い処理を、こまの合間に分けて行う（止まりを短く） */
-    const g = await loader.parseAsync(buf, ""), v = g.userData.vrm; await breathe();
-    V.VRMUtils.removeUnnecessaryVertices(g.scene); (V.VRMUtils.combineSkeletons ?? V.VRMUtils.removeUnnecessaryJoints)?.(g.scene); V.VRMUtils.rotateVRM0(v);
-    v.scene.traverse(o => { o.frustumCulled = false; if (o.isMesh) o.castShadow = true; });
-    aoi = new THREE.Group(); aoi.add(v.scene);
-    await breathe();
-    v.humanoid.resetNormalizedPose(); v.update(0); v.scene.updateMatrixWorld(true);
-    const box = new THREE.Box3().setFromObject(v.scene), h = box.max.y - box.min.y, sc = h > .5 ? AOI_H / h : 1; v.scene.scale.setScalar(sc); v.scene.position.y = -box.min.y * sc;
-    aoi.traverse(o => { if (o.isMesh) { o.material = [].concat(o.material).map(m => { const n = new THREE.MeshStandardMaterial({ map: m.map || null, color: m.color?.clone() || new THREE.Color(0xffffff), side: m.side, transparent: m.transparent, alphaTest: m.alphaTest || 0, roughness: .85 }); n.name = m.name;
-      if (/SKIN/i.test(m.name)) { n.emissiveMap = m.map; n.emissive = new THREE.Color(.22, .18, .17); n.roughness = .7; } else if (/EYE|FACE/i.test(m.name)) { n.emissiveMap = m.map; n.emissive = new THREE.Color(.4, .4, .4); } else if (/HAIR/i.test(m.name)) n.roughness = .62; return n; }); if (o.material.length === 1) o.material = o.material[0]; } });
-    await breathe();
-    // 立つ所：石のさらに右、草地の縁（スマホは画面のまん中寄り・字幕にかからない奥）
-    const nar = innerWidth / innerHeight < .8, P = at(nar ? 6.2 : 4.4, nar ? .9 : 2.6);
-    aoi.position.copy(P);
-    AM = new AoiMotion(v, { root: aoi, reducedMotion: RM, wind: .3, startCalm: 2.2, posture: "natural", uprightWeight: .25, faceLight: .6 });
-    AM.place(P.x, P.z, Math.atan2(eye.x - P.x, eye.z - P.z));
-    { const texs = new Set(); aoi.traverse(o => { if (o.isMesh) [].concat(o.material).forEach(m => { for (const k of ["map", "emissiveMap", "normalMap"]) if (m[k]) texs.add(m[k]); }); }); for (const t of texs) { R.initTexture?.(t); await breathe(); } }   /* 12-07 深夜 絵の読み込みも一枚ずつ先に */
-    try { await R.compileAsync(aoi, cam, S); } catch { }
-    await breathe();
-    (place === "city" ? city : forest).add(aoi); standAoi(); window.__aoi = { v, aoi, AM }; window.__touchAoiAt = performance.now();
-  } catch (e) { console.warn("碧の姿を読み込めませんでした", e?.message ?? e); } }, 0);
+    AM = await (await KOBIT).makeKobit(THREE, prep, "nae"); const k = AM.root; try { await R.compileAsync(k, cam, S); } catch { }
+    aoi = k; (place === "city" ? city : forest).add(aoi); standAoi(); AM.wave(); window.__aoi = { aoi, AM }; window.__touchAoiAt = performance.now();
+  } catch (e) { console.warn("こびっとを読み込めませんでした", e?.message ?? e); } }, 0);
 
-  // 碧の立つ所：いまの立ち位置から見て右前（スマホは画面のまん中寄りの奥）
-  function standAoi() { if (!aoi || !AM) return; const sp = SP[place] || SP.forest, yw = sp.yaw, F = new THREE.Vector3(-Math.sin(yw), 0, -Math.cos(yw)), Rt = new THREE.Vector3(Math.cos(yw), 0, -Math.sin(yw)), nar = innerWidth / innerHeight < .8;
-    const P = place === "forest" ? at(nar ? 4.6 : 3.3, nar ? .8 : 1.9) : sp.eye.clone().setY(0).addScaledVector(F, nar ? 4.6 : 3.2).addScaledVector(Rt, place === "city" ? (nar ? -.3 : -.9) : (nar ? .7 : 2.2));
-    if (place === "shore") P.y = sandY(P.x, P.z); aoi.position.copy(P); AM.place(P.x, P.z, Math.atan2(sp.eye.x - P.x, sp.eye.z - P.z)); }
+  // こびっとの立つ所：いまの立ち位置から見て少し先（足もとまで見えて、小さくなりすぎない近さ）
+  let koTo = null; function standAoi(aruku) { if (!aoi || !AM) return; const sp = SP[place] || SP.forest, yw = place === "city" ? yaw : sp.yaw, F = new THREE.Vector3(-Math.sin(yw), 0, -Math.cos(yw)), Rt = new THREE.Vector3(Math.cos(yw), 0, -Math.sin(yw)), nar = innerWidth / innerHeight < .8, D = nar ? 3.6 : innerHeight < 480 ? 3 : 3.9;
+    const P = place === "forest" ? at(nar ? 3.6 : innerHeight < 480 ? 3 : 3.7, nar ? .35 : innerHeight < 480 ? .1 : 1) : (place === "city" ? base : sp.eye).clone().setY(0).addScaledVector(F, D).addScaledVector(Rt, place === "city" ? (nar ? .25 : innerHeight < 480 ? .05 : .95) : (nar ? .5 : innerHeight < 480 ? .1 : 1.7));
+    if (place === "city") { const aim = cur?.aim, ng = p => p.x < 4.9 || p.x > 8.15 || townBlocked(p.x, p.z) || CITY?.blocked?.(p.x, p.z, .15, true) || (aim && Math.hypot(aim.x - p.x, aim.z - p.z) < .45); let ok = !ng(P);   // 歩道の上で、物に重ならず、画面に入る所をさがす。壁ぎわで場所がなければ出さない
+      for (const r of [D, 2.8, 2.2, 1.7]) for (const a of nar ? [.12, -.12, .24, -.24] : [.25, -.25, .1, -.1, .45, -.45, .65, -.65]) if (!ok) { P.copy(base).setY(0).addScaledVector(F, r * Math.cos(a)).addScaledVector(Rt, r * Math.sin(a)); ok = !ng(P); }
+      aoi.visible = ok; } else aoi.visible = true;
+    AM.y = place === "shore" ? sandY(P.x, P.z) : 0; if (aruku && aoi.position.distanceTo(P) < 5) { koTo = P; return; } koTo = null; AM.place(P.x, P.z, Math.atan2(sp.eye.x - P.x, sp.eye.z - P.z)); }
   // ---- まちの面（2026-11-25 夜 本人「touch について、まちの風景と触覚のディティールを表現してください」）
   // 東の歩道を北へ：点字ブロック → 敷石・結び目 → 車道のアスファルト → 植え込みの土・街路樹 → 錆びた鉄の杭 → 店のガラス → 木の手すり → 苔むした石垣。
   // 遠くから見る面は Poly Haven の CC0 の写真（石垣 japanese_stone_wall・手すり rough_wood）、近づいた 10 cm は実寸の切り出し。点字ブロックは JIS T 9251 の寸法で描いた模式。スマホは質感を半分の大きさで読む
@@ -411,7 +394,7 @@ export function start(canvas, ui) {
   // 次の面へ：まちでは、いまの所からその面の前まで歩いてから近づく（早すぎず、歩く速さ 約 2 m/秒）
   function goTo(id) { const it = T[id]; if (!it) return; if (place !== "city" || cur === it) return approach(id);
     const st = standOf(it), dist = st.distanceTo(cam.position); if (dist < 1.6 && mode === "walk") return approach(id);
-    clutter(true); nearMesh.visible = false; layer.visible = false; cur = null; cam.near = .02; cam.updateProjectionMatrix(); base.copy(st); faceTo(it.aim); walkQ();
+    clutter(true); nearMesh.visible = false; layer.visible = false; cur = null; cam.near = .02; cam.updateProjectionMatrix(); base.copy(st); faceTo(it.aim); walkQ(); standAoi(true);
     mode = "going"; ui.mode?.("going", it.th); glide(st, qWalk.clone(), Math.max(.8, Math.min(2.6, dist / 2.2)), () => approach(id)); }
   // 都市は、森が出て落ち着いたら（指が止まっているあいだに）前もって組んでおく＝切りかえを待たせない（2026-11-26）
   const afterCity = []; let cityRush = false; function prepCity() { cityP = cityP || import("./kit/city.js?v=20261123p").then(({ buildCity }) => { CITY = buildCity({ M, tx, canvasTex, group: city, pick: [], sonic: [], mobile }); city.traverse(o => { if (o.isMesh) o.receiveShadow = true; });
@@ -457,7 +440,7 @@ export function start(canvas, ui) {
     if (layer.visible) { LU.uA.value += ((mode === "near" ? 1 : 0) - LU.uA.value) * Math.min(1, dt * 2.5); if (trOn) { trG.globalCompositeOperation = "source-over"; trG.fillStyle = `rgba(0,0,0,${Math.min(1, dt * .8)})`; trG.fillRect(0, 0, 256, 256); trT.needsUpdate = true; } }
     fill.position.copy(cam.position); fill.intensity += ((mode === "near" ? .012 : 0) - fill.intensity) * Math.min(1, dt * 4);
     if (place === "city" && CITY) CITY.update(t, dt); if (place !== "city" && SHORE) SHORE.update(t, dt, cam.position);
-    if (AM) { AM.faceTo(null); AM.lookAt(aoiLook || (mode === "walk" ? cam.position : null)); AM.update(dt, cam); }   // 歩いているあいだは、ときどき見る人の方へ目を向ける（AoiMotion がまばたき・重心の移しを足す）
+    if (AM) { if (koTo) { const K = AM.root.position, dx = koTo.x - K.x, dz = koTo.z - K.z, d = Math.hypot(dx, dz), s = Math.min(d, 1.5 * dt * Math.min(1, .15 + d * 2)); if (d < .02) koTo = null; else AM.drive(K.x + dx / d * s, K.z + dz / d * s); } AM.lookAt(aoiLook); AM.update(dt, cam); }   // 歩いているあいだは、ときどき見る人の方へ目を向ける（AoiMotion がまばたき・重心の移しを足す）
     /* 12-07 なぞれる所：歩いているあいだ、触れられる物の面を、やわらかな光がゆっくり順に撫でる（字幕を読まなくても、景色の中で「ここに触れられる」と分かる。近づくと消える） */
     glowK += ((mode === "walk" ? 1 : 0) - glowK) * Math.min(1, dt * 2);
     for (let i = 0; i < items.length; i++) { const o = items[i], m = o.material; if (!m || Array.isArray(m) || !m.emissive) continue;
