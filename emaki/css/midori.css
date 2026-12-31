@@ -11,6 +11,8 @@ body.hiru_ main{text-shadow:0 0 2px #0c110a,0 0 5px #0c110af2,0 0 12px #0c110ac7
 .yomi_ .boke_ .zen_{opacity:1}
 .boke_i{position:absolute;left:0;top:0;width:1px;height:16svh;pointer-events:none}
 .ushiro.mae_~.boke_{opacity:0}
+/* 上の段で世界を変えたまま、読む段へ来たら、ぼけた道へ。一覧の子に触れた時は、その子の世界のまま */
+.kukkiri_.yomi_:not(:has(.ko_hyo details[open])) .ushiro.mae_~.boke_{opacity:1;transition-duration:.7s}
 @media(prefers-reduced-motion:reduce){.boke_ .zen_{transition:none}}
 /* はじめの画面から文が続く頁は、空だけを残して、はじめから */
 .hajime_ .boke_ .temae_{-webkit-mask-image:linear-gradient(transparent 3%,#000 24%);mask-image:linear-gradient(transparent 3%,#000 24%)}
