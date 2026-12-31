@@ -146,7 +146,7 @@ export const RYO = {
 export class Ba {
   constructor(sp) { this.sp = sp; this.cam = CAM[sp ? 'sp' : 'pc']; this.kiku = []; }
   async yomu(ne, v = '') {
-    const t = this.sp ? 'sp' : 'pc', g = async n => createImageBitmap(await (await fetch(`${ne}ba/${n}_${t}.webp?v=${v}`)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+    const t = this.sp ? 'sp' : 'pc', g = async n => createImageBitmap(await (await saki(`${ne}ba/${n}_${t}.webp?v=${v}`)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
     this.im = await Promise.all(['kaesu', 'hikari', 'mono', 'tsunagi', 'katachi'].map(g)); return this; }
   /* 菜の花は、はじまったあとで読む */
   async hana(ne, v = '') { const t = this.sp ? 'sp' : 'pc', J = await (await fetch(`${ne}ba/nanohana.json?v=${v}`)).json(), j = J[t], c = this.cam, g = async n => createImageBitmap(await (await fetch(`${ne}ba/nanohana_${n}_${t}.webp?v=${v}`)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); this.jm = await Promise.all(['kaesu', 'hikari'].map(g)); this.jb = [c.hx + j.x0 * c.f / c.as, c.hy - j.y1 * c.f, c.hx + j.x1 * c.f / c.as, c.hy - j.y0 * c.f]; this.jz = j.Z; this.jd = null; }
@@ -172,3 +172,5 @@ export class Ba {
     const o = { _: s }; for (const n in RYO) Object.defineProperty(o, n, { enumerable: true, get: () => RYO[n][1](s) }); return o; }
   umareru(model) { this.ima = model; this.kiku.forEach(f => f(model)); }
 }
+/* 頁が先に取りに行った景色があれば、それを使う（一度だけ） */
+function saki(u) { u = new URL(u, location.href).href; const p = window.__saki?.[u]; if (!p) return fetch(u); delete window.__saki[u]; return p.then(r => r.ok ? r : fetch(u), () => fetch(u)); }

@@ -50,7 +50,7 @@ main .iro{position:relative;display:block;overflow:hidden;color:#fffaf0;text-dec
 .yaku{font-size:16px;letter-spacing:.06em;line-height:1.8;margin:0 0 6px}.heya h2{font:500 clamp(52px,6.6vw,118px)/1.18 var(--maru);letter-spacing:0;margin:0 0 24px -.04em;white-space:nowrap;outline:0}.heya h2.naga{font-size:clamp(44px,5.4vw,96px)}
 .yurai{line-height:1.95;padding-top:18px;border-top:1px solid color-mix(in srgb,var(--ji) 36%,transparent)}.yurai b{display:block;font-size:20px;font-weight:500;line-height:1.7}.kuse{line-height:2.05;margin-top:14px}.kuse b{display:block;font-weight:500;font-size:18px}
 .play{display:inline-flex;align-items:center;min-height:54px;padding:8px 26px;margin:0 0 24px;border:0;border-radius:3px;background:#fffaf0;color:#17201b;font-weight:500}.play time{margin-left:16px;font-size:14px}.play:hover{background:var(--akari)}
-.seek{border:1px solid currentColor;background:none;border-radius:3px;padding:2px 11px;font-size:14px;min-height:34px;margin-right:6px}.seek:hover{background:#fffaf0;color:#17201b}
+.seek{border:1px solid currentColor;background:none;border-radius:3px;padding:2px 11px;font-size:14px;min-height:44px;margin-right:6px}.seek:hover{background:#fffaf0;color:#17201b}
 .en{margin-top:16px;border-block:1px solid color-mix(in srgb,var(--ji) 36%,transparent)}.en summary{min-height:50px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none}.en summary::-webkit-details-marker{display:none}.en summary::after{content:"＋"}.en[open] summary::after{content:"−"}.en p{padding-bottom:14px;line-height:1.85;word-break:normal}
 .tugi{display:flex;flex-wrap:wrap;gap:0 28px;margin-top:16px;font-size:14px}.tugi a{display:inline-flex;align-items:center;min-height:46px}
 #hako{position:fixed;z-index:90;overflow:hidden;pointer-events:none}#hako img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 52%}
@@ -95,7 +95,7 @@ main .mono-zairyo,main .mono-andon{bottom:calc(var(--g) - var(--t)*.165)}main .m
  .jiku{grid-template-columns:1fr 1fr}.focus{grid-template-columns:38% 1fr;gap:18px}.focus h3{font-size:21px}.niwa,.hiroba .niwa{--t:clamp(118px,31vw,190px)}.sue{padding-inline:24px}.sue span{margin-left:0}.bar{padding:10px 16px;gap:12px}}
 @media(max-height:560px) and (min-aspect-ratio:1/1){.tobira .kotoba{margin-top:92px}h1{font-size:40px}.tobira p{margin-top:8px;font-size:14px;line-height:1.7}.go{margin-top:10px}.tobira .niwa{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
-@media(max-aspect-ratio:1/1){.tobira::after{background:linear-gradient(0deg,#101814 1%,#10181400 22%)}.seek{min-height:42px}}
+@media(max-aspect-ratio:1/1){.tobira::after{background:linear-gradient(0deg,#101814 1%,#10181400 22%)}.seek{min-height:44px}}
 @media(max-aspect-ratio:1/1) and (min-width:700px){.tobira .ma,.tobira::after{height:62vh;height:62svh}.tobira .ma{object-position:50% 60%}}
 
 /* 音の水辺 */
@@ -117,3 +117,6 @@ main .mono-zairyo,main .mono-andon{bottom:calc(var(--g) - var(--t)*.165)}main .m
 .heya-michi{background:#121b17;color:#fdf8ee;font:500 15px/1.5 var(--kaku)}.heya-michi nav{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 clamp(18px,2.6vw,44px);padding:10px 4vw}
 .heya-michi a{display:flex;align-items:center;min-height:48px;color:inherit;letter-spacing:.04em;text-decoration:none;white-space:nowrap}.heya-michi a:is(:hover,[aria-current]){text-decoration:underline;text-decoration-color:var(--akari);text-underline-offset:.5em}
 .heya-michi button[hidden]{display:none}
+
+/* 上の帯：指で押せる大きさに（見た目は同じ） */
+.atama .oya,.atama .sig{min-height:44px;display:inline-flex;align-items:center}.heya-michi a{min-width:44px;justify-content:center}

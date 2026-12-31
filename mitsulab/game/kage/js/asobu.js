@@ -91,6 +91,8 @@ const susumu = (dt, t) => { const m = men(); { const v = (G.ba === 'owari' ? 5 :
   /* 光：とぎれず鳥居まで来たら、はねる。目が続くあいだは、くりかえす */
   if (HA.r >= 0 && !HA.tsunagi && (t - HA.t) * 2.6 > HA.r) { HA.tsunagi = t; if (!HA.nari) oto.tsunagu(); HA.nari = 1; if (G.log.at(-1)[0] !== 'tsunagatta') G.log.push(['tsunagatta', G.men + 1]); } if (HA.hiU && !hiU) hirogaru(); HA.hiU = hiU; if (t - HA.h > .09 && (H.t !== HA.ht || m.hito || m.kumo)) { hakaru(); if (HA.r >= 0 && HA.mr < 0) hirogaru(); }
   if (N.k && !N.st && !ima && t - Math.max(G.saigo0 || 0, G.yonda || 0) > 5) { G.yonda = t; const x = gamen(N.x, .1, N.z)[0]; if (x < 8 || x > W - 8) iu('おーい。', 1500, N); }
+  /* 二つめの面で、太陽に気づかない人へ、ひとり言 */
+  if (G.men === 1 && !hiE.classList.contains('sawatta') && !ima && t - Math.max(G.t0, G.hinto || 0) > 7) { G.hinto = t; iu('太陽が、うごけばなあ。', 2600); }
   if (t - G.saigo > 2.4 && !A.saki && !hiU && !(G.osu)) { G.saigo = t - .9; if (HA.r >= 0) { TA[0] = TORII[0]; TA[1] = TORII[1] - .1; TA[2] = 0; TA[3] = 1; } else if (!m.hito && !m.kumo) hiE.classList.add('yobu'); }
   /* 歩く。太陽が動いているあいだは、止まって待つ */
   A.go = 0; if (A.saki && !hiU) { if ((m.hito || m.kumo || G.osu === 'ji') && t - A.pt > .12) michiwo(); while (A.i < A.P.length && Math.hypot(A.P[A.i][0] - A.x, A.P[A.i][1] - A.z) < (A.i < A.P.length - 1 ? .06 : .02)) A.i++;
@@ -127,6 +129,10 @@ const iku = e => { const [x0, y0] = gamen(-.62, 1.25, 5.02), [x1, y1] = gamen(.6
 cv.addEventListener('pointermove', e => { if (G.ba !== 'asobu' && G.ba !== 'owari' || !e.buttons && e.pointerType === 'mouse') { cv.style.cursor = e.clientY < SORA() ? 'grab' : 'pointer'; return; } if (H.osu) { const t = cl(H.osu.t - (e.clientX - H.osu.x) / (W - 2 * HAJI()) * (men().b - men().a), men().a, men().b); G.ugoki += Math.abs(t - H.to); H.to = t; } else if (G.osu === 'ji') { iku(e); G.saigo = toki(); } else if (e.clientY < SORA()) { H.osu = { x: e.clientX, t: H.to }; G.osu = 'hi'; } });
 for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.addEventListener(n, () => { H.osu = null; G.osu = null; G.yubi = null; if (G.tobu) G.tobu.hanasu = 1; G.saigo = toki(); });
 addEventListener('blur', () => { H.osu = null; G.osu = null; }); cv.addEventListener('contextmenu', e => e.preventDefault()); addEventListener('resize', oki);
+/* キーボード：左右＝太陽、上・決定＝鳥居へ、下＝仲間へ */
+addEventListener('keydown', e => { if (e.target.closest?.('a,button') || !/^(Arrow|Enter$| $)/.test(e.key)) return; e.preventDefault(); oto.hiraku(); const yoko = e.key === 'ArrowLeft' ? 1 : e.key === 'ArrowRight' ? -1 : 0;
+  if (yoko && (G.ba === 'asobu' || G.ba === 'owari')) { hiE.classList.remove('yobu'); hiE.classList.add('sawatta'); A.saki = null; H.to = cl(H.to + yoko * (men().b - men().a) / 60, men().a, men().b); G.saigo = G.saigo0 = toki(); return; }
+  if (G.ba !== 'asobu' || yoko || e.repeat) return; const p = e.key === 'ArrowDown' && N.k && !N.st ? [N.x, N.z] : TORII; G.osu = null; A.dippu = 0; A.ot = G.saigo = G.saigo0 = toki(); A.saki = [cl(p[0], -1.9, 1.9), cl(p[1], 1.75, 5.4)]; michiwo(); });
 $('oto').addEventListener('click', () => { oto.hiraku(); const k = oto.kirikae(); $('oto').classList.toggle('nai', k); $('oto').setAttribute('aria-pressed', !k); });
 $('mo').addEventListener('click', () => { mata([0, 1, 2, 3, 4, 5], 1); });
 const mata = (l, hajimekara) => { $('shita').hidden = true; $('shutten').hidden = true; koe.hidden = false; koe.replaceChildren(); ima = null; if (hajimekara) G.kita.clear(); G.minna = null; G.tabi = l; hajimeru(l[0]); };
