@@ -47,3 +47,5 @@ body.emaki .maki>header p:not(#x){font-size:clamp(17px,1.25vw,19px)!important}
 body.emaki .mt-soko{padding-block:clamp(36px,4vw,56px) 28px}
 body.emaki .mt-soko nav{grid-template-columns:auto auto;justify-content:start;gap:0 clamp(48px,8vw,120px)}
 @media(max-width:760px){body.emaki .mt-soko nav{grid-template-columns:1fr 1fr;gap:0 20px}}
+
+body.iri.emaki .mt-obi.sukashi.ue{background:linear-gradient(#12130f4d,#12130f1f 55%,#12130f00)}body.iri.emaki .mt-obi.sukashi.ue :is(img,svg){filter:drop-shadow(0 0 3px #14100acc) drop-shadow(0 1px 6px #14100a99)}
