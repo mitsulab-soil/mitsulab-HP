@@ -1,5 +1,5 @@
 /* © mitsulab. こびっとを、参道の画の中に立たせる。画の奥行きとくらべて、木のうしろに かくれる */
-import { GL_BA } from './michi.js?v=0101r';
+import { GL_BA } from './michi.js?v=0101s';
 const V = `#version 300 es
 precision highp float;precision highp int;layout(location=0)in vec3 a;layout(location=1)in vec4 c;uniform vec4 uBo[30],uZ,uV;uniform vec2 uY;uniform int uKa;uniform vec3 uHi;uniform float uNe;out vec4 co;out vec3 no;out vec3 gp;out vec3 wp;
 ${GL_BA}

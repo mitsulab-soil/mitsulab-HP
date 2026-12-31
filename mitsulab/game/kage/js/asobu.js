@@ -1,10 +1,10 @@
 /* © mitsulab. かげふみ　日なたには出られないアカリを、影だけを歩いて、鳥居まで。太陽を動かすと、ほんとうの計算どおりに影が動く */
-import { utsusu, jimenHe, TATSU, CAM } from './michi.js?v=0101r';
-import { taiyo } from './taiyo.js?v=0101r';
-import { Kage, kumu } from './kage.js?v=0101r';
-import { Keshiki } from './keshiki.js?v=0101r';
-import { Kobi } from './kobi.js?v=0101r';
-import * as oto from './oto.js?v=0101r';
+import { utsusu, jimenHe, TATSU, CAM } from './michi.js?v=0101s';
+import { taiyo } from './taiyo.js?v=0101s';
+import { Kage, kumu } from './kage.js?v=0101s';
+import { Keshiki } from './keshiki.js?v=0101s';
+import { Kobi } from './kobi.js?v=0101s';
+import * as oto from './oto.js?v=0101s';
 const Q = new URLSearchParams(location.search), $ = i => document.getElementById(i), cv = $('ba'), koe = $('koe'), hiE = $('hi');
 const cl = (x, a, b) => Math.min(b, Math.max(a, x)), nap = ms => new Promise(r => setTimeout(r, ms)), yawa = t => t * t * (3 - 2 * t), toki = () => performance.now() / 1000;
 /* 六つの面と、おわり。q=1月1日からの日数、a〜b=動かせる時刻、t=はじめの時刻、x,z=はじめの所、koto=はじめの一言、n=影で待っている仲間 */
@@ -87,7 +87,7 @@ const owari = async () => { const t0 = H.t, u0 = MEN[G.men].b; G.ba = 'utsuru'; 
   G.minna = [...G.kita].sort().map((k, i) => ({ k: MEN[k].n[0], x: NARABI[k + 1][0], z: NARABI[k + 1][1], yaw: 0, tate: 1, go: 0, hi: 1, hane: toki() + .9 + i * .16 }));
   while (toki() - s < 1.3) { H.t = H.to = m.a + (m.t - m.a) * yawa((toki() - s) / 1.3); G.ugo = 1; await new Promise(requestAnimationFrame); } H.t = H.to = m.t; G.ba = 'owari'; HA.k = 0;
   const p = document.createElement('p'), n = G.kita.size, a = MEN.filter(m => m.n).length; p.className = 'toi'; p.textContent = '帰り道、影だけで、\nどこまで行ける？'; const k = document.createElement('small'); k.textContent = n === a ? 'みんな、影をつたって来た。' : `影の仲間　${n}／${a}`; p.append(k); koe.append(p); requestAnimationFrame(() => p.classList.add('on')); $('mukae').hidden = n === a; $('mo').hidden = n !== a; /* 押す所は一つ。会えていない子がいれば、むかえに */ $('shita').hidden = false; $('hoka').classList.add('de'); G.log.push(['owari', n]); oto.owari(n); };
-const susumu = (dt, t) => { const m = men(); { const v = (G.ba === 'owari' ? 5 : HI_HAYASA) * dt; H.t += cl((H.to - H.t) * (1 - Math.exp(-dt / .045)), -v, v); } if (Math.abs(H.to - H.t) < 1e-4) H.t = H.to; const hiU = Math.abs(H.to - H.t) > .002 || H.osu;
+const susumu = (dt, t) => { const m = men(), tm = H.t; { const v = (G.ba === 'owari' ? 5 : HI_HAYASA) * dt; H.t += cl((H.to - H.t) * (1 - Math.exp(-dt / .045)), -v, v); } if (Math.abs(H.to - H.t) < 1e-4) H.t = H.to; if (ka.mada && !ka.yoi(H.t)) H.t = tm; ka.toki = H.t; /* 影のついて来られない所へは、太陽も行かない */ const hiU = Math.abs(H.to - H.t) > .002 || H.osu;
   if (m.hito && G.ba !== 'yomu') { ka.hito(hitoKatachi(t)); G.ugo = 1; }
   if (H.t !== H.mae || G.ugo) { H.mae = H.t; G.ugo = 0; H.L = sun(H.t); ka.utsusu(H.L); }
   if (G.ba !== 'asobu') { A.hi = G.ba === 'yomu' ? 0 : yomi(A.x, A.z)[0]; nakama(dt, t); if (G.ba === 'owari') for (const b of G.minna) b.hi = yomi(b.x, b.z)[0]; return; }
@@ -152,6 +152,9 @@ const n0 = cl(+(Q.get('men') || 1) - 1, 0, 5) | 0; G.men = n0; G.tabi = [0, 1, 2
 const suki = async () => { for (let k = 0; k < 50 && (G.osu || H.osu || A.go); k++) await nap(50); } /* 指を離して、止まっている時に替える */, koma1 = () => new Promise(requestAnimationFrame), sorou = async iki => { await ka.junbi('ba/katachi.bin', iki); await ke.junbi(); };
 const saki = () => Promise.all([...GA.map(([i, n, d]) => ga(i, n + '_s', d).catch(() => ga(i, n, d))), n0 ? 0 : ga(4, 'hi0'), n0 ? 0 : ga(5, 'taka0'), n0 ? 0 : ka.ashi0('ba/ashi0.bin'), kumu(gl, [ke.kr, { p: kb.p, s: kb.sh }]), kb.yomu('ba/kobi.bin')]);
 if (n0) { await Promise.all([saki(), sorou()]); ka.mada = false; } else await saki().catch(async e => { console.warn(e.message); await Promise.all([kb.K ? 0 : kb.yomu('ba/kobi.bin'), sorou(), kumu(gl, [{ p: kb.p, s: kb.sh }])]).catch(nashi); ka.mada = false; });
-const ato0 = async () => { if (ka.mada) { (window.SOZAI ||= {})['ba/katachi.bin'] ??= fetch('ba/katachi.bin'); await sorou(() => nap(30)); const L = sun(H.t); ka.jimen(L); await koma1(); ka.fukasa(L); await koma1(); ka.mada = false; ka.yomitoru(0, 2, .1, 1, [0, 0, 0, 0]); ka.mada = true; await koma1(); ka.mada = false; H.mae = null; G.ugo = 1; } window.SOROI = performance.now(); };
+/* 影の式がそろうまでに太陽を動かしても、影がついて来るように。近い時刻から順に */
+const yaki = async () => { const m = MEN[0], n = 11; ka.yakikomi(m.a, m.b, m.t, n); const c = (m.t - m.a) / (m.b - m.a) * (n - 1), un = fetch('ba/ashi_n.bin').then(async r => { const A = new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); if (ka.Y) ka.Y.A = A; });
+  await Promise.all([un, ...[...Array(n).keys()].sort((p, q) => Math.abs(p - c) - Math.abs(q - c)).map(async i => { const b = await createImageBitmap(await (await fetch(`ba/hi_${i}.webp`)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); if (ka.Y) ka.yakiga(i, b); b.close(); })]); };
+const ato0 = async () => { if (ka.mada) { await yaki().catch(e => console.warn(e.message)); (window.SOZAI ||= {})['ba/katachi.bin'] ??= fetch('ba/katachi.bin'); await sorou(() => nap(30)); const L = sun(H.t); ka.jimen(L); await koma1(); ka.fukasa(L); await koma1(); ka.mada = false; ka.yomitoru(0, 2, .1, 1, [0, 0, 0, 0]); ka.mada = true; await koma1(); ka.mada = false; ka.katazuke(); H.mae = null; G.ugo = 1; } window.SOROI = performance.now(); };
 oki(); H.t = H.to = men().t; A.x = men().x; A.z = men().z; requestAnimationFrame(koma); window.HAYA = performance.now(); hajimeru(n0); document.documentElement.classList.add('dekita'); setTimeout(oto.junbi, 1800);
-setTimeout(async () => { await ato0(); for (const [i, n, d] of GA) await ga(i, n, d, suki).catch(e => console.warn(e.message)); window.ZENBU = performance.now(); }, 120);
+setTimeout(async () => { await ato0(); for (const [i, n, d] of GA) await ga(i, n, d, suki).catch(e => console.warn(e.message)); window.ZENBU = performance.now(); }, 0);

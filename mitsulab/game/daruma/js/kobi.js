@@ -1,5 +1,5 @@
 /* © mitsulab. こびっとを、参道の画の中に立たせる。画の奥行きとくらべて、木のうしろに かくれる */
-import { GL_BA } from './michi.js?v=0101n';
+import { GL_BA } from './michi.js?v=0101r';
 const V = `#version 300 es
 precision highp float;precision highp int;layout(location=0)in vec3 a;layout(location=1)in vec4 c;uniform vec4 uBo[30],uZ,uV;uniform vec2 uY;uniform int uKa;uniform vec3 uHi;uniform float uNe;out vec4 co;out vec3 no;out vec3 gp;out vec3 wp;
 ${GL_BA}
@@ -25,10 +25,10 @@ void main(){vec4 d=texture(uD,gp.xy);float z=okuyuki(d);bool ji=d.b<.006;/* ケ�
  o=vec4(c*a,a);}`;
 export class Kobi {
   constructor(gl) { this.gl = gl; const s = (t, x) => { const h = gl.createShader(t); gl.shaderSource(h, x); gl.compileShader(h); return h; }, p = this.p = gl.createProgram(); this.sh = [s(gl.VERTEX_SHADER, V), s(gl.FRAGMENT_SHADER, F)]; this.sh.forEach(x => gl.attachShader(p, x)); gl.linkProgram(p); }
-  async yomu(url) { let b = await (await fetch(url)).arrayBuffer(); const h = new Uint8Array(b, 0, 2); if (h[0] === 31 && h[1] === 139) b = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  async yomu(url) { let b = await (await (window.SOZAI?.[url] ?? fetch(url))).arrayBuffer(); const h = new Uint8Array(b, 0, 2); if (h[0] === 31 && h[1] === 139) b = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
     const gl = this.gl, [a, n] = new Uint32Array(b, 0, 2), H = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, a))), M = new Int16Array(b.slice(8 + a + n)), bu = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bu); gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(b, 8 + a, n), gl.STATIC_DRAW);
     for (const h of H) { h.M = M.subarray(h.m, h.m + h.b * 240); h.v = gl.createVertexArray(); gl.bindVertexArray(h.v); gl.bindBuffer(gl.ARRAY_BUFFER, bu); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.BYTE, false, 8, h.o * 8); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.UNSIGNED_BYTE, false, 8, h.o * 8 + 4); gl.vertexAttribDivisor(0, 1); gl.vertexAttribDivisor(1, 1); }
-    gl.bindVertexArray(null); if (!gl.getProgramParameter(this.p, gl.LINK_STATUS)) throw new Error(this.sh.map(x => gl.getShaderInfoLog(x)).join() + gl.getProgramInfoLog(this.p)); this.U = new Proxy({}, { get: (o, k) => o[k] ??= gl.getUniformLocation(this.p, k) }); this.K = Object.fromEntries(H.map(h => [h.k, h])); }
+    gl.bindVertexArray(null); this.U = new Proxy({}, { get: (o, k) => o[k] ??= gl.getUniformLocation(this.p, k) }); this.K = Object.fromEntries(H.map(h => [h.k, h])); }
   /* b={k,x,y,z,g:地面,yaw,ne:うなずき,aruku:歩いた長さ（m）か null,hi,mie,jibun,tate:背のび}。ka 0 体・1 影・2 動いた跡へ */
   egaku(b, ka, V, K, HI, t) { const gl = this.gl, U = this.U, h = this.K[b.k]; gl.useProgram(this.p); gl.uniform1i(U.uNa, b.na || 0); gl.uniform1f(U.uG, b.g || 0); gl.uniform1i(U.uKa, ka); gl.uniform1i(U.uD, 1); gl.uniform4fv(U.uV, V); gl.uniform4fv(U.uE, K); gl.uniform3fv(U.uHi, HI);
     let f, g, r, q; if (b.aruku != null) { q = ((b.aruku / .30 % 1 + 1) % 1) * 12; f = 8 + (q | 0); g = 8 + ((q | 0) + 1) % 12; } else { q = (t / 2 % 1) * 8; f = q | 0; g = (f + 1) % 8; } r = q % 1;

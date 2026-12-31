@@ -1,20 +1,21 @@
 /* © mitsulab. 参道の画に、いまの太陽の光をあてる。影の中は、アカリに見える色（藍と紫の、小さな差） */
-import { GL_BA } from './michi.js?v=0101r';
-import { mk, kumu, GL_KAGE } from './kage.js?v=0101r';
+import { GL_BA } from './michi.js?v=0101s';
+import { mk, kumu, GL_KAGE } from './kage.js?v=0101s';
 const V = `#version 300 es
 out vec2 s;void main(){vec2 u=vec2(gl_VertexID&1,gl_VertexID>>1)*2.;s=vec2(u.x,1.-u.y);gl_Position=vec4(u*2.-1.,0.,1.);}`;
 const F = `#version 300 es
 precision highp float;precision highp int;precision highp sampler2DShadow;in vec2 s;out vec4 o;uniform sampler2D uS,uI,uN,uO;uniform sampler2DShadow uZ;uniform vec4 uV,uA;/* アカリ x,z・まぶしさ・色の世界 */uniform vec3 uL,uHi;uniform mat4 uM;uniform sampler2D uMi;uniform vec4 uHa,uTa;uniform vec3 uAt[3];/* まぶしかった所 *//* uHa：光の先（m）・つよさ・アカリの目　uTa：押した所 x,z・たった時・日なたか */
 ${GL_BA}
 #ifdef KARUI
-uniform sampler2D uV0,uH0;
+uniform sampler2D uV0,uH0,uY0,uY1;uniform vec2 uYw;/* 混ぜる割合・使うか */
+float ya(vec2 q){return mix(texture(uY0,q).r,texture(uY1,q).r,uYw.x);}
 #else
 ${GL_KAGE}
 #endif
 void main(){vec2 g=uV.xy+(s-.5)*uV.zw;vec3 so=texture(uS,g).rgb,al=texture(uI,g).rgb;so*=so*1.6;al*=al;vec4 d=texture(uO,g);float Z=okuyuki(d);vec3 P=basho(g,Z),n=normalize(texture(uN,g).rgb*2.-1.);bool sora=d.b>.99,ji=d.b<.006;
  float nl=max(dot(n,uL),0.),v=1.,h=3.;
 #ifdef KARUI
- v=texture(uV0,g).r;h=texture(uH0,g).r*20.;if(ji)nl=mix(nl,uL.y,.35);
+ if(uYw.y>.5){v=ya(vec2(g.x,min(g.y,.998)*.75));h=ya(vec2(min(g.x,.997)/3.,.752+min(g.y,.995)*.248))*20.;}else{v=texture(uV0,g).r;h=texture(uH0,g).r*20.;}if(ji)nl=mix(nl,uL.y,.35);
 #else
  if(ji){vec3 k=kage(P.xz);v=mix(k.x,smoothstep(.2,.7,k.x),.85);h=k.y;nl=mix(nl,uL.y,.35);}else if(!sora){vec4 q=uM*vec4(P+n*.03,1.);vec3 e=q.xyz*.5+.5;if(all(lessThan(abs(q.xy),vec2(.98)))){v=0.;for(int i=0;i<5;i++){vec2 f=vec2(i==1?1:i==2?-1:0,i==3?1:i==4?-1:0)*.0016;v+=texture(uZ,vec3(e.xy+f,e.z-.0009));}v/=5.;}else v=.78;v*=1.-kumo(P.xz);h=1.5;}else v=1.-kumo(vec2(0,9))*.35;
 #endif
@@ -44,5 +45,6 @@ export class Keshiki {
   /* 影の式の入った、ほんとうの景色の式。はじめは、焼いておいた影の画を使う軽い式（kr）で描く */
   async junbi() { this.k = mk(this.gl, V, F); await kumu(this.gl, [this.k]); }
   ga(i, img, data) { const gl = this.gl, t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, img); if (!data) gl.generateMipmap(gl.TEXTURE_2D); for (const [a, v] of [[gl.TEXTURE_MIN_FILTER, data ? gl.NEAREST : gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, data ? gl.NEAREST : gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, v); if ((this.T ||= [])[i]) gl.deleteTexture(this.T[i]); this.T[i] = t; }
-  egaku(V, A, L, ka, ku, ha, ta, at) { const gl = this.gl, k = ka.mada ? this.kr : this.k; gl.useProgram(k.p); [['uS', 0], ['uO', 1], ['uI', 2], ['uN', 3]].forEach(([n, i]) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, this.T[i]); gl.uniform1i(k.u(n), i); }); if (ka.mada) [['uV0', 4], ['uH0', 5]].forEach(([n, i]) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, this.T[i]); gl.uniform1i(k.u(n), i); }); else { gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, ka.dt); gl.uniform1i(k.u('uZ'), 4); ka.watasu(k, ku); } gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, ka.mt); gl.uniform1i(k.u('uMi'), 7); gl.uniform4fv(k.u('uHa'), ha); gl.uniform4fv(k.u('uTa'), ta); gl.uniform3fv(k.u('uAt[0]'), at); gl.uniform4fv(k.u('uV'), V); gl.uniform4fv(k.u('uA'), A); gl.uniform3fv(k.u('uL'), L); gl.uniform3f(k.u('uHi'), 5.636, 4.46, 2.975); gl.uniformMatrix4fv(k.u('uM'), false, ka.M); gl.bindVertexArray(this.nul); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindVertexArray(null); }
+  yaki(k, ka) { const gl = this.gl, q = ka.futatsu(), T = ka.Y?.T, y = q && T[q[0]] && T[q[0] + 1]; [[8, 'uY0', 0], [9, 'uY1', 1]].forEach(([i, n, j]) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, y ? T[q[0] + j] : this.T[4]); gl.uniform1i(k.u(n), i); }); gl.uniform2f(k.u('uYw'), y ? q[1] : 0, y ? 1 : 0); }
+  egaku(V, A, L, ka, ku, ha, ta, at) { const gl = this.gl, k = ka.mada ? this.kr : this.k; gl.useProgram(k.p); [['uS', 0], ['uO', 1], ['uI', 2], ['uN', 3]].forEach(([n, i]) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, this.T[i]); gl.uniform1i(k.u(n), i); }); if (ka.mada) [['uV0', 4], ['uH0', 5]].forEach(([n, i]) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, this.T[i]); gl.uniform1i(k.u(n), i); }), this.yaki(k, ka); else { gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, ka.dt); gl.uniform1i(k.u('uZ'), 4); ka.watasu(k, ku); } gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, ka.mt); gl.uniform1i(k.u('uMi'), 7); gl.uniform4fv(k.u('uHa'), ha); gl.uniform4fv(k.u('uTa'), ta); gl.uniform3fv(k.u('uAt[0]'), at); gl.uniform4fv(k.u('uV'), V); gl.uniform4fv(k.u('uA'), A); gl.uniform3fv(k.u('uL'), L); gl.uniform3f(k.u('uHi'), 5.636, 4.46, 2.975); gl.uniformMatrix4fv(k.u('uM'), false, ka.M); gl.bindVertexArray(this.nul); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindVertexArray(null); }
 }
