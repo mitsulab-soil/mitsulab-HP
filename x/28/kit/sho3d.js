@@ -683,6 +683,7 @@ export function createSho(THREE, map, opts = {}) {
    型：water（木の中の水と養分）・dew（クモの巣の水滴）・void（宇宙の虚空間）・bloom（花の産声）・oto（音）
    update(state, dt) に sho.state を渡すと、ほどける速さ |du| に合わせて粒の音を重ね、集まりきったところで一打。 */
 let SHARED = null, HALL = null;
+const NEMU = new Set(), NEMUW = new WeakSet(), NEMUF = c => { if (!c || c.state === "suspended" || c.state === "closed") return; NEMU.add(c); c.suspend().catch(() => {}); }; document.addEventListener("visibilitychange", () => { for (const c of [SHARED]) { if (!c) continue; if (!NEMUW.has(c)) { NEMUW.add(c); c.addEventListener("statechange", () => { if (document.hidden && c.state === "running") NEMUF(c); }); } if (document.hidden) NEMUF(c); else if (NEMU.delete(c)) c.resume().catch(() => {}); } });   // 画面を離れたら音を止め、戻ったら続きから。離れているあいだに起き上がっても、また止める（2026-12-31）
 // v11（10-26 本人「音表現…さらに作り込んで」）：広間の音を一つの五音の音階（D の五音）にそろえる。二つの書を続けて触れると和音のように重なる
 const TON = 73.416, SCL = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2];
 export function scaleQ(f) { const o = Math.floor(Math.log2(f / TON)), b = TON * Math.pow(2, o); let best = b, bd = 1e9; for (const q of SCL) { const c = b * q, d = Math.abs(Math.log(f / c)); if (d < bd) { bd = d; best = c; } } return best; }
@@ -742,7 +743,7 @@ export function createShoSound(preset = 'oto', opts = {}) {
         bedG = ctx.createGain(); bedG.gain.value = 0; bedG.connect(out);
         bed(ctx, bedG, preset);
       }
-      if (ctx.state !== 'running') await ctx.resume();
+      if (document.hidden) NEMU.add(ctx); else if (ctx.state !== 'running') await ctx.resume();
       out.gain.setTargetAtTime(vol, ctx.currentTime, 0.4); on = true;
     },
     stop() { if (!ctx) return; out.gain.setTargetAtTime(0, ctx.currentTime, 0.2); on = false; },

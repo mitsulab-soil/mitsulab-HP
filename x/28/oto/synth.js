@@ -28,7 +28,7 @@ export class QSynth {
       this.attach(new AC());
       try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}   // iPhone のマナーモードでも鳴るように
     }
-    if (this.ctx.state === "suspended" || this.ctx.state === "interrupted") this.ctx.resume?.();   // iPhone で画面から戻ったときの "interrupted" も
+    if (!document.hidden && (this.ctx.state === "suspended" || this.ctx.state === "interrupted")) this.ctx.resume?.();   // iPhone で画面から戻ったときの "interrupted" も
     return this.ctx;
   }
   // 音の道すじ（確かめでは OfflineAudioContext を渡して、鳴らさずに書き出して測る）

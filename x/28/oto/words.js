@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import './sounds.js?v=20261215o';
 import './hidden.js';
 import './gain.js';
-import { QSynth, seedOf, readingOf } from './synth.js?v=20261214';
+import { QSynth, seedOf, readingOf } from './synth.js?v=20261231';
 import { WORLDS } from './world.js?v=20261215o';
 import { PERFORMANCE_DEFAULTS, filterHz, rhythmHz } from './performance-fx.js';
 import { createForms, createHalo, TAP } from './forms.js?v=1224a';
@@ -20,6 +20,7 @@ export function initWords({ scene, cam, P, works, mobile, RM, soundOk, cap, onWo
   const $ = id => document.getElementById(id), D = window.QS_SOUNDS, TAG = Object.fromEntries(D.tags.map(t => [t.id, t.ja]));
   const seen = new Set(), items = D.items.filter(i => /の音$/.test(i.t) && !(window.QS_HIDDEN || []).includes(i.n)).map(i => ({ ...i, t: clean(i.t) })).filter(i => !seen.has(i.t) && seen.add(i.t));
   const syn = new QSynth(), sec = new QSynth(), forms = createForms({ scene, mobile, RM }), halo = createHalo({ scene, mobile });
+  const nemu = new Set(), nemuW = new WeakSet(), nemuF = c => { if (!c || c.state === "suspended" || c.state === "closed") return; nemu.add(c); c.suspend().catch(() => {}); }; document.addEventListener("visibilitychange", () => { for (const c of new Set([syn.ctx, sec.ctx])) { if (!c) continue; if (!nemuW.has(c)) { nemuW.add(c); c.addEventListener("statechange", () => { if (document.hidden && c.state === "running") nemuF(c); }); } if (document.hidden) nemuF(c); else if (nemu.delete(c)) c.resume().catch(() => {}); } });   // 画面を離れたら音を止め、戻ったら続きから。離れているあいだに起き上がっても、また止める（2026-12-31）
   // 押す前の空き時間に、音の道すじ・雑音・残響と、形の入れ物を用意しておく（押してから鳴る・立つまでを 0.1 秒以内に）
   setTimeout(() => syn.prewarm(Object.values(WORLDS)), 1500);
   addEventListener('pointerdown', () => { if (syn.ctx) syn.ensure(); }, { capture: true, passive: true });
