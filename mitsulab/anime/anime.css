@@ -1,0 +1,33 @@
+/* © mitsulab. アニメの頁。はじめの一画面が上映の幕、その下が紹介 */
+.joei .kuwa{padding-top:0}
+#stage{position:relative;height:100vh;height:100svh;min-height:440px;overflow:hidden;background:#17211f;color:#fffaee;font:500 16px/1.7 var(--min)}
+#stage *{box-sizing:border-box}#stage [hidden]{display:none!important}
+#stage canvas,#stage #filmshade,#stage #front,#stage #e{position:absolute;inset:0;width:100%;height:100%;display:block}
+#stage canvas{touch-action:pan-y pinch-zoom}
+#stage #filmshade{pointer-events:none;background:#17211f;opacity:0}
+#stage::after{content:"";position:absolute;z-index:2;inset:0;background:linear-gradient(transparent 82%,#0b161499);pointer-events:none}
+#stage #e{z-index:2;background:var(--eh) center/cover;transition:opacity .5s;pointer-events:none}@media(max-aspect-ratio:1/1){#stage #e{background-image:var(--ev)}}body.uita #stage #e{opacity:0}
+#stage #front{z-index:5;background:linear-gradient(0deg,#0d1a18e0,#0d1a1866 46%,transparent 78%);padding:0 7vw max(9vh,44px);display:flex;align-items:flex-start;justify-content:flex-end;flex-direction:column}
+#stage small,#stage #clock{font:500 13px/1.6 var(--kaku);letter-spacing:.1em}#stage #clock{white-space:nowrap}
+#stage h1{font:500 clamp(34px,6.2vw,84px)/1.3 var(--min);letter-spacing:.08em;margin:.6rem 0;text-shadow:none}
+#stage #hitokoto{margin:.2rem 0 1.5rem;font-size:clamp(16px,1.5vw,21px);text-wrap:balance}
+#stage button{cursor:pointer;background:#13211fb8;font:500 14px/1 var(--kaku);color:#fffbe9;border:1px solid #fff7;border-radius:99px;padding:0 18px;min-height:44px;touch-action:manipulation;white-space:nowrap;text-shadow:none;-webkit-tap-highlight-color:transparent}
+#stage button:is(:hover,:focus-visible){background:#ffefbe;color:#132c29}
+#stage #begin{background:#f5efdf;color:#173136;padding:0 34px;min-height:50px;font-size:16px}#stage #begin:hover{background:#ffefbe}#stage #begin:is(.osu,:active){background:#e7b85a;transform:scale(.96)}
+#stage #controls{display:flex;align-items:center;gap:14px;position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:4%;width:92%;z-index:4}
+#stage #seek{flex:1;min-width:0;height:44px;accent-color:#f0d49d;margin:0}
+#stage #play{min-width:92px}#stage #mute{min-width:78px;padding:0 12px}
+#stage #caption{position:absolute;z-index:3;left:6%;width:88%;top:71%;transform:translateY(-50%);text-align:center;font-size:clamp(28px,3.4vw,50px);line-height:1.45;letter-spacing:.14em;white-space:pre-line;text-shadow:0 1px 2px #0b1614,0 0 14px #0b1614cc,0 0 30px #0b161499}
+#stage #owari{position:absolute;z-index:4;left:0;right:0;top:80.5%;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px 34px;visibility:hidden;text-shadow:0 0 3px #0b1614,0 0 12px #0b1614}.owatta #stage #owari{visibility:visible}
+#stage #owari a:not(.osu){display:inline-flex;align-items:center;min-height:48px;color:inherit;font-size:17px;text-underline-offset:.4em;text-decoration-thickness:1px}
+body:not(.hajimatta) #stage :is(#caption,#controls){visibility:hidden}
+/* 上映のあいだは、上の帯をしまう */
+.joei .mt-obi.sukashi{transition:translate .35s,background .3s,opacity .3s}.joei.eiga_ .mt-obi.sukashi:not(.hiraki_,:focus-within){opacity:0;pointer-events:none}
+.joei .fk{padding-top:72px}.joei .kuwa .fk h2{margin:0 0 26px}.joei .fk .wa_:not(#x_#x_#x_){text-align:center!important;font-size:16px;margin:0 0 4px}
+.kuwa .fk .toi{margin-top:26px;padding:16px 0 17px;border-block:1px solid var(--kin3)}.toi b{display:block;font:500 15px/1.8 var(--kaku);color:#ffdcc8}
+.joei .owari_{margin-top:64px}
+@media(max-width:760px){#stage #controls{gap:8px}#stage #play{min-width:80px;padding:0 10px}#stage #mute{min-width:66px;padding:0 8px;font-size:13px}#stage #clock{letter-spacing:0;font-size:12px}.joei .fk{padding-top:54px}#stage #owari{flex-direction:column;top:74%;gap:6px}#stage #caption{top:66%}
+ /* 札は、たてにならべる */
+ .kuwa .fk .fudas{--w:min(82vw,330px);flex-direction:column;flex-wrap:nowrap;align-items:center;gap:36px;width:100%;margin:0;padding:52px 0 0!important;overflow:visible;scroll-snap-type:none}.kuwa .fk .fudas>li{aspect-ratio:3/4}}
+@media(max-height:500px){#stage{min-height:0}#stage h1{margin:.2rem 0}#stage #front{padding-bottom:20px}#stage #hitokoto{margin-bottom:.8rem}}
+.kuwa .fk .fudas{list-style:none;padding-top:60px}@media(min-width:761px){.kuwa .fk .fudas{margin:0 0 0 50%;translate:-50% 0;padding-inline:0}}.kuwa .fk .fudas>li{margin:0;padding:0}.kuwa .fk .fuda{color:#fffaf0;text-decoration:none}.kuwa .fk .fuda .ji>span{line-height:1.7}
