@@ -275,5 +275,5 @@ if(id==='future'){choices.push(['次の人へ手がかりを残す',()=>{addClue
 choices.push(['この一話の発見を持ち帰る',()=>{sayAoi('ここまでの一話も、一つの旅です。'+[...ST.clues.values()].map(c=>c.name).join('、')+'。その手がかりを持って、現実の場所をもう一度見てみましょう。');}],['画面の3D参道へ戻る',()=>location.href='./']);acts(choices);}
 $('episode').onchange=()=>journeyEpisode();
 </script>
-</body>
+<script defer src="/mitsulab/js/hp-he.js?v=1" data-uchi="form.ask .hint" data-iro="sumi"></script><style>form.ask .hint{display:flex;align-items:center;gap:8px;margin:2px 0 0}form.ask{padding-bottom:calc(2px + env(safe-area-inset-bottom))}#hp-he#hp-he{margin-left:-6px}</style></body>
 </html>

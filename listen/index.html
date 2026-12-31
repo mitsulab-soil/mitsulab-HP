@@ -116,4 +116,4 @@ else{
  const K=[['海峡の音','津軽海峡の一日を、24 秒で聴く。','いま|聞こえる|音の中に、時刻を|知らせている|ものは|ありますか。'],,['音楽考古学','土をはらうと、二千年前の歌が鳴る。','車の音で|途切れた声の、|続きが聞こえていませんか。'],['音楽の遺伝子解析','歌は、人から人へ伝わるうちに変わる。','鳥の声や|足音に、知っている節と|似た所は|ありますか。']][S];
  Promise.all([import('./kara.js'),import('./'+N+'/'+N+'.js')]).then(([k,w])=>k.open(w.default,{title:K[0],desc:K[1],ask:('外へ出たら。'+K[2]).replace(/\|/g,'\u200b')})).catch(e=>{console.error(e);if(performance.getEntriesByType('navigation')[0]?.type!=='reload')return location.reload();const b=q('#kiku');b.disabled=false;b.lastChild.textContent='もう一度、ひらく';b.onclick=()=>location.reload()})
 }
-</script></body></html>
+</script><script defer src="/mitsulab/js/hp-he.js?v=1" data-uchi="body header nav"></script></body></html>
