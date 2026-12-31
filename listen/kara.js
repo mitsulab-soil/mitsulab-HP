@@ -10,6 +10,10 @@ export const nando = async (f, n = 4) => { for (let i = 0; ; i++) try { return a
 const saki = window.__saki || {};   // 頁の頭で取り始めた物（index.html の HAJIME）
 const toru = url => nando(async () => { const u = new URL(url, location.href).href, p = saki[u]; delete saki[u]; const a = await (p || fetch(u)); if (!a.ok) throw Error(a.status + ' ' + url); return a.arrayBuffer(); });
 
+// 画の荷ほどきを、絵を描く列の外で済ませる（描く手が止まらない）。向きや色の決めごとを受けとらない古い端末では、これまでどおりに読む
+const hodoku = (() => { let n = 0; try { const c = document.createElement('canvas'); c.width = c.height = 1; const o = {}; for (const [a, b] of [['imageOrientation', 'flipY'], ['premultiplyAlpha', 'none'], ['colorSpaceConversion', 'none']]) Object.defineProperty(o, a, { enumerable: true, get() { n++; return b; } }); createImageBitmap(c, o).then(b => b.close(), () => { }); } catch { } return n >= 3; })();
+const e_ = async url => { const t = new T.Texture(await createImageBitmap(new Blob([await toru(url)]), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' })); t.flipY = false; t.needsUpdate = true; return t; };
+
 /* ---- 音 ---- */
 function sound(W) {
   const AC = window.AudioContext || window.webkitAudioContext, OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
@@ -59,7 +63,7 @@ export async function open(W, words) {
     r, scene, cam, oto, look, w: 1, h: 1, playing: false, time: 0, choice: W.choice ?? 0,
     nani(t) { $('#nani').textContent = t || words.desc; },   // 題の下の一行（選んだ物に合わせて替える。空なら元の一行）
     say(t) { if (asking) return; if (line.textContent !== t) line.textContent = t; }, setFov(f) { if (f !== fov) { fov = f; aim(); } }, turnTo(y, p) { want.yaw = y; if (p !== undefined) want.pitch = p; spin = [0, 0]; },
-    async tex(url, { srgb = true, repeat = false, aniso = 4, mip = true } = {}) { const t = await nando(() => loader.loadAsync(url)); t.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace; if (repeat) t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = Math.min(aniso, r.capabilities.getMaxAnisotropy()); if (!mip) { t.generateMipmaps = false; t.minFilter = T.LinearFilter; } return t; },
+    async tex(url, { srgb = true, repeat = false, aniso = 4, mip = true, soto = false } = {}) { const t = await (soto && hodoku ? e_(url) : nando(() => loader.loadAsync(url))); t.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace; if (repeat) t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = Math.min(aniso, r.capabilities.getMaxAnisotropy()); if (!mip) { t.generateMipmaps = false; t.minFilter = T.LinearFilter; } return t; },
     get: toru, json: async url => JSON.parse(new TextDecoder().decode(await toru(url))), play: start, stop: () => stop(false), end: () => stop(true)
   };
   // 下絵（object-fit:cover）と同じ切り方になる画角
