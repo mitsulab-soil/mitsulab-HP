@@ -48,3 +48,5 @@ body:not(.owatta) #stage #caption{visibility:hidden}
 @media(prefers-reduced-motion:reduce){.hajimatta #stage #e{animation:none}}
 /* 横にしたスマホの終わり：行き先は、ふたりの足もとをあけて、右に */
 @media(min-aspect-ratio:1/1) and (max-height:500px){.owatta #stage #owari{justify-content:flex-end;right:4%}}
+/* 幅のせまいスマートフォン：題を一行に、下の札を画面の中に */
+@media(max-width:360px){#stage h1{font-size:28px;letter-spacing:.04em}main .osu{max-width:calc(100vw - 44px);padding-inline:14px;font-size:15px;letter-spacing:.02em}}
