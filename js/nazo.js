@@ -114,7 +114,7 @@
     $(".dt").innerHTML = dots(); $(".d").textContent = "";
     if (st.tabi && next) { go.hidden = false; go.textContent = next.go + " →"; go.onclick = function () { location.href = next.url; }; }
     else if (st.tabi || ST.every(function (x) { return st.f[x.id]; })) { go.hidden = false; go.textContent = "閉じて、外で確かめる"; $(".d").textContent = SOTO; go.onclick = end; }
-    else { go.hidden = false; go.textContent = "はじまりの手がかりへ →"; go.onclick = function () { location.href = "/#fs5"; }; }
+    else { go.hidden = false; go.textContent = "はじまりの手がかりへ →"; go.onclick = function () { location.href = "/mitsulab/files/leadtime.html"; }; }
   }
   $(".in").addEventListener("click", function () { if (rv.hidden) reveal(); else { rv.hidden = true; c.classList.remove("found"); $(".in").setAttribute("aria-expanded", "false"); paint(); } });
   $(".x").addEventListener("click", end);

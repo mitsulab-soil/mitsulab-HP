@@ -311,7 +311,7 @@ const hirakinaosu = () => { if (performance.now() > 8000) location.reload(); }; 
 
 /* 『リードタイム・ゼロ』の旅で来た人にだけ、記録の札（/js/nazo.js） */
 window.__um = { chapter: 'umwelt', get lens() { return EYES[S.cur].id; }, setLens(id) { if (id in IX) setEye(IX[id]); } };
-let tabi = Q.has('nazo'); try { tabi = tabi || !!JSON.parse(localStorage.getItem('nazo.v1') || '{}').tabi; } catch (e) { } if (tabi) { const s = document.createElement('script'); s.src = '/js/nazo.js?v=1221a'; s.dataset.nazo = 'mori'; document.body.append(s); }
+let tabi = Q.has('nazo'); try { tabi = tabi || !!JSON.parse(localStorage.getItem('nazo.v1') || '{}').tabi; } catch (e) { } if (tabi) { const s = document.createElement('script'); s.src = '/js/nazo.js?v=1231a'; s.dataset.nazo = 'mori'; document.body.append(s); }
 if (!matchMedia('(pointer:coarse)').matches || !navigator.mediaDevices) $('arB').hidden = true;
 
 /* ---------------- はじめ ---------------- */

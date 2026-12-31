@@ -96,3 +96,7 @@ body.s5{--kire:0px;margin:0;--hh:clamp(296px,calc(100svh - 284px),440px)}.s5 .ya
 @media(max-width:760px){html body:is(.s1,.s2,.s5) .smp-badge:not(.is-open)::before{content:"";position:absolute;inset:-6px -1px -6px -8px}
 html body:is(.s1,.s2,.s5) .smp-badge small{opacity:1!important;color:#f3efe4!important}
 .s2 #t2 table.info th{width:46%;letter-spacing:.04em}}
+
+/* 架空の店という断り：細い字をやめ、大きさも上げる（PC・スマホとも）。木組の最下部に残っていた空の帯を外す（2026-12-31） */
+html body:is(.s1,.s2,.s5) .smp-badge small{opacity:1!important;color:#fffdf6!important;font-size:13px!important;font-weight:500!important;line-height:1.7!important;letter-spacing:.02em!important}
+@media(max-width:760px){html body.s5::after{display:none!important}}
