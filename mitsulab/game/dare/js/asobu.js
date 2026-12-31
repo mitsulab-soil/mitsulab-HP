@@ -205,7 +205,9 @@ $('oto').addEventListener('click', () => { oto.hiraku(); const k = oto.kirikae()
 fetch('names.json').then(r => r.json()).then(j => { document.title = j.na; cv.setAttribute('aria-label', j.na); }).catch(() => 0);
 kumu(); S.tatsu = true; S.yoranai = true; S.sakini = true; window.G = G; window.J = J; G.owaru = owari; // 確かめの台本から使う
 const yomuka = () => { const s = $('shutten'); s.hidden = !s.hidden; koe.hidden = !s.hidden; S.kobito = s.hidden ? G.owari : []; G.yomu = !s.hidden; fuda.hidden = G.yomu; $('hoka').classList.toggle('de', !G.yomu); S.gz[1] = s.hidden ? .62 : 2.4; }; osu($('de'), yomuka); /* 読み終えたら、どこに触れても、もどる */ $('shutten').addEventListener('click', yomuka);
-await S.hajime({ canvas: cv, nakama: Object.keys(KO), kobito: Object.keys(KO).map(n => ({ n, k: KO[n].k, x: 0, z: 4 })), osoku: true, hajime: G.junban[0] });
+/* 立体が使えない端末には、静かな画と一行 */
+const nashi = () => { document.documentElement.className = 'nashi'; return new Promise(() => 0); };
+S.shizuka = () => 0; const hj = S.hajime({ canvas: cv, nakama: Object.keys(KO), kobito: Object.keys(KO).map(n => ({ n, k: KO[n].k, x: 0, z: 4 })), osoku: true, hajime: G.junban[0] }); hj.catch(() => 0); if (!S.gl) await nashi(); S.dekita?.then(() => S.gl || nashi()); await hj; if (!S.gl) await nashi();
 S.kobito = []; requestAnimationFrame(kizami); (async () => { while (G.ba !== 'sagasu' || J.mada) await nap(20); do await nap(60); while (S.ba.tame1()); })(); await okiru(); window.HAYA = performance.now();  setTimeout(oto.junbi, 300);
 await S.dekita; while (J.mada) await nap(20);
 for (const n of [...G.junban, ...Object.keys(KO)]) await S.sonaeru(n);

@@ -1,10 +1,10 @@
 /* © mitsulab. かげふみ　日なたには出られないアカリを、影だけを歩いて、鳥居まで。太陽を動かすと、ほんとうの計算どおりに影が動く */
-import { utsusu, jimenHe, TATSU, CAM } from './michi.js';
-import { taiyo } from './taiyo.js';
-import { Kage } from './kage.js';
-import { Keshiki } from './keshiki.js';
-import { Kobi } from './kobi.js?v=0101n';
-import * as oto from './oto.js';
+import { utsusu, jimenHe, TATSU, CAM } from './michi.js?v=0101r';
+import { taiyo } from './taiyo.js?v=0101r';
+import { Kage, kumu } from './kage.js?v=0101r';
+import { Keshiki } from './keshiki.js?v=0101r';
+import { Kobi } from './kobi.js?v=0101r';
+import * as oto from './oto.js?v=0101r';
 const Q = new URLSearchParams(location.search), $ = i => document.getElementById(i), cv = $('ba'), koe = $('koe'), hiE = $('hi');
 const cl = (x, a, b) => Math.min(b, Math.max(a, x)), nap = ms => new Promise(r => setTimeout(r, ms)), yawa = t => t * t * (3 - 2 * t), toki = () => performance.now() / 1000;
 /* 六つの面と、おわり。q=1月1日からの日数、a〜b=動かせる時刻、t=はじめの時刻、x,z=はじめの所、koto=はじめの一言、n=影で待っている仲間 */
@@ -21,8 +21,11 @@ const G = { kita: new Set, tabi: [0, 1, 2, 3, 4, 5], ba: 'yomu', men: 0, mabu: 0
 window.G = G; window.A = A; window.H = H;
 const KAGE = .46, HAYASA = .7, NORU = 1.35, HI_HAYASA = .5, TORII = [-.02, 5.02];
 const gl = cv.getContext('webgl2', { antialias: true, alpha: false, stencil: true, depth: true, powerPreference: 'high-performance' });
+/* 立体が使えない端末には、静かな画と一行 */
+const nashi = () => { document.documentElement.className = 'nashi'; return new Promise(() => 0); };
+if (!gl) await nashi();
 const ka = new Kage(gl), ke = new Keshiki(gl), kb = new Kobi(gl); window.ka = ka;
-const ga = async (i, n, d) => ke.ga(i, await createImageBitmap(await (await (window.SOZAI?.[`ba/${n}.webp`] ?? fetch(`ba/${n}.webp`))).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), d);
+const ga = async (i, n, d, mae) => { const r = await (window.SOZAI?.[`ba/${n}.webp`] ?? fetch(`ba/${n}.webp`)); if (!r.ok) throw new Error(n + ' ' + r.status); const b = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); await mae?.(); ke.ga(i, b, d); b.close(); }, GA = [[0, 'sora_dake'], [1, 'oku', 1], [2, 'iro'], [3, 'men']];
 
 /* ── 画の置き方 ── */
 let W, Hh, dp, V = [.5, .5, 1, 1], vx = .5;
@@ -145,5 +148,10 @@ $('de').addEventListener('click', () => { const s = $('shutten'); s.hidden = !s.
 
 fetch('names.json').then(r => r.json()).then(j => { document.title = j.na + '｜mitsulab'; cv.setAttribute('aria-label', j.na); }).catch(() => 0);
 const n0 = cl(+(Q.get('men') || 1) - 1, 0, 5) | 0; G.men = n0; G.tabi = [0, 1, 2, 3, 4, 5].slice(n0); G.hajime = 1;
-await Promise.all([ga(0, 'sora_dake'), ga(1, 'oku', 1), ga(2, 'iro'), ga(3, 'men'), ka.yomu('ba/katachi.bin'), kb.yomu('ba/kobi.bin')]);
+/* 一つめの面は、はじめの太陽の影を焼いておいた画と小さい画で、すぐ始める。影の式と細かい画は、始まってからそろえて替える */
+const suki = async () => { for (let k = 0; k < 50 && (G.osu || H.osu || A.go); k++) await nap(50); } /* 指を離して、止まっている時に替える */, koma1 = () => new Promise(requestAnimationFrame), sorou = async iki => { await ka.junbi('ba/katachi.bin', iki); await ke.junbi(); };
+const saki = () => Promise.all([...GA.map(([i, n, d]) => ga(i, n + '_s', d).catch(() => ga(i, n, d))), n0 ? 0 : ga(4, 'hi0'), n0 ? 0 : ga(5, 'taka0'), n0 ? 0 : ka.ashi0('ba/ashi0.bin'), kumu(gl, [ke.kr, { p: kb.p, s: kb.sh }]), kb.yomu('ba/kobi.bin')]);
+if (n0) { await Promise.all([saki(), sorou()]); ka.mada = false; } else await saki().catch(async e => { console.warn(e.message); await Promise.all([kb.K ? 0 : kb.yomu('ba/kobi.bin'), sorou(), kumu(gl, [{ p: kb.p, s: kb.sh }])]).catch(nashi); ka.mada = false; });
+const ato0 = async () => { if (ka.mada) { (window.SOZAI ||= {})['ba/katachi.bin'] ??= fetch('ba/katachi.bin'); await sorou(() => nap(30)); const L = sun(H.t); ka.jimen(L); await koma1(); ka.fukasa(L); await koma1(); ka.mada = false; ka.yomitoru(0, 2, .1, 1, [0, 0, 0, 0]); ka.mada = true; await koma1(); ka.mada = false; H.mae = null; G.ugo = 1; } window.SOROI = performance.now(); };
 oki(); H.t = H.to = men().t; A.x = men().x; A.z = men().z; requestAnimationFrame(koma); window.HAYA = performance.now(); hajimeru(n0); document.documentElement.classList.add('dekita'); setTimeout(oto.junbi, 1800);
+setTimeout(async () => { await ato0(); for (const [i, n, d] of GA) await ga(i, n, d, suki).catch(e => console.warn(e.message)); window.ZENBU = performance.now(); }, 120);
