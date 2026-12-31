@@ -1,0 +1,123 @@
+/* 町の音が、曲になる：音のところ。録音は使わず、すべてその場で合成する。
+   MachiOto(ctx, 出口) → {narasu(出来事), toko(種,入り切り), katari…}／ kumu(種,{u,seed,t0}) → 出来事の一覧（時刻つき）
+   拍の形と和音は「かえりみち」「雨のすきま」「木目の拍」「各駅停車の窓」から。旋律は、叩いた間から毎回つくる */
+(() => {
+'use strict'
+const TAU = Math.PI * 2, hz = m => 440 * 2 ** ((m - 69) / 12)
+const ran = s => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
+/* u＝叩く一つの長さ（秒）。上は下のちょうど二倍なので、どんな速さで叩いても折りたたんで入る
+   n＝一回りの拍の数  k＝町の音の置き場 [拍, 強さ, だれの音]  h＝ギターの返事の形（拍）  w＝和音  c＝チェロ（一小節ずつ。同じ音は長くつなぐ） */
+const TANE = {
+  ame: { lo: .45, hi: .9, u: .652, n: 4, ac: [0, 1, 2, 3], kyoku: 4, na: '雨のすきま',
+    k: [[0, 1, 0], [.75, .42, 1], [1, .8, 1], [1.5, .36, 2], [2, .9, 0], [2.5, .4, 2], [2.75, .5, 1], [3, .8, 1], [3.5, .38, 2]],
+    h: [[2.25, 2.5, 3, 3.75], [2, 2.75, 3.25], [2.5, 2.75, 3, 3.5]],
+    w: [[55, 59, 62, 64, 67, 71], [57, 62, 64, 66, 69], [55, 59, 62, 64, 67, 71], [55, 61, 64, 66, 69], [55, 59, 62, 64, 67, 71], [55, 57, 60, 62, 67, 69], [55, 59, 60, 64, 67, 71], [55, 59, 62, 64, 66, 71]], b: [40, 42, 43, 45, 48, 50, 45, 40], c: [0, 0, 43, 45, 48, 50, 45, 40] },
+  ashi: { lo: .4, hi: .8, u: .5556, n: 4, ac: [0, 1, 2, 3], kyoku: 1, na: 'かえりみち',
+    k: [[0, 1, 0], [.667, .34, 1], [1, .84, 1], [1.667, .34, 0], [2, .95, 0], [2.667, .34, 1], [3, .84, 1], [3.667, .4, 0]],
+    h: [[2, 2.667, 3, 3.667], [2.667, 3, 3.333], [2, 2.333, 2.667, 3.667]],
+    w: [[55, 59, 62, 64, 67, 71], [54, 57, 62, 66, 69], [55, 59, 62, 64, 67, 71], [52, 55, 59, 62, 64, 67], [51, 55, 57, 60, 63, 67], [55, 59, 62, 67, 71], [54, 57, 60, 62, 66, 69], [55, 59, 62, 64, 67, 71]], b: [43, 42, 40, 48, 48, 50, 50, 43], c: [0, 0, 52, 48, 51, 50, 50, 43] },
+  tsukue: { lo: .32, hi: .64, u: .46, n: 5, ac: [0, 3], kyoku: 6, na: '木目の拍',
+    k: [[0, 1, 0], [1, .5, 1], [2, .56, 1], [3, .95, 0], [4, .56, 1]], k2: [[0, 1, 0], [1, .56, 1], [2, .95, 0], [3, .5, 1], [4, .56, 1]],
+    h: [[3, 3.5, 4], [2.5, 3, 4, 4.5], [3, 4, 4.5]],
+    w: [[52, 59, 64, 66, 71], [52, 57, 61, 67, 71], [52, 59, 64, 66, 71], [52, 59, 64, 66, 71], [52, 57, 61, 67, 71], [52, 57, 61, 64, 67], [51, 57, 63, 66, 74], [52, 59, 64, 66, 71]], b: [40, 45, 40, 40, 45, 45, 47, 40], c: [0, 0, 40, 40, 45, 45, 47, 40] },
+  densha: { lo: .19, hi: .38, u: .27, n: 7, ac: [0, 2, 4], kyoku: 8, na: '各駅停車の窓',
+    k: [[0, 1, 0], [1, .4, 1], [2, .82, 0], [3, .4, 1], [4, .9, 0], [5, .4, 1], [6, .36, 1]],
+    h: [[3, 4, 5.5], [1, 3, 4, 6], [3, 5, 6]],
+    w: [[54, 57, 61, 62, 66, 69], [54, 57, 61, 62, 66, 69], [55, 59, 62, 66, 71], [57, 62, 66, 69], [55, 59, 62, 66, 67, 71], [55, 61, 64, 66, 69], [57, 61, 62, 64, 66, 69], [57, 61, 62, 66, 69]], b: [47, 47, 43, 45, 40, 45, 50, 50], c: [0, 0, 43, 45, 52, 45, 50, 50] }
+}
+const MAE = 2, AI = 8, ATO = 6, ZEN = MAE + AI + ATO /* はじめに町の音だけ2・合奏8・町へもどる6（小節） */
+/* 叩いた間（秒の並び）を、その種の一拍に折りたたむ */
+const oru = (kind, d) => { const T = TANE[kind]; while (d >= T.hi) d /= 2; while (d < T.lo) d *= 2; return d }
+/* ばらばらさ：1＝ただの町の音 → 0＝拍 */
+const bara = b => b < 1 ? 1 : b >= MAE + 3 ? 0 : 1 - (b - 1) / (MAE + 2)
+/* 町の音の一小節 */
+function machi(kind, bar, t0, u, k, R, two) {
+  const T = TANE[kind], L = u * T.n, a = (two && T.k2) || T.k, e = []
+  for (const [i, [p, v, w]] of a.entries()) {
+    const z = (R() * 2 - 1) * .46 * u * k, q = R()
+    if (k > .5 && q < .22 * k && i) continue
+    e.push({ s: 'machi', kind, bar, w, p, home: t0 + p * u, t: Math.max(t0 - .3 * u, t0 + p * u + z), v: v * (1 - k * .45 * R()) * (k > .5 ? .55 + .45 * R() : 1) })
+  }
+  return e
+}
+/* 一曲ぶん。t0＝はじめの拍の時刻 */
+function kumu(kind, { u, seed = 1, t0 = 0, katachi = 0 }) {
+  const T = TANE[kind], R = ran(seed), L = u * T.n, e = []
+  for (let b = 0; b < ZEN; b++) {
+    const s = t0 + b * L, i = b - MAE, usu = b >= ZEN - 3 ? 1 - (b - (ZEN - 3)) * .3 : 1
+    for (const x of machi(kind, b, s, u, bara(b), R, i >= 4)) { x.v *= usu * 1; e.push(x) }
+    if (i >= 0 && i < AI) {
+      const w = T.w[i], h = T.h[(katachi + (i % 4 === 3 ? 1 : i % 2 ? 2 : 0)) % T.h.length]
+      let k = 1 + (R() * (w.length - 2) | 0)
+      e.push({ s: 'gt', bar: b, p: 0, t: s, m: T.b[i], v: .34, low: 1 })
+      if (i === AI - 1) { for (const [j, m] of [w[0], w[2], w[w.length - 1]].entries()) e.push({ s: 'gt', bar: b, p: T.ac[T.ac.length - 1] + j * .06, t: s + (T.ac[T.ac.length - 1] + j * .06) * u, m, v: .4 }) }
+      else for (const [j, p] of h.entries()) { e.push({ s: 'gt', bar: b, p, t: s + p * u, m: w[k], v: j ? .4 + .1 * R() : .52 }); k = Math.max(0, Math.min(w.length - 1, k + [1, -1, 2, -2, 1][R() * 5 | 0])) }
+      if (T.c[i] && T.c[i] !== T.c[i - 1]) { let n = 1; while (i + n < AI && T.c[i + n] === T.c[i]) n++; e.push({ s: 'vc', bar: b, p: 0, t: s, d: n * L * .97, m: T.c[i], v: 1, yumi: e.filter(x => x.s === 'vc').length % 2 }) }
+    }
+    if (i === AI) e.push({ s: 'gt', bar: b, p: 0, t: s, m: T.w[AI - 1][1] + 12, v: .3 })
+  }
+  return e.sort((a, b) => a.t - b.t)
+}
+
+function MachiOto(ctx, out) {
+  const sr = ctx.sampleRate, R = ran(7331)
+  const G = (v, to) => { const g = ctx.createGain(); g.gain.value = v; to && g.connect(to); return g }
+  const F = (ty, f, q, to, gain) => { const b = ctx.createBiquadFilter(); b.type = ty; b.frequency.value = f; b.Q.value = q; if (gain) b.gain.value = gain; to && b.connect(to); return b }
+  const vol = G(1, G(.84, out)), lim = ctx.createDynamicsCompressor()
+  lim.threshold.value = -16; lim.knee.value = 12; lim.ratio.value = 5; lim.attack.value = .004; lim.release.value = .2; lim.connect(vol)
+  const mix = F('highpass', 38, .6, lim)
+  const conv = ctx.createConvolver(), n = 1.9 * sr | 0, ir = ctx.createBuffer(2, n, sr)
+  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let lp = 0; for (let i = 0; i < n; i++) { const t = i / sr; lp += (.5 * Math.exp(-t * 2.4) + .05) * ((R() * 2 - 1) - lp); d[i] = lp * Math.exp(-t * 3.1) * Math.min(1, t / .012) } }
+  conv.buffer = ir; conv.connect(G(.55, mix)); const wet = F('highpass', 160, .5, conv)
+  const noise = ctx.createBuffer(1, sr * 3, sr); { const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = R() * 2 - 1 }
+  const P = (x, dry, w) => { const p = ctx.createStereoPanner(); p.pan.value = x; p.connect(G(dry, mix)); p.connect(G(w, wet)); return p }
+  const env = (t, a, r, v, to) => { const g = G(0, to); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.setTargetAtTime(0, t + a, r / 4.6); return g }
+  const osc = (f, t, e, to, ty = 'sine') => { const o = ctx.createOscillator(); o.type = ty; o.frequency.setValueAtTime(f, t); o.connect(to); o.start(t); o.stop(e); return o }
+  const buf = (b, t, to, off = 0, dur) => { const q = ctx.createBufferSource(); q.buffer = b; q.connect(to); dur ? q.start(t, off, dur) : q.start(t, off); return q }
+  const zatsu = (t, d, to) => buf(noise, t, to, R() * 2.4, d)
+
+  /* 町の音：左右に二人・二つ・二か所 */
+  const M = { ame: [P(-.25, .9, .3), P(.3, .9, .35), P(.05, .7, .5)], ashi: [P(-.22, 1, .12), P(.24, 1, .12)], tsukue: [P(-.12, 1, .16), P(.16, 1, .16)], densha: [P(-.3, .95, .25), P(.3, .95, .25)] }
+  const N = {
+    ame(t, v, w) { const o = M.ame[w], f = [690, 930, 1240][w] * (.94 + .12 * R()), s = osc(f, t, t + .3, env(t, .002, .13, .3 * v, o)); s.frequency.exponentialRampToValueAtTime(f * 1.45, t + .05)
+      osc(f * 2.42, t, t + .15, env(t, .001, .05, .1 * v, o)); zatsu(t, .06, F('bandpass', 2600 + w * 700, .9, env(t, .001, .035, .5 * v, o)))
+      osc(168 - w * 14, t, t + .25, env(t, .002, .11, .2 * v, o)) },
+    ashi(t, v, w) { const o = M.ashi[w], b = w ? 104 : 84, s = osc(b * 1.9, t, t + .28, env(t, .003, .12, .62 * v, o)); s.frequency.exponentialRampToValueAtTime(b, t + .035)
+      zatsu(t, .1, F('bandpass', w ? 1250 : 880, .8, env(t, .002, .06, .62 * v, o))); zatsu(t + .052, .12, F('bandpass', w ? 3000 : 2300, .7, env(t + .052, .012, .06, .2 * v, o))) },
+    tsukue(t, v, w) { const o = M.tsukue[w], b = w ? 236 : 178; for (const [h, g, d] of [[1, .55, .17], [1.74, .32, .11], [2.9, .2, .07], [4.6, .1, .04]]) osc(b * h * (.99 + .02 * R()), t, t + d * 2 + .05, env(t, .0015, d, g * v, o)); zatsu(t, .02, F('bandpass', 2100, .9, env(t, .001, .012, .5 * v, o))) },
+    densha(t, v, w) { const o = M.densha[w], b = w ? 78 : 60, s = osc(b * 1.7, t, t + .35, env(t, .004, .17, .7 * v, o)); s.frequency.exponentialRampToValueAtTime(b, t + .05)
+      zatsu(t, .12, F('bandpass', 420, .9, env(t, .003, .08, .6 * v, o))); for (const [f, g] of [[1130, .06], [1890, .04], [2710, .022]]) osc(f * (w ? 1.12 : 1), t, t + .3, env(t, .001, .1, g * v, o)) }
+  }
+  /* うしろの気配（雨の音・走る電車・道・部屋）。拍がそろうと、少し退く */
+  const T0 = {}
+  function toko(kind, on, t = ctx.currentTime, nagasa = .8) {
+    let b = T0[kind]
+    if (!b) { if (!on) return; const g = G(0, mix), q = ctx.createBufferSource(); q.buffer = noise; q.loop = true
+      ;({ ame: () => { q.connect(F('bandpass', 3300, .35, G(.5, g))); q.connect(F('lowpass', 620, .4, G(.34, g))) }, densha: () => { q.connect(F('lowpass', 150, .7, G(1.5, g))); q.connect(F('bandpass', 760, .6, G(.12, g))) }, ashi: () => q.connect(F('bandpass', 480, .4, G(.14, g))), tsukue: () => q.connect(F('lowpass', 260, .5, G(.2, g))) })[kind](); q.start(t, 0); b = T0[kind] = { g, q } }
+    b.g.gain.cancelScheduledValues(t); b.g.gain.setTargetAtTime(on ? .075 * on : 0, t, nagasa / 3); if (!on) { b.q.stop(t + nagasa * 2.5); delete T0[kind] }
+  }
+  /* ギター：弦をはじく音（カープラス・ストロング法） */
+  const cache = {}
+  const pluck = m => { if (cache[m]) return cache[m]
+    const f = hz(m), p = sr / f, n = Math.floor(p - .5), fr = p - .5 - n, len = sr * 2.4 | 0, b = ctx.createBuffer(1, len, sr), d = b.getChannelData(0), ring = new Float32Array(n), ex = new Float32Array(n), pk = Math.max(1, n * .19 | 0); let lp = 0, mean = 0
+    for (let i = 0; i < n; i++) { lp += .56 * ((R() * 2 - 1) - lp); ex[i] = lp } for (let i = 0; i < n; i++) { ring[i] = ex[i] - ex[(i + n - pk) % n]; mean += ring[i] } mean /= n; for (let i = 0; i < n; i++) ring[i] -= mean
+    const damp = .001 ** (1 / (f * (m < 50 ? 4.2 : 2.9))), C = (1 - fr) / (1 + fr); let w = 0, ap = 0, px = 0, last = 0, peak = 0
+    for (let i = 0; i < len; i++) { const x = ring[w], av = (x + last) * .5 * damp; last = x; const y = C * av + px - C * ap; px = av; ap = y; ring[w] = y; w = (w + 1) % n; d[i] = x; peak = Math.max(peak, Math.abs(x)) }
+    for (let i = 0; i < len; i++) d[i] = d[i] / peak * Math.min(1, i / 24) * Math.min(1, (len - i) / (sr * .4))
+    return cache[m] = b }
+  const go = P(-.3, 1, .32), gb = F('peaking', 205, 1.1, F('peaking', 2700, .8, F('lowpass', 6800, .5, go), -4), 4)
+  const co = P(.32, 1, .45), cb = F('peaking', 260, 1.3, F('peaking', 720, 1.5, F('peaking', 2400, 1.8, F('lowpass', 5200, .5, co), -6), 3), 4)
+  function gt(t, m, v, low) { const g = G(v * (low ? .85 : .8), gb); g.gain.setValueAtTime(g.gain.value, t + (low ? .9 : .7)); g.gain.setTargetAtTime(0, t + (low ? .9 : .7), .35); buf(pluck(m), t, g); zatsu(t, .02, F('bandpass', 3200, .8, env(t, .001, .012, .05 * v, gb))) }
+  function vc(t, m, d, v) { const f = hz(m), e = t + d + .7, a = Math.min(.22, d * .2), g = G(0, cb), lp = F('lowpass', 700, .6, g), V = .14 * v
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(V * .8, t + a); g.gain.linearRampToValueAtTime(V, t + d * .55); g.gain.linearRampToValueAtTime(V * .7, t + d * .92); g.gain.setTargetAtTime(0, t + d * .92, .13)
+    lp.frequency.setValueAtTime(600, t); lp.frequency.linearRampToValueAtTime(1750, t + d * .5); lp.frequency.linearRampToValueAtTime(850, t + d)
+    const vb = ctx.createOscillator(), vg = G(0); vb.frequency.value = 5.1; vg.gain.setValueAtTime(0, t + Math.min(.4, d * .3)); vg.gain.linearRampToValueAtTime(8, t + Math.min(1.3, d * .7)); vb.connect(vg); vb.start(t); vb.stop(e)
+    for (const [dt, k] of [[-3, .5], [4, .42]]) { const o = osc(f, t, e, G(k, lp), 'sawtooth'); o.detune.value = dt; vg.connect(o.detune) }
+    osc(f, t, e, G(.35, lp)); const z = G(.022 * v, cb), s = env(t, .05, .5, 1, z); s.gain.setTargetAtTime(.35, t + .1, .2); s.gain.setTargetAtTime(0, t + d * .9, .08); const q = ctx.createBufferSource(); q.buffer = noise; q.loop = true; q.connect(F('bandpass', 1900, .7, s)); q.start(t, R()); q.stop(e) }
+  const narasu = (e, t = e.t) => e.s === 'machi' ? N[e.kind](t, e.v, e.w) : e.s === 'gt' ? gt(t, e.m, e.v, e.low) : vc(t, e.m, e.d, e.v)
+  /* 叩いた合図：ちいさな木の音 */
+  const tan = (t = ctx.currentTime) => { osc(620, t, t + .1, env(t, .001, .05, .16, mix)); osc(1540, t, t + .06, env(t, .001, .025, .07, mix)) }
+  return { narasu, toko, tan, vol: vol.gain, pluck }
+}
+window.MACHI = { MachiOto, TANE, kumu, machi, oru, ran, bara, MAE, AI, ATO, ZEN }
+})()
