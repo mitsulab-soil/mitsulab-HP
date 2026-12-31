@@ -44,21 +44,6 @@ $$('.tomeru').forEach(b=>b.onclick=()=>{tomaru=!tomaru;try{localStorage.setItem(
 yasumu.addEventListener('change',kaeru);kaeru()
 const mimamoru=()=>$$('img').forEach(g=>{if(uk.test(g.getAttribute('src')))eio.observe(g)})
 document.readyState==='complete'?mimamoru():addEventListener('load',mimamoru)
-/* 二つの軸 */
-const axes=[
-['身体性 × 空間性','Ambient Blues','息の切れ目で環境音が前に出る。足で刻んでいた拍を、いつの間にか雨粒が引き継ぎます。',4,'雨のすきま'],
-['記憶 × 実験','Experimental Folk','食卓に残る歌の記憶を、金属の音とワルツの往復でたどります。',7,'さじの月'],
-['身体性 × 記憶','Acoustic Blues','声とギターが交互に歌い、二人の歩幅が少しずつ揃います。',1,'かえりみち'],
-['身体性 × 実験','Experimental Soul','五つの拍を、三つと二つ、二つと三つに組み替えます。揺れ方の違いを手で確かめて。',6,'木目の拍'],
-['記憶 × 空間性','Ambient Folk','寝静まった家の低音に、別の曲で一度聴いた歌が重なります。',9,'眠る家'],
-['実験 × 空間性','Generative Ambient','長さの異なる環境音と反復が、少しずつ重なり方を変える。雨の間奏は、この発想の入り口です。',5,'雨戸のあと']]
-const box=$('.axes'),fo=$('.focus')
-if(box){
- const select=i=>{const[,en,copy,n,name]=axes[i];$$('button',box).forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
-  $$('.jiku li').forEach(l=>l.classList.toggle('iru',axes[i][0].includes($('b',l).textContent)))
-  fo.innerHTML=`<a href="kyoku.html#song${n}"><img src="media/s${n}-s.webp" width="480" height="600" alt=""></a><div><h3>${en}</h3><p>${copy}</p><a class="mini" href="kyoku.html#song${n}">「${name}」の部屋へ</a><br><a class="mini" href="oto.html#k=${i}">この組み合わせを、音の水辺で鳴らす</a></div>`;eio.observe($('img',fo))}
- axes.forEach(([l],i)=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.onclick=()=>select(i);box.append(b)});select(0)
-}
 /* 選んだ色が、画面いっぱいにひろがる */
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches
 $$('.irokabe .iro').forEach(a=>a.addEventListener('click',ev=>{
