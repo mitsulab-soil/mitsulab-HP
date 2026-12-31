@@ -11,11 +11,11 @@
 <link rel="preload" href="ph/nodes.json" as="fetch" crossorigin>
 <link rel="modulepreload" href="../09/ph/app_3.js?v=1230i"><link rel="modulepreload" href="../09/ph/kobit_3.js?v=1230i"><link rel="preload" as="fetch" crossorigin href="../09/ph/kobit/ame.bin?v=1">
 <style id="ji26">@media(max-width:640px){h1{font-size:17px;letter-spacing:.05em;padding-left:.05em}}header,.hud{--sh:0 0 1.5px #04090b,0 0 3px #04090b,0 0 6px rgba(4,9,11,.95),0 0 14px rgba(4,9,11,.85),0 0 26px rgba(4,9,11,.6);text-shadow:var(--sh)}#home{font-weight:600}#hint{font-weight:600;color:#fff}@media(min-width:641px){#home{font-size:16px}}#menuB i,#menuB i::before,#menuB i::after{height:2px;width:22px;box-shadow:0 0 0 1px rgba(4,9,11,.55),0 0 7px 1px #04090b}</style>
-</head><body>
+<style>:root:has(#menu:not([hidden])) #dogu-sora{opacity:0!important;pointer-events:none!important}</style></head><body>
 <canvas id="gl" tabindex="0" aria-label="渋谷スクランブル交差点の景色。ドラッグで見回し、道を押すと歩く"></canvas>
 <header><a href="https://mitsulab.jp/" id="home">mitsulab</a><h1>スクランブル交差点<small>渋谷　冬至</small></h1><button id="menuB" type="button" aria-expanded="false" aria-controls="menu" aria-label="メニュー"><i></i></button></header>
 <nav id="menu" hidden>
-<a href="tani.html?map=1">谷の全体を歩く</a><a href="../09/">氷川参道を歩く</a><a href="../12/">川越を歩く</a><a href="../58/">胡蝶島を歩く</a><button type="button" id="aboutB">この景色について</button>
+<a href="tani.html?map=1">谷の全体を歩く</a><a href="../09/">氷川参道を歩く</a><a href="../12/">川越を歩く</a><a href="../58/">胡蝶島を歩く</a><a href="/mitsulab/game/">こびっとのゲーム</a><button type="button" id="aboutB">この景色について</button>
 </nav>
 <div id="say"><div id="fr" class="hud" aria-live="polite" hidden><b id="sayT"></b><p id="sayL"></p></div><div id="ctl"></div></div>
 <div id="walk"><button type="button" id="back" aria-label="もどる"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 13l9 8 9-8"/></svg></button><button type="button" id="fwd" aria-label="歩く" class="hud"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 16l9-8 9 8M7 24l9-8 9 8"/></svg></button></div>
