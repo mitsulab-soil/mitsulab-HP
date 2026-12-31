@@ -3,7 +3,7 @@
 const D2=Math.PI/180,TAU=Math.PI*2,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const RT={idx:{},nk:{}};
 const {SHU,MONO,Tsubu}=await import('../../mitsulab/js/kobito-shu.js?v=c794713');
-const {GO,KOGAKU,KOE,HANASHI}=await import('./kogaku.js?v=1');Object.assign(SHU,KOGAKU);/* 工学のこびっと五人 */
+const {GO:GO0,KOGAKU,KOE,HANASHI}=await import('./kogaku.js?v=1');Object.assign(SHU,KOGAKU);/* 工学のこびっと五人 */
 const kake=(a,b)=>{const o=new Float32Array(12);for(let r=0;r<3;r++){const p=a[r*4],q=a[r*4+1],s=a[r*4+2];for(let c=0;c<4;c++)o[r*4+c]=p*b[c]+q*b[4+c]+s*b[8+c];o[r*4+3]+=a[r*4+3]}return o};
 const gyo=(x,y,z,rx=0,ry=0,rz=0,s=1)=>{const a=Math.cos(ry),b=Math.sin(ry),c=Math.cos(rz),d=Math.sin(rz),e=Math.cos(rx),f=Math.sin(rx);return[a*c*s,(-a*d*e+b*f)*s,(a*d*f+b*e)*s,x,d*s,c*e*s,-c*f*s,y,-b*c*s,(b*d*e+a*f)*s,(-b*d*f+a*e)*s,z]};
 const kf=(u,...a)=>{for(let i=1;i<a.length;i++)if(u<=a[i][0]){const[p,q]=a[i-1],[r,s]=a[i],e=(u-p)/(r-p);return q+(s-q)*e*e*(3-2*e)}return a[a.length-1][1]};
@@ -131,8 +131,8 @@ for(const ch in JI){const g=JI[ch],H=g.length;JB[ch]=[];JW[ch]=Math.max(...g.map
 if(buhinP){let b=await(await buhinP).arrayBuffer();{const h=new Uint8Array(b,0,2);if(h[0]===31&&h[1]===139)b=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
  const hn=new DataView(b).getUint32(0,true),J2=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,hn))),A=new Uint8Array(b,4+hn),n=J2.n,C2=J2.pal.map(hex);
  /*ji_iro*/const JC=(window.__JI||{c:'fbf8f1',ue:1.02,yo:.13,ji:1.3}),jc=hex(JC.c),lum=c=>c[0]*.3+c[1]*.6+c[2]*.1,midori=c=>c[1]>c[0]*1.08&&c[1]>c[2]*1.2;
- for(const m in J2.idx)kata(m,()=>{const[s,c,ox,oy,oz,g]=J2.idx[m],moji=m[0]!=='k',ji=moji?JC.ji:1;for(let j=s;j<s+c;j++){const D=A[j],hk=D&8,ax=(D&7)>>1,sg=D&1?-1:1,p=[A[3*n+j]+ox,A[n+j]+oy,A[2*n+j]+oz],ao=A[4*n+j],co=(c0=>{if(!moji||hk)return c0;const gr=midori(c0),L=lum(c0);if(gr&&JI[m.slice(3)]&&p[1]>=JI[m.slice(3)].length*8)return c0;/* 上に生えた芽は緑のまま */if(gr&&ax===1&&sg>0&&((p[0]>>3)*5+(p[1]>>3)*3)%4===0)return c0;if(!gr&&L<.12)return c0;const r=(gr?.92:Math.min(1.06,Math.max(.72,(L/.72)**.8)))*(ax===1&&sg>0?JC.ue:ax===0?JC.yo:1);return jc.map(v=>v*r)})(C2[A[5*n+j]]),u=(ax+1)%3,v=(ax+2)%3,q=V.length/9,nx=ax===0?sg:0,ny=ax===1?sg:0,nz=ax===2?sg:0,f=hk?2.6:ji*(.965+((p[0]*7+p[1]*13+p[2]*5)%7+7)%7*.01),a4=[];
-  for(let e=0;e<4;e++){const r=[p[0],p[1],p[2]],a=ao>>(e*2)&3,k=(moji?/*kage_*/AO[a]**1.9:AO[a])*f;a4.push(a);if(sg>0)r[ax]++;if(e===1||e===2)r[u]++;if(e>1)r[v]++;V.push(r[0]*g,r[1]*g,r[2]*g,nx,ny,nz,co[0]*k,co[1]*k,co[2]*k)}
+ for(const m in J2.idx)kata(m,()=>{const[s,c,ox,oy,oz,g]=J2.idx[m],moji=m[0]!=='k',ji=moji?JC.ji:1;for(let j=s;j<s+c;j++){const D=A[j],hk=D&8,ax=(D&7)>>1,sg=D&1?-1:1,p=[A[3*n+j]+ox,A[n+j]+oy,A[2*n+j]+oz],ao=A[4*n+j],co=(c0=>{if(!moji||hk)return c0;const gr=midori(c0),L=lum(c0);if(gr&&JI[m.slice(3)]&&p[1]>=JI[m.slice(3)].length*8)return c0;/* 上に生えた芽は緑のまま */if(gr&&ax===1&&sg>0&&((p[0]>>3)*5+(p[1]>>3)*3)%4===0)return c0;if(!gr&&L<.12)return c0;const r=(gr?.92:Math.min(1.06,Math.max(.72,(L/.72)**.8)))*(ax===1&&sg>0?JC.ue:ax===0?JC.yo:1);const o=jc.map(v=>v*r);o.iro=1;return o})(C2[A[5*n+j]]),u=(ax+1)%3,v=(ax+2)%3,q=V.length/9,nx=ax===0?sg:0,ny=ax===1?sg:0,nz=ax===2?sg:0,f=hk?2.6:ji*(.965+((p[0]*7+p[1]*13+p[2]*5)%7+7)%7*.01),a4=[];
+  for(let e=0;e<4;e++){const r=[p[0],p[1],p[2]],a=ao>>(e*2)&3,k=(moji?/*kage_*/AO[a]**1.9:AO[a])*f;a4.push(a);if(sg>0)r[ax]++;if(e===1||e===2)r[u]++;if(e>1)r[v]++;const zz=co.iro?2:1;V.push(r[0]*g,r[1]*g,r[2]*g,nx*zz,ny*zz,nz*zz,co[0]*k,co[1]*k,co[2]*k)}
   I.push(...(a4[0]+a4[2]<a4[1]+a4[3]?[1,2,3,1,3,0]:[0,1,2,0,2,3]).map(e=>q+e))}})}
 /* 字は明るく。足もとの灯りは、その文字を八つの 0 と 1 で表す（ASCII） */
 const terasu=(n,k)=>{const[s,c]=G[n],m=new Set(I.slice(s,s+c));for(const q of m)for(let i=6;i<9;i++)V[q*9+i]*=k};
@@ -151,9 +151,9 @@ let kire=false;cv.addEventListener('webglcontextlost',e=>{e.preventDefault();kir
 const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(x);return x},P=gl.createProgram();
 /* 光：景色の朝日（あたたかい）と、空の照り返し（青い）。影は太陽から見た深さの紙で受ける。m＝置く場所 S＝太陽から見た行列 */
 gl.attachShader(P,sh(gl.VERTEX_SHADER,`#version 300 es
-layout(location=0)in vec3 a;layout(location=1)in vec3 n;layout(location=2)in vec3 c;uniform vec4 m[3],S[3];uniform vec4 cam,s,yu;uniform vec2 pi;uniform float k;out vec3 vc,vn,vw,va;
+layout(location=0)in vec3 a;layout(location=1)in vec3 n;layout(location=2)in vec3 c;uniform vec4 m[3],S[3];uniform vec4 cam,s,yu;uniform vec2 pi;uniform float k;uniform vec3 iro;out vec3 vc,vn,vw,va;
 void main(){vec4 p=vec4(a,1.);vec3 w=k>1.5?vec3(mix(yu.x,yu.y,a.x),0.,mix(yu.z,yu.w,a.y)):vec3(dot(m[0],p),dot(m[1],p),dot(m[2],p));
-vn=k>1.5?vec3(0.,1.,0.):vec3(dot(m[0].xyz,n),dot(m[1].xyz,n),dot(m[2].xyz,n));vc=c;vw=w;va=a;
+vn=k>1.5?vec3(0.,1.,0.):vec3(dot(m[0].xyz,n),dot(m[1].xyz,n),dot(m[2].xyz,n));vc=k>1.5?c:c*mix(vec3(1.),iro,step(1.5,length(n)));vw=w;va=a;
 if(k==1.){vec4 q=vec4(w,1.);gl_Position=vec4(dot(S[0],q),dot(S[1],q),dot(S[2],q),1.);return;}
 float D=s.w-w.z,Y=w.y-cam.w,y2=Y*pi.x+D*pi.y,Z=D*pi.x-Y*pi.y;/* cam＝中心x,地平y,焦点,目の高さ　pi＝見おろす角度 */vec2 e=vec2(cam.x+cam.z*(w.x-s.z)/Z,cam.y-cam.z*y2/Z);gl_Position=vec4((e.x/s.x*2.-1.)*Z,(1.-e.y/s.y*2.)*Z,(Z*1.003-.1),Z);}`));
 gl.attachShader(P,sh(gl.FRAGMENT_SHADER,`#version 300 es
@@ -173,12 +173,12 @@ gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.
 kata('yuka',()=>{const q=V.length/9;for(const[x,y]of[[0,0],[1,0],[1,1],[0,1]])V.push(x,y,0,0,1,0,0,0,0);I.push(q,q+1,q+2,q,q+2,q+3)});
 gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(I),gl.STATIC_DRAW);
 for(let i=0;i<3;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,36,i*12)}
-const U=Object.fromEntries(['m','S','pi','cam','s','L','k','al','yu','ex','hh','fuka','T'].map(q=>[q,gl.getUniformLocation(P,q)]));gl.enable(gl.DEPTH_TEST);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+const U=Object.fromEntries(['iro','m','S','pi','cam','s','L','k','al','yu','ex','hh','fuka','T'].map(q=>[q,gl.getUniformLocation(P,q)]));gl.enable(gl.DEPTH_TEST);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
 const HI=(x,y,z)=>{const l=Math.hypot(x,y,z);return[x/l,y/l,z/l]},SUN=HI(1.5,1,1.19);
 class Hito{constructor(k,u,dan,o={}){Object.assign(this,o);this.k=k;this.u=u;this.dan=dan;this.i=0;this.ko=new Ko(k);[this.x,this.z]=dan[0].p;this.y=o.y||0;this.yaw=dan[0].yaw||0;this.ph=Math.random();if(k=='akari')this.ko.ude=[-112,0];else if(this.hata)this.ko.ude=[-66,0];this.tt=0;this.owari=dan.at(-1).t+(dan.at(-1).ma||6)}
  step(t,dt){this.tt=t;const d=this.dan;t%=this.owari;if(t<this.mt){this.i=0}this.mt=t;while(this.i<d.length-1&&t>=d[this.i+1].t)this.i++;const a=d[this.i];let act=a.a||'tatsu',want=a.yaw??this.yaw;
   if(a.to){const v=a.v||.35,dx=a.to[0]-this.x,dz=a.to[1]-this.z,l=Math.hypot(dx,dz);if(l>v*dt*1.5){this.x+=dx/l*v*dt;this.z+=dz/l*v*dt;want=Math.atan2(dx,dz);this.ph+=v*dt/(this.u*(RT.nk[this.k].L||3)*2.5*(this.ko.kind==='hito'?1:1.5))}else act=a.ato||'tatsu'}
-  let tt=t-a.t;if(this.tefu){const y=(performance.now()-this.tefu)/1000;if(y<2.7){act='tefuri';want=0;tt=y}else this.tefu=0}if(this.yobu){const y=(performance.now()-this.yobu)/1000;if(y>=0&&y<1.5){act=y<.95?'tobu':'tefuri';want=0;tt=y}else if(y>=1.5)this.yobu=0}let dy=want-this.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));this.yaw+=dy*Math.min(1,dt*8);this.ko.pose(dt,act,tt,this.ph,a.look||0)}
+  let tt=t-a.t;if(this.tefu){const y=(performance.now()-this.tefu)/1000;if(y<2.7){act='tefuri';want=0;tt=y}else this.tefu=0}if(this.sasou>performance.now()){act='tefuri';want=0;tt=t}if(this.yobu){const y=(performance.now()-this.yobu)/1000;if(y>=0&&y<1.5){act=y<.95?'tobu':'tefuri';want=0;tt=y}else if(y>=1.5)this.yobu=0}let dy=want-this.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));this.yaw+=dy*Math.min(1,dt*8);this.ko.pose(dt,act,tt,this.ph,a.look||0)}
  katati(){const l=this.ko.katati(this.x,this.z,this.yaw,this.u,this.y),f=n=>l.find(p=>p[0]=='n_'+this.k+'_'+n)?.[1];if(this.k=='aoi')l.push(['suso',f('body')]);if(this.k=='megane')l.push(['megane',f('head')]);if(this.k=='mimi')l.push(['phone',f('head')]);
   if(this.k=='gt')l.push(['onigiri',f('head')],['gita',kake(f('body'),gyo(0,0,0,0,0,.2))]);if(this.k=='vc')l.push(['onigiri',f('head')],['sero',kake(f('body'),gyo(-.4,1,0,-.1,0,-.09))],['yumi',kake(f('body'),gyo(5*Math.sin(this.tt*TAU*.42)-1,4.2,8.9,0,.1,.12))]);
   if(this.hon)l.push(['hon',kake(f('body'),gyo(0,5.4,6.2,-.5,0,0))]);
@@ -190,12 +190,14 @@ const DAI=[];
 /* 台：置く場所・大きさ・カメラ・出る者 */
 function dai(oya,css,fit){const c=document.createElement('canvas');c.className='kb';c.setAttribute('aria-hidden','true');c.style.cssText='position:absolute;pointer-events:none;'+css;oya.append(c);const d={c,x:c.getContext('2d'),fit,on:false,t:0};d.nao=()=>{d.w=c.clientWidth;d.h=c.clientHeight;const r=Math.min(2,devicePixelRatio||1);c.width=Math.round(d.w*r);c.height=Math.round(d.h*r);d.r=r;Object.assign(d,fit(d.w,d.h));for(let i=0;i<40;i++)for(const q of d.L)q.step(i*.05,.05);d.t=2;kaku(d)};
  new IntersectionObserver(e=>{d.on=e[e.length-1].isIntersecting/* まとめて届いた時は、いちばん新しい知らせ */},{rootMargin:'60px'}).observe(c);new ResizeObserver(()=>{if(c.clientWidth!==d.w||c.clientHeight!==d.h)d.nao()}).observe(c);d.nao();DAI.push(d);return d}
+/* 題字の色：一文字ずつ。朝の光になじむ、おちついた色。空・木・道のどこに重なっても、まわりより明るい */
+const SHIRO=[1,1,1],IRO=(window.__IRO||'f2b844 ea8658 f7ecd2 a9c766 f0a39a f7ecd2 ea8658 a9c766 f2b844 f0a39a f2b844').split(' ').map(c=>hex(c).map((v,i)=>v/hex('fbf8f1')[i]));
 function kaku(d){if(kire)return;const W=d.c.width,H=d.c.height;if(!W||!H)return;if(cv.width<W)cv.width=W;if(cv.height<H)cv.height=H;
  const N0=d.sun||SUN,l=d.L.flatMap(q=>q.katati()),mi=d.mi??1,al=d.al??.5,A=HI(N0[0]*mi,N0[1],N0[2]*mi),X=HI(A[2],0,-A[0]),Y=[A[1]*X[2]-A[2]*X[1],A[2]*X[0]-A[0]*X[2],A[0]*X[1]-A[1]*X[0]],dot=(a,p)=>a[0]*p[0]+a[1]*p[1]+a[2]*p[2];
  let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(const[,m,z]of l){if(z)continue;const p=[m[3],m[7],m[11]],a=dot(X,p),b=dot(Y,p);x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[2]);z1=Math.max(z1,p[2]);a0=Math.min(a0,a);a1=Math.max(a1,a);b0=Math.min(b0,b);b1=Math.max(b1,b)}
  const hh=Math.max(a1-a0,b1-b0)/2+.36+(d.hiro||0),ca=(a0+a1)/2,cb=(b0+b1)/2,F=12,g3=(v,c,e)=>[v[0]/e,v[1]/e,v[2]/e,-c/e];
  gl.uniform4fv(U.S,[...g3(X,ca,hh),...g3(Y,cb,hh),...g3(A.map(v=>-v),0,F)]);gl.uniform1f(U.hh,hh*2);gl.uniform1f(U.fuka,F*2);gl.uniform4f(U.cam,...d.cam);gl.uniform2f(U.pi,...(d.pi||[1,0]));gl.uniform4f(U.s,d.w,d.h,d.mx||0,d.Z);gl.uniform3f(U.L,...N0);gl.uniform1f(U.al,al);gl.uniform1f(U.ex,d.ex??1);
- const all=y=>{for(const[n,m,z]of l){const g=G[n];if(!g||y&&z)continue;gl.bindVertexArray(g[2]||null);gl.uniform4fv(U.m,m);gl.drawElements(gl.TRIANGLES,g[1],gl.UNSIGNED_INT,g[0]*4)}gl.bindVertexArray(null)};
+ const all=y=>{for(const[n,m,z,c]of l){const g=G[n];if(!g||y&&z)continue;if(!y)gl.uniform3fv(U.iro,c||SHIRO);gl.bindVertexArray(g[2]||null);gl.uniform4fv(U.m,m);gl.drawElements(gl.TRIANGLES,g[1],gl.UNSIGNED_INT,g[0]*4)}gl.bindVertexArray(null)};
  gl.bindTexture(gl.TEXTURE_2D,null);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.disable(gl.SCISSOR_TEST);gl.viewport(0,0,KG,KG);gl.clear(gl.DEPTH_BUFFER_BIT);gl.uniform1f(U.k,1);all(1);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindTexture(gl.TEXTURE_2D,ta);
  gl.viewport(0,0,W,H);gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  if(al){const e=.55*mi;gl.uniform1f(U.k,2);const hr=d.hiro||0;gl.uniform4f(U.yu,x0-e-.25-hr*1.3,x1+.25+hr*.4,z0-e-.25-hr*1.1,z1+.25+hr*.4);gl.enable(gl.BLEND);gl.disable(gl.DEPTH_TEST);const g=G.yuka;gl.drawElements(gl.TRIANGLES,g[1],gl.UNSIGNED_INT,g[0]*4);gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND)}
@@ -237,9 +239,9 @@ const susumu=dt=>{if(!d0||TOKI>90)return;if(d0.on){MIta=1;TOKI+=dt}else if(MIta)
 class Moji{constructor(L,b,at,I){this.L=L;this.b=b;this.at=at;this.I=I;this.hop=-1e9}
  step(){}
  katati(){const o=[],b=this.b,n=this.L.length,h=(performance.now()-this.hop)/1000,T=TOKI;
-  this.L.forEach((q,i)=>{const w=T-KK-(n-1-i)*.06,ok=T>90||w>.2,u=h-i*.055,p=this.at(q.x,q.y),y=(u>0&&u<.42?Math.sin(u/.42*Math.PI)*b*(T<KK?.5:1.9):0)+(w>0&&w<.42?Math.sin(w/.42*Math.PI)*b*.62:0);q.dy=y;
-   if(!ok)return;if(q.c!==' ')o.push(['ji_'+q.c,gyo(p[0],p[1]+y,p[2],0,p[3],0,b)]);o.push(['tz_'+q.c,gyo(p[0],p[1],p[2],0,p[3],0,b*(T>90?1:clamp((w-.2)/.3,.01,1)))])});
-  if(T<90)for(const s of this.I){const q=this.L[s.i],w=T-KK-(n-1-s.i)*.06;if(w>.2)continue;const m=s.f(T);if(m)o.push([s.n,gyo(m[0],m[1]+(m[6]?q.dy:0),m[2],m[3],m[4],m[5],b)])}
+  this.L.forEach((q,i)=>{const w=T-KK-(n-1-i)*.02,ok=T>90||w>.2,u=h-i*.055,p=this.at(q.x,q.y),y=(u>0&&u<.42?Math.sin(u/.42*Math.PI)*b*(T<KK?.5:1.9):0)+(w>0&&w<.42?Math.sin(w/.42*Math.PI)*b*.62:0);q.dy=y;
+   if(!ok)return;if(q.c!==' ')o.push(['ji_'+q.c,gyo(p[0],p[1]+y,p[2],0,p[3],0,b),0,q.iro]);o.push(['tz_'+q.c,gyo(p[0],p[1],p[2],0,p[3],0,b*(T>90?1:clamp((w-.2)/.3,.01,1)))])});
+  if(T<90)for(const s of this.I){const q=this.L[s.i],w=T-KK-(n-1-s.i)*.02;if(w>.2)continue;const m=s.f(T);if(m)o.push([s.n,gyo(m[0],m[1]+(m[6]?q.dy:0),m[2],m[3],m[4],m[5],b),0,q.iro])}
   return o}}
 /* 働き手。S＝[{t:始め, a:動き, to:[横,高さ,手前]（石の数）, d:かかる秒, h:はねる高さ, n:着いてからの動き, yaw}]。kiri をすぎると、いつもの動き（dan）へ */
 class Shokunin extends Hito{
@@ -252,6 +254,7 @@ class Shokunin extends Hito{
   this.hon=0;const w=this.oku(dt),e=this.e,s=this.s;this.yw=w;let a=s<1?e.a:e.n||e.a,tt=TOKI-e.t-(s<1||!e.n?0:e.d||0)+(e.o||0),want=w;const hima=!e.h&&!e.isogu&&!(s<1&&e.d);this.tefu=0;
   /* ふれられた時：手があいていれば、はねて手をふる。仕事中なら、手は止めずに、こちらを見る */
   if(this.yobu){const y=(performance.now()-this.yobu)/1000;if(y>=0&&y<1.5){want=0;if(hima){a=y<.95?'tobu':'tefuri';tt=y}}else if(y>=1.5)this.yobu=0}
+  if(this.sasou>performance.now()&&!this.sora){a='tefuri';want=0;tt=TOKI}
   let d=want-this.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));this.yaw+=d*Math.min(1,dt*(e.isogu?16:9));this.ko.pose(dt,a,tt,this.ph,e.look||0)}}
 /* 羽のある子：決めた点をなめらかに飛ぶ。kiri をすぎると、いつもの道（Tobu）へ */
 class Hakobiya extends Tobu{constructor(k,u,ten,T,o){super(k,u,ten,T);Object.assign(this,o)}
@@ -269,24 +272,24 @@ const dandori=(sp,L,LJ,N0,pos,TN,ue)=>{
  const KM=sp?[
   {k:'akari',t0:.30,ma:.60,at:[-9.6,6.6],yama:[-7.2,7.6],st:[[0,4,4],[1,0,3],[0,4,5],[1,4,3],[0,0,6],[1,1,4],[1,2,4],[0,4,6],[1,3,4]]},
   {k:'fumi',t0:.55,ma:.66,at:[3.4,6.2],yama:[1.0,7.0],st:[[2,0,4],[4,0,3],[2,0,5],[4,4,3],[4,1,4],[2,0,6],[4,2,4],[4,3,4]]},
-  {k:'katari',t0:.42,ma:.62,at:[10.2,6.4],yama:[7.8,7.4],st:[[9,4,3],[9,1,4],[10,0,4],[9,4,4],[9,2,4],[10,0,5],[9,4,5],[9,4,6]]},
+  {k:'katari',t0:.42,ma:.62,at:[10.2,6.4],yama:[7.8,7.4],st:[[9,4,3],[9,1,4],[10,0,4],[9,4,4],[9,2,4],[10,0,5],[9,4,5]]},
   {k:'megane',t0:.15,ma:.62,at:[-3.2,9.4],yama:[-5.6,10.4],st:[[5,0,3],[6,0,3],[5,4,3],[6,4,3],[6,1,4],[5,0,4],[6,2,4],[5,4,4],[6,3,4]]}]
  :[{k:'akari',t0:.28,ma:.62,at:[-23.0,4.0],yama:[-20.6,5.0],st:[[0,4,4],[1,0,3],[0,4,5],[1,4,3],[0,0,6],[1,1,4],[1,2,4],[0,4,6],[1,3,4]]},
   {k:'mimi',t0:.50,ma:.74,at:[-14.3,4.2],yama:[-12.1,5.2],st:[[2,0,4],[3,0,3],[2,0,5],[3,0,4],[3,0,5],[2,0,6],[3,0,6]]},
   {k:'fumi',t0:1.75,ma:.76,at:[-4.6,3.9],yama:[-2.6,4.7],st:[[4,0,3],[4,4,3],[4,1,4],[4,2,4],[4,3,4]]},
   {k:'ame',t0:.35,ma:.62,at:[6.2,4.0],yama:[4.0,4.9],st:[[5,0,3],[6,0,3],[6,4,3],[5,4,3],[6,1,4],[5,0,4],[6,2,4],[5,4,4],[6,3,4]]},
-  {k:'katari',t0:.42,ma:.66,at:[20.3,3.9],yama:[22.6,4.8],st:[[9,4,3],[9,1,4],[10,0,4],[9,4,4],[9,2,4],[10,0,5],[9,4,5],[9,4,6]]}];
- const key=(i,x,y)=>i+','+x+','+y,JBm=i=>JB[LJ[i].c],iroi=(i,x,y)=>JBm(i).find(q=>q[0]===x&&q[1]===y)[2],S=[],mi=new Map,Q={},ki=k=>Q[k]||=[],F=sp?.48:.42;
+  {k:'katari',t0:.42,ma:.66,at:[20.3,3.9],yama:[22.6,4.8],st:[[9,4,3],[9,1,4],[10,0,4],[9,4,4],[9,2,4],[10,0,5],[9,4,5]]}];
+ const key=(i,x,y)=>i+','+x+','+y,JBm=i=>JB[LJ[i].c],iroi=(i,x,y)=>JBm(i).find(q=>q[0]===x&&q[1]===y)[2],S=[],SAI=[]/* 最後の一つずつ */,mi=new Map,Q={},ki=k=>Q[k]||=[],F=sp?.48:.42;
  const slot=(i,x,y)=>[LJ[i].x+x+.5,LJ[i].y+y,0],hi=(p,q)=>[p[0]-q[0],p[2]-q[2]];
  /* 山：下から並べ、上から取る。少しずつ、そろっていない */
  const YA=[[-.62,0,-.55],[.5,0,-.6],[-.55,0,.55],[.6,0,.5],[0,1,-.05],[1.75,0,.1],[1.15,1,0],[-1.7,0,.2],[-1.05,1,.1]],yama=(o,n)=>{const q=YA[n];return[o[0]+q[0],q[1],o[1]+q[2]]},mura=n=>((n*37)%11-5)*.035;
  const ishi=(i,x,y,o)=>{const s={i,x,y,...o};S.push(s);mi.set(key(i,x,y),s);return s};
  for(const m of KM){const n=m.st.length,e=ki(m.k);m.st.forEach(([i,x,y],j)=>{const p=slot(i,x,y),t=m.t0+j*m.ma,far=Math.hypot(p[0]-m.at[0],(p[1]-3)*.9),r=t+.38,f=F+.013*far+(p[1]>8?.1:0);
    const yp=m.yama[0]>m.at[0]?.95:-.95,yt=clamp((p[0]-m.at[0])*.3,-1.35,1.35)||.4;
-   ishi(i,x,y,{te:m.k,t0:t,r,t2:r+f,yp:yama(m.yama,n-1-j),mu:mura(j*3+i)});e.push({t,a:'nage',yaw:yp,isogu:1},{t:t+.17,a:'nage',o:.17,yaw:yt,isogu:1})});m.end=m.t0+(n-1)*m.ma+.75;e.push({t:m.end,a:'aizu',yaw:.3})}
+   const s=ishi(i,x,y,{te:m.k,t0:t,r,t2:r+f,yp:yama(m.yama,n-1-j),mu:mura(j*3+i)}),E=[{t,a:'nage',yaw:yp,isogu:1},{t:t+.17,a:'nage',o:.17,yaw:yt,isogu:1}];e.push(...E);if(j===n-1&&m.k!=='katari')SAI.push([s,E,f])});m.end=m.t0+(n-1-(m.k==='katari'?0:1))*m.ma+.75;e.push({t:m.end,a:'aizu',yaw:.3})}
  /* 歩いて運ぶ人（PC：碧は r へ。スマホ：トキは二つ目の l へ）。最初の一つは、もう手に持っている */
- const hk=sp?{k:'toki',yama:[2.4,11.4],at:[4.6,10.8],v:44,st:[[8,0,4,5.4,8.6],[7,2,4],[8,0,5],[7,3,4],[7,4,3],[8,0,6]],from:[2.6,10.8]}:{k:'aoi',yama:[11.2,5.4],at:[13.3,4.7],v:44,st:[[7,1,3,14.2,1.55],[7,2,4],[7,3,4],[7,4,3,17.2,1.55]],from:[11.4,3.6]};
- {const e=ki(hk.k);let t=0,p=[hk.from[0],0,hk.from[1]];hk.st.forEach(([i,x,y,X,Z],j)=>{const n=hk.st.length;if(X==null){/* その場から投げる */const w=slot(i,x,y);ishi(i,x,y,{te:hk.k,t0:t,r:t+.38,t2:t+.38+F+.05,yp:yama(hk.yama,n-1-j),mu:mura(j+2)});e.push({t,a:'nage',yaw:-.95,isogu:1},{t:t+.17,a:'nage',o:.17,yaw:.5,isogu:1},{t:t+.66,a:'tatsu',yaw:-.6});t+=.72;return}const q=[X,0,Z],d=Math.hypot(q[0]-p[0],q[2]-p[2])*8/hk.v,w=slot(i,x,y),oku=!sp&&y===3,s=ishi(i,x,y,{te:hk.k,yp:yama(hk.yama,Math.max(0,n-1-j)),mu:mura(j+2)});
+ const hk=sp?{k:'toki',yama:[2.4,11.4],at:[4.6,10.8],v:44,st:[[8,0,4,5.4,8.6],[7,2,4],[8,0,5],[7,3,4],[7,4,3],[8,0,6],[9,4,6]],from:[2.6,10.8]}:{k:'aoi',yama:[11.2,5.4],at:[13.3,4.7],v:44,st:[[7,1,3,14.2,1.55],[7,2,4],[7,3,4],[7,4,3,17.2,1.55],[9,4,6]],from:[11.4,3.6]};
+ {const e=ki(hk.k);let t=0,p=[hk.from[0],0,hk.from[1]];hk.st.forEach(([i,x,y,X,Z],j)=>{const n=hk.st.length;if(X==null){/* その場から投げる */const w=slot(i,x,y),s=ishi(i,x,y,{te:hk.k,t0:t,r:t+.38,t2:t+.38+F+.05,yp:yama(hk.yama,n-1-j),mu:mura(j+2)}),E=[{t,a:'nage',yaw:-.95,isogu:1},{t:t+.17,a:'nage',o:.17,yaw:.5,isogu:1}];e.push(...E);if(j===n-1){SAI.push([s,E,F+.05]);return}e.push({t:t+.66,a:'tatsu',yaw:-.6});t+=.72;return}const q=[X,0,Z],d=Math.hypot(q[0]-p[0],q[2]-p[2])*8/hk.v,w=slot(i,x,y),oku=!sp&&y===3,s=ishi(i,x,y,{te:hk.k,yp:yama(hk.yama,Math.max(0,n-1-j)),mu:mura(j+2)});
    if(j){e.push({t,a:'hirou',yaw:-.9,isogu:1});s.t0=t+.05;s.hiro=1;t+=.5}else{s.t0=-9;s.hiro=1}
    e.push({t,a:'motsuaruku',to:q,d,n:'motsu',isogu:1});t+=d;const yw=clamp((w[0]-X)*.5,-.8,.8)+(oku?2.35:0);
    if(oku){e.push({t,a:'tsumu',yaw:yw,isogu:1});s.r=t+.26;s.t2=t+.52;s.oku=1;t+=.85}else{e.push({t,a:'nage',o:.12,yaw:yw||.5,isogu:1});s.r=t+.26;s.t2=s.r+F+.12;t+=.62}
@@ -295,9 +298,9 @@ const dandori=(sp,L,LJ,N0,pos,TN,ue)=>{
  const tb=sp?[['hachi',[3,0],[[4,.5],[5,3.0],[6,5.3]],[5.4,6.2]]]:[['hachi',[8,0],[[3,.55],[5,3.35]],[16.4,3.4]],['koumori',[8,0],[[4,1.95],[6,4.75]],[17.9,2.9]]],TB={};
  for(const[k,[i,x],l,b]of tb){const e=TB[k]=[];l.forEach(([y,t],j)=>{const w=slot(i,x,y),ym=yama(b,l.length-1-j),s=ishi(i,x,y,{te:k,tobi:1,yp:ym,mu:mura(j+5)}),up=w[1]+2.6;if(!j){e.push([-1,[w[0]-2.4,up-.4,2.4]]);s.t0=-9}else{e.push([t-1.65,[ym[0],ym[1]+1.05,ym[2]]]);s.t0=t-1.65;e.push([t-.75,[w[0]-.5,up,1.6]])}
    e.push([t-.3,[w[0],w[1]+1.55,0]],[t,[w[0],w[1]+1.04,0]],[t+.12,[w[0],w[1]+1.1,0]],[t+.55,[w[0]+1.2,up+.6,1.6]]);s.r=t;s.t2=t})}
- const de=Math.max(...S.map(s=>s.t2));
+ const de=Math.max(...S.filter(s=>!SAI.some(q=>q[0]===s)).map(s=>s.t2));
  /* 最後の一つ：カメのノコが、はじめからずっと背中にのせて、ゆっくり運んでくる。カタリが受けとって、「!」のてっぺんへ */
- const [bi,by]=[10,6],kx=sp?10.9:26.6,kz=sp?11.2:7.0,ks=sp?5.4:17.4,kt=Math.max(5.35,de-.35),K1=[kx-1.9,0,kz-.9],tn=kt+.5,s9=ishi(bi,0,by,{te:'katari',kame:1,yp:[kx,0,kz],t0:tn+.02,r:tn+.52,mu:0});s9.t2=s9.r+.78;KK=s9.t2+.06;
+ const [bi,by]=[10,6],kx=sp?10.9:26.6,kz=sp?11.2:7.0,kt=Math.max(KM.find(m=>m.k==='katari').end-.05,de-1.5),ks=kx-(sp?5.5:9.2)*kt/5.35,K1=[kx-1.9,0,kz-.9],tn=kt+.5,s9=ishi(bi,0,by,{te:'katari',kame:1,yp:[kx,0,kz],t0:tn+.02,r:tn+.52,mu:0});s9.t2=s9.r+.78;KK=s9.t2+.06;for(const[s,E,f]of SAI){/* 着く時を、ぜんぶ同じに */const t=s9.t2-(s.i===0?.46:0)-f-.38,d=t-s.t0;s.t0=t;s.r=t+.38;s.t2=t+.38+f;for(const q of E)q.t+=d}
  ki('kame').push({t:-1,a:'aruku',to:[ks,0,kz],yaw:1.15},{t:0,a:'aruku',to:[kx,0,kz],d:kt,n:'tatsu'},{t:tn+.6,a:'tatsu',yaw:.5});
  {const e=ki('katari'),m=KM.find(m=>m.k==='katari'),d=Math.max(.3,kt+.32-m.end);e.splice(e.findIndex(q=>q.a==='aizu'),1);e.push({t:m.end,a:'hashiru',to:K1,d,n:'tatsu',yaw:null},{t:tn-.1,a:'hirou',yaw:1.1,isogu:1},{t:tn+.28,a:'nage',o:.14,yaw:.8,isogu:1})}
  /* 石をのせて走るクン。積んで、おろして、もう一つ */
@@ -329,7 +332,7 @@ const d0=yo&&dai(yo,'left:0;top:0;width:100%;height:100%;z-index:1',(w,h)=>{cons
  /* 字の並び：PC は一列をゆるい弧に、スマホは棚をはさんで二段に。ブロックひとつが 8 粒＝1 byte */
  const L=[],retsu=(s,y)=>{let x=0;const l=[];for(const c of s){if(c===' '){l.push({c,x:x+.3,y});x+=5;continue}if(c==='!')x+=.6;l.push({c,x,y});x+=JW[c]+1}const W=x-1;for(const q of l){q.x-=W/2;L.push(q)}return W};
  const TN=8.55;if(sp){retsu('Hello',TN+.62);retsu('world!',0)}else retsu('Hello world!',0);
- const at=(x,y)=>{const a=x*b/R;return sp?[x*b,y*b,-zt]:[R*Math.sin(a),y*b,-zt+R*(1-Math.cos(a)),-a]},LJ=L.filter(q=>q.c!==' ');
+ const at=(x,y)=>{const a=x*b/R;return sp?[x*b,y*b,-zt]:[R*Math.sin(a),y*b,-zt+R*(1-Math.cos(a)),-a]},LJ=L.filter(q=>q.c!==' ');LJ.forEach((q,i)=>q.iro=IRO[i]);
  /* 石の数で測った場所 [横, 高さ, 手前] ⇄ 景色のなかの場所 */
  const pos=(X,Y,Z)=>{if(sp)return[X*b,Y*b,-zt+Z*b];const a=X*b/R,r=R-Z*b;return[r*Math.sin(a),Y*b,-zt+R-r*Math.cos(a)]},gyaku=(x,z)=>{if(sp)return[x/b,0,(z+zt)/b];const c=-zt+R,r=Math.hypot(x,c-z);return[Math.atan2(x,c-z)*R/b,0,(R-r)/b]};
  const iki=(X,Y)=>{const d=f*1.6/(h*Y-hy);return[(w*X-cx)*d/f,cam.Z-d]},T=(a,y,b,y2,t=4,ma=5)=>[{t:0,a,yaw:y},{t,a:b,yaw:y2},{t:t+2.4,a,yaw:y*.6,ma}];
@@ -394,19 +397,19 @@ const tsuku=()=>{if(!d0)return;const[c,Y,f,e]=d0.cam;for(const a of F){const q=A
 for(const a of F){const y=()=>{const q=A[a.dataset.k];if(q)q.yobu=performance.now()};a.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')y()})}
 /* 足もと：相談の前を、みんなで横切る */
 const sue=document.querySelector('#sue');
-if(sue)dai(sue,'left:0;top:0;width:100%;height:100%',(w,h)=>{const sp=w<760,u=.0275,f=sp?300:440,W2=w/f*2.6/2;const H=(k,x,z,dan,o)=>{dan[0].p=g(x,z);return new Hito(k,u,dan,o)};
+if(sue)window.__SUE=dai(sue,'left:0;top:0;width:100%;height:100%',(w,h)=>{const sp=w<760,u=.0275,f=sp?300:440,W2=w/f*2.6/2;const H=(k,x,z,dan,o)=>{dan[0].p=g(x,z);return new Hito(k,u,dan,o)};
  const hx=sp?W2*.30:W2*.16,hz=-2.62,yw=-.62,DX=17*u,hj=[hx-DX,hz+.02],L=[new Mono('hako',0,()=>[hx,0,hz,0,yw,0,u]),new Mono('hako_f',0,()=>[hx,15*u,hz,0,yw,0,u])],V=u*19,x0=-W2-.45,T=(sp?3:3)*((hj[0]-x0)/V+3.2)/2,ss=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
  /* 三人が順に来る：はこぶ→入れる→ひとはね→奥を通ってつぎの手紙をとりに行く（画面の外）。つなぎ目なし */
  ['nae','ame','kaze'].forEach((k,i)=>{const go=(hj[0]-x0)/V,t1=go+.1,ma=T-(t1+2.3),of=i*T/3,q=new Hito(k,u,[{t:0,p:[x0,hj[1]],yaw:1.35,a:'motsuaruku'},{t:.02,to:hj,v:V,a:'motsuaruku',ato:'motsu',yaw:1.1},{t:t1,a:'tsumu',yaw:1.1},{t:t1+1,a:'tobu',yaw:.2},{t:t1+1.7,to:[hj[0]-.12,hz-.75],v:V*1.7,a:'hashiru'},{t:t1+2.3,to:[x0,hz-.75],v:Math.max(V*1.7,(hj[0]-x0)/Math.max(1,ma-1)*1.05),a:'hashiru',ma}]);
   const st=q.step.bind(q);q.step=(t,dt)=>{const s=(t+of)%T;if(s<.02){q.x=x0;q.z=hj[1]}st(t+of,dt)};L.push(q,new Mono('tegami',0,t=>{t=(t+of)%T;const e=UGOKI.te(q,7),f=ss((t-t1-.3)/.4),g=ss((t-t1-.68)/.28),c=Math.cos(yw),n=Math.sin(yw),P=d=>[hx+n*d*u,9.4*u,hz+c*d*u],a=P(12),b=P(-1),m=a.map((v,j)=>v+(b[j]-v)*g);if(t>t1+.97)return[hx,.05,hz,0,0,0,1e-4];return[...e.map((v,j)=>v+(m[j]-v)*f),-1.5*f,q.yaw+(yw-q.yaw)*f,0,u]}))});
  L.push(new Hito('yuzu',u,[{t:0,p:[hx,hz-.01],a:'suwaru',yaw:-.35},{t:6,a:'tefuri',yaw:-.1},{t:9,a:'suwaru',yaw:-.6,ma:4}],{y:18*u}),H('megane',sp?W2*.80:W2*.44,2.6,[{t:0,a:'tefuri',yaw:-.1},{t:3.4,a:'tatsu',yaw:-.35},{t:8,a:'nozoku',yaw:-.7},{t:11,a:'aizu',yaw:-.5,ma:4}]));
  if(!sp)L.push(H('kame',W2*.80,2.7,[{t:0,a:'tatsu',yaw:-1.1},{t:1,to:g(W2*.70,2.7),v:.03,a:'aruku',ato:'tatsu',yaw:-.5},{t:16,to:g(W2*.80,2.7),v:.03,a:'aruku',ato:'tatsu',yaw:-.4,ma:16}]));
- const so=(k,T,l)=>L.push(new Tobu(k,u,l.map(([x,y,o])=>[x*W2,y,o]),T));so('chou',16,[[-.35,.95,2.8],[.1,1.12,2.7],[.5,1.0,2.8],[.15,.9,2.9]]);if(!sp)so('koumori',17,[[.9,1.05,3],[.45,1.2,3.1],[.75,.95,2.9]]);
+ const so=(k,T,l)=>L.push(new Tobu(k,u,l.map(([x,y,o])=>[x*W2,y,o]),T));so(document.body.classList.contains('emaki')?'hachi':'chou',16,[[-.35,.95,2.8],[.1,1.12,2.7],[.5,1.0,2.8],[.15,.9,2.9]]);if(!sp)so('koumori',17,[[.9,1.05,3],[.45,1.2,3.1],[.75,.95,2.9]]);
  return{cam:[w/2,h-24-f*.62/2.6,f*2.6,.62],Z:4.16,al:.6,ex:.9,mi:1,L}});
 
 /* ── こびっとたち：横に送ると、つぎの子が歩いてくる。大きく、よく動く */
 const KT=$('#kobitachi');
-if(KT){const Y=$('#kobitachi .yoko'),ID=JSON.parse(KT.dataset.k).filter(k=>!GO.includes(k)),G0=ID.length;
+if(KT){const GO=GO0.filter(k=>KT.dataset.k.includes('"'+k+'"')).length>1?GO0:[],Y=$('#kobitachi .yoko'),ID=JSON.parse(KT.dataset.k).filter(k=>!GO.includes(k)),G0=ID.length;
  /* 工学の五人は、いつも続けて、列のおわりに。ほかの子の並びは、前のまま */
  for(const k of GO){const a=Y.querySelector(`[data-ko="${k}"]`);if(!a)continue;a.dataset.i=ID.length;Y.append(a);ID.push(k);const q=KOE.find(q=>q.id===k),L=window.__KO;if(L&&!L.some(q=>q.id===k))L.splice(ID.length-1,0,q)/* 紹介の並びと番号をそろえる（うしろに、冒頭だけの子がいる） */}KT.dataset.k=JSON.stringify(ID);
  /* 五人の見ている一点の、すぐ下に出す。線は、ことばから上へ（ひとことの線と同じ形） */
@@ -446,7 +449,7 @@ if(KT){const Y=$('#kobitachi .yoko'),ID=JSON.parse(KT.dataset.k).filter(k=>!GO.i
   miseru(i,x){for(const q of ALL)q.mu=q.sasu=null;if(i==null)return;const q=ALL[i];q.sasu=dk.t;q.mu=Math.max(-.85,Math.min(.95,(x-q.X)/W*2.2))},
   /* 見えている子の、足もと（浮いている子は、その下の地面）と、頭の上 */
   ashi(){const[c,Y,f,e]=dk.cam;return narabu().map(q=>{const D=-q.z,s=f*BIT/D;return{i:q.n,k:q.k,d:q.d,x:c+f*q.x/D,y:Y+f*e/D,ue:Y+f*(e-q.y)/D-SE[q.k]*.86*s,w:(TOB[q.k]?11:q.k==='kame'?10:8.5)*s}})}};
- import('./kakko.js?v=8').then(m=>m.hajimeru({KT,KOBI:window.KOBI,ID,still})).catch(e=>console.warn(e))}
+ import(document.querySelector('#tobira')&&document.body.classList.contains('emaki')?'./fureru.js?v=1':'./kakko.js?v=8').then(m=>m.hajimeru({KT,KOBI:window.KOBI,ID,still})).catch(e=>console.warn(e))}
 /* 冒頭で話しかけると、みんなが応える */
 window.__minna=()=>{if(d0){MJ.hop=performance.now();d0.L.forEach((q,i)=>{if(q.ko)q.yobu=performance.now()+i*55})}return A};
 /* 題字の一文字ずつの枠（画面の場所）。ことばを重ねないために使う */
