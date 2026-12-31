@@ -105,6 +105,7 @@ export function hajimeru({KT,KOBI,ID,still}){
   const mados=()=>{const a=a4();MONO.length=0;for(const[u,v,z]of SP?[[.64,.585,1],[.50,.415,0],[.83,.405,1],[.30,.60,1]]:[[.47,.62,1],[.492,.405,0],[.372,.44,1],[.30,.60,1],[.62,.60,1]]){const p=tate(a[0]+u*a[2],a[1]+v*a[3],kyori(u,v));MONO.push([...p,1,z])}};
   /* 光と歩み：背景と同じ値 */
   let px=0,py=0,qx=0,qy=0,k0='';addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;px=e.clientX/W-.5;py=e.clientY/H-.5},{passive:true});
+  const SHO=document.getElementById('kobitto'),HYO=SHO?null:KT.querySelector('.kd');/* 図鑑の頁には章がない。景色の値は sando.js の頁の値（X .8・暗さ .36）にそろえ、右の表のうしろにも木かげを落とす */
   const Jr=new Float32Array(16),Ja=new Float32Array(4),ON=new Set();let la=0,ima=0,tm=0,oso=16,sm=[0,0,0],zen=0,L_=new Set();
   const narabe=()=>{/* いま要る式を、近い順に */const s=new Set(),p=k=>{const f=fx(k);f&&s.add(f)};if(ko>=0&&j)p(ID[ko]);p(ID[at()]);if(nokori)p(nokori.k);for(const q of KOBI.ashi().sort((a,b)=>Math.abs(a.d)-Math.abs(b.d)).slice(0,4))p(q.k);s.ima=s.size;for(let i=1;i<ID.length;i++)p(ID[(at()+i)%ID.length]);return s};
   G={KAN,b:b_,ok:k=>EG.ok(fx(k)),saki(){L_=narabe()},okosu(){tm=0;kawaru|=2}};
@@ -115,7 +116,7 @@ export function hajimeru({KT,KOBI,ID,still}){
    /* 値を進める */
    const d0=dt/(still?.001:1);if(j===2&&ko>=0){if(G.ok(ID[ko]))vv=Math.min(1,vv+d0/1.05);mv=vv<1?1:0}else if(j===0)vv=Math.max(0,vv-d0/.55);
    if(nami>=0||1){nami+=dt*15;if(nami>72)nk=1;if(nami>110)nami=0}
-   qx+=(px-qx)*.06;qy+=(py-qy)*.06;const vh=H,yk=cl(scrollY/Math.max(1,document.documentElement.scrollHeight-vh)),su=cl((.52-document.getElementById('kobitto').getBoundingClientRect().top/vh)/Math.max(.01,document.getElementById('kobitto').offsetHeight/vh)),mz=(a,b,q)=>Math.abs(b-a)<4e-4?b:a+(b-a)*(1-Math.exp(-dt*q));sm=[mz(sm[0],.12+.05*su,5),mz(sm[1],.14+.01*su,5),mz(sm[2],still?0:.05*ss(0,1,scrollY/vh)+.10*yk,7)];
+   qx+=(px-qx)*.06;qy+=(py-qy)*.06;const vh=H,yk=cl(scrollY/Math.max(1,document.documentElement.scrollHeight-vh)),su=SHO?cl((.52-SHO.getBoundingClientRect().top/vh)/Math.max(.01,SHO.offsetHeight/vh)):0,mz=(a,b,q)=>Math.abs(b-a)<4e-4?b:a+(b-a)*(1-Math.exp(-dt*q));sm=[mz(sm[0],SHO?.12+.05*su:.8,5),mz(sm[1],SHO?.14+.01*su:.36,5),mz(sm[2],still?0:.05*ss(0,1,scrollY/vh)+.10*yk,7)];
    const key=[qx.toFixed(4),qy.toFixed(4),sm[0].toFixed(3),sm[2].toFixed(4),w,h].join();if(key!==k0){k0=key;kawaru|=1}
    zen=vv>0;if(still&&!kawaru&&S.frames%12)return;if(!zen&&!still&&!(kawaru&1)&&(S.frames&1))return;/* まわりだけの時は、一つおきに描く */
    /* まわりの子の、足もと */
@@ -140,7 +141,7 @@ export function hajimeru({KT,KOBI,ID,still}){
     EG.ato([1,0,0,0,1,0,0,0,1],t,w,h,0,1);
     /* 境目と、字のうしろの木かげ */
     gl.useProgram(PF.p);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,Ta);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,M)}
-   Jr.fill(0);Ja.fill(0);let i=0;for(const[e,v]of[[towa,1],[zen?Y.children[0]&&[...Y.children].find(q=>+q.dataset.i===at())?.querySelector('.ko'):null,.62],[zen?SO:null,.5]]){if(!e)continue;const g=e.getBoundingClientRect();if(g.bottom<-120||g.top>vh+120||!g.width)continue;const s=e===SO;Jr.set(s?[g.left+g.width*.3,g.top+60,g.right-g.width*.3,g.bottom+90]:[g.left,g.top,g.right,g.bottom],i*4);Ja[i++]=v*(e===towa?1:ss(0,.6,vv))}
+   Jr.fill(0);Ja.fill(0);let i=0;for(const[e,v]of[[towa,1],[zen?Y.children[0]&&[...Y.children].find(q=>+q.dataset.i===at())?.querySelector('.ko'):null,.62],[zen?SO:null,.5],[zen?HYO:null,.8]]){if(!e)continue;const g=e.getBoundingClientRect();if(g.bottom<-120||g.top>vh+120||!g.width)continue;const s=e===SO;Jr.set(s?[g.left+g.width*.3,g.top+60,g.right-g.width*.3,g.bottom+90]:[g.left,g.top,g.right,g.bottom],i*4);Ja[i++]=v*(e===towa?1:ss(0,.6,vv))}
    const u=PF.u;gl.uniform2f(u.tn,...t);gl.uniform2f(u.V,W,H);gl.uniform1f(u.gz,-ME);gl.uniform1f(u.Kg,sm[1]*(1-.45*ss(0,1,vv)));gl.uniform1f(u.al,1);gl.uniform4fv(u.c,C);gl.uniform4fv(u.q,Q);gl.uniform1i(u.n,n);gl.uniform4fv(u.J,Jr);gl.uniform1fv(u.Ja,Ja);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.ZERO,gl.SRC_COLOR,gl.ONE,gl.ZERO);gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);
    /* 重い時は、細かさを下げる */
    if(zen&&S.frames>60){oso=oso*.95+dt*50;if(oso>21&&sc>.75&&now-tm>1500){tm=now;sc*=.85;kiri=1;oso=16}}};
