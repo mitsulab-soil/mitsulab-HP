@@ -104,7 +104,7 @@ let sage=0,koori=0,Tk=0,Td=0;/* nokosu＝札の章で、背景だけを変えて
 window.SANDO={nokosu:0,/* その章の画の、消失点の高さ */ho(e){let n=NB[0].na;for(const q of NB){const s=$(q.sho);if(s&&(s===e||s.contains(e)||s.compareDocumentPosition(e)&4))n=q.na}return hoN(n)},hello(m,px,py){if(m===m1)return;koori=0;const n=performance.now();if(RAD(n)>9||1){m0=m1}m1=m;kt=n;th=n;moto(px??W/2,py??H*.85);ugo=1;R.classList.toggle('kawatta',!!m)},modoru(px,py){if(m1===11){m0=11;m1=0;kt=performance.now();moto(px??W/2,py??H*.85);ugo=1;return}this.hello(0,px,py)},get ima(){return m1},yure(){th=performance.now()},
  /* こびっとに触れた時：足もとから、光の輪だけが、すぐにひろがる。世界そのものは fureru.js が、その内がわに描く */
  hikari(px,py){m0=0;m1=11;kt=performance.now();moto(px,py);ugo=1},yomu:toru,
- ima_(){return{a:IM.a,b:IM.b,X:IM.X,za:IM.za,zb_:IM.zb,vz,qx,qy,kg:vg,Jr,Ja,chikai:IM.chikai,ho:hoI(),ho2:[hoN(IM.a),hoN(IM.b)],zb:NBn[IM.a]?.zb,mono:NBn[IM.a]?.mono}}};
+ ima_(){return{a:IM.a,b:IM.b,X:IM.X,za:IM.za,zb_:IM.zb,vz,qx,qy,kg:vg,Jr,Ja,chikai:IM.chikai,ho:hoI(),ho2:[hoN(IM.a),hoN(IM.b)],zb:NBn[IM.a]?.zb?.[+SP],mono:NBn[IM.a]?.mono?.[+SP]}}};
 const IM={a:NB[0].na,b:NB[0].na,X:0,za:0,zb:0,chikai:[]};
 const ari=()=>{const b=E[IM.a]?.b||(SP?.5:1.6),k=Math.max(W/b,H);return[(W-b*k)/2,(H-k)/2,b*k,k]};
 let px=0,py=0,qx=0,qy=0;addEventListener('pointermove',e=>{lx=e.clientX;ly=e.clientY;sawa=performance.now();if(e.pointerType==='touch')return;px=e.clientX/W-.5;py=e.clientY/H-.5},{passive:true});let sawa=-1e9,gx=0,gy=0;
@@ -116,14 +116,13 @@ const T1=$('#tobira'),SHO=(TOP?[['#tobira',0,0],['#sengen',.08,0],['#kaihatsu',.
 const JI=[...document.querySelectorAll(T1?'#tobira .na,main .sho>header,main .bun,main .sho>h3,main .kyoku,main .li,main .hoka,main .tsugi,main .hito,main #sengen>*,main .towa':'main header,main .fk')];const KW=()=>document.querySelectorAll('.kawari.on:not(.usui)>p,.kawari.on>.kn,.kawari.on .moto');const Jr=new Float32Array(16),Ja=new Float32Array(4);
 let mdm=[],vx=0,vz=0,vg=0,t0=-1,mae='',mt=0,oso=16,haya=0;
 /* いまの画と、つぎの画。離れた章へ飛んだ時は、そのまま、とけて移る */
-const NE_=NB.map(q=>$(q.sho)),ZW=.62;let pp=-1,tobi=null;
+const NE_=NB.map(q=>$(q.sho));let ima=0,tk=null;
 const narabi=(n,vh)=>{let p=0;const A=NB[0].nagaku;if(A)p=0;else for(let j=1;j<NB.length;j++){const e=NE_[j];if(!e)continue;const y=e.getBoundingClientRect().top/vh;p=Math.max(p,y<1?j-1+ss(1.02,.12,y):0)}
  if(A){IM.a=N0;IM.b=E[N1]?.ok?N1:N0;IM.X=IM.b===N0?0:vx;IM.za=IM.zb=0;IM.chikai=[N0,N1];return}
- if(pp<0)pp=p;if(Math.abs(p-pp)>1.15&&!tobi)tobi={a:Math.round(pp),t:n};pp=p;let i=Math.floor(p+1e-4),x=p-i;const kau=[i,i+1,i-1].filter(j=>NB[j]).map(j=>NB[j].na);if(saki||i>0)for(const m of kau)if(!E[m]){yomu(m).catch(()=>{});break}IM.chikai=kau;
+ const ok=j=>NB[j]&&E[NB[j].na]?.ok,i=Math.round(p),saki_=[...new Set([i,p>=i?i+1:i-1,i+1,i-1])].filter(j=>NB[j]);if(saki||i>0)for(const j of saki_){const m=NB[j].na;if(!E[m])yomu(m).catch(()=>{});if(!E[m]?.ok)break}IM.chikai=saki_.map(j=>NB[j].na);
  for(const m in E)if(!NB.some((q,j)=>q.na===m&&Math.abs(j-p)<2.6)&&m!==IM.a&&m!==IM.b)suteru(m);
- const ok=j=>NB[j]&&E[NB[j].na]?.ok,to=x>.5&&ok(i+1)?i+1:i;
- if(tobi){const k=cl((n-tobi.t)/520);if(!ok(to))tobi.t=n;else if(k>=1)tobi=null;else{IM.a=NB[tobi.a].na;IM.b=NB[to].na;IM.X=k*k*(3-2*k);IM.za=.12*k;IM.zb=-.05*(1-k);if(ok(tobi.a))return;tobi=null}if(tobi)return}
- if(!ok(i)){if(ok(i+1)){IM.a=IM.b=NB[i+1].na;IM.X=IM.za=IM.zb=0}return}IM.a=NB[i].na;if(!ok(i+1))x=0;IM.b=x>0?NB[i+1].na:IM.a;const f=yasumu?0:ZW;IM.X=ss(.28,.72,x);IM.za=f*x*.55;IM.zb=-(yasumu?0:.05)*(1-x)};
+ if(!tk&&i!==ima&&Math.abs(p-ima)>.56&&ok(i))tk={i,t:n};let k=0;if(tk){k=yasumu?1:cl((n-tk.t)/900);if(k>=1||!ok(ima)){ima=tk.i;tk=null;k=0}}
+ IM.a=NB[ima].na;IM.b=tk?NB[tk.i].na:IM.a;IM.X=k*k*(3-2*k);IM.za=IM.zb=0};
 const wa=n=>{requestAnimationFrame(wa);if(document.hidden){mt=0;return}const dt=mt?Math.min(60,n-mt):16;mt=n;if(!E[IM.a]?.ok)return;/* 細かさを下げるのは、描く直前に。描いたあとに幅を変えると、画が消えて黒くなる */if(sage){sage=0;nao()}if(t0<0){t0=n;R.classList.add('deta')}
  qx+=(px-qx)*.06;qy+=(py-qy)*.06;const vh=H,mo=(a,b,k)=>Math.abs(b-a)<4e-4?b:a+(b-a)*(1-Math.exp(-dt/1000*k));
  /* いまどの章の、どこを歩いているか：光と影は、つぎの章の値へ向かって少しずつ。歩みは、頁の頭から終わりまで一続き */
@@ -144,4 +143,6 @@ const wa=n=>{requestAnimationFrame(wa);if(document.hidden){mt=0;return}const dt=
 /* ── 章の印つきで開いた時 */if(location.hash.length>1&&performance.getEntriesByType('navigation')[0]?.type==='navigate'){/* なめらかな送りが、読み込みの途中で切れることがある（Safari）。読み終えたら、章の頭へ */
  let te=0;const t=()=>te=1,E2=['wheel','touchstart','keydown'];for(const e of E2)addEventListener(e,t,{once:true,passive:true});R.style.scrollBehavior='auto';
  const f=()=>requestAnimationFrame(()=>{if(!te)try{document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView()}catch{}requestAnimationFrame(()=>R.style.scrollBehavior='')});document.readyState==='complete'?f():addEventListener('load',f,{once:true})}
+/* 頁の終わりでは、道も一緒に送る（下の行列が、木の途中でなく道の上に立つ） */
+const FT=$('footer.mt-soko');if(FT){let od=0;const okuru=()=>{const y=Math.max(0,Math.round(innerHeight-FT.getBoundingClientRect().top)),k=document.getElementById('kk-c');if(y===od&&!y)return;od=y;for(const e of[c,k])if(e)e.style.transform=y?`translateY(${-y}px)`:''};addEventListener('scroll',okuru,{passive:true});addEventListener('resize',okuru);okuru()}
 c.addEventListener('webglcontextlost',()=>{R.classList.add('hira');c.remove()});requestAnimationFrame(wa)})();

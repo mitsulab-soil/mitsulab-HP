@@ -41,7 +41,7 @@ body.emaki .hondana a[href*=amazon],body.emaki #ongaku a[href*=youtube]{border:0
 body.emaki .hondana li :is(b,b *):not(#x){font-size:15px!important;letter-spacing:0!important;white-space:normal!important;overflow-wrap:anywhere}body.emaki #sengen{padding-block:56px 40px}body.emaki .fuda .ji b{font-size:16px!important;letter-spacing:0!important}}
 /* 字：葉や枝の上でも読めるように。太めの明朝と、字のふちだけの影（板は敷かない） */
 body.emaki #sengen .hiro.hiro p:not(.mu),body.emaki .maki>header p:not(#x),body.emaki .kan.kan,body.emaki .hondana span.li:not(#x),body.emaki .hoka{font-weight:600!important}
-body.emaki #sengen .hiro.hiro,body.emaki .maki>header.tate,body.emaki .maki>header:not(#x) :is(h2,p),body.emaki #sengen .hiro h2,body.iri.emaki #tobira .na .fuku,body.emaki .hondana :is(b,span.li,a),body.emaki .hoka,body.emaki #profile .bun,body.emaki #member .s8-tb,body.emaki #kobitachi :is(h3,.kan),body.emaki .tsugi .osu.osu{text-shadow:0 0 1px #0f140a,0 0 3px #0f140a,0 0 6px #0f140ae6,0 0 14px #0f140acc,0 0 30px #0f140a99!important}
+body.emaki #sengen .hiro.hiro,body.emaki .maki>header.tate,body.emaki .maki>header:not(#x) :is(h2,p),body.emaki #sengen .hiro h2,body.iri.emaki #tobira .na .fuku,body.emaki .hondana :is(b,span.li,a),body.emaki .hoka,body.emaki #profile .bun,body.emaki #member .s8-tb,body.emaki #kobitachi :is(h3,.kan),body.emaki .tsugi .osu.osu{text-shadow:0 0 1px #0f140a,0 0 2px #0f140a,0 0 4px #0f140a,0 0 8px #0f140af2,0 0 16px #0f140ad9,0 0 32px #0f140ab3!important}
 body.emaki .maki>header p:not(#x){font-size:clamp(17px,1.25vw,19px)!important}
 /* 頁の終わり：よく使う行き先だけ */
 body.emaki .mt-soko{padding-block:clamp(36px,4vw,56px) 28px}
@@ -49,3 +49,6 @@ body.emaki .mt-soko nav{grid-template-columns:auto auto;justify-content:start;ga
 @media(max-width:760px){body.emaki .mt-soko nav{grid-template-columns:1fr 1fr;gap:0 20px}}
 
 body.iri.emaki .mt-obi.sukashi.ue{background:linear-gradient(#12130f4d,#12130f1f 55%,#12130f00)}body.iri.emaki .mt-obi.sukashi.ue :is(img,svg){filter:drop-shadow(0 0 3px #14100acc) drop-shadow(0 1px 6px #14100a99)}
+
+/* 一字だけの行を作らない */
+body.emaki #kobitachi .kan{text-wrap:balance}
