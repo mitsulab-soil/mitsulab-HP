@@ -19,18 +19,25 @@ function junbi() {
 const iu = (n, t) => { if (h3.dataset.n !== '' + n) { h3.dataset.n = n; h3.textContent = ['', '聴く', '曲にする', '町へもどる'][n]; san.forEach((l, i) => l.classList.toggle('ima', i === n - 1)); dai.dataset.dan = n } if (bun.textContent !== t) bun.textContent = t }
 
 function hajimeru(k, b) {
-  junbi(); ctx.resume()
-  document.querySelectorAll('audio,video').forEach(a => a.pause())
+  junbi(); ctx.resume(); MACHI.yomu()
+  document.querySelectorAll('audio,video').forEach(a => a.pause()); if ($('.bar:not([hidden])')) $('.bar .close').click() /* 試聴の欄が、下のボタンを隠さないように */
   yameru(true); kind = k; T = TANE[k]; dan = 1; u = T.u; taps = []; kita = []; ev = []; R = ran(Math.random() * 1e9 | 0); bar = 0; hajime = next = now() + .03; owari = 0
   M.vol.cancelScheduledValues(0); M.vol.setValueAtTime(.32, now()); M.vol.linearRampToValueAtTime(1, now() + 3)
   M.toko(k, 1); umeru(); ev[0].t = hajime; tick()
-  era.hidden = true; dai.hidden = false; ne.classList.add('ugoku'); dai.style.setProperty('--iro', b.dataset.iro); dai.style.setProperty('--ji', iro = b.dataset.ji); e_.src = $('img', b).currentSrc || $('img', b).src; e_.srcset = $('img', b).srcset
-  tubu.hidden = false; tubu.dataset.n = 0; makase.hidden = false; tome.hidden = false; mata.hidden = heya.hidden = true; heya.href = 'kyoku.html#song' + T.kyoku; heya.textContent = `「${T.na}」の部屋へ`
+  era.hidden = true; dai.hidden = false; ne.classList.add('ugoku'); dai.style.setProperty('--iro', b.dataset.iro); dai.style.setProperty('--ji', iro = b.dataset.ji); gazo(k, $('img', b))
+  tubu.hidden = false; tubu.dataset.n = 0; makase.hidden = false; tome.hidden = false; mata.hidden = heya.hidden = true; heya.href = 'kyoku.html#song' + T.kyoku; heya.textContent = `「${T.na}」の世界${T.kyoku > 4 ? 'を見る' : 'へ'}` /* 聴ける曲は1〜4 */
   iu(1, JI[k] + '\n' + TATAKU); osu.focus({ preventScroll: true }); hakaru()
-  const r = dai.getBoundingClientRect(), a = $('.atama').offsetHeight; if (r.top < a || r.bottom > innerHeight) scrollBy({ top: Math.min(r.top - a, Math.max(r.top - a, r.bottom - innerHeight)), behavior: still.matches ? 'auto' : 'smooth' })
+  awaseru(still.matches ? 'auto' : 'smooth')
   timer = setInterval(tick, 40); raf = requestAnimationFrame(egaku)
-  const w = [...new Set([...T.w.flat(), ...T.b, T.w[AI - 1][1] + 12])]; (function f() { if (kind === k && w.length) { M.pluck(w.pop()); setTimeout(f, 30) } })()
+  const w = [...new Set([...T.w.flat(), ...T.b, T.w[AI - 1][1] + 12])]; (function f() { if (kind === k && w.length && !MACHI.yometa()) { M.pluck(w.pop()); setTimeout(f, 30) } })()
 }
+/* 絵：もう出ている小さい絵をすぐ置き、大きい絵は届いてから替える（前の絵を残さない） */
+function gazo(k, g) {
+  e_.removeAttribute('srcset'); e_.src = g.currentSrc || g.src
+  const o = new Image(); o.sizes = e_.sizes || '50vw'; o.srcset = g.srcset; o.decode().then(() => { if (kind === k) e_.src = o.currentSrc }).catch(() => {})
+}
+/* 舞台と下のボタンが、ひと目に入る所へ */
+function awaseru(behavior) { const y = dai.getBoundingClientRect().top - $('.atama').offsetHeight; if (y < 0 || $('.mc-te', ne).getBoundingClientRect().bottom > innerHeight) scrollBy({ top: y, behavior }) }
 /* ただの町の音を、少し先まで並べる */
 function umeru() { while (next < now() + 1.5) { const a = machi(kind, bar++, next, T.u, 1, R); ev.push(...a); next += T.u * T.n } ev.sort((a, b) => a.t - b.t) }
 function tick() {
@@ -71,7 +78,8 @@ function yameru(tsugi) {
 /* 画：下の並びが、いまの一回り。町の音は白い粒、ギターは黄、チェロは赤 */
 const x_ = cv.getContext('2d'); let W = 0, H = 0, D = 1
 function hakaru() { D = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * D; cv.height = H * D }
-addEventListener('resize', () => { if (kind) hakaru() })
+let haba = innerWidth, muki = -1e4
+addEventListener('resize', () => { const m = haba !== innerWidth; haba = innerWidth; if (!kind) return; hakaru(); if (m) { muki = performance.now(); awaseru('instant') } })
 const men = (x, y, w, h, c) => { const z = Math.min(w, h) * .26; x_.fillStyle = c[1]; x_.beginPath(); x_.moveTo(x, y); x_.lineTo(x + z, y - z); x_.lineTo(x + w + z, y - z); x_.lineTo(x + w, y); x_.fill(); x_.fillStyle = c[2]; x_.beginPath(); x_.moveTo(x + w, y); x_.lineTo(x + w + z, y - z); x_.lineTo(x + w + z, y + h - z); x_.lineTo(x + w, y + h); x_.fill(); x_.fillStyle = c[0]; x_.fillRect(x, y, w, h) }
 const SHIRO = ['#f4efe4', '#fffdf6', '#cfc6b4'], KI = ['#e6ab45', '#f6c768', '#b87f28'], AKA = ['#c9492f', '#e06a4c', '#8f2f1d']
 const koma = (el, i) => { if (el.i !== i) { el.i = i; el.style.backgroundPosition = `${i % 4 * 100 / 3}% ${(i >> 2) * 100}%` } }
@@ -112,7 +120,7 @@ tome.onclick = mata.onclick = () => { const k = kind; yameru(); $(`button[data-k
 document.addEventListener('play', () => yameru(), true)
 document.addEventListener('visibilitychange', () => { if (document.hidden) yameru() }); addEventListener('pagehide', () => yameru())
 /* 近づいたら、音の用意だけ先にすませておく（押してすぐ鳴るように） */
-new IntersectionObserver(l => { const x = l[l.length - 1].isIntersecting; if (x) setTimeout(junbi, 60); else yameru() }).observe(ne)
+new IntersectionObserver(l => { const x = l[l.length - 1].isIntersecting; if (x) setTimeout(junbi, 60); else if (performance.now() - muki > 900) yameru() /* 向きを変えただけなら、続ける */ }).observe(ne)
 window.MACHI.mise = () => ({ kind, dan, u, t0, ctx, kita, ev })
 ne.classList.add('js')
 })()

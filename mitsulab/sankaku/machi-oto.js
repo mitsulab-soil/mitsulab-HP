@@ -1,4 +1,5 @@
-/* 町の音が、曲になる：音のところ。録音は使わず、すべてその場で合成する。
+/* 町の音が、曲になる：音のところ。町の音は、その場で合成する。ギターとチェロは、短い録音（CC0：Shinyguitar、Karoryfer x bigcat cello）。
+   録音は町の音を選んだ時に読む。二人の出番に間に合わなければ、その回は二人ともその場の合成で弾く（途中で入れ替えない）。
    MachiOto(ctx, 出口) → {narasu(出来事), toko(種,入り切り), katari…}／ kumu(種,{u,seed,t0}) → 出来事の一覧（時刻つき）
    拍の形と和音は「かえりみち」「雨のすきま」「木目の拍」「各駅停車の窓」から。旋律は、叩いた間から毎回つくる */
 (() => {
@@ -59,6 +60,18 @@ function kumu(kind, { u, seed = 1, t0 = 0, katachi = 0 }) {
   return e.sort((a, b) => a.t - b.t)
 }
 
+/* 録音の束：一本の音に、ギター（高さごとに二通り）とチェロ（下げ弓・上げ弓）が並ぶ。数字は秒。
+   圧縮で頭に足される無音の長さが、ブラウザでちがうので、0.05秒に入れた目印から測る */
+const GT = { 40: [0.1,2.01], 42: [3.92,5.83], 45: [7.74,9.65], 48: [11.56,13.47], 51: [15.38,17.29], 54: [19.2,21.01], 57: [22.82,24.63], 60: [26.44,28.25], 63: [30.06,31.87], 66: [33.68,35.49], 69: [37.3,39.11], 72: [40.92,42.73], 75: [44.54,46.35] }
+const VC = { 39: [[48.16,48.685,49.89471],[50.07471,50.52471,51.73373]], 42: [[51.91373,52.78873,54.05544],[54.23544,55.41044,57.22686]], 45: [[57.40685,57.85685,59.4475],[59.6275,60.3025,62.32065]], 48: [[62.50065,63.23565,65.33175],[65.51175,66.68675,68.78129]], 51: [[68.96129,69.76129,71.67929],[71.85929,72.85929,74.69819]] } /* [始め, くり返しの始め, くり返しの終わり] */
+const MICHI = new URL('audio/machi-gakki.m4a', document.currentScript ? document.currentScript.src : location.href).href
+let taba = null, yomi = null
+const yomu = () => yomi || (yomi = fetch(MICHI).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer() })
+  .then(a => new Promise((o, x) => { const p = new OfflineAudioContext(1, 1, 48000).decodeAudioData(a, o, x); p && p.catch && p.catch(x) }))
+  .then(b => { const d = b.getChannelData(0), n = b.sampleRate * .3 | 0; let k = 0; for (let i = 1; i < n; i++) if (Math.abs(d[i]) > Math.abs(d[k])) k = i
+    if (Math.abs(d[k]) < .3 || b.duration < 74) throw 0; return taba = { b, z: k / b.sampleRate - .05 } }).catch(() => (yomi = null)))
+const chikai = (o, m) => +Object.keys(o).reduce((a, k) => Math.abs(k - m) < Math.abs(a - m) ? k : a)
+
 function MachiOto(ctx, out) {
   const sr = ctx.sampleRate, R = ran(7331)
   const G = (v, to) => { const g = ctx.createGain(); g.gain.value = v; to && g.connect(to); return g }
@@ -114,10 +127,22 @@ function MachiOto(ctx, out) {
     const vb = ctx.createOscillator(), vg = G(0); vb.frequency.value = 5.1; vg.gain.setValueAtTime(0, t + Math.min(.4, d * .3)); vg.gain.linearRampToValueAtTime(8, t + Math.min(1.3, d * .7)); vb.connect(vg); vb.start(t); vb.stop(e)
     for (const [dt, k] of [[-3, .5], [4, .42]]) { const o = osc(f, t, e, G(k, lp), 'sawtooth'); o.detune.value = dt; vg.connect(o.detune) }
     osc(f, t, e, G(.35, lp)); const z = G(.022 * v, cb), s = env(t, .05, .5, 1, z); s.gain.setTargetAtTime(.35, t + .1, .2); s.gain.setTargetAtTime(0, t + d * .9, .08); const q = ctx.createBufferSource(); q.buffer = noise; q.loop = true; q.connect(F('bandpass', 1900, .7, s)); q.start(t, R()); q.stop(e) }
-  const narasu = (e, t = e.t) => e.s === 'machi' ? N[e.kind](t, e.v, e.w) : e.s === 'gt' ? gt(t, e.m, e.v, e.low) : vc(t, e.m, e.d, e.v)
+  /* 録音のギター：いちばん近い高さを、二通りかわるがわる */
+  const rg = F('peaking', 240, 1, F('highpass', 70, .6, go), -2), rc = F('highpass', 55, .6, F('highshelf', 3400, .7, co, -4)); let kai = 0
+  function rgt(t, m, v, low) { const k = chikai(GT, m), g = G(v * 1.55 * (low ? .85 : .8), rg), q = ctx.createBufferSource(); g.gain.setValueAtTime(g.gain.value, t + (low ? .9 : .7)); g.gain.setTargetAtTime(0, t + (low ? .9 : .7), .35)
+    q.buffer = moto.b; q.playbackRate.value = 2 ** ((m - k) / 12); q.connect(g); q.start(t, moto.z + GT[k][kai++ % 2], k < 52 ? 1.85 : 1.75) }
+  /* 録音のチェロ：弓で鳴りはじめ、のびている所をくり返す。終わりは、つぎの弓に重なるまで伸ばす */
+  function rvc(t, m, d, v, yumi) { const k = chikai(VC, m), [a, s, z] = VC[k][yumi ? 1 : 0], q = ctx.createBufferSource(), g = G(0, rc), r = 2 ** ((m - k) / 12), V = .232 * v, e = t + d / .97
+    q.buffer = moto.b; q.loop = true; q.loopStart = moto.z + s; q.loopEnd = moto.z + z; q.playbackRate.setValueAtTime(r, t); q.connect(g); q.start(t, moto.z + a); q.stop(e + .7)
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(V * .92, t + .03); g.gain.linearRampToValueAtTime(V, t + d * .5); g.gain.linearRampToValueAtTime(V * .84, e); g.gain.setTargetAtTime(0, e, .12)
+    const vb = ctx.createOscillator(), vg = G(0, q.playbackRate); vb.frequency.value = 5.1; vg.gain.setValueAtTime(0, t + Math.min(.4, d * .3)); vg.gain.linearRampToValueAtTime(r * .0045, t + Math.min(1.3, d * .7)); vb.connect(vg); vb.start(t); vb.stop(e + .7) }
+  /* 録音か合成かは、二人の最初の音で一度だけ決める */
+  let moto
+  const narasu = (e, t = e.t) => { if (e.s === 'machi') return N[e.kind](t, e.v, e.w); if (moto === undefined) moto = taba
+    if (e.s === 'gt') moto ? rgt(t, e.m, e.v, e.low) : gt(t, e.m, e.v, e.low); else moto ? rvc(t, e.m, e.d, e.v, e.yumi) : vc(t, e.m, e.d, e.v) }
   /* 叩いた合図：ちいさな木の音 */
   const tan = (t = ctx.currentTime) => { osc(620, t, t + .1, env(t, .001, .05, .16, mix)); osc(1540, t, t + .06, env(t, .001, .025, .07, mix)) }
-  return { narasu, toko, tan, vol: vol.gain, pluck }
+  return { narasu, toko, tan, vol: vol.gain, pluck, moto: () => moto }
 }
-window.MACHI = { MachiOto, TANE, kumu, machi, oru, ran, bara, MAE, AI, ATO, ZEN }
+window.MACHI = { yomu, yometa: () => !!taba, MachiOto, TANE, kumu, machi, oru, ran, bara, MAE, AI, ATO, ZEN }
 })()

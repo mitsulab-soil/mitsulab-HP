@@ -49,7 +49,7 @@ const still=matchMedia('(prefers-reduced-motion: reduce)').matches
 $$('.irokabe .iro').forEach(a=>a.addEventListener('click',ev=>{
  if(still||ev.metaKey||ev.ctrlKey||ev.shiftKey||!a.animate)return
  const h=document.getElementById(a.dataset.k);ev.preventDefault()
- const r=a.getBoundingClientRect(),o=document.createElement('div');o.id='hako';o.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;background:${getComputedStyle(h).backgroundColor}`
+ const r=a.getBoundingClientRect(),o=document.createElement('div');o.id='hako';o.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;background:${h.style.getPropertyValue('--iro')}`
  const g=$('img',a).cloneNode();o.append(g);document.body.append(o);$('.e',h).loading='eager'
  g.animate([{opacity:1},{opacity:1,offset:.35},{opacity:0}],{duration:560,fill:'forwards'})
  o.animate([{},{left:0,top:0,width:innerWidth+'px',height:innerHeight+'px'}],{duration:560,easing:'cubic-bezier(.7,0,.2,1)',fill:'forwards'}).finished.then(()=>{
