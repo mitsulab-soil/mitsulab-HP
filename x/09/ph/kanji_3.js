@@ -18,7 +18,7 @@ export const KAN = {
   gen: { na: 'ゲン', mi: '大工の子', kan: '重さの通り道', fx: 'omo', iro: '#5f7fae', hito: '屋根の重さは、足もとへ。',
     kai: '木の家では、上からの重さを、柱や梁が受けもちます。屋根の重さは、柱をつたって地面へ届きます。どの柱が何を支えているか、建物の立ち方に気づきます。',
     tane: 'パナソニック 木造軸組の解説（鉛直荷重は柱や梁が負担） https://www2.panasonic.biz/jp/report/house/200906/pdf/125-p22_p23.pdf' },
-  ishi: { na: 'イシ', mi: '石の子', kan: '石の長い時間', fx: 'ishi', iro: '#b9bab0', hito: '石は、ゆっくりできたんだ。',
+  ishi: { na: 'イシ', mi: '石の子', kan: '石の長い時間', fx: 'ishi', iro: '#b9bab0', hito: '葉も空もうすれて、石がのこる。',
     kai: '石垣や敷石に使う花崗岩は、地下のマグマが、ゆっくり冷えて固まった石です。葉や雲が動くあいだも、石はそこにあります。町のなかで、長くとどまっている物に気づきます。',
     tane: '産総研 地質標本館 おすすめ標本ストーリー（稲田花崗岩） https://www.gsj.jp/Muse/story/src/story_014.pdf' },
   fushi: { na: 'フシ', mi: '木の節の長老', kan: '木をつたうふるえ', fx: 'furue', iro: '#b07a48', hito: '枝のゆれは、根もとまで来る。',
@@ -27,19 +27,19 @@ export const KAN = {
   kaze: { na: 'フウ', mi: '風の子', kan: '風の流れ', fx: 'kaze', iro: '#9cbdb9', hito: '葉がゆれたら、風の道だよ。',
     kai: '風は見えませんが、動かされた物は見えます。葉と小枝がたえず動いていれば、風力3、秒速およそ4〜5メートルです。どこで風が抜け、どこで止まるか、町の形が風を曲げていることに気づきます。',
     tane: 'US National Weather Service, Beaufort Wind Scale https://www.weather.gov/mfl/beaufort' },
-  koke: { na: 'コケ', mi: '苔の子', kan: 'しめりけ', fx: 'koke', iro: '#7e9c6c', hito: '日かげの下のほう、すき。',
+  koke: { na: 'コケ', mi: '苔の子', kan: 'しめりけ', fx: 'koke', iro: '#7e9c6c', hito: '日かげは、しっとり緑だよ。',
     kai: 'コケは乾くと縮んで休み、雨や朝つゆでぬれると、体の表面から水を吸って、もとの姿に戻ります。日の当たらない、水の残る所が居場所です。壁の下や石のすきまの、乾きにくい所に気づきます。',
     tane: '兵庫県立人と自然の博物館 ひとはく新聞 https://www.hitohaku.jp/publication/newspaper/92-1-4.pdf' },
-  toki: { na: 'トキ', mi: '時計の子', kan: '時の流れ', fx: 'toki', iro: '#c9a55a', hito: '動かない物だけが、のこる。',
+  toki: { na: 'トキ', mi: '時計の子', kan: '時の流れ', fx: 'toki', iro: '#c9a55a', hito: '動かないものだけが、のこる。',
     kai: '東京スカイツリーの展望台に精密な時計を置くと、地上の時計より、一日におよそ10億分の4秒だけ速く進みました。時の進みは、場所でもわずかに違います。流れていく物と、長くとどまる物の差に気づきます。',
     tane: 'Takamoto M et al. 2020, Nature Photonics 14: 411-415' },
-  nae: { na: 'ナエ', mi: '若葉の子', kan: '葉がかえす光', fx: 'nae', iro: '#a8ba7e', hito: '葉っぱは、となりに気づくよ。',
+  nae: { na: 'ナエ', mi: '若葉の子', kan: '葉がかえす光', fx: 'nae', iro: '#a8ba7e', hito: '葉っぱだけ、明るいでしょ。',
     kai: '葉は、人の目にはほとんど見えない遠赤色の光を、強くはね返します。植物の若い茎は、その光を受けて、かげになる前に背をのばす速さを上げました。町のどこに葉があるかが、ひと目で分かります。',
     tane: 'Ballaré CL, Scopel AL, Sánchez RA 1990, Science 247: 329-332' },
-  megane: { na: 'メガネ', mi: '色を見くらべる子', kan: '似た色のちがい', fx: 'iro', iro: '#c99a4a', hito: '同じ灰色、ほんとに同じ？', mie: '灰色の道が、いろんな色。となりどうしの、ほんの少しのちがいを、広げて見てるんだ。',
+  megane: { na: 'メガネ', mi: '色を見くらべる子', kan: '似た色のちがい', fx: 'iro', iro: '#c99a4a', hito: 'おなじ灰色。ほんとに、おなじ？', mie: '灰色の道が、いろんな色。となりどうしの、ほんの少しのちがいを、広げて見てるんだ。',
     kai: '色を見分ける目の細胞は、人では三種類、多くの鳥では四種類です。野生のハチドリは、人には同じに見える色の違いを見分けました。ここでは、写真の中のわずかな色の差を大きく広げて、同じに見える色の違いを見せています。',
     tane: 'Stoddard MC et al. 2020, PNAS 117: 15112-15122' },
-  mimi: { na: 'ミミ', mi: 'ふるえをきく子', kan: '葉のふるえ', fx: 'hafuru', iro: '#e0b98a', hito: '葉をかむ音は、葉がふるえる音。', mie: '葉っぱに、細かい波が走ってる。虫が葉をかむと、葉がふるえるんだよ。',
+  mimi: { na: 'ミミ', mi: 'ふるえをきく子', kan: '葉のふるえ', fx: 'hafuru', iro: '#e0b98a', hito: '葉っぱがふるえてる。だれか、かじってるな。', mie: '葉っぱに、細かい波が走ってる。虫が葉をかむと、葉がふるえるんだよ。',
     kai: 'シロイヌナズナは、青虫が葉をかむふるえを受けておくと、そのあと食べられた時に、身を守る成分をより多く作りました。風や虫の歌のふるえとは区別していました。葉や小枝を伝わる、目に見えない小さな動きに気づきます。',
     tane: 'Appel HM, Cocroft RB 2014, Oecologia 175: 1257-1266' },
   akari: { na: 'アカリ', mi: '灯りの子', kan: '灯りと昔の町', fx: 'akari', iro: '#f0b45a', hito: '暗いと、色から消えていくよ。',
@@ -51,34 +51,34 @@ export const KAN = {
   dote: { na: 'ドテ', mi: '土木の子', kan: '力と勾配', fx: 'dote', iro: '#b9785a', hito: '雨が、わきへ流れる道だよ。', mie: '地面の、かたむきと力が見える。道は、雨がわきへ流れるように、すこしかたむけてつくるんだ。',
     kai: '土木工学。道路は、路面の雨を側溝へ導くために、横へゆるく傾けます。舗装は、上からの力を広げて、下の地盤へ伝えます。地面の高い低いと、立っている物の足もとにかかる力を、画の奥ゆきから見積もって見せています。',
     tane: '国土交通省 道路構造令の解説 https://www.mlit.go.jp/road/sign/pdf/kouzourei_3-6.pdf／宮城県 舗装 https://www.pref.miyagi.jp/documents/11795/07hosou-d.pdf' },
-  shigara: { na: 'シガラ', mi: '有機土木の子', kan: '土の中の通り道', fx: 'shigara', iro: '#6f9a93', hito: '根っこも、息をしてるよ。', mie: '土の中に、水と空気の道。根っこは、土の中の空気で、息をしてるんだ。',
+  shigara: { na: 'シガラ', mi: '有機土木の子', kan: '土の中の通り道', fx: 'shigara', iro: '#6f9a93', hito: '土の中にも、水と空気の道がある。', mie: '土の中に、水と空気の道。根っこは、土の中の空気で、息をしてるんだ。',
     kai: '有機土木。根は、土の中の酸素を吸って呼吸します。枝を杭に編んだ柵で、斜面の土をとどめることもあります。木や草のそばほど細かい筋にしました。筋の形は見せ方のために決めたもので、測ったものではありません。',
     tane: '大阪府 植栽基盤 https://www.pref.osaka.lg.jp/o140020/daitoshimachi/green-design/shokusaikiban.html／鳥取県 緑化ガイドライン https://www.pref.tottori.lg.jp/secure/778877/ryokkagaidorain.pdf' },
-  noki: { na: 'ノキ', mi: '建築の子', kan: '日ざしと軒', fx: 'noki', iro: '#d8a45c', hito: '軒の下は、もう、うちの中かな。', mie: 'ななめの線が、冬至のお昼の光。日が低いから、光は、軒の下まで入ってくるよ。',
+  noki: { na: 'ノキ', mi: '建築の子', kan: '日ざしと軒', fx: 'noki', iro: '#d8a45c', hito: '冬の日は、低い所まで入ってくるよ。', mie: 'ななめの線が、冬至のお昼の光。日が低いから、光は、軒の下まで入ってくるよ。',
     kai: '建築。深い軒は、壁にかかる雨をへらします。冬至のころは、正午でも太陽の高さは約31度と低く、光は軒の下へも入ります。人のいる場所の、日ざしと、おおいを見ています。',
     tane: '国総研 共同研究の資料 https://www.nilim.go.jp/lab/hcg/nagamoti/dist/pdf/ishikawa.pdf／国立天文台 https://eco.mtk.nao.ac.jp/koyomi/topics/html/topics2005.html' },
-  niwa: { na: 'ニワ', mi: '造園の子', kan: '木の先と目の先', fx: 'niwa', iro: '#8faa62', hito: '奥は、すこし隠すと、行きたくなる。', mie: '枝が、これから伸びる先まで見える。枝を透かすと、むこうの景色が見えてくるよ。',
+  niwa: { na: 'ニワ', mi: '造園の子', kan: '木の先と目の先', fx: 'niwa', iro: '#8faa62', hito: 'みどりは、枝がこれから伸びる先。', mie: '枝が、これから伸びる先まで見える。枝を透かすと、むこうの景色が見えてくるよ。',
     kai: '造園。木がこれから伸びる分と、歩く人の目が向かう先を見ています。枝を透かすと、むこうの景色が見えてきます。伸びる広さと速さは、見せ方のために決めたものです。',
     tane: '日本造園学会（透かし剪定） https://jila-zouen.org/wpdata/wp-content/uploads/2021/04/19.pdf／園路の注視 https://www.jstage.jst.go.jp/article/jila/67/5/67_5_365/_article/-char/en' },
-  hata: { na: 'ハタ', mi: '農業の子', kan: '土と日当たり', fx: 'hata', iro: '#a98247', hito: 'ここ、よく日が当たる土だよ。', mie: '明るい土は、一日によく日が当たる所。日当たりは、育ち方にかかわるんだ。',
+  hata: { na: 'ハタ', mi: '農業の子', kan: '土と日当たり', fx: 'hata', iro: '#a98247', hito: '明るい土は、よく日が当たる所だよ。', mie: '明るい土は、一日によく日が当たる所。日当たりは、育ち方にかかわるんだ。',
     kai: '農業。日射の量は、作物の生長に直接かかわります。土のつぶがくっついてかたまりになると、すきまに水と空気をもてます。明るさは、冬至の9時から15時までに受ける日ざしを、画の奥ゆきから見積もったものです。畝の形は見せ方です。',
     tane: '農研機構の講演資料 https://www.data.jma.go.jp/sat_info/himawari/news/20170722_symposiumreport/siryou/kouen6.pdf／千葉県 土づくり https://www.pref.chiba.lg.jp/annou/documents/tsuchidukurinosusume1907.pdf' },
-  inu: { na: 'クン', mi: '匂いをたどる子', kan: '犬の目と鼻', fx: 'inu', iro: '#c98f5a', hito: '足あとは、匂いの線だよ。', mie: '赤と緑が、よく似た色。かわりに、だれがどっちへ行ったか、匂いの帯でわかるよ。',
+  inu: { na: 'クン', mi: '匂いをたどる子', kan: '犬の目と鼻', fx: 'inu', iro: '#c98f5a', hito: 'だれか、通ったよ。匂いの線、見える？', mie: '赤と緑が、よく似た色。かわりに、だれがどっちへ行ったか、匂いの帯でわかるよ。',
     kai: '犬の、色を見分ける目の細胞は二種類で、赤と緑は見分けにくい色です。かわりに鼻がよく、足あと五つ分の匂いから、人の進んだ向きを選んだ実験があります。だれがどちらへ行ったかが、地面に残っています。',
     tane: 'Neitz J, Geist T, Jacobs GH 1989, Visual Neuroscience 3: 119-125／Hepper PG, Wells DL 2005, Chemical Senses 30: 291-298' },
   hachi: { na: 'ブン', mi: '花をさがす子', kan: 'ミツバチの色', fx: 'bee', iro: '#e0a92e', hito: '赤が沈んで、空が明るい。', mie: '赤が暗くて、空が明るい。ミツバチは、赤を感じにくくて、紫外線が見えるんだよ。',
     kai: 'ミツバチの、色を見分ける細胞は、紫外線・青・緑の光に強く応え、赤い光は感じにくいことが分かっています。三つの光を、人に見える色へ移しました。人の目に目立つ赤い物が、だれにでも目立つわけではないと気づきます。',
     tane: 'Hempel de Ibarra N, Vorobyev M, Menzel R 2014, J Comp Physiol A 200: 411-433' },
-  koumori: { na: 'コウ', mi: '声でさぐる子', kan: '返ってくる声', fx: 'koe', iro: '#8a7a9c', hito: '近い壁から、先に返るよ。', mie: '光の輪が、近い壁から順に返ってくる。声は、近い物ほど、早くもどるんだ。',
+  koumori: { na: 'コウ', mi: '声でさぐる子', kan: '返ってくる声', fx: 'koe', iro: '#8a7a9c', hito: '近いものから、声が返ってくる。', mie: '光の輪が、近い壁から順に返ってくる。声は、近い物ほど、早くもどるんだ。',
     kai: 'コウモリは、自分の声のはね返りで、まわりを知ります。近い物ほど早く、遠い物ほど遅く返ります。つるつるの垂直な面は、声をよそへそらすため、開いた空間とまちがえて、ぶつかることもありました。',
     tane: 'Greif S et al. 2017, Science 357: 1045-1047' },
-  kaeru: { na: 'ケロ', mi: '動くものを待つ子', kan: '動くもの', fx: 'ugoku', iro: '#7fa05a', hito: '止まってると、気づかないよ。', mie: '町は、ぼんやり。動いているものだけ、くっきり。目の前の小さな動きに、ぱっと気づくんだ。',
+  kaeru: { na: 'ケロ', mi: '動くものを待つ子', kan: '動くもの', fx: 'ugoku', iro: '#7fa05a', hito: '止まってるものは、見えにくいな。', mie: '町は、ぼんやり。動いているものだけ、くっきり。目の前の小さな動きに、ぱっと気づくんだ。',
     kai: 'ヒキガエルの実験では、動くもののうち、虫のように、動く向きに長いものがよく選ばれました。止まったものは、食べものとして選ばれにくいようです。町の中で、いま動いているものだけを残して見せています。',
     tane: 'Wachowitz S, Ewert JP 1996, Physiology & Behavior 60: 877-887' },
-  yuzu: { na: 'ゆー', mi: '声をおぼえる子', kan: '声のいる場所', fx: 'iruka', iro: '#e6a08c', hito: '見えなくても、そこにいるね。', mie: '目をとじた色の中に、声の灯り。かべのむこうの子も、声で、いる場所がわかるよ。',
+  yuzu: { na: 'ゆー', mi: '声をおぼえる子', kan: '声のいる場所', fx: 'iruka', iro: '#e6a08c', hito: '目をとじても、どこにいるか、わかるよ。', mie: '目をとじた色の中に、声の灯り。かべのむこうの子も、声で、いる場所がわかるよ。',
     kai: 'ネコは、部屋の外で聞こえた飼い主の声が、急に中から聞こえると驚きました。姿が見えなくても、声から居場所を思いえがいているようです。目をとじて、まわりのこびっとのいる所だけを灯しています。',
     tane: 'Takagi S et al. 2021, PLOS ONE 16: e0257611' },
-  kinoko: { na: 'キノコ', mi: '雨を待つ子', kan: 'おくれてくる知らせ', fx: 'kin', iro: '#c9927c', hito: '雨は、あとから、わかる。', mie: '土に、ぽつ、ぽつ。雨のあと、となりへ、またとなりへ、少しおくれて知らせがいくよ。',
+  kinoko: { na: 'キノコ', mi: '雨を待つ子', kan: 'おくれてくる知らせ', fx: 'kin', iro: '#c9927c', hito: '雨のこと、となりに知らせてる。', mie: '土に、ぽつ、ぽつ。雨のあと、となりへ、またとなりへ、少しおくれて知らせがいくよ。',
     kai: 'オオキツネタケでは、雨のあとに電位が動き、となりへ信号が移っているらしい結果が出ています。六本を、一つの場所で見た、一つの観察です。灯る順と糸の形は、見せ方のために決めたもので、この地面を測ったものではありません。',
     tane: 'Fukasawa Y et al. 2023, Fungal Ecology 63: 101229' },
   kame: { na: 'ノコ', mi: '水の音をきく子', kan: '水の中の音', fx: 'minazoko', iro: '#5f8f86', hito: '水の中は、しずかじゃないよ。', mie: '町が、池の底みたい。水の中の音は、遠くからでも、体のそばまでとどくよ。',
@@ -90,10 +90,10 @@ export const KAN = {
   vc: { na: OTO_NA.vc, mi: '残る音を聞く子', kan: '残る響き', fx: 'hibiki', iro: '#c8553d', hito: '音は、すぐには消えないよ。', mie: '鳴ったあとの音が、木や壁に残って、ゆっくり消えていく。',
     kai: '鳴ったあとに残る音を受けとる世界です。人がふだん行く271の場所で響きを測ると、消え方には共通の決まりがありました。耳は、その決まりを手がかりに、元の音と、場所の響きを聞き分けています。ここの残り方は、画の奥ゆきから見積もった値です。',
     tane: 'Traer J, McDermott JH 2016, PNAS 113: E7856-E7865' },
-  fumi: { na: 'フミ', mi: '本をひらく子', kan: '本の道、いまの道', fx: 'hon', iro: '#d8c8a4', hito: '本にある物、ここにもある？', mie: '町が、墨で刷った本の絵になるよ。いまも残る物に、うすく色がさす。',
+  fumi: { na: 'フミ', mi: '本をひらく子', kan: '本の道、いまの道', fx: 'hon', iro: '#d8c8a4', hito: '墨で刷ると、江戸の本みたい。', mie: '町が、墨で刷った本の絵になるよ。いまも残る物に、うすく色がさす。',
     kai: '江戸の地誌や名所の本に出てくる物と、いまの道を重ねています。色が残るのは、本に出てくる物や、くらべられる物です。大宮なら『江戸名所図会』の並木と鳥居、川越なら札の辻と、大火のあとに増えた蔵。何が残り、何が替わったかに気づきます。',
     tane: '『江戸名所図会』／『新編武蔵風土記稿』（国立国会図書館デジタルコレクション）／『武蔵三芳野名勝図会』（同）／川越市 歴史的風致の資料' },
-  katari: { na: 'カタリ', mi: '話をあつめる子', kan: '土地に伝わる話', fx: 'hanashi', iro: '#b56a5a', hito: '話とほんとの事、糸がちがうよ。', mie: '物と物が、話の糸でつながってる。ゆれる糸は伝わる話、まっすぐな糸は、ほんとの事。',
+  katari: { na: 'カタリ', mi: '話をあつめる子', kan: '土地に伝わる話', fx: 'hanashi', iro: '#b56a5a', hito: 'ここに伝わる話が、糸でつながってる。', mie: '物と物が、話の糸でつながってる。ゆれる糸は伝わる話、まっすぐな糸は、ほんとの事。',
     kai: 'この土地に伝わる話と、記録に残る出来事を、物を見て思い出す順に、糸でつなぎました。その物に、もともと話があるわけではありません。大宮なら見沼の竜、渋谷ならハチ公。同じ道でも、知っている話で見え方が替わります。',
     tane: '伊藤龍平 2023, 國學院雑誌 124(3)／松井真姫子 2023, 東アジア文化研究 4（見沼の竜）／川越市 七不思議めぐり／東京大学 上野英三郎とハチ' },
 };
@@ -518,7 +518,7 @@ export function kasane(S, { MI, RM, michi, old, eg }) { const dk = f => !eg || e
     JI = JI.filter(o => { if (M.has(o)) return true; const b = o.el; b.o_ -= .07; if (b.o_ <= 0) { b.remove(); o.el = null; return false; } b.style.opacity = b.o_.toFixed(3); return true; }); }
   let OY = 0; const OW = new Map(), OF = Object.fromEntries(Object.entries(FXI).map(([k, f]) => [f, k]));
   function oto(dt) { if (!OY) { if (S.frames > 30 && S.mure?.P?.some(q => (q.n ?? q.k) === 'gt')) { OY = 1; import(import.meta.url.replace(/\/kanji(\w*)\.js/, '/onga$1.js')).then(m => S.onga = m.onga(S), () => {}); } return; } if (!S.onga) return; OW.clear(); for (let i = 0; i < n; i++) if (Q[i * 4 + 3] > 0) OW.set(Q[i * 4], Q[i * 4 + 1] * Math.max(0, Math.min(1, (C[i * 4 + 3] - .3) / 2))); for (const q of TS) if (q.f === 30 || q.f === 31) OW.set(q.f, Math.max(OW.get(q.f) || 0, .5 * q.y)); S.onga.step(dt, OW, OF, e, p, g); }
-  return S.kb = { get hanima() { return !!eg?.han; }, get wave() { return wave; }, get hiraki() { return H; }, get akari() { const q = T.get('akari'); return q ? q.t : 0; }, saki: t => saki(yaku(t)), get inu() { for (let i = 0; i < n; i++) if (Q[i * 4] === 2 && Q[i * 4 + 3] === 1) return Q[i * 4 + 1] * Q[i * 4 + 2]; return 0; },
+  return S.kb = { get hanima() { return !!eg?.han; }, get wave() { return wave; }, get hiraki() { return H; }, get akari() { const q = HA.get('akari') || T.get('akari'); return q ? q.t : 0; }, saki: t => saki(yaku(t)), get inu() { for (let i = 0; i < n; i++) if (Q[i * 4] === 2 && Q[i * 4 + 3] === 1) return Q[i * 4 + 1] * Q[i * 4 + 2]; return 0; },
     /* c＝{ d 道の上の m, i 案内の番号, on ひらいているか, E 目の位置, ko 案内の足もと, dir 道の向き, z 目の下の地面, sun 影の向き, umi 海の高さ（目から）, guide, koe 声を鳴らす } */
     step(dt, now, c) {
       const K = S.kan, A = []; e[0] = c.E[0]; e[1] = c.E[1]; e[2] = c.E[2]; G = c.ko ? [c.ko[0], c.ko[1], c.ko[2] + .2] : null; const moto = MI ? MI[c.i].k : c.guide; if (moto && K.moto !== moto) K.moto = moto;
@@ -545,7 +545,7 @@ export function kasane(S, { MI, RM, michi, old, eg }) { const dk = f => !eg || e
       V[0] = wave < 0 ? 0 : wave; V[1] = nokori; V[2] = now / 1000 * (RM ? .12 : 1) % 3600; g[3] = c.d; g[2] = c.z; g[0] = g[1] = 0; p[0] = p[1] = 0; p[2] = -Math.sin(c.dir); p[3] = Math.cos(c.dir);
       const m = michi?.(c.d); if (m) { p[0] = m.p[0] - e[0]; p[1] = m.p[1] - e[1]; const v = michi(c.d + 9), x = v.p[0] - m.p[0], y = v.p[1] - m.p[1], l = Math.hypot(x, y); if (l > 2) { p[2] = x / l; p[3] = y / l; const s = Math.max(-.15, Math.min(.15, (v.z - m.z) / l)); g[0] = p[2] * s; g[1] = p[3] * s; } g[2] = m.z - e[2]; }
       const l = Math.hypot(...c.sun) || 1; ks[0] = c.sun[0] / l; ks[1] = c.sun[1] / l; ks[2] = c.umi ?? -1e4; if (c.kaze) { kz[0] = c.kaze[0]; kz[1] = c.kaze[1]; }
-      let a = T.has('akari') ? koko('akari') : G; if (a && a !== G && Math.hypot(a[0] - e[0], a[1] - e[1]) > 9) a = G; if (a && at_) { const q = Math.min(1, dt * 3); a = at_ = at_.map((v, i) => v + (a[i] - v) * (Math.abs(a[i] - v) > 14 ? 1 : q)); } else at_ = a; const f = rel(a || [e[0], e[1] + 2, e[2] - 1]), y = 1 + .05 * Math.sin(now / 170) * Math.sin(now / 410); L_[0] = f[0]; L_[1] = f[1]; L_[2] = f[2] + .16; L_[3] = RM ? 1 : y;
+      let a = (T.has('akari') || HA.has('akari')) && S.kan.moto !== 'akari' && koko('akari') || G; if (a && a !== G && Math.hypot(a[0] - e[0], a[1] - e[1]) > 9) a = G; if (a && at_) { const q = Math.min(1, dt * 3); a = at_ = at_.map((v, i) => v + (a[i] - v) * (Math.abs(a[i] - v) > 14 ? 1 : q)); } else at_ = a; const f = rel(a || [e[0], e[1] + 2, e[2] - 1]), y = 1 + .05 * Math.sin(now / 170) * Math.sin(now / 410); L_[0] = f[0]; L_[1] = f[1]; L_[2] = f[2] + .16; L_[3] = RM ? 1 : y;
       tsureru(dt, c.on && IS && !K.toji ? 1 : 0, IS ? IS.length : 0);
       oto(dt);
       /* 描く順：地をもつ子（案内）が先、足した子があと。見つけた物は最後 */ JU.length = 0; for (let i = 0; i < n; i++) JU.push(i); JU.sort((a, b) => (Q[a * 4 + 3] === 2) - (Q[b * 4 + 3] === 2) || Q[b * 4 + 2] - Q[a * 4 + 2] || (BASHO[Q[a * 4]] || 2) - (BASHO[Q[b * 4]] || 2) || a - b); if ((KU.length || HA.has('inu') && FU > 0) && (!eg || eg.ok(40))) JU.push(5);

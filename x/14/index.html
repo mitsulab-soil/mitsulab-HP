@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja" data-theme="dark"><head><meta charset="utf-8"><script>/* 前からのリンク（出発地・場所の指定・全体の地図）は、これまでの歩きへ */(()=>{const q=new URLSearchParams(location.search);if(["map", "start", "at", "z2", "view", "from", "go"].some(k=>q.has(k)))location.replace("tani.html"+location.search+location.hash)})();window.__cam='/mitsulab/camera/';window.__place={"guide":"ame","mure":1.4,"michi":[{"k":"ame","d":-1,"t":["ここは、谷の底。","雨の水が、集まる所。"],"q":["いちばん低い所は、","どこ？"]},{"k":"megane","d":9,"fx":["bee",9.5,22.9],"a":"miru","t":["ミツバチの目には、","赤い看板が、暗く沈む。"],"q":["いちばん明るく","残っている色は、どれ？"]},{"k":"mimi","d":23.6,"fx":["koe",24,37.6,4,0.7],"a":"yobu","t":["声が、","ガラスの壁から返ってくる。"],"q":["いちばん遅く返るのは、","どちらの方角？"]},{"k":"akari","d":38.6,"fx":["mukashi",39,60],"a":"aogu","t":["明治の前半、ここには","田と川があった。"],"q":["水は、どちらへ","流れていた？"]},{"k":"aoi","d":61,"fx":["kikai",61.6,78.9],"a":"tatsu","t":["機械は、街の奥ゆきを","距離で測る。"],"q":["線から、次の線まで。","自分の足で、何歩？"],"hen":[80.8,-1.5,["こちらが、","機械としての姿。"]]},{"k":"kaze","d":70,"a":"aogu","t":["ビルのあいだで、","風は向きを変える。"],"q":["いまの風は、","どちらから来ている？"]}],"amb":[["../../../14/web/snd/karasu",0.16,1],["kaze",0.4,1]],"sunt":[["8:00",8,"t0"],["13:30",13.5,""],["14:30",14.5,"t1"],["15:50",15.83,"t2"]],"suna":[[8,11.1,130],[11,29.9,169.4],[13.5,25.3,208.2],[14.5,18.3,220.8],[15.83,6.3,234.9]],"tint":[[8,0.98,0.9,0.82],[11,0.97,0.95,0.92],[13.5,0.97,0.94,0.89],[14.5,0.98,0.92,0.84],[15.83,0.92,0.76,0.62]],"end":"いつもの町で、雨の水はどこへ集まる？","ask":["いちばん高い所は、どこ？ いちばん低い所は？","足もとの影は、どちらへ伸びている？","足の下を、水が流れている場所は？"]}</script>
+<html lang="ja" data-theme="dark"><head><meta charset="utf-8"><script>/* 前からのリンク（出発地・場所の指定・全体の地図）は、これまでの歩きへ */(()=>{const q=new URLSearchParams(location.search);if(["map", "start", "at", "z2", "view", "from", "go"].some(k=>q.has(k)))location.replace("tani.html"+location.search+location.hash)})();window.__cam='/mitsulab/camera/';window.__place={"guide":"ame","mure":1.4,"michi":[{"k":"ame","m":1,"d":-1,"t":["ここは、谷の底。","雨の水が、集まる所。"],"q":["いちばん低い所は、","どこ？"]},{"k":"megane","d":9,"fx":["bee",9.5,22.9],"a":"miru","t":["ミツバチの目には、","赤い看板が、暗く沈む。"],"q":["いちばん明るく","残っている色は、どれ？"]},{"k":"mimi","d":23.6,"fx":["koe",24,37.6,4,0.7],"a":"yobu","t":["声が、","ガラスの壁から返ってくる。"],"q":["いちばん遅く返るのは、","どちらの方角？"]},{"k":"akari","m":1,"d":38.6,"fx":["mukashi",39,60],"a":"aogu","t":["明治の前半、ここには","田と川があった。"],"q":["水は、どちらへ","流れていた？"]},{"k":"aoi","m":1,"d":61,"fx":["kikai",61.6,78.9],"a":"tatsu","t":["機械は、街の奥ゆきを","距離で測る。"],"q":["線から、次の線まで。","自分の足で、何歩？"],"hen":[80.8,-1.5,["こちらが、","機械としての姿。"]]},{"k":"kaze","m":1,"d":70,"a":"aogu","t":["ビルのあいだで、","風は向きを変える。"],"q":["いまの風は、","どちらから来ている？"]}],"amb":[["../../../14/web/snd/karasu",0.16,1],["kaze",0.4,1]],"sunt":[["8:00",8,"t0"],["13:30",13.5,""],["14:30",14.5,"t1"],["15:50",15.83,"t2"]],"suna":[[8,11.1,130],[11,29.9,169.4],[13.5,25.3,208.2],[14.5,18.3,220.8],[15.83,6.3,234.9]],"tint":[[8,0.98,0.9,0.82],[11,0.97,0.95,0.92],[13.5,0.97,0.94,0.89],[14.5,0.98,0.92,0.84],[15.83,0.92,0.76,0.62]],"end":"いつもの町で、雨の水はどこへ集まる？","ask":["いちばん高い所は、どこ？ いちばん低い所は？","足もとの影は、どちらへ伸びている？","足の下を、水が流れている場所は？"]}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>スクランブル交差点（渋谷）</title>
 <meta name="description" content="谷の底の交差点を、足もとの案内と歩く。こびっとたちの受けとり方を重ね、同じ場所の別の姿に出会うQualiaverse。">
@@ -7,30 +7,28 @@
 <meta property="og:image" content="https://mitsulab.jp/x/14/ph/og.jpg">
 <meta name="theme-color" content="#0b1012"><meta name="tdm-reservation" content="1">
 <link rel="icon" href="favicon/favicon.ico" sizes="any"><link rel="icon" href="favicon/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="favicon/apple-touch-icon.png">
-<link rel="stylesheet" href="../09/ph/tokens.css"><link rel="stylesheet" href="../09/ph/app.css?v=1230c">
+<link rel="stylesheet" href="../09/ph/tokens.css"><link rel="stylesheet" href="../09/ph/app.css?v=101k">
 <link rel="preload" href="ph/nodes.json" as="fetch" crossorigin>
-<link rel="modulepreload" href="../09/ph/app_3.js?v=1230i"><link rel="modulepreload" href="../09/ph/kobit_3.js?v=1230i"><link rel="preload" as="fetch" crossorigin href="../09/ph/kobit/ame.bin?v=1">
-<style id="ji26">@media(max-width:640px){h1{font-size:17px;letter-spacing:.05em;padding-left:.05em}}header,.hud{--sh:0 0 1.5px #04090b,0 0 3px #04090b,0 0 6px rgba(4,9,11,.95),0 0 14px rgba(4,9,11,.85),0 0 26px rgba(4,9,11,.6);text-shadow:var(--sh)}#home{font-weight:600}#hint{font-weight:600;color:#fff}@media(min-width:641px){#home{font-size:16px}}#menuB i,#menuB i::before,#menuB i::after{height:2px;width:22px;box-shadow:0 0 0 1px rgba(4,9,11,.55),0 0 7px 1px #04090b}</style>
-<style>:root:has(#menu:not([hidden])) #dogu-sora{opacity:0!important;pointer-events:none!important}</style><style>/* 横にしたスマホ：「見にいく」の札が画面の上へ出ない高さに。音のボタンの右に */@media(max-height:500px) and (orientation:landscape){html:root body #dogu .fu[data-s=koe]{bottom:200px;margin-left:58px}html:root body #menu{grid-template-columns:auto auto;column-gap:26px}html:root:has(#menu:not([hidden])) body :is(#walk,#koto){visibility:hidden}}@media(max-width:600px),(max-height:500px){html:root body #dogu .dai.chika{padding-left:20px}}</style></head><body>
+<link rel="modulepreload" href="../09/ph/app_3.js?v=101k"><link rel="modulepreload" href="../09/ph/kobit_3.js?v=1230i"><link rel="preload" as="fetch" crossorigin href="../09/ph/kobit/ame.bin?v=1">
+<style id="ji26">@media(max-width:640px){h1{font-size:17px;letter-spacing:.05em;padding-left:.05em}}header,.hud{--sh:0 0 1.5px #04090b,0 0 3px #04090b,0 0 6px rgba(4,9,11,.95),0 0 14px rgba(4,9,11,.85),0 0 26px rgba(4,9,11,.6);text-shadow:var(--sh)}#home{font-weight:600}#hint{font-weight:600;color:#fff}@media(min-width:641px){#home{font-size:16px}}</style>
+</head><body>
 <canvas id="gl" tabindex="0" aria-label="渋谷スクランブル交差点の景色。ドラッグで見回し、道を押すと歩く"></canvas>
-<header><a href="https://mitsulab.jp/" id="home">mitsulab</a><h1>スクランブル交差点<small>渋谷　冬至</small></h1><button id="menuB" type="button" aria-expanded="false" aria-controls="menu" aria-label="メニュー"><i></i></button></header>
-<nav id="menu" hidden>
-<a href="tani.html?map=1">谷の全体を歩く</a><a href="../09/">氷川参道を歩く</a><a href="../12/">川越を歩く</a><a href="../58/">胡蝶島を歩く</a><a href="/mitsulab/game/">こびっとのゲーム</a><button type="button" id="aboutB">この景色について</button>
-</nav>
+<header><a href="https://mitsulab.jp/" id="home">mitsulab</a><h1>スクランブル交差点<small>渋谷　冬至</small></h1><button id="aboutB" type="button" aria-controls="about">出典</button></header>
 <div id="say"><div id="fr" class="hud" aria-live="polite" hidden><b id="sayT"></b><p id="sayL"></p></div><div id="ctl"></div></div>
 <div id="walk"><button type="button" id="back" aria-label="もどる"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 13l9 8 9-8"/></svg></button><button type="button" id="fwd" aria-label="歩く" class="hud"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 16l9-8 9 8M7 24l9-8 9 8"/></svg></button></div>
 <button type="button" id="snd" aria-pressed="false" aria-label="音"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 13v6h4l6 5V8l-6 5z"/><path class="on" d="M20 12.5a5 5 0 0 1 0 7M23.5 9a10 10 0 0 1 0 14"/><path class="off" d="M21 13l6 6M27 13l-6 6"/></svg></button>
-<div id="hint" class="hud">道を押すと、歩く</div>
+<div id="hint">こびっとに触れると、世界が変わる。</div>
 <section id="about" hidden role="dialog" aria-label="この景色について"><button type="button" id="aboutX" aria-label="閉じる">×</button><div>
 <h2>この景色について</h2>
 <p>渋谷は、川が削った谷の底にある。建物の形と地面の高さは、国の公開データをもとに実寸で組んだ。窓、店の中、看板、車、街路樹、道を行く人は模式で、実在の店や広告、人は描いていない。大きな画面と看板には、氷川参道や胡蝶島など、この歩きのほかの場所の景色を使った。昼の光は、冬至の午後 1 時半の太陽の高さと向きに合わせた。</p>
 <p>昔の景色は、明治 13〜19 年の地図から国土地理院がまとめた「明治期の低湿地データ」がもと。東を流れる渋谷川と、低く湿った土地の広がりを写した。宇田川の細かな筋、田の区切り、家と木は模式。</p>
 <p>ミツバチ、犬、コウモリの受けとり方は、知られている色覚と聴覚の範囲を人の目と耳に置きかえた模式。機械の景色は、距離を測るしくみを、同じ距離の所を結ぶ線で表した模式。</p>
 <p class="cr">建物：<a href="https://www.mlit.go.jp/plateau/" target="_blank" rel="noopener">国土交通省 PLATEAU</a>（CC BY 4.0）を加工<br>道：© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>（ODbL）を加工<br>地形と明治の川：国土地理院 標高タイル、<a href="https://www.gsi.go.jp/bousaichiri/lc_meiji.html" target="_blank" rel="noopener">明治期の低湿地データ</a>を加工<br>人の形のもと：MakeHuman（CC0）<br>質感と草木：Poly Haven、ambientCG（CC0）<br>カラスの声：<a href="https://commons.wikimedia.org/wiki/File:Corvus_macrorhynchos_2005-07-10.ogg" target="_blank" rel="noopener">Corvus macrorhynchos 2005-07-10</a> / Zeimusu（<a href="https://creativecommons.org/licenses/by-sa/2.5/deed.ja" target="_blank" rel="noopener">CC BY-SA 2.5</a>）。切り出し、音量を整えた。この音は同じ条件で公開<br>風の音は計算で作ったもの<br>© mitsulab. All rights reserved.</p>
+<nav><a href="tani.html?map=1">谷の全体を歩く</a><a href="../09/">氷川参道を歩く</a><a href="../12/">川越を歩く</a><a href="../58/">胡蝶島を歩く</a><a href="/mitsulab/game/">こびっとのゲーム</a></nav>
 </div></section>
 <noscript>JavaScript を有効にすると歩けます。</noscript>
-<script type="module" src="../09/ph/app_3.js?v=1230i"></script>
-<script type="module" src="../09/ph/dogu_3.js?v=1230i"></script>
-<script type="module" src="../09/ph/kurashi_3.js?v=1230i"></script>
+<script type="module" src="../09/ph/app_3.js?v=101k"></script>
+<script type="module" src="../09/ph/dogu_3.js?v=101k"></script>
+<script type="module" src="../09/ph/kurashi_3.js?v=101k"></script>
 <script type="module" src="../58/ph/yokeru.js?v=4"></script>
 </body></html>

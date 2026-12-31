@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja" data-theme="dark"><head><meta charset="utf-8"><script>/* 前からのリンク（出発地・場所の指定・全体の地図）は、これまでの歩きへ */(()=>{const q=new URLSearchParams(location.search);if(["map", "start", "at", "z2", "view", "from", "go"].some(k=>q.has(k)))location.replace("machi.html"+location.search+location.hash)})();window.__cam='/mitsulab/camera/';window.__place={"guide":"toki","michi":[{"k":"toki","d":-1,"t":["向かいの軒の影が、","通りを渡ってくる。"],"q":["影の端は、","どの店まで届いている？"]},{"k":"mimi","d":6.8,"fx":["koe",7.2,24,4,0.7],"a":"yobu","t":["声が、","土の壁から返ってくる。"],"q":["木の戸と、土の壁。","音の返り方は、どう違う？"]},{"k":"akari","d":25,"fx":["mukashi",25.2,42.8],"a":"aogu","t":["明治二十六年の大火のあと、","火に強い蔵が並んだ。"],"q":["いまも同じ形のものは、","どれ？"]},{"k":"aoi","d":43.1,"fx":["kikai",43.9,58.0],"a":"tatsu","t":["機械は、軒の高さも","距離で測る。"],"q":["線から、次の線まで。","自分の足で、何歩？"],"hen":[60.0,-1.9,["こちらが、","機械としての姿。"]]},{"k":"ame","d":50.6,"a":"nozoku","t":["瓦は、下から上へ","重ねて葺いていく。"],"q":["屋根の雨は、どこを通って","地面へ落ちる？"]}],"amb":[["suzume",0.2,1],["kaze",0.35,1],["../../../12/web/snd/tokinokane",0.5,1]],"ask":["いちばん古そうな壁は、どれ？","足もとの影は、どちらへ伸びている？","同じ通りでも、スズメには屋根の町。"]}</script>
+<html lang="ja" data-theme="dark"><head><meta charset="utf-8"><script>/* 前からのリンク（出発地・場所の指定・全体の地図）は、これまでの歩きへ */(()=>{const q=new URLSearchParams(location.search);if(["map", "start", "at", "z2", "view", "from", "go"].some(k=>q.has(k)))location.replace("machi.html"+location.search+location.hash)})();window.__cam='/mitsulab/camera/';window.__place={"guide":"toki","michi":[{"k":"toki","d":-1,"t":["向かいの軒の影が、","通りを渡ってくる。"],"q":["影の端は、","どの店まで届いている？"]},{"k":"mimi","d":6.8,"fx":["koe",7.2,24,4,0.7],"a":"yobu","t":["声が、","土の壁から返ってくる。"],"q":["木の戸と、土の壁。","音の返り方は、どう違う？"]},{"k":"akari","m":1,"d":25,"fx":["mukashi",25.2,42.8],"a":"aogu","t":["明治二十六年の大火のあと、","火に強い蔵が並んだ。"],"q":["いまも同じ形のものは、","どれ？"]},{"k":"aoi","m":1,"d":43.1,"fx":["kikai",43.9,58.0],"a":"tatsu","t":["機械は、軒の高さも","距離で測る。"],"q":["線から、次の線まで。","自分の足で、何歩？"],"hen":[60.0,-1.9,["こちらが、","機械としての姿。"]]},{"k":"ame","d":50.6,"a":"nozoku","t":["瓦は、下から上へ","重ねて葺いていく。"],"q":["屋根の雨は、どこを通って","地面へ落ちる？"]}],"amb":[["suzume",0.2,1],["kaze",0.35,1],["../../../12/web/snd/tokinokane",0.5,1]],"ask":["いちばん古そうな壁は、どれ？","足もとの影は、どちらへ伸びている？","同じ通りでも、スズメには屋根の町。"]}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>一番街（川越）</title>
 <meta name="description" content="蔵造りの一番街を、足もとの案内と歩く。こびっとたちの受けとり方を重ね、同じ通りの別の姿に出会うQualiaverse。">
@@ -7,30 +7,28 @@
 <meta property="og:image" content="https://mitsulab.jp/x/12/ph/og.jpg">
 <meta name="theme-color" content="#0b1012"><meta name="tdm-reservation" content="1">
 <link rel="icon" href="favicon/favicon.ico" sizes="any"><link rel="icon" href="favicon/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="favicon/apple-touch-icon.png">
-<link rel="stylesheet" href="../09/ph/tokens.css"><link rel="stylesheet" href="../09/ph/app.css?v=1230c">
+<link rel="stylesheet" href="../09/ph/tokens.css"><link rel="stylesheet" href="../09/ph/app.css?v=101k">
 <link rel="preload" href="ph/nodes.json" as="fetch" crossorigin>
-<link rel="modulepreload" href="../09/ph/app_3.js?v=1230i"><link rel="modulepreload" href="../09/ph/kobit_3.js?v=1230i"><link rel="preload" as="fetch" crossorigin href="../09/ph/kobit/toki.bin?v=1">
-<style id="ji26">header,.hud{--sh:0 0 1.5px #04090b,0 0 3px #04090b,0 0 6px rgba(4,9,11,.95),0 0 14px rgba(4,9,11,.85),0 0 26px rgba(4,9,11,.6);text-shadow:var(--sh)}#home{font-weight:600}#hint{font-weight:600;color:#fff}@media(min-width:641px){#home{font-size:16px}}#menuB i,#menuB i::before,#menuB i::after{height:2px;width:22px;box-shadow:0 0 0 1px rgba(4,9,11,.55),0 0 7px 1px #04090b}</style>
-<style>:root:has(#menu:not([hidden])) #dogu-sora{opacity:0!important;pointer-events:none!important}</style><style>/* 横にしたスマホ：「見にいく」の札が画面の上へ出ない高さに。音のボタンの右に */@media(max-height:500px) and (orientation:landscape){html:root body #dogu .fu[data-s=koe]{bottom:200px;margin-left:58px}html:root body #menu{grid-template-columns:auto auto;column-gap:26px}html:root:has(#menu:not([hidden])) body :is(#walk,#koto){visibility:hidden}}@media(max-width:600px),(max-height:500px){html:root body #dogu .dai.chika{padding-left:20px}}</style></head><body>
+<link rel="modulepreload" href="../09/ph/app_3.js?v=101k"><link rel="modulepreload" href="../09/ph/kobit_3.js?v=1230i"><link rel="preload" as="fetch" crossorigin href="../09/ph/kobit/toki.bin?v=1">
+<style id="ji26">header,.hud{--sh:0 0 1.5px #04090b,0 0 3px #04090b,0 0 6px rgba(4,9,11,.95),0 0 14px rgba(4,9,11,.85),0 0 26px rgba(4,9,11,.6);text-shadow:var(--sh)}#home{font-weight:600}#hint{font-weight:600;color:#fff}@media(min-width:641px){#home{font-size:16px}}</style>
+</head><body>
 <canvas id="gl" tabindex="0" aria-label="川越一番街の景色。ドラッグで見回し、道を押すと歩く"></canvas>
-<header><a href="https://mitsulab.jp/" id="home">mitsulab</a><h1>一番街<small>川越　冬至</small></h1><button id="menuB" type="button" aria-expanded="false" aria-controls="menu" aria-label="メニュー"><i></i></button></header>
-<nav id="menu" hidden>
-<a href="machi.html?map=1">町の全体を歩く</a><a href="../09/">氷川参道を歩く</a><a href="../14/">渋谷を歩く</a><a href="../58/">胡蝶島を歩く</a><a href="/mitsulab/game/">こびっとのゲーム</a><button type="button" id="aboutB">この景色について</button>
-</nav>
+<header><a href="https://mitsulab.jp/" id="home">mitsulab</a><h1>一番街<small>川越　冬至</small></h1><button id="aboutB" type="button" aria-controls="about">出典</button></header>
 <div id="say"><div id="fr" class="hud" aria-live="polite" hidden><b id="sayT"></b><p id="sayL"></p></div><div id="ctl"></div></div>
 <div id="walk"><button type="button" id="back" aria-label="もどる"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 13l9 8 9-8"/></svg></button><button type="button" id="fwd" aria-label="歩く" class="hud"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 16l9-8 9 8M7 24l9-8 9 8"/></svg></button></div>
 <button type="button" id="snd" aria-pressed="false" aria-label="音"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 13v6h4l6 5V8l-6 5z"/><path class="on" d="M20 12.5a5 5 0 0 1 0 7M23.5 9a10 10 0 0 1 0 14"/><path class="off" d="M21 13l6 6M27 13l-6 6"/></svg></button>
-<div id="hint" class="hud">道を押すと、歩く</div>
+<div id="hint">こびっとに触れると、世界が変わる。</div>
 <section id="about" hidden role="dialog" aria-label="この景色について"><button type="button" id="aboutX" aria-label="閉じる">×</button><div>
 <h2>この景色について</h2>
 <p>蔵造りの町並みが残る一番街。道と建物の位置と広さは、公開されている地図と標高のデータをもとに組んだ。道の先の家並み、建物の高さ、どれを蔵にするか、舗装、塀、のれん、行灯、植木鉢は模式で、実在の店とは違う。光は冬至の太陽の高さと向きに合わせた。</p>
 <p>川越は 1893 年（明治 26 年）の大火で町の四割近くが焼け、そのあとに火に強い蔵造りの店が多く建てられた。昔の景色は、その後の土の道の通りを思い描いた模式。</p>
 <p>ミツバチ、犬、コウモリの受けとり方は、知られている色覚と聴覚の範囲を人の目と耳に置きかえた模式。機械の景色は、距離を測るしくみを、同じ距離の所を結ぶ線で表した模式。</p>
 <p class="cr">道と建物の平面：© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>（ODbL）を加工<br>地形：国土地理院 標高タイルを加工<br>質感と草木：Poly Haven、ambientCG（CC0）<br>スズメの声：<a href="https://commons.wikimedia.org/wiki/File:Passer_montanus_-_Eurasian_Tree_Sparrow_XC347807.mp3" target="_blank" rel="noopener">Passer montanus XC347807</a> / Derek Paulo（<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja" target="_blank" rel="noopener">CC BY-SA 4.0</a>）。8 秒を切り出し、低い音を除き、音量を整えた。この音は同じ条件で公開<br>鐘の音（時の鐘ではなく、別の寺の鐘）：<a href="https://commons.wikimedia.org/wiki/File:Bonsyou5599.ogg" target="_blank" rel="noopener">滋賀県 姨綺耶山 長命寺の梵鐘の音色（2006）</a> / Jnn（<a href="https://creativecommons.org/licenses/by/2.1/jp/" target="_blank" rel="noopener">CC BY 2.1 JP</a>）。22 秒を切り出し、音量を整え、モノラルにした<br>風の音は計算で作ったもの<br>© mitsulab. All rights reserved.</p>
+<nav><a href="machi.html?map=1">町の全体を歩く</a><a href="../09/">氷川参道を歩く</a><a href="../14/">渋谷を歩く</a><a href="../58/">胡蝶島を歩く</a><a href="/mitsulab/game/">こびっとのゲーム</a></nav>
 </div></section>
 <noscript>JavaScript を有効にすると歩けます。</noscript>
-<script type="module" src="../09/ph/app_3.js?v=1230i"></script>
-<script type="module" src="../09/ph/dogu_3.js?v=1230i"></script>
-<script type="module" src="../09/ph/kurashi_3.js?v=1230i"></script>
+<script type="module" src="../09/ph/app_3.js?v=101k"></script>
+<script type="module" src="../09/ph/dogu_3.js?v=101k"></script>
+<script type="module" src="../09/ph/kurashi_3.js?v=101k"></script>
 <script type="module" src="../58/ph/yokeru.js?v=4"></script>
 </body></html>
