@@ -62,3 +62,5 @@ body:has(.atama .mt-men) #toggle{display:none!important}
 .mt-soko.mini_ nav{display:grid;grid-template-columns:auto auto;justify-content:start;gap:0 clamp(48px,8vw,120px)}
 .mt-soko.mini_ .mt-hoka{display:flex;flex-wrap:wrap;gap:0 26px;margin-top:4px}.mt-soko.mini_ .mt-hoka a{display:inline-flex;align-items:center;min-height:44px}
 @media(max-width:760px){.mt-soko.mini_ nav{grid-template-columns:1fr 1fr;gap:0 20px}}
+/* いちばん狭い画面：一章の幅を44pxに（2027-01-01） */
+@media(max-width:340px) and (min-height:560px){:is(#mt-nav,#michi).mn ul:has(>li:nth-child(13)){padding:0}}
