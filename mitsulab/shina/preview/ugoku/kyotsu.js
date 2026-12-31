@@ -3,6 +3,8 @@
 const U=window.U={still:matchMedia('(prefers-reduced-motion: reduce)').matches,tome:false,g:document.body.dataset.g,sp:innerWidth<=760,F:[]};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];U.$=$;U.$$=$$;
 U.clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));U.mix=(a,b,t)=>a+(b-a)*t;U.ease=t=>t*t*(3-2*t);
+/* 見出しは、読点の後ろで折る（「お／受けします」のように、言葉の途中で折らない） */
+$$('h3').forEach(h=>{if(h.children.length||!/、./.test(h.textContent))return;const t=h.textContent.split('、');h.textContent='';t.forEach((x,i)=>{const s=document.createElement('span');s.style.display='inline-block';s.textContent=x+(i<t.length-1?'、':'');h.append(s)})});
 U.secs=$$('main>section');
 /* いま画面のまんなかにある節と、その中の進み（0〜1） */
 U.ima=()=>{const m=innerHeight*(U.sp&&U.ue?.8:.55);let k=0;U.secs.forEach((s,i)=>{if(s.getBoundingClientRect().top<m)k=i});const r=U.secs[k].getBoundingClientRect();return{k,el:U.secs[k],id:U.secs[k].id,t:U.clamp((m-r.top)/r.height)}};

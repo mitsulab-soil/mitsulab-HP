@@ -18,9 +18,12 @@ table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.85}th,td{
 .ugoku .de{opacity:0;transform:translateY(26px);transition:opacity .8s,transform .8s cubic-bezier(.2,.7,.2,1)}.ugoku .de.mie{opacity:1;transform:none}
 @media(max-width:1180px){.hd nav{display:none}}
 .smp .hint{font-style:normal}
-@media(max-width:760px){.smp{padding:2px 14px 7px;gap:0 14px;font-size:12px}.smp a{min-height:38px}.smp span{width:100%;order:3;margin:-5px 0 0;opacity:.8}.smp .hint{display:none}.smp .so{margin-left:auto}.smp b{font-weight:500}.kata{word-break:keep-all;text-wrap:balance}.hd{height:60px;padding:0 16px}.logo b{font-size:16px}.hd .tel{font-size:15px}
+@media(max-width:760px){.smp{padding:2px 14px 7px;gap:0 14px;font-size:12px}.smp a{min-height:44px;min-width:44px;margin:-3px 0;justify-content:center}.smp span{width:100%;order:3;margin:-5px 0 0;opacity:.8}.smp .hint{display:none}.smp .so{margin-left:auto}.smp b{font-weight:500}.kata{word-break:keep-all;text-wrap:balance}.hd{height:60px;padding:0 16px}.logo b{font-size:16px}.hd .tel{font-size:15px}
  th,td{display:block;width:auto;padding:12px 0 2px;border:0}td{padding:0 0 12px;border-bottom:1px solid var(--sen)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.tomeru{display:none}}
 @media print{#butai,.tomeru,.smp{display:none}}
+/* 終わりから、相談とほかの見本へ（2026-12-31） */
+.ft .tsugi_{display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:14px;font-size:15px}.ft .tsugi_ a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:.4em}
+@media(max-width:760px){.logo{min-height:44px;justify-content:center}}
 /* スマホ：動きを止める釦は、頭の帯の右端に納める（kyotsu.js が移す）。文章にも絵にも重ねない */
 @media(max-width:760px){.hd .tomeru{position:static;flex:none;width:44px;height:44px;min-height:0;margin:0 -12px 0 -18px;padding:0;font-size:0;background:none;color:inherit;border-radius:50%}.tomeru::before{content:"";width:12px;height:14px;margin:auto;display:block;border:solid currentColor;border-width:0 4px}.tomeru[aria-pressed=true]::before{border-width:7px 0 7px 12px;border-color:#0000 #0000 #0000 currentColor;width:0;height:0}}

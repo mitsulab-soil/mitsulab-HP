@@ -9,7 +9,7 @@ const go=(i,q)=>{i=Math.max(0,Math.min(un.length-1,i));f.scrollTo({left:f.scroll
 const nn=u=>u.map(p=>p.dataset.n).filter(Boolean);
 const th=pg.map((p,i)=>{const b=el('button','','',p.dataset.n?p.dataset.n+'ページ目':'続きの案内');if(p.dataset.n){const m=new Image(41,58);m.src=p.querySelector('img').getAttribute('src').replace(/(\d+\.webp)$/,'s$1');m.alt='';m.loading='lazy';b.append(m)}else b.hidden=true;b.onclick=()=>go(un.findIndex(u=>u.includes(p)));li.append(b);return b});
 function show(){let b=0,bd=1e9;un.forEach((u,i)=>{const d=Math.abs(x(u));if(d<bd){bd=d;b=i}});at=b;const u=un[at],n=nn(u);out.textContent=n.length?n.join('・')+'ページ目':'続きは本で';mae.disabled=at===0;tsu.disabled=at===un.length-1;dai.disabled=!n.length;dai.style.opacity=n.length?'':.35;
- th.forEach((t,i)=>{const o=u.includes(pg[i]);t.setAttribute('aria-current',o);if(o){const l=t.offsetLeft-li.offsetLeft;if(l<li.scrollLeft||l>li.scrollLeft+li.clientWidth-60)li.scrollLeft=l-li.clientWidth/2}})}
+ th.forEach((t,i)=>{const o=u.includes(pg[i]);t.setAttribute('aria-current',o);if(o&&t.hidden)li.scrollLeft=li.scrollWidth;else if(o){const l=t.offsetLeft-li.offsetLeft;if(l<li.scrollLeft||l>li.scrollLeft+li.clientWidth-60)li.scrollLeft=l-li.clientWidth/2}})}
 let r=0;f.addEventListener('scroll',()=>{if(!r)r=requestAnimationFrame(()=>{r=0;show()})},{passive:true});mae.onclick=()=>go(at-1);tsu.onclick=()=>go(at+1);
 f.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go(at+(e.key==='ArrowRight'?1:-1))}});
 const re=()=>{const p=un[at][0];un=D();at=Math.max(0,un.findIndex(u=>u.includes(p)));go(at,1);show()};addEventListener('resize',re);

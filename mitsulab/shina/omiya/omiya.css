@@ -46,3 +46,6 @@
 .ie,#b-menu{flex:none}@media(max-width:380px){.ue{gap:4px}.ue h1{font-size:13px;padding:4px 11px}.ue>button{padding:0 11px}#b-menu{padding:0 13px}}
 @media(max-width:560px){.chi #kita{right:10px}.chi .yoko-b{right:10px}.chi #osm{left:12px;font-size:12px}}
 @media(max-height:480px){.chi #kita{display:none}.chi .yoko-b{bottom:calc(var(--sh,70px) + 8px)}}
+
+/* 「歩く」のあいだも、三本線の中の説明を読める濃さに（共通の css の生成り色が、白い札の上に出ていた。2026-12-31） */
+html body:not(.chi){--usu:#566055}

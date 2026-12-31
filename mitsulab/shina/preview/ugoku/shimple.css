@@ -91,3 +91,8 @@ body.s5{--kire:0px;margin:0;--hh:clamp(296px,calc(100svh - 284px),440px)}.s5 .ya
 }
 .yasunde .hikari canvas,.yasunde .kiri{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.hero h1 .ji,.s1 .hero-img,.hikari canvas,.kiri,.kumi i,.tomoru img{animation:none!important}.tou i,.tou .tachi,.an-koe{transition:none}}
+
+/* スマホ：見本の札を押しやすく、架空の店という断りを読める濃さに。月夜の料金表は、項目の字を途中で折らない（2026-12-31） */
+@media(max-width:760px){html body:is(.s1,.s2,.s5) .smp-badge:not(.is-open)::before{content:"";position:absolute;inset:-6px -1px -6px -8px}
+html body:is(.s1,.s2,.s5) .smp-badge small{opacity:1!important;color:#f3efe4!important}
+.s2 #t2 table.info th{width:46%;letter-spacing:.04em}}
