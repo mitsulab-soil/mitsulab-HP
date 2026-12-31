@@ -27,6 +27,8 @@ const hima=()=>requestAnimationFrame(()=>setTimeout(()=>yomu().catch(()=>{}),60)
 for(const t of['pointerenter','touchstart','focus'])b.addEventListener(t,()=>yomu().catch(()=>{}),{once:true,passive:true});
 hima();
 setTimeout(()=>import('/emaki/js/jikan.js?v=1').catch(()=>{}),300)})();
+/* 頁の下の一覧：「作品」のとなりに、アニメ。どの頁も、ここ一か所で足す */
+(()=>{const s=document.querySelector('footer div>a[href="/mitsulab/sakuhin.html"]');if(!s||s.parentNode.querySelector('a[href="/mitsulab/anime/"]'))return;const a=document.createElement('a');a.href='/mitsulab/anime/';a.textContent='アニメ';s.after(a)})();
 /* #つきで開いた時：書体が届くたびに行の高さが変わり、着く所がずれる（Safari は途中で止まることもある）。届き終わるまで、その見出しに合わせ直す。人が動かしたら、やめる。sando.js のある頁は、そちらがする */
 (()=>{if(document.querySelector('script[src*="sando.js"]'))return;let to=0;
 const tsuku=()=>{const e=document.getElementById(decodeURIComponent(location.hash.slice(1)));clearTimeout(to);if(!e)return;let yame=false;const F=document.fonts,T=['wheel','touchstart','pointerdown','keydown'];
