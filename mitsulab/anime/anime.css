@@ -29,5 +29,14 @@ body:not(.hajimatta) #stage :is(#caption,#controls){visibility:hidden}
 @media(max-width:760px){#stage #controls{gap:8px}#stage #play{min-width:80px;padding:0 10px}#stage #mute{min-width:66px;padding:0 8px;font-size:13px}#stage #clock{letter-spacing:0;font-size:12px}.joei .fk{padding-top:54px}#stage #owari{flex-direction:column;top:74%;gap:6px}#stage #caption{top:66%}
  /* 札は、たてにならべる */
  .kuwa .fk .fudas{--w:min(82vw,330px);flex-direction:column;flex-wrap:nowrap;align-items:center;gap:36px;width:100%;margin:0;padding:52px 0 0!important;overflow:visible;scroll-snap-type:none}.kuwa .fk .fudas>li{aspect-ratio:3/4}}
+/* 終わりの字と行き先は、下からの位置で決める。ふたりの足もとにかからない */
+.owatta #stage{--so:calc(max(14px,env(safe-area-inset-bottom)) + 44px + clamp(10px,3.2vh,30px))}
+.owatta #stage #owari{top:auto;bottom:var(--so);flex-direction:row;gap:8px clamp(16px,2.4vw,34px)}
+.owatta #stage #caption{top:auto;bottom:calc(var(--so) + 56px + clamp(4px,1.8vh,18px));transform:none;font-size:clamp(26px,min(3.4vw,4.9vh),44px);line-height:1.4}
+@media(min-aspect-ratio:1/1) and (max-height:760px){.owatta #stage #caption{white-space:normal}}
+/* 横にしたスマホは、頭の上のあいた所に */
+@media(min-aspect-ratio:1/1) and (max-height:500px){.owatta #stage #caption{top:33px;bottom:auto;transform:translateY(-50%);font-size:22px;pointer-events:none}body.owatta:not(:has(.hiraki_)) #stage #caption{z-index:41}}
+/* 「もう一度」や送りで戻ったら、終わりの字を残さない */
+body:not(.owatta) #stage #caption{visibility:hidden}
 @media(max-height:500px){#stage{min-height:0}#stage h1{margin:.2rem 0}#stage #front{padding-bottom:20px}#stage #hitokoto{margin-bottom:.8rem}}
 .kuwa .fk .fudas{list-style:none;padding-top:60px}@media(min-width:761px){.kuwa .fk .fudas{margin:0 0 0 50%;translate:-50% 0;padding-inline:0}}.kuwa .fk .fudas>li{margin:0;padding:0}.kuwa .fk .fuda{color:#fffaf0;text-decoration:none}.kuwa .fk .fuda .ji>span{line-height:1.7}

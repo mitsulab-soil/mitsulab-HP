@@ -11,7 +11,8 @@ let seed=13+id;const rand=()=>((seed=seed*16807%2147483647)/2147483647),mix=(a,b
 const hemi=new T.HemisphereLight(0xe9f1f4,0xcdbfa4,2.1),sun=new T.DirectionalLight(0xffe9c8,2.9);
 sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.35;sun.shadow.bias=-.0006;sun.shadow.radius=3;scene.add(hemi,sun,sun.target);
 const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.86}),cache={},data=db.data,nk=db.nk;
-function geometry(tag){if(cache[tag])return cache[tag];if(!data[tag])throw Error('形がない '+tag);const[dd,ix]=data[tag],b=Uint8Array.from(atob(dd),c=>c.charCodeAt(0)),dv=new DataView(b.buffer),a=atob(ix),N=b.length/10,p=new Float32Array(N*3),n=new Float32Array(N*3),c=new Float32Array(N*3),i=new Uint32Array(a.length*6);
+function geometry(tag){if(cache[tag])return cache[tag];if(!data[tag])throw Error('形がない '+tag);const[dd,ix]=data[tag],bs=atob(dd),b=new Uint8Array(bs.length),dv=new DataView(b.buffer),a=atob(ix),N=b.length/10,p=new Float32Array(N*3),n=new Float32Array(N*3),c=new Float32Array(N*3),i=new Uint32Array(a.length*6);
+ for(let j=0;j<bs.length;j++)b[j]=bs.charCodeAt(j);
  for(let j=0,o=0;o<N;j+=10,o++){const f=b[j+9]-3;for(let d=0;d<3;d++){p[o*3+d]=dv.getInt16(j+d*2,true)/16;n[o*3+d]=abs(f)===d+1?Math.sign(f):0;c[o*3+d]=(b[j+d+6]/255)**2}}
  for(let j=0,o=0;j<a.length;j++)for(const k of a.charCodeAt(j)?[1,2,3,1,3,0]:[0,1,2,0,2,3])i[o++]=4*j+(b[40*j+9]<3?(4-k)%4:k);
  const g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(n,3));g.setAttribute('color',new T.BufferAttribute(c,3));g.setIndex(new T.BufferAttribute(i,1));return cache[tag]=g}
@@ -274,7 +275,8 @@ function eiga(t,vy,muki){const i=katto(t),[t0,c0,x]=AN.cuts[i],t1=i<AN.cuts.leng
  if(e.naru==='b'){const q=SB.koko(t);e.naru=[[q.x,q.z]]}if(e.naru==='ab'){const q=SB.koko(t),p=SA.koko(t);e.naru=[[q.x,q.z],[p.x,p.z]]}if(e.v>1&&!e.saki&&id===2){const p=SA.koko(t);e.saki=[p.x+3,p.z-3]}
  TSUMI.visible=e.v!==1;HAPPA.visible=!!AN.kan.happa&&!e.happanashi;if(HAPPA.visible){const h=kan('happa',t);HAPPA.position.set(h[0],h[1],h[2]);HAPPA.rotation.set(h[1]>3?.5*sin(t*3):.06*sin(t*3),t*.35,h[1]>3?.5*cos(t*2.6):.06*cos(t*2.3))}
  const tate=cam.aspect<1;if(tate&&c.tate){c.f=c.tate.slice(0,3);c.s=1;c.w=c.tate[3]}else if(tate){const[dx,w]=yose(i,t0,t1,c0,F0),a=(c.az||0),z=(Array.isArray(a)?a[0]:a)*D2;c.f=[c.f[0]+dx*cos(z),c.f[1],c.f[2]-dx*sin(z)];c.s=1;c.w=w}e.c=c;e.vy=vy;e.ugoki=[SA,SB,t];frame(e,t,u,muki);return i}
-function sakiyomi(){const s=new Set([AN.cuts[0][2].v]);for(const[t,,x]of AN.cuts)if(!s.has(x.v)){s.add(x.v);eiga(t+.6,0,true);renderer.compile(scene,cam)}eiga(0,0,true)}
+/* 押されたら、はじめの場面だけですぐ始める。あとの場面の色の式は、上映しながら、こまの合間に一つずつ用意する（画は毎こま描きなおすので、見え方は変わらない） */
+async function sakiyomi(){const s=new Set([AN.cuts[0][2].v]);for(const[t,,x]of AN.cuts)if(!s.has(x.v)){s.add(x.v);await suki();eiga(t+.6,0,true);const p=renderer.compileAsync(scene,cam);eiga(Math.min(now,AN.T-.01),0,true);await p}}
 const NEED={"hayashi": "kirikabu kinoko ishi_chu ishi_ko taoregi kokeishi kawaishi miki happa monato mon wakagi ki_maru ki_sugi hana_shiro kusa hana_murasaki yabu ochiba", "tsukue": "enpitsu hon_tsumi yunomi", "genkan": "kutsu_a kutsu_b susuki", "niwa": "hana1 hana2 hana3 kuki nuno hachi camera kirikabu saku ki_maru ki_sugi kusa hana_murasaki hana_ki", "shashin": "yunomi hon_tsumi enpitsu", "hashi": "susuki ishi_chu ki_maru ki_sugi kutsu_a", "mado": "susuki ki_maru ki_sugi"};
 const $=x=>document.getElementById(x),screenBox=$('stage'),caption=$('caption'),play=$('play'),score=$('score'),scrub=$('seek'),clock=$('clock'),mute=$('mute'),action=$('action'),hud=$('hud');
 let ac,master,buffer,bed,now=0,epoch=0,raf=0,lastStep=-1,started=false,muteFlag=false,playState=false,junbi=false,oto=false;
@@ -343,14 +345,16 @@ if(mode!==3){
  document.addEventListener('keydown',e=>{if(!mieru||/^(INPUT|BUTTON|A)$/.test(e.target.tagName)||document.querySelector('.hiraki_'))return;if(e.code==='Space'){e.preventDefault();toggle()}if(e.key==='ArrowRight')seek(now+10);if(e.key==='ArrowLeft')seek(now-10)});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)yamu()});addEventListener('pagehide',yamu);new IntersectionObserver(l=>{mieru=l.at(-1).intersectionRatio>.3;if(!mieru)yamu()},{threshold:[0,.3,.6]}).observe(screenBox)
 }
-const suki=()=>new Promise(r=>setTimeout(r)),qa=window.qa={eiga:(t,v=0,w=0,h=0)=>{if(w)size(w,h);return eiga(t,v)},shibai:()=>AN?[SA,SB]:0,t:{hyoshi:performance.now()},frame,seek,sound,score,story,shots,HAJIME,get state(){return{now,playState,line:lastStep}}};
+const SK=[],mc=new MessageChannel;mc.port1.onmessage=()=>SK.shift()?.();
+const suki=()=>new Promise(r=>{SK.push(r);mc.port2.postMessage(0)}),qa=window.qa={eiga:(t,v=0,w=0,h=0)=>{if(w)size(w,h);return eiga(t,v)},shibai:()=>AN?[SA,SB]:0,t:{hyoshi:performance.now()},frame,seek,sound,score,story,shots,HAJIME,get state(){return{now,playState,line:lastStep}}};
 qa.ku=[];const ku=n=>qa.ku.push([n,Math.round(performance.now())]);ku("dodai");
+let nokori=false;
 async function nameraka(k){
  let t=performance.now();const iki=async()=>{if(performance.now()-t>10){await suki();t=performance.now()}};
  for(const q of(NEED[k]+' '+cast.flatMap(c=>Object.keys(data).filter(d=>d.startsWith(c+'.'))).join(' ')).split(' ')){if(data[q])geometry(q);await iki()}
  await suki();ku("tateru");tateru(k);ku("tatta");await suki();
  const L=shots.map(q=>q[0]).filter(e=>(e.set||use[0])===k),S=[L[0],...['v','r','s','d','m','k','hm','photo','sora','hito','many','kaze','rok','kutsu','den','ita','tsuya'].map(x=>L.find(e=>e[x])),...[1,2,3,4].map(v=>L.find(e=>e.v===v)),L.find(e=>e.map?.b),L.find(e=>e.map?.me)];
- if(AN){for(let j=0;j<AN.cuts.length;j++){if(playState||window.oshita&&j){if(j<AN.cuts.length-1)sakiyomi();return}eiga(AN.cuts[j][0]+.05,0);await suki()}return}
+ if(AN){for(let j=0;j<AN.cuts.length;j++){if(playState||window.oshita&&j){nokori=true;return}if(!j){eiga(AN.cuts[0][0]+.05,0,true);await renderer.compileAsync(scene,cam)}eiga(AN.cuts[j][0]+.05,0);await suki()}return}
  for(const e of new Set(S.filter(Boolean))){if(playState){await suki();continue}frame(e,1,.5,true);ku("c");await renderer.compileAsync(scene,cam);ku("C");if(playState)continue;frame(e,1,.5);ku("f");await suki()}
 }
 otoJunbi();await suki();
@@ -358,7 +362,7 @@ let machi=0;window.addEventListener('resize',()=>{cancelAnimationFrame(machi);ma
 window.sound=sound;window.score=score;window.hajimari=()=>{if(!playState)toggle()};if(window.oshita)toggle();
 const saki=shots[0][0].set||use[0],jun=[saki,...use.filter(k=>k!==saki)];
 if(saki==='shashin')await nameraka('niwa');
-await nameraka(saki);if(saki==='shashin')yaku();resize();qa.t.junbi=performance.now();junbi=true;if(window.oshita)toggle();
+await nameraka(saki);if(saki==='shashin')yaku();resize();qa.t.junbi=performance.now();junbi=true;if(window.oshita)toggle();if(AN&&nokori)sakiyomi();
 for(const k of jun.slice(1)){await nameraka(k)}
 if(saki!=='shashin'&&!playState){yaku();resize()}else if(use.includes('hayashi')){yaku();resize()}
 qa.t.zenbu=performance.now();document.body.classList.add('ready');
