@@ -194,7 +194,7 @@ export function make(op = {}) {
 
   /* 画面の大きさと、写る幅（長い辺の角度）から、目の開きを決める */
   function hakaru() {
-    const b = el.ba.getBoundingClientRect(), w = el.r.clientWidth, h = el.r.clientHeight, d = min(devicePixelRatio || 1, S.arasa); if (!b.width) return; S.dpr = d; S.W = w; S.Hh = h; S.st = { x: b.left - el.r.getBoundingClientRect().left, y: b.top - el.r.getBoundingClientRect().top, w: b.width, h: b.height }; const W = round(w * d), H = round(h * d); if (el.c.width !== W || el.c.height !== H) { el.c.width = W; el.c.height = H; } manako();
+    const b = el.ba.getBoundingClientRect(), w = el.r.clientWidth, h = el.r.clientHeight, d = min(devicePixelRatio || 1, S.arasa); if (!b.width || !b.height) return; S.dpr = d; S.W = w; S.Hh = h; S.st = { x: b.left - el.r.getBoundingClientRect().left, y: b.top - el.r.getBoundingClientRect().top, w: b.width, h: b.height }; const W = round(w * d), H = round(h * d); if (el.c.width !== W || el.c.height !== H) { el.c.width = W; el.c.height = H; } manako();
     KAO.forEach(k => { k.r = null; });
   }
   function manako() {
@@ -432,10 +432,12 @@ export function make(op = {}) {
   const kaoYomu = () => { (async () => { for (const k of KAO) if (MIE[k.k]) { await new Promise(r => setTimeout(r, 40)); if (!G) return; G.sikumi('b' + MIE[k.k]); if (k.k === 'kaeru') G.sikumi('u'); } })(); (async () => { for (const k of KAO) { if (!el) return; if (k.T) continue; try { const T = await kata(k.k); k.o = tsukuru(T.J, TSUBU * T.se, k.k); if (AYUMI[k.k]) k.o.u = TSUBU; k.T = T; } catch { } } })(); };
   const hajimeno = () => { const d = (typeof op.dare === 'function' ? op.dare() : op.dare) || [], L = [...new Set(d)].filter(k => KAN[k]).slice(0, OKU); return L.length ? L : [ERABU[0]]; };
 
-  C.mise = async (k) => { if (el) return false; kata(k || hajimeno()[0]).catch(() => { }); if (!hajime()) return false; miseru = true; el.r.classList.add('mise'); hakaru(); S.md = 0; manako(); me(); const p = tachi(), n = k || hajimeno()[0]; await yobu(n, { koko: p }); const q = KO[0]; if (q) { q.act = 'tefuri'; q.tA = 2.4; } return true; };
+  /* 見た目の紙（camera.css）が、この部品よりおくれて届くことがある。窓の大きさが決まるまで待つ（決まる前に立つ所を計算すると、数にならず、その子がずっと写らない） */
+  const matsuMado = async () => { hakaru(); while (el && !S.st) await new Promise(r => setTimeout(r, 30)); return !!el; };
+  C.mise = async (k) => { if (el) return false; kata(k || hajimeno()[0]).catch(() => { }); if (!hajime()) return false; miseru = true; el.r.classList.add('mise'); if (!await matsuMado()) return false; if (!miseru) return true; S.md = 0; manako(); me(); const p = tachi(), n = k || hajimeno()[0]; await yobu(n, { koko: p }); const q = KO[0]; if (q) { q.act = 'tefuri'; q.tA = 2.4; } return true; };
   C.hiraku = async ({ cam = true } = {}) => {
     if (C.on && !miseru) return true; const kt = cam ? katamuki() : null; if (!hajime()) return false; const mae = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden'; kiku.push(() => { document.documentElement.style.overflow = mae; }); el.r.focus?.({ preventScroll: true });
-    miseru = false; const kami = KO[0]?.a && KO[0].b ? [KO[0].a[0], KO[0].a[1], KO[0].b[1] - KO[0].a[1]] : null; el.r.classList.remove('mise'); el.r.classList.add('matsu'); kikimimi(); hakaru(); kaoYomu(); const r = await kt; if (!el) return false;
+    miseru = false; const kami = KO[0]?.a && KO[0].b ? [KO[0].a[0], KO[0].a[1], KO[0].b[1] - KO[0].a[1]] : null; el.r.classList.remove('mise'); el.r.classList.add('matsu'); kikimimi(); hakaru(); kaoYomu(); const r = await kt; if (!el || !S.st && !await matsuMado()) return false;
     if (r === 'mada') { /* 押した手の中でなかった：次に触れた時に、もう一度だけ求める */ const f = () => { katamuki(); }; on(el.r, 'click', f, { once: true }); }
     let ok = cam && await camera(false); if (!el) return false; const kot = cam && !ok; if (!ok) ok = await koko(); if (!el) return false; el.r.classList.remove('matsu'); el.r.dataset.md = S.md;
     if (!ok) { S.md = 0; S.ak = 1; manako(); } S.px = S.pz = 0; if (oriOK && S.md === 1) S.q = toki(now()) || S.q; me(); const L = hajimeno(); if (S.md === 1 && !oriOK && !S.front) { /* 傾きが届くまでの、仮の構え */ yaw = 0; pit = -.40; me(); }
