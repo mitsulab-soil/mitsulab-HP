@@ -352,13 +352,16 @@ const idle = (f, t) => (window.requestIdleCallback ? requestIdleCallback(f, { ti
 /* 町は出てから数秒、建物や木を読み込んで重い。その間に道具の用意を重ねると、さらに重くなる。
    こまの間が 0.05 秒より短い状態が 0.2 秒続いたら（落ちついたら）用意を始める。安定しない場合は1.2秒経過後の次の描画で始める */
 const settled = () => new Promise(res => { let ok = 0, last = 0; const t0 = performance.now();
-  const f = t => { if (last) ok = (t - last < 50) ? ok + (t - last) : 0; last = t; if (ok >= 200 || t - t0 >= 1200) res(); else requestAnimationFrame(f); }; requestAnimationFrame(f); });
+  const f = t => { if (last) ok = (t - last < 50) ? ok + (t - last) : 0; last = t; const sora = QW().mode === 'sky'; if (ok >= (sora ? 600 : 200) || t - t0 >= (sora ? 15000 : 1200)) res();   // 12-31：空の地図では道具は使わないので、町の組み立てが落ちつくまで待つ（シェーダの組み立ての列を取り合わない）
+    else requestAnimationFrame(f); }; requestAnimationFrame(f); });
 const turn374=async()=>{
   if(document.hidden)await new Promise(ok=>requestAnimationFrame(ok));
   if(globalThis.scheduler?.yield)await globalThis.scheduler.yield();
   else await new Promise(ok=>setTimeout(ok,0));
   while(document.hidden)await new Promise(ok=>requestAnimationFrame(ok));
 };
+/* 12-31：音の器を作るあいだ主の処理が止まる（混んだ端末で 1〜3 秒）。地図を見ているあいだは作らず、町に降りて落ちついてから作る */
+const aruku = f => { const m = QW().mode; if (m && !/^(boot|sky|descend)$/.test(m)) setTimeout(f, 2500); else setTimeout(() => aruku(f), 500); };
 const nextFrame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
 (function wait() {
   const q = QW(); if (!q.ready || !q.scene || !q.renderer) { setTimeout(wait, 250); return; }
@@ -382,10 +385,10 @@ const nextFrame = () => new Promise(r => requestAnimationFrame(() => setTimeout(
     /* 音の道具（ききみみ・さわれる）は押したときに音の器を作る。ページで最初の一つは作るのが重い（0.2〜0.6 秒）ので、鳴らさない器を一つ先に作っておく */
     try { if (!window.__dgAC) { const A = window.AudioContext || window.webkitAudioContext; if (A) window.__dgAC = new A(); } } catch (e) { }
     };
-    if(window.requestIdleCallback)setTimeout(()=>window.requestIdleCallback(optional377),1200);
+    if(window.requestIdleCallback)aruku(()=>setTimeout(()=>window.requestIdleCallback(optional377),1200));
     /* 川越：鐘の色の戻りの描き方も先に組む（WAVE の材質の差しかえを、押す前に一度だけ） */
     /* 川越：鐘の音の器（AudioContext）は作るのに 0.1 秒ほどかかるので、手のすいた間に先に作っておく（鳴らすのは押したときだけ） */
-    if (q.WAVE && !bell) idle(async () => { try { const m = await import('../../app/bell.js?v=k1'); if (!bell) bell = new m.BellSynth(); } catch (e) { } }, 800);
+    if (q.WAVE && !bell) aruku(() => idle(async () => { try { const m = await import('../../app/bell.js?v=k1'); if (!bell) bell = new m.BellSynth(); } catch (e) { } }, 800));
     if (q.WAVE && !q.WAVE._dg) { q.WAVE._dg = 1; idle(async () => { try { if(!q.WAVE.on&&S.cur!=="phones"){q.WAVE.start(); q.WAVE.stop();} const r = new THREE.Mesh(new THREE.RingGeometry(.96, 1, 8), new THREE.MeshBasicMaterial({ color: '#8fb6dc', transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false })); r.position.y = -999; const parent=q.scene;
       const cleanup=()=>{parent.remove(r);r.geometry.dispose();r.material.dispose()};
       let compiled=false;
