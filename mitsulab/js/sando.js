@@ -91,7 +91,7 @@ const tex=b=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texI
 const NB=(window.NARABI||[{na:'hare',sho:TOP?'#tobira':'body',nagaku:1},{na:'yuu',sho:'#workshop',nagaku:1}]),NBn=Object.fromEntries(NB.map(q=>[q.na,q]));
 const hoN=n=>{const h=NBn[n]?.ho;return(Array.isArray(h)?h[+SP]:h)||HOR},hoI=()=>hoN(IM.a)+(hoN(IM.b)-hoN(IM.a))*IM.X;
 const E={},toru=async n=>{const q=NBn[n]||{na:n},g=async f=>{const a=await fetch(f);if(!a.ok)throw f;return createImageBitmap(await a.blob())},k=SP?'sp':'pc',[a,b]=q[k]||[NE+`img/${n}_${SP?'sp_900.avif':'pc_2160.avif'}`,NE+`img/${n}_${SP?'sp_600':'pc_1440'}.webp`];return Promise.all([g(a).catch(()=>g(b)),g(q.oku?.[+SP]||NE+`img/oku/${n}_${k}.webp`)])};
-const yomu=async n=>{if(E[n])return;const e=E[n]={};try{const[a,d]=await toru(n);e.b=a.width/a.height;gl.activeTexture(gl.TEXTURE5);e.c=tex(a);await new Promise(f=>setTimeout(f));gl.activeTexture(gl.TEXTURE5);e.d=tex(d);e.ok=1;a.close();d.close();ugo=1}catch(x){delete E[n];throw x}};
+const yomu=async n=>{if(E[n])return;const e=E[n]={};try{const[a,d]=await toru(n),ma=async()=>{while(performance.now()<(window.__OMOI||0))await new Promise(f=>setTimeout(f,30))};await ma();e.b=a.width/a.height;gl.activeTexture(gl.TEXTURE5);e.c=tex(a);await new Promise(f=>setTimeout(f));await ma();gl.activeTexture(gl.TEXTURE5);e.d=tex(d);e.ok=1;a.close();d.close();ugo=1}catch(x){delete E[n];throw x}};
 const suteru=n=>{const e=E[n];if(!e?.ok)return;gl.deleteTexture(e.c);gl.deleteTexture(e.d);delete E[n]};
 let W=0,H=0,r=1,ugo=1,hi=1;const nao=()=>{const w=innerWidth;if(!SP||w!==W||!H)H=SP?Math.max(innerHeight,c.offsetHeight||0):innerHeight;W=w;r=Math.min(SP?2:1.5,devicePixelRatio||1)*hi;c.width=Math.round(W*r);c.height=Math.round(H*r);gl.viewport(0,0,c.width,c.height);ugo=1};
 nao();addEventListener('resize',nao);
@@ -123,7 +123,7 @@ const narabi=(n,vh)=>{let p=0;const A=NB[0].nagaku;if(A)p=0;else for(let j=1;j<N
  for(const m in E)if(!NB.some((q,j)=>q.na===m&&Math.abs(j-p)<2.6)&&m!==IM.a&&m!==IM.b)suteru(m);
  if(!tk&&i!==ima&&Math.abs(p-ima)>.56&&ok(i))tk={i,t:n};let k=0;if(tk){k=yasumu?1:cl((n-tk.t)/900);if(k>=1||!ok(ima)){ima=tk.i;tk=null;k=0}}
  IM.a=NB[ima].na;IM.b=tk?NB[tk.i].na:IM.a;IM.X=k*k*(3-2*k);IM.za=IM.zb=0};
-const wa=n=>{requestAnimationFrame(wa);if(document.hidden){mt=0;return}const dt=mt?Math.min(60,n-mt):16;mt=n;if(!E[IM.a]?.ok)return;/* 細かさを下げるのは、描く直前に。描いたあとに幅を変えると、画が消えて黒くなる */if(sage){sage=0;nao()}if(t0<0){t0=n;R.classList.add('deta')}
+const wa=n=>{requestAnimationFrame(wa);if(performance.now()<(window.__HIKAE||0))return;if(document.hidden){mt=0;return}const dt=mt?Math.min(60,n-mt):16;mt=n;if(!E[IM.a]?.ok)return;/* 細かさを下げるのは、描く直前に。描いたあとに幅を変えると、画が消えて黒くなる */if(sage){sage=0;nao()}if(t0<0){t0=n;R.classList.add('deta')}
  qx+=(px-qx)*.06;qy+=(py-qy)*.06;const vh=H,mo=(a,b,k)=>Math.abs(b-a)<4e-4?b:a+(b-a)*(1-Math.exp(-dt/1000*k));
  /* いまどの章の、どこを歩いているか：光と影は、つぎの章の値へ向かって少しずつ。歩みは、頁の頭から終わりまで一続き */
  let i=0;const Y=SHO.map(s=>s.e.getBoundingClientRect().top/vh);for(let j=1;j<SHO.length;j++)if(Y[j]<.52)i=j;

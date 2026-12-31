@@ -39,6 +39,15 @@ body.emaki .hondana a[href*=amazon],body.emaki #ongaku a[href*=youtube]{border:0
 /* 横向きのスマホ：一行と、題字と、こびっとが、はじめの画面に入る */
 @media(max-height:500px) and (min-width:560px){body.iri.emaki #tobira{min-height:320px}body.iri.emaki #tobira .na{top:62px}body.iri.emaki #tobira .na .fuku{font-size:20px!important}
 body.emaki .hondana li :is(b,b *):not(#x){font-size:15px!important;letter-spacing:0!important;white-space:normal!important;overflow-wrap:anywhere}body.emaki #sengen{padding-block:56px 40px}body.emaki .fuda .ji b{font-size:16px!important;letter-spacing:0!important}}
+/* 横向きのスマホ：札の字が切れないよう、札を画面の高さいっぱいに（幅は、一度に全部見える数だけ） */
+@media(max-height:500px) and (min-width:761px){body.emaki main>.sho:has(.fudas):not(:has(.hondana)){--w:min(178px,(100svh - 84px)*.625);--H:max(268px,100svh - 84px)}
+body.emaki main>.sho:has(.hondana){--w:min((100vw - var(--sb,0px) - 2*var(--yo) - 150px - 4*var(--ma9))/4,(100svh - 190px)*.8)}
+body.emaki main>.sho:has(.fudas>li:nth-child(4):last-child){--w:min((100vw - var(--sb,0px) - 2*var(--yo) - 132px - 4*var(--ma9))/4,178px)}
+body.emaki .maki:has(.fudas,.hondana)>header{min-width:0}body.emaki .maki:has(.fudas,.hondana)>header:not(#x) h2{font-size:28px!important}}
+@media(max-width:360px){body.emaki #member .s8-tb :is(th,td):nth-child(n){padding-inline:3px}}
+@media(max-height:500px) and (min-width:761px){body.emaki #seisaku .fuda .ji.ji em:not(#x){word-break:keep-all!important;text-wrap:wrap!important}body.emaki #seisaku .fuda .ji.ji>span:not(#x){word-break:normal!important;text-wrap:balance!important}}
+/* Safari は keep-all だと 98,000 の「,」で折れるので、Chrome だけに */@supports(word-break:auto-phrase){@media(max-height:500px) and (min-width:761px){body.emaki #seisaku .fuda .ji.ji>span:not(#x){word-break:keep-all!important}}}
+@media(max-height:500px) and (min-width:761px),(max-width:360px){body.emaki .fuda .ji.ji :is(em,span):not(#x){word-break:auto-phrase!important;text-wrap:balance!important}}
 /* 字：葉や枝の上でも読めるように。太めの明朝と、字のふちだけの影（板は敷かない） */
 body.emaki #sengen .hiro.hiro p:not(.mu),body.emaki .maki>header p:not(#x),body.emaki .kan.kan,body.emaki .hondana span.li:not(#x),body.emaki .hoka{font-weight:600!important}
 body.emaki #sengen .hiro.hiro,body.emaki .maki>header.tate,body.emaki .maki>header:not(#x) :is(h2,p),body.emaki #sengen .hiro h2,body.iri.emaki #tobira .na .fuku,body.emaki .hondana :is(b,span.li,a),body.emaki .hoka,body.emaki #profile .bun,body.emaki #member .s8-tb,body.emaki #kobitachi :is(h3,.kan),body.emaki .tsugi .osu.osu{text-shadow:0 0 1px #0f140a,0 0 2px #0f140a,0 0 4px #0f140a,0 0 8px #0f140af2,0 0 16px #0f140ad9,0 0 32px #0f140ab3!important}
