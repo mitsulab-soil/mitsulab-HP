@@ -70,6 +70,8 @@ h2,#dark p{text-wrap:balance;word-break:auto-phrase}p{word-break:auto-phrase}
 #app>svg{max-width:440px;margin-inline:auto}
 button.pick,.multi button.pick{background:#faf6ec;color:#26221b;text-shadow:none}.multi button.pick::before{border-color:#26221b;color:#26221b}
 .e_{display:block;width:100%;height:auto;margin:8px 0 18px}
+.aoi b img{float:left;width:62px;height:62px;object-fit:cover;margin:-2px 8px 0 -6px}.aoi:has(b img){min-height:62px}
+@media(max-height:480px){.hero_:has(button[onclick*=skip]){display:grid;grid-template-columns:1fr 1fr;column-gap:16px;align-content:start;min-height:0}.hero_:has(button[onclick*=skip])>:not(button){grid-column:1/-1}.hero_:has(button[onclick*=skip]) .ma_{display:none}.hero_:has(button[onclick*=skip]) p:not(#x_#x_#x_){margin:0 0 4px;line-height:1.6}.hero_:has(button[onclick*=skip]) h2{margin:4px 0}.hero_:has(button[onclick*=skip]) button{width:100%;margin:0;padding-left:8px;padding-right:8px;font-size:14px}}
 /* こびっとに触れると、下の画がその子の受けとり方に */
 .nozo_{position:relative;margin:78px 0 18px}.nozo_ div{position:relative;overflow:hidden}.nozo_ img{display:block;width:100%;height:auto}.nozo_ img+img{position:absolute;inset:0;opacity:0;transition:opacity .35s}.nozo_.on img+img{opacity:1}
 .nozo_ figcaption{margin-top:10px;font-size:15px;line-height:1.8;min-height:1.8em}
@@ -101,15 +103,15 @@ const S={
 start:{html:`<div class="hero_"><h1>記録の空白</h1><p class="lead"><span>Qualia Quest　氷川参道</span>　<span>六つの地点・約90分</span></p>
 <p class="nani">さいたま市大宮の氷川参道を歩いて解く、まち歩きの謎解きです。問いを読んだら画面を閉じ、並木や鳥居の実物を見て答えます。</p><i class="ma_"></i>
 <button class="main" onclick="go('a1')">はじめる</button><a class="tooi_" href="/x/09/">遠くの方は、画面の大宮へ →</a></div>
-<p class="aoi"><b>碧</b>研究所の記録室に、この参道の頁があります。人の目だけで書かれた頁です。ところどころ、白く空いています。</p>
+<p class="aoi"><b><img src="/emaki/img/ko/fumi.webp" alt="" width="62" height="62">フミ</b>研究所の記録室に、この参道の頁があります。人の目だけで書かれた頁です。ところどころ、白く空いています。</p>
 <p class="aoi minato"><b>湊</b>ミツバチの見る色、コウモリの道、足もとの高さ……人の目では書けなかった所か。</p>
-<p class="aoi"><b>碧</b>はい。道具で手がかりを受けとって、画面を閉じて、実物を見てください。答えは景色の中にあります。</p>
+<p class="aoi"><b><img src="/emaki/img/ko/fumi.webp" alt="" width="62" height="62">フミ</b>はい。道具で手がかりを受けとって、画面を閉じて、実物を見てください。答えは景色の中にあります。</p>
 <hr><p class="note">・歩きながら画面を見ないでください。道路や横断歩道を渡るときは、必ず画面を閉じてください。地点に着き、歩道の端で立ち止まってから開きます。<br>・境内（三の鳥居より内）には入りません。参道の歩道だけで遊べます。<br>・正月三が日・例大祭・十日市など混む日は避けてください。</p>
 <p class="note" style="margin-top:18px">・位置情報や名前は取りません。進んだ所だけを、この端末の中に残します。「着いた」はご自分で押します。</p>
 `},
 a1:{html:arrive(0,'一の鳥居の先、並木のはじまり','画面を閉じて、一の鳥居をくぐり、並木の歩道へ歩いてください。','t1')},
 t1:{html:`${bar(0)}${tool('昔の地図','地点 一')}<h2>並木は、ずっとこの姿だったか</h2>
-<p class="aoi"><b>碧</b>記録には「並木がある」とだけあり、どんな木の並木かが空白です。</p>
+<p class="aoi"><b><img src="/emaki/img/ko/fumi.webp" alt="" width="62" height="62">フミ</b>記録には「並木がある」とだけあり、どんな木の並木かが空白です。</p>
 <img class="e_" src="/mitsulab/img/sando3_pc_1440.webp" width="1440" height="900" alt="氷川参道の並木。手前に、太い幹が一本">
 <p class="aoi minato"><b>湊</b>葉より、幹の肌のほうが見分けやすい。</p>
 ${close('目の前の並木の幹を、5本見比べてください。<br>同じ肌の木は、何本ありますか。<br>うろこのようにはがれて、まだらになった肌を探してください。','q1')}`},
@@ -122,7 +124,7 @@ q1:{hints:['見る場所：目の高さの幹を、近くで見てください�
  src:'出典：武蔵一宮 氷川神社「由緒・歴史」https://www.musashiichinomiya-hikawa.or.jp/about/',next:'a2'},
 a2:{html:arrive(1,'歩道と車道が分かれた区間','画面を閉じて、並木の歩道を北へ歩いてください。歩道と車道が分かれている所まで。','t2','車道には出ません。')},
 t2:{html:`${bar(1)}${tool('土木の目','地点 二')}<h2>道は、だれが、どう分けたか</h2>
-<p class="aoi"><b>碧</b>土木の目で見ると、道は「つくられたもの」に見えてきます。人と、車と、木。三つの通り道の並びが空白です。</p>
+<p class="aoi"><b><img src="/emaki/img/ko/dote.webp" alt="" width="62" height="62">ドテ</b>土木の目で見ると、道は「つくられたもの」に見えてきます。人と、車と、木。三つの通り道の並びが空白です。</p>
 <svg viewBox="0 0 320 120" aria-label="道の断面の模式"><line x1="10" y1="100" x2="310" y2="100" stroke="#fffdf7"/>
 <g stroke="#fffdf7" fill="none" stroke-dasharray="3 4"><rect x="20" y="60" width="80" height="40"/><rect x="120" y="60" width="80" height="40"/><rect x="220" y="60" width="80" height="40"/></g>
 <g font-family="serif" font-size="20" fill="#fff1cf" text-anchor="middle"><text x="60" y="88">？</text><text x="160" y="88">？</text><text x="260" y="88">？</text></g>
@@ -135,7 +137,7 @@ q2:{hints:['見る場所：足もとの縁石と、いちばん近い木の根�
  src:'あなたが見た並びが、この地点の記録です。',next:'a3'},
 a3:{html:arrive(2,'平成ひろば','画面を閉じて、北へ歩いてください。参道の脇の広場（平成ひろば）まで。','t3','広場の中で立ち止まります。')},
 t3:{html:`${bar(2)}${tool('視覚（ミツバチの目）','地点 三')}<h2>同じ花を、<wbr>ミツバチはどう見るか</h2>
-<p class="aoi"><b>碧</b>ミツバチの目は、紫外の光を受けとります。そのかわり、赤は見分けにくい。人の記録には、この見え方が書かれていません。</p>
+<p class="aoi"><b><img src="/emaki/img/ko/hachi.webp" alt="" width="62" height="62">ブン</b>ミツバチの目は、紫外の光を受けとります。そのかわり、赤は見分けにくい。人の記録には、この見え方が書かれていません。</p>
 <figure class="nozo_"><button type="button" class="bun_" aria-label="ブンに触れる" aria-pressed="false" onclick="nozo(this,'ブンに触れると、ミツバチの目に。','見えない紫外線を、色に置きかえた模式。')"><i></i></button><div><img src="/mitsulab/img/annai/hana_hito.webp" width="800" height="700" alt="黄色い花が三輪。ブンに触れると、花びらの真ん中に的のような模様が見える"><img src="/mitsulab/img/annai/hana_bun.webp" width="800" height="700" alt=""></div><figcaption>ブンに触れると、ミツバチの目に。</figcaption></figure>
 ${close('広場の花や草を探してください。<br>花があれば、真ん中と外側の色の差を見てください。<br>人の目でも、真ん中だけ色が違う花はありますか。<br>花がない季節なら、赤い花や葉を思い浮かべてください。ミツバチには、赤は見分けにくいとされます。','q3')}`},
 q3:{html:`${bar(2)}<p class="no">地点 三 ／ 答える</p><h2>人の目で、真ん中の色が違う花はあったか</h2>
@@ -147,7 +149,7 @@ q3:{html:`${bar(2)}<p class="no">地点 三 ／ 答える</p><h2>人の目で、
  src:'出典：Chittka, L. & Kevan, P. G. (2005) Flower colour as advertisement. In: Practical Pollination Biology. ミツバチが受けとる色は模式です。',next:'a4'},
 a4:{html:arrive(3,'二の鳥居の前（公道側）','画面を閉じて、北へ歩いてください。木の鳥居（二の鳥居）が見える所まで。','t4','鳥居をくぐる必要はありません。')},
 t4:{html:`${bar(3)}${tool('暦','地点 四')}<h2>この鳥居は、いつ、どこから来たか</h2>
-<p class="aoi"><b>碧</b>記録には、この鳥居が「ここに立っている」とだけあります。来た道が空白です。</p>
+<p class="aoi"><b><img src="/emaki/img/ko/toki.webp" alt="" width="62" height="62">トキ</b>記録には、この鳥居が「ここに立っている」とだけあります。来た道が空白です。</p>
 <svg viewBox="0 0 320 110" aria-label="暦の帯"><line x1="20" y1="60" x2="300" y2="60" stroke="#fffdf7"/>
 <g font-family="serif" font-size="12" fill="#fffdf7" text-anchor="middle"><text x="50" y="90">明治</text><text x="120" y="90">大正</text><text x="200" y="90">昭和</text><text x="275" y="90">平成・令和</text></g>
 <circle cx="230" cy="60" r="5" fill="#fff1cf"/><text x="230" y="40" font-family="serif" font-size="12" fill="#fff1cf" text-anchor="middle">昭和51年　？から</text></svg>
@@ -161,7 +163,7 @@ q4:{hints:['見る場所：柱の根もとと、上の横木を見てくださ�
  src:'出典：武蔵一宮 氷川神社「由緒・歴史」https://www.musashiichinomiya-hikawa.or.jp/about/',next:'a5'},
 a5:{html:arrive5(4,'参道の中ほど、並木の下','画面を閉じて、もとの参道へ戻り、並木の歩道を歩いてください。空が見える所まで。','t5','夕方（日没の前）の回だけの地点です。明るい時間なら、先へ進めます。')},
 t5:{html:`${bar(4)}${tool('聴覚（コウモリの声を聴こえる高さに）','地点 五')+'<p class="note">コウモリが飛ぶのは春から秋の夕方です（冬はほとんど飛びません）。見上げるのは立ち止まっている間だけ。植え込みの側に寄り、足もとと自転車に気をつけてください。</p>'}<h2>並木は、だれの道か</h2>
-<p class="aoi"><b>碧</b>コウモリは、人には聴こえない高い声を出し、はね返りで周りを受けとります。夕方の並木の記録は、空白です。</p>
+<p class="aoi"><b><img src="/emaki/img/ko/koumori.webp" alt="" width="62" height="62">コウ</b>コウモリは、人には聴こえない高い声を出し、はね返りで周りを受けとります。夕方の並木の記録は、空白です。</p>
 <figure class="nozo_"><button type="button" class="kou_" aria-label="コウに触れる" aria-pressed="false" onclick="nozo(this,'コウに触れると、コウモリの受けとり方に。','声の返ってきた所だけ、形になる。')"><i></i></button><div><img src="/mitsulab/img/kenkyu/mita_hito.webp" width="1600" height="925" alt="参道を、人の計算に通した画。コウに触れると、コウモリの計算に通した画に変わる"><img src="/mitsulab/img/kenkyu/mita_kou.webp" width="1600" height="925" alt=""></div><figcaption>コウに触れると、コウモリの受けとり方に。</figcaption></figure>
 <p class="note">模式です。実際の声の高さ（およそ20〜100kHz）を、聴こえる高さへ下げた音を作って鳴らしています。録音ではありません。</p>
 ${close('画面を閉じて、空と並木の境目を見上げてください。<br>枝の縁、道の真上の空。<br>小さく、ひらひらと速く折れ曲がって飛ぶ影はありますか。<br>見えなくても大丈夫です。どこを通りそうかを見てください。','q5')}
@@ -175,7 +177,7 @@ q5:{html:`${bar(4)}<p class="no">地点 五 ／ 答える</p><h2>コウモリが
  src:'参道での観察の記録はありません。声の音は、高さを下げて作った模式です。',next:'a6'},
 a6:{html:arrive(5,'三の鳥居の手前<span class="o_">（境内に入らない）</span>','画面を閉じて、北へ歩いてください。三の鳥居の手前まで。','t6','鳥居はくぐらず、手前の歩道で立ち止まります。')},
 t6:{html:`${bar(5)}${tool('昔の地図（地形）','地点 六')}<h2>参道は、どんな土地の<wbr>上を通っているか</h2>
-<p class="aoi"><b>碧</b>昔の地図に土地の高さを重ねると、最後の空白が見えてきます。参道の足もとの高さです。</p>
+<p class="aoi"><b><img src="/emaki/img/ko/fumi.webp" alt="" width="62" height="62">フミ</b>昔の地図に土地の高さを重ねると、最後の空白が見えてきます。参道の足もとの高さです。</p>
 <svg viewBox="0 0 320 140" aria-label="大宮台地と見沼の低地の断面の模式">
 <path d="M10 110 L10 60 L210 60 Q235 62 250 100 L310 100 L310 130 L10 130 Z" fill="rgba(74,64,44,.55)" stroke="#fffdf7"/>
 <g font-family="serif" font-size="12" text-anchor="middle"><text x="110" y="50" fill="#fff1cf">参道　？</text><text x="280" y="92" fill="#fffdf7">見沼の低地</text><text x="110" y="100" fill="#fffdf7">？</text></g>
@@ -188,13 +190,13 @@ q6:{hints:['見る場所：一の鳥居からの道を思い出してくださ�
  ok:'ほとんど平らです。参道は、おおむね大宮台地の上を、中山道から約2km通っています（台地の名と東の見沼の低地は地理院地図の地形分類で見られます）。平らに見える道は、台地の上を通る一本の線です。',
  line:'参道は、台地の上を北へ通る一本の線。',
  src:'出典：武蔵一宮 氷川神社「由緒・歴史」https://www.musashiichinomiya-hikawa.or.jp/about/・国土地理院「地理院地図」https://maps.gsi.go.jp/',next:'fin'},
-nazo:{html:()=>`${bar(6)}<h2>最後の問い</h2><p class="aoi"><b>碧</b>書き足した行のうち、人の体では受けとれず、ほかの生き物の受けとり方を借りて埋めた行は、どれですか。当てはまるものを、すべて選んでください。</p><div class="opts multi">${['地点一　並木の幹の肌を見比べた','地点二　道の並びを見た','地点三　花の紫外の色の差を見た','地点四　鳥居の来た道を知った',(SKIP5?'地点五　夕方の空の高い声を聴く（またの夕方に）':'地点五　夕方の空の高い声を聴いた'),'地点六　足の裏で道の傾きを感じた'].map((t,k)=>`<button data-k="${k}" onclick="this.classList.toggle('pick');document.getElementById('dc').disabled=!document.querySelector('.multi .pick')">${t}</button>`).join('')}</div><button class="main" id="dc" disabled onclick="judge()">これで決める</button><div id="r" class="res hide"></div>`,hints:['見る場所：道具の札を思い出してください。どの地点で、生き物の名前が付いていましたか。','着眼点：人の目や体でも受けとれるものは、外します。','もう一歩：紫外の色と、高すぎる声。人の体では受けとれません。'],ng:'まだ頁は閉じません。',ok:'ミツバチの紫外と、コウモリの高い声。この二つは人の体では受けとれず、道具で受けとり方を借りて、はじめて記録に書けました。ほかの四つは、人も、近づき、見上げ、足で感じ、記録を読めば受けとれます。人の目も、使い方しだいで広がります。',line:'世界は、受けとり方の数だけある。',src:'六つの地点の記録より。',next:'end'},
-fin:{html:()=>{const sh=[...KEYS].sort(()=>Math.random()-.5);return `${bar(6)}<h2>最後の空白</h2><p class="aoi"><b>碧</b>六つの地点で受けとった文字を、正しく並べてください。記録の頁の、いちばん上の一行になります。</p><p class="big">世界は、<span id="w">＿＿＿＿＿＿</span><span class="o_">の数だけある。</span></p><div class="keys">${sh.map(c=>`<button onclick="pick(this,'${c}')">${c}</button>`).join('')}</div><div id="r" class="res hide"></div><button onclick="go('fin')">並べなおす</button><details class="note"><summary>ヒント</summary>人も、ミツバチも、コウモリも、同じ景色を別のしかたで○○○○○○。</details>`}},
+nazo:{html:()=>`${bar(6)}<h2>最後の問い</h2><p class="aoi"><b><img src="/emaki/img/ko/fumi.webp" alt="" width="62" height="62">フミ</b>書き足した行のうち、人の体では受けとれず、ほかの生き物の受けとり方を借りて埋めた行は、どれですか。当てはまるものを、すべて選んでください。</p><div class="opts multi">${['地点一　並木の幹の肌を見比べた','地点二　道の並びを見た','地点三　花の紫外の色の差を見た','地点四　鳥居の来た道を知った',(SKIP5?'地点五　夕方の空の高い声を聴く（またの夕方に）':'地点五　夕方の空の高い声を聴いた'),'地点六　足の裏で道の傾きを感じた'].map((t,k)=>`<button data-k="${k}" onclick="this.classList.toggle('pick');document.getElementById('dc').disabled=!document.querySelector('.multi .pick')">${t}</button>`).join('')}</div><button class="main" id="dc" disabled onclick="judge()">これで決める</button><div id="r" class="res hide"></div>`,hints:['見る場所：道具の札を思い出してください。どの地点で、生き物の名前が付いていましたか。','着眼点：人の目や体でも受けとれるものは、外します。','もう一歩：紫外の色と、高すぎる声。人の体では受けとれません。'],ng:'まだ頁は閉じません。',ok:'ミツバチの紫外と、コウモリの高い声。この二つは人の体では受けとれず、道具で受けとり方を借りて、はじめて記録に書けました。ほかの四つは、人も、近づき、見上げ、足で感じ、記録を読めば受けとれます。人の目も、使い方しだいで広がります。',line:'世界は、受けとり方の数だけある。',src:'六つの地点の記録より。',next:'end'},
+fin:{html:()=>{const sh=[...KEYS].sort(()=>Math.random()-.5);return `${bar(6)}<h2>最後の空白</h2><p class="aoi"><b><img src="/emaki/img/ko/fumi.webp" alt="" width="62" height="62">フミ</b>六つの地点で受けとった文字を、正しく並べてください。記録の頁の、いちばん上の一行になります。</p><p class="big">世界は、<span id="w">＿＿＿＿＿＿</span><span class="o_">の数だけある。</span></p><div class="keys">${sh.map(c=>`<button onclick="pick(this,'${c}')">${c}</button>`).join('')}</div><div id="r" class="res hide"></div><button onclick="go('fin')">並べなおす</button><details class="note"><summary>ヒント</summary>人も、ミツバチも、コウモリも、同じ景色を別のしかたで○○○○○○。</details>`}},
 end:{html:()=>`${bar(6)}<h2>記録の空白が、埋まりました</h2>
-<p class="aoi"><b>碧</b>研究所の記録室の参道の頁に、${LINES.length}行が書き足されました。人の目のほかの受けとり方も入った頁です。</p>
+<p class="aoi"><b><img src="/emaki/img/ko/fumi.webp" alt="" width="62" height="62">フミ</b>研究所の記録室の参道の頁に、${LINES.length}行が書き足されました。人の目のほかの受けとり方も入った頁です。</p>
 <ol class="rec">${LINES.map(l=>`<li>${l}</li>`).join('')}</ol>
 <p class="aoi minato"><b>湊</b>同じ並木なのに、来たときと違って見える。</p>
-<p class="aoi"><b>碧</b>帰り道は、画面を閉じて歩いてください。今度は、だれの目で見ますか。</p>
+<p class="aoi"><b><img src="/emaki/img/ko/fumi.webp" alt="" width="62" height="62">フミ</b>帰り道は、画面を閉じて歩いてください。今度は、だれの目で見ますか。</p>
 <hr><p class="note">道具をひらく（mitsulab の道具）</p>
 <a class="btn" href="https://mitsulab.jp/x/02/" target="_blank" rel="noopener">はじまりの森の道具</a>
 <a class="btn" href="https://mitsulab.jp/x/63/" target="_blank" rel="noopener">町で使う道具</a>

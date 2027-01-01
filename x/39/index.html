@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="tdm-reservation" content="1">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="dark"><meta name="theme-color" content="#467c92">
 <script>/* はじめから、できあがった一枚（陸の形・印・題・釦）を一度に見せる。最初の画面に入る地図の札と部品は、先に取りに行く */
-(function(){var d=document.documentElement;d.classList.add('machi','mada');setTimeout(function(){d.classList.remove('mada')},700);function p(u,a){var l=document.createElement('link');l.rel='preload';l.as=a;l.href=u;document.head.appendChild(l)}
+(function(){var d=document.documentElement;d.classList.add('machi','mada');setTimeout(function(){d.classList.remove('mada')},700);function p(u,a,x){var l=document.createElement('link');l.rel='preload';l.as=a;if(x)l.crossOrigin='anonymous';l.href=u;document.head.appendChild(l)}
 p('vendor/leaflet/leaflet.js','script');p('trace.js','script');p('seeds.js?v=20261206a','script');p('../_qgui/qgui-unify.js?v=20261127v8','script');p('machi.js?v=1225s','script');['omiya','kawagoe','shibuya','kochojima'].forEach(function(k){p('mado/'+k+'.webp?v=1225s','image')});
 /* 下の fitBounds・maxBounds と同じ求め方（四分の一きざみ）で、札の番号を出す */
 var W=innerWidth,H=innerHeight,s=W<768,b=s?[24.2,123.7,45.5,145.8]:[26,127.5,45.6,146.2],a=s?[28,130,28,150]:[20,100,20,100];
@@ -15,10 +15,10 @@ function R(l,r){return l+r>0?Math.round(l-r)/2:Math.max(0,Math.ceil(l))-Math.max
 var z=Math.log2(Math.min((W-a[0]-a[2])/(X(b[3])-X(b[1])),(H-a[1]-a[3])/(Y(b[0])-Y(b[2]))));z=Math.max(3.5,Math.floor(Math.round(z/.0025)*.0025/.25)*.25);if(!isFinite(z))return;
 var k=Math.pow(2,z),t=Math.round(z),f=Math.pow(2,t-z)/256,cx=(X(b[1])+X(b[3]))/2*k+(a[2]-a[0])/2,cy=(Y(b[0])+Y(b[2]))/2*k+(a[3]-a[1])/2;
 cx+=R(X(118)*k-cx+W/2,cx+W/2-X(160)*k);cy+=R(Y(50)*k-cy+H/2,cy+H/2-Y(18)*k);window.MH={u:k/64,x:Math.round(cx-W/2),y:Math.round(cy-H/2)};
-for(var x=Math.floor((cx-W/2)*f);x<Math.ceil((cx+W/2)*f);x++)for(var y=Math.floor((cy-H/2)*f);y<Math.ceil((cy+H/2)*f);y++)p('https://cyberjapandata.gsi.go.jp/xyz/pale/'+t+'/'+x+'/'+y+'.png','image')})()</script>
+for(var x=Math.floor((cx-W/2)*f);x<Math.ceil((cx+W/2)*f);x++)for(var y=Math.floor((cy-H/2)*f);y<Math.ceil((cy+H/2)*f);y++)p('https://cyberjapandata.gsi.go.jp/xyz/pale/'+t+'/'+x+'/'+y+'.png','image',1)})()</script>
 <style>/* はじめの陸の形（#riku）は、地図の札と同じ色・同じ位置。札がそろったら、上の一枚だけが静かに消えて地名が見える */
-html.mada body>*{visibility:hidden!important}html.machi,html.machi body{background:#2d3343!important}
-#riku{position:absolute;left:0;top:0;overflow:visible;max-width:none;pointer-events:none;transition:opacity .5s}#riku rect{fill:#2d3343}#riku path{fill:#151515}html:not(.machi) #riku{opacity:0}
+html.mada body>*{visibility:hidden!important}html.machi,html.machi body{background:#467c92!important}
+#riku{position:absolute;left:0;top:0;overflow:visible;max-width:none;pointer-events:none;transition:opacity .5s}#riku rect{fill:#467c92}#riku path{fill:#7a9862}html:not(.machi) #riku{opacity:0}
 html:not(.dekita) :is(.bar,.senses,#qgBar,#bJapan){opacity:0!important;pointer-events:none!important}#qLegend{transition:opacity .5s}html.osoi #qgBar{animation:deru .4s both}@keyframes deru{from{opacity:0}}</style>
 <meta name="robots" content="noai, noimageai">
 <meta name="referrer" content="no-referrer">
@@ -171,32 +171,32 @@ html body .sheet :is(.opt,.row button){color:#fbfdfb!important}
 (function(){
 'use strict';
 var S=[
- {k:'see',n:'見る',c:'#78d6ec',g:'視'},
- {k:'hear',n:'聴く',c:'#7fe0b4',g:'聴'},
- {k:'touch',n:'触れる',c:'#f2cf8c',g:'触'},
- {k:'smell',n:'嗅ぐ',c:'#f4aa96',g:'嗅'},
- {k:'taste',n:'味わう',c:'#b4a2ff',g:'味'},
- {k:'meas',n:'測る',c:'#c9d2d6',g:'測'}   /* 五感ではなく機器で測った値。色を持たせず灰で分ける */
+ {k:'see',n:'見る',c:'#1f5fbf',g:'視'},
+ {k:'hear',n:'聴く',c:'#0b6e58',g:'聴'},
+ {k:'touch',n:'触れる',c:'#e08a00',g:'触'},
+ {k:'smell',n:'嗅ぐ',c:'#d23c26',g:'嗅'},
+ {k:'taste',n:'味わう',c:'#8a3fb5',g:'味'},
+ {k:'meas',n:'測る',c:'#4b5054',g:'測'}   /* 五感ではなく機器で測った値。色を持たせず灰で分ける */
 ];
 /* 2026-11-27 色だけに頼らない：感覚ごとに形も変える（見る＝丸・聴く＝二重丸・触れる＝四角・嗅ぐ＝三角・味わう＝菱形・測る＝十字） */
-function shape(k,c,r,op){var s=r*2+4,m=s/2,f='fill="'+c+'" fill-opacity="'+(op==null?.35:op)+'" stroke="'+c+'" stroke-width="1.6"',h;
+var FU='#fffaf0';function shape(k,c,r){var s=r*2+4,m=s/2,f='fill="'+c+'" stroke="'+FU+'" stroke-width="1.3" paint-order="stroke"',h;
  if(k==='see')h='<circle cx="'+m+'" cy="'+m+'" r="'+r+'" '+f+'/>';
- else if(k==='hear')h='<circle cx="'+m+'" cy="'+m+'" r="'+r+'" fill="none" stroke="'+c+'" stroke-width="1.6"/><circle cx="'+m+'" cy="'+m+'" r="'+(r*.45)+'" '+f+'/>';
- else if(k==='touch')h='<rect x="'+(m-r*.85)+'" y="'+(m-r*.85)+'" width="'+(r*1.7)+'" height="'+(r*1.7)+'" rx="1.5" '+f+'/>';
+ else if(k==='hear')h='<circle cx="'+m+'" cy="'+m+'" r="'+r+'" '+f+'/><circle cx="'+m+'" cy="'+m+'" r="'+(r*.42)+'" fill="'+FU+'"/>';
+ else if(k==='touch')h='<rect x="'+(m-r*.85)+'" y="'+(m-r*.85)+'" width="'+(r*1.7)+'" height="'+(r*1.7)+'" '+f+'/>';
  else if(k==='smell')h='<path d="M'+m+' '+(m-r)+'L'+(m+r*.95)+' '+(m+r*.75)+'L'+(m-r*.95)+' '+(m+r*.75)+'Z" '+f+'/>';
  else if(k==='taste')h='<path d="M'+m+' '+(m-r)+'L'+(m+r)+' '+m+'L'+m+' '+(m+r)+'L'+(m-r)+' '+m+'Z" '+f+'/>';
- else h='<path d="M'+m+' '+(m-r)+'V'+(m+r)+'M'+(m-r)+' '+m+'H'+(m+r)+'" stroke="'+c+'" stroke-width="2"/>';
+ else h='<path d="M'+m+' '+(m-r)+'V'+(m+r)+'M'+(m-r)+' '+m+'H'+(m+r)+'" stroke="'+FU+'" stroke-width="5"/><path d="M'+m+' '+(m-r)+'V'+(m+r)+'M'+(m-r)+' '+m+'H'+(m+r)+'" stroke="'+c+'" stroke-width="2.4"/>';
  return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 '+s+' '+s+'" aria-hidden="true">'+h+'</svg>'}
 /* 2026-11-27 地図の印は canvas に形で描く（数百あっても軽い） */
 var Shape=L.CircleMarker.extend({_updatePath:function(){var R=this._renderer,c=R._ctx;if(!c||this._empty())return;var p=this._point,r=this._radius,k=this.options.k;c.beginPath();
- if(k==='hear'){c.arc(p.x,p.y,r,0,Math.PI*2);R._fillStroke(c,{options:Object.assign({},this.options,{fill:false})});c.beginPath();c.arc(p.x,p.y,r*.45,0,Math.PI*2)}
+ if(k==='hear'){c.arc(p.x,p.y,r,0,Math.PI*2);R._fillStroke(c,this);c.beginPath();c.arc(p.x,p.y,r*.42,0,Math.PI*2);c.fillStyle=FU;c.fill();return}
  else if(k==='touch'){c.rect(p.x-r*.85,p.y-r*.85,r*1.7,r*1.7)}
  else if(k==='smell'){c.moveTo(p.x,p.y-r);c.lineTo(p.x+r*.95,p.y+r*.75);c.lineTo(p.x-r*.95,p.y+r*.75);c.closePath()}
  else if(k==='taste'){c.moveTo(p.x,p.y-r);c.lineTo(p.x+r,p.y);c.lineTo(p.x,p.y+r);c.lineTo(p.x-r,p.y);c.closePath()}
- else if(k==='meas'){c.moveTo(p.x,p.y-r);c.lineTo(p.x,p.y+r);c.moveTo(p.x-r,p.y);c.lineTo(p.x+r,p.y)}
+ else if(k==='meas'){c.moveTo(p.x,p.y-r);c.lineTo(p.x,p.y+r);c.moveTo(p.x-r,p.y);c.lineTo(p.x+r,p.y);c.lineWidth=6;c.strokeStyle=FU;c.stroke();c.lineWidth=2.6;c.strokeStyle=this.options.fillColor;c.stroke();return}
  else c.arc(p.x,p.y,r,0,Math.PI*2);
  R._fillStroke(c,this)}});
-var SM={};S.forEach(function(s){SM[s.k]=s});window.QLEG=['see','hear','touch','smell','taste'].filter(function(k){return SM[k]}).map(function(k){return'<b>'+shape(k,SM[k].c,4,.85)+SM[k].n+'</b>'}).join('');   /* 凡例は、地図の印と同じ形・同じ色で */
+var SM={};S.forEach(function(s){SM[s.k]=s});var KO={see:'megane',hear:'mimi',touch:'kaze',smell:'inu',taste:'hachi'};window.QLEG=['see','hear','touch','smell','taste'].filter(function(k){return SM[k]}).map(function(k){return'<button type="button" data-k="'+k+'" aria-pressed="false" aria-label="'+SM[k].n+'の地図にする"><img src="/emaki/img/ko/'+KO[k]+'.webp" alt="" width="50" height="50"><em>'+shape(k,SM[k].c,5)+SM[k].n+'</em></button>'}).join('');   /* 凡例は、地図の印と同じ形・同じ色で */
 var LV=['かすか','ふつう','つよい'];
 /* 11-20：印を開いたとき、その感覚をひらく公開中のアプリへの小さな入口（嗅ぐ・味わうは無い） */
 var APP={see:['02','いきものメガネ','見る道具'],hear:['28','音の間','聴く道具'],touch:['10','さわれるグローブ','触れる道具'],meas:['44','磁力覚','地磁気を測る道具']};
@@ -226,8 +226,15 @@ map.fitBounds(innerWidth<768?[[24.2,123.7],[45.5,145.8]]:[[26.0,127.5],[45.6,146
 var riku=document.getElementById('riku');if(riku){map.createPane('riku').style.zIndex=250;riku=L.svgOverlay(riku,[map.unproject([12196,8010],6),map.unproject([16384,4665],6)],{pane:'riku'}).addTo(map);map.on('zoomend',function(){if(map.getZoom()>8)hirake()})}
 function hirake(){var d=document.documentElement;if(!d.classList.contains('machi'))return;d.classList.remove('machi');if(riku)setTimeout(function(){map.removeLayer(riku)},600)}
 /* 引いた縮尺（9 未満）の写真は撮影の帯の継ぎ目と欠けが出るので、淡色地図に。寄ると写真に替わる */
-L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',{minZoom:2,maxZoom:18,className:'pale'}).on('tileerror',function(){this.kake=1}).once('load',function(){if(!this.kake)hirake()}).addTo(map);   /* 写真の読み込み中・欠けの下地として全縮尺に敷く */
-L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg',{minZoom:9,maxZoom:18,maxNativeZoom:18,className:'photo',attribution:'地図・写真：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>・ <a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>'}).addTo(map);
+/* 2027-01-01 昼の地図：淡色地図の白い陸を緑に、海を昼の青に、字を淡い生成りに、一枚ずつ画素を置きかえる（CSS の filter は動かすたびに重いので使わない） */
+var IRO=[[332.1,-187.4,-338.4,315.4],[203.8,-137.3,-207.4,292.7],[57.9,-355.5,93.6,302.0]];
+var Hiru=L.TileLayer.extend({createTile:function(c,done){var e=document.createElement('canvas'),i=new Image();e.width=e.height=256;i.crossOrigin='anonymous';
+ i.onload=function(){var g=e.getContext('2d',{willReadFrequently:true});g.drawImage(i,0,0,256,256);var m=g.getImageData(0,0,256,256),d=new Uint32Array(m.data.buffer),mae=-1,ato=0;
+  for(var n=0;n<d.length;n++){var v=d[n];if(v!==mae){mae=v;var r=(v&255)/255,h=(v>>8&255)/255,b=(v>>16&255)/255,o=[0,0,0];if(r>.98&&h>.98&&b>.98)r=h=b=1;else if(Math.abs(r-.745)<.012&&Math.abs(h-.8235)<.012&&b>.985){r=.745;h=.8235;b=1}for(var k=0;k<3;k++){var q=IRO[k];o[k]=Math.max(0,Math.min(255,q[0]*r+q[1]*h+q[2]*b+q[3]+.5))|0}ato=(255<<24|o[2]<<16|o[1]<<8|o[0])>>>0}d[n]=ato}
+  g.putImageData(m,0,0);e.complete=true;done(null,e)};
+ i.onerror=function(){e.complete=true;done(new Error('tile'),e)};i.src=this.getTileUrl(c);return e}});
+new Hiru('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',{minZoom:2,maxZoom:18,className:'pale'}).on('tileerror',function(){this.kake=1}).once('load',function(){if(!this.kake)hirake()}).addTo(map);   /* 写真の読み込み中・欠けの下地として全縮尺に敷く */
+L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg',{minZoom:9,maxZoom:18,maxNativeZoom:18,className:'photo',attribution:'地図・写真：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>（色を加工）・ <a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>'}).addTo(map);
 map.on('zoomend',function(){document.body.classList.toggle('zin',map.getZoom()>6.2)});map.on('popupopen',function(){document.body.classList.add('dimmap')});map.on('popupclose',function(){document.body.classList.remove('dimmap')});
 new MutationObserver(function(){var o=getComputedStyle(document.getElementById('sheet')).display!=='none';if(document.body.classList.contains('dimsheet')!==o)document.body.classList.toggle('dimsheet',o)}).observe(document.body,{attributes:true,attributeFilter:['class']});
 map.attributionControl.setPrefix(false);window.QMAP=map;
@@ -269,14 +276,14 @@ function group(m){
 function tight(m){var b=L.latLngBounds(m.map(function(a){return[a[0].la,a[0].lo]}));return map.getZoom()>=13&&b.getNorthEast().distanceTo(b.getSouthWest())<300}
 function spread(m){var c=map.latLngToLayerPoint([m[0][0].la,m[0][0].lo]),n=m.length,R=Math.max(36,n*10);
   m.forEach(function(a,i){var t=-Math.PI/2+i*2*Math.PI/n,ll=map.layerPointToLatLng(c.add(L.point(Math.cos(t)*R,Math.sin(t)*R)));
-    L.polyline([[a[0].la,a[0].lo],ll],{color:SM[a[0].s].c,weight:1.5,opacity:.8,interactive:false}).addTo(layer);
+    L.polyline([[a[0].la,a[0].lo],ll],{color:FU,weight:1.5,opacity:.9,interactive:false}).addTo(layer);
     mark(Object.assign({},a[0],{la:ll.lat,lo:ll.lng,_o:a[0]}),a[1])});
-  L.circleMarker([m[0][0].la,m[0][0].lo],{radius:3,stroke:false,fillColor:'#e8f4fa',fillOpacity:.8,interactive:false}).addTo(layer)}
+  L.circleMarker([m[0][0].la,m[0][0].lo],{radius:3,stroke:false,fillColor:'#fffaf0',fillOpacity:.8,interactive:false}).addTo(layer)}
 map.on('popupopen',function(){document.body.classList.add('pop')});map.on('popupclose',function(){document.body.classList.remove('pop')});
 map.on('zoomend',function(){draw();body.classList.toggle('zin',map.getZoom()>=11)});map.on('dragend',draw);map.on('zoomstart dragstart',function(){body.classList.add('moved')});
 function mark(p,seed){
   var z=map.getZoom(),s=SM[p.s],r=seed?(z<5.5?4.5:z<8?5.5:8.5):4+p.lv*2.5;
-  var m=new Shape([p.la,p.lo],{k:p.s,radius:r,color:s.c,weight:z<8?1.5:2.2,opacity:.95,fillColor:s.c,fillOpacity:seed?(z<8?.3:.5):.75}).addTo(layer);
+  var m=new Shape([p.la,p.lo],{k:p.s,radius:r,color:FU,weight:z<8?1.5:2,opacity:1,fillColor:s.c,fillOpacity:1}).addTo(layer);
   m.on('click',function(){
     var o=p._o||p;if(TR)TR.put(cid(o.la,o.lo),.25,{la:o.la,lo:o.lo,k:o.s});drawTrace();
     var h='<p class="pk" style="--c:'+s.c+'">'+shape(p.s,s.c,5)+' '+s.n+(seed?'':' ・ '+LV[p.lv-1])+'</p>';
@@ -293,8 +300,9 @@ function mark(p,seed){
 /* 絞りこみの札 */
 var sv=document.getElementById('senses');
 var CNT={};SEED.forEach(function(p){CNT[p.s]=(CNT[p.s]||0)+1});
-function setOn(k){S.forEach(function(s){on[s.k]=!k||s.k===k});[].forEach.call(sv.querySelectorAll('.chip'),function(b){b.setAttribute('aria-pressed',String(b.dataset.k===(k||'all')))});draw()}
-(function(){var b=document.createElement('button');b.type='button';b.className='chip';b.dataset.k='all';b.style.setProperty('--c','#e8f4fa');b.setAttribute('aria-pressed','true');b.innerHTML='<span>すべて</span>';b.dataset.quLabel='すべて';b.title='すべての感覚の印を出す';b.onclick=function(){setOn(null);toast('すべての感覚')};sv.appendChild(b)})();
+function setOn(k){S.forEach(function(s){on[s.k]=!k||s.k===k});[].forEach.call(sv.querySelectorAll('.chip'),function(b){b.setAttribute('aria-pressed',String(b.dataset.k===(k||'all')))});var g=document.getElementById('qLegend');if(g){g.classList.toggle('hitotsu',!!k);[].forEach.call(g.querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',String(b.dataset.k===k))})}draw()}
+window.QON=function(k){setOn(k&&on[k]&&S.filter(function(s){return on[s.k]}).length===1?null:k)};
+(function(){var b=document.createElement('button');b.type='button';b.className='chip';b.dataset.k='all';b.style.setProperty('--c','#fffaf0');b.setAttribute('aria-pressed','true');b.innerHTML='<span>すべて</span>';b.dataset.quLabel='すべて';b.title='すべての感覚の印を出す';b.onclick=function(){setOn(null);toast('すべての感覚')};sv.appendChild(b)})();
 S.forEach(function(s){if(s.k==='meas')return;var b=document.createElement('button');b.type='button';b.className='chip';b.dataset.k=s.k;b.style.setProperty('--c',s.c);b.setAttribute('aria-pressed','false');b.dataset.quLabel=s.n;b.innerHTML=shape(s.k,s.c,6,.6)+'<span>'+s.n+'</span><small>'+(CNT[s.k]||0)+'</small>';b.title=s.n+'の印だけを出す';
   b.onclick=function(){setOn(s.k);toast(s.n+'の印 '+(CNT[s.k]||0)+' 件（出典の百選などの数のまま）。印を押すと説明と出典')};sv.appendChild(b)});
 /* 初めての人へ：指の動きで、地図を動かせること・印に触れられることを一度だけ見せる */
@@ -432,7 +440,7 @@ body:has(#qgPop.on) #map::after{height:46vh}
 @media(max-width:767px){html body #qgPop .chip small{display:none}}
 #qLegend{position:fixed;left:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:500;font-size:12px;color:#fbfdfb;text-shadow:0 0 3px #000,0 1px 8px #000;pointer-events:none}@media(max-width:767px){#qLegend{bottom:calc(122px + env(safe-area-inset-bottom));left:16px;right:16px;text-align:center}}body.placing #qLegend,body.zin #qLegend{display:none}
 </style>
-<div id="qLegend">丸の数＝その辺りの印の数<br><span>●見る ◎聴く ■触れる ▲嗅ぐ ◆味わう</span></div><script>if(window.QLEG)document.querySelector("#qLegend span").innerHTML=QLEG</script>
+<div id="qLegend">丸の数＝その辺りの印の数<br><span>●見る ◎聴く ■触れる ▲嗅ぐ ◆味わう</span></div><script>if(window.QLEG)(function(){var g=document.querySelector("#qLegend span");g.innerHTML=QLEG;g.onclick=function(e){var b=e.target.closest("button");if(b)QON(b.dataset.k)}})()</script>
 <script>/* 2026-12-01 置くあいだ「やめる」を、隠した絞り込みの位置に置く（下のボタンと重ならないように） */
 (function(){var c=document.getElementById('bCancel');function fit(){var g=document.querySelector('.qu-grp');if(c.hidden){c.style.position='';if(g)g.style.removeProperty('opacity'),g.style.removeProperty('pointer-events');return}if(!g)return;g.style.setProperty('opacity','0','important');g.style.setProperty('pointer-events','none','important');var r=g.getBoundingClientRect();if(!r.width)return;c.style.cssText+=';position:fixed;margin:0;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;z-index:61;border-radius:999px'}
 new MutationObserver(fit).observe(c,{attributes:true,attributeFilter:['hidden']});addEventListener('resize',fit)})();</script>
@@ -494,13 +502,36 @@ b.onclick=function(){map.closePopup();map.flyToBounds(innerWidth<768?[[24.2,123.
 /* 2026-12-25 四つの町へ：海の丸い窓（machi.js）。印の説明・置く欄・絞りこみを開いているあいだは隠す */
 .mado{width:0!important;height:0!important}.mado .ln{position:absolute;left:0;top:-.75px;height:1.5px;background:rgba(255,255,255,.72);transform-origin:0 50%;-webkit-mask-composite:source-in;mask-composite:intersect}.mado .pt{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#fff}
 html body .mado a{position:absolute;left:0;top:0;width:0;height:0;pointer-events:auto;color:#fbfdfb;text-decoration:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;outline:none}
-.mado .g{position:absolute;left:calc(var(--d)/-2);top:calc(var(--d)/-2);width:var(--d);height:var(--d);border-radius:50%;background-size:cover;background-color:#2d3343;box-shadow:0 0 0 1.5px rgba(255,255,255,.85),0 6px 22px rgba(0,0,0,.55);transition:transform 80ms,box-shadow 80ms}
+.mado .g{position:absolute;left:calc(var(--d)/-2);top:calc(var(--d)/-2);width:var(--d);height:var(--d);border-radius:50%;background-size:cover;background-color:#467c92;box-shadow:0 0 0 1.5px rgba(255,255,255,.85),0 6px 22px rgba(0,0,0,.55);transition:transform 80ms,box-shadow 80ms}
 @media(hover:hover){.mado a:hover .g{transform:scale(1.05)}}.mado a:focus-visible .g{box-shadow:0 0 0 4px #fff,0 6px 22px rgba(0,0,0,.55)}html body .mado a:active .g{transform:scale(.94);box-shadow:0 0 0 5px #fff}
 .mado b{position:absolute;white-space:nowrap;font:600 19px/1.25 "Shippori Mincho","Hiragino Mincho ProN",serif;letter-spacing:.1em;text-shadow:0 0 3px #0b0e16,0 1px 4px #0b0e16,0 0 12px #0b0e16}.mado b small{display:block;font:500 13px/1.5 var(--ml-sans);letter-spacing:.04em;margin-top:2px}
 .mado[data-s="r"] b{left:calc(var(--d)/2 + 14px);top:0;transform:translateY(-50%)}.mado[data-s="l"] b{right:calc(var(--d)/2 + 12px);top:0;transform:translateY(-50%);text-align:right}.mado[data-s="l"]:not(.tk) small{display:none}.yo .mado :is(a,.ln){transition:transform .16s ease-out,width .16s ease-out}.mado[data-s="b"] b{left:0;top:calc(var(--d)/2 + 11px);transform:translateX(-50%);text-align:center}.mado[data-s="u"] b{left:0;bottom:calc(var(--d)/2 + 8px);transform:translateX(-50%);text-align:center;font-size:17px}.mado[data-s="u"]:not(.tk) small{display:none}
 @media(max-width:767px){.mado b,.mado[data-s="u"] b{font-size:15px}.mado b small{font-size:12px}.mado[data-s="b"] b{top:calc(var(--d)/2 + 4px);font-size:13px}.mado[data-s="b"] small{display:none}}@media(max-height:519px){.mado[data-s="r"] b{left:calc(var(--d)/2 + 9px)}.mado[data-s="r"] small{display:none}}
 .leaflet-mado-pane{transition:opacity .15s}:is(body.pop,body.placing,body.qu-popon) .leaflet-mado-pane{opacity:0;visibility:hidden}.mado a.ura{opacity:.15;pointer-events:none}.mado:has(a.ura) :is(.ln,.pt){opacity:0!important}.mado.kie{opacity:0!important;visibility:hidden}
 html body .aruku{display:flex;align-items:center;gap:12px;min-height:52px;margin:2px 0 6px;color:#fbfdfb!important;font:600 15px/1.4 "Shippori Mincho","Hiragino Mincho ProN",serif;letter-spacing:.08em;text-decoration:none}.aruku .g{flex:none;width:46px;height:46px;margin:2px;border-radius:50%;background-size:cover;box-shadow:0 0 0 2px rgba(255,255,255,.92)}.aruku span{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}@media(max-width:370px){html body #qgBar#qgBar{gap:6px!important}html body #qgBar#qgBar button{padding-left:10px!important;padding-right:10px!important;letter-spacing:.02em!important;min-width:0!important}}.aruku:active .g{transform:scale(.94);box-shadow:0 0 0 4px #fff}
+</style>
+<style id="hiru-0101">/* 2027-01-01 昼の地図：緑の陸と昼の海。字は生成りと影、印は濃い色に生成りのふち */
+html body.ml-root{--ml-aoi:#fff3d2;--ml-aoi-2:#fffaf0;--ml-ink:#fffdf7;--ml-ink-2:#fffdf7;--ml-ink-3:#fffdf7;--ml-line-2:rgba(255,253,247,.6);--ml-line-weak:rgba(255,253,247,.6);--qg-line:rgba(255,253,247,.75);--qg-line-hi:#fffaf0;--qg-ink:#fffdf7;--qg-glow:0 0 0 1px #fffaf0,0 0 12px rgba(255,250,240,.5);--kg:0 0 2px #1b2416,0 0 5px rgba(24,33,20,.95),0 1px 10px rgba(24,33,20,.8)}
+html body,html body #map,html body .leaflet-container{background:#467c92!important}
+html body .leaflet-layer.pale,html body:not(.m39in) .leaflet-tile-pane .pale,html body.pop .leaflet-tile-pane .pale{filter:none!important;opacity:1!important}
+html body .leaflet-layer.photo.photo{filter:brightness(1.08) saturate(1.05)!important}
+html body.placing .leaflet-tile-pane,html body.placing.dimsheet .leaflet-tile-pane,html body.dimsheet .leaflet-tile-pane{filter:none!important}
+html body.dimmap .leaflet-tile-pane{filter:brightness(.74)!important}
+html body.zin #map{-webkit-mask-image:none;mask-image:none}
+.leaflet-container .leaflet-tile-pane canvas.leaflet-tile{width:256.8px!important;height:256.8px!important;filter:none!important;mix-blend-mode:normal!important}
+html body :is(.hd h1,.hd p,.hd a,.toast,.sheet,.sheet *,.leaflet-popup-content,.leaflet-popup-content *,.leaflet-control-attribution,.mado b,.btn,.chip,.qg-u,.qu-skin,.aim i.here){text-shadow:var(--kg)!important}
+html body .grp{background:#fbf6ea!important;border:0!important;box-shadow:0 2px 9px rgba(20,30,18,.5)}html body .grp b{color:#26221b!important;text-shadow:none!important}
+html body .mado .g{box-shadow:0 0 0 2px #fffaf0,0 5px 16px rgba(20,30,18,.45)}
+html body button.chip[data-k],html body #qgPop button.qu-ih[data-k]{border-color:rgba(255,253,247,.75)!important}html body button.chip[data-k][aria-pressed="true"],html body #qgPop button.qu-ih.on{border-color:#fffaf0!important;box-shadow:0 0 0 1px #fffaf0!important}
+html body .sheet .opt i{box-shadow:0 0 0 1.5px #fffaf0}html body .sheet .opt[aria-checked="true"]{background:#fbf6ea!important;border-color:#fbf6ea!important;color:#26221b!important;text-shadow:none!important}html body .sheet .opt[aria-checked="true"] *{text-shadow:none!important;color:#26221b!important}html body .sheet .opt[aria-checked="false"]{opacity:1}
+html body :is(#bPut,#bPut#bPut):not([aria-disabled="true"]){background:#fbf6ea!important;border-color:#fbf6ea!important;color:#26221b!important;text-shadow:none!important;box-shadow:0 2px 14px rgba(20,30,18,.4)!important}
+html body :is(.sheet .opt[aria-checked="true"],.sheet .opt[aria-checked="true"] *,#bPut:not([aria-disabled="true"])):not(#x_#x_#x_){text-shadow:none!important}
+html body .err,html body .err .hint0{color:#ffe9b8}
+html body.dimsheet #map::after,html body:has(#qgPop.on) #map::after{background:linear-gradient(rgba(52,70,46,0),rgba(52,70,46,.72) 38%,rgba(52,70,46,.82))!important}
+@media(min-width:900px){html body.dimsheet.placing #map::after{background:radial-gradient(ellipse 100% 100% at 100% 100%,rgba(52,70,46,.86),rgba(52,70,46,.7) 45%,rgba(52,70,46,0) 100%)!important}}
+html body #qLegend,html body #qLegend *,html body #q0{text-shadow:var(--kg)!important}html body #qLegend{pointer-events:none;font-size:13px;line-height:1.5}html body #qLegend span{display:flex;gap:2px}@media(max-width:767px){html body #qLegend span{justify-content:center}html body #qLegend{bottom:calc(80px + env(safe-area-inset-bottom))}html body:not(.zin):not(.placing) .toast{bottom:auto!important;top:calc(126px + env(safe-area-inset-top))!important;left:16px!important;right:auto!important;transform:none!important;width:calc(100% - 100px)!important;text-align:left!important}}@media(min-width:900px) and (min-height:600px){html body #qLegend{top:128px;bottom:auto!important}html body #qLegend span{flex-direction:column;gap:6px;margin-top:8px}html body #qLegend span>button:not(#x_):not(#x_):not(#x_){flex-direction:row;justify-content:flex-start;width:150px;gap:6px;font-size:16px}html body #qLegend img{width:64px;height:64px}html body #qLegend button[aria-pressed="true"] img{transform:scale(1.15)}}@media(max-height:480px) and (min-width:600px){html body #qLegend span>button:not(#x_):not(#x_):not(#x_){width:50px;font-size:12px}html body #qLegend span{gap:0}html body .hd p{text-wrap:balance}}
+html body #qLegend button#qLegend button,html body #qLegend span>button:not(.x_):not([class*="leaflet"]):not(.qyk button){pointer-events:auto;display:inline-flex;align-items:center;gap:4px;border:0!important;box-shadow:none!important;background:none!important;min-width:44px;min-height:44px;flex-direction:column;gap:2px;width:66px;padding:0;font:600 14px/1 var(--ml-sans);color:#fffdf7!important;cursor:pointer;white-space:nowrap}
+html body #qLegend.hitotsu button[aria-pressed="false"]{opacity:.55}html body #qLegend button[aria-pressed="true"]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}html body #qLegend em{display:flex;align-items:center;gap:3px;font-style:normal}html body #qLegend img{width:50px;height:50px;object-fit:contain;filter:drop-shadow(0 1px 3px rgba(20,30,18,.5));transition:transform .12s;transform-origin:50% 100%}html body #qLegend button[aria-pressed="true"] img{transform:scale(1.28)}
 </style>
 <script src="machi.js?v=1225s"></script>
 <script src="../_qgui/qgui-unify.js?v=20261127v8"></script><script>qgUnify({"main": "#bPut", "sw": "#bHere", "group": "#senses", "item": ".chip", "groupName": "感覚", "itemHtml": true});
