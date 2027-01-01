@@ -22,7 +22,7 @@ function sound(W) {
     buf: {}, ctx: null, bus: null,
     load(name, url) { return wait[name] ??= toru(url).then(b => off.decodeAudioData(b)).then(b => o.buf[name] = b); },
     graph() {
-      if (o.ctx) return; const c = o.ctx = new AC({ latencyHint: 'interactive' });
+      if (o.ctx) return; const c = o.ctx = window.__ac || new AC({ latencyHint: 'interactive' });   // 用意の前に押されたら、index.html がその指で起こした物を使う
       o.out = c.createGain(); o.bus = c.createGain(); const comp = c.createDynamicsCompressor(); comp.threshold.value = -12; comp.knee.value = 18; comp.ratio.value = 5; comp.attack.value = .004; comp.release.value = .22;
       o.meter = c.createAnalyser(); o.meter.fftSize = 512; o.bus.connect(comp).connect(o.out).connect(c.destination); o.out.connect(o.meter);
       const [sec, wet] = W.hall || [1, .12], im = c.createBuffer(2, Math.max(1, Math.floor(c.sampleRate * sec)), c.sampleRate);
@@ -67,32 +67,34 @@ export async function open(W, words) {
     get: toru, json: async url => JSON.parse(new TextDecoder().decode(await toru(url))), play: start, stop: () => stop(false), end: () => stop(true)
   };
   // 下絵（object-fit:cover）と同じ切り方になる画角
-  let opened = false;
+  let opened = false, erabi = -1;   // erabi：用意の前に選ばれた物
   function aim() { const a = k.w / k.h, tan = Math.tan(fov * Math.PI / 360); cam.aspect = a; cam.fov = a > V.ref ? 2 * Math.atan(tan * V.ref / a) * 180 / Math.PI : fov; cam.updateProjectionMatrix(); }
   function fit() { k.w = innerWidth; k.h = innerHeight; r.setPixelRatio(Math.min(devicePixelRatio, fine)); r.setSize(k.w, k.h, false); aim(); if (opened) W.resize?.(k); }
 
   // 言葉
   $('#dai').textContent = words.title; $('#nani').textContent = words.desc; document.title = words.title + '｜mitsulab'; let asking = false, plain = '';
   const ask = on => { if (on === asking) return; if (on) { plain = line.textContent; asking = true; line.textContent = words.ask; body.classList.remove('sawaru'); } else { asking = false; line.textContent = plain; } body.classList.toggle('toi', on); };
-  W.options?.forEach((n, i) => { const b = document.createElement('button'); b.textContent = n; b.onclick = () => { if (asking) ask(false); body.classList.remove('sawaru'); k.choice = i; mark(); W.pick?.(k, i); }; opts.append(b); });
+  W.options?.forEach((n, i) => { const b = document.createElement('button'); b.textContent = n; b.onclick = () => { if (!opened) { k.choice = i; mark(); erabi = i; return; } if (asking) ask(false); body.classList.remove('sawaru'); k.choice = i; mark(); W.pick?.(k, i); }; opts.append(b); });
   const mark = () => [...opts.children].forEach((b, i) => b.setAttribute('aria-pressed', i === k.choice)); mark(); k.mark = i => { k.choice = i; mark(); };
 
   // 聴く・止める
   let t0 = 0, upto = 0, timer = 0;
-  const face = () => { play.querySelector('span').textContent = k.playing ? '止める' : '聴く'; play.setAttribute('aria-pressed', k.playing); body.classList.toggle('hibiki', k.playing); };
+  const face = () => { if (!opened && window.__haya?.oshita) return; play.querySelector('span').textContent = k.playing ? '止める' : '聴く'; play.setAttribute('aria-pressed', k.playing); body.classList.toggle('hibiki', k.playing); };
   function start() { if (k.playing) return; ask(false); oto.wake(); t0 = oto.ctx.currentTime + .03; upto = 0; k.playing = true; k.time = 0; oto.out.gain.cancelScheduledValues(0); oto.out.gain.setValueAtTime(1, oto.ctx.currentTime); k.t0 = t0; W.play?.(k); step(); clearInterval(timer); timer = setInterval(step, 40); face(); }
   function step() { if (!k.playing) return; const to = Math.max(0, oto.ctx.currentTime - t0) + .15; if (to > upto) { W.tick?.(k, upto, to); upto = to; } }
   function stop(q = true) { if (!k.playing) return; k.playing = false; clearInterval(timer); W.stop?.(k); oto.hush(); k.time = 0; face(); if (q) ask(true); }
-  play.onclick = () => k.playing ? stop() : start();
+  play.onclick = () => !opened ? window.__haya?.() : k.playing ? stop() : start();
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(false); });
   // 音の装置は、指がはじめて触れたときに起こしておく（押してから音までの待ちをなくす）
   for (const n of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(n, e => { if (n !== 'pointerdown' || e.pointerType === 'mouse') oto.wake(); }, { capture: true, passive: true });
 
   // 指：作品が受けとらなければ、見回し
   const fingers = new Map(), at = (e, s) => ({ x: e.clientX, y: e.clientY, nx: e.clientX / innerWidth * 2 - 1, ny: 1 - e.clientY / innerHeight * 2, id: e.pointerId, touch: e.pointerType !== 'mouse', way: s?.way ?? 0, ms: s ? performance.now() - s.at : 0 });
-  canvas.onpointerdown = e => { canvas.setPointerCapture(e.pointerId); const s = { x: e.clientX, y: e.clientY, way: 0, at: performance.now(), own: false }; fingers.set(e.pointerId, s); s.own = W.down?.(k, at(e, s)) === true; spin = [0, 0]; if (asking && s.own) ask(false); if (s.own && W.hisomu) body.classList.add('sawaru'); };   // hisomu：触りはじめたら、題をひそめて物だけにする
-  canvas.onpointermove = e => { const s = fingers.get(e.pointerId); if (s) { const dx = e.clientX - s.x, dy = e.clientY - s.y; s.way += Math.hypot(dx, dy); s.x = e.clientX; s.y = e.clientY; if (!s.own && lim) { const g = 2 * Math.tan(cam.fov * Math.PI / 360) / innerHeight; want.yaw += dx * g; want.pitch += dy * g; spin = [spin[0] * .6 + dx * g * .4, spin[1] * .6 + dy * g * .4]; } } W.move?.(k, at(e, s), !!s); };
-  canvas.onlostpointercapture = canvas.onpointerup = canvas.onpointercancel = e => { const s = fingers.get(e.pointerId); if (!s) return; fingers.delete(e.pointerId); W.up?.(k, at(e, s)); if (!s.own && lim) { want.yaw += clamp(spin[0] * 7, -.7, .7); want.pitch += clamp(spin[1] * 5, -.2, .2); } };
+  canvas.onpointerdown = e => { if (!opened) return; canvas.setPointerCapture(e.pointerId); const s = { x: e.clientX, y: e.clientY, way: 0, at: performance.now(), own: false }; fingers.set(e.pointerId, s); s.own = W.down?.(k, at(e, s)) === true; spin = [0, 0]; if (asking && s.own) ask(false); if (s.own && W.hisomu) body.classList.add('sawaru'); };   // hisomu：触りはじめたら、題をひそめて物だけにする
+  canvas.onpointermove = e => { if (!opened) return; const s = fingers.get(e.pointerId); if (s) { const dx = e.clientX - s.x, dy = e.clientY - s.y; s.way += Math.hypot(dx, dy); s.x = e.clientX; s.y = e.clientY; if (!s.own && lim) { const g = 2 * Math.tan(cam.fov * Math.PI / 360) / innerHeight; want.yaw += dx * g; want.pitch += dy * g; spin = [spin[0] * .6 + dx * g * .4, spin[1] * .6 + dy * g * .4]; } } W.move?.(k, at(e, s), !!s); };
+  canvas.onlostpointercapture = canvas.onpointerup = canvas.onpointercancel = e => { const s = fingers.get(e.pointerId); if (!s) return; fingers.delete(e.pointerId); const p = at(e, s); W.up?.(k, p);
+    if (!s.own && !k.playing && e.type === 'pointerup' && p.way < 9 && p.ms < 500) { spin = [0, 0]; return start(); }   // 景色に触れたら、その場で始まる。引いたときは見回し
+    if (!s.own && lim) { want.yaw += clamp(spin[0] * 7, -.7, .7); want.pitch += clamp(spin[1] * 5, -.2, .2); } };
   document.onkeydown = e => { if ($('dialog').open || /^(SELECT|BUTTON|A)$/.test(e.target.tagName) && e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; if (e.key === 'ArrowLeft') want.yaw += .16; else if (e.key === 'ArrowRight') want.yaw -= .16; else if (e.key === ' ') { e.preventDefault(); play.click(); } W.key?.(k, e); };
   addEventListener('resize', fit); fit();
 
@@ -114,7 +116,7 @@ export async function open(W, words) {
   }
   window.__listen = { k, W, marks, ready: false }; marks.kara = performance.now(); face();
   await W.init(k);   // だめなら index.html が、一度だけ自動で開き直す
-  opened = true; begun = last = performance.now(); W.frame(k, last / 1000, .016); requestAnimationFrame(frame); play.disabled = false;
+  opened = true; if (erabi > 0) opts.children[erabi].click(); begun = last = performance.now(); W.frame(k, last / 1000, .016); requestAnimationFrame(frame); play.disabled = false; if (window.__haya?.oshita) start(); window.__haya = null;
   requestAnimationFrame(() => requestAnimationFrame(() => { body.classList.add('hiraita'); marks.ready = performance.now(); window.__listen.ready = true; setTimeout(() => $('#shita')?.remove(), 900); }));
   (window.requestIdleCallback || (f => setTimeout(f, 80)))(() => oto.graph());
 }

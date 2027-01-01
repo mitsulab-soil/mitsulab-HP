@@ -3,7 +3,7 @@
 /* どの作品を開くか。写実の三作は殻（kara.js）で、世界音楽地図は scene.js で開く */
 const S=(n=>[0,1,2,3].includes(n)?n:0)(Number(new URLSearchParams(location.search).get('s'))),N=['kaikyo','','koko','iden'][S],NEW=!!(window.__NEW||{0:1,2:1,3:1})[S];
 const saki=(rel,href,o)=>document.head.append(Object.assign(document.createElement('link'),{rel,href},o));
-for(const h of NEW?['kara.js',N+'/'+N+'.js']:['scene.js?v=97','space79.js','earth.js?v=8','../js/keisan-earth.js?v=3'])saki('modulepreload',h);saki('modulepreload','../vendor/three/build/three.module.js');
+for(const h of NEW?['kara.js',N+'/'+N+'.js']:['scene.js?v=98','space79.js','earth.js?v=8','../js/keisan-earth.js?v=3'])saki('modulepreload',h);saki('modulepreload','../vendor/three/build/three.module.js');
 if(NEW)saki('preload',N+(innerWidth<621||innerWidth<innerHeight*.8?'/e_sp.webp':'/e_pc.webp'),{as:'image',fetchPriority:'high'});
 /* 最初の一枚に要る物を、頁の頭でいっぺんに取り始める（一覧は hajime.py が、測った結果から書く） */
 const HAJIME={"kaikyo":["hikari.js","s_dusk_2.bin","h_hako.bin","s_dusk_2.webp","s_dusk_2_f.webp","hako_mae_c.webp","hako_mae_p.webp","y_n.webp","y_c.webp","sabi.webp"],"koko":["hikari.js","ishi.js","heya.js","utsushi.js","koto.js","kodogu.js","oto.js","fue.js","zairyo.js","sen.json","mid.webp","clod.webp","lum.webp","alb.webp","dai.webp","heya.webp","nuno.webp"],"iden":["uta.js","narabi.js","oto.js","hikari.js","yuka.webp","ita.webp","kage.webp","niwa.webp","sora.webp"]}[NEW?N:'']||[];
@@ -108,12 +108,16 @@ nav .r{display:flex;gap:18px}nav button[hidden]{display:none}
 </dialog>
 <script>
 const q=s=>document.querySelector(s);
-if(!NEW){q('#c2').media='all';document.body.replaceChildren(q('#m1').content.cloneNode(true));import('./scene.js?v=97')}
+/* 用意の前に押されたら覚えておき、用意ができたら始める。音の装置は、その指で起こしておく */
+const haya=()=>{const f=window.__haya;if(!f)return;f.oshita=!f.oshita;const b=q('#kiku');b.lastChild.textContent=f.oshita?'止める':'聴く';b.setAttribute('aria-pressed',f.oshita);if(f.oshita&&!window.__ac){const A=window.AudioContext||window.webkitAudioContext;if(A)window.__ac=new A({latencyHint:'interactive'})}window.__ac?.resume().catch(()=>{})};
+const hayaku=()=>{window.__haya=haya;q('#kiku').onclick=haya;q('#kiku').disabled=false;let p=null;const c=q('#ba')||q('canvas');c.addEventListener('pointerdown',e=>p=[e.clientX,e.clientY]);c.addEventListener('pointerup',e=>{if(p&&window.__haya&&Math.hypot(e.clientX-p[0],e.clientY-p[1])<9)haya();p=null})};
+if(!NEW){q('#c2').media='all';document.body.replaceChildren(q('#m1').content.cloneNode(true));q('h1').textContent='世界音楽地図';hayaku();import('./scene.js?v=98')}
 else{
  const i=new Image();i.alt='';i.src=N+(innerWidth<621||innerWidth<innerHeight*.8?'/e_sp.webp':'/e_pc.webp');i.onerror=()=>i.remove();q('#shita').append(i);
  ['海峡の音','世界音楽地図','音楽考古学','音楽の遺伝子解析'].forEach((n,i)=>q('#sakuhin').add(new Option('0'+(i+1)+'　'+n,i,i===S,i===S)));q('#sakuhin').onchange=e=>location.search='?s='+e.target.value;
  q('#moto').onclick=()=>q('dialog').showModal();document.querySelectorAll('dialog section').forEach(s=>s.hidden=s.dataset.s!=S);
  const K=[['海峡の音','津軽海峡の一日を、24 秒で聴く。','いま|聞こえる|音の中に、時刻を|知らせている|ものは|ありますか。'],,['音楽考古学','土をはらうと、二千年前の歌が鳴る。','車の音で|途切れた声の、|続きが聞こえていませんか。'],['音楽の遺伝子解析','歌は、人から人へ伝わるうちに変わる。','鳥の声や|足音に、知っている節と|似た所は|ありますか。']][S];
+ q('#dai').textContent=K[0];q('#nani').textContent=K[1];hayaku();
  Promise.all([import('./kara.js'),import('./'+N+'/'+N+'.js')]).then(([k,w])=>k.open(w.default,{title:K[0],desc:K[1],ask:('外へ出たら。'+K[2]).replace(/\|/g,'\u200b')})).catch(e=>{console.error(e);if(performance.getEntriesByType('navigation')[0]?.type!=='reload')return location.reload();const b=q('#kiku');b.disabled=false;b.lastChild.textContent='もう一度、ひらく';b.onclick=()=>location.reload()})
 }
 </script><script defer src="/mitsulab/js/hp-he.js?v=1" data-uchi="body header nav"></script></body></html>

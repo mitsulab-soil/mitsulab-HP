@@ -120,7 +120,7 @@ $('#mix').onclick=()=>{mix=(mix+1)%3;adjust()};
 let ears;const fieldBuffers={},AC=window.AudioContext||window.webkitAudioContext,pre=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,44100);
 const get=async f=>{const a=await fetch(f);if(!a.ok)throw Error(f);return pre.decodeAudioData(await a.arrayBuffer())},recordings={},field=id=>recordings[id]??=get(id+'.mp3').then(b=>fieldBuffers[id]=b);
 function graph(){
- if(ctx)return;ctx=new AC({latencyHint:'interactive'});bus=ctx.createDynamicsCompressor();bus.connect(ctx.destination);volume79.attach(ctx,bus);
+ if(ctx)return;ctx=window.__ac||new AC({latencyHint:'interactive'});bus=ctx.createDynamicsCompressor();bus.connect(ctx.destination);volume79.attach(ctx,bus);
  const impulse=ctx.createBuffer(2,Math.floor(ctx.sampleRate*[.76,1.15,2.45,1.65][mode]),ctx.sampleRate);
  for(let k=0;k<2;k++){let a=impulse.getChannelData(k);for(let i=0;i<a.length;i++){let s=i/ctx.sampleRate;if(s>.027)a[i]=(Math.random()-.5)*Math.pow(1-i/a.length,3)}}
  hall79=ctx.createConvolver();hall79.buffer=impulse;let wet=ctx.createGain();wet.gain.value=[.11,.13,.26,.18][mode];hall79.connect(wet).connect(bus);scoreBus=ctx.createGain();scoreBus.connect(hall79);scoreBus.connect(bus);
@@ -280,7 +280,7 @@ const failed=e=>{console.error(String(e));if(playing)stop();status.textContent='
 // 止めたら、外で確かめる問いを一つだけ残す。もう一度聴くと、元の案内に戻る
 const ASK=['いま聞こえる音の中に、時刻を知らせているものはありますか。','いま|聞こえる|いちばん|遠い音は、どこから|届いていますか。','途切れた音の続きを、頭の中で鳴らしていませんか。','鳥の声や足音に、知っている節と似た所はありますか。'];let asked=false,plain='';
 function ask(on){if(asked===on)return;asked=on;if(on)plain=out.textContent;out.textContent=on?('外へ出たら。'+ASK[mode]).replace(/\|/g,'\u200b'):plain;$('#place').hidden=on;document.body.classList.toggle('toi',on)}
-play.onclick=()=>{if(playing){stop();return ask(true)}ask(false);try{graph();const on=ctx.resume();status.textContent='';start();on?.catch?.(failed)}catch(e){failed(e)}};
+play.onclick=()=>{if(!clips.length)return window.__haya?.();if(playing){stop();return ask(true)}ask(false);try{graph();const on=ctx.resume();status.textContent='';start();on?.catch?.(failed)}catch(e){failed(e)}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 const options=[['両港','青森','函館'],sites.map(p=>p[0]),['譜面','空白','補作'],['移調','フランス','米国','古代曲']][mode];
 function mark(){[...$('#erabu').children].forEach((b,i)=>b.setAttribute('aria-pressed',mode===1?pair.includes(i):choice===i))}
@@ -291,7 +291,9 @@ const enter79=$('#zoom');enter79.textContent=IN23;
 function enterSpace(){travel79=!travel79;near=travel79;goal.set(0,0,near?(innerWidth<650?[-1.65,-1.1,-1.65,-1.85][mode]:[-3.2,-2.3,-3.1,-3.1][mode]):0);if(mode===1){if(near)goal.z=-7.6*1;turn=look=0;inside23=near;home=null;guide(near)}enter79.textContent=near?(mode===1?'外へ':'俯瞰へ'):IN23}
 
 let tap23=null,grab=false,spin=0;const ray=new T.Raycaster(),shell=new T.Sphere(),onBall=e=>{if(!ball23||mix===1)return false;if(inside23)return true;ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);shell.set(world.position,2.05*world.scale.x);return ray.ray.intersectsSphere(shell)};
-canvas.onpointerdown=e=>{if(!e.isPrimary)return;sawatta();canvas.setPointerCapture(e.pointerId);drag=e;const on=onBall(e);grab=on&&!inside23;spin=0;tap23=on?{way:0,at:performance.now()}:null};
+canvas.onpointerdown=e=>{if(!e.isPrimary)return;sawatta();canvas.setPointerCapture(e.pointerId);drag=e;const on=onBall(e);grab=on&&!inside23;spin=0;tap23=on?{way:0,at:performance.now()}:null;hajime23=playing||!clips.length||mix===1?null:{x:e.clientX,y:e.clientY,at:performance.now()}};
+// 止まっているときに触れたら、その場で二つの土地の旋律が始まる。引いたときは、回す・見回す
+let hajime23=null;canvas.addEventListener('pointerup',e=>{const h=hajime23;hajime23=null;if(h&&!playing&&Math.hypot(e.clientX-h.x,e.clientY-h.y)<9&&performance.now()-h.at<500)play.onclick()});
 canvas.onpointermove=e=>{if(ball23&&!drag)canvas.classList.toggle('on',onBall(e));if(!drag||!e.isPrimary)return;const mx=e.clientX-drag.clientX,my=e.clientY-drag.clientY;if(tap23)tap23.way+=Math.hypot(mx,my);
  if(grab){const k=1/Math.max(90,tags.rho);yaw+=mx*k;yawNow+=mx*k;pitch=pitchNow=T.MathUtils.clamp(pitch+my*k,-1.2,1.2);spin=spin*.6+mx*k*.4;if(tap23?.way>8)home=null}
  else{turn-=mx*.006;look=T.MathUtils.clamp(look+my*.004,-1.18,1.18)}drag=e};
@@ -326,6 +328,6 @@ const idle=window.requestIdleCallback||(f=>setTimeout(f,60)),marks={};window.__l
 try{
  const wav=Promise.all(['flute','wood','string'].map(n=>get(n+'.wav')));for(const id of new Set(selection().flat()))field(id).catch(()=>{});
  build();marks.build=performance.now();requestAnimationFrame(t=>{frame(t);marks.first=performance.now()});
- clips=await wav;status.textContent='';play.disabled=false;marks.ready=performance.now();
+ clips=await wav;status.textContent='';play.disabled=false;marks.ready=performance.now();if(window.__haya?.oshita)play.onclick();window.__haya=null;
  idle(()=>{graph();for(const id of fieldIDs)field(id).catch(()=>{});marks.graph=performance.now()})
 }catch(e){status.textContent='読み込みに失敗しました。再読み込みしてください。';throw e}

@@ -222,7 +222,7 @@ export default {
     G.uMura.value = mura(); const to = new T.Mesh(tri.geometry, M.mToko); to.frustumCulled = false; to.renderOrder = -9; k.scene.add(to); tateru(k, B); M.hi.renderOrder = 9; k.scene.add(M.hi); this.kotoba(k); this.resize(k); M.J('i_katachi');
     const [so, , yc, yn, sa] = await tori; M.J('i_sozai'); M.so.dusk_2 = so; G.sF.value = so.f; oku(G.sK.value, so.fb, 2); G.yC.value = yc; G.sabi.value = sa;
     { const t = RT(1024, 1024, { type: T.UnsignedByteType, ...an(16) }); M.uToku.p.value = yn; M.uToku.b.value = 3; egaku(r, M.mToku, t); yn.dispose(); G.yN.value = t.texture; }   // 床の向き・ざらつき・高さ（灰色四つ）を一枚の四色へ
-    utsusu(k, B); toki(17); M.J('i_owari');
+    utsusu(k, B); toki(17); M.J('i_owari'); k.say('海に触れると、一日が動きだす'); k.r.domElement.classList.add('oseru');
   },
   /* 開いたあとの仕度：一コマに一つ。組み立ては先にまとめて頼み、できた物から、見えない明るさでひと描きして慣らす */
   narasu(k) {
