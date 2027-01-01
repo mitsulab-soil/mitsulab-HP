@@ -49,3 +49,4 @@
 
 /* 「歩く」のあいだも、三本線の中の説明を読める濃さに（共通の css の生成り色が、白い札の上に出ていた。2026-12-31） */
 html body:not(.chi){--usu:#566055}
+/* 0101bc 一周の終わりの、次の行き先（字だけ。押す所は44px） */#bun.saki{display:flex;gap:0 20px;white-space:nowrap;position:relative}#bun.saki a{position:relative;color:var(--cha);font-weight:500;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}#bun.saki a:after{content:"";position:absolute;inset:-22px -8px -6px}#bun.saki a:active{opacity:.6}@media(max-width:359px){#bun.saki{gap:0 12px;font-size:11.5px}}
