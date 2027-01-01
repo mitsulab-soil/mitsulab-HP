@@ -2,14 +2,14 @@
    触れる → その子の感じ方が、足もとから町ぜんぶへ広がり、いっしょに歩きだす（四人まで）。もう一度触れる → その子は帰り、いつもの町へ。
    景色の中の体に触れても、下の顔に触れても、おなじ。案内のこびっとも、おなじ（触れるまでは、いつもの町のまま、となりを歩くだけ）。
    読む物：window.__ph（S）の kan＝いまの感じ方・mure＝町のこびっと・koto＝町で起きたこと。表は kanji_3.js */
-import * as KANJI from './kanji_3.js?v=101u'; const { KAN, TOOL_KO } = KANJI;
+import * as KANJI from './kanji_3.js?v=101v'; const { KAN, TOOL_KO } = KANJI;
 const BASE = new URL('.', import.meta.url).href, D = document, $ = s => D.querySelector(s), { min, max, abs, hypot, PI, atan2, sin, cos, round, tan } = Math, wrap = a => atan2(sin(a), cos(a)), now = () => performance.now(), RM = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const S = window.__ph || (await new Promise(r => { const t = () => window.__ph ? r(window.__ph) : setTimeout(t, 20); t(); }));
-S.araware = 0;   // 道具がつくまでは、町のこびっとはまだ見えない（mure_3.js?v=101u・kobit_3.js?v=1230i が読む）
-const { Ko } = await import(D.querySelector('link[rel=modulepreload][href*="kobit_3.js?v=1230i"]')?.href || BASE + 'kobit_3.js?v=1230i');   // app_3.js?v=101u が読んだ物と同じ一つを使う
+S.araware = 0;   // 道具がつくまでは、町のこびっとはまだ見えない（mure_3.js?v=101v・kobit_3.js?v=1230i が読む）
+const { Ko } = await import(D.querySelector('link[rel=modulepreload][href*="kobit_3.js?v=1230i"]')?.href || BASE + 'kobit_3.js?v=1230i');   // app_3.js?v=101v が読んだ物と同じ一つを使う
 const { tsukuru } = await import('./ikimono_3.js?v=1230i').catch(() => ({ tsukuru: (J, h) => new Ko(J, h) })), TAKA = J => J.se || J.hy + 13;
 /* ---------- 顔と肩：町を歩く子と同じ形（kobit/*.bin）を、同じ体の動きで描く。描く窓は一つだけ。札へは写しを渡す ---------- */
-const FUKU = { ame: 'e7b737', konomi: 'cc665a', tsugi: '3c6cb3', tane: 'e4b43c', gen: '24426c' };   // 服の色ちがいがいる種類と、もとの色（mure_3.js?v=101u とおなじ）
+const FUKU = { ame: 'e7b737', konomi: 'cc665a', tsugi: '3c6cb3', tane: 'e4b43c', gen: '24426c' };   // 服の色ちがいがいる種類と、もとの色（mure_3.js?v=101v とおなじ）
 const KV = `#version 300 es
 precision highp float;precision highp int;layout(location=0)in vec3 a;layout(location=1)in vec4 b;layout(location=2)in vec4 c;uniform vec4 m[24];uniform mat4 VP;uniform vec4 fu,em;out vec3 vc,vn,va;out float y;flat out float pt,ey;
 void main(){int i=int(b.w+.5)*3;vec4 p=vec4(a*.01,1.);ey=c.a>1.5?1.:0.;if(ey>.5&&em.w>1.){vec2 e=vec2(abs(p.x-em.x)<abs(p.x-em.y)?em.x:em.y,em.z);p.xy=e+(p.xy-e)*em.w;p.xyz+=b.xyz/127.*.04;}vec3 w=vec3(dot(m[i],p),dot(m[i+1],p),dot(m[i+2],p)),n=b.xyz/127.;gl_Position=VP*vec4(w,1.);vn=vec3(dot(m[i].xyz,n),dot(m[i+1].xyz,n),dot(m[i+2].xyz,n));vc=pow(c.rgb/255.,vec3(2.2));if(c.a>.5&&c.a<1.5&&fu.a>0.)vc=fu.rgb*dot(vc,vec3(.3,.59,.11))/fu.a;va=a*.01;y=w.y;pt=b.w;}`;
@@ -62,7 +62,7 @@ const SV = el('i', 'ito', SO);
 const kotoba = c => { const e = el('div', 'kz ' + c, SO); el('i', '', e); el('p', '', e); return e; }, YU = kotoba('yubi'), KZ = [0, 1, 2].map(() => ({ e: kotoba('hanashi'), id: null, t: 0 }));
 /* 字の大きさは、替わった時に一度だけ測って覚える。所は計算で出す（毎こま測らない） */
 const hakaruJi = e => { const p = e.lastChild; e.w = p.offsetWidth; e.h = p.offsetHeight; }, utsuse = (e, x, y) => { x = round(x * 2) / 2; y = round(y * 2) / 2; if (e.x !== x || e.y !== y) { e.x = x; e.y = y; e.style.transform = `translate3d(${x}px,${y}px,0)`; } }, jiHako = (e, x, y, l, h) => { const a = SP ? 8 : 10, L = l ? x - a - e.w : x + a, b = y - h + (SP ? 18.6 : 24); return { left: L, right: L + e.w, top: b - e.h, bottom: b }; };
-/* ---------- 町のこびっと（mure_3.js?v=101u）との受け渡し ---------- */
+/* ---------- 町のこびっと（mure_3.js?v=101v）との受け渡し ---------- */
 const MU = () => S.mure || null, kan = () => S.kan ||= { moto: window.__place?.guide || 'ame', tasu: [], issho: [] }, na = k => KAN[k]?.na || { gt: 'ギター', vc: 'チェロ' }[k] || '', per = id => id == null ? null : MU()?.P?.find(p => p.id === id);
 /* 目の位置と、世界の一点の、画面の中の所 */
 function me() { const N = S.api?.nodes?.(), s = S.api?.state?.(); if (!N || !s) return null; const a = N[s.n]?.p; if (!a) return null; const q = S.tr && !S.tr.jump && N[S.seq?.hito?.[S.tr.j]]?.p; return q && s.body === 'hito' ? a.map((v, i) => v + (q[i] - v) * S.tr.k) : a; }
@@ -170,7 +170,7 @@ function kasaKie() { const p = KS; if (!p) return; KS = null; yogore(); clearTim
 let HAJIME = true, SA = null, sT = 0; const KIWA = ['hachi', 'megane', 'toki', 'ame', 'aoi', 'inu', 'koumori', 'kinoko', 'kame', 'kaeru', 'akari', 'kaze', 'koke'], YOBI = { n: 0, t: 0 };
 function sasou() {
   if (!HAJIME || HAJI || HIRA || SA || KS || YUBI || YOBI.n > 7 || S.tr || now() - YOBI.t < (YOBI.n ? 3200 : 500)) return; const L = CHI.filter(f => { if (!f || f.id == null || f.d > 13 || f.k === YOBI.k) return false; const q = doko(f.id); return q && q.p && q.x > innerWidth * .08 && q.x < innerWidth * .92 && q.y > innerHeight * .2 && q.y < innerHeight - (SP ? 230 : 250); }); if (!L.length) return;
-  const g = k => { const i = KIWA.indexOf(k); return i < 0 ? 99 : i; }, f = L.sort((a, b) => g(a.k) - g(b.k) || a.d - b.d)[0]; SA = f; YOBI.k = f.k; YOBI.n++; if (KIWA.includes(f.k)) kan().saki = { k: f.k, p: [...per(f.id).p], r: 3.4 }; f.b.classList.add('sasou'); ugoku(f, 'yobu', 2.2); { const p = per(f.id), e = me(); if (p && e) p.yotei = { act: 'yobu', t: 5, v: 0, muki: [e[0], e[1]] }; } clearTimeout(sT); sT = setTimeout(sasoiKie, 6400);
+  const g = k => { const i = KIWA.indexOf(k); return i < 0 ? 99 : i; }, f = L.sort((a, b) => g(a.k) - g(b.k) || a.d - b.d)[0]; SA = f; YOBI.k = f.k; YOBI.n++; if (KIWA.includes(f.k)) kan().saki = { k: f.k, p: [...per(f.id).p], r: 3.4 }; f.b.classList.add('sasou'); ugoku(f, 'yobu', 2.2); { const p = per(f.id), e = me(); if (p && e && !p.yotei?.deai) p.yotei = { act: 'yobu', t: 5, v: 0, muki: [e[0], e[1]] }; } clearTimeout(sT); sT = setTimeout(sasoiKie, 6400);
 }
 function sasoiKie() { const f = SA; if (!f) return; SA = null; clearTimeout(sT); YOBI.t = now(); if (kan().saki?.r === 3.4) kan().saki = null; f.b.classList.remove('sasou'); }
 const CAM = window.__cam || ''; if (CAM) { const b = el('button', '', D.body, { type: 'button', id: 'cam', innerHTML: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 10h6l2-3h6l2 3h6v15H5z"/><circle cx="16" cy="17" r="4.6"/></svg>' }); b.setAttribute('aria-label', 'こびっとと写真をとる'); b.onclick = () => { location.href = CAM + '?k=' + (HID().length ? HID() : [IMA]).filter(Boolean).map(f => f.k).join(','); }; }
@@ -203,8 +203,10 @@ const MINA = { 生きもの: [['hachi', 'ミツバチの子', '人には見え�
 const MB = el('button', '', R, { type: 'button', id: 'mina', innerHTML: '<svg viewBox="0 0 40 30" aria-hidden="true"><g><path d="M8 3l5 5-5 5-5-5zM20 3l5 5-5 5-5-5zM32 3l5 5-5 5-5-5zM8 17l5 5-5 5-5-5zM20 17l5 5-5 5-5-5zM32 17l5 5-5 5-5-5z"/></g><path class="t k" d="M9 10l11 11 11-11"/><path class="t" d="M9 10l11 11 11-11"/></svg><b>みんな</b>' }); MB.setAttribute('aria-label', 'みんなの中から、こびっとを選ぶ'); MB.setAttribute('aria-expanded', 'false');
 const ER = el('div'); ER.id = 'era'; ER.hidden = true; ER.setAttribute('role', 'dialog'); ER.setAttribute('aria-label', 'こびっとを選ぶ'); D.body.insertBefore(ER, R);
 let HIRA = false, erT = 0; const narabe = () => { if (ER.firstChild) return; const L = el('div', 'retsu'); for (const g in MINA) { el('h2', '', L, { textContent: g }); for (const [k, na_, hi] of MINA[g]) { const K = KAN[k], i = GA.indexOf(k), b = el('button', 'ko', L, { type: 'button' }); b.dataset.k = k; b.setAttribute('aria-label', `${K.na}、${na_}。${hi.replace('/', '')}`); const c = el('i', '', b); c.style.backgroundImage = `url(${BASE}kobit/kao.webp)`; c.style.backgroundPosition = `${i % 8 / 7 * 100}% ${(i >> 3) / 3 * 100}%`; const s = el('span', '', b); el('b', '', s, { textContent: K.na }); el('em', '', s, { textContent: na_ }); for (const t of hi.split('/')) el('u', '', s, { textContent: t }); } } ER.append(L); };
-function hiraku() { if (HIRA) return; HIRA = true; clearTimeout(erT); ER.style.opacity = ER.style.pointerEvents = ''; narabe(); sasoiKie(); kasaKie(); if (YUBI) hanasu(YUBI.f); const K = kan(), on = new Set([...(MOTO ? [K.moto] : []), ...K.tasu]); for (const b of ER.querySelectorAll('.ko')) b.setAttribute('aria-pressed', on.has(b.dataset.k)); ER.hidden = false; ER.scrollTop = 0; void ER.offsetWidth; D.documentElement.classList.add('dogu-era'); MB.setAttribute('aria-expanded', 'true'); MB.lastChild.textContent = '閉じる'; yogore(); }
-function tojiru() { if (!HIRA) return; HIRA = false; D.documentElement.classList.remove('dogu-era'); MB.setAttribute('aria-expanded', 'false'); MB.lastChild.textContent = 'みんな'; if (ER.contains(D.activeElement)) MB.focus({ preventScroll: true }); HON.haya = now() + 500; yogore(); erT = setTimeout(() => { ER.hidden = true; }, 320); }
+function hiraku() { if (HIRA) return; HIRA = true; clearTimeout(erT); ER.style.opacity = ER.style.pointerEvents = ''; narabe(); sasoiKie(); kasaKie(); if (YUBI) hanasu(YUBI.f); const K = kan(), on = new Set([...(MOTO ? [K.moto] : []), ...K.tasu]); for (const b of ER.querySelectorAll('.ko')) b.setAttribute('aria-pressed', on.has(b.dataset.k)); ER.hidden = false; ER.scrollTop = 0; void ER.offsetWidth; miseru(); D.documentElement.classList.add('dogu-era'); MB.setAttribute('aria-expanded', 'true'); MB.lastChild.textContent = '閉じる'; yogore(); }
+/* 一覧に見えている子の世界を、選ぶ前に組んでおく（kanji_3.js の iru が読む）。指が触れた子を、いちばん先に */
+const miseru = k => { const h = innerHeight; kan().mise = k ? [k] : [...ER.querySelectorAll('.ko')].filter(b => { const r = b.getBoundingClientRect(); return r.bottom > h * .2 && r.top < h; }).map(b => b.dataset.k); };
+function tojiru() { if (!HIRA) return; HIRA = false; setTimeout(() => { if (!HIRA) kan().mise = null; }, 900); D.documentElement.classList.remove('dogu-era'); MB.setAttribute('aria-expanded', 'false'); MB.lastChild.textContent = 'みんな'; if (ER.contains(D.activeElement)) MB.focus({ preventScroll: true }); HON.haya = now() + 500; yogore(); erT = setTimeout(() => { ER.hidden = true; }, 320); }
 /* 画面の外から来る子：着くまで、案内がそちらを見て、音が入っていれば小さな足音がする */
 function kuru(id) { const p = per(id), E = me(); if (!p?.p || !E) return; const q = doko(id); if (q && q.x > 0 && q.x < innerWidth) return; const s = wrap(S.yaw - atan2(-(p.p[0] - E[0]), p.p[1] - E[1])) < 0 ? -1 : 1, a = S.api?.ao?.(); a?.miburi?.('miru', 1.1, [p.p[0], p.p[1]]); a?.lookAt?.(s, -.2); S.koashi?.(s); }
 /* 選んだ子。見えている子はその場から、ほかの子は画面のすぐ外から来る */
@@ -212,7 +214,7 @@ function erabu(k) { tojiru(); const K = kan(), f = K.moto === k ? IMA : TASU.fin
 const oshi = e => { e.stopPropagation(); HIRA ? tojiru() : hiraku(); }; MB.addEventListener('click', oshi);
 /* 押しているあいだに印が席を動いて、指の下からずれても、押したことにする */
 { let d = null; addEventListener('pointerdown', e => { d = MB.contains(e.target) ? [e.clientX, e.clientY, now()] : null; }, true); addEventListener('click', e => { const q = d; d = null; if (q && e.detail && !MB.contains(e.target) && hypot(e.clientX - q[0], e.clientY - q[1]) < 12 && now() - q[2] < 900) { e.stopImmediatePropagation(); oshi(e); } }, true); }
-let koD = null; ER.addEventListener('pointerdown', e => { koD = e.target.closest('.ko'); });
+let koD = null; ER.addEventListener('pointerdown', e => { koD = e.target.closest('.ko'); if (koD) miseru(koD.dataset.k); });
 /* 一覧がせり上がる途中で押しても、指の下にいた子・いちばん近い子を選ぶ */
 ER.addEventListener('click', e => { let b = e.target.closest('.ko') || koD; koD = null; if (!b && e.detail) { let d = 26; for (const o of ER.querySelectorAll('.ko')) { const r = o.getBoundingClientRect(), u = hypot(max(r.left - e.clientX, 0, e.clientX - r.right), max(r.top - e.clientY, 0, e.clientY - r.bottom)); if (u < d) { d = u; b = o; } } } b ? erabu(b.dataset.k) : tojiru(); });
 { let y = null, s = 0; ER.addEventListener('touchstart', e => { y = e.touches[0].clientY; s = ER.scrollTop; }, { passive: true }); ER.addEventListener('touchend', e => { if (y != null && s < 2 && e.changedTouches[0].clientY - y > 70) tojiru(); y = null; }, { passive: true }); }
