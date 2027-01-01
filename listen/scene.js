@@ -2,11 +2,9 @@ import {soundSpace} from './space79.js';
 let mada23=true,ba23='';const sawatta=()=>{if(mada23){mada23=false;$('#place').textContent=ba23}};
 import {earth} from './earth.js?v=8';
 import * as T from '../vendor/three/build/three.module.js';
-const $=s=>document.querySelector(s),canvas=$('canvas'),play=$('#kiku'),out=$('output'),menu=$('select'),status=$('#status');
+const $=s=>document.querySelector(s),canvas=$('canvas'),play=$('#kiku'),out=$('output'),status=$('#status');
 const n=Number(new URLSearchParams(location.search).get('s')),mode=[0,1,2,3].includes(n)?n:0;
 const titles=['海峡の音','世界音楽地図','音楽考古学','音楽の遺伝子解析'];
-titles.forEach((n,i)=>menu.add(new Option('0'+(i+1)+'　'+n,i)));menu.value=mode;
-menu.onchange=()=>location.search='?s='+menu.value;
 $('h1').textContent=titles[mode];document.title=titles[mode]+'｜mitsulab';
 $('#nani').textContent=['青森と函館。港を発つ船の時刻を、24秒の音に。','二つの土地の旋律が、\u200bとなりから\u200bとなりへ伝わる。','古代の旋律「セイキロスの墓碑銘」。石に残る音と想像で補う音を聴き比べる。','さくらさくらの音型と比べる。金の橋は、隣り合う音の高低差が同じところ。'][mode];
 $('#sources').onclick=()=>$('dialog').showModal();
@@ -76,7 +74,7 @@ function steer(e){let rect=pad.getBoundingClientRect();dx=(e.clientX-rect.left)/
 pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);steer(e)};
 pad.onpointermove=e=>{if(pad.hasPointerCapture(e.pointerId))steer(e)};
 pad.onlostpointercapture=()=>{dx=dz=0;pad.style.cssText=''};
-window.addEventListener('keydown',e=>{if(!$('dialog').open&&e.target!==menu)keys.add(e.code)});
+window.addEventListener('keydown',e=>{if(!$('dialog').open)keys.add(e.code)});
 window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>keys.clear());
 const haloMap=(()=>{
  const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),f=g.createRadialGradient(64,64,0,64,64,64);
@@ -120,7 +118,7 @@ $('#mix').onclick=()=>{mix=(mix+1)%3;adjust()};
 let ears;const fieldBuffers={},AC=window.AudioContext||window.webkitAudioContext,pre=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,44100);
 const get=async f=>{const a=await fetch(f);if(!a.ok)throw Error(f);return pre.decodeAudioData(await a.arrayBuffer())},recordings={},field=id=>recordings[id]??=get(id+'.mp3').then(b=>fieldBuffers[id]=b);
 function graph(){
- if(ctx)return;ctx=window.__ac||new AC({latencyHint:'interactive'});bus=ctx.createDynamicsCompressor();bus.connect(ctx.destination);volume79.attach(ctx,bus);
+ if(ctx)return;ctx=window.__ac||=new AC({latencyHint:'interactive'});bus=ctx.createDynamicsCompressor();deguchi=ctx.createGain();bus.connect(deguchi).connect(ctx.destination);volume79.attach(ctx,bus);
  const impulse=ctx.createBuffer(2,Math.floor(ctx.sampleRate*[.76,1.15,2.45,1.65][mode]),ctx.sampleRate);
  for(let k=0;k<2;k++){let a=impulse.getChannelData(k);for(let i=0;i<a.length;i++){let s=i/ctx.sampleRate;if(s>.027)a[i]=(Math.random()-.5)*Math.pow(1-i/a.length,3)}}
  hall79=ctx.createConvolver();hall79.buffer=impulse;let wet=ctx.createGain();wet.gain.value=[.11,.13,.26,.18][mode];hall79.connect(wet).connect(bus);scoreBus=ctx.createGain();scoreBus.connect(hall79);scoreBus.connect(bus);
@@ -271,8 +269,11 @@ function tick(){
  scheduled++
  }
 }
+// ほかの音の景色へ移るとき、index.html から呼ばれる：音をすっと引く・戻す・止める・しまう
+let deguchi=null;const hiku=(v,s)=>{if(!deguchi||!playing)return;const g=deguchi.gain,n=ctx.currentTime;g.cancelScheduledValues(n);g.setTargetAtTime(v,n,s)};
+window.__ba={naru:()=>playing,usui:()=>hiku(0,.28),modosu:()=>hiku(1,.12),tomeru:()=>{if(playing)stop()},suteru(){document.onkeydown=null;deguchi?.disconnect();r.dispose();r.forceContextLoss()}};
 function stop(){for(let ch of channels){ch.p.disconnect();ch.filter.disconnect()}channels.length=0;playing=false;for(const a of sources)a.stop();sources.clear();kao(false);phase=0;scheduled=0}
-function start(){fields();playing=true;for(const ch of channels)ch.put?.();scheduled=0;kao(true);t0=ctx.currentTime+.02;tick()}
+function start(){fields();playing=true;deguchi.gain.cancelScheduledValues(0);deguchi.gain.setValueAtTime(1,ctx.currentTime);for(const ch of channels)ch.put?.();scheduled=0;kao(true);t0=ctx.currentTime+.02;tick()}
 setInterval(tick,40);
 // 音の装置は、指がはじめて触れたときに起こしておく（押してから音までの待ちをなくす）
 for(const n of ['pointerdown','pointerup'])addEventListener(n,e=>{if(ctx?.state==='suspended'&&(n==='pointerup'||e.pointerType==='mouse'))ctx.resume().catch(()=>{})},{capture:true,passive:true});
@@ -304,13 +305,13 @@ function face(p){const lat=Math.asin(p.y/p.length()),lon=Math.atan2(p.x,p.z);hom
  const e=vec.copy(cam.position).sub(world.position).normalize().clone();if(p.clone().normalize().applyQuaternion(world.quaternion).dot(e)>.62)return;yaw=Math.atan2(e.x,e.z)-lon;pitch=T.MathUtils.clamp(lat-Math.asin(e.y),-1.1,1.1)}
 if(ball23)canvas.onpointerup=e=>{if(!tap23||tap23.way>8||performance.now()-tap23.at>700)return;tap23=null;const p=ball23.observe().multiplyScalar(2.02),lat=Math.round(Math.asin(p.y/2.02)*57.2958),lon=Math.round(Math.atan2(p.x,p.z)*57.2958),s=(lat<0?'南緯 '+-lat:'北緯 '+lat)+'°　'+(lon<0?'西経 '+-lon:'東経 '+lon)+'°';out.textContent=s+'　に決まりました';face(p);
  if(playing){const o=new T.Object3D();o.position.copy(p);world.add(o);emit({o,note:Math.round(p.y*3)+7,dur:.5,instrument:1},ctx.currentTime+.01);setTimeout(()=>{panners.get(o)?.disconnect();panners.delete(o);world.remove(o)},1500)}};
-document.onkeydown=e=>{if(e.target===menu||$('dialog').open)return;if(e.key==='ArrowLeft')turn-=.22;if(e.key==='ArrowRight')turn+=.22;if(e.key==='ArrowUp')walk(1);if(e.key==='ArrowDown')walk(-1)};
+document.onkeydown=e=>{if($('dialog').open)return;if(e.key==='ArrowLeft')turn-=.22;if(e.key==='ArrowRight')turn+=.22;if(e.key==='ArrowUp')walk(1);if(e.key==='ArrowDown')walk(-1)};
 $('#zoom').onclick=enterSpace;
 $('#reset').onclick=()=>{travel79=false;near=false;turn=look=0;goal.set(0,0,0);$('#zoom').textContent=IN23;inside23=false;guide(false);yaw=0;pitch=.17;let on=playing;stop();build();if(on)start()};
 function haloWater(e,u){e.wake.visible=e.o.visible&&u<2;e.wake.scale.setScalar(.08+u*.62);e.wake.material.opacity=.72*Math.max(0,1-u/2)}
 let every=ball23?11:30,lag=[],raf=0;
 function pace(t){const d=t-raf;raf=t;if(document.hidden||d>120||last<1500)return;lag.push(d);if(lag.length<50)return;const m=lag.sort((a,b)=>a-b)[30];lag=[];if(m<21)return;if(fine>1&&devicePixelRatio>1){fine=Math.max(1,Math.min(fine,devicePixelRatio)*.8);resize()}else if(m>24)every=30}
-function frame(t){requestAnimationFrame(frame);if(ball23&&every<30)pace(t);if(t-last<every)return;const gone=Math.min(100,t-last);last=t;const step=Math.min(.085,(t-stamp)*.001)*2.3;stamp=t;
+function frame(t){if(window.__owari)return;requestAnimationFrame(frame);if(window.__yasumi){raf=last=stamp=t;return}if(ball23&&every<30)pace(t);if(t-last<every)return;const gone=Math.min(100,t-last);last=t;const step=Math.min(.085,(t-stamp)*.001)*2.3;stamp=t;
  if(!$('dialog').open)move(step*(dx+keys.has('KeyD')-keys.has('KeyA')),step*(dz+keys.has('KeyW')-keys.has('KeyS')));
  landscape(t);updateView(gone);ball23?.update(world,t,step/2.3,playing,cam.position,r.getPixelRatio());
  waves.forEach((o,i)=>o.position.y=.035*Math.sin(t*.001+i*.32));
@@ -328,6 +329,6 @@ const idle=window.requestIdleCallback||(f=>setTimeout(f,60)),marks={};window.__l
 try{
  const wav=Promise.all(['flute','wood','string'].map(n=>get(n+'.wav')));for(const id of new Set(selection().flat()))field(id).catch(()=>{});
  build();marks.build=performance.now();requestAnimationFrame(t=>{frame(t);marks.first=performance.now()});
- clips=await wav;status.textContent='';play.disabled=false;marks.ready=performance.now();if(window.__haya?.oshita)play.onclick();window.__haya=null;
- idle(()=>{graph();for(const id of fieldIDs)field(id).catch(()=>{});marks.graph=performance.now()})
+ clips=await wav;status.textContent='';play.disabled=false;if(window.__owari)window.__ba.suteru();else{marks.ready=performance.now();window.__tsuita?.();if(window.__haya?.oshita)play.onclick();window.__haya=null}
+ idle(()=>{if(window.__owari)return;graph();for(const id of fieldIDs)field(id).catch(()=>{});marks.graph=performance.now()})
 }catch(e){status.textContent='読み込みに失敗しました。再読み込みしてください。';throw e}

@@ -22,7 +22,7 @@ function sound(W) {
     buf: {}, ctx: null, bus: null,
     load(name, url) { return wait[name] ??= toru(url).then(b => off.decodeAudioData(b)).then(b => o.buf[name] = b); },
     graph() {
-      if (o.ctx) return; const c = o.ctx = window.__ac || new AC({ latencyHint: 'interactive' });   // 用意の前に押されたら、index.html がその指で起こした物を使う
+      if (o.ctx) return; const c = o.ctx = window.__ac ||= new AC({ latencyHint: 'interactive' });   // 用意の前に押されたら、index.html がその指で起こした物を使う
       o.out = c.createGain(); o.bus = c.createGain(); const comp = c.createDynamicsCompressor(); comp.threshold.value = -12; comp.knee.value = 18; comp.ratio.value = 5; comp.attack.value = .004; comp.release.value = .22;
       o.meter = c.createAnalyser(); o.meter.fftSize = 512; o.bus.connect(comp).connect(o.out).connect(c.destination); o.out.connect(o.meter);
       const [sec, wet] = W.hall || [1, .12], im = c.createBuffer(2, Math.max(1, Math.floor(c.sampleRate * sec)), c.sampleRate);
@@ -66,6 +66,9 @@ export async function open(W, words) {
     async tex(url, { srgb = true, repeat = false, aniso = 4, mip = true, soto = false } = {}) { const t = await (soto && hodoku ? e_(url) : nando(() => loader.loadAsync(url))); t.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace; if (repeat) t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = Math.min(aniso, r.capabilities.getMaxAnisotropy()); if (!mip) { t.generateMipmaps = false; t.minFilter = T.LinearFilter; } return t; },
     get: toru, json: async url => JSON.parse(new TextDecoder().decode(await toru(url))), play: start, stop: () => stop(false), end: () => stop(true)
   };
+  // ほかの音の景色へ移るとき、index.html から呼ばれる：音をすっと引く・戻す・止める・しまう
+  const hiku = (v, s) => { if (oto.ctx && k.playing) { const g = oto.out.gain, n = oto.ctx.currentTime; g.cancelScheduledValues(n); g.setTargetAtTime(v, n, s); } };
+  window.__ba = { naru: () => k.playing, usui: () => hiku(0, .28), modosu: () => hiku(1, .12), tomeru: () => stop(false), suteru() { document.onkeydown = null; oto.out?.disconnect(); r.dispose(); r.forceContextLoss(); } };
   // 下絵（object-fit:cover）と同じ切り方になる画角
   let opened = false, erabi = -1;   // erabi：用意の前に選ばれた物
   function aim() { const a = k.w / k.h, tan = Math.tan(fov * Math.PI / 360); cam.aspect = a; cam.fov = a > V.ref ? 2 * Math.atan(tan * V.ref / a) * 180 / Math.PI : fov; cam.updateProjectionMatrix(); }
@@ -109,14 +112,15 @@ export async function open(W, words) {
     else { kime = true; half = m > 26 && hayai < 21; if (muda) { fine = kiita; fit(); } }
   }
   function frame(t) {
-    requestAnimationFrame(frame); if (half && (skip = !skip)) return; const d = t - last; last = t; if (!half) pace(d); const dt = Math.min(.1, d / 1000), e = 1 - Math.exp(-dt * 11);
+    if (window.__owari) return; requestAnimationFrame(frame); if (window.__yasumi) { last = t; return; } if (half && (skip = !skip)) return; const d = t - last; last = t; if (!half) pace(d); const dt = Math.min(.1, d / 1000), e = 1 - Math.exp(-dt * 11);
     if (lim) { want.yaw = clamp(want.yaw, ...lim.yaw); want.pitch = clamp(want.pitch, ...lim.pitch); look.yaw += (want.yaw - look.yaw) * e; look.pitch += (want.pitch - look.pitch) * e; }
     if (k.playing) k.time = window.__listen.freeze ?? Math.max(0, oto.ctx.currentTime - t0); else if (window.__listen.freeze !== undefined) k.time = window.__listen.freeze;
     W.frame(k, t / 1000, dt); if (oto.ctx) oto.turn(cam);
   }
   window.__listen = { k, W, marks, ready: false }; marks.kara = performance.now(); face();
   await W.init(k);   // だめなら index.html が、一度だけ自動で開き直す
+  if (window.__owari) return window.__ba.suteru();
   opened = true; if (erabi > 0) opts.children[erabi].click(); begun = last = performance.now(); W.frame(k, last / 1000, .016); requestAnimationFrame(frame); play.disabled = false; if (window.__haya?.oshita) start(); window.__haya = null;
-  requestAnimationFrame(() => requestAnimationFrame(() => { body.classList.add('hiraita'); marks.ready = performance.now(); window.__listen.ready = true; setTimeout(() => $('#shita')?.remove(), 900); }));
+  requestAnimationFrame(() => requestAnimationFrame(() => { body.classList.add('hiraita'); marks.ready = performance.now(); window.__listen.ready = true; window.__tsuita?.(); setTimeout(() => $('#shita')?.remove(), 900); }));
   (window.requestIdleCallback || (f => setTimeout(f, 80)))(() => oto.graph());
 }

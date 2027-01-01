@@ -187,7 +187,8 @@ export class Ishi {
   tanomu(r) { const b = new Uint8Array(MW * MH * 4); r.readRenderTargetPixelsAsync?.(this.m, 0, 0, MW, MH, b).then(() => { if (b.some(v => v > 40)) this.kubaru(r, b); }, () => { }); }     // 土の厚みの読みもどしを、待たずに頼んでおく（先に使うときは、kubaru がその場で読む）
   kubaru(r = this.r, b = null) {
     if (this.g) return;
-    if (!b) { b = new Uint8Array(MW * MH * 4); r.readRenderTargetPixels(this.m, 0, 0, MW, MH, b); } this.gw = 128; this.gh = 168; const g = this.g = new Float32Array(this.gw * this.gh);
+    if (!b) { b = new Uint8Array(MW * MH * 4); const gl = r.getContext(); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);   // 待たずに頼んだ読みもどしの途中でも、読めるように
+      r.readRenderTargetPixels(this.m, 0, 0, MW, MH, b); } this.gw = 128; this.gh = 168; const g = this.g = new Float32Array(this.gw * this.gh);
     for (let j = 0; j < this.gh; j++) for (let i = 0; i < this.gw; i++) { let s = 0; for (let v = 0; v < 4; v++) for (let u = 0; u < 4; u++) s += b[((j * 4 + v) * MW + i * 4 + u) * 4]; g[j * this.gw + i] = s / 16 / 255 * 1.2; }
     for (const s of this.on) { s.x0 = (s.a * D2 - PH0) * RR; s.x1 = (s.b * D2 - PH0) * RR; s.mieta = this.arawa(s) > .62; }
     // 鳴るときに光のさす所（cm）：字は、となりの音節とのまん中まで。符号は、となりの符号とのまん中まで
