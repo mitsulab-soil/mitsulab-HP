@@ -9,8 +9,8 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)').matches, SMALL = Math.
 const gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: Q.has('shot') });
 const S = window.__ph = { ready: false, i: 0, yaw: 0, pitch: -.06, vy: 0, vp: 0, t: 0, tr: null, hold: 0, fx: [0, 0, 0, 0], frames: 0 };
 const SUN0 = [['8:00', 8, 't0'], ['11:00', 11, ''], ['14:30', 14.5, 't1'], ['15:50', 15.83, 't2']]; let SUNT = PL.sunt || SUN0; const HIRU = () => SUNT.find(t => !t[2])[1];   // HIRU＝昼の画の時刻
-import { KAN, KLOOK, kasane, egaki } from './kanji_3.js?v=101v';
-/* 景色にもこびっとにも同じ式をかける。こびっとの感じ方は kanji_3.js?v=101v */
+import { KAN, KLOOK, kasane, egaki } from './kanji_3.js?v=101x';
+/* 景色にもこびっとにも同じ式をかける。こびっとの感じ方は kanji_3.js?v=101x */
 const COLOR = `uniform vec2 res;uniform float xk;uniform vec4 saki;
 /* 受けとり方の広がり：歩くほど、足もとから遠くへ。saki＝x いま広がっている先・y 元に戻っている先（どちらも距離の対数）・z 強さ・w 働いているか */
 float sakiW(float d){if(saki.w<.5)return 1.;float l=log(clamp(d,.3,90.));return smoothstep(-.7,.7,saki.x-l)*(1.-smoothstep(-.7,.7,saki.y-l))*saki.z;}
@@ -82,7 +82,7 @@ float comp(inout vec3 c,inout float z,vec3 r,sampler2D T,sampler2D Z,vec2 fc,sam
 vec3 even(vec3 c,vec3 e[4]){const vec3 Y=vec3(.3,.59,.11);vec4 l=vec4(dot(e[0],Y),dot(e[1],Y),dot(e[2],Y),dot(e[3],Y));float m=dot(c,Y),lo=min(m,min(min(l.x,l.y),min(l.z,l.w))),hi=max(m,max(max(l.x,l.y),max(l.z,l.w)));return mix(c,(e[0]+e[1]+e[2]+e[3])*.25,.85*smoothstep(.05,.22,hi-lo)*min(1.,min(k,1.-k)*12.));}
 /* 空の色か（枝のすきまの空を、画素ごとに見分ける） */
 float sorairo(vec3 x){return smoothstep(.42,.58,dot(x,vec3(.3,.59,.11)))*smoothstep(-.03,.03,x.b-x.r);}
-/* 感じ方のための、地面の分（kanji_3.js?v=101v の式が使う） */
+/* 感じ方のための、地面の分（kanji_3.js?v=101x の式が使う） */
 float kjY(vec3 r,float d){vec3 P=r*min(d,90.);return (1.-smoothstep(.05+.006*d,.14+.022*d,P.z-KJ_g.z-dot(P.xy,KJ_g.xy)))*smoothstep(.0,-.02,r.z);}
 void main(){float kjy_=0.;vec3 r=normalize(R*vec3(v.x*tn.x,1.,v.y*tn.y));
  vec2 dq=vec2(tn.x/res.x*2.,tn.y/res.y*2.)*.5/PI;vec2 gx=vec2(dq.x,0.),gy=vec2(0.,dq.y*2.);
@@ -238,6 +238,22 @@ async function texS(bm, dy = 256) {
   for (let y = 0; y < h; y += dy) { await koma(); on(); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.pixelStorei(gl.UNPACK_SKIP_ROWS, y); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, w, Math.min(dy, h - y), gl.RGBA, gl.UNSIGNED_BYTE, bm); gl.pixelStorei(gl.UNPACK_SKIP_ROWS, 0); }
   await koma(); on(); gl.generateMipmap(gl.TEXTURE_2D); t.by = w * h * 5.34; bm.close(); return t;
 }
+/* Safari 系では、画の一部を送るだけでも、毎回、画の全体が作り直され、そのあいだ画面が止まる。画をひらくのも、帯に切るのも、遠くを描くための小さな画を作るのも、別の働き手（Worker）にまかせ、こちらは一つずつ GPU へ渡すだけにする。だめな時は、これまでの送り方へ戻る */
+let OK_ = /AppleWebKit/.test(navigator.userAgent) && !/Chrom|Android/.test(navigator.userAgent) && typeof Worker === 'function' && typeof OffscreenCanvas === 'function', OW = null, OI = 0; const OQ = new Map();
+function okW() { if (OW) return OW; const u = URL.createObjectURL(new Blob([`const M = new Map(), K = (w, h) => new OffscreenCanvas(w, h).getContext('2d', { willReadFrequently: true });
+onmessage = async ({ data: [i, m, n, mip] }) => { try { let o = M.get(i); if (m) { const b = await createImageBitmap(m, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); o = { b, w: b.width, h: b.height, y: 0, n, l: 0, mip, c: K(b.width, Math.min(n, b.height)) }; M.set(i, o); }
+  const { c } = o; c.globalCompositeOperation = 'copy'; c.imageSmoothingQuality = 'high'; let y = 0, w, h; if (o.y < o.h) { y = o.y; w = o.w; h = Math.min(o.n, o.h - y); c.drawImage(o.b, 0, y, w, h, 0, 0, w, h); o.y += h; } else { o.l++; w = Math.max(1, o.w >> o.l); h = Math.max(1, o.h >> o.l); const k = K(w, h); k.globalCompositeOperation = 'copy'; k.imageSmoothingQuality = 'high'; k.drawImage(o.b, 0, 0, w, h); o.b.close?.(); o.b = k.canvas; o.k = k; }
+  const d = (o.l ? o.k : c).getImageData(0, 0, w, h).data.buffer, owari = o.y >= o.h && (!o.mip || (o.w >> o.l) <= 1 && (o.h >> o.l) <= 1); if (owari) { o.b.close?.(); M.delete(i); } postMessage([i, d, o.l, y, w, h, o.w, o.h, owari], [d]); } catch (e) { M.delete(i); postMessage([i, null, String(e)]); } }`], { type: 'text/javascript' }));
+  OW = new Worker(u); OW.onmessage = ({ data: q }) => { const f = OQ.get(q[0]); OQ.delete(q[0]); f?.[q[1] ? 0 : 1](q[1] ? q : Error(q[2])); }; OW.onerror = () => { OK_ = false; for (const f of OQ.values()) f[1](Error('okuri')); OQ.clear(); }; return OW; }
+async function texO(m, depth, keep) {
+  const i = ++OI, W = okW(), iu = (...a) => new Promise((ok, ng) => { OQ.set(i, [ok, ng]); W.postMessage([i, ...a]); }); let q = await iu(m, keep ? 4096 : 256, !depth); const w = q[6], h = q[7], t = gl.createTexture(), on = () => { gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, t); }; on(); gl.texStorage2D(gl.TEXTURE_2D, depth ? 1 : 1 + Math.floor(Math.log2(w)), gl.RGBA8, w, h);
+  const f = depth ? gl.NEAREST : gl.LINEAR; for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.REPEAT], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MAG_FILTER, f], [gl.TEXTURE_MIN_FILTER, depth ? f : gl.LINEAR_MIPMAP_LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v); if (AN && !depth) gl.texParameterf(gl.TEXTURE_2D, AN.TEXTURE_MAX_ANISOTROPY_EXT, 4);
+  /* 作ったばかりの入れ物へ一部だけ送ると、全部がゼロで埋め直され、大きな画では 0.2 秒ほど止まる。先に GPU の側で空にしておく */
+  { const F = gl.getParameter(gl.FRAMEBUFFER_BINDING), z = gl.isEnabled(gl.SCISSOR_TEST), C_ = gl.getParameter(gl.COLOR_CLEAR_VALUE), m_ = gl.getParameter(gl.COLOR_WRITEMASK), fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); if (z) gl.disable(gl.SCISSOR_TEST); gl.colorMask(true, true, true, true); gl.clearColor(0, 0, 0, 0);
+    for (let l = 0, n = depth ? 1 : 1 + Math.floor(Math.log2(w)); l < n; l++) { gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, l); gl.clear(gl.COLOR_BUFFER_BIT); } gl.bindFramebuffer(gl.FRAMEBUFFER, F); gl.deleteFramebuffer(fb); if (z) gl.enable(gl.SCISSOR_TEST); gl.colorMask(...m_); gl.clearColor(...C_); if (w * h > 2e6) await koma(); }
+  if (keep) keep.px = new ImageData(new Uint8ClampedArray(q[1]), w, h);
+  while (q) { const [, b, l, y, a, c, , , owari] = q, tugi = owari ? null : iu(null); if (a * c > 2e5) await koma(); on(); gl.texSubImage2D(gl.TEXTURE_2D, l, 0, y, a, c, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(b)); q = await tugi; }
+  t.by = w * h * (depth ? 4 : 5.34); return t; }
 const MAXT = gl ? gl.getParameter(gl.MAX_TEXTURE_SIZE) : 0, AN = gl && gl.getExtension('EXT_texture_filter_anisotropic');
 /* ---------- 画の出し入れ：近い所だけ持つ ---------- */
 let N = {}; const C = new Map(), src = n => N[n].u || dbase + 'n/' + n; let tick = 0;
@@ -254,7 +270,8 @@ function tex(bm, depth) {
 const LV = { S: 1, M: 2, L: 3, X: 4 }; let NOAV = false;
 function want(n, lv = 'M') { if (!N[n]) return Promise.resolve(null); if (NOAV) lv = 'S'; let e = C.get(n); if (!e) C.set(n, e = { lv: 0, busy: {}, old: n.endsWith('_old') }); e.used = ++tick; e.want = Math.max(e.want || 0, LV[lv]);
   if (LV[lv] <= e.lv) return Promise.resolve(e); if (!e.busy[lv]) e.busy[lv] = (async () => {
-    const d = !e.d && N[n].depth ? (e.dq = e.dq || Promise.all(['_D', '_K', '_F'].map(x => bitmap(src(n) + x + '.webp'))).then(([b, bk, bf]) => { const im = new OffscreenCanvas(b.width, b.height).getContext('2d', { willReadFrequently: true }); im.drawImage(b, 0, 0); e.px = im.getImageData(0, 0, b.width, b.height); e.k = tex(bk, true); e.f = tex(bf, false); e.d = tex(b, true); })) : N[n].fill && !e.f ? (e.dq = e.dq || bitmap(src(n) + '_F.webp').then(b => { e.f = tex(b, false); })) : null;
+    const d = !e.d && N[n].depth ? (e.dq = e.dq || (OK_ ? (async () => { const B = await Promise.all(['_D', '_K', '_F'].map(x => yomu(src(n) + x + '.webp', 'blob'))), o = {}, [D_, K_, F_] = await Promise.all([texO(B[0], true, o), texO(B[1], true), texO(B[2])]); e.px = o.px; e.k = K_; e.f = F_; e.d = D_; return 1; })().catch(x => { OK_ = false; console.warn(x); }) : Promise.resolve()).then(z => z || Promise.all(['_D', '_K', '_F'].map(x => bitmap(src(n) + x + '.webp'))).then(([b, bk, bf]) => { const im = new OffscreenCanvas(b.width, b.height).getContext('2d', { willReadFrequently: true }); im.drawImage(b, 0, 0); e.px = im.getImageData(0, 0, b.width, b.height); e.k = tex(bk, true); e.f = tex(bf, false); e.d = tex(b, true); }))) : N[n].fill && !e.f ? (e.dq = e.dq || bitmap(src(n) + '_F.webp').then(b => { e.f = tex(b, false); })) : null;
+    if (OK_ && lv !== 'S' && !(WD && !e.sky)) { const z = await yomu(src(n) + '_' + lv + '.avif', 'blob').then(b => texO(b)).catch(x => { console.warn(x); return null; }); if (z) { await d; if (LV[lv] <= e.lv) { gl.deleteTexture(z); return e; } const old = e.t; e.t = z; e.lv = LV[lv]; if (old) gl.deleteTexture(old); dirty = 2; return e; } }
     const b = await bitmap(src(n) + '_' + lv + (lv === 'S' ? '.webp' : '.avif')).catch(async x => { if (lv === 'S' || !(x instanceof DOMException)) throw x; NOAV = true; return bitmap(src(n) + '_S.webp'); }); await d; if (WD && !e.sky) e.sky = skyOf(b, e.px || C.get(n.replace(/_t\d$/, ''))?.px); if (LV[lv] <= e.lv) { b.close(); return e; } const nt = b.width > 2048 ? await texS(b) : tex(b); if (LV[lv] <= e.lv) { gl.deleteTexture(nt); return e; } const old = e.t; e.t = nt; e.lv = LV[lv]; if (old) gl.deleteTexture(old); dirty = 2; return e;
   })().catch(x => { delete e.busy[lv]; console.warn(x); return null; }); return e.busy[lv]; }
 /* 持っておく画は、枚数と重さ（スマホ 320 MB・PC 900 MB）の両方に上限を付け、使っていない順に手放す */
@@ -279,12 +296,12 @@ let pre = 0;
 async function ready() { if (S.tr || navigator.connection?.saveData) return; await want(curN + '_old', 'M'); trim(); }
 function step(dir) { if (S.tr || !cur) return false; const n = nth(S.i + dir), j = WD ? seq(body).indexOf(n) : S.i + dir; if (!n) return false;
   const e = C.get(n); const old = OLDN(n) && N[n + '_old']?.depth, ok = e?.t && e.k && (!old || C.get(n + '_old')?.k); if (!ok && !(e?.t && e.k && (S.gn = (S.gn || 0) + 1) > 20)) { S.go = dir; clearTimeout(goT); goT = setTimeout(() => { if (S.go === dir) step(dir); }, 60); want(n, 'S'); if (old) want(n + '_old', 'S'); return false; } S.go = S.gn = 0; const n2 = nth(j + dir, dir); if (n2) { want(n2, 'S'); for (const x of kinds()) want(n2 + x, 'S'); }
-  const cont = S.hold === dir; nxt = e; nxtN = n; S.tr = { j, k: 0, dir, len: Math.hypot(...N[n].p.map((q, i) => q - N[curN].p[i])) }; hanare(S.tr, N[curN], N[n]); foot(); want(n, 'M'); return true; }
+  const cont = S.hold === dir; nxt = e; nxtN = n; S.tr = { j, k: 0, dir, len: Math.hypot(...N[n].p.map((q, i) => q - N[curN].p[i])) }; hanare(S.tr, N[curN], N[n]); foot(); want(n, 'M'); S.toi = !n2 && dir > 0; if (S.toi) hint.classList.add('off'); /* 道の終わりへ歩きだしたら、はじめの一行は先に消す（着いてから出る問いと重ねない） */ return true; }
 const END = PL.end || 'いつもの道で、いちばん昔からあるものは、どれ？'; let eT = 0;
 /* 離れた場所をつないだ所（nodes.json の hn）：二つの画は別の場所なので、形を混ぜない。参道の画の中で道の向きへほぼ向き（一枚の画を見回すだけなので、ちぎれない）、.55 秒で溶かして替え、残りは用水の画の中で向く。こびっとが水の上を通らないように、用水の側で向く分は小さい。tr.hn＝替わる所（k）、tr.T＝かかる秒 */
 const magari = (a, b) => { const w = b.yaw - a.yaw; return Math.atan2(Math.sin(w), Math.cos(w)); }, yuru = v => v * v * (3 - 2 * v);
 function hanare(t, a, b) { if (a.w !== b.w || !(a.d > b.d ? a : b).hn) return; const w = Math.abs(magari(a, b)); t.T = 1.7 + 1.8 * w; t.hn = w < .3 ? .5 : b.d > a.d ? .76 : .24; t.y = 0; }
-function finish() { const fwd = S.tr.dir > 0; S.i = S.tr.j; cur = nxt; curN = nxtN; nxt = null; S.tr = null; ext = null; if (WD) arrive(); zone(true); around(); if (S.hold) step(S.hold); ends(); meet(); tou(); clearTimeout(eT); if (!WD && fwd && !S.koko && !nth(S.i + 1)) eT = setTimeout(() => { if (!S.tr && !nth(S.i + 1)) L_(END, '外で確かめる'); }, 900); }
+function finish() { const fwd = S.tr.dir > 0; S.i = S.tr.j; cur = nxt; curN = nxtN; nxt = null; S.tr = null; ext = null; if (WD) arrive(); zone(true); around(); if (S.hold) step(S.hold); ends(); meet(); tou(); clearTimeout(eT); if (!WD && fwd && !S.koko && !nth(S.i + 1)) eT = setTimeout(() => { if (!S.tr && !nth(S.i + 1)) { hint.classList.add('off'); L_(END, '外で確かめる'); } }, 900); }
 const ends = () => { $('#back').disabled = !nth(S.i - 1); $('#fwd').disabled = !nth(S.i + 1); };
 /* ---------- 受けとり方の道（place.michi） ----------
    歩くほど、案内のこびっとも、受けとり方も、溶けて替わる。michi＝[{ k こびっと, d はじまり（道の上の m）, fx:[受けとり方, はじまり, おわり, 移るあいだ], t ことば, q 止まったときの問い, a 待つあいだのしぐさ, hen:[d, 右へ m, ことば] 写実の姿になる所 }]。
@@ -295,7 +312,7 @@ function michi(dt, a, b, k) { AU.x = 0; AU.old = 0; AU.saki[3] = 0; if (!MI) ret
   let i = AU.i; while (i < MI.length - 1 && AU.d >= MI[i + 1].d) i++; while (i > 0 && AU.d < MI[i].d - .6) i--; AU.i = i;
   if (body !== 'hito') { AU.on = 0; AU.wave = -1; return false; } AU.on = Math.min(1, AU.on + dt * 1.6); const f = MI.find(s => s.fx && AU.d > s.fx[1] && AU.d < s.fx[2])?.fx; if (!f) { AU.wave = -1; return AU.on < 1; }
   const r = f[3] || 5, e = v => v >= 1 ? 99 : -1.9 + 7.3 * v; AU.saki = [e(kagi(AU.d, f[1], f[1] + r)), e(kagi(AU.d, f[2] - r, f[2])), AU.on * (f[4] || 1), 0]; AU.wave = -1; return true; }   /* 昔の町は、灯りの子の世界が重なっている時だけ出る（kasaOld） */
-/* こびっとの感じ方の重ね（kanji_3.js?v=101v）。S.kan＝{ moto, tasu, saki, toji }。昔の画がある所に、灯りの子を足すと、昔の町も出る */
+/* こびっとの感じ方の重ね（kanji_3.js?v=101x）。S.kan＝{ moto, tasu, saki, toji }。昔の画がある所に、灯りの子を足すと、昔の町も出る */
 let KS = null, KE = null; const omoi = n => { const L = S.seq.hito, i = L.indexOf(n), h = PL.hashi && N[PL.hashi.on[0]]; if (h && N[n].d > h.d - 4) return 0;   /* 昔は無かった桟橋の上では、昔の町を出さない（水に立って見えるため） */
   return [i - 1, i, i + 1].every(j => !L[j] || N[L[j] + '_old']) ? 1 : 0; };
 function kasaOld(k) { KE ||= egaki(gl, VS, COLOR, S); KS ||= kasane(S, { eg: KE, MI, RM, michi: MI && mitiAt, old: (a, b) => S.seq.hito.every(n => N[n].d < a - 1 || N[n].d > b + 1 || N[n + '_old']) }); const t = KS.akari; if (!t || WD || body !== 'hito') return; const w = omoi(curN) * (1 - k) + omoi(nxtN || curN) * k; if (w > 0) { AU.old = AU.x = 1; AU.saki = [KS.saki(t), -1.9, w, 1]; } }
@@ -350,8 +367,8 @@ function toki() { SUNT = PL.sunt || SUN0; SUNA = PL.suna || SA0; TINT = PL.tint 
 const at = (L, v) => { let i = 0; while (i < L.length - 2 && v > L[i + 1][0]) i++; const f = Math.max(0, Math.min(1, (v - L[i][0]) / (L[i + 1][0] - L[i][0]))); return L[i].slice(1).map((q, j) => q + (L[i + 1][j + 1] - q) * f); };
 /* 下り坂では、少し先を歩く。足もとが画面の下（道具の列）に沈まない */
 function kudari(D, h, z) { if (!MI || body !== 'hito') return D; return D * Math.min(1.8, 1 + Math.max(0, z - h - mitiAt(AU.d).z - .12) / h * 1.4); }
-/* 町を歩く、大勢のこびっと（mure_3.js?v=101v）。はじめの画が出て、案内が歩きだしたあとに、裏で読む */
-let MU = null; function mureYomu() { if (MU !== null) return; MU = false; import('./mure_3.js?v=101v').then(m => m.mure(gl, base, COLOR, { hyo: WD ? '' : dbase + 'mure.bin?v=101u', no: WD ? () => NO(WD.at[S.w].ph) || '74' : MATI, N: WD ? null : N, mi: () => MI ? MI.map((q, i) => ({ k: q.k, A: mitiAt(q.d).p, B: MI[i + 1] ? mitiAt(MI[i + 1].d).p : null })) : [] })).then(m => { if (S.araware != null) m.araware(mureStep.a = S.araware); MU = S.mure = m; gl.useProgram(prog); }).catch(e => console.warn('mure', e)); }
+/* 町を歩く、大勢のこびっと（mure_3.js?v=101x）。はじめの画が出て、案内が歩きだしたあとに、裏で読む */
+let MU = null; function mureYomu() { if (MU !== null) return; MU = false; import('./mure_3.js?v=101x').then(m => m.mure(gl, base, COLOR, { hyo: WD ? '' : dbase + 'mure.bin?v=101u', no: WD ? () => NO(WD.at[S.w].ph) || '74' : MATI, N: WD ? null : N, mi: () => MI ? MI.map((q, i) => ({ k: q.k, A: mitiAt(q.d).p, B: MI[i + 1] ? mitiAt(MI[i + 1].d).p : null })) : [] })).then(m => { if (S.araware != null) m.araware(mureStep.a = S.araware); MU = S.mure = m; gl.useProgram(prog); }).catch(e => console.warn('mure', e)); }
 /* 色のない世界（返ってくる声・灯りの夕暮れなど）では、こびっとの影の青みも、同じだけ抜く */
 function kageIro(L) { let w = 0; for (const [f, y, h, r] of S.kb?.ima || []) w = Math.max(w, ({ 3: .7, 5: .74, 9: .4, 10: .4, 11: .4, 13: 1 }[f] || 0) * y * h * kagi(r, .7, 2.1)); if (!L || L.length < 7 || w < .01) return L; const o = [...L]; for (const i of L.length > 19 ? [4, L.length / 2 + 4] : [4]) { const l = o[i] * .3 + o[i + 1] * .59 + o[i + 2] * .11; for (let j = i; j < i + 3; j++) o[j] += (l - o[j]) * w; } return o; }
 /* その場所の向きに見えている景色までの距離（いまの地点の画から）。見えている割合を数える */
@@ -490,7 +507,7 @@ cv.addEventListener('pointermove', e => { if (!drag) return;
 const up = e => { if (!drag) return; const d = drag; drag = null; cv.classList.remove('drag'); if (d.mv < 9 && performance.now() - d.t < 500 && e.type === 'pointerup') tap(e.clientX, e.clientY); };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 function ahead() { let d = S.yaw - N[curN].yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); return Math.abs(d) < Math.PI / 2 ? 1 : -1; }
-function tap(x, y) { if (S.dogu?.tap(x, y)) return;   /* こびっとに触れたら、こびっとの道具（dogu_3.js?v=101v）がひらく */
+function tap(x, y) { if (S.dogu?.tap(x, y)) return;   /* こびっとに触れたら、こびっとの道具（dogu_3.js?v=101x）がひらく */
   const p = pick(x, y); if (!p) return; const n = N[curN]; if (AO?.hit(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2)) { AO.greet(); { hint.classList.add('off'); const m = MI && MI[AO.gi?.() ?? 0]; tou_(m?.m ? m.q : '', 7000); } return; } AO?.lookAt(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2);
   const a = Math.atan2(-p.r[0], p.r[1]); let d = a - n.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); if (!S.koko) step(Math.abs(d) < Math.PI / 2 ? 1 : -1); }
 function holdBtn(b, dir) { const st = e => { e.preventDefault(); const s = dir * (S.tr ? S.tr.dir * dir : 1); S.hold = dir; step(dir); }, en = () => { if (S.hold === dir) S.hold = 0; }; b.addEventListener('pointerdown', st); ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => b.addEventListener(t, en)); b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(dir); } }); b.addEventListener('contextmenu', e => e.preventDefault()); }
