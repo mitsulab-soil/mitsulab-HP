@@ -95,3 +95,13 @@ body.emaki .maki:has(.fudas,.hondana)>header:not(#x) h2{margin:0 0 10px!importan
 body.emaki .maki .fudas:not(#x),body.emaki .maki .hondana:not(#x){display:flex!important;flex-flow:row wrap!important;justify-content:center!important;direction:rtl;gap:34px var(--ma9)!important;width:auto}}
 @media(max-height:500px) and (min-width:761px){body.emaki #kenkyu .fudas .fuda .ji:not(#x){top:36%}body.emaki #kenkyu .fuda .ga img:not(#x){scale:.62}
 body.emaki .fudas .fuda small.en:not(#x){font-size:11px!important;letter-spacing:0}body.emaki #seisaku .fuda .ji.ji>span:not(#x):not(#y),body.emaki .fuda .ji.ji>span:not(#x):not(#y),body.emaki .hondana span.li:not(#x):not(#y){word-break:normal!important;text-wrap:wrap!important;line-break:strict}body.emaki .maki9:has(.fudas,.hondana):not(#x){clip-path:none!important}}
+/* 札と本棚の説明：一行いっぱいに組んで、右端をそろえる（短い行と長い行が、交互にならない） */
+body.emaki .fuda .ji.ji>span:not(#x):not(#y):not(#z),body.emaki #seisaku .fuda .ji.ji>span:not(#x):not(#y),body.emaki .hondana span.li:not(#x):not(#y):not(#z){word-break:normal!important;text-wrap:pretty!important;line-break:strict;text-align:justify;text-justify:inter-character}
+/* 選んだ子の印は、四つの町の「みんな」と同じ、名前の下の金の線。押した瞬間に、すこし沈む */
+#kobitachi .erabu button::after{content:none}
+#kobitachi .erabu [aria-current] b{text-decoration:underline;text-decoration-color:#e3bf80;text-decoration-thickness:2px;text-underline-offset:5px}
+#kobitachi .erabu button:active i{transform:scale(.93);transition-duration:.05s}
+/* 縦書きの文も、列の終わりをそろえる */
+body.emaki .maki>header.li p:not(#x){text-align:justify;text-justify:inter-character}
+@media(max-width:760px){#kobitachi .erabu{bottom:9px}#kobitachi .erabu [aria-current] b{text-underline-offset:4px}}
+@media(max-height:500px) and (min-width:761px){#kobitachi .erabu{bottom:8px}#kobitachi .erabu [aria-current] b{text-underline-offset:4px}}
