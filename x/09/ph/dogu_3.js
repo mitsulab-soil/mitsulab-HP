@@ -2,14 +2,14 @@
    触れる → その子の感じ方が、足もとから町ぜんぶへ広がり、いっしょに歩きだす（四人まで）。もう一度触れる → その子は帰り、いつもの町へ。
    景色の中の体に触れても、下の顔に触れても、おなじ。案内のこびっとも、おなじ（触れるまでは、いつもの町のまま、となりを歩くだけ）。
    読む物：window.__ph（S）の kan＝いまの感じ方・mure＝町のこびっと・koto＝町で起きたこと。表は kanji_3.js */
-import * as KANJI from './kanji_3.js?v=101p'; const { KAN, TOOL_KO } = KANJI;
+import * as KANJI from './kanji_3.js?v=101s'; const { KAN, TOOL_KO } = KANJI;
 const BASE = new URL('.', import.meta.url).href, D = document, $ = s => D.querySelector(s), { min, max, abs, hypot, PI, atan2, sin, cos, round, tan } = Math, wrap = a => atan2(sin(a), cos(a)), now = () => performance.now(), RM = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const S = window.__ph || (await new Promise(r => { const t = () => window.__ph ? r(window.__ph) : setTimeout(t, 20); t(); }));
-S.araware = 0;   // 道具がつくまでは、町のこびっとはまだ見えない（mure_3.js?v=101r・kobit_3.js?v=1230i が読む）
-const { Ko } = await import(D.querySelector('link[rel=modulepreload][href*="kobit_3.js?v=1230i"]')?.href || BASE + 'kobit_3.js?v=1230i');   // app_3.js?v=101r が読んだ物と同じ一つを使う
+S.araware = 0;   // 道具がつくまでは、町のこびっとはまだ見えない（mure_3.js?v=101s・kobit_3.js?v=1230i が読む）
+const { Ko } = await import(D.querySelector('link[rel=modulepreload][href*="kobit_3.js?v=1230i"]')?.href || BASE + 'kobit_3.js?v=1230i');   // app_3.js?v=101s が読んだ物と同じ一つを使う
 const { tsukuru } = await import('./ikimono_3.js?v=1230i').catch(() => ({ tsukuru: (J, h) => new Ko(J, h) })), TAKA = J => J.se || J.hy + 13;
 /* ---------- 顔と肩：町を歩く子と同じ形（kobit/*.bin）を、同じ体の動きで描く。描く窓は一つだけ。札へは写しを渡す ---------- */
-const FUKU = { ame: 'e7b737', konomi: 'cc665a', tsugi: '3c6cb3', tane: 'e4b43c', gen: '24426c' };   // 服の色ちがいがいる種類と、もとの色（mure_3.js?v=101r とおなじ）
+const FUKU = { ame: 'e7b737', konomi: 'cc665a', tsugi: '3c6cb3', tane: 'e4b43c', gen: '24426c' };   // 服の色ちがいがいる種類と、もとの色（mure_3.js?v=101s とおなじ）
 const KV = `#version 300 es
 precision highp float;precision highp int;layout(location=0)in vec3 a;layout(location=1)in vec4 b;layout(location=2)in vec4 c;uniform vec4 m[24];uniform mat4 VP;uniform vec4 fu,em;out vec3 vc,vn,va;out float y;flat out float pt,ey;
 void main(){int i=int(b.w+.5)*3;vec4 p=vec4(a*.01,1.);ey=c.a>1.5?1.:0.;if(ey>.5&&em.w>1.){vec2 e=vec2(abs(p.x-em.x)<abs(p.x-em.y)?em.x:em.y,em.z);p.xy=e+(p.xy-e)*em.w;p.xyz+=b.xyz/127.*.04;}vec3 w=vec3(dot(m[i],p),dot(m[i+1],p),dot(m[i+2],p)),n=b.xyz/127.;gl_Position=VP*vec4(w,1.);vn=vec3(dot(m[i].xyz,n),dot(m[i+1].xyz,n),dot(m[i+2].xyz,n));vc=pow(c.rgb/255.,vec3(2.2));if(c.a>.5&&c.a<1.5&&fu.a>0.)vc=fu.rgb*dot(vc,vec3(.3,.59,.11))/fu.a;va=a*.01;y=w.y;pt=b.w;}`;
@@ -53,7 +53,7 @@ function kao_(T, cv, c, q) { const M = mado(); if (!M) return; const { g } = M, 
 const HON = { w: 0, h: 0, kae: 1 }, OCHI = new Set();
 /* ---------- 札の土台 ---------- */
 const el = (t, c, p, o = {}) => { const e = D.createElement(t); if (c) e.className = c; Object.assign(e, o); p?.append(e); return e; };
-const css = el('link', '', D.head, { rel: 'stylesheet', href: BASE + 'dogu_3.css?v=101r' });
+const css = el('link', '', D.head, { rel: 'stylesheet', href: BASE + 'dogu_3.css?v=101s' });
 const R = el('section', 'mada'); R.id = 'dogu'; { const M = mado(); if (M) { M.c.className = 'mado'; M.c.setAttribute('aria-hidden', 'true'); R.append(M.c); } } R.setAttribute('aria-label', 'こびっと'); D.body.insertBefore(R, $('#walk') || null);
 const SI = el('i', 'sen ima', R);
 /* 景色の中の、その子の頭の上。指している一人の名（yubi）と、町の子の言葉（koe） */
@@ -62,7 +62,7 @@ const SV = el('i', 'ito', SO);
 const kotoba = c => { const e = el('div', 'kz ' + c, SO); el('i', '', e); el('p', '', e); return e; }, YU = kotoba('yubi'), KZ = [0, 1, 2].map(() => ({ e: kotoba('hanashi'), id: null, t: 0 }));
 /* 字の大きさは、替わった時に一度だけ測って覚える。所は計算で出す（毎こま測らない） */
 const hakaruJi = e => { const p = e.lastChild; e.w = p.offsetWidth; e.h = p.offsetHeight; }, utsuse = (e, x, y) => { x = round(x * 2) / 2; y = round(y * 2) / 2; if (e.x !== x || e.y !== y) { e.x = x; e.y = y; e.style.transform = `translate3d(${x}px,${y}px,0)`; } }, jiHako = (e, x, y, l, h) => { const a = SP ? 8 : 10, L = l ? x - a - e.w : x + a, b = y - h + (SP ? 18.6 : 24); return { left: L, right: L + e.w, top: b - e.h, bottom: b }; };
-/* ---------- 町のこびっと（mure_3.js?v=101r）との受け渡し ---------- */
+/* ---------- 町のこびっと（mure_3.js?v=101s）との受け渡し ---------- */
 const MU = () => S.mure || null, kan = () => S.kan ||= { moto: window.__place?.guide || 'ame', tasu: [], issho: [] }, na = k => KAN[k]?.na || { gt: 'ギター', vc: 'チェロ' }[k] || '', per = id => id == null ? null : MU()?.P?.find(p => p.id === id);
 /* 目の位置と、世界の一点の、画面の中の所 */
 function me() { const N = S.api?.nodes?.(), s = S.api?.state?.(); if (!N || !s) return null; const a = N[s.n]?.p; if (!a) return null; const q = S.tr && !S.tr.jump && N[S.seq?.hito?.[S.tr.j]]?.p; return q && s.body === 'hito' ? a.map((v, i) => v + (q[i] - v) * S.tr.k) : a; }
