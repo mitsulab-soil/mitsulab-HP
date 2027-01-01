@@ -1,7 +1,7 @@
 /* © mitsulab. かげふみ　日なたには出られないアカリを、影だけを歩いて、鳥居まで。太陽を動かすと、ほんとうの計算どおりに影が動く */
 import { utsusu, jimenHe, TATSU, CAM } from './michi.js?v=0101s';
 import { taiyo } from './taiyo.js?v=0101s';
-import { Kage, kumu } from './kage.js?v=0101s';
+import { Kage, kumu } from './kage.js?v=0101v';
 import { Keshiki } from './keshiki.js?v=0101s';
 import { Kobi } from './kobi.js?v=0101s';
 import * as oto from './oto.js?v=0101s';
@@ -13,7 +13,7 @@ export const MEN = [
   { q: 356, a: 8.9, b: 10.7, t: 9.7, x: .22, z: 2.66, koto: '影、うごかないかな。', yobu: 1, n: ['kaeru', -.4, 4.55] },
   { q: 35, a: 9.2, b: 10.8, t: 9.65, x: -.58, z: 2.46, koto: '影に、のれるかな。', n: ['inu', .1, 3.3] },
   { q: 20, a: 9.2, b: 11.8, t: 10.4, x: 1, z: 2.08, koto: 'つぎの影へ。', n: ['yuzu', -.5, 2.6] },
-  { q: 356, a: 12.8, b: 14.8, t: 13.8, x: .26, z: 2.7, koto: 'だれか、歩いてる。', hito: 1, n: ['mimi', -.35, 3.72] },
+  { q: 356, a: 13, b: 14.2, t: 13.8, x: .26, z: 2.7, koto: 'だれか、歩いてる。', hito: 1, n: ['mimi', -.35, 3.72] },
   { q: 35, a: 10.4, b: 12.4, t: 11.4, x: .7, z: 2.06, koto: '雲が、くる。', kumo: 1, n: ['ame', -.42, 4] },
   { q: 356, a: 8.2, b: 15.6, t: 14.9, x: -.02, z: 2.9, owari: 1 },
 ];
@@ -43,11 +43,12 @@ let ima = null;
 const iu = (s, ms = 2600, d = A) => { ima?.remove(); const p = document.createElement('p'); p.className = 'ko'; p.textContent = s; koe.append(p); ima = p; p.d = d; p.t = toki() + ms / 1000; requestAnimationFrame(() => p.classList.add('on')); };
 const iuOku = () => { if (!ima) return; if (toki() > ima.t) { const p = ima; ima = null; p.classList.remove('on'); setTimeout(() => p.remove(), 260); return; } const [x, y] = gamen(ima.d.x, .33 * (ima.d.tate || 1), ima.d.z), w = ima.offsetWidth, X = cl(x, w / 2 + 12, W - w / 2 - 12); ima.style.setProperty('--dx', x - X + 'px'); let Y = y - ima.offsetHeight - 24; if (Hh < 500 && Math.abs(X - xOf(H.t)) < w / 2 + 40) Y = Math.max(Y, yOf(H.t) + 42); if (Hh < 500) Y = Math.max(Y, 50); /* 横むきでは、太陽に重ねない */ ima.style.transform = `translate(${X - w / 2}px,${Y}px)`; };
 
-/* ── 歩く人：道の手前を、右へ左へ。画には、影だけが入ってくる ── */
-const hitoKatachi = t => { const o = [], T = 16, f = ((t - (G.k0 || 0)) / T + 1) % 1, u = f < .5 ? f * 2 : 2 - f * 2, d = f < .5 ? -1 : 1, x = -.1 - 2.65 * u, z = .55, s = Math.sin(t * 6.2832 / 1.6), B = (a, b, r) => { // 両はしのある、六角の棒
+/* ── 歩く人：道の手前を、ひとり、またひとり、右から左へ。画には、影だけが入ってくる。
+   前は同じ人が右へもどっていて、もどりの影に乗ると、アカリが鳥居から遠い所へ運ばれ、つぎの影のとどかない所に残ることがあった ── */
+const HITO = 11.5, hitoKatachi = t => { const o = []; for (let n = 0; n < 2; n++) { /* つぎの人が来ても、前の人は 画の外まで歩いて行く */ const s0 = (((t - (G.k0 || 0) + 2.2) / HITO + 1) % 1 + n) * HITO, d = -1, x = .8 - .357 * s0, z = .55, s = Math.sin(t * 6.2832 / 1.6), B = (a, b, r) => { // 両はしのある、六角の棒
     const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], n = Math.hypot(dx, dy, dz) || 1, D = [dx / n, dy / n, dz / n], U = Math.abs(D[1]) > .8 ? [1, 0, 0] : [0, 1, 0], X = [U[1] * D[2] - U[2] * D[1], U[2] * D[0] - U[0] * D[2], U[0] * D[1] - U[1] * D[0]], m = Math.hypot(...X), Xn = X.map(v => v / m), Y = [D[1] * Xn[2] - D[2] * Xn[1], D[2] * Xn[0] - D[0] * Xn[2], D[0] * Xn[1] - D[1] * Xn[0]];
     const R = [[a, -.7, .55], [a, 0, 1], [b, 0, 1], [b, .7, .55]].map(([c, e, k]) => Array.from({ length: 8 }, (_, i) => { const q = i * Math.PI / 4; return [0, 1, 2].map(j => c[j] + D[j] * e * r + (Xn[j] * Math.cos(q) + Y[j] * Math.sin(q)) * r * k); })); for (let i = 0; i < 3; i++) for (let j = 0; j < 8; j++) { const k = (j + 1) % 8, P = [R[i][j], R[i][k], R[i + 1][k], R[i][j], R[i + 1][k], R[i + 1][j]]; for (const p of P) o.push(p[0], p[1], p[2], 6); } };
-  const p = (a, y, w = 0) => [x + a * d, y, z + w]; B(p(0, .84), p(.02, 1.36), .15); B(p(.03, 1.58), p(.03, 1.64), .10); B(p(0, .84), p(.17 * s, .44), .075); B(p(.17 * s, .44), p(.27 * s - .05, .05), .055); B(p(0, .84), p(-.17 * s, .44), .075); B(p(-.17 * s, .44), p(-.27 * s - .05, .05), .055); B(p(0, 1.34, .17), p(-.16 * s, .98, .2), .045); B(p(0, 1.34, -.17), p(.16 * s, .98, -.2), .045); return new Float32Array(o); };
+  const p = (a, y, w = 0) => [x + a * d, y, z + w]; B(p(0, .84), p(.02, 1.36), .15); B(p(.03, 1.58), p(.03, 1.64), .10); B(p(0, .84), p(.17 * s, .44), .075); B(p(.17 * s, .44), p(.27 * s - .05, .05), .055); B(p(0, .84), p(-.17 * s, .44), .075); B(p(-.17 * s, .44), p(-.27 * s - .05, .05), .055); B(p(0, 1.34, .17), p(-.16 * s, .98, .2), .045); B(p(0, 1.34, -.17), p(.16 * s, .98, -.2), .045); } return new Float32Array(o); };
 
 window.hitoKatachi = hitoKatachi; window.DOGU = { gamen: (...p) => gamen(...p), xOf: t => xOf(t), yOf: t => yOf(t), MEN }; // 確かめの台本から使う
 /* ── 進み方 ── */
@@ -69,7 +70,8 @@ const HA = { t: -9, k: 0, r: -1, tooi: 0, me: 0, meMade: 0, tsunagi: 0 }, TA = [
 const hakaru = () => { const { r, tooi } = ka.tsunagari(A.x, A.z, KU(), TATSU, KAGE - .02, TORII); HA.h = toki(); HA.ht = H.t; HA.mr = HA.r; HA.r = r; if (r < 0) HA.nari = 0; HA.tooi = tooi; };
 const hirogaru = (k = 1) => { hakaru(); HA.t = toki(); HA.k = k; HA.tsunagi = 0; };
 /* 歩く：押した所へ、いま続いている影の中だけを通って行く。続いていなければ、ふちまで行って、足をちょっと出して、引っこめる */
-const michiwo = () => { hakaru(); const q = ka.michi(...A.saki, Math.hypot(A.saki[0] - TORII[0], A.saki[1] - TORII[1]) < .3); A.P = q.P; A.i = 0; A.hanare = q.d > .17; A.pt = toki(); };
+const YOKO = 3; /* 人の影を待つ面：道のわきの、行き止まりの影へ それて行かない */
+const michiwo = () => { hakaru(); const q = ka.michi(...A.saki, Math.hypot(A.saki[0] - TORII[0], A.saki[1] - TORII[1]) < .3, men().hito ? YOKO : 1); A.P = q.P; A.i = 0; A.hanare = q.d > .17; A.pt = toki(); };
 const AT = new Float32Array(9), ato = () => { AT.fill(0); (G.ato || []).slice(-3).forEach((p, i) => AT.set([...p, 1], i * 3)); };
 const hajimeru = async (n, mata) => { const m0 = men(), hiraku = !G.hiraita, ha = hiraku ? 0 : 1; G.hiraita = 1; G.tobu = null; /* 開いた時は、すぐ触れるように、日のめぐりを見せない。歩いて入る間に押したら、そこで始まる */ G.k0 = toki() + 1.5 * ha + (hiraku ? .35 : .5); /* 雲は、始まって二秒ほどで来る */ G.men = n; const m = men(), t0 = H.t; G.ba = 'utsuru'; G.miru = mata || hiraku ? null : TORII; A.x = m.x; A.z = m.z - .9; nakamaOku(); G.mabu = 0; G.nori = 0; G.ugoki = 0; A.ma = 0; A.saki = A.P = null; G.ato = []; ato(); soraKaku(); if (!m.hito) ka.hito(new Float32Array(0));
   /* 日がめぐる：前の面の太陽から、つぎの日の太陽へ */
@@ -102,7 +104,7 @@ const susumu = (dt, t) => { const m = men(), tm = H.t; { const v = (G.ba === 'ow
   /* 歩く。太陽が動いているあいだは、止まって待つ */
   A.go = 0; if (A.saki && !hiU) { if ((m.hito || m.kumo || G.osu === 'ji') && t - A.pt > .12) michiwo(); while (A.i < A.P.length && Math.hypot(A.P[A.i][0] - A.x, A.P[A.i][1] - A.z) < (A.i < A.P.length - 1 ? .06 : .02)) A.i++;
     if (A.i < A.P.length) { const dx = A.P[A.i][0] - A.x, dz = A.P[A.i][1] - A.z, d = Math.hypot(dx, dz), q = Math.min(d, HAYASA * dt), y = Math.atan2(dx, -dz); A.x += dx / d * q; A.z += dz / d * q; A.go = 1; A.aru += q; A.yaw += Math.atan2(Math.sin(y - A.yaw), Math.cos(y - A.yaw)) * (1 - Math.exp(-dt / .07)); A.tomari = G.saigo = t; }
-    else { if (A.hanare && !A.dippu) { const dx = A.saki[0] - A.x, dz = A.saki[1] - A.z, d = Math.hypot(dx, dz) || 1; A.dippu = 1; A.dip = t; A.dx = dx / d; A.dz = dz / d; A.yaw = Math.atan2(dx, -dz); A.tomari = t + .45; G.saigo = t - 1; if (!G.itta && !ima && yomi(...A.saki)[0] > KAGE) { G.itta = 1; iu('そっちは、まぶしい。', 1600); } G.log.push(['fuchi', G.men + 1]); } if (G.osu !== 'ji' && !(A.hanare && (m.hito || m.kumo) && t - A.ot < 14)) A.saki = null; } }
+    else { if (A.hanare && !A.dippu) { const dx = A.saki[0] - A.x, dz = A.saki[1] - A.z, d = Math.hypot(dx, dz) || 1; A.dippu = 1; A.dip = t; A.dx = dx / d; A.dz = dz / d; A.yaw = Math.atan2(dx, -dz); A.tomari = t + .45; G.saigo = t - 1; if (!G.itta && !ima && yomi(...A.saki)[0] > KAGE) { G.itta = 1; iu('そっちは、まぶしい。', 1600); } G.log.push(['fuchi', G.men + 1]); } if (G.osu !== 'ji' && !(A.hanare && (m.hito || m.kumo) && t - A.ot < (m.hito ? HITO + 4 : 14))) A.saki = null; } }
   const muki = soto && t - (G.saigo0 || 0) > .9 ? Math.sign(TORII[0] - A.x) * 1.05 : 0; if (!A.go && t - (A.tomari || 0) > .35) A.yaw += Math.atan2(Math.sin(muki - A.yaw), Math.cos(muki - A.yaw)) * (1 - Math.exp(-dt / .12));
   const o = ka.yomitoru(A.x - TW / 2, A.z - TW / 2, TW, TN, KU()), oc = (TN * TN - 1) / 2 * 4, hi = o[oc] / 255, ugokanai = o[oc + 2] / 255; A.hi = hi;
   /* 影に乗る：影が動いて、足もとが明るくなってきたら、影といっしょに歩く */
@@ -130,7 +132,7 @@ const tokei = () => { if (G.ba === 'yomu') return; const f = Math.round(H.t * 60
 const SORA = () => Hh < 500 ? 84 : Math.max(170, Hh * .2);
 /* 背の低い画面では、鳥居が空にかかる。太陽から離れた鳥居を押したら、鳥居へ行く */
 const TORIIE = e => { const [x0, y0] = gamen(-.62, 1.25, 5.02), [x1, y1] = gamen(.62, 0, 4.72); return e.clientX > x0 && e.clientX < x1 && e.clientY > y0 && e.clientY < y1; }, soraKa = e => e.clientY < SORA() && !(Hh < 500 && TORIIE(e) && Math.abs(e.clientX - xOf(H.t)) > 40);
-const osu = e => { oto.hiraku(); G.fure = 1; G.saigo = G.saigo0 = toki(); if (soraKa(e)) { hiE.classList.remove('yobu'); A.saki = null; H.osu = { x: e.clientX, t: H.to }; if (Math.abs(e.clientX - xOf(H.t)) > 60) { H.osu.t = H.to = cl(men().b - (e.clientX - HAJI()) / (W - 2 * HAJI()) * (men().b - men().a), men().a, men().b); } G.osu = 'hi'; hiE.classList.add('sawatta'); } else { G.osu = 'ji'; G.aruita = 1; A.dippu = 0; A.ot = toki(); iku(e); if (A.saki) { TA[0] = A.saki[0]; TA[1] = A.saki[1]; TA[2] = 0; TA[3] = yomi(...A.saki)[0] < KAGE ? 0 : 1; if (HA.me > .5) HA.meMade = Math.min(HA.meMade, toki()); } } };
+const osu = e => { oto.hiraku(); G.fure = 1; G.saigo = G.saigo0 = toki(); if (soraKa(e)) { hiE.classList.remove('yobu'); if (!men().hito) A.saki = null; /* 人の影を待つ面では、太陽をさわっても、行き先をわすれない */ H.osu = { x: e.clientX, t: H.to }; if (Math.abs(e.clientX - xOf(H.t)) > 60) { H.osu.t = H.to = cl(men().b - (e.clientX - HAJI()) / (W - 2 * HAJI()) * (men().b - men().a), men().a, men().b); } G.osu = 'hi'; hiE.classList.add('sawatta'); } else { G.osu = 'ji'; G.aruita = 1; A.dippu = 0; A.ot = toki(); iku(e); if (A.saki) { TA[0] = A.saki[0]; TA[1] = A.saki[1]; TA[2] = 0; TA[3] = yomi(...A.saki)[0] < KAGE ? 0 : 1; if (HA.me > .5) HA.meMade = Math.min(HA.meMade, toki()); } } };
 cv.addEventListener('pointerdown', e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch {} if (G.ba === 'utsuru') { oto.hiraku(); G.tobu = { clientX: e.clientX, clientY: e.clientY }; } if (G.ba === 'mabushii') G.yubi = { clientX: e.clientX, clientY: e.clientY }; if (G.ba === 'asobu' || G.ba === 'owari' && e.clientY < SORA()) osu(e); });
 const nakamaOsu = e => { if (!N.k || N.st) return null; const [x, y] = gamen(N.x, .15, N.z), [, y1] = gamen(N.x, 0, N.z), r = Math.max(22, (y1 - y) * 1.3); return Math.hypot(e.clientX - x, e.clientY - y) < r ? [N.x, N.z] : null; };
 /* 鳥居を押したら、鳥居の下へ。ほかは、押した地面へ */

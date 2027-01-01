@@ -1,6 +1,6 @@
 /* © mitsulab. 参道の画に、いまの太陽の光をあてる。影の中は、アカリに見える色（藍と紫の、小さな差） */
 import { GL_BA } from './michi.js?v=0101s';
-import { mk, kumu, GL_KAGE } from './kage.js?v=0101s';
+import { mk, kumu, GL_KAGE } from './kage.js?v=0101v';
 const V = `#version 300 es
 out vec2 s;void main(){vec2 u=vec2(gl_VertexID&1,gl_VertexID>>1)*2.;s=vec2(u.x,1.-u.y);gl_Position=vec4(u*2.-1.,0.,1.);}`;
 const F = `#version 300 es

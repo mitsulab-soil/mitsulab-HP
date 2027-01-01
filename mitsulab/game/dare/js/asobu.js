@@ -121,9 +121,11 @@ const hajimaru2 = async n => {
 };
 /* 問いは、答えるまで上に小さく残る。はじめの一枚だけ「わたしは、だれ？」 */
 const UE = () => [innerWidth / 2, sp() ? 92 : 96];
-const tou = () => { const hj = !G.kai && !G.ban && !K.ake; koeru(hj ? 'わたしは、だれ？' : ['この世界の持ち主は？', 'つぎの世界の持ち主は？', 'さいごの世界の持ち主は？'][G.ban] || 'この世界の持ち主は？', UE, 0, 'toi' + (hj ? ' hj' : '')); if (hj && !K.hj) maruKoe(); };
-const maruKoe = () => { if (G.ba === 'sagasu' && !K.ake) koeru('丸に、ふれてみて。', () => [innerWidth / 2, innerHeight * MARU() - Math.min(innerWidth, innerHeight * .62) * .335], 0, 'nashi hj'); };
-const mochi = () => { const L = koe.querySelectorAll('.hj'); if (!L.length) return; for (const p of L) { p.classList.remove('on', 'hj'); setTimeout(() => p.remove(), 260); } setTimeout(() => { if (G.ba === 'sagasu') tou(); }, 260); };
+/* 影つきの字は、はじめて画に出す時に 少し止まる。触れたあとに出す問いは、手の空いている間に、見えないまま 先に描いておく */
+let tsugiTou = null; const touSonae = () => { if (G.ba !== 'sagasu' || K.ake || tsugiTou) return; const p = tsugiTou = document.createElement('p'); p.className = 'toi mae' + (shiroi() ? ' shiro' : ''); p.setAttribute('aria-hidden', 'true'); p.textContent = 'この世界の持ち主は？'; p.at = UE; p.style.setProperty('--h', '0px'); koe.append(p); oku(p); };
+const tou = () => { const hj = !G.kai && !G.ban && !K.ake, s = tsugiTou; if (!hj && s) { tsugiTou = null; if (s.isConnected && !G.ban && s.classList.contains('shiro') === !!shiroi()) { s.classList.remove('mae'); s.removeAttribute('aria-hidden'); s.classList.add('on'); return; } s.remove(); } koeru(hj ? 'わたしは、だれ？' : ['この世界の持ち主は？', 'つぎの世界の持ち主は？', 'さいごの世界の持ち主は？'][G.ban] || 'この世界の持ち主は？', UE, 0, 'toi' + (hj ? ' hj' : '')); if (hj && !K.hj) maruKoe(); };
+const maruKoe = () => { if (G.ba === 'sagasu' && !K.ake) koeru('丸に、ふれてみて。', () => [innerWidth / 2, innerHeight * MARU() - Math.min(innerWidth, innerHeight * .62) * .335], 0, 'nashi hj'); setTimeout(touSonae, 400); };
+const mochi = () => { const L = koe.querySelectorAll('.hj'); if (!L.length) return; for (const p of L) { p.classList.remove('on', 'hj'); p.setAttribute('aria-hidden', 'true'); } /* ここで取りのぞくと 画が止まる。見えないまま置いて、答えた時に まとめて片づける */ setTimeout(() => { if (G.ba === 'sagasu') tou(); }, 260); };
 const okiru = async () => {
   const n = G.junban[G.ban]; G.ba = 'nemu'; G.te = 0; G.chigai = 0; G.narabi = narabe(n); G.nai.clear(); S.kobito = []; await hajimaru(n); K.ake = 0; K.hj = !G.kai && !G.ban && S.gl && !matchMedia('(prefers-reduced-motion: reduce)').matches ? -1 : 0; K.t = toki() + .45;
   G.ba = 'sagasu'; fudaru(G.narabi); S.kobito = tatsu(); G.log.push(['okita', n]);
