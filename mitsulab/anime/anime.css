@@ -56,3 +56,5 @@ body:not(.owatta) #stage #caption{visibility:hidden}
 @media(max-width:760px) and (max-aspect-ratio:1/1){.owatta #stage #caption{bottom:calc(var(--so) + 110px + clamp(4px,1.8vh,18px))}}
 @media(max-width:340px){.owatta #stage #owari{column-gap:10px}#stage #owari a:not(.osu){font-size:14px}}
 @media(min-aspect-ratio:1/1) and (max-height:500px){.owatta #stage{--so:calc(max(14px,env(safe-area-inset-bottom)) + 46px)}.owatta #stage #owari{left:auto}#stage #owari a:not(.osu){margin-top:2px;min-height:44px}}
+/* 上映の前も、音の釦だけは見せる。場所は、上映中と同じ */
+body:not(.hajimatta) #stage #controls{z-index:6;pointer-events:none}body:not(.hajimatta) #stage #mute{visibility:visible;pointer-events:auto}
