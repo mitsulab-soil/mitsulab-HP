@@ -19,7 +19,7 @@ const iu=(o,t,ms=2600)=>{if(!fk){fk=document.createElement('div');fk.id='fuki';f
 M.when('iu',(o,t,ms)=>{if(yurusu||(A.tsubuyaki&&!F.length))iu(o,L?A.NA[o.k][2]:t,ms)});
 M.when('koma',dt=>{const W=cv.clientWidth,H=cv.clientHeight;for(let i=F.length;i--;)if((F[i].t-=dt)<=0)F.splice(i,1)[0].b.remove();F.forEach((f,i)=>{const p=M.toScreen(f.o.x,f.o.y+f.o.tall+3,f.o.z),x=min(W-f.w-8,max(8,p.x-f.w/2));let y=max(8,p.y-46);for(let j=0;j<i;j++){const g=F[j];if(Math.abs(g.y-y)<42&&x<g.x+g.w+6&&g.x<x+f.w+6)y=max(6,g.y-44)}f.x=x;f.y=y;const s=f.b.style;s.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;s.setProperty('--o',min(f.w-16,max(16,p.x-x)).toFixed(0)+'px');s.visibility=p.ok&&p.x>-10&&p.x<W+10&&p.y>0&&p.y<H+20?'':'hidden'})});
 /* ── 持ち場につく。町で働く子（ゲン・トキ・フシ）は、もとの仕事のまま */
-const muki=()=>M.G.yaw,JOB={
+const muki=()=>M.muki??M.G.yaw,JOB={
 tsugi:o=>o.iku(...A.BA[ima].te).suru('tatsu',3.4,{yaw:muki()}).suru('tefuri',1.8,{yaw:muki()}),
 uro:o=>o.iku(...A.BA.yu.p).f(()=>{o.hon.visible=true}).suru('yomu',16,{yaw:.35,end:()=>{o.hon.visible=false}}),
 yuzu:o=>o.iku(...A.BA.dagashi.p).suru('suwaru',9,{yaw:.45}).suru('tatsu',2,{yaw:.45}),
@@ -51,5 +51,5 @@ A.aruku=(ks,{deru,tsuku,owari})=>{A.tomeru();if(!M.ready)return;mamoru=A.BA[ks[0
  for(let i=1;i<ks.length;i++){const w=A.michi(ks[i-1],ks[i]).slice(1);t.f(ok(()=>{mamoru=A.BA[ks[i]].te;deru(i);M.tsuku=still?null:t}));if(still)t.f(()=>{[t.x,t.z]=w[w.length-1]});else for(const[x,z]of w)t.iku(x,z);tomaru(i)}
  t.f(ok(()=>{mamoru=null;iu(t,OWARI[L],3000);owari()})).suru('tobu',1.6)};
 /* さわると、返事をする */
-A.tap=(x,y)=>{const o=M.dare(x,y);if(!o)return false;yurusu=true;M.osu(o);yurusu=false;return true};
+A.tap=(x,y)=>{const o=M.dare(x,y);if(!o)return false;yurusu=true;M.osu(o);yurusu=false;const k=M.ukete?.(o);if(k){kesu();iu(o,k[L+1],4600)};return true};
 A.hajime=()=>iu(ko('tsugi'),A.BA.eki.iu[L],5200);return A})();
