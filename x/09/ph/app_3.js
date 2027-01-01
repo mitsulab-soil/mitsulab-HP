@@ -340,8 +340,8 @@ function toki() { SUNT = PL.sunt || SUN0; SUNA = PL.suna || SA0; TINT = PL.tint 
 const at = (L, v) => { let i = 0; while (i < L.length - 2 && v > L[i + 1][0]) i++; const f = Math.max(0, Math.min(1, (v - L[i][0]) / (L[i + 1][0] - L[i][0]))); return L[i].slice(1).map((q, j) => q + (L[i + 1][j + 1] - q) * f); };
 /* 下り坂では、少し先を歩く。足もとが画面の下（道具の列）に沈まない */
 function kudari(D, h, z) { if (!MI || body !== 'hito') return D; return D * Math.min(1.8, 1 + Math.max(0, z - h - mitiAt(AU.d).z - .12) / h * 1.4); }
-/* 町を歩く、大勢のこびっと（mure_3.js?v=1230k）。はじめの画が出て、案内が歩きだしたあとに、裏で読む */
-let MU = null; function mureYomu() { if (MU !== null) return; MU = false; import('./mure_3.js?v=1230k').then(m => m.mure(gl, base, COLOR, { hyo: WD ? '' : dbase + 'mure.bin?v=1229b', no: WD ? () => NO(WD.at[S.w].ph) || '74' : MATI, N: WD ? null : N, mi: () => MI ? MI.map((q, i) => ({ k: q.k, A: mitiAt(q.d).p, B: MI[i + 1] ? mitiAt(MI[i + 1].d).p : null })) : [] })).then(m => { if (S.araware != null) m.araware(mureStep.a = S.araware); MU = S.mure = m; gl.useProgram(prog); }).catch(e => console.warn('mure', e)); }
+/* 町を歩く、大勢のこびっと（mure_3.js?v=101r）。はじめの画が出て、案内が歩きだしたあとに、裏で読む */
+let MU = null; function mureYomu() { if (MU !== null) return; MU = false; import('./mure_3.js?v=101r').then(m => m.mure(gl, base, COLOR, { hyo: WD ? '' : dbase + 'mure.bin?v=1229b', no: WD ? () => NO(WD.at[S.w].ph) || '74' : MATI, N: WD ? null : N, mi: () => MI ? MI.map((q, i) => ({ k: q.k, A: mitiAt(q.d).p, B: MI[i + 1] ? mitiAt(MI[i + 1].d).p : null })) : [] })).then(m => { if (S.araware != null) m.araware(mureStep.a = S.araware); MU = S.mure = m; gl.useProgram(prog); }).catch(e => console.warn('mure', e)); }
 /* 色のない世界（返ってくる声・灯りの夕暮れなど）では、こびっとの影の青みも、同じだけ抜く */
 function kageIro(L) { let w = 0; for (const [f, y, h, r] of S.kb?.ima || []) w = Math.max(w, ({ 3: .7, 5: .74, 9: .4, 10: .4, 11: .4, 13: 1 }[f] || 0) * y * h * kagi(r, .7, 2.1)); if (!L || L.length < 7 || w < .01) return L; const o = [...L]; for (const i of L.length > 19 ? [4, L.length / 2 + 4] : [4]) { const l = o[i] * .3 + o[i + 1] * .59 + o[i + 2] * .11; for (let j = i; j < i + 3; j++) o[j] += (l - o[j]) * w; } return o; }
 /* その場所の向きに見えている景色までの距離（いまの地点の画から）。見えている割合を数える */
@@ -478,7 +478,7 @@ cv.addEventListener('pointermove', e => { if (!drag) return;
 const up = e => { if (!drag) return; const d = drag; drag = null; cv.classList.remove('drag'); if (d.mv < 9 && performance.now() - d.t < 500 && e.type === 'pointerup') tap(e.clientX, e.clientY); };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 function ahead() { let d = S.yaw - N[curN].yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); return Math.abs(d) < Math.PI / 2 ? 1 : -1; }
-function tap(x, y) { if (S.dogu?.tap(x, y)) return;   /* こびっとに触れたら、こびっとの道具（dogu_3.js?v=101p）がひらく */
+function tap(x, y) { if (S.dogu?.tap(x, y)) return;   /* こびっとに触れたら、こびっとの道具（dogu_3.js?v=101r）がひらく */
   const p = pick(x, y); if (!p) return; const n = N[curN]; if (AO?.hit(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2)) { AO.greet(); { hint.classList.add('off'); const m = MI && MI[AO.gi?.() ?? 0]; tou_(m?.m ? m.q : '', 7000); } return; } AO?.lookAt(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2);
   const a = Math.atan2(-p.r[0], p.r[1]); let d = a - n.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); if (!S.koko) step(Math.abs(d) < Math.PI / 2 ? 1 : -1); }
 function holdBtn(b, dir) { const st = e => { e.preventDefault(); const s = dir * (S.tr ? S.tr.dir * dir : 1); S.hold = dir; step(dir); }, en = () => { if (S.hold === dir) S.hold = 0; }; b.addEventListener('pointerdown', st); ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => b.addEventListener(t, en)); b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(dir); } }); b.addEventListener('contextmenu', e => e.preventDefault()); }

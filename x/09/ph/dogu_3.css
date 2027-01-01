@@ -1,7 +1,7 @@
 /* © mitsulab. こびっとの道具：板は敷かない。生成りの明朝と、細い金の線。字は影で読ませる */
 :root{--kin:#e3bf80;--kin2:#ffdf9f;--ku:rgba(4,9,11,.72);--c:#e3bf80!important}
 #dogu{--sh:0 0 1.5px #04090b,0 0 3px #04090b,0 1px 5px #04090b,0 0 10px rgba(4,9,11,.95),0 0 22px rgba(4,9,11,.85);--lh:34px;--ln:calc(var(--b) + 36px);--k:120px;--cw:80px;--w:130px;position:fixed;left:0;right:0;bottom:0;height:0;color:#fffdf4;text-shadow:var(--sh);-webkit-text-stroke:.35px currentColor;font-family:var(--ml-serif);z-index:3;pointer-events:none}
-#dogu .fu{position:absolute;left:0;bottom:calc(var(--ln) - var(--lh));width:var(--w);height:calc(var(--k) + var(--lh));transform:translateX(var(--ox,0));transition:transform .42s cubic-bezier(.22,.8,.3,1),opacity .28s;display:block;text-align:center;pointer-events:auto;touch-action:manipulation;color:inherit;-webkit-touch-callout:none;animation:doguDeru .3s}
+#dogu .fu{position:absolute;left:0;bottom:calc(var(--ln) - var(--lh));width:var(--w);height:calc(var(--k) + var(--lh));transform:translateX(var(--ox,0));transition:transform .42s cubic-bezier(.22,.8,.3,1),opacity .28s;display:block;text-align:center;pointer-events:auto;color:inherit;-webkit-touch-callout:none;animation:doguDeru .3s}
 @keyframes doguDeru{from{opacity:0}}
 #dogu .mado{position:absolute!important;left:0!important;bottom:var(--ln)!important;margin:0!important;transform:none!important;animation:none!important;pointer-events:none}
 #dogu .kao{position:absolute;left:0;right:0;bottom:56px;height:var(--k);clip-path:inset(-60% -40% 0);pointer-events:none}
@@ -63,3 +63,25 @@ html:root:has(#koko) #dogu-sora .hajime,html:root:has(#koko) #dogu-sora .kasa{to
 
 /* 低い画面：顔の上の空きで、景色の子を押す邪魔をしない */
 @media(max-height:520px) and (min-width:600px){#dogu .fu[data-s=chika]{clip-path:inset(36px 0 0 0)}}
+
+/* みんなから選ぶ：下の列の端の印と、上へひらく一覧。板も幕も敷かず、後ろの景色のピントだけを外す */
+#dogu .fu{touch-action:none}
+#mina{position:absolute;left:0;bottom:calc(var(--ln) - var(--lh));width:84px;height:84px;padding:0;border:0;background:none;color:inherit;font-family:inherit;text-shadow:var(--sh);transform:translateX(var(--mx,0));transition:transform .42s cubic-bezier(.22,.8,.3,1),opacity .28s;pointer-events:auto;touch-action:none;cursor:pointer;will-change:transform}
+#mina svg{position:absolute;left:50%;bottom:39px;width:40px;height:30px;margin-left:-20px;fill:#fffdf4;overflow:visible}#mina g{stroke:rgba(4,9,11,.7);stroke-width:2.4;paint-order:stroke}#mina .k{stroke:rgba(4,9,11,.6);stroke-width:5}#mina .t{fill:none;opacity:0}#mina .t:last-child{stroke:#fffdf4;stroke-width:2.2}#mina b{position:absolute;left:0;right:0;bottom:3px;font-weight:600;font-size:18px;line-height:25px;letter-spacing:.05em;white-space:nowrap}
+#mina:focus-visible,#era .ko:focus-visible{outline:1.5px solid var(--kin);outline-offset:-1px}#dogu.mada #mina{opacity:0}
+.dogu-era #mina g{opacity:0}.dogu-era #mina .t{opacity:1}
+#era{position:fixed;left:0;right:0}#era[hidden]{display:none}
+#gl{transition:filter .16s}.dogu-era #gl{filter:blur(9px);scale:1.05}
+#era{--sh:0 0 2px #04090b,0 0 4px rgba(4,9,11,.95),0 1px 9px rgba(4,9,11,.9);top:calc(max(10px,env(safe-area-inset-top)) + 128px);bottom:calc(var(--b) + 104px);z-index:4;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;opacity:0;transform:translateY(46px);transition:opacity .16s,transform .3s cubic-bezier(.2,.8,.3,1);color:#fffdf4;font-family:var(--ml-serif);text-shadow:var(--sh);-webkit-mask-image:linear-gradient(transparent,#000 22px,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(transparent,#000 22px,#000 calc(100% - 34px),transparent)}#era::-webkit-scrollbar{display:none}
+.dogu-era #era{opacity:1;transform:none}html:not(.dogu-era) #era{pointer-events:none}
+#era .retsu{display:grid;grid-template-columns:repeat(5,1fr);gap:14px 14px;width:min(1356px,100% - 84px);margin:auto;padding:14px 0 30px;min-height:100%;align-content:center}
+#era h2{grid-column:1/-1;margin:10px 0 -6px;font-size:16px;line-height:22px;font-weight:600;letter-spacing:.16em;color:#ffe3ad}#era h2:first-child{margin-top:0}
+#era .ko{display:flex;align-items:flex-end;gap:8px;min-width:0;min-height:88px;padding:0;border:0;background:none;color:inherit;font-family:inherit;text-align:left;text-shadow:inherit;cursor:pointer;touch-action:pan-y}
+#era .ko i{flex:none;width:72px;height:81px;background-size:800% 400%;transform-origin:50% 100%;transition:transform .16s cubic-bezier(.2,.9,.3,1.15)}#era .ko span{min-width:0}#era .ko b{display:block;font-weight:600;font-size:18.5px;line-height:25px;letter-spacing:.05em}#era .ko :is(em,u){display:block;font-style:normal;text-decoration:none;font-weight:600;font-size:14px;line-height:20px;white-space:nowrap}#era .ko em{color:#ffe3ad}
+#era .ko[aria-pressed=true] b{text-decoration:underline;text-decoration-color:var(--kin);text-decoration-thickness:2px;text-underline-offset:5px}#era .ko:active i{transform:scale(.93);transition-duration:.05s}@media(hover:hover){#era .ko:hover i{transform:scale(1.07)}}
+.dogu-era :is(#walk,#snd,#cam,#say,#koto,#dogu-sora,#koko,#ring){opacity:0!important;visibility:hidden!important}.dogu-era #dogu :is(.fu,.mado,.sen){opacity:0!important;pointer-events:none!important}:root.dogu-era body #hint#hint#hint{opacity:1!important;z-index:4;top:calc(max(10px,env(safe-area-inset-top)) + 84px)}
+@media(max-width:760px),(max-height:520px){#mina{width:62px;height:66px}#mina svg{width:32px;height:24px;margin-left:-16px;bottom:30px}#mina b{font-size:15px;line-height:19px;bottom:2px}
+#era{bottom:calc(var(--b) + 78px)}#era .retsu{grid-template-columns:1fr 1fr;gap:14px 6px;width:calc(100% - 20px);padding:14px 0 30px;min-height:0}:root.dogu-era body #hint#hint#hint{top:calc(max(10px,env(safe-area-inset-top)) + 62px)}#era h2{font-size:15px;margin:12px 0 -8px 6px}#era .ko{gap:5px;min-height:78px}#era .ko i{width:58px;height:65.25px}#era .ko b{font-size:17px;line-height:22px}#era .ko :is(em,u){font-size:13.5px;line-height:18.5px}}
+@media(max-height:520px) and (min-width:600px){#era{top:calc(max(10px,env(safe-area-inset-top)) + 62px);bottom:calc(var(--b) + 62px)}#era .retsu{grid-template-columns:repeat(4,1fr);width:calc(100% - 48px)}:root.dogu-era body #hint#hint#hint{opacity:0!important}}
+@media(min-width:761px) and (max-width:1180px) and (min-height:521px){#era .retsu{grid-template-columns:repeat(4,1fr);width:calc(100% - 64px)}}@media(min-width:761px) and (min-height:521px){#era{top:148px}}
+@media(min-width:1300px) and (min-height:521px){#era .retsu{grid-template-columns:repeat(7,1fr);gap:8px 6px;padding:10px 0 16px}#era .ko{gap:6px;min-height:85px}#era .ko i{width:68px;height:76.5px}#era h2{margin:6px 0 -4px;line-height:20px}#era{bottom:calc(var(--b) + 90px)}}@media(max-width:359px){#era .ko i{width:46px;height:51.75px}#era .ko :is(em,u){font-size:12.5px}}
