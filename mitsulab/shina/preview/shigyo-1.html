@@ -8,7 +8,7 @@
 <meta name="description" content="所沢市の税理士・社会保険労務士事務所。中小企業・個人事業主の記帳・決算・確定申告、給与計算・社会保険の手続き、相続税のご相談。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&family=Noto+Sans+JP:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&family=Noto+Sans+JP:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.onload=null;this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&family=Noto+Sans+JP:wght@400;500&display=swap" rel="stylesheet"></noscript>
 <style>
 *,*::before,*::after{box-sizing:border-box;}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;}
@@ -314,7 +314,7 @@ table.info td,table.rec td{padding:14px 10px;}
 }
 @media print{.smp-go{display:none;}}
 </style>
-<style id="smp-fix-1118">.telbar .cap{white-space:nowrap}.smp-go a{min-height:44px!important}.mono{font-size:12px!important}.smp-badge b,.smp-badge .l1,.smp-badge .l2{font-size:12px!important}.smp-badge small{font-size:12px!important;line-height:1.6!important}.smp-badge{max-width:300px}.smp-go{display:flex!important;flex-wrap:wrap;gap:6px}.smp-go a{white-space:nowrap;min-height:36px;display:inline-flex!important;align-items:center}.telbar .cap{font-size:12px!important}.smp-go,.mast .smp-go{margin:10px 0 0!important;width:100%;flex:1 1 100%!important}.smp-go a{flex:1 1 auto;justify-content:center;padding:4px 10px!important}</style><!--ugoku--><link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@400;500;700&display=swap" rel="stylesheet"><!--/ugoku--><meta name="robots" content="noindex"><meta name="tdm-reservation" content="1"><link rel="icon" href="../../img/mark.webp"></head>
+<style id="smp-fix-1118">.telbar .cap{white-space:nowrap}.smp-go a{min-height:44px!important}.mono{font-size:12px!important}.smp-badge b,.smp-badge .l1,.smp-badge .l2{font-size:12px!important}.smp-badge small{font-size:12px!important;line-height:1.6!important}.smp-badge{max-width:300px}.smp-go{display:flex!important;flex-wrap:wrap;gap:6px}.smp-go a{white-space:nowrap;min-height:36px;display:inline-flex!important;align-items:center}.telbar .cap{font-size:12px!important}.smp-go,.mast .smp-go{margin:10px 0 0!important;width:100%;flex:1 1 100%!important}.smp-go a{flex:1 1 auto;justify-content:center;padding:4px 10px!important}</style><!--ugoku--><link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.onload=null;this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@400;500;700&display=swap" rel="stylesheet"></noscript><!--/ugoku--><meta name="robots" content="noindex"><meta name="tdm-reservation" content="1"><link rel="icon" href="../../img/mark.webp"></head>
 <style>
 .smp-badge{position:fixed;top:96px;right:16px;z-index:200;max-width:250px;background:rgba(18,21,18,.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;padding:11px 15px 10px;border:1px solid rgba(255,255,255,.14);font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN",sans-serif;line-height:1.6;}
 .smp-badge b{display:block;font-size:9px;font-weight:500;letter-spacing:.28em;color:rgba(255,255,255,.66);margin-bottom:4px;}
@@ -381,7 +381,7 @@ else if(c&&a.right>c.left-24)return true;return false;}
 function fit(){for(var i=1;i<=4;i++)h.classList.remove('fit-'+i);if(window.innerWidth<=760)return;
 for(var k=1;k<=4&&tight();k++)h.classList.add('fit-'+k);}
 fit();window.addEventListener('load',fit);window.addEventListener('resize',fit);
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);})();</script>
+if(document.fonts&&document.fonts.ready){document.fonts.ready.then(fit);document.fonts.addEventListener('loadingdone',fit);}})();</script>
 <section class="hero" id="top"><div class="hero-img"><img src="https://mitsulab-soil.github.io/mitsulab/shina/preview/img/0c176621000de481.jpg" alt="窓辺の机"></div><div class="hero-veil"></div>
 <div class="wrap hero-in"><div class="kicker">埼玉県所沢市／税理士・社会保険労務士　2011年 開業</div><h1>税金と人のことを、<br>ひとつの窓口で。</h1><p>税理士と社会保険労務士が同じ事務所にいます。決算や申告と、給与・社会保険の手続きを、まとめてご相談いただけます。所沢市を中心に、中小企業と個人事業主の方の顧問をしています。</p></div></section>
 <section class="sec" id="works"><div class="wrap">
@@ -476,4 +476,4 @@ b.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&!e.t
 .foot-nav a{display:inline-flex!important;align-items:center;min-height:40px}
 .logo,a.mail,a.num,.c-mail a{position:relative}
 .logo::before,a.mail::before,a.num::before,.c-mail a::before{content:"";position:absolute;inset:-9px 0}
-</style><style id="smp-obi-1223">@media(max-width:760px){.smp-ask{bottom:0!important;min-height:56px!important;padding-bottom:env(safe-area-inset-bottom);transform:translateY(110%);visibility:hidden;transition:transform .25s ease,visibility .25s}.telbar{transition:transform .25s ease}.smp-yonda .telbar{transform:translateY(110%)}.smp-yonda .smp-ask{transform:none;visibility:visible}body{padding-bottom:72px!important}}</style><script id="smp-obi-js">/* 下の帯は1段：最初の1画面は見本の電話の帯、読み進めたらmitsulabへの相談の帯 */(function(){function f(){document.documentElement.classList.toggle("smp-yonda",scrollY>innerHeight*.7)}addEventListener("scroll",f,{passive:true});f()})()</script><!--ugoku--><link rel="stylesheet" href="ugoku/shimple.css?v=1231b"><script src="ugoku/shimple.js?v=1231b" data-g="shigyo" data-n="1"></script><script defer src="../nakama.js?v=k1224u"></script><!--/ugoku--></body></html>
+</style><style id="smp-obi-1223">@media(max-width:760px){.smp-ask{bottom:0!important;min-height:56px!important;padding-bottom:env(safe-area-inset-bottom);transform:translateY(110%);visibility:hidden;transition:transform .25s ease,visibility .25s}.telbar{transition:transform .25s ease}.smp-yonda .telbar{transform:translateY(110%)}.smp-yonda .smp-ask{transform:none;visibility:visible}body{padding-bottom:72px!important}}</style><script id="smp-obi-js">/* 下の帯は1段：最初の1画面は見本の電話の帯、読み進めたらmitsulabへの相談の帯 */(function(){function f(){document.documentElement.classList.toggle("smp-yonda",scrollY>innerHeight*.7)}addEventListener("scroll",f,{passive:true});f()})()</script><!--ugoku--><link rel="stylesheet" href="ugoku/shimple.css?v=1231b"><script src="ugoku/shimple.js?v=0101ap" data-g="shigyo" data-n="1"></script><script defer src="../nakama.js?v=k1224u"></script><!--/ugoku--></body></html>
