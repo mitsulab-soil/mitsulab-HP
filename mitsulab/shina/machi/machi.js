@@ -102,9 +102,9 @@ class Ko{constructor(k){this.k=k;const d=NK[k],P=this.P={};this.d=d;this.kind=d.
 /* ── 乗りもの */
 class Kuruma{constructor(k,s,off,v,ry,seat,yo){this.k=k;this.s=s;this.off=off;this.v=v;this.sp=0;this.seat=seat;this.g=new T.Group;const o=katachi(k,yo);o.rotation.y=ry;this.g.add(o);scene.add(this.g);this.wait=0;this.len=IDX[k][5]*yo/2;this.place()}
  place(){const p=wa(this.s,this.off);this.x=p.x;this.z=p.z;this.yaw=p.yaw;this.g.position.set(p.x,.4+abs(sin(this.s*.9))*.22*min(1,this.sp/12),p.z);this.g.rotation.y=p.yaw-PI/2}
- step(dt){const d=this.dr;let v=d&&d.noru===this?this.v:0;if(this.wait>0){this.wait-=dt;v=0}
+ step(dt){const d=this.dr;let v=d&&d.noru===this?this.v:0;if(this.wait>0){this.wait-=dt;v=0}const yz=M.yuzuru?.(this,wa(this.s+this.len+6,this.off));if(yz>0)v*=yz;/* 案内の子の前を、ふさがない */const ma=yz===0;
   const f=wa(this.s+this.len+7,this.off);let who=null;for(const o of KO)if(o.noru!==this&&!o.tsuri&&o.y<1&&hypot(o.x-f.x,o.z-f.z)<11)who=o;for(const c of KURUMA)if(c!==this&&hypot(c.x-f.x,c.z-f.z)<c.len+6)v=0;
-  if(who){v=0;this.pu=(this.pu||0)+dt;if(this.pu>1.1&&d&&d.noru===this){this.pu=-6;d.iu('プップー。',1200);const a=wa(this.s+this.len+7,this.off+(this.off>0?16:-16));if(!who.now||who.now.n!=='iku')who.yameru().iku(a.x,a.z,{hashiru:1})}}else this.pu=min(0,this.pu||0)+dt*.2;
+  if(ma)v=0;if(who){v=0;this.pu=(this.pu||0)+dt;if(this.pu>1.1&&d&&d.noru===this){this.pu=-6;d.iu('プップー。',1200);const a=wa(this.s+this.len+7,this.off+(this.off>0?16:-16));if(!who.now||who.now.n!=='iku')who.yameru().iku(a.x,a.z,{hashiru:1})}}else this.pu=min(0,this.pu||0)+dt*.2;
   this.sp+=(v-this.sp)*min(1,dt*(v?1.6:7));const s0=this.s;this.s+=this.sp*dt;
   if(this.stop!==undefined){const a=((this.stop-s0)%LOOP+LOOP)%LOOP;if(a<this.sp*dt+.01&&a>=0&&this.sp>1&&!this.wait){this.wait=2.6;d?.iu(pick(['もりのまち、中央。','まもなく、発車します。']),2200)}}
   this.place();if(d&&d.noru===this){const c=cos(this.yaw-PI/2),q=sin(this.yaw-PI/2),[a,b,e]=this.seat;d.x=this.x+a*c+e*q;d.z=this.z-a*q+e*c;d.y=b+this.g.position.y;d.wyaw=this.yaw;d.yaw=this.yaw}}}

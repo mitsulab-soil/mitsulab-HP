@@ -36,15 +36,20 @@ M.when('icon',()=>{for(const k in JOB){const o=ko(k),b=Object.values(A.BA).find(
 /* ── 出迎え・呼ぶ・ツギと歩く */
 const demukae=(k,ma)=>{const b=A.BA[k];if(b.h==='tsugi')return;const o=ko(b.h);if(o.hon)o.hon.visible=false;o.yameru();if(hypot(o.x-b.p[0],o.z-b.p[1])>12)oku(o,b.p,b.y);o.suru('tatsu',ma,{yaw:muki()}).f(()=>iu(o,b.koe[L],3000)).suru('tefuri',3,{yaw:muki()})};
 A.michi=(a,b)=>{const p=A.BA[a].te,q=A.BA[b].te;return[p,...M.michi(p[0],p[1],q[0],q[1])]};
-A.tomeru=()=>{ban++;M.tsuku=null;kesu();if(M.ready)ko('tsugi').yameru()};
-A.yobu=k=>{A.tomeru();if(!M.ready)return;const b=A.BA[k],t=ko('tsugi'),[x,z]=b.te;ima=k;demukae(k,.7);
+/* 案内している間、車は、ツギと見ている人のあいだへ入らない。入る手前で待ち、もう中にいる車は、さっと抜ける */
+let mamoru=null;const mae=(x,z,o)=>{const a=sin(M.G.yaw),b=Math.cos(M.G.yaw),u=x-o[0],w=z-o[1],s=max(-6,min(48,u*a+w*b));return hypot(u-a*s,w-b*s)};
+M.yuzuru=(c,f)=>{if(!mamoru)return null;const t=ko('tsugi'),O=[mamoru,[t.x,t.z]],r=12+c.len*.5;if(O.some(o=>mae(c.x,c.z,o)<r+4))return 2.6;return O.some(o=>mae(f.x,f.z,o)<15)?0:null};
+/* 相手のほうを見ても、背中は見せない（横顔まで） */
+const mukau=(t,p)=>{const m=muki();if(!p)return m;const d=Math.atan2(p[0]-t.x,p[1]-t.z)-m,e=Math.atan2(sin(d),Math.cos(d));return m+max(-.9,min(.9,e))};
+A.tomeru=()=>{ban++;mamoru=null;M.tsuku=null;kesu();if(M.ready)ko('tsugi').yameru()};
+A.yobu=k=>{A.tomeru();if(!M.ready)return;const b=A.BA[k],t=ko('tsugi'),[x,z]=b.te;ima=k;mamoru=b.te;demukae(k,.7);
  if(still)oku(t,b.te);else if(hypot(t.x-x,t.z-z)>60){/* 遠いときは、画面のすぐ外から走ってくる */const w=[[t.x,t.z],...M.michi(t.x,t.z,x,z)];let n=52;for(let i=w.length-1;i>0;i--){const[a,c]=w[i],[e,g]=w[i-1],d=hypot(a-e,c-g);if(d>=n||i===1){const u=min(1,n/(d||1));t.x=a+(e-a)*u;t.z=c+(g-c)*u;break}n-=d}}
- const me=b.h==='tsugi';t.iku(x,z,{hashiru:1}).suru('tatsu',me?.1:2.2,{yaw:muki()}).f(()=>iu(t,b.iu[L],2700)).suru('tefuri',2.7,{yaw:muki()});if(me)t.f(()=>iu(t,b.koe[L],3200)).suru('tatsu',3.2,{yaw:muki()})};
+ const me=b.h==='tsugi';t.iku(x,z,{hashiru:1}).suru('tatsu',me?.1:2.2,{yaw:muki()}).f(()=>iu(t,b.iu[L],2700)).suru('tefuri',2.7,{yaw:muki()});if(me)t.f(()=>iu(t,b.koe[L],3200)).suru('tatsu',3.2,{yaw:muki()});t.f(()=>{mamoru=null})};
 /* deru＝次へ歩きだした、tsuku＝着いた、owari＝歩き終えた */
-A.aruku=(ks,{deru,tsuku,owari})=>{A.tomeru();if(!M.ready)return;const t=ko('tsugi'),me=++ban,ok=f=>()=>{if(me===ban)f()};oku(t,A.BA[ks[0]].te);
- const tomaru=i=>{const k=ks[i],b=A.BA[k],s=b.h==='tsugi';t.f(ok(()=>{ima=k;tsuku(i);iu(t,b.iu[L],2300);demukae(k,2)})).suru('tefuri',2,{yaw:.35});if(s)t.f(()=>iu(t,b.koe[L],2700)).suru('tatsu',2.7,{yaw:.35});else t.suru('tatsu',3.1,{to:b.p})};tomaru(0);
- for(let i=1;i<ks.length;i++){const w=A.michi(ks[i-1],ks[i]).slice(1);t.f(ok(()=>{deru(i);M.tsuku=still?null:t}));if(still)t.f(()=>{[t.x,t.z]=w[w.length-1]});else for(const[x,z]of w)t.iku(x,z);tomaru(i)}
- t.f(ok(()=>{iu(t,OWARI[L],3000);owari()})).suru('tobu',1.6)};
+A.aruku=(ks,{deru,tsuku,owari})=>{A.tomeru();if(!M.ready)return;mamoru=A.BA[ks[0]].te;const t=ko('tsugi'),me=++ban,ok=f=>()=>{if(me===ban)f()};oku(t,A.BA[ks[0]].te);
+ const tomaru=i=>{const k=ks[i],b=A.BA[k],s=b.h==='tsugi';t.f(ok(()=>{ima=k;tsuku(i);iu(t,b.iu[L],2300);demukae(k,2)})).suru('tefuri',2,{each:()=>{t.wyaw=mukau(t)}});if(s)t.f(()=>iu(t,b.koe[L],2700)).suru('tatsu',2.7,{each:()=>{t.wyaw=mukau(t)}});else t.suru('tatsu',3.1,{each:()=>{t.wyaw=mukau(t,b.p)}})};tomaru(0);
+ for(let i=1;i<ks.length;i++){const w=A.michi(ks[i-1],ks[i]).slice(1);t.f(ok(()=>{mamoru=A.BA[ks[i]].te;deru(i);M.tsuku=still?null:t}));if(still)t.f(()=>{[t.x,t.z]=w[w.length-1]});else for(const[x,z]of w)t.iku(x,z);tomaru(i)}
+ t.f(ok(()=>{mamoru=null;iu(t,OWARI[L],3000);owari()})).suru('tobu',1.6)};
 /* さわると、返事をする */
 A.tap=(x,y)=>{const o=M.dare(x,y);if(!o)return false;yurusu=true;M.osu(o);yurusu=false;return true};
 A.hajime=()=>iu(ko('tsugi'),A.BA.eki.iu[L],5200);return A})();
