@@ -18,15 +18,30 @@ function points(vertices,color,size=.045,opacity=.75){
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
  return new T.Points(geo,new T.PointsMaterial({color,size,transparent:true,opacity,depthWrite:false,map:dotTexture(),alphaTest:.02}));
 }
+/* 3Dで試すときの景色：大宮の町（ph/）の、まわり全部の画を読む。カメラの映像には出さない
+   p＝画の座標（東・北 m）、yaw＝画のまん中の向き（北から西へ）。緯度・経度へは ph/koko_3.js と同じ原点で直す */
+const KEI={torii_3:{n:'hito_11',p:[-5.3957,72.5202],yaw:.07814},shinkyo:{n:'hito_26',p:[-27.1811,177.9635],yaw:.41035},romon:{n:'hito_31',p:[-42.402,214.3093],yaw:.22231}},HAJIME='torii_3';
+const ichi=k=>({lat:35.90725+(k.p[1]+767.99456)/110574,lon:139.631+(k.p[0]-40.16509)/(111320*Math.cos(35.90725*DEG)),accuracy:0,timestamp:Date.now()});
+const E=new Map();let mesh,ima='';
+const karui=()=>matchMedia('(max-width:760px),(max-height:480px)').matches?'M':'L';
+function tama(){const g=new T.SphereGeometry(400,64,40);g.scale(-1,1,1);mesh=new T.Mesh(g,new T.MeshBasicMaterial({toneMapped:false,depthTest:false,depthWrite:false,side:T.DoubleSide}));mesh.renderOrder=-9;mesh.visible=false;return mesh;}
+async function yomu(n,lv){const u='ph/n/'+n+'_'+lv+(lv==='S'?'.webp':'.avif');if(!E.has(u))E.set(u,(async()=>{const i=new Image();i.src=u;await i.decode();const t=new T.Texture(i);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=false;t.minFilter=T.LinearFilter;t.needsUpdate=true;renderer.initTexture(t);return t;})().catch(e=>{E.delete(u);throw e;}));return E.get(u);}
+/* まず小さい画、そのあと細かい画に差しかえる */
+async function keshiki(id){const k=KEI[id];ima=id;let ok=0;const oku=(t,l)=>{if(ima!==id||l<ok)return;ok=l;mesh.material.map=t;mesh.material.needsUpdate=true;mesh.rotation.y=k.yaw-Math.PI/2;mesh.visible=true;if(!state.mode)iriguchi();};
+ await Promise.allSettled([yomu(k.n,'S').then(t=>oku(t,0)),yomu(k.n,karui()).then(t=>oku(t,1))]);}
+/* 最初の画面のうしろにも、同じ景色を一枚だけ描く */
+function iriguchi(){if(!renderer||state.mode||!mesh.visible)return;for(const g of groups.values())g.root.visible=false;preview.visible=true;const k=KEI[ima];camera.position.set(0,1.6,0);camera.fov=60;camera.updateProjectionMatrix();camera.quaternion.setFromEuler(euler.set(.06,k.yaw,0,'YXZ'));camera.updateMatrixWorld();renderer.render(scene,camera);document.body.classList.add('kei');}
+/* 目印の一覧：3Dで試すときは、画のある所だけ */
+function ichiran(){const o=$('arTarget');o.replaceChildren(...anchors.filter(a=>state.mode!=='preview'||KEI[a.id]).map(a=>{const e=document.createElement('option');e.value=a.id;e.textContent=a.name;return e;}));o.value=state.selected;}
 let dot;
 function dotTexture(){if(dot)return dot;const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d'),g=x.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,'#fff');g.addColorStop(.35,'#ffffffdb');g.addColorStop(1,'#ffffff00');x.fillStyle=g;x.fillRect(0,0,32,32);dot=new T.CanvasTexture(c);return dot;}
 function makeLayerObject(a,index){
  const root=new T.Group(),info=new T.Group(),focus=new T.Group(),sense=new T.Group();root.add(info,focus,sense);scene.add(root);
  // 座標の由来はデータに記録。点の柱や奥行きの面は、対象の実測形状ではない。
  const vertices=[];for(let j=0;j<220;j++){const t=j/219,y=t*4.2,ang=j*2.399;vertices.push(Math.cos(ang)*(.35+.26*Math.sin(y*1.2)),y,Math.sin(ang)*.38);}
- info.add(points(vertices,0x8ce6d4,.065,.8));
- info.add(line([[-.7,0,0],[-.7,4.5,0],[-.35,4.5,0]],0x9de4d3,.5));
- const ticks=[];for(let y=.5;y<=4.5;y+=.5){ticks.push(-.7,y,0,-.58,y,0);}const tickGeo=new T.BufferGeometry();tickGeo.setAttribute('position',new T.Float32BufferAttribute(ticks,3));info.add(new T.LineSegments(tickGeo,new T.LineBasicMaterial({color:0x9de4d3,transparent:true,opacity:.38})));
+ info.add(points(vertices,0xfff3d6,.065,.8));
+ info.add(line([[-.7,0,0],[-.7,4.5,0],[-.35,4.5,0]],0xfff3d6,.5));
+ const ticks=[];for(let y=.5;y<=4.5;y+=.5){ticks.push(-.7,y,0,-.58,y,0);}const tickGeo=new T.BufferGeometry();tickGeo.setAttribute('position',new T.Float32BufferAttribute(ticks,3));info.add(new T.LineSegments(tickGeo,new T.LineBasicMaterial({color:0xfff3d6,transparent:true,opacity:.38})));
  const focusPts=[];for(let n=0;n<3;n++){const w=1.2+n*.45,h=2.3+n*.5,z=-n*.65;focus.add(line([[-w,0,z],[-w,h,z],[-w+.5,h,z]],0xe8c89a,.28));focus.add(line([[w,h,z],[w,0,z],[w-.5,0,z]],0xe8c89a,.28));for(let j=0;j<32;j++){const x=(j%8)/7*w*2-w,y=Math.floor(j/8)/3*h;focusPts.push(x,y,z);}}
  focus.add(points(focusPts,0xe8c89a,.045,.35));
  for(let n=0;n<4;n++){const path=[];for(let j=0;j<70;j++){const x=j/69*5-2.5;path.push([x,.8+n*.4+Math.sin(x*1.6+n)*.27,Math.sin(x*.8+n)*.5]);}sense.add(line(path,0xa5c4ec,.4));}
@@ -40,12 +55,7 @@ function setup(){
  scene=new T.Scene();camera=new T.PerspectiveCamera(60,1,.1,900);camera.position.y=1.6;
  anchors.forEach(makeLayerObject);
  preview=new T.Group();scene.add(preview);
- // デモ専用の点群景観。カメラ中には出さず、実景と取り違えない。
- const ground=[];for(let x=-28;x<=28;x+=2)for(let z=-80;z<=15;z+=2)ground.push(x,-1.6,z);
- preview.add(points(ground,0x5a8e86,.035,.5));
- const trees=[];for(let n=0;n<24;n++){const x=(n%2?1:-1)*(5+(n%3)),z=-5-Math.floor(n/2)*6;for(let j=0;j<160;j++){const a=j*2.399,r=1.5*Math.sqrt((j%31)/31);trees.push(x+Math.cos(a)*r,2.3+(j%23)/23*4.5,z+Math.sin(a)*r);}}
- preview.add(points(trees,0x76a89a,.06,.5));
- preview.add(line([[-3,-1.6,15],[-3,-1.6,-80]],0x9cc6ba,.35),line([[3,-1.6,15],[3,-1.6,-80]],0x9cc6ba,.35));
+ preview.add(tama());
  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();stop('描画が休止しました。ページを読み込み直してください。');});
  resize();
 }
@@ -54,7 +64,7 @@ function resize(){
  const v=$('arVideo');camera.fov=state.mode==='camera'&&v.videoWidth?cameraVerticalFov(+$('arFov').value,v.videoWidth,v.videoHeight,innerWidth,innerHeight):+$('arFov').value;
  camera.updateProjectionMatrix();
 }
-addEventListener('resize',resize);$('arVideo').addEventListener('loadedmetadata',resize);
+addEventListener('resize',()=>{resize();iriguchi();});$('arVideo').addEventListener('loadedmetadata',resize);
 
 function updateOrientation(e){
  if(state.mode!=='camera'||!Number.isFinite(e.beta)||!Number.isFinite(e.gamma)||!Number.isFinite(e.alpha))return;
@@ -89,7 +99,7 @@ function activate(mode){
  $('arYaw').value=0;$('arYawValue').value='0°';$('arPitch').value=0;$('arAlignStatus').textContent='';$('arPreviewPitchLabel').hidden=mode!=='preview';
  document.body.dataset.mode=mode;document.body.classList.add('arActive');$('arIntro').hidden=true;$('arInterface').hidden=false;$('arReading').hidden=true;$('arSettingsPanel').hidden=true;$('arSettings').setAttribute('aria-expanded','false');
  preview.visible=mode==='preview';setText('arMode',mode==='preview'?'仮の視点':'カメラを開いています');
- resize();updateTarget();raf=requestAnimationFrame(frame);$('arEnd').focus();
+ if(mode==='preview'&&!KEI[state.selected])state.selected=HAJIME;ichiran();resize();updateTarget();raf=requestAnimationFrame(frame);$('arEnd').focus();
 }
 function cleanup(){
  state.generation++;state.mode='';state.cameraReady=false;cancelAnimationFrame(raf);raf=0;
@@ -97,7 +107,7 @@ function cleanup(){
  removeEventListener('deviceorientation',updateOrientation);removeEventListener('deviceorientationabsolute',updateOrientation);
  const old=stream;stream=null;old?.getTracks().forEach(t=>t.stop());$('arVideo').srcObject=null;
  for(const g of groups.values()){g.root.visible=false;g.label.hidden=true;}
- renderer?.clear();document.body.classList.remove('arActive');delete document.body.dataset.mode;
+ renderer?.clear();document.body.classList.remove('arActive');delete document.body.dataset.mode;if(renderer)iriguchi();
  setSheet(null);$('arIntro').hidden=false;$('arInterface').hidden=true;
  state.position=null;state.orientation=null;state.quality={ready:false,reason:''};
 }
@@ -123,7 +133,11 @@ async function startCamera(){
  }catch(e){if(ticket!==state.generation)return;stop(e.name==='NotAllowedError'?'カメラが許可されませんでした。端末の設定から許可するか、3Dで試せます。':'カメラを開けませんでした。ほかのアプリの使用と端末の設定を確認してください。');}
 }
 function startPreview(){cleanup();try{setup();activate('preview');setPreviewTarget();}catch{stop('3Dを開始できませんでした。ブラウザの描画設定を確認してください。');}}
-function setPreviewTarget(){const a=target();if(!a)return;state.position={lat:a.lat-.00022,lon:a.lon,accuracy:0,timestamp:Date.now()};state.rawHeading=0;state.yaw=0;state.pitch=0;$('arYaw').value=0;$('arYawValue').value='0°';$('arPitch').value=0;updateTarget();}
+function setPreviewTarget(){const a=target(),k=a&&KEI[a.id];if(!k)return;keshiki(a.id);state.position=ichi(k);state.rawHeading=bearing(state.position,a);state.yaw=0;state.pitch=0;$('arYaw').value=0;$('arYawValue').value='0°';$('arPitch').value=0;updateTarget();}
+/* なぞって見回す（3Dで試すときだけ） */
+{let d=null;const st=$('arStage');st.addEventListener('pointerdown',e=>{if(state.mode!=='preview')return;d=[e.pointerId,e.clientX,e.clientY];st.setPointerCapture?.(e.pointerId);});
+ st.addEventListener('pointermove',e=>{if(!d||d[0]!==e.pointerId||state.mode!=='preview')return;const k=camera.fov/innerHeight;state.yaw=wrap(state.yaw-(e.clientX-d[1])*k);state.pitch=clamp(state.pitch+(e.clientY-d[2])*k,-40,60);d[1]=e.clientX;d[2]=e.clientY;const y=Math.round(angleDelta(state.yaw,0));$('arYaw').value=y;$('arYawValue').value=y+'°';$('arPitch').value=Math.round(state.pitch);});
+ for(const n of['pointerup','pointercancel'])st.addEventListener(n,()=>d=null);}
 function updateTarget(){
  const a=target();if(!a)return;setText('arTargetNote',a.positionNote||'地図上の代表位置。実物の位置とずれることがあります。');
  setText('arReadTitle',a.name);setText('arReadText',a.description);setText('arReadPosition',a.positionNote||'');
@@ -138,7 +152,7 @@ function updateUI(now){
  const p=state.position,a=target();state.quality=trackingQuality({mode:state.mode,position:p,now:Date.now(),anchors,moving:state.moving});
  const heading=wrap(state.rawHeading+state.yaw);setText('arHeading',`${Math.round(heading).toString().padStart(3,'0')}°`);
  setText('arPlace',state.quality.ready&&a?a.name:state.mode==='camera'?'実景に、手がかりを。':'参道の3Dプレビュー');
- setText('arAccuracy',state.mode==='preview'?'仮の位置・方位 / 点群景観は模式':`GPS ${p?'±'+Math.round(p.accuracy)+'m':'確認中'} / ${state.headingSource}${state.calibrated?'・手動補正済み':''}`);
+ setText('arAccuracy',state.mode==='preview'?'仮の位置・方位 / 木の枝ぶりは模式':`GPS ${p?'±'+Math.round(p.accuracy)+'m':'確認中'} / ${state.headingSource}${state.calibrated?'・手動補正済み':''}`);
  let status=permissionMessage||state.quality.reason;
  if(state.mode==='camera'&&state.quality.ready){
   if(state.headingSource!=='方位センサー'&&!state.calibrated)status='向きは自動で合っていません。「位置を合わせる」で目印へ補正してください。';
@@ -180,7 +194,7 @@ function setSheet(id){
  for(const name of ['arSettingsPanel','arReading'])$(name).hidden=name!==id;
  $('arSettings').setAttribute('aria-expanded',String(id==='arSettingsPanel'));
  $('arInterface').inert=!!id;document.querySelector('.arMast').inert=!!id;
- if(id)$(id).scrollTop=0;
+ document.body.classList.toggle('ita',!!id);if(id){document.body.dataset.sheet=id;$(id).scrollTop=0;}else delete document.body.dataset.sheet;
 }
 function closeSettings(){setSheet(null);$('arSettings').focus();}
 $('arSettings').onclick=()=>{setSheet('arSettingsPanel');$('arTarget').focus({preventScroll:true});};$('arSettingsClose').onclick=closeSettings;
@@ -204,8 +218,9 @@ try{
  const response=await fetch('web/field-anchors.json?v=20261016-ar1',{cache:'no-cache'});if(!response.ok)throw new Error('anchors');const data=await response.json();
  anchors=data.anchors.filter(a=>a.id&&a.name&&Number.isFinite(a.lat)&&Number.isFinite(a.lon));if(!anchors.length)throw new Error('empty');
  state.selected=anchors.find(a=>a.id.includes('torii_2'))?.id||anchors[0].id;
- for(const a of anchors){const o=document.createElement('option');o.value=a.id;o.textContent=a.name;$('arTarget').append(o);}$('arTarget').value=state.selected;
+ ichiran();
  loaded=true;$('arStart').disabled=false;$('arPreview').disabled=false;setText('arIntroStatus','参道では立ち止まって、カメラをかざしてください。');
+ try{setup();keshiki(HAJIME);}catch{}
 }catch{window.__arBootFail();}
 // 実行状態の確認用。位置を書き出す機能や、センサーを無断で有効化する機能は設けない。
 window.__fieldAR={state,layers,get anchors(){return anchors},get renderer(){return renderer},get camera(){return camera},get stream(){return stream},get watching(){return watchId!==null},stop,get groups(){return groups}};

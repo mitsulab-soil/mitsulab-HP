@@ -1,4 +1,4 @@
-:root{color-scheme:dark;--ink:#e7f5f0;--muted:#b2c9c3;--cyan:#9de4d3;--line:#a4d6cc50;--amber:#e9c893;--bg:#07151a;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif}
+:root{color-scheme:dark;--ink:#fffdf7;--muted:#fffdf7;--cyan:#fffdf7;--line:#fffdf780;--amber:#ffe9bd;--bg:#7f8f9c;--kage:0 0 2px #15130d,0 0 5px rgba(21,19,13,.95),0 1px 9px rgba(21,19,13,.9),0 0 20px rgba(21,19,13,.7);font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);min-height:100svh}button,a,select,input{-webkit-tap-highlight-color:transparent}button,select,input{font:inherit}button,a{touch-action:manipulation}button{cursor:pointer;color:inherit;background:#061a20d9;border:1px solid var(--line);min-height:44px;padding:10px 16px;font-size:12px;letter-spacing:.06em}button:disabled{cursor:wait;opacity:.45}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible,select:focus-visible{outline:2px solid var(--amber);outline-offset:4px}a{color:var(--cyan);text-underline-offset:4px}button:hover{border-color:var(--cyan)}[hidden]{display:none!important}
 #arStage{position:fixed;inset:0;overflow:hidden;background:linear-gradient(90deg,#07151aee,#07151a70),url('qwalk_pc.webp?v=2') center/cover no-repeat}@media(max-aspect-ratio:4/5){#arStage{background-image:linear-gradient(90deg,#07151aee,#07151a70),url('qwalk_sp.webp?v=2');background-size:auto,auto 122%;background-position:0 0,50% 0}}#arStage:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#04151d33,transparent 26%,transparent 68%,#04151d55)}#arVideo,#arCanvas,#arLabels{position:absolute;inset:0;width:100%;height:100%}#arVideo{object-fit:cover;display:none}#arCanvas canvas{display:block;width:100%;height:100%}body[data-mode=camera] #arVideo{display:block}body[data-mode=preview] #arStage{background:radial-gradient(ellipse at 58% 45%,#26404a,#07151a 70%)}#arLabels{pointer-events:none}
 .arMast{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:flex-start;padding:max(24px,env(safe-area-inset-top)) max(30px,env(safe-area-inset-right)) 12px max(30px,env(safe-area-inset-left));pointer-events:none}.arMast a{pointer-events:auto}.arBrand{text-decoration:none;color:var(--ink)}.arBrand span{font:400 22px "Hiragino Mincho ProN",serif;letter-spacing:.16em}.arBrand small{display:block;letter-spacing:.22em;font-size:8px;margin-top:6px;color:var(--cyan)}.arTelemetry{font:10px/1.8 ui-monospace,monospace;letter-spacing:.12em;text-align:right;color:var(--cyan)}.arTelemetry span{display:block}
@@ -26,3 +26,27 @@ body[data-mode=camera] #arStage{background:#07151a}
  #arSettingsPanel #arTargetNote{margin:8px 0}
  .arSheetHead{top:-18px}
 }
+
+/* 2027-01-01：四つの町の見た目に。うしろは大宮の景色、板は敷かず、字は生成りと影で読ませる */
+#arStage{background:#8fa3b5 url('../ph/n/hito_11_S.webp') 50% 46%/auto 290% no-repeat}#arStage:after{content:none}
+body.kei #arStage,body[data-mode=preview] #arStage{background:#8fa3b5}body[data-mode=camera] #arStage{background:#4a4740}
+body[data-mode=preview] #arStage{touch-action:none;cursor:grab}body[data-mode=preview] #arStage:active{cursor:grabbing}
+body,button,.arAnchor,.arReadout{text-shadow:var(--kage)}
+.arMast,.arBottom,body[data-mode=camera] .arMast,.arAnchor{background:none}
+.arBrand span,.arReadout span,h1,.arSheet h2{font-weight:600}
+#arIntro>p:not(.arKicker),#arIntro .arPrivacy,.arIntroDetails,#arIntroStatus{font-size:14px!important;font-weight:500;color:var(--ink)}#arIntroStatus{color:var(--amber)}
+.arIntroActions button,.arIntroActions .quiet,.arActions button,.arLayers button,.arBottom button,.arSheet #arAlign{background:rgba(10,38,40,.62);border:1px solid rgba(255,253,247,.5);border-radius:999px;color:var(--ink);font-weight:600}
+.arIntroActions button{font-size:15px;padding-inline:24px}.arIntroActions .quiet{border-color:rgba(255,253,247,.5)}
+.arActions button,.arLayers button,.arBottom button,.arSheet #arAlign{font-size:13px;min-width:0}
+.arLayers button{justify-content:center;min-width:76px;color:var(--ink)}.arLayers button span,.arLayers button i{display:none}.arLayers button:not([aria-pressed=true]){opacity:.8}.arLayers button[aria-pressed=true]{border-color:var(--ink);background:rgba(10,58,58,.82);color:var(--ink)}
+.arReadout small,.arBottom p,.arTelemetry,.arTelemetry span,.arAnchor{font-size:12px;font-weight:600}.arAnchor small,.arAttribution{font-size:11px;color:var(--ink)}.arAnchor.selected{color:var(--ink)}
+.arAnchor{border-bottom-color:var(--ink)}.arAnchor:after{background:linear-gradient(#fffdf7,transparent)}.arCrosshair i{border-color:var(--ink)}
+.arSheet{background:none;border:0;box-shadow:none}.arSheetHead{position:static;background:none}.arSheetHead button{position:sticky;top:0;background:none;border:0;border-radius:0;font-size:28px}
+.arSheet p,.arSheet a,.arSheet label{font-size:14px;color:var(--ink);font-weight:500}.arSheet select{background:rgba(10,38,40,.62);border-radius:999px;padding-inline:18px;font-size:14px;color:var(--ink)}
+.arSheet .kei_{display:none}body[data-mode=preview] .arSheet .kei_{display:block}
+body.ita #arInterface,body.ita .arMast{opacity:0}body.ita[data-sheet=arSettingsPanel] #arInterface{opacity:1}body.ita[data-sheet=arSettingsPanel] #arInterface>:not(.arCrosshair){opacity:0}
+/* 読む時は、うしろの景色をぼかす（ほかの頁と同じ） */
+body[data-sheet=arReading] #arCanvas,body[data-sheet=arReading] #arVideo{filter:blur(9px) brightness(.66)}body[data-sheet=arReading] #arLabels,body[data-sheet=arSettingsPanel] #arLabels{opacity:0}body[data-sheet=arReading] #arStage{background:#3c3f3c}
+body[data-sheet=arSettingsPanel] #arCanvas,body[data-sheet=arSettingsPanel] #arVideo{filter:brightness(.74)}body:not([data-mode]) .arTelemetry{visibility:hidden}.arSheetHead button:focus-visible{outline-offset:-5px;border-radius:50%}
+.arSheet p,.arSheet label,#arIntro>p:not(.arKicker){font-weight:600}
+#arReading{left:0;right:0;margin-inline:auto;width:min(620px,calc(100vw - 44px));top:max(20px,env(safe-area-inset-top));max-height:calc(100svh - 40px);padding:0}
