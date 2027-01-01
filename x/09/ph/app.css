@@ -94,3 +94,7 @@ header,#say,#snd,#koko,#dogu{transition:opacity .6s}.yasumi header,.yasumi #dogu
 @media(max-width:760px) and (min-height:521px){#ctl:has(button+button):not(:has(button+button+button)){transform:translate(-28px,58px)}#ctl:has(button+button):not(:has(button+button+button)) button[aria-pressed=true] small{position:static;margin-left:.4em}#ctl:has(input){width:176px;transform:translate(-36px,52px)}#ctl:has(button.do){transform:translate(-34px,58px)}}   /* 碧の足もとと服に、文字を重ねない */
 @media(prefers-reduced-motion:reduce){#hint,.hud,h1 small{transition:none!important;animation:none!important}}
 @media(min-width:761px) and (min-height:521px){body #say p{font-size:21px;font-weight:600}#say b{font-size:14px;line-height:20px}body #hint{font-weight:600}}
+
+/* 道の終わりの問いの下：次の町の名（字と、下の線だけ） */
+#tsugi{pointer-events:auto;min-width:88px;height:44px;line-height:44px;margin-top:-4px;padding:0 14px;font-size:16px;letter-spacing:.1em;text-indent:.1em;text-align:center;color:#fffdf4;text-decoration:underline;text-decoration-color:#e3bf80;text-decoration-thickness:1px;text-underline-offset:7px}
+.dogu-moji #tsugi,.dogu-era #tsugi{opacity:0;pointer-events:none}#menu:not([hidden])~#say #tsugi{visibility:hidden}
