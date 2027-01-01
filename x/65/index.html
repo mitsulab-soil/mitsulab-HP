@@ -200,7 +200,7 @@ end:{html:()=>`${bar(6)}<h2>記録の空白が、埋まりました</h2>
 <hr><p class="note">道具をひらく（mitsulab の道具）</p>
 <a class="btn" href="https://mitsulab.jp/x/02/" target="_blank" rel="noopener">はじまりの森の道具</a>
 <a class="btn" href="https://mitsulab.jp/x/63/" target="_blank" rel="noopener">町で使う道具</a>
-<a class="btn" href="https://mitsulab.jp/x/58/">胡蝶島にもどる（記録室の頁の六つ目が読めます）</a><button onclick="LINES.length=0;KEYS.length=0;SKIP5=false;go('start')">はじめから</button>`}
+<a class="btn" href="https://mitsulab.jp/x/58/?at=lab">胡蝶島にもどる（記録室の頁の六つ目が読めます）</a><button onclick="LINES.length=0;KEYS.length=0;SKIP5=false;go('start')">はじめから</button>`}
 };
 const KE={start:'1b',1:'3',2:'2',3:'5b',4:'5b',5:'1b',6:'4b'},SP=matchMedia('(max-width:760px)').matches,GA=new Map(),ke=document.getElementById('ke');
 const keUrl=(n,b)=>'/mitsulab/img/sando'+n+(b?(SP?'b_sp.webp':'b_pc.webp'):(SP?'k_sp_900.avif':'k_pc_2160.avif'));
