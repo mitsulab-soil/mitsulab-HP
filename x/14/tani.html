@@ -993,7 +993,7 @@ function valley(q,p,k){
  if(!vmsg.hidden&&now-V.t>20000)vmsg.hidden=true
 }
 function avoid(info,on){   /* 時代の窓（板と札）の下へ */
- const tag=document.getElementById('qJidaiTag'),vis=on&&document.body.classList.contains('jdB')&&(!window.mitsuJidai||!mitsuJidai.k||mitsuJidai.k()>.04),tv=tag&&tag.style.visibility==='visible';   /* 窓が消えていくあいだ（札は先に消える）も、窓の下に置いたままにする */
+ const tag=document.getElementById('qJidaiTag'),vis=on&&document.body.classList.contains('jdB')&&(!window.mitsuJidai||!mitsuJidai.k||mitsuJidai.k()>.04),tv=tag&&(tag.style.visibility==='visible'||innerWidth<=700);   /* 窓が消えていくあいだ（札は先に消える）も、窓の下に置いたままにする */
  let want=0,jd=0;
  if(vis){jd=1;const base=info.getBoundingClientRect().top-shift,need=Math.max(tv?tag.getBoundingClientRect().bottom:0,innerWidth>700?280:176)+8;want=Math.max(0,Math.round(need-base))}
  else if(innerWidth<=640){const g=document.querySelector('.tsg'),r=g&&g.getBoundingClientRect();   /* スマホ：上の左の「次へ」の札の下へ */
