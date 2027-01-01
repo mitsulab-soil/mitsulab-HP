@@ -6,7 +6,7 @@
 // v9（10-23 本人「音に触れてもバラバラにならないで、振動と音だけ発生させてください。また、それぞれの作品で、３d立体と合わせて、紙の作品を壁に飾ってください。また、碧も登場させてください。」）
 // 古寺の板の間の広間に、墨の立体の書が浮かぶ。床を押すとその向きへ歩き（一度に進むのは数歩まで）、書に触れるとその音が鳴って題が出て、墨が揺れる。動いたあとは字の形に戻る。
 import * as THREE from 'three';
-import { loadShoMap, loadShoDet, createSho, createShoSound, INK } from './kit/sho3d.js?v=0101a';
+import { loadShoMap, loadShoDet, createSho, createShoSound, INK, otoDasu } from './kit/sho3d.js?v=0101av';
 import { buildRoom, loadRoomTextures, FLOOR_U, MOON_DIR } from './room.js?v=1228a';
 import { createLive } from './live.js?v=20261023e';
 import { createDOF } from './dof.js?v=1224a';
@@ -104,7 +104,7 @@ async function prepare(it) {
     if (it.form === 'scroll') addScroll(it); else if (it.form === 'hang') addThreads(it);
     g.updateMatrixWorld(true);
     it.snd = createShoSound(it.w.preset, { pitch: it.w.pitch ?? 1, volume: 0.6, reverb: REVERB[it.w.preset] ?? 0.55 });
-    if (soundOn && audioWoken) it.snd.start(); else if (soundOn && prewarmSnd.on) prewarmSnd(it);   // 後から組めた書も、触れる前の空き時間に
+    if (audioWoken) it.snd.start(); else if (prewarmSnd.on) prewarmSnd(it);   // 後から組めた書も、触れる前の空き時間に
     return it;
   })();
   return it.prep;
@@ -393,16 +393,16 @@ addEventListener('keydown', e => { if (e.key === 'Escape') closeSheets(); });
 /* ── 音と振動 ── */
 const sBtn = $('snd');
 const paintSnd = () => { sBtn.setAttribute('aria-pressed', soundOn); sBtn.textContent = soundOn ? '♪ 音あり' : '音なし'; };
-paintSnd();
+paintSnd(); otoDasu(soundOn);
 /* 2026-12-14：最初に触れた瞬間の待ち（約 0.3 秒＝音の道すじと回廊の響きを作っていた）をなくす。押す前の空き時間に、止めたままの道すじを書ごとに一つずつ用意しておき、触れたときは起こすだけ（音・大きさは同じ。端末の決まりで、触れるまで鳴らない） */
-function prewarmSnd(one) { prewarmSnd.on = true; if (!soundOn || audioWoken) return; const idle = window.requestIdleCallback || (f => setTimeout(f, 40)); if (one) { idle(() => { if (soundOn && !audioWoken) try { one.snd.start(); } catch (e) { /* 何もしない */ } }, { timeout: 600 }); return; } let i = 0; const step = () => { if (!soundOn || audioWoken || i >= works.length) return; const it = works[i++]; try { it.snd && it.snd.start(); } catch (e) {} idle(step, { timeout: 300 }); }; idle(step, { timeout: 300 }); }
+function prewarmSnd(one) { prewarmSnd.on = true; if (audioWoken) return; const idle = window.requestIdleCallback || (f => setTimeout(f, 40)); if (one) { idle(() => { if (!audioWoken) try { one.snd.start(); } catch (e) { /* 何もしない */ } }, { timeout: 600 }); return; } let i = 0; const step = () => { if (audioWoken || i >= works.length) return; const it = works[i++]; try { it.snd && it.snd.start(); } catch (e) {} idle(step, { timeout: 300 }); }; idle(step, { timeout: 300 }); }
 function wake() {                                              // 最初の操作で音をひらく（自動再生の決まりを守る）
-  if (audioWoken || !soundOn) return; audioWoken = true;
-  const rest = []; works.forEach(it => { if (it.snd) it.snd.made ? it.snd.start() : rest.push(it); }); const next = () => { const it = rest.shift(); if (!it) return; if (soundOn) it.snd.start(); setTimeout(next, 30); }; setTimeout(next, 120);   /* 用意ずみなので起こすだけ。まだの物が残っていても、押したこまを止めない */
+  if (audioWoken) return; audioWoken = true;   /* 音なしでも道は起こす。外へは出さない（otoDasu） */
+  const rest = []; works.forEach(it => { if (it.snd) it.snd.made ? it.snd.start() : rest.push(it); }); const next = () => { const it = rest.shift(); if (!it) return; it.snd.start(); setTimeout(next, 30); }; setTimeout(next, 120);   /* 用意ずみなので起こすだけ。まだの物が残っていても、押したこまを止めない */
 }
 sBtn.onclick = () => {
   soundOn = !soundOn; paintSnd(); try { localStorage.setItem('qsho-sound', soundOn ? 'on' : 'off'); } catch (e) { /* 何もしない */ }
-  if (soundOn) { audioWoken = true; works.forEach(it => it.snd && it.snd.start()); } else works.forEach(it => it.snd && it.snd.stop());
+  otoDasu(soundOn); if (soundOn) { audioWoken = true; works.forEach(it => it.snd && it.snd.start()); }
 };
 const canVibe = 'vibrate' in navigator;
 let lastPulse = 0;
@@ -469,7 +469,7 @@ function touchWork(h, holdSec, force = 0.7, x = innerWidth / 2, y = innerHeight 
   const it = h.it;
   const kind = strokeKind(it, h.u, h.v); it.kind = kind; it.tapU = h.u; it.tapV = h.v;
   const nara = () => it.snd.touch(THREE.MathUtils.clamp(h.u, 0, 1), THREE.MathUtils.clamp(h.v, 0, 1), force, kind), r = it.snd ? nara() : null;
-  if (it.snd && soundOn && !it.snd.running) it.snd.start().then(nara).catch(() => { });   /* 2027-01-01 最初の一触れが書のとき、音の道がひらく前で鳴らないことがあった → ひらいたらすぐ、同じ所を鳴らす */
+  if (it.snd && !it.snd.running) it.snd.start().then(nara).catch(() => { });   /* 2027-01-01 最初の一触れが書のとき、音の道がひらく前で鳴らないことがあった → ひらいたらすぐ、同じ所を鳴らす */
   feel(kind, it.w.preset, force, x, y, r && r.chord);
   /* v9（10-23 本人「音に触れてもバラバラにならないで、振動と音だけ」）：崩れない・散らない・かけらを動かさない。字の形のまま細かく震え、空間がかすかに震え、音が鳴る */
   it.pressed = true; it.hold = holdSec;

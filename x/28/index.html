@@ -22,8 +22,8 @@
 <link rel="modulepreload" href="vendor/three/build/three.module.min.js" fetchpriority="low"><!-- 12-15 three を縮めた版に（中身は同じ r170・送る量 267→172 KB） -->
 <!-- 12-15 最初の画（3D の最初のこまと同じ画の写真）を先に出す -->
 <link rel="modulepreload" href="boot.js?v=0101a">
-<link rel="modulepreload" href="app.js?v=0101a" fetchpriority="low">
-<link rel="modulepreload" href="kit/sho3d.js?v=0101a" fetchpriority="low">
+<link rel="modulepreload" href="app.js?v=0101av" fetchpriority="low">
+<link rel="modulepreload" href="kit/sho3d.js?v=0101av" fetchpriority="low">
 <link rel="modulepreload" href="room.js?v=1228a" fetchpriority="low">
 <link rel="modulepreload" href="hallgeo.js?v=1224a" fetchpriority="low">
 <link rel="modulepreload" href="live.js?v=20261023e" fetchpriority="low">
@@ -145,8 +145,9 @@
 
 <noscript><p class="nojs">この作品は JavaScript と WebGL で動きます。</p></noscript>
 <script type="module" src="boot.js?v=0101a"></script>
-<script type="module" src="app.js?v=0101a"></script>
+<script type="module" src="app.js?v=0101av"></script>
 <link rel="stylesheet" href="qgui.css?v=1224b" media="print" onload="ki(this)"><script>matsu()</script>
+<style>/* 触れた時に、画面の全体が青く光らないように */#cv{-webkit-tap-highlight-color:transparent}</style>
 <style id="qgui-buttons-20261126">/* 2026-11-26 本人「GUI を洗練・ボタンも調整」：どの道具でもボタンを同じ形に（細い線・透ける地・押した所だけ光る・44px）。置き場と働きはそのまま */
 html body button:not([class*="leaflet"]):not(.qyk button){border:1px solid var(--qg-line)!important;background-color:var(--qg-ground)!important;background-image:none!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--qg-ink)!important;min-height:44px;min-width:44px;font-family:var(--qg-font);box-shadow:none;transition:box-shadow 80ms,transform 80ms,border-color 80ms}
 html body button[aria-pressed="true"],html body button.on,html body button.is-on,html body button[aria-selected="true"]{border-width:1.5px!important;border-color:var(--qg-line-hi)!important;box-shadow:var(--qg-glow)!important}

@@ -693,6 +693,9 @@ const RECENT = [];   // 最近触れた書の音（時刻と基の音）
 const LONG = d => Math.max(5, d * 2.2);
 const STRIKES = { water: [[120, 0.5, 0.3], [240, 0.25, 0.08]], dew: [[2093, 1.6, 0.06], [2637, 1.4, 0.05], [3136, 1.2, 0.04]], void: [[41, 2.8, 0.35], [82, 2.0, 0.1]], bloom: [[523, 1.4, 0.1], [784, 1.1, 0.06], [1047, 0.9, 0.04]], oto: [[220, 3.2, 0.14], [594, 2.4, 0.07], [1122, 1.6, 0.04]], spore: [[73.4, 3.0, 0.2], [146.8, 2.2, 0.06]], shell: [[1760, 0.5, 0.06], [2960, 0.35, 0.04], [880, 0.6, 0.05]], mist: [[196, 3.6, 0.08], [293.7, 3.0, 0.05]], eyes: [[329.6, 2.4, 0.08], [987.8, 1.6, 0.03]], pulse: [[110, 1.4, 0.2], [220, 1.0, 0.06]] };
 // 回廊の響き：合成した残響（録音の素材を使わない）。書がいくつあっても一つを共有する
+let KUCHI = null, DERU = 1;
+/* 音なしのときも、形は同じ音から立てる。止めるのは、外へ出る口だけ（言葉の光と同じ） */
+export function otoDasu(v) { DERU = v ? 1 : 0; if (!KUCHI) return; const g = KUCHI.gain, t = KUCHI.context.currentTime; g.cancelScheduledValues(t); if (KUCHI.context.state !== 'running') { g.setValueAtTime(DERU, t); return; } g.setTargetAtTime(DERU, t, 0.06); if (!DERU) g.setValueAtTime(0, t + 0.6); }
 function hall(ctx, dest) {
   if (HALL && HALL.ctx === ctx) return HALL;
   const sr = ctx.sampleRate, len = Math.round(sr * 6.0), ir = ctx.createBuffer(2, len, sr);
@@ -708,7 +711,7 @@ function hall(ctx, dest) {
   }
   const conv = ctx.createConvolver(); conv.buffer = ir;
   // v10 重ねて鳴らしても割れない・うるさくならない（大きい所だけやわらかく抑える）
-  const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -16; lim.knee.value = 12; lim.ratio.value = 5; lim.attack.value = 0.004; lim.release.value = 0.5; lim.connect(dest);
+  const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -16; lim.knee.value = 12; lim.ratio.value = 5; lim.attack.value = 0.004; lim.release.value = 0.5; KUCHI = ctx.createGain(); KUCHI.gain.value = DERU; lim.connect(KUCHI); KUCHI.connect(dest);
   const master = ctx.createGain(); master.gain.value = 1; master.connect(lim);
   const wet = ctx.createGain(); wet.gain.value = 0.34; conv.connect(wet); wet.connect(master);
   return (HALL = { ctx, conv, master });
