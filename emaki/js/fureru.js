@@ -148,6 +148,8 @@ export function hajimeru({KT,KOBI,ID,still}){
   /* まず、足もとから光の輪がひろがる（どの子でも、すぐに）。その内がわに、その子の世界 */
   SA.hikari(o.x,Math.min(innerHeight*.97,o.y));/* 画の準備がまだの時も、色とことばは、すぐに */matsu=null;iu(o);if(G?.dekita(o.k)&&!(omoi>45&&vv<=0&&!mae))kiero();else iroru(o);shirushi();G?.saki();G?.okosu()};
  const okuru=i=>Y.scrollTo({left:i*Y.clientWidth,behavior:still||Math.abs(i-at())>3?'auto':'smooth'});
+ /* 選ぶ画面から：その子が前へ来て、世界が替わる。もう一度で、もとの景色 */
+ const erabuK=k=>{const i=ID.indexOf(k);if(i<0)return;if(ko===k&&i===at())return deru();const r=hakoC(KOBI.dai),L=r?KOBI.ashi():[],q=L.sort((a,b)=>Math.abs(a.d)-Math.abs(b.d))[0],x=q?q.x+r.left:innerWidth*(innerWidth<761?.5:.27),y=q?q.y+r.top:innerHeight*.66,H=innerHeight*.3;if(i!==at()){const tobi=Math.abs(i-at())>1;Y.scrollTo({left:i*Y.clientWidth,behavior:still||tobi?'instant':'smooth'});if(tobi)KOBI.kuru()}if(ko===k)ko=null;iru({k,i,ba:'k',key:'k'+k,x,y,ue:y-H,shita:y,w:60,d:0})};
  const erabu=o=>{if(o.ba==='k'&&o.i!==at())okuru(o.i);iru(o)};
  document.addEventListener('click',e=>{const t=e.target;if(!(t instanceof Element))return;const f=t.closest('.fureru,.fu_b button');if(f&&(!e.detail||f.dataset.k)){e.preventDefault();/* 鍵・読み上げ。冒頭のボタンは、見た目の指定が効く前に指が当たっても、その子に */const o=f.dataset.k?minna().find(q=>q.ba==='t'&&q.k===f.dataset.k):minna().find(q=>q.ba==='k'&&q.i===at());return o&&iru(o)}
   const k=t.closest('.ko_'),a=!f&&!k&&t.closest('a,button,input,textarea,select,summary,label,nav,.mt-obi,[role=dialog]');if(a)return;const o=k?minna().find(q=>q.e===k):dare(e.clientX,e.clientY);if(o){e.preventDefault();return erabu(o)}if(ko&&!String(getSelection()))deru()});
@@ -235,5 +237,5 @@ export function hajimeru({KT,KOBI,ID,still}){
    if(zen&&S.frames>60){oso=oso*.95+dt*50;if(oso>21&&sc>.6&&now-tm>1500){tm=now;sc*=.85;kiri=1;oso=16}}};
   requestAnimationFrame(wa);window.__KK={get vv(){return vv},get n(){return n},get ko(){return ko},EG,KA,fx,HK,haya,get sc(){return sc}};
  }
- window.FURERU={iru:k=>{const o=minna().find(q=>q.k===k);o&&erabu(o);return!!o},deru,minna,get ko(){return ko},KOTO};
+ window.FURERU={erabuK,iru:k=>{const o=minna().find(q=>q.k===k);o&&erabu(o);return!!o},deru,minna,get ko(){return ko},KOTO};/* 仕組みが届く前に選ばれていた子 */if(window.__ER)requestAnimationFrame(()=>{const k=window.__ER;window.__ER=null;k&&!ko&&erabuK(k)});
 }

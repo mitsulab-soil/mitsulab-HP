@@ -50,7 +50,7 @@ body.emaki .maki:has(.fudas,.hondana)>header{min-width:0}body.emaki .maki:has(.f
 @media(max-height:500px) and (min-width:761px),(max-width:360px){body.emaki .fuda .ji.ji :is(em,span):not(#x){word-break:auto-phrase!important;text-wrap:balance!important}}
 /* 字：葉や枝の上でも読めるように。太めの明朝と、字のふちだけの影（板は敷かない） */
 body.emaki #sengen .hiro.hiro p:not(.mu),body.emaki .maki>header p:not(#x),body.emaki .kan.kan,body.emaki .hondana span.li:not(#x),body.emaki .hoka{font-weight:600!important}
-body.emaki #sengen .hiro.hiro,body.emaki .maki>header.tate,body.emaki .maki>header:not(#x) :is(h2,p),body.emaki #sengen .hiro h2,body.iri.emaki #tobira .na .fuku,body.emaki .hondana :is(b,span.li,a),body.emaki .hoka,body.emaki #profile .bun,body.emaki #member .s8-tb,body.emaki #kobitachi :is(h3,.kan),body.emaki .tsugi .osu.osu{text-shadow:0 0 1px #0f140a,0 0 2px #0f140a,0 0 4px #0f140a,0 0 8px #0f140af2,0 0 16px #0f140ad9,0 0 32px #0f140ab3!important}
+body.emaki #sengen .hiro.hiro,body.emaki .maki>header.tate,body.emaki .maki>header:not(#x) :is(h2,p),body.emaki #sengen .hiro h2,body.iri.emaki #tobira .na .fuku,body.emaki .hondana :is(b,span.li,a),body.emaki .hoka,body.emaki #profile .bun,body.emaki #member .s8-tb,body.emaki #kobitachi :is(h3,.kan,.erabu b),body.emaki .tsugi .osu.osu{text-shadow:0 0 1px #0f140a,0 0 2px #0f140a,0 0 4px #0f140a,0 0 8px #0f140af2,0 0 16px #0f140ad9,0 0 32px #0f140ab3!important}
 body.emaki .maki>header p:not(#x){font-size:clamp(17px,1.25vw,19px)!important}
 /* 頁の終わり：よく使う行き先だけ */
 body.emaki .mt-soko{padding-block:clamp(36px,4vw,56px) 28px}
@@ -61,3 +61,37 @@ body.iri.emaki .mt-obi.sukashi.ue{background:linear-gradient(#12130f4d,#12130f1f
 
 /* 一字だけの行を作らない */
 body.emaki #kobitachi .kan{text-wrap:balance}
+
+/* ── こびっとを選ぶ：全員が、一本の線の上に足をそろえて並ぶ。いまの子の足もとだけ、金の線 */
+#kobitachi .erabu{--c:clamp(50px,min(5.1vw,8.4svh),84px);position:absolute;z-index:3;left:var(--yo);right:var(--yo);bottom:clamp(8px,1.6svh,20px);display:grid;grid-template-columns:repeat(18,minmax(0,1fr))}
+body.emaki #kobitachi .erabu button{position:relative;display:block;min-width:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:#fffaf0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#kobitachi .erabu i{display:block;width:var(--c);height:calc(var(--c)*1.1318);margin:0 calc(50% - var(--c)/2);background:0 0/calc(var(--c)*18) auto no-repeat;background-position:calc(var(--i)*var(--c)*-1) 0;transform-origin:50% 100%;transition:transform .18s;pointer-events:none}
+#kobitachi .erabu.ga_ i{background-image:url(/mitsulab/img/kobit18.webp?v=1)}
+#kobitachi .erabu b{display:block;padding-top:3px;font:600 clamp(13px,1.05vw,16px)/1.4 var(--min);letter-spacing:.02em;white-space:nowrap;text-align:center;pointer-events:none}
+#kobitachi .erabu button::before,#kobitachi .erabu button::after{content:"";position:absolute;left:0;right:0;top:calc(var(--c)*1.1318 - 1px);height:1px;background:#fffaf0a6;box-shadow:0 1px 2px #0f140a99}
+#kobitachi .erabu button::after{left:12%;right:12%;height:3px;background:#e3bf80;box-shadow:0 0 2px #0f140a,0 1px 4px #0f140acc;transform:scaleX(0);transition:transform .2s}
+#kobitachi .erabu [aria-current]::after{transform:none}
+#kobitachi .erabu [aria-current] i{transform:scale(1.1)}
+@media(hover:hover){#kobitachi .erabu button:hover i{transform:scale(1.1)}}
+#kobitachi .erabu button:focus-visible{outline:2px solid #e3bf80;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){#kobitachi .erabu :is(i,button::after){transition:none}}
+/* スマホ：六人ずつ三段。送らなくても、全員が見える */
+@media(max-width:760px){body.emaki #kobitachi.kobi_,body.emaki #kobitachi{height:100svh;min-height:640px}
+body.emaki #kobitachi .ko{top:calc(62% + 0px)}body.emaki #kobitachi .ko h3{font-size:22px;line-height:1.25}body.emaki #kobitachi .ko .kan{font-size:15px;line-height:1.45;margin:0}
+#kobitachi .erabu{--c:clamp(34px,((100svh - 545px)/3 - 18px)/1.1318,50px);left:14px;right:14px;bottom:5px;grid-template-columns:repeat(6,minmax(0,1fr));row-gap:1px}#kobitachi .erabu b{font-size:12.5px;line-height:1.25;padding-top:2px}}
+/* 横向きのスマホ：題と文は右、子と並びは一画面に */
+@media(max-height:500px) and (min-width:761px){body.emaki #kobitto{position:relative;padding-top:0;--H:calc(100svh - 92px);--in:0px}body.emaki #kobitto .maki9{position:absolute;right:52px;top:16px;left:auto;width:auto;padding-top:0}body.emaki #kobitto .maki>.towa.tate p{font-size:15px!important;line-height:1.75}body.emaki #kobitto .maki>.towa.tate h2{font-size:28px}
+body.emaki #kobitachi{height:100svh;min-height:0;margin-top:0}body.emaki #kobitachi .ko{top:calc(68% + 1px);left:0;width:54%;padding:0}body.emaki #kobitachi .ko h3{font-size:19px;line-height:1.25}body.emaki #kobitachi .ko .kan{font-size:14px;line-height:1.4;margin:0}
+#kobitachi .erabu{--c:36px;left:max(8px,calc(50% - 450px));right:max(8px,calc(50% - 450px));bottom:2px}#kobitachi .erabu b{font-size:11.5px;line-height:1.2;padding-top:1px}body.emaki #kobitto{padding-bottom:60px}body.emaki #kobitto>.ashi_{top:auto;bottom:4px}}
+/* 章の文：研究の説明として、一段ずつ落ち着いて読める行間に。札の四枚が一度に見える幅におさめる */
+@media(min-width:761px){body.emaki .maki:has(.fudas,.hondana)>header p:not(#x){--k:clamp(15.5px,1.12vw,19px);font-size:var(--k)!important;line-height:1.74;text-wrap:wrap!important}body.emaki .maki:has(.fudas,.hondana)>header h2+p{margin-right:clamp(8px,.9vw,20px)}}
+/* 横向きのスマホ：題と文は横書きで上に、札はその下に全部ならべる（横へ送らない） */
+@media(max-height:500px) and (min-width:761px){body.emaki main>.sho:has(.fudas,.hondana):not(#x){--w:min((100vw - var(--sb,0px) - 2*var(--yo) - 3*var(--ma9))/4,190px);--H:max(calc(var(--w)*1.6),292px)}
+body.emaki main>.sho:has(.hondana):not(#x){--w:min((100vw - var(--sb,0px) - 2*var(--yo) - 3*var(--ma9))/4,170px);--H:calc(var(--w)*1.6)}
+body.emaki .maki:has(.fudas,.hondana):not(#x){display:block!important;height:auto!important;overflow:visible!important;clip-path:none!important;padding-top:44px!important;background:none!important}
+body.emaki .maki:has(.fudas,.hondana)>header:not(#x){writing-mode:horizontal-tb;display:block;width:auto;height:auto;min-width:0;margin:0 0 44px;padding:0}
+body.emaki .maki:has(.fudas,.hondana)>header:not(#x) :is(h2,p){writing-mode:horizontal-tb;width:auto;height:auto!important;max-width:none}
+body.emaki .maki:has(.fudas,.hondana)>header:not(#x) h2{margin:0 0 10px!important}body.emaki .maki:has(.fudas,.hondana)>header:not(#x) p{margin:0!important;font-size:15.5px!important;line-height:1.8}
+body.emaki .maki .fudas:not(#x),body.emaki .maki .hondana:not(#x){display:flex!important;flex-flow:row wrap!important;justify-content:center!important;direction:rtl;gap:34px var(--ma9)!important;width:auto}}
+@media(max-height:500px) and (min-width:761px){body.emaki #kenkyu .fudas .fuda .ji:not(#x){top:36%}body.emaki #kenkyu .fuda .ga img:not(#x){scale:.62}
+body.emaki .fudas .fuda small.en:not(#x){font-size:11px!important;letter-spacing:0}body.emaki #seisaku .fuda .ji.ji>span:not(#x):not(#y),body.emaki .fuda .ji.ji>span:not(#x):not(#y),body.emaki .hondana span.li:not(#x):not(#y){word-break:normal!important;text-wrap:wrap!important;line-break:strict}body.emaki .maki9:has(.fudas,.hondana):not(#x){clip-path:none!important}}
