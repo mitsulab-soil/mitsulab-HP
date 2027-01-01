@@ -25,7 +25,7 @@ export class QSynth {
   ensure() {
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
-      this.attach(new AC());
+      this.attach(window.__ac || new AC()); window.__ac = null;
       try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}   // iPhone のマナーモードでも鳴るように
     }
     if (!document.hidden && (this.ctx.state === "suspended" || this.ctx.state === "interrupted")) this.ctx.resume?.();   // iPhone で画面から戻ったときの "interrupted" も
@@ -70,7 +70,7 @@ export class QSynth {
     sr = this.ctx?.sampleRate || sr || 48000; if (PRE.sr !== sr) { PRE.sr = sr; PRE.noise = null; PRE.ir.clear(); }
     // 一番重い「音の道すじを作る」を最初に（押すまでは止めたまま。押した瞬間は起こすだけ）。3D が忙しく空き時間が来なくても 0.3 秒で順に進める
     const jobs = [];
-    jobs.push(() => { if (this.ctx) return; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; try { const c = new AC(); if (c.state === "running") c.suspend?.(); if (c.sampleRate !== PRE.sr) { PRE.sr = c.sampleRate; PRE.noise = null; PRE.ir.clear(); } if (!PRE.noise) PRE.noise = noiseData(PRE.sr, 3); this.attach(c); try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {} } catch (e) {} });
+    jobs.push(() => { if (this.ctx) return; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; try { const c = window.__ac || new AC(); if (!window.__ac && c.state === "running") c.suspend?.(); window.__ac = null; if (c.sampleRate !== PRE.sr) { PRE.sr = c.sampleRate; PRE.noise = null; PRE.ir.clear(); } if (!PRE.noise) PRE.noise = noiseData(PRE.sr, 3); this.attach(c); try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {} } catch (e) {} });
     for (const W of worlds) jobs.push(() => { const len = irLen(W.space, .5), key = irKey(W.space, len); if (!PRE.ir.has(key) && !this.irCache.has(key)) PRE.ir.set(key, irData(PRE.sr, W.space, len)); });
     const idle = window.requestIdleCallback || (f => setTimeout(() => f({ timeRemaining: () => 8 }), 40));
     const step = () => { const j = jobs.shift(); if (!j) return; j(); idle(step, { timeout: 300 }); }; idle(step, { timeout: 300 });

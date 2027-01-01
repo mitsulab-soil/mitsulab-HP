@@ -10,43 +10,44 @@
 <meta property="og:title" content="音の間 ／ mitsulab">
 <meta property="og:description" content="書と言葉に触れると、音が鳴り、その音の形が広間に立つ。">
 <meta name="theme-color" content="#03060f">
-<link rel="preload" href="data/poster_sp.webp?v=p" as="image" media="(max-width:700px), (pointer:coarse)" fetchpriority="high"><link rel="preload" href="data/poster_pc.webp?v=p" as="image" media="(min-width:701px) and (pointer:fine)" fetchpriority="high"><link rel="icon" href="favicon/icon.svg" type="image/svg+xml">
+<style>/* 2027-01-01 いちばん最初のこま：同じ部屋の小さな画（40px を引きのばした物）。書式の読み込みを待たずに出し、大きい画→3D へ継ぎ目なく替わる */html.mada{background:#0b0f15 url(data:image/webp;base64,UklGRrAAAABXRUJQVlA4IKQAAACwBQCdASooABEAPulgo02pJaMiMAqpIB0JZwDMHCKfAvwDGFnUuNCCu7LLW1d02aWaAsDG+gAA/uySYC0pZmkvSrBosONTopDNzbe5a25u1vuT+wZ5qUipKcHt7jcNAFuRpkF/QRm19FSdiGc9ObQ2oxHz7RyO2PyxEozdhsaYJq64OgzheOU9eLfVl4oIgCbxxCeBrhxGMfgyp9F5TbDZgAAAAA==) center/cover no-repeat fixed}@media(max-width:700px),(pointer:coarse){html.mada{background-image:url(data:image/webp;base64,UklGRloBAABXRUJQVlA4IE4BAAAwCACdASooADcAPu1urlIppiQjpXgMATAdiWVp8VeZG+/riuhVsYeQfXAAcYf8RyLbEpWIFllURWZj4//8cSNG0uzzNSUXoQ/bAAD+8Op9R0pn0e8Fwu8vxOQg0Q77BrCeV+ozZ1At+SFy9JZ6dy1HXR4qXgP3zrjKi7GXWvEPmuUoXPhFj0dMnPevcA5Tx0tUxuo7HdDsvV4cG3+3jdRjt9Ioc0+xWG3KQU9NoY/rxgChMkdZFBGKoVJbfYqArbs/9D+qFhfxycSVjGOlM7khFuk2xHeU7h30wcZ8X57vmT6rC9wliNVLyYa+2M6J31rFOwbmtaa6cDNbaL+uPl/Ny2qrecOurBT8rxx892lda3dHMac+rZyHMwagZwW9iRZ9hQN3SNkn5xcEyyqOkdgGhCjNL8ZZ5xO1lRN2KBxUeZHBQGkqw5dCPA7xQoAA)}}html.mada body{background:none!important}#veil{opacity:0}</style><script>/* 書式は画を待たせずに読む。そろうまで、字とボタンは出さない（mada） */document.documentElement.classList.add("mada");(function(){var n=0,t=1e9,d=0;function g(){if(!d||n<t)return;if(!document.getElementById("qgBar")&&performance.now()<4000){setTimeout(g,16);return}document.documentElement.classList.remove("mada")}window.ki=function(l){l.onload=l.onerror=null;l.media="all";n++;g()};window.matsu=function(){t=document.querySelectorAll('link[onload^="ki"]').length;g()};window.gaDeta=function(){d=1;g()}})()</script>
+<link rel="preload" href="data/poster_sp.webp?v=p" as="image" media="(max-width:700px), (pointer:coarse)" fetchpriority="high"><link rel="preload" href="data/poster_pc.webp?v=p" as="image" media="(min-width:701px) and (pointer:fine)" fetchpriority="high"><link rel="preload" href="tokens.css?v=1224b" as="style"><link rel="preload" href="style.css?v=1224b" as="style"><link rel="preload" href="kit/ui.css?v=1224b" as="style"><link rel="preload" href="../../js/field44.css" as="style"><link rel="preload" href="qgui.css?v=1224b" as="style"><link rel="icon" href="favicon/icon.svg" type="image/svg+xml">
 <script>/* 書の一覧と重ねの表を、部品より先に取りはじめる。読めなかったときの読み直しは boot.js の yomu */(()=>{const s=window.__saki={};for(const n of ["works","layers"]){const u="data/"+n+".json";(s[u]=fetch(u).then(r=>{if(!r.ok)throw r.status;return r.json()})).catch(()=>{})}})()</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600&family=Inter:wght@400;500&family=JetBrains+Mono&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="preload" href="../_qgui/qgui-unify.js?v=20261127v7" as="script"><link rel="preload" href="../_qgui/qgui-unify.css?v=20261127v7" as="style"><!-- 12-15 操作の列の部品を先に読みはじめる（前は字の形の読み込みを待ってから読みはじめていた） -->
-<link rel="stylesheet" href="tokens.css?v=1224b">
-<link rel="stylesheet" href="style.css?v=1224b">
+<link rel="stylesheet" href="tokens.css?v=1224b" media="print" onload="ki(this)">
+<link rel="stylesheet" href="style.css?v=1224b" media="print" onload="ki(this)">
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"../../vendor/three/examples/jsm/","@pixiv/three-vrm":"../../vendor/three-vrm/three-vrm.module.min.js"}}</script>
-<link rel="modulepreload" href="vendor/three/build/three.module.min.js"><!-- 12-15 three を縮めた版に（中身は同じ r170・送る量 267→172 KB） -->
+<link rel="modulepreload" href="vendor/three/build/three.module.min.js" fetchpriority="low"><!-- 12-15 three を縮めた版に（中身は同じ r170・送る量 267→172 KB） -->
 <!-- 12-15 最初の画（3D の最初のこまと同じ画の写真）を先に出す -->
-<link rel="modulepreload" href="boot.js?v=1225a">
-<link rel="modulepreload" href="app.js?v=1231a">
-<link rel="modulepreload" href="kit/sho3d.js?v=1231a">
-<link rel="modulepreload" href="room.js?v=1228a">
-<link rel="modulepreload" href="hallgeo.js?v=1224a">
-<link rel="modulepreload" href="live.js?v=20261023e">
-<link rel="modulepreload" href="dof.js?v=1224a">
-<link rel="preload" href="data/oto.png" as="image" crossorigin><!-- 12-15 020.png の先読みはやめた（最初のこまに要るのははじまりの「音」の一字だけ。020 は動き出してから読む。先読みが three と回線を取り合っていた） --><link rel="modulepreload" href="oto/words.js?v=1228b"><link rel="modulepreload" href="oto/forms.js?v=1224a">
+<link rel="modulepreload" href="boot.js?v=0101a">
+<link rel="modulepreload" href="app.js?v=0101a" fetchpriority="low">
+<link rel="modulepreload" href="kit/sho3d.js?v=0101a" fetchpriority="low">
+<link rel="modulepreload" href="room.js?v=1228a" fetchpriority="low">
+<link rel="modulepreload" href="hallgeo.js?v=1224a" fetchpriority="low">
+<link rel="modulepreload" href="live.js?v=20261023e" fetchpriority="low">
+<link rel="modulepreload" href="dof.js?v=1224a" fetchpriority="low">
+<link rel="preload" href="data/oto.png" as="image" crossorigin><!-- 12-15 020.png の先読みはやめた（最初のこまに要るのははじまりの「音」の一字だけ。020 は動き出してから読む。先読みが three と回線を取り合っていた） --><link rel="modulepreload" href="oto/words.js?v=0101a" fetchpriority="low"><link rel="modulepreload" href="oto/forms.js?v=1224a" fetchpriority="low">
 <!-- 2026-11-26 碧の道具（GLTFLoader・vrm・aoi_motion）の先読みもやめ、最初の画面のあとで読む -->
 <!-- 2026-11-10 第5周：碧の VRM（2MB）は最初の画面のあとで読む（先読みしない） -->
 
-<link rel="stylesheet" href="kit/ui.css?v=1224b">
+<link rel="stylesheet" href="kit/ui.css?v=1224b" media="print" onload="ki(this)">
 <style id="mu-align">/* 共通 GUI（kit/ui.css）に合わせる＝左上の名前・押せる大きさを全アプリでそろえる（2026-11-03） */
 .brand .ml-kicker{display:none}.brand .name{font:600 16px/1 var(--mu-serif);letter-spacing:.12em;color:#fff;text-shadow:var(--mu-shadow)}
 .ml-btn{border-radius:var(--mu-r);font:600 13.5px/1 var(--mu-serif);letter-spacing:.1em;min-height:var(--mu-hit);background:var(--mu-panel);border:1px solid var(--mu-line);color:var(--mu-ink);backdrop-filter:var(--mu-blur);-webkit-backdrop-filter:var(--mu-blur);transition:border-color var(--mu-t) var(--mu-ease),color var(--mu-t) var(--mu-ease)}.ml-btn:hover{border-color:var(--mu-line-on)}.ml-btn.close{width:var(--mu-hit);height:var(--mu-hit);min-width:var(--mu-hit);padding:0;border-radius:var(--mu-r-round)!important;display:inline-grid;place-items:center}
 .ml-btn.arrow{font:400 26px/1 var(--mu-sans);min-width:48px;min-height:48px;border-color:var(--mu-line-on);color:#fff}.cap .rd,.cap .hint{font-family:var(--mu-serif);color:var(--mu-ink);text-shadow:0 0 2px rgba(3,6,15,.95),0 1px 10px rgba(3,6,15,.85)}@media (min-width:900px){.cap{margin-left:min(20vw,280px)}}
 @media (max-width:420px){.brand .name{font-size:13.5px;letter-spacing:.06em}}
 </style>
-<link rel="stylesheet" href="../../js/field44.css"><style>@media(min-width:761px){#koto p{font-size:23px!important}}#koto p{font-weight:600!important}</style><style>/* PC の小さい字を読みやすく（2026-12-28） */@media(min-width:900px) and (min-height:600px){html body #qgBar .qg-u{font-size:16.5px}html body .bottom .cap .no{font-size:15px}}</style>
+<link rel="stylesheet" href="../../js/field44.css" media="print" onload="ki(this)"><style>@media(min-width:761px){#koto p{font-size:23px!important}}#koto p{font-weight:600!important}</style><style>/* PC の小さい字を読みやすく（2026-12-28） */@media(min-width:900px) and (min-height:600px){html body #qgBar .qg-u{font-size:16.5px}html body .bottom .cap .no{font-size:15px}}</style>
 </head>
 <body class="ml-root"><!--qgu--><script>(function(c,b,v){var l=document.createElement("link");l.rel="stylesheet";document.head.appendChild(l);function L(i){l.href=b[i]+"qgui-unify.css?v="+v;var s=document.createElement("script");s.src=b[i]+"qgui-unify.js?v="+v;s.onload=function(){qgUnify(c)};s.onerror=function(){if(i+1<b.length)L(i+1)};document.head.appendChild(s)}L(0)})({"menu": "text:≡", "sw": "#snd", "main": "#next", "labels": {"#next": "次の書 →"}, "hide": ["#prev"], "panel": [".top .tools"], "skin": [".top .tools button"], "menuHide": ["footer.bottom > :not(.nav)"], "name": ".top .brand"},["../_qgui/"],"20261127v7")</script><!--/qgu-->
-<script>document.documentElement.classList.add("mada")</script><style>/* 始まりの一枚と押せる物を、同じこまで一度に出す（印の画面をはさまない） */html.mada body>*{visibility:hidden!important}</style>
+<style>/* 始まりの一枚と押せる物を、同じこまで一度に出す（印の画面をはさまない） */html.mada body>*:not(#poster){visibility:hidden!important}</style>
 
 <canvas id="cv" tabindex="0" aria-keyshortcuts="Enter Space" aria-label="書の広間の 3D。床を押すとその向きへ歩き、書に触れるとその書が震えて音が鳴る。ドラッグで見回す"></canvas>
 <picture id="poster" aria-hidden="true"><source media="(max-width:700px), (pointer:coarse)" srcset="data/poster_sp.webp?v=p"><img src="data/poster_pc.webp?v=p" alt="" decoding="sync" fetchpriority="high"></picture>
 <style>/* 12-15 起動を 1 秒以内に：three を待たずに、3D の最初のこまと同じ画を出して押せる物を先に働かせる（boot.js）。3D が描けたら消える。*/#poster{position:fixed;inset:0;z-index:2;pointer-events:none;transition:opacity .35s ease}#poster img{display:block;width:100%;height:100%;object-fit:cover}#poster.off{opacity:0}</style>
-<script>(function(){var p=document.getElementById("poster"),i=p.querySelector("img");if(/[?&](shot|nopost)/.test(location.search)){p.remove();document.documentElement.classList.remove("mada");return}var d=function(){document.documentElement.classList.remove("mada")};setTimeout(d,1500);i.decode().then(d,function(){if(!i.naturalWidth)p.remove();d()})})()</script>
+<script>(function(){var p=document.getElementById("poster"),i=p.querySelector("img");if(/[?&](shot|nopost)/.test(location.search)){p.remove();gaDeta();return}var d=gaDeta;setTimeout(d,1500);i.decode().then(d,function(){if(!i.naturalWidth)p.remove();d()})})()</script>
 <div id="veil" aria-hidden="true"></div>
 <div id="rings" aria-hidden="true"></div>
 
@@ -143,9 +144,9 @@
 </section>
 
 <noscript><p class="nojs">この作品は JavaScript と WebGL で動きます。</p></noscript>
-<script type="module" src="boot.js?v=1225a"></script>
-<script type="module" src="app.js?v=1231a"></script>
-<link rel="stylesheet" href="qgui.css?v=1224b">
+<script type="module" src="boot.js?v=0101a"></script>
+<script type="module" src="app.js?v=0101a"></script>
+<link rel="stylesheet" href="qgui.css?v=1224b" media="print" onload="ki(this)"><script>matsu()</script>
 <style id="qgui-buttons-20261126">/* 2026-11-26 本人「GUI を洗練・ボタンも調整」：どの道具でもボタンを同じ形に（細い線・透ける地・押した所だけ光る・44px）。置き場と働きはそのまま */
 html body button:not([class*="leaflet"]):not(.qyk button){border:1px solid var(--qg-line)!important;background-color:var(--qg-ground)!important;background-image:none!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--qg-ink)!important;min-height:44px;min-width:44px;font-family:var(--qg-font);box-shadow:none;transition:box-shadow 80ms,transform 80ms,border-color 80ms}
 html body button[aria-pressed="true"],html body button.on,html body button.is-on,html body button[aria-selected="true"]{border-width:1.5px!important;border-color:var(--qg-line-hi)!important;box-shadow:var(--qg-glow)!important}

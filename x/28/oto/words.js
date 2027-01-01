@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import './sounds.js?v=20261215o';
 import './hidden.js';
 import './gain.js';
-import { QSynth, seedOf, readingOf } from './synth.js?v=20261231';
+import { QSynth, seedOf, readingOf } from './synth.js?v=0101a';
 import { WORLDS } from './world.js?v=20261215o';
 import { PERFORMANCE_DEFAULTS, filterHz, rhythmHz } from './performance-fx.js';
 import { createForms, createHalo, TAP } from './forms.js?v=1224a';
@@ -22,7 +22,7 @@ export function initWords({ scene, cam, P, works, mobile, RM, soundOk, cap, onWo
   const syn = new QSynth(), sec = new QSynth(), forms = createForms({ scene, mobile, RM }), halo = createHalo({ scene, mobile });
   const nemu = new Set(), nemuW = new WeakSet(), nemuF = c => { if (!c || c.state === "suspended" || c.state === "closed") return; nemu.add(c); c.suspend().catch(() => {}); }; document.addEventListener("visibilitychange", () => { for (const c of new Set([syn.ctx, sec.ctx])) { if (!c) continue; if (!nemuW.has(c)) { nemuW.add(c); c.addEventListener("statechange", () => { if (document.hidden && c.state === "running") nemuF(c); }); } if (document.hidden) nemuF(c); else if (nemu.delete(c)) c.resume().catch(() => {}); } });   // 画面を離れたら音を止め、戻ったら続きから。離れているあいだに起き上がっても、また止める（2026-12-31）
   // 押す前の空き時間に、音の道すじ・雑音・残響と、形の入れ物を用意しておく（押してから鳴る・立つまでを 0.1 秒以内に）
-  setTimeout(() => syn.prewarm(Object.values(WORLDS)), 1500);
+  setTimeout(() => syn.prewarm(Object.values(WORLDS)), 900);
   addEventListener('pointerdown', () => { if (syn.ctx) syn.ensure(); }, { capture: true, passive: true });
   let seed = 9109; const R = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   const kanji = s => new Set([...s].filter(c => /[一-鿿]/.test(c) && c !== '音')), titleOf = it => it.w && (it.w.title0 || it.w.title);
@@ -80,7 +80,7 @@ export function initWords({ scene, cam, P, works, mobile, RM, soundOk, cap, onWo
     /* 2026-12-16 押したこまでは題と形だけを描き、音は描いた直後に組み立てる（見た目の反応を待たせない。音の遅れは一こまぶん） */
     const sound = () => { if (my !== tok || sound.done) return; sound.done = true; syn.setPerformance(V); syn.play(q.it, d);
       if (B) { if (!sec.ctx) { sec.attach(syn.ctx); sec.lim.disconnect(); sec.lim.connect(syn.lim); } sec.setPerformance({ pitch: V.pitch }); sec.play(B.it, d); } balance(); };
-    requestAnimationFrame(() => setTimeout(sound, 0)); setTimeout(sound, 90);
+    queueMicrotask(sound);   /* 2027-01-01 次のこまを待たない：はじめて触れたこまは長くなることがあり、音まで一緒に遅れていた */
     const sd = (seedOf(q.name) ^ (B ? seedOf(B.name) : 0) ^ Math.round(T.dist * 100 + T.hard * 1e4 + T.light * 1e6)) | 0, name = B ? `${q.name.replace(/の音$/, '')}／${B.name}` : q.name;
     const at = spot(B || q), keep = forms.cur && forms.cur.q && forms.cur.q.src === q && !B && forms.cur.on, prev = forms.cur;
     if (keep || (B && prev)) at.copy(prev.to);
@@ -156,6 +156,8 @@ export function initWords({ scene, cam, P, works, mobile, RM, soundOk, cap, onWo
   /* ── 毎こま ── */
   const base = new THREE.Color(0xbfd8e6), warmC = new THREE.Color(0xf1cf92), ownC = new THREE.Color(0xa8f0dc), c = new THREE.Color(), tv = new THREE.Vector3(), fv = new THREE.Vector3(); let lblT = 0, prewT = 0, nBuilt = 0;
   g.setDrawRange(0, pts.length);
+  /* 2027-01-01 形の入れ物を、だれも触れていないあいだに一こまだけ、明るさ 0 で描いておく（はじめて立つ時に、形の大きな表を GPU へ送って 0.1 秒止まっていた） */
+  const karaE = f => { if (f.used) return; f.word.set('音の音'); const U = [f.flow.U, f.wave.U, f.sc.U]; U.forEach(u => u.uK.value = 0); f.grp.visible = f.fT.visible = f.wT.visible = f.sc.ls.visible = true; requestAnimationFrame(() => requestAnimationFrame(() => { f.show(); if (!f.used) f.grp.visible = false; })); };
   function tick(dt, t) {
     mute();
     for (let i = 0; i < pts.length; i++) { const q = pts[i], f = q.fly && q.fly.used && (q.fly.q.src === q || q.fly.q.B === q) ? q.fly : null; q.glow = Math.max(q.front ? (t < 40 || !nPick ? .55 : .25) : 0, q.glow - dt * .35);
@@ -165,7 +167,7 @@ export function initWords({ scene, cam, P, works, mobile, RM, soundOk, cap, onWo
       c.copy(q.onWork ? warmC : q.own ? ownC : base).multiplyScalar((.55 + q.glow * 1.3 + pulse) * (1 - .6 * e) * (armed ? 1.5 : 1)); col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; sz[i] = (q.onWork ? 2.2 : q.front ? 3.0 : q.own ? 2.6 : 1.25) * (1 + q.glow * .7 + pulse); }
     g.attributes.position.needsUpdate = g.attributes.color.needsUpdate = g.attributes.size.needsUpdate = true;
     forms.tick(dt, syn.analyser, syn.ctx ? syn.ctx.sampleRate : 48000, cam); halo.tick(dt);
-    prewT += dt; if (prewT > .35 && nBuilt < forms.N && t > 1.2) { prewT = 0; nBuilt++; const f = forms.build(); if (nBuilt === 1) ji.warm(cam); if (nBuilt === 1 && warm) { f.grp.visible = true; f.fT.visible = f.wT.visible = f.sc.ls.visible = true; warm([f.grp, halo.grp]).then(() => { f.show(); if (!f.used) f.grp.visible = false; if (!halo.it) halo.grp.visible = false; window.__formsReady = true; }); } }
+    prewT += dt; if (prewT > .35 && nBuilt < forms.N && t > 1.2) { prewT = 0; nBuilt++; const f = forms.build(); if (nBuilt === 1) ji.warm(cam); if (nBuilt > 1) karaE(f); if (nBuilt === 1 && warm) { f.grp.visible = true; f.fT.visible = f.wT.visible = f.sc.ls.visible = true; warm([f.grp, halo.grp]).then(() => { f.show(); if (!f.used) f.grp.visible = false; karaE(f); if (!halo.it) halo.grp.visible = false; window.__formsReady = true; }); } }
     lblT -= dt; if (lblT <= 0) { lblT = .4; cam.getWorldDirection(fv); const near = []; for (const q of pts) { if (q.dim || q.at > 0) continue; tv.copy(q.p).sub(cam.position); const d = tv.length(), dot = tv.dot(fv) / d; if (d < (q.front ? 7.2 : 3.4) && dot > (mobile ? .93 : .84)) near.push({ q, d }); } near.sort((a, b) => (b.q.front ? 1 : 0) - (a.q.front ? 1 : 0) || a.d - b.d);
       const kb = document.querySelector('#koto.on p')?.getBoundingClientRect(), use = [], max = forms.cur && forms.cur.on ? (mobile ? 0 : 1) : labels.length; for (const o of near) { if (use.length >= max) break; tv.copy(o.q.p).project(cam); const X = (tv.x + 1) / 2 * innerWidth, Y = (1 - tv.y) / 2 * innerHeight; if (X < 6 || X > innerWidth - 6) continue; if (kb && Y > kb.top - 22 && Y < kb.bottom + 66 && X > kb.left - 260 && X < kb.right + 260) continue;   /* こびっとのひとことと重ねない */ if (use.some(u => Math.abs(u.Y - Y) < (mobile ? 40 : 34) && Math.abs(u.X - X) < 300)) continue; use.push({ q: o.q, X, Y }); }
       labels.forEach(s => { if (s.userData.q && !use.some(u => u.q === s.userData.q)) s.userData.gone = true; }); for (const u of use) { const h = labels.find(s => s.userData.q === u.q); if (h) { h.userData.gone = false; continue; } const s = labels.find(s => !s.userData.q); if (s) { draw(s, u.q); s.userData.gone = false; } } }

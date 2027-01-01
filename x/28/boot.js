@@ -32,7 +32,13 @@ export const metaP = yomu('data/works.json').then(meta => {
 const $ = id => document.getElementById(id);
 export const pending = [];   // 3D が来る前に押された、3D の要る操作（順に行う）
 let live = false;
-export function takePending() { live = true; return pending.splice(0); }
+export function takePending() { live = true; document.getElementById('poster')?.style.removeProperty('filter'); return pending.splice(0); }
+/* 2027-01-01 広間が立つ前に触れた指を覚えておく：音の道をその指でひらき、部屋の明かりをふっと強める。広間が立ったら、その同じ所に触れたことにする（最後の一つだけ） */
+{ const cv = document.getElementById('cv'); let d = null;
+  cv.addEventListener('pointerdown', e => { if (live || e.button) return; d = { x: e.clientX, y: e.clientY };
+    if (soundOn) try { const AC = window.AudioContext || window.webkitAudioContext; for (const k of ['__ac', '__ac2']) { const c = window[k] ||= new AC(); if (c.state !== 'running') c.resume(); } } catch (er) { /* 音の出せない端末 */ }
+    const p = document.getElementById('poster'); if (p) p.style.filter = 'brightness(1.22)'; });
+  addEventListener('pointerup', e => { if (live || !d) return; const i = pending.findIndex(a => a[0] === 'tap'); if (i >= 0) pending.splice(i, 1); if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 9) pending.push(['tap', d.x, d.y]); else document.getElementById('poster')?.style.removeProperty('filter'); d = null; }); }
 
 // 目録：3D を待たずに作る（app.js は同じボタンをそのまま使う）
 const listEl = $('works');

@@ -728,7 +728,7 @@ export function createShoSound(preset = 'oto', opts = {}) {
     get made() { return !!ctx; },
     async start() {
       if (!ctx) {
-        const AC = window.AudioContext || window.webkitAudioContext; ctx = opts.context || (SHARED ||= new AC());   // 書が幾つあっても一つの AudioContext
+        const AC = window.AudioContext || window.webkitAudioContext; ctx = opts.context || (SHARED ||= window.__ac2 || new AC());   // 書が幾つあっても一つの AudioContext
         out = ctx.createGain(); out.gain.value = 0;
         an = ctx.createAnalyser(); an.fftSize = 512; buf = new Float32Array(an.fftSize);
         const H = hall(ctx, opts.destination || ctx.destination);
