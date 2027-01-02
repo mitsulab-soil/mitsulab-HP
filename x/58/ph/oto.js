@@ -86,6 +86,6 @@ if (S && btn && AC) {
   for (const k of ['pointerdown', 'pointerup', 'pointercancel', 'touchend', 'click', 'keydown']) addEventListener(k, kick, { capture: true, passive: true });
   document.addEventListener('visibilitychange', () => { if (!A) return; if (document.hidden || !on) A.suspend(); else A.resume().then(step); });
   /* 景色が出たあと、手の空いたときに読み、押す前にほどいておく */
-  const load = () => fetch(new URL('oto.m4a?v=2', import.meta.url)).then(r => r.arrayBuffer()).then(b => new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 48000).decodeAudioData(b)).then(b => { B = prep(b); step(); okiru.then(() => hima(yoi, { timeout: 1000 })); }).catch(e => console.warn(e)), hima = window.requestIdleCallback || (f => setTimeout(f, 500)), wait = () => S.ready && S.api ? hima(load, { timeout: 2500 }) : setTimeout(wait, 150); wait();
+  const load = () => fetch(new URL('oto.m4a?v=2', import.meta.url)).then(r => r.arrayBuffer()).then(b => new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 48000).decodeAudioData(b)).then(b => { B = prep(b); step(); okiru.then(() => hima(yoi, { timeout: 1000 })); }).catch(e => console.warn(e)), hima = window.requestIdleCallback || (f => setTimeout(f, 500)), wait = () => S.ready && S.api && (on || S.aki?.() !== false) /* 遅い電波では、歩く画が読めてから */ ? hima(load, { timeout: 2500 }) : setTimeout(wait, 150); wait();
   window.__oto = { get A() { return A; }, get G() { return G; }, get E() { return E; }, get on() { return on; }, get B() { return B; } };
 }

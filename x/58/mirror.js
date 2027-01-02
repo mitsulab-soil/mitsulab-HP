@@ -92,7 +92,7 @@ function drawOv(c) { const x = ovC.getContext("2d"), st = k => ovK.copy(c).multi
   ovT.needsUpdate = true; } const night = new THREE.Color(.035, .05, .085), dusk = new THREE.Color(.86, .6, .46), grey = new THREE.Color(.24, .255, .275), pale = new THREE.Color(.84, .9, .94), tmp = new THREE.Color();
 const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const noon = () => { const d = new Date(now()); d.setHours(12, 30, 0, 0); return d; };   /* r38 本人「島はいつも昼」：光は昼に固定。天気だけ淡路島の今日 */
-let last = 0, sp = sunPos(noon()), lastSun = 0; M.alt = sp.alt;
+let mori = 0, last = 0, sp = sunPos(noon()), lastSun = 0; M.alt = sp.alt;
 function frame(ts) {
   requestAnimationFrame(frame); const dt = Math.min(.1, (ts - last) / 1000 || 0); last = ts;
   if (ts - lastSun > 20000) { sp = sunPos(noon()); lastSun = ts; M.alt = sp.alt; }
@@ -100,10 +100,12 @@ function frame(ts) {
   if (B.bgk == null && S.background && S.background.isTexture) { B.hdr = S.background; B.bgk = S.backgroundIntensity ?? 1; B.envI = S.environmentIntensity ?? .55; B.fog.copy(S.fog.color); }
   /* くもり・雨・雪・霧の空は、晴れの空の写真でなく、一様な雲の色（霧の色と同じ）にする */
   const over = (M.wx === "rain" || M.wx === "snow" || M.wx === "fog" || wet >= .6) && B.hdr;   /* 12-06 雨は明るい曇り空に */ if (over) { if (S.background !== ovT) { S.background = ovT; ovLast = -1e9; } } else if (B.hdr && (S.background === skyC || S.background === ovT)) S.background = B.hdr;
+  /* 森の中を歩いている間は、木かげの空の光を足す（島はいつも昼。くもりの日に、森の地面が真っ黒に沈んでいた：2027-01-03） */
+  { const W = window.__walk, r = W && W.on ? Math.hypot((cam.position.x + 48) / 20, (cam.position.z + 3) / 18) : 9; mori += ((1 - sm(.7, 1.3, r)) - mori) * Math.min(1, dt * 2); }
   if (sun) { const d = Math.cos(a * Math.PI / 180); sun.position.set(Math.sin(sp.az) * d * 120, Math.max(8, Math.sin(Math.max(a, 4) * Math.PI / 180) * 120), -Math.cos(sp.az) * d * 120);
     sun.intensity = B.sunI * sm(-2, 8, a) * (1 - .45 * wet); sun.color.setRGB(1, .97 - .35 * warm, .9 - .5 * warm); if (Q.WU) Q.WU.sd.value.copy(sun.position).normalize(); }
-  if (hemi) { hemi.intensity = B.hemiI * (.16 + .84 * day) * (1 - .2 * wet); hemi.color.copy(B.hemiC).lerp(tmp.setRGB(.45, .55, .8), 1 - day); }
-  if (B.bgk != null) { const k = (.05 + .95 * dayR) * (1 - .3 * wet); S.backgroundIntensity = B.bgk * k; if ("environmentIntensity" in S) S.environmentIntensity = B.envI * (.18 + .82 * day) * (1 - .25 * wet); if (Q.WU) Q.WU.envK.value = B.bgk * k; }
+  if (hemi) { hemi.intensity = B.hemiI * (.16 + .84 * day) * (1 - .2 * wet) * (1 + 1.7 * mori); hemi.color.copy(B.hemiC).lerp(tmp.setRGB(.45, .55, .8), 1 - day); }
+  if (B.bgk != null) { const k = (.05 + .95 * dayR) * (1 - .3 * wet); S.backgroundIntensity = B.bgk * k; if ("environmentIntensity" in S) S.environmentIntensity = B.envI * (.18 + .82 * day) * (1 - .25 * wet) * (1 + 1.7 * mori); if (Q.WU) Q.WU.envK.value = B.bgk * k; }
   /* 霧の色：地平の霞 → 朝夕は橙・くもりは灰・夜は藍。記録の地区は淡いデジタルの霞 */
   const W = window.__walk;
   tmp.copy(B.fog).lerp(grey, wet * .45).lerp(dusk, warm * .45 * (1 - wet))   /* 12-01：霧の朝の地平が桃色ぎみ＝湿った空ほど朝夕の色を入れない */.lerp(night, (1 - dayR) * .55); if (W && W.on && W.isB) tmp.lerp(pale, .35 * day);
