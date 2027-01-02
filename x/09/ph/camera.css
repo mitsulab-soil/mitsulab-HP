@@ -11,7 +11,7 @@
 .kbc button{appearance:none;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .kbc button:focus-visible{outline:2px solid var(--kc-kin);outline-offset:-2px}
 .kbc svg{display:block;width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.kbc-x{position:absolute;right:calc(4px + env(safe-area-inset-right,0px));top:calc(4px + env(safe-area-inset-top,0px));width:52px;height:52px;display:grid!important;place-items:center;filter:drop-shadow(0 0 1.5px #0a0b09) drop-shadow(0 0 2px #0a0b09) drop-shadow(0 0 6px rgba(10,11,9,.95))}.kbc .kbc-x svg{stroke-width:2.8}.kbc .kbc-osu svg{width:26px;height:26px;stroke:var(--kc-kin)}
+.kbc-x{position:absolute;z-index:1;right:calc(4px + env(safe-area-inset-right,0px));top:calc(4px + env(safe-area-inset-top,0px));width:52px;height:52px;display:grid!important;place-items:center;filter:drop-shadow(0 0 1.5px #0a0b09) drop-shadow(0 0 2px #0a0b09) drop-shadow(0 0 6px rgba(10,11,9,.95))}.kbc .kbc-x svg{stroke-width:2.8}.kbc .kbc-osu svg{width:26px;height:26px;stroke:var(--kc-kin)}
 /* 下：顔の列（金の線の上に立つ）と、シャッター */
 .kbc-s{position:absolute;left:0;right:0;bottom:0;height:calc(178px + var(--kc-sb));padding-bottom:var(--kc-sb);transition:opacity .16s}
 .kbc.mise .kbc-s,.kbc.mise .kbc-x{display:none!important}.kbc.matsu .kbc-s,.kbc[data-sha] .kbc-s{opacity:0;pointer-events:none}.kbc[data-sha] .kbc-c,.kbc[data-sha] .kbc-ba{visibility:hidden}

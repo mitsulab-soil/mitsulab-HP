@@ -143,7 +143,7 @@ export function make(op = {}) {
   const E = (t, c, p, o = {}) => { const e = document.createElement(t); if (c) e.className = c; const { aria, ...r } = o; Object.assign(e, r); if (aria) e.setAttribute('aria-label', aria); p?.append(e); return e; };
   const SVG = d => `<svg viewBox="0 0 32 32" aria-hidden="true">${d}</svg>`;
   function kumu() {
-    const u = new URL('camera.css', import.meta.url).href; if (![...document.styleSheets].some(s => s.href === u) && !document.querySelector(`link[href="${u}"]`)) E('link', '', document.head, { rel: 'stylesheet', href: u });
+    const u = new URL('camera.css?v=103d', import.meta.url).href; if (![...document.styleSheets].some(s => s.href === u) && !document.querySelector(`link[href="${u}"]`)) E('link', '', document.head, { rel: 'stylesheet', href: u });
     const r = E('div', 'kbc', null, { tabIndex: -1 }); r.setAttribute('role', 'dialog'); r.setAttribute('aria-label', 'こびっとカメラ'); el = { r };
     el.v = E('video', 'kbc-v', r, { muted: true, playsInline: true, autoplay: true }); el.v.setAttribute('playsinline', ''); el.v.setAttribute('muted', '');
     el.c = E('canvas', 'kbc-c', r); el.ba = E('div', 'kbc-ba', r); el.sha = E('img', 'kbc-sha', r, { hidden: true, alt: 'こびっとと写った写真' });
@@ -344,7 +344,7 @@ export function make(op = {}) {
   /* ---------- 字：頭の上の一言・はじめの案内・いる方 ---------- */
   const ANNAI = { jimen: 0, sekai: 0, yubi: 0 }; let anT = 0, anK = null;
   function kitaKo(q) { if (!miseru && S.md !== 0 && !ANNAI.jimen) setTimeout(() => annai('jimen', '地面に触れると、そこへ来る'), 900); }
-  function annai(k, s) { if (!el || ANNAI[k]) return; if (sekai || anK || el.r.dataset.sha) { setTimeout(() => annai(k, s), 1500); return; } ANNAI[k] = 1; anK = k; anT = now() + 5200; el.hi.textContent = s; el.hi.classList.add('on'); }
+  function annai(k, s) { if (!el || miseru || ANNAI[k]) return; if (sekai || anK || el.r.dataset.sha) { setTimeout(() => annai(k, s), 1500); return; } ANNAI[k] = 1; anK = k; anT = now() + 5200; el.hi.textContent = s; el.hi.classList.add('on'); }
   let naK = '', naW = 0, yaK = '';
   function ji() {
     const t = now(), s = S.st; if (anK && (t > anT || sekai)) { el.hi.classList.remove('on'); const k = anK; anK = null; if (k === 'jimen') setTimeout(() => annai('sekai', 'こびっとに触れると、その子の見え方になる'), 1800); if (k === 'sekai') setTimeout(() => annai('yubi', matchMedia('(pointer:coarse)').matches ? '二本の指で、大きくも小さくも' : 'ホイールで、大きくも小さくも'), 6000); }
