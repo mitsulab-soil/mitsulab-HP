@@ -51,6 +51,7 @@ float vn(vec3 p){vec3 i=floor(p),f=p-i;f*=f*(3.-2.*f);vec2 o=vec2(0.,1.);return 
 float gnd(vec3 v,vec3 Q,float m,float l){float e=bd(v)/gln(v),a=gwd(v),A=.6*m+.45;if(abs(e)>A+a)return step(0.,e);return smoothstep(-a,a,e+so.w*((vn(Q*.7)-.5)*1.2*m+(vn(Q*3.1)-.5)*.6/(1.+.12*l)+(vn(Q*15.)-.5)*.3/(1.+.3*l)));}
 float own(vec3 v,float px){float ob_=mono(v);if(ob_>=0.)return ob_;float e=bd(v),m=am(),l=max(0.,length(v.xy)-3.),M=m*1.2+.4;vec3 sg=vec3(so.w,so.w,1.),Q=so.xyz+v*sg;float up=smoothstep(.16,.34,Q.z);if(up<=0.)return gnd(v,Q,m,l);
  float a=.30+.02*min(sm.x,30.),sf=e>M+.16*l?1.:e<-M-.16*l?0.:smoothstep(-a,a,e+so.w*((vn(Q*vec3(.8,.8,.55))-.5)*(1.2*m+.3*l)+((vn(Q*6.3)-.5)*.30+(vn(Q*19.)-.5)*.12)/(1.+.3*l)));return up>=1.?sf:mix(gnd(v,Q,m,l),sf,up);}`;
+const JMK = +(Q.get('jm') ?? { '09': 1, 12: .45, 14: .3, 58: .45 }[(location.pathname.match(/\/x\/(\d+)\//) || [])[1]] ?? 0);   /* 路面の粒の強さ（町ごと） */
 const VS = `#version 300 es
 in vec2 p;out vec2 v;void main(){v=p;gl_Position=vec4(p,0.,1.);}`;
 const FS = `#version 300 es
@@ -84,6 +85,14 @@ vec3 even(vec3 c,vec3 e[4]){const vec3 Y=vec3(.3,.59,.11);vec4 l=vec4(dot(e[0],Y
 float sorairo(vec3 x){return smoothstep(.42,.58,dot(x,vec3(.3,.59,.11)))*smoothstep(-.03,.03,x.b-x.r);}
 /* 感じ方のための、地面の分（kanji_3.js?v=102b の式が使う） */
 float kjY(vec3 r,float d){vec3 P=r*min(d,90.);return (1.-smoothstep(.05+.006*d,.14+.022*d,P.z-KJ_g.z-dot(P.xy,KJ_g.xy)))*smoothstep(.0,-.02,r.z);}
+/* 足もとの路面の粒：舗装の石（約9mm）・砂・手のひらほどのむら。画素より細かくなる遠くでは消して、ちらつかせない */
+uniform vec4 JM;uint jh_(ivec2 i){uvec2 q=uvec2(i)*uvec2(1597334677u,3812015801u);uint n=(q.x^q.y)*1597334677u;n^=n>>15;return n*2246822519u;}
+float jn_(vec2 p){vec2 i=floor(p),f=p-i;f*=f*(3.-2.*f);ivec2 q=ivec2(i);vec4 h=vec4(float(jh_(q)>>8),float(jh_(q+ivec2(1,0))>>8),float(jh_(q+ivec2(0,1))>>8),float(jh_(q+ivec2(1,1))>>8))/16777216.;return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y)-.5;}
+float js_(vec2 p){vec2 i=floor(p),f=p-i;float d=9.,e=9.,t=0.;for(int n=0;n<9;n++){ivec2 o=ivec2(n%3-1,n/3-1);uint h=jh_(ivec2(i)+o);vec2 q=vec2(o)+.15+.7*vec2(float(h&1023u),float(h>>10&1023u))/1023.-f;float l=dot(q,q);if(l<d){e=d;d=l;t=float(h>>20)/4095.;}else e=min(e,l);}
+ float m=smoothstep(.0,.34,sqrt(e)-sqrt(d)),k=smoothstep(.50,.62,t);return k*mix(-.34,(fract(t*37.)-.42)*1.25,m);}   /* 石は、ところどころに。あいだは砂 */
+vec3 jimen_(vec3 c,vec3 r,float d,float g){float f=d*tn.y/res.y*2.,z=f/clamp(-r.z,.1,1.);vec2 p=JM.xy+r.xy*d;float a=sqrt(f*z),w1=1.-smoothstep(.0035,.0085,a),w2=1.-smoothstep(.010,.024,a),w3=1.-smoothstep(.03,.12,z),q=0.;
+ if(w1>0.)q+=w1*(.30*js_(p/.0105)+.20*jn_(p/.0052)+.14*jn_(p/.0029+3.));if(w2>0.)q+=w2*(.20*jn_(p/.017)+.16*jn_(p/.041));if(w3>0.)q+=w3*(.16*jn_(p/.13)+.12*jn_(p/.47+7.));
+ return max(c*(1.+q*g*JM.w),0.);}
 void main(){float kjy_=0.;vec3 r=normalize(R*vec3(v.x*tn.x,1.,v.y*tn.y));
  vec2 dq=vec2(tn.x/res.x*2.,tn.y/res.y*2.)*.5/PI;vec2 gx=vec2(dq.x,0.),gy=vec2(0.,dq.y*2.);
  float dog=1.+2.4*KJ_d;gx*=dog;gy*=dog;vec2 ua=uvOf(r,yA),fc=v*.5+.5;vec3 c;float dist;
@@ -97,9 +106,10 @@ void main(){float kjy_=0.;vec3 r=normalize(R*vec3(v.x*tn.x,1.,v.y*tn.y));
  float fw=0.;if(sm.w>0.)fw=comp(c,dist,r,YA,DY,fc,DA,ua,0);
 #endif
  /* 立ち止まっているあいだは、まわり 4 点の距離から、広がりの重みと、続いた面の距離をなめらかに出す */
- float sw_=1.,dc_=dist,so_=step(390.,dist),ho_=1.;if(saki.w>.5||KJ_f>.5){sw_=sakiW(dist);if(walk<.5){vec2 z=vec2(textureSize(DA,0)),u=ua*z-.5,i=floor(u),f=u-i;vec4 d,g=vec4((1.-f.x)*(1.-f.y),f.x*(1.-f.y),(1.-f.x)*f.y,f.x*f.y);sw_=so_=0.;for(int n=0;n<4;n++){d[n]=dOf(DA,(i+vec2(float(n&1),float(n>>1))+.5)/z).x;sw_+=g[n]*sakiW(d[n]);so_+=g[n]*step(390.,d[n]);if(KJ_f>.5)kjy_+=g[n]*kjY(r,d[n]);}float lo=min(min(d.x,d.y),min(d.z,d.w)),hi_=max(max(d.x,d.y),max(d.z,d.w));if(hi_<lo*1.2)dc_=1./dot(g,1./d);ho_=1.-smoothstep(1.12,1.3,hi_/lo);}else{ho_=1.-smoothstep(.03,.10,fwidth(log(dist)));if(KJ_f>.5)kjy_=kjY(r,dist);}float sr=sorairo(c)*smoothstep(-.02,.05,r.z);so_=max(so_,sr);sw_=mix(sw_,sakiW(90.),sr);}
+ float sw_=1.,dc_=dist,so_=step(390.,dist),ho_=1.;if(saki.w>.5||KJ_f>.5||JM.w>0.){sw_=sakiW(dist);if(walk<.5){vec2 z=vec2(textureSize(DA,0)),u=ua*z-.5,i=floor(u),f=u-i;vec4 d,g=vec4((1.-f.x)*(1.-f.y),f.x*(1.-f.y),(1.-f.x)*f.y,f.x*f.y);sw_=so_=0.;for(int n=0;n<4;n++){d[n]=dOf(DA,(i+vec2(float(n&1),float(n>>1))+.5)/z).x;sw_+=g[n]*sakiW(d[n]);so_+=g[n]*step(390.,d[n]);if(KJ_f>.5||JM.w>0.)kjy_+=g[n]*kjY(r,d[n]);}float lo=min(min(d.x,d.y),min(d.z,d.w)),hi_=max(max(d.x,d.y),max(d.z,d.w));if(hi_<lo*1.2)dc_=1./dot(g,1./d);ho_=1.-smoothstep(1.12,1.3,hi_/lo);}else{ho_=1.-smoothstep(.03,.10,fwidth(log(dist)));if(KJ_f>.5||JM.w>0.)kjy_=kjY(r,dist);}float sr=sorairo(c)*smoothstep(-.02,.05,r.z);so_=max(so_,sr);sw_=mix(sw_,sakiW(90.),sr);}
  if(xk>0.){vec3 x=walk<.5?smp(X,uvOf(r,yA),gx,gy).rgb:texture(X,fc).rgb;if(walk>.5){vec2 h=.9/res;vec3 e[4];for(int i=0;i<4;i++)e[i]=texture(X,fc+h*vec2(float(i&1)*2.-1.,float(i>>1)*2.-1.)).rgb;x=even(x,e);}
   c=mix(c,x,xk*sw_);}
+ if(JM.w>0.&&kjy_>.01&&dist<60.)c=jimen_(c,r,dc_,kjy_);
  if(KJ_f>.5){float e=floor(clamp(log(max(dc_,.005)/.005)/11.28978,0.,1.)*65534.+.5),q=floor(e/256.);o=vec4(c,kjy_);o1=vec4(q/255.,(e-q*256.)/255.,so_,ho_);return;}
  float vg=1.-.13*dot(v,v)*.5;o=vec4(c*vg,1.);}`;
 /* ---------- 歩くあいだ：距離から起こした面を、いまの目の位置から描く ----------
@@ -378,7 +388,7 @@ function frame(now) {
   else { put(0, B0.t); put(1, B0.t); put(2, cur.d); put(3, cur.d); put(4, (X || cur).t); }
   if (AU.old && X && !sm && !S.tr?.hn && xx > .98 && AU.saki[0] > 50 && AU.saki[1] < -1.89 && AU.saki[2] > .6) { const z = S.tr ? WK.s[2].z : X.d; if (z) { put(2, z); put(3, z); put(0, S.tr ? WK.s[2].c : X.t); } }   /* 昔の町の中では、昔の画と距離で感じる */
   if (sm) { beyondBind(sm, X); maskDraw(sm, R, t, a.yaw); }
-  kasa(dt, now, a, b, k, E); KE.kumu(W, H, KS.iru(MI ? AU.d : 0)); shiki(); const ka_ = KE.mae(U, KS, W, H); gl.uniform1f(U.walk, S.tr ? 1 : 0); gl.uniformMatrix3fv(U.R, false, R); gl.uniform2f(U.tn, t[0], t[1]); gl.uniform2f(U.res, W, H); gl.uniform1f(U.yA, a.yaw); gl.uniform1f(U.k, k); gl.uniform1f(U.xk, xx); gl.uniform1f(U.time, now / 1000); gl.uniform4f(U.saki, ...AU.saki); if (WD) { edge(U, sm); }
+  kasa(dt, now, a, b, k, E); KE.kumu(W, H, KS.iru(MI ? AU.d : 0)); shiki(); const ka_ = KE.mae(U, KS, W, H); if (KS.g) gl.uniform4f(U.KJ_g, ...KS.g); gl.uniform4f(U.JM, E[0], E[1], E[2], KS.g ? (S.jm ?? JMK) * (1 - xx) : 0); gl.uniform1f(U.walk, S.tr ? 1 : 0); gl.uniformMatrix3fv(U.R, false, R); gl.uniform2f(U.tn, t[0], t[1]); gl.uniform2f(U.res, W, H); gl.uniform1f(U.yA, a.yaw); gl.uniform1f(U.k, k); gl.uniform1f(U.xk, xx); gl.uniform1f(U.time, now / 1000); gl.uniform4f(U.saki, ...AU.saki); if (WD) { edge(U, sm); }
   gl.drawArrays(gl.TRIANGLES, 0, 3); if (ka_) KE.ato(R, t, W, H, a.yaw, S.tr ? 1 : 0); aoi(now, dt, E, a, b, k, xx, t, sm); if (S.frames++ === 20) wkWarm();
 }
 /* 案内のこびっとは道の少し先を、同じ速さで歩く。種類は place.guide（無ければ、黄色い雨がっぱの子） */
