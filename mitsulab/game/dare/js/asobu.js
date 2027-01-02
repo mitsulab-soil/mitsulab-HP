@@ -176,8 +176,8 @@ const chigau = async n => {
 const kaiOki = ([i, n]) => { if (hikui()) { const F = S.Fk(), z = ME * F[2] / (FU().l - F[1]); return { x: (innerWidth / 2 + (i - (n - 1) / 2) * 88 - F[0]) / F[2] * z, z, s: 66 / (25 * .0126) / F[2] * z }; } return ageru({ x: (i - (n - 1) / 2) * (sp() ? .95 : 1.6), z: sp() ? 7.8 : 9, s: sp() ? 2.1 : 2.4 }, FU().l - FU().h - 2); };
 const narabu = () => { const L = G.seiseki; S.kobito = [...L.map((r, i) => ({ n: r.n, k: KO[r.n].k, x0: i, yaw: 0, fu: 0, kai: [i, L.length], ...kaiOki([i, L.length]) })), ...G.B.map((n, i) => oku3(n, i, 2))]; G.owari = S.kobito; };
 const owari = async mou => {
-  G.ba = 'owari'; if (!mou) { G.kai++; oto.owari(); } await hajimaru('hito'); K.ake = 1; K.t = 0; S.iro = 1; S.gz[1] = .62; const L = G.seiseki; G.nai.clear(); if (!mou) G.B = G.jun.filter(n => !L.some(r => r.n === n)); fudaru(G.B); narabu();
-  await mabuta(0, 1, 380); koeru('いま見ていない所に、\nだれがいる？', mannaka(sp() ? .24 : .25), 0, 'toi oo'); L.forEach((r, i) => koeru(KO[r.n].yo, () => atama2(G.owari[i], 16)(), 10));
+  G.ba = 'owari'; if (!mou) { G.kai++; oto.owari(); } await hajimaru('hito'); if (G.ba !== 'owari') return; K.ake = 1; K.t = 0; S.iro = 1; S.gz[1] = .62; const L = G.seiseki; G.nai.clear(); if (!mou) G.B = G.jun.filter(n => !L.some(r => r.n === n)); fudaru(G.B); narabu();
+  await mabuta(0, 1, 380); if (G.ba !== 'owari') return; /* ひらく間に札を押して、もう次へ行った */ koeru('いま見ていない所に、\nだれがいる？', mannaka(sp() ? .24 : .25), 0, 'toi oo'); L.forEach((r, i) => koeru(KO[r.n].yo, () => atama2(G.owari[i], 16)(), 10));
   koeru(G.atta.size === 5 ? '五人ぜんぶに、会えた。もう一度、三問へ' : 'この二人のいる、つぎの三問へ', () => [innerWidth / 2, hikui() ? FU().l + 40 : innerHeight < (sp() ? 760 : 820) ? FU().l - 14 : FU().l - FU().h * (sp() ? 1 : 1.0)] /* 背の低い画面では、下の二人のあいだに */, 0, 'nashi'); $('shita').hidden = false; hokae(); /* 会えた三人が、順に跳ねる。触れると世界を見せてくれる子たち */ if (!mou) L.forEach((x, i) => setTimeout(() => { if (G.ba === 'owari') ugoku(620, t => { G.owari[i].y = Math.abs(Math.sin(t * Math.PI * 2)) * .16 * (1 - t * .4); }).then(() => { G.owari[i].y = 0; }); }, 250 + i * 170)); if (!mou) G.log.push(['owari', L.filter(r => r.ok).length]);
 };
 /* 町を歩く子：さいごに会った（のぞいた）、町にもいる子 */
