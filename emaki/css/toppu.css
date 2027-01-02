@@ -107,4 +107,4 @@ body.emaki .maki>header.li p:not(#x){text-align:justify;text-justify:inter-chara
 @media(max-height:500px) and (min-width:761px){#kobitachi .erabu{bottom:8px}#kobitachi .erabu [aria-current] b{text-underline-offset:4px}}
 
 /* 一覧の子が動きだしたら、止まった画はしまう（届くまでは、止まった画で選べる） */
-#kobitachi .erabu.ugoku i{visibility:hidden}
+#kobitachi .erabu.ugoku i{visibility:hidden}#kobitachi .erabu.suji_ button::before{content:none}
