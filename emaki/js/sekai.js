@@ -16,7 +16,7 @@ const M=new Map,yomu=k=>{if(!M.has(k)){const i=new Image;i.decoding='async';i.al
 let ko=null,ima=null,yo=null,yt=0;
 /* 読む段がひらく頁（.boke_ がある頁）では、世界がひろがりきってから、うしろのピントを外す。字に、鳥居の柱やまぐさが重ならない */
 const yoKesu=()=>{clearTimeout(yt);const y=yo;yo=null;if(y){y.classList.add('kieru');setTimeout(()=>y.remove(),340)}};
-const yoDasu=k=>{if(!document.querySelector('.boke_'))return;yt=setTimeout(()=>{if(ko!==k)return;const y=yo=yomu(k).cloneNode();y.removeAttribute('style');y.className='sk_ yo_';U.append(y);y.getBoundingClientRect();requestAnimationFrame(()=>y.classList.add('on_'))},still?0:1000)};
+const yoDasu=(k,ms=1000)=>{if(!document.querySelector('.boke_'))return;yt=setTimeout(()=>{if(ko!==k)return;const y=yo=yomu(k).cloneNode();y.removeAttribute('style');y.className='sk_ yo_';U.append(y);y.getBoundingClientRect();requestAnimationFrame(()=>y.classList.add('on_'))},still?0:ms)};
 const keshi=(e,ms)=>{if(!e)return;e.classList.add('kieru');setTimeout(()=>{if(e!==ima)e.remove();if(!ima)U.classList.remove('mae_')},ms)};
 let kt=0;
 /* 字の影の付けかえは頁じゅうを描き直すので、世界がひろがりはじめたあとに */
@@ -33,6 +33,6 @@ document.addEventListener('click',e=>{const t=e.target;if(!(t instanceof Element
  /* 段がひらくのは、世界が変わりはじめた、つぎのコマで（いっしょにすると、長い頁では反応がおくれる） */
  if(d){e.preventDefault();requestAnimationFrame(()=>requestAnimationFrame(()=>d.open=!a))}});
 addEventListener('keydown',e=>{if(e.key==='Escape')deru()});
-/* 札に映る子から呼ぶ口（fuda_sekai.js） */window.SEKAI={yomu,sawaru:(k,x,y)=>{if(ko===k)return deru();document.body.classList.add('fuda_se_');iru(k,x,y);yoDasu(k)},get ko(){return ko}};
+/* 札に映る子から呼ぶ口（fuda_sekai.js） */window.SEKAI={yomu,sawaru:(k,x,y)=>{if(ko===k)return deru();document.body.classList.add('fuda_se_');iru(k,x,y);/* 頁の頭では、くっきり見せる。読む段まで送ったら、ピントを外す */const yomi=()=>document.body.classList.contains('yomi_');if(yomi()||!document.querySelector('.boke_i,[data-kukkiri]'))return yoDasu(k);const f=()=>{if(ko!==k)return removeEventListener('scroll',f);if(yomi()){removeEventListener('scroll',f);yoDasu(k,0)}};addEventListener('scroll',f,{passive:true})},get ko(){return ko}};
 /* 見えてきた子の世界を、触れられる前に読んでおく */
 const I=new IntersectionObserver(L=>L.forEach(q=>{if(q.isIntersecting){I.unobserve(q.target);yomu(q.target.dataset.sekai)}}),{rootMargin:'120px 0px'});const h=()=>E.forEach(e=>I.observe(e));document.readyState==='complete'?h():addEventListener('load',h)})();
