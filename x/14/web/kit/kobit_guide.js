@@ -63,8 +63,8 @@ export async function makeGuide(THREE, op) {
 {vec3 fw=fwidth(koV);float mx=max(fw.x,max(fw.y,fw.z)),g=1e3;vec3 e=.5-abs(fract(koV+.0005)-.5);if(fw.x>.0006)g=min(g,e.x);if(fw.y>.0006)g=min(g,e.y);if(fw.z>.0006)g=min(g,e.z);
 diffuseColor.rgb*=.94+.12*koR(floor(koV+vec3(.002))+7.);diffuseColor.rgb*=1.-.30*(1.-smoothstep(.02,.14,g))*(1.-smoothstep(.10,.36,mx));}`)
       .replace('#include <aomap_fragment>', 'reflectedLight.directDiffuse*=mix(.30,1.,koS);reflectedLight.directSpecular*=koS;{float y=(vec4(normal,0.)*viewMatrix).y*.5+.5,a=(.55+.45*smoothstep(-.01,.12,koH))*mix(.62,1.,y)*mix(.72,1.,koS);reflectedLight.indirectDiffuse*=a;reflectedLight.indirectSpecular*=a*.6;}')
-      .replace('#include <opaque_fragment>', 'if(koL.w>.001)outgoingLight+=diffuseColor.rgb*vec3(1.,.62,.28)*koL.w*.05/(.012+dot(koL.xyz+vViewPosition,koL.xyz+vViewPosition));\n#include <opaque_fragment>'); };
-  mat.customProgramCacheKey = () => 'kobit1';
+      .replace('#include <opaque_fragment>', '{float f=clamp(dot(normal,normalize(vViewPosition)),0.,1.);outgoingLight=max(outgoingLight,diffuseColor.rgb*mix(.36,.80,f)*(.55+.45*smoothstep(-.01,.12,koH)));}\nif(koL.w>.001)outgoingLight+=diffuseColor.rgb*vec3(1.,.62,.28)*koL.w*.05/(.012+dot(koL.xyz+vViewPosition,koL.xyz+vViewPosition));\n#include <opaque_fragment>'); };
+  mat.customProgramCacheKey = () => 'kobit2'   /* 2027-01-03：日を背にした時も、こちらを向いた面が沈まない（顔がいつも読める） */;
   const root = new T.Group(); root.name = 'kobit-guide'; root.visible = false; const body = new T.Mesh(katachi(T, D, J.g.ko), mat); body.frustumCulled = false; body.renderOrder = 12; body.onBeforeRender = (r, sc, cam) => m.egaku?.(cam); root.add(body);
   /* 影：太陽から見た形を小さな画に写す（r＝形・g＝高さ）→ 地面の一枚に、高い所ほどにじませて落とす */
   const RT = new T.WebGLRenderTarget(192, 192, { depthBuffer: false, generateMipmaps: false }), sS = new T.Scene(), sC = new T.OrthographicCamera(-1, 1, 1, -1, -3, 3), uV = { value: new T.Matrix4() };

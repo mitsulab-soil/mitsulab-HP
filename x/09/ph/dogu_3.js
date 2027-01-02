@@ -5,9 +5,9 @@
 import * as KANJI from './kanji_3.js?v=102b'; const { KAN, TOOL_KO } = KANJI;
 const BASE = new URL('.', import.meta.url).href, D = document, $ = s => D.querySelector(s), { min, max, abs, hypot, PI, atan2, sin, cos, round, tan } = Math, wrap = a => atan2(sin(a), cos(a)), now = () => performance.now(), RM = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const S = window.__ph || (await new Promise(r => { const t = () => window.__ph ? r(window.__ph) : setTimeout(t, 20); t(); }));
-S.araware = 0;   // 道具がつくまでは、町のこびっとはまだ見えない（mure_3.js?v=102b・kobit_3.js?v=1230i が読む）
-const { Ko } = await import(D.querySelector('link[rel=modulepreload][href*="kobit_3.js?v=1230i"]')?.href || BASE + 'kobit_3.js?v=1230i');   // app_3.js?v=102b が読んだ物と同じ一つを使う
-const { tsukuru } = await import('./ikimono_3.js?v=1230i').catch(() => ({ tsukuru: (J, h) => new Ko(J, h) })), TAKA = J => J.se || J.hy + 13;
+S.araware = 0;   // 道具がつくまでは、町のこびっとはまだ見えない（mure_3.js?v=102b・kobit_3.js?v=103b が読む）
+const { Ko } = await import(D.querySelector('link[rel=modulepreload][href*="kobit_3.js?v=103b"]')?.href || BASE + 'kobit_3.js?v=103b');   // app_3.js?v=102b が読んだ物と同じ一つを使う
+const { tsukuru } = await import('./ikimono_3.js?v=103b').catch(() => ({ tsukuru: (J, h) => new Ko(J, h) })), TAKA = J => J.se || J.hy + 13;
 /* ---------- 顔と肩：町を歩く子と同じ形（kobit/*.bin）を、同じ体の動きで描く。描く窓は一つだけ。札へは写しを渡す ---------- */
 const FUKU = { ame: 'e7b737', konomi: 'cc665a', tsugi: '3c6cb3', tane: 'e4b43c', gen: '24426c' };   // 服の色ちがいがいる種類と、もとの色（mure_3.js?v=102b とおなじ）
 const KV = `#version 300 es
@@ -121,7 +121,10 @@ function ugoku(f, a, s = 1.5) { f.ac = { a, o: now() + s * 1000 }; }
 /* ---------- ならべる：左に、世界が重なっている子（大きく、名つき、線の上）。右に、触れられる子（小さく） ---------- */
 let IMA = null, TASU = [], CHI = [];
 function oku(f, x, s = 1) { if (f.x !== x) { f.px = f.x; f.x = x; f.tx = now(); f.b.style.setProperty('--ox', x + 'px'); } f.b.style.setProperty('--s', s); }
-function naraberu() { yogore(); const H = HID(), n = H.length, w = G.w(n); let x = G.x; for (const f of H) { oku(f, x); x += G.a; } SI.style.setProperty('--ox', G.x + 'px'); SI.style.width = max(0, x - G.x - (SP ? 6 : 8)) + 'px'; SI.style.opacity = n ? 1 : 0; if (n) x += G.g; R.style.setProperty('--wc', w + 'px'); R.style.setProperty('--wa', G.b() + 'px'); let i = 0; if (IMA && !MOTO) oku(IMA, x + i++ * w, 1); for (const f of CHI) { if (f) oku(f, x + i * w, max(.74, 1.04 - .05 * (f.d || 0))); i++; } R.style.setProperty('--mx', (SP ? innerWidth - 70 : x + i * w + 6) + 'px'); D.documentElement.classList.toggle('dogu-moto', MOTO); }
+/* 横向きの低い画面で、案内が顔の並びの高さに立つ所（道の終わりの柵の前など）：その席をあけて、右へ一つずらす。席が足りなければ、顔を一人へらす */
+let YOKE = null; const yoke = () => { if (!SP || innerWidth <= 600 || innerHeight > 520) { const k = !!YOKE; YOKE = null; return k; } if (S.tr) return false; const q = doko('moto'), n = q && q.y + q.h > innerHeight - 64 && q.y < innerHeight ? [q.x, q.h * .35 + 27] : null; if (!n === !YOKE && (!n || abs(n[0] - YOKE[0]) < 24)) return false; YOKE = n; return true; },
+  seki = (x, w, i) => { for (let p = x; ; p += w) if (!YOKE || abs(p + w / 2 - YOKE[0]) > YOKE[1]) { if (i-- < 1) return p; } }, tarinu = n => !!YOKE && seki(G.x + G.a * n + (n ? G.g : 0), G.w(n), G.m(n) - 1) + G.w(n) > innerWidth - 74;
+function naraberu() { yogore(); const H = HID(), n = H.length, w = G.w(n); let x = G.x; for (const f of H) { oku(f, x); x += G.a; } SI.style.setProperty('--ox', G.x + 'px'); SI.style.width = max(0, x - G.x - (SP ? 6 : 8)) + 'px'; SI.style.opacity = n ? 1 : 0; if (n) x += G.g; R.style.setProperty('--wc', w + 'px'); R.style.setProperty('--wa', G.b() + 'px'); let i = 0; if (IMA && !MOTO) oku(IMA, seki(x, w, i++), 1); for (const f of CHI) { if (f) oku(f, seki(x, w, i), max(.74, 1.04 - .05 * (f.d || 0))); i++; } R.style.setProperty('--mx', (SP ? innerWidth - 70 : x + i * w + 6) + 'px'); D.documentElement.classList.toggle('dogu-moto', MOTO); }
 const kesu = f => { if (!f || !FU.has(f)) return; yogore(); FU.delete(f); if (f.gx != null) { f.ochi = 1; OCHI.add(f); } if (YUBI?.f === f) hanasu(f); f.b.classList.add('kie'); f.b.tabIndex = -1; f.b.setAttribute('aria-hidden', 'true'); setTimeout(() => f.b.remove(), 420); };
 /* いまの案内と、足した子を、S.kan に合わせる */
 const ISSHO = () => { const L = MU()?.issho?.()?.filter(q => q.id !== 'moto' && q.jo !== 'wakareru' && KAN[q.k]); return L && [...L, ...YOB.filter(k => !L.some(q => q.k === k)).map(k => ({ id: null, k }))]; };
@@ -137,8 +140,8 @@ function awaseru() {
 let tI = 0, tW = 0, te = 0, mou = null, mt = 0; const tomaru = () => now() < te || !!mou && mou.y > innerHeight - (SP ? 150 : 215) && mou.x < G.x + G.a * HID().length + G.g + G.w(HID().length) * (CHI.length + 1) + 60;
 const KAERI = {};
 function chika() {
-  if (!MU() || HAJI && !R.classList.contains('chi')) return; const t = now(), K = kan(), no = new Set([K.moto, ...K.tasu]), L = [], mi = new Set(), m = max(1, G.m(HID().length) - (MOTO ? 0 : 1)); for (const q of saki_(chikaku(), m + no.size)) if (KAN[q.k] && !no.has(q.k) && !(t - KAERI[q.k] < 12000) && !mi.has(q.k) && (q.u ?? 1) > .35) { mi.add(q.k); L.push(q); }
-  let k_ = false; if (CHI.length !== m) { while (CHI.length > m) { kesu(CHI.pop()); } while (CHI.length < m) CHI.push(null); k_ = true; }
+  if (!MU() || HAJI && !R.classList.contains('chi')) return; const yk = yoke(), t = now(), K = kan(), no = new Set([K.moto, ...K.tasu]), L = [], mi = new Set(), m = max(1, G.m(HID().length) - (MOTO ? 0 : 1) - tarinu(HID().length)); for (const q of saki_(chikaku(), m + no.size)) if (KAN[q.k] && !no.has(q.k) && !(t - KAERI[q.k] < 12000) && !mi.has(q.k) && (q.u ?? 1) > .35) { mi.add(q.k); L.push(q); }
+  let k_ = yk; if (CHI.length !== m) { while (CHI.length > m) { kesu(CHI.pop()); } while (CHI.length < m) CHI.push(null); k_ = true; }
   for (const f of CHI) if (f) { const q = L.find(q => q.id === f.id) || L.find(q => q.k === f.k); if (q) { if (q.id !== f.id && t - (f.at || 0) > 700) { f.id = q.id; f.c = fuku(q); kaku(f); } if (q.id === f.id) { f.at = t; f.d = q.d; } } }
   CHI.forEach((f, i) => { if (f && no.has(f.k)) { kesu(f); CHI[i] = null; k_ = true; } }); if (!tomaru() && t - tI > 650) {
     let i = CHI.findIndex(f => f && t - f.at > 3500); if (i >= 0) { kesu(CHI[i]); CHI[i] = null; k_ = true; }

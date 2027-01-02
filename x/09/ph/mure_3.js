@@ -14,8 +14,8 @@
      kurashi   … (dt, st) => {} を入れると、毎こま呼ぶ。各子の q.yotei = { d, l, muki 向きの角か [x, y], act しぐさ, t 秒, v 速さ } を受けとって動く。終わると null に戻り、q.sumi が 1 増える
      basho(d, l) → [x, y, z]・ichi(x, y, 近い d) → [d, l]・aruke(d, l) 歩ける所か・nagasa() 道の長さ
    字や部品の要素に data-yoke を付けると、こびっとは、その四角の後ろに立ち止まらず、歩いてよける。 */
-import * as KB from './kobit_3.js?v=1230i';
-import { tsukuru, KATACHI, AYUMI, fu } from './ikimono_3.js?v=1230i';
+import * as KB from './kobit_3.js?v=103b';
+import { tsukuru, KATACHI, AYUMI, fu } from './ikimono_3.js?v=103b';
 const { sin, cos, abs, max, min, hypot, PI, exp, atan2, floor, ceil, random, sign } = Math, F32 = Float32Array, OO = KB.OO || 1.4, TSUBU = .012625 * OO, Ko = KB.Ko, NMAX = 320, MW = 27, CHIKA = 7.2;
 const cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, wrap = a => atan2(sin(a), cos(a)), norm = v => { const l = hypot(...v) || 1; return v.map(q => q / l); }, R_ = (a, b) => a + (b - a) * random(), pick = L => L[random() * L.length | 0], tane = n => () => { n = n + 0x6D2B79F5 | 0; let t = Math.imul(n ^ n >>> 15, 1 | n); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const gyo = (x, y, z, rx = 0, ry = 0, rz = 0, s = 1) => { const a = cos(ry), b = sin(ry), c = cos(rz), d = sin(rz), e = cos(rx), f = sin(rx); return [a * c * s, (-a * d * e + b * f) * s, (a * d * f + b * e) * s, x, d * s, c * e * s, -c * f * s, y, -b * c * s, (b * d * e + a * f) * s, (-b * d * f + a * e) * s, z]; };
@@ -46,7 +46,7 @@ const SF = C => HEAD + `in vec3 vc,vn,vw,va;in vec2 hh;in float al;flat in float
 float h1(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 void main(){if(al<1.&&h1(floor(va+vec3(.002))+3.)>=al)discard;float k=mie(vw,hh.x);if(k<.01)discard;vec3 N=normalize(vn);float D=length(vw),d=max(dot(N,Ls),0.),y=N.y*.5+.5,ne=smoothstep(-.01,.14,hh.x)*.42+.58,s=pt<.5||pt>5.5?1.:mix(.55,1.,smoothstep(0.,.14,abs(hh.x-.217)));
 vec3 c=vc,f=abs(fract(va+.0005)-.5),fw=fwidth(va);float mx=max(fw.x,max(fw.y,fw.z));if(mx<.6){c*=.955+.09*h1(floor(va+vec3(.002))+7.);vec3 e=.5-f;float g=1e3;if(fw.x>.0006)g=min(g,e.x);if(fw.y>.0006)g=min(g,e.y);if(fw.z>.0006)g=min(g,e.z);c*=1.-.20*(1.-smoothstep(.02,.13,g))*(1.-smoothstep(.10,.34,mx));}
-float su=hh.y*hiru;vec3 am=(vec3(.23,.29,.39)*(.45+.55*y)+vec3(.105,.085,.06)*(1.-y)*(.45+.55*su))*ne*mix(.86,1.,su)*(1.+1.35*lf*(1.-su)*(.35+.65*hiru)),V=normalize(-vw);
+/* fc＝こちらを向いた面。日かげでも、日を背にした時も、顔が沈まない（2027-01-03） */float su=hh.y*hiru,fc=clamp(dot(N,normalize(-vw)),0.,1.);vec3 am=(vec3(.23,.29,.39)*(.45+.55*y)+vec3(.105,.085,.06)*(1.-y)*(.45+.55*su))*ne*mix(.86,1.,su)*(1.+1.35*max(lf,.65*fc)*(1.-su*mix(1.,min(1.,d*s*2.),fc))*(.35+.65*hiru)),V=normalize(-vw);
 vec3 v=c*(vec3(1.14,1.,.83)*d*s*su+am);v+=vec3(.20,.24,.30)*pow(1.-max(0.,dot(N,V)),4.)*.10*(.4+.6*su);
 c=pow(max(v,vec3(0.))*pow(tint,vec3(2.2)),vec3(.4545));c=mix(c,kz,.55*(1.-exp(-max(0.,D-7.)/110.)));c=look(c,D,gl_FragCoord.xy+fo);if(hi.w>.001){vec3 e=hi.xyz-vw;float r=length(e)+.35,w=(.28+.72*max(0.,dot(N,e/r)))*hi.w*1.5/r*exp(-r*.10);c+=(vec3(1.)-c)*(vec3(1.)-exp(-pow(vc,vec3(.4545))*vec3(1.,.66,.34)*w));}o=vec4(c,1.)*k;}`;
 /* 地面の影：形をそのまま日の向きに地面へ倒す（赤）。足のきわ（緑） */

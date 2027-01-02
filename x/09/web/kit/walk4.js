@@ -97,14 +97,14 @@ body.w4up #qS6,body.w4up #qIK,body.w4up #qIKsrc,body.w4up #walkUI,body.w4up #w4s
     ["#e0ecf6", "#6c7652", .82], ["#e2eefa", "#6f7a52", .8], ["#e4eef8", "#727852", .84], ["#e6ecf2", "#777452", .95], ["#ece9de", "#7d7052", 1.08], ["#ebe7dc", "#7a6e54", 1.15], ["#dfe7f2", "#6f6a5e", 1.22]];
   const L = { t: 0, base: null, mine: null, said: false, cS: new THREE.Color(), cH: new THREE.Color(), cG: new THREE.Color(), k: 1, sun0: QW.sun?.intensity ?? 2.6 };
   function lightTarget() {
-    const d = now0(), el = sunAzEl(35.90725, 139.631, d).el,   /* 知らせの時刻と同じ日時から太陽の高さを出す（食い違わない） */ m = d.getMonth() + 1, h = d.getHours() + d.getMinutes() / 60, S = SEASON[m];
+    const d = now0(), el0 = sunAzEl(35.90725, 139.631, d).el, el = Math.max(6, el0),   /* 2027-01-03：夜にしない。太陽が 6° より低い時は、夕方の明るさで止める */   /* 知らせの時刻と同じ日時から太陽の高さを出す（食い違わない） */ m = d.getMonth() + 1, h = d.getHours() + d.getMinutes() / 60, S = SEASON[m];
     const low = Math.max(1 - sm(1, 14, el), .3 * (1 - sm(12, 50, el)));   // 夕方・朝は強く、冬の低い昼の太陽はわずかに暖かく   // 赤みは太陽が 14° を切ってから（夕方・朝の低い光）   // 太陽が低いほど、光は赤みに・弱く
     L.cS.set("#fff4e0").lerp(new THREE.Color("#ffa060"), low * .5);
-    const I = L.sun0 * (.22 + .78 * sm(-4, 32, el));
+    const I = L.sun0 * (.5 + .5 * sm(4, 32, el));
     L.cH.set(S[0]).lerp(new THREE.Color("#f2c9a4"), low * .3); L.cG.set(S[1]).lerp(new THREE.Color("#6a5240"), low * .4);   // 低い太陽のときは空の光も暖かく
     // 空気：季節の倍率に、朝の早い時間（日の出のあと 2 時間ほど）の水けの霞を足す（9〜11 月と 3〜5 月の朝）。夕方はそのまま
     let air = S[2]; if (h >= 5 && h < 8.5 && (m >= 9 && m <= 11 || m >= 3 && m <= 5)) air *= .72;
-    return { I, air, low, el: Math.round(el), m, day: d.getDate(), h: d.getHours(), mi: d.getMinutes() };
+    return { I, air, low, el: Math.round(el0), m, day: d.getDate(), h: d.getHours(), mi: d.getMinutes() };
   }
   function lightStep(dt) {
     if (!QW.sun || !QW.hemi) return; L.t -= dt; if (L.t > 0) return; L.t = .5;
@@ -119,8 +119,8 @@ body.w4up #qS6,body.w4up #qIK,body.w4up #qIKsrc,body.w4up #walkUI,body.w4up #w4s
   }
   function sayLight(T) {
     const e = document.getElementById("toast"); if (!e) return;
-    const tm = T.el > 0 ? `太陽の高さ ${T.el}°` : (T.h < 12 ? "日の出の前" : "日の入りのあと") + "・参道が見える明るさにした模式";
-    e.textContent = T.el > 0 ? `${T.h}時${String(T.mi).padStart(2, "0")}分の光（日時から計算）` : `${T.h}時${String(T.mi).padStart(2, "0")}・夜の参道（見える明るさにした模式）`;   /* 2026-11-26 採点 P2「0時17分の光なのに空が昼」：太陽が沈んでいるときは、昼の空が模式だと言う */   /* 11-23 7 周目 P2「光の出典の一文が長い」：一文は短く、詳しくは「＋ 光の出典」へ（中身は削らない） */ e.hidden = false; clearTimeout(e._t); e._t = setTimeout(() => { e.hidden = true; }, 5200);
+    const tm = T.el > 0 ? `太陽の高さ ${T.el}°` : (T.h < 12 ? "日の出の前" : "日の入りのあと") + "・夕方の明るさで止めた模式";
+    e.textContent = T.el > 0 ? `${T.h}時${String(T.mi).padStart(2, "0")}分の光（日時から計算）` : `${T.h}時${String(T.mi).padStart(2, "0")}・夕方の明るさで止めた参道（模式）`;   /* 2026-11-26 採点 P2「0時17分の光なのに空が昼」：太陽が沈んでいるときは、昼の空が模式だと言う */   /* 11-23 7 周目 P2「光の出典の一文が長い」：一文は短く、詳しくは「＋ 光の出典」へ（中身は削らない） */ e.hidden = false; clearTimeout(e._t); e._t = setTimeout(() => { e.hidden = true; }, 5200);
     showSrc("light", [`${T.m}月${T.day}日 ${T.h}時${String(T.mi).padStart(2, "0")}分の光（${tm}）`, "太陽の高さ：日時と緯度・経度から計算（NOAA「General Solar Position Calculations」・誤差約 1°）", "光の色・霞・雲の絵は模式（いまの天気ではない）"], 8, "光の出典");
   }
 

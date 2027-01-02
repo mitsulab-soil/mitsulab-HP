@@ -8,7 +8,7 @@
    座標：x＝東 m・y＝標高 m・z＝南 m（原点＝時の鐘 35.92348N 139.48334E）。
    walk 氷川（web/lite/app.js）の作りを写して、川越の中身で組み直した（氷川のファイルは触っていない）。 */
 import { vlSetup } from "./meiji.js?v=1228a";
-import { makeGuide, kotoba } from "../kit/kobit_guide.js?v=1228a";
+import { makeGuide, kotoba } from "../kit/kobit_guide.js?v=103b";
 import * as THREE from "three";
 import { sightBob } from "../kit/sight_look.js?v=2qv";   // 11-05 本人「いきものメガネ のような風景の質感に」：sight の霞（近くから淡く）と目の揺れ。木もれ日は木の下にだけ落ちるもので、空のひらけた通りには落とさない
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";

@@ -16,8 +16,8 @@
 
    映像も写真も、この端末の中だけで扱う。送らない・残さない。
    位置の追従（6 自由度）は使わない：傾きと方角から地面を出し、歩いて離れた分は、こびっとが自分で追いつく。 */
-import { OO } from './kobit_3.js?v=1230i';
-import { tsukuru, AYUMI } from './ikimono_3.js?v=1230i';
+import { OO } from './kobit_3.js?v=103b';
+import { tsukuru, AYUMI } from './ikimono_3.js?v=103b';
 import { KAN, KLOOK } from './kanji_3.js?v=1230i';
 
 const { sin, cos, tan, abs, min, max, hypot, atan2, asin, sqrt, exp, log2, floor, ceil, round, PI, random } = Math, RAD = PI / 180;
