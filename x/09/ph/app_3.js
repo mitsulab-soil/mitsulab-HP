@@ -51,7 +51,7 @@ float vn(vec3 p){vec3 i=floor(p),f=p-i;f*=f*(3.-2.*f);vec2 o=vec2(0.,1.);return 
 float gnd(vec3 v,vec3 Q,float m,float l){float e=bd(v)/gln(v),a=gwd(v),A=.6*m+.45;if(abs(e)>A+a)return step(0.,e);return smoothstep(-a,a,e+so.w*((vn(Q*.7)-.5)*1.2*m+(vn(Q*3.1)-.5)*.6/(1.+.12*l)+(vn(Q*15.)-.5)*.3/(1.+.3*l)));}
 float own(vec3 v,float px){float ob_=mono(v);if(ob_>=0.)return ob_;float e=bd(v),m=am(),l=max(0.,length(v.xy)-3.),M=m*1.2+.4;vec3 sg=vec3(so.w,so.w,1.),Q=so.xyz+v*sg;float up=smoothstep(.16,.34,Q.z);if(up<=0.)return gnd(v,Q,m,l);
  float a=.30+.02*min(sm.x,30.),sf=e>M+.16*l?1.:e<-M-.16*l?0.:smoothstep(-a,a,e+so.w*((vn(Q*vec3(.8,.8,.55))-.5)*(1.2*m+.3*l)+((vn(Q*6.3)-.5)*.30+(vn(Q*19.)-.5)*.12)/(1.+.3*l)));return up>=1.?sf:mix(gnd(v,Q,m,l),sf,up);}`;
-const JMK = +(Q.get('jm') ?? { '09': 1, 12: .45, 14: .3, 58: .45 }[(location.pathname.match(/\/x\/(\d+)\//) || [])[1]] ?? 0);   /* 路面の粒の強さ（町ごと） */
+const IHK = +(Q.get('ih') ?? { '09': 1 }[(location.pathname.match(/\/x\/(\d+)\//) || [])[1]] ?? 0), JMK = +(Q.get('jm') ?? { '09': 1, 12: .45, 14: .3, 58: .45 }[(location.pathname.match(/\/x\/(\d+)\//) || [])[1]] ?? 0);   /* 路面の粒の強さ（町ごと） */
 const VS = `#version 300 es
 in vec2 p;out vec2 v;void main(){v=p;gl_Position=vec4(p,0.,1.);}`;
 const FS = `#version 300 es
@@ -93,6 +93,12 @@ float js_(vec2 p){vec2 i=floor(p),f=p-i;float d=9.,e=9.,t=0.;for(int n=0;n<9;n++
 vec3 jimen_(vec3 c,vec3 r,float d,float g){float f=d*tn.y/res.y*2.,z=f/clamp(-r.z,.1,1.);vec2 p=JM.xy+r.xy*d;float a=sqrt(f*z),w1=1.-smoothstep(.0035,.0085,a),w2=1.-smoothstep(.010,.024,a),w3=1.-smoothstep(.03,.12,z),q=0.;
  if(w1>0.)q+=w1*(.30*js_(p/.0105)+.20*jn_(p/.0052)+.14*jn_(p/.0029+3.));if(w2>0.)q+=w2*(.20*jn_(p/.017)+.16*jn_(p/.041));if(w3>0.)q+=w3*(.16*jn_(p/.13)+.12*jn_(p/.47+7.));
  return max(c*(1.+q*g*JM.w),0.);}
+/* 近くの縁石・幹・壁の肌：立体のまだら（4.5cm・1.6cm・6mm）。葉や朱のように色の濃い所と、約12mより先には付けない */
+uniform float IH;float jt_(vec3 p){vec3 i=floor(p),f=p-i;f*=f*(3.-2.*f);ivec3 q=ivec3(i);ivec2 a=q.xy+q.z*ivec2(57,113),b=a+ivec2(57,113);vec4 h=vec4(float(jh_(a)>>8),float(jh_(a+ivec2(1,0))>>8),float(jh_(a+ivec2(0,1))>>8),float(jh_(a+ivec2(1,1))>>8)),k=vec4(float(jh_(b)>>8),float(jh_(b+ivec2(1,0))>>8),float(jh_(b+ivec2(0,1))>>8),float(jh_(b+ivec2(1,1))>>8));h=mix(h,k,f.z)/16777216.;return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y)-.5;}
+vec3 hada_(vec3 c,vec3 r,float d,float g){float m=max(c.r,max(c.g,c.b)),n=min(c.r,min(c.g,c.b)),t=(m-n)/max(m,.02);g*=(1.-smoothstep(.34,.52,t))*(1.-smoothstep(-.01,.03,c.g-max(c.r,c.b)))*(1.-smoothstep(8.,13.,d));if(g<.01)return c;
+ float f=d*tn.y/res.y*2.,w1=1.-smoothstep(.0025,.006,f),w2=1.-smoothstep(.006,.015,f),w3=1.-smoothstep(.018,.045,f),q=0.;vec3 p=JM.xyz+r*d;
+ if(w3>0.)q+=w3*(.24*jt_(p/.045)+.16*jt_(p/.11+5.));if(w2>0.)q+=w2*.30*jt_(p/.016+2.);if(w1>0.)q+=w1*.30*jt_(p/.006);
+ return max(c*(1.+q*g*IH),0.);}
 void main(){float kjy_=0.;vec3 r=normalize(R*vec3(v.x*tn.x,1.,v.y*tn.y));
  vec2 dq=vec2(tn.x/res.x*2.,tn.y/res.y*2.)*.5/PI;vec2 gx=vec2(dq.x,0.),gy=vec2(0.,dq.y*2.);
  float dog=1.+2.4*KJ_d;gx*=dog;gy*=dog;vec2 ua=uvOf(r,yA),fc=v*.5+.5;vec3 c;float dist;
@@ -110,6 +116,7 @@ void main(){float kjy_=0.;vec3 r=normalize(R*vec3(v.x*tn.x,1.,v.y*tn.y));
  if(xk>0.){vec3 x=walk<.5?smp(X,uvOf(r,yA),gx,gy).rgb:texture(X,fc).rgb;if(walk>.5){vec2 h=.9/res;vec3 e[4];for(int i=0;i<4;i++)e[i]=texture(X,fc+h*vec2(float(i&1)*2.-1.,float(i>>1)*2.-1.)).rgb;x=even(x,e);}
   c=mix(c,x,xk*sw_);}
  if(JM.w>0.&&kjy_>.01&&dist<60.)c=jimen_(c,r,dc_,kjy_);
+ vec3 pd_=r*min(dc_,40.),nd_=cross(dFdx(pd_),dFdy(pd_));if(IH>0.&&dist<13.)c=hada_(c,r,dc_,max(1.-kjy_,1.-smoothstep(.45,.75,abs(nd_.z)/max(length(nd_),1e-9)))*ho_);
  if(KJ_f>.5){float e=floor(clamp(log(max(dc_,.005)/.005)/11.28978,0.,1.)*65534.+.5),q=floor(e/256.);o=vec4(c,kjy_);o1=vec4(q/255.,(e-q*256.)/255.,so_,ho_);return;}
  float vg=1.-.13*dot(v,v)*.5;o=vec4(c*vg,1.);}`;
 /* ---------- 歩くあいだ：距離から起こした面を、いまの目の位置から描く ----------
@@ -388,7 +395,7 @@ function frame(now) {
   else { put(0, B0.t); put(1, B0.t); put(2, cur.d); put(3, cur.d); put(4, (X || cur).t); }
   if (AU.old && X && !sm && !S.tr?.hn && xx > .98 && AU.saki[0] > 50 && AU.saki[1] < -1.89 && AU.saki[2] > .6) { const z = S.tr ? WK.s[2].z : X.d; if (z) { put(2, z); put(3, z); put(0, S.tr ? WK.s[2].c : X.t); } }   /* 昔の町の中では、昔の画と距離で感じる */
   if (sm) { beyondBind(sm, X); maskDraw(sm, R, t, a.yaw); }
-  kasa(dt, now, a, b, k, E); KE.kumu(W, H, KS.iru(MI ? AU.d : 0)); shiki(); const ka_ = KE.mae(U, KS, W, H); if (KS.g) gl.uniform4f(U.KJ_g, ...KS.g); gl.uniform4f(U.JM, E[0], E[1], E[2], KS.g ? (S.jm ?? JMK) * (1 - xx) : 0); gl.uniform1f(U.walk, S.tr ? 1 : 0); gl.uniformMatrix3fv(U.R, false, R); gl.uniform2f(U.tn, t[0], t[1]); gl.uniform2f(U.res, W, H); gl.uniform1f(U.yA, a.yaw); gl.uniform1f(U.k, k); gl.uniform1f(U.xk, xx); gl.uniform1f(U.time, now / 1000); gl.uniform4f(U.saki, ...AU.saki); if (WD) { edge(U, sm); }
+  kasa(dt, now, a, b, k, E); KE.kumu(W, H, KS.iru(MI ? AU.d : 0)); shiki(); const ka_ = KE.mae(U, KS, W, H); if (KS.g) gl.uniform4f(U.KJ_g, ...KS.g); gl.uniform4f(U.JM, E[0], E[1], E[2], KS.g ? (S.jm ?? JMK) * (1 - xx) : 0); gl.uniform1f(U.IH, KS.g ? (S.ih ?? IHK) * (1 - xx) : 0); gl.uniform1f(U.walk, S.tr ? 1 : 0); gl.uniformMatrix3fv(U.R, false, R); gl.uniform2f(U.tn, t[0], t[1]); gl.uniform2f(U.res, W, H); gl.uniform1f(U.yA, a.yaw); gl.uniform1f(U.k, k); gl.uniform1f(U.xk, xx); gl.uniform1f(U.time, now / 1000); gl.uniform4f(U.saki, ...AU.saki); if (WD) { edge(U, sm); }
   gl.drawArrays(gl.TRIANGLES, 0, 3); if (ka_) KE.ato(R, t, W, H, a.yaw, S.tr ? 1 : 0); aoi(now, dt, E, a, b, k, xx, t, sm); if (S.frames++ === 20) wkWarm();
 }
 /* 案内のこびっとは道の少し先を、同じ速さで歩く。種類は place.guide（無ければ、黄色い雨がっぱの子） */
