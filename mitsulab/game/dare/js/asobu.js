@@ -2,7 +2,9 @@
 import { SEKAI } from './sekai.js?v=0101u';
 import { ME, mushi } from './ba.js?v=0101q';
 import * as oto from './oto.js?v=0101q';
+setTimeout(oto.junbi, 0);   // 音の用意は 0.2秒ほど画を止めるので、読みこみを待つ間に済ませる
 const P = new URLSearchParams(location.search), $ = i => document.getElementById(i), cv = $('sekai'), koe = $('koe'), fuda = $('fuda');
+let mawari0 = 0; try { mawari0 = Math.max(0, (+localStorage.getItem('dare') || 1) - 1); } catch {} if (location.hostname === '127.0.0.1' && P.has('mawari')) mawari0 = +P.get('mawari'); /* これまでに、三問を終えた回数 */
 let s0 = +(P.get('seed') || Date.now() % 1e9);
 const ran = () => { s0 = (Math.imul(s0, 1664525) + 1013904223) >>> 0; return s0 / 4294967296; };
 const maze = L => { L = [...L]; for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(ran() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L; };
@@ -15,7 +17,7 @@ const KO = {
   ame: { k: 'ame', na: 'アメ', yo: '雨の子', wa: 'しずくは、低いほうを知ってる。', chi: 'しずくは、低いほうへ。' },
   hito: { k: 'hito', na: 'ひと', yo: 'ひと', wa: 'これが、ふつうだと思ってた。', chi: '見ている所だけ、くっきり。' },
 };
-const G = { ba: 'nemu', ima: null, narabi: [], junban: [], jun: [], ban: 0, te: 0, chigai: 0, seiseki: [], kai: 0, log: [], atta: new Set, nai: new Set };
+const G = { ba: 'nemu', ima: null, narabi: [], junban: [], jun: [], ban: 0, te: 0, chigai: 0, seiseki: [], kai: 0, mawari: mawari0, log: [], atta: new Set, nai: new Set };
 const S = SEKAI, sp = () => S.sp ?? innerWidth <= 840, toki = () => performance.now() / 1000;
 
 /* ── 体の見せ方 ── */
@@ -47,6 +49,9 @@ const MARU = () => sp() || innerHeight < 500 && innerWidth > innerHeight ? .55 :
 const MIRU = 1.55, SUBO = .85;
 const hirakaku = () => { const W = innerWidth, H = innerHeight; if (!K.ake) { const u = cl((toki() - K.t) / .7, 0, 1), q = Math.min(W, H * .62); if (K.hj) { const e = K.hj < 0 ? 0 : (toki() - K.hj - MIRU) / SUBO; if (e <= 0) { S.hirakiG = null; return; } if (e < 1) { const R = Math.hypot(W, H) * .62; S.hirakiG = [W / 2, H * MARU(), R + (q * .255 - R) * (1 - (1 - e) ** 2.4), 24]; return; } K.hj = 0; K.t = toki() - .7; if (G.ima === 'kero') J.x = J.z = 0; /* 何も見えていない間に、はじめの所へ */ maruKoe(); } S.hirakiG = [W / 2, H * MARU(), q * (.255 + .05 * Math.sin((toki() - K.t - .7) * 2.4)) * yawa(cl((toki() - K.t) / .7, 0, 1)), 24]; return; } const u = cl((toki() - K.t) / .8, 0, 1), R = Math.hypot(Math.max(K.x, W - K.x), Math.max(K.y, H - K.y)) + 90; S.hirakiG = u >= 1 ? null : [K.x, K.y, K.r0 + (R - K.r0) * (1 - (1 - u) ** 2.2), 46]; };
 const hiraku = (x, y) => { if (K.ake) return; K.r0 = K.hj ? S.hirakiG ? Math.max(40, S.hirakiG[2]) : Math.hypot(innerWidth, innerHeight) + 90 : Math.max(40, (S.hirakiG?.[2] || 0) * 1.7); K.hj = 0; K.ake = 1; K.x = x; K.y = y; K.t = toki() - .05; fuda.classList.remove('mada'); };
+/* 三回目の三問から：世界は、指のまわりだけにひらく。のぞく所を、自分で動かして さがす。答えると、いつものように ぜんぶひらく */
+const ANA = { on: 0, x: 0, y: 0, r: 0 }, anaKa = () => G.mawari > 1 && (G.kai || G.ban) && K.ake && (G.ba === 'sagasu' || G.ba === 'modoru');
+const nozoku = dt => { if (anaKa()) { const o = J.osu, k = 1 - Math.exp(-dt / .07), q = Math.min(innerWidth, innerHeight * .62) * .46; if (!ANA.on) { ANA.on = 1; if (G.ba === 'sagasu') Object.assign(ANA, { x: K.x, y: K.y, r: K.r0 }); } if (o) { ANA.x += (o.x - ANA.x) * k; ANA.y += (o.y - ANA.y) * k; } ANA.r += (q - ANA.r) * (1 - Math.exp(-dt / .16)); S.hirakiG = [ANA.x, ANA.y, ANA.r * (1 + .03 * Math.sin(toki() * 2.4)), 30]; } else if (ANA.on) { ANA.on = 0; if (K.ake && K.t) Object.assign(K, { x: ANA.x, y: ANA.y, r0: ANA.r, t: toki() }); } };
 const HAYASA = .50, OKU = () => sp() ? 3.7 : 2.4;
 const koedasu = (t, w = 1) => { J.tsuyosa = w; J.koe = [t, J.koe[0]]; };
 let mae = 0;
@@ -73,7 +78,7 @@ const kizami = n => {
   /* 人の目：触れている所を見る。何もしない時は、目がゆっくりさまよう */
   if (G.ima === 'hito' && (G.ba === 'sagasu' || G.miseru)) { const o = J.osu, tt = toki(), [u, v] = o ? S.uv(o.x, o.y) : [.5 + (sp() ? .13 : .2) * Math.sin(tt * .8), .5 + .06 * Math.sin(tt * 1.3)], k = 1 - Math.exp(-dt / (o ? .035 : .5)); S.gz[0] += (u - S.gz[0]) * k; S.gz[1] += (v - S.gz[1]) * k; }
   S.gz[2] = G.ima === 'hito' ? G.yomu ? 1.9 : G.ba === 'owari' ? 1.6 : G.ba === 'atari' && !G.miseru ? 1.5 : 2.5 : 0; S.dirty = 1; S.dB = 1; for (const p of koe.children) oku(p);
-  hirakaku(); if (S.hirakiG || mita) S.dirty = 1; const l = mita?.(), pu = .62 + .38 * Math.sin(toki() * 4.2); S.hikariG = l ? [l[0], l[1], l[2] * (1 + .10 * Math.sin(toki() * 4.2)), l[3] * pu] : null; otosu(t);
+  nozoku(dt); if (!ANA.on) hirakaku(); if (S.hirakiG || mita) S.dirty = 1; const l = mita?.(), pu = .62 + .38 * Math.sin(toki() * 4.2); S.hikariG = l ? [l[0], l[1], l[2] * (1 + .10 * Math.sin(toki() * 4.2)), l[3] * pu] : null; otosu(t);
   sueru(); if (G.ba === 'sagasu') for (const k of S.kobito) k.us = usui(k.n);
 };
 /* 道の先まで来たら、ひとつ まばたきをして、はじめの所へ */
@@ -176,7 +181,7 @@ const chigau = async n => {
 const kaiOki = ([i, n]) => { if (hikui()) { const F = S.Fk(), z = ME * F[2] / (FU().l - F[1]); return { x: (innerWidth / 2 + (i - (n - 1) / 2) * 88 - F[0]) / F[2] * z, z, s: 66 / (25 * .0126) / F[2] * z }; } return ageru({ x: (i - (n - 1) / 2) * (sp() ? .95 : 1.6), z: sp() ? 7.8 : 9, s: sp() ? 2.1 : 2.4 }, FU().l - FU().h - 2); };
 const narabu = () => { const L = G.seiseki; S.kobito = [...L.map((r, i) => ({ n: r.n, k: KO[r.n].k, x0: i, yaw: 0, fu: 0, kai: [i, L.length], ...kaiOki([i, L.length]) })), ...G.B.map((n, i) => oku3(n, i, 2))]; G.owari = S.kobito; };
 const owari = async mou => {
-  G.ba = 'owari'; if (!mou) { G.kai++; oto.owari(); } await hajimaru('hito'); if (G.ba !== 'owari') return; K.ake = 1; K.t = 0; S.iro = 1; S.gz[1] = .62; const L = G.seiseki; G.nai.clear(); if (!mou) G.B = G.jun.filter(n => !L.some(r => r.n === n)); fudaru(G.B); narabu();
+  G.ba = 'owari'; if (!mou) { G.kai++; G.mawari++; try { localStorage.setItem('dare', 1 + G.mawari); } catch {} oto.owari(); } await hajimaru('hito'); if (G.ba !== 'owari') return; K.ake = 1; K.t = 0; S.iro = 1; S.gz[1] = .62; const L = G.seiseki; G.nai.clear(); if (!mou) G.B = G.jun.filter(n => !L.some(r => r.n === n)); fudaru(G.B); narabu();
   await mabuta(0, 1, 380); if (G.ba !== 'owari') return; /* ひらく間に札を押して、もう次へ行った */ koeru('いま見ていない所に、\nだれがいる？', mannaka(sp() ? .24 : .25), 0, 'toi oo'); L.forEach((r, i) => koeru(KO[r.n].yo, () => atama2(G.owari[i], 16)(), 10));
   koeru(G.atta.size === 5 ? '五人ぜんぶに、会えた。もう一度、三問へ' : 'この二人のいる、つぎの三問へ', () => [innerWidth / 2, hikui() ? FU().l + 40 : innerHeight < (sp() ? 760 : 820) ? FU().l - 14 : FU().l - FU().h * (sp() ? 1 : 1.0)] /* 背の低い画面では、下の二人のあいだに */, 0, 'nashi'); $('shita').hidden = false; hokae(); /* 会えた三人が、順に跳ねる。触れると世界を見せてくれる子たち */ if (!mou) L.forEach((x, i) => setTimeout(() => { if (G.ba === 'owari') ugoku(620, t => { G.owari[i].y = Math.abs(Math.sin(t * Math.PI * 2)) * .16 * (1 - t * .4); }).then(() => { G.owari[i].y = 0; }); }, 250 + i * 170)); if (!mou) G.log.push(['owari', L.filter(r => r.ok).length]);
 };
@@ -187,7 +192,7 @@ const miru = async n => {
   const kow = setInterval(() => kotaeru(n, m), n === 'ame' ? 3600 : 2200); kataru(m, `これが、${KO[n].yo}の世界。\n${KO[n].chi}`); await mabuta(0, 1, 170); await matsu(6000, 300); clearInterval(kow); kesu(); await mabuta(1, 0, 130); owari(true);
 };
 /* 初めて来た人の一問目は、ケロ（動くと景色が出て、止まると消える。いちばん はっきりしている）。二度目からは、どちらか */
-const hatsu = () => { try { const k = localStorage.getItem('dare'); localStorage.setItem('dare', '1'); return !k; } catch { return true; } };
+const hatsu = () => { try { const k = localStorage.getItem('dare'); if (!k) localStorage.setItem('dare', '1'); return !k; } catch { return true; } };
 /* 一問目は、いつもケロかクン（触れたとたん、ちがいが大きい）。アメは、さいごにだけ。前の回にいなかった二人は、必ず出る */
 const kumu = () => { const B = G.B || [], ari = n => B.includes(n) ? 0 : 1, f0 = G.junban[0], f = f0 ? (f0 === 'kero' ? 'kun' : 'kero') : hatsu() ? 'kero' : maze(['kero', 'kun'])[0];
   if (!G.kai) G.junban = P.get('jun')?.split(',') || [f, 'kou', 'hito']; else { const L = maze(Object.keys(KO).filter(n => n !== f)).sort((a, b) => ari(a) - ari(b)).slice(0, 2); if (L[0] === 'ame') L.reverse(); G.junban = [f, ...L]; }

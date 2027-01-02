@@ -5,6 +5,7 @@ import { Kage, kumu } from './kage.js?v=0101v';
 import { Keshiki } from './keshiki.js?v=0101s';
 import { Kobi } from './kobi.js?v=0101s';
 import * as oto from './oto.js?v=0101s';
+setTimeout(oto.junbi, 0);   // 音の用意は 0.2秒ほど画を止めるので、読みこみを待つ間に済ませる
 const Q = new URLSearchParams(location.search), $ = i => document.getElementById(i), cv = $('ba'), koe = $('koe'), hiE = $('hi');
 const cl = (x, a, b) => Math.min(b, Math.max(a, x)), nap = ms => new Promise(r => setTimeout(r, ms)), yawa = t => t * t * (3 - 2 * t), toki = () => performance.now() / 1000;
 /* 六つの面と、おわり。q=1月1日からの日数、a〜b=動かせる時刻、t=はじめの時刻、x,z=はじめの所、koto=はじめの一言、n=影で待っている仲間 */
@@ -17,6 +18,11 @@ export const MEN = [
   { q: 35, a: 10.4, b: 12.4, t: 11.4, x: .7, z: 2.06, koto: '雲が、くる。', kumo: 1, n: ['ame', -.42, 4] },
   { q: 356, a: 8.2, b: 15.6, t: 14.9, x: -.02, z: 2.9, owari: 1 },
 ];
+/* 二回目・三回目は、日と、仲間と、待っている所が替わる（影だけをつたって会えることを、全部の時刻で数えて確かめた所だけ）。四回目は、はじめにもどる */
+const KAWARI = [[{ n: ['hachi', -.21, 2.83] }, { q: 345, t: 9.98, n: ['koumori', -.34, 4.47] }, { q: 50, t: 9.31, n: ['nae', -.21, 4.29] }, { t: 10.37, n: ['chou', .27, 3.19] }, { n: ['toki', -.35, 3.72] }, { n: ['kaze', -.42, 4] }],
+  [{ n: ['megane', .03, 3.86] }, { q: 20, t: 10.34, n: ['mimi', -.15, 4.17] }, { t: 9.68, n: ['ame', -.27, 3.99] }, { t: 10.37, n: ['kinoko', .15, 3.62] }, { n: ['inu', -.35, 3.72] }, { n: ['koumori', -.42, 4] }]], HAJIME = MEN.map(m => ({ ...m }));
+let mawari = 0; try { mawari = +localStorage.getItem('kage') || 0; } catch {} if (location.hostname === '127.0.0.1' && Q.has('mawari')) mawari = +Q.get('mawari');
+let kazoeta = 0; const kaeru = () => { kazoeta = 0; MEN.forEach((m, i) => Object.assign(m, HAJIME[i], KAWARI[mawari % 3 - 1]?.[i])); }; kaeru();
 const G = { ike: 0, kita: new Set, tabi: [0, 1, 2, 3, 4, 5], ba: 'yomu', men: 0, mabu: 0, log: [], ugoki: 0 }, A = { x: 0, z: 2, yaw: 0, mu: null, aru: 0, go: 0, hi: 0, tae: 0, ma: 0, yasu: 0, ok: null, tate: 1 }, H = { t: 9, to: 9, L: [0, 1, 0], osu: null };
 window.G = G; window.A = A; window.H = H;
 const KAGE = .46, HAYASA = .7, NORU = 1.35, HI_HAYASA = .5, TORII = [-.02, 5.02];
@@ -88,7 +94,7 @@ const NARABI = [[-.02, 2.92], [-.31, 3.24], [.19, 2.9], [-.44, 2.86], [-.22, 2.8
 const owari = async () => { const t0 = H.t, u0 = MEN[G.men].b; G.ba = 'utsuru'; G.men = 6; N.k = null; ima?.remove(); ima = null; ka.hito(new Float32Array(0)); soraKaku(); const m = men(), s = toki(); G.miru = [-.05, 3]; A.x = NARABI[0][0]; A.z = NARABI[0][1]; A.yaw = 0; A.go = 0; A.ma = 0; HA.me = HA.meMade = 0;
   G.minna = [...G.kita].sort().map((k, i) => ({ k: MEN[k].n[0], x: NARABI[k + 1][0], z: NARABI[k + 1][1], yaw: 0, tate: 1, go: 0, hi: 1, hane: toki() + .9 + i * .16 }));
   while (toki() - s < 1.3) { H.t = H.to = m.a + (m.t - m.a) * yawa((toki() - s) / 1.3); G.ugo = 1; await new Promise(requestAnimationFrame); } H.t = H.to = m.t; G.ba = 'owari'; HA.k = 0;
-  const p = document.createElement('p'), n = G.kita.size, a = MEN.filter(m => m.n).length; p.className = 'toi'; p.textContent = '帰り道、影だけで、\nどこまで行ける？'; const k = document.createElement('small'); k.textContent = n === a ? 'みんな、影をつたって来た。' : `影の仲間　${n}／${a}`; p.append(k); koe.append(p); requestAnimationFrame(() => p.classList.add('on')); $('mukae').hidden = n === a; $('mo').hidden = n !== a; /* 押す所は一つ。会えていない子がいれば、むかえに */ $('shita').hidden = false; $('hoka').classList.add('de'); G.log.push(['owari', n]); oto.owari(n); };
+  const p = document.createElement('p'), n = G.kita.size, a = MEN.filter(m => m.n).length; p.className = 'toi'; p.textContent = '帰り道、影だけで、\nどこまで行ける？'; const k = document.createElement('small'); k.textContent = n === a ? 'みんな、影をつたって来た。' : `影の仲間　${n}／${a}`; p.append(k); koe.append(p); requestAnimationFrame(() => p.classList.add('on')); $('mukae').hidden = n === a; $('mo').hidden = n !== a; /* 押す所は一つ。会えていない子がいれば、むかえに */ $('shita').hidden = false; $('hoka').classList.add('de'); G.log.push(['owari', n]); oto.owari(n); if (!kazoeta) { kazoeta = 1; mawari++; try { localStorage.setItem('kage', mawari); } catch {} } /* むかえに行くあいだは、数えない */ };
 const susumu = (dt, t) => { const m = men(), tm = H.t; { const v = (G.ba === 'owari' ? 5 : HI_HAYASA * (G.mabu > 2 ? .4 : 1) /* 同じ面で三度まぶしかった人には、影がゆっくり動く。アカリが、影について行ける */) * dt; H.t += cl((H.to - H.t) * (1 - Math.exp(-dt / .045)), -v, v); } if (Math.abs(H.to - H.t) < 1e-4) H.t = H.to; if (ka.mada && !ka.yoi(H.t)) H.t = tm; ka.toki = H.t; /* 影のついて来られない所へは、太陽も行かない */ const hiU = Math.abs(H.to - H.t) > .002 || H.osu;
   if (m.hito && G.ba !== 'yomu') { ka.hito(hitoKatachi(t)); G.ugo = 1; }
   if (H.t !== H.mae || G.ugo) { H.mae = H.t; G.ugo = 0; H.L = sun(H.t); ka.utsusu(H.L); }
@@ -147,7 +153,7 @@ addEventListener('keydown', e => { if (e.target.closest?.('a,button') || !/^(Arr
   if (G.ba !== 'asobu' || yoko || e.repeat) return; const p = e.key === 'ArrowDown' && N.k && !N.st ? [N.x, N.z] : TORII; G.osu = null; A.dippu = 0; A.ot = G.saigo = G.saigo0 = toki(); A.saki = [cl(p[0], -1.9, 1.9), cl(p[1], 1.75, 5.4)]; michiwo(); });
 $('oto').addEventListener('click', () => { oto.hiraku(); const k = oto.kirikae(); $('oto').classList.toggle('nai', k); $('oto').setAttribute('aria-pressed', !k); });
 $('mo').addEventListener('click', () => { mata([0, 1, 2, 3, 4, 5], 1); });
-const mata = (l, hajimekara) => { $('hoka').classList.remove('de'); $('shita').hidden = true; $('shutten').hidden = true; koe.hidden = false; koe.replaceChildren(); ima = null; if (hajimekara) G.kita.clear(); G.minna = null; G.tabi = l; hajimeru(l[0]); };
+const mata = (l, hajimekara) => { $('hoka').classList.remove('de'); $('shita').hidden = true; $('shutten').hidden = true; koe.hidden = false; koe.replaceChildren(); ima = null; if (hajimekara) { G.kita.clear(); kaeru(); } G.minna = null; G.tabi = l; hajimeru(l[0]); };
 $('mukae').addEventListener('click', () => mata([0, 1, 2, 3, 4, 5].filter(k => !G.kita.has(k))));
 $('de').addEventListener('click', () => { const s = $('shutten'); s.hidden = !s.hidden; koe.hidden = !s.hidden; HA.k = 0; HA.meMade = s.hidden ? 0 : Infinity; });
 
@@ -155,7 +161,7 @@ fetch('names.json').then(r => r.json()).then(j => { document.title = j.na + '｜
 const n0 = cl(+(Q.get('men') || 1) - 1, 0, 5) | 0; G.men = n0; G.tabi = [0, 1, 2, 3, 4, 5].slice(n0); G.hajime = 1;
 /* 一つめの面は、はじめの太陽の影を焼いておいた画と小さい画で、すぐ始める。影の式と細かい画は、始まってからそろえて替える */
 const suki = async () => { for (let k = 0; k < 50 && (G.osu || H.osu || A.go); k++) await nap(50); } /* 指を離して、止まっている時に替える */, koma1 = () => new Promise(requestAnimationFrame), sorou = async iki => { await ka.junbi('ba/katachi.bin', iki); await ke.junbi(); };
-const saki = () => Promise.all([...GA.map(([i, n, d]) => ga(i, n + '_s', d).catch(() => ga(i, n, d))), n0 ? 0 : ga(4, 'hi0'), n0 ? 0 : ga(5, 'taka0'), n0 ? 0 : ka.ashi0('ba/ashi0.bin'), kumu(gl, [ke.kr, { p: kb.p, s: kb.sh }]), kb.yomu('ba/kobi.bin')]);
+const saki = () => Promise.all([...GA.map(([i, n, d]) => ga(i, n + (d ? '_s2' : '_s'), d).catch(() => ga(i, n, d))), n0 ? 0 : ga(4, 'hi0'), n0 ? 0 : ga(5, 'taka0'), n0 ? 0 : ka.ashi0('ba/ashi0.bin'), kumu(gl, [ke.kr, { p: kb.p, s: kb.sh }]), kb.yomu('ba/kobi.bin')]);
 if (n0) { await Promise.all([saki(), sorou()]); ka.mada = false; } else await saki().catch(async e => { console.warn(e.message); await Promise.all([kb.K ? 0 : kb.yomu('ba/kobi.bin'), sorou(), kumu(gl, [{ p: kb.p, s: kb.sh }])]).catch(nashi); ka.mada = false; });
 /* 影の式がそろうまでに太陽を動かしても、影がついて来るように。近い時刻から順に */
 const yaki = async () => { const m = MEN[0], n = 11; ka.yakikomi(m.a, m.b, m.t, n); const c = (m.t - m.a) / (m.b - m.a) * (n - 1), un = fetch('ba/ashi_n.bin').then(async r => { const A = new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); if (ka.Y) ka.Y.A = A; });

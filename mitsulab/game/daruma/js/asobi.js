@@ -1,8 +1,8 @@
 /* © mitsulab. All rights reserved. だるまさんがころんだ */
 import { CAM, utsusu, jimenHe } from './michi.js?v=0101r';
 import { Kobi } from './kobi.js?v=0101r';
-import { Keshiki, kumu } from './keshiki.js?v=0101u';
-import { Daruma, Kun, Kou, MOJI, haba, YOKO, BASHO, KOE, TAME } from './kisoku.js?v=0101r';
+import { Keshiki, kumu } from './keshiki.js?v=0103y';
+import { Daruma, Kun, Kou, MOJI, haba, YOKO, BASHO, KOE, TAME } from './kisoku.js?v=0103y';
 import * as oto from './oto.js?v=0101r';
 setTimeout(oto.junbi, 0);
 const $ = q => document.querySelector(q), cv = $('canvas'), cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mx = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); }, oi = (a, b, k, dt) => b + (a - b) * Math.exp(-k * dt), yama = (t, a, h) => Math.sin(cl((t - a) / h) * Math.PI);
@@ -23,7 +23,8 @@ const BAN = [
   { k: 'inu', na: 'クン', taka: .29, me: .20, n: '押した方へ、すすむ', tasuke: 'においの、流れていく側へ', kizuku: 'くんくん', mitsu: 'におった', odoroku: 'わ。どこから、きたの？', kotae: '風下から。', moto: '匂いは、止まっていても、風にのって流れていく。' },
   { k: 'koumori', na: 'コウ', taka: .23, me: .15, n: '押した方へ、すすむ', kizuku: 'ん？', tasuke: 'ともだちの、うしろへ', mitsu: 'きこえた', odoroku: 'わ。なにも、なかったのに。', kotae: 'うしろに、いた。', moto: 'コウモリの声は、物のうしろへは、とどきにくい。' }], TSUKURU = [Daruma, Kun, Kou];
 const DASU = (N['番'] || [1]).map(n => n - 1); let ban = +(location.hostname === '127.0.0.1' && new URLSearchParams(location.search).get('ban') || 1) - 1, B = BAN[ban];
-let g = new TSUKURU[ban](Math.random, ban, ban ? -.11 : 0); const ko = { x: g.x, y: 0, z: g.z, yaw: Math.PI, ne: 0, tobu: 0 }, oni = { x: g.O[0], z: g.O[1], yaw: Math.PI, y: 0, ne: 0, tate: 1 }; let ushiro = Math.PI, kaisuu = 0, konoban = 0, sakki = null, kagami = 1;   // ushiro：相手が、あなたに背を向ける向き・kaisuu：見つかった回数・kagami：かがむ（声のとどかない所で）
+let mawari = 0; try { mawari = +localStorage.getItem('daruma') || 0; } catch {} if (location.hostname === '127.0.0.1' && new URLSearchParams(location.search).has('mawari')) mawari = +new URLSearchParams(location.search).get('mawari');
+let g = new TSUKURU[ban](Math.random, ban, ban ? -.11 : 0, undefined, false, mawari); const ko = { x: g.x, y: 0, z: g.z, yaw: Math.PI, ne: 0, tobu: 0 }, oni = { x: g.O[0], z: g.O[1], yaw: Math.PI, y: 0, ne: 0, tate: 1 }; let ushiro = Math.PI, kaisuu = 0, konoban = 0, sakki = null, kagami = 1;   // ushiro：相手が、あなたに背を向ける向き・kaisuu：見つかった回数・kagami：かがむ（声のとどかない所で）
 let T = 0, machi = 0, yubi = null, yukisaki = null, hiroi = 0, tataita = false, ha = [], haTsugi = 2, me = null, modori = null, tomeru = false, tomo = [], fuki = 9, kaze_ = 0, kazeT = 0, annai = true, ayumi = [];   // ayumi：クンの番で通った所の足あと
 //   tomo：もう見つけた子たち・fuki：この番が始まってからの時間
 
@@ -53,7 +54,7 @@ const tsugi = () => DASU[DASU.indexOf(ban) + 1];
 const narabu = () => { if (ban !== 2) return; ushiro = 0; oni.yaw = 0; if (tomo.length < 2) tomo = g.tomo.map(q => ({ k: q.k, x: q.x, z: q.z, yaw: 0, f: Math.random() * 6 })); g.tomo.forEach((q, i) => { q.x = cl(tomo[i].x, -.3, .3); q.z = tomo[i].z; }); };
 /* つぎの番へ。saisho：はじめから */
 const susumeru = saisho => { const n = saisho ? DASU[0] : tsugi(); if (saisho) { tomo = []; ko.x = 0; me = null; sakki = kaisuu; kaisuu = 0; } else tomo.push({ k: B.k, x: oni.x, z: oni.z, yaw: oni.yaw, tobu: 0, f: Math.random() * 6 });
-  ban = n; B = BAN[ban]; g = new TSUKURU[ban](Math.random, ban, ko.x, ko.z, sakki != null); narabu(); if (saisho) ko.x = g.x; oni.x = g.O[0]; oni.z = g.O[1]; oni.yaw = ushiro = ban === 2 ? 0 : Math.PI; oni.ne = 0; hajimeni.lastElementChild.textContent = B.n; ha = []; yubi = null; modori = null; ayumi = []; annai = true; konoban = 0; hajimeni.classList.remove('tasuke'); tataita = false; fuki = saisho ? 2 : 0; };
+  ban = n; B = BAN[ban]; g = new TSUKURU[ban](Math.random, ban, ko.x, ko.z, sakki != null, mawari); narabu(); if (saisho) ko.x = g.x; oni.x = g.O[0]; oni.z = g.O[1]; oni.yaw = ushiro = ban === 2 ? 0 : Math.PI; oni.ne = 0; hajimeni.lastElementChild.textContent = B.n; ha = []; yubi = null; modori = null; ayumi = []; annai = true; konoban = 0; hajimeni.classList.remove('tasuke'); tataita = false; fuki = saisho ? 2 : 0; };
 let yubiE = null; /* yubiE：いま押している所 */
 const sashi = e => { yubiE = { clientX: e.clientX, clientY: e.clientY }; const u = V[0] + (e.clientX / W - .5) * V[2], w = V[1] + (e.clientY / H - .5) * V[3], q = jimenHe(u, w, 0); yukisaki = q && q[1] < 5 ? q : ban === 2 ? [q ? cl(q[0], -.3, .3) : g.x, 5] : [oni.x + (q ? cl(q[0] - oni.x, -.3, .3) : 0), 5];
   /* クンの番：指が子より手前（画面の下）にあっても、止まらずに前へ。左右は、指のある側へ */
@@ -79,15 +80,15 @@ const haUgoku = dt => { if (ban === 1) return haKaze(dt); for (const h of ha) { 
 /* ── 一こま ── */
 let owariKoe = 0, jiMae = 0, asiT = 0, toMae = false;
 const muku = (d, saki, k, dt) => { const e = Math.atan2(Math.sin(saki - d.yaw), Math.cos(saki - d.yaw)); d.yaw += e * (1 - Math.exp(-k * dt)); }, mukau = (a, b) => Math.atan2(b.x - a.x, -(b.z - a.z));
-const susumu = dt => { T += dt; kazeT += dt * (g.fuku ?? 1); fuki += dt; if (g.ba === 'kachi' && g.t > TSUGI && tsugi() != null) susumeru(); haUgoku(dt); const mae = g.ba; /* はじめのふりむきは、相手の世界を描く用意ができるまで待つ（長くても2.5秒） */ if (!ban && g.kai === 1 && g.ba === 'kazoe' && g.moji >= 6 && !ke.aru(0) && machi < 2.5) { g.tsugi = Math.max(g.tsugi, .1); if (g.osareta) machi += dt; } if (ban === 1 && yubi != null && yubiE) sashi(yubiE); /* 画が動いても、押した方へ 進みつづける */ g.step(dt, yubi != null || kagi || tataita, yukisaki); tataita = false; if (g.ba === 'kachi') g.t += dt * .22; const b = g.ba, t = g.t; if (b === 'mitsu' && mae !== b) { navigator.vibrate?.(30); kaisuu++; konoban++; oto.mitsu(); } if (b === 'furi' && mae !== b) oto.furimuku(ban); if (b === 'kachi' && mae !== b) oto.kachi(ban); if (b === 'kazoe' && g.moji > 0 && g.moji !== jiMae) oto.ji(g.moji - 1, ban); jiMae = b === 'kazoe' ? g.moji : 0;
+const susumu = dt => { T += dt; kazeT += dt * (g.fuku ?? 1); fuki += dt; if (g.ba === 'kachi' && g.t > TSUGI && tsugi() != null) susumeru(); haUgoku(dt); const mae = g.ba; /* はじめのふりむきは、相手の世界を描く用意ができるまで待つ（長くても2.5秒） */ if (!ban && g.kai === 1 && g.ba === 'kazoe' && g.moji >= 6 && !ke.aru(0) && machi < 2.5) { g.tsugi = Math.max(g.tsugi, .1); if (g.osareta) machi += dt; } if (ban === 1 && yubi != null && yubiE) sashi(yubiE); /* 画が動いても、押した方へ 進みつづける */ g.step(dt, yubi != null || kagi || tataita, yukisaki); tataita = false; if (g.ba === 'kachi') g.t += dt * .22; const b = g.ba, t = g.t; if (b === 'mitsu' && mae !== b) { navigator.vibrate?.(30); kaisuu++; konoban++; oto.mitsu(); } if (b === 'furi' && mae !== b) oto.furimuku(ban); if (b === 'kachi' && mae !== b) { oto.kachi(ban); if (tsugi() == null) { mawari++; try { localStorage.setItem('daruma', mawari); } catch {} } } if (b === 'kazoe' && g.moji > 0 && g.moji !== jiMae) oto.ji(g.moji - 1, ban); jiMae = b === 'kazoe' ? g.moji : 0;
   if (g.v > .02 && b !== 'kachi' && b !== 'mitsu' && (asiT -= dt) < 0) { asiT = .15; oto.ayumi(); } if (ban === 2) { const n = g.wa.filter(w => w.t < dt * 1.5 && !w.oto); n.forEach(w => { w.oto = true; oto.koe(g.kyori); }); if (b === 'kachi' && t > 8 && (owariKoe -= dt) < 0) { owariKoe = 6.5; g.wa.push({ t: 0 }); } if (b !== 'kachi') owariKoe = 0; if (g.tobidasu && !toMae) oto.haneru(); toMae = !!g.tobidasu; }
   /* 案内：歩き出すまで。クンの番は、横にも動いてみるまで（長くても、はじめの一回の言いかたの間） */
   if (annai && (b !== 'kazoe' || g.osareta && (!ban || Math.abs(g.x - g.x0) > .10 || g.kai > 1))) annai = false;
   if (ban && b !== 'mitsu' && b !== 'kachi') { const u = ayumi[ayumi.length - 1]; if (!u || Math.hypot(g.x - u.x, g.z - u.z) > .17) { ayumi.push({ x: g.x, z: g.z, m: u ? Math.atan2(g.x - u.x, g.z - u.z) : 0, t: T }); if (ayumi.length > 13) ayumi.shift(); } }
   ko.z = g.z; ko.x = b === 'kachi' && ban === 2 ? oi(ko.x, t > .35 ? -.13 : g.x, 6, dt) : oi(ko.x, g.x, 30, dt);
   /* ケロ：うしろを向いて言う → ふりむいて、見わたす → 気づきかけると、その方へ */
-  const miteiru = b === 'furi' || b === 'miru' || b === 'mitsu', saki = b === 'kachi' ? (t < .5 ? ushiro : t < 3.4 ? mukau(oni, ko) : 0) : !miteiru ? ushiro : ban === 2 ? mukau(oni, ko) : g.E > .3 || b === 'mitsu' ? mukau(oni, ko) : ban ? .25 * Math.sin(t * 5) : .45 * Math.sin(t * 2.3);
-  muku(oni, saki, b === 'furi' ? 16 : b === 'kachi' && t > .5 && t < 1 ? 18 : 9, dt);
+  const miteiru = b === 'furi' || b === 'miru' || b === 'mitsu', saki = b === 'kachi' ? (t < .5 ? ushiro : t < 3.4 ? mukau(oni, ko) : 0) : !miteiru ? ushiro + Math.atan2(Math.sin(mukau(oni, ko) - ushiro), Math.cos(mukau(oni, ko) - ushiro)) * .62 * (g.fure || 0) : ban === 2 ? mukau(oni, ko) : g.E > .3 || b === 'mitsu' ? mukau(oni, ko) : ban ? .25 * Math.sin(t * 5) : .45 * Math.sin(t * 2.3);
+  muku(oni, saki, b === 'furi' || g.fure ? 16 : b === 'kachi' && t > .5 && t < 1 ? 18 : 9, dt);
   const tobu = b === 'kachi' ? yama(t, .5, .40) * .22 + yama(t, .92, .22) * .05 + (t > 3.6 && t < 5 ? Math.abs(Math.sin(t * 4)) * .03 : 0) : b === 'mitsu' ? yama(t, 0, .26) * .08 : b === 'furi' ? yama(t, 0, .26) * .035 : b === 'kazoe' ? Math.abs(Math.sin(g.moji * 1.57)) * .004 : 0;
   oni.y = taka(oni.x, oni.z) + tobu; oni.tobu = false;
   /* コウは、鳥居の向こうの空から飛んで来て、手前に おりる */

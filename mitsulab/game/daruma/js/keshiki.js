@@ -1,6 +1,6 @@
 /* © mitsulab. 参道の画と、さがす子の世界を、一枚に描く */
 import { GL_BA } from './michi.js?v=0101r';
-import { ISHI } from './kisoku.js?v=0101r';
+import { ISHI } from './kisoku.js?v=0103y';
 const V = `#version 300 es
 in vec2 a;out vec2 s;void main(){s=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0,1);}`;
 const F = `#version 300 es
