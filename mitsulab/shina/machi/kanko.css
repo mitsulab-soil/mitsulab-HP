@@ -25,3 +25,6 @@
 
 /* 準備の前に押された印・歩き終えたあとの行き先（2027-01-01） */
 .kanko button.oshita{background:#b5602a;color:#fffaf0}.tsugiwa{display:flex;align-items:center;justify-content:center;min-height:48px;margin:6px 0 0;color:#8f4617;font-weight:700;text-underline-offset:5px}
+
+/* 横に持ったスマホ：下の三行が場所をとり、見どころが一つも読めなかった。一覧の続きへ送る（2027-01-03） */
+@media(max-height:500px) and (orientation:landscape){.kanko main{display:block;overflow-y:auto;scrollbar-width:thin}.kanko .tabu{position:sticky;top:0;z-index:3;background:var(--kami)}#naka{overflow:visible}.kanko footer{padding-bottom:12px}.kanko footer a{min-height:44px}}

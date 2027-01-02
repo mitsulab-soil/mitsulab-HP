@@ -52,4 +52,4 @@ A.aruku=(ks,{deru,tsuku,owari})=>{A.tomeru();if(!M.ready)return;mamoru=A.BA[ks[0
  t.f(ok(()=>{mamoru=null;iu(t,OWARI[L],3000);owari()})).suru('tobu',1.6)};
 /* さわると、返事をする */
 A.tap=(x,y)=>{const o=M.dare(x,y);if(!o)return false;yurusu=true;M.osu(o);yurusu=false;const k=M.ukete?.(o);if(k){kesu();iu(o,k[L+1],4600)};return true};
-A.hajime=()=>iu(ko('tsugi'),A.BA.eki.iu[L],5200);return A})();
+A.hajime=()=>{iu(ko('tsugi'),A.BA.eki.iu[L],5200);const b=ban;setTimeout(()=>{if(b===ban&&!document.hidden)M.chirari?.(ko('tsugi'))},1500)};return A})();

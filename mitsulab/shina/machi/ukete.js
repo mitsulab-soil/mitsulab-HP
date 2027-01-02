@@ -41,5 +41,7 @@ M.when('icon',()=>{const c={},f=(g,n)=>g?.traverse(o=>{if(o.isMesh){const m=c[o.
 /* 触れると始まり、同じ子にもう一度触れるか、しばらくたつと、もとの町へ */
 M.ukete=o=>{if(ima===o){ima=null;return null}const k=KO[o.k];ima=o;nokori=11;U.ukS.value=k[0];U.ukA.value=1;U.ukR.value=still?1e5:16;U.ukO.value.set(o.x,o.y,o.z);oku();return k};M.uketeYameru=()=>ima=null;
 const oku=()=>{const v=U.ukV.value;M.KO.forEach((o,i)=>{if(i<N)v[i].set(o.x,o.y+o.tall*.7,o.z,still?.6:(U.ukT.value*.42+i*.37)%1)})};
-M.when('koma',dt=>{U.ukT.value+=still?0:dt;if(ima){U.ukR.value=Math.min(1e5,U.ukR.value*(1+dt*3)+dt*60);if((nokori-=dt)<=0)ima=null}else if(U.ukA.value>0)U.ukA.value=Math.max(0,U.ukA.value-(dt||.016)*3.5);if(U.ukA.value>0)oku()});
+/* はじまりに一度だけ：ツギが跳ねて、まわりがひと息だけツギの世界になり、もどる。触れると何が起きるかを、言葉でなく見せる（2027-01-03） */
+let chi=0;M.chirari=o=>{if(still||ima||chi||!o)return;chi=.001;U.ukS.value=KO[o.k][0];U.ukO.value.set(o.x,o.y,o.z);o.q.unshift({n:'suru',act:'tobu',s:1.1,yaw:o.wyaw});if(o.now?.n==='suru'){const n=o.now;o.q.splice(1,0,n);o.now=null}};
+M.when('koma',dt=>{U.ukT.value+=still?0:dt;if(ima)chi=0;if(chi){chi+=dt;const t=chi/3,e=Math.sin(Math.PI*Math.min(1,t));U.ukR.value=8+78*e;U.ukA.value=Math.min(1,e*3);oku();if(t>=1){chi=0;U.ukA.value=0}return}if(ima){U.ukR.value=Math.min(1e5,U.ukR.value*(1+dt*3)+dt*60);if((nokori-=dt)<=0)ima=null}else if(U.ukA.value>0)U.ukA.value=Math.max(0,U.ukA.value-(dt||.016)*3.5);if(U.ukA.value>0)oku()});
 M.UKETE={U,KO,get ima(){return ima}}})();
