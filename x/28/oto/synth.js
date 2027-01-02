@@ -42,10 +42,12 @@ export class QSynth {
     this.out = ctx.createGain(); this.out.gain.value = 1.45;
     this.analyser = ctx.createAnalyser(); this.analyser.fftSize = 2048; this.analyser.smoothingTimeConstant = .6;
     this.fx = new PerformanceFX(ctx); this.fx.set(this.performance);
-    this.hiCut.connect(this.loCut); this.loCut.connect(this.comp); this.comp.connect(this.out); this.out.connect(this.lim); this.lim.connect(this.fx.input); this.fx.output.connect(this.analyser); this.analyser.connect(ctx.destination);
+    this.hiCut.connect(this.loCut); this.loCut.connect(this.comp); this.comp.connect(this.out); this.out.connect(this.lim); this.lim.connect(this.fx.input); this.mimi = ctx.createBiquadFilter(); this.mimi.type = "lowpass"; this.mimi.Q.value = .5; this.mimi.frequency.value = 20000; this.mimi2 = ctx.createBiquadFilter(); this.mimi2.type = "lowpass"; this.mimi2.Q.value = .7; this.mimi2.frequency.value = 20000; this.mimiG = ctx.createGain(); this.mimiNi(this.yuka, 1); this.fx.output.connect(this.mimi); this.mimi.connect(this.mimi2); this.mimi2.connect(this.mimiG); this.mimiG.connect(this.analyser); this.analyser.connect(ctx.destination);
     this.noise = PRE.sr === ctx.sampleRate && PRE.noise ? toBuffer(ctx, PRE.noise) : this.makeNoise(3);
     return ctx;
   }
+  // 床の耳（2027-01-03）：こびっとに触れているあいだ、高い音を通さない。弱くなる分だけ、少し大きく
+  mimiNi(on, now) { this.yuka = !!on; if (!this.ctx) return; const t = this.ctx.currentTime, f = on ? 480 : 20000, g = on ? 1.5 : 1; if (now) { this.mimi.frequency.value = this.mimi2.frequency.value = f; this.mimiG.gain.value = g; return; } for (const p of [this.mimi.frequency, this.mimi2.frequency]) { p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.exponentialRampToValueAtTime(f, t + .015); } this.mimiG.gain.setTargetAtTime(g, t, .03); }
   setPerformance(values) {
     this.performance = {...this.performance,...values}; this.fx?.set(this.performance);
     for (const voice of this.voices) voice.pitch.offset.setTargetAtTime(this.performance.pitch * 100, this.ctx.currentTime, .025);

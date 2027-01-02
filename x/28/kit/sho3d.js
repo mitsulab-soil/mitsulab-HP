@@ -693,7 +693,10 @@ const RECENT = [];   // 最近触れた書の音（時刻と基の音）
 const LONG = d => Math.max(5, d * 2.2);
 const STRIKES = { water: [[120, 0.5, 0.3], [240, 0.25, 0.08]], dew: [[2093, 1.6, 0.06], [2637, 1.4, 0.05], [3136, 1.2, 0.04]], void: [[41, 2.8, 0.35], [82, 2.0, 0.1]], bloom: [[523, 1.4, 0.1], [784, 1.1, 0.06], [1047, 0.9, 0.04]], oto: [[220, 3.2, 0.14], [594, 2.4, 0.07], [1122, 1.6, 0.04]], spore: [[73.4, 3.0, 0.2], [146.8, 2.2, 0.06]], shell: [[1760, 0.5, 0.06], [2960, 0.35, 0.04], [880, 0.6, 0.05]], mist: [[196, 3.6, 0.08], [293.7, 3.0, 0.05]], eyes: [[329.6, 2.4, 0.08], [987.8, 1.6, 0.03]], pulse: [[110, 1.4, 0.2], [220, 1.0, 0.06]] };
 // 回廊の響き：合成した残響（録音の素材を使わない）。書がいくつあっても一つを共有する
-let KUCHI = null, DERU = 1;
+let KUCHI = null, DERU = 1, YUKA = false; const MIMI = new Set();
+/* 床の耳（2027-01-03）：こびっとに触れているあいだ、書の音も低い所だけを通す。響きへ送る前・音を読む前に掛ける */
+const mimiSet = (m, now) => { const t = m.f.context.currentTime, f = YUKA ? 480 : 20000, g = YUKA ? 1.5 : 1; if (now) { m.f.frequency.value = m.h.frequency.value = f; m.g.gain.value = g; } else { for (const p of [m.f.frequency, m.h.frequency]) { p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.exponentialRampToValueAtTime(f, t + .015); } m.g.gain.setTargetAtTime(g, t, .03); } };
+export function mimiNi(on) { YUKA = !!on; for (const m of MIMI) mimiSet(m); }
 /* 音なしのときも、形は同じ音から立てる。止めるのは、外へ出る口だけ（言葉の光と同じ） */
 export function otoDasu(v) { DERU = v ? 1 : 0; if (!KUCHI) return; const g = KUCHI.gain, t = KUCHI.context.currentTime; g.cancelScheduledValues(t); if (KUCHI.context.state !== 'running') { g.setValueAtTime(DERU, t); return; } g.setTargetAtTime(DERU, t, 0.06); if (!DERU) g.setValueAtTime(0, t + 0.6); }
 function hall(ctx, dest) {
@@ -736,7 +739,8 @@ export function createShoSound(preset = 'oto', opts = {}) {
         an = ctx.createAnalyser(); an.fftSize = 512; buf = new Float32Array(an.fftSize);
         const H = hall(ctx, opts.destination || ctx.destination);
         pn = ctx.createStereoPanner ? ctx.createStereoPanner() : null;   // v11 広間の中の位置（左右）
-        const o2 = pn || out; if (pn) out.connect(pn);
+        const o1 = pn || out; if (pn) out.connect(pn);
+        const mf = ctx.createBiquadFilter(), mh = ctx.createBiquadFilter(), o2 = ctx.createGain(); mf.type = mh.type = 'lowpass'; mf.Q.value = .5; mh.Q.value = .7; o1.connect(mf); mf.connect(mh); mh.connect(o2); { const m = { f: mf, h: mh, g: o2 }; MIMI.add(m); mimiSet(m, true); }
         o2.connect(an); an.connect(H.master);
         send = ctx.createGain(); send.gain.value = opts.reverb ?? 0.55; o2.connect(send); send.connect(H.conv);
         // ほどける音のさざめき（粒が散る速さで、紙や砂がこすれるような息）

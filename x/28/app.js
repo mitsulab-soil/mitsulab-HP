@@ -6,7 +6,7 @@
 // v9（10-23 本人「音に触れてもバラバラにならないで、振動と音だけ発生させてください。また、それぞれの作品で、３d立体と合わせて、紙の作品を壁に飾ってください。また、碧も登場させてください。」）
 // 古寺の板の間の広間に、墨の立体の書が浮かぶ。床を押すとその向きへ歩き（一度に進むのは数歩まで）、書に触れるとその音が鳴って題が出て、墨が揺れる。動いたあとは字の形に戻る。
 import * as THREE from 'three';
-import { loadShoMap, loadShoDet, createSho, createShoSound, INK, otoDasu } from './kit/sho3d.js?v=0101av';
+import { loadShoMap, loadShoDet, createSho, createShoSound, INK, otoDasu, mimiNi } from './kit/sho3d.js?v=0103b';
 import { buildRoom, loadRoomTextures, FLOOR_U, MOON_DIR } from './room.js?v=1228a';
 import { createLive } from './live.js?v=20261023e';
 import { createDOF } from './dof.js?v=1224a';
@@ -467,7 +467,7 @@ function pick(x, y) {                                          // 押した所�
 }
 function touchWork(h, holdSec, force = 0.7, x = innerWidth / 2, y = innerHeight / 2) {
   const it = h.it;
-  const kind = strokeKind(it, h.u, h.v); it.kind = kind; it.tapU = h.u; it.tapV = h.v;
+  const kind = strokeKind(it, h.u, h.v); it.kind = kind; it.tapU = h.u; it.tapV = h.v; it.tapS = h.side;
   const nara = () => it.snd.touch(THREE.MathUtils.clamp(h.u, 0, 1), THREE.MathUtils.clamp(h.v, 0, 1), force, kind), r = it.snd ? nara() : null;
   if (it.snd && !it.snd.running) it.snd.start().then(nara).catch(() => { });   /* 2027-01-01 最初の一触れが書のとき、音の道がひらく前で鳴らないことがあった → ひらいたらすぐ、同じ所を鳴らす */
   feel(kind, it.w.preset, force, x, y, r && r.chord);
@@ -477,8 +477,10 @@ function touchWork(h, holdSec, force = 0.7, x = innerWidth / 2, y = innerHeight 
   it.kickAt = performance.now(); it.vib = 1; it.vibT = kind === 'harai' ? 2.6 : kind === 'tome' ? 1.1 : 1.8;   /* はらいは長く震えて静まり、とめは短く締まる */
   setFocus(it); lastUser = performance.now();
   window.__oto?.touchWork(it);
+  if (!YUKA.sasou) YUKA.sasou = performance.now() + 7000;
 }
 function touchAt(x, y, holdSec, force = 0.7) {
+  if (holdSec < 50 && koHit(x, y)) { lastUser = performance.now(); yukaNi(!YUKA.on); return { kind: 'kobit' }; }
   if (holdSec < 50 && window.__oto) { const wh = window.__oto.pick(x, y); if (wh) { lastUser = performance.now(); return wh; } }
   const h = pick(x, y); if (!h) return null;
   if (h.kind === 'work') touchWork(h, holdSec, force, x, y);
@@ -581,7 +583,7 @@ let aoiLoading = null;
 function loadAoi() {
   if (aoiLoading || q.has('noaoi')) return aoiLoading; aoiLoading = (async () => {
     try {
-      const K = await import('../12/web/kit/kobit_guide.js?v=1228a'); if (!room) await new Promise(r => { const k = () => room ? r() : setTimeout(k, 60); k(); });
+      const K = await import('../12/web/kit/kobit_guide.js?v=103b'); if (!room) await new Promise(r => { const k = () => room ? r() : setTimeout(k, 60); k(); });
       const free = (x, z) => { const [a, b] = koPlace(x, z); return Math.hypot(a - x, b - z) < .02; };
       const m = await K.makeGuide(THREE, { renderer: R, world: scene, sun: room.key, kind: 'mimi', groundAt: () => 0, free, tall: 0 });
       const [x, z] = koAt(1, 0, 9);   /* はじめは、見る人の少し右前に */
@@ -589,19 +591,37 @@ function loadAoi() {
     } catch (e) { console.warn('こびっとを読み込めませんでした：', e?.message ?? e); }
   })(); return aoiLoading;
 }
+/* 2027-01-03 こびっとのことばが、画面の字とボタンに重ならないように逃がす。立つ所は歩くたびに変わるので、毎こま、いまの箱どうしで決める（箱の測り直しは 6 こまに一度） */
+const FUDA = { n: 0, box: [], t: '', w: 0, h: 0 };
+function fudaYoke(x, y, line) {
+  const e = FUDA.e ||= document.getElementById('koto'), p = FUDA.p ||= e && e.querySelector('p'); if (!p || !e.classList.contains('on')) return;
+  const W = innerWidth, base = W <= 760 ? 62 : 78, gx = W <= 760 ? 10 : 13, l = e.classList.contains('l');
+  if (FUDA.t !== line + W) FUDA.up = FUDA.k = 0;   /* 同じことばのあいだは、一度上げたら下げない（上下に跳ねない） */
+  if (--FUDA.n < 0 || FUDA.t !== line + W) { FUDA.n = 6; if (FUDA.t !== line + W) { p.style.width = ''; const r = [...p.children].map(b => b.getBoundingClientRect()); p.style.width = Math.ceil(Math.max(...r.map(r => r.right)) - Math.min(...r.map(r => r.left))) + 2 + 'px'; }   /* 折り返したあとの、字のある幅だけにする */
+    FUDA.t = line + W; FUDA.w = p.offsetWidth; FUDA.h = p.offsetHeight; FUDA.fs = parseFloat(getComputedStyle(p).fontSize);
+    FUDA.box = [...document.querySelectorAll('button,a,label,form,.cap > *,.knobs,.kd')].filter(b => b.checkVisibility ? b.checkVisibility({ opacityProperty: true, visibilityProperty: true }) : getComputedStyle(b).visibility !== 'hidden').map(b => b.getBoundingClientRect()).filter(r => r.width > 2 && r.height > 2); }
+  const w = FUDA.w, h = FUDA.h, own = parseFloat(p.style.translate) || 0, l0 = l ? x - gx - w : x + gx + own, b0 = y - base + 1.35 * FUDA.fs + (own < -13 ? -1.4 * FUDA.fs : 0), M = 8;
+  let best = null; for (const [n, L] of [l0, l ? x + gx : x - gx - w, x - w / 2, 14, W - 14 - w].entries()) { const lx = Math.max(12, Math.min(W - 12 - w, L)); let b = b0 - (b0 - FUDA.up - h < 8 ? 0 : FUDA.up);
+    for (let i = 0; i < 60; i++) { const r = FUDA.box.find(r => r.left - M < lx + w && r.right + M > lx && r.top - M < b && r.bottom + M > b - h); if (!r) break; b = r.top - M - 1; }
+    if (b - h < 8) continue; const c = (b0 - b) + Math.abs(lx - l0) * .6 - (n === FUDA.k ? 40 : 0); if (!best || c < best.c - 24) best = { c, b, lx, n }; }
+  const up = best ? Math.max(0, b0 - best.b) : 0, dx = best ? best.lx - l0 : 0; FUDA.up = up; FUDA.k = best ? best.n : 0;
+  p.style.visibility = best ? '' : 'hidden';   /* どこにも入らない間だけ、引っこめて待つ */
+  e.style.setProperty('--h', base + up + 'px'); p.style.marginLeft = l ? '' : dx + 'px'; p.style.marginRight = l ? -dx + 'px' : '';
+}
 /* 小さいので、宙に浮く書の下は通れる。床の墨だまりと壁ぎわだけよける */
 function koPlace(x, z) { const L = HALF - 1.15; x = THREE.MathUtils.clamp(x, -L, L); z = THREE.MathUtils.clamp(z, -L, L); for (const it of works) if (it.form === 'floor') { const r = (it.sho ? Math.max(it.sho.width, it.sho.height) / 2 : 2.2) + .2, dx = x - it.x, dz = z - it.z, d = Math.hypot(dx, dz); if (d < r) { const k = d > 1e-4 ? r / d : 1; x = it.x + dx * k; z = it.z + dz * k; } } return [x, z]; }
 /* 足もとが、下の字とボタンにかからない所まで奥へ送る（見上げているほど遠くなる）。横は、画面の幅の何割かで決める */
 function koAt(sd, turn, far) {
   const tv = Math.tan(cam.fov * Math.PI / 360), e = cam.getWorldDirection(koA), pi = Math.asin(THREE.MathUtils.clamp(e.y, -1, 1)), yw = Math.atan2(e.x, e.z) - turn, lim = mobile ? .42 : .60, dn = Math.atan(tv * lim) - pi;
-  const D = THREE.MathUtils.clamp(dn > .05 ? cam.position.y / Math.tan(dn) : 99, mobile ? 3.0 : 2.8, far), a = yw - sd * Math.atan((mobile ? .50 : .30) * tv * cam.aspect * Math.max(.4, Math.cos(pi) - cam.position.y / D * Math.sin(pi)));   /* 見上げると下のほうは横に広がるので、その分だけ内へ */
+  const D = THREE.MathUtils.clamp(dn > .05 ? cam.position.y / Math.tan(dn) : 99, mobile ? 3.0 : 2.8, far), sx = innerHeight < 480 && innerWidth > innerHeight ? (sd > 0 ? -.07 : -.24) : sd * (mobile ? .50 : .30), a = yw - Math.atan(sx * tv * cam.aspect * Math.max(.4, Math.cos(pi) - cam.position.y / D * Math.sin(pi)));   /* 見上げると下のほうは横に広がるので、その分だけ内へ */
   return koPlace(cam.position.x + Math.sin(a) * D, cam.position.z + Math.cos(a) * D);
 }
+const kakure = v => [-10, 12, 34, 56].some(o => [-14, 14].some(s => { const el = document.elementFromPoint((v.x * .5 + .5) * innerWidth + s, (.5 - v.y * .5) * innerHeight - o); return el && el !== cv; }));   /* 足もとの点から上が、字やボタンの後ろか */
 function aoiSpot(it) {                                         // 書の脇（紙の原本と反対の側）
   const vx = it.x - P.x, vz = it.z - P.z, l = Math.hypot(vx, vz) || 1, lx = -vz / l, lz = vx / l, pp = paperOf(it); let side = it.i % 2 ? 1 : -1;
   if (pp) side = ((pp.wx - it.x) * lx + (pp.wz - it.z) * lz) > 0 ? -1 : 1;
   /* 壁ぎわでは、立つ所が画面の外へ押し出されることがある。見えている所が見つかるまで、反対側・内側・手前の順に探す */
-  const v = new THREE.Vector3(); let best = null, bd = 9; for (const fr of [Math.max(3.4, l + .6), 3.2]) for (const k of [side, -side, side * .6, -side * .6]) { const [x, z] = koAt(k, 0, fr); v.set(x, 0, z).project(cam); const d = v.z > 1 ? 8 : Math.max(0, Math.abs(v.x) - .7) + Math.max(0, -(mobile ? .46 : .66) - v.y) * 2; if (d < bd) { bd = d; best = [x, z]; } if (d <= 0) return new THREE.Vector3(x, 0, z); }
+  const v = new THREE.Vector3(); let best = null, bd = 9; for (const fr of [Math.max(3.4, l + .6), 3.2]) for (const k of [side, -side, side * .6, -side * .6]) { const [x, z] = koAt(k, 0, fr); v.set(x, 0, z).project(cam); const d = v.z > 1 ? 8 : (kakure(v) ? 1 : 0) + Math.max(0, Math.abs(v.x) - .7) + Math.max(0, -(mobile ? .46 : .66) - v.y) * 2; if (d < bd) { bd = d; best = [x, z]; } if (d <= 0) return new THREE.Vector3(x, 0, z); }
   return new THREE.Vector3(best[0], 0, best[1]);
 }
 const paperStop = { paper: true, x: -HALF + 1.0, z: PAPER.z, i: 9, w: null, sho: { width: 3.4, group: { position: { y: 2.6 } } } };
@@ -613,16 +633,18 @@ function aoiTick(dt) {
   else if (focus && !focus.paper && Math.hypot(focus.x - P.x, focus.z - P.z) < 9) tgt = focus;
   else for (const it of works) { const vx = it.x - P.x, vz = it.z - P.z, d = Math.hypot(vx, vz); if (d < 7.5 && (vx * f.x + vz * f.z) / d > 0.76 && d < td) { td = d; tgt = it; } }
   const cd = cam.getWorldDirection(koA), cy = Math.atan2(cd.x, cd.z), cs = AO.cam && Math.abs(cy - AO.cam[0]) + Math.abs(cd.y - AO.cam[1]) < .004 ? AO.cs + dt : 0; AO.cam = [cy, cd.y]; AO.cs = cs;   /* 見る向きが落ちついてから、立つ所を決める */
-  const gp = AO.goal && cs > .4 ? tmpV.copy(AO.goal).project(cam) : null, off = gp && (Math.abs(gp.x) > .72 || gp.z > 1);
-  if (tgt && cs > .12 && (off || tgt !== AO.for || (AO.from && Math.hypot(P.x - AO.from.x, P.z - AO.from.z) + 3 * Math.abs(cd.y - AO.from.p) + 20 * Math.abs(Math.sin((cy - AO.from.w) / 2)) > .5))) { const sp = aoiSpot(tgt); if (sp) { if (tgt !== AO.for) { AO.said = null; AO.sayT = 99; } AO.for = tgt; AO.goal = sp; AO.from = { x: P.x, z: P.z, p: cd.y, w: cy }; } }
+  const gp = AO.goal && cs > .4 ? tmpV.copy(AO.goal).project(cam) : null, off = gp && (Math.abs(gp.x) > .72 || gp.z > 1 || (cs > .6 && !AO.mita && (AO.mita = true) && kakure(gp))); if (cs < .4) AO.mita = false;
+  if (tgt && !YUKA.on && P.ey === EYE && cs > .12 && (off || tgt !== AO.for || (AO.from && Math.hypot(P.x - AO.from.x, P.z - AO.from.z) + 3 * Math.abs(cd.y - AO.from.p) + 20 * Math.abs(Math.sin((cy - AO.from.w) / 2)) > .5))) { const sp = aoiSpot(tgt); if (sp) { if (tgt !== AO.for) { AO.said = null; AO.sayT = 99; } AO.for = tgt; AO.goal = sp; AO.from = { x: P.x, z: P.z, p: cd.y, w: cy }; } }
   M.follow(dt, AO.goal.x, AO.goal.z, cam.position, cam, 3.0);
   const it = AO.for, gd = Math.hypot(AO.goal.x - AO.pos.x, AO.goal.z - AO.pos.z);
   if (AO.said !== it) AO.wt = (AO.wt || 0) + dt; else AO.wt = 0;
   if (it && (gd < .4 || AO.wt > 5) && AO.said !== it) { AO.said = it; AO.sayT = -.5; M.lookAt(koA.set(it.x, 2, it.z).clone()); M.speak(); }   /* 着いて、見上げてから言う */
+  if (YUKA.sasou > 2 && performance.now() > YUKA.sasou && !P.goal && $('away').hidden && (M.atama(koA), koA).project(cam).z < 1 && document.elementFromPoint((koA.x * .5 + .5) * innerWidth, (.5 - koA.y * .5) * innerHeight) === cv) { YUKA.sasou = 2; M.wave(); hito('さわってみて。床の耳で、聴けるよ。', 6.5); }   /* 一つ聴いたあとに、一度だけ誘う */
   AO.sayT += dt; if (AO.sayT > 6.5 && M.speaking) { M.stopSpeaking(); M.lookAt(null); }
   M.update(dt, cam);
-  const line = it && it.w && AO.sayT > 0 && AO.sayT < 6.5 && !document.querySelector('.sheet.on,dialog[open]') && !(it.w.id === 'oto' && it.kickAt) ? KOTO[it.w.id] : null;   /* 「さわるとどんな音がするだろう」は、さわるまで */
-  if (line) { M.atama(koA); koA.project(cam); AO.say(koA.z < 1 ? (koA.x * .5 + .5) * innerWidth : -99, (.5 - koA.y * .5) * innerHeight - 4, line); } else AO.say(-99, 0, '');
+  const H = AO.hito, hn = performance.now(), hl = H && hn < H.end && !document.querySelector('.sheet:not([hidden])') ? (hn > H.at ? H.t : '') : null;
+  const line = hl != null ? hl : it && it.w && AO.sayT > 0 && AO.sayT < 6.5 && !document.querySelector('.sheet.on,dialog[open]') && !(it.w.id === 'oto' && it.kickAt) ? KOTO[it.w.id] : null;   /* 「さわるとどんな音がするだろう」は、さわるまで */
+  if (line) { M.atama(koA); koA.project(cam); if (FUDA.p && FUDA.t !== line + innerWidth) FUDA.p.style.width = ''; AO.say(koA.z < 1 ? (koA.x * .5 + .5) * innerWidth : -99, (.5 - koA.y * .5) * innerHeight - 4, line); if (koA.z < 1) fudaYoke((koA.x * .5 + .5) * innerWidth, (.5 - koA.y * .5) * innerHeight - 4, line); } else AO.say(-99, 0, '');
 }
 
 /* ── 毎こま ── */
@@ -635,11 +657,28 @@ function placeCam(t) {
   P.amp += ((mv ? 1 : 0) - P.amp) * 0.06; P.idle += ((mv || RM ? 0 : 1) - P.idle) * 0.02;
   const br = P.idle * (0.006 * Math.sin(t * 1.55) + 0.0025 * Math.sin(t * 0.61 + 1.3));
   const bob = Math.sin(P.bob) * 0.018 * P.amp + br, sw = P.idle * (0.006 * Math.sin(t * 0.37) + 0.003 * Math.sin(t * 0.83 + 0.7));
-  cam.position.set(P.x, EYE + bob, P.z);
-  const f = fwd(P.yaw + sw); tmpV.set(P.x + f.x * Math.cos(P.pitch), EYE + bob + Math.sin(P.pitch + sw * 0.4), P.z + f.z * Math.cos(P.pitch));
+  const ey = P.ey ?? EYE; cam.position.set(P.x, ey + bob, P.z);
+  const f = fwd(P.yaw + sw); tmpV.set(P.x + f.x * Math.cos(P.pitch), ey + bob + Math.sin(P.pitch + sw * 0.4), P.z + f.z * Math.cos(P.pitch));
   cam.lookAt(tmpV);
 }
+/* ── 床の耳 ── 2027-01-03 耳のこびっとに触れると、目の高さが床まで下り、いま聴いていた音が、低い所だけになってもう一度鳴る。音の形と障子の明かりも、その音から立つ。もう一度触れる・歩きだすと、もとの高さと音に戻る
+   高い音ほど床や壁の向こうへは届きにくい、というふだんの聞こえ方を、弁一つ（480 Hz より上を弱める）で写した見立て。実測の床の特性ではない */
+const YUKA = { on: false, ey: 0.36, pitch: 0, sasou: 0 };
+const hito = (t, s = 5) => { AO.hito = { t, at: performance.now() + 350, end: performance.now() + 350 + s * 1000 }; };
+function koHit(x, y) {
+  if (!AO.ready || !AO.root.visible) return false; const M = AO.M; M.atama(koA); const top = koA.clone().project(cam); if (top.z > 1) return false; koA.y = AO.pos.y; koA.project(cam);
+  const X = (top.x * .5 + .5) * innerWidth, a = (.5 - top.y * .5) * innerHeight, b = (.5 - koA.y * .5) * innerHeight, r = Math.max(mobile ? 24 : 16, (b - a) * .42); return Math.abs(x - X) < r && y > Math.min(a - 8, (a + b) / 2 - 24) && y < Math.max(b + 8, (a + b) / 2 + 24);
+}
+function yukaNi(on, naru = true) {
+  if (YUKA.on === on) return; YUKA.on = on; YUKA.sasou = 2; mimiNi(on); window.__oto?.mimi(on); document.body.classList.toggle('yuka', on);
+  const O = window.__oto, kotoba = document.body.classList.contains('is-word') && O?.forms.cur?.used, it = kotoba ? null : focus && focus.sho && !focus.paper && Math.hypot(focus.x - P.x, focus.z - P.z) < 10 ? focus : AO.for && AO.for.sho && !AO.for.paper ? AO.for : nearest();
+  if (on) { P.goal = P.route = null; P.turn = null; YUKA.pitch = P.pitchGoal ?? P.pitch; const c = kotoba ? O.forms.cur.grp.position : it && it.sho.group.position; if (c) P.pitchGoal = THREE.MathUtils.clamp(Math.atan2(c.y - YUKA.ey, Math.hypot(c.x - P.x, c.z - P.z)) * .62, -.1, .36); } else P.pitchGoal = YUKA.pitch;
+  if (naru) if (kotoba) O.mata(); else if (it && it.sho) touchWork({ it, u: it.tapU ?? .5, v: it.tapV ?? .5, side: it.tapS ?? 1 }, 3.2, .8);
+  hito(!on ? '高い音が、もどった。うちの床でも、耳をつけてみて。' : '床に耳をつけると、低い音がのこる。', on ? 6 : 6.5);
+}
 function stepWalk(dt) {
+  if (YUKA.on && (P.goal || P.keys.size)) yukaNi(false, false);
+  { const t = YUKA.on ? YUKA.ey : EYE; P.ey = P.ey ?? EYE; P.ey += (t - P.ey) * (RM ? 1 : Math.min(1, dt * 5.5)); if (Math.abs(t - P.ey) < .002) P.ey = t; }
   // 体の向きを書のほうへ（次の書へ・目録から）
   if (P.turn != null) { const d = wrap(P.turn - P.yaw); P.yaw += d * Math.min(1, dt * 2.2); if (Math.abs(d) < 0.01) P.turn = null; }
   if (P.pitchGoal != null) { P.pitch += (P.pitchGoal - P.pitch) * Math.min(1, dt * 2.2); if (Math.abs(P.pitchGoal - P.pitch) < 0.005) P.pitchGoal = null; }
@@ -784,4 +823,4 @@ if (SHOT) {                                                    // 静止画：?s
 } else { try { await Promise.race([dof.warm(scene, cam), new Promise(r => setTimeout(r, 700))]); } catch (e) { } frame(); }   /* 12-15 描き方を並べて組んでから最初のこまを描く（組み終わらなくても 0.7 秒で描きはじめる） */
 window.__sho = { works, P, scene, R, dof, FLOOR_U, INK, PACE, goStop, pick, focusDist }; window.__cam = cam;
 window.__closeSheets = closeSheets;
-import('./oto/words.js?v=0101a').then(m => { const O = window.__oto = m.initWords({ scene, cam, P, works, mobile, RM, HALF, START, keepOut, soundOk: () => soundOn, warm: warmIn, cap: setCap, sing: (b, p, k) => room && room.sing(b, p, k, cam), onWord: f => { focus = null; stopK = -1; AO.for = null; lastUser = performance.now(); stops.forEach(s => s.btn.setAttribute('aria-current', 'false')); if (AO.M) { AO.M.lookAt(f.grp.position.clone()); clearTimeout(AO.lk); AO.lk = setTimeout(() => AO.M.lookAt(null), 9000); } } }); O.forms.avoid = () => AO.ready && AO.root ? AO.pos : null; for (const a of POST.q || []) a(); }).catch(e => console.warn('oto', e));
+import('./oto/words.js?v=0103b').then(m => { const O = window.__oto = m.initWords({ scene, cam, P, works, mobile, RM, HALF, START, keepOut, soundOk: () => soundOn, warm: warmIn, cap: setCap, sing: (b, p, k) => room && room.sing(b, p, k, cam), onWord: f => { if (!YUKA.sasou) YUKA.sasou = performance.now() + 8000; focus = null; stopK = -1; AO.for = null; lastUser = performance.now(); stops.forEach(s => s.btn.setAttribute('aria-current', 'false')); if (AO.M) { AO.M.lookAt(f.grp.position.clone()); clearTimeout(AO.lk); AO.lk = setTimeout(() => AO.M.lookAt(null), 9000); } } }); O.mimi(YUKA.on); O.forms.avoid = () => AO.ready && AO.root ? AO.pos : null; for (const a of POST.q || []) a(); }).catch(e => console.warn('oto', e));
