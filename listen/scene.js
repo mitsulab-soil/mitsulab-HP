@@ -1,6 +1,7 @@
 import {soundSpace} from './space79.js';
 let mada23=true,ba23='';const sawatta=()=>{if(mada23){mada23=false;$('#place').textContent=ba23}};
-import {earth} from './earth.js?v=8';
+import {earth} from './earth.js?v=9';
+import {ma,shikiMatsu} from './ma.js';
 import * as T from '../vendor/three/build/three.module.js';
 const $=s=>document.querySelector(s),canvas=$('canvas'),play=$('#kiku'),out=$('output'),status=$('#status');
 const n=Number(new URLSearchParams(location.search).get('s')),mode=[0,1,2,3].includes(n)?n:0;
@@ -38,7 +39,7 @@ const fieldNames={aomori:'青森出航',hakodate:'函館入港',kashiwa:'柏の�
 const fieldIDs=[['aomori','hakodate'],['kashiwa','rennes','york','tanbur'],['rhodes','tanbur'],['kashiwa','rennes','york','tanbur']][mode];
 const channels=[],eye=V(),goal=V(),inv=new T.Quaternion(),vec=V(),orient=new T.Euler(0,0,0,'YXZ');
 let turn=0,look=0,mix=0,skyReady=false;
-const ball23=mode===1?earth(scene,colors):null,landscape=()=>{},RM23=matchMedia('(prefers-reduced-motion:reduce)').matches;let yawNow=null,pitchNow=0,fired=new Map();
+await ma();const ball23=mode===1?await earth(scene,colors,r):null,landscape=()=>{},RM23=matchMedia('(prefers-reduced-motion:reduce)').matches;let yawNow=null,pitchNow=0,fired=new Map();
 const clock=id=>sites[id][0]+'　'+new Intl.DateTimeFormat('ja-JP',{timeZone:sites[id][4],hour:'numeric',minute:'2-digit'}).format(new Date);
 // 土地の名と時刻は地球の外へ逃がし、細い線で結ぶ。決まった六角形の場所は、下の行だけに出す（地球の上に字を重ねない）
 const tags=ball23&&(()=>{
@@ -328,7 +329,7 @@ function frame(t){if(window.__owari)return;requestAnimationFrame(frame);if(windo
 const idle=window.requestIdleCallback||(f=>setTimeout(f,60)),marks={};window.__listen={mode,marks,earth:ball23,get ctx(){return ctx},get bus(){return bus},get out(){return {yaw,pitch,yawNow,pitchNow,inside23,every,ratio:r.getPixelRatio()}}};
 try{
  const wav=Promise.all(['flute','wood','string'].map(n=>get(n+'.wav')));for(const id of new Set(selection().flat()))field(id).catch(()=>{});
- build();marks.build=performance.now();requestAnimationFrame(t=>{frame(t);marks.first=performance.now()});
+ await ma();build();marks.build=performance.now();await ma();r.compile(scene,cam);await shikiMatsu(r);requestAnimationFrame(t=>{frame(t);marks.first=performance.now()});
  clips=await wav;status.textContent='';play.disabled=false;if(window.__owari)window.__ba.suteru();else{marks.ready=performance.now();window.__tsuita?.();if(window.__haya?.oshita)play.onclick();window.__haya=null}
  idle(()=>{if(window.__owari)return;graph();for(const id of fieldIDs)field(id).catch(()=>{});marks.graph=performance.now()})
 }catch(e){status.textContent='読み込みに失敗しました。再読み込みしてください。';throw e}

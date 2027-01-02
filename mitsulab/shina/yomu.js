@@ -9,11 +9,14 @@ const go=(i,q)=>{i=Math.max(0,Math.min(un.length-1,i));f.scrollTo({left:f.scroll
 const nn=u=>u.map(p=>p.dataset.n).filter(Boolean);
 const th=pg.map((p,i)=>{const b=el('button','','',p.dataset.n?p.dataset.n+'ページ目':'続きの案内');if(p.dataset.n){const m=new Image(41,58);m.src=p.querySelector('img').getAttribute('src').replace(/(\d+\.webp)$/,'s$1');m.alt='';m.loading='lazy';b.append(m)}else b.hidden=true;b.onclick=()=>go(un.findIndex(u=>u.includes(p)));li.append(b);return b});
 function show(){let b=0,bd=1e9;un.forEach((u,i)=>{const d=Math.abs(x(u));if(d<bd){bd=d;b=i}});at=b;const u=un[at],n=nn(u);out.textContent=n.length?n.join('・')+'ページ目':'続きは本で';mae.disabled=at===0;tsu.disabled=at===un.length-1;dai.disabled=!n.length;dai.style.opacity=n.length?'':.35;
- th.forEach((t,i)=>{const o=u.includes(pg[i]);t.setAttribute('aria-current',o);if(o&&t.hidden)li.scrollLeft=li.scrollWidth;else if(o){const l=t.offsetLeft-li.offsetLeft;if(l<li.scrollLeft||l>li.scrollLeft+li.clientWidth-60)li.scrollLeft=l-li.clientWidth/2}})}
+ okuri(u);th.forEach((t,i)=>{const o=u.includes(pg[i]);t.setAttribute('aria-current',o);if(o&&t.hidden)li.scrollLeft=li.scrollWidth;else if(o){const l=t.offsetLeft-li.offsetLeft;if(l<li.scrollLeft||l>li.scrollLeft+li.clientWidth-60)li.scrollLeft=l-li.clientWidth/2}})}
+/* 鍵盤で：一覧は Tab ひとつ分にまとめ、中は ← → で動く。まだ出ていない「おわりの案内」の中へは、Tab で飛びこまない */
+function okuri(u){const e=document.activeElement,i=th.findIndex((t,i)=>!t.hidden&&u.includes(pg[i])),n=i<0?th.findLastIndex?.(t=>!t.hidden)??0:i;if(!li.contains(e))th.forEach((t,i)=>{t.tabIndex=i===n?0:-1});pg.forEach(p=>{if(p.matches('.tsuzuki')){const o=!u.includes(p);if(o&&p.contains(e))f.focus({preventScroll:true});p.inert=o}})}
+li.addEventListener('keydown',e=>{const i=th.indexOf(document.activeElement),L=th.filter(t=>!t.hidden).length-1,n={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:L}[e.key];if(i<0||n===undefined)return;e.preventDefault();const b=th[Math.max(0,Math.min(L,n))];th.forEach(t=>{t.tabIndex=t===b?0:-1});b.focus()});
 let r=0;f.addEventListener('scroll',()=>{if(!r)r=requestAnimationFrame(()=>{r=0;show()})},{passive:true});mae.onclick=()=>go(at-1);tsu.onclick=()=>go(at+1);
 f.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go(at+(e.key==='ArrowRight'?1:-1))}});
 const re=()=>{const p=un[at][0];un=D();at=Math.max(0,un.findIndex(u=>u.includes(p)));go(at,1);show()};addEventListener('resize',re);
-f.addEventListener('click',e=>{if(e.target.closest('.modoru'))go(0)});
+f.addEventListener('click',e=>{if(e.target.closest('.modoru')){go(0);f.focus({preventScroll:true})}});
 /* 拡大 */
 const z=el('dialog','yomu-z','','拡大して読む'),ma=el('div','ma'),na=el('div'),ob=el('div','obi'),b1=el('button','','←','前のページ'),b2=el('button','','−','小さく'),b3=el('button','','＋','大きく'),b4=el('button','','→','次のページ'),b5=el('button','','とじる');ma.append(na);ma.tabIndex=0;ob.append(b1,b2,b3,b4,b5);z.append(ma,ob);document.body.append(z);let k=1,zi=0;
 const zoom=()=>{const n=na.children.length||1,base=sp.matches?innerWidth*1.6:n*Math.min(innerWidth*.47,1100);const c=ma.scrollWidth?(ma.scrollLeft+ma.clientWidth/2)/ma.scrollWidth:.5;z.style.setProperty('--n',n);z.style.setProperty('--zw',base*k+'px');ma.scrollLeft=c*ma.scrollWidth-ma.clientWidth/2;b2.disabled=k<=.63;b3.disabled=k>=2.4};

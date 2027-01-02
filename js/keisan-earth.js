@@ -22,7 +22,7 @@ function tiles({ n, P, tri }) {
 }
 const SRGB = '\n#include <colorspace_fragment>\n';
 
-export function computeEarth(T, { f = 32, R = 1.98, sdf: url, colors, open = 1 }) {
+export async function computeEarth(T, { matsu = () => {}, f = 32, R = 1.98, sdf: url, colors, open = 1 }) {
   const root = new T.Group(), tint = colors.slice(0, 2).map(c => new T.Color(c)), sdf = new T.TextureLoader().load(url); sdf.wrapS = T.RepeatWrapping; sdf.minFilter = T.LinearFilter; sdf.generateMipmaps = false;
   const G = { sdf: { value: sdf }, toLocal: { value: new T.Matrix3() }, gc: { value: new T.Vector3() }, gr: { value: R }, dusk: { value: 0 }, lamp: { value: 0 }, inn: { value: 0 }, grow: { value: open }, pick: { value: new T.Vector4(0, 0, 0, 9) }, site: { value: [new T.Vector3(0, 0, 1), new T.Vector3(0, 0, 1)] }, tint: { value: tint }, t: { value: 0 }, noon: { value: new T.Vector3(0, 0, 1) }, wave: { value: 1 } };
   const PRE = { transparent: true, depthWrite: false, fog: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor };
@@ -45,10 +45,11 @@ void main(){
  c += cy * exp(-ci * 24.) * .26; float body = mix(.26, .52, smoothstep(0., .6, ci));
  gl_FragColor = vec4(c, 1.);${SRGB} gl_FragColor = vec4(gl_FragColor.rgb * dusk, body * dusk) * smoothstep(0., .03, ci); }` })); ball.renderOrder = -2; root.add(ball);
 
-  // 六角形と、その上の計算
+  // 六角形と、その上の計算（matsu＝支度のあいまに、画面へ手を返す）
+  await matsu();
   const C = cells(T, f), N = C.n, { near, ring } = tiles(C), TW = 128, TH = Math.ceil(N / TW), val = new Float32Array(TW * TH * 4), tex = new T.DataTexture(val, TW, TH, T.RGBAFormat, T.FloatType); tex.needsUpdate = true;
   const mk = () => new Float32Array(N); let u0 = [mk(), mk()], u1 = [mk(), mk()], u2 = [mk(), mk()], A = mk(), B = mk(), seen = mk(), clock = 0;
-  { const pos = [], cen = [], ed = [], id = [], ix = []; for (let i = 0; i < N; i++) { const c = [C.P[i * 3], C.P[i * 3 + 1], C.P[i * 3 + 2]], q = ring[i], o = pos.length / 3; pos.push(...c); cen.push(...c); ed.push(0); id.push(i); q.forEach((p, k) => { pos.push(...p); cen.push(...c); ed.push(1); id.push(i); ix.push(o, o + 1 + k, o + 1 + (k + 1) % q.length); }); }
+  await matsu(); { const pos = [], cen = [], ed = [], id = [], ix = []; for (let i = 0; i < N; i++) { const c = [C.P[i * 3], C.P[i * 3 + 1], C.P[i * 3 + 2]], q = ring[i], o = pos.length / 3; pos.push(...c); cen.push(...c); ed.push(0); id.push(i); q.forEach((p, k) => { pos.push(...p); cen.push(...c); ed.push(1); id.push(i); ix.push(o, o + 1 + k, o + 1 + (k + 1) % q.length); }); }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('cen', new T.Float32BufferAttribute(cen, 3)); g.setAttribute('ed', new T.Float32BufferAttribute(ed, 1)); g.setAttribute('id', new T.Float32BufferAttribute(id, 1)); g.setIndex(ix);
     const m = new T.Mesh(g, new T.ShaderMaterial({ uniforms: { ...G, val: { value: tex } }, ...PRE, side: T.DoubleSide, vertexShader: `
 precision highp float; attribute vec3 cen; attribute float ed, id; uniform sampler2D val, sdf; uniform vec3 noon; uniform vec4 pick; uniform float grow; varying float E, land, face, day, sel; varying vec4 u;
@@ -62,6 +63,7 @@ void main(){ float w = max(fwidth(E) * 1.2, .07), line = smoothstep(1. - w, 1. -
  vec2 v = min(pow(abs(u.xy) * 1.75, vec2(1.7)), vec2(1.5)); c += (tint[0] * v.x + tint[1] * v.y) * (.34 + 1.10 * line) + vec3(1., .96, .86) * min(v.x, v.y) * line * 1.4;
  c += vec3(1., .93, .74) * sel * (.55 + .9 * line);
  gl_FragColor = vec4(c, 1.);${SRGB} gl_FragColor = vec4(gl_FragColor.rgb * mix(gl_FragColor.rgb, vec3(1.), .28) * front * dusk, clamp((v.x + v.y) * .30 + sel * .5, 0., .7) * front * dusk); }` })); m.renderOrder = -1; m.frustumCulled = false; root.add(m); }
+  await matsu();
   // 値が渡る道筋：二つの土地から、となりへとなりへ。まっすぐ進めるだけ進むので、六角の格子に沿った線になる
   const hits = Array.from({ length: 12 }, () => new T.Vector2(-1, 0)), wire = new T.LineSegments(new T.BufferGeometry(), new T.ShaderMaterial({ uniforms: { ...G, hit: { value: hits } }, transparent: true, depthWrite: false, fog: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor, vertexShader: 'attribute vec2 way; varying vec2 q; varying float f; void main(){ q = way; vec4 w = modelMatrix * vec4(position, 1.); f = dot(normalize(mat3(modelMatrix) * position), normalize(cameraPosition - w.xyz)); gl_Position = projectionMatrix * viewMatrix * w; }', fragmentShader: `
 precision highp float; varying vec2 q; varying float f; uniform vec3 tint[2]; uniform vec2 hit[12]; uniform float dusk, inn; void main(){ float a = .13 * exp(-q.x * .6); for (int i = 0; i < 12; i++) { if (hit[i].x < 0. || abs(hit[i].y - q.y) > .5) continue; float d = hit[i].x * .56 - q.x; a += step(0., d) * exp(-d * 9.) * exp(-q.x * .5) * 1.05; }
@@ -86,9 +88,9 @@ precision highp float; varying vec2 q; varying float f; uniform vec3 tint[2]; un
   const LV = [8, 4, 2, 1], rad = [.80, .58, .37, .17], L = LV.map(k => cells(T, k)), off = []; let total = 0; for (const l of L) { off.push(total); total += l.n; } const CORE = total++;
   const act = new Float32Array(total * 4), actT = new T.DataTexture(act, total, 1, T.RGBAFormat, T.FloatType); actT.needsUpdate = true; const now = new Float32Array(total * 2);
   const nearest = (Q, x, y, z, k) => { const o = []; for (let i = 0; i < Q.n; i++) o.push([Q.P[i * 3] * x + Q.P[i * 3 + 1] * y + Q.P[i * 3 + 2] * z, i]); return o.sort((a, b) => b[0] - a[0]).slice(0, k); };
-  const home = new Uint16Array(N), count = new Float32Array(L[0].n); for (let i = 0; i < N; i++) { let b = -2, k = 0; const x = C.P[i * 3], y = C.P[i * 3 + 1], z = C.P[i * 3 + 2], Q = L[0]; for (let j = 0; j < Q.n; j++) { const d = Q.P[j * 3] * x + Q.P[j * 3 + 1] * y + Q.P[j * 3 + 2] * z; if (d > b) { b = d; k = j; } } home[i] = k; count[k]++; }
-  const links = []; for (let k = 0; k < 3; k++) for (let i = 0; i < L[k].n; i++) { const q = nearest(L[k + 1], L[k].P[i * 3], L[k].P[i * 3 + 1], L[k].P[i * 3 + 2], 3), s = q.reduce((a, b) => a + Math.max(0, b[0] - .3), 0); for (const [d, j] of q) if (d > .3) links.push([off[k] + i, off[k + 1] + j, (d - .3) / s, k]); } for (let i = 0; i < 12; i++) links.push([off[3] + i, CORE, 1 / 3, 3]);
-  const where = i => { if (i === CORE) return [0, 0, 0]; let k = 3; while (off[k] > i) k--; const j = i - off[k], r = rad[k] * R; return [L[k].P[j * 3] * r, L[k].P[j * 3 + 1] * r, L[k].P[j * 3 + 2] * r]; };
+  await matsu(); const home = new Uint16Array(N), count = new Float32Array(L[0].n); for (let i = 0; i < N; i++) { let b = -2, k = 0; const x = C.P[i * 3], y = C.P[i * 3 + 1], z = C.P[i * 3 + 2], Q = L[0]; for (let j = 0; j < Q.n; j++) { const d = Q.P[j * 3] * x + Q.P[j * 3 + 1] * y + Q.P[j * 3 + 2] * z; if (d > b) { b = d; k = j; } } home[i] = k; count[k]++; }
+  await matsu(); const links = []; for (let k = 0; k < 3; k++) for (let i = 0; i < L[k].n; i++) { const q = nearest(L[k + 1], L[k].P[i * 3], L[k].P[i * 3 + 1], L[k].P[i * 3 + 2], 3), s = q.reduce((a, b) => a + Math.max(0, b[0] - .3), 0); for (const [d, j] of q) if (d > .3) links.push([off[k] + i, off[k + 1] + j, (d - .3) / s, k]); } for (let i = 0; i < 12; i++) links.push([off[3] + i, CORE, 1 / 3, 3]);
+  await matsu(); const where = i => { if (i === CORE) return [0, 0, 0]; let k = 3; while (off[k] > i) k--; const j = i - off[k], r = rad[k] * R; return [L[k].P[j * 3] * r, L[k].P[j * 3 + 1] * r, L[k].P[j * 3 + 2] * r]; };
   { const pos = [], way = [], add = (p, q, i, k) => { pos.push(...p, ...q); way.push(i, 0, k, i, 1, k); }; for (const [a, b, , k] of links) add(where(a), where(b), a, k);
     L.forEach((l, k) => { const { ring: o } = tiles(l), r = rad[k] * R; for (let i = 0; i < l.n; i++) { const c = [l.P[i * 3], l.P[i * 3 + 1], l.P[i * 3 + 2]], z = o[i].map(p => p.map((x, j) => (c[j] + (x - c[j]) * .90) * r)); z.forEach((p, j) => add(p, z[(j + 1) % z.length], off[k] + i, k + 10)); } });
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('way', new T.Float32BufferAttribute(way, 3));

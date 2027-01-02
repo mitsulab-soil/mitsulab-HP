@@ -1,5 +1,6 @@
 /* © mitsulab. 世界を聴く。04 音楽の遺伝子解析：昼下がりの縁側。一枚の板が一つの音、一列が一人の歌。なぞると鳴り、となりの人へ伝わるうちに変わる。 */
 import { T, SP, CALM } from '../kara.js';
+import { ma, shikiMatsu, kakiowari } from '../ma.js';
 import { NA, HAJIME } from './uta.js';
 import { NM, NR, NB, DH, DLEN, TOMARU, deg, clamp, mix, sunpo, naraberu, put, putm, odoru, haneru, shizumu, akaruku, uchidokoro, itaE, batiE, kamae, taiyo, HIKARI, MISE } from './narabi.js';
 import { VERT, TRACE, NOSE, SHOW } from './hikari.js';
@@ -57,8 +58,8 @@ function tasu(st, ms) {   // 一コマの持ち時間のうちに足す。重い
   const h = Math.min(res.h - st.y, Math.max(24, Math.ceil(res.h * Math.min(1, f)))); pass(st, st.n, 1, [0, st.y, res.w, h]); st.y += h; if (st.y >= res.h) { st.y = 0; st.n++; }
 }
 async function shiage(st, ms, least) {   // はじめの一枚を、決めた時間のうちに仕上げる
-  const gl = k_.r.getContext(), one = new Float32Array(4), t0 = performance.now(); let n = 2;
-  while (st.n < WANT) { const a = performance.now(); pass(st, st.n, n); k_.r.setRenderTarget(st.rt); gl.readBuffer(gl.COLOR_ATTACHMENT0); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.FLOAT, one); k_.r.setRenderTarget(null); const d = performance.now() - a; st.n += n; if (st.n > 2) cost = d / n; const left = ms - (performance.now() - t0); if (st.n >= least && left < cost * 2) break; n = clamp(Math.floor(Math.min(100, Math.max(left, 50)) / Math.max(cost, .5)), 1, 8); await new Promise(f => setTimeout(f, 0)); }
+  const gl = k_.r.getContext(), t0 = performance.now(); let n = 2, hakatta = false;
+  while (st.n < WANT) { const a = performance.now(); pass(st, st.n, n); await kakiowari(gl); const d = performance.now() - a; st.n += n; if (st.n > 2) cost = hakatta ? Math.min(cost, d / n) : d / n, hakatta = true; const left = ms - (performance.now() - t0); if (st.n >= least && left < cost * 2) break; n = clamp(Math.floor(28 / Math.max(cost, .5)), 1, 8); }   // 一度に描くのは 28 ms ぶんまで（画面の動きをはさむ）
   S.log.push(['仕上げ', st.n, Math.round(performance.now() - t0), +cost.toFixed(2), res.w + 'x' + res.h]);
 }
 function kirikae(st, dur) { if (kae) kae.old.tB.dispose(); kae = { old: cur, t: ima(), dur }; cur = st; regs = []; mai = []; ochi.clear(); yure.clear(); tsuzuki(); }
@@ -143,7 +144,7 @@ export default {
   options: SP ? MIJI : NA, choice: 0, view: { pc: { ref: 1.6, fov: M.fov }, sp: { ref: VREF, fov: M.fov } }, hall: [.9, .10], antialias: false,
   async init(k) {
     k_ = k; const T0 = performance.now(); k.r.autoClear = false; k.r.setClearColor(0, 0); k.r.outputColorSpace = T.LinearSRGBColorSpace;
-    const yomu = Promise.all([k.tex(BASE + 'yuka.webp', { repeat: true, aniso: 1 }), k.tex(BASE + 'ita.webp', { aniso: 1 }), k.tex(BASE + 'kage.webp', { srgb: false, repeat: true, aniso: 4 }), k.tex(BASE + 'niwa.webp', { srgb: false, mip: false }), k.tex(BASE + 'sora.webp', { srgb: false })]);
+    const yomu = Promise.all([k.tex(BASE + 'yuka.webp', { soto: true, repeat: true, aniso: 1 }), k.tex(BASE + 'ita.webp', { soto: true, aniso: 1 }), k.tex(BASE + 'kage.webp', { soto: true, srgb: false, repeat: true, aniso: 4 }), k.tex(BASE + 'niwa.webp', { soto: true, srgb: false, mip: false }), k.tex(BASE + 'sora.webp', { soto: true, srgb: false })]);
     const v3 = (...a) => ({ value: new T.Vector3(...a) }), v2 = (...a) => ({ value: new T.Vector2(...a) }), v = x => ({ value: x }), v4 = (...a) => ({ value: new T.Vector4(...a) }), v4s = n => v(Array.from({ length: n }, () => new T.Vector4())), H = HIKARI; ug.tB = hyou(ug.D);
     const kyo = (D, R, Z, z) => ({ [D]: v(null), tI: v(null), tE: v(null), [R]: v4s(NR), [Z]: v(z), uLeaf: v(H.uLeaf), uEdge: v4(0, 1, 2, 2), uC: v3(), uX: v3(), uY: v3(), uZ: v3(), uSun: v3(), uE: v3(...H.uE), uAmb: v3(...H.uAmb), uFloor: v3(...H.uFloor), uLens: v2() });
     const raw = (f, u, b) => new T.RawShaderMaterial({ glslVersion: T.GLSL3, vertexShader: VERT, fragmentShader: f, uniforms: u, depthTest: false, depthWrite: false, ...(b ? { transparent: true, blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: b[0], blendDst: b[1], blendSrcAlpha: b[2], blendDstAlpha: b[3] } : { blending: T.NoBlending }) }), ADD = [T.OneFactor, T.OneFactor, T.OneFactor, T.OneFactor];
@@ -151,10 +152,10 @@ export default {
     const nu = { ...kyo('tB', 'uR', 'uZt', M.ZT), uRes: v2(), uJ: v(0), uK: v(.16) }; mats.kake = raw(NOSE, { ...nu, uMo: v(0) }, [T.ZeroFactor, T.SrcColorFactor, T.ZeroFactor, T.SrcAlphaFactor]); mats.soe = raw(NOSE, { ...nu, uMo: v(1) }, ADD);
     mats.show = raw(SHOW, { ...kyo('tD', 'uQ', 'uZq', .001), tB: v(null), uR: v4s(NR), uZt: v(M.ZT), tA: v(null), tS: v(null), tA2: v(null), tS2: v(null), tK: v(null), uOut: v2(), uPx: v2(), uUp: v3(), uSi: v3(), uT: v(0), uWind: v(CALM ? .2 : 1), uSunny: v(1), uExp: v(MISE.uExp), uKon: v(0), uObi: v(1), uHaba: v(0), uEave: v3(), uHi: v4(0, 0, 0, 0), uKae: v(0), uL1: v4(), uL2: v4(), uL3: v4(), uNd: v(0), uNv: v(0), uSub: v(4), uDr: v4(), uMr: v4s(NR), uVa: v4s(12), uVb: v4s(12) });
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); quad = new T.Mesh(g, mats.show); quad.frustumCulled = false; const sc = new T.Scene(); sc.add(quad); qcam = new T.Camera();
-    const kumi = async () => { for (const m of [mats.trace, mats.show, mats.kake, mats.soe]) { quad.material = m; k.r.compile(sc, qcam); await new Promise(f => setTimeout(f, 0)); } S.log.push(['式', Math.round(performance.now() - T0)]); }, [[tY, tI, tK, tN, tE]] = await Promise.all([yomu, kumi()]); tE.wrapS = T.RepeatWrapping;
+    const kumi = async () => { for (const m of [mats.trace, mats.show, mats.kake, mats.soe]) { quad.material = m; k.r.compile(sc, qcam); await ma(); } await shikiMatsu(k.r); S.log.push(['式', Math.round(performance.now() - T0)]); }, [[tY, tI, tK, tN, tE]] = await Promise.all([yomu, kumi()]); tE.wrapS = T.RepeatWrapping; for (const t of [tY, tI, tK, tN, tE]) { k.r.initTexture(t); await ma(); }
     const uT = mats.trace.uniforms; uT.tY.value = tY; uT.tN.value = tN; mats.show.uniforms.tK.value = tK; mats.show.uniforms.tD.value = ug.tB; katachi();
     for (const m of [mats.trace, mats.kake, mats.show]) { const u = m.uniforms; u.tI.value = tI; u.tE.value = tE; } S.log.push(['素材', Math.round(performance.now() - T0)]);
-    hiroge(); cur = kumu(k.choice, HAJIME[k.choice]); cur.rt = pool[0]; await shiage(cur, 700, 16); S.log.push(['起動まで', Math.round(performance.now() - T0)]); moto();
+    hiroge(); cur = kumu(k.choice, HAJIME[k.choice]); cur.rt = pool[0]; await ma(); await shiage(cur, 700, 16); S.log.push(['起動まで', Math.round(performance.now() - T0)]); moto();
     for (let q = 0; q < 12; q++) setTimeout(() => { const w = q % 6, a = kioto(w, q < 6 ? 1 : 2.5), b = new AudioBuffer({ length: a.length, numberOfChannels: 1, sampleRate: 44100 }); b.copyToChannel(a, 0); k.oto.buf[(q < 6 ? 'ki' : 'kn') + w] = b; if (q === 5 || q > 10) S.log.push(['音', Math.round(performance.now() - T0)]); }, 10 + q * (q < 6 ? 4 : 40));   // kn＝変わった板の、長い響き
     document.addEventListener('visibilitychange', () => { if (document.hidden) { yame(); yubi.clear(); } }); k.oto.load('mari', new URL('../wood.wav', BASE).href).catch(() => { });
     window.__iden = { S, cam, mats, M: () => M, cur: () => cur, nxt: () => nxt, cost: () => cost, tataku, hitori, dore, toPx, regs: () => regs, uta: () => uta, ugoku: () => [ochi.size, age.length, yure.size, mai.length] };

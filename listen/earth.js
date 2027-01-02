@@ -2,7 +2,8 @@
    景色＝草地の全天球写真（Poly Haven「evening_meadow」CC0）を地面と空に投影し、歩くと奥行きどおりにずれる。
    地球＝../js/keisan-earth.js（六角形の波・量子ウォーク・内側へまとめる殻）。ここでは二つの旋律を波として与える。 */
 import * as T from '../vendor/three/build/three.module.js';
-import { computeEarth } from '../js/keisan-earth.js?v=3';
+import { computeEarth } from '../js/keisan-earth.js?v=4';
+import { ma, koma, hakobu } from './ma.js';
 const H = 2.55, R = 1.98, SUN = new T.Vector3(.36, .17, -.92).normalize();
 const common = `
 precision highp float;
@@ -28,11 +29,17 @@ vec3 env(vec3 o, vec3 d){
 vec3 film(vec3 c){ c = max(vec3(0.), c); return clamp((c * (2.51 * c + .03)) / (c * (2.43 * c + .59) + .14), 0., 1.); }`;
 const vert = 'varying vec3 w; void main(){ vec4 p = modelMatrix * vec4(position, 1.); w = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }', SRGB = '\n#include <colorspace_fragment>\n';
 
-export function earth(scene, colors) {
+export async function earth(scene, colors, r) {
   // 景色は小さな画（44 KB）を先に出し、大きな画が届いたら、ゆっくり入れかえる
   const mk = () => { const t = new T.Texture(); t.wrapS = T.RepeatWrapping; t.minFilter = T.LinearFilter; t.generateMipmaps = false; t.colorSpace = T.SRGBColorSpace; return t; }, pano = mk(), fine = mk(), put = async (t, f) => { const i = new Image(); i.src = f; await i.decode(); t.image = i; t.needsUpdate = true; };
-  let ready = false; const first = put(pano, './meadow_s.webp').catch(() => {}).then(() => ready = true); first.then(() => new Promise(r => setTimeout(r, 350))).then(() => put(fine, './meadow.webp')).catch(() => {});
-  const E = computeEarth(T, { f: 32, R, sdf: './land_sdf.png?v=1', colors }), G = E.G, U = { pano: { value: pano }, fine: { value: fine }, sharp: { value: 0 }, gc: G.gc, gr: G.gr, dusk: G.dusk, lamp: G.lamp, sun: { value: SUN } }; scene.add(E.root);
+  // 大きな画は、荷ほどきを裏で済ませ、帯に分けて装置へ渡す。向きの決めごとを受けとらない古い端末では、これまでどおりに読む
+  const okina = async () => {
+    let n = 0; const o = {}; for (const [a, b] of [['imageOrientation', 'flipY'], ['premultiplyAlpha', 'none'], ['colorSpaceConversion', 'none']]) Object.defineProperty(o, a, { enumerable: true, get() { n++; return b; } });
+    const a = await fetch('./meadow.webp'); if (!a.ok) throw Error(a.status); const b = await createImageBitmap(await a.blob(), o).catch(() => null);
+    if (!b || n < 3) return put(fine, './meadow.webp'); const t = mk(); t.flipY = false; t.image = b; t.needsUpdate = true; await hakobu(r, t, koma, 8e5); U.fine.value = t;
+  };
+  let ready = false; const first = put(pano, './meadow_s.webp').catch(() => {}).then(() => ready = true); first.then(() => new Promise(r => setTimeout(r, 350))).then(okina).catch(() => {});
+  const E = await computeEarth(T, { matsu: ma, f: 32, R, sdf: './land_sdf.png?v=1', colors }), G = E.G, U = { pano: { value: pano }, fine: { value: fine }, sharp: { value: 0 }, gc: G.gc, gr: G.gr, dusk: G.dusk, lamp: G.lamp, sun: { value: SUN } }; scene.add(E.root);
   const dome = new T.Mesh(new T.SphereGeometry(60, 32, 20), new T.ShaderMaterial({ uniforms: U, side: T.BackSide, depthWrite: false, depthTest: false, vertexShader: vert, fragmentShader: common + `
 varying vec3 w; void main(){ gl_FragColor = vec4(film(env(cameraPosition, normalize(w - cameraPosition)) * 1.45), 1.);${SRGB}}` })); dome.renderOrder = -4; dome.frustumCulled = false; scene.add(dome);
   // 二つの土地を結ぶ、流れる光
@@ -42,6 +49,6 @@ varying vec3 w; void main(){ gl_FragColor = vec4(film(env(cameraPosition, normal
     ...E, loaded: () => ready && E.loaded(),
     pair(a, b, pts) { ends = [a.clone(), b.clone()]; E.sites(a, b); arc.geometry.dispose(); arc.geometry = new T.TubeGeometry(new T.CatmullRomCurve3(pts), 90, .0085, 6); },
     again() { E.prepare(ends); },
-    update(world, t, dt, playing, eye) { E.root.position.copy(world.position); E.root.quaternion.copy(world.quaternion); E.root.scale.copy(world.scale); if (this.loaded()) shown = Math.min(1, shown + dt * 3.4); G.dusk.value = shown; if (fine.image) U.sharp.value = Math.min(1, U.sharp.value + dt * 1.6); G.lamp.value += ((playing ? 1 : 0) - G.lamp.value) * Math.min(1, dt * 5); E.update(t, dt, eye); }
+    update(world, t, dt, playing, eye) { E.root.position.copy(world.position); E.root.quaternion.copy(world.quaternion); E.root.scale.copy(world.scale); if (this.loaded()) shown = Math.min(1, shown + dt * 3.4); G.dusk.value = shown; if (U.fine.value.image) U.sharp.value = Math.min(1, U.sharp.value + dt * 1.6); G.lamp.value += ((playing ? 1 : 0) - G.lamp.value) * Math.min(1, dt * 5); E.update(t, dt, eye); }
   };
 }
