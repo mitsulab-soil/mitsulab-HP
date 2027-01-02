@@ -24,7 +24,7 @@ const H={
  game_daruma:[['kaeru',[[0,.50,.24]],.11,[.50,.28]],['inu',[[0,.66,.165]],.15,[.665,.21]],['koumori',[[0,.50,.51]],.21,[.49,.53]]],
  game_kage:[['akari',[[0,.385,.57]],.12,[.39,.50]],['kaeru',[[0,.51,.53]],.08,[.51,.475]],['kinoko',[[0,.61,.47]],.09,[.61,.43]],['inu',[[0,.73,.42]],.10,[.725,.37]],['yuzu',[[0,.82,.38]],.08,[.82,.34]]]};
 const aru=(r,t)=>{if(typeof r==='function')return r(t);if(r.length<2)return r[0].slice(-2);let i=0;while(i<r.length-2&&t>=r[i+1][0])i++;const a=r[i],b=r[i+1],e=Math.min(1,Math.max(0,(t-a[0])/(b[0]-a[0])));return[a[1]+(b[1]-a[1])*e,a[2]+(b[2]-a[2])*e]};
-const L=[...document.querySelectorAll('.fudas .fuda .ga')].map((e,i)=>{const g=e.querySelector('img'),n=(g?.getAttribute('src')||'').match(/(\w+)\.webp/)?.[1];return H[n]&&{e,g,i,a:e.closest('a'),v:e.querySelector('video'),L:H[n]}}).filter(Boolean);
+const L=[...document.querySelectorAll('.fudas .fuda .ga,.sakus .saku_ga,.km-m figure')].map((e,i)=>{const g=e.querySelector('img'),n=(g?.getAttribute('src')||'').match(/(\w+)\.webp/)?.[1];return H[n]&&{e,g,i,a:e.closest('a'),v:e.querySelector('video'),L:H[n]}}).filter(Boolean);
 /* いま画面に見えている札の、こびっと。形は fureru.js の minna と同じ */
 export const fudaKo=()=>{const o=[];for(const q of L){const r=q.e.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight||!r.width)continue;const v=q.v?.classList.contains('on')?q.v:null,m=v||q.g,b=m.getBoundingClientRect(),w=v?v.videoWidth:m.naturalWidth,h=v?v.videoHeight:m.naturalHeight;if(!w||!b.width)continue;
  /* 画は、札いっぱいに（はみ出す所は切って）入っている */const k=Math.max(b.width/w,b.height/h),s=m.pos_||=getComputedStyle(m).objectPosition.split(' ').map(parseFloat),X=b.left+(b.width-w*k)*(s[0]||0)/100,Y=b.top+(b.height-h*k)*(s[1]||0)/100,sp=w/h<.7,t=v?v.currentTime:0;
