@@ -332,7 +332,7 @@ stops.forEach((it, k) => {
   b.onclick = () => { closeSheets(); goStop(k); };
   it.btn = b; li.appendChild(b); listEl.appendChild(li);
 });
-let lastUser = performance.now(), hintT = 0, stopK = -1, lastK = -1;
+let lastUser = performance.now(), hintT = 0, stopK = -1, lastK = 0;   /* はじめは「音」の前にいるので、最初の「次の書」で次へ歩く */
 function showHint(txt) { const h = $('hint'); if (txt) h.innerHTML = txt; h.classList.remove('off'); clearTimeout(hintT); hintT = setTimeout(() => h.classList.add('off'), 7000); }
 const LEAD = '<span>墨や光に触れると、音が立ち上がる。</span>';
 function setCap(no, ti, rd, long) { $('capRd').classList.remove('aoi'); $('capNo').textContent = no; $('capTi').textContent = ti; $('capTi').classList.toggle('long', !!long); $('capRd').textContent = rd || ''; $('count').style.visibility = 'hidden'; $('allBtn').style.visibility = 'hidden'; }
