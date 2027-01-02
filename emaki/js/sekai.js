@@ -1,7 +1,7 @@
 /* © mitsulab. くわしい頁の、触れたら世界が変わる：[data-sekai="子"] に触れると、頁のうしろの参道が、その子の世界になる。
    もう一度触れるか、何もない所に触れると（鍵なら Esc）、元の景色へ。
    画（/mitsulab/img/sekai/）は、トップの emaki/js/fureru.js とおなじ式で描いた、同じ道の景色 */
-(()=>{const U=document.querySelector('.ushiro'),E=[...document.querySelectorAll('[data-sekai]')];if(!U||!E.length&&!document.querySelector('.saku_ga'))return;
+(()=>{const U=document.querySelector('.ushiro'),E=[...document.querySelectorAll('[data-sekai]')];if(!U||!E.length&&!document.querySelector('.saku_ga,.asobi .ga_'))return;
 const SP=matchMedia('(max-width:760px)').matches,still=matchMedia('(prefers-reduced-motion:reduce)').matches,src=k=>`/mitsulab/img/${U.dataset.e||'sekai'}/${k}_${SP?'sp':'pc'}.webp?v=2`;
 document.head.insertAdjacentHTML('beforeend',`<style>.ushiro .sk_{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(var(--sk,.62)) saturate(1.12)!important;clip-path:circle(var(--r,0px) at var(--x,50%) var(--y,80%));transition:clip-path .9s cubic-bezier(.16,.7,.3,1),opacity .3s}.ushiro .sk_.kieru{opacity:0}
 /* 動く参道（#sando）がある頁では、その上に重ねる */
