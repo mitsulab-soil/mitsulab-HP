@@ -117,7 +117,7 @@ export async function open(W, words) {
     if (k.playing) k.time = window.__listen.freeze ?? Math.max(0, oto.ctx.currentTime - t0); else if (window.__listen.freeze !== undefined) k.time = window.__listen.freeze;
     W.frame(k, t / 1000, dt); if (oto.ctx) oto.turn(cam);
   }
-  window.__listen = { k, W, marks, ready: false }; marks.kara = performance.now(); face();
+  window.__listen = { k, W, marks, ready: false }; marks.kara = performance.now(); face(); await new Promise(ok => setTimeout(ok));   // 光の装置ができたら、作品の支度の前に一度、画面へ手を返す
   await W.init(k);   // だめなら index.html が、一度だけ自動で開き直す
   if (window.__owari) return window.__ba.suteru();
   opened = true; if (erabi > 0) opts.children[erabi].click(); begun = last = performance.now(); W.frame(k, last / 1000, .016); requestAnimationFrame(frame); play.disabled = false; if (window.__haya?.oshita) start(); window.__haya = null;

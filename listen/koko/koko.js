@@ -50,6 +50,10 @@ function nagame(b) {
   const G = gyo(), V = men.yomi, y = g => g[0].y + 2.1, W = 1.8 / HAKU, S = x => x <= -1 ? 0 : x >= 1 ? 1 : .5 + x / 2 + Math.sin(Math.PI * x) / (2 * Math.PI), z = y(G[G.length - 1]); let h = y(G[0]); for (let i = 1; i < G.length; i++) h += (y(G[i]) - y(G[i - 1])) * S((b + .4 - G[i][0].t) / W);
   V.p.y = V.y[0] + (V.y[1] - V.y[0]) * (y(G[0]) - h) / (y(G[0]) - z); V.t.set(0, V.p.y - V.p.z * Math.tan(Math.atan((V.p.y - h) / (V.p.z - 12.4)) + Math.atan(.1 * waku)), 0); V.f.set(0, h, 11.5);
 }
+// 支度のあいま。ここで一度手をはなし、画面の動きと指を先に通す（ほかの景色から移るとき、画面が止まらない）
+const ma = () => new Promise(ok => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); ok(); }; c.port2.postMessage(0); });
+// 式の組み立てが裏で終わるのを待ってから、一つずつ受けとる（終わる前に使うと、そこで止まる。長くても 1.5 秒で先へ進む）
+const shikiMatsu = async r => { const gl = r.getContext(), e = gl.getExtension('KHR_parallel_shader_compile'), P = [...(r.info.programs || [])], t = performance.now(); if (e) while (performance.now() - t < 1500 && P.some(p => p.program && gl.getProgramParameter(p.program, e.COMPLETION_STATUS_KHR) === false)) await new Promise(ok => setTimeout(ok, 8)); let u = performance.now(); for (const p of P) { if (p.program) p.getUniforms(); if (performance.now() - u > 12) { await ma(); u = performance.now(); } } };
 const mieru = (k, p) => { const q = p.clone().project(k.cam); return [(q.x + 1) / 2 * k.w, (1 - q.y) / 2 * k.h]; };
 
 export default {
@@ -58,13 +62,13 @@ export default {
   look: { yaw: [-.13, .13], pitch: [-.07, .1], yaw0: 0, pitch0: 0 }, hall: [.9, .13], antialias: false, near: 4, far: 1600,
   async init(k) {
     if (typeof AudioBuffer !== 'undefined') ura([4, 3, 2, 1, 0].map(i => [i, HIBIKI[i].f]), (i, a) => oku(k, i, a), () => { nokori = [4, 3, 2, 1, 0]; });     // 笛の五つの音は、裏で先に作る。裏が使えないときだけ、こまのあいまに一つずつ
-    const m = window.__listen?.marks || {}; heya = new Heya(); utsu = new Utsushi(); kage = new Kage(SP ? 1024 : 2048); ishi = new Ishi([]);
+    const m = window.__listen?.marks || {}; heya = new Heya(); utsu = new Utsushi(); kage = new Kage(SP ? 1024 : 2048); ishi = new Ishi([]); await ma();
     // 素材を待つあいだに、式を組み立て、形をつくっておく
-    const S = [ishi.yomu(k, url), heya.yomu(k, url)]; k.oto.load('koto', new URL('../string.wav', import.meta.url).href).catch(e => console.error(e)); atatame(k.r, [SI, SH, SU, SK, SF, SO].flatMap(f => f()));
-    const T1 = { uT1: { value: null }, uLum: { value: null }, uTb: { value: null } }, geo = ishi.katachi(); koto = new Koto(); koto.tsukuru(k, T1, heya.uNu, men.ba); fue = new Fue(); fue.tsukuru(k, T1, men.fue); kodogu = new Kodogu(); kodogu.tsukuru(k, T1, heya.uNu, { p: men.fue.p, y: men.fue.y, jiku: [fue.kuchiba, fue.ana[4]] }, men.hake); m.katachi = performance.now();
-    await Promise.all(S); m.sozai = performance.now(); T1.uLum.value = ishi.t.lum; T1.uTb.value = heya.t.tb;
-    ishi.on = ishi.sen.on.map((s, i) => ({ ...s, i })); ishi.tsukuru(k, T1.uT1, geo); ishi.tanomu(k.r); heya.tsukuru(k, ishi.t); koto.oku(0, heya); m.tsukuri = performance.now();
-    this.resize(k); k.say(hitokoto(k));
+    const S = [ishi.yomu(k, url), heya.yomu(k, url)]; k.oto.load('koto', new URL('../string.wav', import.meta.url).href).catch(e => console.error(e)); for (const f of [SI, SH, SU, SK, SF, SO]) { atatame(k.r, f()); await ma(); } const shiki = shikiMatsu(k.r);
+    const T1 = { uT1: { value: null }, uLum: { value: null }, uTb: { value: null } }, geo = ishi.katachi(); await ma(); koto = new Koto(); koto.tsukuru(k, T1, heya.uNu, men.ba); await ma(); fue = new Fue(); fue.tsukuru(k, T1, men.fue); await ma(); kodogu = new Kodogu(); kodogu.tsukuru(k, T1, heya.uNu, { p: men.fue.p, y: men.fue.y, jiku: [fue.kuchiba, fue.ana[4]] }, men.hake); m.katachi = performance.now();
+    await Promise.all(S); m.sozai = performance.now(); for (const t of [...Object.values(ishi.t), ...Object.values(heya.t || {})]) if (t?.isTexture) { k.r.initTexture(t); await ma(); } await shiki; T1.uLum.value = ishi.t.lum; T1.uTb.value = heya.t.tb;
+    ishi.on = ishi.sen.on.map((s, i) => ({ ...s, i })); ishi.tsukuru(k, T1.uT1, geo); ishi.tanomu(k.r); await ma(); heya.tsukuru(k, ishi.t); koto.oku(0, heya); m.tsukuri = performance.now();
+    this.resize(k); await ma(); k.say(hitokoto(k));
   },
   pick(k, i) {
     if (k.playing && (!uta || i === 1)) k.stop(); if (narasu) tomeru(true);
