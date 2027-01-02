@@ -1,6 +1,7 @@
 /* © mitsulab. こびっとに触れると、足もとから、景色の全部がその子の受けとり方に変わる。どの章の、どのこびっとでも同じ。
    別の子に触れると、その子の世界へ。同じ子にもう一度か、何もない所に触れると（鍵なら Esc）、元の景色へ。
    世界の式は、四つの町と同じ物（x/09/ph/kanji_3.js）。景色と奥行きと歩みは、背景（mitsulab/js/sando.js）から受けとる */
+import{fudaKo,fudaIro,hakaru}from'./fuda_ko.js?v=0102a';
 const SHIKI='/x/09/ph/kanji_3.js?v=1230g';
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
 /* 触れた子の、ひとこと。いま見えている景色のことだけを言う（元の話は、町の表 KAN と同じ） */
@@ -109,14 +110,16 @@ void main(){vec2 u=v*.5+.5;vec4 b=textureLod(C,u,0.),m=texelFetch(M,ivec2(clamp(
 const IRO={ame:[['color','#7f9f9c78'],['soft-light','#c8dcdc38']],katari:[['multiply','#ffe6c4d0']],fumi:[['color','#d8ccb2'],['normal','#ddd3bba8']],mimi:[['soft-light','#ffd86ac0']],kaze:[['screen','#46708066']],toki:[['soft-light','#ffd28acc']],nae:[['color','#c4a4cec0'],['screen','#b09aaac0']],megane:[['saturation','#ff2a7a40'],['soft-light','#d8a0ff50']],kaeru:[['color','#8f9488d8'],['normal','#9da397a0']],aoi:[['color','#5a78b8c8'],['soft-light','#7fc0a870']],hachi:[['color','#c7a468c0'],['soft-light','#ffd98050']],inu:[['color','#b3a87ec8'],['soft-light','#fff0c050']],yuzu:[['normal','#bc7560c4']],kinoko:[['color','#a86a66a0'],['soft-light','#ffd0c860']],kame:[['color','#1f9a90f0'],['multiply','#86cdc4b0']],koumori:[['color','#a6adb0'],['screen','#6c7276a0']],akari:[['color','#bb9478b0'],['soft-light','#ffb87a60']],shigara:[['soft-light','#d8a860c0']]};
 const CSS=`.kk_i{position:fixed;width:320px;height:320px;margin:-160px;border-radius:50%;z-index:-1;pointer-events:none;transition:opacity .5s linear;will-change:transform,opacity}#kk-c{position:fixed;left:0;top:0;width:100vw;height:100lvh;z-index:-1;pointer-events:none}
 .fu_koto.fu_koto{position:absolute;left:0;top:0;z-index:30;pointer-events:none;margin:0;width:max-content;max-width:min(84vw,24em);text-align:center!important;font:500 clamp(18px,1.55vw,24px)/1.5 var(--min);letter-spacing:.04em;color:#fbf7ec;padding-bottom:22px;opacity:0;transition:opacity .3s;text-shadow:0 0 3px #14100a,0 0 8px #14100ae0,0 1px 18px #14100acc;word-break:keep-all!important;overflow-wrap:anywhere;text-wrap:balance!important}
-.fu_koto::after{content:"";position:absolute;left:var(--l,50%);bottom:2px;height:15px;border-left:1.5px solid #fbf7ec}.fu_koto.on{opacity:1;transition-duration:.12s}
+.fu_koto::after{content:"";position:absolute;left:var(--l,50%);bottom:2px;height:15px;border-left:1.5px solid #fbf7ec}.fu_koto.v{font-size:clamp(16px,1.25vw,19px);font-weight:600;text-shadow:0 0 2px #14100a,0 0 5px #14100a,0 0 11px #14100a,0 0 20px #14100ad9}.fu_koto.on{opacity:1;transition-duration:.12s}
 .fu_b{position:absolute;inset:0;z-index:4;pointer-events:none}.fu_b button{position:absolute;left:0;top:0;width:48px;height:48px;margin:0;padding:0;border:0;border-radius:6px;background:none;pointer-events:none}.fu_b button:focus-visible{outline:2px solid #fbf7ec;outline-offset:3px}
 body.fu_te,body.fu_te *{cursor:pointer}
 body.emaki .ko_{pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}.ko_:not(.yuku_).fu_{translate:0 -4px}
-body.emaki{-webkit-tap-highlight-color:transparent}`;
+body.emaki{-webkit-tap-highlight-color:transparent}
+.fuda .ga{isolation:isolate}.fk_{position:absolute;inset:0;pointer-events:none;transition:opacity .4s;-webkit-mask:linear-gradient(#000 50%,#0004 68%,#0002);mask:linear-gradient(#000 50%,#0004 68%,#0002)}.fh_{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}`;
 export function hajimeru({KT,KOBI,ID,still}){
  const SA=window.SANDO,TB=document.querySelector('#tobira'),SU=document.querySelector('#sue'),Y=KT.querySelector('.yoko'),SPq=matchMedia('(max-width:760px)');
  document.head.insertAdjacentHTML('beforeend','<style>'+CSS+'</style>');
+ hakaru(still);
  const mo=document.createElement('p');mo.className='fu_koto';mo.setAttribute('aria-hidden','true');document.body.append(mo);
  const yomi=document.createElement('p');yomi.setAttribute('role','status');yomi.style.cssText='position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0';document.body.append(yomi);
  const at=()=>((Math.round(Y.scrollLeft/Math.max(1,Y.clientWidth))%ID.length)+ID.length)%ID.length;
@@ -127,7 +130,7 @@ export function hajimeru({KT,KOBI,ID,still}){
  const FU=[...document.querySelectorAll('.ko_')].map((e,i)=>({e,k:(e.dataset.b||'').match(/_([a-z]+)\.webp/)?.[1],i})).filter(q=>NA[q.k]);
  const hakoC=d=>d&&!d.nai?hako(d.c):null;
  const minna=()=>{const L=[];let r;if(r=hakoC(window.__D0))L.push(...dai(window.__D0,r,'t'));if(r=hakoC(KOBI.dai)){for(const q of KOBI.ashi())L.push({...q,q:KOBI.at(q.i),ba:'k',key:'k'+q.k,x:q.x+r.left,y:q.y+r.top,ue:q.ue+r.top-(q.y-q.ue)*.1,shita:q.y+r.top-(TOB[q.k]?q.w*.6:0)})}
-  if(window.__SUE&&(r=hako(SU)))L.push(...dai(window.__SUE,r,'s'));for(const o of FU){const e=o.e.firstElementChild||o.e;if(r=hako(e))L.push({k:o.k,e:o.e,ba:'f',key:'f'+o.i,x:r.left+r.width/2,y:r.bottom,shita:r.bottom,ue:r.top,w:r.width/2,d:0})}return L};
+  if(window.__SUE&&(r=hako(SU)))L.push(...dai(window.__SUE,r,'s'));for(const o of FU){const e=o.e.firstElementChild||o.e;if(r=hako(e))L.push({k:o.k,e:o.e,ba:'f',key:'f'+o.i,x:r.left+r.width/2,y:r.bottom,shita:r.bottom,ue:r.top,w:r.width/2,d:0})}L.push(...fudaKo());return L};
  /* 触れた所の子。指でも押せるよう、小さな子も 48px ぶんはある */
  const dare=(x,y,yutori=1)=>{let b=null,m=1;for(const q of minna()){const h=Math.max((q.shita-q.ue)/2+6,24*yutori),w=Math.max(q.w+4,24*yutori),a=Math.max(Math.abs(x-q.x)/w,Math.abs(y-(q.shita+q.ue)/2)/h);const v=a+(q.d>.5?q.d*.06:0);if(a<1&&v<m){m=v;b=q}}return b};
  /* ── 状態：ko＝いまの世界の子、p＝世界のひろがる元（目から m） */
@@ -135,7 +138,7 @@ export function hajimeru({KT,KOBI,ID,still}){
  const iu=(o)=>{mo.textContent='';for(const s of KOTO[o.k].split(/(?<=[、。？])/)){const b=document.createElement('span');b.style.display='inline-block';b.textContent=s;mo.append(b)}saki_=o.key;yomi.textContent=NA[o.k]+'の世界。'+KOTO[o.k];mo.classList.add('on');clearTimeout(ct);ct=setTimeout(damaru,5200);oku()};
  const damaru=()=>{mo.classList.remove('on')};
  /* ひとことは、いつもその子の頭の上。上に入らない時は、足もとの下 */
- const oku=()=>{if(!saki_)return;const o=minna().find(q=>q.key===saki_);if(!o){damaru();saki_=null;return}const w=mo.offsetWidth,h=mo.offsetHeight,W=document.documentElement.clientWidth,X=cl(o.x-w/2,14,W-w-14);let y=o.ue-h-4;if(o.ba==='t'){/* 題字にかからない高さへ、線をのばす */const J=(window.__ji?.()||[]),t=window.__D0.c.getBoundingClientRect().top;for(const j of J)if(j.left<X+w&&j.right>X&&j.top+t<y+h&&j.bottom+t>y)y=Math.min(y,j.top+t-h-4)}y=Math.max(y,64);mo.style.setProperty('--l',cl(o.x-X,8,w-8).toFixed(1)+'px');mo.style.transform=`translate(${(X+scrollX).toFixed(1)}px,${(y+scrollY).toFixed(1)}px)`};
+ const oku=()=>{if(!saki_)return;const o=minna().find(q=>q.key===saki_);if(!o){damaru();saki_=null;return}const V=o.ba==='v'?o.ga.closest('.fuda').getBoundingClientRect():null;mo.classList.toggle('v',!!V);mo.style.maxWidth=V?(V.width-20)+'px':'';const w=mo.offsetWidth,h=mo.offsetHeight,W=document.documentElement.clientWidth,X=V?cl(o.x-w/2,V.left+10,V.right-w-10):cl(o.x-w/2,14,W-w-14);let y=V?Math.max(o.ue-h-6,V.top+10):o.ue-h-4;if(o.ba==='t'){/* 題字にかからない高さへ、線をのばす */const J=(window.__ji?.()||[]),t=window.__D0.c.getBoundingClientRect().top;for(const j of J)if(j.left<X+w&&j.right>X&&j.top+t<y+h&&j.bottom+t>y)y=Math.min(y,j.top+t-h-4)}y=Math.max(y,64);mo.style.setProperty('--l',cl(o.x-X,8,w-8).toFixed(1)+'px');mo.style.transform=`translate(${(X+scrollX).toFixed(1)}px,${(y+scrollY).toFixed(1)}px)`};
  /* 画がまだの時：その子の色が、足もとから、すぐにひろがる。画ができたら、溶けて替わる */
  let iro=null,tome=0,omoi=80/* こまの間（ms）のならし。いそがしい時は、できていても、先に色を出す */;let iroT=0;const usureru=q=>{for(const e of q.L){e.style.opacity='0';setTimeout(()=>e.remove(),560)}},kiero=()=>{const q=iro;iro=null;q&&usureru(q)};
  const iroru=o=>{const mae_=iro,x=o.x,y=Math.min(innerHeight*.97,o.y),R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))/112*1.05;let c=document.getElementById('kk-c')||document.getElementById('sando');const q=iro={L:[],t0:performance.now()};
@@ -143,16 +146,16 @@ export function hajimeru({KT,KOBI,ID,still}){
   if(mae_)setTimeout(()=>usureru(mae_),still?0:500);/* つぎの数こまは、重い準備をせず、先に見せる */tome=performance.now()+160;window.__OMOI=tome+60;window.__HIKAE=tome-85};addEventListener('pointerdown',()=>{window.__OMOI=Math.max(window.__OMOI||0,performance.now()+300)},{capture:true,passive:true});
  const haneru=o=>{if(o.ba==='k')KOBI.koe(o.i);else if(o.q)o.q.yobu=performance.now()};
  const B=new Map;const shirushi=()=>{for(const[k,b]of B)b.setAttribute('aria-pressed',String(k===ko));KT.querySelectorAll('.fureru').forEach((b,i)=>b.setAttribute('aria-pressed',String(ID[+b.closest('article').dataset.i]===ko)));for(const o of FU)o.e.classList.toggle('fu_',o.k===ko)};
- const deru=()=>{if(!ko)return;ko=matsu=null;mae=null;damaru();kiero();yomi.textContent='元の景色';SA.modoru(innerWidth/2,innerHeight*.8);shirushi();G?.okosu()};
+ const deru=()=>{if(!ko)return;ko=matsu=null;fudaIro(null);mae=null;damaru();kiero();yomi.textContent='元の景色';SA.modoru(innerWidth/2,innerHeight*.8);shirushi();G?.okosu()};
  const iru=(o)=>{sawatta=1;haneru(o);if(ko===o.k)return deru();mae=ko&&vv>.5?ko:null;ko=o.k;vv=still?1:0;P0=null;G&&(P0=G.chi(o.x,o.y));if(!P0)P0=[(o.x-innerWidth/2)/innerWidth*3,4,-1.5];
   /* まず、足もとから光の輪がひろがる（どの子でも、すぐに）。その内がわに、その子の世界 */
-  SA.hikari(o.x,Math.min(innerHeight*.97,o.y));/* 画の準備がまだの時も、色とことばは、すぐに */matsu=null;iu(o);if(G?.dekita(o.k)&&!(omoi>45&&vv<=0&&!mae))kiero();else iroru(o);shirushi();G?.saki();G?.okosu()};
+  SA.hikari(o.x,Math.min(innerHeight*.97,o.y));/* 画の準備がまだの時も、色とことばは、すぐに */matsu=null;iu(o);fudaIro(o.k,o,IRO,still);if(G?.dekita(o.k)&&!(omoi>45&&vv<=0&&!mae))kiero();else iroru(o);shirushi();G?.saki();G?.okosu()};
  const okuru=i=>Y.scrollTo({left:i*Y.clientWidth,behavior:still||Math.abs(i-at())>3?'auto':'smooth'});
  /* 選ぶ画面から：その子が前へ来て、世界が替わる。もう一度で、もとの景色 */
  const erabuK=k=>{const i=ID.indexOf(k);if(i<0)return;if(ko===k&&i===at())return deru();const r=hakoC(KOBI.dai),L=r?KOBI.ashi():[],q=L.sort((a,b)=>Math.abs(a.d)-Math.abs(b.d))[0],x=q?q.x+r.left:innerWidth*(innerWidth<761?.5:.27),y=q?q.y+r.top:innerHeight*.66,H=innerHeight*.3;if(i!==at()){const tobi=Math.abs(i-at())>1;Y.scrollTo({left:i*Y.clientWidth,behavior:still||tobi?'instant':'smooth'});if(tobi)KOBI.kuru()}if(ko===k)ko=null;iru({k,i,ba:'k',key:'k'+k,x,y,ue:y-H,shita:y,w:60,d:0})};
  const erabu=o=>{if(o.ba==='k'&&o.i!==at())okuru(o.i);iru(o)};
  document.addEventListener('click',e=>{const t=e.target;if(!(t instanceof Element))return;const f=t.closest('.fureru,.fu_b button');if(f&&(!e.detail||f.dataset.k)){e.preventDefault();/* 鍵・読み上げ。冒頭のボタンは、見た目の指定が効く前に指が当たっても、その子に */const o=f.dataset.k?minna().find(q=>q.ba==='t'&&q.k===f.dataset.k):minna().find(q=>q.ba==='k'&&q.i===at());return o&&iru(o)}
-  const k=t.closest('.ko_'),a=!f&&!k&&t.closest('a,button,input,textarea,select,summary,label,nav,.mt-obi,[role=dialog]');if(a)return;const o=k?minna().find(q=>q.e===k):dare(e.clientX,e.clientY);if(o){e.preventDefault();return erabu(o)}if(ko&&!String(getSelection()))deru()});
+  const k=t.closest('.ko_'),fd=!f&&!k&&e.detail&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!t.closest('.moto3 a')&&t.closest('.fuda');if(fd){/* 札の画の中の子に触れた時だけ、世界が変わる。ほかの所は、いつもどおり頁へ */const o=dare(e.clientX,e.clientY,.9);if(o?.ba==='v'){e.preventDefault();return erabu(o)}if(fd.matches('a'))return}const a=!f&&!k&&t.closest('a,button,input,textarea,select,summary,label,nav,.mt-obi,[role=dialog]');if(a)return;const o=k?minna().find(q=>q.e===k):dare(e.clientX,e.clientY);if(o){e.preventDefault();return erabu(o)}if(ko&&!String(getSelection()))deru()});
  addEventListener('keydown',e=>{if(e.key==='Escape')deru()});
  Y.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();okuru((at()+d+ID.length)%ID.length)}});
  {let m=-1;const f=()=>{const i=at();if(i===m)return;m=i;KT.querySelectorAll('.fureru').forEach(b=>b.tabIndex=+b.closest('article').dataset.i===i?0:-1)};Y.addEventListener('scroll',f,{passive:true});f()}
@@ -161,7 +164,7 @@ export function hajimeru({KT,KOBI,ID,still}){
  const naraberu=()=>{const r=hako(TB),c=hakoC(window.__D0);if(!r||!c)return;const L=dai(window.__D0,c,'t'),S=new Set(L.map(q=>q.k));for(const[k,b]of B)if(!S.has(k)){b.remove();B.delete(k)}for(const q of L){let b=B.get(q.k);if(!b){b=document.createElement('button');b.type='button';b.style.cssText='position:absolute;left:0;top:0;width:48px;height:48px;margin:0;padding:0;border:0;background:none;pointer-events:none';b.dataset.k=q.k;b.setAttribute('aria-label',NA[q.k]+'の世界を見る');b.setAttribute('aria-pressed',String(ko===q.k));B.set(q.k,b);hb.append(b)}b.style.transform=`translate(${(q.x-r.left-24).toFixed(0)}px,${((q.shita+q.ue)/2-r.top-24).toFixed(0)}px)`}};
  setInterval(()=>{if(!document.hidden)naraberu()},400);naraberu();
  /* マウスが近づくと、その子の足もとに、世界がすこし見える */
- let mx=-1,my=-1,mk=null,mt=0;addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;mx=e.clientX;my=e.clientY;const n=performance.now();if(n-mt<50)return;mt=n;const t=e.target instanceof Element&&e.target.closest('a,button:not(.fureru),nav,.mt-obi');mk=t?null:dare(mx,my,.6)?.key||null;document.body.classList.toggle('fu_te',!!mk)},{passive:true});
+ let mx=-1,my=-1,mk=null,mt=0;addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;mx=e.clientX;my=e.clientY;const n=performance.now();if(n-mt<50)return;mt=n;const t=e.target instanceof Element&&e.target.closest('a,button:not(.fureru),nav,.mt-obi'),q=t&&!t.matches('.fuda')?null:dare(mx,my,.6);mk=q&&(!t||q.ba==='v')?q.key:null;document.body.classList.toggle('fu_te',!!mk)},{passive:true});
  /* 誘い：だれか一人が、こちらを見て手を上げ、足もとの世界がすこしひらいて、もどる。一度触れたら、もうしない */
  let sk=null,st=0,sn=0,sm=performance.now()+1500;
  const sasou=n=>{if(sawatta||still||n<sm)return;const r=hako(TB);if(!r||r.top<-r.height*.12)return;const J=window.__KOJI,mada=J&&J.T<J.KK,A=dai(window.__D0,window.__D0.c.getBoundingClientRect(),'t').filter(q=>G?.ok(q.k)&&q.x>30&&q.x<innerWidth-30&&!TOB[q.k]&&(!mada||q.k===(SPq.matches?'ame':'megane')||q.k==='kaze'));if(!A.length)return;/* 足もとの地面が広く見える、手前の子から */A.sort((a,b)=>b.shita-a.shita);const q=A[sn%Math.min(A.length,4)];sn++;sk=q.key;st=n;q.q.sasou=n+2400;sm=n+7600};

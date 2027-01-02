@@ -105,3 +105,6 @@ body.emaki .fuda .ji.ji>span:not(#x):not(#y):not(#z),body.emaki #seisaku .fuda .
 body.emaki .maki>header.li p:not(#x){text-align:justify;text-justify:inter-character}
 @media(max-width:760px){#kobitachi .erabu{bottom:9px}#kobitachi .erabu [aria-current] b{text-underline-offset:4px}}
 @media(max-height:500px) and (min-width:761px){#kobitachi .erabu{bottom:8px}#kobitachi .erabu [aria-current] b{text-underline-offset:4px}}
+
+/* 一覧の子が動きだしたら、止まった画はしまう（届くまでは、止まった画で選べる） */
+#kobitachi .erabu.ugoku i{visibility:hidden}
